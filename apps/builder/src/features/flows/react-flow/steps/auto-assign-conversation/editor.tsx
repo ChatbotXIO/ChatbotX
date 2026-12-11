@@ -14,7 +14,8 @@ const AutoAssignConversationStepEditor = ({
   parentName: string
 }) => {
   const t = useTranslations()
-  const contactAssigneeOptions = useContactAssigneeMultiSelectOptions()
+  const { groups: contactAssigneeOptions } =
+    useContactAssigneeMultiSelectOptions()
 
   const ruleOptions = [
     {

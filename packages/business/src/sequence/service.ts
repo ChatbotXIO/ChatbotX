@@ -337,12 +337,22 @@ class SequenceService extends BaseService {
     eventType: SequenceStepEventType
     page: number
     perPage: number
+    /** Hides the phone/email-valued channel ids of the rows from a caller who may not see them. */
+    canViewEmailAndPhone: boolean
   }): Promise<{
     data: (StatsContactRow & { conversationId: string })[]
     total: number
     pageCount: number
   }> {
-    const { workspaceId, sequenceId, stepId, eventType, page, perPage } = input
+    const {
+      workspaceId,
+      sequenceId,
+      stepId,
+      eventType,
+      page,
+      perPage,
+      canViewEmailAndPhone,
+    } = input
 
     const { contactInboxIds, contactEventMap, total } =
       await sequenceAnalyticsService.getContacts({
@@ -371,6 +381,7 @@ class SequenceService extends BaseService {
           contactInboxId,
           contactEventMap.get(contactInboxId),
           contactMap.get(contactInboxId),
+          canViewEmailAndPhone,
         )
         if (!row) {
           return null

@@ -267,6 +267,7 @@ describe("POST /v1/contacts/{identifier}/meta-capi-events", () => {
     expect(findByContactWithInboxes).toHaveBeenCalledWith({
       contactId: "5",
       workspaceId: "ws-1",
+      includeReviews: true,
     })
     expect(resolveContactInboxForConversation).toHaveBeenCalledWith({
       conversation: { id: "900", contactId: "5" },

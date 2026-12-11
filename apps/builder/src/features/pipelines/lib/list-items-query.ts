@@ -3,7 +3,7 @@ import {
   defaultPipelineItemSortDirection,
 } from "@chatbotx.io/database/partials"
 import type {
-  PipelineItemFilter,
+  PipelineItemFilterInput,
   PipelineItemSort,
 } from "@chatbotx.io/database/repositories"
 import type { z } from "zod"
@@ -22,7 +22,7 @@ const rangeOf = (from?: Date, to?: Date) =>
 const closedAsOf = (
   won: ReturnType<typeof rangeOf>,
   lost: ReturnType<typeof rangeOf>,
-): PipelineItemFilter["closedAs"] =>
+): PipelineItemFilterInput["closedAs"] =>
   won || lost
     ? { ...(won ? { won } : {}), ...(lost ? { lost } : {}) }
     : undefined
@@ -32,7 +32,7 @@ const AUTOMATION_ACTOR = "automation"
 /** The activity condition of the public query; undefined when none of its parts is set. */
 const activityMatchOf = (
   input: ItemFilterRequest,
-): PipelineItemFilter["activityMatch"] => {
+): PipelineItemFilterInput["activityMatch"] => {
   const kinds = activityKindsOf(input.activityGroups)
   const actors = input.activityActor ?? []
   const actorUserIds = actors.filter((actor) => actor !== AUTOMATION_ACTOR)
@@ -52,7 +52,7 @@ const activityMatchOf = (
 /** `fieldConditions` plus the single `fieldId`/`fieldOperator` condition, if any. */
 const fieldConditionsOf = (
   input: ItemFilterRequest,
-): PipelineItemFilter["fieldConditions"] => {
+): PipelineItemFilterInput["fieldConditions"] => {
   const single =
     input.fieldId !== undefined && input.fieldOperator !== undefined
       ? {
@@ -69,7 +69,9 @@ const fieldConditionsOf = (
 }
 
 /** One place that turns the public filter query into the repository filter. */
-export function toItemFilter(input: ItemFilterRequest): PipelineItemFilter {
+export function toItemFilter(
+  input: ItemFilterRequest,
+): PipelineItemFilterInput {
   const hasValueRange =
     input.valueMin !== undefined || input.valueMax !== undefined
   return {
@@ -107,7 +109,7 @@ export function toItemFilter(input: ItemFilterRequest): PipelineItemFilter {
 
 /** The public list query as the repository filter, sort and page. */
 export function toItemListQuery(input: ListItemsRequest): {
-  filter: PipelineItemFilter
+  filter: PipelineItemFilterInput
   sort: PipelineItemSort
   limit: number
   cursor?: string

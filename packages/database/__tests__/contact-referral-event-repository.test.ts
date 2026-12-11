@@ -175,7 +175,11 @@ describe("contactReferralEventRepository.insertIgnoreDuplicate", () => {
 describe("contactReferralEventRepository.listRecentAds", () => {
   /** Two selects: the bounded scan of the newest touches, then the grouping over it. */
   const createRecentAdsTx = (
-    rows: { adId: string | null; title: string | null }[],
+    rows: {
+      adId: string | null
+      title: string | null
+      provider?: "meta" | "google" | null
+    }[],
   ) => {
     const scanLimit = vi.fn().mockReturnValue({
       as: vi.fn().mockReturnValue({
@@ -236,10 +240,10 @@ describe("contactReferralEventRepository.listRecentAds", () => {
     expect(params).toContain("9223372036854775807")
   })
 
-  test("returns each ad with its headline, bounded by the limit", async () => {
+  test("returns each ad with its headline and ad platform, bounded by the limit", async () => {
     const { tx, limit } = createRecentAdsTx([
-      { adId: "120", title: "Summer sale" },
-      { adId: "121", title: null },
+      { adId: "120", title: "Summer sale", provider: "meta" },
+      { adId: "121", title: null, provider: null },
     ])
 
     await expect(
@@ -248,10 +252,36 @@ describe("contactReferralEventRepository.listRecentAds", () => {
         tx,
       ),
     ).resolves.toEqual([
-      { adId: "120", title: "Summer sale" },
-      { adId: "121", title: null },
+      { adId: "120", title: "Summer sale", provider: "meta" },
+      { adId: "121", title: null, provider: null },
     ])
     expect(limit).toHaveBeenCalledWith(50)
+  })
+
+  test("keeps only the given ad platform's touches before the scan limit", async () => {
+    const { tx, scanWhere } = createRecentAdsTx([])
+
+    await contactReferralEventRepository.listRecentAds(
+      { workspaceId: "ws-1", limit: 50, provider: "google" },
+      tx,
+    )
+
+    const { sql, params } = render(scanWhere.mock.calls[0]?.[0] as SQL)
+    expect(sql).toContain('"provider" = $')
+    expect(params).toContain("google")
+  })
+
+  test("scans every ad platform when none is given", async () => {
+    const { tx, scanWhere } = createRecentAdsTx([])
+
+    await contactReferralEventRepository.listRecentAds(
+      { workspaceId: "ws-1", limit: 50 },
+      tx,
+    )
+
+    expect(render(scanWhere.mock.calls[0]?.[0] as SQL).sql).not.toContain(
+      '"provider"',
+    )
   })
 
   test("escapes LIKE wildcards in the search so it cannot match everything", async () => {
@@ -283,7 +313,7 @@ describe("contactReferralEventRepository.listRecentAds", () => {
   test("drops a null ad id the database should never return", async () => {
     const { tx } = createRecentAdsTx([
       { adId: null, title: null },
-      { adId: "120", title: null },
+      { adId: "120", title: null, provider: "meta" },
     ])
 
     await expect(
@@ -291,7 +321,7 @@ describe("contactReferralEventRepository.listRecentAds", () => {
         { workspaceId: "ws-1", limit: 50 },
         tx,
       ),
-    ).resolves.toEqual([{ adId: "120", title: null }])
+    ).resolves.toEqual([{ adId: "120", title: null, provider: "meta" }])
   })
 })
 

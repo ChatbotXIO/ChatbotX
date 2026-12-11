@@ -48,6 +48,7 @@ export async function resolveContactDestination(
   const conversation = await conversationService.findByContactWithInboxes({
     contactId,
     workspaceId,
+    includeReviews: true,
   })
   if (!conversation) {
     throw new NotFoundWithReason(

@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f10207ab-d0c9-4bd1-923c-ddfc3d2a6941",
+  "prevIds": [
+    "417428bc-ca6a-4b6e-b6cd-c40c849bdade"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Contact",
+        "phoneNumberClearedAt"
+      ],
+      "writes": [
+        "s|col|public.Contact.phoneNumberClearedAt",
+        "n|col|public.Contact.phoneNumberClearedAt",
+        "e|col|public.Contact.phoneNumberClearedAt"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "phoneNumberClearedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

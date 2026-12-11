@@ -259,12 +259,12 @@ export const instagramLoginCase: PostChannelCase = {
     shares: false,
     views: false,
   },
-  deliver: async (world, comment) => {
+  deliver: async (world, comment, options) => {
     const { queue, queued } = captureQueue()
     const body = JSON.stringify({
       entry: [
         {
-          field: "comments",
+          field: options?.field ?? "comments",
           id: world.accountId,
           time: COMMENTED_AT,
           value: {

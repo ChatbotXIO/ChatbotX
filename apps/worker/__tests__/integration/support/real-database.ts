@@ -28,3 +28,15 @@ export const assertThrowawayDatabase = async (): Promise<void> => {
     )
   }
 }
+
+/** The database clock (`clock_timestamp()`), which `NOW()`-based predicates and SQL-stamped columns follow. */
+export const databaseNow = async (): Promise<Date> => {
+  const { rows } = await db.execute<{ now: Date }>(
+    sql`select clock_timestamp() as now`,
+  )
+  const value = rows[0]?.now
+  if (!value) {
+    throw new Error("no database clock")
+  }
+  return new Date(value)
+}

@@ -58,7 +58,13 @@ const {
   }
 })
 
+const mockTryMarkPrivateReply = vi.hoisted(() => vi.fn())
+const mockClearPrivateReplyAttempt = vi.hoisted(() => vi.fn())
+const mockRecordPrivateReplySource = vi.hoisted(() => vi.fn())
+const mockFindWithAttachments = vi.hoisted(() => vi.fn())
+const mockFindReviewForConversation = vi.hoisted(() => vi.fn())
 const mockSettleEvent = vi.fn().mockResolvedValue(undefined)
+const mockSettleModeration = vi.fn().mockResolvedValue(undefined)
 const mockRecordParticipantReply = vi.fn().mockResolvedValue(undefined)
 const mockFindContactInboxById = vi.hoisted(() => vi.fn())
 const mockHardDelete = vi.hoisted(() =>
@@ -66,7 +72,10 @@ const mockHardDelete = vi.hoisted(() =>
 )
 
 vi.mock("@chatbotx.io/analytics", () => ({
-  commentAutomationAnalyticsService: { settleEvent: mockSettleEvent },
+  commentAutomationAnalyticsService: {
+    settleEvent: mockSettleEvent,
+    settleModeration: mockSettleModeration,
+  },
 }))
 
 const mockReconcileAccountSendBlocked = vi.hoisted(() => vi.fn())
@@ -88,7 +97,10 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   messageUsageService: { hasRoom: mockHasRoom },
   channelPostShareService: { resolveForSend: mockResolveChannelPost },
-  contactActivityService: { recordDelivered: mockRecordDelivered },
+  contactActivityService: {
+    recordDelivered: mockRecordDelivered,
+    recordPrivateReplySource: mockRecordPrivateReplySource,
+  },
   contactInboxService: {
     findByIdForWorkspace: mockFindContactInboxById,
     recordOutboundMessageSent: mockRecordOutboundMessageSent,
@@ -100,11 +112,16 @@ vi.mock("@chatbotx.io/business", () => ({
     findBy: mockFindConversation,
     findEmailReplyParent: mockFindEmailReplyParent,
     markReadByOutbound: mockMarkReadByOutbound,
+    tryMarkPrivateReply: mockTryMarkPrivateReply,
+    clearPrivateReplyAttempt: mockClearPrivateReplyAttempt,
   },
   publishWorkspaceRealtimeEvent: mockQueueWorkspaceRealtimeEvent,
   queueWorkspaceRealtimeEvent: mockQueueWorkspaceRealtimeEvent,
+  reviewService: {
+    findForConversationSource: mockFindReviewForConversation,
+  },
   messageService: {
-    findWithAttachments: vi.fn().mockResolvedValue(null),
+    findWithAttachments: mockFindWithAttachments,
     hardDelete: mockHardDelete,
     patchAttributes: mockPatchAttributes,
     updateAttributes: vi.fn().mockResolvedValue(undefined),
@@ -193,7 +210,10 @@ vi.mock("@chatbotx.io/worker-config", () => ({
 
 const {
   changeMessageStateOnChannel,
+  deleteMessageFromChannel,
+  editMessageFromChannel,
   sendFlowStepToChannel,
+  sendTypingToChannel,
   sendMessageToChannel,
   settleFailedOutgoingMessage,
   settleFailedTemplateMessage,
@@ -247,6 +267,10 @@ describe("chat send-message handlers", () => {
     })
     mockFindConversation.mockResolvedValue(conversation)
     mockRecordDelivered.mockResolvedValue(true)
+    mockFindWithAttachments.mockResolvedValue(null)
+    mockTryMarkPrivateReply.mockResolvedValue(true)
+    mockClearPrivateReplyAttempt.mockResolvedValue(undefined)
+    mockRecordPrivateReplySource.mockResolvedValue(undefined)
     for (const key of Object.keys(mockAllIntegrations)) {
       delete mockAllIntegrations[key]
     }
@@ -3008,6 +3032,486 @@ describe("chat send-message handlers", () => {
       await send({ contentAttributes: null })
 
       expect(mockResolveChannelPost).not.toHaveBeenCalled()
+    })
+  })
+  describe("private reply marker", () => {
+    const commentConversationId = "comment-conv-1"
+    const textMessage = (overrides: Record<string, unknown> = {}) =>
+      ({
+        id: "msg-1",
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+        contentType: "text",
+        messageType: "outgoing",
+        senderType: "bot",
+        text: "hello",
+        ...overrides,
+      }) as never
+    const privateReplyMessage = () =>
+      textMessage({
+        type: "comment",
+        parentId: "comment-msg-1",
+        parentCreatedAt: new Date("2026-07-01T00:00:00.000Z"),
+        contentAttributes: { isPrivateReply: true },
+        createdAt: new Date(),
+      })
+    const sendPrivateReply = () =>
+      sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: privateReplyMessage(),
+      })
+
+    beforeEach(() => {
+      mockFindWithAttachments.mockResolvedValue({
+        id: "comment-msg-1",
+        sourceId: "fb-comment-1",
+        conversationId: commentConversationId,
+      })
+    })
+
+    test("marks the comment conversation of the parent comment, not the DM row's, before the handler runs", async () => {
+      await sendPrivateReply()
+
+      expect(mockTryMarkPrivateReply).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        conversationId: commentConversationId,
+        attemptAt: expect.any(Date),
+      })
+      expect(mockTryMarkPrivateReply.mock.invocationCallOrder[0]).toBeLessThan(
+        mockRunChannelHandler.mock.invocationCallOrder[0],
+      )
+    })
+
+    test("records the private reply source from the parent comment's internal post id", async () => {
+      mockFindWithAttachments.mockResolvedValue({
+        id: "comment-msg-1",
+        sourceId: "fb-comment-1",
+        conversationId: commentConversationId,
+        contentAttributes: { postId: "provider-post-1", channelPostId: "77" },
+      })
+
+      await sendPrivateReply()
+
+      expect(mockRecordPrivateReplySource).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        contactId: contactInbox.contactId,
+        channelPostId: "77",
+        occurredAt: expect.any(Date),
+      })
+    })
+
+    test("a parent comment stored before the id existed passes none", async () => {
+      await sendPrivateReply()
+
+      expect(mockRecordPrivateReplySource).toHaveBeenCalledWith(
+        expect.objectContaining({ channelPostId: undefined }),
+      )
+    })
+
+    test("a public comment reply is never marked", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: textMessage({
+          type: "comment",
+          parentId: "comment-msg-1",
+          parentCreatedAt: new Date("2026-07-01T00:00:00.000Z"),
+          contentAttributes: {},
+          createdAt: new Date(),
+        }),
+      })
+
+      expect(mockTryMarkPrivateReply).not.toHaveBeenCalled()
+    })
+
+    describe("the first comment-anchored flow send", () => {
+      const step = { id: "s", stepType: "sendText", text: "hi" } as never
+      const sendFlow = (commentAnchor: Record<string, unknown>) =>
+        sendFlowStepToChannel({
+          conversation: conversation as never,
+          contactInbox: contactInbox as never,
+          flowId: "",
+          step,
+          commentAnchor: commentAnchor as never,
+          botSentAnalytics: { triggerHandler: "t", triggerType: "t" },
+        })
+      const anchor = {
+        commentId: "fb-comment-1",
+        replyChannel: "private",
+        sourceCommentConversationId: commentConversationId,
+      }
+
+      test("marks before the handler", async () => {
+        await sendFlow(anchor)
+
+        expect(mockTryMarkPrivateReply).toHaveBeenCalledWith({
+          workspaceId: "ws-1",
+          conversationId: commentConversationId,
+          attemptAt: expect.any(Date),
+        })
+        expect(
+          mockTryMarkPrivateReply.mock.invocationCallOrder[0],
+        ).toBeLessThan(mockRunChannelHandler.mock.invocationCallOrder[0])
+      })
+
+      test("records the private reply source from the anchor's internal post id", async () => {
+        await sendFlow({ ...anchor, channelPostId: "77" })
+
+        expect(mockRecordPrivateReplySource).toHaveBeenCalledWith({
+          workspaceId: "ws-1",
+          contactId: contactInbox.contactId,
+          channelPostId: "77",
+          occurredAt: expect.any(Date),
+        })
+      })
+
+      test.each([
+        ["a spent anchor", { ...anchor, spent: true }],
+        ["a public anchor", { ...anchor, replyChannel: "public" }],
+        [
+          "a job queued before the field existed",
+          { commentId: "fb-comment-1", replyChannel: "private" },
+        ],
+      ])("never marks for %s", async (_name, commentAnchor) => {
+        await sendFlow(commentAnchor)
+        expect(mockTryMarkPrivateReply).not.toHaveBeenCalled()
+        expect(mockRecordPrivateReplySource).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe("review conversations", () => {
+    const reviewConversation = {
+      ...conversation,
+      sourceId: "review:11640681410281472",
+    }
+    const createdAt = new Date("2026-12-01T10:00:00.000Z")
+    const reply = (overrides: Record<string, unknown> = {}) => ({
+      id: "msg-1",
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      contentType: "text",
+      messageType: "outgoing",
+      senderType: "user",
+      type: "comment",
+      text: "thanks",
+      parentId: "comment-1",
+      parentCreatedAt: createdAt,
+      createdAt,
+      ...overrides,
+    })
+    const send = (
+      message: Record<string, unknown>,
+      sendFrom: "inbox" | "api" = "inbox",
+      inConversation: Record<string, unknown> = reviewConversation,
+    ) =>
+      sendMessageToChannel(
+        {
+          conversation: inConversation as never,
+          contactInbox: contactInbox as never,
+          message: message as never,
+          sendFrom,
+        },
+        0,
+        false,
+      )
+
+    test("a reply to a comment of the thread goes out through sendComment", async () => {
+      mockFindWithAttachments.mockResolvedValue({
+        id: "comment-1",
+        conversationId: "conv-1",
+        sourceId: "fb-comment-1",
+      })
+
+      await send(reply())
+
+      expect(mockRunChannelHandler).toHaveBeenCalledWith(
+        "comment",
+        "sendComment",
+        expect.objectContaining({
+          data: expect.objectContaining({
+            message: expect.objectContaining({
+              contentAttributes: expect.objectContaining({
+                replyToCommentId: "fb-comment-1",
+              }),
+            }),
+          }),
+        }),
+      )
+    })
+
+    describe("reviewReply telemetry", () => {
+      const reviewKey = "fb-review-key"
+      const replyLogs = () =>
+        vi
+          .mocked(logger.info)
+          .mock.calls.filter(
+            ([fields]) =>
+              (fields as { event?: string } | undefined)?.event ===
+              "reviewReply",
+          )
+          .map(([fields]) => fields)
+
+      beforeEach(() => {
+        vi.mocked(logger.info).mockClear()
+        mockFindReviewForConversation.mockResolvedValue({
+          providerReviewKey: reviewKey,
+        })
+      })
+
+      test("a sent reply to the review message logs outcome sent, without a provider code", async () => {
+        mockFindWithAttachments.mockResolvedValue({
+          id: "comment-1",
+          conversationId: "conv-1",
+          sourceId: reviewKey,
+        })
+
+        await send(reply())
+
+        expect(replyLogs()).toEqual([
+          {
+            event: "reviewReply",
+            conversationId: "conv-1",
+            messageId: "msg-1",
+            outcome: "sent",
+          },
+        ])
+      })
+
+      test("a provider refusal of the reply to the review message logs outcome failed with code, subcode and type", async () => {
+        mockFindWithAttachments.mockResolvedValue({
+          id: "comment-1",
+          conversationId: "conv-1",
+          sourceId: reviewKey,
+        })
+        const { parseSdkError } = await import("@chatbotx.io/sdk")
+        vi.mocked(parseSdkError).mockResolvedValueOnce({
+          message: "Invalid parameter",
+          code: 100,
+          subcode: 33,
+          statusCode: 400,
+          type: "GraphMethodException",
+        })
+        mockRunChannelHandler.mockRejectedValueOnce(
+          new Error("Invalid parameter"),
+        )
+
+        await expect(send(reply())).rejects.toThrow("Invalid parameter")
+
+        expect(replyLogs()).toEqual([
+          {
+            event: "reviewReply",
+            conversationId: "conv-1",
+            messageId: "msg-1",
+            outcome: "failed",
+            code: 100,
+            subcode: 33,
+            type: "GraphMethodException",
+          },
+        ])
+      })
+
+      test("a reply to a comment under the review, and a reply the guard refuses, log nothing", async () => {
+        mockFindWithAttachments.mockResolvedValue({
+          id: "comment-1",
+          conversationId: "conv-1",
+          sourceId: "fb-comment-1",
+        })
+        await send(reply())
+        await send(reply({ parentId: null }))
+
+        expect(replyLogs()).toEqual([])
+      })
+    })
+
+    test.each([
+      ["a message that is not a comment", { type: "message" }],
+      ["a comment with no reply target", { parentId: null }],
+      ["a private reply", { contentAttributes: { isPrivateReply: true } }],
+      [
+        "a caller-supplied replyToCommentId",
+        { contentAttributes: { replyToCommentId: "other" } },
+      ],
+    ])("%s is refused as a permanent failure, an Inbox send kept with its error and nothing sent", async (_name, overrides) => {
+      await send(reply(overrides))
+
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockUpdateSendError).toHaveBeenCalledWith(
+        "msg-1",
+        expect.any(String),
+        "ws-1",
+        createdAt,
+      )
+      expect(mockEmit).toHaveBeenCalledWith(
+        "message:failed",
+        expect.objectContaining({ willRetry: false }),
+      )
+    })
+
+    test("a refusal is logged once by the guard at warn, never at error", async () => {
+      vi.mocked(logger.error).mockClear()
+      vi.mocked(logger.warn).mockClear()
+
+      await send(reply({ parentId: null }))
+
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: "noReplyTarget" }),
+        "reviewChatJobRefused",
+      )
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    test("an API send is refused the same way, its row removed and the failure terminal", async () => {
+      await send(reply({ parentId: null }), "api")
+
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockUpdateSendError).not.toHaveBeenCalled()
+      expect(mockHardDelete).toHaveBeenCalled()
+      expect(mockEmit).toHaveBeenCalledWith(
+        "message:failed",
+        expect.objectContaining({ willRetry: false }),
+      )
+    })
+
+    test("a private reply whose parent comment is in a review thread is refused from any conversation", async () => {
+      mockFindWithAttachments.mockResolvedValue({
+        id: "comment-1",
+        conversationId: "conv-review",
+        sourceId: "fb-comment-1",
+      })
+      mockFindConversation.mockResolvedValue({
+        id: "conv-review",
+        workspaceId: "ws-1",
+        sourceId: "review:11640681410281472",
+      })
+
+      await send(
+        reply({ contentAttributes: { isPrivateReply: true } }),
+        "inbox",
+        conversation,
+      )
+
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+    })
+
+    test("typing is a no-op", async () => {
+      await sendTypingToChannel({
+        conversation: reviewConversation as never,
+        contactInbox: contactInbox as never,
+        typing: true,
+        seconds: 3,
+      } as never)
+
+      expect(
+        mockResolveIntegrationContextFromContactInbox,
+      ).not.toHaveBeenCalled()
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+    })
+
+    describe("moderation of stored messages", () => {
+      const job = {
+        conversation: reviewConversation as never,
+        contactInbox: contactInbox as never,
+        message: { id: "msg-1", createdAt },
+      }
+      const REVIEW_KEY = "fb-review-key"
+      const stored = (
+        messageType: "incoming" | "outgoing",
+        sourceId = "fb-comment-1",
+      ) => ({
+        id: "msg-1",
+        workspaceId: "ws-1",
+        type: "comment",
+        messageType,
+        sourceId,
+        createdAt,
+        attributes: {},
+        contentAttributes: {},
+      })
+
+      beforeEach(() => {
+        mockRunChannelHandler.mockClear()
+        mockRunChannelHandler.mockResolvedValue(undefined)
+        mockFindReviewForConversation.mockResolvedValue({
+          providerReviewKey: REVIEW_KEY,
+        })
+      })
+
+      test("like / hide is sent for a comment under the review, never for our own reply or the review message", async () => {
+        mockFindWithAttachments.mockResolvedValue(stored("outgoing"))
+        await changeMessageStateOnChannel({ ...job, hidden: true } as never)
+        mockFindWithAttachments.mockResolvedValue(
+          stored("incoming", REVIEW_KEY),
+        )
+        await changeMessageStateOnChannel({ ...job, hidden: true } as never)
+        expect(mockRunChannelHandler).not.toHaveBeenCalled()
+
+        mockFindWithAttachments.mockResolvedValue(stored("incoming"))
+        await changeMessageStateOnChannel({ ...job, hidden: true } as never)
+        expect(mockRunChannelHandler).toHaveBeenCalledOnce()
+      })
+
+      test.each([
+        [
+          "changeChannelMessageState",
+          changeMessageStateOnChannel,
+          "outgoing",
+          "fb-reply-1",
+        ],
+        [
+          "deleteChannelMessage",
+          deleteMessageFromChannel,
+          "incoming",
+          REVIEW_KEY,
+        ],
+      ] as const)("a refused %s moderation job is settled as failed, nothing sent", async (_name, run, messageType, sourceId) => {
+        mockSettleModeration.mockClear()
+        mockFindWithAttachments.mockResolvedValue(stored(messageType, sourceId))
+
+        await run({
+          ...job,
+          hidden: true,
+          newText: "x",
+          moderation: { automationId: "auto-1", commentId: "comment-1" },
+        } as never)
+
+        expect(mockRunChannelHandler).not.toHaveBeenCalled()
+        expect(mockSettleModeration).toHaveBeenCalledWith(
+          expect.objectContaining({
+            workspaceId: "ws-1",
+            automationId: "auto-1",
+            commentId: "comment-1",
+            status: "failed",
+          }),
+        )
+      })
+
+      test("delete is refused for the review message only; a comment and our own reply go through", async () => {
+        mockFindWithAttachments.mockResolvedValue(
+          stored("incoming", REVIEW_KEY),
+        )
+        await deleteMessageFromChannel({ ...job } as never)
+        expect(mockRunChannelHandler).not.toHaveBeenCalled()
+
+        mockFindWithAttachments.mockResolvedValue(stored("incoming"))
+        await deleteMessageFromChannel({ ...job } as never)
+        mockFindWithAttachments.mockResolvedValue(stored("outgoing"))
+        await deleteMessageFromChannel({ ...job } as never)
+        expect(mockRunChannelHandler).toHaveBeenCalledTimes(2)
+      })
+
+      test("edit of an incoming message is refused, of our own reply it goes through", async () => {
+        mockFindWithAttachments.mockResolvedValue(stored("incoming"))
+        await editMessageFromChannel({ ...job, newText: "x" } as never)
+        expect(mockRunChannelHandler).not.toHaveBeenCalled()
+
+        mockFindWithAttachments.mockResolvedValue(stored("outgoing"))
+        await editMessageFromChannel({ ...job, newText: "x" } as never)
+        expect(mockRunChannelHandler).toHaveBeenCalledOnce()
+      })
     })
   })
 })

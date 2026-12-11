@@ -46,6 +46,7 @@ import {
   workspaceMembersQueryOptions,
 } from "../users/provider/user-hook"
 import { ChatStoreContext, useChatStore } from "./store/chat-store-provider"
+import { useInboxMembershipSync } from "./use-inbox-membership-sync"
 
 /** Cap for the bubble-to-top dedupe set below. */
 const SEEN_WHATSAPP_CALL_IDS_CAPACITY = 500
@@ -224,6 +225,10 @@ export function ChatRealtime() {
       composerTagRefresherRef.current = null
     }
   }, [queryClient, workspaceId])
+  // A filtered list follows these events: rows that stop matching leave, rows
+  // that move are re-sorted, rows that start to match are picked up.
+  const { notifyContactTags, notifyConversations } =
+    useInboxMembershipSync(workspaceId)
   const { data: members } = useWorkspaceMembers(workspaceId)
   const conversationIdParam = useConversationIdParam()
   const responseSlaEnabled = useResponseSlaEnabled()
@@ -384,6 +389,19 @@ export function ChatRealtime() {
       )
   }
 
+  // The open review thread's header reads `conversation.review`, which a review
+  // edit or removal changes without a conversation event: any message event of
+  // that thread refetches it through the store, which orders it with the
+  // selection's refresh. Best effort.
+  const refreshOpenReviewHeader = (
+    conversationId: string | undefined,
+  ): void => {
+    const store = chatStoreApi?.getState()
+    if (conversationId && store?.activeConversationId === conversationId) {
+      store.refreshLoadedReview(workspaceId, conversationId)
+    }
+  }
+
   const pendingCreatedMessagesRef = useRef<MessageResourceWithRelations[]>([])
   const isMessageFlushQueuedRef = useRef(false)
   const flushPendingCreatedMessages = (): void => {
@@ -395,6 +413,10 @@ export function ChatRealtime() {
     pendingCreatedMessagesRef.current = []
     isMessageFlushQueuedRef.current = false
     handleNewMessages(messages)
+    notifyConversations(
+      messages.map((message) => message.conversationId),
+      "message",
+    )
     // A customer message can open an SLA window whose deadline only the server
     // computes: a loaded row picks it up with the next (throttled) head fetch.
     // Skipped while the SLA is off so ordinary traffic costs nothing extra.
@@ -529,10 +551,15 @@ export function ChatRealtime() {
 
   const handlers: RealtimeHandlerMap = {
     messageCreated: (event) => {
-      queueCreatedMessage(event.data as MessageResourceWithRelations)
+      const created = event.data as MessageResourceWithRelations
+      queueCreatedMessage(created)
+      refreshOpenReviewHeader(created.conversationId)
     },
     messageDeleted: (event) => {
       flushPendingCreatedMessages()
+      for (const messageId of event.data.messageIds) {
+        refreshOpenReviewHeader(findLoadedMessage(messageId)?.conversationId)
+      }
       markMessagesDeleted(event.data.messageIds)
     },
     messageRemoved: (event) => {
@@ -575,6 +602,7 @@ export function ChatRealtime() {
         newAttachmentHeight: data.newAttachmentHeight,
         removedAttachment: data.removedAttachment ?? false,
       })
+      refreshOpenReviewHeader(findLoadedMessage(data.messageId)?.conversationId)
     },
     messageTranslationUpdated: (event) => {
       flushPendingCreatedMessages()
@@ -605,6 +633,7 @@ export function ChatRealtime() {
     },
     contactTagsChanged: (event) => {
       tagPreviewRefresherRef.current?.notify(event.data.contactIds)
+      notifyContactTags(event.data.contactIds)
       // The composer grid reads the open contact's tags from its own options
       // query (one page per request): one small applied-check for the loaded
       // tag ids, patched into the cache in place (never a refetch of every
@@ -644,6 +673,7 @@ export function ChatRealtime() {
         assignedUser: null,
         assignedInboxTeam: null,
       })
+      notifyConversations(data.conversationIds, "assignment")
       // A new assignee can move the response-SLA deadline, which only the
       // server computes.
       if (responseSlaEnabled) {
@@ -653,11 +683,20 @@ export function ChatRealtime() {
     contactInboxThreadControlUpdated: (event) => {
       const { conversationId, ...snapshot } = event.data
       patchContactInboxThreadControl(conversationId, snapshot)
+      // A handover or take-back moves the conversation in or out of a
+      // provider-AI list.
+      notifyConversations([conversationId], "routing")
     },
     conversationUpdated: (event) => {
       const { conversationIds, changes } = event.data
-      // This channel only advances read state. Cross-tab mark-unread (null) is
-      // intentionally unsupported, matching the existing behavior.
+      if (!("agentLastReadAt" in changes)) {
+        return
+      }
+      // Read state decides the Unread and read-but-unreplied filters, and a
+      // mark-unread (null) changes it too.
+      notifyConversations(conversationIds, "message")
+      // The read-state patch only advances read state. Cross-tab mark-unread
+      // (null) is intentionally unsupported, matching the existing behavior.
       if (!changes.agentLastReadAt) {
         return
       }

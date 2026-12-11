@@ -13,6 +13,7 @@ import {
 } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
 import { withPublicPaging } from "@/lib/public-api/list"
+import { contactIdFor } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { createPublicCouponImportUpload } from "../lib/create-public-import-upload"
 import {
@@ -367,10 +368,7 @@ export const couponsPublicRouter = {
     .output(listContactCouponsPublicResponse)
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
-      const contactId = await contactService.resolveIdByIdentifier({
-        identifier: input.identifier,
-        workspaceId: context.workspace.id,
-      })
+      const contactId = await contactIdFor(context, input.identifier)
       const data = await couponService.listIssuedCouponsForContact({
         workspaceId: context.workspace.id,
         contactId,

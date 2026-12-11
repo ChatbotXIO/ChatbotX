@@ -502,3 +502,42 @@ describe("translation of a changed message", () => {
     expect(eventTypes()).toEqual(["messageUpdated"])
   })
 })
+
+describe("applyIncomingTextUpdate admission", () => {
+  const props = {
+    integrationType: "messenger",
+    integrationIdentifier: "page-1",
+    sourceId: "comment-1",
+    newText: "edited",
+    action: "updateIncomingComment",
+  }
+
+  test("a refusal ends the update before anything is written", async () => {
+    const onMissing = vi.fn()
+    const admit = vi.fn().mockReturnValue(false)
+
+    await applyIncomingTextUpdate({ ...props, admit, onMissing })
+
+    expect(admit).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: "ws-1" }),
+    )
+    expect(mocks.updateTextBySourceId).not.toHaveBeenCalled()
+    expect(onMissing).not.toHaveBeenCalled()
+  })
+
+  test("an admission applies the update; no admit callback changes nothing", async () => {
+    mocks.updateTextBySourceId.mockResolvedValue({
+      id: "msg-1",
+      conversationId: "conv-1",
+    })
+
+    await applyIncomingTextUpdate({
+      ...props,
+      admit: () => true,
+      onMissing: vi.fn(),
+    })
+    await applyIncomingTextUpdate({ ...props, onMissing: vi.fn() })
+
+    expect(mocks.updateTextBySourceId).toHaveBeenCalledTimes(2)
+  })
+})

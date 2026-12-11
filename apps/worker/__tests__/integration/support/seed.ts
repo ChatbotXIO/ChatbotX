@@ -13,6 +13,7 @@ import {
   integrationMessengerModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationWebchatModel,
   integrationWhatsappModel,
   messageModel,
   questionnaireModel,
@@ -456,4 +457,30 @@ export const seedMessage = async (input: {
     })
   }
   return id
+}
+
+/** A webchat channel: the inbox and its integration row, as connecting the widget creates them. */
+export const seedWebchatChannel = async (
+  workspaceId: string,
+): Promise<{ inboxId: string }> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: "Site chat",
+    channel: "webchat",
+    sourceId: `web-${inboxId}`,
+    workspaceId,
+  })
+  await db.insert(integrationWebchatModel).values({
+    id: createId(),
+    auth: {},
+    authorizedDomains: [],
+    conversationStarters: [],
+    persistentMenus: [],
+    brandColor: "#111111",
+    inboxId,
+    name: "Site chat",
+    workspaceId,
+  })
+  return { inboxId }
 }

@@ -780,6 +780,9 @@ export const ContactFilterConditionDialog = ({
   const isTrackedField = CONTACT_ACTIVITY_TRACKED_FIELDS.some(
     (field) => field === watchField,
   )
+  const trackingStartedAt = isTrackedField
+    ? getContactActivityTrackingStartedAt(watchField)
+    : undefined
   const watchOperator = useWatch({ control, name: "operator" })
   const watchValue = useWatch({ control, name: "value" })
 
@@ -1040,13 +1043,12 @@ export const ContactFilterConditionDialog = ({
               </p>
             ) : null}
 
-            {isTrackedField ? (
+            {isTrackedField && trackingStartedAt ? (
               <p className="text-muted-foreground text-xs">
                 {t("condition.trackingSince", {
-                  date: format.dateTime(
-                    new Date(getContactActivityTrackingStartedAt(watchField)),
-                    { dateStyle: "medium" },
-                  ),
+                  date: format.dateTime(new Date(trackingStartedAt), {
+                    dateStyle: "medium",
+                  }),
                 })}
               </p>
             ) : null}

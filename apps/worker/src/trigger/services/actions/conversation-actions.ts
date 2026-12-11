@@ -74,6 +74,7 @@ export const unassignConversation = mutatesConversation(({ conversation }) =>
 export const disableBot = mutatesConversation(({ context, conversation }) =>
   conversationService.disableBotState({
     workspaceId: context.workspaceId,
+    botPauseReason: "trigger",
     conversations: [conversation],
     triggerContext: triggerContext("disableBot"),
   }),
@@ -91,6 +92,7 @@ export const transferConversationToHuman = mutatesConversation(
   async ({ context, conversation }) => {
     await conversationService.disableBotState({
       workspaceId: context.workspaceId,
+      botPauseReason: "trigger",
       conversations: [conversation],
       triggerContext: triggerContext("transferConversationToHuman"),
     })

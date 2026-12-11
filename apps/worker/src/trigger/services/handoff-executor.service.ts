@@ -1,9 +1,22 @@
 import { conversationService } from "@chatbotx.io/business"
 import { smartDelayService } from "@chatbotx.io/business/smart-delay"
+import type { ConversationBotPauseReason } from "@chatbotx.io/database/partials"
 import { emit } from "@chatbotx.io/event-bus"
 import { emitConversationTransferredToHuman } from "@chatbotx.io/events"
 import baseLogger from "@chatbotx.io/logger"
 import { normalizeError } from "universal-error-normalizer"
+
+/** Why the bot was paused, per handoff source (the one source-to-reason table). */
+const HANDOFF_BOT_PAUSE_REASON = {
+  ai_system_tool: "aiHandoff",
+  automated_response: "aiHandoff",
+  global_router: "aiHandoff",
+  manual: "manual",
+  thread_control_handback: "threadControl",
+} as const satisfies Record<
+  HandoffRequest["source"],
+  ConversationBotPauseReason
+>
 
 export interface HandoffRequest {
   channel?: string
@@ -48,6 +61,7 @@ export class HandoffExecutorService {
       const handedOff = await conversationService.handOffIfBotEnabled({
         workspaceId,
         conversationId,
+        botPauseReason: HANDOFF_BOT_PAUSE_REASON[source],
         reopenUnansweredHumanReplyWindow:
           request.reopenUnansweredHumanReplyWindow,
       })

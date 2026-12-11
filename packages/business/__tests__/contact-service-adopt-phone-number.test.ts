@@ -61,8 +61,7 @@ beforeEach(() => {
 
 describe("contactService.adoptPhoneNumberIfSafe", () => {
   test.each([
-    { storedPhone: null, adoptedPhone: "84900000002" },
-    { storedPhone: "", adoptedPhone: "84900000002" },
+    { storedPhone: null, adoptedPhone: "+84900000002" },
     { storedPhone: "+84900000001", adoptedPhone: "+84900000002" },
     { storedPhone: "84900000001", adoptedPhone: "84900000002" },
   ])("atomically adopts the phone when the stored value is $storedPhone", async ({
@@ -110,13 +109,48 @@ describe("contactService.adoptPhoneNumberIfSafe", () => {
       workspaceId: "workspace-1",
       ids: ["contact-1"],
     })
-    expect(mockEmitContactInfoUpdated).toHaveBeenCalledWith(
-      "workspace-1",
-      "contact-1",
-      "phone",
-      storedPhone || null,
-      adoptedPhone,
-    )
+    // Filling an empty phone emits nothing (a `contactInfoUpdated` fires fake
+    // Meta Lead triggers); only a change from one phone to another does.
+    if (storedPhone) {
+      expect(mockEmitContactInfoUpdated).toHaveBeenCalledWith(
+        "workspace-1",
+        "contact-1",
+        "phone",
+        storedPhone,
+        adoptedPhone,
+      )
+    } else {
+      expect(mockEmitContactInfoUpdated).not.toHaveBeenCalled()
+    }
+  })
+
+  test.each([
+    "123",
+    "US.13490000001",
+    "customer84900000002",
+    "84-900-000-002",
+  ])("an empty phone is never filled with a new identity that is not a phone (%s)", async (newPhone) => {
+    vi.spyOn(contactService, "findByIdOrFail").mockResolvedValue({
+      id: "contact-1",
+      workspaceId: "workspace-1",
+      phoneNumber: null,
+      phoneNumberClearedAt: null,
+      email: null,
+    } as never)
+
+    await expect(
+      contactService.adoptPhoneNumberIfSafeInTransaction(
+        {
+          workspaceId: "workspace-1",
+          id: "contact-1",
+          previousPhone: "84900000001",
+          newPhone,
+        },
+        {} as never,
+      ),
+    ).resolves.toEqual({ suppressed: true })
+
+    expect(mockDbUpdate).not.toHaveBeenCalled()
   })
 
   test("skips a stored phone whose digits differ from the previous phone", async () => {
@@ -158,18 +192,13 @@ describe("contactService.adoptPhoneNumberIfSafe", () => {
     expect(mockDbUpdate).not.toHaveBeenCalled()
   })
 
-  test("uses an exact empty-string guard when no previous phone is known", async () => {
-    const existing = {
+  test("never adopts into an empty-string phone (an older member clear), writes nothing", async () => {
+    vi.spyOn(contactService, "findByIdOrFail").mockResolvedValue({
       id: "contact-1",
       workspaceId: "workspace-1",
       phoneNumber: "",
       email: null,
-    }
-    const dbUpdateClient = buildUpdateClient([])
-    mockDbUpdate.mockImplementation(dbUpdateClient.update)
-    vi.spyOn(contactService, "findByIdOrFail").mockResolvedValue(
-      existing as never,
-    )
+    } as never)
     const invalidateSpy = vi
       .spyOn(contactService, "invalidate")
       .mockResolvedValue(undefined)
@@ -182,7 +211,7 @@ describe("contactService.adoptPhoneNumberIfSafe", () => {
       }),
     ).resolves.toBeUndefined()
 
-    expect(eqMock).toHaveBeenCalledWith(expect.anything(), "")
+    expect(mockDbUpdate).not.toHaveBeenCalled()
     expect(invalidateSpy).not.toHaveBeenCalled()
     expect(mockEmitContactInfoUpdated).not.toHaveBeenCalled()
   })

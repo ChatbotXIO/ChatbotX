@@ -1,4 +1,5 @@
 import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
+import { CONTACT_INFO_IDENTITY_CHANNELS } from "@chatbotx.io/utils/contact-identifier"
 import { z } from "zod"
 import { notFoundException } from "../errors"
 
@@ -76,12 +77,69 @@ export async function verifyUnsubscribeToken(
   return payload
 }
 
+const CONTACT_INFO_IDENTITY_CHANNEL_SET: ReadonlySet<string> = new Set(
+  CONTACT_INFO_IDENTITY_CHANNELS,
+)
+
+/**
+ * Hides the channel identifier (`ContactInbox.sourceId`) of an identity that IS
+ * a phone number or an email address (WhatsApp, voice, smtp), for a caller who
+ * may not see email and phone. The column is never null, so the identifier
+ * becomes the empty string: every reader already treats a falsy id as "nothing
+ * to show". Other channels' ids (a Messenger PSID, a Telegram id) are not
+ * contact info and stay.
+ */
+export function maskContactInboxIdentifier<
+  TContactInbox extends { channel: string; sourceId: string },
+>(contactInbox: TContactInbox): TContactInbox {
+  return CONTACT_INFO_IDENTITY_CHANNEL_SET.has(contactInbox.channel)
+    ? { ...contactInbox, sourceId: "" }
+    : contactInbox
+}
+
+const isMaskableContactInbox = (
+  value: unknown,
+): value is { channel: string; sourceId: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as { channel?: unknown }).channel === "string" &&
+  typeof (value as { sourceId?: unknown }).sourceId === "string"
+
+/**
+ * `maskContactInboxIdentifier` for every `contactInboxes` entry of a row that
+ * has none of the email/phone columns to hide (an export row, where they are
+ * already stripped).
+ */
+export function maskContactInboxIdentifiers<
+  TRow extends {
+    contactInboxes?: readonly { channel: string; sourceId: string }[] | null
+  },
+>(row: TRow): TRow {
+  return {
+    ...row,
+    contactInboxes: row.contactInboxes?.map(maskContactInboxIdentifier),
+  }
+}
+
+/**
+ * Email and phone become null; the identifiers of any `contactInboxes` the
+ * contact carries (see `maskContactInboxIdentifier`) are hidden with them, so
+ * one call covers everything a contact object can reveal.
+ */
 export function maskContactEmailAndPhone<
   TContact extends { email: string | null; phoneNumber: string | null },
 >(contact: TContact): TContact {
+  const masked: TContact = { ...contact, email: null, phoneNumber: null }
+  const { contactInboxes } = contact as { contactInboxes?: unknown }
+  if (!Array.isArray(contactInboxes)) {
+    return masked
+  }
   return {
-    ...contact,
-    email: null,
-    phoneNumber: null,
+    ...masked,
+    contactInboxes: contactInboxes.map((contactInbox: unknown) =>
+      isMaskableContactInbox(contactInbox)
+        ? maskContactInboxIdentifier(contactInbox)
+        : contactInbox,
+    ),
   }
 }

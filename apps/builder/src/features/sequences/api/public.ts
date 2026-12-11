@@ -12,6 +12,7 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
+import { callerCanViewEmailAndPhone } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   createSequenceRequest,
@@ -278,6 +279,7 @@ export const sequencesPublicRouter = {
           eventType: input.eventType,
           page: input.page,
           perPage: input.perPage,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         })
       return { data, total, pageCount }
     }),

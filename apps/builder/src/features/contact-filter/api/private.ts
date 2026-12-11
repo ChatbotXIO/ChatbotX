@@ -2,7 +2,10 @@ import {
   listContactActivityValueOptions,
   resolveContactFilterValueLabels,
 } from "@chatbotx.io/business"
-import { contactActivityValueSources } from "@chatbotx.io/database/partials"
+import {
+  contactActivityValueSources,
+  MAX_ACTIVITY_SEARCH_LENGTH,
+} from "@chatbotx.io/database/partials"
 import { isContactActivityFiltersEnabled } from "@chatbotx.io/database/queries/contact-filter"
 import { z } from "zod"
 import {
@@ -17,8 +20,6 @@ import {
 import { pipelineScopeFromMember } from "@/features/pipelines/lib/access"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
-
-const MAX_ACTIVITY_SEARCH_LENGTH = 100
 
 export const privateContactFilterAPI = {
   listActivityValueOptionsAPI: authorizedAPI

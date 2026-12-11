@@ -36,7 +36,10 @@ export async function sendFlowDirect(
     (contactInbox) => contactInbox.channel !== "smtp",
   )
   const found = hasNonSmtpInbox
-    ? await conversationService.findBy({ where: { contactId, workspaceId } })
+    ? await conversationService.findAnyNonReviewByContact({
+        contactId,
+        workspaceId,
+      })
     : null
   if (hasNonSmtpInbox && !found) {
     throw new Error(`Conversation not found for contact ${contactId}`)

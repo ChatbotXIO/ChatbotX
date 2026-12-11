@@ -66,14 +66,17 @@ function PaneEmptyState({
 
 export function ConversationListPane({
   canViewEmailAndPhone,
+  hasStore,
   workspaceId,
 }: {
   canViewEmailAndPhone: boolean
+  hasStore: boolean
   workspaceId: string
 }) {
   return (
     <ConversationList
       canViewEmailAndPhone={canViewEmailAndPhone}
+      hasStore={hasStore}
       workspaceId={workspaceId}
     />
   )
@@ -172,10 +175,16 @@ export function MessageThreadPane({
 export function ContactDetailPane({
   activeConversation,
   canOpenBroadcasts = false,
+  canViewEmailAndPhone,
   isResolvingConversation,
   shouldShowEmptyState,
   workspaceId,
-}: PaneState & { canOpenBroadcasts?: boolean; workspaceId: string }) {
+}: PaneState & {
+  canOpenBroadcasts?: boolean
+  /** From the server's permission check; the panel hides the email and phone rows without it. */
+  canViewEmailAndPhone: boolean
+  workspaceId: string
+}) {
   const t = useTranslations()
 
   return (
@@ -187,6 +196,7 @@ export function ContactDetailPane({
         <ContactInboxPanel
           activeConversationId={activeConversation.id}
           canOpenBroadcasts={canOpenBroadcasts}
+          canViewEmailAndPhone={canViewEmailAndPhone}
           workspaceId={workspaceId}
         />
       )}

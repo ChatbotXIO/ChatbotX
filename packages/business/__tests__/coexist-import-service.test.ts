@@ -39,6 +39,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
   inArray: vi.fn((column: unknown, values: unknown[]) => ({
     __inArray: [column, values],
   })),
+  isNull: vi.fn((column: unknown) => ({ __isNull: column })),
   or: vi.fn((...args: unknown[]) => ({ __or: args })),
 }))
 

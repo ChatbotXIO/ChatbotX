@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { markContactTagsChanged } from "@chatbotx.io/database/repositories/contact-tags-changed"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // tagService.detachFromContact (packages/business/src/tag/service.ts) used to
@@ -16,20 +17,30 @@ const state = {
   findOrFailError: null as Error | null,
 }
 
-vi.mock("@chatbotx.io/database/client", () => ({
-  db: {
-    delete: vi.fn(() => mockDeleteBuilder),
-  },
-  findOrFail: vi.fn(() => {
-    if (state.findOrFailError) {
-      return Promise.reject(state.findOrFailError)
-    }
-    return Promise.resolve({})
-  }),
-  and: (...args: unknown[]) => ({ and: args }),
-  eq: (col: unknown, val: unknown) => ({ eq: [col, val] }),
-  inArray: (col: unknown, vals: unknown) => ({ inArray: [col, vals] }),
+vi.mock("@chatbotx.io/database/repositories/contact-tags-changed", () => ({
+  markContactTagsChanged: vi.fn().mockResolvedValue(undefined),
 }))
+
+vi.mock("@chatbotx.io/database/client", () => {
+  // `tx.transaction(fn)` runs `fn` on the same fake client.
+  const fakeDb = {
+    delete: vi.fn(() => mockDeleteBuilder),
+    transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
+      await callback(fakeDb),
+  }
+  return {
+    db: fakeDb,
+    findOrFail: vi.fn(() => {
+      if (state.findOrFailError) {
+        return Promise.reject(state.findOrFailError)
+      }
+      return Promise.resolve({})
+    }),
+    and: (...args: unknown[]) => ({ and: args }),
+    eq: (col: unknown, val: unknown) => ({ eq: [col, val] }),
+    inArray: (col: unknown, vals: unknown) => ({ inArray: [col, vals] }),
+  }
+})
 
 vi.mock("@chatbotx.io/database/schema", () => ({
   contactModel: {
@@ -178,5 +189,36 @@ describe("tagService.detachFromContact", () => {
     })
 
     expect(enqueueDetach).not.toHaveBeenCalled()
+  })
+})
+
+describe("tagService.detachAllFromContact", () => {
+  const listed = [{ id: "tag-1" }]
+
+  test("stamps the contact only when its links were really deleted", async () => {
+    vi.spyOn(tagService, "listByContactId").mockResolvedValue(listed as never)
+    mockDeleteBuilder.returning.mockResolvedValue([{ tagId: "tag-1" }])
+
+    await tagService.detachAllFromContact({
+      workspaceId: "ws-1",
+      contactId: "c-1",
+    })
+
+    expect(markContactTagsChanged).toHaveBeenCalledWith(
+      ["c-1"],
+      expect.anything(),
+    )
+  })
+
+  test("does not stamp when the links vanished before the delete", async () => {
+    vi.spyOn(tagService, "listByContactId").mockResolvedValue(listed as never)
+    mockDeleteBuilder.returning.mockResolvedValue([])
+
+    await tagService.detachAllFromContact({
+      workspaceId: "ws-1",
+      contactId: "c-1",
+    })
+
+    expect(markContactTagsChanged).not.toHaveBeenCalled()
   })
 })

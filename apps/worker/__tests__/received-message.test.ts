@@ -37,6 +37,7 @@ const {
   mockQuotaIncrement,
   mockContactUpdate,
   mockAdoptPhoneNumberIfSafe,
+  mockFillEmptyPhoneNumber,
   mockSetAvatarIfEmptyOrSentinel,
   mockUpdateTracking,
   mockInvalidateTracking,
@@ -55,6 +56,7 @@ const {
   mockResolveIntegrationContextFromContactInbox,
   mockUploaderPutObject,
   mockMarkReadByOutbound,
+  mockReopenOnContactMessage,
   mockRecordInboundDelivery,
   mockPromoteStandbyDelivery,
   mockDistributedLockRunExclusive,
@@ -134,6 +136,7 @@ const {
     mockUpdateContactFromMessage: vi.fn().mockResolvedValue({}),
     mockContactUnblockIfBlocked: vi.fn().mockResolvedValue(null),
     mockContactUpdate: vi.fn().mockResolvedValue({}),
+    mockFillEmptyPhoneNumber: vi.fn().mockResolvedValue(undefined),
     mockAdoptPhoneNumberIfSafe,
     mockSetAvatarIfEmptyOrSentinel: vi.fn().mockResolvedValue(undefined),
     mockConversationFindOrCreate: vi.fn(),
@@ -156,9 +159,12 @@ const {
     // packages/business/src/conversation/service.ts). Default resolves a
     // tracking invalidation handle so `contactInboxService.invalidateTracking`
     // is exercised the same way the real code path does.
-    mockRecordInboundActivity: vi
-      .fn()
-      .mockResolvedValue({ cacheTags: ["contacts:contact-1:contact-inboxes"] }),
+    mockRecordInboundActivity: vi.fn().mockResolvedValue({
+      trackingInvalidation: {
+        cacheTags: ["contacts:contact-1:contact-inboxes"],
+      },
+      archivedAt: null,
+    }),
     mockAppointmentCancelByToken: vi.fn().mockResolvedValue({
       cancellable: true,
     }),
@@ -186,6 +192,7 @@ const {
     }),
     mockUploaderPutObject: vi.fn().mockResolvedValue(undefined),
     mockMarkReadByOutbound: vi.fn().mockResolvedValue(true),
+    mockReopenOnContactMessage: vi.fn().mockResolvedValue(undefined),
     mockRecordInboundDelivery: vi.fn().mockResolvedValue(null),
     mockPromoteStandbyDelivery: vi.fn().mockResolvedValue(false),
     // Pass-through by default: `saveAndBroadcastMessage` wraps its critical
@@ -288,6 +295,17 @@ const CONTACT_PROFILE_NAME_CAPABILITIES: Record<
 }
 
 const mockReserveLiveCommentWindow = vi.hoisted(() => vi.fn())
+// Review anchoring: every existing comment is a post comment.
+const mockFindCommentAnchor = vi.hoisted(() =>
+  vi.fn(async (): Promise<unknown> => ({ kind: "post" })),
+)
+const mockReviewIsAdmitted = vi.hoisted(() => vi.fn(() => true))
+const mockReviewUpsertFromEvent = vi.hoisted(() => vi.fn())
+const mockReviewMarkDeleted = vi.hoisted(() => vi.fn())
+const mockChannelPostExists = vi.hoisted(() => vi.fn(async () => false))
+const mockFindDMByContact = vi.hoisted(() => vi.fn())
+const mockUpdateTextBySourceId = vi.hoisted(() => vi.fn(async () => null))
+const mockDeleteBySourceId = vi.hoisted(() => vi.fn())
 // The gated Google click lookup has its own suite (google-click-lookup.test.ts);
 // here it is a seam that returns what the lookup persisted.
 const mockPersistNewContactGoogleClick = vi.hoisted(() =>
@@ -329,6 +347,7 @@ vi.mock("@chatbotx.io/business", () => ({
     resolveInboundProducts: mockResolveInboundProducts,
   },
   messageService: {
+    updateTextBySourceId: mockUpdateTextBySourceId,
     withResolvedAttachmentUrls: mockWithResolvedAttachmentUrls,
     findWithAttachments: mockFindMessageWithAttachments,
     hasIncomingBefore: mockHasIncomingBefore,
@@ -384,7 +403,14 @@ vi.mock("@chatbotx.io/business", () => ({
     invalidateTracking: mockInvalidateTracking,
     syncScopedIdentity: mockSyncScopedIdentity,
   },
+  reviewService: {
+    findCommentAnchor: mockFindCommentAnchor,
+    isAdmitted: mockReviewIsAdmitted,
+    upsertFromEvent: mockReviewUpsertFromEvent,
+    markDeleted: mockReviewMarkDeleted,
+  },
   channelPostService: {
+    existsByExternalId: mockChannelPostExists,
     resolveForCommentWithSettings: mockResolveChannelPostForComment,
     recordPhoneComment: mockRecordPhoneComment,
     recordWebhookComment: mockRecordWebhookComment,
@@ -404,14 +430,17 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   contactService: {
     adoptPhoneNumberIfSafe: mockAdoptPhoneNumberIfSafe,
+    fillEmptyPhoneNumber: mockFillEmptyPhoneNumber,
     unblockIfBlocked: mockContactUnblockIfBlocked,
     update: mockContactUpdate,
     updateWithInfo: mockContactUpdate,
     setAvatarIfEmptyOrSentinel: mockSetAvatarIfEmptyOrSentinel,
   },
   conversationService: {
+    findDMByContact: mockFindDMByContact,
     findOrCreate: mockConversationFindOrCreate,
     markReadByOutbound: mockMarkReadByOutbound,
+    reopenOnContactMessage: mockReopenOnContactMessage,
     markReadBySkippedPost: mockMarkReadBySkippedPost,
     recordInboundActivity: mockRecordInboundActivity,
   },
@@ -768,8 +797,15 @@ vi.mock(
 // Import after mocks
 // ---------------------------------------------------------------------------
 
-const { metaReferralToContactSource, receiveComment, receiveMessage } =
-  await import("../src/integration/handlers/received-message")
+const {
+  deleteIncomingComment,
+  getMessageActivityTracking,
+  metaReferralToContactSource,
+  receiveComment,
+  receiveMessage,
+  receiveReview,
+  updateIncomingComment,
+} = await import("../src/integration/handlers/received-message")
 const { encodeButtonPayload } = await import("@chatbotx.io/flow-config")
 const { logger } = await import("../src/lib/logger")
 const { allIntegrations, integrationService } = await import(
@@ -1675,6 +1711,7 @@ describe("receiveMessage — message repository branch", () => {
       referralEventKey: fakeCreatedMessage.sourceId,
       at: fakeCreatedMessage.createdAt,
       contactRepliedAt: fakeCreatedMessage.createdAt,
+      origin: { conversation: expect.objectContaining({ id: "conv-1" }) },
     })
     expect(mockMarkReadByOutbound).not.toHaveBeenCalled()
   })
@@ -1774,6 +1811,15 @@ describe("receiveMessage — message repository branch", () => {
       const serialized = JSON.stringify(payload)
       expect(serialized).not.toContain("84901234567")
       expect(serialized).not.toContain("a@example.com")
+    })
+
+    test("a failed contact write still records the inbound activity and reports no capture", async () => {
+      mockUpdateContactFromMessage.mockRejectedValueOnce(new Error("db down"))
+
+      await receiveWithText("call me 0912345678")
+
+      expect(mockRecordInboundActivity).toHaveBeenCalledTimes(1)
+      expect(receivedEvents()[0]?.[1].contactInfoCapture).toBeUndefined()
     })
 
     test("carries a single kind when only one was extracted", async () => {
@@ -2044,6 +2090,194 @@ describe("receiveMessage — message repository branch", () => {
 
       expect(mockRecordInboundActivity).toHaveBeenCalledWith(
         expect.objectContaining({ isExternalHumanEcho: false }),
+      )
+    })
+  })
+
+  describe("reopening an archived conversation", () => {
+    const stage = (overrides: { messageType?: string; isNew?: boolean }) => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: {
+          ...baseIncomingMessage,
+          messageType: overrides.messageType ?? "incoming",
+          attachments: [],
+        },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+      })
+      mockCreateOrUpdate.mockResolvedValue({
+        message: {
+          ...fakeCreatedMessage,
+          messageType: overrides.messageType ?? "incoming",
+        },
+        isNew: overrides.isNew ?? true,
+      })
+    }
+
+    test("a new contact message goes through the one reopen rule with the conversation and the message time", async () => {
+      stage({})
+
+      await receiveMessage(baseProps)
+
+      expect(mockReopenOnContactMessage).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        conversation: { id: fakeConversation.id, archivedAt: null },
+        messageCreatedAt: fakeCreatedMessage.createdAt,
+        messageDatedByPlatform: false,
+        triggerContext: expect.objectContaining({
+          triggerHandler: "received-message",
+        }),
+      })
+    })
+
+    test("decides on the archivedAt the activity write observed, not the handler's early snapshot", async () => {
+      stage({})
+      // The snapshot the handler loaded is an OLD archive; the write saw a
+      // later one, made after the message row was built.
+      const snapshotArchivedAt = new Date(
+        fakeCreatedMessage.createdAt.getTime() - 60_000,
+      )
+      const observedArchivedAt = new Date(
+        fakeCreatedMessage.createdAt.getTime() + 500,
+      )
+      mockRecordInboundActivity.mockResolvedValueOnce({
+        trackingInvalidation: null,
+        archivedAt: observedArchivedAt,
+      })
+
+      await receiveMessage({
+        ...baseProps,
+        conversation: { ...fakeConversation, archivedAt: snapshotArchivedAt },
+      })
+
+      // Archived after the row was built (observedArchivedAt > createdAt): the
+      // DM is still handed to the reopen rule, which skips the date guard.
+      expect(mockReopenOnContactMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          conversation: {
+            id: fakeConversation.id,
+            archivedAt: observedArchivedAt,
+          },
+          messageCreatedAt: fakeCreatedMessage.createdAt,
+          messageDatedByPlatform: false,
+        }),
+      )
+    })
+
+    test("runs activity, then reopen, then realtime, then message:received", async () => {
+      stage({})
+      const order: string[] = []
+      mockRecordInboundActivity.mockImplementationOnce(() => {
+        order.push("activity")
+        return Promise.resolve({ trackingInvalidation: null, archivedAt: null })
+      })
+      mockReopenOnContactMessage.mockImplementationOnce(() => {
+        order.push("reopen")
+        return Promise.resolve()
+      })
+      mockBroadcast.mockImplementation(
+        (_workspaceId: string, event: { eventType?: string }) => {
+          if (event.eventType === "messageCreated") {
+            order.push("realtime")
+          }
+          return Promise.resolve()
+        },
+      )
+      mockEmit.mockImplementation((event: string) => {
+        if (event === "message:received") {
+          order.push("message:received")
+        }
+      })
+
+      await receiveMessage(baseProps)
+
+      expect(order).toEqual([
+        "activity",
+        "reopen",
+        "realtime",
+        "message:received",
+      ])
+    })
+
+    test("a replayed comment is dated by the platform: the reopen rule keeps its date guard", async () => {
+      await receiveComment({
+        integrationType: "instagram",
+        integrationIdentifier: "inbox-1",
+        replay: { automationId: "automation-9" },
+        commentData: {
+          commentId: "comment-reopen-replay",
+          fromId: "commenter-1",
+          fromName: "Commenter",
+          message: "hello",
+          postId: "post-1",
+          createdTime: 1_700_000_000,
+        },
+      })
+
+      expect(mockReopenOnContactMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ messageDatedByPlatform: true }),
+      )
+    })
+
+    test("a live comment is dated by this worker: no date guard", async () => {
+      await receiveComment({
+        integrationType: "instagram",
+        integrationIdentifier: "inbox-1",
+        commentData: {
+          commentId: "comment-reopen-live",
+          fromId: "commenter-1",
+          fromName: "Commenter",
+          message: "hello",
+          postId: "post-1",
+          createdTime: 0,
+        },
+      })
+
+      expect(mockReopenOnContactMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ messageDatedByPlatform: false }),
+      )
+    })
+
+    test("a redelivered message does not reopen", async () => {
+      stage({ isNew: false })
+
+      await receiveMessage(baseProps)
+
+      expect(mockReopenOnContactMessage).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["an outgoing echo", "outgoing"],
+      ["an activity row", "activity"],
+    ])("%s does not reopen", async (_name, messageType) => {
+      stage({ messageType })
+
+      await receiveMessage(baseProps)
+
+      expect(mockReopenOnContactMessage).not.toHaveBeenCalled()
+    })
+
+    test("a new comment goes through the same rule", async () => {
+      await receiveComment({
+        integrationType: "instagram",
+        integrationIdentifier: "inbox-1",
+        commentData: {
+          commentId: "comment-reopen-1",
+          fromId: "commenter-1",
+          fromName: "Commenter",
+          message: "hello",
+          postId: "post-1",
+          createdTime: 0,
+        },
+      })
+
+      expect(mockReopenOnContactMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          workspaceId: "ws-1",
+          messageCreatedAt: fakeCreatedMessage.createdAt,
+        }),
       )
     })
   })
@@ -4302,6 +4536,7 @@ describe("receiveMessage — new contact MAC gate", () => {
       referralEventKey: fakeCreatedMessage.sourceId,
       at: fakeCreatedMessage.createdAt,
       contactRepliedAt: fakeCreatedMessage.createdAt,
+      origin: { conversation: expect.objectContaining({ id: "conv-1" }) },
     })
   })
 
@@ -5967,6 +6202,7 @@ describe("contact source taxonomy", () => {
       referralEventKey: fakeCreatedMessage.sourceId,
       at: fakeCreatedMessage.createdAt,
       contactRepliedAt: fakeCreatedMessage.createdAt,
+      origin: { conversation: expect.objectContaining({ id: "conv-1" }) },
     })
     expect(mockResolveChannelPostForComment).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -5981,6 +6217,60 @@ describe("contact source taxonomy", () => {
         postId: "post-row-1",
         workspaceId: "ws-1",
       }),
+    )
+  })
+
+  test("stores the internal post id on the comment and hands it to the automation job", async () => {
+    await receiveComment({
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-1",
+        fromId: "commenter-1",
+        fromName: "Commenter",
+        message: "hello",
+        postId: "provider-post-1",
+        createdTime: 0,
+      },
+    })
+
+    expect(mockCreateOrUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contentAttributes: expect.objectContaining({
+          postId: "provider-post-1",
+          channelPostId: "post-row-1",
+        }),
+      }),
+    )
+    expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+      "processCommentAutomation",
+      expect.objectContaining({
+        data: expect.objectContaining({ channelPostId: "post-row-1" }),
+      }),
+      expect.anything(),
+    )
+  })
+
+  test("a comment on an untracked post carries no internal post id", async () => {
+    mockResolveChannelPostForComment.mockResolvedValueOnce(null)
+
+    await receiveComment({
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-1",
+        fromId: "commenter-1",
+        fromName: "Commenter",
+        message: "hello",
+        postId: "provider-post-1",
+        createdTime: 0,
+      },
+    })
+
+    const [message] = mockCreateOrUpdate.mock.calls[0] ?? []
+    expect(message.contentAttributes).not.toHaveProperty("channelPostId")
+    expect(mockIntegrationQueueAdd.mock.calls[0]?.[1].data.channelPostId).toBe(
+      undefined,
     )
   })
 
@@ -6414,6 +6704,66 @@ describe("contact source taxonomy", () => {
     expect(rows).toContainEqual(
       expect.objectContaining({ source: "liveComments" }),
     )
+  })
+
+  describe("comment conversation markers", () => {
+    const comment = (
+      integrationType: "messenger" | "instagram",
+      overrides: Record<string, unknown> = {},
+    ) => ({
+      integrationType,
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-marker-1",
+        fromId: "commenter-1",
+        fromName: "Commenter",
+        message: "hello",
+        postId: "post-1",
+        createdTime: 0,
+        ...overrides,
+      },
+    })
+    const lookup = (result: unknown) => {
+      const answer = () =>
+        result instanceof Error
+          ? Promise.reject(result)
+          : Promise.resolve(result)
+      vi.mocked(allIntegrations.messenger?.runAction)?.mockImplementation(
+        (action: string) =>
+          action === "getCommentAttachment"
+            ? answer()
+            : Promise.resolve({ created_time: "2026-01-01T00:00:00.000Z" }),
+      )
+    }
+    const recordedLiveState = () =>
+      mockRecordInboundActivity.mock.calls[0]?.[0].sourcePostLiveState
+
+    test.each([
+      ["a live broadcast", { isLive: true, liveState: "live" }, "live"],
+      ["an ended live broadcast", { isLive: true, liveState: "ended" }, "live"],
+      ["an ordinary post", { isLive: false, liveState: null }, "notLive"],
+      [
+        "a lookup that could not say",
+        { isLive: true, liveState: "unknown" },
+        undefined,
+      ],
+      ["a failed lookup", new Error("graph down"), undefined],
+    ])("a Facebook comment whose lookup read %s records %s", async (_name, result, expected) => {
+      lookup(result)
+
+      await receiveComment(comment("messenger"))
+
+      expect(recordedLiveState()).toBe(expected)
+    })
+
+    test.each([
+      [true, "live"],
+      [false, "notLive"],
+    ])("an Instagram comment flagged live=%s records %s", async (isLive, expected) => {
+      await receiveComment(comment("instagram", { isLive }))
+
+      expect(recordedLiveState()).toBe(expected)
+    })
   })
 
   test("scores a new top-level comment for leaderboards with its own time", async () => {
@@ -6859,6 +7209,7 @@ describe("contact source taxonomy", () => {
           contactInboxId: "ci-new",
           commentId: "comment-new-1",
           postId: "post-1",
+          channelPostId: "post-row-1",
           parentId: undefined,
           fromId: "commenter-1",
           message: "hello",
@@ -7007,6 +7358,7 @@ describe("contact source taxonomy", () => {
           contactInboxId: "ci-new",
           commentId: "comment-threads-1",
           postId: "post-1",
+          channelPostId: "post-row-1",
           parentId: undefined,
           fromId: "commenter-1",
           message: "hello from threads",
@@ -7896,7 +8248,7 @@ describe("receiveMessage — BSUID resolver chain (D3)", () => {
       contactInbox: bsuidMatchedContactInbox,
       learnedPrimaryIdentity: { value: "84900000002" },
     })
-    mockContactUpdate.mockResolvedValueOnce({
+    mockFillEmptyPhoneNumber.mockResolvedValueOnce({
       ...fakeContact,
       id: "contact-bsuid-phone",
       phoneNumber: "+84900000002",
@@ -7915,15 +8267,16 @@ describe("receiveMessage — BSUID resolver chain (D3)", () => {
 
     await receiveMessage({ ...baseProps, integrationType: "whatsapp" })
 
-    expect(mockContactUpdate).toHaveBeenCalledWith(
-      { workspaceId: "ws-1", id: "contact-bsuid-phone" },
-      { phoneNumber: "84900000002" },
-      "providerSynced",
-    )
+    expect(mockFillEmptyPhoneNumber).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      existing: expect.objectContaining({ id: "contact-bsuid-phone" }),
+      phoneNumber: "+84900000002",
+    })
+    expect(mockContactUpdate).not.toHaveBeenCalled()
     expect(mockAdoptPhoneNumberIfSafe).not.toHaveBeenCalled()
   })
 
-  test("replaces an existing phone when Meta reveals the phone for a sourceUserId-keyed row", async () => {
+  test("keeps an existing phone when Meta reveals the phone for a sourceUserId-keyed row", async () => {
     const bsuidMatchedContactInbox = {
       ...fakeContactInbox,
       id: "ci-bsuid-operator-phone",
@@ -7944,11 +8297,6 @@ describe("receiveMessage — BSUID resolver chain (D3)", () => {
       contactInbox: bsuidMatchedContactInbox,
       learnedPrimaryIdentity: { value: "84900000002" },
     })
-    mockContactUpdate.mockResolvedValueOnce({
-      ...fakeContact,
-      id: "contact-bsuid-operator-phone",
-      phoneNumber: "84900000002",
-    })
     mockRunChannelHandler.mockResolvedValue({
       message: { ...baseIncomingMessage, attachments: [] },
       contact: {
@@ -7963,11 +8311,8 @@ describe("receiveMessage — BSUID resolver chain (D3)", () => {
 
     await receiveMessage({ ...baseProps, integrationType: "whatsapp" })
 
-    expect(mockContactUpdate).toHaveBeenCalledWith(
-      { workspaceId: "ws-1", id: "contact-bsuid-operator-phone" },
-      { phoneNumber: "84900000002" },
-      "providerSynced",
-    )
+    expect(mockFillEmptyPhoneNumber).not.toHaveBeenCalled()
+    expect(mockContactUpdate).not.toHaveBeenCalled()
     expect(mockAdoptPhoneNumberIfSafe).not.toHaveBeenCalled()
   })
 
@@ -7989,7 +8334,7 @@ describe("receiveMessage — BSUID resolver chain (D3)", () => {
       contactInbox: bsuidMatchedContactInbox,
       learnedPrimaryIdentity: { value: "84900000002" },
     })
-    mockContactUpdate.mockRejectedValueOnce(updateError)
+    mockFillEmptyPhoneNumber.mockRejectedValueOnce(updateError)
     mockRunChannelHandler.mockResolvedValue({
       message: { ...baseIncomingMessage, attachments: [] },
       contact: {
@@ -8012,7 +8357,7 @@ describe("receiveMessage — BSUID resolver chain (D3)", () => {
         contactId: "contact-bsuid-phone-failure",
         contactInboxId: "ci-bsuid-phone-failure",
       },
-      "Contact.phoneNumber backfill from newly-learned identity failed",
+      "Contact.phoneNumber fill from the channel identity failed",
     )
   })
 
@@ -9502,5 +9847,542 @@ describe("receiveMessage — inbound commerce events", () => {
     expect(result?.message).not.toBeNull()
     expect(savedContentAttributes()).toEqual({ catalog_id: "cat-1" })
     expect(mockEmitShoppingCartSent).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Review threads: the comment pipeline with a review anchor
+// ---------------------------------------------------------------------------
+
+describe("review anchored comments", () => {
+  const reviewRow = {
+    id: "77",
+    inboxId: "inbox-1",
+    workspaceId: "ws-1",
+    providerReviewKey: "page_story",
+    reviewerExternalId: "reviewer-1",
+    reviewerName: "Rita",
+    text: "Great",
+    deletedAt: null,
+  }
+  const commentProps = (overrides: Record<string, unknown> = {}) => ({
+    integrationType: "messenger",
+    integrationIdentifier: "inbox-1",
+    commentData: {
+      commentId: "page_story_c1",
+      postId: "page_story",
+      fromId: "commenter-1",
+      fromName: "Commenter",
+      message: "hello",
+      createdTime: 1_783_674_105,
+      anchor: "review" as const,
+      ...overrides,
+    },
+  })
+  const lookups = { ids: [] as string[] }
+  const savedMessage = () =>
+    (mockCreateOrUpdate.mock.calls[0]?.[0] ??
+      mockCreateOrUpdateWithAttachments.mock.calls[0]?.[0]) as
+      | Record<string, unknown>
+      | undefined
+  const infoEvents = () =>
+    vi
+      .mocked(logger.info)
+      .mock.calls.map(([fields]) => (fields as { event?: string }).event)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    lookups.ids = []
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      contact: fakeContact,
+    })
+    mockConversationFindOrCreate.mockResolvedValue(fakeConversation)
+    vi.mocked(
+      integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+    ).mockResolvedValue({
+      inbox: fakeInbox,
+      integrationRow: fakeIntegrationRow,
+    } as never)
+    mockBuildContext.mockResolvedValue({ workspaceId: "ws-1" })
+    mockresolveTenantSettings.mockResolvedValue({
+      storageUrl: "https://files.example.test",
+    })
+    mockCreateMessageRepository.mockResolvedValue({
+      createOrUpdate: mockCreateOrUpdate,
+      createOrUpdateWithAttachments: mockCreateOrUpdateWithAttachments,
+      findLastByConversation: mockFindLastByConversation,
+      findBySourceId: vi.fn().mockResolvedValue(null),
+      deleteBySourceId: mockDeleteBySourceId,
+    })
+    mockCreateOrUpdate.mockResolvedValue({
+      message: fakeCreatedMessage,
+      isNew: true,
+    })
+    mockCreateOrUpdateWithAttachments.mockResolvedValue({
+      result: { ...fakeCreatedMessage, attachments: [] },
+      isNew: true,
+    })
+    mockEmit.mockResolvedValue(undefined)
+    mockBroadcast.mockReturnValue(undefined)
+    mockIntegrationQueueAdd.mockResolvedValue(undefined)
+    mockWorkspaceIsActiveNow.mockReturnValue(true)
+    mockReviewIsAdmitted.mockReturnValue(true)
+    mockFindCommentAnchor.mockResolvedValue({
+      kind: "review",
+      review: reviewRow,
+    })
+    mockChannelPostExists.mockResolvedValue(false)
+    mockFindDMByContact.mockResolvedValue(undefined)
+    mockDeleteBySourceId.mockResolvedValue([])
+    vi.mocked(allIntegrations.messenger?.runAction)?.mockImplementation(
+      (action: string) => {
+        lookups.ids.push(action)
+        return Promise.resolve(undefined)
+      },
+    )
+  })
+
+  describe("a comment under a review", () => {
+    test("asks for the anchor with the post id and whether the ratings field said so", async () => {
+      await receiveComment(commentProps())
+
+      expect(mockFindCommentAnchor).toHaveBeenCalledWith({
+        inbox: fakeInbox,
+        externalPostId: "page_story",
+        viaReviewField: true,
+      })
+      await receiveComment(
+        commentProps({ anchor: undefined, commentId: "feed-c" }),
+      )
+      expect(mockFindCommentAnchor).toHaveBeenLastCalledWith(
+        expect.objectContaining({ viaReviewField: false }),
+      )
+    })
+
+    test("lands in the review conversation with no post attributes", async () => {
+      await receiveComment(commentProps())
+
+      expect(mockFindContactInbox).toHaveBeenCalled()
+      expect(mockConversationFindOrCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ sourceId: "review:77" }),
+      )
+      expect(savedMessage()).toEqual(
+        expect.objectContaining({
+          type: "comment",
+          sourceId: "page_story_c1",
+          contentAttributes: {},
+        }),
+      )
+    })
+
+    test("does not move the last post comment pointers or the live state", async () => {
+      await receiveComment(commentProps())
+
+      const [call] = mockRecordInboundActivity.mock.calls[0] as [
+        { tracking: Record<string, unknown>; sourcePostLiveState?: unknown },
+      ]
+      expect(call.tracking).not.toHaveProperty("lastCommentMessageId")
+      expect(call.tracking).not.toHaveProperty("lastCommentMessageAt")
+      expect(call.sourcePostLiveState).toBeUndefined()
+    })
+
+    test("runs no post effect and enqueues no automation", async () => {
+      await receiveComment(commentProps())
+
+      expect(mockResolveChannelPostForComment).not.toHaveBeenCalled()
+      expect(mockRecordContactInboxPostComment).not.toHaveBeenCalled()
+      expect(mockRecordPhoneComment).not.toHaveBeenCalled()
+      expect(mockRecordWebhookComment).not.toHaveBeenCalled()
+      expect(mockEmitPostCommentTriggers).not.toHaveBeenCalled()
+      expect(mockRecordReplyOccurrence).not.toHaveBeenCalled()
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("looks the comment node up for its attachment, but not live state", async () => {
+      await receiveComment(commentProps())
+
+      expect(lookups.ids).toEqual(["getCommentAttachment"])
+    })
+
+    test("a post comment keeps the pointers (the anchor is the post)", async () => {
+      mockFindCommentAnchor.mockResolvedValue({ kind: "post" })
+
+      await receiveComment(commentProps({ anchor: undefined }))
+
+      expect(mockRecordInboundActivity).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tracking: expect.objectContaining({
+            lastCommentMessageId: fakeCreatedMessage.id,
+          }),
+        }),
+      )
+      expect(mockConversationFindOrCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ sourceId: "page_story" }),
+      )
+    })
+
+    test.each([
+      "reviewEventNotAdmitted",
+      "reviewCommentOnDeletedReview",
+      "reviewUnavailable",
+    ])("%s drops the comment and logs the reason", async (reason) => {
+      mockFindCommentAnchor.mockResolvedValue({ kind: "dropped", reason })
+
+      await receiveComment(commentProps())
+
+      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+      expect(mockCreateOrUpdateWithAttachments).not.toHaveBeenCalled()
+      expect(mockConversationFindOrCreate).not.toHaveBeenCalled()
+      expect(infoEvents()).toContain(reason)
+    })
+
+    test("a redelivered comment saves nothing new and adds no side effect or telemetry", async () => {
+      mockCreateOrUpdate.mockResolvedValue({
+        message: fakeCreatedMessage,
+        isNew: false,
+      })
+      mockCreateOrUpdateWithAttachments.mockResolvedValue({
+        result: { ...fakeCreatedMessage, attachments: [] },
+        isNew: false,
+      })
+      mockChannelPostExists.mockResolvedValue(true)
+
+      await receiveComment(commentProps())
+
+      expect(mockRecordInboundActivity).not.toHaveBeenCalled()
+      expect(infoEvents()).not.toContain("reviewCommentPostAnchorOverlap")
+    })
+
+    test("logs the overlap indicator when the review key was also seen as a post", async () => {
+      mockChannelPostExists.mockResolvedValue(true)
+
+      await receiveComment(commentProps())
+
+      expect(vi.mocked(logger.info)).toHaveBeenCalledWith(
+        {
+          event: "reviewCommentPostAnchorOverlap",
+          inboxId: "inbox-1",
+          reviewId: "77",
+          commentId: "page_story_c1",
+        },
+        expect.any(String),
+      )
+    })
+  })
+
+  describe("the review root", () => {
+    const rootProps = () =>
+      commentProps({
+        commentId: "page_story",
+        fromId: "reviewer-1",
+        message: "Great",
+      })
+
+    test("skips the Comment-node lookup (its id is a Post ID) and logs the reviewer match", async () => {
+      await receiveComment(rootProps())
+
+      expect(lookups.ids).toEqual([])
+      expect(vi.mocked(logger.info)).toHaveBeenCalledWith(
+        {
+          event: "reviewReviewerMatch",
+          inboxId: "inbox-1",
+          reviewId: "77",
+          matchedIndependentDirect: false,
+        },
+        expect.any(String),
+      )
+    })
+
+    test("reports when the reviewer already had a direct conversation", async () => {
+      mockFindDMByContact.mockResolvedValue({ id: "dm-1" })
+
+      await receiveComment(rootProps())
+
+      expect(vi.mocked(logger.info)).toHaveBeenCalledWith(
+        expect.objectContaining({ matchedIndependentDirect: true }),
+        expect.any(String),
+      )
+    })
+  })
+
+  describe("getMessageActivityTracking", () => {
+    const input = {
+      incomingMessage: {
+        type: "comment",
+        messageType: "incoming",
+        contentType: "text",
+        text: "hi",
+      },
+      message: fakeCreatedMessage,
+      storageUrl: "https://files.example.test",
+    } as unknown as Parameters<typeof getMessageActivityTracking>[0]
+
+    test("a review comment leaves the post comment pointers alone", () => {
+      expect(
+        getMessageActivityTracking({ ...input, commentAnchor: "review" }),
+      ).not.toHaveProperty("lastCommentMessageId")
+    })
+
+    test("a post comment records them", () => {
+      expect(getMessageActivityTracking(input)).toMatchObject({
+        lastCommentMessageId: fakeCreatedMessage.id,
+      })
+    })
+  })
+
+  describe("receiveReview", () => {
+    const base = {
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+    }
+    const addEvent = (fields: Record<string, unknown> = {}) => ({
+      ...base,
+      review: {
+        providerReviewKey: "page_story",
+        action: "add" as const,
+        fields: {
+          reviewerExternalId: "reviewer-1",
+          reviewerName: "Rita",
+          text: "Great",
+          createdTime: 1_783_674_105,
+          ...fields,
+        },
+      },
+    })
+
+    beforeEach(() => {
+      mockReviewUpsertFromEvent.mockResolvedValue(reviewRow)
+      mockReviewMarkDeleted.mockResolvedValue(reviewRow)
+    })
+
+    test.each([
+      ["add", addEvent()],
+      [
+        "edit",
+        {
+          ...base,
+          review: { providerReviewKey: "page_story", action: "edit" as const },
+        },
+      ],
+      [
+        "remove",
+        {
+          ...base,
+          review: {
+            providerReviewKey: "page_story",
+            action: "remove" as const,
+          },
+        },
+      ],
+    ])("a %s is dropped when the workspace is not admitted", async (_a, event) => {
+      mockReviewIsAdmitted.mockReturnValue(false)
+
+      await receiveReview(event)
+
+      expect(mockReviewUpsertFromEvent).not.toHaveBeenCalled()
+      expect(mockReviewMarkDeleted).not.toHaveBeenCalled()
+      expect(mockDeleteBySourceId).not.toHaveBeenCalled()
+      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+      expect(infoEvents()).toContain("reviewEventNotAdmitted")
+      expect(logger.info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: "reviewEventNotAdmitted",
+          inboxId: expect.any(String),
+        }),
+        expect.any(String),
+      )
+    })
+
+    test("an add saves the root from the merged row in the reviewer's review conversation", async () => {
+      mockReviewUpsertFromEvent.mockResolvedValue({
+        ...reviewRow,
+        text: "Merged text",
+      })
+
+      await receiveReview(addEvent({ text: undefined }))
+
+      expect(mockReviewUpsertFromEvent).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        providerReviewKey: "page_story",
+        provider: "facebook",
+        action: "add",
+        fields: {
+          reviewerExternalId: "reviewer-1",
+          reviewerName: "Rita",
+          providerCreatedAt: new Date(1_783_674_105 * 1000),
+        },
+      })
+      expect(mockFindCommentAnchor).toHaveBeenCalledWith(
+        expect.objectContaining({
+          externalPostId: "page_story",
+          viaReviewField: true,
+        }),
+      )
+      expect(savedMessage()).toEqual(
+        expect.objectContaining({
+          sourceId: "page_story",
+          text: "Merged text",
+          type: "comment",
+        }),
+      )
+    })
+
+    test("an add without a creation time leaves providerCreatedAt unset", async () => {
+      await receiveReview(addEvent({ createdTime: undefined }))
+
+      expect(mockReviewUpsertFromEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fields: expect.not.objectContaining({
+            providerCreatedAt: expect.anything(),
+          }),
+        }),
+      )
+      expect(savedMessage()).toBeDefined()
+    })
+
+    test("an add whose merged row has no reviewer stores the review without a thread", async () => {
+      mockReviewUpsertFromEvent.mockResolvedValue({
+        ...reviewRow,
+        reviewerExternalId: null,
+      })
+
+      await receiveReview(addEvent({ reviewerExternalId: undefined }))
+
+      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+      expect(infoEvents()).toContain("reviewWithoutReviewer")
+    })
+
+    test("a deleted review ignores a later add and a later edit", async () => {
+      mockReviewUpsertFromEvent.mockResolvedValue(null)
+
+      await receiveReview(addEvent())
+      await receiveReview({
+        ...base,
+        review: { providerReviewKey: "page_story", action: "edit" },
+      })
+
+      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+      expect(mockUpdateTextBySourceId).not.toHaveBeenCalled()
+    })
+
+    test("an edit updates the stored root with the merged text and never creates a message", async () => {
+      mockReviewUpsertFromEvent.mockResolvedValue({ ...reviewRow, text: null })
+
+      await receiveReview({
+        ...base,
+        review: {
+          providerReviewKey: "page_story",
+          action: "edit",
+          fields: { text: null },
+        },
+      })
+
+      expect(mockUpdateTextBySourceId).toHaveBeenCalledWith({
+        sourceId: "page_story",
+        workspaceId: "ws-1",
+        text: "",
+      })
+      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+      expect(infoEvents()).toContain("reviewEditRootNotFound")
+    })
+
+    test("a removal marks the review deleted and soft-deletes the root like a removed comment", async () => {
+      await receiveReview({
+        ...base,
+        review: { providerReviewKey: "page_story", action: "remove" },
+      })
+
+      expect(mockReviewMarkDeleted).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        providerReviewKey: "page_story",
+        provider: "facebook",
+      })
+      expect(mockDeleteBySourceId).toHaveBeenCalledWith(
+        "page_story",
+        "ws-1",
+        expect.any(Date),
+      )
+      // Admission was decided once, for the whole removal.
+      expect(mockReviewIsAdmitted).toHaveBeenCalledTimes(1)
+    })
+
+    test("the same job is dropped, then applied, as the switch flips between runs", async () => {
+      mockReviewIsAdmitted.mockReturnValueOnce(false)
+      await receiveReview(addEvent())
+      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+
+      mockReviewIsAdmitted.mockReturnValue(true)
+      await receiveReview(addEvent())
+      expect(savedMessage()).toBeDefined()
+    })
+
+    test("a redelivered add saves nothing new", async () => {
+      mockCreateOrUpdate.mockResolvedValue({
+        message: fakeCreatedMessage,
+        isNew: false,
+      })
+      mockCreateOrUpdateWithAttachments.mockResolvedValue({
+        result: { ...fakeCreatedMessage, attachments: [] },
+        isNew: false,
+      })
+
+      await receiveReview(addEvent())
+
+      expect(mockRecordInboundActivity).not.toHaveBeenCalled()
+      expect(mockEmit).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("comment edits and removals from the ratings field", () => {
+    const edit = {
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+      commentId: "page_story_c1",
+      newText: "edited",
+    }
+    const removal = {
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+      commentId: "page_story_c1",
+    }
+
+    test("an edit from ratings is dropped when the workspace is not admitted", async () => {
+      mockReviewIsAdmitted.mockReturnValue(false)
+
+      await updateIncomingComment({ ...edit, origin: "ratings" })
+
+      expect(mockReviewIsAdmitted).toHaveBeenCalledWith("ws-1")
+      expect(mockUpdateTextBySourceId).not.toHaveBeenCalled()
+    })
+
+    test("a removal from ratings is dropped when the workspace is not admitted", async () => {
+      mockReviewIsAdmitted.mockReturnValue(false)
+
+      await deleteIncomingComment({ ...removal, origin: "ratings" })
+
+      expect(mockDeleteBySourceId).not.toHaveBeenCalled()
+    })
+
+    test("an admitted edit and removal from ratings are applied", async () => {
+      await updateIncomingComment({ ...edit, origin: "ratings" })
+      await deleteIncomingComment({ ...removal, origin: "ratings" })
+
+      expect(mockUpdateTextBySourceId).toHaveBeenCalledTimes(1)
+      expect(mockDeleteBySourceId).toHaveBeenCalledTimes(1)
+    })
+
+    test("a feed job (no origin) never asks the switch and is applied even when it is off", async () => {
+      mockReviewIsAdmitted.mockReturnValue(false)
+
+      await updateIncomingComment(edit)
+      await deleteIncomingComment(removal)
+
+      expect(mockReviewIsAdmitted).not.toHaveBeenCalled()
+      expect(mockUpdateTextBySourceId).toHaveBeenCalledTimes(1)
+      expect(mockDeleteBySourceId).toHaveBeenCalledTimes(1)
+    })
   })
 })

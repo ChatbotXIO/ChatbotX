@@ -1,4 +1,5 @@
-import { rescue, TiktokAPIException, throwBusinessApiError } from "../exception"
+import { ChannelErrorCategory, rejectedBeforeSend } from "@chatbotx.io/sdk"
+import { rescue, throwBusinessApiError } from "../exception"
 import { createTiktokBusinessClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
 import type {
@@ -68,9 +69,11 @@ export const sendPrivateReplyMessage = (
   params: { businessId: string; commentId: string; text: string },
 ): Promise<string | undefined> => {
   if (params.text.length > TIKTOK_MESSAGE_TEXT_LIMIT) {
+    // Local guard, nothing was sent: typed so the worker may undo its marker.
     return Promise.reject(
-      new TiktokAPIException(
+      rejectedBeforeSend(
         `TikTok private reply text exceeds ${TIKTOK_MESSAGE_TEXT_LIMIT} characters`,
+        ChannelErrorCategory.PAYLOAD_INVALID,
       ),
     )
   }

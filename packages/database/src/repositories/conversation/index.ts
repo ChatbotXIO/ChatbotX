@@ -1,4 +1,28 @@
 export {
+  filterConversationsNeedingFirstCustomerMessage,
+  listConversationsCreatedBefore,
+  lockFirstCustomerMessage,
+} from "./first-customer-message"
+export {
+  buildInboxListWhere,
+  buildInboxMembershipWhere,
+  type InboxListAccess,
+  type InboxListCursor,
+  type InboxListFilters,
+  type InboxSourceClause,
+  type InboxSourceFilter,
+  inboxListOrderStrategies,
+} from "./inbox-list"
+export {
+  stampInboxStateChangedSql,
+  unassignInboxTeams,
+} from "./inbox-state"
+export { setOrderMark } from "./order-mark"
+export {
+  clearPrivateReplyAttempt,
+  tryMarkPrivateReply,
+} from "./private-reply"
+export {
   assignTargetIfUnassigned,
   assignUserIfUnassigned,
   type CloseHumanReplyWindowResult,

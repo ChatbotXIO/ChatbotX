@@ -36,8 +36,17 @@ const ACTIVITY_FIELDS = Object.keys(
   CONTACT_ACTIVITY_FILTERS,
 ) as ContactActivityFilterField[]
 
-const sampleValue = (field: ContactActivityFilterField): string =>
-  CONTACT_ACTIVITY_FILTERS[field].valueFormat === "flowId:nodeId" ? "7:9" : "9"
+const SAMPLE_VALUE_BY_FORMAT = {
+  id: "9",
+  "flowId:nodeId": "7:9",
+} as const
+
+const sampleValue = (field: ContactActivityFilterField): string => {
+  const { fixedReferences, valueFormat } = CONTACT_ACTIVITY_FILTERS[field]
+  return valueFormat === "fixed"
+    ? (Object.keys(fixedReferences)[0] ?? "")
+    : SAMPLE_VALUE_BY_FORMAT[valueFormat]
+}
 
 describe("activity-backed filters (set fields)", () => {
   describe.each(ACTIVITY_FIELDS)("%s", (field) => {

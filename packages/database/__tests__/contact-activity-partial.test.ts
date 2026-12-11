@@ -5,11 +5,14 @@ import { contactFilterFields } from "../src/partials/contact"
 import {
   CONTACT_ACTIVITY_ALLOWED_PAIRS,
   CONTACT_ACTIVITY_FILTERS,
+  type ContactActivityFilterConfig,
+  type ContactActivityReference,
   contactActivityReferenceTypes,
   contactActivityTypes,
   isAllowedContactActivity,
   isContactActivityFilterField,
   NO_REFERENCE_ID,
+  parseContactActivityReferences,
   UNSCOPED_PARENT_REFERENCE_ID,
 } from "../src/partials/contact-activity"
 
@@ -114,6 +117,118 @@ describe("contact activity registry", () => {
         referenceType: "emailTopic",
       }),
     ).toBe(false)
+  })
+
+  test("accepts each new source pair only unscoped, and not across pairs", () => {
+    const unscoped = {
+      parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID,
+    } as const
+    expect(
+      isAllowedContactActivity({
+        ...unscoped,
+        activityType: "originatedFrom",
+        referenceType: "webParam",
+      }),
+    ).toBe(true)
+    expect(
+      isAllowedContactActivity({
+        activityType: "originatedFrom",
+        parentReferenceId: "7",
+        referenceType: "webParam",
+      }),
+    ).toBe(false)
+    expect(
+      isAllowedContactActivity({
+        ...unscoped,
+        activityType: "privateReplyReceived",
+        referenceType: "webPage",
+      }),
+    ).toBe(false)
+    expect(
+      isAllowedContactActivity({
+        ...unscoped,
+        activityType: "webPageVisited",
+        referenceType: "adProvider",
+      }),
+    ).toBe(false)
+  })
+})
+
+describe("contact activity fixed references", () => {
+  const configs: [string, ContactActivityFilterConfig][] = Object.entries(
+    CONTACT_ACTIVITY_FILTERS,
+  )
+  const referenceKey = (reference: ContactActivityReference) =>
+    `${reference.parentReferenceId}:${reference.referenceId}`
+
+  test("every public fixed value of a reference type maps to its own reference, in every field", () => {
+    const valueByReference = new Map<string, string>()
+    const referenceByValue = new Map<string, string>()
+    for (const [, config] of configs) {
+      for (const [value, reference] of Object.entries(config.fixedReferences)) {
+        const key = `${config.referenceType}|${referenceKey(reference)}`
+        const valueKey = `${config.referenceType}|${value}`
+        expect(valueByReference.get(key) ?? value).toBe(value)
+        expect(referenceByValue.get(valueKey) ?? key).toBe(key)
+        valueByReference.set(key, value)
+        referenceByValue.set(valueKey, key)
+      }
+    }
+  })
+
+  test("fixed references never use a real id or the reserved scope sentinel", () => {
+    for (const [field, config] of configs) {
+      for (const reference of Object.values(config.fixedReferences)) {
+        expect(
+          config.parentScoped,
+          `${field} fixes a value of a parent-scoped reference`,
+        ).toBe(false)
+        expect(reference.parentReferenceId).toBe(UNSCOPED_PARENT_REFERENCE_ID)
+      }
+    }
+    const providers = Object.entries(
+      CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences,
+    )
+    for (const [, reference] of providers) {
+      expect(reference.referenceId).not.toBe(NO_REFERENCE_ID)
+      expect(reference.referenceId).not.toBe(UNSCOPED_PARENT_REFERENCE_ID)
+    }
+  })
+
+  test("both provider fields share one provider table and fix no other values", () => {
+    expect(CONTACT_ACTIVITY_FILTERS.originatedFromAdProvider).toMatchObject({
+      fixedReferences:
+        CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences,
+      valueFormat: "fixed",
+    })
+  })
+
+  test("a fixed value resolves to its reference and an id is not accepted where only fixed values are", () => {
+    const config = CONTACT_ACTIVITY_FILTERS.clickedAdProvider
+    expect(parseContactActivityReferences(config, ["google", "meta"])).toEqual([
+      config.fixedReferences.google,
+      config.fixedReferences.meta,
+    ])
+    expect(parseContactActivityReferences(config, "1")).toBeUndefined()
+    expect(
+      parseContactActivityReferences(config, ["meta", "7"]),
+    ).toBeUndefined()
+    expect(parseContactActivityReferences(config, "toString")).toBeUndefined()
+  })
+
+  test("the email No Topic value is still the no-reference sentinel", () => {
+    expect(
+      parseContactActivityReferences(CONTACT_ACTIVITY_FILTERS.emailSent, [
+        "noTopic",
+        "12",
+      ]),
+    ).toEqual([
+      {
+        parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID,
+        referenceId: NO_REFERENCE_ID,
+      },
+      { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "12" },
+    ])
   })
 })
 

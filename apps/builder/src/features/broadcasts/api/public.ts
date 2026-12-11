@@ -7,7 +7,6 @@ import {
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { resolveContactAvatars } from "@/features/contacts/queries/resolve-contact-avatars"
-import { TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE } from "@/features/contacts/token-caller-permissions"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
   possibleErrorsOnActivatingBroadcast,
@@ -18,6 +17,7 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
+import { callerCanViewEmailAndPhone } from "@/lib/public-api/member-scope"
 import { BROADCAST_STOP_TOKEN_PATH } from "@/lib/workspace/authorize-workspace-access"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { BROADCAST_AUDIENCE_PREVIEW_TOKEN_PATH } from "../lib/api-paths"
@@ -46,11 +46,9 @@ import { broadcastsRecurrencePublicRouter } from "./public-recurrence"
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("broadcasts")
 
 // A workspace-token caller is a workspace-level credential mintable only by
-// a superAdmin, so it is not subject to the member-level email/phone field
-// permission the builder UI derives per-session — every public create/edit
-// route treats the caller as fully privileged (`TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE`,
-// shared with the Posts API) rather than refusing the audience filter it was
-// given.
+// a superAdmin, so `callerCanViewEmailAndPhone(context)` is true for it. A
+// member principal (mobile JWT) is held to its own `emailAndPhone` permission
+// on every create/edit/resend/duplicate route, like the builder UI.
 //
 // That flag governs *the write-side restricted-condition refusal only*
 // (`usesRestrictedFields` → BroadcastRestrictedFilterException,
@@ -245,6 +243,7 @@ export const broadcastsPublicRouter = {
         eventType,
         page,
         perPage,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       })
     }),
 
@@ -268,7 +267,7 @@ export const broadcastsPublicRouter = {
           request: input,
         })),
         workspaceId: context.workspace.id,
-        canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       }),
     ),
 
@@ -333,7 +332,7 @@ export const broadcastsPublicRouter = {
       return await broadcastService.updateDraft({
         workspaceId: context.workspace.id,
         broadcastId: id,
-        canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         data: await resolvePublicBroadcastTemplateParams({
           workspaceId: context.workspace.id,
           request,
@@ -493,7 +492,7 @@ export const broadcastsPublicRouter = {
         await broadcastService.resend({
           workspaceId: context.workspace.id,
           id: input.id,
-          canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 
@@ -521,7 +520,7 @@ export const broadcastsPublicRouter = {
         await broadcastService.cloneBroadcast({
           workspaceId: context.workspace.id,
           broadcastId: input.id,
-          canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 
@@ -553,7 +552,7 @@ export const broadcastsPublicRouter = {
         await broadcastService.cloneBroadcast({
           workspaceId: context.workspace.id,
           broadcastId: input.id,
-          canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 

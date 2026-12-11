@@ -404,6 +404,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/post-feeds/{id}/test": "post-feeds:test",
   "GET /v1/post-feeds/{id}/items/{itemId}/draft-content":
     "post-feeds:item-draft-content",
+  // Replying to a review is a verb on one review, not an `add` on a `reply` sub-resource.
+  "POST /v1/reviews/{id}/reply": "reviews:reply",
 }
 
 export function pathAndMethodToCommandName(

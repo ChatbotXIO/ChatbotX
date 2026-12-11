@@ -307,6 +307,10 @@ export type BulkImportMessagesResult = {
    *  with `fallbackCreatedAt` (invalid/missing API timestamp) still counts
    *  here even though it never counts toward `newestMessageAt`. */
   newestMessageId: string | null
+  /** Earliest persisted `createdAt` of a contact-authored message of this pull
+   *  (null when none): the rows this call wrote plus the copies it found
+   *  already stored, so a retry after a crash reports them again. */
+  firstCustomerMessageAt: Date | null
 }
 
 /** One contact's activity-timestamp bump, collected by a batching caller.
@@ -327,6 +331,8 @@ export type CoexistActivityUpdate = {
    *  null it out only when the integration opted into letting the AI read
    *  synced history. Null = do not advance the marker. */
   aiMarkerMessageId: string | null
+  /** Earliest persisted contact-authored message; null = leave the marker untouched. */
+  firstCustomerMessageAt: Date | null
 }
 
 type ContactInboxMerge = {
@@ -339,6 +345,14 @@ type ContactInboxMerge = {
 type ConversationMerge = {
   newestMessageAt: Date | null
   aiMarkerMessageId: string | null
+  firstCustomerMessageAt: Date | null
+}
+
+export const earlierOf = (a: Date | null, b: Date | null): Date | null => {
+  if (!(a && b)) {
+    return a ?? b
+  }
+  return a < b ? a : b
 }
 
 /** Fold one update into the per-ContactInbox tracking map. Rows without valid
@@ -386,6 +400,7 @@ const mergeConversationUpdate = (
     map.set(u.conversationId, {
       newestMessageAt: u.newestMessageAt,
       aiMarkerMessageId: u.aiMarkerMessageId,
+      firstCustomerMessageAt: u.firstCustomerMessageAt,
     })
     return
   }
@@ -398,6 +413,10 @@ const mergeConversationUpdate = (
   existing.aiMarkerMessageId = maxNumericId(
     existing.aiMarkerMessageId,
     u.aiMarkerMessageId,
+  )
+  existing.firstCustomerMessageAt = earlierOf(
+    existing.firstCustomerMessageAt,
+    u.firstCustomerMessageAt,
   )
 }
 
@@ -491,6 +510,7 @@ export const applyCoexistActivityUpdates = async (
               conversationId,
               newestMessageAt: v.newestMessageAt,
               aiMarkerMessageId: v.aiMarkerMessageId,
+              firstCustomerMessageAt: v.firstCustomerMessageAt,
             }),
           ),
         })
@@ -534,7 +554,11 @@ const reconcileWithStoredCopies = async (
     contactInboxId: string
     messages: HistoricalMessage[]
   },
-): Promise<HistoricalMessage[]> => {
+): Promise<{
+  missing: HistoricalMessage[]
+  /** When each already stored copy of a pulled message was persisted. */
+  storedAtBySourceId: Map<string, Date>
+}> => {
   const { messages } = props
   const sentTimes = messages
     .map((msg) => msg.createdAt)
@@ -550,7 +574,9 @@ const reconcileWithStoredCopies = async (
     consistentRead: true,
   })
   const storedAtBySourceId = new Map(
-    stored.map((row) => [row.sourceId, row.createdAt]),
+    stored.flatMap((row): [string, Date][] =>
+      row.sourceId ? [[row.sourceId, row.createdAt]] : [],
+    ),
   )
   // Each stored copy found in this pull: when it was sent, when it was stamped.
   const storedCopies = messages.flatMap((msg) => {
@@ -591,10 +617,13 @@ const reconcileWithStoredCopies = async (
       lastMovedAt = at
     }
   }
-  return missing.map((msg) => {
-    const at = movedTo.get(msg)
-    return at ? { ...msg, createdAt: at } : msg
-  })
+  return {
+    missing: missing.map((msg) => {
+      const at = movedTo.get(msg)
+      return at ? { ...msg, createdAt: at } : msg
+    }),
+    storedAtBySourceId,
+  }
 }
 
 /**
@@ -646,6 +675,7 @@ export const bulkImportMessages = async (props: {
     oldestMessageAt: null,
     newestIncomingMessageAt: null,
     newestMessageId: null,
+    firstCustomerMessageAt: null,
   }
 
   const hasEnrichment =
@@ -658,13 +688,14 @@ export const bulkImportMessages = async (props: {
 
   const repository =
     pulledMessages.length > 0 ? await createMessageRepository() : null
-  const messages = repository
+  const reconciled = repository
     ? await reconcileWithStoredCopies(repository, {
         workspaceId,
         contactInboxId,
         messages: pulledMessages,
       })
-    : pulledMessages
+    : { missing: pulledMessages, storedAtBySourceId: new Map<string, Date>() }
+  const messages = reconciled.missing
 
   const makeMessageId = idFactory ?? createHistoricalIdFactory()
   const insertedAttachmentIds: string[] = []
@@ -859,6 +890,23 @@ export const bulkImportMessages = async (props: {
   // counts for the AI-context marker. See `maxMessageId` doc comment.
   const newestMessageId = maxMessageId(insertedRows)
 
+  // The first-customer marker uses the persisted `createdAt` of every row the
+  // pull covers, the copies found already stored included: a retry after a
+  // crash between the insert and the batched activity write must report it.
+  // A message left to its live delivery is stored nowhere yet and is skipped.
+  const firstCustomerMessageAt = pulledMessages.reduce<Date | null>(
+    (earliest, msg) => {
+      const persistedAt = msg.sourceId
+        ? (reconciled.storedAtBySourceId.get(msg.sourceId) ??
+          messageCreatedAtBySourceId.get(msg.sourceId))
+        : undefined
+      return msg.messageType !== "outgoing" && persistedAt
+        ? earlierOf(earliest, persistedAt)
+        : earliest
+    },
+    null,
+  )
+
   return {
     importedMessages,
     skippedMessages,
@@ -867,5 +915,6 @@ export const bulkImportMessages = async (props: {
     oldestMessageAt,
     newestIncomingMessageAt,
     newestMessageId,
+    firstCustomerMessageAt,
   }
 }

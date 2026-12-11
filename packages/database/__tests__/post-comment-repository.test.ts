@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm"
 import { PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, test, vi } from "vitest"
 import type { DatabaseClient } from "../src/client"
@@ -20,12 +19,6 @@ describe("postCommentRepository.findThreads", () => {
       order: [],
       where: null,
     }
-    const subquery = {
-      from: vi.fn().mockReturnThis(),
-      // drizzle-orm rc walks `getSQL().queryChunks`; one bound param stands in
-      // for the sub-select so the outer parameter numbering stays observable.
-      where: vi.fn().mockReturnValue({ getSQL: () => sql`${"semi-join"}` }),
-    }
     const chain = {
       from: vi.fn().mockReturnThis(),
       where: vi.fn().mockImplementation((value: unknown) => {
@@ -41,17 +34,10 @@ describe("postCommentRepository.findThreads", () => {
         return Promise.resolve(rows)
       }),
     }
-    // The semi-join is built on the same client: the outer query and the
-    // `EXISTS` sub-selects both come from `select`.
-    const select = vi
-      .fn()
-      .mockImplementation((columns?: object) =>
-        columns && "one" in columns ? subquery : chain,
-      )
+    const select = vi.fn().mockReturnValue(chain)
     return {
       record,
       select,
-      subquery,
       tx: { select } as unknown as DatabaseClient,
     }
   }
@@ -62,7 +48,7 @@ describe("postCommentRepository.findThreads", () => {
   ]
 
   test("one query for every post, matching each post's source id and requiring a contact inbox in its inbox", async () => {
-    const { record, subquery, tx } = build([
+    const { record, tx } = build([
       { contactId: "k1", id: "c1", postExternalId: "p1" },
     ])
 
@@ -75,18 +61,11 @@ describe("postCommentRepository.findThreads", () => {
     expect(where.sql).toContain('"Conversation"."workspaceId" = $1')
     expect(where.sql).toContain('"Conversation"."sourceId" = $2')
     expect(where.sql).toContain('"Conversation"."sourceId" = $4')
-    expect(where.sql).toContain("exists (")
+    expect(where.sql.toLowerCase()).toContain("exists (")
     expect(where.sql).toContain(" or ")
-    // The semi-join sub-selects stand at $3 and $5 here (mocked as opaque values).
-    expect(where.params[0]).toBe("ws-1")
-    expect(where.params[1]).toBe("p1")
-    expect(where.params[3]).toBe("p2")
-    // One semi-join per post, each on the post's own inbox.
-    expect(subquery.where).toHaveBeenCalledTimes(2)
-    const inboxParams = subquery.where.mock.calls.map(
-      ([condition]) => dialect.sqlToQuery(condition).params,
-    )
-    expect(inboxParams).toEqual([["i1"], ["i2"]])
+    // One semi-join per post (the shared predicate), each on the post's own inbox.
+    expect(where.sql.split("EXISTS")).toHaveLength(3)
+    expect(where.params).toEqual(["ws-1", "p1", "i1", "p2", "i2"])
     expect(threads).toEqual([
       { contactId: "k1", id: "c1", postExternalId: "p1" },
     ])

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { markContactTagsChanged } from "@chatbotx.io/database/repositories/contact-tags-changed"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mockTxInsertBuilder = {
@@ -43,6 +44,10 @@ const mockTx = {
     },
   },
 }
+
+vi.mock("@chatbotx.io/database/repositories/contact-tags-changed", () => ({
+  markContactTagsChanged: vi.fn().mockResolvedValue(undefined),
+}))
 
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
@@ -623,7 +628,6 @@ describe("tagService.detachByNamesFromContacts", () => {
   test("deletes and enqueues detach for each contact×tag pair", async () => {
     state.tagFindMany = [{ id: "tag-1" }, { id: "tag-2" }]
     state.contactFindMany = [{ id: "c-1" }, { id: "c-2" }]
-    const { db } = await import("@chatbotx.io/database/client")
 
     await tagService.detachByNamesFromContacts({
       workspaceId: "ws-1",
@@ -632,8 +636,9 @@ describe("tagService.detachByNamesFromContacts", () => {
     })
 
     // One DELETE per chunk (both contacts fall in the same 200-sized chunk),
-    // not one per contact.
-    expect(db.delete).toHaveBeenCalledTimes(1)
+    // not one per contact, run in a transaction with the `tagsChangedAt` stamp.
+    expect(mockTx.delete).toHaveBeenCalledTimes(1)
+    expect(markContactTagsChanged).toHaveBeenCalledTimes(1)
     expect(enqueueDetach).toHaveBeenCalledTimes(4)
     expect(enqueueDetach).toHaveBeenCalledWith({
       workspaceId: "ws-1",

@@ -1,5 +1,24 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+// The channel mappers always return a `ChannelError`; the integration mocks
+// below stand in for them with the same contract.
+const { mockMapToChannelError } = await vi.hoisted(async () => {
+  const { ChannelError } = await import("@chatbotx.io/sdk")
+  return {
+    // A message starting with "rejected" stands for a Graph 4xx answer.
+    mockMapToChannelError: (error: unknown) => {
+      const message = error instanceof Error ? error.message : "failed"
+      return new ChannelError(
+        message,
+        "unknown",
+        message.startsWith("rejected")
+          ? { code: 100, httpStatusCode: 400 }
+          : {},
+      )
+    },
+  }
+})
+
 // ---------------------------------------------------------------------------
 // Hoist mock references
 // ---------------------------------------------------------------------------
@@ -46,7 +65,13 @@ const {
   mockResolveAttachmentInfo,
   mockLoadPostCaption,
   mockCreatePostCaptionResolver,
+  mockTryMarkPrivateReply,
+  mockClearPrivateReplyAttempt,
+  mockRecordPrivateReplySource,
 } = vi.hoisted(() => ({
+  mockRecordPrivateReplySource: vi.fn(),
+  mockTryMarkPrivateReply: vi.fn(),
+  mockClearPrivateReplyAttempt: vi.fn(),
   mockFindContactInboxBy: vi.fn(),
   mockFindActiveAutomations: vi.fn(),
   mockIsWithinSchedule: vi.fn(),
@@ -137,8 +162,13 @@ vi.mock("@chatbotx.io/business", () => ({
     findBy: mockConversationFindBy,
     findDMByContact: mockConversationFindDMByContact,
     findOrCreate: mockConversationFindOrCreate,
+    tryMarkPrivateReply: mockTryMarkPrivateReply,
+    clearPrivateReplyAttempt: mockClearPrivateReplyAttempt,
   },
   recordDeliveredPrivateReply: mockRecordDeliveredPrivateReply,
+  contactActivityService: {
+    recordPrivateReplySource: mockRecordPrivateReplySource,
+  },
   commentAutomationService: {
     findActiveAutomations: mockFindActiveAutomations,
     isWithinSchedule: mockIsWithinSchedule,
@@ -167,18 +197,22 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 vi.mock("@chatbotx.io/integration-messenger", () => ({
   sendPrivateReply: mockSendPrivateReply,
+  mapToChannelError: mockMapToChannelError,
 }))
 
 vi.mock("@chatbotx.io/integration-instagram", () => ({
   sendPrivateReply: mockSendInstagramPrivateReply,
+  mapToChannelError: mockMapToChannelError,
 }))
 
 vi.mock("@chatbotx.io/integration-instagram-facebook", () => ({
   sendPrivateReply: mockSendInstagramFacebookPrivateReply,
+  mapToChannelError: mockMapToChannelError,
 }))
 
 vi.mock("@chatbotx.io/integration-tiktok", () => ({
   sendPrivateReply: mockSendTiktokPrivateReply,
+  mapToChannelError: mockMapToChannelError,
 }))
 
 vi.mock("@chatbotx.io/realtime-protocol", () => ({
@@ -377,6 +411,7 @@ function buildJobData(
     integrationType?: string
     parentId?: string
     postId?: string
+    channelPostId?: string
     message?: string
     tags?: { id: string; name?: string }[]
     createdTime?: number
@@ -391,6 +426,7 @@ function buildJobData(
     contactInboxId: "contact-inbox-1",
     commentId: COMMENT_ID,
     postId: overrides.postId ?? POST_ID,
+    channelPostId: overrides.channelPostId,
     parentId: overrides.parentId,
     fromId: "user-1",
     message: overrides.message ?? "2",
@@ -408,6 +444,9 @@ beforeEach(() => {
   mockCreatePostCaptionResolver.mockReturnValue(mockLoadPostCaption)
   mockLoadPostCaption.mockResolvedValue("")
   mockClaimDedup.mockResolvedValue(true)
+  mockTryMarkPrivateReply.mockResolvedValue(true)
+  mockClearPrivateReplyAttempt.mockResolvedValue(undefined)
+  mockRecordPrivateReplySource.mockResolvedValue(undefined)
   mockIdentifyInboxAndIntegrationAuth.mockResolvedValue({
     integrationRow: { auth: { accessToken: "token" }, inboxId: "inbox-1" },
   })
@@ -990,6 +1029,35 @@ describe("processCommentAutomation tiktok support", () => {
     // Nothing was attempted, so no analytics row yet — an event row means the
     // automation tried, and the deferred job opens it if and when it sends.
     expect(mockRecordEvent).not.toHaveBeenCalled()
+  })
+
+  test("the deferred private reply job carries the internal post id", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        publicReply: { type: "none", value: null },
+        privateReply: { type: "text", value: "psst" },
+      }),
+    ])
+    mockFindContactInboxBy.mockResolvedValue({
+      id: "contact-inbox-1",
+      contactId: "contact-1",
+      channel: "tiktok",
+    })
+
+    await processCommentAutomation(
+      buildJobData({
+        integrationType: "tiktok",
+        channelPostId: "channel-post-1",
+      }) as any,
+    )
+
+    expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+      "deferredCommentPrivateReply",
+      expect.objectContaining({
+        data: expect.objectContaining({ channelPostId: "channel-post-1" }),
+      }),
+      expect.anything(),
+    )
   })
 
   // The comment's single DM budget is spoken for the moment it is deferred, so
@@ -1653,6 +1721,7 @@ describe("processCommentAutomation flow private reply", () => {
             automationId: "automation-1",
             commentId: COMMENT_ID,
             replyChannel: "private",
+            sourceCommentConversationId: "conversation-1",
           },
         }),
       }),
@@ -1685,6 +1754,7 @@ describe("processCommentAutomation flow private reply", () => {
             automationId: "automation-1",
             commentId: COMMENT_ID,
             replyChannel: "private",
+            sourceCommentConversationId: "conversation-1",
           },
         }),
       }),
@@ -1717,6 +1787,7 @@ describe("processCommentAutomation flow private reply", () => {
             automationId: "automation-1",
             commentId: COMMENT_ID,
             replyChannel: "private",
+            sourceCommentConversationId: "conversation-1",
           },
         }),
       }),
@@ -1750,6 +1821,7 @@ describe("processCommentAutomation flow private reply DM conversation", () => {
             automationId: "automation-1",
             commentId: COMMENT_ID,
             replyChannel: "private",
+            sourceCommentConversationId: "conversation-1",
           },
         }),
       }),
@@ -2342,6 +2414,45 @@ describe("processCommentAIReply", () => {
       expect.objectContaining({ type: "sendChannelMessage" }),
     )
     expect(mockSendPrivateReply).not.toHaveBeenCalled()
+  })
+
+  test("private: marks the comment conversation after generation and before the DM", async () => {
+    mockSendPrivateReply.mockResolvedValue({ message_id: "m_1" })
+
+    await processCommentAIReply(
+      buildAIJobData({ replyChannel: "private" }) as any,
+    )
+
+    expect(mockTryMarkPrivateReply).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      conversationId: "conversation-1",
+      attemptAt: expect.any(Date),
+    })
+    expect(mockGenerateAIReplyText.mock.invocationCallOrder[0]).toBeLessThan(
+      mockTryMarkPrivateReply.mock.invocationCallOrder[0],
+    )
+    expect(mockTryMarkPrivateReply.mock.invocationCallOrder[0]).toBeLessThan(
+      mockSendPrivateReply.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("private: records the source for the job's internal post id once the DM is accepted", async () => {
+    mockSendPrivateReply.mockResolvedValue({ message_id: "m_1" })
+
+    await processCommentAIReply(
+      buildAIJobData({
+        replyChannel: "private",
+        channelPostId: "channel-post-1",
+      }) as any,
+    )
+
+    expect(mockRecordPrivateReplySource).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "workspace-1",
+        contactId: "contact-1",
+        channelPostId: "channel-post-1",
+      }),
+    )
   })
 
   test("public threads AI reply posts with attempts=1 and no retry override for delay", async () => {
@@ -4922,5 +5033,121 @@ describe("processCommentAutomation post hashtags", () => {
     await processCommentAutomation(buildJobData() as any)
 
     expect(mockLoadPostCaption).not.toHaveBeenCalled()
+  })
+})
+
+describe("processCommentAutomation private reply source", () => {
+  const privateAutomation = (privateReply: {
+    type: "text" | "flow" | "AIAgent"
+    value: string
+  }) => buildAutomation({ privateReply })
+
+  test("an accepted text DM records the source for the internal post id, not the provider's", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      privateAutomation({ type: "text", value: "private answer" }),
+    ])
+    mockSendPrivateReply.mockResolvedValue({ message_id: "m_1" })
+
+    await processCommentAutomation(
+      buildJobData({ channelPostId: "channel-post-1" }) as any,
+    )
+
+    expect(mockRecordPrivateReplySource).toHaveBeenCalledTimes(1)
+    expect(mockRecordPrivateReplySource).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "workspace-1",
+        contactId: "contact-1",
+        channelPostId: "channel-post-1",
+      }),
+    )
+  })
+
+  test("a job queued without the internal post id hands the writer none, so nothing is recorded", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      privateAutomation({ type: "text", value: "private answer" }),
+    ])
+    mockSendPrivateReply.mockResolvedValue({ message_id: "m_1" })
+
+    await processCommentAutomation(buildJobData() as any)
+
+    expect(mockRecordPrivateReplySource).toHaveBeenCalledWith(
+      expect.objectContaining({ channelPostId: undefined }),
+    )
+  })
+
+  test("a rejected DM records no source", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      privateAutomation({ type: "text", value: "private answer" }),
+    ])
+    mockSendPrivateReply.mockRejectedValue(new Error("rejected"))
+
+    await processCommentAutomation(
+      buildJobData({ channelPostId: "channel-post-1" }) as any,
+    )
+
+    expect(mockRecordPrivateReplySource).not.toHaveBeenCalled()
+  })
+
+  test("a flow reply carries the internal post id on its comment anchor", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      privateAutomation({ type: "flow", value: "flow-1" }),
+    ])
+
+    await processCommentAutomation(
+      buildJobData({ channelPostId: "channel-post-1" }) as any,
+    )
+
+    expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+      "sendFlow",
+      expect.objectContaining({
+        data: expect.objectContaining({
+          commentAnchor: expect.objectContaining({
+            channelPostId: "channel-post-1",
+          }),
+        }),
+      }),
+      expect.anything(),
+    )
+  })
+
+  test("an AI agent reply job carries the internal post id", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      privateAutomation({ type: "AIAgent", value: "agent-9" }),
+    ])
+
+    await processCommentAutomation(
+      buildJobData({ channelPostId: "channel-post-1" }) as any,
+    )
+
+    expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
+      "commentAIReply",
+      expect.objectContaining({
+        data: expect.objectContaining({ channelPostId: "channel-post-1" }),
+      }),
+      expect.anything(),
+    )
+  })
+})
+
+describe("processCommentAutomation private reply marker", () => {
+  const textPrivateAutomation = () =>
+    buildAutomation({ privateReply: { type: "text", value: "private answer" } })
+
+  test("takes the marker on the comment conversation before the DM is sent", async () => {
+    mockFindActiveAutomations.mockResolvedValue([textPrivateAutomation()])
+    mockSendPrivateReply.mockResolvedValue({ message_id: "m_1" })
+
+    await processCommentAutomation(buildJobData() as any)
+
+    expect(mockTryMarkPrivateReply).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      conversationId: "conversation-1",
+      attemptAt: expect.any(Date),
+    })
+    expect(mockTryMarkPrivateReply.mock.invocationCallOrder[0]).toBeLessThan(
+      mockSendPrivateReply.mock.invocationCallOrder[0],
+    )
+    expect(mockClearPrivateReplyAttempt).not.toHaveBeenCalled()
+    expect(mockTryMarkPrivateReply).toHaveBeenCalledTimes(1)
   })
 })

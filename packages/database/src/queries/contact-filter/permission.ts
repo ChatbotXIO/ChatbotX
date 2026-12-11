@@ -14,9 +14,10 @@ export const EMAIL_PHONE_FILTER_FIELDS = [
   contactFilterFields.enum.existingContact,
   contactFilterFields.enum.phoneWasVerified,
   contactFilterFields.enum.optedInForSms,
-  ...contactIdentifierFilterFields.options.filter(
-    (field) => CONTACT_IDENTIFIER_FILTERS[field].kind.revealsPhoneNumber,
-  ),
+  ...contactIdentifierFilterFields.options.filter((field) => {
+    const { kind } = CONTACT_IDENTIFIER_FILTERS[field]
+    return kind.revealsPhoneNumber || kind.revealsEmail
+  }),
 ] as const satisfies readonly ContactFilterField[]
 
 const toConditionWithField = (

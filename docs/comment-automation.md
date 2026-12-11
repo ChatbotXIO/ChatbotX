@@ -26,6 +26,8 @@ Zod partials (option/reply/post/schedule shapes):
 
 ## End-to-end flow
 
+Comments under a Facebook Page review are not automated: `receiveComment` stores a review-anchored comment and returns before it enqueues `processCommentAutomation` (no post metrics, triggers or comment automation run for it), and the chat worker refuses private replies, flows and automated responses on a review conversation (`docs/reviews.md`).
+
 ```
 Facebook Page / Instagram post (comment added)
   → webhook: messenger (field === "feed", verb === "add")

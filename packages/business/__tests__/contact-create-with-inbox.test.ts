@@ -176,6 +176,27 @@ beforeEach(() => {
 })
 
 describe("contactService.createWithInbox", () => {
+  test("rejects an email or phone from a member without emailAndPhone", async () => {
+    await expect(
+      createContactWithInbox({
+        workspaceId: "ws-1",
+        input: baseInput,
+        canViewEmailAndPhone: false,
+      }),
+    ).rejects.toMatchObject({ code: "emailAndPhoneForbidden" })
+    expect(mockCreateContactWithoutMac).not.toHaveBeenCalled()
+  })
+
+  test("lets a member without emailAndPhone create a contact with neither", async () => {
+    await createContactWithInbox({
+      workspaceId: "ws-1",
+      input: { ...baseInput, email: "", phoneNumber: undefined },
+      canViewEmailAndPhone: false,
+    })
+
+    expect(mockCreateContactWithoutMac).toHaveBeenCalledOnce()
+  })
+
   test("creates manual contacts through the no-MAC quota helper", async () => {
     const result = await createContactWithInbox({
       workspaceId: "ws-1",

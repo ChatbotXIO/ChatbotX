@@ -12,6 +12,7 @@ import {
   possibleErrorsOnMutatingDiscountCode,
   possibleIdempotencyErrors,
 } from "@/lib/orpc/orpc-error-helper"
+import { assertIdentifierVisibleToCaller } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { toDiscountCodeInput, toDiscountCodePatch } from "../lib/to-input"
 import {
@@ -187,6 +188,9 @@ export const discountCodesPublicRouter = {
     })
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
+      if (input.contact) {
+        assertIdentifierVisibleToCaller(context, input.contact)
+      }
       const contactId = input.contact
         ? await contactService.resolveIdByIdentifier({
             workspaceId,

@@ -1,7 +1,7 @@
 "use client"
 
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
-import { tintedBadgeStyle } from "@chatbotx.io/utils/color"
+import { solidTagBadgeStyle } from "@chatbotx.io/utils/color"
 import { useTranslations } from "next-intl"
 import {
   hiddenTagCount,
@@ -33,7 +33,7 @@ export function ConversationTagPreview({
     return null
   }
 
-  // Inline style, not classes: the tint comes from the tag's own color.
+  // Inline style, not classes: the colour comes from the tag (same as the composer's tag cells).
   return (
     <span className="flex min-w-0 items-center gap-1">
       {/* Only the tags clip when the line is full; the "+N" sits outside. */}
@@ -42,7 +42,7 @@ export function ConversationTagPreview({
           <Badge
             className={`${ROW_PILL_CLASS} min-w-0 max-w-20 shrink justify-start`}
             key={tag.id}
-            style={tintedBadgeStyle(tag.color)}
+            style={solidTagBadgeStyle(tag.color)}
             title={tag.name}
             variant="outline"
           >
@@ -54,7 +54,7 @@ export function ConversationTagPreview({
         <Badge
           aria-label={t("moreLabel", { count: hidden })}
           className={`${ROW_PILL_CLASS} shrink-0`}
-          style={tintedBadgeStyle(null)}
+          style={solidTagBadgeStyle(null)}
           variant="outline"
         >
           {t("more", { count: hidden })}

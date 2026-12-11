@@ -179,6 +179,10 @@ Meta call happens inside archive; an enqueue failure is logged and the thread
 idles out after 24 h. A permanent rejection (we no longer own it) is logged and
 the job completes; a retryable error rethrows for BullMQ.
 
+A conversation reopened by a new message from the contact (or unarchived by a
+member) does not take a released thread back: ownership follows the routing
+deliveries of the thread as usual, so the next delivery records the owner.
+
 **Flow step `threadControl`** (`release` | `pass`), states `[success, error]`.
 A `pass` may name the receiving role (`targetRole`, any of Meta's six pass
 targets; empty means Meta's default, the escalation partner) and carry a
@@ -303,6 +307,58 @@ take it back"), see "Automatic take-back decision".
 of them are permanent, so none is retried. A rejected Service send (`131070`)
 logs its `fbtrace_id` as a top-level field, and the take-refused wrapper keeps
 the origin error so the id is not lost.
+
+### AI exit reason and the inbox filter
+
+`ContactInbox.threadAiExitReason` (`turnedOff` | `handedOver` | `null`) records how
+the provider's business AI left an `owned` thread. The service decides from the
+event alone (`resolveAiExitDecision`) and the guarded UPDATE
+(`applyThreadControlTransition`) applies that decision to the CURRENT row, so two
+interleaved writers can never write an outcome computed from a row that has since
+changed, and a stale event writes nothing:
+
+- `turnedOff`: a successful `taken` with `recoveryReason = agentOff`.
+- `handedOver`: a `controlPassed` the channel marks as a genuine hand-back
+  (`resumeEligible`; Messenger's own take that direction normalization turned
+  into a pass is not one) whose previous owner is the AI: the payload names the
+  AI role, or names nobody and the CURRENT row is an unexpired standby held by an
+  AI role that Meta or we named AND observed inside the current episode (not more
+  than 24 hours before the thread's last activity, `isOwnerEvidenceFreshSql`). A payload that names another owner (a role, or
+  an app the channel did not classify as the AI) is never overridden by the stored
+  label, and a label that was only inferred (`inferredLiveEveryone`) or has no
+  provenance is never proof.
+- Kept across activity on a thread that is still owned (`inboundReceived`,
+  `serviceSent`) and across an exact redelivery; cleared by any other transition
+  (a different take, `released`, foreign ownership, a standby delivery).
+- A marker cannot outlive its episode: every statement that advances
+  `lastIncomingMessageAt` (`contactInboxService.updateTracking` and
+  `bulkUpdateTracking`, the only two sinks all tracking writers go through) sets
+  `threadAiExitReason` to `keptWhileActiveSql`, which clears it when the thread
+  had already gone idle, so a call or an imported message cannot revive an
+  expired `handedOver` / `turnedOff`.
+- Owner evidence (role, source, observation time) is never cleared by the clock:
+  a role with no provenance reads as fresh legacy evidence to the take-back, and
+  an inferred label must stay recognisable for `clearInferredOwnerLabels`. Its age
+  is judged by the readers: the take-back (`resolveTakeBackDecision`, a label older
+  than `OWNER_EVIDENCE_WINDOW_MS` before the customer's message is stale) and the
+  inbox filter (`isOwnerEvidenceFreshSql`, the same window), so expired confirmed
+  AI ownership plus later activity is never "AI handling" without fresh evidence.
+- An unnamed standby delivery inherits the owner from the CURRENT row inside the
+  guarded UPDATE (`inheritStandbyOwner`): a standby row's role, source and
+  observation time, unchanged, except that provenance is dropped when the
+  channel's own expiry of that row had passed (Messenger; the same transition
+  clears the expiry, so the ended episode's evidence would otherwise look
+  current; WhatsApp rows have no expiry and their evidence is only judged by age).
+  The activity divider and the realtime snapshot name the owner the UPDATE
+  returned, not the one read earlier. A takeover that landed after the delivery
+  read the row is never overwritten with a stale AI label. No backfill: rows from before
+  the column hold `null`.
+
+The inbox filter `providerAiState` (`handling` | `turnedOff` | `handedOver`) reads
+these columns through `isThreadControlActiveSql`
+(`packages/database/src/queries/thread-control.ts`), the SQL twin of
+`resolveThreadControlState`; see `docs/inbox-filters.md`. `turnedOff` is asked only
+on the channels whose agent-off recovery records it (`META_BUSINESS_AGENT_CHANNELS`).
 
 ## UI surfaces
 

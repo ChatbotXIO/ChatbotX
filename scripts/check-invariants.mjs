@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: the conversation-kind exceptions quote source lines that contain `${...}`
 import { execFileSync } from "node:child_process"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
@@ -37,6 +38,96 @@ const RUNTIME_DYNAMIC_IMPORT =
 const LOGGER_ERROR_KEY =
   /\.(fatal|error|warn|info|debug|trace)\(\s*\{\s*error\s*[,}]/
 const PRISMA_IMPORT = /from\s+["']@prisma\//
+// Hand-rolled "is this conversation direct / comment" tests (AGENTS.md
+// invariant 28). The kind comes from `conversationKindOfSource` (TypeScript) or
+// the predicates of `packages/database/src/queries/conversation.ts` (SQL).
+const CONVERSATION_KIND_PATTERNS = [
+  /LIKE\s+'email:%'/,
+  /like:\s*["']email:%["']/,
+  /!\s*isDirectConversationSource\(/,
+  /\bsourceId\s*(!==?|===?)\s*null\b/,
+  /isNotNull\(\s*conversationModel\.sourceId\s*\)/,
+  /sourceId\}\s*IS NOT NULL/,
+]
+
+// Identity tests, not kind tests: each line is exempt by its exact text.
+const CONVERSATION_KIND_EXCEPTIONS = [
+  {
+    file: "apps/worker/src/integration/handlers/delete-message-history/index.ts",
+    exactLineText: "if (conversation.sourceId === null) {",
+    reason: "identity: only the canonical DM has history to delete",
+  },
+  {
+    file: "apps/worker/src/integration/handlers/received-message.ts",
+    exactLineText: "? candidate.sourceId === null &&",
+    reason: "a message's own sourceId, not a conversation's",
+  },
+  {
+    file: "apps/worker/src/integration/handlers/step-handlers.ts",
+    exactLineText: "if (conversation.sourceId !== null) {",
+    reason: "identity: the contact opened a DM only on the canonical DM",
+  },
+  {
+    file: "packages/business/src/broadcast/service.ts",
+    exactLineText: "THEN ${conversationModel.sourceId} LIKE 'email:%'",
+    reason: "identity: the SMTP broadcast thread",
+  },
+  {
+    file: "packages/business/src/conversation/service.ts",
+    exactLineText:
+      'OR: [{ sourceId: { isNull: true } }, { sourceId: { like: "email:%" } }],',
+    reason:
+      "identity: findLatestSmtpConversationByContact looks up the DM or email threads",
+  },
+  {
+    file: "packages/business/src/conversation/service.ts",
+    exactLineText: "sourceId: sourceId === null ? { isNull: true } : sourceId,",
+    reason: "identity: exact (contact, sourceId) lookup",
+  },
+  {
+    file: "packages/business/src/contact-activity/origin.ts",
+    exactLineText: "conversation.sourceId === null &&",
+    reason: "identity: only the canonical DM has an origin",
+  },
+  {
+    file: "packages/business/src/response-sla/service.ts",
+    exactLineText: "(current.sourceId !== null &&",
+    reason: "identity: the response SLA runs on direct and email conversations",
+  },
+  {
+    file: "packages/database/src/partials/message.ts",
+    exactLineText: "message.sourceId === null &&",
+    reason: "a message's own sourceId, not a conversation's",
+  },
+  {
+    file: "packages/database/src/queries/conversation.ts",
+    exactLineText: "sql`(${sourceId} IS NULL OR ${sourceId} LIKE 'email:%')`",
+    reason: "the classifier: direct",
+  },
+  {
+    file: "packages/database/src/queries/conversation.ts",
+    exactLineText:
+      "sql`(${sourceId} IS NOT NULL AND ${sourceId} LIKE ${sql.raw(REVIEW_CONVERSATION_SOURCE_LIKE_LITERAL)})`",
+    reason: "the classifier: review",
+  },
+  {
+    file: "packages/database/src/queries/conversation.ts",
+    exactLineText:
+      "sql`(${sourceId} IS NOT NULL AND ${sourceId} NOT LIKE 'email:%' AND ${sourceId} NOT LIKE ${sql.raw(REVIEW_CONVERSATION_SOURCE_LIKE_LITERAL)})`",
+    reason: "the classifier: comment",
+  },
+  {
+    file: "packages/database/src/schema/conversation.ts",
+    exactLineText: ".where(sql`${table.sourceId} IS NOT NULL`),",
+    reason: "index predicate, not a kind test",
+  },
+  {
+    file: "packages/utils/src/conversation.ts",
+    exactLineText: "if (sourceId === null || sourceId === undefined) {",
+    reason: "the classifier itself",
+  },
+]
+
 const RELATIONS_IMPORT = /import\s*\{([^}]*)\}\s*from\s*["']\.\/[^"']+["']/g
 
 const violations = []
@@ -83,6 +174,20 @@ const checkLines = (file, lines) => {
         file,
         line,
         "log the error under `err`, not `error`, or pino drops the stack trace (AGENTS.md invariant 20)",
+      )
+    }
+
+    if (
+      CONVERSATION_KIND_PATTERNS.some((pattern) => pattern.test(text)) &&
+      !CONVERSATION_KIND_EXCEPTIONS.some(
+        (exception) =>
+          exception.file === file && exception.exactLineText === text.trim(),
+      )
+    ) {
+      report(
+        file,
+        line,
+        "derive the conversation kind with `conversationKindOfSource` or the predicates in `packages/database/src/queries/conversation.ts` (AGENTS.md invariant 28)",
       )
     }
 

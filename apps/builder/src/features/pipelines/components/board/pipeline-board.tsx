@@ -76,8 +76,11 @@ const NO_FILTER: BoardFilterInput = {}
 export function PipelineBoard({
   workspaceId,
   pipelineId,
+  canViewEmailAndPhone,
 }: {
   workspaceId: string
+  /** The member's `emailAndPhone` permission, resolved by the page on the server. */
+  canViewEmailAndPhone: boolean
   pipelineId: string
 }) {
   const t = useTranslations("pipelines")
@@ -408,6 +411,7 @@ export function PipelineBoard({
       ) : null}
       {permissions.canEdit ? (
         <AddItemSheet
+          canViewEmailAndPhone={canViewEmailAndPhone}
           disabled={board.isError}
           fields={fields}
           onOpenChange={(open) => setPanel(open ? "add" : null)}
@@ -434,6 +438,7 @@ export function PipelineBoard({
       <ItemSheet
         canDelete={permissions.canDelete}
         canEdit={permissions.canEdit}
+        canViewEmailAndPhone={canViewEmailAndPhone}
         columns={columns}
         fields={fields}
         itemId={openItemId}

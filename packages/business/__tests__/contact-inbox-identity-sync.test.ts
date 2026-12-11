@@ -165,4 +165,50 @@ describe("syncExistingContactIdentity", () => {
     expect(mockInvalidateTracking).not.toHaveBeenCalled()
     expect(mockFinalizePhoneNumberAdoption).not.toHaveBeenCalled()
   })
+
+  test("keeps the identity change when the profile phone was cleared on purpose", async () => {
+    let committedSourceUserId = contactInbox.sourceUserId
+    mockTransaction.mockImplementation(
+      async (run: (tx: { sourceUserId: string }) => Promise<unknown>) => {
+        const tx = { sourceUserId: committedSourceUserId }
+        const result = await run(tx)
+        committedSourceUserId = tx.sourceUserId
+        return result
+      },
+    )
+    mockSyncScopedIdentity.mockImplementation(
+      ({ tx }: { tx: { sourceUserId: string } }) => {
+        tx.sourceUserId = incomingContact.sourceUserId
+        return {
+          contactInbox: {
+            ...contactInbox,
+            sourceId: incomingContact.sourceId,
+            sourceUserId: incomingContact.sourceUserId,
+          },
+          invalidation: { cacheTags: ["contact-inbox-tag"] },
+          phoneTransition: {
+            previousPhone: contactInbox.sourceId,
+            newPhone: incomingContact.sourceId,
+          },
+        }
+      },
+    )
+    mockAdoptPhoneNumberIfSafeInTransaction.mockResolvedValue({
+      suppressed: true,
+    })
+
+    await expect(syncExistingContactIdentity(input)).resolves.toEqual({
+      contactInbox: expect.objectContaining({
+        sourceId: "84900000002",
+        sourceUserId: "user-id-new",
+      }),
+      contact,
+      learnedPrimaryIdentity: undefined,
+    })
+    expect(committedSourceUserId).toBe("user-id-new")
+    expect(mockInvalidateTracking).toHaveBeenCalledWith({
+      cacheTags: ["contact-inbox-tag"],
+    })
+    expect(mockFinalizePhoneNumberAdoption).not.toHaveBeenCalled()
+  })
 })

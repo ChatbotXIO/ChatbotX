@@ -83,6 +83,8 @@ export type PostChannelCase = {
   deliver: (
     world: CaseWorld,
     comment: { commentId: string; commenterId: string; text: string },
+    /** Instagram only: the webhook field (`comments` by default, `live_comments` for a live broadcast). */
+    options?: { field?: "comments" | "live_comments" },
   ) => Promise<IntegrationJobReceiveComment["data"][]>
   /** Requests `receiveComment` makes besides the post read (comment lookup, commenter identity). */
   incidental: (

@@ -603,7 +603,10 @@ async function createTestSender(
  */
 export async function sendOfflineEvents(
   rawInput: SendOfflineEventsInput,
-  options: { assertContactAccess?: ContactAccessGuard } = {},
+  options: {
+    assertContactAccess?: ContactAccessGuard
+    canMatchByEmailOrPhone?: boolean
+  } = {},
 ): Promise<OfflineEventsResponse> {
   const input = sendOfflineEventsInput.parse(rawInput)
   if (input.testEventCode && input.events.length > MAX_TEST_EVENTS_PER_CALL) {
@@ -625,6 +628,7 @@ export async function sendOfflineEvents(
       destination,
       customers: input.events.map((event) => event.customer),
       assertContactAccess: options.assertContactAccess,
+      canMatchByEmailOrPhone: options.canMatchByEmailOrPhone,
     }),
     loadOrderFieldsByNumber({
       workspaceId: input.workspaceId,

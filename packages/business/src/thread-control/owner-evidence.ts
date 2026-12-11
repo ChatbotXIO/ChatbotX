@@ -1,6 +1,9 @@
 import {
+  OWNER_EVIDENCE_WINDOW_MS,
   type OwnerRoleProvenance,
+  parseThreadControlRole,
   readThreadControlColumns,
+  type ThreadAiExitDecision,
   type ThreadControlEvent,
   type ThreadControlRole,
   type ThreadOwnerRoleSource,
@@ -20,8 +23,7 @@ import type { RecordThreadControlEventInput } from "./service"
  * hold the NEWEST evidence ("newest event wins").
  */
 
-/** Evidence older than this, measured from the customer's latest message, is no evidence. */
-export const OWNER_EVIDENCE_WINDOW_MS = 24 * 60 * 60 * 1000
+export { OWNER_EVIDENCE_WINDOW_MS } from "@chatbotx.io/database/partials"
 
 /** What a transition records as the source of the role it stores; no entry = no provenance. */
 const OWNER_ROLE_SOURCE_BY_EVENT: Partial<
@@ -260,15 +262,20 @@ export const resolveThreadRecovery = (
 
 /**
  * Where the owner role of a standby delivery came from: named by the delivery
- * (observed), answered by the channel-side resolver (inferred while the agent
- * answered everyone), or carried over from the stored label (kept as it was,
- * with its original time). An owner delivery stores no role, so no provenance.
+ * (observed), or answered by the channel-side resolver (inferred while the agent
+ * answered everyone). A role the delivery inherits carries no provenance here:
+ * the guarded UPDATE (`inheritStandbyOwner`) keeps the CURRENT standby row's
+ * role, source and observation time unchanged, except that provenance is dropped
+ * when the channel's own expiry of that row had passed (it is cleared by the same
+ * transition, so the ended episode's evidence would otherwise look current).
+ * Whether kept evidence is still fresh is the reader's rule
+ * (`isOwnerEvidenceFreshSql`, `resolveTakeBackDecision`). An owner delivery
+ * stores no role, so no provenance.
  */
 export const resolveStandbyProvenance = (input: {
   ownerRole: ThreadControlRole | null | undefined
   resolvedRole: ThreadControlRole | null
   standbyOwnerRole: ThreadControlRole | null
-  contactInbox: ContactInboxModel
   now: Date
 }): OwnerRoleProvenance | null => {
   if (input.standbyOwnerRole === null) {
@@ -277,8 +284,69 @@ export const resolveStandbyProvenance = (input: {
   if (input.ownerRole) {
     return observedOwnerRoleProvenance(input.now)
   }
-  if (input.resolvedRole !== null) {
-    return inferredOwnerRoleProvenance(input.now)
+  return input.resolvedRole === null
+    ? null
+    : inferredOwnerRoleProvenance(input.now)
+}
+
+/** Owned-thread events that continue the ownership episode they land on. */
+const CONTINUATION_EVENTS: ReadonlySet<ThreadControlEvent> = new Set([
+  "inboundReceived",
+  "serviceSent",
+])
+
+/**
+ * A genuine hand-back to us: the AI agent held the thread when the payload says
+ * so. A payload that names another owner (a role, or an app the channel did not
+ * classify as the AI) is contradictory evidence and is never replaced by the
+ * stored label. Only a payload that names nobody falls back to the stored label,
+ * and that is checked by the UPDATE against the current row.
+ */
+const handBackDecision = (
+  input: Pick<
+    RecordThreadControlEventInput,
+    "previousOwnerRole" | "previousOwnerAppId"
+  >,
+): ThreadAiExitDecision => {
+  const namedRole = parseThreadControlRole(input.previousOwnerRole)
+  if (namedRole) {
+    return {
+      reason:
+        namedRole === threadControlRoles.enum.ai_agent ? "handedOver" : null,
+    }
   }
-  return readOwnerRoleProvenance(input.contactInbox)
+  if (input.previousOwnerRole || input.previousOwnerAppId) {
+    return { reason: null }
+  }
+  return { reason: "handedOver", requiresStoredAiOwner: true }
+}
+
+/**
+ * What a transition does to `threadAiExitReason`, from the event alone (the
+ * guarded UPDATE applies it to the current row, see `ThreadAiExitDecision`):
+ * a take after the agent was confirmed off is `turnedOff`; a genuine hand-back
+ * from an identified AI agent is `handedOver`; activity on an owned thread
+ * keeps the marker; anything else (a different take, a release, foreign
+ * ownership) clears it.
+ */
+export const resolveAiExitDecision = (
+  input: Pick<
+    RecordThreadControlEventInput,
+    | "event"
+    | "previousOwnerRole"
+    | "previousOwnerAppId"
+    | "recoveryReason"
+    | "isHandBackToUs"
+  >,
+): ThreadAiExitDecision => {
+  const { event } = input
+  if (event === "taken" && input.recoveryReason === "agentOff") {
+    return { reason: "turnedOff" }
+  }
+  if (event === "controlPassed" && input.isHandBackToUs === true) {
+    return handBackDecision(input)
+  }
+  return CONTINUATION_EVENTS.has(event)
+    ? { reason: null, keepWhileOwned: true }
+    : { reason: null }
 }

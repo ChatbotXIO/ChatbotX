@@ -33,7 +33,7 @@ describe("extractFromValue — threads (history)", () => {
     expect(result.entries[0]?.contact).toEqual(
       expect.objectContaining({
         sourceId: "84900000001",
-        phoneNumber: "84900000001",
+        phoneNumber: "+84900000001",
         firstName: "Alice",
       }),
     )
@@ -156,7 +156,7 @@ describe("extractFromValue — threads (history)", () => {
     expect(result.entries[0]?.contact).toEqual(
       expect.objectContaining({
         sourceId: "84900000003",
-        phoneNumber: "84900000003",
+        phoneNumber: "+84900000003",
         sourceUserId: "user.9373003",
       }),
     )

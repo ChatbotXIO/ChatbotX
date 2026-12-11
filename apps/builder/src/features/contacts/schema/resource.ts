@@ -7,6 +7,10 @@ import { z } from "zod"
 export const contactResource = createSelectSchema(contactModel, {
   id: z.string(),
   workspaceId: z.string(),
+}).omit({
+  // Inbox-filter bookkeeping: internal, never part of the API.
+  tagsChangedAt: true,
+  phoneNumberClearedAt: true,
 })
 export type ContactResource = z.infer<typeof contactResource>
 

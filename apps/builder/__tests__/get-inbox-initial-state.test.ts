@@ -110,6 +110,21 @@ describe("getInboxInitialState", () => {
     expect(state?.seededContact).toBeUndefined()
   })
 
+  test("seeds the first page with the filters of the URL and starts the store with them", async () => {
+    mockSeedRequests()
+
+    const state = await getInitialState({
+      workspaceId: "workspace-1",
+      filters: { kind: "comment", tags: ["unread"] },
+    })
+
+    expect(mockListConversations).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "comment", tags: ["unread"] }),
+      expect.anything(),
+    )
+    expect(state?.filters).toEqual({ kind: "comment", tags: ["unread"] })
+  })
+
   test("selects a deep-linked conversation, reverses its messages, and seeds its contact", async () => {
     mockDeepLinkSeedRequests()
 
@@ -165,6 +180,62 @@ describe("getInboxInitialState", () => {
     expect(state).toMatchObject({
       activeConversationId: "2",
       conversations: [target, makeConversation("1")],
+    })
+  })
+
+  describe("the open conversation outside a filtered first page", () => {
+    const seedWithOpenConversation = (listedIds: string[]) => {
+      mockListConversations.mockResolvedValue({
+        data: listedIds.map((id) => makeConversation(id)),
+        nextCursor: null,
+      })
+      mockFindConversation.mockResolvedValue({ data: makeConversation("2") })
+      mockListMessages.mockResolvedValue({ data: [], nextCursor: null })
+      mockGetContact.mockResolvedValue({ id: "contact-2" })
+    }
+
+    test("is seeded as a carried row (kept for the thread, not rendered), not as a result of the filter", async () => {
+      seedWithOpenConversation(["1"])
+
+      const state = await getInitialState({
+        workspaceId: "workspace-1",
+        conversationId: "2",
+        filters: { kind: "comment" },
+      })
+
+      expect(state).toMatchObject({
+        activeConversationId: "2",
+        retainedConversationId: "2",
+        isRetainedConversationCarried: true,
+        conversations: [makeConversation("2"), makeConversation("1")],
+      })
+    })
+
+    test("is not retained when the page lists it or no filter is on", async () => {
+      seedWithOpenConversation(["1", "2"])
+      const listed = await getInitialState({
+        workspaceId: "workspace-1",
+        conversationId: "2",
+        filters: { kind: "comment" },
+      })
+
+      seedWithOpenConversation(["1"])
+      const unfiltered = await getInitialState({
+        workspaceId: "workspace-1",
+        conversationId: "2",
+      })
+
+      seedWithOpenConversation(["1"])
+      const onlyOrdered = await getInitialState({
+        workspaceId: "workspace-1",
+        conversationId: "2",
+        filters: { order: "waitingLongest" },
+      })
+
+      expect(listed.retainedConversationId).toBeUndefined()
+      expect(listed.isRetainedConversationCarried).toBeUndefined()
+      expect(unfiltered.retainedConversationId).toBeUndefined()
+      expect(onlyOrdered.retainedConversationId).toBeUndefined()
     })
   })
 
@@ -231,13 +302,16 @@ describe("getInboxInitialState", () => {
     )
   })
 
-  test("returns null and logs a warning when listing conversations rejects", async () => {
+  test("returns only the filters and logs a warning when listing conversations rejects", async () => {
     const error = new Error("conversations failed")
     mockListConversations.mockRejectedValue(error)
 
     await expect(
-      getInitialState({ workspaceId: "workspace-1" }),
-    ).resolves.toBeNull()
+      getInitialState({
+        workspaceId: "workspace-1",
+        filters: { tags: ["unread"] },
+      }),
+    ).resolves.toEqual({ filters: { tags: ["unread"] } })
 
     expect(loggerWarnMock).toHaveBeenCalledWith(
       { err: error, workspaceId: "workspace-1", conversationId: undefined },
@@ -281,7 +355,7 @@ describe("getInboxInitialState", () => {
     )
   })
 
-  test("returns null and logs the timeout error when the seed never resolves", async () => {
+  test("returns only the filters and logs the timeout error when the seed never resolves", async () => {
     vi.useFakeTimers()
     mockListConversations.mockImplementation(
       () => Promise.withResolvers<never>().promise,
@@ -290,7 +364,7 @@ describe("getInboxInitialState", () => {
     const seed = getInitialState({ workspaceId: "workspace-1" })
     await vi.advanceTimersByTimeAsync(3000)
 
-    await expect(seed).resolves.toBeNull()
+    await expect(seed).resolves.toEqual({ filters: {} })
     expect(loggerWarnMock).toHaveBeenCalledWith(
       expect.objectContaining({ err: expect.any(Error) }),
       "getInboxInitialState: failed to seed inbox state",

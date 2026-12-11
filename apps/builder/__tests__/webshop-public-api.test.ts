@@ -152,6 +152,24 @@ describe("webshop.getLink with a read-only token", () => {
 })
 
 describe("carts.get", () => {
+  test("a member without emailAndPhone cannot read a cart by a phone: identifier", async () => {
+    await expect(
+      handlerOf(
+        "GET",
+        "/v1/carts/{identifier}",
+      )({
+        context: {
+          workspace: { id: "ws-1" },
+          member: { userId: "u-1", permissions: { contacts: true } },
+        },
+        input: { identifier: "phone:+84900000000" },
+      }),
+    ).rejects.toThrow("Contact not found")
+
+    expect(contactService.resolveIdByIdentifier).not.toHaveBeenCalled()
+    expect(webshopService.getCart).not.toHaveBeenCalled()
+  })
+
   test("reads the contact's cart in the token's workspace", async () => {
     webshopService.getCart.mockResolvedValue({ items: [] })
     await expect(

@@ -186,6 +186,11 @@ export const applyIncomingTextUpdate = async (props: {
   newText: string
   action: string
   waitForIngress?: boolean
+  /**
+   * Checked right after the inbox is resolved, before anything is written; a
+   * `false` ends the update. Absent for every producer that has no switch.
+   */
+  admit?: (inbox: { id: string; workspaceId: string }) => boolean
   onMissing: () => void
 }): Promise<void> => {
   const { integrationType, integrationIdentifier, sourceId, newText } = props
@@ -195,6 +200,10 @@ export const applyIncomingTextUpdate = async (props: {
       integrationType as IntegrationType,
       integrationIdentifier,
     )
+
+  if (props.admit && !props.admit(inbox)) {
+    return
+  }
 
   const updated = await messageService.updateTextBySourceId({
     sourceId,

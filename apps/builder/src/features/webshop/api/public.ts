@@ -5,6 +5,10 @@ import {
 } from "@chatbotx.io/business"
 import { ORPCError } from "@orpc/server"
 import { possibleErrorsOnFindingResource } from "@/lib/orpc/orpc-error-helper"
+import {
+  assertIdentifierVisibleToCaller,
+  contactIdFor,
+} from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { buildShopShortUrl } from "../lib/short-url"
 import {
@@ -35,6 +39,9 @@ export const webshopPublicRouter = {
         throw new ORPCError("FORBIDDEN", {
           message: "Read-only token cannot create a shop link for a contact",
         })
+      }
+      if (input.contact) {
+        assertIdentifierVisibleToCaller(context, input.contact)
       }
       const contactId = input.contact
         ? await contactService.resolveIdByIdentifier({
@@ -75,10 +82,7 @@ export const cartsPublicRouter = {
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
-      const contactId = await contactService.resolveIdByIdentifier({
-        workspaceId,
-        identifier: input.identifier,
-      })
+      const contactId = await contactIdFor(context, input.identifier)
       return await webshopService.getCart({ workspaceId, contactId })
     }),
 }

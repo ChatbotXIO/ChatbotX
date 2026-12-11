@@ -346,9 +346,17 @@ export async function listByCustomFieldValue(input: {
   workspaceId: string
   customFieldId: string
   value: string
+  /** The caller's contact scope (assigned / team), or `UNSCOPED`, as the list takes it. */
+  scope: ContactListScopeInput
 }) {
   const { workspaceId, customFieldId, value } = input
-  const where: Record<string, unknown> = { workspaceId }
+  const scope = resolveScope(input.scope)
+  const where: Record<string, unknown> = contactRepository.buildListWhere({
+    workspaceId,
+    restrictToAssignedUserId: scope?.restrictToAssignedUserId,
+    restrictToTeamIds: scope?.restrictToTeamIds,
+    includeEmailAndPhone: scope?.canViewEmailAndPhone !== false,
+  })
   if (customFieldId === "email") {
     where.email = value
   } else if (customFieldId === "phone") {

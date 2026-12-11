@@ -325,3 +325,48 @@ export const buildEarlierIncomingWindowQuery = (
     )
     .limit(1)
 }
+
+/** One conversation's earliest contact-authored message on one database. */
+export interface EarliestContactMessageRow {
+  conversationId: string
+  /** Exact UTC microsecond text of the row's `createdAt`. */
+  createdAtText: string
+}
+
+/**
+ * The earliest contact-authored message (`senderType = 'contact'` and
+ * `messageType = 'incoming'`, the rows the live writer stamps: a reaction is a
+ * contact-authored `activity` row and is not a customer message) of each
+ * given conversation on one database, in ONE statement: one index probe per
+ * conversation (`LIMIT 1` over the `(conversationId, createdAt)` index read
+ * oldest first), never one query per conversation. A conversation with no such
+ * message on this database has no row. `lowerLimit` is the scan's safe floor
+ * (`ReadableShardScan.lowerLimit`): nothing older exists, so the chunks below
+ * it are never planned. Built apart from running it so a test can EXPLAIN
+ * exactly this SQL.
+ */
+export const earliestContactMessagesSql = (props: {
+  conversationIds: string[]
+  lowerLimit: Date | null
+  workspaceId: string
+}): SQL => sql`
+  SELECT
+    c."conversationId"::text AS "conversationId",
+    to_char(m."createdAt" AT TIME ZONE 'UTC', ${UTC_MICROS_TEXT_FORMAT}) AS "createdAtText"
+  FROM unnest(${sql.param(props.conversationIds)}::bigint[]) AS c("conversationId")
+  CROSS JOIN LATERAL (
+    SELECT ${messageModel.createdAt} AS "createdAt"
+    FROM ${messageModel}
+    WHERE ${and(
+      sql`${messageModel.workspaceId} = ${props.workspaceId}::bigint`,
+      sql`${messageModel.conversationId} = c."conversationId"`,
+      eq(messageModel.senderType, "contact"),
+      eq(messageModel.messageType, "incoming"),
+      props.lowerLimit
+        ? gte(messageModel.createdAt, props.lowerLimit)
+        : undefined,
+    )}
+    ORDER BY ${messageModel.createdAt} ASC, ${messageModel.id} ASC
+    LIMIT 1
+  ) AS m
+`

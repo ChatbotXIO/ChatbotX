@@ -27,6 +27,29 @@ export const contactInfoProvenanceFiresOccurrence = {
 export type ContactInfoProvenance =
   keyof typeof contactInfoProvenanceFiresOccurrence
 
+/**
+ * The `phoneNumberClearedAt` change a phone write implies, derived from the
+ * submitted patch and where it came from, not from the stored diff: an
+ * erasure of a phone that was already empty still expresses intent. A member or
+ * API clear (or an erasure) marks the clear; a member or API non-empty phone
+ * lifts it; customer and provider writes and an omitted phone leave it alone.
+ */
+export function phoneClearMarkerPatch(
+  phoneNumber: string | null | undefined,
+  provenance: ContactInfoProvenance | null,
+): { phoneNumberClearedAt?: Date | null } {
+  if (phoneNumber === undefined) {
+    return {}
+  }
+  if (provenance !== "operatorEntered" && provenance !== "erased") {
+    return {}
+  }
+  if (!phoneNumber?.trim()) {
+    return { phoneNumberClearedAt: new Date() }
+  }
+  return provenance === "operatorEntered" ? { phoneNumberClearedAt: null } : {}
+}
+
 const CONTACT_INFO_SOURCES = [
   { infoType: "phone", column: "phoneNumber" },
   { infoType: "email", column: "email" },

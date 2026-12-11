@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const { contactRepository } = await import("@chatbotx.io/database/repositories")
-const { listByCustomFieldValue } = await import("../src/contact/list")
+const { listByCustomFieldValue, UNSCOPED } = await import("../src/contact/list")
 
 beforeEach(() => {
   vi.restoreAllMocks()
@@ -30,6 +30,7 @@ describe("contactService.listByCustomFieldValue", () => {
     const spy = vi.spyOn(contactRepository, "listPublicByCustomField")
 
     await listByCustomFieldValue({
+      scope: UNSCOPED,
       workspaceId: "ws-1",
       customFieldId: "email",
       value: "ada@example.com",
@@ -46,6 +47,7 @@ describe("contactService.listByCustomFieldValue", () => {
     const spy = vi.spyOn(contactRepository, "listPublicByCustomField")
 
     await listByCustomFieldValue({
+      scope: UNSCOPED,
       workspaceId: "ws-1",
       customFieldId: "phone",
       value: "+15551234567",
@@ -62,6 +64,7 @@ describe("contactService.listByCustomFieldValue", () => {
     const spy = vi.spyOn(contactRepository, "listPublicByCustomField")
 
     await listByCustomFieldValue({
+      scope: UNSCOPED,
       workspaceId: "ws-1",
       customFieldId: "cf-1",
       value: "gold",
@@ -77,12 +80,37 @@ describe("contactService.listByCustomFieldValue", () => {
     })
   })
 
+  test("a member scope restricts the match to the assigned contacts", async () => {
+    const spy = vi.spyOn(contactRepository, "listPublicByCustomField")
+
+    await listByCustomFieldValue({
+      workspaceId: "ws-1",
+      customFieldId: "cf-1",
+      value: "gold",
+      scope: {
+        restrictToAssignedUserId: "user-1",
+        canViewEmailAndPhone: false,
+      },
+    })
+
+    expect(spy).toHaveBeenCalledWith({
+      where: {
+        workspaceId: "ws-1",
+        conversation: { OR: [{ assignedUserId: "user-1" }] },
+        contactCustomFields: { customFieldId: "cf-1", value: "gold" },
+      },
+      limit: 100,
+      orderBy: { updatedAt: "desc" },
+    })
+  })
+
   test("returns an empty data array when nothing matches", async () => {
     vi.spyOn(contactRepository, "listPublicByCustomField").mockResolvedValue({
       data: [],
     } as never)
 
     const result = await listByCustomFieldValue({
+      scope: UNSCOPED,
       workspaceId: "ws-1",
       customFieldId: "cf-1",
       value: "no-such-value",
@@ -98,6 +126,7 @@ describe("contactService.listByCustomFieldValue", () => {
     } as never)
 
     const result = await listByCustomFieldValue({
+      scope: UNSCOPED,
       workspaceId: "ws-1",
       customFieldId: "cf-1",
       value: "gold",

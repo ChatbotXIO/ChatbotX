@@ -1,6 +1,7 @@
 import type { ContactActivityValueSource } from "@chatbotx.io/database/partials"
 import { automatedResponseService } from "../automated-response/service"
 import { broadcastService } from "../broadcast/service"
+import { contactActivityTextReferenceService } from "../contact-activity/text-reference"
 import {
   contactReferralEventService,
   formatAdLabel,
@@ -43,6 +44,10 @@ export type FilterValueLabelTypes = {
   ads: string[]
   /** Poll ids from a "Voted on the poll" condition. */
   polls: string[]
+  /** Dictionary ids of the pages a website condition references; the label is the page. */
+  webPages: string[]
+  /** Dictionary ids of the campaign parameters a website condition references; the label is `name=value`. */
+  webParams: string[]
 }
 
 export type FilterValueLabels = Record<keyof FilterValueLabelTypes, IdLabel[]>
@@ -80,6 +85,16 @@ const labelResolvers: Record<keyof FilterValueLabelTypes, LabelResolver> = {
     pipelineService.listStageLabelsByIds({ ...input, scope }),
   ads: (input) => contactReferralEventService.listLabelsByIds(input),
   polls: (input) => pollService.listLabelsByIds(input),
+  webPages: (input) =>
+    contactActivityTextReferenceService.listLabelsByIds({
+      ...input,
+      referenceType: "webPage",
+    }),
+  webParams: (input) =>
+    contactActivityTextReferenceService.listLabelsByIds({
+      ...input,
+      referenceType: "webParam",
+    }),
 }
 
 const labelTypes = Object.keys(
@@ -124,6 +139,19 @@ type ActivityValueOptionLoader = (input: {
   search: string
 }) => Promise<ContactActivityValueOption[]>
 
+// The dictionary id is what the website conditions store; the text is the label.
+const listWebsiteSourceOptions = async (input: {
+  workspaceId: string
+  search: string
+  referenceType: "webPage" | "webParam"
+}): Promise<ContactActivityValueOption[]> =>
+  (
+    await contactActivityTextReferenceService.list({
+      ...input,
+      limit: ACTIVITY_VALUE_OPTIONS_LIMIT,
+    })
+  ).map((row) => ({ value: row.id, label: row.value }))
+
 // One loader per searchable activity value source, each reusing the service
 // that already lists that entity (so pickers and the public list routes agree).
 const activityValueOptionLoaders: Record<
@@ -165,11 +193,24 @@ const activityValueOptionLoaders: Record<
         limit: ACTIVITY_VALUE_OPTIONS_LIMIT,
       })
     ).map((ad) => ({ value: ad.adId, label: formatAdLabel(ad) })),
+  webPages: async ({ workspaceId, search }) =>
+    await listWebsiteSourceOptions({
+      workspaceId,
+      search,
+      referenceType: "webPage",
+    }),
+  webParams: async ({ workspaceId, search }) =>
+    await listWebsiteSourceOptions({
+      workspaceId,
+      search,
+      referenceType: "webParam",
+    }),
 }
 
 /**
  * Searchable values for the activity-backed contact filters whose entity has
- * no cheap full list (keyword rules, WhatsApp Flows, email topics, ads). Bounded to
+ * no cheap full list (keyword rules, WhatsApp Flows, email topics, ads, website
+ * pages and campaign parameters; the last two search by prefix). Bounded to
  * one page; selected values are named separately by id (`labelResolvers`).
  */
 export const listContactActivityValueOptions = async (input: {

@@ -790,12 +790,21 @@ class BroadcastService extends BaseService {
     eventType: BroadcastEventType
     page: number
     perPage: number
+    /** Hides the phone/email-valued channel ids of the rows from a caller who may not see them. */
+    canViewEmailAndPhone: boolean
   }): Promise<{
     data: (StatsContactRow & { conversationId: string })[]
     total: number
     pageCount: number
   }> {
-    const { workspaceId, broadcastId, eventType, page, perPage } = input
+    const {
+      workspaceId,
+      broadcastId,
+      eventType,
+      page,
+      perPage,
+      canViewEmailAndPhone,
+    } = input
 
     const [existingId] = await this.listExistingIds({
       workspaceId,
@@ -831,6 +840,7 @@ class BroadcastService extends BaseService {
           contactInboxId,
           contactEventMap.get(contactInboxId),
           contactMap.get(contactInboxId),
+          canViewEmailAndPhone,
         )
         if (!row) {
           return null

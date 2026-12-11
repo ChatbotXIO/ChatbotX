@@ -12,6 +12,7 @@ import {
   possibleErrorsOnStartingOrderPayment,
   possibleErrorsOnTransitioningOrder,
 } from "@/lib/orpc/orpc-error-helper"
+import { assertIdentifierVisibleToCaller } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   createOrderPublicRequest,
@@ -108,6 +109,9 @@ export const ordersPublicRouter = {
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
       const { contact, ...order } = input
+      if (contact) {
+        assertIdentifierVisibleToCaller(context, contact)
+      }
       const contactId = contact
         ? await contactService.resolveIdByIdentifier({
             workspaceId,

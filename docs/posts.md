@@ -65,6 +65,8 @@ The list, the detail panel and the author filter use two columns, `authorName` a
 
 ## Comments of a post
 
+A review is not a post: a Facebook Page review and the comments under it are stored on a `Review` row with threads whose `sourceId` is `review:<id>` (`docs/reviews.md`). They have no `ChannelPost` row, so they never appear in post lists, post analytics or the comments reader below (which matches `sourceId = externalPostId`), and they fire no post comment triggers.
+
 The comments window, the merge view and the exports read the comments of one or up to 20 posts through `channelPostCommentsService` (`packages/business/src/channel-post/comments.service.ts`). `openReader` resolves the posts and their threads **once**; every page after that runs only the message query plus one lookup of that page's commenters.
 
 - **Threads.** A post's comments sit on one conversation per commenter, all with `sourceId = externalPostId`. One query finds them for every post of the read (partial index `Conversation(workspaceId, sourceId, lastActivityAt DESC NULLS LAST, id DESC)`, which carries the read order so one post's threads need no sort); the post's inbox is checked with a correlated semi-join (`EXISTS` on the contact's `ContactInbox`), so a contact with several rows in the inbox still yields each conversation once before the cap. A post id belongs to one inbox of a channel (the page, Instagram, Threads or TikTok account id each have their own global unique index), so the inbox check is defensive, not a way to tell apart two inboxes sharing a post id. At most the 5,000 most recently active commenters are read **in total** (`MAX_COMMENT_THREADS_PER_READ`), not per post.

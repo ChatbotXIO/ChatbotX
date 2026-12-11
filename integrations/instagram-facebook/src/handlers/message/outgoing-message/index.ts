@@ -13,11 +13,13 @@ import {
 import {
   assertCommentPrivateReplyFollowUpDeliverable,
   contentTypes,
+  isGraphApiRejection,
   isMessageChannelPostEntity,
   type MessageHandlers,
   type OutgoingContact,
   type OutgoingMessage,
   type SendFlowStepProps,
+  toDeliveryError,
 } from "@chatbotx.io/sdk"
 import { sendPrivateReplyMessage } from "../../../apis/comment"
 import { sendMessage as sendMessageApi } from "../../../apis/message"
@@ -359,7 +361,13 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      throw mapToChannelError(error)
+      const channelError = mapToChannelError(error)
+      // The first anchored message is a private reply: the worker undoes its
+      // marker only when the error proves nothing was accepted.
+      throw toDeliveryError(channelError, {
+        acceptedCount: sentCount,
+        providerRejected: isGraphApiRejection(channelError),
+      })
     }
 
     return {

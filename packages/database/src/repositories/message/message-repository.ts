@@ -356,6 +356,18 @@ export interface ListIncomingTextsByContactInboxParams {
   workspaceId: string
 }
 
+export interface FindEarliestContactMessagesParams {
+  /** At most one keyset batch of the workspace's conversations. */
+  conversationIds: string[]
+  workspaceId: string
+}
+
+/** The earliest contact-authored message of one conversation, across every message database. */
+export interface EarliestContactMessage {
+  conversationId: string
+  createdAt: Date
+}
+
 export type MessageSourceRow = Pick<
   MessageModel,
   "id" | "conversationId" | "contactInboxId" | "sourceId" | "createdAt"
@@ -536,6 +548,19 @@ export interface IMessageRepository {
     workspaceId: string,
     sinceTime?: Date,
   ): Promise<MessageModel | null>
+
+  /**
+   * The earliest `senderType = 'contact'` message of each given conversation
+   * (deleted or not), the minimum over every message database. Databases are
+   * read one at a time, oldest registered first, each in one statement for the
+   * whole batch and bounded below by the conversations' floors, so a backfill
+   * never fans out over every database at once. A conversation without such a
+   * message has no entry. Reads the primaries; an unavailable database fails
+   * the call (a caller never takes "could not read" for "no customer message").
+   */
+  findEarliestContactMessages(
+    params: FindEarliestContactMessagesParams,
+  ): Promise<EarliestContactMessage[]>
 
   /**
    * The newest delivered email message (carries a `sourceId` and `email`

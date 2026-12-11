@@ -605,6 +605,8 @@ export const pipelineItemRepository = {
       buildPipelineItemWhere(
         { workspaceId: input.workspaceId, pipelineId: input.pipelineId },
         {
+          // No filter = no search, so the fail-closed default never widens it.
+          searchContactEmailAndPhone: false,
           ...input.filter,
           ...(input.stageId ? { stageIds: [input.stageId] } : {}),
         },

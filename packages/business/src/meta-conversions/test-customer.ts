@@ -41,6 +41,7 @@ export async function resolveTestCustomer<
     workspaceId: integration.workspaceId,
     identifier: input.contact,
     assertContactAccess: input.assertContactAccess,
+    canMatchByEmailOrPhone: input.canMatchByEmailOrPhone,
   })
   if (!contactId) {
     throw new CapiTestEventError("contactNotFound")

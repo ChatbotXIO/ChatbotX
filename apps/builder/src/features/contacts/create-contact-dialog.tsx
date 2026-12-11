@@ -16,10 +16,13 @@ import { useInvalidateContacts } from "./hooks/use-contacts"
 
 export function CreateContactDialog({
   workspaceId,
+  canViewEmailAndPhone,
   trigger,
   onCreated,
 }: {
   workspaceId: string
+  /** Whether the member may see and write contact email and phone. */
+  canViewEmailAndPhone: boolean
   trigger?: ReactElement
   /** Called with the new contact once it is created (optional). */
   onCreated?: (contact: CreatedContact) => void
@@ -60,6 +63,7 @@ export function CreateContactDialog({
         </DialogHeader>
         <div className="flex items-center space-x-2">
           <CreateContactForm
+            canViewEmailAndPhone={canViewEmailAndPhone}
             onCancelled={() => setOpen(false)}
             onSubmmited={onSubmmited}
             workspaceId={workspaceId}

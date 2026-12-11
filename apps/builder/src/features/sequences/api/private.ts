@@ -6,6 +6,7 @@ import {
   listSequenceStepContactsResponse,
 } from "@chatbotx.io/analytics/schemas"
 import { sequenceService } from "@chatbotx.io/business/sequence"
+import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 
@@ -39,7 +40,7 @@ export const sequencesPrivateAPI = {
     .input(listSequenceStepContactsRequest)
     .output(listSequenceStepContactsResponse)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
-    .handler(async ({ input }) => {
+    .handler(async ({ input, context }) => {
       const { workspaceId, sequenceId, stepId, eventType, page, perPage } =
         input
 
@@ -54,6 +55,9 @@ export const sequencesPrivateAPI = {
         eventType,
         page,
         perPage,
+        canViewEmailAndPhone: canViewContactEmailAndPhone(
+          context.workspaceMember.permissions,
+        ),
       })
 
       return { data, total: totalValue, page, pageCount }

@@ -55,11 +55,12 @@ const conversationService = {
   markUnread: vi.fn(),
   setFollowed: vi.fn(),
   setBotEnabledByIds: vi.fn(),
+  applyOrderMark: vi.fn(),
 }
 vi.mock("@chatbotx.io/business", () => ({
   conversationMemberScope: {
     resolve: vi.fn(),
-    allows: () => true,
+    allows: vi.fn(() => true),
     where: () => undefined,
   },
   conversationService,
@@ -127,7 +128,7 @@ describe("GET /v1/conversations/{id}", () => {
 
     expect(findConversation).toHaveBeenCalledWith(
       { id: "1", workspaceId: "ws-1" },
-      { publicUrls: true },
+      { publicUrls: true, includeEmailAndPhone: true },
     )
     expect(result).toEqual({ data: { id: "1" } })
   })
@@ -182,6 +183,71 @@ describe("POST /v1/conversations/{id}/archive", () => {
       },
     })
     expect(result).toEqual({ success: true })
+  })
+})
+
+describe.each([
+  { path: "mark-order", marked: true },
+  { path: "unmark-order", marked: false },
+])("POST /v1/conversations/{id}/$path", ({ path, marked }) => {
+  const procedure = findProcedure("POST", `/v1/conversations/{id}/${path}`)
+
+  test("resolves the conversation inside the workspace and answers the state the service returns", async () => {
+    const conversation = { id: "1", sourceId: "post-1:comment-1" }
+    const orderMarkedAt = marked ? new Date("2026-12-01T00:00:00Z") : null
+    conversationService.findByOrFail.mockResolvedValueOnce(conversation)
+    conversationService.applyOrderMark.mockResolvedValueOnce({ orderMarkedAt })
+
+    const result = await procedure.handler?.({ context, input: { id: "1" } })
+
+    expect(conversationService.findByOrFail).toHaveBeenCalledWith({
+      where: { id: "1", workspaceId: "ws-1" },
+    })
+    expect(conversationService.applyOrderMark).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      conversation,
+      marked,
+    })
+    expect(result).toEqual({ orderMarkedAt })
+  })
+
+  test("a conversation outside the caller's member scope is not found and never reaches the service", async () => {
+    conversationService.findByOrFail.mockResolvedValueOnce({
+      id: "4",
+      sourceId: "post-1:comment-1",
+    })
+    const { conversationMemberScope } = await import("@chatbotx.io/business")
+    vi.mocked(conversationMemberScope.allows).mockReturnValueOnce(false)
+
+    await expect(
+      procedure.handler?.({ context, input: { id: "4" } }),
+    ).rejects.toThrow()
+    expect(conversationService.applyOrderMark).not.toHaveBeenCalled()
+  })
+
+  test("a conversation outside the workspace never reaches the service", async () => {
+    conversationService.findByOrFail.mockRejectedValueOnce(
+      new Error("Conversation not found"),
+    )
+
+    await expect(
+      procedure.handler?.({ context, input: { id: "2" } }),
+    ).rejects.toThrow("Conversation not found")
+    expect(conversationService.applyOrderMark).not.toHaveBeenCalled()
+  })
+
+  test("a refusal of the service (direct conversation) is not swallowed", async () => {
+    conversationService.findByOrFail.mockResolvedValueOnce({
+      id: "3",
+      sourceId: null,
+    })
+    conversationService.applyOrderMark.mockRejectedValueOnce(
+      new Error("orderMarkNotSupported"),
+    )
+
+    await expect(
+      procedure.handler?.({ context, input: { id: "3" } }),
+    ).rejects.toThrow("orderMarkNotSupported")
   })
 })
 
@@ -322,6 +388,7 @@ describe("POST /v1/conversations/{id}/disable-bot", () => {
       workspaceId: "ws-1",
       ids: ["1"],
       botEnabled: false,
+      botPauseReason: "manual",
       triggerContext: {
         triggerSource: "api",
         triggerHandler: "disableBotAction",

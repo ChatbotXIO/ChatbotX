@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   productCreate: vi.fn(),
   productDeleteByIds: vi.fn(),
   productFind: vi.fn(),
+  productHasAny: vi.fn(),
   productUpdate: vi.fn(),
   findProductsByIds: vi.fn(),
   transaction: vi.fn(),
@@ -72,6 +73,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     find: (...args: unknown[]) => mocks.productFind(...args),
     findDetail: (...args: unknown[]) => mocks.productFind(...args),
     findByIds: (...args: unknown[]) => mocks.findProductsByIds(...args),
+    hasAny: (...args: unknown[]) => mocks.productHasAny(...args),
     update: (...args: unknown[]) => mocks.productUpdate(...args),
   },
 }))
@@ -115,6 +117,19 @@ beforeEach(() => {
   mocks.transaction.mockImplementation(
     async (run: (client: typeof tx) => unknown) => await run(tx),
   )
+})
+
+describe("productService.hasAny", () => {
+  test("asks the repository about the workspace's resolved store source", async () => {
+    mocks.productHasAny.mockResolvedValue(true)
+
+    await expect(productService.hasAny("workspace-1")).resolves.toBe(true)
+
+    expect(mocks.productHasAny).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      source: "chatbotx",
+    })
+  })
 })
 
 describe("productService workspace boundaries", () => {

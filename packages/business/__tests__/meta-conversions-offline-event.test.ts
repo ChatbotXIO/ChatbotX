@@ -1313,6 +1313,24 @@ describe("sendOfflineEvents: a customer that is a contact", () => {
     expect(results[0]?.error?.code).toBe("customerNotIdentifiable")
   })
 
+  test("a caller that may not match by email or phone gets contactNotFound for phone:/email: without a lookup, as a miss does", async () => {
+    mocks.listByIdentities.mockClear()
+    mocks.listByIdentities.mockResolvedValue([
+      { id: "123", email: "a@b.co", phoneNumber: "+84901234567" },
+    ])
+
+    for (const contact of ["phone:+84901234567", "email:a@b.co"]) {
+      const { results } = await sendOfflineEvents(
+        request([{ ...contactSale, customer: { contact } }]),
+        { canMatchByEmailOrPhone: false },
+      )
+      expect(results[0]?.error?.code).toBe("contactNotFound")
+    }
+    expect(mocks.listByIdentities).toHaveBeenCalledWith(
+      expect.objectContaining({ emails: [], phoneNumbers: [] }),
+    )
+  })
+
   test("an unknown contact, or one a member may not see, is contactNotFound; other failures are not swallowed", async () => {
     mocks.listByIdentities.mockResolvedValueOnce([])
     const missing = await sendOfflineEvents(request([contactSale]))

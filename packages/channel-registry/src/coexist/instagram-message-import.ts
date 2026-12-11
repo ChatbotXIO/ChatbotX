@@ -70,7 +70,9 @@ export const importInstagramMessagePage = async <Ctx, Conv, Msg>(input: {
     ? null
     : imported.newestMessageId
   const activity: CoexistActivityUpdate | null =
-    imported.newestMessageAt !== null || aiMarkerMessageId !== null
+    imported.newestMessageAt !== null ||
+    aiMarkerMessageId !== null ||
+    imported.firstCustomerMessageAt !== null
       ? {
           contactInboxId: link.contactInboxId,
           contactId: link.contactId,
@@ -79,6 +81,7 @@ export const importInstagramMessagePage = async <Ctx, Conv, Msg>(input: {
           oldestMessageAt: imported.oldestMessageAt,
           newestIncomingMessageAt: imported.newestIncomingMessageAt,
           aiMarkerMessageId,
+          firstCustomerMessageAt: imported.firstCustomerMessageAt,
         }
       : null
   return {

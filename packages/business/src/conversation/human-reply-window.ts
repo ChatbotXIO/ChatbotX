@@ -1,4 +1,5 @@
 import { type SQL, sql } from "@chatbotx.io/database/client"
+import { isDirectConversationSql } from "@chatbotx.io/database/queries"
 
 /**
  * SQL fragment builders for the DM "waiting for a human reply" window on
@@ -32,8 +33,7 @@ type HumanReplyWindowSet = {
 }
 
 const ts = (at: Date): SQL => sql`${at.toISOString()}::timestamptz`
-const directConversation = (): SQL =>
-  sql`("sourceId" IS NULL OR "sourceId" LIKE 'email:%')`
+const directConversation = (): SQL => isDirectConversationSql(sql`"sourceId"`)
 
 const buildOpen = (at: Date): HumanReplyWindowSet => ({
   awaitingHumanReplySince: sql`CASE WHEN NOT ${directConversation()} OR ${ts(at)} <= COALESCE("awaitingHumanReplyClosedAt", '-infinity'::timestamptz) THEN "awaitingHumanReplySince" ELSE LEAST(COALESCE("awaitingHumanReplySince", ${ts(at)}), ${ts(at)}) END`,

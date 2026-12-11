@@ -23,6 +23,7 @@ import {
   messengerLiveVideoValueSchema,
   messengerMessagingEventSchema,
 } from "../schema"
+import { routeRatingsChange } from "./ratings"
 
 /** One Conversation Routing item to enqueue as a `threadControlEvent` job. */
 export type ConversationRoutingPayload = ThreadControlJobPayload & {
@@ -342,6 +343,26 @@ const handleWebhookEvent = async (
         }
       }
 
+      // Reviews and the comments under them. Always routed: whether a workspace
+      // takes them is decided by the worker when the job runs (the switch).
+      const ratingsChanges =
+        entry.changes?.filter(
+          (c: { field: string }) => c.field === "ratings",
+        ) ?? []
+      for (const ratingsChange of ratingsChanges) {
+        const job = routeRatingsChange(ratingsChange.value, entry.id)
+        if (job) {
+          await queue?.add(job.name, {
+            type: job.name,
+            data: {
+              integrationType: "messenger",
+              integrationIdentifier: entry.id,
+              ...job.data,
+            },
+          })
+        }
+      }
+
       const liveVideoChanges =
         entry.changes?.filter(
           (c: { field: string }) => c.field === "live_videos",
@@ -412,6 +433,7 @@ const handleWebhookEvent = async (
       // A batched entry can carry several kinds of change; all are handled above.
       if (
         feedChanges.length > 0 ||
+        ratingsChanges.length > 0 ||
         liveVideoChanges.length > 0 ||
         leadgenChanges.length > 0
       ) {

@@ -4,6 +4,7 @@ import type {
   ChannelPostLiveStatus,
   ChannelPostShareMode,
 } from "@chatbotx.io/utils/channel-post"
+import { isSourceUserIdKeyedIdentity } from "@chatbotx.io/utils/contact-identifier"
 import { z } from "zod"
 import type { ChannelError } from "../channel-error"
 import { guessFileTypeFromMimeType } from "../util"
@@ -259,10 +260,7 @@ export type SourceScopedIdentityLookup<T> = (
  * addressed by the scoped id on outbound sends; an identity rotation may
  * atomically advance both fields while preserving this invariant.
  */
-export const isSourceUserIdKeyedIdentity = (
-  identity: SourceScopedIdentity,
-): boolean =>
-  Boolean(identity.sourceUserId) && identity.sourceId === identity.sourceUserId
+export { isSourceUserIdKeyedIdentity } from "@chatbotx.io/utils/contact-identifier"
 
 /** Whether a non-empty primary identity differs from every scoped identity. */
 export const isDistinctPrimaryIdentity = (

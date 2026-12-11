@@ -1,4 +1,8 @@
-import { conversationService, tagService } from "@chatbotx.io/business"
+import {
+  conversationService,
+  listInboxMembership,
+  tagService,
+} from "@chatbotx.io/business"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
@@ -16,9 +20,13 @@ import {
   listConversations,
 } from "../queries/list-conversations.query"
 import { listConversationParticipants } from "../queries/list-participants.query"
+import { listWebsiteSources } from "../queries/list-website-sources.query"
 import { assignConversationSchema } from "../schema/action"
 import { listConversationParticipantsPrivateRequest } from "../schema/public"
-import { listConversationsRequest } from "../schema/query"
+import {
+  listConversationsRequest,
+  recheckConversationMembershipRequest,
+} from "../schema/query"
 import {
   findConversationRequest,
   findConversationResponse,
@@ -26,7 +34,12 @@ import {
   listContactTagPreviewsResponse,
   listConversationParticipantsResponse,
   listConversationsResponse,
+  recheckConversationMembershipResponse,
 } from "../schema/resource"
+import {
+  listWebsiteSourcesPrivateRequest,
+  listWebsiteSourcesResponse,
+} from "../schema/website-sources"
 
 const workspaceIdAndIdRequest = z.object({
   workspaceId: zodBigintAsString(),
@@ -82,6 +95,37 @@ export const conversationsAuthenticatedAPI = {
         }),
     ),
 
+  // UI plumbing, not a capability: keeps a filtered inbox list in step with
+  // realtime events by asking which loaded rows the list still shows. The
+  // filters themselves are public through `conversations.list` (AGENTS.md
+  // invariant 23, "UI-only plumbing (realtime)"). Same scope as the private
+  // list: every workspace member may read it unscoped.
+  recheckConversationMembershipAuthenticatedAPI: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/conversations/membership",
+      summary: "Check which of the given conversations a filtered list shows",
+      tags: ["Conversations"],
+    })
+    .input(recheckConversationMembershipRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(recheckConversationMembershipResponse)
+    .handler(async ({ input, context }) => {
+      const { workspaceId, conversationIds, ...filters } = input
+      return {
+        data: await listInboxMembership({
+          workspaceId,
+          filters,
+          conversationIds,
+          access: {
+            includeEmailAndPhone: canViewContactEmailAndPhone(
+              context.workspaceMember.permissions,
+            ),
+          },
+        }),
+      }
+    }),
+
   findConversationAuthenticatedAPI: authorizedAPI
     .route({
       method: "GET",
@@ -92,7 +136,14 @@ export const conversationsAuthenticatedAPI = {
     .input(findConversationRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(findConversationResponse)
-    .handler(async ({ input }) => await findConversation(input)),
+    .handler(
+      async ({ input, context }) =>
+        await findConversation(input, {
+          includeEmailAndPhone: canViewContactEmailAndPhone(
+            context.workspaceMember.permissions,
+          ),
+        }),
+    ),
 
   listParticipantsAuthenticatedAPI: authorizedAPI
     .route({
@@ -122,6 +173,20 @@ export const conversationsAuthenticatedAPI = {
         perPage: input.perPage,
       })
     }),
+
+  // The UI's twin of `conversations.listWebsiteSources`: same query, the
+  // workspace comes from the path instead of the token.
+  listWebsiteSourcesAuthenticatedAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/conversations/website-sources",
+      summary: "List website pages and campaign parameters",
+      tags: ["Conversations"],
+    })
+    .input(listWebsiteSourcesPrivateRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(listWebsiteSourcesResponse)
+    .handler(async ({ input }) => await listWebsiteSources(input)),
 
   // UI refresh helper, not a capability: the same previews are public through
   // `conversations.list` (contact.tagPreview) and `contacts.listTags`. It only
@@ -314,6 +379,7 @@ export const conversationsAuthenticatedAPI = {
         workspaceId: input.workspaceId,
         ids: input.ids,
         botEnabled: false,
+        botPauseReason: "manual",
         userId: context.user.id,
         triggerContext: {
           triggerSource: "api",

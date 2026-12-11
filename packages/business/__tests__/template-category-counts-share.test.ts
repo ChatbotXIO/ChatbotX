@@ -30,6 +30,8 @@ const payload = {
     couponTopics: [],
     magicLinks: [],
     polls: [],
+    webPages: [],
+    webParams: [],
     dynamicImages: [],
     placeLocations: [],
     openHours: [],

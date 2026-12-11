@@ -8,9 +8,8 @@ const mocks = vi.hoisted(() => {
   }
   return {
     assertCurrentUserCanAccessChatbot: vi.fn().mockResolvedValue(undefined),
-    buildConversationWhere: vi.fn().mockReturnValue({}),
     createMessageRepository: vi.fn().mockResolvedValue(repo),
-    findManyQuery: vi.fn().mockResolvedValue([]),
+    listInboxPage: vi.fn().mockResolvedValue({ rows: [], nextCursor: null }),
     findWithFullRelations: vi.fn().mockResolvedValue(null),
     getSafeSinceTime: vi.fn((value: Date | undefined) => value),
     notFoundException: (message: string) => new Error(message),
@@ -43,9 +42,10 @@ const mocks = vi.hoisted(() => {
 })
 
 vi.mock("@chatbotx.io/business", () => ({
+  reviewService: { findWithInboxByIds: vi.fn(async () => []) },
   AVATAR_HYDRATION_CHANNELS: new Set(["messenger", "instagram"]),
+  listInboxPage: mocks.listInboxPage,
   conversationService: {
-    findManyQuery: mocks.findManyQuery,
     findWithFullRelations: mocks.findWithFullRelations,
   },
   resolveMediaUrl: mocks.resolveMediaUrl,
@@ -66,13 +66,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 vi.mock("@/lib/auth/utils", () => ({
   assertCurrentUserCanAccessChatbot: mocks.assertCurrentUserCanAccessChatbot,
 }))
-
-vi.mock(
-  "../src/features/conversations/queries/build-conversation-where",
-  () => ({
-    buildConversationWhere: mocks.buildConversationWhere,
-  }),
-)
 
 const { listConversations, findConversation } = await import(
   "../src/features/conversations/queries/list-conversations.query"
@@ -125,7 +118,6 @@ describe("listConversations / findConversation adReferral mapping", () => {
     vi.clearAllMocks()
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
     mocks.repo.findLastByConversation.mockResolvedValue([])
-    mocks.buildConversationWhere.mockReturnValue({})
   })
 
   test("listConversations maps an ad-attributed contactInbox to a non-null adReferral", async () => {
@@ -139,7 +131,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
       assignedInboxTeam: null,
       conversationParticipants: [],
     }
-    mocks.findManyQuery.mockResolvedValue([conversation])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversation],
+      nextCursor: null,
+    })
 
     const result = await listConversations(
       { workspaceId: "ws-1" },
@@ -165,7 +160,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
       assignedInboxTeam: null,
       conversationParticipants: [],
     }
-    mocks.findManyQuery.mockResolvedValue([conversation])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversation],
+      nextCursor: null,
+    })
 
     const result = await listConversations(
       { workspaceId: "ws-1" },
@@ -195,7 +193,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
       assignedInboxTeam: null,
       conversationParticipants: [],
     }
-    mocks.findManyQuery.mockResolvedValue([conversation])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversation],
+      nextCursor: null,
+    })
 
     const result = await listConversations(
       { workspaceId: "ws-1" },
@@ -218,7 +219,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
     }
     mocks.findWithFullRelations.mockResolvedValue(conversation)
 
-    const result = await findConversation({ id: "conv-1", workspaceId: "ws-1" })
+    const result = await findConversation(
+      { id: "conv-1", workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
 
     const mappedContactInboxes = result.data.contactInboxes
     expect(mappedContactInboxes[0]?.adReferral).toEqual({
@@ -239,7 +243,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
     }
     mocks.findWithFullRelations.mockResolvedValue(conversation)
 
-    const result = await findConversation({ id: "conv-1", workspaceId: "ws-1" })
+    const result = await findConversation(
+      { id: "conv-1", workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
 
     const mappedContactInbox = result.data.contactInboxes[0]
     expect(mappedContactInbox).not.toHaveProperty("referral")
@@ -257,7 +264,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
       assignedInboxTeam: null,
       conversationParticipants: [],
     }
-    mocks.findManyQuery.mockResolvedValue([listConversation])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [listConversation],
+      nextCursor: null,
+    })
     const listResult = await listConversations(
       { workspaceId: "ws-1" },
       { includeEmailAndPhone: true },
@@ -272,10 +282,10 @@ describe("listConversations / findConversation adReferral mapping", () => {
       contactInboxes: [adAttributedContactInbox],
     }
     mocks.findWithFullRelations.mockResolvedValue(findConversationRow)
-    const findResult = await findConversation({
-      id: "conv-1",
-      workspaceId: "ws-1",
-    })
+    const findResult = await findConversation(
+      { id: "conv-1", workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
 
     expect(
       Object.keys(listResult.data[0]?.contactInboxes[0] ?? {}).sort(),
@@ -298,7 +308,6 @@ describe("listConversations / findConversation googleAdsClick mapping", () => {
     vi.clearAllMocks()
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
     mocks.repo.findLastByConversation.mockResolvedValue([])
-    mocks.buildConversationWhere.mockReturnValue({})
   })
 
   test("maps the click type and time on both paths and never leaks the click id", async () => {
@@ -313,14 +322,20 @@ describe("listConversations / findConversation googleAdsClick mapping", () => {
       assignedInboxTeam: null,
       conversationParticipants: [],
     }
-    mocks.findManyQuery.mockResolvedValue([conversation])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversation],
+      nextCursor: null,
+    })
     mocks.findWithFullRelations.mockResolvedValue(conversation)
 
     const listed = await listConversations(
       { workspaceId: "ws-1" },
       { includeEmailAndPhone: true },
     )
-    const found = await findConversation({ id: "conv-1", workspaceId: "ws-1" })
+    const found = await findConversation(
+      { id: "conv-1", workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
 
     for (const inboxes of [
       listed.data[0]?.contactInboxes ?? [],

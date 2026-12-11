@@ -1,4 +1,3 @@
-import { contactService } from "@chatbotx.io/business"
 import {
   pipelineAnalyticsService,
   pipelineItemQueryService,
@@ -14,6 +13,7 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingPipeline,
 } from "@/lib/orpc/orpc-error-helper"
+import { contactIdFor } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { PIPELINE_TOKEN_SCOPE } from "../lib/access"
 import {
@@ -485,11 +485,7 @@ const pipelinesCorePublicRouter = {
     .output(listContactItemsPublicResponse)
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
-      const workspaceId = context.workspace.id
-      const contactId = await contactService.resolveIdByIdentifier({
-        identifier: input.identifier,
-        workspaceId,
-      })
+      const contactId = await contactIdFor(context, input.identifier)
       const views = await pipelineItemQueryService.listForContact({
         ...tokenWorkspace(context),
         contactId,

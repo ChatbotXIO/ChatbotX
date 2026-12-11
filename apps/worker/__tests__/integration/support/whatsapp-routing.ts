@@ -23,7 +23,7 @@ import {
  * the Graph API are intercepted (recorded, answered by a scripted responder).
  */
 
-const CLIENT_SECRET = "e2e-secret"
+export const CLIENT_SECRET = "e2e-secret"
 const GRAPH_HOST = "graph.facebook.com"
 
 export type GraphCall = { url: string; method: string; body: unknown }

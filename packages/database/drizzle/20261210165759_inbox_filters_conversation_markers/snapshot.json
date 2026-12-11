@@ -1,0 +1,316 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "75a93096-b271-478a-9f39-bcb5adaac637",
+  "prevIds": [
+    "854edf2c-af33-4fe4-9076-d0017220a4e3",
+    "6ba68939-7486-4c95-99e5-0eb69bf1fb67"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "botPauseReason"
+      ],
+      "writes": [
+        "s|enum|public.botPauseReason",
+        "n|enum|public.botPauseReason",
+        "e|enum|public.botPauseReason",
+        "n|type|public.botPauseReason"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "sourcePostLiveState"
+      ],
+      "writes": [
+        "s|enum|public.sourcePostLiveState",
+        "n|enum|public.sourcePostLiveState",
+        "e|enum|public.sourcePostLiveState",
+        "n|type|public.sourcePostLiveState"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Contact",
+        "tagsChangedAt"
+      ],
+      "writes": [
+        "s|col|public.Contact.tagsChangedAt",
+        "n|col|public.Contact.tagsChangedAt",
+        "e|col|public.Contact.tagsChangedAt"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Conversation",
+        "firstCustomerMessageAt"
+      ],
+      "writes": [
+        "s|col|public.Conversation.firstCustomerMessageAt",
+        "n|col|public.Conversation.firstCustomerMessageAt",
+        "e|col|public.Conversation.firstCustomerMessageAt"
+      ],
+      "reads": [
+        "n|tbl|public.Conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Conversation",
+        "inboxStateChangedAt"
+      ],
+      "writes": [
+        "s|col|public.Conversation.inboxStateChangedAt",
+        "n|col|public.Conversation.inboxStateChangedAt",
+        "e|col|public.Conversation.inboxStateChangedAt"
+      ],
+      "reads": [
+        "n|tbl|public.Conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Conversation",
+        "privateReplyAt"
+      ],
+      "writes": [
+        "s|col|public.Conversation.privateReplyAt",
+        "n|col|public.Conversation.privateReplyAt",
+        "e|col|public.Conversation.privateReplyAt"
+      ],
+      "reads": [
+        "n|tbl|public.Conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Conversation",
+        "orderMarkedAt"
+      ],
+      "writes": [
+        "s|col|public.Conversation.orderMarkedAt",
+        "n|col|public.Conversation.orderMarkedAt",
+        "e|col|public.Conversation.orderMarkedAt"
+      ],
+      "reads": [
+        "n|tbl|public.Conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Conversation",
+        "sourcePostLiveState"
+      ],
+      "writes": [
+        "s|col|public.Conversation.sourcePostLiveState",
+        "n|col|public.Conversation.sourcePostLiveState",
+        "e|col|public.Conversation.sourcePostLiveState"
+      ],
+      "reads": [
+        "n|tbl|public.Conversation",
+        "n|sch|public",
+        "n|enum|public.sourcePostLiveState"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Conversation",
+        "botPauseReason"
+      ],
+      "writes": [
+        "s|col|public.Conversation.botPauseReason",
+        "n|col|public.Conversation.botPauseReason",
+        "e|col|public.Conversation.botPauseReason"
+      ],
+      "reads": [
+        "n|tbl|public.Conversation",
+        "n|sch|public",
+        "n|enum|public.botPauseReason"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "botPauseReason",
+        "values": [
+          "manual",
+          "memberReply",
+          "flow",
+          "trigger",
+          "aiHandoff",
+          "threadControl"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sourcePostLiveState",
+        "values": [
+          "live",
+          "notLive"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "tagsChangedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Conversation",
+        "name": "firstCustomerMessageAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Conversation",
+        "name": "inboxStateChangedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Conversation",
+        "name": "privateReplyAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Conversation",
+        "name": "orderMarkedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Conversation",
+        "name": "sourcePostLiveState",
+        "type": "sourcePostLiveState",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Conversation",
+        "name": "botPauseReason",
+        "type": "botPauseReason",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

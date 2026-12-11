@@ -253,6 +253,8 @@ export type ExternalWebhookModel =
 export type ContactInboxModel = typeof schema.contactInboxModel.$inferSelect
 export type ContactActivityModel =
   typeof schema.contactActivityModel.$inferSelect
+export type ContactActivityTextReferenceModel =
+  typeof schema.contactActivityTextReferenceModel.$inferSelect
 export type ContactKeywordMessageModel =
   typeof schema.contactKeywordMessageModel.$inferSelect
 export type ContactStateModel = typeof schema.contactStateModel.$inferSelect

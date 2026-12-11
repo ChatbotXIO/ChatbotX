@@ -6,15 +6,13 @@ import {
 } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
 import { normalizeStoredTimezone } from "@chatbotx.io/business/contact-locale"
+import { maskContactInboxIdentifiers } from "@chatbotx.io/business/contact-utils"
 import {
   type CustomFieldType,
   fileStatuses,
 } from "@chatbotx.io/database/partials"
 import {
-  applyContactFilter,
-  pruneEmailPhoneFilterConditions,
-} from "@chatbotx.io/database/queries"
-import {
+  buildContactListWhere,
   type ContactExportRelations,
   type ContactExportRow,
   contactRepository,
@@ -171,8 +169,8 @@ export const buildHeaderLine = (selectedFields: SelectedField[]): string =>
 /**
  * Mirrors the builder's generateWhere so the worker resolves the exact same
  * contacts the user saw when they triggered the export. When an explicit list
- * of `contactIds` was sent the filter is ignored; otherwise keyword + saved
- * contact filter are combined.
+ * of `contactIds` was sent the filter is ignored; otherwise the Contacts list's
+ * keyword + saved contact filter where is used.
  */
 export const buildBaseWhere = (data: ExportData): Record<string, unknown> => {
   const where: Record<string, unknown> = { workspaceId: data.workspaceId }
@@ -183,29 +181,15 @@ export const buildBaseWhere = (data: ExportData): Record<string, unknown> => {
     return where
   }
 
-  if (data.filter.keyword) {
-    const keyword = `%${data.filter.keyword.toLowerCase()}%`
-    where.OR = [
-      { firstName: { ilike: keyword } },
-      { lastName: { ilike: keyword } },
-      ...(data.canExportEmailAndPhone === true
-        ? [{ email: { ilike: keyword } }, { phoneNumber: { ilike: keyword } }]
-        : []),
-    ]
-  }
-
-  const contactFilter = pruneEmailPhoneFilterConditions(
-    data.filter.contactFilter,
-    data.canExportEmailAndPhone === true,
-  )
-
-  if (contactFilter) {
-    Object.assign(where, applyContactFilter(contactFilter, data.workspaceId))
-  }
-
-  addAssignedContactScope(where, data.restrictToAssignedUserId)
-
-  return where
+  // The Contacts list's own where, so an export selects exactly the contacts
+  // the user saw (same keyword search, same email/phone pruning).
+  return buildContactListWhere({
+    workspaceId: data.workspaceId,
+    keyword: data.filter.keyword,
+    contactFilter: data.filter.contactFilter,
+    restrictToAssignedUserId: data.restrictToAssignedUserId,
+    includeEmailAndPhone: data.canExportEmailAndPhone === true,
+  })
 }
 
 const addAssignedContactScope = (
@@ -444,6 +428,7 @@ const loopableExportContactsInner = async (data: ExportData) => {
   const baseWhere = buildBaseWhere(data)
 
   const relations = resolveExportRelations(selectedFields)
+  const canExportEmailAndPhone = data.canExportEmailAndPhone === true
   const includeAdIds = selectedFields.some(
     (field) => field.type === "contact" && field.value === adIdsField,
   )
@@ -461,7 +446,12 @@ const loopableExportContactsInner = async (data: ExportData) => {
     await chunkById(
       async (lastId) => {
         const page = await fetchContactPage(baseWhere, lastId, relations)
-        return includeAdIds ? await withAdIds(page, workspaceId) : page
+        const visiblePage = canExportEmailAndPhone
+          ? page
+          : page.map(maskContactInboxIdentifiers)
+        return includeAdIds
+          ? await withAdIds(visiblePage, workspaceId)
+          : visiblePage
       },
       {
         chunkSize: loopableItemsCount,

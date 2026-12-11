@@ -40,6 +40,7 @@ import {
   connectionStateService,
   createPendingRelease,
 } from "../connection/state-service"
+import { webTouchService } from "../contact-activity/web-touch"
 import { finalizeContactProfile } from "../contact-locale"
 import { channelLimitReachedException, notFoundException } from "../errors"
 import { flowService } from "../flow/service"
@@ -56,6 +57,7 @@ import {
 import { withTemplateLockedTransaction } from "../template/template-resource-locks"
 import { type WorkspaceQuotaConsumption, workspaceService } from "../workspace"
 import { brandWebchatMenus } from "./branding"
+import { recordGuestMessage } from "./record-guest-message"
 
 export type UpdateWebchatData = Partial<{
   name: string
@@ -89,6 +91,8 @@ export type CreateWebchatRequest = {
 export type UpdateWebchatRequest = Partial<CreateWebchatRequest>
 
 class IntegrationWebchatService extends BaseService {
+  recordGuestMessage = recordGuestMessage
+
   /**
    * Normalizes `welcomeFlowId` and validates that it belongs to the caller's
    * workspace. Shared by `create` and `update` so the public API and the
@@ -463,6 +467,13 @@ class IntegrationWebchatService extends BaseService {
   }) {
     const { integration, workspace } = input
 
+    // Resolved before the quota transaction opens, so it holds no entry of the
+    // dictionary; the transaction below receives ids only.
+    const webTouches = await webTouchService.resolve({
+      url: input.parentUrl,
+      workspaceId: input.workspaceId,
+    })
+
     const result = await quotaEnforcementService.createNewContactWithMac({
       ownerId: workspace.ownerId,
       workspaceId: input.workspaceId,
@@ -527,6 +538,14 @@ class IntegrationWebchatService extends BaseService {
           throw notFoundException("Conversation not found")
         }
 
+        await webTouchService.record({
+          contactId: contact.id,
+          occurredAt: contact.createdAt,
+          references: webTouches,
+          tx,
+          workspaceId: input.workspaceId,
+        })
+
         return {
           value: { contact, contactInbox, conversation },
           contactId: contact.id,
@@ -547,7 +566,9 @@ class IntegrationWebchatService extends BaseService {
       result.value.contact.email || undefined,
       result.value.contactInbox.id,
     )
-    return result.value
+    // `webTouches` is the guest's canonical page set, so a first message sent
+    // in the same request does not resolve it again for the contact's origin.
+    return { ...result.value, webTouches }
   }
 
   async list(input: {

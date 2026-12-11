@@ -1,3 +1,5 @@
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
+
 /**
  * `channelTypes` is defined in `@chatbotx.io/utils/channel` so packages that
  * cannot depend on the database layer (notably `@chatbotx.io/flow-config`, which
@@ -37,6 +39,10 @@ export const resolveChannelConversationId = (conversation: {
   const stored = conversation.additionalAttributes?.channelConversationId
   if (typeof stored === "string" && stored) {
     return stored
+  }
+  // A review thread's `sourceId` is its own anchor, never a provider conversation.
+  if (conversationKindOfSource(conversation.sourceId) === "review") {
+    return null
   }
   // Pre-normalization rows still carry the id in `sourceId`. Kept so an
   // outbound DM keeps working between the code deploy and the backfill; drop

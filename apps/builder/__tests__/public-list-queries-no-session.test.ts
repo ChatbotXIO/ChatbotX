@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   findMany: vi.fn().mockResolvedValue([]),
   count: vi.fn().mockResolvedValue(0),
   listByWorkspace: vi.fn().mockResolvedValue([]),
-  findManyQuery: vi.fn().mockResolvedValue([]),
+  listInboxPage: vi.fn().mockResolvedValue({ rows: [], nextCursor: null }),
   findLastByConversation: vi.fn().mockResolvedValue([]),
   findWithFullRelations: vi.fn().mockResolvedValue({
     id: "conv-1",
@@ -112,8 +112,10 @@ vi.mock("@chatbotx.io/utils/error-log", () => ({
 vi.mock("@chatbotx.io/business", () => ({
   AVATAR_HYDRATION_CHANNELS: new Set(["messenger", "instagram"]),
   inboxTeamService: { listByWorkspace: mocks.listByWorkspace },
+  listInboxPage: mocks.listInboxPage,
+  // No review thread on these pages: the review lookup returns nothing.
+  reviewService: { findWithInboxByIds: async () => [] },
   conversationService: {
-    findManyQuery: mocks.findManyQuery,
     findWithFullRelations: mocks.findWithFullRelations,
   },
   messageService: { findByIdWithUrls: mocks.findByIdWithUrls },
@@ -183,19 +185,12 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
 }))
 
-vi.mock(
-  "../src/features/conversations/queries/build-conversation-where",
-  () => ({
-    buildConversationWhere: vi.fn().mockReturnValue({}),
-  }),
-)
-
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.findMany.mockResolvedValue([])
   mocks.count.mockResolvedValue(0)
   mocks.listByWorkspace.mockResolvedValue([])
-  mocks.findManyQuery.mockResolvedValue([])
+  mocks.listInboxPage.mockResolvedValue({ rows: [], nextCursor: null })
   mocks.findLastByConversation.mockResolvedValue([])
   mocks.findWithFullRelations.mockResolvedValue({
     id: "conv-1",
@@ -301,7 +296,10 @@ describe("public list queries never depend on a session", () => {
       "../src/features/conversations/queries/list-conversations.query"
     )
     await expect(
-      findConversation({ workspaceId: "ws-1", id: "conv-1" }),
+      findConversation(
+        { workspaceId: "ws-1", id: "conv-1" },
+        { includeEmailAndPhone: true },
+      ),
     ).resolves.toBeDefined()
     expect(mocks.assertCurrentUserCanAccessChatbot).not.toHaveBeenCalled()
   })

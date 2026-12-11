@@ -15,7 +15,6 @@ import {
   resolveTenantSettings,
   workspaceService,
 } from "@chatbotx.io/business"
-import { resolveLastUserInputTracking } from "@chatbotx.io/business/contact-inbox"
 import { normalizeLanguage } from "@chatbotx.io/business/contact-locale"
 import { detectContactInfoTypes } from "@chatbotx.io/business/detect-contact-info"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
@@ -45,7 +44,6 @@ import { isAllowedGuestOrigin } from "@/features/integration-webchat/lib/authori
 import { verifyWebchatAccessToken } from "@/features/integration-webchat/lib/webchat-access-token"
 import { shouldRunWebchatChallenge } from "@/features/messages/lib/should-run-webchat-challenge"
 import { getDomainFromHeader } from "@/lib/domain"
-import { logger } from "@/lib/log"
 import {
   checkGuestRateLimit,
   getGuestClientIp,
@@ -140,7 +138,7 @@ export async function handleCreateWebchatMessage({
     )
   }
 
-  const { conversation, isNewContact, contact, contactInbox } =
+  const { conversation, isNewContact, contact, contactInbox, guestWebTouches } =
     await getConversationFromInput(parsedInput, integrationWebchat, workspace)
 
   if (
@@ -213,19 +211,25 @@ export async function handleCreateWebchatMessage({
       ? decodeStepInputSkipPostback(parsedInput.postback)
       : null
 
-  if (
-    "postback" in parsedInput &&
-    parsedInput.postback &&
-    !stepInputSkipChallengeId
-  ) {
-    await automatedResponseService.enqueueFlowAction({
-      kind: "postback",
-      data: {
-        conversationId: conversation,
-        contactInboxId: contactInbox,
-        action: parsedInput.postback,
-      },
-    })
+  // Runs after the visitor's message is stored (and an archived conversation
+  // reopened by `recordGuestMessage`), as the worker does for the other
+  // channels, so the flow never starts on a conversation still archived. A
+  // postback without a message has nothing to store and starts it directly.
+  const enqueuePostbackFlow = async () => {
+    if (
+      "postback" in parsedInput &&
+      parsedInput.postback &&
+      !stepInputSkipChallengeId
+    ) {
+      await automatedResponseService.enqueueFlowAction({
+        kind: "postback",
+        data: {
+          conversationId: conversation,
+          contactInboxId: contactInbox,
+          action: parsedInput.postback,
+        },
+      })
+    }
   }
 
   // Upload file if exists
@@ -273,55 +277,26 @@ export async function handleCreateWebchatMessage({
       })),
     }
 
-    const trackingInvalidation =
-      await conversationService.recordInboundActivity({
-        workspaceId: conversation.workspaceId,
-        conversationId: conversation.id,
-        contactInboxId: contactInbox.id,
-        contactId: contactInbox.contactId,
-        at: message.createdAt,
-        contactRepliedAt: message.createdAt,
-        contactLastReadAt: now,
-        tracking: {
-          firstInteractionAt: message.createdAt,
-          contactLastReadAt: now,
-          lastMessageAt: message.createdAt,
-          lastIncomingMessageAt: message.createdAt,
-          ...resolveLastUserInputTracking({
-            contentType: message.contentType,
-            text: message.text,
-            attachments: message.attachments,
-            storageUrl,
-          }),
-          ...(parsedInput.parentUrl && {
-            webchatParentUrl: parsedInput.parentUrl,
-          }),
-        },
-      })
-    if (trackingInvalidation) {
-      await contactInboxService.invalidateTracking(trackingInvalidation)
-    }
-
-    try {
-      await contactService.unblockIfBlocked(
-        { workspaceId: conversation.workspaceId, id: contactInbox.contactId },
-        contact,
-      )
-    } catch (error) {
-      logger.warn(
-        { err: error, contactId: contactInbox.contactId, channel: "webchat" },
-        "Auto-unblock on webchat inbound message failed",
-      )
-    }
-
     // Webchat does not write phone/email into the Contact from messages (other
     // channels do); it only reports which kinds the message holds, for the
-    // "left a phone / email" statistic. Pure text scan with the workspace
-    // already in hand: no query, and no value on the event.
+    // "left a phone / email" statistic.
+    // Pure text scan with the workspace already in hand: no query, and no
+    // value on the event.
     const contactInfoTypes = detectContactInfoTypes(
       newMessage.text,
       workspace.targetCountry,
     )
+
+    await integrationWebchatService.recordGuestMessage({
+      contact,
+      contactInbox,
+      conversation,
+      guestWebTouches,
+      message,
+      now,
+      parentUrl: parsedInput.parentUrl,
+      storageUrl,
+    })
 
     emit(messageEventTypeSchema.enum["message:received"], {
       workspaceId: conversation.workspaceId,
@@ -351,6 +326,8 @@ export async function handleCreateWebchatMessage({
       },
       conversation,
     )
+
+    await enqueuePostbackFlow()
 
     const promises: Promise<unknown>[] = []
     // An image/video/audio without text still reaches Keywords (image/video/
@@ -464,6 +441,7 @@ export async function handleCreateWebchatMessage({
     return newMessage
   }
 
+  await enqueuePostbackFlow()
   return null
 }
 
@@ -499,19 +477,17 @@ async function getConversationFromInput(
   })
 
   if (existingContactInbox) {
-    const conversation = await conversationService.findBy({
-      where: {
-        workspaceId: parsedInput.workspaceId,
-        contactId: existingContactInbox.contactId,
-      },
+    // The contact's DM conversation: an unconstrained lookup by contact could
+    // return another conversation of the same contact.
+    const conversation = await conversationService.findOrCreate({
+      workspaceId: parsedInput.workspaceId,
+      contactId: existingContactInbox.contactId,
+      sourceId: null,
     })
     const contact = await contactService.findById({
       workspaceId: parsedInput.workspaceId,
       id: existingContactInbox.contactId,
     })
-    if (!conversation) {
-      throw new ChatbotXException("Conversation not found")
-    }
     if (!contact) {
       throw new ChatbotXException("Contact not found")
     }
@@ -520,6 +496,7 @@ async function getConversationFromInput(
       conversation,
       contact,
       contactInbox: existingContactInbox,
+      guestWebTouches: undefined,
       isNewContact: false,
     }
   }
@@ -543,6 +520,7 @@ async function getConversationFromInput(
     conversation: created.conversation,
     contact: created.contact,
     contactInbox: created.contactInbox,
+    guestWebTouches: created.webTouches,
     isNewContact: true,
   }
 }

@@ -88,7 +88,12 @@ vi.mock("@chatbotx.io/database/client", () => ({
     update: mockDbUpdate,
     transaction: mockDbTransaction,
     execute: mockDbExecute,
-    query: {},
+    // The workspace's target country, read for the phone scan of contact rows.
+    query: {
+      workspaceModel: {
+        findFirst: vi.fn().mockResolvedValue({ targetCountry: "VN" }),
+      },
+    },
   },
   describeDatabaseError: vi.fn((error: unknown) => {
     const cause = error instanceof Error ? error.cause : undefined
@@ -630,6 +635,91 @@ describe("bulkImportMessages", () => {
     expect(result.newestIncomingMessageAt).toEqual(incomingTimestamp)
   })
 
+  describe("contact-authored markers", () => {
+    const at = (time: string) => new Date(`2026-06-18T${time}Z`)
+
+    test("reports the earliest contact-authored message, never an outgoing one", async () => {
+      mockBulkCreate.mockResolvedValue([])
+
+      const result = await bulkImportMessages({
+        ...BASE_PROPS,
+        messages: [
+          {
+            ...makeMessage("src-outgoing"),
+            messageType: "outgoing",
+            text: "call 0912345678",
+            createdAt: at("07:00:00"),
+          },
+          { ...makeMessage("src-2"), text: "later", createdAt: at("09:00:00") },
+          {
+            ...makeMessage("src-phone-late"),
+            text: "my phone 0912345678",
+            createdAt: at("10:00:00"),
+          },
+          { ...makeMessage("src-1"), text: "hello", createdAt: at("08:00:00") },
+          {
+            ...makeMessage("src-phone"),
+            text: "reach me on 0987654321",
+            createdAt: at("09:30:00"),
+          },
+        ],
+      })
+
+      expect(result.firstCustomerMessageAt).toEqual(at("08:00:00"))
+    })
+
+    test("a retry that finds the contact rows already stored reports their stored time", async () => {
+      // The first attempt stored the rows and crashed before the batched
+      // activity write: nothing is left to insert, the markers must still come.
+      mockFindManyBySourceIds.mockResolvedValue([
+        {
+          id: "live-1",
+          sourceId: "src-stored",
+          contactInboxId: "ci-1",
+          createdAt: at("08:00:00.500"),
+        },
+      ])
+
+      const result = await bulkImportMessages({
+        ...BASE_PROPS,
+        messages: [
+          {
+            ...makeMessage("src-stored"),
+            text: "call 0912345678",
+            createdAt: at("08:00:00"),
+          },
+        ],
+      })
+
+      expect(mockBulkCreate).not.toHaveBeenCalled()
+      expect(result.firstCustomerMessageAt).toEqual(at("08:00:00.500"))
+    })
+
+    test("reports nothing for a pull without contact-authored text", async () => {
+      const result = await bulkImportMessages({
+        ...BASE_PROPS,
+        messages: [
+          {
+            ...makeMessage("src-outgoing"),
+            messageType: "outgoing",
+            createdAt: at("08:00:00"),
+          },
+        ],
+      })
+
+      expect(result.firstCustomerMessageAt).toBeNull()
+    })
+
+    test("a message left to its live delivery is not stored yet and carries no marker", async () => {
+      const result = await bulkImportMessages({
+        ...BASE_PROPS,
+        messages: [{ ...makeMessage("src-fresh"), createdAt: new Date() }],
+      })
+
+      expect(result.firstCustomerMessageAt).toBeNull()
+    })
+  })
+
   test("fails loudly when a single row cannot find a free slot after the re-mint cap", async () => {
     // A row that keeps colliding on every re-mint must eventually give up with a
     // clear error rather than looping forever.
@@ -726,6 +816,19 @@ describe("bulkImportMessages", () => {
 describe("applyCoexistActivityUpdates", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // The Conversation advance runs in a transaction and reads the rows its
+    // statement RETURNING; its statements are asserted on `mockDbExecute`, so
+    // the transaction hands out a client that executes through it.
+    mockDbExecute.mockResolvedValue({ rows: [] })
+    mockDbTransaction.mockImplementation(
+      (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          execute: mockDbExecute,
+          transaction: (run: (client: unknown) => Promise<unknown>) => run(tx),
+        }
+        return fn(tx)
+      },
+    )
   })
 
   test("issues exactly ONE UPDATE per table for the whole bulk (not per contact)", async () => {
@@ -739,6 +842,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: new Date("2026-06-20T09:00:00.000Z"),
           newestIncomingMessageAt: null,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
         {
           contactInboxId: "ci-2",
@@ -748,6 +852,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: new Date("2026-06-21T09:00:00.000Z"),
           newestIncomingMessageAt: null,
           aiMarkerMessageId: "200000000000002",
+          firstCustomerMessageAt: null,
         },
         {
           contactInboxId: "ci-3",
@@ -757,6 +862,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: new Date("2026-06-22T09:00:00.000Z"),
           newestIncomingMessageAt: null,
           aiMarkerMessageId: "300000000000003",
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -781,6 +887,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: firstAt,
           newestIncomingMessageAt: incomingAt,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -803,9 +910,11 @@ describe("applyCoexistActivityUpdates", () => {
     expect(contactInboxSql?.strings?.join("")).toContain("VALUES")
     expect(contactInboxSql?.strings?.join("")).not.toContain("unnest")
 
-    const contactRows = contactInboxSql?.values?.[0] as
-      | { __join?: Array<{ values?: unknown[] }> }
-      | undefined
+    const contactRows = // The VALUES rows: found by shape, not position (the statement interpolates other SQL fragments too).
+      contactInboxSql?.values?.find(
+        (value) =>
+          typeof value === "object" && value !== null && "__join" in value,
+      ) as { __join?: Array<{ values?: unknown[] }> } | undefined
     expect(contactRows?.__join?.[0]?.values).toEqual([
       "ci-1",
       "contact-1",
@@ -845,6 +954,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: outgoingAt,
           newestIncomingMessageAt: null,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -854,9 +964,11 @@ describe("applyCoexistActivityUpdates", () => {
       | { values?: unknown[] }
       | undefined
 
-    const contactRows = contactInboxSql?.values?.[0] as
-      | { __join?: Array<{ values?: unknown[] }> }
-      | undefined
+    const contactRows = // The VALUES rows: found by shape, not position (the statement interpolates other SQL fragments too).
+      contactInboxSql?.values?.find(
+        (value) =>
+          typeof value === "object" && value !== null && "__join" in value,
+      ) as { __join?: Array<{ values?: unknown[] }> } | undefined
     expect(contactRows?.__join?.[0]?.values).toEqual([
       "ci-1",
       "contact-1",
@@ -885,6 +997,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: olderMessage,
           newestIncomingMessageAt: olderIncoming,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
         {
           contactInboxId: "ci-1",
@@ -894,6 +1007,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: oldestMessage,
           newestIncomingMessageAt: newerIncoming,
           aiMarkerMessageId: "200000000000002",
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -902,9 +1016,11 @@ describe("applyCoexistActivityUpdates", () => {
     const contactInboxSql = mockDbExecute.mock.calls[0]?.[0] as
       | { values?: unknown[] }
       | undefined
-    const contactRows = contactInboxSql?.values?.[0] as
-      | { __join?: Array<{ values?: unknown[] }> }
-      | undefined
+    const contactRows = // The VALUES rows: found by shape, not position (the statement interpolates other SQL fragments too).
+      contactInboxSql?.values?.find(
+        (value) =>
+          typeof value === "object" && value !== null && "__join" in value,
+      ) as { __join?: Array<{ values?: unknown[] }> } | undefined
     expect(contactRows?.__join).toHaveLength(1)
     expect(contactRows?.__join?.[0]?.values).toEqual([
       "ci-1",
@@ -933,7 +1049,43 @@ describe("applyCoexistActivityUpdates", () => {
       "conv-1",
       newerMessage,
       "200000000000002",
+      null,
     ])
+  })
+
+  test("merges repeated updates of a conversation to its earliest contact-authored markers", async () => {
+    const base = {
+      contactInboxId: "ci-1",
+      contactId: "contact-1",
+      conversationId: "conv-1",
+      newestMessageAt: null,
+      oldestMessageAt: null,
+      newestIncomingMessageAt: null,
+      aiMarkerMessageId: null,
+    }
+    const early = new Date("2026-06-18T08:00:00.000Z")
+    const late = new Date("2026-06-19T08:00:00.000Z")
+
+    await applyCoexistActivityUpdates(
+      [
+        { ...base, firstCustomerMessageAt: late },
+        { ...base, firstCustomerMessageAt: early },
+        { ...base, firstCustomerMessageAt: null },
+      ],
+      { workspaceId: "ws-1" },
+    )
+
+    const conversationSql = mockDbExecute.mock.calls[0]?.[0] as
+      | { strings?: TemplateStringsArray; values?: unknown[] }
+      | undefined
+    const rows = conversationSql?.values?.[0] as
+      | { __join?: Array<{ values?: unknown[] }> }
+      | undefined
+    expect(rows?.__join?.[0]?.values).toEqual(["conv-1", null, null, early])
+    // Backwards-only in SQL too: a stored earlier value is never replaced.
+    expect(conversationSql?.strings?.join("")).toContain(
+      '"firstCustomerMessageAt" = LEAST(t."firstCustomerMessageAt", u."firstCustomerMessageAt")',
+    )
   })
 
   test("dates a contact from the oldest message across all of its contact inboxes in the batch", async () => {
@@ -949,6 +1101,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: newerThread,
           newestIncomingMessageAt: null,
           aiMarkerMessageId: null,
+          firstCustomerMessageAt: null,
         },
         {
           contactInboxId: "ci-2",
@@ -958,6 +1111,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: olderThread,
           newestIncomingMessageAt: null,
           aiMarkerMessageId: null,
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -989,6 +1143,7 @@ describe("applyCoexistActivityUpdates", () => {
             oldestMessageAt: new Date("2026-06-20T09:00:00.000Z"),
             newestIncomingMessageAt: null,
             aiMarkerMessageId: "100000000000001",
+            firstCustomerMessageAt: null,
           },
         ],
         { workspaceId: "ws-1" },
@@ -1007,6 +1162,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: new Date("2026-06-20T09:00:00.000Z"),
           newestIncomingMessageAt: null,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -1032,6 +1188,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: new Date("2026-06-20T09:00:00.000Z"),
           newestIncomingMessageAt: null,
           aiMarkerMessageId: null,
+          firstCustomerMessageAt: null,
         },
         {
           contactInboxId: "ci-2",
@@ -1041,6 +1198,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: new Date("2026-06-21T09:00:00.000Z"),
           newestIncomingMessageAt: null,
           aiMarkerMessageId: null,
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -1068,6 +1226,7 @@ describe("applyCoexistActivityUpdates", () => {
           oldestMessageAt: null,
           newestIncomingMessageAt: null,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
       ],
       { workspaceId: "ws-1" },
@@ -1086,6 +1245,7 @@ describe("applyCoexistActivityUpdates", () => {
       "conv-1",
       null,
       "100000000000001",
+      null,
     ])
   })
 })

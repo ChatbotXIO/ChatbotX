@@ -522,6 +522,27 @@ describe("contactInboxService timestamp helpers", () => {
       expect(mockRecordAdTouches).toHaveBeenCalledWith(touchInput, tx)
     })
 
+    test("hands the activity of the logged touch to the caller, and nothing when the touch log failed", async () => {
+      const entries = [{ referenceId: "77", referenceType: "ad" }]
+      mockRecordAdTouches.mockResolvedValueOnce(entries)
+      mockRecordAdTouches.mockRejectedValueOnce(new Error("db down"))
+      const onAdActivity = vi.fn()
+      const update = () =>
+        contactInboxService.updateTracking({
+          ...baseInput,
+          tx: createTx() as never,
+          data: { referral },
+          onAdActivity,
+          referralOccurrence,
+        })
+
+      await update()
+      await update()
+
+      expect(onAdActivity).toHaveBeenNthCalledWith(1, entries)
+      expect(onAdActivity).toHaveBeenNthCalledWith(2, [])
+    })
+
     test("only moves the snapshot when the caller gives no occurrence", async () => {
       await contactInboxService.updateTracking({
         ...baseInput,
@@ -877,9 +898,17 @@ describe("contactInboxService timestamp helpers", () => {
     expect(call.strings.join(" ")).toContain(
       '"createdAt" = LEAST(t."createdAt", u.created_ts)',
     )
+    // The exit marker of an idle thread is cleared by the same statement.
+    expect(call.strings.join(" ")).toContain('"threadAiExitReason" =')
     // `mockSql.join` captures the per-row `sql` fragments; the last value of
     // each is the `created_ts` operand.
-    const rows = call.values[0] as { chunks: Array<{ values: unknown[] }> }
+    const rows = call.values.find(
+      (value): value is { chunks: Array<{ values: unknown[] }> } =>
+        typeof value === "object" && value !== null && "chunks" in value,
+    )
+    if (!rows) {
+      throw new Error("the VALUES rows were not captured")
+    }
     expect(rows.chunks[0]?.values.at(-1)).toBe(createdAt)
     expect(rows.chunks[1]?.values.at(-1)).toBeNull()
   })

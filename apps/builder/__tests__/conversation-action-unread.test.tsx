@@ -32,11 +32,19 @@ const storeState = {
   markManuallyUnread: vi.fn(),
   clearManuallyUnread: vi.fn(),
   applyUnreadResult: vi.fn(),
+  applyMembership: vi.fn(),
+  retainedConversationId: null as string | null,
+  isRetainedConversationCarried: false,
+  filters: {} as Record<string, unknown>,
 }
-vi.mock("@/features/chat/store/chat-store-provider", () => ({
-  useChatStore: (selector: (state: typeof storeState) => unknown) =>
-    selector(storeState),
-}))
+vi.mock("@/features/chat/store/chat-store-provider", async () => {
+  const { createContext } = await import("react")
+  return {
+    ChatStoreContext: createContext({ getState: () => storeState }),
+    useChatStore: (selector: (state: typeof storeState) => unknown) =>
+      selector(storeState),
+  }
+})
 
 const { useMarkConversationUnread } = await import(
   "@/features/conversations/hooks/use-mark-conversation-unread"
@@ -84,6 +92,9 @@ describe("useMarkConversationUnread", () => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     vi.clearAllMocks()
     storeState.activeConversationId = null
+    storeState.retainedConversationId = null
+    storeState.isRetainedConversationCarried = false
+    storeState.filters = {}
     inFlightReadByConversationId.clear()
     container = document.createElement("div")
     document.body.appendChild(container)
@@ -148,6 +159,79 @@ describe("useMarkConversationUnread", () => {
       "conversation-1",
     )
     expect(toastMock.error).not.toHaveBeenCalled()
+  })
+
+  test("removes the handed-back kept row when the write fails", async () => {
+    storeState.retainedConversationId = "conversation-1"
+    renderHarness()
+    executeAsyncMock.mockResolvedValue({ serverError: "nope" })
+
+    await markAsUnread()
+
+    expect(storeState.applyMembership).toHaveBeenCalledWith(
+      ["conversation-1"],
+      [],
+    )
+  })
+
+  test("a carried row was never handed back, so a failed write has nothing to remove", async () => {
+    storeState.retainedConversationId = "conversation-1"
+    storeState.isRetainedConversationCarried = true
+    renderHarness()
+    executeAsyncMock.mockResolvedValue({ serverError: "nope" })
+
+    await markAsUnread()
+
+    expect(storeState.applyMembership).not.toHaveBeenCalled()
+  })
+
+  test("removes the handed-back kept row when the write cannot reach the server", async () => {
+    storeState.retainedConversationId = "conversation-1"
+    renderHarness()
+    executeAsyncMock.mockRejectedValue(new Error("offline"))
+
+    await markAsUnread()
+
+    expect(storeState.applyMembership).toHaveBeenCalledWith(
+      ["conversation-1"],
+      [],
+    )
+  })
+
+  test("leaves the row alone when the filters changed before the write failed", async () => {
+    storeState.retainedConversationId = "conversation-1"
+    renderHarness()
+    const result = deferred<UnreadResult>()
+    executeAsyncMock.mockReturnValue(result.promise)
+
+    const write = markAsUnread()
+    storeState.filters = { tags: ["unread"] }
+    result.resolve({ serverError: "nope" })
+    await write
+
+    expect(storeState.applyMembership).not.toHaveBeenCalled()
+  })
+
+  test("leaves the row alone when the conversation is open again when the write fails", async () => {
+    storeState.retainedConversationId = "conversation-1"
+    renderHarness()
+    const result = deferred<UnreadResult>()
+    executeAsyncMock.mockReturnValue(result.promise)
+
+    const write = markAsUnread()
+    storeState.activeConversationId = "conversation-1"
+    result.resolve({ serverError: "nope" })
+    await write
+
+    expect(storeState.applyMembership).not.toHaveBeenCalled()
+  })
+
+  test("leaves a row that was not kept alone when the write fails", async () => {
+    executeAsyncMock.mockResolvedValue({ serverError: "nope" })
+
+    await markAsUnread()
+
+    expect(storeState.applyMembership).not.toHaveBeenCalled()
   })
 
   // The menu lives in a virtualized row that may unmount before the server

@@ -283,6 +283,21 @@ describe("GET /v1/contacts/{identifier}/coupons", () => {
     expect(couponService.listIssuedCouponsForContact).not.toHaveBeenCalled()
   })
 
+  test("a member without emailAndPhone cannot list by a phone: identifier", async () => {
+    await expect(
+      procedure.handler?.({
+        context: {
+          workspace: { id: "ws-1" },
+          member: { userId: "u-1", permissions: { contacts: true } },
+        },
+        input: { identifier: "phone:+84900000000" },
+      }),
+    ).rejects.toThrow("Contact not found")
+
+    expect(contactService.resolveIdByIdentifier).not.toHaveBeenCalled()
+    expect(couponService.listIssuedCouponsForContact).not.toHaveBeenCalled()
+  })
+
   test("lists coupons issued to the contact, resolved by identifier", async () => {
     contactService.resolveIdByIdentifier.mockResolvedValueOnce("contact-1")
     couponService.listIssuedCouponsForContact.mockResolvedValueOnce([

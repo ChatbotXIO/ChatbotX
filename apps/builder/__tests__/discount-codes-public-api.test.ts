@@ -197,6 +197,28 @@ describe("discount codes public API", () => {
     })
   })
 
+  test("validate refuses an email: identifier from a member without emailAndPhone", async () => {
+    await expect(
+      handlerOf(
+        "POST",
+        "/v1/discount-codes/validate",
+      )({
+        context: {
+          workspace: { id: "ws-1" },
+          member: { userId: "u-1", permissions: { contacts: true } },
+        },
+        input: {
+          code: "code20",
+          items: [{ productId: "p1", quantity: 1 }],
+          contact: "email:a@b.co",
+        },
+      }),
+    ).rejects.toThrow("Contact not found")
+
+    expect(contactService.resolveIdByIdentifier).not.toHaveBeenCalled()
+    expect(orderService.quote).not.toHaveBeenCalled()
+  })
+
   test("validate says why a code cannot be used", async () => {
     orderService.quote.mockResolvedValue({
       currency: "USD",

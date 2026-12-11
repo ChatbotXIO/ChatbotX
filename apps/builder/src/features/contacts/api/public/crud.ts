@@ -1,5 +1,6 @@
 import { contactService } from "@chatbotx.io/business"
 import { getAuditActor } from "@chatbotx.io/business/audit"
+import { notFoundException } from "@chatbotx.io/business/errors"
 import { importService } from "@chatbotx.io/business/import"
 import { contactSources, genderTypes } from "@chatbotx.io/database/partials"
 import { z } from "zod"
@@ -12,11 +13,13 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
   possibleErrorsOnStartingContactImport,
+  possibleErrorsOnUpdatingContact,
   possibleErrorsOnUpsertingContact,
-  possibleErrorsOnWritingContactFields,
 } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
 import {
+  assertMayUpsertContactForCaller,
+  callerCanViewEmailAndPhone,
   contactIdFor,
   contactScopeForCaller,
   maskContactForCaller,
@@ -211,11 +214,15 @@ export const contactsCrudPublicRouter = {
       const { contact } = await contactService.createWithInbox({
         workspaceId: context.workspace.id,
         input,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       })
-      return await contactService.findPublicContactOrFail({
-        id: contact.id,
-        workspaceId: context.workspace.id,
-      })
+      return maskContactForCaller(
+        context,
+        await contactService.findPublicContactOrFail({
+          id: contact.id,
+          workspaceId: context.workspace.id,
+        }),
+      )
     }),
 
   // Deprecated — use `contacts.list` with a `contactFilter` instead. Kept
@@ -234,13 +241,27 @@ export const contactsCrudPublicRouter = {
     .input(publicListContactsByCustomFieldRequest)
     .output(publicListContactsResponse)
     .errors(possibleErrorsOnListingResource)
-    .handler(
-      async ({ context, input }) =>
-        await contactService.listByCustomFieldValue({
-          ...input,
-          workspaceId: context.workspace.id,
-        }),
-    ),
+    .handler(async ({ context, input }) => {
+      // `email` / `phone` are lookups by a value a member without
+      // `emailAndPhone` may not see: the same 404 a miss gets.
+      if (
+        !callerCanViewEmailAndPhone(context) &&
+        (input.customFieldId === "email" || input.customFieldId === "phone")
+      ) {
+        throw notFoundException("Contact not found")
+      }
+      const result = await contactService.listByCustomFieldValue({
+        ...input,
+        workspaceId: context.workspace.id,
+        scope: await contactScopeForCaller(context),
+      })
+      return {
+        ...result,
+        data: result.data.map((contact) =>
+          maskContactForCaller(context, contact),
+        ),
+      }
+    }),
 
   import: workspaceTokenAuthAPI
     .route({
@@ -286,12 +307,16 @@ export const contactsCrudPublicRouter = {
         })
         .and(updateContactFieldRequest),
     )
-    .errors(possibleErrorsOnWritingContactFields)
+    .errors(possibleErrorsOnUpdatingContact)
     .handler(async ({ context, input }) => {
       const { identifier, ...fields } = input
       const contactId = await contactIdFor(context, identifier)
       await contactService.updateFieldsAndCustomFields(
-        { workspaceId: context.workspace.id, id: contactId },
+        {
+          workspaceId: context.workspace.id,
+          id: contactId,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
+        },
         fields,
         "operatorEntered",
       )
@@ -318,12 +343,16 @@ export const contactsCrudPublicRouter = {
         })
         .and(updateContactFieldRequest),
     )
-    .errors(possibleErrorsOnMutatingResource)
+    .errors(possibleErrorsOnUpdatingContact)
     .handler(async ({ context, input }) => {
       const { identifier, ...fields } = input
       const contactId = await contactIdFor(context, identifier)
       await contactService.updateFieldsAndCustomFields(
-        { workspaceId: context.workspace.id, id: contactId },
+        {
+          workspaceId: context.workspace.id,
+          id: contactId,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
+        },
         fields,
         "operatorEntered",
       )
@@ -451,11 +480,13 @@ export const contactsCrudPublicRouter = {
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
       const { identifier, avatar, ...fields } = input
+      await assertMayUpsertContactForCaller(context, identifier)
 
       const { contact } = await contactService.upsertByIdentifier({
         workspaceId,
         identifier,
         avatar,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         source: contactSources.enum.api,
         data: {
           ...(fields.firstName !== undefined && {
@@ -470,9 +501,12 @@ export const contactsCrudPublicRouter = {
         },
       })
 
-      return await contactService.findPublicContactOrFail({
-        id: contact.id,
-        workspaceId,
-      })
+      return maskContactForCaller(
+        context,
+        await contactService.findPublicContactOrFail({
+          id: contact.id,
+          workspaceId,
+        }),
+      )
     }),
 }

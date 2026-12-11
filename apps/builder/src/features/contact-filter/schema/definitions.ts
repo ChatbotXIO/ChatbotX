@@ -38,6 +38,9 @@ export type ContactFilterOptionSource =
   | "whatsappFlows"
   | "emailTopics"
   | "ads"
+  | "adProviders"
+  | "webPages"
+  | "webParams"
   | "broadcasts"
   | "sequences"
   | "polls"
@@ -441,6 +444,48 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
     field: contactFilterFields.enum.ctwaConversion,
     schemaKind: "multiSelect",
     optionSource: "ctwaConversionTypes",
+  },
+  // --- Conversation sources (activity-backed). Data exists only from the
+  // release that records it, with no back-fill and no tracking date shown. ---
+  {
+    field: contactFilterFields.enum.clickedAdProvider,
+    schemaKind: "multiSelect",
+    optionSource: "adProviders",
+  },
+  {
+    field: contactFilterFields.enum.visitedWebPage,
+    schemaKind: "multiSelect",
+    optionSource: "webPages",
+  },
+  {
+    field: contactFilterFields.enum.visitedWebParam,
+    schemaKind: "multiSelect",
+    optionSource: "webParams",
+  },
+  {
+    field: contactFilterFields.enum.privateReplyReceived,
+    schemaKind: "multiSelect",
+    optionSource: "channelPosts",
+  },
+  {
+    field: contactFilterFields.enum.originatedFromAd,
+    schemaKind: "multiSelect",
+    optionSource: "ads",
+  },
+  {
+    field: contactFilterFields.enum.originatedFromAdProvider,
+    schemaKind: "multiSelect",
+    optionSource: "adProviders",
+  },
+  {
+    field: contactFilterFields.enum.originatedFromWebPage,
+    schemaKind: "multiSelect",
+    optionSource: "webPages",
+  },
+  {
+    field: contactFilterFields.enum.originatedFromWebParam,
+    schemaKind: "multiSelect",
+    optionSource: "webParams",
   },
   // --- Ecommerce: orders (not cancelled, store currency) and the web shop cart ---
   {

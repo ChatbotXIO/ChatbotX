@@ -20,6 +20,7 @@ import { useCallPlaybackStore } from "@/features/messages/store/call-playback-st
 
 type ItemConversationProps = {
   workspaceId: string
+  canViewEmailAndPhone: boolean
   conversationId: string
   /** Shown as the thread's back button on narrow screens, where the chat replaces the item. */
   onBack: () => void
@@ -44,6 +45,7 @@ export function ItemConversation(props: ItemConversationProps) {
 type OpenState = "loading" | "open" | "failed"
 
 function ItemConversationPanes({
+  canViewEmailAndPhone,
   workspaceId,
   conversationId,
   onBack,
@@ -118,7 +120,11 @@ function ItemConversationPanes({
         />
       </section>
       <aside className="hidden min-h-0 w-[22rem] shrink-0 overflow-y-auto border-s px-4 py-3 xl:block">
-        <ContactDetailPane {...paneState} workspaceId={workspaceId} />
+        <ContactDetailPane
+          {...paneState}
+          canViewEmailAndPhone={canViewEmailAndPhone}
+          workspaceId={workspaceId}
+        />
       </aside>
     </>
   )

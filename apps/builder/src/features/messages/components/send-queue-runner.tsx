@@ -4,7 +4,7 @@ import { useAction } from "next-safe-action/hooks"
 import { useCallback } from "react"
 import { toast } from "sonner"
 import { useChatStore } from "@/features/chat/store/chat-store-provider"
-import { disableBotAction } from "@/features/conversations/actions/disable-bot.action"
+import { disableBotAfterMemberReplyAction } from "@/features/conversations/actions/disable-bot-after-member-reply.action"
 import {
   BOT_DISABLE_DURATION_MS,
   isConversationActive,
@@ -24,7 +24,7 @@ export function SendQueueRunner() {
   const updateConversation = useChatStore((state) => state.updateConversation)
 
   const { execute: disableBot } = useAction(
-    disableBotAction.bind(null, workspaceId),
+    disableBotAfterMemberReplyAction.bind(null, workspaceId),
     {
       onSuccess: ({ input }) => {
         for (const id of input.ids) {

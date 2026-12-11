@@ -1,7 +1,7 @@
 import type { Context } from "@chatbotx.io/sdk"
 import z from "zod"
 import { DEFAULT_API_VERSION } from "../constants"
-import { MessengerAPIException, rescue } from "../exception"
+import { MessengerAPIException, MessengerException, rescue } from "../exception"
 import { facebookGraphClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
 import type {
@@ -118,14 +118,45 @@ export const MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS = [
   "marketing_message_delivery_failed",
 ] as const
 
+/** The Page webhook field that carries reviews and the comments under them. */
+export const RATINGS_PAGE_SUBSCRIBE_FIELD = "ratings"
+
+/**
+ * Graph errors that mean Meta refused the requested fields themselves: 100
+ * (invalid parameter) and the 200-299 permission range. Anything else (5xx,
+ * rate limits 4/17/32/613, network) is not about the fields, so it must not
+ * step the subscription down to a smaller list.
+ */
+const MIN_PERMISSION_CODE = 200
+const MAX_PERMISSION_CODE = 299
+const INVALID_PARAMETER_CODE = 100
+
+const isFieldsRefusedError = (error: unknown): boolean => {
+  if (!(error instanceof MessengerException)) {
+    return false
+  }
+  const code = Number(error.code)
+  return (
+    code === INVALID_PARAMETER_CODE ||
+    (code >= MIN_PERMISSION_CODE && code <= MAX_PERMISSION_CODE)
+  )
+}
+
 /**
  * Subscribes the Page to the app webhook. `subscribed_fields` REPLACES the
- * app's list, so `subscribedFields` must be the complete base set.
+ * app's list, so `subscribedFields` must be the complete set to keep.
  *
- * Marketing Messages fields are best-effort: when `includeMarketingMessages`
- * is set (default when `subscribedFields` is omitted) the first attempt is
- * `base ∪ marketing`; if Meta rejects it, we warn and retry once with the base
- * fields only so a Page connect never fails because of the extra fields.
+ * Marketing Messages fields and `ratings` are best-effort and are separated
+ * from the mandatory base: when an option is on, its fields are taken out of
+ * `subscribedFields` and requested only by the attempt that includes them, so
+ * a fallback genuinely omits them even if the Page already held them. Fields
+ * of an option that is off stay in the base as given. Attempts run in order,
+ * each only after Meta refused the previous fields (Graph code 100 or
+ * 200-299): `base ∪ marketing ∪ ratings` → `base ∪ marketing` → `base ∪
+ * ratings` → `base`, skipping the sets whose option is off. Any other error is
+ * rethrown at once so the caller retries. Each fallback logs
+ * `pageSubscriptionFallback` with the dropped set. A refused last attempt
+ * throws. Resolves to the comma-separated fields the Page accepted.
  */
 export const subscribePageToAppWebhook = async (props: {
   pageId: string
@@ -133,12 +164,23 @@ export const subscribePageToAppWebhook = async (props: {
   version?: string
   subscribedFields?: string
   includeMarketingMessages?: boolean
-}): Promise<void> => {
+  includeRatings?: boolean
+}): Promise<string> => {
   const { version = DEFAULT_API_VERSION } = props
   const endpoint = `${version}/me/subscribed_apps`
-  const baseFields = props.subscribedFields ?? PAGE_SUBSCRIBE_SCOPES.join(",")
   const includeMarketing =
     props.includeMarketingMessages ?? props.subscribedFields === undefined
+  const includeRatings = props.includeRatings ?? includeMarketing
+  const marketing: readonly string[] = includeMarketing
+    ? MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS
+    : []
+  const ratings: readonly string[] = includeRatings
+    ? [RATINGS_PAGE_SUBSCRIBE_FIELD]
+    : []
+  const optional = new Set([...marketing, ...ratings])
+  const base = (props.subscribedFields ?? PAGE_SUBSCRIBE_SCOPES.join(","))
+    .split(",")
+    .filter((field) => field !== "" && !optional.has(field))
 
   const post = (fields: string) =>
     rescue(endpoint, () =>
@@ -148,25 +190,40 @@ export const subscribePageToAppWebhook = async (props: {
       }),
     )
 
-  if (!includeMarketing) {
-    await post(baseFields)
-    return
+  const withFields = (extra: readonly string[]) => [...base, ...extra].join(",")
+  const attempts = [
+    ...(marketing.length > 0 && ratings.length > 0
+      ? [withFields([...marketing, ...ratings])]
+      : []),
+    ...(marketing.length > 0 ? [withFields(marketing)] : []),
+    ...(ratings.length > 0 ? [withFields(ratings)] : []),
+    withFields([]),
+  ]
+
+  let lastError: unknown
+  for (const [index, fields] of attempts.entries()) {
+    try {
+      await post(fields)
+      return fields
+    } catch (err) {
+      lastError = err
+      const next = attempts[index + 1]
+      if (next === undefined || !isFieldsRefusedError(err)) {
+        break
+      }
+      const kept = new Set(next.split(","))
+      logger.warn(
+        {
+          err,
+          event: "pageSubscriptionFallback",
+          pageId: props.pageId,
+          dropped: fields.split(",").filter((field) => !kept.has(field)),
+        },
+        "Page subscription with optional fields failed; retrying with fewer fields",
+      )
+    }
   }
-  const withMarketing = [
-    ...new Set([
-      ...baseFields.split(",").filter(Boolean),
-      ...MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS,
-    ]),
-  ].join(",")
-  try {
-    await post(withMarketing)
-  } catch (err) {
-    logger.warn(
-      { err, pageId: props.pageId },
-      "Page subscription with marketing message fields failed; retrying with base fields",
-    )
-    await post(baseFields)
-  }
+  throw lastError
 }
 
 /**

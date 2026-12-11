@@ -220,6 +220,7 @@ const handleHandover = async (context: HandoverContext): Promise<void> => {
       previousOwnerRole: event.previousOwnerRole,
       ownerAppId: event.newOwnerAppId ?? null,
       previousOwnerAppId: event.previousOwnerAppId ?? null,
+      isHandBackToUs: event.resumeEligible === true,
       occurredAt: event.occurredAt,
       context: event.context,
       handoverNote: event.handoverNote,

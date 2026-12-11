@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   chatQueueAdd,
+  clearOrigins,
   conversationFindFirst,
   createMessageRepository,
   emit,
@@ -13,6 +14,8 @@ const {
   inboxTeamExists,
   invalidateCacheByTags,
   invalidateTracking,
+  originApply,
+  originDecide,
   queueWorkspaceRealtimeEvent,
   returning,
   selectForUpdate,
@@ -21,6 +24,7 @@ const {
   transaction,
   update,
   updateTracking,
+  webTouchRecord,
   where,
 } = vi.hoisted(() => {
   const returning = vi.fn().mockResolvedValue([])
@@ -28,20 +32,24 @@ const {
   const set = vi.fn(() => ({ where }))
   const update = vi.fn(() => ({ set }))
   const selectForUpdate = vi.fn()
+  const execute = vi.fn().mockResolvedValue({ rows: [] })
   return {
     queueWorkspaceRealtimeEvent: vi.fn().mockResolvedValue(undefined),
     chatQueueAdd: vi.fn().mockResolvedValue(undefined),
+    clearOrigins: vi.fn().mockResolvedValue(true),
     conversationFindFirst: vi.fn(),
     createMessageRepository: vi.fn(),
     emit: vi.fn(),
     emitConversationAssigned: vi.fn().mockResolvedValue(undefined),
     emitConversationUnassigned: vi.fn().mockResolvedValue(undefined),
-    execute: vi.fn().mockResolvedValue(undefined),
+    execute,
     findByWorkspaceIdAndUserId: vi.fn(),
     findLastByConversation: vi.fn(),
     inboxTeamExists: vi.fn(),
     invalidateCacheByTags: vi.fn().mockResolvedValue(undefined),
     invalidateTracking: vi.fn().mockResolvedValue(undefined),
+    originApply: vi.fn().mockResolvedValue(undefined),
+    originDecide: vi.fn().mockResolvedValue(null),
     returning,
     selectForUpdate,
     selectWhere: vi.fn(),
@@ -53,6 +61,8 @@ const {
             from: () => { where: () => { for: typeof selectForUpdate } }
           }
           update: typeof update
+          execute: typeof execute
+          transaction: (run: (client: unknown) => unknown) => unknown
         }) => unknown,
       ) =>
         fn({
@@ -62,15 +72,31 @@ const {
             }),
           }),
           update,
+          execute,
+          transaction: (run: (client: unknown) => unknown) =>
+            run({ tag: "savepoint" }),
         }),
     ),
     update,
     updateTracking: vi
       .fn()
       .mockResolvedValue({ cacheTags: ["contacts:contact-1:contact-inboxes"] }),
+    webTouchRecord: vi.fn().mockResolvedValue(undefined),
     where,
   }
 })
+
+vi.mock("../src/contact-activity/service", () => ({
+  contactActivityService: { clearActivityTypeForContacts: clearOrigins },
+}))
+
+vi.mock("../src/contact-activity/origin", () => ({
+  contactOriginService: { apply: originApply, decide: originDecide },
+}))
+
+vi.mock("../src/contact-activity/web-touch", () => ({
+  webTouchService: { record: webTouchRecord },
+}))
 
 vi.mock("@chatbotx.io/database/client", async (importOriginal) => {
   const original =
@@ -360,12 +386,14 @@ describe("conversationService.bulkAdvanceActivityAndAiContextMarker", () => {
           conversationId: "conv-1",
           newestMessageAt,
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
         {
           // A row can carry only a marker — dates null, marker set.
           conversationId: "conv-2",
           newestMessageAt: null,
           aiMarkerMessageId: "200000000000002",
+          firstCustomerMessageAt: null,
         },
       ],
     })
@@ -388,6 +416,72 @@ describe("conversationService.bulkAdvanceActivityAndAiContextMarker", () => {
     expect(params).toContainEqual(newestMessageAt)
   })
 
+  test("clears the origin of the DMs whose first message just turned out earlier, in the same transaction", async () => {
+    execute.mockResolvedValueOnce({
+      rows: [
+        { contactId: "c1", originSuperseded: true },
+        { contactId: "c2", originSuperseded: false },
+        { contactId: "c3", originSuperseded: null },
+      ],
+    })
+
+    await conversationService.bulkAdvanceActivityAndAiContextMarker({
+      workspaceId: "ws-1",
+      rows: ["conv-1", "conv-2", "conv-3"].map((conversationId) => ({
+        conversationId,
+        newestMessageAt: null,
+        aiMarkerMessageId: null,
+        firstCustomerMessageAt: new Date("2026-07-01T00:00:00.000Z"),
+      })),
+    })
+
+    expect(transaction).toHaveBeenCalledTimes(1)
+    expect(clearOrigins).toHaveBeenCalledTimes(1)
+    expect(clearOrigins).toHaveBeenCalledWith({
+      activityType: "originatedFrom",
+      contactIds: ["c1"],
+      tx: expect.anything(),
+      workspaceId: "ws-1",
+    })
+    const sqlText = collectSqlText(execute.mock.calls[0][0])
+    expect(sqlText).toContain("FOR NO KEY UPDATE")
+    expect(sqlText).toContain('"sourceId" IS NULL')
+    expect(sqlText).toContain('"priorFirst" IS NOT NULL')
+  })
+
+  test("clears nothing when no row superseded an origin, and a failed clear never fails the batch", async () => {
+    await conversationService.bulkAdvanceActivityAndAiContextMarker({
+      workspaceId: "ws-1",
+      rows: [
+        {
+          conversationId: "conv-1",
+          newestMessageAt: null,
+          aiMarkerMessageId: null,
+          firstCustomerMessageAt: new Date("2026-07-01T00:00:00.000Z"),
+        },
+      ],
+    })
+    expect(clearOrigins).not.toHaveBeenCalled()
+
+    execute.mockResolvedValueOnce({
+      rows: [{ contactId: "c1", originSuperseded: true }],
+    })
+    clearOrigins.mockRejectedValueOnce(new Error("boom"))
+    await expect(
+      conversationService.bulkAdvanceActivityAndAiContextMarker({
+        workspaceId: "ws-1",
+        rows: [
+          {
+            conversationId: "conv-1",
+            newestMessageAt: null,
+            aiMarkerMessageId: null,
+            firstCustomerMessageAt: new Date("2026-07-01T00:00:00.000Z"),
+          },
+        ],
+      }),
+    ).resolves.toBeUndefined()
+  })
+
   test("invalidates conversation cache tags for every affected conversation id", async () => {
     await conversationService.bulkAdvanceActivityAndAiContextMarker({
       workspaceId: "ws-1",
@@ -396,11 +490,13 @@ describe("conversationService.bulkAdvanceActivityAndAiContextMarker", () => {
           conversationId: "conv-1",
           newestMessageAt: new Date("2026-07-01T00:00:00.000Z"),
           aiMarkerMessageId: "100000000000001",
+          firstCustomerMessageAt: null,
         },
         {
           conversationId: "conv-2",
           newestMessageAt: null,
           aiMarkerMessageId: null,
+          firstCustomerMessageAt: null,
         },
       ],
     })
@@ -813,6 +909,23 @@ describe("conversationService.recordInboundActivity contactRepliedAt", () => {
     expect(collectSqlParams(setArg.contactRepliedAt)).toContainEqual(at)
   })
 
+  test("reads the conversation's current archivedAt back from the activity UPDATE", async () => {
+    const at = new Date("2026-09-24T10:00:00.000Z")
+    const archivedAt = new Date("2026-09-24T09:59:00.000Z")
+    returning.mockResolvedValueOnce([{ archivedAt }])
+
+    const result = await conversationService.recordInboundActivity({
+      ...baseProps,
+      at,
+      contactRepliedAt: at,
+    })
+
+    expect(returning).toHaveBeenCalledWith({
+      archivedAt: expect.anything(),
+    })
+    expect(result.archivedAt).toEqual(archivedAt)
+  })
+
   test("keys the referral's ad touch by the carrying message and its time", async () => {
     const at = new Date("2026-09-24T10:00:00.000Z")
 
@@ -838,6 +951,112 @@ describe("conversationService.recordInboundActivity contactRepliedAt", () => {
     expect(updateTracking).toHaveBeenCalledWith(
       expect.objectContaining({ referralOccurrence: undefined }),
     )
+  })
+
+  test("records the web touches in the activity transaction, at the message time", async () => {
+    const at = new Date("2026-09-24T10:00:00.000Z")
+    const webTouches = [{ referenceId: "9", referenceType: "webPage" as const }]
+
+    await conversationService.recordInboundActivity({
+      ...baseProps,
+      at,
+      webTouches,
+    })
+
+    expect(webTouchRecord).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      occurredAt: at,
+      references: webTouches,
+      tx: expect.objectContaining({ update }),
+      workspaceId: "ws-1",
+    })
+  })
+
+  test("writes no web touch when there are none", async () => {
+    await conversationService.recordInboundActivity({
+      ...baseProps,
+      at: new Date("2026-09-24T10:00:00.000Z"),
+      webTouches: [],
+    })
+
+    expect(webTouchRecord).not.toHaveBeenCalled()
+  })
+
+  describe("contact origin", () => {
+    const at = new Date("2026-09-24T10:00:00.000Z")
+    const conversation = { firstCustomerMessageAt: null, sourceId: null }
+    const adActivity = [
+      {
+        activityType: "adClicked" as const,
+        contactId: "contact-1",
+        occurredAt: at,
+        referenceId: "77",
+        referenceType: "ad" as const,
+      },
+    ]
+    const webTouches = [{ referenceId: "9", referenceType: "webPage" as const }]
+
+    test("decides before the statement that moves firstCustomerMessageAt, then writes the ad and page touches of the message", async () => {
+      originDecide.mockResolvedValueOnce("replace")
+      updateTracking.mockImplementationOnce(
+        (props: { onAdActivity?: (entries: typeof adActivity) => void }) => {
+          props.onAdActivity?.(adActivity)
+          return Promise.resolve(null)
+        },
+      )
+
+      await conversationService.recordInboundActivity({
+        ...baseProps,
+        at,
+        contactRepliedAt: at,
+        origin: { conversation, webTouches },
+      })
+
+      expect(originDecide).toHaveBeenCalledWith({
+        at,
+        conversation,
+        conversationId: "conv-1",
+        tx: expect.objectContaining({ update }),
+        workspaceId: "ws-1",
+      })
+      expect(originApply).toHaveBeenCalledWith({
+        adActivity,
+        at,
+        contactId: "contact-1",
+        mode: "replace",
+        tx: expect.objectContaining({ update }),
+        webTouches,
+        workspaceId: "ws-1",
+      })
+      expect(originDecide.mock.invocationCallOrder[0]).toBeLessThan(
+        update.mock.invocationCallOrder[0],
+      )
+    })
+
+    test("writes nothing when the message does not change the origin", async () => {
+      originDecide.mockResolvedValueOnce(null)
+
+      await conversationService.recordInboundActivity({
+        ...baseProps,
+        at,
+        contactRepliedAt: at,
+        origin: { conversation },
+      })
+
+      expect(originApply).not.toHaveBeenCalled()
+    })
+
+    test("a message that is not contact-authored never reaches the origin", async () => {
+      await conversationService.recordInboundActivity({
+        ...baseProps,
+        at,
+        isExternalHumanEcho: true,
+        origin: { conversation },
+      })
+
+      expect(originDecide).not.toHaveBeenCalled()
+      expect(originApply).not.toHaveBeenCalled()
+    })
   })
 
   test("advances lastActivityAt without touching contactRepliedAt when omitted", async () => {
@@ -910,7 +1129,7 @@ describe("human-reply-window SQL fragments", () => {
 
     const text = collectSqlText(set.awaitingHumanReplySince)
     expect(text).toContain(`"sourceId" IS NULL`)
-    expect(text).toContain(`"sourceId" LIKE 'email:%'`)
+    expect(text).toContain("LIKE 'email:%'")
     expect(text).toContain("LEAST(COALESCE")
     expect(text).not.toContain("botEnabled")
     expect(collectSqlParams(set.awaitingHumanReplySince)).toContain(
@@ -931,7 +1150,7 @@ describe("human-reply-window SQL fragments", () => {
     ]) {
       const text = collectSqlText(fragment)
       expect(text).toContain(`"sourceId" IS NULL`)
-      expect(text).toContain(`"sourceId" LIKE 'email:%'`)
+      expect(text).toContain("LIKE 'email:%'")
     }
     expect(collectSqlText(set.awaitingHumanReplyClosedAt)).toContain("GREATEST")
   })
@@ -961,7 +1180,7 @@ describe("human-reply-window SQL fragments", () => {
 
     expect(text).toContain(`"awaitingHumanReplySince" IS NULL`)
     expect(text).toContain(`"sourceId" IS NULL`)
-    expect(text).toContain(`"sourceId" LIKE 'email:%'`)
+    expect(text).toContain("LIKE 'email:%'")
     expect(text).toContain(`"contactRepliedAt" > COALESCE("adminRepliedAt"`)
     expect(text).toContain(
       `"contactRepliedAt" > COALESCE("awaitingHumanReplyClosedAt"`,
@@ -1016,6 +1235,29 @@ describe("conversationService window transitions on existing UPDATEs", () => {
       "botEnabled",
     )
     expect(setArg).toHaveProperty("awaitingHumanReplyClosedAt")
+  })
+
+  test("a native-app outgoing echo advances adminRepliedAt without a response metric", async () => {
+    await conversationService.recordInboundActivity({
+      ...baseProps,
+      at,
+      isExternalHumanEcho: true,
+    })
+
+    const setArg = lastSet()
+    expect(collectSqlText(setArg.adminRepliedAt)).toContain("GREATEST")
+    expect(collectSqlParams(setArg.adminRepliedAt)).toContainEqual(at)
+    expect(emit).not.toHaveBeenCalled()
+  })
+
+  test("an inbound write that is not a human echo never touches adminRepliedAt", async () => {
+    await conversationService.recordInboundActivity({
+      ...baseProps,
+      at,
+      contactRepliedAt: at,
+    })
+
+    expect(lastSet()).not.toHaveProperty("adminRepliedAt")
   })
 
   test("an inbound write that is neither touches no window column", async () => {

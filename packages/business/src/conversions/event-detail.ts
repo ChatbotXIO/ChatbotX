@@ -30,7 +30,11 @@ export async function toConversionEventDetail(
   const metaRawId = parsed?.prefix === "mc" ? parsed.rawId : null
   const [conversation, resendIds, actions] = await Promise.all([
     contactId
-      ? conversationService.findByContactWithInboxes({ contactId, workspaceId })
+      ? conversationService.findByContactWithInboxes({
+          contactId,
+          workspaceId,
+          includeReviews: true,
+        })
       : undefined,
     metaRawId
       ? metaCapiEventRepository.listResendIds({

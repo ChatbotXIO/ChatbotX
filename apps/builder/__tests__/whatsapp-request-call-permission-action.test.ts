@@ -17,6 +17,7 @@ const {
   findIntegrationMock,
   readMetaCallPermissionsMock,
   canSendCallPermissionRequestMock,
+  assertDirectMessageAllowedMock,
 } = vi.hoisted(() => ({
   findByOrFailMock: vi.fn(),
   findInboxMock: vi.fn(),
@@ -25,6 +26,7 @@ const {
   findIntegrationMock: vi.fn(),
   readMetaCallPermissionsMock: vi.fn(),
   canSendCallPermissionRequestMock: vi.fn(),
+  assertDirectMessageAllowedMock: vi.fn(),
 }))
 
 vi.mock("@/lib/safe-action", () => {
@@ -40,6 +42,7 @@ vi.mock("@chatbotx.io/business", () => ({
   conversationService: { findByOrFail: findByOrFailMock },
   contactInboxService: { findBy: findInboxMock },
   messageService: { createOutgoing: createOutgoingMock },
+  reviewService: { assertDirectMessageAllowed: assertDirectMessageAllowedMock },
 }))
 
 const actualErrors = await vi.importActual<
@@ -145,6 +148,30 @@ describe("requestCallPermissionAction", () => {
         conversation: { id: "conversation-1", contactId: "contact-1" },
       }),
     )
+  })
+
+  test("a conversation the review rule refuses is refused before Meta is asked or anything is sent", async () => {
+    const conversation = {
+      id: "conversation-1",
+      contactId: "contact-1",
+      sourceId: "review:11640681410281472",
+    }
+    findByOrFailMock.mockResolvedValue(conversation)
+    assertDirectMessageAllowedMock.mockImplementationOnce(() => {
+      throw new (class extends Error {
+        code = "reviewActionNotSupported"
+        httpStatusCode = 422
+      })("This action is not supported in a review conversation")
+    })
+
+    await expect(call()).rejects.toMatchObject({
+      code: "reviewActionNotSupported",
+      httpStatusCode: 422,
+    })
+
+    expect(assertDirectMessageAllowedMock).toHaveBeenCalledWith(conversation)
+    expect(readMetaCallPermissionsMock).not.toHaveBeenCalled()
+    expect(createOutgoingMock).not.toHaveBeenCalled()
   })
 
   test("a call-access denial is translated and thrown with code callAccessDenied — never sends the message", async () => {

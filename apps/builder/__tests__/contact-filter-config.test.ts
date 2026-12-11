@@ -614,7 +614,8 @@ describe("contact filter field config helpers", () => {
     expect(options).toContainEqual(
       expect.objectContaining({
         value: "group-ctwaAds",
-        children: [
+        // The ad-source activity fields sit in this group too; order is not pinned here.
+        children: expect.arrayContaining([
           { label: "condition.fields.fromCtwaAd", value: "fromCtwaAd" },
           {
             label: "condition.fields.fromGoogleAd",
@@ -622,10 +623,22 @@ describe("contact filter field config helpers", () => {
           },
           { label: "condition.fields.clickedAd", value: "clickedAd" },
           {
+            label: "condition.fields.clickedAdProvider",
+            value: "clickedAdProvider",
+          },
+          {
+            label: "condition.fields.originatedFromAd",
+            value: "originatedFromAd",
+          },
+          {
+            label: "condition.fields.originatedFromAdProvider",
+            value: "originatedFromAdProvider",
+          },
+          {
             label: "condition.fields.ctwaConversion",
             value: "ctwaConversion",
           },
-        ],
+        ]),
       }),
     )
   })
@@ -923,6 +936,8 @@ describe("contact filter field config helpers", () => {
           pipelineStages: [],
           ads: [],
           polls: [],
+          webPages: [],
+          webParams: [],
         },
       })
       const byName = (name: string) =>

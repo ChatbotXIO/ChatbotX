@@ -32,9 +32,11 @@ import type {
   CreateMessageInput,
   CreateMessageResult,
   DistributedLock,
+  EarliestContactMessage,
   EmailParentRow,
   FindAIContextMessagesOptions,
   FindAttachmentByIdParams,
+  FindEarliestContactMessagesParams,
   FindEmailParentParams,
   FindLastByConversationOptions,
   FindManyByConversationOptions,
@@ -115,6 +117,8 @@ import {
   buildIncomingTextWindowQuery,
   commentFilterConditions,
   createdAtExactSql,
+  type EarliestContactMessageRow,
+  earliestContactMessagesSql,
   type ListedIncomingText,
   type ListedMessageRow,
   planWindows,
@@ -1446,6 +1450,54 @@ export class ShardedMessageRepository implements IMessageRepository {
       cursor = page.nextCursor
     }
     return texts
+  }
+
+  async findEarliestContactMessages({
+    conversationIds,
+    workspaceId,
+  }: FindEarliestContactMessagesParams): Promise<EarliestContactMessage[]> {
+    const action = "findEarliestContactMessages"
+    if (conversationIds.length === 0) {
+      return []
+    }
+    // The plan keeps the order of the registry (oldest registered first) and
+    // names, per database, the conversations it holds and the floor below which
+    // it holds nothing.
+    const scans = this.readableOrThrow(
+      action,
+      await this.planScans(action, workspaceId, conversationIds),
+    )
+    const earliest = new Map<string, Date>()
+    // One database after the other: a backfill must not fan out over all of
+    // them at once. The databases' time ranges overlap (historical imports are
+    // stored where the workspace writes), so an older database never proves
+    // that a newer one holds nothing earlier: every database is asked.
+    for (const scan of scans) {
+      try {
+        const result = await withShardRetry(() =>
+          scan.client.execute<EarliestContactMessageRow>(
+            earliestContactMessagesSql({
+              conversationIds: scan.conversationIds,
+              lowerLimit: scan.lowerLimit,
+              workspaceId,
+            }),
+          ),
+        )
+        for (const row of result.rows) {
+          const createdAt = new Date(row.createdAtText)
+          const known = earliest.get(row.conversationId)
+          if (!known || createdAt < known) {
+            earliest.set(row.conversationId, createdAt)
+          }
+        }
+      } catch (error) {
+        throw this.toStorageError(action, error)
+      }
+    }
+    return [...earliest].map(([conversationId, createdAt]) => ({
+      conversationId,
+      createdAt,
+    }))
   }
 
   async hardDeleteAllByContactInbox({

@@ -1,14 +1,15 @@
 import { describe, expect, test } from "vitest"
 import {
+  contrastRatio,
   HEX_COLOR_PATTERN,
   hexColorSchema,
   READABLE_TEXT_DARK,
   READABLE_TEXT_LIGHT,
   readableTextColor,
+  solidTagBadgeStyle,
   TAG_GRID_NEUTRAL_COLOR,
   TAG_PRESET_COLORS,
   tagGridCellStyle,
-  tintedBadgeStyle,
 } from "../src/color"
 
 describe("hexColorSchema", () => {
@@ -147,65 +148,68 @@ describe("TAG_PRESET_COLORS", () => {
   })
 })
 
-describe("tintedBadgeStyle", () => {
-  const luminance = (hex: string): number => {
-    const channel = (start: number): number => {
-      const unit = Number.parseInt(hex.slice(start, start + 2), 16) / 255
-      return unit <= 0.039_28 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4
-    }
-    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
-  }
-  const contrast = (first: string, second: string): number => {
-    const [a, b] = [luminance(first), luminance(second)]
-    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-  }
+describe("solidTagBadgeStyle", () => {
+  test("uses the composer's applied cell colour as its background", () => {
+    const cell = tagGridCellStyle("#FF7A45", true)
+    expect(solidTagBadgeStyle("#FF7A45")).toMatchObject({
+      backgroundColor: cell.backgroundColor,
+      borderColor: cell.backgroundColor,
+    })
+  })
 
   test.each([
-    "#FACC15",
-    "#FFFF00",
+    "#0E2F44",
+    "#FF7A45",
+    "#FFC53D",
+    "#1CAE67",
+    "#8C8C8C",
     "#FFFFFF",
-    "#22C55E",
-    "#3B82F6",
-    "#7C3AED",
     "#000000",
-    "#1A2B3C",
-  ])("%s reaches WCAG AA on its own pastel background", (hex) => {
-    const style = tintedBadgeStyle(hex)
-
-    expect(contrast(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(
-      4.5,
-    )
+  ])("its text meets WCAG AA (4.5:1) on %s", (color) => {
+    const style = solidTagBadgeStyle(color)
+    expect(
+      contrastRatio(style.backgroundColor, style.color),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 
-  test("the background is a light tint and the border sits between tint and color", () => {
-    const style = tintedBadgeStyle("#7C3AED")
-
-    expect(style.backgroundColor).toBe("#ebe1fc")
-    expect(style.borderColor).toBe("#d1baf9")
-    expect(luminance(style.backgroundColor)).toBeGreaterThan(
-      luminance(style.borderColor),
-    )
+  test("a mid grey where white (4.29:1) and slate both miss AA gets black text", () => {
+    const style = solidTagBadgeStyle("#7A7A7A")
+    expect(contrastRatio("#7A7A7A", READABLE_TEXT_LIGHT)).toBeLessThan(4.5)
+    expect(style.color).toBe("#000000")
+    expect(
+      contrastRatio(style.backgroundColor, style.color),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 
-  test("a dark color keeps its own hue as text when it already has contrast", () => {
-    expect(tintedBadgeStyle("#1A2B3C").color).toBe("#1a2b3c")
+  test("keeps the readable dark or light text wherever it already reaches AA", () => {
+    for (const color of ["#0E2F44", "#FFC53D", "#FFFFFF"]) {
+      const style = solidTagBadgeStyle(color)
+      expect(style.color).toBe(readableTextColor(style.backgroundColor))
+    }
   })
 
-  test("a light color is darkened for its text", () => {
-    const style = tintedBadgeStyle("#FACC15")
-
-    expect(luminance(style.color)).toBeLessThan(luminance("#FACC15"))
-  })
-
-  test("no color or an invalid one gives the neutral gray pastel", () => {
-    const neutral = tintedBadgeStyle(null)
-
-    expect(tintedBadgeStyle(undefined)).toEqual(neutral)
-    expect(tintedBadgeStyle("blue")).toEqual(neutral)
-    expect(neutral).toEqual({
-      backgroundColor: "#f3f4f6",
-      borderColor: "#e5e7eb",
-      color: "#374151",
+  test("a sweep of greys and every preset colour reaches AA", () => {
+    const greys = Array.from({ length: 256 }, (_, byte) => {
+      const part = byte.toString(16).padStart(2, "0").toUpperCase()
+      return `#${part}${part}${part}`
     })
+    for (const color of [...greys, ...TAG_PRESET_COLORS]) {
+      const style = solidTagBadgeStyle(color)
+      expect(
+        contrastRatio(style.backgroundColor, style.color),
+        color,
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  test("gives a nearly white tag a faint border so it does not read as a hole", () => {
+    const style = solidTagBadgeStyle("#FFFFFF")
+    expect(style.borderColor).not.toBe(style.backgroundColor)
+  })
+
+  test("falls back to the neutral cell for a missing colour", () => {
+    expect(solidTagBadgeStyle(null).backgroundColor).toBe(
+      tagGridCellStyle(null, true).backgroundColor,
+    )
   })
 })

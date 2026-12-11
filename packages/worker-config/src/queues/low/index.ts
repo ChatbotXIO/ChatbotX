@@ -1,5 +1,6 @@
 import type { ChannelPostRefreshPurpose } from "@chatbotx.io/utils/channel-post"
 import { Queue } from "bullmq"
+import { z } from "zod"
 import {
   defaultJobOptions,
   fakeQueue,
@@ -38,6 +39,7 @@ export const LowJobAction = {
   refreshPostAuthorAvatar: "refreshPostAuthorAvatar",
   recheckPublishDestinationScopes: "recheckPublishDestinationScopes",
   zaloPersonalQrLogin: "zaloPersonalQrLogin",
+  backfillFirstCustomerMessageAt: "backfillFirstCustomerMessageAt",
   // Routed here by `enqueueIntegrationJob`; same strings as IntegrationJobAction.
   messageStatus: "messageStatus",
   contactMarkAsRead: "contactMarkAsRead",
@@ -245,11 +247,57 @@ export type LowJobZaloPersonalQrLogin = {
   }
 }
 
+/**
+ * One batch of the `Conversation.firstCustomerMessageAt` backfill. The job IS
+ * the durable cursor: `cutoff` (set by whoever starts the run, carried
+ * unchanged by every later job) bounds the walk to conversations created before
+ * it, and `afterConversationId` is the last conversation the previous batch
+ * passed (`null` = from the first one). A full batch queues the next one with
+ * the new `afterConversationId`; a short batch ends the run. A failed job keeps
+ * its payload (`removeOnFail` age), so a stalled run resumes from exactly where
+ * it stopped by retrying that failed job, or by removing it and then re-adding
+ * its payload (the retained job holds its id, so a bare re-add is a duplicate
+ * and does nothing).
+ *
+ * Deliberately has no top-level `workspaceId`: a batch spans workspaces and the
+ * blocked-owner guard is applied inside the handler per workspace, so a frozen
+ * one is skipped and the run moves on instead of ending there.
+ *
+ * Nothing enqueues the first job but `pnpm --filter worker
+ * backfill:first-customer-message -- --cutoff <iso>`. Built to be started by
+ * hand, with a `cutoff` at or after the full-fleet deploy of the live writers, once an
+ * `EXPLAIN (ANALYZE, BUFFERS)` of its two queries is approved.
+ */
+const firstCustomerMessageBackfillCursorSchema = z.object({
+  /** ISO timestamp: conversations created at or after it are the live writers' alone. */
+  cutoff: z.iso.datetime(),
+  /** Last conversation id the previous batch passed; `null` starts the walk. */
+  afterConversationId: z.string().min(1).nullable(),
+})
+
+export type FirstCustomerMessageBackfillCursor = z.infer<
+  typeof firstCustomerMessageBackfillCursorSchema
+>
+
+export type LowJobBackfillFirstCustomerMessageAt = {
+  type: typeof LowJobAction.backfillFirstCustomerMessageAt
+  data: {
+    cursor: FirstCustomerMessageBackfillCursor
+  }
+}
+
+/** `first-customer-message-backfill-<cutoff ms>-<after|start>`: one job per run and cursor position, so a double enqueue of a step is a no-op and a later run (another cutoff) is not swallowed by an earlier run's retained ids. */
+export const firstCustomerMessageBackfillJobId = (
+  cursor: FirstCustomerMessageBackfillCursor,
+): string =>
+  `first-customer-message-backfill-${new Date(cursor.cutoff).getTime()}-${cursor.afterConversationId ?? "start"}`
+
 /** `zalo-qr-<sessionId>`: one job per login, so a double enqueue is a no-op. */
 export const zaloPersonalQrLoginJobId = (sessionId: string): string =>
   `zalo-qr-${sessionId}`
 
 export type LowJobData =
+  | LowJobBackfillFirstCustomerMessageAt
   | LowJobZaloPersonalQrLogin
   | LowJobRecheckPublishDestinationScopes
   | LowJobReconnectPublishFanOut
@@ -325,3 +373,44 @@ export const enqueueConversationMessageResync = (
       },
     },
   )
+
+const FIRST_CUSTOMER_MESSAGE_BACKFILL_RETRY_MS = 60_000
+const FIRST_CUSTOMER_MESSAGE_BACKFILL_RETENTION_SECONDS = 7 * 24 * 60 * 60
+
+/**
+ * Queues the batch at `cursor` on `low`, behind the latency-sensitive work
+ * (`LOW_BULK_PRIORITY`) and after `delayMs`, the pause that spreads a run's
+ * batches out. Three attempts with backoff: a batch is idempotent (`LEAST`).
+ * Completed ids are kept for the retention so the same step cannot be queued
+ * twice; failed ones are kept for the same time, payload included, so the run
+ * can be resumed.
+ */
+export const enqueueFirstCustomerMessageBackfill = (
+  cursor: FirstCustomerMessageBackfillCursor,
+  delayMs = 0,
+) => {
+  const validCursor = firstCustomerMessageBackfillCursorSchema.parse(cursor)
+  return lowQueue.add(
+    LowJobAction.backfillFirstCustomerMessageAt,
+    {
+      type: LowJobAction.backfillFirstCustomerMessageAt,
+      data: { cursor: validCursor },
+    },
+    {
+      jobId: firstCustomerMessageBackfillJobId(validCursor),
+      delay: delayMs,
+      priority: LOW_BULK_PRIORITY,
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: FIRST_CUSTOMER_MESSAGE_BACKFILL_RETRY_MS,
+      },
+      removeOnComplete: {
+        age: FIRST_CUSTOMER_MESSAGE_BACKFILL_RETENTION_SECONDS,
+      },
+      removeOnFail: {
+        age: FIRST_CUSTOMER_MESSAGE_BACKFILL_RETENTION_SECONDS,
+      },
+    },
+  )
+}

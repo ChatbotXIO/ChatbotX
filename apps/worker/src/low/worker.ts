@@ -13,6 +13,7 @@ import {
   type TemporaryFileDeliveryJobData,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
+import { backfillFirstCustomerMessageAt } from "../backfill/first-customer-message-at"
 import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
 import { refreshChannelPost } from "../channel-post-sync/refresh-channel-post"
@@ -54,8 +55,14 @@ import "../post-publish/register-feed-fetcher"
  * the guard fail open, like every other job that cannot be attributed.
  */
 async function resolveLowJobWorkspaceId(
-  data: LowJobData["data"],
+  jobData: LowJobData,
 ): Promise<string | undefined> {
+  // A backfill run walks workspaces: it applies the guard to each workspace's
+  // batch itself, so a frozen one is skipped and the run goes on.
+  if (jobData.type === LowJobAction.backfillFirstCustomerMessageAt) {
+    return
+  }
+  const { data } = jobData
   return "workspaceId" in data
     ? data.workspaceId
     : await resolveWorkspaceId(data)
@@ -70,7 +77,7 @@ async function processLowJob(
   job: Job<LowJobData>,
   token: string | undefined,
 ): Promise<void> {
-  const workspaceId = await resolveLowJobWorkspaceId(job.data.data)
+  const workspaceId = await resolveLowJobWorkspaceId(job.data)
   await withBlockedOwnerGuard(workspaceId, async () => {
     await runJobWithAuditContext(
       { workspaceId, source: `low:${job.data.type}` },
@@ -141,6 +148,10 @@ async function processLowJob(
                 processIncomingMessage(jobData.data),
               ),
             )
+            return
+          }
+          case LowJobAction.backfillFirstCustomerMessageAt: {
+            await backfillFirstCustomerMessageAt(jobData.data)
             return
           }
           case LowJobAction.zaloPersonalQrLogin: {

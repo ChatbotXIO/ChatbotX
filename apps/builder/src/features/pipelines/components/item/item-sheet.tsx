@@ -59,6 +59,7 @@ import {
 
 type ItemSheetProps = {
   workspaceId: string
+  canViewEmailAndPhone: boolean
   pipeline: Pick<BoardPipeline, "id" | "name" | "currency" | "settings">
   columns: BoardColumn[]
   fields: Pick<BoardField, "id" | "name" | "type" | "required">[]
@@ -76,6 +77,7 @@ const ItemConversation = dynamic(
 
 export function ItemSheet({
   workspaceId,
+  canViewEmailAndPhone,
   pipeline,
   columns,
   fields,
@@ -436,6 +438,7 @@ export function ItemSheet({
 
         {isChatOpen && conversationId ? (
           <ItemConversation
+            canViewEmailAndPhone={canViewEmailAndPhone}
             conversationId={conversationId}
             onBack={closeChat}
             workspaceId={workspaceId}

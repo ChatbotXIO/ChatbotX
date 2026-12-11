@@ -55,6 +55,7 @@ import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
 } from "../utils/retry"
+import { checkReviewChatJob } from "../utils/review-chat-guard"
 import { recordTemplateSent } from "./record-template-sent"
 import {
   isDeliveredDirectMessage,
@@ -490,6 +491,15 @@ export async function sendMessengerTemplateMessage(
     contactInbox,
     metadata,
   } = data
+
+  if (
+    checkReviewChatJob({
+      action: "sendMessengerTemplateMessage",
+      conversation,
+    })
+  ) {
+    return
+  }
 
   if (
     await skipIfBroadcastNotSendable({

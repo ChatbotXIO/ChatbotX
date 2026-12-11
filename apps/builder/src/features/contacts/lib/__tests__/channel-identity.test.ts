@@ -112,3 +112,25 @@ describe("sourceIdentityConfigByChannel", () => {
     expect(hiddenChannels).toEqual(["whatsapp"])
   })
 })
+
+describe("resolveSourceIdentity with a masked channel id", () => {
+  test("shows no identity row when the server hid the id (no email-and-phone access)", () => {
+    expect(
+      resolveSourceIdentity({
+        channel: "whatsapp",
+        sourceId: "",
+        sourceUserId: null,
+      }),
+    ).toBeNull()
+  })
+
+  test("still shows the id of a channel that is not contact info", () => {
+    expect(
+      resolveSourceIdentity({
+        channel: "messenger",
+        sourceId: "psid-1",
+        sourceUserId: null,
+      }),
+    ).toMatchObject({ value: "psid-1" })
+  })
+})

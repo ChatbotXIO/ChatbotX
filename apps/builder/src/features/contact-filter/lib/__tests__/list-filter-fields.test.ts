@@ -1,4 +1,5 @@
 // @vitest-environment node
+
 import {
   CONTACT_ID_OPERATOR_SHAPES,
   EXACT_MATCH_OPERATOR_SHAPES,
@@ -41,7 +42,7 @@ vi.mock("@chatbotx.io/business/pipeline", () => ({
 // register before the module under test is evaluated, so the import is
 // deferred past the mock-setup statements — a static top-level import would
 // load the real `@chatbotx.io/business` before the mock replaces it.
-const { listContactFilterFieldsForAPI } = await import(
+const { listContactFilterFieldsForAPI, valueSourceForField } = await import(
   "../list-contact-filter-fields"
 )
 
@@ -269,6 +270,44 @@ describe("listContactFilterFieldsForAPI", () => {
         expect(trackingStartedAt).toBeDefined()
         expect(Number.isNaN(Date.parse(trackingStartedAt ?? ""))).toBe(false)
       }
+    })
+
+    test("conversation-source fields are discovered without a tracking date", async () => {
+      const result = await list()
+
+      for (const field of [
+        "clickedAdProvider",
+        "visitedWebPage",
+        "visitedWebParam",
+        "privateReplyReceived",
+        "originatedFromAd",
+        "originatedFromAdProvider",
+        "originatedFromWebPage",
+        "originatedFromWebParam",
+      ]) {
+        const resource = find(result, field)
+        expect(resource?.valueSource).toBeDefined()
+        expect(resource?.valueSource?.trackingStartedAt).toBeUndefined()
+      }
+    })
+
+    test.each([
+      ["visitedWebPage", "webPage"],
+      ["visitedWebParam", "webParam"],
+      ["originatedFromWebPage", "webPage"],
+      ["originatedFromWebParam", "webParam"],
+    ])("%s tells its value source which reference type to list", (field, referenceType) => {
+      expect(valueSourceForField(field)).toMatchObject({
+        operation: "conversations.listWebsiteSources",
+        operationInput: { referenceType },
+      })
+    })
+
+    test("a value source that serves one field needs no input", () => {
+      expect(valueSourceForField("clickedAd")?.operationInput).toBeUndefined()
+      expect(
+        valueSourceForField("executedFlow")?.operationInput,
+      ).toBeUndefined()
     })
 
     test("other fields have no valueSource", async () => {

@@ -139,7 +139,11 @@ export const bulkImportHistorical = async (props: {
           const aiMarkerMessageId = aiReadsSyncedHistory
             ? null
             : res.newestMessageId
-          if (res.newestMessageAt !== null || aiMarkerMessageId !== null) {
+          if (
+            res.newestMessageAt !== null ||
+            aiMarkerMessageId !== null ||
+            res.firstCustomerMessageAt !== null
+          ) {
             activityUpdates.push({
               contactInboxId: link.contactInboxId,
               contactId: link.contactId,
@@ -148,6 +152,7 @@ export const bulkImportHistorical = async (props: {
               oldestMessageAt: res.oldestMessageAt ?? res.newestMessageAt,
               newestIncomingMessageAt: res.newestIncomingMessageAt,
               aiMarkerMessageId,
+              firstCustomerMessageAt: res.firstCustomerMessageAt,
             })
           }
         } catch (error) {

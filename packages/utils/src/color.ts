@@ -36,7 +36,7 @@ export const isVeryLightColor = (hex: string): boolean =>
   HEX_COLOR_PATTERN.test(hex) && relativeLuminance(hex) > VERY_LIGHT_LUMINANCE
 
 /** WCAG contrast ratio between two `#RRGGBB` colors. */
-const contrastRatio = (first: string, second: string): number => {
+export const contrastRatio = (first: string, second: string): number => {
   const a = relativeLuminance(first)
   const b = relativeLuminance(second)
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
@@ -112,6 +112,45 @@ export const tagGridCellStyle = (
   }
 }
 
+/** WCAG AA contrast for small text. */
+const WCAG_AA_TEXT_CONTRAST = 4.5
+
+/** Last resort text colour of a badge on which neither the dark nor the light text reaches AA. */
+const BADGE_TEXT_BLACK = "#000000"
+
+/**
+ * Text of a badge on `background`: the better of the dark and light text
+ * (`readableTextColor`), and pure black when even that stays under AA (a mid
+ * grey such as `#7A7A7A` gives white 4.29:1 and slate less than that, black 5.0:1).
+ */
+const badgeTextColor = (background: string): string => {
+  const text = readableTextColor(background)
+  return contrastRatio(background, text) >= WCAG_AA_TEXT_CONTRAST
+    ? text
+    : BADGE_TEXT_BLACK
+}
+
+/**
+ * A tag shown as a solid badge in the composer's colours (the applied cell of
+ * `tagGridCellStyle`): the full tag colour and a faint border only for a nearly
+ * white tag. Its text is dark or light by WCAG contrast and always reaches AA
+ * (4.5:1), because a badge's small text must meet it on mid-light colours where
+ * the grid's always-light text does not. One rule for every place that names a
+ * tag in the inbox.
+ */
+export const solidTagBadgeStyle = (
+  color: string | null | undefined,
+): { backgroundColor: string; borderColor: string; color: string } => {
+  const cell = tagGridCellStyle(color, true)
+  return {
+    backgroundColor: cell.backgroundColor,
+    borderColor: cell.needsOutline
+      ? "rgba(0, 0, 0, 0.1)"
+      : cell.backgroundColor,
+    color: badgeTextColor(cell.backgroundColor),
+  }
+}
+
 /** Colors offered as one-click swatches when a tag gets a color (all `#RRGGBB`, upper case). */
 export const TAG_PRESET_COLORS = [
   "#0E2F44",
@@ -124,61 +163,3 @@ export const TAG_PRESET_COLORS = [
   "#FFC53D",
   "#1CAE67",
 ] as const
-
-/** Share of the tag color kept in the pastel background and border. */
-const BADGE_BACKGROUND_COLOR_SHARE = 0.15
-const BADGE_BORDER_COLOR_SHARE = 0.35
-/** WCAG AA contrast for small text. */
-const WCAG_AA_TEXT_CONTRAST = 4.5
-const BADGE_TEXT_DARKEN_STEP = 0.05
-const BADGE_TEXT_MAX_DARKEN_STEPS = 20
-
-/** The neutral pastel of a badge whose tag has no color. */
-const NEUTRAL_BADGE_STYLE = {
-  backgroundColor: "#f3f4f6",
-  borderColor: "#e5e7eb",
-  color: "#374151",
-} as const
-
-/** `from` moved `share` of the way to `to` (both `#RRGGBB`), as `#rrggbb`. */
-const mixHex = (from: string, to: string, share: number): string => {
-  const channel = (start: number): string =>
-    Math.round(
-      channelByte(from, start) * (1 - share) + channelByte(to, start) * share,
-    )
-      .toString(16)
-      .padStart(2, "0")
-  return `#${channel(1)}${channel(3)}${channel(5)}`
-}
-
-export type TintedBadgeStyle = {
-  backgroundColor: string
-  borderColor: string
-  color: string
-}
-
-/**
- * A pastel badge from a tag color: a light tint as background, a slightly
- * darker tint as border, and the color itself darkened until its text reaches
- * WCAG AA (4.5:1) on that background. A missing or invalid color gives a
- * neutral gray pastel of the same shape.
- */
-export const tintedBadgeStyle = (
-  hex: string | null | undefined,
-): TintedBadgeStyle => {
-  if (!(hex && HEX_COLOR_PATTERN.test(hex))) {
-    return NEUTRAL_BADGE_STYLE
-  }
-  const backgroundColor = mixHex("#ffffff", hex, BADGE_BACKGROUND_COLOR_SHARE)
-  const borderColor = mixHex("#ffffff", hex, BADGE_BORDER_COLOR_SHARE)
-  let color = hex.toLowerCase()
-  for (
-    let step = 1;
-    step <= BADGE_TEXT_MAX_DARKEN_STEPS &&
-    contrastRatio(color, backgroundColor) < WCAG_AA_TEXT_CONTRAST;
-    step++
-  ) {
-    color = mixHex(hex, "#000000", step * BADGE_TEXT_DARKEN_STEP)
-  }
-  return { backgroundColor, borderColor, color }
-}

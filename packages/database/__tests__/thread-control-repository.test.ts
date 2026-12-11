@@ -3,7 +3,10 @@
 import type { SQL } from "drizzle-orm"
 import { PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, test, vi } from "vitest"
-import { THREAD_CONTROL_SEEN_REFRESH_MS } from "../src/partials/thread-control"
+import {
+  THREAD_CONTROL_SEEN_REFRESH_MS,
+  type ThreadAiExitDecision,
+} from "../src/partials/thread-control"
 import { contactInboxRepository } from "../src/repositories/contact-inbox/repository"
 import { inboxRepository } from "../src/repositories/inbox/repository"
 import { integrationMessengerRepository } from "../src/repositories/integration-messenger/repository"
@@ -81,6 +84,166 @@ describe("contactInboxRepository.applyThreadControlTransition", () => {
       threadRecovery: null,
     })
     expect(row).toEqual({ id: "ci-1" })
+  })
+
+  describe("threadAiExitReason", () => {
+    const write = async (aiExit?: ThreadAiExitDecision) => {
+      const tx = createTx([{ id: "ci-1" }])
+      await contactInboxRepository.applyThreadControlTransition(
+        {
+          id: "ci-1",
+          workspaceId: "ws-1",
+          event: "controlPassed",
+          ownerRole: null,
+          occurredAt: OCCURRED_AT,
+          ...(aiExit === undefined ? {} : { aiExit }),
+        },
+        tx as never,
+      )
+      return tx
+    }
+    const written = (tx: UpdateChain) => {
+      const [set] = tx.set.mock.calls.at(-1) as [Record<string, unknown>]
+      return set.threadAiExitReason as SQL | undefined
+    }
+    const rendered = async (aiExit: ThreadAiExitDecision) => {
+      const value = written(await write(aiExit))
+      return render(value)
+    }
+
+    test("undefined leaves the column out of the SET", async () => {
+      expect(written(await write())).toBeUndefined()
+    })
+
+    test("the value is an expression of the CURRENT row, in the same UPDATE as the transition", async () => {
+      const { sql, params } = await rendered({ reason: "handedOver" })
+
+      // An exact redelivery keeps the stored value; otherwise the reason is written.
+      expect(sql).toContain('"ContactInbox"."threadControlLastEvent" = $')
+      expect(sql).toContain("ELSE $")
+      expect(sql).toContain('::"threadAiExitReason"')
+      expect(params).toEqual(
+        expect.arrayContaining(["controlPassed", "handedOver"]),
+      )
+    })
+
+    test("a null reason clears the column unless the event is a redelivery", async () => {
+      const { sql, params } = await rendered({ reason: null })
+
+      expect(sql).toContain('NULL::"threadAiExitReason"')
+      expect(params).not.toContain("handedOver")
+    })
+
+    test("keepWhileOwned keeps the stored value only while the current row is an unexpired owned thread", async () => {
+      const { sql } = await rendered({ reason: null, keepWhileOwned: true })
+
+      expect(sql).toContain('"ContactInbox"."threadControlState" = \'owned\'')
+      expect(sql).toContain('"ContactInbox"."threadOwnerExpiresAt" IS NOT NULL')
+      expect(sql).toContain('THEN "ContactInbox"."threadAiExitReason" END')
+    })
+
+    test("requiresStoredAiOwner writes only over a current AI-held standby that Meta or we named", async () => {
+      const { sql } = await rendered({
+        reason: "handedOver",
+        requiresStoredAiOwner: true,
+      })
+
+      expect(sql).toContain('"ContactInbox"."threadControlState" = \'standby\'')
+      expect(sql).toContain('"ContactInbox"."threadOwnerRole" = $')
+      expect(sql).toContain(
+        "\"ContactInbox\".\"threadOwnerRoleSource\" IN ('metaEvent', 'ourAction')",
+      )
+      expect(sql).toContain(
+        '"ContactInbox"."threadOwnerRoleObservedAt" IS NOT NULL',
+      )
+    })
+
+    test("the activity clock is read at the event time, not at the statement's NOW()", async () => {
+      const { sql } = await rendered({ reason: null, keepWhileOwned: true })
+
+      expect(sql).not.toContain("NOW()")
+      expect(sql).toContain("::timestamptz")
+    })
+
+    test("a stale event is rejected by the guard, so it writes no reason", async () => {
+      const tx = createTx([])
+      const row = await contactInboxRepository.applyThreadControlTransition(
+        {
+          id: "ci-1",
+          workspaceId: "ws-1",
+          event: "controlPassed",
+          ownerRole: null,
+          aiExit: { reason: "handedOver" },
+          occurredAt: OCCURRED_AT,
+        },
+        tx as never,
+      )
+      expect(row).toBeNull()
+      expect(render(lastWhere(tx)).sql).toContain('"threadControlUpdatedAt"')
+    })
+
+    test("a standby copy promoted to the owner delivery clears the reason", async () => {
+      const tx = createTx([{ id: "ci-1" }])
+      await contactInboxRepository.promoteStandbyToOwnerDelivery(
+        {
+          id: "ci-1",
+          workspaceId: "ws-1",
+          ownerRole: null,
+          occurredAt: OCCURRED_AT,
+        },
+        tx as never,
+      )
+      expect(tx.set).toHaveBeenCalledWith(
+        expect.objectContaining({ threadAiExitReason: null }),
+      )
+    })
+  })
+
+  describe("inheritStandbyOwner", () => {
+    const set = async (inheritStandbyOwner?: boolean) => {
+      const tx = createTx([{ id: "ci-1" }])
+      await contactInboxRepository.applyThreadControlTransition(
+        {
+          id: "ci-1",
+          workspaceId: "ws-1",
+          event: "standbyReceived",
+          ownerRole: "ai_agent",
+          ownerRoleProvenance: { source: "metaEvent", observedAt: OCCURRED_AT },
+          ...(inheritStandbyOwner === undefined ? {} : { inheritStandbyOwner }),
+          occurredAt: OCCURRED_AT,
+        },
+        tx as never,
+      )
+      return tx.set.mock.calls.at(-1)?.[0] as Record<string, unknown>
+    }
+
+    test("writes the role and provenance of the input by default", async () => {
+      expect(await set()).toMatchObject({
+        threadOwnerRole: "ai_agent",
+        threadOwnerRoleSource: "metaEvent",
+      })
+    })
+
+    test("keeps the role of a standby row, and its provenance unless the channel expiry had passed at the event time", async () => {
+      const written = await set(true)
+
+      const role = render(written.threadOwnerRole as SQL).sql
+      expect(role).toBe(
+        `(CASE WHEN "ContactInbox"."threadControlState" = 'standby' THEN "ContactInbox"."threadOwnerRole" END)`,
+      )
+      for (const column of [
+        "threadOwnerRoleSource",
+        "threadOwnerRoleObservedAt",
+      ] as const) {
+        const { sql, params } = render(written[column] as SQL)
+        // Never nulled by the 24h clock: that rule is the reader's freshness check.
+        expect(sql).toContain(`THEN "ContactInbox"."${column}" END`)
+        expect(sql).toContain(
+          `"ContactInbox"."threadControlState" = 'standby' AND NOT ("ContactInbox"."threadOwnerExpiresAt" IS NOT NULL AND "ContactInbox"."threadOwnerExpiresAt" <= $1::timestamptz)`,
+        )
+        expect(params).toEqual([OCCURRED_AT.toISOString()])
+      }
+    })
   })
 
   describe("threadOwnerExpiresAt", () => {

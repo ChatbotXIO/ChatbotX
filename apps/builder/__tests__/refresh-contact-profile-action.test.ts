@@ -467,3 +467,40 @@ describe("refreshContactProfileAction — service outcomes are returned, never t
     })
   })
 })
+
+describe("refreshContactProfileAction — email/phone visibility", () => {
+  test("masks the refreshed contact for a member without emailAndPhone, not for a permitted one", async () => {
+    mocks.findContactInboxByUncached.mockResolvedValue({
+      id: "ci-1",
+      contactId: "contact-1",
+      channel: "messenger",
+      inboxId: "inbox-1",
+      sourceId: "source-1",
+    })
+    mocks.refresh.mockResolvedValue({
+      status: "updated",
+      contact: {
+        id: "contact-1",
+        email: "a@b.co",
+        phoneNumber: "+84900000001",
+      },
+    })
+
+    mocks.requireContactPermissionScope.mockResolvedValueOnce({
+      canViewEmailAndPhone: false,
+    })
+    expect(await callAction({})).toEqual({
+      status: "updated",
+      contact: { id: "contact-1", email: null, phoneNumber: null },
+    })
+
+    expect(await callAction({})).toEqual({
+      status: "updated",
+      contact: {
+        id: "contact-1",
+        email: "a@b.co",
+        phoneNumber: "+84900000001",
+      },
+    })
+  })
+})
