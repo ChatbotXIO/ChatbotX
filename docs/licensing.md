@@ -36,9 +36,9 @@ systems.
 
 | Edition      | Entitled?                                                             |
 | ------------ | -------------------------------------------------------------------- |
-| `cloud`      | Always (billing-driven; license ignored).                            |
+| `cloud`      | Always (billing-driven; pool limits from the token are not applied).                            |
 | `community`  | Never.                                                               |
-| `enterprise` | **Only with a valid, signature-verified license.** A license still unlocks everything for 7 days after `exp` (a "grace" state); past that it degrades to community. Individual features additionally require their flag in the token's `features[]`. |
+| `enterprise` | **Only with a valid, signature-verified license.** A license still unlocks everything for 14 days after `exp` (a "grace" state); past that it degrades to community. Individual features additionally require their flag in the token's `features[]`. |
 
 The server-side seam is `packages/business/src/user/entitlements.ts`:
 
@@ -64,7 +64,7 @@ destroys data.
 | Env var (server-only) | Holds |
 | --------------------- | ----- |
 | `LICENSE_KEY` | The signed compact JWS token issued by the vendor. It anchors the deployment identity. |
-| `LICENSE_REFRESH_URL` | Vendor renewal endpoint. Defaults to `https://chatbotx.io/api/licenses/refresh`. |
+| `LICENSE_REFRESH_URL` | Vendor renewal endpoint. Defaults to `https://chatbotx.io/api/licenses/refresh`. Must end in `/refresh`: the self-serve actions (`top-up-session`, `redeem`) are its siblings, and any other URL fails env validation. |
 | `LICENSE_REFRESH_ENABLED` | Enables the hourly renewal request. Set to `false` for air-gapped installations. |
 
 The public verification key is **baked into the source**
@@ -102,7 +102,7 @@ Compact JWS, header `{ alg: "EdDSA", kid, typ: "JWT" }`. Payload
 Verification (`service.ts`) rejects non-`EdDSA` algorithms *before* verifying
 (algorithm-confusion guard), rejects unknown `kid`s, enforces `iss`/`exp`/`nbf`
 via `jose`, and validates the payload shape with zod. An **expired** token still
-surfaces its claims — state `"grace"` for the first 7 days past `exp`, then
+surfaces its claims — state `"grace"` for the first 14 days past `exp`, then
 `"expired"` — so operators can see what lapsed.
 
 **Tier must match the running edition.** `NEXT_PUBLIC_EDITION=cloud` deployments
@@ -126,9 +126,17 @@ the TTL, it verifies `LICENSE_KEY`, reads the stored token for the same
 3. a later `exp` breaks an `iat` tie.
 
 The hourly `refreshLicense` schedule POSTs the configured `LICENSE_KEY`,
-license id, and edition to `LICENSE_REFRESH_URL`. It verifies the returned
-token before storing it, and accepts plan changes that retain the same expiry
-when their issuance time is newer. Failed refreshes keep the last usable token.
+license id, and edition to `LICENSE_REFRESH_URL`, plus, on the enterprise
+edition, the `installationId` and the reported `usage` (see
+[Reported usage](#reported-usage)). It verifies the returned token before
+storing it, and accepts plan changes that retain the same expiry when their
+issuance time is newer. Failed refreshes keep the last usable token.
+
+Every token write (the refresh, a pasted token, a redeemed code) goes through
+`storeLicenseTokenIfNewer`: under the `license:store` Redis lock it re-reads
+the stored token and stores the candidate only when it is newer, so a slow
+writer comparing against the 60-second cache can never replace a newer token
+with an older one.
 Set `LICENSE_REFRESH_ENABLED=false` to disable this request in air-gapped
 installations.
 
@@ -182,7 +190,32 @@ administrators remains an enterprise/cloud capability.
 effect only after `hasEnterpriseFeatures()` validates the license, so it
 cannot weaken community installations.
 
-To gate an individual capability, add a server-side check at the read/creation
+### Per-feature gates
+
+On top of the base gate, three features are gated on their own flag in the
+token's `features[]`, through `hasLicenseFeature(feature)` /
+`assertLicenseFeature(feature)` (`packages/business/src/user/entitlements.ts`;
+false outside cloud/enterprise and for `expired`, `missing`, `invalid`):
+
+| Feature | What it gates |
+|---|---|
+| `sso` | The generic OAuth (OIDC) sign-in button and its `/api/auth` routes (404 without it). Email/password sign-in is never gated, so platform admins can always sign in. Existing SSO sessions live until they expire. |
+| `customBranding` | Tenant branding (name, logos, favicon, theme, custom JS/CSS) and email templates in `resolveTenantSettings*`; the `/admin/branding` and `/admin/email-templates` pages and their actions. |
+| `auditLog` | Workspace and platform audit-log pages and queries, and the "Admin activity logs" link. |
+
+A page whose feature is missing renders not-found (`requireLicenseFeature` in
+`apps/builder/src/lib/license/`), like the `(enterprise)` route groups; the
+query or action underneath still throws `enterpriseFeatureRequired` (403) when
+called directly. The admin layouts, `/admin/smtp`, platform admins and admin
+workspaces stay on the base gate (SMTP carries password-reset mail and has no
+matching feature).
+
+Before shipping a build with these gates, run
+`pnpm --filter @chatbotx.io/licensing license:feature-audit` on the vendor and
+fix every reported license: a token without `sso` turns SSO off on that
+deployment at the next deploy.
+
+To gate another capability, add a server-side check at the read/creation
 point (all DB access stays in services — never in `apps/`):
 
 ```ts
@@ -204,7 +237,7 @@ if (max !== null && currentCount >= max) {
   roll it back. Acceptable for an explicitly offline/air-gapped model — the
   signature makes `features`/`limits`/`exp` unforgeable, so only date
   manipulation is possible (low value). `nbf` guards pre-dating.
-- **7-day grace, not a hard cutoff.** An expired enterprise license keeps full
+- **14-day grace, not a hard cutoff.** An expired enterprise license keeps full
   entitlement for `LICENSE_GRACE_PERIOD_DAYS` (7) past its `exp` (state
   `"grace"`); only after that window does the deployment degrade to the
   community feature set. The window is a source constant, not an env var —
@@ -219,3 +252,111 @@ if (max !== null && currentCount >= max) {
   before its `exp`. If online revocation is ever needed, it would be added in
   `../aha.chat-enterprise` as an optional online check layered on top — the
   offline signature verify remains the floor.
+
+## Resource limits (deployment pool)
+
+Enterprise tokens may carry deployment-wide caps. All fields are optional, so
+older tokens keep verifying and an absent limit means unlimited.
+
+| Claim            | Meaning |
+| ---------------- | ------- |
+| `limits.maxWorkspaces` / `maxChannels` / `maxSeats` | Resource caps, hard at 100 %. |
+| `limits.maxMonthlyActiveContacts` / `maxBotMessages` / `maxMonthlyBotMessages` | Usage caps, warn at 80 %, hard-block at 110 % by default. |
+| `limitPolicies`  | Per-key `{ warnAtPercent, hardAtPercent }` (`0 < warn ≤ 100 ≤ hard ≤ 200`); defaults when absent. |
+| `licenseEndsAt`  | Contract end. `exp` is only the token lifetime. |
+| `delivery`       | `online` (30-day tokens renewed by the hourly refresh) or `offline` (token `exp` = contract end). |
+
+The vendor signs **effective** limits (tier base plus active top-ups/codes);
+there is no grant ledger in the token. Online tokens are short-lived
+(`exp = min(licenseEndsAt, now + 30 days)`), so disabling refresh loses purchased
+capacity within about 30 days plus the 14-day grace. A `licenseId` stays stable
+across renewals, top-ups and redemptions; only `iat` advances.
+
+**Threat model: honest customer + contract + true-up.** Enforcement lives in MIT
+code and can be patched out; it keeps honest customers within what they bought
+and makes overage visible. `installationId` is telemetry for true-up, not DRM.
+An expired license (past grace) falls back to the community feature set with no
+pool limits and no destructive changes.
+
+### Where the pool lives
+
+Deployment usage is stored on one `DeploymentQuota` row (`id = "deployment"`),
+created at startup on the enterprise edition only. The row has **no limit
+columns**: limits are read from the signed token on every check and overlaid
+(gate = hard ceiling), so editing the row or its Redis cache cannot raise a
+limit. MAC and bot-message counters are Redis-only between syncs; workspaces,
+channels and seats write through to the row. The `sync-deployment-quota` job
+re-grounds the row from its source tables and ledgers and rolls the UTC month.
+Enforcement treats the row as the widest quota level (deployment → tenant pool
+→ user) through `deploymentQuotaService`; no `User` row represents it.
+
+### Expiry: limits are shown, not enforced
+
+An **expired** license (past grace) behaves like no license: enterprise
+features are off and **no limit is enforced**, the same as a `missing` or
+`invalid` one. Blocking MAC or bot messages after expiry would stop a
+customer's production bot, and removing `LICENSE_KEY` would lift the cap
+anyway. `/admin/license` still shows the expired token's limits next to current
+usage, marked "Not enforced: license expired", and the sync job sends no limit
+warnings for them.
+
+### Notices for platform admins
+
+`getLicenseNotices()` (`packages/business/src/enterprise/license/notices.ts`,
+enterprise only) selects what a platform admin should act on:
+
+| Notice | When |
+|---|---|
+| `expiring` | A `valid` license 30, 14 or 7 days (or fewer) before `licenseEndsAt`; the text says SSO sign-in stops when grace ends. |
+| `grace` | State `grace`; the text gives the date enterprise features, SSO included, stop. |
+| `expired` | State `expired`. |
+| `refreshFailing` | An online license whose last refresh failed and whose last success (or, if none, the token's issue time) is 24 h old or more. |
+| `limitWarn` / `limitBlocked` | An enforced limit row with health `warn` / `blocked`. |
+
+They show as a banner at the top of `/admin` (platform admins only; a failure
+to load them shows no banner). Each is also emailed once to every platform
+super-admin: the refresh job sends `expiring`, `grace`, `expired` and
+`refreshFailing`, the deployment-quota sync sends the limit notices. The
+notice's `dedupeKey` (kind, license, threshold or UTC month) plus the recipient
+is claimed with Redis `SET NX` (40 days); a failed send releases it and retries
+on the next run, and a Redis flush repeats at most one email. Mail is skipped
+when neither the platform SMTP override nor an explicit `SMTP_SERVER` is set.
+The last refresh outcome keeps `lastSuccessAt` across failures for the
+`refreshFailing` check.
+
+### Reported usage
+
+Each sync records the current license's usage for the UTC month in
+`DeploymentUsagePeriod`, keyed `(licenseId, periodStart)`: peaks of workspaces,
+channels and seats, MAC and monthly bot messages, and the lifetime bot-message
+total. A figure never decreases (`GREATEST` on upsert). When the month changes,
+the closing month is recorded from the MAC and bot-message **ledgers** for that
+month (not from the live counters, which may already hold new-month usage), so
+a sync that runs late still attributes usage to the right month. Rows are never
+deleted.
+
+The last 13 months travel to the vendor as `usage.periods` in every hourly
+refresh request and in the offline usage export (`/admin/license` → Export
+usage). This is **reported usage** from the customer's own deployment, not a
+billing ledger.
+
+### Self-serve top-ups and codes
+
+On an online license, `/admin/license` lists the vendor's capacity packs, starts
+a hosted checkout for one, and redeems license codes. The vendor's answers are
+parsed with the schemas in `schema.ts` (`licensePacksResponseSchema`,
+`licenseTopUpSessionResponseSchema`, `licenseRedeemResponseSchema`), which the
+vendor also builds its responses from. After paying, the admin returns to the
+deployment's `/admin/license` page when the deployment is served over https (or
+on localhost). A plain-http deployment is sent to a vendor-hosted page instead,
+which says the pack applies on the next hourly refresh or on "Check for license
+update".
+
+### Known gaps
+
+- **Deployment MAC under non-calendar owner periods.** A new contact is written
+  to the MAC ledger under its owner's own billing period when the owner has a
+  `UserQuota` period, and the deployment sums the ledger by UTC month. An owner
+  whose period does not start on the 1st is therefore under-counted at the
+  deployment level (fail-open). The fix is a UTC-month deployment ledger,
+  tracked as a follow-up.

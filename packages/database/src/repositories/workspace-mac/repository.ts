@@ -57,6 +57,18 @@ class WorkspaceMacRepository {
     return Number(row?.total ?? 0)
   }
 
+  /** Deployment-wide MAC for the exact period (enterprise license pool). */
+  async sumForPeriod(
+    periodStart: Date,
+    client: DatabaseClient = db,
+  ): Promise<number> {
+    const [row] = await client
+      .select({ total: sum(workspaceMacModel.macCount) })
+      .from(workspaceMacModel)
+      .where(eq(workspaceMacModel.periodStart, periodStart))
+    return Number(row?.total ?? 0)
+  }
+
   async sumForOwner(
     input: {
       ownerId: string

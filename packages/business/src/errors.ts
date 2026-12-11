@@ -445,6 +445,29 @@ export const notWorkspaceMemberException = () =>
     403,
   )
 
+/**
+ * The enterprise license's deployment-wide pool is exhausted (as opposed to a
+ * per-plan limit). The UI points at "buy more / contact sales".
+ */
+const licenseLimitReachedException = (metric: string) =>
+  new ChatbotXException(
+    `License limit reached for ${metric}. Buy more capacity or contact sales.`,
+    "LICENSE_LIMIT_REACHED",
+  )
+
+/**
+ * The exception for a refused quota consume: the license pool's when the
+ * deployment level refused, else the plan's own `planException`.
+ */
+export const limitReachedFor = (
+  level: string | undefined,
+  metric: string,
+  planException: () => ChatbotXException,
+): ChatbotXException =>
+  level === "deployment"
+    ? licenseLimitReachedException(metric)
+    : planException()
+
 export const channelLimitReachedException = () =>
   new ChatbotXException(
     "Channel limit reached for this plan",

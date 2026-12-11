@@ -87,10 +87,10 @@ export const resolveGenericOAuthConfig = (): GenericOAuthResolution | null => {
 let hasLoggedUnlicensed = false
 
 /**
- * Logs once when SSO is configured but the enterprise license check fails, so
+ * Logs once when SSO is configured but the license does not grant `sso`, so
  * a lapsed or missing license shows up in logs instead of only as a silent
  * 404 (the route gate) or a button that quietly never renders (the sign-in
- * page). Callers pass their own `hasEnterpriseFeatures()` result rather than
+ * page). Callers pass their own `hasLicenseFeature("sso")` result rather than
  * this module calling it directly, since that check lives in
  * `@chatbotx.io/business` and is request-scoped (host-dependent license).
  */
@@ -101,7 +101,7 @@ export const warnIfGenericOAuthUnlicensed = (isLicensed: boolean): void => {
   hasLoggedUnlicensed = true
   logger.warn(
     {},
-    "AUTH_OAUTH_ENABLED is configured but the enterprise license check failed; SSO stays unavailable until a valid license is present",
+    "AUTH_OAUTH_ENABLED is configured but the license does not grant the sso feature; SSO stays unavailable until a license that includes it is present",
   )
 }
 

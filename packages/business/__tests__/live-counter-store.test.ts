@@ -203,3 +203,28 @@ describe("LiveCounterStore.clearLive (via clearLiveCounters)", () => {
     expect(distributedStore.delete).toHaveBeenCalledTimes(1)
   })
 })
+
+describe("parseLiveCount", () => {
+  test("returns null for a missing or non-numeric field", async () => {
+    const { parseLiveCount } = await import(
+      "../src/quota-shared/live-counter-store"
+    )
+    expect(parseLiveCount(null)).toBeNull()
+    expect(parseLiveCount("abc")).toBeNull()
+  })
+
+  test("clamps a negative counter to 0", async () => {
+    const { parseLiveCount } = await import(
+      "../src/quota-shared/live-counter-store"
+    )
+    expect(parseLiveCount("-3")).toBe(0)
+  })
+
+  test("floors a fractional counter to an integer", async () => {
+    const { parseLiveCount } = await import(
+      "../src/quota-shared/live-counter-store"
+    )
+    expect(parseLiveCount("4.9")).toBe(4)
+    expect(parseLiveCount("7")).toBe(7)
+  })
+})

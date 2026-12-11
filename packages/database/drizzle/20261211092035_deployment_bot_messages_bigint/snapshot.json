@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b8f79ec4-0a64-494e-9c36-17cf481d9b47",
+  "prevIds": [
+    "9b5bdf86-fde8-413e-aa12-d0ebdc5d3300"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "DeploymentQuota",
+        "botMessagesUsed"
+      ],
+      "writes": [
+        "s|colprop|public.DeploymentQuota.botMessagesUsed.type",
+        "s|colprop|public.DeploymentQuota.botMessagesUsed.default"
+      ],
+      "reads": [
+        "n|tbl|public.DeploymentQuota",
+        "n|sch|public",
+        "n|col|public.DeploymentQuota.botMessagesUsed"
+      ],
+      "sqlHash": "79a274f737af0266"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "DeploymentUsagePeriod",
+        "botMessagesUsed"
+      ],
+      "writes": [
+        "s|colprop|public.DeploymentUsagePeriod.botMessagesUsed.type",
+        "s|colprop|public.DeploymentUsagePeriod.botMessagesUsed.default"
+      ],
+      "reads": [
+        "n|tbl|public.DeploymentUsagePeriod",
+        "n|sch|public",
+        "n|col|public.DeploymentUsagePeriod.botMessagesUsed"
+      ],
+      "sqlHash": "432c8016f9cff719"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"DeploymentQuota\",\"botMessagesUsed\"]",
+      "set": {
+        "type": "bigint"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"DeploymentUsagePeriod\",\"botMessagesUsed\"]",
+      "set": {
+        "type": "bigint"
+      }
+    }
+  ]
+}

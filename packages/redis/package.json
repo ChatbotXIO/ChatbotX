@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@chatbotx.io/typescript-config": "workspace:*",
+    "@chatbotx.io/utils": "workspace:*",
     "@chatbotx.io/vitest-config": "workspace:*",
     "dotenv-cli": "^11.0.0",
     "typescript": "^5",

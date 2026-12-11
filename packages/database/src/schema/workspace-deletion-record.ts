@@ -1,4 +1,5 @@
 import {
+  bigint,
   index,
   jsonb,
   pgTable,
@@ -114,6 +115,9 @@ export const workspaceDeletionRecordModel = pgTable(
     usageSnapshot: jsonb()
       .$type<WorkspaceDeletionRecordUsageSnapshot>()
       .notNull(),
+    // Sum of `usageSnapshot.botMessages` counts, written with the record so the
+    // deployment pool's lifetime total never expands the JSONB.
+    botMessagesTotal: bigint({ mode: "number" }).default(0).notNull(),
     details: jsonb().$type<WorkspaceDeletionRecordDetails>().notNull(),
   },
   (table) => [

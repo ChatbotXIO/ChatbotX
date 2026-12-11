@@ -127,6 +127,12 @@ const nextConfig: NextConfig = {
           destination: `${portalUrl}/portal/api/top-ups/:path*`,
         },
         {
+          // Self-host license refresh / top-up session / code redeem: deployments
+          // call these server-to-server with their signed token.
+          source: "/api/licenses/:path*",
+          destination: `${portalUrl}/portal/api/licenses/:path*`,
+        },
+        {
           source: "/api/billing/webhook",
           destination: `${portalUrl}/portal/api/billing/webhook`,
         },

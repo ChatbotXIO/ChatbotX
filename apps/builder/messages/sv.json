@@ -159,9 +159,9 @@
     "viewAnalytics": "Visa analys",
     "wait": "Vänta",
     "loadMore": "Ladda fler",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "Spara som utkast",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "Flytta till utkast",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Visa körningar",
@@ -241,7 +241,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Ingen bearbetningsinformation är tillgänglig ännu."
     },
     "chunking": {
       "title": "Chunking",
@@ -257,19 +257,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Chunkningsparametrar: standardvärden ({chunkSize} tecken, överlappning {overlapSize}).",
+      "configCustom": "Chunkningsparametrar: {chunkSize} tecken, överlappning {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Ingen bearbetningskörning har spårats för den här filen ännu.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "Bearbetningen verkar ha fastnat",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Chunkning och köläggning av inbäddning slutfördes. Filen är sökbar när inbäddningsstatusen också är klar.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -277,100 +277,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "Filen är för stor för att bearbetas.",
+        "tooManyChunks": "Filen gav för många chunkar.",
+        "fileUnreadable": "Filen kunde inte läsas. För CSV-filer: spara som CSV UTF-8 och försök igen.",
+        "noExtractableContent": "Inget innehåll kunde extraheras. Kontrollera kalkylbladets rubrikrad, eller så kan filen vara en skanning eller tom.",
+        "noEmbeddingProvider": "Ingen inbäddningsleverantör är konfigurerad.",
+        "enqueueFailed": "Filen sparades men bearbetningen kunde inte köas. Indexera om den för att försöka igen.",
+        "unknown": "Bearbetningen misslyckades oväntat."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Indexera om den här filen?",
+      "confirmDescription": "Filen bearbetas med den aktuella chunkaren.",
+      "downtimeWarning": "Sökningen kan vara tillfälligt otillgänglig medan filen indexeras om.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Bearbetning pågår redan för den här filen.",
+      "rateLimited": "För många förfrågningar. Försök igen om en stund.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Hur den ska delas upp",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Automatiskt (efter filtyp)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Chunkstorlek (tecken)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Kalkylblad behåller varje rad hel, så överlappning används inte.",
+      "tabularHeaderRow": "Rubrikrad (kalkylblad)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Anpassad chunkstorlek"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Uppskattning: cirka {estimate} chunkar (för närvarande {current})",
+      "reembedWarning": "Om du ändrar parametrarna bäddas hela filen in på nytt (cirka {count} chunkar) med din arbetsytas nyckel, och filen kan inte sökas förrän det är klart.",
+      "largeChunkWarning": "Större chunkar gör att varje agentsvar läser mer text och kostar fler tokens.",
+      "noChangeNote": "Parametrarna är oförändrade: chunkar som redan är inbäddade behålls och bäddas inte in igen.",
+      "conflict": "Den här filen bearbetas, så de nya parametrarna tillämpades inte. Försök igen när bearbetningen är klar."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Vissa chunkar har ingen position ännu. Indexera om filen för att numrera dem."
     },
     "description": "Ge dina agenter åtkomst till PDF-filer, dokument och annat",
     "noEmbeddingProvider": "Ingen leverantör för inbäddningar har konfigurerats. AI-filinbäddningar kräver en OpenAI- eller Gemini-integration. DeepSeek och Claude stöder inte inbäddningsmodeller.",
     "title": "Kunskap",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Välj filer, ställ en fråga och se vilken chunk som besvarar den. Endast hämtningssteget simuleras; inget AI-svar genereras.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Tillbaka till Kunskap",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Filtrera filer efter namn",
+      "selectAllReady": "Markera alla klara filer",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "Den här filen har inga chunkar som är klara för sökning ännu.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Förväntat svar (valfritt)",
+      "expectedHelp": "Skriv svaret exakt som det står i dokumentet, inklusive accenter. Det matchas mot varje chunk i de valda filerna.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Detta simulerar endast hämtning; en agent kan formulera en fråga annorlunda. Varje körning använder en inbäddning från din arbetsytas nyckel.",
+      "rateLimited": "För många testförfrågningar. Försök igen om en stund.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} matchande chunkar",
+      "bestRank": "bästa rang {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "chunk ej numrerad",
+      "aiWillSee": "AI:n kommer att se",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Innehåller svaret",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Agentens standardtröskel",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Likhetspoäng är inte direkt jämförbara mellan olika inbäddningsmodeller.",
+      "answerLocation": "Svaret finns i {file} · {chunk} · rang {rank}",
+      "splitHint": "Svaret kan vara uppdelat mellan två chunkar. Prova en större chunkstorlek eller överlappning, eller kontrollera att filen lästes korrekt.",
+      "previousRun": "Föregående körning ({time}): svarets rang {from} → nu {to}",
+      "previousRunTop": "Föregående körning ({time}): {changed} av {total} toppchunkar ändrades",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "AI:n kommer att se det förväntade svaret.",
+        "foundButLowRank": "Svaret finns i dokumenten men rankas för lågt för att AI:n ska se det. Prova en närmare fråga, eller indexera om med mindre chunkar.",
+        "notInAnyChunk": "Ingen chunk i de valda filerna innehåller svaret. Dokumentet kan ha lästs eller delats fel: visa chunkarna eller indexera om med andra inställningar."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Matchande chunkar hittades.",
+        "noReadyChunks": "Inga chunkar är klara för sökning ännu. Öppna filen för att kontrollera bearbetningsstatusen.",
+        "allBelowThreshold": "Chunkar hittades men alla ligger under tröskeln. Prova en lägre provtröskel.",
+        "noMatches": "Inga matchande chunkar hittades.",
+        "agentHasNoFiles": "Den här agenten har inga kunskapsfiler."
       }
     },
     "create": {
@@ -528,8 +528,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Öppna bokningssida",
+      "checkAvailability": "Öppna tillgänglighetssida",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -844,19 +844,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "Inga utskick ännu",
+      "description": "Skapa ditt första utskick för att nå dina kontakter.",
+      "filteredTitle": "Inga utskick matchar",
+      "filteredDescription": "Prova en annan status eller rensa sökningen."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "Välj när \"{name}\" ska skickas."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {Ta bort utskick} other {Ta bort utskick}}",
+      "description": "{count, plural, one {\"{name}\" tas bort. Dess data raderas i bakgrunden.} other {# utskick tas bort. Deras data raderas i bakgrunden.}}",
+      "partial": "{deleted} av {requested} borttagna — resten ändrade status"
     },
     "calendar": {
       "today": "Today",
@@ -870,28 +870,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "Inga utskick den här dagen",
+      "emptyRange": "Inga utskick i det här intervallet",
+      "jumpToDate": "Gå till datum"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "Flytta till utkast",
+      "description": "\"{name}\" avschemaläggs och flyttas tillbaka till utkast.",
       "templateTitle": "Redigera schema",
       "templateDescription": "\"{name}\" pausas och flyttas tillbaka till utkast så att du kan ändra schemat."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "Återstående meddelanden för \"{name}\" stoppas inom ungefär en minut. Några som redan lämnats till kanalen kan ändå levereras. Du kan återuppta senare — endast mottagare som inte fått något får det.",
       "templateTitle": "Pausa återkommande utskick",
       "templateDescription": "\"{name}\" skapar inga nya körningar. En körning som redan skickas fortsätter. Du kan återuppta senare; körningar under pausen hoppas över."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "\"{name}\" fortsätter skickas till mottagare som ännu inte har fått det.",
       "templateDescription": "\"{name}\" börjar upprepas igen från nästa schemalagda tidpunkt. Körningar under pausen hoppades över.",
       "blocked": {
         "title": "Stoppad eftersom kanalkontot inte kan skicka",
@@ -1160,7 +1160,7 @@
     "duplicated": {
       "generic": "Det här kontot är redan anslutet till en annan arbetsyta.",
       "instagram": "Det här Instagram-kontot är redan anslutet till en annan arbetsyta.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Den här LINE-kanalen är redan ansluten till en annan arbetsyta.",
       "messenger": "Den här Facebook-sidan är redan ansluten till en annan arbetsyta.",
       "telegram": "Den här Telegram-boten är redan ansluten till en annan arbetsyta.",
       "threads": "Det här Threads-kontot är redan anslutet till en annan arbetsyta.",
@@ -1320,7 +1320,7 @@
   "coexist": {
     "billingNote": "Det kan ta flera timmar att slutföra synkroniseringen för stora sidor.",
     "descriptionMessenger": "När detta är aktiverat importeras befintliga Messenger-kontakter och upp till 3 månaders konversationshistorik från den här sidan.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "När detta är aktiverat importeras befintliga Instagram-kontakter och upp till 3 månaders konversationshistorik från det här Instagram-kontot.",
     "enable": "Aktivera synkronisering",
     "decline": "Synkronisera inte",
     "descriptionWhatsapp": "När detta är aktiverat importeras kontakter och upp till 6 månaders chatthistorik från det här WhatsApp-numret.",
@@ -1330,7 +1330,7 @@
       "triggerFailed": "Det gick inte att starta synkroniseringen. Försök igen senare.",
       "unknown": "Det gick inte att aktivera synkroniseringen. Försök igen senare.",
       "windowExpired": "Synkroniseringsperioden på 24 timmar har löpt ut. Koppla från och återanslut numret för att synkronisera igen.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Historiksynkronisering kan inte starta medan sidans kontakter importeras; den startar automatiskt efteråt."
     },
     "success": {
       "disabled": "Synkroniseringen har inaktiverats.",
@@ -1623,38 +1623,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "Importera från fil",
+      "automaticScan": "Automatisk kundskanning"
     },
-    "title": "Automatic Customer Scan",
+    "title": "Automatisk kundskanning",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "Skanna inkorgen från tidpunkt"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "Systemet skannar kunder som har skickat meddelanden till sidan från {from} till nu.",
+      "beforeChoose": "Efter en skanning måste du vänta ytterligare 24 timmar innan du kan använda funktionen igen."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "Ingen skanning har körts för den här inkorgen ännu. Välj ett startdatum och kör din första automatiska kundskanning.",
+      "running": "Systemet utför en automatisk skanning; beräknad sluttid är {eta}.",
+      "nextScan": "Nästa skanning: {at}",
+      "finished": "Systemet slutförde den senaste kundskanningsbegäran {at}.",
+      "total": "Totalt antal skannade kunder: {count}",
+      "waitCooldown": "Du måste vänta ytterligare 24 timmar innan du kan använda funktionen igen.",
+      "failed": "Den senaste skanningen misslyckades. Du kan försöka igen när väntetiden har gått ut.",
+      "partial": "Den senaste skanningen slutfördes delvis — vissa konversationer kunde inte importeras.",
       "cancelled": "Den senaste skanningen avbröts innan den var klar."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "Starttiden för skanningen måste ligga i det förflutna.",
+      "contactScanInboxNotFound": "Inkorgen hittades inte.",
+      "contactScanChannelUnsupported": "Den här kanalen stöder inte automatisk kundskanning.",
+      "contactScanIntegrationDisconnected": "Den här inkorgen är inte ansluten.",
+      "contactScanCooldown": "Den här inkorgen skannades nyligen. Vänta innan du skannar igen.",
+      "contactScanAlreadyRunning": "En skanning pågår redan för den här inkorgen.",
+      "contactScanForbidden": "Du har inte behörighet att köra en automatisk kundskanning."
     },
     "histories": {
       "title": "Scan History",
@@ -1674,7 +1674,7 @@
         "failed": "Failed",
         "cancelled": "Avbruten"
       },
-      "empty": "No scans have been run yet."
+      "empty": "Inga skanningar har körts ännu."
     },
     "cancel": {
       "button": "Avbryt skanning",
@@ -2722,7 +2722,7 @@
       "label": "ID för appkonfiguration"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "ID för enhetlig inloggningskonfiguration"
     },
     "instagramLoginApp": {
       "title": "Instagram Login-app (valfritt)",
@@ -2759,7 +2759,7 @@
       "webchatGuestId": "Webbchatt-gäst-ID",
       "externalId": "Externt ID",
       "channelId": "Kanal-ID",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE-användar-ID"
     },
     "channelProfile": {
       "followsBusiness": "Följer företaget",
@@ -2828,14 +2828,14 @@
       "savePayloadTo": "Spara svar i anpassat fält",
       "set_value": "Ange värde",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Använd anpassad formel",
+      "set_now": "Ange till nu",
+      "date_expression": "Fritt datum (med beräkning)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "Matematik där value är det aktuella talet, t.ex. round(value * 1.1). Funktioner: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "t.ex. now + 2 days - 3 hours. Enheter: min, h, d, w, mo, y.",
       "groupSystemFields": "Systemfält",
       "groupCustomFields": "Anpassade fält",
       "groupAccountFields": "Botfält"
@@ -2864,12 +2864,12 @@
       "label": "Standardsvar"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "Styr hur ofta standardsvarsflödet får utlösas för samma kontakt i en kanal.",
+      "label": "Aktiveringsfrekvens för standardsvar",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "En gång per timme",
+        "oncePerDay": "En gång per 24 timmar"
       }
     },
     "delayType": {
@@ -3709,7 +3709,7 @@
       "label": "URL för återanrop vid inloggning"
     },
     "adsDeveloperToken": {
-      "label": "Google Ads developer token",
+      "label": "Google Ads-utvecklartoken",
       "hint": "Valfritt: Google kräver inte längre en developer token. Lämna tomt för att behålla den sparade token.",
       "isSet": "En developer token är angiven.",
       "isNotSet": "Ingen developer token är angiven.",
@@ -3870,9 +3870,9 @@
       "label": "TikTok",
       "openId": "Öppet ID",
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "Låter det här kontot besvara kommentarer med hög köpintention via direktmeddelande. Krävs för TikTok-kommentarsautomatiseringar som använder privat svar.",
+      "commentToMessageEligibility": "Endast tillgängligt för företagskonton registrerade i Vietnam, Indonesien eller Thailand, som ägs av någon över 18 år, som är registrerade företag eller har kört Messaging Ads, med meddelandebehörighet inställd på \"Requests\".",
+      "commentToMessageUnknown": "Inte kontrollerat med TikTok ännu — uppdatera för att läsa den aktuella inställningen.",
       "features": "Funktioner",
       "featureMessaging": "Meddelanden",
       "featureMessagingDescription": "Ta emot och skicka direktmeddelanden. TikTok erbjuder inte meddelanden för konton registrerade i EES, Schweiz eller Storbritannien — stäng av det för dem.",
@@ -3946,7 +3946,7 @@
       "placeholders": {
         "instagram": "Instagram-användar-ID",
         "messenger": "Messenger-PSID",
-        "line": "LINE user ID",
+        "line": "LINE-användar-ID",
         "telegram": "Telegram-chatt-ID",
         "tiktok": "TikTok-användar-ID",
         "zalo": "Zalo-användar-ID"
@@ -4155,7 +4155,7 @@
       "label": "Värvarens namn"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "Konfigurations-ID för Conversions API",
       "description": "Konfigurations-ID för Embedded Signup som används för att begära behörigheten whatsapp_business_manage_events när Conversions API ansluts."
     },
     "outboundAutomatedResponse": {
@@ -4833,7 +4833,7 @@
       "noMatch": "Inga inlägg matchar din sökning."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Uppringare svarar genom att tala eller med knappsatsen avslutat med #. E-postadresser och länkar uppfattas ofta fel."
     }
   },
   "folders": {
@@ -5083,29 +5083,29 @@
     "liveReplyNote": "Instagram tillåter bara ett privat svar på en Live-kommentar, och bara medan du sänder live. Offentliga svar, döljning och gilla-markeringar är inte tillgängliga."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Automatisering av Threads-kommentarer",
+    "description": "Automatisera offentliga svar på Threads-kommentarer för dina kontakter.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Inga automatiseringar av Threads-kommentarer ännu.",
+    "publicOnlyNote": "Threads stöder för närvarande endast offentliga svar.",
+    "trackCommentsOn": "Spåra kommentarer på",
+    "publicReply": "Offentligt svar på kommentar",
     "publicReplyDescription": "Send a public reply to matching Threads comments. Upp till 10 textmeddelanden (spintax stöds), vart och ett publicerat som ett separat svar.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Svara med AI-agent",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Nyckelord att matcha",
     "excludeKeywords": "Uteslut kommentarer som innehåller",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Skriv och tryck på Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "Specifika inläggs-ID:n",
     "postIdPlaceholder": "Ange numeriska inläggs-ID:n och tryck Enter (inte koden i länken)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Målgrupp och svar",
+      "filters": "Filter och alternativ",
       "replyTiming": "Reply Timing",
       "hideComments": "Dölj kommentarer"
     },
@@ -5126,32 +5126,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Efter X sekunder",
+      "minutes": "Efter X minuter",
+      "hours": "Efter X timmar",
+      "randomWithin3Minutes": "Slumpmässigt inom 3 minuter",
+      "randomWithin5Minutes": "Slumpmässigt inom 5 minuter",
+      "randomWithin10Minutes": "Slumpmässigt inom 10 minuter",
+      "randomWithin20Minutes": "Slumpmässigt inom 20 minuter",
+      "randomWithin30Minutes": "Slumpmässigt inom 30 minuter",
+      "randomWithin60Minutes": "Slumpmässigt inom 60 minuter"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "Svara endast nya kontakter",
+      "replyOncePerUserPerPost": "Svara bara en gång per användare och inlägg",
+      "replyToUsersWhoCommentedOnOtherPosts": "Svara användare som har kommenterat andra inlägg",
+      "ignoreCommentReplies": "Svara inte på svar på kommentarer"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Inläggs-ID:n måste vara tomma när alla inlägg är målgrupp.",
+      "postIdsRequired": "Välj minst ett inläggs-ID när specifika inlägg är målgrupp.",
+      "keywordsMustBeEmptyForAll": "Nyckelord måste vara tomma när alla kommentarer matchas.",
+      "keywordsRequired": "Ange minst ett nyckelord för den valda matchningstypen.",
+      "delayMustBePositive": "Fördröjningsvärdet måste vara större än noll.",
+      "delayMustBeZero": "Fördröjningsvärdet måste vara noll för det valda tidsalternativet.",
+      "atLeastOneFieldRequired": "Minst ett fält krävs.",
       "replyTextRequired": "Ange minst ett svarsmeddelande.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "Ange minst ett nyckelord för att dölja kommentarer efter nyckelord.",
       "hashtagsRequired": "Lägg till minst en hashtagg."
     },
     "hideCommentsDescription": "Endast svar på översta nivån till dina inlägg kan döljas.",
@@ -5175,30 +5175,30 @@
     "loadPostsError": "Det gick inte att läsa in inläggen. Du kan fortfarande ange ID:n manuellt."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "Automatisering av TikTok-kommentarer",
+    "description": "Automatisera svar, gillanden och döljning av kommentarer under dina TikTok-videor.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Inga automatiseringar av TikTok-kommentarer ännu.",
+    "deliveryDelayNote": "TikTok levererar kommentarshändelser inom fem minuter, så svar är inte omedelbara. Eventuell svarsfördröjning du anger läggs till ovanpå det.",
+    "trackCommentsOn": "Spåra kommentarer på",
+    "publicReply": "Offentligt svar på kommentar",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. Upp till 10 textmeddelanden (spintax stöds), vart och ett publicerat som ett separat svar.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Svara med AI-agent",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Nyckelord att matcha",
     "excludeKeywords": "Uteslut kommentarer som innehåller",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Skriv och tryck på Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "Specifika video-ID:n",
+    "postIdPlaceholder": "Ange video-ID:n och tryck på Enter...",
+    "hideCommentsDescription": "Dolda kommentarer syns endast för sin författare.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Målgrupp och svar",
+      "filters": "Filter och alternativ",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -5219,30 +5219,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Efter X sekunder",
+      "minutes": "Efter X minuter",
+      "hours": "Efter X timmar",
+      "randomWithin3Minutes": "Slumpmässigt inom 3 minuter",
+      "randomWithin5Minutes": "Slumpmässigt inom 5 minuter",
+      "randomWithin10Minutes": "Slumpmässigt inom 10 minuter",
+      "randomWithin20Minutes": "Slumpmässigt inom 20 minuter",
+      "randomWithin30Minutes": "Slumpmässigt inom 30 minuter",
+      "randomWithin60Minutes": "Slumpmässigt inom 60 minuter"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "Svara endast nya kontakter",
+      "replyOncePerUserPerPost": "Svara bara en gång per användare och video",
+      "replyToUsersWhoCommentedOnOtherPosts": "Svara användare som har kommenterat andra videor",
+      "ignoreCommentReplies": "Svara inte på svar på kommentarer",
+      "likeUserComment": "Gilla användarens kommentar"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "Dölj varje kommentar",
+      "hasPhoneNumber": "Dölj kommentarer som innehåller ett telefonnummer",
+      "hasLink": "Dölj kommentarer som innehåller en länk",
+      "hasKeywords": "Dölj kommentarer som innehåller nyckelord",
+      "keywords": "Nyckelord att dölja",
+      "showCommentsAfter": "Visa dolda kommentarer igen efter"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -5260,22 +5260,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Video-ID:n måste vara tomma när alla videor är målgrupp.",
+      "postIdsRequired": "Välj minst ett video-ID när specifika videor är målgrupp.",
+      "keywordsMustBeEmptyForAll": "Nyckelord måste vara tomma när alla kommentarer matchas.",
+      "keywordsRequired": "Ange minst ett nyckelord för den valda matchningstypen.",
+      "delayMustBePositive": "Fördröjningsvärdet måste vara större än noll.",
+      "delayMustBeZero": "Fördröjningsvärdet måste vara noll för det valda tidsalternativet.",
+      "hideKeywordsRequired": "Ange minst ett nyckelord för att dölja kommentarer efter nyckelord.",
+      "atLeastOneFieldRequired": "Minst ett fält krävs.",
       "replyTextRequired": "Ange minst ett svarsmeddelande.",
       "hashtagsRequired": "Lägg till minst en hashtagg."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "Privat svar (Comment-to-Message)",
+    "privateReplyDescription": "Skicka ett direktmeddelande till kommentatorn. TikTok tillåter detta endast för kommentarer som flaggas med hög köpintention, så det utlöses inte för varje matchande kommentar.",
+    "privateReplyMessage": "Meddelande för privat svar",
+    "privateReplyHighIntentTitle": "TikTok avgör vilka kommentarer som kan få meddelanden",
+    "privateReplyHighIntentNotice": "Comment-to-Message måste vara aktiverat på det anslutna TikTok-kontot, och kontot måste vara ett företagskonto registrerat i Vietnam, Indonesien eller Thailand. TikTok skickar direktmeddelandet endast för förstanivåkommentarer som flaggas med hög köpintention, inom 48 timmar, en gång per kommentar, och inte om kommentatorn redan har skickat meddelande till dig de senaste 24 timmarna.",
     "postHashtags": {
       "reconnectRequired": "Det här TikTok-kontot kan ännu inte läsa videobeskrivningar, så alla kommentarer hoppas över. Anslut kontot igen under Inställningar → Kanaler → TikTok för att tillåta det.",
       "someAccountsReconnectRequired": "Några av dina TikTok-konton kan ännu inte läsa videobeskrivningar, så deras kommentarer hoppas över. Anslut dem igen under Inställningar → Kanaler → TikTok."
@@ -5660,7 +5660,7 @@
       "oaId": "Zalo OA-id",
       "openId": "TikTok-konto-open-id",
       "threadsUserId": "Threads-användar-id",
-      "channelId": "LINE Channel ID"
+      "channelId": "LINE-kanal-ID"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -5671,7 +5671,7 @@
       "threadsUsername": "Threads-användarnamn",
       "apiSourceId": "Kontaktkälls-id",
       "whatsappId": "WhatsApp-ID (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINE-användar-ID"
     },
     "mappings": {
       "title": "Spara inkommande data",
@@ -6357,41 +6357,41 @@
     }
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "Lägg till AI Router-anslutning",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "Om du ändrar AI Router-typen förkastas dess kriterier och tröskel.",
+    "discardTypeChangeTitle": "Ändra AI Router-typ?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Kräv minsta säkerhet",
+    "thresholdNoul": "Kräv minsta sannolikhet för TRUE",
+    "thresholdScore": "Kräv poängtröskel",
+    "thresholds": "Säkerhet och trösklar",
+    "addProfile": "Lägg till AI Router-profil",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Global Routers rutter och metadatamappningar tas också bort.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Den här profilen blir arbetsytans globala router och ersätter tidigare vald global router.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Välj vart meddelanden utan matchning ska skickas.",
+    "globalRouterRouteDestinationRequired": "Välj ett mål för det här resultatet.",
+    "globalRouterRoutes": "Dirigera igenkända resultat",
+    "globalRouterUsesFallback": "Använder standardmål",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Tilldela konversation till en administratör"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "Ett standardmål krävs. Det gäller endast när den globala routern är användbar men utvärderingen saknar giltigt resultat eller giltig rutt; otillgängliga anslutningar eller modeller använder arbetsytans standard-AI/-flöde.",
+    "globalRouterFalseMaximum": "Maximal sannolikhet för FALSE",
+    "globalRouterMetadataMappings": "Valfria mappningar av resultatmetadata",
+    "globalRouterNoulDescription": "Värden mellan maximum för FALSE och minimum för TRUE använder reservmålet. Profilens tröskel påverkar inte den globala routerns Noul-routning.",
+    "globalRouterRuntimeUnsupported": "Den här modellen har inte certifierats för AI Router-körning. Du kan spara konfigurationen, men den globala routern förblir inaktiv tills certifiering skett.",
+    "globalRouterTrueMinimum": "Minsta sannolikhet för TRUE",
+    "flowStepDescription": "Välj en aktiv profil och mappa dess typade resultat till anpassade kontaktfält.",
+    "profile": "AI Router-profil",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -6401,41 +6401,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AI Router-anslutning",
+    "connectionUnavailable": "AI Router-anslutningen är otillgänglig",
+    "charactersRemaining": "{count} tecken kvar",
+    "modelUnavailable": "Den valda modellen är inte längre tillgänglig. Välj en annan modell.",
     "editProfile": "Redigera AI Router-profil",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "En profil kombinerar en AI Router-anslutning, en modell och ett typat frågekontrakt.",
+    "profiles": "AI Router-profiler",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Konfigurera en leverantörsuppgift och de AI Router-modeller den får använda.",
+    "connections": "AI Router-anslutningar",
+    "connectionsDescription": "Anslutningar är tillgängliga för AI Router-profiler i den här arbetsytan.",
+    "credentialKeepExisting": "Lämna tomt för att behålla den befintliga uppgiften.",
+    "credentialRequired": "En leverantörsuppgift krävs.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "Redigera AI Router-anslutning",
+    "empty": "Inga AI Router-anslutningar ännu.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Använd leverantörens System One-kompatibla API-slutpunkt.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Ange ett modell-ID per rad, eller separera modell-ID:n med kommatecken.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "Testet av AI Router-anslutningen misslyckades.",
+    "testPassed": "Testet av AI Router-anslutningen lyckades.",
+    "toolDescription": "Skapa återanvändbara profiler för AI Router-flödessteget.",
     "title": "AI Router",
     "contactContext": "Kontaktkontext",
     "contextProviderWarning": "Valda kontaktfältsvärden skickas till AI Router-leverantören."
@@ -6655,51 +6655,51 @@
       "supportEnabledUntil": "Aktiverad till {time}",
       "supportOff": "Av",
       "searchPlaceholder": "Sök efter namn, ägarens e-post eller ID",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Alla arbetsytor kan öppnas av plattformsadministratörer.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Abonnemang vid borttagning",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Bevis på rensning för borttagna arbetsytor.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Borttagning begärd",
+      "scheduledDeletionAt": "Borttagning schemalagd",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Skapa arbetsyta för en ägare",
+      "createDescription": "Skapar en arbetsyta för ägarens e-postadress och lägger till de medlemmars e-postadresser du anger. Nya e-postadresser får ett tillfälligt lösenord via e-post.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Varje medlem får de behörigheter som väljs nedan. Nya e-postadresser får ett tillfälligt lösenord via e-post.",
+      "createdSummary": "Arbetsyta skapad för {ownerEmail} — {memberCount} medlem(mar) tillagda, {newAccountCount} nytt/nya konto/konton fick ett tillfälligt lösenord via e-post."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Hantera användare som kan komma åt plattformens administrationskonsol.",
+      "addTitle": "Lägg till plattformsadministratör",
+      "addDescription": "Ge en användare i rottenanten åtkomst till plattformsadministration.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Administratör från miljöbootstrap",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Inga plattformsadministratörer är konfigurerade.",
+      "added": "Plattformsadministratören har lagts till.",
+      "removed": "Plattformsadministratören har tagits bort.",
+      "addError": "Det gick inte att lägga till plattformsadministratören.",
+      "removeError": "Det gick inte att ta bort plattformsadministratören."
     },
     "auditLogs": {
       "title": "Plattformens granskningsloggar",
@@ -6713,6 +6713,82 @@
       "errors": {
         "passwordRequired": "Ange SMTP-lösenordet."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "Din enterprise-licens, dess resursgränser och aktuell användning.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "Användning mot gränser",
+      "usageDescription": "Gränserna gäller hela den här driftsättningen. Resurser stoppas vid 100 %; användningsmått varnar vid 80 % och stoppas vid 110 %.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "Aktiva kontakter per månad",
+        "botMessages": "Botmeddelanden (totalt)",
+        "monthlyBotMessages": "Botmeddelanden (månadsvis)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "Sök efter licensuppdatering",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "Licensuppdatering: {outcome}",
+      "pasteDescription": "Offlinedriftsättningar: klistra in den nya licenstoken du fick. Den måste tillhöra samma licens.",
+      "pastePlaceholder": "Klistra in licenstoken",
+      "pasteButton": "Apply token",
+      "pasteStored": "Licenstoken tillämpad",
+      "pasteRejected": {
+        "invalid": "Den här token är ogiltig eller har gått ut.",
+        "different_license": "Den här token tillhör en annan licens.",
+        "not_newer": "Den här token är inte nyare än den nuvarande.",
+        "no_license_key": "LICENSE_KEY är inte konfigurerad.",
+        "not_enterprise": "Licenser gäller endast enterprise-utgåvan."
+      },
+      "redeemed": "Licenskoden har lösts in.",
+      "redeemFailed": "Det gick inte att lösa in koden ({reason}).",
+      "redeemedNotStored": "Koden tillämpades, men den nya licensnyckeln sparades inte. Använd ”Sök efter licensuppdatering”.",
+      "refreshFailed": "Licensuppdateringen misslyckades ({reason}).",
+      "refreshSuperseded": "En nyare licensnyckel används redan.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "Inga kapacitetspaket är tillgängliga just nu.",
+      "buyFailed": "Det gick inte att starta kassan ({reason}).",
+      "superseded": "Den här licensen har ersatts. Klistra in den nya licensnyckeln för att behålla dina enterprise-funktioner."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformBranding": {
@@ -6823,7 +6899,7 @@
     "description": "Genomför omröstnings- eller röstningssystem. Du kan också använda det för att samla in kunders åsikter.",
     "title": "Omröstningshanterare",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Om du tar bort en omröstning tas även dess kandidater och röster bort. Detta kan inte ångras.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6832,36 +6908,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Dela en länk som öppnar en chatt och startar omröstningen.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Inga anslutna kanaler kan öppna den här omröstningen ännu.",
+      "loadError": "Det gick inte att läsa in länkarna."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "En bild krävs.",
       "dateRangeInvalid": "Slutdatumet måste vara efter startdatumet.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Kandidater eller alternativ",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Flöde som skickas efter att användaren har röstat",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Om du tar bort kandidater tas även deras röster bort."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Röster per kön",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Inga röster ännu",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Det gick inte att läsa in analysen.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -8714,7 +8790,7 @@
       "removeTag": "Ta bort tagg",
       "setCustomField": "Ange anpassat fält",
       "startAnotherFlow": "Starta ett annat flöde",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "Starta externt steg",
       "transferConversationToHuman": "Överför konversationen till en människa",
       "sendMetaCapiEvent": "Skicka Meta CAPI-händelse",
       "sendGoogleAdsConversion": "Skicka Google Ads-konvertering"
@@ -8859,26 +8935,26 @@
     "scopeMissingTitle": "Behörigheter saknas",
     "scopeMissingDescription": "Vissa begärda behörigheter godkändes inte. Försök igen och godkänn alla.",
     "tryAgain": "Försök igen",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Den här arbetsytan har nått sin kanalgräns, så kontot kunde inte anslutas. Kontakta personen som skickade länken till dig.",
+    "errorDuplicated": "Det här kontot är redan anslutet till arbetsytan.",
+    "errorUnavailable": "Den här länken kan inte längre användas. Be personen som skickade den om en ny.",
+    "errorProviderRejected": "Leverantören godkände inte det här kontot. Prova ett annat konto eller be om en ny länk.",
+    "errorInternal": "Något gick fel hos oss. Försök igen om en stund."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Du kan stänga det här fönstret. Applikationen som startade anslutningen slutför konfigurationen inom kort.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Du kan stänga det här fönstret nu.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Något gick fel vid anslutningen. Försök igen från applikationen som startade den.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Du kan stänga det här fönstret.",
+    "expiredTitle": "Den här länken har gått ut.",
+    "expiredDescription": "Starta anslutningen igen från applikationen som startade den.",
+    "invalidTitle": "Den här länken är inte längre giltig.",
+    "invalidDescription": "Den här anslutningslänken är ogiltig eller har redan använts."
   },
   "templatesPublicPage": {
     "invalidTitle": "Den här länken är inte längre tillgänglig.",
@@ -8930,7 +9006,7 @@
     "maxMustBeGreaterThanMin": "{maxField} måste vara större än eller lika med {minField}",
     "maxSize": "Filstorleken överskrider maxgränsen",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "En åtgärd refererar till en post som inte längre finns. Välj den på nytt i åtgärden och spara igen.",
       "postCommentPostsInvalid": "Ett valt inlägg finns inte i den här arbetsytan eller tillhör inte den valda inkorgen. Välj inläggen igen och spara igen."
     },
     "inboundWebhook": {
@@ -9310,7 +9386,7 @@
     "manualAppSecretMissingNotice": "Webhook-signaturer verifieras inte förrän du lägger till din Meta App Secret.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "Låt kunder ringa ditt företag på WhatsApp och styr hur samtal fungerar för det här numret.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -9318,29 +9394,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Det gick inte att läsa in samtalsinställningar från Meta. Kontrollera det här numrets anslutning och försök igen.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "WhatsApp-integrationen hittades inte",
+        "notWhatsappConversation": "Den här konversationen finns inte på WhatsApp",
+        "callNotFound": "Samtalet hittades inte",
+        "callNotReady": "Samtalet är inte redo att besvaras ännu — försök igen",
+        "inAppCallingUnavailable": "Samtal i appen är inte konfigurerat på den här servern",
+        "noCallPermission": "Kontakten har inte gett samtalsbehörighet",
         "permissionRequestLimitReached": "WhatsApp tillåter endast 2 förfrågningar om samtalstillstånd per kontakt var sjunde dag. Den här kontakten har nått gränsen – försök igen senare.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "Det gick inte att ansluta samtalsljudet",
         "updateFailed": "Meta avvisade ändringen av samtalsinställningarna",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta sparade ändringen men den här arbetsytan gjorde det inte. Spara igen för att slutföra.",
         "bicUnavailable": "Företagsinitierade samtal är inte tillgängliga för detta land",
         "callAlreadyInProgress": "Ett samtal med denna kontakt pågår redan",
         "hangupFailed": "Kunde inte avsluta samtalet",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Det här samtalet kan inte längre besvaras",
+        "voipCallEnded": "Samtalet avslutades innan det kunde besvaras",
+        "voipAnswerFailed": "Det gick inte att besvara WhatsApp-samtalet",
         "voipRejectFailed": "Det gick inte att avvisa WhatsApp-samtalet",
         "voipHangupFailed": "Det gick inte att avsluta WhatsApp-samtalet",
         "voipNotReservedAgent": "Du är inte agenten som tilldelats detta samtal",
         "voipCallAccessDenied": "Du har inte behörighet att hantera detta samtal",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "För många förfrågningar om samtalsuppsättning. Vänta en stund och försök igen.",
         "callNoLongerRinging": "Det samtalet ringer inte längre",
         "transcriptionRequiresRecording": "Aktivera samtalsinspelning innan du aktiverar transkribering.",
         "supportSessionCallingBlocked": "Samtal är inte tillgängliga under en supportsession för plattformen.",
@@ -9348,19 +9424,19 @@
         "callArtifactAccessDenied": "Du har inte behörighet att visa det här samtalet.",
         "callHistoryAccessDenied": "Du har inte åtkomst till samtalshistoriken i det här arbetsområdet."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "Begär samtalsbehörighet",
+      "permissionRequestDescription": "Be den här kunden tillåta samtal från ditt företag på WhatsApp. Meta begränsar förfrågningar till 1 per 24 timmar och 2 per 7 dagar per kund.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "Vi vill gärna ringa dig på WhatsApp för att hjälpa dig snabbare. Tillåter du det?",
+      "permissionRequestSent": "Begäran om samtalsbehörighet skickad",
+      "inAppCallingLabel": "Samtal i appen (beta)",
+      "inAppCallingHelper": "Dirigera det här numrets WhatsApp-samtal till inkorgen så att agenter kan besvara dem i webbläsaren.",
       "recordingLabel": "Record calls",
       "recordingHelper": "Spela in samtal som besvaras eller rings från inkorgen och lägg till inspelningen i konversationen.",
       "recordingInProgress": "Inspelning begärd",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "Inkommande WhatsApp-samtal…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Inkommande WhatsApp-samtal",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -9389,18 +9465,18 @@
         "hideTranscript": "Dölj transkription"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Du behöver behörighet för att ringa den här kontakten. Begär behörighet först.",
+        "permissionCheckFailed": "Vi kunde inte kontrollera din samtalsbehörighet för den här kontakten just nu. Försök igen om en stund.",
         "businessCallingUnavailable": "WhatsApp har inte aktiverat företagsinitierade samtal för det här numret. Det beror på tillgängligheten i ditt land och kontots behörighet hos Meta och kan därför inte aktiveras här.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Ett samtal till den här kontakten pågår redan.",
+        "dailyLimitReached": "Du har för tillfället nått gränsen för uppkopplade samtal med den här kontakten.",
+        "ineligibleNumber": "Det här numret är inte berättigat till företagsinitierade samtal.",
+        "recipientUncallable": "Den här kontakten kan inte ringas på WhatsApp just nu.",
+        "temporarilyDisabled": "Samtal är tillfälligt inaktiverade för det här numret på grund av samtalskvalitet.",
+        "rateLimited": "För många samtalsförsök. Vänta en stund och försök igen.",
+        "paymentIssue": "Det finns ett faktureringsproblem med ditt WhatsApp Business-konto.",
+        "callingNotEnabled": "Samtal är inte aktiverade för det här WhatsApp-numret.",
+        "callFailed": "Samtalet kunde inte läggas. Försök igen.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Mikrofonåtkomst nekades. Tillåt mikrofonåtkomst i webbläsarens inställningar och försök igen.",
@@ -9528,8 +9604,8 @@
           "noOpenHours": "Lägg till tider för minst en dag."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "Ta emot inkommande samtal",
+      "inboundHelper": "Låt kunder ringa in. Stäng av för att fortsätta ringa ut utan att inkorgen ringer.",
       "page": {
         "title": "Samtal",
         "subtitle": "Samtalshistorik för detta arbetsområde",
@@ -9614,7 +9690,7 @@
       "permissionRequired": "Du måste vara superadministratör för att ändra plattformens supportåtkomst.",
       "enabledToast": "Plattformens supportåtkomst aktiverad.",
       "disabledToast": "Plattformens supportåtkomst inaktiverad.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Plattformens supportåtkomst är tillgänglig för plattformsadministratörer utan den här inställningen.",
       "toggleError": "Något gick fel. Försök igen."
     }
   },
@@ -9975,8 +10051,8 @@
       "confirmationFlowId": "Bekräftelseflöde",
       "cancellationFlowId": "Avbokningsflöde",
       "externalConnectionId": "Extern kalender",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "Mall för händelsetitel",
+      "externalEventDescriptionTemplate": "Mall för händelsebeskrivning",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "Påminnelser",
       "reminderTimingValue": "Värde",
@@ -9984,7 +10060,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "Lägg till bokningsdetaljer eller variabler",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10207,8 +10283,8 @@
       "connect": "Anslut"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Begränsad dataanvändning (USA-integritet)",
+      "description": "Begränsa Metas användning av händelsedata för användare i berörda delstater i USA. Meta identifierar automatiskt användarens plats från den här händelsen; ChatbotX skickar inga platsdata."
     },
     "actionSource": {
       "label": "Åtgärdskälla",
@@ -10758,12 +10834,12 @@
         "title": "Fördelning av resultat"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Rapporterat av Google Ads",
+        "description": "Konverteringar som Google Ads själv registrerade för dessa dagar, jämfört med vad ChatbotX skickade och Google bekräftade.",
+        "sent": "Bekräftat av ChatbotX",
+        "reported": "Rapporterat av Google",
+        "note": "Google kan behöva flera timmar för att uppdatera sina rapporter, och antalen följer åtgärdens egna inställningar, så små avvikelser är normala.",
+        "unavailable": "Google Ads-rapportering är inte tillgänglig just nu."
       }
     }
   },
@@ -11133,10 +11209,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "Låt AI:n automatiskt utföra åtgärder när den pratar med kunder.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "Beskriv när AI:n ska göra detta...",
+    "whatShouldAIDo": "Vad ska AI:n göra?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11144,17 +11220,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "Flytta åtgärden uppåt",
+    "moveDown": "Flytta åtgärden nedåt",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "Privata instruktioner som endast används när AI:n utvärderar åtgärdsregler.",
+      "placeholder": "Lägg till valfria instruktioner för matchning av åtgärdsregler...",
+      "open": "Konfigurera åtgärdsprompt",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11228,7 +11304,7 @@
       "success": "Konversationen har lämnats tillbaka till AI-assistenten"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "Om du svarar tar du över den här konversationen från AI-assistenten.",
       "title": "Du är i standby (endast lyssning)",
       "description": "En tredjepartspartner hanterar den här konversationen. Meddelanderutan är låst för att undvika dubbla svar.",
       "takeOver": "Ta över",
@@ -12925,7 +13001,7 @@
       "paymentProviderInUse": "Öppna beställningar behöver fortfarande det här Stripe-kontot. Slutför eller avbryt dem först."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "Connect-klient-ID",
       "connectClientIdHint": "Från Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (börjar med ca_). Butiker ansluter sitt eget Stripe-konto via den.",
       "redirectUri": "Redirect URI",
       "webhookReady": "Butiker kan ansluta Stripe, och deras betalningar bekräftas automatiskt.",
@@ -13361,9 +13437,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Den här applikationen begär åtkomst till din arbetsyta.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Inloggad som",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "Auktoriseringen kunde inte slutföras. Försök igen.",
@@ -13509,10 +13585,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "Leverantören återansluter det här kontot. Meddelanden hålls kvar tills det är klart.",
+    "accessRemoved": "Leverantören har tagit bort åtkomsten till det här kontot. Anslut igen för att återuppta.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Den här kanalen är inaktiv."
   },
   "inbox": {
     "createAppointment": {
@@ -13627,9 +13703,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Dina ägda arbetsytor raderas tillsammans med ditt konto.",
+    "resellerDescription": "Ditt återförsäljarkonto, dina ägda arbetsytor och alla underkonton under din återförsäljare raderas.",
+    "warningReseller": "Alla underkonton hos din återförsäljare och all deras data (arbetsytor, kontakter, konversationer, kanaler med mera) raderas permanent. Dina underkontoanvändare förlorar åtkomsten.",
     "workspacesTitle": "Arbetsytor som kommer att tas bort",
     "moreWorkspaces": "och {count} till",
     "noWorkspaces": "Du äger inga arbetsytor.",
@@ -13639,25 +13715,25 @@
     "signedInAs": "Inloggad som {email}",
     "confirmationLabel": "Bekräftelse",
     "confirmationHint": "Skriv <code>DELETE</code> för att bekräfta.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Skriv DELETE exakt för att bekräfta.",
     "submit": "Delete account",
     "cancel": "Avbryt",
     "backToSignIn": "Tillbaka till inloggning",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Raderingsbegäran mottagen",
+    "receivedDescription": "Ditt konto och dina ägda arbetsytor är schemalagda för radering."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Hantera din profil och dina kontoinställningar.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Uppdatera ditt namn och din profilbild."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "E-postadressen kan inte ändras",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Raderar ditt konto och de {count, plural, =0 {0 arbetsytor} one {# arbetsyta} other {# arbetsytor}} du äger.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13665,52 +13741,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Du hittar båda värdena i LINE Developers-konsolen: öppna din Messaging API-kanal och gå till Basic settings.",
+    "webhookNotEnabled": "LINE levererar inte meddelanden ännu. I LINE Official Account Manager, aktivera \"Use webhook\" och inaktivera \"Auto-reply messages\" och tryck sedan på Test webhook.",
+    "webhookReplaced": "Webhook-URL:en som tidigare var inställd på den här LINE-kanalen ({url}) har ersatts med ChatbotX:s.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "LINE-webhooken fungerar.",
+    "webhookTestFailed": "LINE:s webhooktest misslyckades: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE är inte tillgängligt för den här arbetsytan.",
+      "credentialsRejected": "Ogiltigt LINE-kanal-ID eller kanalhemlighet.",
+      "webhookRejected": "LINE avvisade webhook-URL:en. Försök igen senare eller kontakta supporten.",
+      "providerUnavailable": "LINE är tillfälligt otillgängligt. Försök igen om en stund."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "Synkronisera med AhaChat",
+    "title": "Synkronisera med AhaChat",
+    "description": "Hämta snabbt kontakter, taggar och anpassade fält från AhaChat för dina anslutna sidor som finns där.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Anslut först en Messenger-, Instagram-, Zalo- eller Telegram-sida.",
+    "noneInAhachat": "Ingen av dina anslutna sidor finns i AhaChat.",
+    "cooldown": "En synkronisering var 4:e timme. Nästa från {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Synkronisera anpassade fält",
+      "overwriteExisting": "Skriv över befintlig data",
+      "hint": "Med överskrivning avstängd fylls endast saknad data i. Taggar tas aldrig bort och tomma värden rensar aldrig data."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Matcha efter namn",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Den här sidan har inga taggar.",
+      "noFields": "Den här sidan har inga anpassade fält.",
+      "typeMismatch": "Typen skiljer sig: värden hoppas över.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} skapade · {updated} uppdaterade · {skipped} överhoppade · {failed} misslyckade",
       "skippedValues": "{count} värden i anpassade fält hoppades över (inkompatibel typ eller ogiltigt värde)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13719,9 +13795,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "Finns inte i AhaChat",
+      "pageAmbiguous": "Matchar flera AhaChat-sidor",
+      "ahachatUnavailable": "AhaChat är otillgängligt. Försök igen."
     },
     "status": {
       "pending": "Waiting",
@@ -13733,31 +13809,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "Inkorgen kopplades från.",
+      "sourceUnavailable": "AhaChat returnerade oväntad data.",
+      "sourceDisconnected": "AhaChat-sidan togs bort.",
+      "pageLimitReached": "Stoppades vid gränsen per sida.",
+      "maxAttempts": "Stoppades efter upprepade misslyckanden.",
+      "channelUnsupported": "Kontakter från den här kanalen kan inte längre synkroniseras.",
+      "pageNotFound": "Sidan togs bort från AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "En synkronisering pågår redan i den här arbetsytan.",
+      "cooldown": "Du kan synkronisera en gång var 4:e timme.",
+      "noSources": "Välj minst en sida.",
+      "tooManySources": "För många sidor i en synkronisering.",
+      "sourceNotEligible": "En av sidorna kan inte synkroniseras.",
+      "mappingInvalid": "Vissa mappningar är ogiltiga.",
+      "forbidden": "Endast en arbetsyteadministratör kan synkronisera kontakter från AhaChat.",
+      "generic": "Något gick fel. Försök igen.",
+      "sourceUnavailable": "AhaChat kunde inte nås. Försök igen om en stund.",
+      "notConfigured": "AhaChat-synkroniseringen är inte konfigurerad på den här servern."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "Synkroniseringshistorik för AhaChat",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Inga synkroniseringar ännu.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13768,16 +13844,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Historiksynkronisering: {status}",
+      "pending": "Historiken synkroniseras efter den här importen",
+      "linked": "Historiksynkronisering startad",
+      "cancelled": "Avbruten: sidan kopplades från",
+      "channelUnavailable": "Inte startad: sidan är inte längre ansluten",
+      "superseded": "En nyare import av den här sidan synkroniserar historiken",
+      "workspaceUnavailable": "Inte startad: arbetsytan är otillgänglig",
+      "expired": "Inte startad: den väntade för länge",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Historiksynkroniseringen startar inom kort"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13800,18 +13876,18 @@
     "retained": "Anteckningar du skrivit i andras workspaces finns kvar, utan ditt namn. En post om att raderingen har skett behålls. Faktureringsuppgifter kan behållas så länge lagen kräver."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "Använda data från AhaChat?",
+    "dialogDescription": "{page} finns redan på AhaChat. Använd dess data så att kontakter kommer in direkt och historiksynkroniseringen går snabbare.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Kontakter, taggar och anpassade fält kommer från AhaChat; historiken synkroniseras av sig själv.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "Det gick inte att starta AhaChat-importen. Försök igen senare.",
+      "historyNotStarted": "Det gick inte att starta importen eller historiksynkroniseringen. Försök igen senare."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "Använder AhaChat-data"
     }
   },
   "conversationPages": {

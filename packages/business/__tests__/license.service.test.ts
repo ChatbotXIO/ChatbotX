@@ -87,7 +87,8 @@ describe("enterprise license verification", () => {
     delete process.env.LICENSE_KEY
     vi.useRealTimers()
     vi.resetModules()
-    vi.doUnmock("@chatbotx.io/database/repositories")
+    vi.doUnmock("@chatbotx.io/database/repositories/license")
+    vi.doUnmock("@chatbotx.io/redis")
     vi.doUnmock("../src/enterprise/license/public-keys")
   })
 
@@ -119,7 +120,7 @@ describe("enterprise license verification", () => {
 
   test("surfaces signed claims for an expired license", async () => {
     const token = await signLicense({
-      exp: NOW_SECONDS - 9 * DAY_SECONDS,
+      exp: NOW_SECONDS - 16 * DAY_SECONDS,
     })
 
     const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
@@ -129,12 +130,12 @@ describe("enterprise license verification", () => {
       licenseId: "lic_test_123",
       customerName: "Acme Corp",
       keyId: KID,
-      daysRemaining: -9,
+      daysRemaining: -16,
     })
     expect(status.error).toContain("exp")
   })
 
-  test("resolves to grace state within the 7-day window after expiry", async () => {
+  test("resolves to grace state within the 14-day window after expiry", async () => {
     const token = await signLicense({
       exp: NOW_SECONDS - 3 * DAY_SECONDS,
     })
@@ -146,14 +147,14 @@ describe("enterprise license verification", () => {
       daysRemaining: -3,
       features: ["sso", "customBranding"],
       graceEndsAt: new Date(
-        (NOW_SECONDS + 4 * DAY_SECONDS) * 1000,
+        (NOW_SECONDS + 11 * DAY_SECONDS) * 1000,
       ).toISOString(),
     })
   })
 
-  test("treats exactly 7 days past expiry as expired (boundary)", async () => {
+  test("treats exactly 14 days past expiry as expired (boundary)", async () => {
     const token = await signLicense({
-      exp: NOW_SECONDS - 7 * DAY_SECONDS,
+      exp: NOW_SECONDS - 14 * DAY_SECONDS,
     })
 
     const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
@@ -316,7 +317,7 @@ describe("enterprise license verification", () => {
     expect(status.state).toBe("invalid")
   })
 
-  test("resolves LICENSE_KEY and exposes feature and limit accessors", async () => {
+  test("resolves LICENSE_KEY and exposes its features and limits", async () => {
     process.env.LICENSE_KEY = await signLicense({
       exp: NOW_SECONDS + 400 * DAY_SECONDS,
     })
@@ -326,17 +327,17 @@ describe("enterprise license verification", () => {
       LICENSE_PUBLIC_KEYS: keyMap,
     }))
     mockLicenseRepository()
-    const { getLicenseStatus, getLimit, hasFeature } = await import(
+    const { getLicenseStatus } = await import(
       "../src/enterprise/license/service"
     )
 
     const status = await getLicenseStatus()
 
     expect(status.state).toBe("valid")
-    expect(await getLimit("maxWorkspaces")).toBe(7)
-    expect(await getLimit("maxSeats")).toBeNull()
-    expect(await hasFeature("sso")).toBe(true)
-    expect(await hasFeature("auditLog")).toBe(false)
+    expect(status.limits?.maxWorkspaces).toBe(7)
+    expect(status.limits?.maxSeats).toBeNull()
+    expect(status.features).toContain("sso")
+    expect(status.features).not.toContain("auditLog")
   })
 
   test("keeps enterprise entitlements while inside the grace window", async () => {
@@ -351,22 +352,23 @@ describe("enterprise license verification", () => {
       LICENSE_PUBLIC_KEYS: keyMap,
     }))
     mockLicenseRepository()
-    const { getLicenseStatus, getLimit, hasFeature } = await import(
+    const { getLicenseStatus, isLicenseEntitled } = await import(
       "../src/enterprise/license/service"
     )
 
     const status = await getLicenseStatus()
 
     expect(status.state).toBe("grace")
-    expect(await hasFeature("sso")).toBe(true)
-    expect(await getLimit("maxWorkspaces")).toBe(7)
+    expect(isLicenseEntitled(status.state)).toBe(true)
+    expect(status.features).toContain("sso")
+    expect(status.limits?.maxWorkspaces).toBe(7)
   })
 
   test("drops entitlements once the grace window has elapsed", async () => {
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
     process.env.LICENSE_KEY = await signLicense({
-      exp: NOW_SECONDS - 9 * DAY_SECONDS,
+      exp: NOW_SECONDS - 16 * DAY_SECONDS,
     })
     vi.resetModules()
     vi.doMock("../src/enterprise/license/public-keys", () => ({
@@ -374,15 +376,14 @@ describe("enterprise license verification", () => {
       LICENSE_PUBLIC_KEYS: keyMap,
     }))
     mockLicenseRepository()
-    const { getLicenseStatus, getLimit, hasFeature } = await import(
+    const { getLicenseStatus, isLicenseEntitled } = await import(
       "../src/enterprise/license/service"
     )
 
     const status = await getLicenseStatus()
 
     expect(status.state).toBe("expired")
-    expect(await hasFeature("sso")).toBe(false)
-    expect(await getLimit("maxWorkspaces")).toBeUndefined()
+    expect(isLicenseEntitled(status.state)).toBe(false)
   })
 
   test("prefers a valid stored token over an expired LICENSE_KEY", async () => {
@@ -445,7 +446,7 @@ describe("enterprise license verification", () => {
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
     const envToken = await signLicense({
-      exp: NOW_SECONDS - 9 * DAY_SECONDS,
+      exp: NOW_SECONDS - 16 * DAY_SECONDS,
       iat: NOW_SECONDS - 60,
     })
     const storedToken = await signLicense({
@@ -489,6 +490,55 @@ describe("enterprise license verification", () => {
     expect(repository.findTokenByLicenseId).toHaveBeenCalledTimes(1)
   })
 
+  test("storeLicenseTokenIfNewer re-checks a fresh read, not the cache (O1)", async () => {
+    vi.useFakeTimers({ now: NOW })
+    const envToken = await signLicense({ iat: NOW_SECONDS - 300 })
+    const older = await signLicense({ iat: NOW_SECONDS - 200 })
+    const newer = await signLicense({ iat: NOW_SECONDS - 100 })
+    process.env.LICENSE_KEY = envToken
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository()
+    const { getLicenseStatus, storeLicenseTokenIfNewer, verifyLicenseToken } =
+      await import("../src/enterprise/license/service")
+
+    // The cache still holds the env status when another writer stores `newer`.
+    await getLicenseStatus()
+    repository.findTokenByLicenseId.mockResolvedValue(newer)
+    const candidate = await verifyLicenseToken(older, keyMap)
+
+    const result = await storeLicenseTokenIfNewer({
+      candidate: {
+        ...candidate,
+        licenseId: candidate.licenseId as string,
+        expiresAt: candidate.expiresAt as string,
+      },
+      token: older,
+    })
+
+    expect(result.status).toBe("not_newer")
+    expect(repository.upsert).not.toHaveBeenCalled()
+
+    const newest = await signLicense({ iat: NOW_SECONDS - 10 })
+    const newestStatus = await verifyLicenseToken(newest, keyMap)
+    await expect(
+      storeLicenseTokenIfNewer({
+        candidate: {
+          ...newestStatus,
+          licenseId: newestStatus.licenseId as string,
+          expiresAt: newestStatus.expiresAt as string,
+        },
+        token: newest,
+      }),
+    ).resolves.toEqual({ status: "stored" })
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ token: newest }),
+    )
+  })
+
   test("does not cache a stale in-flight read after invalidation", async () => {
     vi.useFakeTimers({ now: NOW })
     process.env.LICENSE_KEY = await signLicense()
@@ -525,6 +575,79 @@ describe("enterprise license verification", () => {
     await getLicenseStatus()
 
     expect(repository.findTokenByLicenseId).toHaveBeenCalledTimes(2)
+  })
+
+  test("reads a null licenseEndsAt claim as a lifetime license", async () => {
+    const token = await signLicense({ claims: { licenseEndsAt: null } })
+
+    const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
+
+    expect(status).toMatchObject({ state: "valid", licenseEndsAt: null })
+  })
+
+  test("falls back to exp when the licenseEndsAt claim is omitted", async () => {
+    const exp = NOW_SECONDS + 31 * DAY_SECONDS
+    const token = await signLicense({ exp })
+
+    const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
+
+    expect(status.licenseEndsAt).toBe(new Date(exp * 1000).toISOString())
+  })
+
+  test("keeps the cached status when a later stored-token read fails", async () => {
+    vi.useFakeTimers({ now: NOW })
+    const envToken = await signLicense({
+      exp: NOW_SECONDS - 20 * DAY_SECONDS,
+      iat: NOW_SECONDS - 30 * DAY_SECONDS,
+    })
+    const storedToken = await signLicense({
+      exp: NOW_SECONDS + 31 * DAY_SECONDS,
+    })
+    process.env.LICENSE_KEY = envToken
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository(storedToken)
+    const { getLicenseStatus } = await import(
+      "../src/enterprise/license/service"
+    )
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+
+    repository.findTokenByLicenseId.mockRejectedValue(new Error("db down"))
+    vi.advanceTimersByTime(60_001)
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+    // Not cached: every call retries the read until it succeeds.
+    expect(repository.findTokenByLicenseId).toHaveBeenCalledTimes(3)
+  })
+
+  test("serves the env status uncached when the first stored-token read fails", async () => {
+    vi.useFakeTimers({ now: NOW })
+    process.env.LICENSE_KEY = await signLicense({
+      exp: NOW_SECONDS - 20 * DAY_SECONDS,
+      iat: NOW_SECONDS - 30 * DAY_SECONDS,
+    })
+    const storedToken = await signLicense({
+      exp: NOW_SECONDS + 31 * DAY_SECONDS,
+    })
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository(storedToken)
+    repository.findTokenByLicenseId.mockRejectedValueOnce(new Error("db down"))
+    const { getLicenseStatus } = await import(
+      "../src/enterprise/license/service"
+    )
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "expired",
+    })
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
   })
 
   test("reports missing when LICENSE_KEY is unset", async () => {

@@ -9,6 +9,19 @@ import { afterEach, beforeAll, describe, expect, test, vi } from "vitest"
 import { LICENSE_ISSUER } from "../src/enterprise/license/public-keys"
 import { mockLicenseRepository } from "./helpers/license"
 
+/** One reported month, as `getDeploymentUsage` lists them. */
+const REPORTED_PERIOD = {
+  periodStart: "2026-11-01T00:00:00.000Z",
+  periodEnd: "2026-12-01T00:00:00.000Z",
+  observedAt: "2026-11-30T23:00:00.000Z",
+  workspacesPeak: 2,
+  channelsPeak: 3,
+  teamMembersPeak: 4,
+  macUsed: 50,
+  monthlyBotMessagesUsed: 60,
+  botMessagesUsed: 700,
+}
+
 const KID = "test-license-key"
 const DAY_SECONDS = 24 * 60 * 60
 const LICENSE_ID = "lic_test_123"
@@ -73,6 +86,18 @@ const importLicenseRefresh = async ({
     LICENSE_PUBLIC_KEYS: { [KID]: publicKeyPem },
   }))
   const repository = mockLicenseRepository(storedToken)
+  // Telemetry collaborators pull in the quota/database stack; stub them.
+  vi.doMock("../src/enterprise/license/deployment-pool", () => ({
+    getInstallationId: async () => "installation-1",
+  }))
+  vi.doMock("../src/enterprise/license/deployment-usage", () => ({
+    getDeploymentUsage: async () => ({
+      periodStart: "2026-12-01T00:00:00.000Z",
+      metrics: { workspaces: 1 },
+      periods: [REPORTED_PERIOD],
+    }),
+    recordLicenseRefresh,
+  }))
 
   // These modules read mocked dependencies at import time.
   const { getLicenseStatus } = await import("../src/enterprise/license/service")
@@ -80,6 +105,8 @@ const importLicenseRefresh = async ({
 
   return { getLicenseStatus, refreshLicense, repository }
 }
+
+const recordLicenseRefresh = vi.fn(async () => undefined)
 
 describe("license refresh", () => {
   beforeAll(async () => {
@@ -98,8 +125,11 @@ describe("license refresh", () => {
     delete process.env.NEXT_PUBLIC_EDITION
     mswServer.resetHandlers()
     vi.resetModules()
-    vi.doUnmock("@chatbotx.io/database/repositories")
+    vi.doUnmock("@chatbotx.io/database/repositories/license")
+    vi.doUnmock("@chatbotx.io/redis")
     vi.doUnmock("../src/enterprise/license/public-keys")
+    vi.doUnmock("../src/enterprise/license/deployment-pool")
+    vi.doUnmock("../src/enterprise/license/deployment-usage")
     vi.unstubAllGlobals()
   })
 
@@ -136,8 +166,15 @@ describe("license refresh", () => {
         token: envLicense.token,
         licenseId: LICENSE_ID,
         edition: "enterprise",
+        installationId: "installation-1",
+        usage: {
+          periodStart: "2026-12-01T00:00:00.000Z",
+          metrics: { workspaces: 1 },
+          periods: [REPORTED_PERIOD],
+        },
       },
     ])
+    expect(recordLicenseRefresh).toHaveBeenCalledWith("refreshed")
     await expect(getLicenseStatus()).resolves.toMatchObject({
       state: "valid",
       expiresAt: renewedLicense.expiresAt,
@@ -206,6 +243,28 @@ describe("license refresh", () => {
     await expect(refreshLicense()).resolves.toEqual({
       status: "failed",
       reason: "http_402",
+    })
+    expect(repository.upsert).not.toHaveBeenCalled()
+  })
+
+  test("returns superseded when the vendor says the chain was replaced", async () => {
+    const envLicense = await signLicense()
+    const storedLicense = await signLicense({
+      issuedAt: Math.floor(Date.now() / 1000),
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      envToken: envLicense.token,
+      storedToken: storedLicense.token,
+    })
+    mswServer.use(
+      http.post(REFRESH_URL, () =>
+        HttpResponse.json({ error: "superseded" }, { status: 410 }),
+      ),
+    )
+
+    await expect(refreshLicense()).resolves.toEqual({
+      status: "failed",
+      reason: "superseded",
     })
     expect(repository.upsert).not.toHaveBeenCalled()
   })
@@ -300,5 +359,47 @@ describe("license refresh", () => {
       status: "failed",
       reason: "requestFailed",
     })
+  })
+
+  test("returns unchanged when the vendor echoes the current token during grace", async () => {
+    const now = Math.floor(Date.now() / 1000)
+    const envLicense = await signLicense({
+      issuedAt: now - 40 * DAY_SECONDS,
+      expiresAt: now - 3 * DAY_SECONDS,
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      envToken: envLicense.token,
+    })
+    mswServer.use(
+      http.post(REFRESH_URL, () =>
+        HttpResponse.json({ token: envLicense.token }),
+      ),
+    )
+
+    await expect(refreshLicense()).resolves.toEqual({
+      status: "unchanged",
+      expiresAt: envLicense.expiresAt,
+    })
+    expect(repository.upsert).not.toHaveBeenCalled()
+    expect(recordLicenseRefresh).toHaveBeenLastCalledWith("unchanged")
+  })
+
+  test("records failed:exception and rethrows when the refresh throws", async () => {
+    const envLicense = await signLicense()
+    const renewedLicense = await signLicense({
+      issuedAt: Math.floor(Date.now() / 1000),
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      envToken: envLicense.token,
+    })
+    repository.upsert.mockRejectedValue(new Error("db down"))
+    mswServer.use(
+      http.post(REFRESH_URL, () =>
+        HttpResponse.json({ token: renewedLicense.token }),
+      ),
+    )
+
+    await expect(refreshLicense()).rejects.toThrow("db down")
+    expect(recordLicenseRefresh).toHaveBeenLastCalledWith("failed:exception")
   })
 })

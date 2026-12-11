@@ -155,9 +155,9 @@
     "remove": "削除",
     "restore": "復元",
     "loadMore": "さらに読み込む",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "下書きとして保存",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "下書きに戻す",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "実行履歴を見る",
@@ -281,7 +281,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "処理情報はまだありません。"
     },
     "chunking": {
       "title": "Chunking",
@@ -297,19 +297,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "チャンク分割パラメータ: デフォルト({chunkSize}文字、オーバーラップ{overlapSize})。",
+      "configCustom": "チャンク分割パラメータ: {chunkSize}文字、オーバーラップ{overlapSize}。"
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "このファイルの処理実行はまだ記録されていません。",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "処理が停止している可能性があります",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "チャンク分割と埋め込みのキュー登録が完了しました。埋め込みステータスも完了になると、ファイルを検索できます。",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -317,100 +317,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "ファイルが大きすぎて処理できません。",
+        "tooManyChunks": "ファイルから生成されたチャンクが多すぎます。",
+        "fileUnreadable": "ファイルを読み取れませんでした。CSVファイルの場合は、CSV UTF-8で保存してからもう一度お試しください。",
+        "noExtractableContent": "内容を抽出できませんでした。スプレッドシートのヘッダー行を確認してください。ファイルがスキャン画像か空の可能性もあります。",
+        "noEmbeddingProvider": "埋め込みプロバイダーが設定されていません。",
+        "enqueueFailed": "ファイルは保存されましたが、処理をキューに登録できませんでした。再インデックスしてもう一度お試しください。",
+        "unknown": "処理が予期せず失敗しました。"
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "このファイルを再インデックスしますか?",
+      "confirmDescription": "ファイルは現在のチャンク分割方式で処理されます。",
+      "downtimeWarning": "このファイルの再インデックス中は、検索が一時的に利用できなくなる場合があります。",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "このファイルは既に処理中です。",
+      "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "分割方法",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "自動(ファイル形式別)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "チャンクサイズ(文字数)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "スプレッドシートは行ごとに分割せず保持するため、オーバーラップは使用されません。",
+      "tabularHeaderRow": "ヘッダー行(スプレッドシート)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "カスタムチャンクサイズ"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "目安: 約{estimate}チャンク(現在 {current})",
+      "reembedWarning": "パラメータを変更すると、ワークスペースのキーでファイル全体(約{count}チャンク)が再埋め込みされ、完了するまでファイルを検索できません。",
+      "largeChunkWarning": "チャンクを大きくすると、エージェントの回答ごとに読み込むテキストが増え、トークンの消費も増えます。",
+      "noChangeNote": "パラメータは変更されていません。埋め込み済みのチャンクはそのまま保持され、再埋め込みされません。",
+      "conflict": "このファイルは処理中のため、新しいパラメータは適用されませんでした。処理が完了してからもう一度お試しください。"
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "位置が未設定のチャンクがあります。ファイルを再インデックスして番号を付けてください。"
     },
     "description": "エージェントがPDFやドキュメントなどを利用できるようにします",
     "title": "ナレッジ",
     "noEmbeddingProvider": "埋め込みプロバイダーが設定されていません。AIファイルの埋め込みにはOpenAIまたはGeminiとの連携が必要です。DeepSeekとClaudeは埋め込みモデルに対応していません。",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "ファイルを選んで質問すると、どのチャンクが回答になるかを確認できます。シミュレートされるのは検索ステップのみで、AIの回答は生成されません。",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "ナレッジに戻る",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "ファイル名で絞り込み",
+      "selectAllReady": "準備完了のファイルをすべて選択",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "このファイルには、検索可能なチャンクがまだありません。",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "期待する回答(任意)",
+      "expectedHelp": "ドキュメントに記載されているとおりに、アクセント記号も含めて回答を入力してください。選択したファイルのすべてのチャンクと照合されます。",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "これは検索のみのシミュレーションです。エージェントは質問を言い換える場合があります。実行のたびに、ワークスペースのキーで埋め込みが1回消費されます。",
+      "rateLimited": "テストリクエストが多すぎます。しばらくしてからもう一度お試しください。",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "一致したチャンク: {count}件",
+      "bestRank": "最高順位 {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "チャンクに番号がありません",
+      "aiWillSee": "AIが参照する内容",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "回答を含む",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "エージェントのデフォルトしきい値",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "類似度スコアは、埋め込みモデルが異なると直接比較できません。",
+      "answerLocation": "回答の場所: {file} · {chunk} · 順位 {rank}",
+      "splitHint": "回答が2つのチャンクにまたがっている可能性があります。チャンクサイズやオーバーラップを大きくするか、ファイルが正しく読み取られたか確認してください。",
+      "previousRun": "前回の実行({time}): 回答の順位 {from} → 現在 {to}",
+      "previousRunTop": "前回の実行({time}): 上位{total}チャンクのうち{changed}件が変更",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "AIは期待する回答を参照できます。",
+        "foundButLowRank": "回答はドキュメント内にありますが、順位が低すぎてAIが参照できません。質問をより近い表現にするか、チャンクを小さくして再インデックスしてください。",
+        "notInAnyChunk": "選択したファイルのどのチャンクにも回答が含まれていません。ドキュメントが正しく読み取られていないか、誤って分割されている可能性があります。チャンクを確認するか、別の設定で再インデックスしてください。"
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "一致するチャンクが見つかりました。",
+        "noReadyChunks": "検索可能なチャンクがまだありません。ファイルを開いて処理ステータスを確認してください。",
+        "allBelowThreshold": "チャンクは見つかりましたが、すべてしきい値を下回っています。試行用のしきい値を下げてみてください。",
+        "noMatches": "一致するチャンクが見つかりませんでした。",
+        "agentHasNoFiles": "このエージェントにはナレッジファイルがありません。"
       }
     },
     "create": {
@@ -764,19 +764,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "まだ一斉配信がありません",
+      "description": "最初の一斉配信を作成して、連絡先にメッセージを届けましょう。",
+      "filteredTitle": "一致する一斉配信がありません",
+      "filteredDescription": "別のステータスを試すか、検索をクリアしてください。"
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "「{name}」を送信するタイミングを選択してください。"
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {一斉配信を削除} other {一斉配信を削除}}",
+      "description": "{count, plural, one {「{name}」が削除されます。関連データはバックグラウンドで削除されます。} other {#件の一斉配信が削除されます。関連データはバックグラウンドで削除されます。}}",
+      "partial": "{requested}件中{deleted}件を削除しました — 残りはステータスが変更されています"
     },
     "calendar": {
       "today": "Today",
@@ -790,28 +790,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "この日の一斉配信はありません",
+      "emptyRange": "この期間の一斉配信はありません",
+      "jumpToDate": "日付へ移動"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "下書きに戻す",
+      "description": "「{name}」の予約が解除され、下書きに戻ります。",
       "templateTitle": "スケジュールを編集",
       "templateDescription": "「{name}」を一時停止して下書きに戻し、スケジュールを変更できるようにします。"
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "「{name}」の残りのメッセージは約1分以内に停止します。チャネルに既に渡されたメッセージの一部は、配信される場合があります。後で再開でき、未送信の受信者にのみ送信されます。",
       "templateTitle": "繰り返しブロードキャストを一時停止",
       "templateDescription": "「{name}」は新しい実行を作成しなくなります。すでに送信中の実行は続行されます。後で再開できます。一時停止中の実行はスキップされます。"
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "「{name}」は、まだ受信していない受信者への送信を続行します。",
       "templateDescription": "「{name}」は次の予定時刻から再び繰り返されます。一時停止中の実行はスキップされました。",
       "blocked": {
         "title": "チャネルアカウントが送信できないため停止しました",
@@ -979,7 +979,7 @@
       "engine": "判定に使用",
       "engines": {
         "aiAgent": "AIエージェント",
-        "decision": "AI Router (Jev)"
+        "decision": "AIルーター(Jev)"
       },
       "decisionConnection": "AI Router 接続",
       "decisionConnectionDescription": "有効な接続のみ表示されます。各コメントの判定には接続のAPIキーが使われます。",
@@ -1632,14 +1632,14 @@
       "increase": "次の値だけ増やす",
       "decrease": "次の値だけ減らす",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "カスタム数式を使用",
+      "set_now": "現在時刻に設定",
+      "date_expression": "自由形式の日付(計算付き)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "value を現在の数値とする計算式です。例: round(value * 1.1)。使用できる関数: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos。",
+      "dateExpressionHint": "例: now + 2 days - 3 hours。単位: min, h, d, w, mo, y。",
       "groupSystemFields": "システムフィールド",
       "groupCustomFields": "カスタムフィールド",
       "groupAccountFields": "ボットフィールド"
@@ -1652,12 +1652,12 @@
       "label": "デフォルト返信"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "同じ連絡先に対して、チャネルでデフォルト返信フローが起動する頻度を制御します。",
+      "label": "デフォルト返信の起動頻度",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "1時間に1回",
+        "oncePerDay": "24時間に1回"
       }
     },
     "smartResponseDelaySeconds": {
@@ -1737,7 +1737,7 @@
       "webchatGuestId": "WebチャットゲストID",
       "externalId": "外部ID",
       "channelId": "チャネルID",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINEユーザーID"
     },
     "channelProfile": {
       "followsBusiness": "ビジネスをフォロー中",
@@ -2274,7 +2274,7 @@
       "placeholders": {
         "instagram": "InstagramユーザーID",
         "messenger": "Messenger PSID",
-        "line": "LINE user ID",
+        "line": "LINEユーザーID",
         "telegram": "TelegramチャットID",
         "tiktok": "TikTokユーザーID",
         "zalo": "ZaloユーザーID"
@@ -2566,7 +2566,7 @@
       "label": "アプリ設定ID"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "統合ログイン設定ID"
     },
     "instagramLoginApp": {
       "title": "Instagram Login アプリ（任意）",
@@ -2719,9 +2719,9 @@
         "step3": "接続するには、以下に認証情報を貼り付けます。"
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "このアカウントが、購買意欲の高いコメントにダイレクトメッセージで返信できるようにします。プライベート返信を使用するTikTokコメント自動化に必須です。",
+      "commentToMessageEligibility": "ベトナム、インドネシア、タイに登録されたビジネスアカウントで、18歳以上の方が所有し、事業者登録済みまたはメッセージ広告の実施実績があり、メッセージ権限が「リクエスト」に設定されているアカウントのみ利用できます。",
+      "commentToMessageUnknown": "TikTokでまだ確認されていません — 更新して現在の設定を読み込んでください。",
       "features": "機能",
       "featureMessaging": "メッセージ",
       "featureMessagingDescription": "ダイレクトメッセージを受信・送信します。TikTok は EEA、スイス、英国で登録されたアカウントにメッセージ機能を提供していません。これらのアカウントではオフにしてください。",
@@ -2960,7 +2960,7 @@
       "label": "紹介者の名前"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "コンバージョンAPI設定ID",
       "description": "Conversions API を接続する際に whatsapp_business_manage_events 権限をリクエストするために使用する Embedded Signup の設定 ID。"
     },
     "outboundAutomatedResponse": {
@@ -3625,7 +3625,7 @@
       "noMatch": "検索に一致する投稿がありません。"
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "発信者は音声またはキーパッドで回答し、最後に#を押します。メールアドレスやリンクは聞き間違えられやすいです。"
     }
   },
   "folders": {
@@ -4432,7 +4432,7 @@
     "duplicated": {
       "generic": "このアカウントはすでに別のワークスペースに接続されています。",
       "instagram": "このInstagramアカウントはすでに別のワークスペースに接続されています。",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "このLINEチャネルは、すでに別のワークスペースに接続されています。",
       "messenger": "このFacebookページはすでに別のワークスペースに接続されています。",
       "telegram": "このTelegramボットはすでに別のワークスペースに接続されています。",
       "threads": "このThreadsアカウントはすでに別のワークスペースに接続されています。",
@@ -4618,7 +4618,7 @@
       "permissionRequired": "プラットフォームサポートアクセスを変更するにはスーパー管理者である必要があります。",
       "enabledToast": "プラットフォームサポートアクセスを有効にしました。",
       "disabledToast": "プラットフォームサポートアクセスを無効にしました。",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "プラットフォーム管理者は、この設定がなくてもプラットフォームサポートアクセスを利用できます。",
       "toggleError": "問題が発生しました。もう一度お試しください。"
     }
   },
@@ -4901,7 +4901,7 @@
     "title": "既存の連絡先とチャット履歴を同期しますか？",
     "descriptionWhatsapp": "有効にすると、このWhatsApp番号から連絡先と最大6か月分のチャット履歴がインポートされます。",
     "descriptionMessenger": "有効にすると、このページから既存のMessenger連絡先と最大3か月分の会話履歴がインポートされます。",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "有効にすると、このInstagramアカウントの既存のInstagram連絡先と、最大3か月分の会話履歴がインポートされます。",
     "enable": "同期を有効化",
     "decline": "同期しない",
     "billingNote": "規模の大きいページでは、完了までに数時間かかる場合があります。",
@@ -4921,7 +4921,7 @@
       "notEligible": "この番号は履歴同期の対象ではありません。",
       "triggerFailed": "同期を開始できませんでした。しばらくしてからもう一度お試しください。",
       "unknown": "同期を有効にできませんでした。しばらくしてからもう一度お試しください。",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "このページの連絡先をインポート中は、履歴の同期を開始できません。インポート完了後に自動で開始されます。"
     }
   },
   "messenger": {
@@ -5054,41 +5054,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "AIルーター接続を追加",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "AIルーターのタイプを変更すると、その条件としきい値が破棄されます。",
+    "discardTypeChangeTitle": "AIルーターのタイプを変更しますか?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "最小信頼度を必須にする",
+    "thresholdNoul": "最小TRUE確率を必須にする",
+    "thresholdScore": "スコアのしきい値を必須にする",
+    "thresholds": "信頼度としきい値",
+    "addProfile": "AIルーターのプロファイルを追加",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Global Router のルートとメタデータマッピングも削除されます。",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "このプロファイルがワークスペースのグローバルルーターになり、以前に選択されたグローバルルーターは置き換えられます。",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "一致しなかったメッセージの転送先を選択してください。",
+    "globalRouterRouteDestinationRequired": "この結果の転送先を選択してください。",
+    "globalRouterRoutes": "認識された結果をルーティング",
+    "globalRouterUsesFallback": "デフォルトの転送先を使用",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "会話を管理者に割り当て"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "デフォルトの転送先が必要です。グローバルルーターが使用可能でも、評価に有効な結果やルートがない場合にのみ適用されます。接続やモデルが利用できない場合は、ワークスペースのデフォルトAI/フローが使用されます。",
+    "globalRouterFalseMaximum": "FALSE最大確率",
+    "globalRouterMetadataMappings": "結果メタデータのマッピング(任意)",
+    "globalRouterNoulDescription": "FALSE最大値とTRUE最小値の間の値は、フォールバックを使用します。プロファイルのしきい値は、グローバルルーターのNoulルーティングには影響しません。",
+    "globalRouterRuntimeUnsupported": "このモデルは、AIルーターの実行環境向けに認定されていません。設定は保存できますが、認定されるまでグローバルルーターは無効のままです。",
+    "globalRouterTrueMinimum": "TRUE最小確率",
+    "flowStepDescription": "有効なプロファイルを選択し、型付きの結果を連絡先のカスタムフィールドにマッピングします。",
+    "profile": "AIルーターのプロファイル",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5098,41 +5098,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AIルーター接続",
+    "connectionUnavailable": "AIルーター接続が利用できません",
+    "charactersRemaining": "{count}文字残り",
+    "modelUnavailable": "選択したモデルは利用できなくなりました。別のモデルを選択してください。",
     "editProfile": "AI Router プロフィールを編集",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "プロファイルは、AIルーター接続、モデル、型付きの質問定義を組み合わせたものです。",
+    "profiles": "AIルーターのプロファイル",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "プロバイダーの認証情報と、使用できるAIルーターモデルを設定します。",
+    "connections": "AIルーター接続",
+    "connectionsDescription": "接続は、このワークスペースのAIルーターのプロファイルで利用できます。",
+    "credentialKeepExisting": "既存の認証情報を保持するには空欄のままにしてください。",
+    "credentialRequired": "プロバイダーの認証情報が必要です。",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "AIルーター接続を編集",
+    "empty": "AIルーター接続はまだありません。",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "プロバイダーのSystem One互換APIエンドポイントを使用してください。",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "1行に1つのモデルIDを入力するか、カンマで区切ってください。",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "AIルーター接続のテストに失敗しました。",
+    "testPassed": "AIルーター接続のテストに成功しました。",
+    "toolDescription": "AIルーターのフローステップで使える再利用可能なプロファイルを作成します。",
     "title": "AI Router",
     "contactContext": "連絡先のコンテキスト",
     "contextProviderWarning": "選択した連絡先フィールドの値は AI Router プロバイダーに送信されます。"
@@ -5269,7 +5269,7 @@
     "invalidApiKey": "APIキーが無効です",
     "maxMustBeGreaterThanMin": "{maxField}は{minField}以上である必要があります",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "アクションが既に存在しないレコードを参照しています。アクションで選び直して、もう一度保存してください。",
       "postCommentPostsInvalid": "選択した投稿がこのワークスペースに存在しないか、選択した受信トレイに属していません。投稿を選び直して、もう一度保存してください。"
     },
     "inboundWebhook": {
@@ -5646,7 +5646,7 @@
     "manualAppSecretMissingNotice": "Meta アプリシークレットを追加するまで、Webhookの署名は検証されません。",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "お客様がWhatsAppでビジネスに電話をかけられるようにし、この番号の通話の動作を設定します。",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5654,29 +5654,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Metaから通話設定を読み込めませんでした。この番号の接続を確認して、もう一度お試しください。",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "WhatsApp連携が見つかりません",
+        "notWhatsappConversation": "この会話はWhatsAppのものではありません",
+        "callNotFound": "通話が見つかりません",
+        "callNotReady": "通話はまだ応答できる状態ではありません — もう一度お試しください",
+        "inAppCallingUnavailable": "このサーバーではアプリ内通話が設定されていません",
+        "noCallPermission": "連絡先が通話の許可を付与していません",
         "permissionRequestLimitReached": "WhatsApp では、1 件の連絡先につき 7 日間に 2 回までしか通話許可をリクエストできません。この連絡先は上限に達しています。しばらくしてから再度お試しください。",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "通話の音声に接続できませんでした",
         "updateFailed": "Metaが通話設定の変更を拒否しました",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Metaでは変更が保存されましたが、このワークスペースでは保存されませんでした。もう一度保存して完了してください。",
         "bicUnavailable": "この国では、企業が発信する通話は利用できません",
         "callAlreadyInProgress": "この連絡先への通話は既に進行中です",
         "hangupFailed": "通話を終了できませんでした",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "この通話は応答できなくなりました",
+        "voipCallEnded": "応答する前に通話が終了しました",
+        "voipAnswerFailed": "WhatsApp通話に応答できませんでした",
         "voipRejectFailed": "WhatsAppの通話を拒否できませんでした",
         "voipHangupFailed": "WhatsAppの通話を終了できませんでした",
         "voipNotReservedAgent": "あなたはこの通話に割り当てられたエージェントではありません",
         "voipCallAccessDenied": "この通話を処理する権限がありません",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "通話設定のリクエストが多すぎます。しばらくしてからもう一度お試しください。",
         "callNoLongerRinging": "その着信はすでに終了しています",
         "transcriptionRequiresRecording": "文字起こしをオンにする前に、通話の録音をオンにしてください。",
         "supportSessionCallingBlocked": "プラットフォームのサポートセッション中は通話をご利用いただけません。",
@@ -5684,19 +5684,19 @@
         "callArtifactAccessDenied": "この通話を表示する権限がありません。",
         "callHistoryAccessDenied": "このワークスペースの通話履歴にアクセスする権限がありません。"
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "通話許可をリクエスト",
+      "permissionRequestDescription": "このお客様に、WhatsAppでのビジネスからの通話を許可するよう依頼します。Metaによるリクエスト制限は、お客様1人につき24時間に1回、7日間に2回です。",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "より迅速にサポートするため、WhatsAppでお電話したいと考えています。通話を許可していただけますか?",
+      "permissionRequestSent": "通話許可のリクエストを送信しました",
+      "inAppCallingLabel": "アプリ内通話(ベータ)",
+      "inAppCallingHelper": "この番号のWhatsApp通話を受信トレイに転送し、担当者がブラウザで応答できるようにします。",
       "recordingLabel": "Record calls",
       "recordingHelper": "受信トレイで応答または発信した通話を録音し、録音を会話に追加します。",
       "recordingInProgress": "録音をリクエストしました",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "WhatsApp着信…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "WhatsApp着信",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5725,18 +5725,18 @@
         "hideTranscript": "文字起こしを隠す"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "この連絡先に電話をかける許可が必要です。先に許可をリクエストしてください。",
+        "permissionCheckFailed": "この連絡先に対する通話許可を現在確認できません。しばらくしてからもう一度お試しください。",
         "businessCallingUnavailable": "この番号では、WhatsApp のビジネス発信通話が有効になっていません。国ごとの提供状況と Meta でのアカウント要件によって決まるため、ここでは有効にできません。",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "この連絡先への通話はすでに進行中です。",
+        "dailyLimitReached": "この連絡先との接続済み通話の上限に、現在達しています。",
+        "ineligibleNumber": "この番号は、ビジネス発信の通話の対象外です。",
+        "recipientUncallable": "この連絡先には、現在WhatsAppで電話をかけられません。",
+        "temporarilyDisabled": "通話品質の問題により、この番号の通話は一時的に無効になっています。",
+        "rateLimited": "通話の発信回数が多すぎます。しばらくしてからもう一度お試しください。",
+        "paymentIssue": "WhatsApp Businessアカウントに請求の問題があります。",
+        "callingNotEnabled": "このWhatsApp番号では通話が有効になっていません。",
+        "callFailed": "通話を発信できませんでした。もう一度お試しください。",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "マイクへのアクセスが拒否されました。ブラウザの設定でマイクへのアクセスを許可してから再試行してください。",
@@ -5864,8 +5864,8 @@
           "noOpenHours": "少なくとも1日に時間帯を追加してください。"
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "着信を受け付ける",
+      "inboundHelper": "お客様からの着信を許可します。オフにすると、受信トレイを鳴らさずに発信のみ続けられます。",
       "page": {
         "title": "通話",
         "subtitle": "このワークスペースの通話履歴",
@@ -6291,7 +6291,7 @@
       "oaId": "Zalo OA ID",
       "openId": "TikTokアカウントのopen id",
       "threadsUserId": "ThreadsユーザーID",
-      "channelId": "LINE Channel ID"
+      "channelId": "LINEチャネルID"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -6302,7 +6302,7 @@
       "threadsUsername": "Threadsユーザー名",
       "apiSourceId": "連絡先ソースID",
       "whatsappId": "WhatsApp ID(wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINEユーザーID"
     },
     "mappings": {
       "title": "受信データを保存",
@@ -6485,7 +6485,7 @@
       "setCustomField": "カスタムフィールドを設定",
       "clearCustomField": "カスタムフィールドをクリア",
       "startAnotherFlow": "別のフローを開始",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "外部ステップを開始",
       "notifyAdmins": "管理者に通知",
       "transferConversationToHuman": "会話を担当者に転送",
       "sendMetaCapiEvent": "Meta CAPI イベントを送信",
@@ -6550,38 +6550,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "ファイルからインポート",
+      "automaticScan": "自動顧客スキャン"
     },
-    "title": "Automatic Customer Scan",
+    "title": "自動顧客スキャン",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "受信トレイのスキャン開始日時"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "システムは、{from}から現在までにページへメッセージを送ったお客様をスキャンします。",
+      "beforeChoose": "スキャン後、この機能を再び使用できるようになるまで24時間待つ必要があります。"
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "この受信トレイでは、まだスキャンが実行されていません。開始日を選択して、最初の自動顧客スキャンを実行してください。",
+      "running": "システムが自動スキャンを実行中です。完了予定時刻は{eta}です。",
+      "nextScan": "次回のスキャン時刻: {at}",
+      "finished": "システムは、前回の顧客スキャンリクエストを{at}に完了しました。",
+      "total": "スキャンした顧客の合計: {count}",
+      "waitCooldown": "この機能を再び使用できるようになるまで、あと24時間待つ必要があります。",
+      "failed": "前回のスキャンは失敗しました。クールダウン終了後にもう一度お試しいただけます。",
+      "partial": "前回のスキャンは一部のみ完了しました — 一部の会話はインポートできませんでした。",
       "cancelled": "前回のスキャンは完了前にキャンセルされました。"
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "スキャン開始日時は過去である必要があります。",
+      "contactScanInboxNotFound": "受信トレイが見つかりません。",
+      "contactScanChannelUnsupported": "このチャネルは自動顧客スキャンに対応していません。",
+      "contactScanIntegrationDisconnected": "この受信トレイは接続されていません。",
+      "contactScanCooldown": "この受信トレイは最近スキャンされました。しばらく待ってから、もう一度スキャンしてください。",
+      "contactScanAlreadyRunning": "この受信トレイでは、すでにスキャンが実行中です。",
+      "contactScanForbidden": "自動顧客スキャンを実行する権限がありません。"
     },
     "histories": {
       "title": "Scan History",
@@ -6601,7 +6601,7 @@
         "failed": "Failed",
         "cancelled": "キャンセル済み"
       },
-      "empty": "No scans have been run yet."
+      "empty": "まだスキャンは実行されていません。"
     },
     "cancel": {
       "button": "スキャンをキャンセル",
@@ -6916,7 +6916,7 @@
     "title": "投票管理",
     "description": "投票や世論調査の仕組みを実施します。お客様の意見を集めるためにも使えます。",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "投票を削除すると、その候補と投票結果も削除されます。この操作は元に戻せません。",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6925,36 +6925,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "チャットを開いて投票を開始するリンクを共有します。",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "この投票を開ける接続済みのチャネルがまだありません。",
+      "loadError": "リンクを読み込めませんでした。"
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "画像は必須です。",
       "dateRangeInvalid": "終了日は開始日より後にしてください。",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "候補または選択肢",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "ユーザーが投票した後に送信するフロー",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "候補を削除すると、その候補への投票も削除されます。"
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "性別ごとの投票数",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "まだ投票がありません",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "分析を読み込めませんでした。",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7293,29 +7293,29 @@
     "liveReplyNote": "Instagramでは、ライブのコメントには非公開返信のみ、かつ配信中のみ送信できます。公開返信、非表示、いいねは利用できません。"
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Threadsコメント自動化",
+    "description": "連絡先向けに、Threadsの公開コメントへの返信を自動化します。",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Threadsのコメント自動化はまだありません。",
+    "publicOnlyNote": "Threadsは現在、公開返信のみに対応しています。",
+    "trackCommentsOn": "コメントを追跡する対象",
+    "publicReply": "コメントへの公開返信",
     "publicReplyDescription": "Send a public reply to matching Threads comments. 最大10件のテキストメッセージ(スピンタックス対応)、それぞれ別の返信として投稿されます。",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "AIエージェントで返信",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "一致させるキーワード",
     "excludeKeywords": "次を含むコメントを除外",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "入力してEnterキーを押してください...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "特定の投稿ID",
     "postIdPlaceholder": "数字の投稿IDを入力してEnterを押してください(リンク内のコードではありません)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "ターゲットと返信",
+      "filters": "フィルターとオプション",
       "replyTiming": "Reply Timing",
       "hideComments": "コメントを非表示"
     },
@@ -7336,32 +7336,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "X秒後",
+      "minutes": "X分後",
+      "hours": "X時間後",
+      "randomWithin3Minutes": "3分以内のランダム",
+      "randomWithin5Minutes": "5分以内のランダム",
+      "randomWithin10Minutes": "10分以内のランダム",
+      "randomWithin20Minutes": "20分以内のランダム",
+      "randomWithin30Minutes": "30分以内のランダム",
+      "randomWithin60Minutes": "60分以内のランダム"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "新規の連絡先にのみ返信",
+      "replyOncePerUserPerPost": "投稿ごとに、各ユーザーへ1回だけ返信",
+      "replyToUsersWhoCommentedOnOtherPosts": "他の投稿にコメントしたユーザーにも返信",
+      "ignoreCommentReplies": "コメントへの返信には返信しない"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "すべての投稿を対象にする場合、投稿IDは空にする必要があります。",
+      "postIdsRequired": "特定の投稿を対象にする場合は、投稿IDを1つ以上選択してください。",
+      "keywordsMustBeEmptyForAll": "すべてのコメントに一致させる場合、キーワードは空にする必要があります。",
+      "keywordsRequired": "選択した一致タイプに対して、キーワードを1つ以上入力してください。",
+      "delayMustBePositive": "遅延の値は0より大きくする必要があります。",
+      "delayMustBeZero": "選択したタイミングオプションでは、遅延の値を0にする必要があります。",
+      "atLeastOneFieldRequired": "少なくとも1つのフィールドが必要です。",
       "replyTextRequired": "返信メッセージを1件以上入力してください。",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "キーワードでコメントを非表示にするには、キーワードを1つ以上入力してください。",
       "hashtagsRequired": "ハッシュタグを1つ以上追加してください。"
     },
     "hideCommentsDescription": "非表示にできるのは投稿への最上位の返信のみです。",
@@ -7385,30 +7385,30 @@
     "loadPostsError": "投稿を読み込めませんでした。IDを手動で入力することもできます。"
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "TikTokコメント自動化",
+    "description": "TikTok動画のコメントへの返信、いいね、非表示を自動化します。",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "TikTokのコメント自動化はまだありません。",
+    "deliveryDelayNote": "TikTokはコメントイベントを5分以内に配信するため、返信は即時ではありません。設定した返信の遅延は、それに加算されます。",
+    "trackCommentsOn": "コメントを追跡する対象",
+    "publicReply": "コメントへの公開返信",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. 最大10件のテキストメッセージ(スピンタックス対応)、それぞれ別の返信として投稿されます。",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "AIエージェントで返信",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "一致させるキーワード",
     "excludeKeywords": "次を含むコメントを除外",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "入力してEnterキーを押してください...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "特定の動画ID",
+    "postIdPlaceholder": "動画IDを入力してEnterキーを押してください...",
+    "hideCommentsDescription": "非表示のコメントは、投稿者本人にのみ表示されたままになります。",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "ターゲットと返信",
+      "filters": "フィルターとオプション",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7429,30 +7429,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "X秒後",
+      "minutes": "X分後",
+      "hours": "X時間後",
+      "randomWithin3Minutes": "3分以内のランダム",
+      "randomWithin5Minutes": "5分以内のランダム",
+      "randomWithin10Minutes": "10分以内のランダム",
+      "randomWithin20Minutes": "20分以内のランダム",
+      "randomWithin30Minutes": "30分以内のランダム",
+      "randomWithin60Minutes": "60分以内のランダム"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "新規の連絡先にのみ返信",
+      "replyOncePerUserPerPost": "動画ごとに、各ユーザーへ1回だけ返信",
+      "replyToUsersWhoCommentedOnOtherPosts": "他の動画にコメントしたユーザーにも返信",
+      "ignoreCommentReplies": "コメントへの返信には返信しない",
+      "likeUserComment": "ユーザーのコメントにいいねする"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "すべてのコメントを非表示",
+      "hasPhoneNumber": "電話番号を含むコメントを非表示",
+      "hasLink": "リンクを含むコメントを非表示",
+      "hasKeywords": "キーワードを含むコメントを非表示",
+      "keywords": "非表示にするキーワード",
+      "showCommentsAfter": "非表示のコメントを再表示するまでの時間"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7470,22 +7470,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "すべての動画を対象にする場合、動画IDは空にする必要があります。",
+      "postIdsRequired": "特定の動画を対象にする場合は、動画IDを1つ以上選択してください。",
+      "keywordsMustBeEmptyForAll": "すべてのコメントに一致させる場合、キーワードは空にする必要があります。",
+      "keywordsRequired": "選択した一致タイプに対して、キーワードを1つ以上入力してください。",
+      "delayMustBePositive": "遅延の値は0より大きくする必要があります。",
+      "delayMustBeZero": "選択したタイミングオプションでは、遅延の値を0にする必要があります。",
+      "hideKeywordsRequired": "キーワードでコメントを非表示にするには、キーワードを1つ以上入力してください。",
+      "atLeastOneFieldRequired": "少なくとも1つのフィールドが必要です。",
       "replyTextRequired": "返信メッセージを1件以上入力してください。",
       "hashtagsRequired": "ハッシュタグを1つ以上追加してください。"
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "プライベート返信(コメントからメッセージへ)",
+    "privateReplyDescription": "コメントした人にダイレクトメッセージを送信します。TikTokが購買意欲が高いと判定したコメントにのみ許可されているため、一致するすべてのコメントで送信されるわけではありません。",
+    "privateReplyMessage": "プライベート返信メッセージ",
+    "privateReplyHighIntentTitle": "メッセージを送信できるコメントはTikTokが判断します",
+    "privateReplyHighIntentNotice": "接続したTikTokアカウントでコメントからメッセージへの機能を有効にし、ベトナム、インドネシア、タイに登録されたビジネスアカウントである必要があります。TikTokがダイレクトメッセージを送信するのは、購買意欲が高いと判定した第1階層のコメントに限られ、48時間以内に、コメントにつき1回のみで、コメントした人が過去24時間以内にすでにメッセージを送っている場合は送信されません。",
     "postHashtags": {
       "reconnectRequired": "このTikTokアカウントはまだ動画の説明文を読み取れないため、すべてのコメントがスキップされます。設定 → チャネル → TikTok でアカウントを再接続して許可してください。",
       "someAccountsReconnectRequired": "一部のTikTokアカウントはまだ動画の説明文を読み取れないため、それらのコメントはスキップされます。設定 → チャネル → TikTok で再接続してください。"
@@ -7631,8 +7631,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "予約ページを開く",
+      "checkAvailability": "空き状況ページを開く",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -8025,51 +8025,51 @@
       "supportEnabledUntil": "{time} まで有効",
       "supportOff": "オフ",
       "searchPlaceholder": "名前、オーナーのメール、IDで検索",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "すべてのワークスペースをプラットフォーム管理者が開くことができます。",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "削除時のプラン",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "削除されたワークスペースのパージ証跡です。",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "削除リクエスト日時",
+      "scheduledDeletionAt": "削除予定日時",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "オーナー用のワークスペースを作成",
+      "createDescription": "オーナーのメールアドレスでワークスペースを作成し、指定したメンバーのメールアドレスも追加します。新しいメールアドレスには、一時パスワードがメールで送信されます。",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "すべてのメンバーに、以下で選択した権限が付与されます。新しいメールアドレスには、一時パスワードがメールで送信されます。",
+      "createdSummary": "{ownerEmail}のワークスペースを作成しました — {memberCount}人のメンバーを追加し、{newAccountCount}件の新規アカウントに一時パスワードをメールで送信しました。"
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "プラットフォーム管理コンソールにアクセスできるユーザーを管理します。",
+      "addTitle": "プラットフォーム管理者を追加",
+      "addDescription": "ルートテナントのユーザーにプラットフォーム管理アクセスを付与します。",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "環境ブートストラップ管理者",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "プラットフォーム管理者が設定されていません。",
+      "added": "プラットフォーム管理者を追加しました。",
+      "removed": "プラットフォーム管理者を削除しました。",
+      "addError": "プラットフォーム管理者を追加できませんでした。",
+      "removeError": "プラットフォーム管理者を削除できませんでした。"
     },
     "auditLogs": {
       "title": "プラットフォーム監査ログ",
@@ -8083,6 +8083,82 @@
       "errors": {
         "passwordRequired": "SMTPパスワードを入力してください。"
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "エンタープライズライセンス、そのリソース上限、現在の使用状況です。",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "使用状況と上限",
+      "usageDescription": "上限はこのデプロイメント全体に適用されます。リソースは100%で停止し、使用量メトリクスは80%で警告、110%で停止します。",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "月間アクティブ連絡先",
+        "botMessages": "ボットメッセージ(累計)",
+        "monthlyBotMessages": "ボットメッセージ(月間)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "ライセンスの更新を確認",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "ライセンスの更新: {outcome}",
+      "pasteDescription": "オフライン環境の場合: 受け取った新しいライセンストークンを貼り付けてください。同じライセンスのものである必要があります。",
+      "pastePlaceholder": "ライセンストークンを貼り付け",
+      "pasteButton": "Apply token",
+      "pasteStored": "ライセンストークンを適用しました",
+      "pasteRejected": {
+        "invalid": "このトークンは無効か、期限切れです。",
+        "different_license": "このトークンは別のライセンスのものです。",
+        "not_newer": "このトークンは現在のものより新しくありません。",
+        "no_license_key": "LICENSE_KEYが設定されていません。",
+        "not_enterprise": "ライセンスはエンタープライズ版にのみ適用されます。"
+      },
+      "redeemed": "ライセンスコードを利用しました。",
+      "redeemFailed": "コードを利用できませんでした({reason})。",
+      "redeemedNotStored": "コードは適用されましたが、新しいライセンスキーは保存されませんでした。「ライセンス更新を確認」を使用してください。",
+      "refreshFailed": "ライセンスの更新に失敗しました（{reason}）。",
+      "refreshSuperseded": "より新しいライセンスキーがすでに使用されています。",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "現在、利用できるキャパシティパックはありません。",
+      "buyFailed": "チェックアウトを開始できませんでした({reason})。",
+      "superseded": "このライセンスは置き換えられました。エンタープライズ機能を維持するには、新しいライセンスキーを貼り付けてください。"
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -8264,26 +8340,26 @@
     "scopeMissingTitle": "権限が不足しています",
     "scopeMissingDescription": "要求された権限の一部が承認されませんでした。もう一度お試しいただき、すべて承認してください。",
     "tryAgain": "もう一度試す",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "このワークスペースはチャネル数の上限に達しているため、アカウントを接続できませんでした。このリンクを送った方にご連絡ください。",
+    "errorDuplicated": "このアカウントは、すでにワークスペースに接続されています。",
+    "errorUnavailable": "このリンクは使用できなくなりました。送信者に新しいリンクを依頼してください。",
+    "errorProviderRejected": "プロバイダーがこのアカウントを受け付けませんでした。別のアカウントを試すか、新しいリンクを依頼してください。",
+    "errorInternal": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "このウィンドウは閉じて構いません。この接続を開始したアプリケーションが、まもなく設定を完了します。",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "このウィンドウは閉じて構いません。",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "接続中に問題が発生しました。接続を開始したアプリケーションからもう一度お試しください。",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "このウィンドウは閉じて構いません。",
+    "expiredTitle": "このリンクの有効期限が切れました。",
+    "expiredDescription": "接続を開始したアプリケーションから、もう一度接続を始めてください。",
+    "invalidTitle": "このリンクは無効になりました。",
+    "invalidDescription": "この接続リンクは無効か、すでに使用されています。"
   },
   "templatesPublicPage": {
     "invalidTitle": "このリンクはご利用いただけません。",
@@ -9975,8 +10051,8 @@
       "confirmationFlowId": "確認フロー",
       "cancellationFlowId": "キャンセルフロー",
       "externalConnectionId": "外部カレンダー",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "イベントタイトルのテンプレート",
+      "externalEventDescriptionTemplate": "イベント説明のテンプレート",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "リマインダー",
       "reminderTimingValue": "値",
@@ -9984,7 +10060,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "予約の詳細や変数を追加",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10207,8 +10283,8 @@
       "connect": "連携"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "限定データ使用(米国プライバシー)",
+      "description": "該当する米国の州のユーザーについて、Metaによるイベントデータの利用を制限します。Metaはこのイベントからユーザーの所在地を自動検出します。ChatbotXから位置情報は送信されません。"
     },
     "actionSource": {
       "label": "アクションのソース",
@@ -10758,12 +10834,12 @@
         "title": "結果の内訳"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Google広告で報告された件数",
+        "description": "これらの日にGoogle広告自体が記録したコンバージョンを、ChatbotXが送信しGoogleが確認した件数と並べて表示します。",
+        "sent": "ChatbotXで確認済み",
+        "reported": "Googleで報告済み",
+        "note": "Googleのレポートが更新されるまで数時間かかることがあり、件数はアクション自体の設定に従うため、わずかな差異は正常です。",
+        "unavailable": "現在、Google広告のレポートは利用できません。"
       }
     }
   },
@@ -11133,10 +11209,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "お客様との会話中にAIが自動でアクションを実行するようにします。",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "AIがこれを実行するタイミングを説明してください...",
+    "whatShouldAIDo": "AIに何をさせますか?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11144,17 +11220,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "アクションを上へ移動",
+    "moveDown": "アクションを下へ移動",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "AIがアクションルールを評価するときだけに使われる非公開の指示です。",
+      "placeholder": "アクションルールの照合に使う任意の指示を追加...",
+      "open": "アクションプロンプトを設定",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11228,7 +11304,7 @@
       "success": "会話をAIアシスタントに戻しました"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "この会話への返信により、AIアシスタントから会話の対応が引き継がれます。",
       "title": "スタンバイ中です（受信のみ）",
       "description": "サードパーティのパートナーがこの会話を対応しています。重複返信を防ぐため、メッセージ欄はロックされています。",
       "takeOver": "引き継ぐ",
@@ -11512,7 +11588,7 @@
       "NavigationList": "ナビゲーションリスト",
       "Footer": "Footerボタン",
       "Form": "フォーム",
-      "If": "If / Else",
+      "If": "条件分岐",
       "Switch": "Switch"
     },
     "actions": {
@@ -12925,7 +13001,7 @@
       "paymentProviderInUse": "この Stripe アカウントを必要とする未完了の注文があります。先に完了するかキャンセルしてください。"
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "Connect クライアントID",
       "connectClientIdHint": "Stripe Dashboard → Settings → Connect → Onboarding options → OAuth から取得します(ca_ で始まります)。ストアはこれを使って自分の Stripe アカウントを接続します。",
       "redirectUri": "Redirect URI",
       "webhookReady": "ストアは Stripe を接続でき、決済は自動的に確認されます。",
@@ -13361,9 +13437,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "このアプリケーションが、ワークスペースへのアクセスをリクエストしています。",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "ログイン中のアカウント",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "認可を完了できませんでした。もう一度お試しください。",
@@ -13509,10 +13585,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "プロバイダーがこのアカウントを再接続しています。完了するまで、メッセージは保留されます。",
+    "accessRemoved": "プロバイダーがこのアカウントへのアクセスを削除しました。再接続して再開してください。",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "このチャネルは非アクティブです。"
   },
   "inbox": {
     "createAppointment": {
@@ -13627,9 +13703,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "アカウントと共に、所有しているワークスペースが削除されます。",
+    "resellerDescription": "リセラーアカウント、所有しているワークスペース、およびリセラー配下のすべてのサブアカウントが削除されます。",
+    "warningReseller": "リセラーのすべてのサブアカウントと、そのすべてのデータ(ワークスペース、連絡先、会話、チャネルなど)が完全に削除されます。サブアカウントのユーザーはアクセスできなくなります。",
     "workspacesTitle": "削除されるワークスペース",
     "moreWorkspaces": "ほか {count} 件",
     "noWorkspaces": "所有しているワークスペースはありません。",
@@ -13639,25 +13715,25 @@
     "signedInAs": "{email} としてサインイン中",
     "confirmationLabel": "確認",
     "confirmationHint": "確認するには <code>DELETE</code> と入力してください。",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "確認のため、DELETE と正確に入力してください。",
     "submit": "Delete account",
     "cancel": "キャンセル",
     "backToSignIn": "サインインに戻る",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "削除リクエストを受け付けました",
+    "receivedDescription": "アカウントと所有しているワークスペースは、削除が予定されています。"
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "プロフィールとアカウント設定を管理します。",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "名前とプロフィール画像を更新します。"
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "メールアドレスは変更できません",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "アカウントと、所有している{count, plural, =0 {0件のワークスペース} one {#件のワークスペース} other {#件のワークスペース}}を削除します。",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13665,52 +13741,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "LINE Developersコンソールで、Messaging APIチャネルを開き、「Basic settings」に進むと、両方の値が見つかります。",
+    "webhookNotEnabled": "LINEはまだメッセージを配信していません。LINE Official Account Managerで「Webhookの利用」をオンにし、「応答メッセージ」をオフにしてから、Webhookのテストを押してください。",
+    "webhookReplaced": "このLINEチャネルに以前設定されていたWebhook URL({url})は、ChatbotXのものに置き換えられました。",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "LINE Webhookは正常に動作しています。",
+    "webhookTestFailed": "LINEのWebhookテストに失敗しました: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "このワークスペースではLINEを利用できません。",
+      "credentialsRejected": "LINEのチャネルIDまたはチャネルシークレットが正しくありません。",
+      "webhookRejected": "LINEがWebhook URLを拒否しました。しばらくしてからもう一度お試しいただくか、サポートにお問い合わせください。",
+      "providerUnavailable": "LINEは一時的に利用できません。しばらくしてからもう一度お試しください。"
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "AhaChatと同期",
+    "title": "AhaChatと同期",
+    "description": "接続済みのページのうち、AhaChatにあるものの連絡先、タグ、カスタムフィールドをすばやく取得します。",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "先にMessenger、Instagram、Zalo、Telegramのページを接続してください。",
+    "noneInAhachat": "接続済みのページが、AhaChatには1つもありません。",
+    "cooldown": "同期は4時間に1回です。次回は{time}以降。",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "カスタムフィールドを同期",
+      "overwriteExisting": "既存のデータを上書き",
+      "hint": "上書きをオフにすると、不足しているデータのみが補完されます。タグは削除されず、空の値でデータが消去されることもありません。"
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "名前で一致",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "このページにはタグがありません。",
+      "noFields": "このページにはカスタムフィールドがありません。",
+      "typeMismatch": "タイプが異なります: 値はスキップされます。",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created}件作成 · {updated}件更新 · {skipped}件スキップ · {failed}件失敗",
       "skippedValues": "カスタムフィールドの値 {count} 件をスキップしました（型の不一致または無効な値）",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13719,9 +13795,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "AhaChatにありません",
+      "pageAmbiguous": "複数のAhaChatページに一致します",
+      "ahachatUnavailable": "AhaChatを利用できません。もう一度お試しください。"
     },
     "status": {
       "pending": "Waiting",
@@ -13733,31 +13809,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "受信トレイの接続が解除されました。",
+      "sourceUnavailable": "AhaChatから予期しないデータが返されました。",
+      "sourceDisconnected": "AhaChatのページが削除されました。",
+      "pageLimitReached": "ページごとの上限で停止しました。",
+      "maxAttempts": "失敗が繰り返されたため停止しました。",
+      "channelUnsupported": "このチャネルの連絡先は、今後同期できません。",
+      "pageNotFound": "ページがAhaChatから削除されました。"
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "このワークスペースでは、すでに同期が実行中です。",
+      "cooldown": "同期は4時間に1回のみ可能です。",
+      "noSources": "ページを1つ以上選択してください。",
+      "tooManySources": "1回の同期に含まれるページが多すぎます。",
+      "sourceNotEligible": "同期できないページがあります。",
+      "mappingInvalid": "無効なマッピングがあります。",
+      "forbidden": "AhaChatから連絡先を同期できるのは、ワークスペース管理者のみです。",
+      "generic": "問題が発生しました。もう一度お試しください。",
+      "sourceUnavailable": "AhaChatに接続できませんでした。しばらくしてからもう一度お試しください。",
+      "notConfigured": "このサーバーでは、AhaChat同期が設定されていません。"
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "AhaChat同期の履歴",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "まだ同期はありません。",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13768,16 +13844,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "履歴の同期: {status}",
+      "pending": "このインポートの後に履歴を同期します",
+      "linked": "履歴の同期を開始しました",
+      "cancelled": "キャンセル済み: ページの接続が解除されました",
+      "channelUnavailable": "未開始: ページはすでに接続されていません",
+      "superseded": "このページのより新しいインポートが履歴を同期します",
+      "workspaceUnavailable": "未開始: ワークスペースを利用できません",
+      "expired": "未開始: 待機時間が長すぎました",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "履歴の同期はまもなく開始されます"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13800,18 +13876,18 @@
     "retained": "他の人が所有するワークスペースに書いたメモは、名前を削除した状態で残ります。削除が行われたことの記録は保持されます。請求および領収書の記録は、法律で求められる期間保持される場合があります。"
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "AhaChatのデータを使用しますか?",
+    "dialogDescription": "{page}はすでにAhaChatにあります。そのデータを使うと、連絡先がすぐに反映され、履歴の同期も高速に実行されます。",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "連絡先、タグ、カスタムフィールドはAhaChatから取得され、履歴は自動で同期されます。",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "AhaChatのインポートを開始できませんでした。しばらくしてからもう一度お試しください。",
+      "historyNotStarted": "インポートまたは履歴の同期を開始できませんでした。しばらくしてからもう一度お試しください。"
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "AhaChatのデータを使用"
     }
   },
   "conversationPages": {

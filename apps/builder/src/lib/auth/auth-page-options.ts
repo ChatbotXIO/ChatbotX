@@ -6,7 +6,7 @@ import {
   warnIfGenericOAuthUnlicensed,
 } from "@chatbotx.io/auth/server"
 import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
-import { hasEnterpriseFeatures, tenantService } from "@chatbotx.io/business"
+import { hasLicenseFeature, tenantService } from "@chatbotx.io/business"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { env } from "@/env"
 import { resolveInvitationFromCookie } from "@/features/invitations/lib/invitation-cookie"
@@ -21,7 +21,7 @@ export type GenericOAuthButton = {
 /** The IdP button to render, or `null` when unconfigured or unlicensed. */
 export const resolveGenericOAuthButton =
   async (): Promise<GenericOAuthButton | null> => {
-    const isLicensed = await hasEnterpriseFeatures()
+    const isLicensed = await hasLicenseFeature("sso")
     warnIfGenericOAuthUnlicensed(isLicensed)
     if (!(resolveGenericOAuthConfig() && isLicensed)) {
       return null
