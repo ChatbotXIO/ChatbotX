@@ -20,6 +20,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { updateOrderMessageTemplatesAction } from "../../actions/update-order-message-templates.action"
 import { WhatsappInboxTemplate } from "./whatsapp-order-templates"
+import { ZaloInboxTemplate } from "./zalo-zns-order-templates"
 
 type InboxOption = { id: string; name: string }
 
@@ -48,10 +49,15 @@ export function OrderMessageTemplatesForm({
   workspaceId,
   templates,
   whatsappInboxes,
+  zaloInboxes,
+  znsEnabled,
 }: {
   workspaceId: string
   templates: OrderMessageTemplates
   whatsappInboxes: InboxOption[]
+  zaloInboxes: InboxOption[]
+  /** The platform's ZNS switch (`/admin/platform-features`). */
+  znsEnabled: boolean
 }) {
   const t = useTranslations("ecommerceSettings.orderMessages")
   const router = useRouter()
@@ -101,6 +107,30 @@ export function OrderMessageTemplatesForm({
           ))}
         </CardContent>
       </Card>
+      {znsEnabled ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("zaloTitle")}</CardTitle>
+            <CardDescription>{t("zaloDescription")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {zaloInboxes.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                {t("noZaloInboxes")}
+              </p>
+            ) : null}
+            {zaloInboxes.map((inbox) => (
+              <ZaloInboxTemplate
+                inbox={inbox}
+                key={inbox.id}
+                onChange={setEntry("zaloZns", inbox.id)}
+                value={value.zaloZns?.[inbox.id]}
+                workspaceId={workspaceId}
+              />
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
       <div className="sticky bottom-0 flex justify-end bg-background/80 py-3 backdrop-blur">
         <Button
           disabled={save.isPending}

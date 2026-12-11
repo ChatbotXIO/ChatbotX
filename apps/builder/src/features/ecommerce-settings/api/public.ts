@@ -6,7 +6,7 @@ import {
 import { orderMessageTemplatesSchema } from "@chatbotx.io/database/partials"
 import {
   possibleErrorsOnFindingResource,
-  possibleErrorsOnMutatingResource,
+  possibleErrorsOnSettingOrderMessageTemplates,
   possibleErrorsOnUpdatingEcommerceSettings,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
@@ -74,12 +74,12 @@ export const ecommerceSettingsPublicRouter = {
       path: "/v1/ecommerce/order-message-templates",
       summary: "Set order confirmation templates",
       description:
-        "Replaces every order confirmation template. `whatsapp.<inboxId>.templateId` is an approved template of that WhatsApp number (`whatsappTemplates.list`) and `params` maps each of its variable keys (`whatsappTemplates.get`) to an order `field` (`orderNumber`, `customerName`, `customerPhone`, `total`, `itemCount`, `itemsSummary`, `paymentMethod`, `paymentStatus`, `shippingAddress`, `orderDate`) or a fixed `text`. A template of another number, an unknown or missing variable is a 422 naming the entry. Send `{}` to go back to the confirmation text.",
+        "Replaces every order confirmation template. `whatsapp.<inboxId>.templateId` is an approved template of that WhatsApp number (`whatsappTemplates.list`) and `params` maps each of its variable keys (`whatsappTemplates.get`) to an order `field` (`orderNumber`, `customerName`, `customerPhone`, `total`, `itemCount`, `itemsSummary`, `paymentMethod`, `paymentStatus`, `shippingAddress`, `orderDate`) or a fixed `text`. `zaloZns.<inboxId>` is an approved ZNS template of that Official Account (`zaloChannels.listZnsTemplates`) and `params` maps its parameter names (`zaloChannels.getZnsTemplate`); ZNS is sent to the order's Vietnamese phone number and charged by Zalo, and needs the platform's ZNS switch (403 `featureDisabled` otherwise). A template of another number or account, an unknown or missing variable is a 422 naming the entry. Send `{}` to go back to the confirmation text.",
       tags: ["Ecommerce Settings"],
     })
     .input(orderMessageTemplatesSchema)
     .output(orderMessageTemplatesSchema)
-    .errors(possibleErrorsOnMutatingResource)
+    .errors(possibleErrorsOnSettingOrderMessageTemplates)
     .handler(({ context, input }) =>
       updateOrderMessageTemplates(context.workspace.id, input),
     ),

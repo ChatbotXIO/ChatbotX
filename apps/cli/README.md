@@ -1877,6 +1877,8 @@ chatbotx webchats delete <id>
 ```bash
 chatbotx zalo-channels list|get <id>
 chatbotx zalo-channels tag-sync update <id> --enabled <enabled>
+chatbotx zalo-channels zns-templates list <id>              # Approved ZNS templates of the OA (platform switch zaloZnsOrders)
+chatbotx zalo-channels zns-template get <id> <templateId>   # One ZNS template with its variables
 ```
 
 ---

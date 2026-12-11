@@ -12603,7 +12603,10 @@
         "paymentStatus": "付款狀態",
         "shippingAddress": "收件地址",
         "orderDate": "訂購日期"
-      }
+      },
+      "zaloTitle": "透過 Zalo ZNS 確認訂單",
+      "zaloDescription": "在 Zalo 官方帳號上使用已核准的 ZNS 範本確認收件匣中建立的訂單，傳送到訂單的電話號碼。Zalo 依每則訊息收費。Zalo 拒絕傳送時，客戶會收到確認文字。",
+      "noZaloInboxes": "尚未連結 Zalo 官方帳號。"
     }
   },
   "openHours": {

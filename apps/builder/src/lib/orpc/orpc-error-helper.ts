@@ -327,6 +327,24 @@ export const possibleErrorsOnMutatingResource = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** A feature awaiting a provider's approval is switched off for the platform. */
+const featureDisabled = {
+  message: "This feature is not enabled on this platform",
+  status: 403,
+}
+
+/** Zalo ZNS templates: the platform's ZNS switch must be on. */
+export const possibleErrorsOnListingZnsTemplates = {
+  ...possibleErrorsOnListingResource,
+  featureDisabled,
+} satisfies ErrorMap
+
+/** Order confirmation templates: a Zalo entry needs the platform's ZNS switch. */
+export const possibleErrorsOnSettingOrderMessageTemplates = {
+  ...possibleErrorsOnMutatingResource,
+  featureDisabled,
+} satisfies ErrorMap
+
 /** `conversations.syncMessages`: a second sync of the same inbox is refused while one runs. */
 export const possibleErrorsOnSyncingMessages = {
   ...possibleErrorsOnMutatingResource,

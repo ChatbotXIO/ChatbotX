@@ -12619,7 +12619,10 @@
         "paymentStatus": "Ödəniş statusu",
         "shippingAddress": "Çatdırılma ünvanı",
         "orderDate": "Sifariş tarixi"
-      }
+      },
+      "zaloTitle": "Zalo ZNS ilə sifariş təsdiqi",
+      "zaloDescription": "Inbox-da yaradılmış sifarişləri Zalo rəsmi hesabında təsdiqlənmiş ZNS şablonu ilə sifarişin telefon nömrəsinə göndərərək təsdiqləyin. Zalo hər mesaj üçün ödəniş alır. Zalo rədd etdikdə müştəri təsdiq mətnini alır.",
+      "noZaloInboxes": "Heç bir Zalo rəsmi hesabı qoşulmayıb."
     }
   },
   "openHours": {

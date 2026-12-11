@@ -12603,7 +12603,10 @@
         "paymentStatus": "Status pembayaran",
         "shippingAddress": "Alamat pengiriman",
         "orderDate": "Tanggal pesanan"
-      }
+      },
+      "zaloTitle": "Konfirmasi pesanan via Zalo ZNS",
+      "zaloDescription": "Konfirmasi pesanan yang dibuat di Inbox pada Akun Resmi Zalo dengan template ZNS yang disetujui, dikirim ke nomor telepon pesanan. Zalo mengenakan biaya untuk setiap pesan. Jika Zalo menolaknya, pelanggan menerima teks konfirmasi.",
+      "noZaloInboxes": "Belum ada Akun Resmi Zalo yang terhubung."
     }
   },
   "openHours": {

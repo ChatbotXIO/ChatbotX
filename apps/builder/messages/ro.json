@@ -12603,7 +12603,10 @@
         "paymentStatus": "Stare plată",
         "shippingAddress": "Adresă de livrare",
         "orderDate": "Data comenzii"
-      }
+      },
+      "zaloTitle": "Confirmare comandă prin Zalo ZNS",
+      "zaloDescription": "Confirmă comenzile create în Inbox pe un cont oficial Zalo cu un șablon ZNS aprobat, trimis la numărul de telefon al comenzii. Zalo taxează fiecare mesaj. Când Zalo refuză unul, clientul primește textul de confirmare.",
+      "noZaloInboxes": "Niciun cont oficial Zalo conectat."
     }
   },
   "openHours": {

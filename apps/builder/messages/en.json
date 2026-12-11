@@ -12619,7 +12619,10 @@
         "paymentStatus": "Payment status",
         "shippingAddress": "Delivery address",
         "orderDate": "Order date"
-      }
+      },
+      "zaloTitle": "Zalo ZNS order confirmation",
+      "zaloDescription": "Confirm orders created in the Inbox on a Zalo Official Account with an approved ZNS template, sent to the order's phone number. Zalo charges every message. When Zalo refuses one, the customer gets the confirmation text.",
+      "noZaloInboxes": "No Zalo Official Account is connected."
     }
   },
   "openHours": {

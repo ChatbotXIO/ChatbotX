@@ -116,6 +116,7 @@ import {
   sendWhatsappOrderTemplate,
 } from "./message-templates"
 import { type OrderSignals, sendOrderSignals } from "./purchase-signal"
+import { buildZnsOrderAttributes } from "./zns-order-message"
 
 /** Who placed or moved an order, for its timeline. */
 export type OrderActor = {
@@ -1895,7 +1896,8 @@ class OrderService extends BaseService {
 
   /**
    * A member's order confirmed with the template chosen for its channel inbox
-   * (`orders.updateMessageTemplates`): an approved WhatsApp template. `false`
+   * (`ecommerceSettings.updateOrderMessageTemplates`): an approved WhatsApp
+   * template, or a Zalo ZNS template sent to the order's phone. `false`
    * when there is none or it could not be sent: the text goes instead.
    */
   private async sendTemplatedConfirmation(
@@ -1903,15 +1905,26 @@ class OrderService extends BaseService {
     detail: CustomerOrderSummary,
     context: OrderMessageContext,
   ): Promise<boolean> {
-    if (order.channel !== "whatsapp") {
+    if (order.channel !== "whatsapp" && order.channel !== "zalo") {
       return false
     }
     const templates = await getOrderMessageTemplates(order.workspaceId)
-    return await sendWhatsappOrderTemplate({
+    const values = buildOrderMessageValues(detail, context)
+    if (order.channel === "whatsapp") {
+      return await sendWhatsappOrderTemplate({ order, templates, values })
+    }
+    // Zalo OA: the message carries the ZNS template; the channel sends it to
+    // the order's phone, or the text when Zalo refuses it.
+    const zns = await buildZnsOrderAttributes({ order, templates, values })
+    if (!zns) {
+      return false
+    }
+    await this.messageCustomer(
       order,
-      templates,
-      values: buildOrderMessageValues(detail, context),
-    })
+      buildOrderConfirmationText(detail, context),
+      zns,
+    )
+    return true
   }
 
   /**

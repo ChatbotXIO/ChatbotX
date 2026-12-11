@@ -12603,7 +12603,10 @@
         "paymentStatus": "Betaalstatus",
         "shippingAddress": "Afleveradres",
         "orderDate": "Besteldatum"
-      }
+      },
+      "zaloTitle": "Bestelbevestiging via Zalo ZNS",
+      "zaloDescription": "Bevestig bestellingen uit de Inbox op een officieel Zalo-account met een goedgekeurde ZNS-sjabloon, verzonden naar het telefoonnummer van de bestelling. Zalo rekent per bericht. Als Zalo er een weigert, krijgt de klant de bevestigingstekst.",
+      "noZaloInboxes": "Er is geen officieel Zalo-account gekoppeld."
     }
   },
   "openHours": {

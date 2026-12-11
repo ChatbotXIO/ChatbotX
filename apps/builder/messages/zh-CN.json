@@ -12603,7 +12603,10 @@
         "paymentStatus": "付款状态",
         "shippingAddress": "收货地址",
         "orderDate": "下单日期"
-      }
+      },
+      "zaloTitle": "通过 Zalo ZNS 确认订单",
+      "zaloDescription": "在 Zalo 官方账号上使用已批准的 ZNS 模板确认收件箱中创建的订单，发送到订单的电话号码。Zalo 按每条消息收费。Zalo 拒绝发送时，客户会收到确认文本。",
+      "noZaloInboxes": "尚未连接 Zalo 官方账号。"
     }
   },
   "openHours": {

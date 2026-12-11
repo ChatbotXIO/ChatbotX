@@ -12603,7 +12603,10 @@
         "paymentStatus": "Zahlungsstatus",
         "shippingAddress": "Lieferadresse",
         "orderDate": "Bestelldatum"
-      }
+      },
+      "zaloTitle": "Bestellbestätigung per Zalo ZNS",
+      "zaloDescription": "Bestätige Bestellungen aus der Inbox auf einem offiziellen Zalo-Konto mit einer freigegebenen ZNS-Vorlage, gesendet an die Telefonnummer der Bestellung. Zalo berechnet jede Nachricht. Lehnt Zalo eine ab, erhält der Kunde den Bestätigungstext.",
+      "noZaloInboxes": "Kein offizielles Zalo-Konto verbunden."
     }
   },
   "openHours": {

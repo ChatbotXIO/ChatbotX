@@ -129,6 +129,8 @@
     "ecommerce-open-hours/save-open-hours.action:updateOpenHoursAction": "covered:ecommerce-open-hours",
     "ecommerce-settings/update-ecommerce-settings.action:updateEcommerceSettingsAction": "covered:ecommerce-settings",
     "ecommerce-settings/update-order-message-templates.action:updateOrderMessageTemplatesAction": "covered:ecommerce-settings",
+    "ecommerce-settings/zns-templates.action:getZnsTemplateAction": "covered:ecommerce-settings",
+    "ecommerce-settings/zns-templates.action:listZnsTemplatesAction": "covered:ecommerce-settings",
     "email-topics/create-email-topic-action:createEmailTopicAction": "covered:email-topics",
     "email-topics/delete-email-topic-action:deleteEmailTopicAction": "covered:email-topics",
     "email-topics/update-email-topic-action:updateEmailTopicAction": "covered:email-topics",

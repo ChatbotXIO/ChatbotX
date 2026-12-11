@@ -12603,7 +12603,10 @@
         "paymentStatus": "Maksun tila",
         "shippingAddress": "Toimitusosoite",
         "orderDate": "Tilauspäivä"
-      }
+      },
+      "zaloTitle": "Tilausvahvistus Zalo ZNS:llä",
+      "zaloDescription": "Vahvista Inboxissa luodut tilaukset Zalon virallisella tilillä hyväksytyllä ZNS-mallilla, joka lähetetään tilauksen puhelinnumeroon. Zalo veloittaa jokaisesta viestistä. Kun Zalo hylkää viestin, asiakas saa vahvistustekstin.",
+      "noZaloInboxes": "Zalon virallista tiliä ei ole yhdistetty."
     }
   },
   "openHours": {

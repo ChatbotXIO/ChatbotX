@@ -19,6 +19,7 @@ import { inboxService } from "../inbox/service"
 import { logger } from "../logger"
 import { resolveTemplateParams } from "../template-params/service"
 import { whatsappMessageTemplateService } from "../whatsapp-message-template/service"
+import { assertZnsEntry } from "./zns-order-message"
 
 /** A stand-in for every variable while checking a mapping against its template. */
 const SAMPLE_VALUE = "1"
@@ -85,8 +86,11 @@ export const getOrderMessageTemplates = (
 /**
  * Replaces the confirmation templates. Each WhatsApp entry must name an
  * approved template of that inbox's number, and its variables the template's
- * own keys (`whatsappTemplates.get` lists them). Anything else is a 422
- * naming the entry.
+ * own keys (`whatsappTemplates.get` lists them); each Zalo entry an approved
+ * ZNS template of that Official Account with its parameter names
+ * (`zaloChannels.getZnsTemplate`), while the platform's ZNS switch is on.
+ * Anything else is a 422 naming the entry (403 `featureDisabled` for ZNS
+ * when the switch is off).
  */
 export const updateOrderMessageTemplates = async (
   workspaceId: string,
@@ -104,8 +108,8 @@ export const updateOrderMessageTemplates = async (
   for (const [inboxId, entry] of Object.entries(templates.whatsapp ?? {})) {
     await assertWhatsappEntry(workspaceId, inboxId, entry)
   }
-  if (Object.keys(templates.zaloZns ?? {}).length > 0) {
-    throw validationException("zaloZns", "Zalo ZNS is not available.")
+  for (const [inboxId, entry] of Object.entries(templates.zaloZns ?? {})) {
+    await assertZnsEntry(workspaceId, inboxId, entry)
   }
   await ecommerceSettingsService.setOrderMessageTemplates(
     workspaceId,

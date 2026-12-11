@@ -10,3 +10,8 @@ export {
   type OrderSignals,
 } from "./purchase-signal"
 export * from "./service"
+export {
+  getZnsTemplateForInbox,
+  listZnsTemplatesForInbox,
+  toZnsPhone,
+} from "./zns-order-message"

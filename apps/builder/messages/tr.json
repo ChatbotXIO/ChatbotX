@@ -12603,7 +12603,10 @@
         "paymentStatus": "Ödeme durumu",
         "shippingAddress": "Teslimat adresi",
         "orderDate": "Sipariş tarihi"
-      }
+      },
+      "zaloTitle": "Zalo ZNS ile sipariş onayı",
+      "zaloDescription": "Gelen Kutusu'nda oluşturulan siparişleri resmi bir Zalo hesabında onaylı bir ZNS şablonuyla, siparişin telefon numarasına göndererek onaylayın. Zalo her mesaj için ücret alır. Zalo birini reddettiğinde müşteri onay metnini alır.",
+      "noZaloInboxes": "Bağlı resmi Zalo hesabı yok."
     }
   },
   "openHours": {

@@ -328,6 +328,16 @@ describe("pathAndMethodToCommandName — conversions", () => {
       "google-ads:order-settings:update",
     ],
     [
+      "/v1/zalo-channels/{id}/zns-templates",
+      "GET",
+      "zalo-channels:zns-templates:list",
+    ],
+    [
+      "/v1/zalo-channels/{id}/zns-templates/{templateId}",
+      "GET",
+      "zalo-channels:zns-template:get",
+    ],
+    [
       "/v1/ecommerce/order-message-templates",
       "GET",
       "ecommerce:order-message-templates:get",

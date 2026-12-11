@@ -169,6 +169,19 @@ conversation).
   24-hour window. The mapping is checked on save (`resolveTemplateParams` with
   sample values: unknown or missing keys are a 422) and again at send; a
   template that no longer matches, or any send error, falls back to the text.
+  **Zalo ZNS:** only while the platform switch `zaloZnsOrders` is on
+  (`/admin/platform-features`, off by default; otherwise `featureDisabled`,
+  403). The confirmation message carries `contentAttributes.znsTemplate`
+  (`buildZnsOrderAttributes`): the Zalo channel sends the approved ZNS template
+  to the order's phone (a Vietnamese mobile, written `84…`; `trackingId` = the
+  order id) and, when Zalo refuses it, sends the text as a normal OA message.
+  Number and currency variables get a plain number; text is cut to the
+  variable's length. The mapping is checked on save (`assertZnsEntry`: template
+  status `ENABLE`, unknown or missing variables are a 422). Zalo's own
+  requirements: a verified OA, the ZNS permission on the app, an approved
+  template, and money in the ZBS wallet (Zalo charges every message). Templates
+  are read with `zaloChannels.listZnsTemplates` / `getZnsTemplate`. One ZNS per
+  order: the move to `accepted` happens once.
   The column is the installer's own in Templates (`drop`).
 - **Conversion to Google Ads.** At the same moment `sendOrderSignals` reports
   the order to the Google Ads conversion action the workspace chose
@@ -645,6 +658,7 @@ that method is the one place a plan check goes.
 | `productVendors.list` / `create` / `update` / `delete` | `/v1/product-vendors[/{id}]` (`list` takes `name`, `page`, `perPage`, all vendors when omitted; `update` is `PATCH`) |
 | `ecommerceSettings.get` / `update` | `GET` / `PATCH /v1/ecommerce/settings` |
 | `ecommerceSettings.getOrderMessageTemplates` / `updateOrderMessageTemplates` | `GET` / `PUT /v1/ecommerce/order-message-templates` |
+| `zaloChannels.listZnsTemplates` / `getZnsTemplate` | `GET /v1/zalo-channels/{id}/zns-templates[/{templateId}]` |
 | `webshop.getLink` | `GET /v1/webshop/link` (`contact`, `page=cart\|categories`, `productId`, `vendorId`, `categoryId`): `url` signed for the contact (a preview without one) and `buttonUrl` with `{{shop_token}}` for bot buttons |
 | `ecommerceAnalytics.get` | `GET /v1/ecommerce/analytics` (`from`, `to`, days of the workspace timezone; today by default) |
 | `discountCodes.list` / `get` / `create` / `update` / `delete` | `/v1/discount-codes[/{id}]` (`update` is `PATCH`) |

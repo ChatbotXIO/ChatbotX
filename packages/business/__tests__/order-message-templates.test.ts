@@ -32,6 +32,9 @@ vi.mock("../src/whatsapp-message-template/service", () => ({
 vi.mock("../src/ecommerce-settings/service", () => ({
   ecommerceSettingsService: { setOrderMessageTemplates: mocks.setTemplates },
 }))
+vi.mock("../src/order/zns-order-message", () => ({
+  assertZnsEntry: vi.fn(),
+}))
 
 import { buildOrderMessageValues } from "../src/order/customer-messages"
 import {

@@ -12603,7 +12603,10 @@
         "paymentStatus": "支払状況",
         "shippingAddress": "配送先住所",
         "orderDate": "注文日"
-      }
+      },
+      "zaloTitle": "Zalo ZNS での注文確認",
+      "zaloDescription": "受信トレイで作成した注文を、Zalo 公式アカウントの承認済み ZNS テンプレートで、注文の電話番号宛てに確認します。Zalo はメッセージごとに課金します。Zalo が拒否した場合、顧客には確認テキストが送られます。",
+      "noZaloInboxes": "接続された Zalo 公式アカウントがありません。"
     }
   },
   "openHours": {

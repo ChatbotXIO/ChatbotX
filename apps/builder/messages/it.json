@@ -12603,7 +12603,10 @@
         "paymentStatus": "Stato del pagamento",
         "shippingAddress": "Indirizzo di consegna",
         "orderDate": "Data dell'ordine"
-      }
+      },
+      "zaloTitle": "Conferma ordine via Zalo ZNS",
+      "zaloDescription": "Conferma gli ordini creati nell'Inbox su un account ufficiale Zalo con un modello ZNS approvato, inviato al numero di telefono dell'ordine. Zalo addebita ogni messaggio. Se Zalo ne rifiuta uno, il cliente riceve il testo di conferma.",
+      "noZaloInboxes": "Nessun account ufficiale Zalo collegato."
     }
   },
   "openHours": {

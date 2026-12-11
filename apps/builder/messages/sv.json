@@ -12603,7 +12603,10 @@
         "paymentStatus": "Betalningsstatus",
         "shippingAddress": "Leveransadress",
         "orderDate": "Orderdatum"
-      }
+      },
+      "zaloTitle": "Orderbekräftelse via Zalo ZNS",
+      "zaloDescription": "Bekräfta ordrar skapade i Inbox på ett officiellt Zalo-konto med en godkänd ZNS-mall, skickad till orderns telefonnummer. Zalo tar betalt för varje meddelande. När Zalo avvisar ett får kunden bekräftelsetexten.",
+      "noZaloInboxes": "Inget officiellt Zalo-konto är anslutet."
     }
   },
   "openHours": {

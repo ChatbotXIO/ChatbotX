@@ -12619,7 +12619,10 @@
         "paymentStatus": "Trạng thái thanh toán",
         "shippingAddress": "Địa chỉ giao",
         "orderDate": "Ngày đặt"
-      }
+      },
+      "zaloTitle": "Xác nhận đơn qua Zalo ZNS",
+      "zaloDescription": "Xác nhận đơn tạo trong Inbox trên Zalo OA bằng mẫu ZNS đã duyệt, gửi tới số điện thoại của đơn. Zalo tính phí từng tin. Khi Zalo từ chối, khách sẽ nhận tin chữ xác nhận.",
+      "noZaloInboxes": "Chưa kết nối Zalo OA nào."
     }
   },
   "openHours": {

@@ -30,6 +30,7 @@ import {
   convertFlowStepMultipleImages,
 } from "./send-image"
 import { convertFlowStepText } from "./send-text"
+import { readZnsTemplate, trySendZns } from "./send-zns"
 
 export const handledFlowStepTypes = [
   stepTypes.enum.sendText,
@@ -45,6 +46,17 @@ export const sendMessage: MessageHandlers<ZaloAuthValue>["sendMessage"] =
       ctx,
       data: { contact, message, quickReplies },
     } = props
+    const zns = readZnsTemplate(message)
+    if (zns) {
+      const sent = await trySendZns(ctx.auth, zns)
+      if (sent) {
+        logger.info(`ZNS sent for Zalo OA UID: ${contact.sourceId}`)
+        return {
+          messageIds: sent.msgId ? [sent.msgId] : [],
+          sentCount: 1,
+        }
+      }
+    }
     const messageIds: string[] = []
     let sentCount = 0
     try {
