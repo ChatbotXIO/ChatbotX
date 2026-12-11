@@ -2355,9 +2355,6 @@ importers:
       '@chatbotx.io/utils':
         specifier: workspace:*
         version: link:../../packages/utils
-      cross-fetch:
-        specifier: 'catalog:'
-        version: 4.1.0
       image-size:
         specifier: 'catalog:'
         version: 2.0.3
