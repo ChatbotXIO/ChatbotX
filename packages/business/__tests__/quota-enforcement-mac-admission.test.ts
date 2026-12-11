@@ -662,4 +662,41 @@ describe("createNewContactWithMac on an enterprise deployment", () => {
     expect(create).not.toHaveBeenCalled()
     expect(userQuotaService.admit).not.toHaveBeenCalled()
   })
+
+  test("a deployment admission Redis failure fails closed: nothing is created or admitted below it", async () => {
+    const redisError = new Error("redis unavailable")
+    deploymentQuotaService.admit.mockRejectedValue(redisError)
+    const create = makeCreate()
+
+    await expect(
+      quotaEnforcementService.createNewContactWithMac({
+        ownerId: ROOT_USER,
+        workspaceId: "ws-1",
+        create,
+      }),
+    ).rejects.toBe(redisError)
+
+    expect(create).not.toHaveBeenCalled()
+    expect(dbTransaction).not.toHaveBeenCalled()
+    expect(userQuotaService.admit).not.toHaveBeenCalled()
+    expect(deploymentQuotaService.revokeAdmission).not.toHaveBeenCalled()
+  })
+
+  test("a Redis failure below the deployment level releases the deployment admission", async () => {
+    const redisError = new Error("redis unavailable")
+    userQuotaService.admit.mockRejectedValue(redisError)
+    const create = makeCreate()
+
+    await expect(
+      quotaEnforcementService.createNewContactWithMac({
+        ownerId: ROOT_USER,
+        workspaceId: "ws-1",
+        create,
+      }),
+    ).rejects.toBe(redisError)
+
+    expect(deploymentQuotaService.revokeAdmission).toHaveBeenCalledWith("mac")
+    expect(deploymentQuotaService.commitAdmission).not.toHaveBeenCalled()
+    expect(create).not.toHaveBeenCalled()
+  })
 })
