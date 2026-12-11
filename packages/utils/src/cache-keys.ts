@@ -7,3 +7,9 @@ export const cacheKeyFor = (label: string, id: string): string =>
   `${label}:${id}`
 
 export const USER_QUOTA_LABEL = "user-quota"
+
+/** Live-counter / row-cache namespace of the enterprise `DeploymentQuota` row. */
+export const DEPLOYMENT_QUOTA_LABEL = "deployment-quota"
+
+/** Id of the single enterprise `DeploymentQuota` row. */
+export const DEPLOYMENT_QUOTA_ID = "deployment"

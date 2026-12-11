@@ -42,6 +42,30 @@ const usedColumnKey = (metric: QuotaMetric): `${QuotaMetric}Used` =>
  * back to the DB"), so a bad counter can never silently coerce to `NaN` and
  * disable a hard limit (`NaN >= limit` is always false).
  */
+/**
+ * Raises one live counter to `ARGV[4]` only when it is behind. A non-empty
+ * `ARGV[1]` names a period marker field that must equal `ARGV[2]` first, so a
+ * counter that already rolled to another period is never touched. Atomic, so
+ * an `HINCRBY` cannot be lost between a separate HGET and HSET.
+ */
+const RAISE_LIVE_COUNTER_LUA = `
+if ARGV[1] ~= "" then
+  local storedPeriod = redis.call("HGET", KEYS[1], ARGV[1])
+  if storedPeriod ~= ARGV[2] then
+    return 0
+  end
+end
+
+local currentValue = tonumber(redis.call("HGET", KEYS[1], ARGV[3]))
+local nextValue = tonumber(ARGV[4])
+if not currentValue or nextValue > currentValue then
+  redis.call("HSET", KEYS[1], ARGV[3], ARGV[4])
+  return 1
+end
+
+return 0
+`
+
 export function parseLiveCount(value: string | null): number | null {
   if (value === null) {
     return null
@@ -288,6 +312,32 @@ export class LiveCounterStore<TRow> {
    * best-effort write was swallowed — so a caller that later has to undo it
    * knows whether there is anything to undo.
    */
+  /**
+   * Raises one live field to `value` only when it is behind (see
+   * `RAISE_LIVE_COUNTER_LUA`). With `periodField`/`periodIso` the raise applies
+   * only while the counter still belongs to the period read by the caller.
+   */
+  async raise(
+    id: string,
+    input: {
+      field: string
+      value: number
+      periodField?: string
+      periodIso?: string
+    },
+  ): Promise<void> {
+    const client = await cacheConnections.useExisting()
+    await client.eval(
+      RAISE_LIVE_COUNTER_LUA,
+      1,
+      this.liveKey(id),
+      input.periodField ?? "",
+      input.periodIso ?? "",
+      input.field,
+      String(input.value),
+    )
+  }
+
   async incrementBy(
     id: string,
     metric: QuotaMetric,

@@ -1,7 +1,7 @@
+import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
-import { userQuotaService } from "../../user-quota/service"
-import { ensureDeploymentPoolUser, getInstallationId } from "./deployment-pool"
+import { getInstallationId } from "./deployment-pool"
 import {
   getLicenseStatus,
   LICENSE_GRACE_PERIOD_DAYS,
@@ -48,8 +48,9 @@ const logLicenseLapsedWarning = ({
 }
 
 /**
- * Enterprise-only bootstrap: the non-login system user that owns the
- * deployment pool, and the stable installation id sent with refreshes. Neither
+ * Enterprise-only bootstrap: the singleton `DeploymentQuota` row that holds
+ * the deployment pool's usage, and the stable installation id sent with
+ * refreshes. Neither
  * may keep a licensed deployment from starting, so failures are logged only.
  */
 const ensureEnterpriseDeployment = async (): Promise<void> => {
@@ -57,9 +58,7 @@ const ensureEnterpriseDeployment = async (): Promise<void> => {
     return
   }
   try {
-    await userQuotaService.ensureDeploymentPoolRow(
-      await ensureDeploymentPoolUser(),
-    )
+    await deploymentQuotaRepository.getOrCreate()
     await getInstallationId()
   } catch (err) {
     logger.error(

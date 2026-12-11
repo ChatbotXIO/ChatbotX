@@ -9,6 +9,19 @@ import { afterEach, beforeAll, describe, expect, test, vi } from "vitest"
 import { LICENSE_ISSUER } from "../src/enterprise/license/public-keys"
 import { mockLicenseRepository } from "./helpers/license"
 
+/** One reported month, as `getDeploymentUsage` lists them. */
+const REPORTED_PERIOD = {
+  periodStart: "2026-11-01T00:00:00.000Z",
+  periodEnd: "2026-12-01T00:00:00.000Z",
+  observedAt: "2026-11-30T23:00:00.000Z",
+  workspacesPeak: 2,
+  channelsPeak: 3,
+  teamMembersPeak: 4,
+  macUsed: 50,
+  monthlyBotMessagesUsed: 60,
+  botMessagesUsed: 700,
+}
+
 const KID = "test-license-key"
 const DAY_SECONDS = 24 * 60 * 60
 const LICENSE_ID = "lic_test_123"
@@ -81,6 +94,7 @@ const importLicenseRefresh = async ({
     getDeploymentUsage: async () => ({
       periodStart: "2026-12-01T00:00:00.000Z",
       metrics: { workspaces: 1 },
+      periods: [REPORTED_PERIOD],
     }),
     recordLicenseRefresh,
   }))
@@ -155,6 +169,7 @@ describe("license refresh", () => {
         usage: {
           periodStart: "2026-12-01T00:00:00.000Z",
           metrics: { workspaces: 1 },
+          periods: [REPORTED_PERIOD],
         },
       },
     ])

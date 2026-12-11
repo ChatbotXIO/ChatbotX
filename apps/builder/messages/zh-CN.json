@@ -6752,6 +6752,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "检查许可证更新",
       "exportUsage": "Export usage",

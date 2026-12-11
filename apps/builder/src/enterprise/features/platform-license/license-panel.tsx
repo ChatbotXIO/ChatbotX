@@ -223,6 +223,11 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
                   </Badge>
                 </span>
               </div>
+              {!row.enforced && row.limit !== null && (
+                <p className="text-muted-foreground text-xs">
+                  {t("platformAdmin.license.notEnforced")}
+                </p>
+              )}
               {row.limit !== null && (
                 <Progress value={Math.min(100, (row.used / row.limit) * 100)} />
               )}

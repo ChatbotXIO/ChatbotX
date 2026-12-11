@@ -6752,6 +6752,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "Sök efter licensuppdatering",
       "exportUsage": "Export usage",

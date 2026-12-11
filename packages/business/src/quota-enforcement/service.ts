@@ -2,9 +2,10 @@ import { macAnalyticsService, macTrackingService } from "@chatbotx.io/analytics"
 import { db, type Transaction } from "@chatbotx.io/database/client"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { distributedLock, withCache } from "@chatbotx.io/redis"
-import { getDeploymentPoolUserId } from "../enterprise/license/deployment-pool"
+import { deploymentQuotaService } from "../enterprise/license/deployment-quota.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { logger } from "../logger"
+import type { QuotaLevelStore } from "../quota-shared/level-store"
 import {
   type QuotaMetric,
   type TeamMemberScope,
@@ -112,15 +113,8 @@ class QuotaEnforcementService {
    * circular import: workspace → quota-enforcement → workspace).
    */
   private async resolveContext(userId: string): Promise<QuotaContext> {
-    const [ctx, deploymentUserId] = await Promise.all([
-      this.resolveTenantContext(userId),
-      getDeploymentPoolUserId(),
-    ])
-    // The pool owner is never an actor; guard anyway so it cannot gate itself.
-    return {
-      ...ctx,
-      deploymentUserId: deploymentUserId === userId ? null : deploymentUserId,
-    }
+    const ctx = await this.resolveTenantContext(userId)
+    return { ...ctx, deploymentEnabled: deploymentQuotaService.isEnabled() }
   }
 
   private async resolveTenantContext(userId: string): Promise<QuotaContext> {
@@ -168,16 +162,20 @@ class QuotaEnforcementService {
     userId: string,
   ): Omit<QuotaLevel, "quota">[] {
     // Enterprise: the license's deployment pool gates every actor first.
-    const deployment: Omit<QuotaLevel, "quota">[] = ctx.deploymentUserId
-      ? [{ userId: ctx.deploymentUserId, level: "deployment" }]
+    const deployment: Omit<QuotaLevel, "quota">[] = ctx.deploymentEnabled
+      ? [{ level: "deployment", store: deploymentQuotaService }]
       : []
+    const user: Omit<QuotaLevel, "quota"> = {
+      level: "user",
+      store: userQuotaService.forUser(userId),
+    }
     if (!this.isPooled(ctx)) {
-      return [...deployment, { userId, level: "user" }]
+      return [...deployment, user]
     }
     return [
       ...deployment,
-      { userId: ctx.ownerId, level: "pool" },
-      ...(userId === ctx.ownerId ? [] : [{ userId, level: "user" as const }]),
+      { level: "pool", store: userQuotaService.forUser(ctx.ownerId) },
+      ...(userId === ctx.ownerId ? [] : [user]),
     ]
   }
 
@@ -185,7 +183,7 @@ class QuotaEnforcementService {
     return Promise.all(
       this.levelsForCtx(ctx, userId).map(async (level) => ({
         ...level,
-        quota: await userQuotaService.getForUser(level.userId),
+        quota: await level.store.getQuota(),
       })),
     )
   }
@@ -194,7 +192,7 @@ class QuotaEnforcementService {
   private lockKeyFor(ctx: QuotaContext, userId: string, metric: QuotaMetric) {
     // One key for everyone in enterprise, never nested tenant + deployment
     // locks (the deployment pool is the widest scope, so it serializes all).
-    if (ctx.deploymentUserId) {
+    if (ctx.deploymentEnabled) {
       return `quota:deployment:${metric}`
     }
     return this.isPooled(ctx)
@@ -240,16 +238,14 @@ class QuotaEnforcementService {
       timeoutInSeconds: LOCK_TIMEOUT_SECONDS,
       fn: async (): Promise<ConsumeResult> => {
         const room = await Promise.all(
-          levels.map((level) =>
-            userQuotaService.hasCapacity(level.userId, metric),
-          ),
+          levels.map((level) => level.store.hasCapacity(metric)),
         )
         const full = levels.find((_, index) => !room[index])
         if (full) {
           return { ok: false, level: full.level }
         }
         for (const level of levels) {
-          await userQuotaService.consume(level.userId, metric)
+          await level.store.consume(metric)
         }
         return { ok: true }
       },
@@ -264,7 +260,7 @@ class QuotaEnforcementService {
     const { userId, metric } = args
     const ctx = await this.resolveContext(userId)
     for (const level of this.levelsForCtx(ctx, userId)) {
-      if (await userQuotaService.isLimitReached(level.userId, metric)) {
+      if (await level.store.isLimitReached(metric)) {
         return true
       }
     }
@@ -314,7 +310,7 @@ class QuotaEnforcementService {
     }
 
     for (const level of this.levelsForCtx(ctx, userId)) {
-      await userQuotaService.incrementBy(level.userId, metric, count)
+      await level.store.incrementBy(metric, count)
     }
   }
 
@@ -330,7 +326,7 @@ class QuotaEnforcementService {
     }
 
     for (const level of this.levelsForCtx(ctx, userId)) {
-      await userQuotaService.releaseBy(level.userId, metric, count)
+      await level.store.releaseBy(metric, count)
     }
   }
 
@@ -395,10 +391,9 @@ class QuotaEnforcementService {
         // write the ledger row under the old period.
         const quota = await userQuotaService.getForUser(args.ownerId)
         let periodStart = quota?.periodStart ?? null
-        if (!periodStart && args.ctx.deploymentUserId) {
+        if (!periodStart && args.ctx.deploymentEnabled) {
           periodStart =
-            (await userQuotaService.getForUser(args.ctx.deploymentUserId))
-              ?.periodStart ?? null
+            (await deploymentQuotaService.getQuota())?.periodStart ?? null
         }
         const { value, counted } = await runNewContactTransaction({
           ...args,
@@ -421,7 +416,7 @@ class QuotaEnforcementService {
   ): Promise<void> {
     for (const level of levels.toReversed()) {
       try {
-        await userQuotaService.revokeAdmission(level.userId, "mac")
+        await level.store.revokeAdmission("mac")
       } catch (err) {
         logger.warn(
           {
@@ -443,7 +438,7 @@ class QuotaEnforcementService {
     for (const level of args.levels) {
       let value: number | null
       try {
-        value = await userQuotaService.admit(level.userId, "mac", level.quota)
+        value = await level.store.admit("mac", level.quota)
       } catch (err) {
         await this.revokeAdmissions(admitted, args)
         throw err
@@ -470,7 +465,7 @@ class QuotaEnforcementService {
     if (transactionResult.counted) {
       try {
         for (const level of admitted) {
-          await userQuotaService.commitAdmission(level.userId, "mac")
+          await level.store.commitAdmission("mac")
         }
       } catch (err) {
         logger.error(
@@ -593,10 +588,7 @@ class QuotaEnforcementService {
     userId: string,
   ): Promise<ConsumeLevel> {
     for (const level of this.levelsForCtx(ctx, userId)) {
-      if (
-        level.level !== "user" &&
-        (await userQuotaService.isLimitReached(level.userId, "mac"))
-      ) {
+      if (level.level !== "user" && (await level.store.isLimitReached("mac"))) {
         return level.level
       }
     }
@@ -629,15 +621,8 @@ class QuotaEnforcementService {
     additionalCount: number
   }): Promise<boolean> {
     const ctx = await this.resolveContext(args.userId)
-    return !(await this.anyLevelAtLimit(
-      ctx,
-      args.userId,
-      (limitUserId, scope) =>
-        userQuotaService.isTeamMemberLimitReached(
-          scope,
-          limitUserId,
-          args.additionalCount,
-        ),
+    return !(await this.anyLevelAtLimit(ctx, args.userId, (store, scope) =>
+      store.isTeamMemberLimitReached(scope, args.additionalCount),
     ))
   }
 
@@ -646,10 +631,10 @@ class QuotaEnforcementService {
     userId: string,
     metric: QuotaMetric,
   ): Promise<boolean> {
-    return this.anyLevelAtLimit(ctx, userId, (limitUserId, scope) =>
+    return this.anyLevelAtLimit(ctx, userId, (store, scope) =>
       metric === "teamMembers"
-        ? userQuotaService.isTeamMemberLimitReached(scope, limitUserId)
-        : userQuotaService.isLimitReached(limitUserId, metric),
+        ? store.isTeamMemberLimitReached(scope)
+        : store.isLimitReached(metric),
     )
   }
 
@@ -658,16 +643,19 @@ class QuotaEnforcementService {
    * `hasRoomForTeamMembers`: a reseller acting directly is governed only by
    * their own pool row; everyone else is governed by their own user row,
    * and — if pooled — also by the tenant pool row once the user row passes.
-   * `atLimit(limitUserId, scope)` resolves one level to reached/not-reached.
+   * `atLimit(store, scope)` resolves one level to reached/not-reached.
    */
   private async anyLevelAtLimit(
     ctx: QuotaContext,
     userId: string,
-    atLimit: (limitUserId: string, scope: TeamMemberScope) => Promise<boolean>,
+    atLimit: (
+      store: QuotaLevelStore,
+      scope: TeamMemberScope,
+    ) => Promise<boolean>,
   ): Promise<boolean> {
     if (
-      ctx.deploymentUserId &&
-      (await atLimit(ctx.deploymentUserId, { deployment: true }))
+      ctx.deploymentEnabled &&
+      (await atLimit(deploymentQuotaService, { deployment: true }))
     ) {
       return true
     }
@@ -675,19 +663,21 @@ class QuotaEnforcementService {
     const pooled = this.isPooled(ctx)
     if (pooled && userId === ctx.ownerId) {
       // Reseller acting directly: only the pool (owner row) governs.
-      return atLimit(ctx.ownerId, {
+      return atLimit(userQuotaService.forUser(ctx.ownerId), {
         pool: { ownerId: ctx.ownerId, tenantId: ctx.tenantId },
       })
     }
 
-    const userFull = await atLimit(userId, { ownerId: userId })
+    const userFull = await atLimit(userQuotaService.forUser(userId), {
+      ownerId: userId,
+    })
     if (!pooled) {
       return userFull
     }
     if (userFull) {
       return true
     }
-    return atLimit(ctx.ownerId as string, {
+    return atLimit(userQuotaService.forUser(ctx.ownerId as string), {
       pool: { ownerId: ctx.ownerId as string, tenantId: ctx.tenantId },
     })
   }
@@ -709,7 +699,7 @@ class QuotaEnforcementService {
   ): Promise<number | null> {
     const remaining = await Promise.all(
       this.levelsForCtx(ctx, userId).map((level) =>
-        userQuotaService.getRemainingSlots(level.userId, metric),
+        level.store.getRemainingSlots(metric),
       ),
     )
     return remaining.reduce(minRemaining, null)

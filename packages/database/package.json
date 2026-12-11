@@ -81,6 +81,7 @@
     "./repositories/template-installed-resource": "./src/repositories/template-installed-resource/index.ts",
     "./repositories/template-uninstall-references": "./src/repositories/template-uninstall/references.ts",
     "./repositories/license": "./src/repositories/license/index.ts",
+    "./repositories/deployment-quota": "./src/repositories/deployment-quota/index.ts",
     "./repositories/instance-setting": "./src/repositories/instance-setting/index.ts",
     "./repositories/user": "./src/repositories/user/index.ts",
     "./repositories/user-columns": "./src/repositories/user/columns.ts",

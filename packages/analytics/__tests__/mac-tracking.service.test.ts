@@ -855,7 +855,7 @@ describe("MacTrackingService user quota MAC live counter", () => {
     await expect(incrementUserQuotaMac(2)).resolves.toBeUndefined()
     expect(logger.warn).toHaveBeenCalledWith(
       expect.objectContaining({ userId: "user-1", count: 2 }),
-      "[MacTrackingService] user quota mac increment failed",
+      "[MacTrackingService] quota mac increment failed",
     )
   })
 })

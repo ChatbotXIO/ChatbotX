@@ -14,7 +14,6 @@ import {
 } from "@chatbotx.io/database/partials"
 import { tenantRepository } from "@chatbotx.io/database/repositories/tenant"
 import { poolWorkspaceScope } from "@chatbotx.io/database/repositories/workspace"
-import { workspaceBotMessageUsageRepository } from "@chatbotx.io/database/repositories/workspace-bot-message-usage"
 import { workspaceMacRepository } from "@chatbotx.io/database/repositories/workspace-mac"
 import {
   connectionModel,
@@ -28,18 +27,21 @@ import type { UserQuotaModel } from "@chatbotx.io/database/types"
 import { cacheConnections, distributedStore } from "@chatbotx.io/redis"
 import { USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
-import {
-  DEPLOYMENT_REDIS_ONLY_METRICS,
-  isDeploymentPoolUser,
-  overlayLicenseLimits,
-} from "../enterprise/license/deployment-pool"
 import { isCloud } from "../keys"
 import { logger } from "../logger"
+import {
+  type QuotaLevelStore,
+  type QuotaRow,
+  readQuotaMetric,
+  type TeamMemberScope,
+  userLevelStore,
+} from "../quota-shared/level-store"
 import {
   LiveCounterStore,
   type QuotaMetric,
 } from "../quota-shared/live-counter-store"
 
+export type { TeamMemberScope } from "../quota-shared/level-store"
 export type { QuotaMetric } from "../quota-shared/live-counter-store"
 
 /**
@@ -51,14 +53,6 @@ export type { QuotaMetric } from "../quota-shared/live-counter-store"
  * prior behavior.
  */
 const DEFAULT_PLAN_ENTITLEMENT_KEY = "entitlements:default-plan"
-
-/** Which workspaces a team-member count covers. `pool` = a reseller owner's tenant plus the root workspaces they own. */
-export type TeamMemberScope =
-  | { ownerId: string }
-  | { tenantId: string }
-  | { pool: { ownerId: string; tenantId: string } }
-  /** Every workspace on the deployment (enterprise license pool). */
-  | { deployment: true }
 
 // Last-resort fallback used only when the default-plan snapshot is unreadable
 // (cold/flushed Redis). A 1-day `trial` keeps the user signed in but every
@@ -79,30 +73,6 @@ const BOOTSTRAP_TRIAL_FALLBACK = {
   botMessagesLimit: 0,
   monthlyBotMessagesLimit: 0,
 } as const
-
-/**
- * Raises one live counter to `ARGV[4]` only when it is behind. A non-empty
- * `ARGV[1]` names a period marker field that must equal `ARGV[2]` first, so a
- * counter that already rolled to another period is never touched. Atomic, so
- * an `HINCRBY` cannot be lost between a separate HGET and HSET.
- */
-const RAISE_LIVE_COUNTER_LUA = `
-if ARGV[1] ~= "" then
-  local storedPeriod = redis.call("HGET", KEYS[1], ARGV[1])
-  if storedPeriod ~= ARGV[2] then
-    return 0
-  end
-end
-
-local currentValue = tonumber(redis.call("HGET", KEYS[1], ARGV[3]))
-local nextValue = tonumber(ARGV[4])
-if not currentValue or nextValue > currentValue then
-  redis.call("HSET", KEYS[1], ARGV[3], ARGV[4])
-  return 1
-end
-
-return 0
-`
 
 interface DefaultPlanSnapshot {
   botMessagesLimit: number | null
@@ -220,45 +190,12 @@ class UserQuotaService extends BaseService {
     await this.store.clearLive(userId)
   }
 
-  /**
-   * Whether `metric` at `userId` is a deployment-pool counter that lives in
-   * Redis only (see `DEPLOYMENT_REDIS_ONLY_METRICS`).
-   */
-  private async isRedisOnly(
-    userId: string,
-    metric: QuotaMetric,
-  ): Promise<boolean> {
-    return (
-      DEPLOYMENT_REDIS_ONLY_METRICS.has(metric) &&
-      (await isDeploymentPoolUser(userId))
-    )
-  }
-
-  /**
-   * The enterprise deployment pool: the stored row holds only usage/period
-   * columns; limits are overlaid from the signed license on every read (gate =
-   * hard ceiling) and the overlaid row is never cached or persisted, so tampering
-   * with limit columns in the DB or Redis cannot raise a limit.
-   */
-  private async getDeploymentPoolQuota(
-    userId: string,
-  ): Promise<UserQuotaModel | null> {
-    let stored = await this.store.getCachedRow(userId)
-    if (!stored) {
-      stored =
-        (await db.query.userQuotaModel.findFirst({ where: { userId } })) ?? null
-      if (stored) {
-        await this.store.putCachedRow(userId, stored)
-      }
-    }
-    return overlayLicenseLimits(stored, userId)
+  /** This user's quota row as a {@link QuotaLevelStore} for enforcement. */
+  forUser(userId: string): QuotaLevelStore {
+    return userLevelStore(this, userId)
   }
 
   async getForUser(userId: string): Promise<UserQuotaModel | null> {
-    if (await isDeploymentPoolUser(userId)) {
-      return this.getDeploymentPoolQuota(userId)
-    }
-
     const cached = await this.store.getCachedRow(userId)
     if (cached) {
       return cached
@@ -694,7 +631,7 @@ class UserQuotaService extends BaseService {
     if (!quota) {
       return false
     }
-    const { limit } = this.readMetricValues(quota, metric)
+    const { limit } = readQuotaMetric(quota, metric)
     return limit !== null && liveCount >= limit
   }
 
@@ -779,7 +716,7 @@ class UserQuotaService extends BaseService {
     if (!quota) {
       return false
     }
-    const { limit } = this.readMetricValues(quota, "teamMembers")
+    const { limit } = readQuotaMetric(quota, "teamMembers")
     return limit !== null && realCount + additionalCount > limit
   }
 
@@ -794,7 +731,7 @@ class UserQuotaService extends BaseService {
     if (!quota) {
       return null
     }
-    const { limit } = this.readMetricValues(quota, metric)
+    const { limit } = readQuotaMetric(quota, metric)
     if (limit === null) {
       return null
     }
@@ -828,10 +765,6 @@ class UserQuotaService extends BaseService {
     metric: QuotaMetric,
     count: number,
   ): Promise<void> {
-    if (await this.isRedisOnly(userId, metric)) {
-      await this.store.incrementBy(userId, metric, count)
-      return
-    }
     await this.store.consume(userId, metric, count)
   }
 
@@ -841,7 +774,7 @@ class UserQuotaService extends BaseService {
     if (!quota) {
       return null
     }
-    return this.readMetricValues(quota, metric).limit
+    return readQuotaMetric(quota, metric).limit
   }
 
   /**
@@ -855,7 +788,7 @@ class UserQuotaService extends BaseService {
     if (!quota) {
       return true
     }
-    const { limit, used } = this.readMetricValues(quota, metric)
+    const { limit, used } = readQuotaMetric(quota, metric)
     return limit === null || used < limit
   }
 
@@ -866,9 +799,9 @@ class UserQuotaService extends BaseService {
   admit(
     userId: string,
     metric: QuotaMetric,
-    quota: UserQuotaModel | null,
+    quota: QuotaRow | null,
   ): Promise<number | null> {
-    const { limit } = this.metricValues(quota, metric)
+    const { limit } = readQuotaMetric(quota, metric)
     return this.store.admit(userId, metric, limit)
   }
 
@@ -884,9 +817,6 @@ class UserQuotaService extends BaseService {
 
   /** Persist an admitted unit and invalidate the quota row cache. */
   async commitAdmission(userId: string, metric: QuotaMetric): Promise<void> {
-    if (await this.isRedisOnly(userId, metric)) {
-      return
-    }
     await this.store.upsertMetricBy(userId, metric, 1)
     await this.store.invalidate(userId)
   }
@@ -905,10 +835,6 @@ class UserQuotaService extends BaseService {
     metric: QuotaMetric,
     count: number,
   ): Promise<void> {
-    if (await this.isRedisOnly(userId, metric)) {
-      await this.store.decrementBy(userId, metric, count)
-      return
-    }
     await this.store.release(userId, metric, count)
   }
 
@@ -1072,153 +998,22 @@ class UserQuotaService extends BaseService {
 
     await this.store.invalidate(ownerId)
   }
-  /** Seeds the pool's usage row (all zero); a no-op when it already exists. */
-  async ensureDeploymentPoolRow(poolUserId: string): Promise<void> {
-    await db
-      .insert(userQuotaModel)
-      .values({ userId: poolUserId })
-      .onConflictDoNothing({ target: userQuotaModel.userId })
-  }
 
   /**
-   * Grounds the enterprise deployment pool's usage on the source tables for the
-   * given UTC month. Resource metrics (workspaces, channels, team members) are
-   * assigned; usage metrics (MAC, monthly and lifetime bot messages) only ever
-   * rise within a period (their live counters are Redis-only and can lead the
-   * ledgers), and reset when the stored period differs from `periodStart`.
-   * Only usage/period columns are written — limits come from the license.
+   * Source-of-truth resource counts across every workspace on the deployment,
+   * for the enterprise `DeploymentQuota` reconcile.
    */
-  async reconcileDeploymentPoolUsage(input: {
-    poolUserId: string
-    periodStart: Date
-    periodEnd: Date
-  }): Promise<{ rolledOver: boolean }> {
-    const { poolUserId, periodStart, periodEnd } = input
-    const everyWorkspace = sql`true`
-    const [
-      counts,
-      teamMembersUsed,
-      macLedger,
-      monthlyLedger,
-      lifetimeLedger,
-      existing,
-    ] = await Promise.all([
-      this.countWorkspaceScopedUsage(everyWorkspace),
+  async countDeploymentUsage(): Promise<{
+    contactsUsed: number
+    workspacesUsed: number
+    channelsUsed: number
+    teamMembersUsed: number
+  }> {
+    const [counts, teamMembersUsed] = await Promise.all([
+      this.countWorkspaceScopedUsage(sql`true`),
       this.countDistinctTeamMembersForDeployment(),
-      workspaceMacRepository.sumForPeriod(periodStart),
-      workspaceBotMessageUsageRepository.sumForPeriod(periodStart),
-      workspaceBotMessageUsageRepository.sumLifetime(),
-      db.query.userQuotaModel.findFirst({
-        where: { userId: poolUserId },
-        columns: { periodStart: true },
-      }),
     ])
-    const rolledOver =
-      existing?.periodStart?.getTime() !== periodStart.getTime()
-
-    const usage = {
-      contactsUsed: counts.contactsUsed,
-      workspacesUsed: counts.workspacesUsed,
-      channelsUsed: counts.channelsUsed,
-      teamMembersUsed,
-      periodStart,
-      periodEnd,
-      monthlyBotMessagesPeriodStart: periodStart,
-    }
-    // Usage metrics only ever rise within a period: the stored value may be
-    // ahead of the ledger (a concurrent admission), so never lower it. A new
-    // period replaces them outright.
-    const rising = (
-      column:
-        | typeof userQuotaModel.macUsed
-        | typeof userQuotaModel.monthlyBotMessagesUsed
-        | typeof userQuotaModel.botMessagesUsed,
-      ledger: number,
-      reset: boolean,
-    ) => (reset ? ledger : sql`GREATEST(${column}, ${ledger})`)
-    await db
-      .insert(userQuotaModel)
-      .values({
-        userId: poolUserId,
-        ...usage,
-        macUsed: macLedger,
-        monthlyBotMessagesUsed: monthlyLedger,
-        botMessagesUsed: lifetimeLedger,
-        syncedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: userQuotaModel.userId,
-        set: {
-          ...usage,
-          macUsed: rising(userQuotaModel.macUsed, macLedger, rolledOver),
-          monthlyBotMessagesUsed: rising(
-            userQuotaModel.monthlyBotMessagesUsed,
-            monthlyLedger,
-            rolledOver,
-          ),
-          botMessagesUsed: rising(
-            userQuotaModel.botMessagesUsed,
-            lifetimeLedger,
-            false,
-          ),
-          syncedAt: new Date(),
-          updatedAt: sql`CURRENT_TIMESTAMP`,
-        },
-      })
-
-    const client = await cacheConnections.useExisting()
-    const liveKey = this.store.liveKey(poolUserId)
-    const periodIso = periodStart.toISOString()
-    // Assigned resource metrics: a plain overwrite is correct.
-    await client.hset(
-      liveKey,
-      "contacts",
-      String(usage.contactsUsed),
-      "workspaces",
-      String(usage.workspacesUsed),
-      "channels",
-      String(usage.channelsUsed),
-      "teamMembers",
-      String(usage.teamMembersUsed),
-    )
-    if (rolledOver) {
-      // New month: marker and reset values land in one MULTI so a reader never
-      // sees the new marker beside last month's count.
-      await client
-        .multi()
-        .hset(
-          liveKey,
-          "mac",
-          String(macLedger),
-          "macPeriodStart",
-          periodIso,
-          "monthlyBotMessages",
-          String(monthlyLedger),
-        )
-        .exec()
-    } else {
-      await Promise.all([
-        this.raiseLiveCounter({
-          userId: poolUserId,
-          field: "mac",
-          value: macLedger,
-          periodField: "macPeriodStart",
-          periodIso,
-        }),
-        this.raiseLiveCounter({
-          userId: poolUserId,
-          field: "monthlyBotMessages",
-          value: monthlyLedger,
-        }),
-      ])
-    }
-    await this.raiseLiveCounter({
-      userId: poolUserId,
-      field: "botMessages",
-      value: lifetimeLedger,
-    })
-    await this.store.invalidate(poolUserId)
-    return { rolledOver }
+    return { ...counts, teamMembersUsed }
   }
 
   /**
@@ -1247,45 +1042,10 @@ class UserQuotaService extends BaseService {
    * usage-summary display in `QuotaEnforcementService`.
    */
   metricValues(
-    quota: UserQuotaModel | null,
+    quota: QuotaRow | null,
     metric: QuotaMetric,
   ): { limit: number | null; used: number } {
-    if (!quota) {
-      return { limit: null, used: 0 }
-    }
-    return this.readMetricValues(quota, metric)
-  }
-
-  private readMetricValues(
-    quota: UserQuotaModel,
-    metric: QuotaMetric,
-  ): { limit: number | null; used: number } {
-    switch (metric) {
-      case "workspaces":
-        return { limit: quota.workspacesLimit, used: quota.workspacesUsed }
-      case "channels":
-        return { limit: quota.channelsLimit, used: quota.channelsUsed }
-      case "teamMembers":
-        return { limit: quota.teamMembersLimit, used: quota.teamMembersUsed }
-      case "subAccounts":
-        return { limit: quota.subAccountsLimit, used: quota.subAccountsUsed }
-      case "contacts":
-        return { limit: quota.contactsLimit, used: quota.contactsUsed }
-      case "mac":
-        return { limit: quota.macLimit, used: quota.macUsed }
-      case "botMessages":
-        return {
-          limit: quota.botMessagesLimit,
-          used: quota.botMessagesUsed,
-        }
-      case "monthlyBotMessages":
-        return {
-          limit: quota.monthlyBotMessagesLimit,
-          used: quota.monthlyBotMessagesUsed,
-        }
-      default:
-        return { limit: null, used: 0 }
-    }
+    return readQuotaMetric(quota, metric)
   }
 
   /**
@@ -1401,7 +1161,7 @@ class UserQuotaService extends BaseService {
 
   /**
    * Raises a live counter only when it is behind `value` (see
-   * `RAISE_LIVE_COUNTER_LUA`). With `periodField`/`periodIso` the raise applies
+   * `LiveCounterStore.raise`). With `periodField`/`periodIso` the raise applies
    * only while the counter still belongs to the period read by the caller.
    */
   async raiseLiveCounter(input: {
@@ -1411,16 +1171,7 @@ class UserQuotaService extends BaseService {
     periodField?: string
     periodIso?: string
   }): Promise<void> {
-    const client = await cacheConnections.useExisting()
-    await client.eval(
-      RAISE_LIVE_COUNTER_LUA,
-      1,
-      this.store.liveKey(input.userId),
-      input.periodField ?? "",
-      input.periodIso ?? "",
-      input.field,
-      String(input.value),
-    )
+    await this.store.raise(input.userId, input)
   }
 
   raiseLiveMac(input: {

@@ -5627,6 +5627,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "בדיקת עדכון רישיון",
       "exportUsage": "Export usage",

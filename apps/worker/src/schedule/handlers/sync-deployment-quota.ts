@@ -1,7 +1,6 @@
-import { userQuotaService } from "@chatbotx.io/business"
 import {
+  deploymentQuotaService,
   getDeploymentLimitRows,
-  getDeploymentPoolUserId,
   utcMonthBounds,
 } from "@chatbotx.io/business/license/deployment"
 import { cacheConnections } from "@chatbotx.io/redis"
@@ -12,24 +11,21 @@ const WARNING_DEDUPE_TTL_SECONDS = 40 * 24 * 60 * 60
 
 /**
  * Enterprise-only reconcile of the license deployment pool: re-grounds its
- * usage on the source tables, rolls the UTC month (zeroing the period metrics
- * and their live counters), then warns once per metric per period when a
- * metric crosses its `warnAt`.
+ * usage on the source tables, rolls the UTC month (recording the closing
+ * month's reported usage, then zeroing the period metrics and their live
+ * counters), records the current month, then warns once per metric per
+ * period when a metric crosses its `warnAt`.
  */
 export const syncDeploymentQuota = async (): Promise<void> => {
-  const poolUserId = await getDeploymentPoolUserId()
-  if (!poolUserId) {
-    logger.warn("license: no deployment pool user yet; skipping quota sync")
-    return
-  }
-
   const { start, end } = utcMonthBounds(new Date())
-  const { rolledOver } = await userQuotaService.reconcileDeploymentPoolUsage({
-    poolUserId,
+  const result = await deploymentQuotaService.reconcile({
     periodStart: start,
     periodEnd: end,
   })
-  if (rolledOver) {
+  if (!result) {
+    return
+  }
+  if (result.rolledOver) {
     logger.info(
       { periodStart: start.toISOString() },
       "license: deployment pool rolled over to a new UTC month",
@@ -43,7 +39,8 @@ const emitWarnings = async (periodStart: Date): Promise<void> => {
   const rows = await getDeploymentLimitRows()
   const client = await cacheConnections.useExisting()
   for (const row of rows) {
-    if (row.health !== "warn" && row.health !== "blocked") {
+    // An expired license shows its limits but enforces none: no warnings.
+    if (!row.enforced || (row.health !== "warn" && row.health !== "blocked")) {
       continue
     }
     const dedupeKey = `license-warn:${row.metric}:${periodStart.toISOString()}`

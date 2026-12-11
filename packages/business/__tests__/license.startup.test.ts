@@ -55,19 +55,19 @@ const mockPublicKeys = () => {
 }
 
 const poolMocks = {
-  ensureDeploymentPoolUser: vi.fn(async () => "pool"),
   getInstallationId: vi.fn(async () => "installation"),
 }
-const ensureDeploymentPoolRow = vi.fn(async () => undefined)
+const deploymentQuotaRepository = {
+  getOrCreate: vi.fn(async () => ({ id: "deployment" })),
+}
 
 const importAssertLicenseAtStartup = async () => {
   mockLicenseRepository()
-  poolMocks.ensureDeploymentPoolUser.mockClear()
+  deploymentQuotaRepository.getOrCreate.mockClear()
   poolMocks.getInstallationId.mockClear()
-  ensureDeploymentPoolRow.mockClear()
   vi.doMock("../src/enterprise/license/deployment-pool", () => poolMocks)
-  vi.doMock("../src/user-quota/service", () => ({
-    userQuotaService: { ensureDeploymentPoolRow },
+  vi.doMock("@chatbotx.io/database/repositories/deployment-quota", () => ({
+    deploymentQuotaRepository,
   }))
   const { assertLicenseAtStartup } = await import(
     "../src/enterprise/license/startup"
@@ -93,6 +93,7 @@ describe("assertLicenseAtStartup", () => {
     vi.doUnmock("@chatbotx.io/database/repositories/license")
     vi.doUnmock("../src/enterprise/license/public-keys")
     vi.doUnmock("../src/enterprise/license/deployment-pool")
+    vi.doUnmock("@chatbotx.io/database/repositories/deployment-quota")
     vi.restoreAllMocks()
   })
 
@@ -255,12 +256,12 @@ describe("assertLicenseAtStartup", () => {
     expect(exitSpy).toHaveBeenCalledWith(1)
   })
 
-  test("enterprise bootstraps the deployment pool and installation id; community does not", async () => {
+  test("enterprise bootstraps the DeploymentQuota row and installation id; community does not", async () => {
     setEdition("community")
     vi.resetModules()
     let assertLicenseAtStartup = await importAssertLicenseAtStartup()
     await assertLicenseAtStartup()
-    expect(poolMocks.ensureDeploymentPoolUser).not.toHaveBeenCalled()
+    expect(deploymentQuotaRepository.getOrCreate).not.toHaveBeenCalled()
 
     setEdition("enterprise")
     process.env.LICENSE_KEY = await signLicense({
@@ -270,8 +271,7 @@ describe("assertLicenseAtStartup", () => {
     vi.resetModules()
     assertLicenseAtStartup = await importAssertLicenseAtStartup()
     await assertLicenseAtStartup()
-    expect(poolMocks.ensureDeploymentPoolUser).toHaveBeenCalledTimes(1)
-    expect(ensureDeploymentPoolRow).toHaveBeenCalledWith("pool")
+    expect(deploymentQuotaRepository.getOrCreate).toHaveBeenCalledTimes(1)
     expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
   })
 })

@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   },
   edition: "enterprise" as string,
   licenseKey: "env-token" as string | undefined,
+  usage: null as unknown,
 }))
 
 vi.mock("@chatbotx.io/database/repositories/license", () => ({
@@ -30,7 +31,7 @@ vi.mock("../src/enterprise/license/deployment-pool", () => ({
 }))
 vi.mock("../src/enterprise/license/deployment-usage", () => ({
   getDeploymentLimitRows: async () => [],
-  getDeploymentUsage: async () => null,
+  getDeploymentUsage: async () => mocks.usage,
   getLastLicenseRefresh: async () => null,
 }))
 vi.mock("../src/enterprise/license/refresh", () => ({
@@ -131,6 +132,44 @@ describe("licenseAdminService.pasteToken", () => {
     await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
       status: "rejected",
       reason: "no_license_key",
+    })
+  })
+})
+
+describe("licenseAdminService.exportUsage", () => {
+  test("the offline usage file carries the reported periods", async () => {
+    mocks.current = valid()
+    mocks.usage = {
+      periodStart: "2026-12-01T00:00:00.000Z",
+      metrics: { workspaces: 1 },
+      periods: [
+        {
+          periodStart: "2026-11-01T00:00:00.000Z",
+          periodEnd: "2026-12-01T00:00:00.000Z",
+          observedAt: "2026-11-30T23:00:00.000Z",
+          workspacesPeak: 2,
+          channelsPeak: 0,
+          teamMembersPeak: 0,
+          macUsed: 9,
+          monthlyBotMessagesUsed: 0,
+          botMessagesUsed: 0,
+        },
+      ],
+    }
+
+    const file = await licenseAdminService.exportUsage()
+
+    expect(file).toMatchObject({
+      licenseId: "l1",
+      installationId: "inst",
+      usage: {
+        periods: [
+          expect.objectContaining({
+            periodStart: "2026-11-01T00:00:00.000Z",
+            macUsed: 9,
+          }),
+        ],
+      },
     })
   })
 })

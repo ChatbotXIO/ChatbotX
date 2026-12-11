@@ -1,5 +1,4 @@
 import { and, type DatabaseClient, db, eq } from "@chatbotx.io/database/client"
-import { userRepository } from "@chatbotx.io/database/repositories/user"
 import {
   userQuotaModel,
   workspaceMemberModel,
@@ -10,7 +9,12 @@ import {
   cacheConnections,
   distributedStore,
 } from "@chatbotx.io/redis"
-import { liveKeyFor, USER_QUOTA_LABEL } from "@chatbotx.io/utils"
+import {
+  DEPLOYMENT_QUOTA_ID,
+  DEPLOYMENT_QUOTA_LABEL,
+  liveKeyFor,
+  USER_QUOTA_LABEL,
+} from "@chatbotx.io/utils"
 import { logger } from "../lib/logger"
 import {
   anchoredPeriod,
@@ -58,33 +62,12 @@ const MAC_LIVE_FIELD = "mac"
 
 /**
  * Self-hosted enterprise deployments have no per-user billing period: MAC is
- * metered per UTC calendar month against the deployment pool (the system user
- * that owns the license limits). Read from env so this package stays free of
+ * metered per UTC calendar month against the `DeploymentQuota` row, whose
+ * limits come from the signed license. Read from env so this package stays free of
  * the business package's edition helpers.
  */
 const isEnterpriseEdition = (): boolean =>
   process.env.NEXT_PUBLIC_EDITION === "enterprise"
-
-let deploymentPoolUserId: Promise<string | null> | undefined
-const getDeploymentPoolUserId = (): Promise<string | null> => {
-  deploymentPoolUserId ??= userRepository
-    .findDeploymentPoolUserId()
-    .then((id) => {
-      if (id === null) {
-        deploymentPoolUserId = undefined
-      }
-      return id
-    })
-    .catch((err) => {
-      deploymentPoolUserId = undefined
-      logger.warn(
-        { err },
-        "[MacTrackingService] could not resolve the deployment pool user",
-      )
-      return null
-    })
-  return deploymentPoolUserId
-}
 
 type QuotaContext = {
   userId: string
@@ -813,10 +796,12 @@ export class MacTrackingService {
     const ttl = calcEndOfDayTtl()
     const ops: Promise<unknown>[] = []
     if (isEnterpriseEdition()) {
-      const poolUserId = await getDeploymentPoolUserId()
-      const poolTotal = [...userTotals.values()].reduce((a, b) => a + b, 0)
-      if (poolUserId && poolTotal > 0) {
-        ops.push(this.incrementUserQuotaMac(poolUserId, poolTotal))
+      const deploymentTotal = [...userTotals.values()].reduce(
+        (a, b) => a + b,
+        0,
+      )
+      if (deploymentTotal > 0) {
+        ops.push(this.incrementDeploymentQuotaMac(deploymentTotal))
       }
     }
     for (const [workspaceId, delta] of workspaceTotals) {
@@ -848,33 +833,65 @@ export class MacTrackingService {
       )
     }
   }
-  private async incrementUserQuotaMac(
-    userId: string,
-    count: number,
-  ): Promise<void> {
+  private incrementUserQuotaMac(userId: string, count: number): Promise<void> {
+    return this.incrementLiveMac({
+      key: liveKeyFor(USER_QUOTA_LABEL, userId),
+      count,
+      seed: async () =>
+        (
+          await db.query.userQuotaModel.findFirst({
+            where: { userId },
+            columns: { macUsed: true },
+          })
+        )?.macUsed ?? 0,
+      logContext: { userId },
+    })
+  }
+
+  /**
+   * Enterprise: the deployment-wide MAC live counter (Redis only between
+   * syncs), cold-seeded from `DeploymentQuota.macUsed`.
+   */
+  private incrementDeploymentQuotaMac(count: number): Promise<void> {
+    return this.incrementLiveMac({
+      key: liveKeyFor(DEPLOYMENT_QUOTA_LABEL, DEPLOYMENT_QUOTA_ID),
+      count,
+      seed: async () =>
+        (
+          await db.query.deploymentQuotaModel.findFirst({
+            where: { id: DEPLOYMENT_QUOTA_ID },
+            columns: { macUsed: true },
+          })
+        )?.macUsed ?? 0,
+      logContext: { scope: "deployment" },
+    })
+  }
+
+  private async incrementLiveMac(input: {
+    key: string
+    count: number
+    seed: () => Promise<number>
+    logContext: Record<string, string>
+  }): Promise<void> {
+    const { key, count } = input
     if (count <= 0) {
       return
     }
     try {
       const client = await cacheConnections.useExisting()
-      const key = liveKeyFor(USER_QUOTA_LABEL, userId)
 
       // Cold-seed BEFORE incrementing, using `hsetnx` so a concurrent seed can
       // never clobber a concurrent increment: whichever of them writes the
       // field first wins, and the other's `hsetnx` becomes a no-op.
       if ((await client.hget(key, MAC_LIVE_FIELD)) === null) {
-        const quota = await db.query.userQuotaModel.findFirst({
-          where: { userId },
-          columns: { macUsed: true },
-        })
-        await client.hsetnx(key, MAC_LIVE_FIELD, String(quota?.macUsed ?? 0))
+        await client.hsetnx(key, MAC_LIVE_FIELD, String(await input.seed()))
       }
 
       await client.hincrby(key, MAC_LIVE_FIELD, count)
     } catch (err) {
       logger.warn(
-        { err, userId, count },
-        "[MacTrackingService] user quota mac increment failed",
+        { err, ...input.logContext, count },
+        "[MacTrackingService] quota mac increment failed",
       )
     }
   }

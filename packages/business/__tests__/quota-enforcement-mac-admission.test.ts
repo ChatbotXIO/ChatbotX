@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const { quotaEnforcementEnv, quotaEnforcementSettings } = vi.hoisted(() => {
   const settings: { QUOTA_MAC_ADMISSION: "atomic" | "lock" } = {
@@ -84,10 +84,31 @@ const userQuotaService = vi.hoisted(() => ({
   incrementBy: vi.fn(async () => undefined),
   isLimitReached: vi.fn(async () => false),
   getForUser: vi.fn(async () => null as unknown),
+  forUser: (userId: string) =>
+    userLevelStore(userQuotaService as never, userId),
 }))
 vi.mock("../src/user-quota/service", () => ({ userQuotaService }))
 
+const deploymentQuotaService = vi.hoisted(() => ({
+  id: "deployment",
+  enabled: false,
+  isEnabled() {
+    return this.enabled
+  },
+  getQuota: vi.fn(async () => null as unknown),
+  admit: vi.fn(async () => 1 as number | null),
+  commitAdmission: vi.fn(async () => undefined),
+  revokeAdmission: vi.fn(async () => undefined),
+  getRemainingSlots: vi.fn(async () => null as number | null),
+  incrementBy: vi.fn(async () => undefined),
+  isLimitReached: vi.fn(async () => false),
+}))
+vi.mock("../src/enterprise/license/deployment-quota.service", () => ({
+  deploymentQuotaService,
+}))
+
 import { quotaEnforcementService } from "../src/quota-enforcement/service"
+import { userLevelStore } from "../src/quota-shared/level-store"
 
 const ROOT_USER = "root-user"
 const RESELLER = "reseller-1"
@@ -582,5 +603,63 @@ describe("quotaEnforcementService.createNewContactWithMac lock", () => {
         create: makeCreate(),
       }),
     ).rejects.toBe(lockError)
+  })
+})
+
+describe("createNewContactWithMac on an enterprise deployment", () => {
+  const deploymentPeriodStart = new Date("2026-09-01T00:00:00Z")
+  const deploymentQuota = {
+    periodStart: deploymentPeriodStart,
+    periodEnd: new Date("2026-10-01T00:00:00Z"),
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    quotaEnforcementSettings.QUOTA_MAC_ADMISSION = "atomic"
+    deploymentQuotaService.enabled = true
+    deploymentQuotaService.getQuota.mockResolvedValue(deploymentQuota)
+    deploymentQuotaService.admit.mockResolvedValue(1)
+    userQuotaService.getForUser.mockResolvedValue(null)
+    userQuotaService.admit.mockResolvedValue(1)
+    asRootUser()
+  })
+
+  afterEach(() => {
+    deploymentQuotaService.enabled = false
+  })
+
+  test("admits on the deployment level and writes the ledger under its UTC month", async () => {
+    const result = await quotaEnforcementService.createNewContactWithMac({
+      ownerId: ROOT_USER,
+      workspaceId: "ws-1",
+      create: makeCreate(),
+    })
+
+    expect(result).toEqual({ ok: true, value: { contactId: "c-1" } })
+    expect(deploymentQuotaService.admit).toHaveBeenCalledWith(
+      "mac",
+      deploymentQuota,
+    )
+    expect(deploymentQuotaService.commitAdmission).toHaveBeenCalledWith("mac")
+    expect(macTrackingService.claimNewActiveContact).toHaveBeenCalledWith(
+      expect.objectContaining({ periodStart: deploymentPeriodStart }),
+      fakeTx,
+    )
+    expect(distributedLock.runExclusive).not.toHaveBeenCalled()
+  })
+
+  test("a refused deployment admission reports the deployment level and creates nothing", async () => {
+    deploymentQuotaService.admit.mockResolvedValue(null)
+    const create = makeCreate()
+
+    const result = await quotaEnforcementService.createNewContactWithMac({
+      ownerId: ROOT_USER,
+      workspaceId: "ws-1",
+      create,
+    })
+
+    expect(result).toEqual({ ok: false, level: "deployment" })
+    expect(create).not.toHaveBeenCalled()
+    expect(userQuotaService.admit).not.toHaveBeenCalled()
   })
 })

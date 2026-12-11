@@ -170,6 +170,10 @@ export type DecisionProfileModel =
 export type TenantModel = typeof schema.tenantModel.$inferSelect
 export type InstanceSettingModel =
   typeof schema.instanceSettingModel.$inferSelect
+export type DeploymentQuotaModel =
+  typeof schema.deploymentQuotaModel.$inferSelect
+export type DeploymentUsagePeriodModel =
+  typeof schema.deploymentUsagePeriodModel.$inferSelect
 export type LicenseModel = typeof schema.licenseModel.$inferSelect
 export type PlatformAdminModel = typeof schema.platformAdminModel.$inferSelect
 export type TenantHelpItemModel = typeof schema.tenantHelpItemModel.$inferSelect

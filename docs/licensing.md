@@ -244,3 +244,41 @@ code and can be patched out; it keeps honest customers within what they bought
 and makes overage visible. `installationId` is telemetry for true-up, not DRM.
 An expired license (past grace) falls back to the community feature set with no
 pool limits and no destructive changes.
+
+### Where the pool lives
+
+Deployment usage is stored on one `DeploymentQuota` row (`id = "deployment"`),
+created at startup on the enterprise edition only. The row has **no limit
+columns**: limits are read from the signed token on every check and overlaid
+(gate = hard ceiling), so editing the row or its Redis cache cannot raise a
+limit. MAC and bot-message counters are Redis-only between syncs; workspaces,
+channels and seats write through to the row. The `sync-deployment-quota` job
+re-grounds the row from its source tables and ledgers and rolls the UTC month.
+Enforcement treats the row as the widest quota level (deployment → tenant pool
+→ user) through `deploymentQuotaService`; no `User` row represents it.
+
+### Expiry: limits are shown, not enforced
+
+An **expired** license (past grace) behaves like no license: enterprise
+features are off and **no limit is enforced**, the same as a `missing` or
+`invalid` one. Blocking MAC or bot messages after expiry would stop a
+customer's production bot, and removing `LICENSE_KEY` would lift the cap
+anyway. `/admin/license` still shows the expired token's limits next to current
+usage, marked "Not enforced: license expired", and the sync job sends no limit
+warnings for them.
+
+### Reported usage
+
+Each sync records the current license's usage for the UTC month in
+`DeploymentUsagePeriod`, keyed `(licenseId, periodStart)`: peaks of workspaces,
+channels and seats, MAC and monthly bot messages, and the lifetime bot-message
+total. A figure never decreases (`GREATEST` on upsert). When the month changes,
+the closing month is recorded from the MAC and bot-message **ledgers** for that
+month (not from the live counters, which may already hold new-month usage), so
+a sync that runs late still attributes usage to the right month. Rows are never
+deleted.
+
+The last 13 months travel to the vendor as `usage.periods` in every hourly
+refresh request and in the offline usage export (`/admin/license` → Export
+usage). This is **reported usage** from the customer's own deployment, not a
+billing ledger.

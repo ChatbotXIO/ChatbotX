@@ -9052,6 +9052,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "Lisenziya yeniləməsini yoxla",
       "exportUsage": "Export usage",

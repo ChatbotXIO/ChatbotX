@@ -5,7 +5,7 @@ import {
   setLocalStatementTimeout,
   type Transaction,
 } from "@chatbotx.io/database/client"
-import type { UserQuotaModel } from "@chatbotx.io/database/types"
+import type { QuotaLevelStore, QuotaRow } from "../quota-shared/level-store"
 import type { MacAdmissionStrategy } from "./keys"
 
 /**
@@ -20,17 +20,18 @@ export type ConsumeLevel = "user" | "pool" | "deployment"
 export type { MacAdmissionStrategy } from "./keys"
 
 export type QuotaLevel = {
-  userId: string
   level: ConsumeLevel
-  quota: UserQuotaModel | null
+  /** The row this level reads and writes (a user's `UserQuota`, or the deployment). */
+  store: QuotaLevelStore
+  quota: QuotaRow | null
 }
 
 export type QuotaContext = {
   tenantId: string
   /** Tenant owner (reseller). `null` for the root tenant (no pool). */
   ownerId: string | null
-  /** Enterprise deployment-pool system user; `null` outside enterprise. */
-  deploymentUserId?: string | null
+  /** Enterprise edition: the license deployment level gates every actor first. */
+  deploymentEnabled?: boolean
 }
 
 export type CreateNewContactResult<T> = {
@@ -130,7 +131,7 @@ export const ledgerPeriodStart = (
   levels: QuotaLevel[],
   ownerId: string,
 ): Date | null =>
-  levels.find((level) => level.userId === ownerId)?.quota?.periodStart ??
+  levels.find((level) => level.store.id === ownerId)?.quota?.periodStart ??
   levels.find((level) => level.level === "deployment")?.quota?.periodStart ??
   null
 

@@ -8196,6 +8196,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "Verifică actualizarea licenței",
       "exportUsage": "Export usage",

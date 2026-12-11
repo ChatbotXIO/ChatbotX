@@ -1,5 +1,7 @@
 export * from "./audit-log"
 export * from "./custom-domain"
+export * from "./deployment-quota"
+export * from "./deployment-usage-period"
 export * from "./instance-setting"
 export * from "./license-model"
 export * from "./platform-admin"

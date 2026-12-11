@@ -8360,6 +8360,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "Kiểm tra cập nhật giấy phép",
       "exportUsage": "Export usage",

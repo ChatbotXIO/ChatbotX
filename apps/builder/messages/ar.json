@@ -7726,6 +7726,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "التحقق من تحديث الترخيص",
       "exportUsage": "Export usage",

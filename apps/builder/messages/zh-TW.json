@@ -8168,6 +8168,7 @@
         "blocked": "Limit reached",
         "unlimited": "Unlimited"
       },
+      "notEnforced": "Not enforced: license expired",
       "manageTitle": "Manage license",
       "checkUpdate": "檢查授權更新",
       "exportUsage": "Export usage",

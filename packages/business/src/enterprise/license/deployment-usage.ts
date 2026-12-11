@@ -1,7 +1,8 @@
 import { utcMonthStart } from "@chatbotx.io/analytics/mac-period"
+import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
 import { instanceSettingRepository } from "@chatbotx.io/database/repositories/instance-setting"
 import { userQuotaService } from "../../user-quota/service"
-import { getDeploymentPoolUserId } from "./deployment-pool"
+import { deploymentQuotaService } from "./deployment-quota.service"
 import {
   LICENSE_LIMIT_KEYS,
   LICENSE_LIMIT_TO_QUOTA_METRIC,
@@ -14,6 +15,11 @@ import { getLicense, isLicenseEntitled } from "./service"
 export type LimitHealth = "ok" | "warn" | "blocked" | "unlimited"
 
 export interface DeploymentLimitRow {
+  /**
+   * Whether the gate enforces this limit now. `false` for an expired license:
+   * its signed limits are shown for reference but nothing is blocked (D1).
+   */
+  enforced: boolean
   /** Hard ceiling the gate enforces (display limit × hard percent). */
   hardCeiling: number | null
   health: LimitHealth
@@ -25,25 +31,76 @@ export interface DeploymentLimitRow {
   warnAt: number | null
 }
 
+/**
+ * Reported usage of the current license for one UTC month, as recorded by the
+ * deployment-quota sync. "Reported usage", not a billing ledger.
+ */
+export interface ReportedUsagePeriod {
+  botMessagesUsed: number
+  channelsPeak: number
+  macUsed: number
+  monthlyBotMessagesUsed: number
+  /** Last time a sync raised or confirmed this month. */
+  observedAt: string
+  periodEnd: string
+  periodStart: string
+  teamMembersPeak: number
+  workspacesPeak: number
+}
+
 export interface DeploymentUsageSnapshot {
   metrics: Record<LicenseQuotaMetric, number>
   /** UTC month the period metrics (MAC, monthly bot messages) belong to. */
   periodStart: string
+  /** The current license's recorded months, oldest first (last 13 months). */
+  periods: ReportedUsagePeriod[]
 }
 
-/** Pool usage as the vendor receives it for true-up. `null` before the pool exists. */
+/** Months of reported usage sent with each refresh and in the usage file. */
+const REPORTED_PERIOD_MONTHS = 13
+
+const listReportedPeriods = async (
+  licenseId: string | null,
+  now: Date,
+): Promise<ReportedUsagePeriod[]> => {
+  if (!licenseId) {
+    return []
+  }
+  const since = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth() - (REPORTED_PERIOD_MONTHS - 1),
+      1,
+    ),
+  )
+  const rows = await deploymentQuotaRepository.listPeriods(licenseId, since)
+  return rows.map((row) => ({
+    periodStart: row.periodStart.toISOString(),
+    periodEnd: row.periodEnd.toISOString(),
+    observedAt: row.observedAt.toISOString(),
+    workspacesPeak: row.workspacesPeak,
+    channelsPeak: row.channelsPeak,
+    teamMembersPeak: row.teamMembersPeak,
+    macUsed: row.macUsed,
+    monthlyBotMessagesUsed: row.monthlyBotMessagesUsed,
+    botMessagesUsed: row.botMessagesUsed,
+  }))
+}
+
+/** Deployment usage as the vendor receives it for true-up. `null` outside enterprise. */
 export const getDeploymentUsage =
   async (): Promise<DeploymentUsageSnapshot | null> => {
-    const poolUserId = await getDeploymentPoolUserId()
-    if (!poolUserId) {
+    const live = await deploymentQuotaService.getLiveUsage()
+    if (!live) {
       return null
     }
-    const [live, teamMembers] = await Promise.all([
-      userQuotaService.getLiveUsage(poolUserId),
+    const now = new Date()
+    const [teamMembers, license] = await Promise.all([
       userQuotaService.countDistinctTeamMembersForDeployment(),
+      getLicense(),
     ])
     return {
-      periodStart: utcMonthStart(new Date()).toISOString(),
+      periodStart: utcMonthStart(now).toISOString(),
       metrics: {
         workspaces: live.workspaces,
         channels: live.channels,
@@ -52,23 +109,31 @@ export const getDeploymentUsage =
         botMessages: live.botMessages,
         monthlyBotMessages: live.monthlyBotMessages,
       },
+      periods: await listReportedPeriods(license.licenseId, now),
     }
   }
 
 const healthOf = (
   used: number,
   resolved: { hardCeiling: number; warnAt: number } | null,
+  enforced: boolean,
 ): LimitHealth => {
   if (!resolved) {
     return "unlimited"
   }
   if (used >= resolved.hardCeiling) {
-    return "blocked"
+    // Nothing is blocked while a limit is not enforced.
+    return enforced ? "blocked" : "warn"
   }
   return used >= resolved.warnAt ? "warn" : "ok"
 }
 
-/** Usage vs base limit per metric, with warn/hard thresholds, for the admin page and API. */
+/**
+ * Usage vs base limit per metric, with warn/hard thresholds, for the admin
+ * page and API. An entitled license (`valid`, `grace`) shows enforced limits;
+ * an expired one shows its signed limits as not enforced; `missing` and
+ * `invalid` have no readable limits.
+ */
 export const getDeploymentLimitRows = async (): Promise<
   DeploymentLimitRow[]
 > => {
@@ -76,19 +141,21 @@ export const getDeploymentLimitRows = async (): Promise<
     getLicense(),
     getDeploymentUsage(),
   ])
-  const entitled = isLicenseEntitled(license.state)
+  const enforced = isLicenseEntitled(license.state)
+  const shown = enforced || license.state === "expired"
   return LICENSE_LIMIT_KEYS.map((key) => {
     const metric = LICENSE_LIMIT_TO_QUOTA_METRIC[key]
-    const resolved = entitled ? resolveLicenseLimit(license, key) : null
+    const resolved = shown ? resolveLicenseLimit(license, key) : null
     const used = usage?.metrics[metric] ?? 0
     return {
       key,
       metric,
       used,
+      enforced,
       limit: resolved?.limit ?? null,
       hardCeiling: resolved?.hardCeiling ?? null,
       warnAt: resolved?.warnAt ?? null,
-      health: healthOf(used, resolved),
+      health: healthOf(used, resolved, enforced),
     }
   })
 }
