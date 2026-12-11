@@ -136,6 +136,8 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "conversions/settings",
   // GET and PATCH would both derive `google-ads:order-settings`.
   "google-ads/order-settings",
+  // GET and PUT would both derive `ecommerce:order-message-templates`.
+  "ecommerce/order-message-templates",
 ])
 // Collections under a resource that take both a list (GET) and a create (POST)
 // on the same path, which the generic naming would collapse into one command.

@@ -12248,7 +12248,8 @@
       "shipping": "Spedizione",
       "checkout": "Checkout",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Messaggi degli ordini"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Ultima sincronizzazione riuscita",
           "failed": "Ultima sincronizzazione non riuscita"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Conferma ordine via WhatsApp",
+      "whatsappDescription": "Conferma gli ordini creati nell'Inbox con un modello approvato di ogni numero WhatsApp. Un modello raggiunge il cliente anche 24 ore dopo il suo ultimo messaggio. Un numero senza modello riceve il testo di conferma.",
+      "noWhatsappInboxes": "Nessun numero WhatsApp collegato.",
+      "template": "Modello",
+      "templatePlaceholder": "Scegli un modello approvato",
+      "noTemplates": "Nessun modello approvato",
+      "templateMissing": "Questo modello non è più approvato. Scegline un altro.",
+      "fieldPlaceholder": "Scegli cosa lo riempie",
+      "fixedText": "Testo fisso",
+      "remove": "Rimuovi modello",
+      "save": "Salva",
+      "saved": "Messaggi degli ordini salvati",
+      "saveFailed": "Impossibile salvare i messaggi degli ordini",
+      "fields": {
+        "orderNumber": "Numero d'ordine",
+        "customerName": "Nome del cliente",
+        "customerPhone": "Telefono",
+        "total": "Totale ordine",
+        "itemCount": "Numero di articoli",
+        "itemsSummary": "Articoli",
+        "paymentMethod": "Metodo di pagamento",
+        "paymentStatus": "Stato del pagamento",
+        "shippingAddress": "Indirizzo di consegna",
+        "orderDate": "Data dell'ordine"
       }
     }
   },

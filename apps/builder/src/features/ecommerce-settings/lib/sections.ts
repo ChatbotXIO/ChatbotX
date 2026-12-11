@@ -5,6 +5,7 @@ export const ecommerceSettingsSections = z.enum([
   "payments",
   "shipping",
   "checkout",
+  "orderMessages",
   "shopify",
   "woocommerce",
 ])

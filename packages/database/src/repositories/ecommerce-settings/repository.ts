@@ -9,6 +9,7 @@ import {
 import type {
   CurrencyPosition,
   ExternalStoreSource,
+  OrderMessageTemplates,
   StoreSource,
 } from "@chatbotx.io/database/partials"
 import {
@@ -61,6 +62,44 @@ export const ecommerceSettingsRepository = {
       }),
       created: false,
     }
+  },
+
+  /** The order confirmation templates, `{}` without a settings row. */
+  async findOrderMessageTemplates(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ): Promise<OrderMessageTemplates> {
+    const row = await tx.query.ecommerceSettingsModel.findFirst({
+      where: { workspaceId },
+      columns: { orderMessageTemplates: true },
+    })
+    return row?.orderMessageTemplates ?? {}
+  },
+
+  /**
+   * Saves only the order confirmation templates. A workspace with no settings
+   * row gets one from `defaults` (the default settings) with them.
+   */
+  async setOrderMessageTemplates(
+    input: {
+      workspaceId: string
+      templates: OrderMessageTemplates
+      defaults: EcommerceSettingsValues
+    },
+    tx: DatabaseClient = db,
+  ) {
+    await tx
+      .insert(ecommerceSettingsModel)
+      .values({
+        id: createId(),
+        workspaceId: input.workspaceId,
+        ...input.defaults,
+        orderMessageTemplates: input.templates,
+      })
+      .onConflictDoUpdate({
+        target: ecommerceSettingsModel.workspaceId,
+        set: { orderMessageTemplates: input.templates },
+      })
   },
 
   /** Only the store source; a workspace with no settings row has nothing to switch. */

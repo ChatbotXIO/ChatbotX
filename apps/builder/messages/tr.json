@@ -12248,7 +12248,8 @@
       "shipping": "Gönderim",
       "checkout": "Ödeme sayfası",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Sipariş mesajları"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Son senkronizasyon başarılı",
           "failed": "Son senkronizasyon başarısız"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp ile sipariş onayı",
+      "whatsappDescription": "Gelen Kutusu'nda oluşturulan siparişleri her WhatsApp numarasının onaylı şablonuyla onaylayın. Şablon, müşterinin son mesajından 24 saat sonra bile ulaşır. Şablonu olmayan numara onay metnini alır.",
+      "noWhatsappInboxes": "Bağlı WhatsApp numarası yok.",
+      "template": "Şablon",
+      "templatePlaceholder": "Onaylı bir şablon seçin",
+      "noTemplates": "Onaylı şablon yok",
+      "templateMissing": "Bu şablon artık onaylı değil. Başka birini seçin.",
+      "fieldPlaceholder": "Neyle doldurulacağını seçin",
+      "fixedText": "Sabit metin",
+      "remove": "Şablonu kaldır",
+      "save": "Kaydet",
+      "saved": "Sipariş mesajları kaydedildi",
+      "saveFailed": "Sipariş mesajları kaydedilemedi",
+      "fields": {
+        "orderNumber": "Sipariş numarası",
+        "customerName": "Müşteri adı",
+        "customerPhone": "Telefon numarası",
+        "total": "Sipariş toplamı",
+        "itemCount": "Ürün sayısı",
+        "itemsSummary": "Ürünler",
+        "paymentMethod": "Ödeme yöntemi",
+        "paymentStatus": "Ödeme durumu",
+        "shippingAddress": "Teslimat adresi",
+        "orderDate": "Sipariş tarihi"
       }
     }
   },

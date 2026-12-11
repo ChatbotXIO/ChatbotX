@@ -1,5 +1,6 @@
 import type {
   EcommerceSettings,
+  OrderMessageField,
   OrderShippingAddress,
   OrderStatus,
   PaymentMethod,
@@ -87,6 +88,8 @@ const paymentLine = (
     ? `${label} (${STRINGS[language].paid})`
     : label
 }
+
+export type OrderMessageContext = MessageContext
 
 type MessageContext = {
   language: CustomerMessageLanguage
@@ -395,3 +398,37 @@ export const buildCartSummaryText = (
 
 export const checkoutButtonLabel = (language: CustomerMessageLanguage) =>
   STRINGS[language].checkOut
+
+/**
+ * Every order detail a confirmation template variable can carry
+ * (`orderMessageFields`), as the customer reads it: money in the store's
+ * format, the date in the workspace time zone, labels in the store language.
+ */
+export const buildOrderMessageValues = (
+  order: CustomerOrderSummary,
+  context: MessageContext,
+): Record<OrderMessageField, string> => {
+  const strings = STRINGS[context.language]
+  return {
+    orderNumber: String(order.number),
+    customerName: order.customerName ?? "",
+    customerPhone: order.customerPhone ?? "",
+    total: money(order.total, order, context),
+    itemCount: String(
+      order.items.reduce((count, item) => count + item.quantity, 0),
+    ),
+    itemsSummary: order.items
+      .map((item) => {
+        const name = item.variantLabel
+          ? `${item.name} (${item.variantLabel})`
+          : item.name
+        return `${name} x${item.quantity}`
+      })
+      .join(", "),
+    paymentMethod: paymentMethodLabel(order.paymentMethod, context.language),
+    paymentStatus:
+      order.paymentStatus === "paid" ? strings.paid : strings.unpaid,
+    shippingAddress: formatAddress(order, context),
+    orderDate: formatDate(order.createdAt, context),
+  }
+}

@@ -12248,7 +12248,8 @@
       "shipping": "配送",
       "checkout": "結帳",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "訂單訊息"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "上次同步成功",
           "failed": "上次同步失敗"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "透過 WhatsApp 確認訂單",
+      "whatsappDescription": "使用每個 WhatsApp 號碼的已核准範本確認收件匣中建立的訂單。即使距客戶最後一則訊息已超過 24 小時，範本也能送達。沒有範本的號碼會收到確認文字。",
+      "noWhatsappInboxes": "尚未連結 WhatsApp 號碼。",
+      "template": "範本",
+      "templatePlaceholder": "選擇已核准的範本",
+      "noTemplates": "沒有已核准的範本",
+      "templateMissing": "此範本已不再核准。請選擇其他範本。",
+      "fieldPlaceholder": "選擇填入的內容",
+      "fixedText": "固定文字",
+      "remove": "移除範本",
+      "save": "儲存",
+      "saved": "訂單訊息已儲存",
+      "saveFailed": "無法儲存訂單訊息",
+      "fields": {
+        "orderNumber": "訂單編號",
+        "customerName": "客戶姓名",
+        "customerPhone": "電話號碼",
+        "total": "訂單總額",
+        "itemCount": "商品數量",
+        "itemsSummary": "商品",
+        "paymentMethod": "付款方式",
+        "paymentStatus": "付款狀態",
+        "shippingAddress": "收件地址",
+        "orderDate": "訂購日期"
       }
     }
   },

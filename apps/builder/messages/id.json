@@ -12248,7 +12248,8 @@
       "shipping": "Pengiriman",
       "checkout": "Checkout",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Pesan pesanan"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Sinkronisasi terakhir berhasil",
           "failed": "Sinkronisasi terakhir gagal"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Konfirmasi pesanan via WhatsApp",
+      "whatsappDescription": "Konfirmasi pesanan yang dibuat di Inbox dengan template yang disetujui dari setiap nomor WhatsApp. Template tetap sampai ke pelanggan bahkan 24 jam setelah pesan terakhir mereka. Nomor tanpa template menerima teks konfirmasi.",
+      "noWhatsappInboxes": "Belum ada nomor WhatsApp yang terhubung.",
+      "template": "Template",
+      "templatePlaceholder": "Pilih template yang disetujui",
+      "noTemplates": "Tidak ada template yang disetujui",
+      "templateMissing": "Template ini tidak lagi disetujui. Pilih yang lain.",
+      "fieldPlaceholder": "Pilih isinya",
+      "fixedText": "Teks tetap",
+      "remove": "Hapus template",
+      "save": "Simpan",
+      "saved": "Pesan pesanan tersimpan",
+      "saveFailed": "Gagal menyimpan pesan pesanan",
+      "fields": {
+        "orderNumber": "Nomor pesanan",
+        "customerName": "Nama pelanggan",
+        "customerPhone": "Nomor telepon",
+        "total": "Total pesanan",
+        "itemCount": "Jumlah barang",
+        "itemsSummary": "Barang",
+        "paymentMethod": "Metode pembayaran",
+        "paymentStatus": "Status pembayaran",
+        "shippingAddress": "Alamat pengiriman",
+        "orderDate": "Tanggal pesanan"
       }
     }
   },

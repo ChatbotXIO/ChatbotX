@@ -1,6 +1,12 @@
-import { ecommerceSettingsService } from "@chatbotx.io/business"
+import {
+  ecommerceSettingsService,
+  getOrderMessageTemplates,
+  updateOrderMessageTemplates,
+} from "@chatbotx.io/business"
+import { orderMessageTemplatesSchema } from "@chatbotx.io/database/partials"
 import {
   possibleErrorsOnFindingResource,
+  possibleErrorsOnMutatingResource,
   possibleErrorsOnUpdatingEcommerceSettings,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
@@ -48,4 +54,33 @@ export const ecommerceSettingsPublicRouter = {
       })
       return await getEcommerceSettings(context.workspace.id)
     }),
+
+  getOrderMessageTemplates: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ecommerce/order-message-templates",
+      summary: "Get order confirmation templates",
+      description:
+        "The approved templates a member's order (created in a conversation, `orders.create` with `conversationId`) is confirmed with, keyed by inbox id (`inboxes.list`): `whatsapp` (an approved WhatsApp template, so the confirmation reaches the customer outside the 24-hour window) and `zaloZns` (a Zalo ZNS template sent to the order's phone). Each variable is filled with an order detail (`{ field }`) or a fixed text (`{ text }`). An inbox without one gets the confirmation text.",
+      tags: ["Ecommerce Settings"],
+    })
+    .output(orderMessageTemplatesSchema)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(({ context }) => getOrderMessageTemplates(context.workspace.id)),
+
+  updateOrderMessageTemplates: workspaceTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/ecommerce/order-message-templates",
+      summary: "Set order confirmation templates",
+      description:
+        "Replaces every order confirmation template. `whatsapp.<inboxId>.templateId` is an approved template of that WhatsApp number (`whatsappTemplates.list`) and `params` maps each of its variable keys (`whatsappTemplates.get`) to an order `field` (`orderNumber`, `customerName`, `customerPhone`, `total`, `itemCount`, `itemsSummary`, `paymentMethod`, `paymentStatus`, `shippingAddress`, `orderDate`) or a fixed `text`. A template of another number, an unknown or missing variable is a 422 naming the entry. Send `{}` to go back to the confirmation text.",
+      tags: ["Ecommerce Settings"],
+    })
+    .input(orderMessageTemplatesSchema)
+    .output(orderMessageTemplatesSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      updateOrderMessageTemplates(context.workspace.id, input),
+    ),
 }

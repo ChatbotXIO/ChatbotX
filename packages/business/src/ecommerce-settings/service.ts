@@ -13,6 +13,7 @@ import {
   ecommerceSettingsSchema,
   isExternalStoreSource,
   isOnlinePaymentMethod,
+  type OrderMessageTemplates,
   type StoreSource,
 } from "@chatbotx.io/database/partials"
 import {
@@ -441,6 +442,26 @@ class EcommerceSettingsService extends BaseService {
       },
       tx,
     )
+  }
+
+  /** The templates a member's order is confirmed with (`{}` = the confirmation text). */
+  async getOrderMessageTemplates(workspaceId: string) {
+    return await ecommerceSettingsRepository.findOrderMessageTemplates(
+      workspaceId,
+    )
+  }
+
+  /** Saves the order confirmation templates; the caller validated them. */
+  async setOrderMessageTemplates(
+    workspaceId: string,
+    templates: OrderMessageTemplates,
+  ): Promise<void> {
+    await ecommerceSettingsRepository.setOrderMessageTemplates({
+      workspaceId,
+      templates,
+      defaults: toValues(ECOMMERCE_SETTINGS_DEFAULTS),
+    })
+    await this.invalidate(workspaceId)
   }
 
   /** Drops the cached settings after a write made outside `update`. */

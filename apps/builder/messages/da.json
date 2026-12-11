@@ -12248,7 +12248,8 @@
       "shipping": "Levering",
       "checkout": "Kasse",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Ordrebeskeder"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Seneste synkronisering lykkedes",
           "failed": "Seneste synkronisering mislykkedes"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Ordrebekræftelse via WhatsApp",
+      "whatsappDescription": "Bekræft ordrer oprettet i Inbox med en godkendt skabelon for hvert WhatsApp-nummer. En skabelon når kunden, selv 24 timer efter deres seneste besked. Et nummer uden skabelon får bekræftelsesteksten.",
+      "noWhatsappInboxes": "Intet WhatsApp-nummer er forbundet.",
+      "template": "Skabelon",
+      "templatePlaceholder": "Vælg en godkendt skabelon",
+      "noTemplates": "Ingen godkendt skabelon",
+      "templateMissing": "Denne skabelon er ikke længere godkendt. Vælg en anden.",
+      "fieldPlaceholder": "Vælg hvad der udfylder den",
+      "fixedText": "Fast tekst",
+      "remove": "Fjern skabelon",
+      "save": "Gem",
+      "saved": "Ordrebeskeder gemt",
+      "saveFailed": "Kunne ikke gemme ordrebeskederne",
+      "fields": {
+        "orderNumber": "Ordrenummer",
+        "customerName": "Kundens navn",
+        "customerPhone": "Telefonnummer",
+        "total": "Ordretotal",
+        "itemCount": "Antal varer",
+        "itemsSummary": "Varer",
+        "paymentMethod": "Betalingsmetode",
+        "paymentStatus": "Betalingsstatus",
+        "shippingAddress": "Leveringsadresse",
+        "orderDate": "Ordredato"
       }
     }
   },

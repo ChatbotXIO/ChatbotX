@@ -12264,7 +12264,8 @@
       "shipping": "Çatdırılma",
       "checkout": "Ödəniş səhifəsi",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Sifariş mesajları"
     },
     "general": {
       "orderingAvailable": {
@@ -12591,6 +12592,33 @@
           "succeeded": "Son sinxronizasiya uğurlu oldu",
           "failed": "Son sinxronizasiya uğursuz oldu"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp ilə sifariş təsdiqi",
+      "whatsappDescription": "Inbox-da yaradılmış sifarişləri hər WhatsApp nömrəsinin təsdiqlənmiş şablonu ilə təsdiqləyin. Şablon müştəriyə son mesajından 24 saat sonra da çatır. Şablonu olmayan nömrə təsdiq mətnini alır.",
+      "noWhatsappInboxes": "Heç bir WhatsApp nömrəsi qoşulmayıb.",
+      "template": "Şablon",
+      "templatePlaceholder": "Təsdiqlənmiş şablon seçin",
+      "noTemplates": "Təsdiqlənmiş şablon yoxdur",
+      "templateMissing": "Bu şablon artıq təsdiqlənməyib. Başqasını seçin.",
+      "fieldPlaceholder": "Nə ilə doldurulacağını seçin",
+      "fixedText": "Sabit mətn",
+      "remove": "Şablonu sil",
+      "save": "Yadda saxla",
+      "saved": "Sifariş mesajları yadda saxlanıldı",
+      "saveFailed": "Sifariş mesajlarını yadda saxlamaq mümkün olmadı",
+      "fields": {
+        "orderNumber": "Sifariş nömrəsi",
+        "customerName": "Müştərinin adı",
+        "customerPhone": "Telefon nömrəsi",
+        "total": "Sifarişin cəmi",
+        "itemCount": "Məhsul sayı",
+        "itemsSummary": "Məhsullar",
+        "paymentMethod": "Ödəniş üsulu",
+        "paymentStatus": "Ödəniş statusu",
+        "shippingAddress": "Çatdırılma ünvanı",
+        "orderDate": "Sifariş tarixi"
       }
     }
   },

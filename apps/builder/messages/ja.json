@@ -12248,7 +12248,8 @@
       "shipping": "配送",
       "checkout": "チェックアウト",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "注文メッセージ"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "前回の同期は成功しました",
           "failed": "前回の同期に失敗しました"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp での注文確認",
+      "whatsappDescription": "受信トレイで作成した注文を、各 WhatsApp 番号の承認済みテンプレートで確認します。テンプレートは顧客の最後のメッセージから 24 時間が過ぎても届きます。テンプレートのない番号には確認テキストが送られます。",
+      "noWhatsappInboxes": "接続された WhatsApp 番号がありません。",
+      "template": "テンプレート",
+      "templatePlaceholder": "承認済みテンプレートを選択",
+      "noTemplates": "承認済みテンプレートがありません",
+      "templateMissing": "このテンプレートは承認されなくなりました。別のものを選んでください。",
+      "fieldPlaceholder": "入れる内容を選択",
+      "fixedText": "固定テキスト",
+      "remove": "テンプレートを外す",
+      "save": "保存",
+      "saved": "注文メッセージを保存しました",
+      "saveFailed": "注文メッセージを保存できませんでした",
+      "fields": {
+        "orderNumber": "注文番号",
+        "customerName": "顧客名",
+        "customerPhone": "電話番号",
+        "total": "注文合計",
+        "itemCount": "商品数",
+        "itemsSummary": "商品",
+        "paymentMethod": "支払方法",
+        "paymentStatus": "支払状況",
+        "shippingAddress": "配送先住所",
+        "orderDate": "注文日"
       }
     }
   },

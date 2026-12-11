@@ -12264,7 +12264,8 @@
       "shipping": "Giao hàng",
       "checkout": "Đặt hàng",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Tin xác nhận đơn"
     },
     "general": {
       "orderingAvailable": {
@@ -12591,6 +12592,33 @@
           "succeeded": "Lần đồng bộ gần nhất thành công",
           "failed": "Lần đồng bộ gần nhất thất bại"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Xác nhận đơn qua WhatsApp",
+      "whatsappDescription": "Xác nhận đơn tạo trong Inbox bằng mẫu tin đã duyệt của từng số WhatsApp. Mẫu tin vẫn đến được khách dù đã quá 24 giờ kể từ tin cuối của họ. Số chưa chọn mẫu sẽ nhận tin chữ xác nhận.",
+      "noWhatsappInboxes": "Chưa kết nối số WhatsApp nào.",
+      "template": "Mẫu tin",
+      "templatePlaceholder": "Chọn mẫu tin đã duyệt",
+      "noTemplates": "Chưa có mẫu tin đã duyệt",
+      "templateMissing": "Mẫu tin này không còn được duyệt. Hãy chọn mẫu khác.",
+      "fieldPlaceholder": "Chọn thông tin điền vào",
+      "fixedText": "Chữ cố định",
+      "remove": "Bỏ mẫu tin",
+      "save": "Lưu",
+      "saved": "Đã lưu tin xác nhận đơn",
+      "saveFailed": "Không lưu được tin xác nhận đơn",
+      "fields": {
+        "orderNumber": "Mã đơn",
+        "customerName": "Tên khách",
+        "customerPhone": "Số điện thoại",
+        "total": "Tổng tiền",
+        "itemCount": "Số sản phẩm",
+        "itemsSummary": "Danh sách sản phẩm",
+        "paymentMethod": "Cách thanh toán",
+        "paymentStatus": "Trạng thái thanh toán",
+        "shippingAddress": "Địa chỉ giao",
+        "orderDate": "Ngày đặt"
       }
     }
   },

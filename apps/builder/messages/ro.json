@@ -12248,7 +12248,8 @@
       "shipping": "Livrare",
       "checkout": "Finalizare comandă",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Mesaje pentru comenzi"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Ultima sincronizare a reușit",
           "failed": "Ultima sincronizare a eșuat"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Confirmare comandă pe WhatsApp",
+      "whatsappDescription": "Confirmă comenzile create în Inbox cu un șablon aprobat al fiecărui număr WhatsApp. Un șablon ajunge la client chiar și la 24 de ore după ultimul său mesaj. Un număr fără șablon primește textul de confirmare.",
+      "noWhatsappInboxes": "Niciun număr WhatsApp conectat.",
+      "template": "Șablon",
+      "templatePlaceholder": "Alege un șablon aprobat",
+      "noTemplates": "Niciun șablon aprobat",
+      "templateMissing": "Acest șablon nu mai este aprobat. Alege altul.",
+      "fieldPlaceholder": "Alege ce îl completează",
+      "fixedText": "Text fix",
+      "remove": "Elimină șablonul",
+      "save": "Salvează",
+      "saved": "Mesajele pentru comenzi au fost salvate",
+      "saveFailed": "Nu s-au putut salva mesajele pentru comenzi",
+      "fields": {
+        "orderNumber": "Număr comandă",
+        "customerName": "Numele clientului",
+        "customerPhone": "Telefon",
+        "total": "Total comandă",
+        "itemCount": "Număr de produse",
+        "itemsSummary": "Produse",
+        "paymentMethod": "Metodă de plată",
+        "paymentStatus": "Stare plată",
+        "shippingAddress": "Adresă de livrare",
+        "orderDate": "Data comenzii"
       }
     }
   },

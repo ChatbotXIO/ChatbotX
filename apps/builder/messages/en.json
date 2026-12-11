@@ -12264,7 +12264,8 @@
       "shipping": "Shipping",
       "checkout": "Checkout",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Order messages"
     },
     "general": {
       "orderingAvailable": {
@@ -12591,6 +12592,33 @@
           "succeeded": "Last sync succeeded",
           "failed": "Last sync failed"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp order confirmation",
+      "whatsappDescription": "Confirm orders created in the Inbox with an approved template of each WhatsApp number. A template reaches the customer even 24 hours after their last message. A number without one gets the confirmation text.",
+      "noWhatsappInboxes": "No WhatsApp number is connected.",
+      "template": "Template",
+      "templatePlaceholder": "Choose an approved template",
+      "noTemplates": "No approved template",
+      "templateMissing": "This template is no longer approved. Choose another one.",
+      "fieldPlaceholder": "Choose what fills it",
+      "fixedText": "Fixed text",
+      "remove": "Remove template",
+      "save": "Save",
+      "saved": "Order messages saved",
+      "saveFailed": "Could not save the order messages",
+      "fields": {
+        "orderNumber": "Order number",
+        "customerName": "Customer name",
+        "customerPhone": "Phone number",
+        "total": "Order total",
+        "itemCount": "Number of items",
+        "itemsSummary": "Items",
+        "paymentMethod": "Payment method",
+        "paymentStatus": "Payment status",
+        "shippingAddress": "Delivery address",
+        "orderDate": "Order date"
       }
     }
   },

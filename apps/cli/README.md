@@ -1646,6 +1646,8 @@ chatbotx open-hours delete <id>                         # Users become always op
 ```bash
 chatbotx ecommerce settings get                         # Store settings (general/payments/shipping/checkout)
 chatbotx ecommerce settings update                      # [--general <json> --payments <json> --shipping <json> --checkout <json>] partial per group
+chatbotx ecommerce order-message-templates get          # Templates Inbox orders are confirmed with, per inbox (WhatsApp, Zalo ZNS)
+chatbotx ecommerce order-message-templates update       # [--whatsapp <json> --zaloZns <json>] replaces them; {} = the confirmation text
 chatbotx ecommerce analytics                            # Sales dashboard [--from YYYY-MM-DD --to YYYY-MM-DD], workspace timezone; today by default
 ```
 

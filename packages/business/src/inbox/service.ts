@@ -771,6 +771,20 @@ class InboxService extends BaseService {
     })
   }
 
+  /** One inbox of the workspace with its WhatsApp number, if it has one. */
+  async findWithIntegrationWhatsappById(props: {
+    id: string
+    workspaceId: string
+  }): Promise<
+    | (InboxModel & { integrationWhatsapp: IntegrationWhatsappModel | null })
+    | undefined
+  > {
+    return await db.query.inboxModel.findFirst({
+      where: { id: props.id, workspaceId: props.workspaceId },
+      with: { integrationWhatsapp: true },
+    })
+  }
+
   /** Existing rows only, including disconnected inboxes. */
   async listLabelsByIds(input: {
     workspaceId: string

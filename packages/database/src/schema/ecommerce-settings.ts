@@ -18,6 +18,7 @@ import {
   checkoutModes,
   currencyPositions,
   type OrderConfirmationMode,
+  type OrderMessageTemplates,
   orderConfirmationModes,
   type ProductButtonType,
   type ProductImageSize,
@@ -133,6 +134,14 @@ export const ecommerceSettingsModel = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    /**
+     * Templates a member's order is confirmed with, per inbox (WhatsApp, Zalo
+     * ZNS). See `orderMessageTemplatesSchema`; `{}` = the confirmation text.
+     */
+    orderMessageTemplates: jsonb()
+      .$type<OrderMessageTemplates>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     requireName: boolean().notNull(),
     requireEmail: boolean().notNull(),
     requirePhone: boolean().notNull(),

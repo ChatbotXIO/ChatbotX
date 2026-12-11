@@ -12248,7 +12248,8 @@
       "shipping": "Verzending",
       "checkout": "Afrekenen",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Bestelberichten"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Laatste synchronisatie geslaagd",
           "failed": "Laatste synchronisatie mislukt"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Bestelbevestiging via WhatsApp",
+      "whatsappDescription": "Bevestig bestellingen uit de Inbox met een goedgekeurde sjabloon van elk WhatsApp-nummer. Een sjabloon bereikt de klant ook 24 uur na zijn laatste bericht. Een nummer zonder sjabloon krijgt de bevestigingstekst.",
+      "noWhatsappInboxes": "Er is geen WhatsApp-nummer gekoppeld.",
+      "template": "Sjabloon",
+      "templatePlaceholder": "Kies een goedgekeurde sjabloon",
+      "noTemplates": "Geen goedgekeurde sjabloon",
+      "templateMissing": "Deze sjabloon is niet meer goedgekeurd. Kies een andere.",
+      "fieldPlaceholder": "Kies waarmee hij wordt gevuld",
+      "fixedText": "Vaste tekst",
+      "remove": "Sjabloon verwijderen",
+      "save": "Opslaan",
+      "saved": "Bestelberichten opgeslagen",
+      "saveFailed": "Bestelberichten konden niet worden opgeslagen",
+      "fields": {
+        "orderNumber": "Bestelnummer",
+        "customerName": "Naam klant",
+        "customerPhone": "Telefoonnummer",
+        "total": "Totaal bestelling",
+        "itemCount": "Aantal artikelen",
+        "itemsSummary": "Artikelen",
+        "paymentMethod": "Betaalmethode",
+        "paymentStatus": "Betaalstatus",
+        "shippingAddress": "Afleveradres",
+        "orderDate": "Besteldatum"
       }
     }
   },

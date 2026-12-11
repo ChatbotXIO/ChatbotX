@@ -12248,7 +12248,8 @@
       "shipping": "Versand",
       "checkout": "Kasse",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Bestellnachrichten"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Letzte Synchronisierung erfolgreich",
           "failed": "Letzte Synchronisierung fehlgeschlagen"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Bestellbestätigung per WhatsApp",
+      "whatsappDescription": "Bestätige Bestellungen aus der Inbox mit einer freigegebenen Vorlage jeder WhatsApp-Nummer. Eine Vorlage erreicht den Kunden auch 24 Stunden nach seiner letzten Nachricht. Eine Nummer ohne Vorlage erhält den Bestätigungstext.",
+      "noWhatsappInboxes": "Keine WhatsApp-Nummer verbunden.",
+      "template": "Vorlage",
+      "templatePlaceholder": "Freigegebene Vorlage wählen",
+      "noTemplates": "Keine freigegebene Vorlage",
+      "templateMissing": "Diese Vorlage ist nicht mehr freigegeben. Wähle eine andere.",
+      "fieldPlaceholder": "Wählen, womit sie gefüllt wird",
+      "fixedText": "Fester Text",
+      "remove": "Vorlage entfernen",
+      "save": "Speichern",
+      "saved": "Bestellnachrichten gespeichert",
+      "saveFailed": "Bestellnachrichten konnten nicht gespeichert werden",
+      "fields": {
+        "orderNumber": "Bestellnummer",
+        "customerName": "Kundenname",
+        "customerPhone": "Telefonnummer",
+        "total": "Bestellsumme",
+        "itemCount": "Anzahl Artikel",
+        "itemsSummary": "Artikel",
+        "paymentMethod": "Zahlungsart",
+        "paymentStatus": "Zahlungsstatus",
+        "shippingAddress": "Lieferadresse",
+        "orderDate": "Bestelldatum"
       }
     }
   },

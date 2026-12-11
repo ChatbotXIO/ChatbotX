@@ -1,6 +1,8 @@
 import {
   ecommerceOpenHoursService,
   flowService,
+  getOrderMessageTemplates,
+  inboxService,
   paymentProviderService,
   shopifyIntegrationService,
   wooCommerceIntegrationService,
@@ -9,6 +11,7 @@ import { notFound, redirect } from "next/navigation"
 import { CheckoutSettingsForm } from "@/features/ecommerce-settings/components/checkout-settings-form"
 import { EcommerceSettingsSidebar } from "@/features/ecommerce-settings/components/ecommerce-settings-sidebar"
 import { GeneralSettingsForm } from "@/features/ecommerce-settings/components/general-settings-form"
+import { OrderMessageTemplatesForm } from "@/features/ecommerce-settings/components/order-messages/order-message-templates-form"
 import { PaymentSettingsForm } from "@/features/ecommerce-settings/components/payment-settings-form"
 import { ShippingSettingsForm } from "@/features/ecommerce-settings/components/shipping-settings-form"
 import { getEcommerceSettings } from "@/features/ecommerce-settings/lib/get-ecommerce-settings"
@@ -85,6 +88,18 @@ export default async function EcommerceSettingsSectionPage({
               await flowService.listPublishedOptions({ workspaceId })
             }
             settings={settings}
+            workspaceId={workspaceId}
+          />
+        ) : null}
+        {section === "orderMessages" ? (
+          <OrderMessageTemplatesForm
+            templates={await getOrderMessageTemplates(workspaceId)}
+            whatsappInboxes={
+              await inboxService.listChannelOptionsByWorkspace({
+                workspaceId,
+                channel: "whatsapp",
+              })
+            }
             workspaceId={workspaceId}
           />
         ) : null}

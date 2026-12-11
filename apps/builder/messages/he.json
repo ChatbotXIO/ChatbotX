@@ -12248,7 +12248,8 @@
       "shipping": "משלוח",
       "checkout": "תשלום",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "הודעות הזמנה"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "הסנכרון האחרון הצליח",
           "failed": "הסנכרון האחרון נכשל"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "אישור הזמנה ב-WhatsApp",
+      "whatsappDescription": "אשר הזמנות שנוצרו בתיבת הדואר עם תבנית מאושרת של כל מספר WhatsApp. תבנית מגיעה ללקוח גם 24 שעות אחרי ההודעה האחרונה שלו. מספר ללא תבנית מקבל את טקסט האישור.",
+      "noWhatsappInboxes": "אין מספר WhatsApp מחובר.",
+      "template": "תבנית",
+      "templatePlaceholder": "בחר תבנית מאושרת",
+      "noTemplates": "אין תבנית מאושרת",
+      "templateMissing": "התבנית הזו כבר לא מאושרת. בחר אחרת.",
+      "fieldPlaceholder": "בחר מה ימלא אותה",
+      "fixedText": "טקסט קבוע",
+      "remove": "הסר תבנית",
+      "save": "שמור",
+      "saved": "הודעות ההזמנה נשמרו",
+      "saveFailed": "לא ניתן לשמור את הודעות ההזמנה",
+      "fields": {
+        "orderNumber": "מספר הזמנה",
+        "customerName": "שם הלקוח",
+        "customerPhone": "מספר טלפון",
+        "total": "סכום ההזמנה",
+        "itemCount": "מספר פריטים",
+        "itemsSummary": "פריטים",
+        "paymentMethod": "אמצעי תשלום",
+        "paymentStatus": "סטטוס תשלום",
+        "shippingAddress": "כתובת משלוח",
+        "orderDate": "תאריך הזמנה"
       }
     }
   },

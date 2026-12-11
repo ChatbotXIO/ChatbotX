@@ -1,10 +1,13 @@
-import { contactInboxService, conversationService } from "@chatbotx.io/business"
+import {
+  contactInboxService,
+  conversationService,
+  enqueueWhatsappTemplateToConversation,
+} from "@chatbotx.io/business"
 import {
   ChatbotXException,
   notFoundException,
 } from "@chatbotx.io/business/errors"
 import type { SendFrom } from "@chatbotx.io/utils/send-from"
-import { ChatJobAction, chatQueue } from "@chatbotx.io/worker-config"
 import type { SendWhatsappTemplateRequest } from "../schema/send-template"
 
 /**
@@ -49,16 +52,13 @@ export async function sendWhatsappTemplateToConversation(props: {
     throw new ChatbotXException("This conversation has no WhatsApp inbox")
   }
 
-  await chatQueue.add(ChatJobAction.sendWhatsappTemplateToConversation, {
-    type: ChatJobAction.sendWhatsappTemplateToConversation,
-    data: {
-      conversation,
-      contactInbox,
-      templateId: request.templateId,
-      templateData: request.templateData,
-      ...sender,
-      sendFrom,
-    },
+  await enqueueWhatsappTemplateToConversation({
+    conversation,
+    contactInbox,
+    templateId: request.templateId,
+    templateData: request.templateData,
+    ...sender,
+    sendFrom,
   })
 }
 

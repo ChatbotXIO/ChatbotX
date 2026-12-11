@@ -12248,7 +12248,8 @@
       "shipping": "Toimitus",
       "checkout": "Kassa",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Tilausviestit"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Viimeisin synkronointi onnistui",
           "failed": "Viimeisin synkronointi epäonnistui"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Tilausvahvistus WhatsAppissa",
+      "whatsappDescription": "Vahvista Inboxissa luodut tilaukset kunkin WhatsApp-numeron hyväksytyllä mallilla. Malli tavoittaa asiakkaan myös 24 tuntia hänen viimeisen viestinsä jälkeen. Numero ilman mallia saa vahvistustekstin.",
+      "noWhatsappInboxes": "WhatsApp-numeroa ei ole yhdistetty.",
+      "template": "Malli",
+      "templatePlaceholder": "Valitse hyväksytty malli",
+      "noTemplates": "Ei hyväksyttyä mallia",
+      "templateMissing": "Tämä malli ei ole enää hyväksytty. Valitse toinen.",
+      "fieldPlaceholder": "Valitse, mikä sen täyttää",
+      "fixedText": "Kiinteä teksti",
+      "remove": "Poista malli",
+      "save": "Tallenna",
+      "saved": "Tilausviestit tallennettu",
+      "saveFailed": "Tilausviestejä ei voitu tallentaa",
+      "fields": {
+        "orderNumber": "Tilausnumero",
+        "customerName": "Asiakkaan nimi",
+        "customerPhone": "Puhelinnumero",
+        "total": "Tilauksen summa",
+        "itemCount": "Tuotteiden määrä",
+        "itemsSummary": "Tuotteet",
+        "paymentMethod": "Maksutapa",
+        "paymentStatus": "Maksun tila",
+        "shippingAddress": "Toimitusosoite",
+        "orderDate": "Tilauspäivä"
       }
     }
   },

@@ -157,6 +157,19 @@ conversation).
   order), `sendOrderPurchaseSignal` sends one `Purchase` with the order's value
   through `sendManualEvent` (see `docs/ads-conversion-tracking.md`, "Manual
   signals"). Best effort: a channel without a dataset is logged as skipped.
+- **Confirmation templates.** A member's order can be confirmed with a template
+  chosen per channel inbox instead of the text (`EcommerceSettings.orderMessageTemplates`,
+  `{ whatsapp?, zaloZns? }` keyed by inbox id; store settings → **Order
+  messages**, or `ecommerceSettings.updateOrderMessageTemplates`). Each template
+  variable takes an order `field` (`orderMessageFields`: order number, customer
+  name and phone, total, item count, items, payment method and status, delivery
+  address, order date, formatted as the confirmation text formats them) or a
+  fixed `text`. **WhatsApp:** an approved template of that number, queued with
+  `sendWhatsappTemplateToConversation`, so it reaches the customer outside the
+  24-hour window. The mapping is checked on save (`resolveTemplateParams` with
+  sample values: unknown or missing keys are a 422) and again at send; a
+  template that no longer matches, or any send error, falls back to the text.
+  The column is the installer's own in Templates (`drop`).
 - **Conversion to Google Ads.** At the same moment `sendOrderSignals` reports
   the order to the Google Ads conversion action the workspace chose
   (`googleAds.updateOrderSettings`, off by default), only for customers who came
@@ -631,6 +644,7 @@ that method is the one place a plan check goes.
 | `productCategories.setVisible` | `PATCH /v1/product-categories/{id}/visible` |
 | `productVendors.list` / `create` / `update` / `delete` | `/v1/product-vendors[/{id}]` (`list` takes `name`, `page`, `perPage`, all vendors when omitted; `update` is `PATCH`) |
 | `ecommerceSettings.get` / `update` | `GET` / `PATCH /v1/ecommerce/settings` |
+| `ecommerceSettings.getOrderMessageTemplates` / `updateOrderMessageTemplates` | `GET` / `PUT /v1/ecommerce/order-message-templates` |
 | `webshop.getLink` | `GET /v1/webshop/link` (`contact`, `page=cart\|categories`, `productId`, `vendorId`, `categoryId`): `url` signed for the contact (a preview without one) and `buttonUrl` with `{{shop_token}}` for bot buttons |
 | `ecommerceAnalytics.get` | `GET /v1/ecommerce/analytics` (`from`, `to`, days of the workspace timezone; today by default) |
 | `discountCodes.list` / `get` / `create` / `update` / `delete` | `/v1/discount-codes[/{id}]` (`update` is `PATCH`) |

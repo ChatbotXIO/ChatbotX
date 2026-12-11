@@ -327,6 +327,16 @@ describe("pathAndMethodToCommandName — conversions", () => {
       "PATCH",
       "google-ads:order-settings:update",
     ],
+    [
+      "/v1/ecommerce/order-message-templates",
+      "GET",
+      "ecommerce:order-message-templates:get",
+    ],
+    [
+      "/v1/ecommerce/order-message-templates",
+      "PUT",
+      "ecommerce:order-message-templates:update",
+    ],
     ["/v1/conversion-events", "GET", "conversion-events:list"],
     ["/v1/conversion-events", "POST", "conversion-events:create"],
     ["/v1/conversion-events/{id}", "GET", "conversion-events:get"],

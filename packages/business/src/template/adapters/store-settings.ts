@@ -76,6 +76,8 @@ export const STORE_SETTINGS_COLUMNS = {
   minimumOrderValue: "copy",
   orderConfirmationMode: "copy",
   orderConfirmationFlowId: "reference",
+  // The installer's own: it names their channel inboxes and approved templates.
+  orderMessageTemplates: "drop",
   requireName: "copy",
   requireEmail: "copy",
   requirePhone: "copy",

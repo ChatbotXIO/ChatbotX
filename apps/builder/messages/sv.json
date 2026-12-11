@@ -12248,7 +12248,8 @@
       "shipping": "Frakt",
       "checkout": "Kassa",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "Ordermeddelanden"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "Senaste synkroniseringen lyckades",
           "failed": "Senaste synkroniseringen misslyckades"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Orderbekräftelse via WhatsApp",
+      "whatsappDescription": "Bekräfta ordrar skapade i Inbox med en godkänd mall för varje WhatsApp-nummer. En mall når kunden även 24 timmar efter deras senaste meddelande. Ett nummer utan mall får bekräftelsetexten.",
+      "noWhatsappInboxes": "Inget WhatsApp-nummer är anslutet.",
+      "template": "Mall",
+      "templatePlaceholder": "Välj en godkänd mall",
+      "noTemplates": "Ingen godkänd mall",
+      "templateMissing": "Den här mallen är inte längre godkänd. Välj en annan.",
+      "fieldPlaceholder": "Välj vad som fyller den",
+      "fixedText": "Fast text",
+      "remove": "Ta bort mall",
+      "save": "Spara",
+      "saved": "Ordermeddelanden sparade",
+      "saveFailed": "Kunde inte spara ordermeddelandena",
+      "fields": {
+        "orderNumber": "Ordernummer",
+        "customerName": "Kundens namn",
+        "customerPhone": "Telefonnummer",
+        "total": "Ordersumma",
+        "itemCount": "Antal artiklar",
+        "itemsSummary": "Artiklar",
+        "paymentMethod": "Betalningsmetod",
+        "paymentStatus": "Betalningsstatus",
+        "shippingAddress": "Leveransadress",
+        "orderDate": "Orderdatum"
       }
     }
   },

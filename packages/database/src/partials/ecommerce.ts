@@ -595,3 +595,74 @@ export type DiscountCustomerFilter = {
   conditions: unknown[]
   timezone?: string
 }
+
+/**
+ * Order details a confirmation template can carry, one per template variable.
+ * Shared by WhatsApp templates and Zalo ZNS templates.
+ */
+export const orderMessageFields = z.enum([
+  "orderNumber",
+  "customerName",
+  "customerPhone",
+  "total",
+  "itemCount",
+  "itemsSummary",
+  "paymentMethod",
+  "paymentStatus",
+  "shippingAddress",
+  "orderDate",
+])
+export type OrderMessageField = z.infer<typeof orderMessageFields>
+
+/** One template variable: an order detail, or a fixed text. */
+export const orderMessageParamValueSchema = z.union([
+  z.object({ field: orderMessageFields }),
+  z.object({ text: z.string().trim().min(1).max(500) }),
+])
+export type OrderMessageParamValue = z.infer<
+  typeof orderMessageParamValueSchema
+>
+
+const MAX_ORDER_MESSAGE_TEMPLATES = 50
+
+export const orderMessageTemplateSchema = z.object({
+  templateId: z
+    .string()
+    .trim()
+    .regex(/^\d+$/)
+    .max(32)
+    .describe(
+      "The approved template: a WhatsApp template id (`whatsappTemplates.list`) or a Zalo ZNS template id (`zaloChannels.listZnsTemplates`).",
+    ),
+  params: z
+    .record(z.string().trim().min(1).max(64), orderMessageParamValueSchema)
+    .describe(
+      "Each template variable (the keys the template's parameters list gives) and what fills it: `{ field }` an order detail, or `{ text }` a fixed text.",
+    ),
+})
+export type OrderMessageTemplate = z.infer<typeof orderMessageTemplateSchema>
+
+const inboxIdKey = z.string().regex(/^\d+$/).max(32)
+
+/**
+ * Templates a member's order is confirmed with, per channel inbox (`inboxes.list`):
+ * an approved WhatsApp template (it reaches the customer outside the 24-hour
+ * window) and a Zalo ZNS template (sent to the order's phone number).
+ */
+export const orderMessageTemplatesSchema = z.object({
+  whatsapp: z
+    .record(inboxIdKey, orderMessageTemplateSchema)
+    .refine(
+      (entries) => Object.keys(entries).length <= MAX_ORDER_MESSAGE_TEMPLATES,
+      { message: "Too many WhatsApp numbers" },
+    )
+    .optional(),
+  zaloZns: z
+    .record(inboxIdKey, orderMessageTemplateSchema)
+    .refine(
+      (entries) => Object.keys(entries).length <= MAX_ORDER_MESSAGE_TEMPLATES,
+      { message: "Too many Zalo Official Accounts" },
+    )
+    .optional(),
+})
+export type OrderMessageTemplates = z.infer<typeof orderMessageTemplatesSchema>

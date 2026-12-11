@@ -86,8 +86,11 @@ import {
 } from "./conversion-events"
 import {
   buildOrderConfirmationText,
+  buildOrderMessageValues,
   buildOrderReceipt,
   buildOrderStatusText,
+  type CustomerOrderSummary,
+  type OrderMessageContext,
 } from "./customer-messages"
 import {
   orderAlreadyPaidException,
@@ -108,6 +111,10 @@ import {
   orderShippingTypeUnavailableException,
 } from "./errors"
 import { resolveCustomerMessageLanguage } from "./message-language"
+import {
+  getOrderMessageTemplates,
+  sendWhatsappOrderTemplate,
+} from "./message-templates"
 import { type OrderSignals, sendOrderSignals } from "./purchase-signal"
 
 /** Who placed or moved an order, for its timeline. */
@@ -1861,6 +1868,18 @@ class OrderService extends BaseService {
       workspaceService.findById({ id: order.workspaceId }),
       resolveCustomerMessageLanguage(order),
     ])
+    const context = {
+      language,
+      payments: settings.payments,
+      storeAddress: settings.shipping.storeAddress,
+      timeZone: workspace.timezone,
+    }
+    if (
+      order.source === "manual" &&
+      (await this.sendTemplatedConfirmation(order, detail, context))
+    ) {
+      return
+    }
     // On Messenger a member's order goes as the native receipt card, with the
     // text kept on the message for the inbox and any channel without one.
     const receipt =
@@ -1869,14 +1888,30 @@ class OrderService extends BaseService {
         : null
     await this.messageCustomer(
       order,
-      buildOrderConfirmationText(detail, {
-        language,
-        payments: settings.payments,
-        storeAddress: settings.shipping.storeAddress,
-        timeZone: workspace.timezone,
-      }),
+      buildOrderConfirmationText(detail, context),
       receipt,
     )
+  }
+
+  /**
+   * A member's order confirmed with the template chosen for its channel inbox
+   * (`orders.updateMessageTemplates`): an approved WhatsApp template. `false`
+   * when there is none or it could not be sent: the text goes instead.
+   */
+  private async sendTemplatedConfirmation(
+    order: OrderModel,
+    detail: CustomerOrderSummary,
+    context: OrderMessageContext,
+  ): Promise<boolean> {
+    if (order.channel !== "whatsapp") {
+      return false
+    }
+    const templates = await getOrderMessageTemplates(order.workspaceId)
+    return await sendWhatsappOrderTemplate({
+      order,
+      templates,
+      values: buildOrderMessageValues(detail, context),
+    })
   }
 
   /**

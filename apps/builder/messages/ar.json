@@ -12248,7 +12248,8 @@
       "shipping": "الشحن",
       "checkout": "إتمام الشراء",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce"
+      "woocommerce": "WooCommerce",
+      "orderMessages": "رسائل الطلبات"
     },
     "general": {
       "orderingAvailable": {
@@ -12575,6 +12576,33 @@
           "succeeded": "نجحت آخر مزامنة",
           "failed": "فشلت آخر مزامنة"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "تأكيد الطلب عبر WhatsApp",
+      "whatsappDescription": "أكّد الطلبات المنشأة في صندوق الوارد بقالب معتمد لكل رقم WhatsApp. يصل القالب إلى العميل حتى بعد 24 ساعة من آخر رسالة له. الرقم الذي ليس له قالب يتلقى نص التأكيد.",
+      "noWhatsappInboxes": "لا يوجد رقم WhatsApp متصل.",
+      "template": "القالب",
+      "templatePlaceholder": "اختر قالبًا معتمدًا",
+      "noTemplates": "لا يوجد قالب معتمد",
+      "templateMissing": "لم يعد هذا القالب معتمدًا. اختر قالبًا آخر.",
+      "fieldPlaceholder": "اختر ما يملؤه",
+      "fixedText": "نص ثابت",
+      "remove": "إزالة القالب",
+      "save": "حفظ",
+      "saved": "تم حفظ رسائل الطلبات",
+      "saveFailed": "تعذر حفظ رسائل الطلبات",
+      "fields": {
+        "orderNumber": "رقم الطلب",
+        "customerName": "اسم العميل",
+        "customerPhone": "رقم الهاتف",
+        "total": "إجمالي الطلب",
+        "itemCount": "عدد المنتجات",
+        "itemsSummary": "المنتجات",
+        "paymentMethod": "طريقة الدفع",
+        "paymentStatus": "حالة الدفع",
+        "shippingAddress": "عنوان التوصيل",
+        "orderDate": "تاريخ الطلب"
       }
     }
   },
