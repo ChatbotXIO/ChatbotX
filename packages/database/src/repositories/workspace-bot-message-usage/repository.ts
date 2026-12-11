@@ -1,5 +1,17 @@
-import { type DatabaseClient, db, eq, sql, sum } from "../../client"
-import { workspaceBotMessageUsageModel } from "../../schema"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  eq,
+  notExists,
+  sql,
+  sum,
+} from "../../client"
+import {
+  workspaceBotMessageUsageModel,
+  workspaceDeletionRecordModel,
+  workspaceModel,
+} from "../../schema"
 
 class WorkspaceBotMessageUsageRepository {
   /** Deployment-wide bot messages sent in the exact period (monthly metric). */
@@ -15,23 +27,39 @@ class WorkspaceBotMessageUsageRepository {
   }
 
   /**
-   * Deployment-wide lifetime bot messages: every live workspace's periods plus
-   * the totals preserved in deletion records of workspaces that no longer
-   * exist (so deleting a workspace does not free lifetime capacity). The
-   * deleted total is the materialised `botMessagesTotal`, not the JSONB.
+   * Deployment-wide lifetime bot messages. Usage rows outlive their workspace
+   * (retained billing evidence), so every row counts, deleted workspaces
+   * included. A deletion record adds its materialised `botMessagesTotal` only
+   * when its workspace is gone AND none of its usage rows remain (e.g. they
+   * were removed with the owner): counting both would count the workspace
+   * twice.
    */
   async sumLifetime(client: DatabaseClient = db): Promise<number> {
+    const r = workspaceDeletionRecordModel
+    const u = workspaceBotMessageUsageModel
     const [live, deleted] = await Promise.all([
+      client.select({ total: sum(u.count) }).from(u),
       client
-        .select({ total: sum(workspaceBotMessageUsageModel.count) })
-        .from(workspaceBotMessageUsageModel),
-      client.execute<{ total: string | null }>(sql`
-        SELECT COALESCE(SUM(r."botMessagesTotal"), 0) AS total
-        FROM "WorkspaceDeletionRecord" r
-        WHERE NOT EXISTS (SELECT 1 FROM "Workspace" w WHERE w."id" = r."workspaceId")
-      `),
+        .select({ total: sum(r.botMessagesTotal) })
+        .from(r)
+        .where(
+          and(
+            notExists(
+              client
+                .select({ one: sql`1` })
+                .from(workspaceModel)
+                .where(eq(workspaceModel.id, r.workspaceId)),
+            ),
+            notExists(
+              client
+                .select({ one: sql`1` })
+                .from(u)
+                .where(eq(u.workspaceId, r.workspaceId)),
+            ),
+          ),
+        ),
     ])
-    return Number(live[0]?.total ?? 0) + Number(deleted.rows[0]?.total ?? 0)
+    return Number(live[0]?.total ?? 0) + Number(deleted[0]?.total ?? 0)
   }
 
   async increment(

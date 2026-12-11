@@ -9,17 +9,26 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   inserted: [] as unknown[],
   executed: [] as string[],
+  /** `notExists` subqueries the lifetime sum filtered the deletion records by. */
+  notExists: [] as unknown[],
   liveTotal: "0" as string | null,
   deletedTotal: "0" as string | null,
 }))
 
 vi.mock("../src/client", () => {
-  const select = () => {
-    const chain = {
-      from: () => Promise.resolve([{ total: mocks.liveTotal }]),
-    }
-    return chain
-  }
+  const select = () => ({
+    from: (table: { id?: string; count?: string }) => {
+      if (table.id === "id") {
+        // WorkspaceDeletionRecord: the filtered sum of deleted totals.
+        return {
+          where: () => Promise.resolve([{ total: mocks.deletedTotal }]),
+        }
+      }
+      // A usage-row sum, or a `notExists` subquery (never awaited).
+      const result = Promise.resolve([{ total: mocks.liveTotal }])
+      return Object.assign(result, { where: () => ({ table }) })
+    },
+  })
   const insert = () => ({
     values: (values: unknown) => {
       mocks.inserted.push(values)
@@ -42,7 +51,11 @@ vi.mock("../src/client", () => {
     sql: (strings: TemplateStringsArray) => ({ text: strings.join("?") }),
     sum: () => "sum",
     eq: () => undefined,
-    and: () => undefined,
+    and: (...conditions: unknown[]) => conditions,
+    notExists: (subquery: unknown) => {
+      mocks.notExists.push(subquery)
+      return subquery
+    },
     count: () => undefined,
     desc: () => undefined,
     ilike: () => undefined,
@@ -55,6 +68,7 @@ vi.mock("../src/schema", () => ({
   userModel: {},
   workspaceBotMessageUsageModel: { count: "count" },
   workspaceDeletionRecordModel: { id: "id" },
+  workspaceModel: { id: "workspace-id" },
   workspaceMacModel: {},
   workspaceMemberModel: {},
 }))
@@ -75,6 +89,7 @@ const period = (count: number) => ({
 beforeEach(() => {
   mocks.inserted = []
   mocks.executed = []
+  mocks.notExists = []
 })
 
 describe("deletion record bot-message total", () => {
@@ -115,9 +130,14 @@ describe("workspaceBotMessageUsageRepository.sumLifetime", () => {
     mocks.liveTotal = "30"
     mocks.deletedTotal = "12"
     expect(await workspaceBotMessageUsageRepository.sumLifetime()).toBe(42)
-    const [query] = mocks.executed
-    expect(query).toContain('"botMessagesTotal"')
-    expect(query).not.toContain("jsonb_array_elements")
+    // No raw SQL: the deleted part reads the materialised column only for
+    // records whose workspace AND usage rows are both gone (the usage rows
+    // outlive the workspace and are already in the live sum).
+    expect(mocks.executed).toEqual([])
+    expect(mocks.notExists).toEqual([
+      { table: { id: "workspace-id" } },
+      { table: { count: "count" } },
+    ])
   })
 
   test("reads 0 when nothing was sent or deleted", async () => {
