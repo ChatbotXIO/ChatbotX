@@ -16,9 +16,14 @@ import {
   distributedStore,
 } from "@chatbotx.io/redis"
 import {
+  DEPLOYMENT_PERIOD_METRICS,
   DEPLOYMENT_QUOTA_ID,
   DEPLOYMENT_QUOTA_LABEL,
   DEPLOYMENT_QUOTA_PERIOD_FIELD,
+  LIVE_COUNTER_APPLY_CODES,
+  LIVE_COUNTER_APPLY_LUA,
+  LIVE_COUNTER_OPS,
+  type LiveCounterOp,
   ROLL_DEPLOYMENT_PERIOD_LUA,
 } from "@chatbotx.io/utils"
 import { isEnterprise } from "../../keys"
@@ -54,18 +59,11 @@ const REDIS_ONLY_METRICS: ReadonlySet<QuotaMetric> = new Set([
 ])
 
 /** The period counters: they restart every UTC month. */
-const PERIOD_METRICS: readonly QuotaMetric[] = ["mac", "monthlyBotMessages"]
+const PERIOD_METRICS: readonly QuotaMetric[] = DEPLOYMENT_PERIOD_METRICS
 
 /**
- * Live-hash marker naming the UTC month the period counters (`mac`,
- * `monthlyBotMessages`) belong to, so a counter left from last month is never
- * read or raised as this month's.
- */
-const LIVE_PERIOD_FIELD = DEPLOYMENT_QUOTA_PERIOD_FIELD
-
-/**
- * The metrics whose usage `reconcile` overwrites from a count. It takes their
- * enforcement locks while it counts and writes, so a concurrent create is
+ * The metrics whose usage `reconcile` overwrites from a count. It holds their
+ * enforcement locks only while it counts and writes, so a concurrent create is
  * never overwritten by an older count.
  */
 const COUNTED_METRICS = ["workspaces", "channels", "teamMembers"] as const
@@ -164,6 +162,11 @@ class DeploymentQuotaService implements QuotaLevelStore {
       },
       getUsed: usedOf,
       fetchRow: () => deploymentQuotaRepository.find(),
+      period: {
+        field: DEPLOYMENT_QUOTA_PERIOD_FIELD,
+        metrics: PERIOD_METRICS,
+        currentIso: () => currentPeriodStart().toISOString(),
+      },
     })
     return this.storeInstance
   }
@@ -218,6 +221,70 @@ class DeploymentQuotaService implements QuotaLevelStore {
       this.store.liveKey(this.id),
       currentPeriodStart().toISOString(),
     )
+  }
+
+  /**
+   * Applies `op` to the live counter of `metric` in one round trip, rolling a
+   * period counter to the current month first (`LIVE_COUNTER_APPLY_LUA`). A
+   * missing field is cold-seeded from the row and retried once; `null` when
+   * it is still missing. Redis errors propagate.
+   */
+  private async applyLive(
+    metric: QuotaMetric,
+    op: LiveCounterOp,
+    amount: number,
+  ): Promise<{ applied: boolean; value: number } | null> {
+    const client = await cacheConnections.useExisting()
+    const key = this.store.liveKey(this.id)
+    const periodIso = isPeriodMetric(metric)
+      ? currentPeriodStart().toISOString()
+      : ""
+    const run = async () =>
+      (await client.eval(
+        LIVE_COUNTER_APPLY_LUA,
+        1,
+        key,
+        periodIso,
+        metric,
+        op,
+        String(amount),
+      )) as [code: number, value: number]
+    let [code, value] = await run()
+    if (code === LIVE_COUNTER_APPLY_CODES.missing) {
+      await this.store.getLiveCount(this.id, metric)
+      ;[code, value] = await run()
+    }
+    if (code === LIVE_COUNTER_APPLY_CODES.missing) {
+      return null
+    }
+    return { applied: code === LIVE_COUNTER_APPLY_CODES.applied, value }
+  }
+
+  /**
+   * Best-effort change of a Redis-only counter: the scheduled `reconcile`
+   * grounds it on its ledger, so a Redis failure is logged, never thrown.
+   */
+  private async changeLive(
+    metric: QuotaMetric,
+    op: LiveCounterOp,
+    count: number,
+  ): Promise<void> {
+    if (count <= 0) {
+      return
+    }
+    try {
+      if ((await this.applyLive(metric, op, count)) === null) {
+        logger.warn(
+          { metric, op },
+          "deployment-quota: live counter missing after cold seed; change ignored",
+        )
+      }
+    } catch (err) {
+      logger.warn(
+        { err, metric, op },
+        "deployment-quota: live counter change failed, the next sync reconciles it",
+      )
+    }
   }
 
   /** Live count of `metric` for the current month. */
@@ -281,11 +348,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
     if (!this.isEnabled()) {
       return null
     }
-    return await this.store.getLiveCounts(this.id, {
-      field: LIVE_PERIOD_FIELD,
-      metrics: PERIOD_METRICS,
-      periodIso: currentPeriodStart().toISOString(),
-    })
+    return await this.store.getLiveCounts(this.id)
   }
 
   async hasCapacity(metric: QuotaMetric): Promise<boolean> {
@@ -346,8 +409,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
       return
     }
     if (REDIS_ONLY_METRICS.has(metric)) {
-      await this.rollPeriod(metric)
-      await this.store.incrementBy(this.id, metric, count)
+      await this.changeLive(metric, LIVE_COUNTER_OPS.increment, count)
       return
     }
     await this.store.consume(this.id, metric, count)
@@ -358,8 +420,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
       return
     }
     if (REDIS_ONLY_METRICS.has(metric)) {
-      await this.rollPeriod(metric)
-      await this.store.decrementBy(this.id, metric, count)
+      await this.changeLive(metric, LIVE_COUNTER_OPS.decrement, count)
       return
     }
     await this.store.release(this.id, metric, count)
@@ -369,12 +430,18 @@ class DeploymentQuotaService implements QuotaLevelStore {
     metric: QuotaMetric,
     quota: QuotaRow | null,
   ): Promise<number | null> {
-    await this.rollPeriod(metric)
-    return await this.store.admit(
-      this.id,
+    const limit = readQuotaMetric(quota, metric).limit
+    const result = await this.applyLive(
       metric,
-      readQuotaMetric(quota, metric).limit,
+      LIVE_COUNTER_OPS.admit,
+      limit ?? -1,
     )
+    if (!result) {
+      throw new Error(
+        `${DEPLOYMENT_QUOTA_LABEL}: live counter missing after cold seed for ${metric}`,
+      )
+    }
+    return result.applied ? result.value : null
   }
 
   /**
@@ -389,8 +456,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
     if (!this.isEnabled()) {
       return
     }
-    await this.rollPeriod(metric)
-    await this.store.decrementBy(this.id, metric, 1)
+    await this.changeLive(metric, LIVE_COUNTER_OPS.decrement, 1)
   }
 
   /**
@@ -415,31 +481,15 @@ class DeploymentQuotaService implements QuotaLevelStore {
       return null
     }
     await this.retryPendingClose()
-    return await withMetricLocks(COUNTED_METRICS, () =>
-      this.reconcileLocked(input),
-    )
-  }
-
-  private async reconcileLocked(input: {
-    periodStart: Date
-    periodEnd: Date
-  }): Promise<{ rolledOver: boolean }> {
     const { periodStart, periodEnd } = input
-    const [
-      counts,
-      macLedger,
-      monthlyLedger,
-      lifetimeLedger,
-      existing,
-      license,
-    ] = await Promise.all([
-      deploymentQuotaRepository.countResources(),
-      workspaceMacRepository.sumForPeriod(periodStart),
-      workspaceBotMessageUsageRepository.sumForPeriod(periodStart),
-      workspaceBotMessageUsageRepository.sumLifetime(),
-      deploymentQuotaRepository.find(),
-      getLicense(),
-    ])
+    const [macLedger, monthlyLedger, lifetimeLedger, existing, license] =
+      await Promise.all([
+        workspaceMacRepository.sumForPeriod(periodStart),
+        workspaceBotMessageUsageRepository.sumForPeriod(periodStart),
+        workspaceBotMessageUsageRepository.sumLifetime(),
+        deploymentQuotaRepository.find(),
+        getLicense(),
+      ])
     const licenseId = license.licenseId
     const storedPeriod = existing?.periodStart ?? null
     const rolledOver = storedPeriod?.getTime() !== periodStart.getTime()
@@ -458,7 +508,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
         "monthlyBotMessages",
         "botMessages",
         "contacts",
-        LIVE_PERIOD_FIELD,
+        DEPLOYMENT_QUOTA_PERIOD_FIELD,
       )
     // A marker for another month means the period counters are last month's:
     // they read as 0 and are reset like a rollover. No marker (first run, or
@@ -484,51 +534,55 @@ class DeploymentQuotaService implements QuotaLevelStore {
     const contactsUsed =
       parseLiveCount(liveContacts ?? null) ?? existing?.contactsUsed ?? 0
 
-    await deploymentQuotaRepository.upsertUsage({
-      ...counts,
-      contactsUsed,
-      macUsed,
-      monthlyBotMessagesUsed,
-      botMessagesUsed,
-      periodStart,
-      periodEnd,
-    })
-
-    // One MULTI: the counted resource metrics (a plain overwrite is correct
-    // under their locks) and, on a new month, both period counters with
-    // their marker, so a reader never sees one reset beside last month's
-    // other count.
-    const tx = client
-      .multi()
-      .hset(
+    // Only the count and its writes hold the enforcement locks: overwriting
+    // the counted metrics is correct only while no create lands in between.
+    const counts = await withMetricLocks(COUNTED_METRICS, async () => {
+      const counted = await deploymentQuotaRepository.countResources()
+      await deploymentQuotaRepository.upsertUsage({
+        ...counted,
+        contactsUsed,
+        macUsed,
+        monthlyBotMessagesUsed,
+        botMessagesUsed,
+        periodStart,
+        periodEnd,
+      })
+      await client.hset(
         liveKey,
         "workspaces",
-        String(counts.workspacesUsed),
+        String(counted.workspacesUsed),
         "channels",
-        String(counts.channelsUsed),
+        String(counted.channelsUsed),
         "teamMembers",
-        String(counts.teamMembersUsed),
+        String(counted.teamMembersUsed),
       )
+      return counted
+    })
+
+    // On a new month both period counters move with their marker in one
+    // HSET, so a reader never sees one reset beside last month's other count.
     if (resetPeriod) {
-      tx.hset(
+      await client.hset(
         liveKey,
         "mac",
         String(macUsed),
         "monthlyBotMessages",
         String(monthlyBotMessagesUsed),
-        LIVE_PERIOD_FIELD,
+        DEPLOYMENT_QUOTA_PERIOD_FIELD,
         periodIso,
       )
     } else if (livePeriod === null || livePeriod === undefined) {
-      tx.hsetnx(liveKey, LIVE_PERIOD_FIELD, periodIso)
+      await client.hsetnx(liveKey, DEPLOYMENT_QUOTA_PERIOD_FIELD, periodIso)
     }
-    await tx.exec()
     // Raise-only, in one pipelined round trip: an increment landing after the
     // read above is never lost. The period counters are raised only while
     // the marker is still this month's, so a concurrent rollover is never
     // overwritten. The current month's record is independent of Redis, so it
     // runs alongside.
-    const periodGuard = { periodField: LIVE_PERIOD_FIELD, periodIso }
+    const periodGuard = {
+      periodField: DEPLOYMENT_QUOTA_PERIOD_FIELD,
+      periodIso,
+    }
     await Promise.all([
       this.store.raiseMany(this.id, [
         ...(resetPeriod

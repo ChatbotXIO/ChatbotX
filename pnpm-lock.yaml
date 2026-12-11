@@ -3707,6 +3707,9 @@ importers:
       '@chatbotx.io/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@chatbotx.io/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@chatbotx.io/vitest-config':
         specifier: workspace:*
         version: link:../vitest-config

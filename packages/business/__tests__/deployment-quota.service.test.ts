@@ -1,3 +1,7 @@
+import {
+  LIVE_COUNTER_APPLY_LUA,
+  ROLL_DEPLOYMENT_PERIOD_LUA,
+} from "@chatbotx.io/utils"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const state = vi.hoisted(() => ({
@@ -120,10 +124,44 @@ const roll = (key: string, periodIso: string): number => {
   }
   return 0
 }
-const evalScript = (_script: string, _keys: number, ...args: string[]) =>
-  args.length === 2
-    ? roll(args[0] as string, args[1] as string)
-    : raise(...(args as [string, string, string, string, string]))
+// `LIVE_COUNTER_APPLY_LUA`: roll (with a period), then apply the op.
+const apply = (
+  key: string,
+  periodIso: string,
+  field: string,
+  op: string,
+  amount: string,
+): [number, number] => {
+  if (periodIso !== "") {
+    roll(key, periodIso)
+  }
+  const raw = hash(key).get(field)
+  if (raw === undefined) {
+    return [-1, 0]
+  }
+  const current = Math.max(0, Number(raw))
+  const by = Number(amount)
+  if (op === "admit") {
+    if (by >= 0 && current + 1 > by) {
+      return [0, current]
+    }
+    hash(key).set(field, String(current + 1))
+    return [1, current + 1]
+  }
+  const next =
+    op === "increment" ? Number(raw) + by : Math.max(0, Number(raw) - by)
+  hash(key).set(field, String(next))
+  return [1, next]
+}
+const evalScript = (script: string, _keys: number, ...args: string[]) => {
+  if (script === ROLL_DEPLOYMENT_PERIOD_LUA) {
+    return roll(args[0] as string, args[1] as string)
+  }
+  if (script === LIVE_COUNTER_APPLY_LUA) {
+    return apply(...(args as [string, string, string, string, string]))
+  }
+  return raise(...(args as [string, string, string, string, string]))
+}
 redisClient.eval.mockImplementation(
   (script: string, keys: number, ...args: string[]) =>
     Promise.resolve(evalScript(script, keys, ...args)),
@@ -178,11 +216,8 @@ vi.mock("@chatbotx.io/redis", () => ({
     },
   },
   distributedStore: {
-    // The row cache is never served in these tests; the pending close is.
-    get: async (key: string) =>
-      key === "deployment-quota:pending-close"
-        ? (store.values.get(key) ?? null)
-        : null,
+    // Values round-trip through JSON, like the real store.
+    get: async (key: string) => store.values.get(key) ?? null,
     put: (key: string, value: unknown) => {
       if (store.failPut) {
         return Promise.reject(new Error("redis down"))
@@ -217,18 +252,6 @@ vi.mock("@chatbotx.io/database/client", () => {
     sql: vi.fn(),
   }
 })
-vi.mock("@chatbotx.io/database/schema", () => ({
-  deploymentQuotaModel: {
-    id: "id",
-    workspacesUsed: "workspacesUsed",
-    channelsUsed: "channelsUsed",
-    teamMembersUsed: "teamMembersUsed",
-    contactsUsed: "contactsUsed",
-    macUsed: "macUsed",
-    botMessagesUsed: "botMessagesUsed",
-    monthlyBotMessagesUsed: "monthlyBotMessagesUsed",
-  },
-}))
 
 const counts = (over: Record<string, number> = {}) => ({
   workspacesUsed: 0,
@@ -382,6 +405,31 @@ describe("getQuota: license limit overlay", () => {
   })
 })
 
+describe("the cached row (C1)", () => {
+  test("a row served from the JSON cache keeps working dates", async () => {
+    state.license.limits = { maxWorkspaces: 2, maxMonthlyActiveContacts: 100 }
+    const now = new Date()
+    const thisMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+    )
+    repo.find.mockResolvedValue(
+      storedRow({ workspacesUsed: 2, macUsed: 7, periodStart: thisMonth }),
+    )
+    // The first read caches the row; the next ones are served from Redis.
+    await deploymentQuotaService.getQuota()
+    repo.find.mockClear()
+
+    const quota = await deploymentQuotaService.getQuota()
+
+    expect(repo.find).not.toHaveBeenCalled()
+    expect(quota?.macUsed).toBe(7)
+    await expect(
+      deploymentQuotaService.hasCapacity("workspaces"),
+    ).resolves.toBe(false)
+    await expect(deploymentQuotaService.hasCapacity("mac")).resolves.toBe(true)
+  })
+})
+
 describe("Redis-only counters", () => {
   test.each([
     "contacts",
@@ -402,6 +450,23 @@ describe("Redis-only counters", () => {
     await deploymentQuotaService.consume("workspaces")
     expect(hash(LIVE_KEY).get("workspaces")).toBe("1")
     expect(dbWrites.insert).toHaveBeenCalledTimes(1)
+  })
+
+  test("a cold seed of a period counter seeds the month marker (B7)", async () => {
+    const now = new Date()
+    const thisMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+    ).toISOString()
+
+    await deploymentQuotaService.incrementBy("mac", 2)
+
+    expect(hash(LIVE_KEY).get("mac")).toBe("2")
+    expect(hash(LIVE_KEY).get("periodStart")).toBe(thisMonth)
+  })
+
+  test("a cold seed of a resource counter leaves the marker alone", async () => {
+    await deploymentQuotaService.incrementBy("contacts", 1)
+    expect(hash(LIVE_KEY).has("periodStart")).toBe(false)
   })
 
   test("MAC admission is refused at the live hard ceiling", async () => {
@@ -586,6 +651,26 @@ describe("reconcile", () => {
     expect(repo.countResources).toHaveBeenCalledTimes(1)
     expect(hash(LIVE_KEY).get("workspaces")).toBe("3")
     expect(locks.held).toEqual([])
+  })
+
+  test("reads the ledgers, the row and the closing month without the locks (B2)", async () => {
+    const heldDuring: string[][] = []
+    repo.find.mockImplementation(() => {
+      heldDuring.push([...locks.held])
+      return Promise.resolve(storedRow({ periodStart: OCTOBER }))
+    })
+    repo.recordPeriod.mockImplementation(() => {
+      heldDuring.push([...locks.held])
+      return Promise.resolve(undefined)
+    })
+
+    await deploymentQuotaService.reconcile({
+      periodStart: NOVEMBER,
+      periodEnd: DECEMBER,
+    })
+
+    expect(heldDuring.length).toBeGreaterThan(1)
+    expect(heldDuring.every((held) => held.length === 0)).toBe(true)
   })
 
   test("contacts are not counted: the row keeps the live counter", async () => {

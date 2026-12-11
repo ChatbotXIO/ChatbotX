@@ -56,26 +56,12 @@ class DeploymentQuotaRepository {
       .then((row) => row ?? null)
   }
 
-  /**
-   * Creates the singleton row if absent (race-safe) and returns it. The
-   * insert returns the new row; only a lost race reads it back.
-   */
-  async getOrCreate(
-    client: DatabaseClient = db,
-  ): Promise<DeploymentQuotaModel> {
-    const [inserted] = await client
+  /** Creates the singleton row if absent (race-safe). */
+  async ensureRow(client: DatabaseClient = db): Promise<void> {
+    await client
       .insert(deploymentQuotaModel)
       .values({ id: DEPLOYMENT_QUOTA_ID })
       .onConflictDoNothing({ target: deploymentQuotaModel.id })
-      .returning()
-    if (inserted) {
-      return inserted
-    }
-    const row = await this.find(client)
-    if (!row) {
-      throw new Error("DeploymentQuota row could not be created")
-    }
-    return row
   }
 
   /**

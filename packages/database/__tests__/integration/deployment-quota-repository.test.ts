@@ -73,15 +73,117 @@ describe.skipIf(!ready)("deploymentQuotaRepository", () => {
     await pool.end()
   })
 
-  test("getOrCreate twice yields one row", async () => {
-    const [first, second] = await Promise.all([
-      deploymentQuotaRepository.getOrCreate(db),
-      deploymentQuotaRepository.getOrCreate(db),
+  test("countResources counts active channels and distinct members only (T3)", async () => {
+    class Rollback extends Error {}
+    const suffix = createId()
+    const seedUser = async (tx: DatabaseClient, label: string) => {
+      const [user] = await tx
+        .insert(schema.userModel)
+        .values({ email: `deployment-quota-${label}-${suffix}@example.test` })
+        .returning({ id: schema.userModel.id })
+      return user.id
+    }
+    const seedWorkspace = async (tx: DatabaseClient, ownerId: string) => {
+      const [workspace] = await tx
+        .insert(schema.workspaceModel)
+        .values({ name: `deployment-quota-${createId()}`, ownerId })
+        .returning({ id: schema.workspaceModel.id })
+      return workspace.id
+    }
+    const seedChannel = async (
+      tx: DatabaseClient,
+      workspaceId: string,
+      status: "connected" | "degraded" | "disconnected" | "paused",
+    ) => {
+      // Only a connected row has no reason; only a disconnected one a date.
+      const lifecycle = {
+        statusReason: status === "connected" ? null : ("manual" as const),
+        disconnectedAt: status === "disconnected" ? new Date() : null,
+      }
+      const sourceId = `bot-${createId()}`
+      const inboxId = createId()
+      await tx.insert(schema.inboxModel).values({
+        id: inboxId,
+        workspaceId,
+        name: sourceId,
+        channel: "telegram",
+        sourceId,
+      })
+      await tx.insert(schema.connectionModel).values({
+        workspaceId,
+        provider: "telegram",
+        kind: "channel",
+        channel: "telegram",
+        inboxId,
+        sourceId,
+        displayName: sourceId,
+        status,
+        ...lifecycle,
+      })
+    }
+    const seedIntegration = async (tx: DatabaseClient, workspaceId: string) => {
+      const [integration] = await tx
+        .insert(schema.integrationModel)
+        .values({ workspaceId, integrationType: "googleSheets" })
+        .returning({ id: schema.integrationModel.id })
+      await tx.insert(schema.connectionModel).values({
+        workspaceId,
+        provider: "googleSheets",
+        kind: "integration",
+        sourceId: `sheet-${createId()}`,
+        displayName: "Sheet",
+        status: "connected",
+        integrationId: integration.id,
+      })
+    }
+
+    // A repeatable-read snapshot: rows other suites commit meanwhile never
+    // move the counts between the two reads.
+    await db
+      .transaction(
+        async (tx) => {
+          const before = await deploymentQuotaRepository.countResources(tx)
+
+          const owner = await seedUser(tx, "owner")
+          const member = await seedUser(tx, "member")
+          const first = await seedWorkspace(tx, owner)
+          const second = await seedWorkspace(tx, owner)
+          // The owner is a member of both workspaces: counted once.
+          await tx.insert(schema.workspaceMemberModel).values([
+            { workspaceId: first, userId: owner, role: "owner" },
+            { workspaceId: second, userId: owner, role: "owner" },
+            { workspaceId: second, userId: member, role: "agent" },
+          ])
+          await seedChannel(tx, first, "connected")
+          await seedChannel(tx, second, "degraded")
+          await seedChannel(tx, first, "disconnected")
+          await seedChannel(tx, second, "paused")
+          await seedIntegration(tx, first)
+
+          const after = await deploymentQuotaRepository.countResources(tx)
+          expect({
+            workspaces: after.workspacesUsed - before.workspacesUsed,
+            channels: after.channelsUsed - before.channelsUsed,
+            teamMembers: after.teamMembersUsed - before.teamMembersUsed,
+          }).toEqual({ workspaces: 2, channels: 2, teamMembers: 2 })
+          throw new Rollback()
+        },
+        { isolationLevel: "repeatable read" },
+      )
+      .catch((error: unknown) => {
+        if (!(error instanceof Rollback)) {
+          throw error
+        }
+      })
+  })
+
+  test("ensureRow twice yields one row", async () => {
+    await Promise.all([
+      deploymentQuotaRepository.ensureRow(db),
+      deploymentQuotaRepository.ensureRow(db),
     ])
-    expect(first.id).toBe(DEPLOYMENT_QUOTA_ID)
-    expect(second.id).toBe(first.id)
     const rows = await db.select().from(schema.deploymentQuotaModel)
-    expect(rows).toHaveLength(1)
+    expect(rows.map((row) => row.id)).toEqual([DEPLOYMENT_QUOTA_ID])
   })
 
   test("a lower later value keeps the higher one", async () => {

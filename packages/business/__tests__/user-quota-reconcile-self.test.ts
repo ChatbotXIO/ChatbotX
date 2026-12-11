@@ -124,7 +124,25 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: {
-    useExisting: vi.fn(async () => ({ eval: redisEval, hset })),
+    useExisting: vi.fn(async () => ({
+      eval: redisEval,
+      hset,
+      // `raiseMany` pipelines its evals; run them through the same mock.
+      pipeline: () => {
+        const calls: unknown[][] = []
+        const pipeline = {
+          eval: (...args: unknown[]) => {
+            calls.push(args)
+            return pipeline
+          },
+          exec: async () =>
+            await Promise.all(
+              calls.map(async (args) => [null, await redisEval(...args)]),
+            ),
+        }
+        return pipeline
+      },
+    })),
   },
   distributedStore: {
     get: vi.fn(async () => null),

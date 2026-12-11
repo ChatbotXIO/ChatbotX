@@ -10,7 +10,7 @@ const distributedStore = {
   getAll: vi.fn(async () => ({}) as Record<string, unknown>),
   putMany: vi.fn(async () => undefined),
 }
-/** Redis hashes by key, driven by a model of `INCREMENT_LIVE_MAC_LUA`. */
+/** Redis hashes by key, driven by a model of `LIVE_COUNTER_APPLY_LUA`. */
 const hashes = new Map<string, Map<string, string>>()
 const hashOf = (key: string) => {
   let h = hashes.get(key)
@@ -33,9 +33,10 @@ const cacheClient = {
       _script: string,
       _keys: number,
       key: string,
-      field: string,
-      count: string,
       periodIso: string,
+      field: string,
+      _op: string,
+      count: string,
     ) => {
       const h = hashOf(key)
       const marker = h.get("periodStart")
@@ -46,11 +47,11 @@ const cacheClient = {
       }
       const current = h.get(field)
       if (current === undefined) {
-        return Promise.resolve(null)
+        return Promise.resolve([-1, 0])
       }
       const next = Number(current) + Number(count)
       h.set(field, String(next))
-      return Promise.resolve(next)
+      return Promise.resolve([1, next])
     },
   ),
 }
@@ -83,17 +84,20 @@ const db = {
   select: vi.fn(() => selectChain),
   query: {
     userQuotaModel: { findFirst: vi.fn(async () => ({ macUsed: 1 })) },
-    deploymentQuotaModel: {
-      findFirst: vi.fn(
-        async () =>
-          ({ macUsed: 40, periodStart: currentMonth() }) as {
-            macUsed: number
-            periodStart: Date | null
-          },
-      ),
-    },
   },
 }
+const deploymentQuotaRepository = {
+  find: vi.fn(
+    async () =>
+      ({ macUsed: 40, periodStart: currentMonth() }) as {
+        macUsed: number
+        periodStart: Date | null
+      },
+  ),
+}
+vi.mock("@chatbotx.io/database/repositories/deployment-quota", () => ({
+  deploymentQuotaRepository,
+}))
 vi.mock("@chatbotx.io/database/client", () => ({
   db,
   and: vi.fn(),
@@ -111,13 +115,19 @@ const { MacTrackingService } = await import(
   "../src/services/mac-tracking.service"
 )
 
+type QuotaContext = {
+  userId: string
+  periodStart: Date
+  ownerMetered: boolean
+}
+
 type IncrementCaches = (
   deltas: { workspaceMacId: string; count: number }[],
   workspaceIdByMacId: Map<string, string>,
-  contextByWorkspace: Map<string, { userId: string; periodStart: Date }>,
+  contextByWorkspace: Map<string, QuotaContext>,
 ) => Promise<void>
 
-const incrementCaches = () =>
+const incrementCaches = (user2Metered = true) =>
   (
     new MacTrackingService() as unknown as { incrementCaches: IncrementCaches }
   ).incrementCaches(
@@ -130,8 +140,18 @@ const incrementCaches = () =>
       ["m-2", "ws-2"],
     ]),
     new Map([
-      ["ws-1", { userId: "user-1", periodStart: new Date() }],
-      ["ws-2", { userId: "user-2", periodStart: new Date() }],
+      [
+        "ws-1",
+        { userId: "user-1", periodStart: new Date(), ownerMetered: true },
+      ],
+      [
+        "ws-2",
+        {
+          userId: "user-2",
+          periodStart: new Date(),
+          ownerMetered: user2Metered,
+        },
+      ],
     ]),
   )
 
@@ -154,15 +174,34 @@ describe("MacTrackingService deployment MAC live counter", () => {
 
     await incrementCaches()
 
-    expect(db.query.deploymentQuotaModel.findFirst).toHaveBeenCalledWith({
-      where: { id: "deployment" },
-      columns: { macUsed: true, periodStart: true },
-    })
+    expect(deploymentQuotaRepository.find).toHaveBeenCalledTimes(1)
     expect(cacheClient.hsetnx).toHaveBeenCalledWith(DEPLOYMENT_KEY, "mac", "40")
     expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("45")
     // Per-user increments are unchanged (their seed is the user row's 1).
     expect(hashOf("user-quota-live:user-1").get("mac")).toBe("3")
     expect(hashOf("user-quota-live:user-2").get("mac")).toBe("4")
+  })
+
+  test("a cold seed also seeds the month marker (B7)", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+
+    await incrementCaches()
+
+    expect(hashOf(DEPLOYMENT_KEY).get("periodStart")).toBe(
+      currentMonth().toISOString(),
+    )
+    // A per-user hash has no month marker.
+    expect(hashOf("user-quota-live:user-1").has("periodStart")).toBe(false)
+  })
+
+  test("an owner metered at the deployment only keeps no live counter (B5)", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+
+    await incrementCaches(false)
+
+    expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("45")
+    expect(hashOf("user-quota-live:user-1").get("mac")).toBe("3")
+    expect(hashes.has("user-quota-live:user-2")).toBe(false)
   })
 
   test("a warm counter increments in one round trip", async () => {
@@ -173,7 +212,7 @@ describe("MacTrackingService deployment MAC live counter", () => {
     await incrementCaches()
 
     expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("15")
-    expect(db.query.deploymentQuotaModel.findFirst).not.toHaveBeenCalled()
+    expect(deploymentQuotaRepository.find).not.toHaveBeenCalled()
   })
 
   test("a counter still marked last month restarts at 0 for this month", async () => {
@@ -195,7 +234,7 @@ describe("MacTrackingService deployment MAC live counter", () => {
 
   test("a cold seed from a row still on last month starts at 0", async () => {
     process.env.NEXT_PUBLIC_EDITION = "enterprise"
-    db.query.deploymentQuotaModel.findFirst.mockResolvedValueOnce({
+    deploymentQuotaRepository.find.mockResolvedValueOnce({
       macUsed: 900,
       periodStart: new Date("2020-01-01T00:00:00.000Z"),
     })
@@ -211,14 +250,14 @@ describe("MacTrackingService deployment MAC live counter", () => {
 
     await incrementCaches()
 
-    expect(db.query.deploymentQuotaModel.findFirst).not.toHaveBeenCalled()
+    expect(deploymentQuotaRepository.find).not.toHaveBeenCalled()
     expect(hashes.has(DEPLOYMENT_KEY)).toBe(false)
   })
 })
 
 type GetQuotaContexts = (
   workspaceIds: string[],
-) => Promise<Map<string, { userId: string; periodStart: Date }>>
+) => Promise<Map<string, QuotaContext>>
 
 const getQuotaContexts = (workspaceIds: string[]) =>
   (
@@ -257,6 +296,7 @@ describe("MacTrackingService owner quota context", () => {
     expect(contexts.get("ws-1")).toEqual({
       userId: "owner-1",
       periodStart: NOVEMBER,
+      ownerMetered: false,
     })
     // The month flips at the boundary, so this context is never cached.
     expect(distributedStore.putMany).not.toHaveBeenCalled()
@@ -286,6 +326,7 @@ describe("MacTrackingService owner quota context", () => {
     expect(contexts.get("ws-1")).toEqual({
       userId: "owner-1",
       periodStart: ownPeriod,
+      ownerMetered: true,
     })
     expect(distributedStore.putMany).toHaveBeenCalledWith([
       expect.objectContaining({

@@ -90,7 +90,9 @@ const minRemaining = (a: number | null, b: number | null): number | null => {
 }
 
 /**
- * Two-level quota enforcement, both levels stored on `UserQuota`:
+ * Quota enforcement over up to three levels, all of which must allow an action:
+ *  - enterprise only: the deployment pool (`DeploymentQuota`, limits from the
+ *    signed license) gates every actor first;
  *  - a sub-account's create is gated by BOTH its own `UserQuota` limit AND the
  *    pool limit, where the pool is the tenant owner's `UserQuota` row (the
  *    owner's `*Used` aggregates the whole tenant — owner's own + sub-accounts);
@@ -279,12 +281,12 @@ class QuotaEnforcementService {
   }): Promise<boolean> {
     const { userId, metric } = args
     const ctx = await this.resolveContext(userId)
-    for (const level of this.levelsForCtx(ctx, userId)) {
-      if (await level.store.isLimitReached(metric)) {
-        return true
-      }
-    }
-    return false
+    const reached = await Promise.all(
+      this.levelsForCtx(ctx, userId).map((level) =>
+        level.store.isLimitReached(metric),
+      ),
+    )
+    return reached.some(Boolean)
   }
 
   /** Increment the live counters at every applicable level. */

@@ -58,7 +58,7 @@ const ensureEnterpriseDeployment = async (): Promise<void> => {
     return
   }
   const [pool, installation] = await Promise.allSettled([
-    deploymentQuotaRepository.getOrCreate(),
+    deploymentQuotaRepository.ensureRow(),
     getInstallationId(),
   ])
   if (pool.status === "rejected") {

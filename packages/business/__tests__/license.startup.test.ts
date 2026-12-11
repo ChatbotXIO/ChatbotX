@@ -58,12 +58,12 @@ const poolMocks = {
   getInstallationId: vi.fn(async () => "installation"),
 }
 const deploymentQuotaRepository = {
-  getOrCreate: vi.fn(async () => ({ id: "deployment" })),
+  ensureRow: vi.fn(async () => undefined),
 }
 
 const importAssertLicenseAtStartup = async () => {
   mockLicenseRepository()
-  deploymentQuotaRepository.getOrCreate.mockClear()
+  deploymentQuotaRepository.ensureRow.mockClear()
   poolMocks.getInstallationId.mockClear()
   vi.doMock("../src/enterprise/license/deployment-pool", () => poolMocks)
   vi.doMock("@chatbotx.io/database/repositories/deployment-quota", () => ({
@@ -261,7 +261,7 @@ describe("assertLicenseAtStartup", () => {
     vi.resetModules()
     let assertLicenseAtStartup = await importAssertLicenseAtStartup()
     await assertLicenseAtStartup()
-    expect(deploymentQuotaRepository.getOrCreate).not.toHaveBeenCalled()
+    expect(deploymentQuotaRepository.ensureRow).not.toHaveBeenCalled()
 
     setEdition("enterprise")
     process.env.LICENSE_KEY = await signLicense({
@@ -271,7 +271,7 @@ describe("assertLicenseAtStartup", () => {
     vi.resetModules()
     assertLicenseAtStartup = await importAssertLicenseAtStartup()
     await assertLicenseAtStartup()
-    expect(deploymentQuotaRepository.getOrCreate).toHaveBeenCalledTimes(1)
+    expect(deploymentQuotaRepository.ensureRow).toHaveBeenCalledTimes(1)
     expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
   })
 
@@ -281,7 +281,7 @@ describe("assertLicenseAtStartup", () => {
       exp: NOW_SECONDS + 31 * 24 * 60 * 60,
     })
     mockPublicKeys()
-    deploymentQuotaRepository.getOrCreate.mockRejectedValueOnce(
+    deploymentQuotaRepository.ensureRow.mockRejectedValueOnce(
       new Error("db down"),
     )
     const exitSpy = vi

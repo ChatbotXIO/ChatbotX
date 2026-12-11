@@ -6,7 +6,12 @@ import {
   sql,
 } from "@chatbotx.io/database/client"
 import { cacheConnections, distributedStore } from "@chatbotx.io/redis"
-import { cacheKeyFor, liveKeyFor } from "@chatbotx.io/utils"
+import {
+  cacheKeyFor,
+  liveKeyFor,
+  RAISE_LIVE_COUNTER_LUA,
+} from "@chatbotx.io/utils"
+import { getColumns } from "drizzle-orm"
 import type { PgColumn } from "drizzle-orm/pg-core"
 import { logger } from "../logger"
 
@@ -37,30 +42,6 @@ const usedColumnKey = (metric: QuotaMetric): `${QuotaMetric}Used` =>
   `${metric}Used`
 
 /**
- * Raises one live counter to `ARGV[4]` only when it is behind. A non-empty
- * `ARGV[1]` names a period marker field that must equal `ARGV[2]` first, so a
- * counter that already rolled to another period is never touched. Atomic, so
- * an `HINCRBY` cannot be lost between a separate HGET and HSET.
- */
-const RAISE_LIVE_COUNTER_LUA = `
-if ARGV[1] ~= "" then
-  local storedPeriod = redis.call("HGET", KEYS[1], ARGV[1])
-  if storedPeriod ~= ARGV[2] then
-    return 0
-  end
-end
-
-local currentValue = tonumber(redis.call("HGET", KEYS[1], ARGV[3]))
-local nextValue = tonumber(ARGV[4])
-if not currentValue or nextValue > currentValue then
-  redis.call("HSET", KEYS[1], ARGV[3], ARGV[4])
-  return 1
-end
-
-return 0
-`
-
-/**
  * Parse a Redis live-counter field. Fails CLOSED on a corrupt / non-numeric
  * value by returning `null` (treated by callers as "no usable live value, fall
  * back to the DB"), so a bad counter can never silently coerce to `NaN` and
@@ -80,16 +61,19 @@ export function parseLiveCount(value: string | null): number | null {
 
 /**
  * Names the period marker of a live hash and the counters it governs: while
- * the marker names another period, those counters read as 0.
+ * the marker names another period, those counters read as 0, and a cold seed
+ * of one of them also seeds the marker (`HSETNX`), so a Redis flush cannot
+ * carry them into the next period.
  */
-export interface LivePeriodGuard {
+interface LivePeriodMarker {
+  /** ISO start of the current period. */
+  currentIso: () => string
   field: string
   metrics: readonly QuotaMetric[]
-  periodIso: string
 }
 
 /** One raise of {@link LiveCounterStore.raiseMany}. */
-export interface LiveRaise {
+interface LiveRaise {
   field: string
   /** Raise only while the hash's `periodField` still equals `periodIso`. */
   periodField?: string
@@ -108,6 +92,8 @@ export interface LiveCounterConfig<TRow> {
   idKey: string
   /** Log label + Redis key namespace, e.g. `"user-quota"`. */
   label: string
+  /** The live hash's period marker, when some counters restart each period. */
+  period?: LivePeriodMarker
   /** The table the counters live on (insert/upsert target). */
   table: PgTable
   /**
@@ -132,8 +118,34 @@ export interface LiveCounterConfig<TRow> {
 export class LiveCounterStore<TRow> {
   private readonly config: LiveCounterConfig<TRow>
 
+  private dateKeysInstance: readonly string[] | undefined
+
   constructor(config: LiveCounterConfig<TRow>) {
     this.config = config
+  }
+
+  /** The row keys of the table's `Date`-mode timestamp columns. */
+  private get dateKeys(): readonly string[] {
+    this.dateKeysInstance ??= Object.entries(getColumns(this.config.table))
+      .filter(([, column]) => column.dataType === "object date")
+      .map(([key]) => key)
+    return this.dateKeysInstance
+  }
+
+  /**
+   * The cached row comes back from `JSON.parse` with its timestamps as ISO
+   * strings: turn them back into `Date`s so callers can use the row exactly
+   * as a DB read.
+   */
+  private reviveRow(row: TRow): TRow {
+    const record = row as Record<string, unknown>
+    for (const key of this.dateKeys) {
+      const value = record[key]
+      if (typeof value === "string") {
+        record[key] = new Date(value)
+      }
+    }
+    return row
   }
 
   cacheKey(id: string): string {
@@ -142,6 +154,18 @@ export class LiveCounterStore<TRow> {
 
   liveKey(id: string): string {
     return liveKeyFor(this.config.label, id)
+  }
+
+  /** Seeds the period marker when a cold seed touched one of its counters. */
+  private async seedPeriodMarker(
+    client: Awaited<ReturnType<typeof cacheConnections.useExisting>>,
+    key: string,
+    seeded: readonly QuotaMetric[],
+  ): Promise<void> {
+    const period = this.config.period
+    if (period && seeded.some((metric) => period.metrics.includes(metric))) {
+      await client.hsetnx(key, period.field, period.currentIso())
+    }
   }
 
   /**
@@ -167,6 +191,7 @@ export class LiveCounterStore<TRow> {
         metric,
       )
       await client.hsetnx(key, field, String(dbValue))
+      await this.seedPeriodMarker(client, key, [metric])
 
       const seeded = parseLiveCount(await client.hget(key, field))
       return seeded ?? dbValue
@@ -191,26 +216,26 @@ export class LiveCounterStore<TRow> {
    * Cold-seeding uses `hsetnx`, so a concurrent in-flight increment is never
    * clobbered; in the rare race the display value can trail the live counter by
    * the racing event for one read and self-corrects on the next.
+   *
+   * With a {@link LiveCounterConfig.period} marker, the marker rides in the
+   * same HMGET: while it names another period, its counters read as 0.
    */
-  async getLiveCounts(
-    id: string,
-    periodGuard?: LivePeriodGuard,
-  ): Promise<Record<QuotaMetric, number>> {
+  async getLiveCounts(id: string): Promise<Record<QuotaMetric, number>> {
     const metrics = Object.keys(this.config.usedColumns) as QuotaMetric[]
+    const period = this.config.period
     try {
       const client = await cacheConnections.useExisting()
       const key = this.liveKey(id)
 
-      // The period marker rides in the same HMGET as the counters.
-      const fields = periodGuard ? [...metrics, periodGuard.field] : metrics
+      const fields = period ? [...metrics, period.field] : metrics
       const raw = await client.hmget(key, ...fields)
-      const marker = periodGuard ? (raw[metrics.length] ?? null) : null
+      const marker = period ? (raw[metrics.length] ?? null) : null
       const stale =
-        periodGuard !== undefined &&
+        period !== undefined &&
         marker !== null &&
-        marker !== periodGuard.periodIso
+        marker !== period.currentIso()
       const live = metrics.map((metric, i) =>
-        stale && periodGuard?.metrics.includes(metric)
+        stale && period?.metrics.includes(metric)
           ? 0
           : parseLiveCount(raw[i] ?? null),
       )
@@ -223,6 +248,7 @@ export class LiveCounterStore<TRow> {
       // row fetch so each counter resumes from the authoritative value.
       const row = await this.config.fetchRow(id)
       const result = {} as Record<QuotaMetric, number>
+      const seeded: QuotaMetric[] = []
       for (let i = 0; i < metrics.length; i++) {
         const metric = metrics[i] as QuotaMetric
         const value = live[i]
@@ -232,8 +258,10 @@ export class LiveCounterStore<TRow> {
         }
         const dbValue = this.config.getUsed(row, metric)
         await client.hsetnx(key, metric, String(dbValue))
+        seeded.push(metric)
         result[metric] = dbValue
       }
+      await this.seedPeriodMarker(client, key, seeded)
       return result
     } catch (err) {
       logger.warn(
@@ -261,7 +289,8 @@ export class LiveCounterStore<TRow> {
 
   async getCachedRow(id: string): Promise<TRow | null> {
     try {
-      return await distributedStore.get<TRow>(this.cacheKey(id))
+      const row = await distributedStore.get<TRow>(this.cacheKey(id))
+      return row ? this.reviveRow(row) : null
     } catch (err) {
       logger.warn(
         { err },
@@ -343,22 +372,9 @@ export class LiveCounterStore<TRow> {
     return valueByStatus[result.status]
   }
 
-  /**
-   * Raises one live field to `value` only when it is behind (see
-   * `RAISE_LIVE_COUNTER_LUA`). With `periodField`/`periodIso` the raise applies
-   * only while the counter still belongs to the period read by the caller.
-   */
+  /** Raises one live field to `value` only when it is behind (see {@link raiseMany}). */
   async raise(id: string, input: LiveRaise): Promise<void> {
-    const client = await cacheConnections.useExisting()
-    await client.eval(
-      RAISE_LIVE_COUNTER_LUA,
-      1,
-      this.liveKey(id),
-      input.periodField ?? "",
-      input.periodIso ?? "",
-      input.field,
-      String(input.value),
-    )
+    await this.raiseMany(id, [input])
   }
 
   /**

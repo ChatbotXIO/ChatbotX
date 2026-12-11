@@ -798,13 +798,16 @@ describe("MacTrackingService user quota MAC live counter", () => {
     expect.stringContaining("HINCRBY"),
     1,
     "user-quota-live:user-1",
-    "mac",
-    String(count),
     "",
+    "mac",
+    "increment",
+    String(count),
   ]
 
   test("cold field seeds from DB via hsetnx, then increments", async () => {
-    cacheClient.eval.mockResolvedValueOnce(null).mockResolvedValueOnce(7)
+    cacheClient.eval
+      .mockResolvedValueOnce([-1, 0])
+      .mockResolvedValueOnce([1, 7])
     db.query.userQuotaModel.findFirst.mockResolvedValue({ macUsed: 5 })
 
     await incrementUserQuotaMac(2)
@@ -823,7 +826,7 @@ describe("MacTrackingService user quota MAC live counter", () => {
   })
 
   test("warm field increments in one round trip without re-seeding", async () => {
-    cacheClient.eval.mockResolvedValueOnce(9)
+    cacheClient.eval.mockResolvedValueOnce([1, 9])
 
     await incrementUserQuotaMac(2)
 
@@ -835,7 +838,9 @@ describe("MacTrackingService user quota MAC live counter", () => {
   })
 
   test("a concurrent seed racer never clobbers the increment (hsetnx no-op)", async () => {
-    cacheClient.eval.mockResolvedValueOnce(null).mockResolvedValueOnce(8)
+    cacheClient.eval
+      .mockResolvedValueOnce([-1, 0])
+      .mockResolvedValueOnce([1, 8])
     db.query.userQuotaModel.findFirst.mockResolvedValue({ macUsed: 5 })
     // A racing call already seeded the field: hsetnx is a no-op and the
     // increment still lands on the racer's value.
