@@ -3,15 +3,13 @@ import {
   deploymentQuotaService,
   notifyLicenseNotices,
 } from "@chatbotx.io/business/license/deployment"
-import {
-  distributedLock,
-  distributedStore,
-  isLockAcquisitionError,
-} from "@chatbotx.io/redis"
 import { logger } from "../../lib/logger"
+import { runSweepExclusive } from "../../lib/sweep-exclusive"
 
 const LOCK_KEY = "schedule:sync-deployment-quota"
 const LOCK_TTL_SECONDS = 60
+/** Warn when a run has used this share of the lock lifetime. */
+const LOCK_LIFETIME_WARN_RATIO = 0.7
 
 /**
  * Enterprise-only reconcile of the license deployment pool: re-grounds its
@@ -21,30 +19,27 @@ const LOCK_TTL_SECONDS = 60
  * email to platform super-admins and one log line per metric, threshold and
  * period). One run at a time: an overlapping run is skipped.
  */
-export const syncDeploymentQuota = async (): Promise<void> => {
+export const syncDeploymentQuota = (): Promise<void> =>
+  runSweepExclusive(LOCK_KEY, LOCK_TTL_SECONDS, runSync, {
+    confirmHeld: true,
+  })
+
+const runSync = async (): Promise<void> => {
+  const startedAt = Date.now()
   try {
-    await distributedLock.runExclusive({
-      key: LOCK_KEY,
-      timeoutInSeconds: LOCK_TTL_SECONDS,
-      retryTimeoutInSeconds: 0,
-      fn: runSync,
-    })
-  } catch (err) {
-    if (
-      isLockAcquisitionError(err, LOCK_KEY) &&
-      (await distributedStore.exists(LOCK_KEY))
-    ) {
+    await reconcileAndNotify()
+  } finally {
+    const elapsedMs = Date.now() - startedAt
+    if (elapsedMs > LOCK_TTL_SECONDS * 1000 * LOCK_LIFETIME_WARN_RATIO) {
       logger.warn(
-        { err },
-        "syncDeploymentQuota: skipped because another run still holds the lock",
+        { elapsedMs, lockSeconds: LOCK_TTL_SECONDS },
+        "syncDeploymentQuota: the run is close to the lock lifetime",
       )
-      return
     }
-    throw err
   }
 }
 
-const runSync = async (): Promise<void> => {
+const reconcileAndNotify = async (): Promise<void> => {
   const { start, end } = utcMonthBounds(new Date())
   const result = await deploymentQuotaService.reconcile({
     periodStart: start,

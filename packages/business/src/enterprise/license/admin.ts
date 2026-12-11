@@ -26,6 +26,7 @@ import {
   storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
+import { postLicenseVendor } from "./vendor-client"
 
 export interface LicenseOverview {
   installationId: string | null
@@ -64,8 +65,6 @@ type VendorCallFailure = {
 }
 
 type VendorCallResult<T> = { status: "ok"; data: T } | VendorCallFailure
-
-const VENDOR_TIMEOUT_MS = 10_000
 
 /**
  * `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`.
@@ -196,19 +195,22 @@ class LicenseAdminService {
     if (!(isEnterprise() && LICENSE_REFRESH_ENABLED)) {
       return { status: "failed", reason: "not_online" }
     }
-    let response: Response
-    try {
-      response = await fetch(vendorEndpoint(LICENSE_REFRESH_URL, action), {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ token: LICENSE_KEY.trim(), ...body }),
-        signal: AbortSignal.timeout(VENDOR_TIMEOUT_MS),
-      })
-    } catch (err) {
-      logger.error({ err, action }, "license: vendor request failed")
+    const sent = await postLicenseVendor(
+      vendorEndpoint(LICENSE_REFRESH_URL, action),
+      { token: LICENSE_KEY.trim(), ...body },
+    )
+    if (!sent.ok) {
+      logger.error({ err: sent.err, action }, "license: vendor request failed")
       return { status: "failed", reason: "request_failed" }
     }
-    const json: unknown = await response.json().catch(() => null)
+    const { response } = sent
+    const json: unknown = await response.json().catch((err) => {
+      logger.warn(
+        { err, action, status: response.status },
+        "license: could not parse the vendor response body",
+      )
+      return null
+    })
     if (!response.ok) {
       const error =
         json && typeof json === "object" && "error" in json
@@ -261,9 +263,7 @@ class LicenseAdminService {
   async redeemCode(
     code: string,
   ): Promise<
-    | { status: "redeemed" }
-    | VendorCallFailure
-    | { status: "failed"; reason: "rejected_token" }
+    { status: "redeemed"; stored?: false; reason?: string } | VendorCallFailure
   > {
     const result = await this.callVendor(
       "redeem",
@@ -273,18 +273,36 @@ class LicenseAdminService {
     if (result.status === "failed") {
       return result
     }
-    if (result.data.token) {
-      const envToken = keys().LICENSE_KEY?.trim()
-      const stored = envToken
-        ? await this.storeVerifiedToken(result.data.token.trim(), envToken)
-        : null
+    if (!result.data.token) {
+      return { status: "redeemed" }
+    }
+    // From here the vendor has used the code: whatever goes wrong storing the
+    // new token must not read as a failed redeem, or the admin retries a spent
+    // code. "Check for license update" fetches the token again.
+    const envToken = keys().LICENSE_KEY?.trim()
+    if (!envToken) {
+      logger.warn("license: redeemed code, but there is no LICENSE_KEY anchor")
+      return { status: "redeemed", stored: false, reason: "no_license_key" }
+    }
+    try {
+      const stored = await this.storeVerifiedToken(
+        result.data.token.trim(),
+        envToken,
+      )
       // A redeemed code may legitimately return the token already in use.
-      if (
-        !stored ||
-        (stored.status === "rejected" && stored.reason !== "not_newer")
-      ) {
-        return { status: "failed", reason: "rejected_token" }
+      if (stored.status === "rejected" && stored.reason !== "not_newer") {
+        logger.warn(
+          { reason: stored.reason },
+          "license: redeemed code, but the returned token was not stored",
+        )
+        return { status: "redeemed", stored: false, reason: stored.reason }
       }
+    } catch (err) {
+      logger.error(
+        { err },
+        "license: redeemed code, but storing the returned token failed",
+      )
+      return { status: "redeemed", stored: false, reason: "store_failed" }
     }
     return { status: "redeemed" }
   }

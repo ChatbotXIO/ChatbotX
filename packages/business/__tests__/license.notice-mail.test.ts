@@ -6,13 +6,13 @@ const mocks = vi.hoisted(() => ({
   failSetFor: null as string | null,
   failDel: false,
   sendSystemNotice: vi.fn(async () => undefined),
-  isEnvSmtpConfigured: vi.fn(() => true),
+  getEnvSmtpIssue: vi.fn((): string | null => null),
   resolvePlatformSmtpTransport: vi.fn(async () => undefined as unknown),
   listEmailsByRole: vi.fn(async () => ["root@example.com"]),
 }))
 
 vi.mock("@chatbotx.io/mail", () => ({
-  isEnvSmtpConfigured: mocks.isEnvSmtpConfigured,
+  getEnvSmtpIssue: mocks.getEnvSmtpIssue,
   sendSystemNotice: mocks.sendSystemNotice,
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -20,24 +20,46 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 }))
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: {
-    useExisting: async () => ({
-      set: (key: string, value: string, ..._args: unknown[]) => {
-        if (mocks.failSetFor && key.endsWith(mocks.failSetFor)) {
-          return Promise.reject(new Error("redis down"))
-        }
-        if (mocks.store.has(key)) {
-          return Promise.resolve(null)
-        }
-        mocks.store.set(key, value)
-        return Promise.resolve("OK")
-      },
-      del: (key: string) => {
-        if (mocks.failDel) {
-          return Promise.reject(new Error("redis down"))
-        }
-        return Promise.resolve(mocks.store.delete(key) ? 1 : 0)
-      },
-    }),
+    useExisting: () => {
+      const client = {
+        set: (key: string, value: string, ..._args: unknown[]) => {
+          if (mocks.failSetFor && key.endsWith(mocks.failSetFor)) {
+            return Promise.reject(new Error("redis down"))
+          }
+          if (mocks.store.has(key)) {
+            return Promise.resolve(null)
+          }
+          mocks.store.set(key, value)
+          return Promise.resolve("OK")
+        },
+        del: (key: string) => {
+          if (mocks.failDel) {
+            return Promise.reject(new Error("redis down"))
+          }
+          return Promise.resolve(mocks.store.delete(key) ? 1 : 0)
+        },
+        pipeline: () => {
+          const calls: Promise<string | null>[] = []
+          const pipeline = {
+            set: (key: string, value: string, ...args: unknown[]) => {
+              calls.push(client.set(key, value, ...args))
+              return pipeline
+            },
+            exec: async () =>
+              Promise.all(
+                calls.map((call) =>
+                  call.then(
+                    (reply) => [null, reply] as [null, string | null],
+                    (err: Error) => [err, null] as [Error, null],
+                  ),
+                ),
+              ),
+          }
+          return pipeline
+        },
+      }
+      return Promise.resolve(client)
+    },
   },
 }))
 vi.mock("../src/platform/settings", () => ({
@@ -80,7 +102,7 @@ beforeEach(() => {
   mocks.failDel = false
   mocks.sendSystemNotice.mockReset()
   mocks.sendSystemNotice.mockResolvedValue(undefined)
-  mocks.isEnvSmtpConfigured.mockReturnValue(true)
+  mocks.getEnvSmtpIssue.mockReturnValue(null)
   mocks.resolvePlatformSmtpTransport.mockResolvedValue(undefined)
   mocks.listEmailsByRole.mockResolvedValue(["root@example.com"])
 })
@@ -144,7 +166,7 @@ describe("sendLicenseNoticeEmails", () => {
   })
 
   test("skipped without SMTP (no platform override, no SMTP_SERVER)", async () => {
-    mocks.isEnvSmtpConfigured.mockReturnValue(false)
+    mocks.getEnvSmtpIssue.mockReturnValue("missing_server")
 
     await sendLicenseNoticeEmails([grace], ["grace"])
 
@@ -158,7 +180,7 @@ describe("sendLicenseNoticeEmails", () => {
       port: 587,
       fromEmail: "x@acme.com",
     }
-    mocks.isEnvSmtpConfigured.mockReturnValue(false)
+    mocks.getEnvSmtpIssue.mockReturnValue("missing_server")
     mocks.resolvePlatformSmtpTransport.mockResolvedValue(transport)
 
     await sendLicenseNoticeEmails([grace], ["grace"])
@@ -209,7 +231,7 @@ describe("sendLicenseNoticeEmails — partial failures", () => {
 describe("sendLicenseNoticeEmails — limit notice log", () => {
   test("logs a limit notice once per dedupe key, even without SMTP", async () => {
     const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined)
-    mocks.isEnvSmtpConfigured.mockReturnValue(false)
+    mocks.getEnvSmtpIssue.mockReturnValue("missing_server")
 
     await sendLicenseNoticeEmails([blocked, grace], ["limitBlocked", "grace"])
     await sendLicenseNoticeEmails([blocked, grace], ["limitBlocked", "grace"])

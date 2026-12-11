@@ -117,7 +117,6 @@ const zeroLiveUsage = () => ({
 // so every level routes through `userQuotaService` keyed by the relevant userId
 // (owner id for the pool, sub-account id for the per-user level).
 const userQuotaService = {
-  tryIncrement: vi.fn(async () => true),
   hasCapacity: vi.fn(async () => true),
   consume: vi.fn(async () => undefined),
   isLimitReached: vi.fn(async () => false),
@@ -171,7 +170,6 @@ const asCustomer = () => {
 beforeEach(() => {
   vi.clearAllMocks()
   userQuotaService.hasCapacity.mockResolvedValue(true)
-  userQuotaService.tryIncrement.mockResolvedValue(true)
   userQuotaService.getRemainingSlots.mockResolvedValue(null)
   dbTransaction.mockImplementation(
     async (fn: (tx: unknown) => Promise<unknown>) => await fn(fakeTx),

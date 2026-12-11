@@ -111,8 +111,8 @@ describe("refreshLicense", () => {
     expect(lockExists).toHaveBeenCalledWith("schedule:refresh-license")
     expect(refreshLicenseToken).not.toHaveBeenCalled()
     expect(warn).toHaveBeenCalledWith(
-      { err },
-      "refreshLicense: skipped because another refresh still holds the lock",
+      { key: "schedule:refresh-license" },
+      "Sweep skipped: another run holds the lock",
     )
   })
 

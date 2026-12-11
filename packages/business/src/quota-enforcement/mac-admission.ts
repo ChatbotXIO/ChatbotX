@@ -105,8 +105,23 @@ const hasPeriod = (quota: QuotaLevel["quota"]): boolean =>
   quota?.periodStart != null && quota.periodEnd != null
 
 /**
- * With a deployment level, the pool's UTC-month period governs, and a user
- * level with no quota row is simply unlimited (self-host users have no plan).
+ * With a deployment level the pool's UTC-month period governs, so a user or
+ * pool level that has no row, or has no MAC limit, is just an increment
+ * (self-host users have no plan and `consume` upserts rows without a period).
+ */
+const levelAllowsAtomic = (
+  { level, quota }: QuotaLevel,
+  withDeployment: boolean,
+): boolean => {
+  if (level === "deployment" || !withDeployment) {
+    return hasPeriod(quota)
+  }
+  return quota === null || quota.macLimit === null || hasPeriod(quota)
+}
+
+/**
+ * Picks atomic admission when every level can be admitted by an increment,
+ * else the owner lock.
  */
 const resolveMacAdmissionStrategy = (input: {
   levels: QuotaLevel[]
@@ -114,11 +129,7 @@ const resolveMacAdmissionStrategy = (input: {
   const withDeployment = input.levels.some(
     (level) => level.level === "deployment",
   )
-  return input.levels.every(({ level, quota }) =>
-    level === "deployment" || !withDeployment
-      ? hasPeriod(quota)
-      : quota === null || hasPeriod(quota),
-  )
+  return input.levels.every((level) => levelAllowsAtomic(level, withDeployment))
     ? "atomic"
     : "lock"
 }

@@ -1,5 +1,5 @@
 import { platformAdminRepository } from "@chatbotx.io/database/repositories"
-import { isEnvSmtpConfigured, sendSystemNotice } from "@chatbotx.io/mail"
+import { getEnvSmtpIssue, sendSystemNotice } from "@chatbotx.io/mail"
 import { cacheConnections } from "@chatbotx.io/redis"
 import { logger } from "../../logger"
 import { resolvePlatformSettings } from "../../platform/settings"
@@ -10,6 +10,12 @@ import {
   type LicenseNoticeKind,
 } from "./notices"
 import type { LicenseQuotaMetric } from "./schema"
+
+/** Redis keys of the notice dedupe claims. The strings are persisted: never change them. */
+const licenseNoticeMailKey = (dedupeKey: string, email: string): string =>
+  `license-notice:${dedupeKey}:${email}`
+const licenseNoticeLogKey = (dedupeKey: string): string =>
+  `license-warn:${dedupeKey}`
 
 /** Outlives any notice period (a UTC month, a 30-day threshold window). */
 const NOTICE_DEDUPE_TTL_SECONDS = 40 * 24 * 60 * 60
@@ -96,16 +102,18 @@ export const sendLicenseNoticeEmails = async (
   // trace an operator gets.
   await logLimitNotices(due)
   try {
-    const transport = await resolvePlatformSmtpTransport()
-    if (!(transport || isEnvSmtpConfigured())) {
+    const [transport, recipients] = await Promise.all([
+      resolvePlatformSmtpTransport(),
+      platformAdminRepository.listEmailsByRole("super-admin"),
+    ])
+    const smtpIssue = transport ? null : getEnvSmtpIssue()
+    if (smtpIssue) {
       logger.info(
-        { kinds: due.map((notice) => notice.kind) },
+        { kinds: due.map((notice) => notice.kind), smtpIssue },
         "license: notice email skipped, no SMTP configured",
       )
       return
     }
-    const recipients =
-      await platformAdminRepository.listEmailsByRole("super-admin")
     if (recipients.length === 0) {
       logger.warn(
         { kinds: due.map((notice) => notice.kind) },
@@ -124,7 +132,7 @@ export const sendLicenseNoticeEmails = async (
       text: { subject: string; message: string },
       email: string,
     ): Promise<void> => {
-      const key = `license-notice:${notice.dedupeKey}:${email}`
+      const key = licenseNoticeMailKey(notice.dedupeKey, email)
       const claimed = await client.set(
         key,
         "1",
@@ -150,34 +158,40 @@ export const sendLicenseNoticeEmails = async (
         )
       } catch (err) {
         logger.warn(
-          { err, kind: notice.kind },
+          { err, kind: notice.kind, dedupeKey: notice.dedupeKey },
           "license: could not send a notice email; will retry next run",
         )
         try {
           await client.del(key)
         } catch (delErr) {
           logger.error(
-            { err: delErr, kind: notice.kind },
+            { err: delErr, kind: notice.kind, dedupeKey: notice.dedupeKey },
             "license: could not release a failed notice key; it will not retry until the key expires",
           )
         }
       }
     }
 
-    for (const notice of due) {
+    const pairs = due.flatMap((notice) => {
       const text = licenseNoticeText(notice)
-      const results = await Promise.allSettled(
-        recipients.map((email) => sendTo(notice, text, email)),
-      )
-      for (const result of results) {
-        if (result.status === "rejected") {
-          logger.error(
-            { err: result.reason, kind: notice.kind },
-            "license: could not process a notice email for a recipient",
-          )
-        }
+      return recipients.map((email) => ({ notice, text, email }))
+    })
+    const results = await Promise.allSettled(
+      pairs.map(({ notice, text, email }) => sendTo(notice, text, email)),
+    )
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        const notice = pairs[index]?.notice
+        logger.error(
+          {
+            err: result.reason,
+            kind: notice?.kind,
+            dedupeKey: notice?.dedupeKey,
+          },
+          "license: could not process a notice email for a recipient",
+        )
       }
-    }
+    })
   } catch (err) {
     logger.error({ err }, "license: notice emails failed")
   }
@@ -196,23 +210,40 @@ const logLimitNotices = async (notices: LicenseNotice[]): Promise<void> => {
   }
   try {
     const client = await cacheConnections.useExisting()
+    // One round trip for every claim.
+    const pipeline = client.pipeline()
     for (const notice of limitNotices) {
-      const first = await client.set(
-        `license-warn:${notice.dedupeKey}`,
+      pipeline.set(
+        licenseNoticeLogKey(notice.dedupeKey),
         "1",
         "EX",
         NOTICE_DEDUPE_TTL_SECONDS,
         "NX",
       )
+    }
+    const replies = (await pipeline.exec()) ?? []
+    limitNotices.forEach((notice, index) => {
+      const [replyErr, first] = replies[index] ?? [null, null]
+      if (replyErr) {
+        throw replyErr
+      }
       if (first === "OK") {
         logger.warn(
           notice,
           "license: deployment pool usage crossed a license threshold; buy more capacity or contact sales",
         )
       }
-    }
+    })
   } catch (err) {
-    logger.error({ err }, "license: could not log limit notices")
+    // Redis is down, so there is no duplicate check: log them anyway rather
+    // than lose them (a repeat line beats a silent skip).
+    logger.error({ err }, "license: could not log limit notices once")
+    for (const notice of limitNotices) {
+      logger.warn(
+        notice,
+        "license: deployment pool usage crossed a license threshold; buy more capacity or contact sales (duplicate check unavailable)",
+      )
+    }
   }
 }
 

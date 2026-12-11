@@ -919,7 +919,12 @@ export class MacTrackingService {
       if (input.periodIso) {
         await client.hsetnx(key, DEPLOYMENT_QUOTA_PERIOD_FIELD, input.periodIso)
       }
-      await increment()
+      if (!(await increment())) {
+        logger.warn(
+          { ...input.logContext, count },
+          "[MacTrackingService] quota mac increment still missing after seeding",
+        )
+      }
     } catch (err) {
       logger.warn(
         { err, ...input.logContext, count },

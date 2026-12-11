@@ -12,9 +12,7 @@ import {
   storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
-
-/** The vendor server is remote; never let a hung request wedge the cron. */
-const REFRESH_TIMEOUT_MS = 10_000
+import { postLicenseVendor } from "./vendor-client"
 
 const refreshResponseSchema = z.object({ token: z.string().min(1) })
 
@@ -82,15 +80,31 @@ const buildTelemetry = async (): Promise<{
   if (!isEnterprise()) {
     return {}
   }
-  try {
-    const [installationId, usage] = await Promise.all([
-      getInstallationId(),
-      getDeploymentUsage(),
-    ])
-    return { installationId, ...(usage ? { usage } : {}) }
-  } catch (err) {
-    logger.warn({ err }, "license: could not collect refresh telemetry")
-    return {}
+  // Independent: a failed usage read must not drop the installation id, nor
+  // the other way round.
+  const [installationId, usage] = await Promise.allSettled([
+    getInstallationId(),
+    getDeploymentUsage(),
+  ])
+  if (installationId.status === "rejected") {
+    logger.warn(
+      { err: installationId.reason },
+      "license: could not read the installation id for refresh telemetry",
+    )
+  }
+  if (usage.status === "rejected") {
+    logger.warn(
+      { err: usage.reason },
+      "license: could not read deployment usage for refresh telemetry",
+    )
+  }
+  return {
+    ...(installationId.status === "fulfilled"
+      ? { installationId: installationId.value }
+      : {}),
+    ...(usage.status === "fulfilled" && usage.value
+      ? { usage: usage.value }
+      : {}),
   }
 }
 
@@ -142,26 +156,20 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
 
   const telemetry = await buildTelemetry()
 
-  let response: Response
-  try {
-    response = await fetch(LICENSE_REFRESH_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        token: LICENSE_KEY.trim(),
-        licenseId: current.licenseId,
-        edition: NEXT_PUBLIC_EDITION,
-        ...telemetry,
-      }),
-      signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
-    })
-  } catch (err) {
+  const sent = await postLicenseVendor(LICENSE_REFRESH_URL, {
+    token: LICENSE_KEY.trim(),
+    licenseId: current.licenseId,
+    edition: NEXT_PUBLIC_EDITION,
+    ...telemetry,
+  })
+  if (!sent.ok) {
     logger.error(
-      { err, licenseId: current.licenseId },
+      { err: sent.err, licenseId: current.licenseId },
       "license: refresh request failed",
     )
     return { status: "failed", reason: "requestFailed" }
   }
+  const { response } = sent
 
   if (!response.ok) {
     logger.error(
@@ -174,7 +182,13 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
       error = await response
         .json()
         .then((json: { error?: unknown } | null) => json?.error)
-        .catch(() => undefined)
+        .catch((err) => {
+          logger.warn(
+            { err, licenseId: current.licenseId },
+            "license: could not read the refresh refusal body",
+          )
+          return
+        })
     } else {
       try {
         await response.body?.cancel()
@@ -189,7 +203,13 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   }
 
   const parsed = refreshResponseSchema.safeParse(
-    await response.json().catch(() => null),
+    await response.json().catch((err) => {
+      logger.warn(
+        { err, licenseId: current.licenseId },
+        "license: could not parse the refresh response body",
+      )
+      return null
+    }),
   )
   if (!parsed.success) {
     logger.error(

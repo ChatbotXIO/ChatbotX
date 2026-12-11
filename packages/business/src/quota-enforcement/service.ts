@@ -332,11 +332,38 @@ class QuotaEnforcementService {
     }
 
     // Each level is its own counter: no ordering between them.
-    await Promise.all(
-      this.levelsForCtx(ctx, userId).map((level) =>
-        level.store.incrementBy(metric, count),
-      ),
+    await this.applyToEveryLevel(ctx, userId, metric, "increment", (level) =>
+      level.store.incrementBy(metric, count),
     )
+  }
+
+  /**
+   * Runs `fn` on every level and waits for all of them, so one failed level
+   * never abandons the others half-applied. Each rejection is logged with its
+   * level, then the failures are rethrown together.
+   */
+  private async applyToEveryLevel(
+    ctx: QuotaContext,
+    userId: string,
+    metric: QuotaMetric,
+    action: "increment" | "release",
+    fn: (level: Omit<QuotaLevel, "quota">) => Promise<void>,
+  ): Promise<void> {
+    const levels = this.levelsForCtx(ctx, userId)
+    const results = await Promise.allSettled(levels.map((level) => fn(level)))
+    const errors: unknown[] = []
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        errors.push(result.reason)
+        logger.error(
+          { err: result.reason, level: levels[index]?.level, metric, userId },
+          `Quota level ${action} failed`,
+        )
+      }
+    })
+    if (errors.length > 0) {
+      throw new AggregateError(errors, `Quota ${action} failed on a level`)
+    }
   }
 
   /** {@link releaseBy} body for an already-resolved context. */
@@ -350,10 +377,8 @@ class QuotaEnforcementService {
       return
     }
 
-    await Promise.all(
-      this.levelsForCtx(ctx, userId).map((level) =>
-        level.store.releaseBy(metric, count),
-      ),
+    await this.applyToEveryLevel(ctx, userId, metric, "release", (level) =>
+      level.store.releaseBy(metric, count),
     )
   }
 
@@ -398,13 +423,11 @@ class QuotaEnforcementService {
       timeoutInSeconds: LOCK_TIMEOUT_SECONDS,
       retryTimeoutInSeconds: args.lockWaitSeconds,
       fn: async (): Promise<MacAdmissionResult<T>> => {
-        // The owner's quota rows are read inside the lock, once, alongside the
-        // remaining slots: a rollover while waiting cannot write the ledger
-        // row under the old period.
-        const [remaining, levels] = await Promise.all([
-          this.dualRemainingSlotsForCtx(args.ctx, args.ownerId, "mac"),
-          this.loadLevels(args.ctx, args.ownerId),
-        ])
+        // The owner's quota rows are read inside the lock, once: a rollover
+        // while waiting cannot write the ledger row under the old period. The
+        // remaining slots reuse those rows and add one live count per level.
+        const levels = await this.loadLevels(args.ctx, args.ownerId)
+        const remaining = await this.remainingSlotsOf(levels, "mac")
         if (remaining === 0) {
           return {
             ok: false,
@@ -424,7 +447,16 @@ class QuotaEnforcementService {
 
         const shouldConsumeMac = counted || (!periodStart && remaining !== null)
         if (shouldConsumeMac) {
-          await this.incrementByForCtx(args.ctx, args.ownerId, "mac", 1)
+          // The contact is already committed: a failed counter must not make
+          // the caller retry. Reconcile is the backstop.
+          try {
+            await this.incrementByForCtx(args.ctx, args.ownerId, "mac", 1)
+          } catch (err) {
+            logger.error(
+              { err, workspaceId: args.workspaceId, ownerId: args.ownerId },
+              "MAC increment failed after contact creation",
+            )
+          }
         }
         await this.runPostCommitCounters({ ...args, counted })
         return { ok: true, value }
@@ -494,7 +526,7 @@ class QuotaEnforcementService {
           { err, ownerId: args.ownerId, workspaceId: args.workspaceId },
           "MAC admission commit failed after contact creation",
         )
-        throw err
+        // The contact exists; reconcile repairs the counter.
       }
     } else {
       await this.revokeAdmissions(admitted, args)
@@ -714,15 +746,24 @@ class QuotaEnforcementService {
   }
 
   /** {@link getDualRemainingSlots} body for an already-resolved context. */
-  private async dualRemainingSlotsForCtx(
+  private dualRemainingSlotsForCtx(
     ctx: QuotaContext,
     userId: string,
     metric: QuotaMetric,
   ): Promise<number | null> {
+    return this.remainingSlotsOf(this.levelsForCtx(ctx, userId), metric)
+  }
+
+  /**
+   * Tightest remaining slots across `levels`. A level that carries its loaded
+   * `quota` is not re-read from the row cache.
+   */
+  private async remainingSlotsOf(
+    levels: (Omit<QuotaLevel, "quota"> & Partial<Pick<QuotaLevel, "quota">>)[],
+    metric: QuotaMetric,
+  ): Promise<number | null> {
     const remaining = await Promise.all(
-      this.levelsForCtx(ctx, userId).map((level) =>
-        level.store.getRemainingSlots(metric),
-      ),
+      levels.map((level) => level.store.getRemainingSlots(metric, level.quota)),
     )
     return remaining.reduce(minRemaining, null)
   }

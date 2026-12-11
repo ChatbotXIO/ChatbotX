@@ -35,7 +35,7 @@ export const licenseLimitsSchema = z.object({
   maxMonthlyBotMessages: optionalLimit(),
 })
 
-export const LICENSE_LIMIT_KEYS = [
+const LICENSE_LIMIT_KEYS = [
   "maxWorkspaces",
   "maxChannels",
   "maxSeats",
@@ -114,7 +114,7 @@ export type LicenseQuotaMetric =
   | "botMessages"
   | "monthlyBotMessages"
 
-export const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
+const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
   LicenseLimitKey,
   LicenseQuotaMetric
 > = {
@@ -197,7 +197,7 @@ export const REPORTED_PERIOD_MONTHS = 13
  * vendor builds its response with this type; the deployment parses it with
  * the schema, so the two cannot drift apart silently.
  */
-export const licensePackSchema = z.object({
+const licensePackSchema = z.object({
   currency: z.string().nullable(),
   description: z.string().nullable(),
   durationKind: z.string(),
@@ -226,4 +226,3 @@ export const licenseRedeemResponseSchema = z.object({
   token: z.string().nullable(),
   alreadyRedeemed: z.boolean().optional(),
 })
-export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>

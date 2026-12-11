@@ -30,7 +30,14 @@ export interface QuotaLevelStore {
   commitAdmission(metric: QuotaMetric): Promise<void>
   consume(metric: QuotaMetric): Promise<void>
   getQuota(): Promise<QuotaRow | null>
-  getRemainingSlots(metric: QuotaMetric): Promise<number | null>
+  /**
+   * Slots left for `metric` (`null` = unlimited). Pass `preloadedQuota` (the
+   * result of {@link getQuota}, `null` included) to skip re-reading the row.
+   */
+  getRemainingSlots(
+    metric: QuotaMetric,
+    preloadedQuota?: QuotaRow | null,
+  ): Promise<number | null>
   hasCapacity(metric: QuotaMetric): Promise<boolean>
   /** Scope id: a user id, or `"deployment"`. */
   readonly id: string

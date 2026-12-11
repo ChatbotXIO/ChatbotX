@@ -1,9 +1,7 @@
 "use client"
 
-import type {
-  LicenseOverview,
-  LicensePack,
-} from "@chatbotx.io/business/license/deployment"
+import type { LicenseOverview } from "@chatbotx.io/business/license/deployment"
+import type { LicensePack } from "@chatbotx.io/business/license/schema"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -73,6 +71,16 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
     checkLicenseUpdateAction,
     {
       onSuccess: ({ data }) => {
+        if (data?.status === "failed") {
+          toast.error(
+            data.reason === "superseded"
+              ? t("platformAdmin.license.refreshSuperseded")
+              : t("platformAdmin.license.refreshFailed", {
+                  reason: data.reason,
+                }),
+          )
+          return
+        }
         toast.success(
           t("platformAdmin.license.refreshOutcome", {
             outcome: data?.status ?? "unknown",
@@ -105,8 +113,13 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
     {
       onSuccess: ({ data }) => {
         if (data?.status === "redeemed") {
-          toast.success(t("platformAdmin.license.redeemed"))
+          // The vendor used the code: clear it either way.
           setCode("")
+          if (data.stored === false) {
+            toast.warning(t("platformAdmin.license.redeemedNotStored"))
+            return
+          }
+          toast.success(t("platformAdmin.license.redeemed"))
           return
         }
         toast.error(

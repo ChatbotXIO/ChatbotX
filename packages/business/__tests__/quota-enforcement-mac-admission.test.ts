@@ -464,7 +464,7 @@ describe("quotaEnforcementService.createNewContactWithMac atomic", () => {
     )
   })
 
-  test("logs and rethrows commit failure without revoking", async () => {
+  test("logs a commit failure after creation and still reports the contact as created", async () => {
     asRootUser()
     const commitError = new Error("commit failed")
     userQuotaService.commitAdmission.mockRejectedValue(commitError)
@@ -475,7 +475,7 @@ describe("quotaEnforcementService.createNewContactWithMac atomic", () => {
         workspaceId: "ws-1",
         create: makeCreate(),
       }),
-    ).rejects.toBe(commitError)
+    ).resolves.toEqual({ ok: true, value: { contactId: "c-1" } })
 
     expect(userQuotaService.revokeAdmission).not.toHaveBeenCalled()
     expect(logger.error).toHaveBeenCalledWith(
@@ -646,6 +646,24 @@ describe("createNewContactWithMac on an enterprise deployment", () => {
       expect.objectContaining({ periodStart: deploymentPeriodStart }),
       fakeTx,
     )
+    expect(distributedLock.runExclusive).not.toHaveBeenCalled()
+  })
+
+  test("a user row with no period and no MAC limit still admits atomically, without the lock", async () => {
+    userQuotaService.getForUser.mockResolvedValue({
+      periodStart: null,
+      periodEnd: null,
+      macLimit: null,
+      macUsed: 0,
+    })
+
+    const result = await quotaEnforcementService.createNewContactWithMac({
+      ownerId: ROOT_USER,
+      workspaceId: "ws-1",
+      create: makeCreate(),
+    })
+
+    expect(result).toEqual({ ok: true, value: { contactId: "c-1" } })
     expect(distributedLock.runExclusive).not.toHaveBeenCalled()
   })
 

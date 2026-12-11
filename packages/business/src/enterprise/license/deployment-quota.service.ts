@@ -16,6 +16,7 @@ import {
   distributedStore,
 } from "@chatbotx.io/redis"
 import {
+  cacheKeyFor,
   DEPLOYMENT_PERIOD_METRICS,
   DEPLOYMENT_QUOTA_ID,
   DEPLOYMENT_QUOTA_LABEL,
@@ -24,7 +25,6 @@ import {
   LIVE_COUNTER_APPLY_LUA,
   LIVE_COUNTER_OPS,
   type LiveCounterOp,
-  ROLL_DEPLOYMENT_PERIOD_LUA,
 } from "@chatbotx.io/utils"
 import { isEnterprise } from "../../keys"
 import { logger } from "../../logger"
@@ -39,7 +39,6 @@ import {
   parseLiveCount,
   type QuotaMetric,
 } from "../../quota-shared/live-counter-store"
-import { userQuotaService } from "../../user-quota/service"
 import { type LicenseQuotaMetric, resolveLicenseLimitsByMetric } from "./schema"
 import { getLicense, isLicenseEntitled } from "./service"
 
@@ -70,12 +69,37 @@ const COUNTED_METRICS = ["workspaces", "channels", "teamMembers"] as const
 
 const LOCK_TIMEOUT_SECONDS = 30
 
+/** The reconcile count must fail well before the lock it runs under expires. */
+const COUNT_STATEMENT_TIMEOUT = "20s" as const
+
+/** Warn when a locked section has used this share of the lock lifetime. */
+const LOCK_LIFETIME_WARN_RATIO = 0.7
+
 /**
  * A closing month whose record failed: kept in Redis so later syncs retry it
  * while the counters already moved on to the new month.
  */
-const PENDING_CLOSE_KEY = "deployment-quota:pending-close"
+const PENDING_CLOSE_INDEX_KEY = cacheKeyFor(
+  DEPLOYMENT_QUOTA_LABEL,
+  "pending-close-index",
+)
+/** One record per closing period, so a second failure never overwrites the first. */
+const pendingCloseKey = (periodIso: string): string =>
+  cacheKeyFor(DEPLOYMENT_QUOTA_LABEL, `pending-close:${periodIso}`)
 const PENDING_CLOSE_TTL_SECONDS = 90 * 24 * 60 * 60
+
+/** The live figures `reconcile` reads once and writes back. */
+interface LiveFigures {
+  botMessagesUsed: number
+  client: Awaited<ReturnType<typeof cacheConnections.useExisting>>
+  contactsUsed: number
+  hasPeriodMarker: boolean
+  liveKey: string
+  macUsed: number
+  monthlyBotMessagesUsed: number
+  periodIso: string
+  resetPeriod: boolean
+}
 
 interface PendingClose {
   figures: DeploymentUsagePeriodFigures
@@ -89,6 +113,8 @@ export const deploymentQuotaLockKey = (metric: QuotaMetric): string =>
   `quota:deployment:${metric}`
 
 const currentPeriodStart = (): Date => utcMonthStart(new Date())
+
+const currentPeriodIso = (): string => currentPeriodStart().toISOString()
 
 const isPeriodMetric = (metric: QuotaMetric): boolean =>
   PERIOD_METRICS.includes(metric)
@@ -113,20 +139,53 @@ const usedOf = (
   return row[`${metric}Used` as `${DeploymentMetric}Used`]
 }
 
+/**
+ * The hard ceilings the gate enforces, by metric (`null` = unlimited). Limits
+ * apply only while the license is entitled (`valid`, `grace`); otherwise every
+ * metric is unlimited. The one place limits are read from the license.
+ */
+const hardCeilingsOf = (
+  license: Awaited<ReturnType<typeof getLicense>>,
+): Partial<Record<LicenseQuotaMetric, number | null>> => {
+  const ceilings: Partial<Record<LicenseQuotaMetric, number | null>> = {}
+  if (!isLicenseEntitled(license.state)) {
+    return ceilings
+  }
+  for (const { metric, resolved } of resolveLicenseLimitsByMetric(license)) {
+    ceilings[metric] = resolved?.hardCeiling ?? null
+  }
+  return ceilings
+}
+
 /** Runs `fn` holding the enforcement locks of `metrics`, taken in a fixed order. */
 const withMetricLocks = <T>(
   metrics: readonly QuotaMetric[],
   fn: () => Promise<T>,
-): Promise<T> =>
-  metrics.reduceRight<() => Promise<T>>(
+): Promise<T> => {
+  const timed = async (): Promise<T> => {
+    const startedAt = Date.now()
+    try {
+      return await fn()
+    } finally {
+      const elapsedMs = Date.now() - startedAt
+      if (elapsedMs > LOCK_TIMEOUT_SECONDS * 1000 * LOCK_LIFETIME_WARN_RATIO) {
+        logger.warn(
+          { elapsedMs, lockSeconds: LOCK_TIMEOUT_SECONDS, metrics },
+          "deployment-quota: a locked section is close to the lock lifetime",
+        )
+      }
+    }
+  }
+  return metrics.reduceRight<() => Promise<T>>(
     (inner, metric) => () =>
       distributedLock.runExclusive({
         key: deploymentQuotaLockKey(metric),
         timeoutInSeconds: LOCK_TIMEOUT_SECONDS,
         fn: inner,
       }),
-    fn,
+    timed,
   )()
+}
 
 /**
  * The enterprise license deployment pool: deployment-wide usage stored on the
@@ -165,7 +224,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
       period: {
         field: DEPLOYMENT_QUOTA_PERIOD_FIELD,
         metrics: PERIOD_METRICS,
-        currentIso: () => currentPeriodStart().toISOString(),
+        currentIso: currentPeriodIso,
       },
     })
     return this.storeInstance
@@ -194,33 +253,8 @@ class DeploymentQuotaService implements QuotaLevelStore {
    * from the cached license, never from the stored row.
    */
   private async limitOf(metric: QuotaMetric): Promise<number | null> {
-    const license = await getLicense()
-    if (!isLicenseEntitled(license.state)) {
-      return null
-    }
-    return (
-      resolveLicenseLimitsByMetric(license).find(
-        (entry) => entry.metric === metric,
-      )?.resolved?.hardCeiling ?? null
-    )
-  }
-
-  /**
-   * Moves the live hash to the current month first when its marker names
-   * another one, so a period counter from last month is never read, admitted
-   * against or raised. Resource metrics need no roll.
-   */
-  private async rollPeriod(metric: QuotaMetric): Promise<void> {
-    if (!isPeriodMetric(metric)) {
-      return
-    }
-    const client = await cacheConnections.useExisting()
-    await client.eval(
-      ROLL_DEPLOYMENT_PERIOD_LUA,
-      1,
-      this.store.liveKey(this.id),
-      currentPeriodStart().toISOString(),
-    )
+    const ceilings = hardCeilingsOf(await getLicense())
+    return ceilings[metric as LicenseQuotaMetric] ?? null
   }
 
   /**
@@ -236,9 +270,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
   ): Promise<{ applied: boolean; value: number } | null> {
     const client = await cacheConnections.useExisting()
     const key = this.store.liveKey(this.id)
-    const periodIso = isPeriodMetric(metric)
-      ? currentPeriodStart().toISOString()
-      : ""
+    const periodIso = isPeriodMetric(metric) ? currentPeriodIso() : ""
     const run = async () =>
       (await client.eval(
         LIVE_COUNTER_APPLY_LUA,
@@ -287,9 +319,24 @@ class DeploymentQuotaService implements QuotaLevelStore {
     }
   }
 
-  /** Live count of `metric` for the current month. */
+  /**
+   * Live count of `metric` for the current month, in one round trip: an
+   * increment by 0 rolls a stale period counter to this month and returns the
+   * value. When the script cannot answer (missing field after a cold seed, or
+   * a Redis script error) it falls back to the stored count.
+   */
   private async liveCount(metric: QuotaMetric): Promise<number> {
-    await this.rollPeriod(metric)
+    try {
+      const result = await this.applyLive(metric, LIVE_COUNTER_OPS.increment, 0)
+      if (result) {
+        return result.value
+      }
+    } catch (err) {
+      logger.warn(
+        { err, metric },
+        "deployment-quota: live count script failed, reading the stored count",
+      )
+    }
     return await this.store.getLiveCount(this.id, metric)
   }
 
@@ -306,7 +353,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
       this.getStoredRow(),
       getLicense(),
     ])
-    const entitled = isLicenseEntitled(license.state)
+    const ceilings = hardCeilingsOf(license)
     const period = utcMonthBounds(new Date())
     const quota: QuotaRow = {
       workspacesUsed: usedOf(stored, "workspaces"),
@@ -328,13 +375,8 @@ class DeploymentQuotaService implements QuotaLevelStore {
       periodStart: period.start,
       periodEnd: period.end,
     }
-    if (entitled) {
-      for (const { metric, resolved } of resolveLicenseLimitsByMetric(
-        license,
-      )) {
-        quota[`${metric}Limit` as `${LicenseQuotaMetric}Limit`] =
-          resolved?.hardCeiling ?? null
-      }
+    for (const [metric, ceiling] of Object.entries(ceilings)) {
+      quota[`${metric as LicenseQuotaMetric}Limit`] = ceiling ?? null
     }
     return quota
   }
@@ -373,11 +415,18 @@ class DeploymentQuotaService implements QuotaLevelStore {
     return (await this.liveCount(metric)) >= limit
   }
 
-  async getRemainingSlots(metric: QuotaMetric): Promise<number | null> {
+  async getRemainingSlots(
+    metric: QuotaMetric,
+    preloadedQuota?: QuotaRow | null,
+  ): Promise<number | null> {
     if (!this.isEnabled()) {
       return null
     }
-    const limit = await this.limitOf(metric)
+    // A preloaded row already carries the overlaid hard ceiling.
+    const limit =
+      preloadedQuota === undefined
+        ? await this.limitOf(metric)
+        : readQuotaMetric(preloadedQuota, metric).limit
     if (limit === null) {
       return null
     }
@@ -396,7 +445,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
     if (limit === null) {
       return false
     }
-    const count = await userQuotaService.countDistinctTeamMembersForDeployment()
+    const count = await deploymentQuotaRepository.countTeamMembers()
     return count + additionalCount > limit
   }
 
@@ -496,8 +545,86 @@ class DeploymentQuotaService implements QuotaLevelStore {
 
     if (rolledOver && storedPeriod && existing && licenseId) {
       await this.recordClosingPeriod(licenseId, existing, storedPeriod)
+    } else if (rolledOver && storedPeriod && existing) {
+      logger.warn(
+        { periodStart: storedPeriod },
+        "deployment-quota: no readable license id, so the closing month is not recorded",
+      )
     }
 
+    const live = await this.readLiveFigures({
+      periodStart,
+      rolledOver,
+      macLedger,
+      monthlyLedger,
+      lifetimeLedger,
+      existing,
+    })
+    const { client, liveKey } = live
+    const { macUsed, monthlyBotMessagesUsed, botMessagesUsed, contactsUsed } =
+      live
+
+    // Only the count and its writes hold the enforcement locks: overwriting
+    // the counted metrics is correct only while no create lands in between.
+    const counts = await withMetricLocks(COUNTED_METRICS, async () => {
+      const counted = await deploymentQuotaRepository.countResources(
+        undefined,
+        { statementTimeout: COUNT_STATEMENT_TIMEOUT },
+      )
+      await deploymentQuotaRepository.upsertUsage({
+        ...counted,
+        contactsUsed,
+        macUsed,
+        monthlyBotMessagesUsed,
+        botMessagesUsed,
+        periodStart,
+        periodEnd,
+      })
+      // Inside the locks: a reader taking the lock next must not see the row
+      // cached from before this write.
+      await this.store.invalidate(this.id)
+      await client.hset(
+        liveKey,
+        "workspaces",
+        String(counted.workspacesUsed),
+        "channels",
+        String(counted.channelsUsed),
+        "teamMembers",
+        String(counted.teamMembersUsed),
+      )
+      return counted
+    })
+
+    await Promise.all([
+      this.writeLivePeriod({ live }),
+      licenseId
+        ? this.recordPeriod(licenseId, periodStart, periodEnd, {
+            workspacesPeak: counts.workspacesUsed,
+            channelsPeak: counts.channelsUsed,
+            teamMembersPeak: counts.teamMembersUsed,
+            macUsed,
+            monthlyBotMessagesUsed,
+            botMessagesUsed,
+          })
+        : undefined,
+    ])
+    return { rolledOver }
+  }
+
+  /**
+   * Reads the live Redis counters and merges them with the ledgers into the
+   * figures `reconcile` writes. Usage counters only rise within a period: the
+   * Redis-only live value can lead the ledger, never the other way.
+   */
+  private async readLiveFigures(input: {
+    periodStart: Date
+    rolledOver: boolean
+    macLedger: number
+    monthlyLedger: number
+    lifetimeLedger: number
+    existing: DeploymentQuotaModel | null
+  }): Promise<LiveFigures> {
+    const { periodStart, rolledOver, existing } = input
     const client = await cacheConnections.useExisting()
     const liveKey = this.store.liveKey(this.id)
     const periodIso = periodStart.toISOString()
@@ -518,47 +645,41 @@ class DeploymentQuotaService implements QuotaLevelStore {
       livePeriod !== undefined &&
       livePeriod !== periodIso
     const resetPeriod = rolledOver || livePeriodIsStale
-    // Usage counters only rise within a period: the Redis-only live value can
-    // lead the ledger, never the other way. A reset starts from the ledger.
     const rising = (ledger: number, liveRaw: string | null, reset: boolean) =>
       reset ? ledger : Math.max(ledger, parseLiveCount(liveRaw) ?? 0)
-    const macUsed = rising(macLedger, liveMac ?? null, resetPeriod)
-    const monthlyBotMessagesUsed = rising(
-      monthlyLedger,
-      liveMonthly ?? null,
+    return {
+      client,
+      liveKey,
+      periodIso,
       resetPeriod,
-    )
-    const botMessagesUsed = rising(lifetimeLedger, liveLifetime ?? null, false)
-    // Contacts have no license limit and are not counted (too costly every
-    // minute): the row keeps the live counter, or its own value without one.
-    const contactsUsed =
-      parseLiveCount(liveContacts ?? null) ?? existing?.contactsUsed ?? 0
+      hasPeriodMarker: livePeriod !== null && livePeriod !== undefined,
+      macUsed: rising(input.macLedger, liveMac ?? null, resetPeriod),
+      monthlyBotMessagesUsed: rising(
+        input.monthlyLedger,
+        liveMonthly ?? null,
+        resetPeriod,
+      ),
+      botMessagesUsed: rising(
+        input.lifetimeLedger,
+        liveLifetime ?? null,
+        false,
+      ),
+      // Contacts have no license limit and are not counted (too costly every
+      // minute): the row keeps the live counter, or its own value without one.
+      contactsUsed:
+        parseLiveCount(liveContacts ?? null) ?? existing?.contactsUsed ?? 0,
+    }
+  }
 
-    // Only the count and its writes hold the enforcement locks: overwriting
-    // the counted metrics is correct only while no create lands in between.
-    const counts = await withMetricLocks(COUNTED_METRICS, async () => {
-      const counted = await deploymentQuotaRepository.countResources()
-      await deploymentQuotaRepository.upsertUsage({
-        ...counted,
-        contactsUsed,
-        macUsed,
-        monthlyBotMessagesUsed,
-        botMessagesUsed,
-        periodStart,
-        periodEnd,
-      })
-      await client.hset(
-        liveKey,
-        "workspaces",
-        String(counted.workspacesUsed),
-        "channels",
-        String(counted.channelsUsed),
-        "teamMembers",
-        String(counted.teamMembersUsed),
-      )
-      return counted
-    })
-
+  /**
+   * Writes the period figures back to Redis, in this order: the new-month
+   * reset (counters and marker in one HSET) or the marker seed, then the
+   * raise-only pipeline.
+   */
+  private async writeLivePeriod(input: { live: LiveFigures }): Promise<void> {
+    const { client, liveKey, periodIso, resetPeriod, hasPeriodMarker } =
+      input.live
+    const { macUsed, monthlyBotMessagesUsed, botMessagesUsed } = input.live
     // On a new month both period counters move with their marker in one
     // HSET, so a reader never sees one reset beside last month's other count.
     if (resetPeriod) {
@@ -571,45 +692,30 @@ class DeploymentQuotaService implements QuotaLevelStore {
         DEPLOYMENT_QUOTA_PERIOD_FIELD,
         periodIso,
       )
-    } else if (livePeriod === null || livePeriod === undefined) {
+    } else if (!hasPeriodMarker) {
       await client.hsetnx(liveKey, DEPLOYMENT_QUOTA_PERIOD_FIELD, periodIso)
     }
     // Raise-only, in one pipelined round trip: an increment landing after the
-    // read above is never lost. The period counters are raised only while
-    // the marker is still this month's, so a concurrent rollover is never
-    // overwritten. The current month's record is independent of Redis, so it
-    // runs alongside.
+    // read is never lost. The period counters are raised only while the
+    // marker is still this month's, so a concurrent rollover is never
+    // overwritten.
     const periodGuard = {
       periodField: DEPLOYMENT_QUOTA_PERIOD_FIELD,
       periodIso,
     }
-    await Promise.all([
-      this.store.raiseMany(this.id, [
-        ...(resetPeriod
-          ? []
-          : [
-              { field: "mac", value: macUsed, ...periodGuard },
-              {
-                field: "monthlyBotMessages",
-                value: monthlyBotMessagesUsed,
-                ...periodGuard,
-              },
-            ]),
-        { field: "botMessages", value: botMessagesUsed },
-      ]),
-      licenseId
-        ? this.recordPeriod(licenseId, periodStart, periodEnd, {
-            workspacesPeak: counts.workspacesUsed,
-            channelsPeak: counts.channelsUsed,
-            teamMembersPeak: counts.teamMembersUsed,
-            macUsed,
-            monthlyBotMessagesUsed,
-            botMessagesUsed,
-          })
-        : undefined,
+    await this.store.raiseMany(this.id, [
+      ...(resetPeriod
+        ? []
+        : [
+            { field: "mac", value: macUsed, ...periodGuard },
+            {
+              field: "monthlyBotMessages",
+              value: monthlyBotMessagesUsed,
+              ...periodGuard,
+            },
+          ]),
+      { field: "botMessages", value: botMessagesUsed },
     ])
-    await this.store.invalidate(this.id)
-    return { rolledOver }
   }
 
   /**
@@ -656,11 +762,21 @@ class DeploymentQuotaService implements QuotaLevelStore {
       figures: record.figures,
     }
     try {
+      const periodIso = pending.periodStart
       await distributedStore.put(
-        PENDING_CLOSE_KEY,
+        pendingCloseKey(periodIso),
         pending,
         PENDING_CLOSE_TTL_SECONDS,
       )
+      const index =
+        (await distributedStore.get<string[]>(PENDING_CLOSE_INDEX_KEY)) ?? []
+      if (!index.includes(periodIso)) {
+        await distributedStore.put(
+          PENDING_CLOSE_INDEX_KEY,
+          [...index, periodIso],
+          PENDING_CLOSE_TTL_SECONDS,
+        )
+      }
     } catch (err) {
       logger.error(
         { err, licenseId, periodStart: storedPeriod },
@@ -670,20 +786,62 @@ class DeploymentQuotaService implements QuotaLevelStore {
     }
   }
 
-  /** Retries a closing month left by {@link recordClosingPeriod}. Never throws. */
+  /** Retries every closing month left by {@link recordClosingPeriod}. Never throws. */
   private async retryPendingClose(): Promise<void> {
-    let pending: PendingClose | null
+    let index: string[]
     try {
-      pending = await distributedStore.get<PendingClose>(PENDING_CLOSE_KEY)
+      index =
+        (await distributedStore.get<string[]>(PENDING_CLOSE_INDEX_KEY)) ?? []
     } catch (err) {
       logger.warn(
         { err },
-        "deployment-quota: could not read a pending closing month",
+        "deployment-quota: could not read the pending closing months",
       )
       return
     }
-    if (!pending) {
+    const stillPending: string[] = []
+    for (const periodIso of index) {
+      if (!(await this.retryOnePendingClose(periodIso))) {
+        stillPending.push(periodIso)
+      }
+    }
+    if (stillPending.length === index.length) {
       return
+    }
+    try {
+      if (stillPending.length === 0) {
+        await distributedStore.delete(PENDING_CLOSE_INDEX_KEY)
+      } else {
+        await distributedStore.put(
+          PENDING_CLOSE_INDEX_KEY,
+          stillPending,
+          PENDING_CLOSE_TTL_SECONDS,
+        )
+      }
+    } catch (err) {
+      logger.warn(
+        { err },
+        "deployment-quota: could not update the pending closing months",
+      )
+    }
+  }
+
+  /** Records one pending month; returns true when it is done (recorded or gone). */
+  private async retryOnePendingClose(periodIso: string): Promise<boolean> {
+    let pending: PendingClose | null
+    try {
+      pending = await distributedStore.get<PendingClose>(
+        pendingCloseKey(periodIso),
+      )
+    } catch (err) {
+      logger.warn(
+        { err, periodStart: periodIso },
+        "deployment-quota: could not read a pending closing month",
+      )
+      return false
+    }
+    if (!pending) {
+      return true
     }
     try {
       await deploymentQuotaRepository.recordPeriod({
@@ -692,12 +850,14 @@ class DeploymentQuotaService implements QuotaLevelStore {
         periodEnd: new Date(pending.periodEnd),
         figures: pending.figures,
       })
-      await distributedStore.delete(PENDING_CLOSE_KEY)
+      await distributedStore.delete(pendingCloseKey(periodIso))
+      return true
     } catch (err) {
       logger.warn(
         { err, licenseId: pending.licenseId, periodStart: pending.periodStart },
         "deployment-quota: the pending closing month is still not recorded; the next run retries",
       )
+      return false
     }
   }
 

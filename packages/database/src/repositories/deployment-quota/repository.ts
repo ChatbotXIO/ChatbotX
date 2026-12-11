@@ -9,6 +9,8 @@ import {
   eq,
   gte,
   inArray,
+  type StatementTimeout,
+  setLocalStatementTimeout,
   sql,
 } from "../../client"
 import { ACTIVE_CONNECTION_STATUSES } from "../../partials/connection"
@@ -70,12 +72,24 @@ class DeploymentQuotaRepository {
    * team members. Contacts are not counted here: they have no license limit
    * and a deployment-wide `Contact` count is too costly to run every minute.
    */
-  async countResources(client: DatabaseClient = db): Promise<{
+  async countResources(
+    client: DatabaseClient = db,
+    options: { statementTimeout?: StatementTimeout } = {},
+  ): Promise<{
     workspacesUsed: number
     channelsUsed: number
     teamMembersUsed: number
   }> {
-    const [[workspaces], [channels], [teamMembers]] = await Promise.all([
+    const { statementTimeout } = options
+    if (statementTimeout) {
+      // Bounded: callers hold external locks while counting, so a hung
+      // statement must fail before the lock lifetime ends.
+      return db.transaction(async (tx) => {
+        await setLocalStatementTimeout(tx, statementTimeout)
+        return this.countResources(tx)
+      })
+    }
+    const [[workspaces], [channels], teamMembersUsed] = await Promise.all([
       client.select({ count: count() }).from(workspaceModel),
       client
         .select({ count: count() })
@@ -90,19 +104,25 @@ class DeploymentQuotaRepository {
             inArray(connectionModel.status, ACTIVE_CONNECTION_STATUSES),
           ),
         ),
-      client
-        .select({ count: countDistinct(workspaceMemberModel.userId) })
-        .from(workspaceMemberModel)
-        .innerJoin(
-          workspaceModel,
-          eq(workspaceMemberModel.workspaceId, workspaceModel.id),
-        ),
+      this.countTeamMembers(client),
     ])
     return {
       workspacesUsed: workspaces?.count ?? 0,
       channelsUsed: channels?.count ?? 0,
-      teamMembersUsed: teamMembers?.count ?? 0,
+      teamMembersUsed,
     }
+  }
+
+  /** Distinct members across every workspace on the deployment. */
+  async countTeamMembers(client: DatabaseClient = db): Promise<number> {
+    const [row] = await client
+      .select({ count: countDistinct(workspaceMemberModel.userId) })
+      .from(workspaceMemberModel)
+      .innerJoin(
+        workspaceModel,
+        eq(workspaceMemberModel.workspaceId, workspaceModel.id),
+      )
+    return row?.count ?? 0
   }
 
   /** Assigns the reconciled usage and period (insert-or-update). */

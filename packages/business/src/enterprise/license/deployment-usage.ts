@@ -55,8 +55,6 @@ export interface DeploymentUsageSnapshot {
   periods: ReportedUsagePeriod[]
 }
 
-/** Months of reported usage sent with each refresh and in the usage file. */
-
 const listReportedPeriods = async (
   licenseId: string | null,
   now: Date,
@@ -234,5 +232,14 @@ export const recordLicenseRefresh = async (
 
 export const getLastLicenseRefresh = async (): Promise<LastRefresh | null> => {
   const record = await readLastRefresh()
-  return record.ok ? record.value : null
+  if (record.ok) {
+    return record.value
+  }
+  // Unreadable is not "never refreshed": report it as a failure so the
+  // "refresh failing" notice still fires.
+  return {
+    at: new Date().toISOString(),
+    outcome: "failed:unreadable",
+    lastSuccessAt: salvageLastSuccessAt(record.raw),
+  }
 }

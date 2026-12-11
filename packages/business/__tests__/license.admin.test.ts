@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   upsert: vi.fn(async () => undefined),
-  invalidate: vi.fn(),
   verify: vi.fn(),
   current: {
     state: "valid",
@@ -52,7 +51,6 @@ vi.mock("../src/enterprise/license/public-keys", () => ({
 }))
 vi.mock("../src/enterprise/license/service", () => ({
   getLicenseStatus: async () => mocks.current,
-  invalidateLicenseCache: mocks.invalidate,
   isNewerLicense: (a: { issuedAt: string }, b: { issuedAt: string }) =>
     Date.parse(a.issuedAt) > Date.parse(b.issuedAt),
   resolveAllowedTiers: () => ["enterprise"],
@@ -68,7 +66,6 @@ vi.mock("../src/enterprise/license/service", () => ({
       token: input.token,
       expiresAt: new Date(input.candidate.expiresAt),
     })
-    mocks.invalidate()
     return { status: "stored" }
   },
   verifyLicenseToken: mocks.verify,
@@ -110,7 +107,6 @@ describe("licenseAdminService.pasteToken", () => {
       token: "new-token",
       expiresAt: new Date("2026-03-01T00:00:00Z"),
     })
-    expect(mocks.invalidate).toHaveBeenCalled()
   })
 
   test("rejects a token once a newer one was stored since the cached read (O1)", async () => {
@@ -363,15 +359,16 @@ describe("licenseAdminService.redeemCode", () => {
     expect(mocks.upsert).not.toHaveBeenCalled()
   })
 
-  test("a returned token of another license is refused", async () => {
+  test("a returned token of another license is not stored, but the code counts as redeemed", async () => {
     vendorAnswers({ token: "foreign" })
     mocks.verify
       .mockResolvedValueOnce(valid())
       .mockResolvedValueOnce(valid({ licenseId: "other" }))
 
     await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
-      status: "failed",
-      reason: "rejected_token",
+      status: "redeemed",
+      stored: false,
+      reason: "different_license",
     })
     expect(mocks.upsert).not.toHaveBeenCalled()
   })

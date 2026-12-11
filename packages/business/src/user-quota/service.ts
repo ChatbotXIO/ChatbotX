@@ -120,6 +120,9 @@ export interface AccessState {
   trialEndsAt: Date | null
 }
 
+/** Scopes a user or pool level counts; the deployment scope is the deployment level's. */
+type UserTeamMemberScope = Exclude<TeamMemberScope, { deployment: true }>
+
 class UserQuotaService extends BaseService {
   /** Shared Redis-counter + row-cache + upsert mechanics (per-user scope). */
   private readonly store = new LiveCounterStore<UserQuotaModel>({
@@ -196,14 +199,20 @@ class UserQuotaService extends BaseService {
       commitAdmission: (metric) => this.commitAdmission(userId, metric),
       consume: (metric) => this.consume(userId, metric),
       getQuota: () => this.getForUser(userId),
-      getRemainingSlots: (metric) => this.getRemainingSlots(userId, metric),
+      getRemainingSlots: (metric, preloadedQuota) =>
+        this.getRemainingSlots(userId, metric, preloadedQuota),
       hasCapacity: (metric) => this.hasCapacity(userId, metric),
       incrementBy: (metric, count) => this.incrementBy(userId, metric, count),
       isLimitReached: (metric) => this.isLimitReached(userId, metric),
-      isTeamMemberLimitReached: (scope, additionalCount) =>
-        additionalCount === undefined
+      isTeamMemberLimitReached: (scope, additionalCount) => {
+        // The deployment scope belongs to the deployment level alone.
+        if ("deployment" in scope) {
+          return Promise.resolve(false)
+        }
+        return additionalCount === undefined
           ? this.isTeamMemberLimitReached(scope, userId)
-          : this.isTeamMemberLimitReached(scope, userId, additionalCount),
+          : this.isTeamMemberLimitReached(scope, userId, additionalCount)
+      },
       releaseBy: (metric, count) => this.releaseBy(userId, metric, count),
       revokeAdmission: (metric) => this.revokeAdmission(userId, metric),
     }
@@ -658,7 +667,7 @@ class UserQuotaService extends BaseService {
    * row, so it's never counted here to begin with.
    */
   private async countDistinctTeamMembers(
-    scope: TeamMemberScope,
+    scope: UserTeamMemberScope,
   ): Promise<number> {
     const where = this.workspaceScopeWhere(scope)
     const rows = await db
@@ -677,10 +686,7 @@ class UserQuotaService extends BaseService {
    * their tenant's workspaces PLUS the root-tenant workspaces they own (made
    * on the platform host), since one `UserQuota` row covers both.
    */
-  private workspaceScopeWhere(scope: TeamMemberScope): SQL {
-    if ("deployment" in scope) {
-      return sql`true`
-    }
+  private workspaceScopeWhere(scope: UserTeamMemberScope): SQL {
     if ("pool" in scope) {
       return poolWorkspaceScope(scope.pool.ownerId, scope.pool.tenantId)
     }
@@ -695,11 +701,6 @@ class UserQuotaService extends BaseService {
     tenantId: string,
   ): Promise<number> {
     return this.countDistinctTeamMembers({ pool: { ownerId, tenantId } })
-  }
-
-  /** Source-of-truth team-member count across the whole deployment. */
-  countDistinctTeamMembersForDeployment(): Promise<number> {
-    return this.countDistinctTeamMembers({ deployment: true })
   }
 
   /** Source-of-truth team-member count for the per-owner reconcile. */
@@ -719,7 +720,7 @@ class UserQuotaService extends BaseService {
    * batch — e.g. an owner plus N members created together.
    */
   async isTeamMemberLimitReached(
-    scope: TeamMemberScope,
+    scope: UserTeamMemberScope,
     limitUserId: string,
     additionalCount = 1,
   ): Promise<boolean> {
@@ -737,9 +738,10 @@ class UserQuotaService extends BaseService {
   async getRemainingSlots(
     userId: string,
     metric: QuotaMetric,
+    preloadedQuota?: QuotaRow | null,
   ): Promise<number | null> {
     const [quota, liveCount] = await Promise.all([
-      this.getForUser(userId),
+      preloadedQuota === undefined ? this.getForUser(userId) : preloadedQuota,
       this.store.getLiveCount(userId, metric),
     ])
     if (!quota) {
@@ -793,9 +795,8 @@ class UserQuotaService extends BaseService {
 
   /**
    * Whether there is room to create one more of `metric`, based on the
-   * DB-synced `used` value (not the live Redis counter). This mirrors the
-   * historical `tryIncrement` gate and is used for the synchronous create
-   * paths (workspaces, channels, team members).
+   * DB-synced `used` value (not the live Redis counter). Used for the
+   * synchronous create paths (workspaces, channels, team members).
    */
   async hasCapacity(userId: string, metric: QuotaMetric): Promise<boolean> {
     const quota = await this.getForUser(userId)
@@ -850,14 +851,6 @@ class UserQuotaService extends BaseService {
     count: number,
   ): Promise<void> {
     await this.store.release(userId, metric, count)
-  }
-
-  async tryIncrement(userId: string, metric: QuotaMetric): Promise<boolean> {
-    if (!(await this.hasCapacity(userId, metric))) {
-      return false
-    }
-    await this.consume(userId, metric)
-    return true
   }
 
   /**

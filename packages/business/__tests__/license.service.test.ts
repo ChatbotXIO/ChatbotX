@@ -317,7 +317,7 @@ describe("enterprise license verification", () => {
     expect(status.state).toBe("invalid")
   })
 
-  test("resolves LICENSE_KEY and exposes feature and limit accessors", async () => {
+  test("resolves LICENSE_KEY and exposes its features and limits", async () => {
     process.env.LICENSE_KEY = await signLicense({
       exp: NOW_SECONDS + 400 * DAY_SECONDS,
     })
@@ -327,17 +327,17 @@ describe("enterprise license verification", () => {
       LICENSE_PUBLIC_KEYS: keyMap,
     }))
     mockLicenseRepository()
-    const { getLicenseStatus, getLimit, hasFeature } = await import(
+    const { getLicenseStatus } = await import(
       "../src/enterprise/license/service"
     )
 
     const status = await getLicenseStatus()
 
     expect(status.state).toBe("valid")
-    expect(await getLimit("maxWorkspaces")).toBe(7)
-    expect(await getLimit("maxSeats")).toBeNull()
-    expect(await hasFeature("sso")).toBe(true)
-    expect(await hasFeature("auditLog")).toBe(false)
+    expect(status.limits?.maxWorkspaces).toBe(7)
+    expect(status.limits?.maxSeats).toBeNull()
+    expect(status.features).toContain("sso")
+    expect(status.features).not.toContain("auditLog")
   })
 
   test("keeps enterprise entitlements while inside the grace window", async () => {
@@ -352,15 +352,16 @@ describe("enterprise license verification", () => {
       LICENSE_PUBLIC_KEYS: keyMap,
     }))
     mockLicenseRepository()
-    const { getLicenseStatus, getLimit, hasFeature } = await import(
+    const { getLicenseStatus, isLicenseEntitled } = await import(
       "../src/enterprise/license/service"
     )
 
     const status = await getLicenseStatus()
 
     expect(status.state).toBe("grace")
-    expect(await hasFeature("sso")).toBe(true)
-    expect(await getLimit("maxWorkspaces")).toBe(7)
+    expect(isLicenseEntitled(status.state)).toBe(true)
+    expect(status.features).toContain("sso")
+    expect(status.limits?.maxWorkspaces).toBe(7)
   })
 
   test("drops entitlements once the grace window has elapsed", async () => {
@@ -375,15 +376,14 @@ describe("enterprise license verification", () => {
       LICENSE_PUBLIC_KEYS: keyMap,
     }))
     mockLicenseRepository()
-    const { getLicenseStatus, getLimit, hasFeature } = await import(
+    const { getLicenseStatus, isLicenseEntitled } = await import(
       "../src/enterprise/license/service"
     )
 
     const status = await getLicenseStatus()
 
     expect(status.state).toBe("expired")
-    expect(await hasFeature("sso")).toBe(false)
-    expect(await getLimit("maxWorkspaces")).toBeUndefined()
+    expect(isLicenseEntitled(status.state)).toBe(false)
   })
 
   test("prefers a valid stored token over an expired LICENSE_KEY", async () => {

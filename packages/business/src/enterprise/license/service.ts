@@ -7,7 +7,6 @@ import { LICENSE_ISSUER, LICENSE_PUBLIC_KEYS } from "./public-keys"
 import {
   type LicenseDelivery,
   type LicenseFeature,
-  type LicenseLimitKey,
   type LicenseLimitPolicies,
   type LicenseLimits,
   type LicensePayload,
@@ -69,15 +68,6 @@ const LICENSE_CACHE_TTL_MS = 60_000
 let cached: { status: LicenseStatus; readAt: number } | undefined
 let inFlight: Promise<LicenseStatus> | undefined
 let generation = 0
-
-const emptyLimits = (): LicenseLimits => ({
-  maxWorkspaces: null,
-  maxSeats: null,
-  maxChannels: null,
-  maxMonthlyActiveContacts: null,
-  maxBotMessages: null,
-  maxMonthlyBotMessages: null,
-})
 
 const toIsoDate = (seconds: number): string =>
   new Date(seconds * 1000).toISOString()
@@ -450,21 +440,3 @@ export const storeLicenseTokenIfNewer = (input: {
   })
 
 export const getLicenseStatus = loadLicense
-
-export const hasFeature = async (feature: LicenseFeature): Promise<boolean> => {
-  const license = await getLicense()
-
-  return isLicenseEntitled(license.state) && license.features.includes(feature)
-}
-
-export const getLimit = async (
-  key: LicenseLimitKey,
-): Promise<LicenseLimits[LicenseLimitKey] | undefined> => {
-  const license = await getLicense()
-
-  if (!isLicenseEntitled(license.state)) {
-    return
-  }
-
-  return (license.limits ?? emptyLimits())[key]
-}

@@ -1,7 +1,4 @@
-import {
-  LIVE_COUNTER_APPLY_LUA,
-  ROLL_DEPLOYMENT_PERIOD_LUA,
-} from "@chatbotx.io/utils"
+import { LIVE_COUNTER_APPLY_LUA } from "@chatbotx.io/utils"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const state = vi.hoisted(() => ({
@@ -114,7 +111,7 @@ const raise = (
   }
   return 0
 }
-// `ROLL_DEPLOYMENT_PERIOD_LUA`: a marker for another month resets both
+// The roll step of `LIVE_COUNTER_APPLY_LUA`: a marker for another month resets both
 // period counters and moves the marker; no marker is left alone.
 const roll = (key: string, periodIso: string): number => {
   const marker = hash(key).get("periodStart")
@@ -154,9 +151,6 @@ const apply = (
   return [1, next]
 }
 const evalScript = (script: string, _keys: number, ...args: string[]) => {
-  if (script === ROLL_DEPLOYMENT_PERIOD_LUA) {
-    return roll(args[0] as string, args[1] as string)
-  }
   if (script === LIVE_COUNTER_APPLY_LUA) {
     return apply(...(args as [string, string, string, string, string]))
   }
@@ -261,6 +255,7 @@ const counts = (over: Record<string, number> = {}) => ({
 })
 const repo = vi.hoisted(() => ({
   countResources: vi.fn(),
+  countTeamMembers: vi.fn(async () => 0),
   find: vi.fn(async () => null as unknown),
   upsertUsage: vi.fn(async () => undefined),
   recordPeriod: vi.fn(async () => undefined),
@@ -292,9 +287,7 @@ vi.mock(
   }),
 )
 
-const userQuotaService = vi.hoisted(() => ({
-  countDistinctTeamMembersForDeployment: vi.fn(async () => 0),
-}))
+const userQuotaService = vi.hoisted(() => ({}))
 vi.mock("../src/user-quota/service", () => ({ userQuotaService }))
 
 const { deploymentQuotaService } = await import(
@@ -899,7 +892,7 @@ describe("a live period marker from last month (I2)", () => {
 describe("isTeamMemberLimitReached", () => {
   test("counts every member on the deployment against the hard ceiling", async () => {
     state.license.limits = { maxSeats: 5 }
-    userQuotaService.countDistinctTeamMembersForDeployment.mockResolvedValue(4)
+    repo.countTeamMembers.mockResolvedValue(4)
 
     await expect(
       deploymentQuotaService.isTeamMemberLimitReached({ deployment: true }),
@@ -922,8 +915,6 @@ describe("isTeamMemberLimitReached", () => {
     await expect(
       deploymentQuotaService.isTeamMemberLimitReached({ deployment: true }, 9),
     ).resolves.toBe(false)
-    expect(
-      userQuotaService.countDistinctTeamMembersForDeployment,
-    ).not.toHaveBeenCalled()
+    expect(repo.countTeamMembers).not.toHaveBeenCalled()
   })
 })

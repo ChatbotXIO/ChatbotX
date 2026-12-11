@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { getEnvSmtpIssue, isEnvSmtpConfigured } from "../src/index"
 
-describe("isEnvSmtpConfigured", () => {
+describe("env SMTP configuration", () => {
   beforeEach(() => {
     vi.stubEnv("SMTP_SERVER", "")
     vi.stubEnv("SMTP_FROM", "")
@@ -8,27 +9,23 @@ describe("isEnvSmtpConfigured", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs()
-    vi.restoreAllMocks()
-    vi.resetModules()
   })
 
-  test("needs both SMTP_SERVER and SMTP_FROM", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    const { isEnvSmtpConfigured } = await import("../src/index")
+  test("needs both SMTP_SERVER and SMTP_FROM", () => {
+    expect(getEnvSmtpIssue()).toBe("missing_server")
     vi.stubEnv("SMTP_SERVER", "smtp.example.com")
     expect(isEnvSmtpConfigured()).toBe(false)
+    expect(getEnvSmtpIssue()).toBe("missing_from")
     vi.stubEnv("SMTP_FROM", "ops@example.com")
     expect(isEnvSmtpConfigured()).toBe(true)
+    expect(getEnvSmtpIssue()).toBeNull()
   })
 
-  test("warns once when SMTP_FROM is missing", async () => {
+  test("never writes to the console", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    const { isEnvSmtpConfigured } = await import("../src/index")
     vi.stubEnv("SMTP_SERVER", "smtp.example.com")
-
-    isEnvSmtpConfigured()
-    isEnvSmtpConfigured()
-
-    expect(warn).toHaveBeenCalledTimes(1)
+    getEnvSmtpIssue()
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 })
