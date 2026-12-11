@@ -10,7 +10,7 @@ retention-formula worked example.
 | Role | Env var (falls back in order) | Image for a module-capable OSS deploy | Why |
 |---|---|---|---|
 | Queue — hot (`integration`, `chat`, `notification`, `low`, `callTranscription`, `whatsappVoipSignaling`) | `REDIS_QUEUE_URL` → `REDIS_URL` | `redis:8-alpine` or Valkey 8+ | Latency-sensitive BullMQ, event-stream, and plain-KV work. |
-| Queue — bulk (`aiAgent`, `heavy`, `default`, `schedule`, `trigger`, `webhook`, `quota`, `profileSnapshot`, `leaderboard`, `contactInfoCapture`, `postPublish`) | `REDIS_QUEUE_BULK_URL` → `REDIS_QUEUE_URL` → `REDIS_URL` | `redis:8-alpine` or Valkey 8+ | Background/export work that can burst; isolating it protects hot-path latency. |
+| Queue — bulk (`aiAgent`, `heavy`, `default`, `schedule`, `trigger`, `webhook`, `quota`, `profileSnapshot`, `leaderboard`, `contactInfoCapture`, `postPublish`, `postStudio`) | `REDIS_QUEUE_BULK_URL` → `REDIS_QUEUE_URL` → `REDIS_URL` | `redis:8-alpine` or Valkey 8+ | Background/export work that can burst; isolating it protects hot-path latency. |
 | Sequence scheduler | `REDIS_SEQUENCE_URL` → `REDIS_URL` | `redis:8-alpine` or Valkey 8+ | zset + Redlock coordination across 256 hash buckets. |
 | Cache / distributed lock / MAC bloom filter | `REDIS_CACHE_URL` → `REDIS_URL` | `redis:8-alpine`, or Dragonfly, or Valkey **with** `valkey-bloom` loaded | `packages/redis/src/bloom-filter.ts` issues `BF.RESERVE`/`BF.ADD`. Plain `valkey/valkey` rejects these commands and silently breaks MAC counting. |
 | Event streams (`events:message`, `events:analytics-dashboard`, `events:error-log`, `flow:events`) | `REDIS_QUEUE_URL` → `REDIS_URL` (shares hot) | `redis:8-alpine` or Valkey 8+ until tier-2 | Redis Streams with consumer groups; ceiling is `MAXLEN` retention, not throughput. |
@@ -49,6 +49,60 @@ job once its lock expires. The locks stay long because `standalone` shares one
 event loop, so a job must not be redelivered while it is still running.
 A fatal error (`uncaughtException`/`unhandledRejection`) drains for at most 30
 seconds when `WORKER_SHUTDOWN_TIMEOUT_MS` is unset.
+
+### Posts AI worker (`postStudio`)
+
+AI images, videos and drafts for Posts run on their own `postStudio` queue
+(bulk Redis group): each job is a model call or an ffmpeg render that can run for
+minutes, so it never shares slots with publishing. The worker image includes
+`ffmpeg` (`FFMPEG_PATH`, default `ffmpeg`).
+
+- **Default (one server):** nothing to set. `worker standalone` and `worker core`
+  load the queue's consumer (`POST_STUDIO_IN_CORE=true`).
+- **Dedicated server:** on every existing server set `POST_STUDIO_IN_CORE=false`,
+  and run the dedicated one with `worker post-studio`. That entry ignores
+  `POST_STUDIO_IN_CORE`. Size it with `POST_STUDIO_WORKER_CONCURRENCY` (1 to 4,
+  default 1): a render is CPU and memory heavy.
+- **No automatic retry.** A job has one BullMQ attempt, and a stalled job fails
+  instead of running again, so paid work is never submitted twice. Recovery
+  belongs to the `AiMediaJob` row: its lease, and a sweeper
+  (`reconcileStaleAiMediaJobs`, every minute on the schedule worker) that enqueues
+  again a job nobody claimed, resumes a lost one only when that is free
+  (unpaid work, or paid work whose provider task id was stored), and fails the
+  rest (`resultUnknown`, `workerUnavailable`). Without any sweeper (an old
+  worker) readers still treat an overdue row as failed, so limits never jam.
+- **Rollout and rollback:** migration, then worker, then builder. To roll back,
+  roll back the builder first, wait until the queue is drained or 10 minutes
+  have passed, then the worker; the table and columns stay.
+- **Shutdown:** a job abandoned at the deadline is not redelivered; its row is
+  settled by the sweeper once its lease runs out (2 minutes without a heartbeat:
+  a running job renews its lease every 40 seconds while it works, so a long model
+  call or render is not mistaken for a dead worker).
+
+### Media normalize worker (`mediaNormalize`)
+
+Uploaded and imported media-library files are re-encoded to what the networks
+accept (images to a supported format and size, videos to H.264/AAC MP4 with
+faststart) on their own `mediaNormalize` queue (bulk Redis group): a re-encode
+is minutes of CPU and must never share slots with chat or publishing. Job types
+are `normalizeImage` and `normalizeVideo` (one job per file, id
+`media-normalize-<fileId>`, two attempts with a 60 s exponential backoff). The
+worker image includes `ffmpeg` and `ffprobe` (`FFMPEG_PATH`, `FFPROBE_PATH`,
+defaults `ffmpeg` and `ffprobe`); the probe reads the upload before it is
+converted.
+
+- **Process:** `worker core` and `worker standalone` load it
+  (`MEDIA_NORMALIZE_IN_CORE=true`, the default); `worker media-normalize` runs it
+  alone (entry `src/media-normalize/worker.ts`, it ignores the flag). To move
+  re-encodes to a dedicated server, set `MEDIA_NORMALIZE_IN_CORE=false` on every
+  existing server and run `worker media-normalize` on the new one. Size it with
+  `MEDIA_NORMALIZE_WORKER_CONCURRENCY` (1 to 4, default 1). Its job lock is 35
+  minutes so a long re-encode is not redelivered.
+- **Recovery:** the `MediaLibraryFile` row stays `processing` until a job
+  settles it; the hourly schedule job `requeueStuckMediaNormalize` enqueues a
+  lost one again (the job id dedupes one still waiting).
+- **Rollout:** a worker that predates the queue never consumes it; the jobs wait
+  until a new worker starts, so deploy the worker before the builder.
 
 ### Database pool sizing
 

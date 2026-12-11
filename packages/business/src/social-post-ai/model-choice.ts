@@ -1,0 +1,53 @@
+import {
+  type AIAgentModelConfig,
+  type AIAgentProvider,
+  aiAgentProviders,
+} from "@chatbotx.io/database/partials"
+
+// Client-safe (the builder's pickers import it): nothing here reads a database.
+
+const OPENAI_COMPATIBLE_ID = /^\d{1,30}$/
+
+/** A model choice as the request carries it: both fields, or neither. */
+export type AiModelChoice = {
+  integrationId: string
+  model: string
+}
+
+/**
+ * `integrationId` is a connected provider name (`openai`, `gemini`, `claude`,
+ * `deepseek`, `openrouter`, `muse`: one integration per provider per workspace)
+ * or the id of an OpenAI-compatible integration (digits).
+ */
+export const isAiIntegrationId = (value: string): boolean =>
+  aiAgentProviders.safeParse(value).success || OPENAI_COMPATIBLE_ID.test(value)
+
+/** The `modelConfig` a choice stands for, in the shape AI agents and translation store. Check `isAiIntegrationId` first. */
+export const modelConfigFromChoice = (
+  choice: AiModelChoice,
+): AIAgentModelConfig => {
+  const provider = aiAgentProviders.safeParse(choice.integrationId)
+  if (provider.success) {
+    return { model: choice.model, provider: provider.data }
+  }
+  return {
+    integrationId: choice.integrationId,
+    kind: "openaiCompatible",
+    model: choice.model,
+  }
+}
+
+export type PostAiOption = { label: string; value: string }
+
+/**
+ * The models a connected AI can be asked to use for each Posts AI task, with
+ * the provider's display name. Business cannot import `@chatbotx.io/ai`
+ * (which depends on it), so the one catalog lives there (`postAiCatalog` in
+ * `packages/ai/src/models`) and each caller passes it in.
+ */
+export type PostAiCatalog = {
+  chat: Record<AIAgentProvider, { label: string; models: PostAiOption[] }>
+  /** Only the providers that can draw images. */
+  image: Partial<Record<AIAgentProvider, PostAiOption[]>>
+  voiceModels: PostAiOption[]
+}

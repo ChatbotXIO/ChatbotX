@@ -1,10 +1,20 @@
 import {
   generateText,
   type LanguageModel,
+  type LanguageModelUsage,
   NoObjectGeneratedError,
   Output,
 } from "ai"
 import { z } from "zod"
+import type { AnswerFacts } from "../../core/provider-errors"
+import {
+  block,
+  firstSentenceOf,
+  PREVIOUS_RULE,
+  previousBlock,
+  repeatsPrevious,
+  replaceFirstSentence,
+} from "./post-studio/prompt-blocks"
 import {
   toTranslationFailureCode,
   translationProviderOptions,
@@ -19,8 +29,13 @@ export const postWriterModes = z.enum([
   "tone",
   "fit",
   "hashtags",
+  "firstComment",
 ])
 export type PostWriterMode = z.infer<typeof postWriterModes>
+
+/** What part of the text the writer works on; without one it works on the whole text. */
+export const postWriterFocuses = z.enum(["opening"])
+export type PostWriterFocus = z.infer<typeof postWriterFocuses>
 
 export const postWriterTones = z.enum([
   "friendly",
@@ -50,7 +65,7 @@ export type PostWriterProvider = z.infer<typeof postWriterProviders>
 export const POST_WRITER_MAX_OUTPUT_TOKENS = 800
 /** Tokens never exceed this, however many versions are asked for. */
 export const POST_WRITER_MAX_OUTPUT_TOKENS_CAP = 2400
-const POST_WRITER_TEMPERATURE = 0.7
+export const POST_WRITER_TEMPERATURE = 0.7
 /** Most hashtags the `hashtags` mode asks for. */
 export const POST_WRITER_HASHTAG_SUGGESTIONS = 8
 const MAX_HASHTAGS_RETURNED = 30
@@ -73,6 +88,78 @@ export class PostWriterProviderError extends Error {
   }
 }
 
+/** The model answered, but with no text or not with the shape the task asked for. */
+export class PostStudioOutputError extends Error {
+  readonly code = "emptyOutput"
+
+  /** Why the model gave no text, when it gave none; read by `modelFailureFacts`. */
+  readonly answer?: AnswerFacts
+
+  constructor(what: string, answer?: AnswerFacts) {
+    super(`post-studio-output-error: ${what}`)
+    this.name = "PostStudioOutputError"
+    this.answer = answer
+  }
+}
+
+const answerFacts = (
+  model: LanguageModel,
+  outcome: { finishReason?: string; text?: string; usage?: LanguageModelUsage },
+): AnswerFacts => ({
+  hadText: Boolean(outcome.text?.trim()),
+  ...(outcome.finishReason === undefined
+    ? {}
+    : { finishReason: outcome.finishReason }),
+  ...(outcome.usage?.inputTokens === undefined
+    ? {}
+    : { inputTokens: outcome.usage.inputTokens }),
+  ...(outcome.usage?.outputTokens === undefined
+    ? {}
+    : { outputTokens: outcome.usage.outputTokens }),
+  ...(outcome.usage?.outputTokenDetails?.reasoningTokens === undefined
+    ? {}
+    : { reasoningTokens: outcome.usage.outputTokenDetails.reasoningTokens }),
+  ...(typeof model === "string"
+    ? { modelId: model }
+    : { modelId: model.modelId, provider: model.provider }),
+})
+
+/**
+ * The text of one `generateText` call that must answer with an object. The one
+ * place that tells the provider's failure from the model's: a transport or API
+ * failure throws {@link PostWriterProviderError}; an answer the SDK could not
+ * read into the schema (`NoObjectGeneratedError`) is still the model's text;
+ * an answer with no text at all, whatever the finish reason (`stop` or
+ * `length`: asking again with the same budget would only pay twice), throws
+ * {@link PostStudioOutputError} with the finish reason and token usage. The
+ * facts come back with the text too, for a caller whose parse of it fails.
+ */
+export async function textOfAnswer(
+  model: LanguageModel,
+  call: () => Promise<{
+    finishReason?: string
+    text?: string
+    usage?: LanguageModelUsage
+  }>,
+): Promise<{ facts: AnswerFacts; text: string }> {
+  let outcome: Awaited<ReturnType<typeof call>>
+  try {
+    outcome = await call()
+  } catch (error) {
+    if (!NoObjectGeneratedError.isInstance(error)) {
+      throw new PostWriterProviderError(toProviderFailure(error), error)
+    }
+    outcome = error
+  }
+  if (!outcome.text?.trim()) {
+    throw new PostStudioOutputError(
+      "the model gave no text",
+      answerFacts(model, outcome),
+    )
+  }
+  return { facts: answerFacts(model, outcome), text: outcome.text }
+}
+
 export type PostWriterRequest = {
   /** What to write about (mode `write`); untrusted. */
   brief: string | null
@@ -86,6 +173,8 @@ export type PostWriterRequest = {
   hashtags: boolean
   /** The language to write in, by name (`Tiếng Việt`); `null` keeps the text's own. */
   languageName: string | null
+  /** `opening`: only the first sentence is rewritten, the rest of the text is kept as it is. */
+  focus?: PostWriterFocus | null
   /** Characters the result may have at most; `null` when no network documents one. */
   limit: number | null
   mode: PostWriterMode
@@ -93,6 +182,11 @@ export type PostWriterRequest = {
   perNetwork: boolean
   /** The limit of each network that documents one; used for per-network versions. */
   providerLimits: readonly { limit: number; provider: PostWriterProvider }[]
+  /**
+   * Earlier versions of this text, oldest first (the last 3 are used); the new
+   * one must differ from them. Untrusted: it only ever sits in a marker block.
+   */
+  previous?: readonly string[]
   /** The networks the post goes to, without duplicates. */
   providers: readonly PostWriterProvider[]
   /** The text to edit; untrusted. */
@@ -121,23 +215,33 @@ export const POST_WRITER_SYSTEM_PROMPT = [
   "Reply with one JSON object only, in exactly the shape the task describes: no markdown code fence, no text before or after it, no explanations or notes. Every string in it is plain post text without markdown or surrounding quotes.",
 ].join("\n")
 
+/** A first comment is one or two short lines: this cap applies whatever the network allows. */
+export const POST_WRITER_FIRST_COMMENT_MAX_CHARS = 280
+
 const MODE_TASKS: Record<PostWriterMode, string> = {
   write: "Write a new post from the BRIEF block.",
   rewrite:
-    "Rewrite the TEXT block so it reads better. Keep its meaning, links and facts.",
+    "Rewrite the TEXT block so it reads better. Keep its meaning, links and facts. Keep every placeholder in square brackets, such as [PRICE], exactly as written: never fill it in, translate it or remove it.",
   shorten: "Shorten the TEXT block. Keep its meaning, links and key facts.",
   expand:
     "Expand the TEXT block with a little more detail. Do not invent facts, prices, dates or links.",
   tone: "Rewrite the TEXT block in the requested tone. Keep its meaning, links and facts.",
   fit: "Edit the TEXT block so it fits the length limit. Keep its meaning, links and key facts.",
+  firstComment:
+    "Write one short first comment by the page owner under the post in the TEXT block: a friendly line or question that invites readers to reply. Do not repeat or summarise the post, and do not invent facts, prices, dates or links.",
   hashtags: `Suggest up to ${POST_WRITER_HASHTAG_SUGGESTIONS} relevant hashtags for the TEXT block. Do not rewrite the text.`,
 }
+
+const OPENING_TASK =
+  "Write new first sentences for the post in the TEXT block. Each version is one sentence only, a different angle from the current first sentence, true to the facts in the text. Do not write the rest of the post and do not repeat it. Keep every placeholder in square brackets, such as [PRICE], exactly as written."
 
 type NetworkGuide = {
   /** Hashtags to suggest when the hashtag option is on. */
   hashtagCount: number
   label: string
   style: string
+  /** A comfortable length to aim for (never above the network's hard limit). */
+  targetChars: number
 }
 
 /** A fixed style per network; closed values chosen by the server, never user text. */
@@ -148,35 +252,31 @@ export const POST_WRITER_NETWORK_GUIDES: Record<
   facebook: {
     hashtagCount: 2,
     label: "Facebook",
+    targetChars: 500,
     style:
       "2 to 4 short paragraphs, story-like and warm, end with a question that invites comments.",
   },
   instagram: {
     hashtagCount: 5,
     label: "Instagram",
+    targetChars: 400,
     style:
       'a strong first line that stops the scroll, then short lines; hashtags go at the end after a blank line. Links are not clickable on Instagram: write "link in bio" instead of pasting a link, unless the material needs the URL itself.',
   },
   threads: {
     hashtagCount: 1,
     label: "Threads",
+    targetChars: 250,
     style:
       "1 to 3 sentences, conversational, at most 500 characters, almost no hashtags.",
   },
   tiktok: {
     hashtagCount: 4,
     label: "TikTok",
+    targetChars: 150,
     style: "a short punchy caption, then trending-style hashtags at the end.",
   },
 }
-
-const MARKER_RUN = /={3,}/g
-
-/** A marker line cannot appear inside the material: runs of `=` are collapsed. */
-const neutralise = (value: string): string => value.replace(MARKER_RUN, "=")
-
-const block = (name: string, value: string): string =>
-  `=====BEGIN ${name}=====\n${neutralise(value)}\n=====END ${name}=====`
 
 /** Per-network versions are asked for only when there are two or more networks. */
 export const isPerNetworkRequest = (
@@ -210,7 +310,17 @@ const joinLabels = (providers: readonly PostWriterProvider[]): string =>
     .map((provider) => POST_WRITER_NETWORK_GUIDES[provider].label)
     .join(", ")
 
-const networkLines = (request: PostWriterRequest): string[] => {
+/** "Aim for about N characters": the guide's target, never above the known hard limit. */
+const aimLine = (guide: NetworkGuide, limit: number | null): string =>
+  `Aim for about ${limit === null ? guide.targetChars : Math.min(guide.targetChars, limit)} characters.`
+
+/** The lines that tell the model which networks it writes for, their style and length. */
+export const networkLines = (
+  request: Pick<
+    PostWriterRequest,
+    "limit" | "mode" | "perNetwork" | "providerLimits" | "providers"
+  >,
+): string[] => {
   const { providers } = request
   if (providers.length === 0) {
     return []
@@ -224,17 +334,24 @@ const networkLines = (request: PostWriterRequest): string[] => {
           (item) => item.provider === provider,
         )
         const limit = own ? ` At most ${own.limit} characters.` : ""
-        return `- ${provider} (${guide.label}): ${guide.style}${limit}`
+        return `- ${provider} (${guide.label}): ${guide.style}${limit} ${aimLine(guide, own?.limit ?? null)}`
       }),
     ]
   }
   const [only] = providers
   if (providers.length === 1 && only) {
     const guide = POST_WRITER_NETWORK_GUIDES[only]
-    return [`Network: ${guide.label}. Style: ${guide.style}`]
+    return [
+      `Network: ${guide.label}. Style: ${guide.style}`,
+      aimLine(guide, request.limit),
+    ]
   }
+  const shortest = providers
+    .map((item) => POST_WRITER_NETWORK_GUIDES[item])
+    .reduce((a, b) => (b.targetChars < a.targetChars ? b : a))
   return [
     `The post goes to several networks (${joinLabels(providers)}): keep it suitable for all of them.`,
+    aimLine(shortest, request.limit),
   ]
 }
 
@@ -303,7 +420,9 @@ const formatLines = (request: PostWriterRequest): string[] => {
 export const buildPostWriterPrompt = (
   request: PostWriterRequest,
 ): { prompt: string; system: string } => {
-  const lines = [`Task: ${MODE_TASKS[request.mode]}`]
+  const lines = [
+    `Task: ${request.focus === "opening" ? OPENING_TASK : MODE_TASKS[request.mode]}`,
+  ]
   if (request.tone) {
     lines.push(`Tone: ${request.tone}.`)
   }
@@ -312,7 +431,15 @@ export const buildPostWriterPrompt = (
       ? `Write in ${request.languageName}.`
       : "Write in the language of the material.",
   )
-  if (request.mode !== "hashtags") {
+  if (request.focus === "opening") {
+    lines.push(request.emoji ? "Use a few fitting emoji." : "No emoji.")
+  } else if (request.mode === "firstComment") {
+    // No network post style: a comment is not a post.
+    lines.push(
+      request.emoji ? "Use a few fitting emoji." : "No emoji.",
+      `At most two short lines and ${Math.min(request.limit ?? POST_WRITER_FIRST_COMMENT_MAX_CHARS, POST_WRITER_FIRST_COMMENT_MAX_CHARS)} characters.`,
+    )
+  } else if (request.mode !== "hashtags") {
     lines.push(...networkLines(request))
     if (request.limit !== null) {
       lines.push(
@@ -330,6 +457,11 @@ export const buildPostWriterPrompt = (
   }
   if (request.brief) {
     blocks.push(block("BRIEF", request.brief))
+  }
+  const previous = previousBlock(request.previous)
+  if (previous) {
+    lines.push(PREVIOUS_RULE)
+    blocks.push(previous)
   }
   if (
     request.mode !== "hashtags" &&
@@ -353,7 +485,7 @@ export const stripCodeFence = (raw: string): string => {
   return (match?.[1] ?? trimmed).trim()
 }
 
-const parseJsonLoose = (raw: string): unknown => {
+export const parseJsonLoose = (raw: string): unknown => {
   try {
     return JSON.parse(raw)
   } catch {
@@ -510,7 +642,8 @@ const outputSchemaFor = (request: PostWriterRequest): z.ZodType => {
 }
 
 /**
- * The suggestions, from one model call. The model is asked for JSON (the
+ * The suggestions, from one model call (a second one only when a rewrite opens
+ * like an earlier version). The model is asked for JSON (the
  * structured-output mode steers it) but the answer is parsed here leniently:
  * a malformed answer becomes one plain version instead of an error. No tools
  * are passed and no provider storage is asked for: the material is untrusted
@@ -521,9 +654,88 @@ export async function generatePostText(props: {
   request: PostWriterRequest
   signal?: AbortSignal
 }): Promise<PostWriterOutput> {
-  const { prompt, system } = buildPostWriterPrompt(props.request)
+  const output = await generateWithRetry(props)
+  const { focus, text } = props.request
+  if (focus !== "opening" || !text) {
+    return output
+  }
+  // The model wrote only new openings: each goes in front of the seller's own, unchanged rest.
+  // An answer whose first sentence ends in ":" is a preamble ("Here are the options:"), not an opening.
+  return {
+    ...output,
+    variants: output.variants
+      .filter((variant) => {
+        const first = firstSentenceOf(variant.text)
+        return first !== "" && !first.endsWith(":")
+      })
+      .map((variant) => ({
+        ...variant,
+        text: replaceFirstSentence(text, variant.text),
+      })),
+  }
+}
+
+async function generateWithRetry(props: {
+  model: LanguageModel
+  request: PostWriterRequest
+  signal?: AbortSignal
+}): Promise<PostWriterOutput> {
+  const first = await generateOnce(props)
+  const firstTexts = first.variants.map((variant) => variant.text)
+  if (!repeatsPrevious(firstTexts, props.request.previous)) {
+    return first
+  }
+  // The new version opens like an earlier one: ask once more, and show the
+  // model what it just wrote so it does not repeat that either.
+  const second = await retryKeepingFirst({
+    first,
+    retry: () =>
+      generateOnce({
+        ...props,
+        request: {
+          ...props.request,
+          previous: [...(props.request.previous ?? []), ...firstTexts],
+        },
+      }),
+    signal: props.signal,
+  })
+  return second.variants.length > 0 ? second : first
+}
+
+/**
+ * The result of a second attempt; when it fails on the provider or comes back
+ * empty (not because the caller aborted), the first answer, which was usable,
+ * is kept instead.
+ */
+export async function retryKeepingFirst<T>(props: {
+  /** The first attempt, or `null` when it was not usable (then the error is thrown). */
+  first: T | null
+  retry: () => Promise<T>
+  signal?: AbortSignal
+}): Promise<T> {
   try {
-    const { text } = await generateText({
+    return await props.retry()
+  } catch (error) {
+    if (
+      (error instanceof PostWriterProviderError ||
+        error instanceof PostStudioOutputError) &&
+      props.first !== null &&
+      !props.signal?.aborted
+    ) {
+      return props.first
+    }
+    throw error
+  }
+}
+
+async function generateOnce(props: {
+  model: LanguageModel
+  request: PostWriterRequest
+  signal?: AbortSignal
+}): Promise<PostWriterOutput> {
+  const { prompt, system } = buildPostWriterPrompt(props.request)
+  const { text } = await textOfAnswer(props.model, () =>
+    generateText({
       abortSignal: props.signal,
       maxOutputTokens: postWriterMaxOutputTokens(props.request),
       maxRetries: 0,
@@ -533,18 +745,12 @@ export async function generatePostText(props: {
       providerOptions: translationProviderOptions(props.model),
       system,
       temperature: POST_WRITER_TEMPERATURE,
-    })
-    return parsePostWriterOutput(text, props.request)
-  } catch (error) {
-    // The model answered, but not in the schema: its own text is still parsed.
-    if (NoObjectGeneratedError.isInstance(error) && error.text) {
-      return parsePostWriterOutput(error.text, props.request)
-    }
-    throw new PostWriterProviderError(toProviderFailure(error), error)
-  }
+    }),
+  )
+  return parsePostWriterOutput(text, props.request)
 }
 
-const toProviderFailure = (error: unknown): PostWriterFailureCode => {
+export const toProviderFailure = (error: unknown): PostWriterFailureCode => {
   const code = toTranslationFailureCode(error)
   switch (code) {
     case "timeout":

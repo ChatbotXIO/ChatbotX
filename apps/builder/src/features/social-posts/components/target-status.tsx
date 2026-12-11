@@ -1,6 +1,7 @@
 "use client"
 
 import { POST_PUBLISHING_RULES } from "@chatbotx.io/utils/post-publishing"
+import { isSentBackToDraft } from "@chatbotx.io/utils/social-post"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ExternalLinkIcon, Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -19,6 +20,16 @@ import { RetryResolveActions } from "./retry-resolve-actions"
 type TargetStatus = ComposerPost["targets"][number]["status"]
 
 type PostTarget = ComposerPost["targets"][number]
+
+/**
+ * Whether the post's destinations show their states: one moved on, or one is
+ * pending with a reason (sent back to draft for lack of messages, or waiting
+ * to retry after an error).
+ */
+export const hasTargetStates = (targets: readonly PostTarget[]): boolean =>
+  targets.some(
+    (target) => target.status !== "pending" || Boolean(target.errorCode),
+  )
 
 /** A published destination on a network with a delete function, not yet taken down. */
 const isRemovable = (target: PostTarget): boolean =>
@@ -46,10 +57,13 @@ const useStatusLabels = (): Record<TargetStatus, string> => {
 export const TargetStatusList = ({
   disabled,
   post,
+  retryLocked = false,
   workspaceId,
 }: {
   disabled: boolean
   post: ComposerPost
+  /** An unsaved edit: Retry would publish the saved post, not what is shown. */
+  retryLocked?: boolean
   workspaceId: string
 }) => {
   const t = useTranslations()
@@ -121,7 +135,9 @@ export const TargetStatusList = ({
               {PROVIDER_LABELS[target.provider]} · {target.destination.name}
             </span>
             <span className="text-muted-foreground">
-              {labels[target.status]}
+              {target.status === "pending" && !target.scheduledAt
+                ? t("posts.calendar.status.draft")
+                : labels[target.status]}
             </span>
             {target.removedAt ? (
               <span className="text-muted-foreground">
@@ -189,10 +205,12 @@ export const TargetStatusList = ({
                 parts={target.parts}
               />
             ) : null}
-            {(target.status === "failed" || target.status === "needsReview") &&
+            {(target.status === "failed" ||
+              target.status === "needsReview" ||
+              isSentBackToDraft(target)) &&
             !(target.externalPostId && target.parts.length > 0) ? (
               <RetryResolveActions
-                busy={busy}
+                busy={busy || retryLocked}
                 canResolve={target.status === "needsReview"}
                 onResolve={() =>
                   resolve.mutate({

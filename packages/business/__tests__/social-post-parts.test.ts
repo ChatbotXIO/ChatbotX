@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
+/** A target as the post state reads it: no time, never tried. */
+const targetState = (status: string) => ({
+  attemptCount: 0,
+  nextAttemptAt: null,
+  status,
+})
+
 const quota = vi.hoisted(() => ({ room: true }))
 
 const mocks = vi.hoisted(() => ({
@@ -69,9 +76,9 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     resumeForParts: mocks.resumeForParts,
     setPostStatus: vi.fn(),
     settle: mocks.targetSettle,
-    listTargetStatuses: async () => ["processing"],
+    listTargetStates: async () => [targetState("processing")],
   },
-  socialPostSchedulingRepository: { countWaiting: async () => 0 },
+  socialPostSchedulingRepository: {},
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   NEVER_MATCHING_LEASE_MS: 0,
@@ -527,7 +534,7 @@ describe("runPart", () => {
       mocks.charge.mockResolvedValue(undefined)
     })
 
-    test("the last published part charges the target one message, not each part", async () => {
+    test("the last published part charges the target its 50 messages once, not each part", async () => {
       const fake = publisher()
       fake.publishPart.mockResolvedValue({
         externalPostId: "r9",
@@ -541,7 +548,7 @@ describe("runPart", () => {
       )
 
       expect(mocks.charge).toHaveBeenCalledTimes(1)
-      expect(mocks.charge).toHaveBeenCalledWith({ count: 1, workspaceId: WS })
+      expect(mocks.charge).toHaveBeenCalledWith({ count: 50, workspaceId: WS })
     })
 
     test("a part that is published with another part still to go is not charged", async () => {

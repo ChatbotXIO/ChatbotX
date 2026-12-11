@@ -17,15 +17,17 @@ import {
   type PublishDestinationGroup,
   providersWithDestinations,
 } from "../lib/publish-destination-options"
+import { optionChipClass } from "../lib/segment-styles"
 import { DestinationPauseHint } from "./destination-pause-hint"
 import { DestinationStateBadge } from "./destination-state-badge"
 import { TargetSetPicker } from "./target-set-picker"
 
-const optionClass = (isActive: boolean) =>
-  cn(
-    "flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-    isActive && "border-primary bg-primary/10 text-primary",
-  )
+const optionClass = (isActive: boolean, scrollRows: boolean) =>
+  cn(optionChipClass(isActive), scrollRows && "shrink-0")
+
+/** One row of buttons: wrapping by default, a single sideways-scrolling line when `scrollRows`. */
+const rowClass = (scrollRows: boolean) =>
+  scrollRows ? "flex gap-2 overflow-x-auto p-0.5" : "flex flex-wrap gap-2"
 
 /**
  * Network → destination. Only a `ready` destination can be picked; the others
@@ -36,12 +38,15 @@ export const DestinationPicker = ({
   disabled,
   groups,
   onToggle,
+  scrollRows = false,
   selectedIds,
   workspaceId,
 }: {
   disabled: boolean
   groups: PublishDestinationGroup[]
   onToggle: (destinationId: string) => void
+  /** Each row is one line that scrolls sideways (the Posts page); the composer wraps. */
+  scrollRows?: boolean
   selectedIds: ReadonlySet<string>
   workspaceId: string
 }) => {
@@ -60,7 +65,8 @@ export const DestinationPicker = ({
 
   return (
     <section aria-labelledby="composer-publish-to" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* The saved sets of pages sit by the title they belong to, not at the far edge. */}
+      <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-semibold text-sm" id="composer-publish-to">
           {t("composer.publishTo")}
         </h2>
@@ -72,21 +78,24 @@ export const DestinationPicker = ({
           workspaceId={workspaceId}
         />
       </div>
-      <div className="flex flex-wrap gap-2">
-        {providers.map((item) => (
-          <button
-            aria-pressed={item === provider}
-            className={optionClass(item === provider)}
-            key={item}
-            onClick={() => setProviderChoice(item)}
-            type="button"
-          >
-            <ProviderNetworkIcon decorative provider={item} />
-            {PROVIDER_LABELS[item]}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2">
+      {/* One channel leaves nothing to choose: its pages show their own icon. */}
+      {providers.length > 1 ? (
+        <div className={rowClass(scrollRows)}>
+          {providers.map((item) => (
+            <button
+              aria-pressed={item === provider}
+              className={optionClass(item === provider, scrollRows)}
+              key={item}
+              onClick={() => setProviderChoice(item)}
+              type="button"
+            >
+              <ProviderNetworkIcon decorative provider={item} />
+              {PROVIDER_LABELS[item]}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className={rowClass(scrollRows)}>
         {destinations.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             {t("composer.noDestinations")}
@@ -98,7 +107,7 @@ export const DestinationPicker = ({
           return (
             <button
               aria-pressed={isSelected}
-              className={optionClass(isSelected)}
+              className={optionClass(isSelected, scrollRows)}
               disabled={disabled || !(isReady || isSelected)}
               key={destination.id}
               onClick={() => onToggle(destination.id)}

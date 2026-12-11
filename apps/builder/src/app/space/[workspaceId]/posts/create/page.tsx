@@ -1,6 +1,6 @@
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
-import { ComposerView } from "@/features/social-posts/components/composer-view"
+import { CreateStart } from "@/features/social-posts/components/create-start"
 import { resolvePostsPageContext } from "@/features/social-posts/lib/posts-page-context"
 
 export default async function CreatePostPage(props: {
@@ -13,5 +13,5 @@ export default async function CreatePostPage(props: {
 
   const { readOnly } = await resolvePostsPageContext(workspaceId)
 
-  return <ComposerView readOnly={readOnly} workspaceId={workspaceId} />
+  return <CreateStart readOnly={readOnly} workspaceId={workspaceId} />
 }

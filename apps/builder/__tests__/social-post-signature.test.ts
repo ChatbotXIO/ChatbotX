@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  messageUsageService: { assertRoom: vi.fn() },
+  assertRoomToPublish: vi.fn(),
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: vi.fn(),
   socialPostIssuesException: () => new Error("invalid"),
@@ -22,6 +22,10 @@ vi.mock("@chatbotx.io/business", () => ({
       ({ refs }: { refs: readonly { destinationId?: string }[] }) =>
         Promise.resolve(refs.map((ref) => ref.destinationId)),
     ),
+  },
+  socialPostApprovalService: {
+    assertCallerMay: vi.fn(),
+    refreshReminder: vi.fn(),
   },
   socialPostPublishService: { publishNow: h.publishNow },
   socialPostRecurrenceService: { assertNotTemplate: vi.fn() },
@@ -85,10 +89,14 @@ describe("signature on create", () => {
   test("an update never appends a signature", async () => {
     h.update.mockResolvedValue({ id: "1", status: "draft" })
 
-    await socialPostOperations.update(workspace, {
-      id: "1",
-      text: "Edited",
-    } as never)
+    await socialPostOperations.update(
+      workspace,
+      {
+        id: "1",
+        text: "Edited",
+      },
+      { createdById: "u-1", createdVia: "ui" } as never,
+    )
 
     expect(h.appendSignature).not.toHaveBeenCalled()
   })
@@ -129,6 +137,7 @@ describe("idempotent create replay", () => {
       status: "publishing",
     })
     expect(h.publishNow).toHaveBeenCalledWith({
+      caller: { kind: "apiToken" },
       id: "1",
       workspaceId: "ws-1",
     })

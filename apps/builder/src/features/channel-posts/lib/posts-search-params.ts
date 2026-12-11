@@ -97,7 +97,8 @@ export const postsSearchParsers = {
   inboxIds: parseAsArrayOf(parseAsString).withDefault([]),
   postType: parseAsStringEnum([...POST_TYPE_FILTERS]),
   search: parseAsString,
-  show: parseAsStringEnum([...POSTS_SHOW_OPTIONS]).withDefault("channels"),
+  /** Unset until chosen; then `DEFAULT_SHOW` (the post list) is written in. */
+  show: parseAsStringEnum([...POSTS_SHOW_OPTIONS]),
   skipComments: parseAsStringEnum([...SWITCH_FILTERS]),
   sort: parseAsStringEnum([...channelPostManagementSorts.options]).withDefault(
     "newest",

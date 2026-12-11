@@ -20,34 +20,37 @@ export const MESSAGE_QUOTA_EXCEEDED = "postMessageQuotaExceeded"
  * with their own durable marker; this service only counts.
  */
 class MessageUsageService {
-  /** Whether the owner can still consume a message (either limit reached → false). */
-  async hasRoom(workspaceId: string): Promise<boolean> {
+  /**
+   * Whether the owner can still consume `count` messages: both the lifetime
+   * and the monthly limit (the tighter of the user and the reseller pool) have
+   * at least that many left.
+   */
+  async hasRoom(workspaceId: string, count = 1): Promise<boolean> {
     const workspace = await workspaceService.find({
       where: { id: workspaceId },
     })
     if (!workspace?.ownerId) {
       return true
     }
-    const [monthlyAtLimit, lifetimeAtLimit] = await Promise.all([
-      quotaEnforcementService.isAtLimit({
-        metric: "monthlyBotMessages",
-        userId: workspace.ownerId,
-      }),
-      quotaEnforcementService.isAtLimit({
-        metric: "botMessages",
-        userId: workspace.ownerId,
-      }),
-    ])
-    return !(monthlyAtLimit || lifetimeAtLimit)
+    const ownerId = workspace.ownerId
+    const remaining = await Promise.all(
+      (["monthlyBotMessages", "botMessages"] as const).map((metric) =>
+        quotaEnforcementService.getDualRemainingSlots({
+          metric,
+          userId: ownerId,
+        }),
+      ),
+    )
+    return remaining.every((left) => left === null || left >= count)
   }
 
-  /** Throws a 429 `postMessageQuotaExceeded` when the owner has no message left. */
-  async assertRoom(workspaceId: string): Promise<void> {
-    if (await this.hasRoom(workspaceId)) {
+  /** Throws a 429 `postMessageQuotaExceeded` when the owner has fewer than `count` messages left. */
+  async assertRoom(workspaceId: string, count = 1): Promise<void> {
+    if (await this.hasRoom(workspaceId, count)) {
       return
     }
     throw new ChatbotXException(
-      "The message quota of this account is used up. Upgrade the plan or wait for the next billing period.",
+      "This account does not have enough messages left for this action. Upgrade the plan or wait for the next billing period.",
       MESSAGE_QUOTA_EXCEEDED,
       429,
     )

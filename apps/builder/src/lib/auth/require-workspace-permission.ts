@@ -1,7 +1,7 @@
 "use server"
 
 import { getIdFromParams } from "@chatbotx.io/utils"
-import { notFound } from "next/navigation"
+import { forbidden, notFound } from "next/navigation"
 import {
   buildContactPermissionScope,
   type ContactPermissionScope,
@@ -32,19 +32,28 @@ async function requireWorkspaceMember(workspaceId: string) {
   return { userAndWorkspace, canManage }
 }
 
+/** What a member who lacks the permission gets: a 404 (default) or a 403 that says why. */
+type DeniedAs = { denied?: "forbidden" | "notFound" }
+
 /**
  * 404s unless the current user is a member of the workspace whose permissions
  * satisfy `canAccess`, and returns that membership so a page does not look it
  * up a second time. Every page guard below passes one pure predicate from
- * `@chatbotx.io/business/workspace-member/permissions`.
+ * `@chatbotx.io/business/workspace-member/permissions`. With
+ * `denied: "forbidden"` a member who fails `canAccess` gets a 403; a
+ * non-member always gets the 404, so the workspace's existence is not revealed.
  */
 async function requireWorkspaceAccess(
   workspaceId: string,
   canAccess: (permissions: PermissionsInput) => boolean,
+  { denied = "notFound" }: DeniedAs = {},
 ): Promise<WorkspaceAccess> {
   const { userAndWorkspace, canManage } =
     await requireWorkspaceMember(workspaceId)
   if (!canAccess(userAndWorkspace.targetWorkspaceMember.permissions)) {
+    if (denied === "forbidden") {
+      forbidden()
+    }
     notFound()
   }
 
@@ -55,13 +64,16 @@ async function requireWorkspaceAccess(
   return userAndWorkspace
 }
 
-/** 404s unless the current user is a member of the workspace holding `key`. */
+/** 404s (or 403s, see `denied`) unless the current user is a member of the workspace holding `key`. */
 export async function requireWorkspacePermission(
   workspaceId: string,
   key: WorkspacePermissionKey,
+  options: DeniedAs = {},
 ): Promise<WorkspaceAccess> {
-  return await requireWorkspaceAccess(workspaceId, (permissions) =>
-    hasWorkspacePermission(permissions, key),
+  return await requireWorkspaceAccess(
+    workspaceId,
+    (permissions) => hasWorkspacePermission(permissions, key),
+    options,
   )
 }
 
@@ -101,12 +113,13 @@ export async function requireContactsAccess(
 export async function resolveGuardedWorkspaceId(
   params: Promise<{ workspaceId: string }>,
   key: WorkspacePermissionKey,
+  options: DeniedAs = {},
 ): Promise<string> {
   const workspaceId = getIdFromParams(await params, "workspaceId")
   if (!workspaceId) {
     notFound()
   }
-  await requireWorkspacePermission(workspaceId, key)
+  await requireWorkspacePermission(workspaceId, key, options)
   return workspaceId
 }
 

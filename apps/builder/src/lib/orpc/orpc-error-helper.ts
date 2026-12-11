@@ -1,3 +1,14 @@
+import type {
+  AI_SERIES_ENDED_CODE,
+  AI_SERIES_LIMIT_REACHED_CODE,
+  OWN_DATES_LIMIT_CODE,
+  PLAN_DRAFTS_IN_PROGRESS_CODE,
+  PLAN_ITEM_NOT_EDITABLE_CODE,
+  PLAN_NO_FREE_SLOT_CODE,
+  PLAN_NOTHING_TO_DRAFT_CODE,
+  PLAN_START_INVALID_CODE,
+  PLAN_START_PAST_CODE,
+} from "@chatbotx.io/business"
 import { conversionsErrors } from "@chatbotx.io/business/conversions/error-table"
 import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/error-table"
@@ -122,6 +133,18 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "notRetryable" satisfies typeof metaConversionsErrors.notRetryable.code,
   // A refused sample row of an import carries its outcome and the stable code of why.
   "conversionImportSampleRowRefused",
+  "mediaJobInProgress",
+  "aiVideoDailyLimit",
+  "aiVideoDisabled",
+  "aiVideoNotConnected",
+  // A refused "publish now" lists the files still being optimized in `data.fileIds`.
+  "mediaProcessing",
+  "pageProfileRebuildTooSoon",
+  "mediaKindUnavailable",
+  "aiNotConnected",
+  "factsChanged",
+  "approvalRequired",
+  "aiSeriesLimitReached" satisfies typeof AI_SERIES_LIMIT_REACHED_CODE,
 ])
 
 /**
@@ -241,10 +264,10 @@ export const possibleErrorsOnFindingResource = {
   businessError,
 } satisfies ErrorMap
 
-/** Refused when the owner has no message left (a download or a publish consumes one). */
+/** Refused when the owner has fewer messages left than the action costs (a download 1, a publish 50 per page). */
 const postMessageQuotaExceeded = {
   message:
-    "The message quota of this account is used up. Upgrade the plan or wait for the next billing period.",
+    "This account does not have enough messages left for this action. Upgrade the plan or wait for the next billing period.",
   status: 429,
 }
 
@@ -362,17 +385,14 @@ const workspaceBlockedError = {
   },
 } satisfies ErrorMap
 
-/** Writing post text with AI: `generatePostText` answers these codes. */
-export const possibleErrorsOnGeneratingPostText = {
+/** What every paid Posts AI call can answer; the guard and the provider map onto these codes. */
+const postAiCallErrors = {
   businessError,
   ...workspaceBlockedError,
   ...possibleIdempotencyErrors,
-  aiModelNotChosen: {
-    message: "Choose an AI integration and model to write with AI",
-    status: 409,
-  },
   aiNeedsReconfiguration: {
-    message: "The chosen AI integration is missing, disabled or invalid",
+    message:
+      "The AI integration was refused: it is missing or disabled, its key is invalid, or its account has no credit or reached a spend limit",
     status: 409,
   },
   aiRequestInProgress: {
@@ -384,9 +404,235 @@ export const possibleErrorsOnGeneratingPostText = {
     status: 422,
   },
   aiRateLimited: { message: "Too many AI writing requests", status: 429 },
+  aiDailyLimitReached: {
+    message: "The AI limit for today is reached",
+    status: 429,
+  },
   aiTimeout: { message: "The AI model did not answer in time", status: 504 },
   aiProviderError: { message: "The AI provider failed", status: 502 },
   aiEmptyOutput: { message: "The AI model returned no text", status: 502 },
+} satisfies ErrorMap
+
+const fixDataSchema = z.object({
+  fix: z.string().describe("What the caller can do next."),
+  url: z
+    .string()
+    .optional()
+    .describe(
+      "The page in the app that fixes it, such as Settings > Integrations.",
+    ),
+})
+
+/** `DestinationChoiceError` (`toKnownOrpcError` emits `data`): the destinations the caller can name instead. */
+const destinationChoiceDataSchema = fixDataSchema.extend({
+  options: z
+    .array(
+      z.object({
+        channel: z.string().describe("The channel, such as `facebook`."),
+        id: z.string().describe("Send this id to pick the destination."),
+        name: z.string(),
+      }),
+    )
+    .describe(
+      "The destinations to choose from: the ones that share the name, or every connected one.",
+    ),
+})
+
+/** Choosing where a post goes: `resolveDestinations` answers these codes, each with a `fix`. */
+const destinationChoiceErrors = {
+  notFound,
+  destinationAmbiguous: {
+    message: "More than one destination has this name",
+    status: 422,
+    data: destinationChoiceDataSchema,
+  },
+  destinationUnmatched: {
+    message: "No destination matches this name",
+    status: 422,
+    data: destinationChoiceDataSchema,
+  },
+  noDestinationReady: {
+    message: "No destination is ready to publish",
+    status: 422,
+    data: destinationChoiceDataSchema,
+  },
+} satisfies ErrorMap
+
+const aiNotConnectedError = {
+  aiNotConnected: {
+    message: "No AI integration is connected",
+    status: 409,
+    data: fixDataSchema,
+  },
+} satisfies ErrorMap
+
+/** Writing post text with AI: `generatePostText` answers these codes. */
+export const possibleErrorsOnGeneratingPostText = {
+  ...postAiCallErrors,
+  ...aiNotConnectedError,
+} satisfies ErrorMap
+
+/** The AI studio's model calls (ideas, openings, drafts, auto draft, the one-call draft post). */
+export const possibleErrorsOnStudioAi = {
+  ...postAiCallErrors,
+  ...destinationChoiceErrors,
+  ...aiNotConnectedError,
+} satisfies ErrorMap
+
+/** `createDraftPost`: without `prompt`, the page has too little for the AI to choose a topic. */
+export const possibleErrorsOnCreatingDraftPost = {
+  ...possibleErrorsOnStudioAi,
+  needsBusinessDescription: {
+    message:
+      "The page has too little information for the AI to choose a topic: send a prompt, or describe what the business sells",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** What a content plan answers when a line or the plan cannot change: `socialPostPlanService` raises these codes. */
+const planConflictErrors = {
+  planDraftsInProgress: {
+    message: "Drafts are already being written for a plan of this workspace",
+    status: 409,
+  },
+  planItemNotEditable: {
+    message: "This line is being written or was already drafted",
+    status: 409,
+  },
+  planNoFreeSlot: {
+    message: "No posting time is free in this period",
+    status: 422,
+  },
+  planNothingToDraft: {
+    message: "No line of this plan is waiting for a draft",
+    status: 422,
+  },
+  planStartInPast: {
+    message: "The start date of the plan is already over",
+    status: 422,
+  },
+  planStartInvalid: {
+    message: "The start date is not a real day, or is more than a year ahead",
+    status: 422,
+  },
+} satisfies ErrorMap &
+  // Keyed by the codes `socialPostPlanService` raises: a rename there fails here.
+  Record<
+    | typeof PLAN_DRAFTS_IN_PROGRESS_CODE
+    | typeof PLAN_ITEM_NOT_EDITABLE_CODE
+    | typeof PLAN_NO_FREE_SLOT_CODE
+    | typeof PLAN_NOTHING_TO_DRAFT_CODE
+    | typeof PLAN_START_INVALID_CODE
+    | typeof PLAN_START_PAST_CODE,
+    unknown
+  >
+
+/** Adding an own date: the workspace keeps at most 50 (`workspaceOccasionService`). */
+export const possibleErrorsOnSavingOccasion = {
+  ...possibleErrorsOnMutatingResource,
+  ownDatesLimitReached: {
+    message: "The workspace already has the most own dates it may keep",
+    status: 409,
+  },
+} satisfies ErrorMap & Record<typeof OWN_DATES_LIMIT_CODE, unknown>
+
+/** Making a plan, or another idea for one line: the AI studio's model calls plus the plan's own conflicts. */
+export const possibleErrorsOnStudioPlan = {
+  ...possibleErrorsOnStudioAi,
+  ...planConflictErrors,
+} satisfies ErrorMap
+
+/** Changing a plan without a model call (skip a line, start the drafts). */
+export const possibleErrorsOnChangingPlan = {
+  ...possibleErrorsOnMutatingResource,
+  ...aiNotConnectedError,
+  ...planConflictErrors,
+} satisfies ErrorMap
+
+/** The AI studio's calls that need no model (times, review). */
+export const possibleErrorsOnStudioReading = {
+  businessError,
+  ...destinationChoiceErrors,
+} satisfies ErrorMap
+
+/** A page profile edit is a compare-and-set: it can lose to a rebuild three times in a row. */
+export const possibleErrorsOnUpdatingPageProfile = {
+  ...possibleErrorsOnMutatingResource,
+  pageProfileWriteConflict: {
+    message: "The page profile changed while it was saved. Try again.",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Reading the page again is a paid model call, so it waits 10 minutes after the last read. */
+export const possibleErrorsOnRebuildingPageProfile = {
+  ...possibleErrorsOnMutatingResource,
+  pageProfileRebuildTooSoon: {
+    message: "The page was read a moment ago.",
+    status: 429,
+    data: fixDataSchema,
+  },
+} satisfies ErrorMap
+
+/** Making a media job: `aiMediaJobService.create` answers these codes. */
+export const possibleErrorsOnCreatingMedia = {
+  notFound,
+  businessError,
+  ...workspaceBlockedError,
+  ...possibleIdempotencyErrors,
+  // The AI pictures a job will draw are counted against the Posts AI day limit when it is created.
+  aiDailyLimitReached: postAiCallErrors.aiDailyLimitReached,
+  mediaJobInProgress: {
+    message: "A job of this kind is already running for this workspace",
+    status: 409,
+    data: fixDataSchema,
+  },
+  mediaKindUnavailable: {
+    message: "This kind of media cannot be created on this server yet",
+    status: 501,
+    data: fixDataSchema,
+  },
+  aiVideoDailyLimit: {
+    message: "This workspace reached its AI video limit for today",
+    status: 429,
+    data: fixDataSchema,
+  },
+  aiVideoDisabled: {
+    message: "AI video is turned off on this server",
+    status: 409,
+    data: fixDataSchema,
+  },
+  aiVideoNotConnected: {
+    message: "No AI video provider is connected to this workspace",
+    status: 409,
+    data: fixDataSchema,
+  },
+  videoOptionUnsupported: {
+    message: "The connected video model does not make this length or frame",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** The ElevenLabs voice list: the saved key was rejected (409) or the list could not be loaded (502). */
+export const possibleErrorsOnListingElevenLabsVoices = {
+  ...possibleErrorsOnFindingResource,
+  elevenLabsKeyRejected: {
+    message: "ElevenLabs rejected the API key",
+    status: 409,
+  },
+  elevenLabsUnavailable: {
+    message: "The ElevenLabs voice list could not be loaded",
+    status: 502,
+  },
+} satisfies ErrorMap
+
+/** Optimizing a library file again: a file whose failure is its own answers `mediaNotRetryable`. */
+export const possibleErrorsOnRetryingMediaProcessing = {
+  ...possibleErrorsOnMutatingResource,
+  mediaNotRetryable: {
+    message: "This file cannot be made usable; upload another one",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 /** A snippet or set name is unique per workspace: the services answer `snippetNameTaken` / `targetSetNameTaken`. */
@@ -611,6 +857,10 @@ export const possibleErrorsOnChangingSocialPost = {
     message: "This idempotency key was already used with a different post",
     status: 409,
   },
+  socialPostChangedMeanwhile: {
+    message: "The post changed since it was read",
+    status: 409,
+  },
   socialPostNotRemovable: {
     message: "The post has no published destination to remove",
     status: 409,
@@ -622,6 +872,18 @@ export const possibleErrorsOnChangingSocialPost = {
   socialPostNotPublishable: {
     message: "Only a draft or scheduled post can be published",
     status: 409,
+  },
+  mediaProcessing: {
+    message:
+      "A file of this post is still being optimized; publish when it is ready, or schedule the post",
+    status: 409,
+    data: z.object({
+      fileIds: z
+        .string()
+        .describe(
+          "Comma-separated ids of the Media Library files still `processing`, such as `12,34`: wait until `mediaLibrary.getFile` shows them `ready`.",
+        ),
+    }),
   },
   socialPostContentInvalid: {
     message: "A destination cannot publish the post as composed",
@@ -679,8 +941,51 @@ export const possibleErrorsOnChangingSocialPost = {
       "A repeating post is a template: end its series before publishing or scheduling it",
     status: 409,
   },
+  approvalRequired: {
+    message:
+      "This post waits for approval: approve it with the approve action before scheduling or publishing it",
+    status: 409,
+    data: fixDataSchema,
+  },
+  needsHumanApproval: {
+    message:
+      "This post waits for a person to approve it in the Posts page, or a person already approved it: only a member can schedule, publish, copy or change it now",
+    status: 403,
+  },
   ...workspaceBlockedError,
 } satisfies ErrorMap
+
+/** `socialPosts.updateAiStudio`: only a draft keeps the AI screens' state. */
+export const possibleErrorsOnChangingSocialPostAiStudio = {
+  ...possibleErrorsOnMutatingResource,
+  socialPostNotDraft: {
+    message: "Only a draft keeps AI studio state",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/**
+ * Making or changing an AI series: a missing AI to write with, destinations
+ * the caller must name differently, the cap on live series, an ended series.
+ */
+export const possibleErrorsOnChangingAiSeries = {
+  ...possibleErrorsOnChangingSocialPost,
+  ...aiNotConnectedError,
+  ...destinationChoiceErrors,
+  aiSeriesLimitReached: {
+    message: "The workspace already has the most AI series it may keep",
+    status: 409,
+    data: fixDataSchema,
+  },
+  aiSeriesEnded: {
+    message: "The series has ended and cannot be changed",
+    status: 409,
+  },
+} satisfies ErrorMap &
+  Record<
+    typeof AI_SERIES_ENDED_CODE | typeof AI_SERIES_LIMIT_REACHED_CODE,
+    unknown
+  >
 
 export const possibleErrorsOnSchedulingAccountDeletion = {
   ...possibleErrorsOnMutatingResource,

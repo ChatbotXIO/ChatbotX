@@ -11,6 +11,8 @@ export default defineConfig({
     "src/integration/worker.ts",
     "src/ai-agent/worker.ts",
     "src/heavy/worker.ts",
+    "src/media-normalize/worker.ts",
+    "src/post-studio/worker.ts",
     "src/default/worker.ts",
     "src/trigger/worker.ts",
     "src/webhook/worker.ts",

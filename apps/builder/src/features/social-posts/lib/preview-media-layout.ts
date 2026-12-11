@@ -93,27 +93,27 @@ export const linkDomain = (url: string): string | null => {
 export const stepSlide = (current: number, step: number, total: number) =>
   total <= 0 ? 0 : (((current + step) % total) + total) % total
 
-type PreviewTabSource = {
+type PreviewPageSource = {
   destinationId: string
   provider: SocialProvider
 }
 
-export type PreviewTab = {
+export type PreviewPage = {
   avatar: string | null
   destinationId: string
   label: string
   provider: SocialProvider
 }
 
-/** One tab per previewed destination, named by the page or profile (never only the network). */
-export const previewTabs = (
-  items: readonly PreviewTabSource[],
+/** One choice per previewed destination, named by the page or profile (never only the network). */
+export const previewPages = (
+  items: readonly PreviewPageSource[],
   destinations: ReadonlyMap<
     string,
     { avatar: string | null; name: string; provider: SocialProvider }
   >,
   fallbackLabel: (provider: SocialProvider) => string,
-): PreviewTab[] =>
+): PreviewPage[] =>
   items.map((item) => {
     const destination = destinations.get(item.destinationId)
     return {

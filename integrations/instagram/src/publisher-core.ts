@@ -85,6 +85,9 @@ const CHILDREN_KEY = "childIds"
 const PHASE_KEY = "phase"
 const CHILDREN_PHASE = "children"
 const CHILD_ID_SEPARATOR = ","
+/** Continuation key: the carousel's parent container must carry the AI label (children cannot). */
+const AI_GENERATED_KEY = "aiGenerated"
+const AI_GENERATED_PARAM = "is_ai_generated"
 
 const isVideo = (media: SocialPublishMedia): boolean =>
   media.mimeType.startsWith("video/")
@@ -203,6 +206,23 @@ export const createInstagramPublisher = (
     return caption.length > 0 ? { ...params, caption } : params
   }
 
+  /**
+   * The AI self-disclosure of a container, when a file of the post was made by
+   * an AI. Sent on both logins (Instagram Login and Facebook Login), on every
+   * API version, never decided at run time (no try-and-resend). Evidence
+   * (2026-12-05): the content publishing guide ("AI Content") says "This
+   * parameter is available to both Instagram API with Facebook Login and
+   * Instagram Login" and that only the carousel container carries it (a child
+   * errors); the changelog entry "AI Info Label" (2026-06-22) says all API
+   * versions. Stories are not listed, so none is sent.
+   */
+  const aiFlagOf = (
+    media: readonly SocialPublishMedia[],
+  ): Record<string, string> =>
+    media.some((file) => file.aiGenerated === true)
+      ? { [AI_GENERATED_PARAM]: "true" }
+      : {}
+
   type ParamsOutcome =
     | { ok: true; params: Record<string, string> }
     | { failure: SocialPublishFailed; ok: false }
@@ -223,7 +243,13 @@ export const createInstagramPublisher = (
         if (file.altText) {
           params.alt_text = file.altText
         }
-        return { ok: true, params: withCaption(params, request.text) }
+        return {
+          ok: true,
+          params: withCaption(
+            { ...params, ...aiFlagOf(request.media) },
+            request.text,
+          ),
+        }
       }
       case "reel": {
         const params: Record<string, string> = {
@@ -232,10 +258,21 @@ export const createInstagramPublisher = (
           video_url: file.url,
         }
         const thumbOffset = request.options.thumbOffsetMs
-        if (typeof thumbOffset === "number") {
+        if (request.coverUrl) {
+          // Docs (IG User Media, `cover_url`): "The path to an image to use as the
+          // cover image for the Reels tab. ... If you specify both `cover_url` and
+          // `thumb_offset`, we use `cover_url` and ignore `thumb_offset`."
+          params.cover_url = request.coverUrl
+        } else if (typeof thumbOffset === "number") {
           params.thumb_offset = String(Math.trunc(thumbOffset))
         }
-        return { ok: true, params: withCaption(params, request.text) }
+        return {
+          ok: true,
+          params: withCaption(
+            { ...params, ...aiFlagOf(request.media) },
+            request.text,
+          ),
+        }
       }
       case "story":
         // The reference documents no caption for stories: none is sent.
@@ -292,6 +329,10 @@ export const createInstagramPublisher = (
         [CHILDREN_KEY]: childIds.join(CHILD_ID_SEPARATOR),
         [PHASE_KEY]: CHILDREN_PHASE,
         [VIA_KEY]: via,
+        // The parent is created in a later call, which only has this.
+        ...(aiFlagOf(request.media)[AI_GENERATED_PARAM]
+          ? { [AI_GENERATED_KEY]: "true" }
+          : {}),
         ...pollClockOf(Date.now()),
       },
       retryAfterMs: FIRST_STATUS_CHECK_MS,
@@ -374,6 +415,9 @@ export const createInstagramPublisher = (
         {
           children: childIds.join(CHILD_ID_SEPARATOR),
           media_type: "CAROUSEL",
+          ...(request.continuation[AI_GENERATED_KEY] === "true"
+            ? { [AI_GENERATED_PARAM]: "true" }
+            : {}),
         },
         request.text,
       ),

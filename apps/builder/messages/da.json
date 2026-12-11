@@ -4655,7 +4655,13 @@
     "title": "Arbejdsområde token"
   },
   "dialog": {
-    "deleteConfirmation": "Er du absolutely sure?\nDenne action kan ikke være undone.\nDenne vil permanently slet din {feature} fra our servers."
+    "deleteConfirmation": "Er du absolutely sure?\nDenne action kan ikke være undone.\nDenne vil permanently slet din {feature} fra our servers.",
+    "leaveGuard": {
+      "title": "Forlade siden?",
+      "body": "De ændringer, du lige har lavet, er ikke gemt.",
+      "stay": "Bliv",
+      "leave": "Forlad siden"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -14057,7 +14063,11 @@
       "hideComments": "Skjul alle kommentarer",
       "hidePhoneComments": "Skjul kommentarer med telefonnummer",
       "skipComments": "Spring kommentarer over (markér som læst)",
-      "unavailable": "Denne kanal understøtter endnu ikke kommentarindstillinger pr. opslag."
+      "unavailable": "Denne kanal understøtter endnu ikke kommentarindstillinger pr. opslag.",
+      "label": "Indstillinger",
+      "connected": "Forbundne sider",
+      "feeds": "Kilder til automatisk opslag (RSS)",
+      "aiInUse": "AI i brug"
     },
     "sync": {
       "refresh": "Opdater opslag",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "Opslag",
       "calendar": "Kalender",
-      "connect": "Forbind",
-      "feeds": "Feeds",
-      "analytics": "Analyser"
+      "analytics": "Resultater"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "Planlæg til",
       "pickTime": "Vælg dato og tidspunkt",
       "status": {
-        "draft": "Kladde"
+        "draft": "Kladde",
+        "awaitingApproval": "Venter på din godkendelse"
       },
       "errors": {
         "past": "Vælg et tidspunkt mindst 15 minutter fra nu.",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "Vis",
-      "channels": "På kanaler"
+      "channels": "Opslagsliste",
+      "awaiting": "Afventer godkendelse"
     },
     "composed": {
       "deleted": "Opslaget er slettet.",
       "deleteTitle": "Slet dette opslag?",
-      "deleteDescription": "En kladde slettes for altid. Et planlagt opslag annulleres og bliver ikke udgivet."
+      "deleteDescription": "En kladde slettes for altid. Et planlagt opslag annulleres og bliver ikke udgivet.",
+      "primary": {
+        "continue": "Fortsæt",
+        "approve": "Godkend",
+        "viewError": "Se fejlen"
+      }
     },
     "analytics": {
       "title": "Opslagsanalyse",
@@ -14607,7 +14622,7 @@
         "description": "{metric} pr. kanal eller side",
         "by": {
           "channel": "Kanaler",
-          "inbox": "Sider og konti"
+          "inbox": "Sider"
         },
         "empty": "Ingen data for disse filtre"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}: ingen opslag",
         "legendLow": "Lavere",
         "legendHigh": "Højere",
-        "legendTop": "Bedste tidsrum",
-        "scoreHint": "En score på 1,0 svarer til et typisk opslag på samme side.",
+        "legendTop": "Bedste tidspunkter ({min}+ opslag)",
+        "scoreHint": "Farven viser hvert tidsrums score, også et tidsrum med kun ét opslag, så den mørkeste celle kan være et tidsrum med for få data til at blive rangeret. En score på 1,0 er et typisk opslag fra samme side. De bedste tidspunkter rangeres kun ud fra tidsrum med mindst {min} opslag.",
         "topHeading": "Stærkeste tidsrum",
         "slotDetail": "Score {score} · {posts, plural, one {# opslag} other {# opslag}}",
         "insufficientTitle": "Endnu ikke nok data",
         "insufficientHint": "De bedste tidspunkter kræver mindst {min} opslag udgivet for 90 til 3 dage siden. Fundet: {count}.",
-        "capped": "Der er kun brugt et udsnit af de nyeste opslag."
+        "capped": "Der er kun brugt et udsnit af de nyeste opslag.",
+        "topReason": "Rangeret efter mediansscore blandt tidsrum med mindst {min} opslag. Det første tidsrum er baseret på {posts} opslag."
       },
       "coverage": {
         "noneTitle": "Ingen historik endnu",
@@ -14695,6 +14711,29 @@
         "rateLimited": "Kanalen bad om at sænke tempoet. Prøv igen om nogle minutter.",
         "failed": "Eksporten mislykkedes. Prøv igen."
       }
+    },
+    "header": {
+      "plan": "Planlæg",
+      "create": "Opret opslag",
+      "blocked": "Arbejdsområdets abonnement eller prøveperiode er udløbet, så der kan ikke oprettes opslag."
+    },
+    "create": {
+      "label": "Sådan opretter du opslaget",
+      "quick": "Hurtigt med AI",
+      "write": "Skriv det selv"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# opslag kræver opmærksomhed} other {# opslag kræver opmærksomhed}}",
+      "view": "Vis"
+    },
+    "moreActions": "Flere handlinger",
+    "start": {
+      "noPageTitle": "Forbind en side for at begynde at poste",
+      "noPageAction": "Forbind en side",
+      "noPostsTitle": "Ingen opslag endnu"
+    },
+    "edit": {
+      "title": "Rediger opslag"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "Kladde gemt",
     "noTargets": "Vælg mindst én destination for at starte.",
     "preview": "Forhåndsvisning",
+    "previewPage": "Side, der skal forhåndsvises",
     "previewError": "Forhåndsvisningen kunne ikke opdateres.",
     "issueCount": "Problemer at rette: {count}",
     "saveDraft": "Gem kladde",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "En video er for lang.",
       "mediaTooMany": "For mange filer.",
       "mediaTooShort": "En video er for kort.",
+      "mediaResolutionTooLow": "En videos billede er mindre, end netværket tillader.",
       "optionsInvalid": "Indstillingerne er ugyldige.",
       "textRequired": "Tekst er påkrævet.",
       "textTooLong": "Teksten er for lang.",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "Der er flere dele, end netværket tillader.",
       "partTextRequired": "Denne del skal have tekst.",
       "partTextTooLong": "Denne del er længere, end netværket tillader.",
-      "tooManyLinks": "Denne tekst har flere links, end Threads tillader (højst 5)."
+      "tooManyLinks": "Denne tekst har flere links, end Threads tillader (højst 5).",
+      "mediaProcessingFailed": "En fil kunne ikke optimeres. Erstat den med en anden fil.",
+      "coverImageInvalid": "Omslagsbilledet kan ikke bruges. Vælg et andet billede (Instagram kræver et JPEG på højst 8 MB)."
     },
     "publishStarted": "Udgivelsen er startet",
     "publishRefused": "Opslaget kan ikke udgives som det er. Ret de viste problemer.",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "Fjernet fra netværket",
     "removalPermissionMissing": "Tilslut denne konto igen for at tillade sletning af opslag.",
     "removalQueueFailed": "Fjernelsen kunne ikke sættes i kø. Prøv igen.",
-    "postMessageQuotaExceeded": "Kontoens beskedkvote er brugt op, så dette opslag blev ikke udgivet. Opgrader abonnementet, eller vent til næste faktureringsperiode, og prøv igen.",
+    "postMessageQuotaExceeded": "Denne konto har ikke nok beskeder tilbage til at udgive (hver side kræver 50), så opslaget blev ikke udgivet. Opgrader planen eller vent til næste faktureringsperiode, og udgiv det så igen.",
     "tiktokLoading": "Indlæser indstillinger for TikTok-kontoen…",
     "tiktokUnavailable": "Indstillingerne for TikTok-kontoen kunne ikke indlæses. Prøv igen.",
     "tiktokCreator": "Opslag på TikTok-kontoen {nickname}",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {# del mere kan tilføjes} other {# dele mere kan tilføjes}}",
     "firstCommentTitle": "Første kommentar",
     "firstCommentPlaceholder": "Lægges op som kommentar lige efter opslaget",
-    "aiAssist": "Skriv med AI",
-    "aiPrivacy": "Teksten du angiver sendes til den AI-udbyder, du vælger nedenfor. Intet gemmes eller udgives, før du indsætter det.",
-    "aiIntegration": "AI-integration",
-    "aiNoIntegration": "Der er endnu ikke tilsluttet nogen AI-integration.",
-    "aiConnectIntegration": "Tilslut en AI-integration",
-    "aiMode": "Hvad skal AI’en gøre?",
-    "aiModes": {
-      "write": "Skrive et nyt opslag",
-      "rewrite": "Omskriv",
-      "shorten": "Forkort",
-      "expand": "Udvid",
-      "tone": "Skift tone",
-      "fit": "Tilpas til destinationens grænse",
-      "hashtags": "Foreslå hashtags"
-    },
     "aiTone": "Tone",
     "aiTones": {
       "friendly": "Venlig",
@@ -14917,38 +14945,17 @@
       "persuasive": "Overbevisende",
       "inspiring": "Inspirerende"
     },
-    "aiBrief": "Hvad handler opslaget om?",
-    "aiBriefPlaceholder": "For eksempel: annoncér vores weekendudsalg, 20 % rabat",
-    "aiUsesPostText": "Bruger opslagsteksten ovenfor.",
-    "aiNeedsPostText": "Skriv først opslagsteksten.",
-    "aiFitNeedsDestination": "Vælg først en destination.",
-    "aiGenerate": "Generér",
-    "aiGenerating": "Skriver…",
-    "aiSuggestion": "Forslag",
-    "aiCutToLimit": "Afkortet til grænsen på {limit, plural, one {# tegn} other {# tegn}}.",
-    "aiInsert": "Indsæt til sidst",
-    "aiReplace": "Erstat opslagsteksten",
-    "aiHashtags": "Hashtags",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Opfordring til handling",
-    "aiCallToActionText": "Ordlyd af opfordringen (valgfri)",
-    "aiCallToActionPlaceholder": "For eksempel: Book dit bord i dag",
-    "aiVariants": "Muligheder",
-    "aiPerNetwork": "Skriv pr. kanal",
-    "aiPerNetworkHint": "Én version i hvert netværks stil.",
-    "aiOption": "Mulighed {number}",
-    "aiApplyTo": "Anvend på {network}",
-    "aiApplyToEach": "Anvend på hver kanal",
-    "aiHashtagPick": "Klik på et hashtag for at tilføje det til opslaget.",
     "aiErrors": {
-      "modelNotChosen": "Vælg en AI-integration og en model for at skrive med AI.",
       "needsReconfiguration": "Den valgte AI-integration mangler, er deaktiveret eller ugyldig.",
       "rateLimited": "For mange AI-anmodninger. Prøv igen om et øjeblik.",
       "timeout": "AI-modellen svarede ikke i tide. Prøv igen.",
       "provider": "AI-udbyderen kunne ikke skrive teksten. Prøv igen.",
       "inProgress": "En AI-anmodning kører allerede.",
       "blocked": "Abonnementet eller prøveperioden for dette arbejdsområde er udløbet.",
-      "generic": "Teksten kunne ikke skrives. Prøv igen."
+      "generic": "Teksten kunne ikke skrives. Prøv igen.",
+      "notConnected": "Forbind en AI-integration i Indstillinger for at skrive med AI.",
+      "dailyLimit": "Dagens AI-grænse er nået. Prøv igen i morgen."
     },
     "snippets": "Tekstblokke",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "Sprunget over",
       "missed": "Overset",
       "skipped": "Ikke oprettet"
+    },
+    "videoCover": {
+      "title": "Omslag",
+      "frame": "Forhåndsvisning af omslagsbillede",
+      "position": "Vælg omslagsbilledet",
+      "at": "Ved {seconds} s",
+      "usedBy": "{used} bruger dette omslag.",
+      "usedAndIgnored": "{used} bruger dette omslag; {ignored} vælger selv.",
+      "modeFrame": "Vælg et billede fra videoen",
+      "modeImage": "Upload et omslag",
+      "chooseImage": "Vælg billede",
+      "changeImage": "Skift billede",
+      "removeImage": "Fjern billede",
+      "imageAlt": "Forhåndsvisning af omslagsbillede",
+      "imageUsedBy": "{used} bruger dette billede.",
+      "frameUsedBy": "{used} bruger det valgte billede fra videoen.",
+      "othersPickOwn": "{ignored} vælger selv deres omslag.",
+      "imageHint": "Instagram kræver et JPEG på højst 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Optimerer video …} other {Optimerer billede …}}",
+      "failed": "{kind, select, video {Kan ikke læse denne video} other {Kan ikke læse dette billede}}",
+      "retry": "Prøv igen",
+      "uploadAnother": "{kind, select, video {Upload en anden video} other {Upload et andet billede}}",
+      "publishWait": "{kind, select, video {Vent, til videoen er optimeret} other {Vent, til billedet er optimeret}}",
+      "scheduleHint": "{kind, select, video {Opslaget udgives, når videoen er optimeret} other {Opslaget udgives, når billedet er optimeret}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}: kun {styles}",
       "none": "{channel} viser symbolerne som skrevet"
+    }
+  },
+  "forbidden": {
+    "title": "Du skal have administratoradgang",
+    "description": "Dette område er kun for arbejdsområdets administratorer. Bed en administrator om at give dig adgang eller lave ændringen."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Lad dine videoer læse højt med naturlige stemmer fra din egen ElevenLabs-konto. ElevenLabs trækker hvert oplæst tegn på din konto.",
+      "label": "Oplæsning (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Stemmestil",
+      "modelHint": "Begge læser vietnamesisk. “Mere naturlig” bruger cirka dobbelt så mange credits pr. tegn.",
+      "models": {
+        "eleven_flash_v2_5": "Hurtig, billig",
+        "eleven_v3": "Mere naturlig"
+      },
+      "save": "Gem",
+      "saved": "Indstillinger gemt"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Lav korte videoer med AI fra din egen Seedance-konto. Hver video afregnes på den konto.",
+      "label": "AI-video (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Standardopløsning",
+      "resolutionHint": "Bruges til nye AI-videoer, medmindre en video beder om en anden. En højere opløsning koster mere, og ikke alle modeller kan lave alle opløsninger.",
+      "watermarkLabel": "Tilføj vandmærket “AI Generated” som standard",
+      "save": "Gem",
+      "saved": "Indstillinger gemt"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Foreslå idéer",
+    "suggestingIdeas": "Foreslår idéer…",
+    "stepOf": "Trin {step} / {total}",
+    "aiInUse": {
+      "title": "AI i brug",
+      "intro": "Systemet har valgt blandt de AI'er, du har forbundet. Du kan ændre det når som helst; valget bruges også ved kald via API'et.",
+      "change": "Skift",
+      "connect": "Forbind",
+      "done": "Færdig",
+      "notConnected": "Ikke forbundet",
+      "connectMore": "Forbind flere AI'er",
+      "onlyConnected": "Kun de AI'er, du har forbundet, vises.",
+      "adminOnly": "Kun en administrator af arbejdsområdet kan ændre, hvilken AI der bruges.",
+      "tasks": {
+        "write": "Skrive opslag",
+        "image": "Tegne billeder",
+        "voice": "Voiceover i videoer",
+        "video": "Optage video"
+      },
+      "needs": {
+        "write": "kræver en forbundet AI",
+        "image": "kræver OpenAI, Gemini eller Muse",
+        "voice": "kræver OpenAI eller ElevenLabs",
+        "video": "kræver Seedance"
+      },
+      "pick": "Vælg AI: {task}",
+      "voiceName": "stemme {voice}",
+      "line": "I brug: {name}",
+      "changeAi": "Skift AI",
+      "replaced": "Den AI, du valgte, er ikke længere tilgængelig. {name} bruges i stedet.",
+      "saveError": "AI'en kunne ikke skiftes. Prøv igen."
+    },
+    "prompt": {
+      "boxLabel": "Hvad vil du slå op?",
+      "placeholder": "Hvad vil du slå op? For eksempel: et nyt produkt, et tilbud, et nyttigt tip",
+      "create": "Opret opslag",
+      "preparing": "Dit opslag gøres klar…",
+      "selectOne": "Vælg mindst én side",
+      "noAi": "Forbind en AI for at lave et opslag ud fra én sætning",
+      "connectAi": "Forbind AI",
+      "writeMyself": "Skriv selv et opslag",
+      "noDestination": "Du har ikke forbundet en side at slå op på",
+      "connectPage": "Forbind en side",
+      "needsTopic": "Der er ikke nok om siden til, at AI kan vælge et emne. Skriv, hvad du vil slå op."
+    },
+    "draft": {
+      "bannerTitle": "AI skrev dette ud fra din sætning",
+      "bannerNoSentence": "AI valgte en idé fra din side",
+      "rewrite": "Skriv om",
+      "rewriting": "Skriver om…",
+      "rewritten": "Ny version skrevet",
+      "rewriteConfirmTitle": "Erstat dine ændringer?",
+      "rewriteConfirmBody": "Du har redigeret teksten. Omskrivning erstatter den med en ny version. Du kan fortryde lige efter.",
+      "mediaPreparing": "Billedet gøres klar…",
+      "mediaDrawnByAi": "Tegnet af AI",
+      "mediaDrawAnother": "Tegn et andet billede",
+      "mediaUseMine": "Brug mit foto",
+      "mediaChoose": "Vælg et billede",
+      "mediaFailed": "Opslaget er skrevet. Billedet kunne ikke oprettes.",
+      "mediaRequiredFor": "Kan ikke offentliggøres uden billede: {names}.",
+      "missingList": "Oplysninger der skal udfyldes",
+      "missingChip": "Tryk for at udfylde [{name}]",
+      "missingFooter": "{count, plural, one {# sted mangler din udfyldning} other {# steder mangler din udfyldning}}: {names}",
+      "fill": "Udfyld",
+      "fillTitle": "Udfyld {name}",
+      "fillApply": "Anvend",
+      "postingTime": "Tidspunkt for opslag",
+      "pickOwnTime": "Vælg selv",
+      "scheduleAt": "Planlæg til {time}",
+      "scheduleMissingTitle": "Der mangler stadig oplysninger",
+      "scheduleMissingBody": "Mangler at blive udfyldt: {names}. Planlæg alligevel?",
+      "scheduleAnyway": "Planlæg alligevel"
+    },
+    "inline": {
+      "shorten": "Forkort til {name}",
+      "useProductImage": "Brug produktbilledet",
+      "shortened": "Teksten er forkortet til {name}",
+      "outdated": "Teksten ændrede sig, mens AI arbejdede, så intet blev erstattet.",
+      "productImageAdded": "Produktbillede tilføjet",
+      "firstCommentAdded": "Første kommentar tilføjet",
+      "useFirstComment": "Brug den foreslåede kommentar: {text}",
+      "suggestFirstComment": "Foreslå en første kommentar",
+      "createImage": "Lav et billede til dette opslag",
+      "createVideo": "Lav en video af dette opslag"
+    },
+    "review": {
+      "remaining": "{count, plural, one {# ting mangler før opslag} other {# ting mangler før opslag}}"
+    },
+    "errors": {
+      "cannotWrite": "Opslaget kunne ikke skrives. Prøv igen.",
+      "brokenAi": "AI'en afviste forespørgslen: nøglen er ugyldig, eller kontoen har ikke mere kredit eller har nået sin forbrugsgrænse. Tjek det under Integrationer.",
+      "reconnectAi": "Åbn Integrationer"
+    },
+    "pageProfile": {
+      "entry": "Hvad AI forstår om din side",
+      "title": "Hvad AI forstår om din side",
+      "intro": "AI læser din side og tidligere opslag. Ret det, der er forkert, så husker AI det.",
+      "sells": "Hvad du sælger",
+      "voice": "Sådan skriver du",
+      "contact": "Adresse, åbningstider, telefon",
+      "questions": "Hvad kunderne spørger om",
+      "edit": "Rediger",
+      "editField": "Rediger {field}",
+      "sourceLine": "AI har læst: {sources}",
+      "sources": {
+        "facts": "sideoplysninger",
+        "posts": "tidligere opslag",
+        "comments": "kommentarer på dine opslag",
+        "products": "dine produkter"
+      },
+      "editedByYou": "Det har du selv skrevet",
+      "empty": "Intet fundet endnu",
+      "instructionsTitle": "Det har du fortalt AI",
+      "instructionAdd": "Tilføj en note",
+      "instructionPlaceholder": "For eksempel: ingen emojis",
+      "instructionRemove": "Fjern: {text}",
+      "instructionRemoved": "Note fjernet",
+      "updated": "Opdateret {time}",
+      "rebuild": "Læs siden igen",
+      "rebuilding": "Læser siden…",
+      "notRead": "AI har ikke læst denne side endnu.",
+      "readNow": "Læs siden",
+      "thinTitle": "Siden har endnu ikke nok data",
+      "sellsQuestion": "Hvad sælger du?",
+      "sellsPlaceholder": "For eksempel: saltet kaffe og morgenbrød",
+      "failedTitle": "AI kunne ikke læse din side endnu. Prøv igen.",
+      "pickPage": "Side",
+      "rebuildTooSoon": "Du kan læse siden igen {minutes} minutter efter sidste gang.",
+      "refreshFailed": "AI kunne ikke læse din side lige nu. Du ser den tidligere version.",
+      "slow": "Det tager længere tid end normalt. Siden opdateres, når det er færdigt."
+    },
+    "guided": {
+      "rail": {
+        "label": "Opslagets trin",
+        "1": "Emne",
+        "2": "Indhold",
+        "3": "Billede / video",
+        "4": "Udgivelsestid",
+        "5": "Gennemse"
+      },
+      "entry": "Trin for trin med AI",
+      "skip": "Spring over",
+      "createForMe": "Opret et opslag for mig",
+      "noAi": {
+        "title": "Vil du have AI til at skrive opslag for dig?",
+        "body": "Tilslut en AI én gang med din API-nøgle. Du kan stadig skrive selv nedenfor."
+      },
+      "source": {
+        "product": "Fra et produkt",
+        "comment": "Kunder spørger ofte",
+        "occasion": "På vej",
+        "pastPost": "Fra et tidligere opslag",
+        "pageFit": "Passer til din side"
+      },
+      "step1": {
+        "title": "Hvad vil du slå op om?",
+        "description": "Vælg en idé. AI foreslår ud fra din side, tidligere opslag, produkter og kundespørgsmål.",
+        "more": "Se andre idéer",
+        "haveOwn": "Har du allerede noget?",
+        "ownIdea": "Min idé",
+        "myImage": "Mit billede",
+        "oneProduct": "Et produkt",
+        "askNote": "Du giver detaljerne, AI skriver",
+        "createForMeHint": "Vil du ikke vælge? AI vælger idéen, skriver opslaget og vælger billede og tidspunkt.",
+        "sellsContinue": "Vis idéer"
+      },
+      "question": {
+        "title": "AI har brug for noget fra dig",
+        "description": "AI gætter ikke på priser eller tilbud. Du udfylder dem, AI skriver opslaget.",
+        "extra": "Andet (valgfrit)",
+        "write": "Skriv opslaget",
+        "ownTitle": "Hvad handler opslaget om?",
+        "ownLabel": "Din idé"
+      },
+      "step2": {
+        "title": "Vælg en indledning",
+        "start": "Skriv med AI",
+        "perPage": "Opslaget til hver side",
+        "next": "Næste: vælg billede",
+        "rewrite": "Skriv igen",
+        "shorter": "Kortere",
+        "funnier": "Sjovere",
+        "edit": "Rediger teksten",
+        "doneEditing": "Færdig"
+      },
+      "step3": {
+        "title": "Vælg billedet",
+        "yours": "Dine billeder",
+        "upload": "Upload et billede",
+        "noImage": "Intet billede nødvendigt",
+        "next": "Næste: vælg tidspunkt",
+        "tab": {
+          "image": "Ét billede",
+          "video": "Video",
+          "carousel": "Flere billeder"
+        },
+        "makeVideo": "Lav en video",
+        "videoOnly": "{names} tager kun imod video.",
+        "uploadVideo": "Upload din video"
+      },
+      "step4": {
+        "title": "Hvornår skal det slås op?",
+        "next": "Gennemse opslaget",
+        "now": "Slå op nu",
+        "pick": "Vælg et tidspunkt",
+        "later": "Senere",
+        "reasonGeneral": "Din side har ikke nok tidligere opslag til at kende det bedste tidspunkt. På dette tidspunkt er mange online.",
+        "reason": {
+          "bestTime": "Dine opslag på dette tidspunkt bliver oftest set mere.",
+          "nextFreeSlot": "Næste tidspunkt, hvor din side plejer at slå op.",
+          "emptyDay": "Du har endnu intet opslag denne dag."
+        },
+        "error": "Tidspunkterne kunne ikke indlæses. Prøv igen."
+      },
+      "step5": {
+        "title": "Gennemse før opslag",
+        "todo": "{count, plural, one {Stadig # ting før opslag} other {Stadig # ting før opslag}}",
+        "issue": {
+          "missingFact": "Opslaget mangler: {name}.",
+          "tooLong": "Opslaget er for langt til {name}.",
+          "mediaRequired": "{name} har brug for et billede eller en video.",
+          "channelUnsupported": "{name} kan ikke udgive dette opslag endnu.",
+          "videoRequired": "{name} kræver en video."
+        },
+        "fixText": "Rediger",
+        "postTo": "Slå op på",
+        "when": "Hvornår",
+        "change": "Skift",
+        "saveDraft": "Gem kladde",
+        "postNow": "Slå op nu",
+        "footerNote": "Opslaget går først live, når du trykker på denne knap. Opslag i gang gemmes automatisk.",
+        "editMore": "Rediger mere",
+        "done": "Færdig",
+        "makeVideo": "Lav en video",
+        "renderVideo": "Lav video",
+        "waitsForMedia": "Dit billede eller din video bliver stadig lavet. Du kan planlægge eller slå det op, når det er klar."
+      },
+      "working": {
+        "title": "AI forbereder dit opslag",
+        "stop": "Stop",
+        "idea": "Vælger en idé",
+        "write": "Skriver opslaget",
+        "image": "Vælger billedet",
+        "time": "Vælger tidspunktet",
+        "hint": "Teksten vises først. Det tager som regel under et minut."
+      },
+      "inProgress": {
+        "title": "I gang",
+        "continue": "Fortsæt",
+        "noText": "Opslag uden tekst",
+        "missing": "{count, plural, one {Mangler stadig # ting} other {Mangler stadig # ting}}",
+        "delete": "Slet"
+      },
+      "changedElsewhere": "Dette opslag blev ændret et andet sted, så vi har åbnet det i editoren."
+    },
+    "composerIdeas": {
+      "title": "Ved du ikke, hvad du skal skrive?"
+    },
+    "chips": {
+      "better": "Skriv bedre",
+      "opening": "Skift indledningen",
+      "perChannel": "Tilpas pr. kanal"
+    },
+    "sheet": {
+      "titleBetter": "Skriv bedre",
+      "titleOpening": "Skift indledningen",
+      "titlePerChannel": "Tilpas pr. kanal",
+      "description": "Vælg en version til dit opslag.",
+      "youWrote": "Du skrev",
+      "again": "Prøv igen",
+      "shorter": "Kortere",
+      "playful": "Mere legende",
+      "hashtags": "Tilføj hashtags",
+      "options": "Valgmuligheder",
+      "toneAuto": "Behold min tone",
+      "keep": "Behold min version",
+      "use": "Brug denne version",
+      "applied": "Opslagets tekst er erstattet",
+      "stale": "Din tekst ændrede sig, mens dette var åbent. Luk og prøv igen.",
+      "close": "Luk",
+      "replacesOwn": "Den tekst, du skrev til enkelte sider, bliver også erstattet."
+    },
+    "media": {
+      "attachError": "Filen er klar, men kunne ikke tilføjes. Vælg den i dit bibliotek.",
+      "keptInRow": "AI-billedet er klar. Det står i billedrækken; dit valg er ikke ændret.",
+      "videoKept": "Videoen er klar og gemt i dit bibliotek. Dine egne medier er ikke erstattet.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Videoen blev lavet uden lyd: ingen tale-AI er forbundet. Forbind OpenAI eller ElevenLabs.",
+        "voiceTextTooLong": "Videoen blev lavet uden lyd: en sætning er for lang til at blive læst op. Gør den kortere.",
+        "voiceKeyInvalid": "Videoen blev lavet uden lyd: ElevenLabs afviste din nøgle. Forbind ElevenLabs igen.",
+        "voiceQuotaExceeded": "Videoen blev lavet uden lyd: dine ElevenLabs-credits eller den daglige grænse er brugt op.",
+        "voiceNotFound": "Videoen blev lavet uden lyd: den valgte stemme findes ikke længere på din ElevenLabs-konto. Vælg en anden stemme.",
+        "voiceRateLimited": "Videoen blev lavet uden lyd: ElevenLabs havde travlt. Prøv igen om lidt.",
+        "voiceFailed": "Videoen blev lavet uden lyd: stemmen kunne ikke læses op. Prøv igen."
+      },
+      "aiRowTitle": "AI tegner til dette opslag",
+      "drawForPost": "Lav et billede til dette opslag",
+      "noImageAi": "Tilslut en AI, der kan tegne billeder, for at lave et her.",
+      "imageWorking": "Tegner billedet…",
+      "videoWorking": "Laver videoen…",
+      "imageHint": "Du kan fortsætte med at arbejde. Billedet tilføjes, når det er klar.",
+      "videoHint": "En lodret video. Den tilføjes, når den er klar.",
+      "scene": "scene {done} / {total}",
+      "stop": "Stop",
+      "errors": {
+        "generic": "Det lykkedes ikke. Der blev ikke tilføjet noget til dit opslag. Prøv igen.",
+        "imageModelUnavailable": "Ingen AI, der kan tegne billeder, er tilsluttet. Tilslut en, eller vælg dit eget billede.",
+        "integrationUnavailable": "Den tilsluttede AI er ikke tilgængelig. Tjek den under Integrationer, og prøv igen.",
+        "mediaJobInProgress": "Der laves allerede noget andet. Vent, til det er færdigt.",
+        "mediaKindUnavailable": "Denne server kan ikke gøre det endnu. Vælg din egen fil i stedet.",
+        "providerError": "AI'en kunne ikke lave det denne gang. Prøv igen.",
+        "rateLimited": "For mange forespørgsler til AI'en. Prøv igen om lidt.",
+        "resultUnknown": "Vi ved ikke, om det blev lavet. Tjek dit bibliotek, før du prøver igen.",
+        "sceneImageInvalid": "Et af billederne kan ikke bruges. Skift billedet i den scene, og prøv igen.",
+        "sceneImageMissing": "Et af billederne er fjernet fra dit bibliotek. Skift billedet i den scene.",
+        "timeout": "Det tog for lang tid. Prøv igen.",
+        "videoRenderFailed": "Videoen kunne ikke sættes sammen. Prøv igen.",
+        "videoTooLong": "Videoen ville være længere end 60 sekunder. Gør sætningerne kortere, eller fjern en scene.",
+        "videoUnsupportedOnServer": "Denne server kan ikke lave videoer endnu. Upload din egen video i stedet.",
+        "workerUnavailable": "Tjenesten, der laver medier, kører ikke. Prøv igen om nogle minutter.",
+        "readFailed": "Vi kunne ikke læse fremdriften. Prøv igen.",
+        "contentRejected": "AI'en afviste anmodningen af sikkerhedshensyn. Ændr beskrivelsen eller billedet, og prøv igen."
+      },
+      "cancelError": "Det lykkedes ikke at stoppe. Prøv igen.",
+      "notVideo": "Vælg en videofil.",
+      "aiBadge": "AI",
+      "waitsForOther": "Et andet billede eller en anden video bliver lavet. Vent, til det er færdigt.",
+      "carouselWorking": "Tegner slides…",
+      "slide": "slide {done} / {total}",
+      "carouselHint": "Flere billeder. De tilføjes, når de er klar.",
+      "carouselKept": "Slidene er klar og gemt i dit bibliotek. Dine egne medier blev ikke erstattet.",
+      "styleLabel": "Stil",
+      "styles": {
+        "studio": "Studie",
+        "lifestyle": "Hverdagsliv",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalistisk",
+        "seasonal": "Sæsonbetonet"
+      },
+      "promptLabel": "Skriv hele beskrivelsen selv",
+      "directionLabel": "Ekstra hints (valgfrit)",
+      "advancedToggle": "Avanceret",
+      "directionExample": "For eksempel: træbaggrund, kraftigt lys",
+      "promptNote": "AI'en tegner præcis dette og ignorerer hintene ovenfor."
+    },
+    "video": {
+      "scenesTitle": "Scener: ét billede og én sætning hver",
+      "sceneText": "Tekst til scene {number}",
+      "imageOwn": "Dit billede",
+      "imageAi": "AI tegner det",
+      "editText": "Rediger tekst",
+      "changeImage": "Skift billede",
+      "removeScene": "Fjern scene {number}",
+      "addScene": "Tilføj en scene",
+      "needsImageAi": "En scene uden billede kræver en AI, der kan tegne. Tilslut en, eller vælg billeder.",
+      "voice": "Oplæsning",
+      "voiceHint": "Læser hver sætning højt",
+      "noVoiceAi": "Ingen tale-AI er forbundet, så videoen har ingen lyd. Forbind OpenAI eller ElevenLabs for at tilføje en stemme.",
+      "unavailable": "Videoer kan ikke laves på denne server endnu. Upload din egen video.",
+      "render": "Lav video",
+      "drawsMissing": "AI'en tegner et billede til hver scene uden billede.",
+      "dialogTitle": "Lav en video af dette opslag",
+      "dialogDescription": "Vælg scenerne, og lav derefter videoen.",
+      "voiceName": "Stemme",
+      "voiceNamed": "Stemme: {voice}",
+      "voicePreview": "Lyt til stemmen {voice}",
+      "voiceSaveError": "Stemmen kunne ikke gemmes. Videoen bruger stadig den valgte stemme.",
+      "formatLabel": "Videoformat",
+      "formatVertical": "Lodret 9:16",
+      "formatSquare": "Kvadrat 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Lodret passer til Reels, TikTok og Stories. Kvadrat og 4:5 ser bedst ud i feedet.",
+      "customize": "Tilpas",
+      "transitions": "Fade mellem scener",
+      "transitionsHint": "Hver scene toner blødt over i den næste.",
+      "captions": "Tekst på videoen",
+      "captionsHint": "Viser hver sætning på videoen. Med oplæsning vises den, mens den læses op.",
+      "voiceProvider": "Hvem læser videoen op",
+      "elevenlabsKeyRejected": "ElevenLabs afviste din API-nøgle.",
+      "elevenlabsLoadError": "Dine ElevenLabs-stemmer kunne ikke indlæses.",
+      "elevenlabsReconnect": "Opret forbindelse igen",
+      "elevenlabsRetry": "Prøv igen",
+      "elevenlabsLanguageOnly": "{language} stemmer",
+      "elevenlabsCost": "ElevenLabs afregner pr. oplæst tegn, trukket fra din ElevenLabs-plan. Denne video: cirka {count} tegn."
+    },
+    "carousel": {
+      "intro": "Et opslag at swipe igennem, én idé pr. billede.",
+      "chose": "AI'en valgte <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Tilslut en AI, der kan skrive, for at få slides foreslået.",
+      "kindsLabel": "Karruslens stil",
+      "writing": "Skriver slides…",
+      "slidesTitle": "{count, plural, one {# billede} other {# billeder}} · swipe for at se",
+      "headline": "Overskrift på slide {number}",
+      "body": "Linje under overskriften på slide {number}",
+      "imageOwn": "Dit billede",
+      "imageAi": "Det her tegner AI'en",
+      "editText": "Rediger tekst",
+      "changeImage": "Skift billede",
+      "removeSlide": "Fjern slide {number}",
+      "addSlide": "Tilføj et slide",
+      "gap": "Slide {number} mangler stadig {name}.",
+      "fillGap": "Udfyld",
+      "skipped": "Ikke sendt til {names}: de tager ikke flere billeder.",
+      "range": "Dine sider tager {min} til {max} slides.",
+      "create": "Lav billederne",
+      "needsImageAi": "Slides uden billede kræver en AI, der kan tegne. Tilslut en, eller vælg dine egne billeder.",
+      "drawsMissing": "{count, plural, one {# slide har intet billede. AI'en tegner det, hvilket koster penge.} other {# slides har intet billede. AI'en tegner dem, hvilket koster penge.}}",
+      "rewriteTitle": "Skriv slidene igen?",
+      "rewriteBody": "Du har ændret nogle slides selv. En anden stil skriver dem igen og erstatter dine tekster.",
+      "rewriteKeep": "Behold mine slides",
+      "rewriteConfirm": "Skriv igen",
+      "writeSlides": "Skriv slides",
+      "kinds": {
+        "sales": "Sælge",
+        "salesHint": "Problem, løsning, opfordring til køb",
+        "educational": "Del tips",
+        "educationalHint": "Ét tip pr. billede",
+        "story": "Fortæl en historie",
+        "storyHint": "Indledning, højdepunkt, slutning",
+        "fromPhotos": "Fra dine fotos",
+        "fromPhotosHint": "Rigtige fotos med tekst"
+      },
+      "drawByAi": "Lad AI'en tegne dette",
+      "videoOnly": "{names} tager kun en video.",
+      "textChanged": "Opslaget er ændret. Skal slidene skrives igen?"
+    },
+    "plan": {
+      "entry": "Indholdsplan",
+      "title": "Opslagsplan",
+      "intro": "AI planlægger dine næste opslag dag for dag, blander typerne af opslag og tæller salgsdagene med.",
+      "range": {
+        "week": "1 uge",
+        "month": "1 måned"
+      },
+      "perWeek": "{count, plural, one {# opslag om ugen} other {# opslag om ugen}}",
+      "perWeekLabel": "Opslag pr. uge",
+      "daysLabel": "Planens længde",
+      "create": "Opret plan",
+      "creating": "AI planlægger dine opslag. Det kan tage et par minutter.",
+      "summary": "{count, plural, one {# opslag} other {# opslag}} fra {from} til {to}.",
+      "week": {
+        "this": "Denne uge",
+        "next": "Næste uge",
+        "of": "Ugen fra {date}"
+      },
+      "format": {
+        "image": "Ét billede",
+        "carousel": "Flere billeder",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Skift",
+      "changeTitle": "Skift dette opslag",
+      "anotherIdea": "Anden idé",
+      "anotherIdeaHint": "AI foreslår en anden idé til samme dag.",
+      "skip": "Spring dette opslag over",
+      "skipHint": "Lad det være uden for planen. Du kan hente det tilbage.",
+      "restore": "Hent tilbage",
+      "writing": "Skriver",
+      "failed": "Kunne ikke skrives. Skift det for at prøve igen.",
+      "openDraft": "Åbn kladde",
+      "needsInputStrip": "{count, plural, one {# opslag mangler en oplysning fra dig.} other {# opslag mangler en oplysning fra dig.}} AI efterlader [...], hvor den mangler.",
+      "more": "{count, plural, one {# opslag mere} other {# opslag mere}}",
+      "seeAll": "Se alle",
+      "showLess": "Vis færre",
+      "writeDrafts": "{count, plural, one {Opret # kladde} other {Opret # kladder}}",
+      "writeNote": "AI skriver teksten og lægger opslagene i kalenderen som kladder. Du vælger stadig billeder, videoer og udgivelsesknappen for hvert opslag.",
+      "progress": "Skrevet {done} / {total}",
+      "stalledTitle": "Skrivningen stoppede.",
+      "stalledBody": "Der bliver ikke skrevet noget lige nu. Start igen for at fortsætte, hvor den stoppede.",
+      "startAgain": "Start igen",
+      "done": "{count, plural, one {# kladde skrevet.} other {# kladder skrevet.}}",
+      "seeCalendar": "Se i kalenderen",
+      "newPlan": "Planlæg igen",
+      "thinTitle": "AI skal først vide, hvad du sælger.",
+      "thinAction": "Fortæl AI om din side",
+      "emptyHint": "Vælg hvor længe og hvor ofte, så planlægger AI dine opslag.",
+      "errors": {
+        "planDraftsInProgress": "En anden plan i dette arbejdsområde bliver allerede skrevet. Vent til den er færdig.",
+        "planItemNotEditable": "Dette opslag skrives eller er allerede skrevet.",
+        "planNothingToDraft": "Intet opslag i denne plan venter på en kladde.",
+        "planNoFreeSlot": "Ingen udgivelsestid er ledig i denne periode. Angiv dine tidspunkter først.",
+        "planStartInPast": "Den startdag er allerede forbi. Vælg i dag eller en senere dag.",
+        "planStartInvalid": "Den startdag findes ikke eller ligger mere end et år ude i fremtiden. Vælg en anden dag."
+      },
+      "reason": {
+        "stopped": "Skrivningen stoppede, før dette opslag var færdigt. Opret kladderne igen.",
+        "connection": "Din AI-forbindelse blev afvist. Tjek den under Integrationer, og opret kladderne igen.",
+        "notConnected": "Ingen AI er forbundet. Forbind en, og opret kladderne igen.",
+        "busy": "AI'en havde for travlt. Opret kladderne igen om lidt.",
+        "dailyLimit": "Dagens AI-grænse er nået. Opret kladderne igen i morgen.",
+        "retry": "Det kunne ikke skrives denne gang. Opret kladderne igen.",
+        "slow": "AI'en brugte for lang tid. Opret kladderne igen."
+      },
+      "dailyLimitNote": "Dagens AI-grænse er nået. De opslag, der ikke er skrevet endnu, bliver i planen: opret kladderne igen i morgen.",
+      "destinationsLabel": "Opslag sendes til",
+      "startDate": "Start",
+      "shortfall": "{planned, plural, one {Kun # opslag passer} other {Kun # opslag passer}} af de {requested} du bad om. Dine opslagstider og opslag i køen levner for få ledige dage.",
+      "shortfallAction": "Indstil opslagstider"
+    },
+    "occasions": {
+      "title": "Butikkens egne datoer",
+      "intro": "AI minder dig om dem og foreslår opslag før disse dage, ud over de indbyggede helligdage og tilbudsdage.",
+      "yearly": "hvert år",
+      "onceIn": "kun i {year}",
+      "deleted": "Slettet",
+      "deleteTitle": "Slet denne dato?",
+      "deleteDescription": "AI minder dig ikke længere om {name} og foreslår ikke opslag til den.",
+      "nameLabel": "Datoens navn",
+      "dayLabel": "Dag",
+      "monthLabel": "Måned",
+      "yearLabel": "År",
+      "repeats": "Gentages hvert år",
+      "saveError": "Datoen kunne ikke gemmes. Tjek dagen, og prøv igen.",
+      "addDate": "Tilføj en dato",
+      "changeDate": "Ret denne dato",
+      "limit": "Du kan beholde op til {max} egne datoer. Slet en for at tilføje en ny.",
+      "dayError": "Den dag findes ikke i den måned. Tjek dag og måned."
+    },
+    "aiVideo": {
+      "modeLabel": "Sådan laver du videoen",
+      "assembleTitle": "Sammensæt af billeder",
+      "assembleHint": "Hurtigt, med dine rigtige fotos",
+      "aiTitle": "AI filmer en video",
+      "aiHint": "Levende scene, koster penge",
+      "using": "Bruger:",
+      "changeAi": "Skift AI",
+      "promptLabel": "AI planlægger at filme denne scene · du kan redigere den",
+      "promptAria": "Scenebeskrivelse",
+      "promptWriting": "Skriver scenebeskrivelsen…",
+      "writePrompt": "Skriv scenebeskrivelsen",
+      "startTitle": "Start med dette foto",
+      "startHint": "Så videoen ligner den rigtige vare",
+      "startNone": "Start med et foto (valgfrit)",
+      "startNoneHint": "Uden foto filmer AI kun ud fra beskrivelsen",
+      "startChange": "Skift",
+      "startChoose": "Vælg et foto",
+      "startRemove": "Intet startbillede",
+      "durationLabel": "Hvor lang",
+      "seconds": "{count, plural, one {# sekund} other {# sekunder}}",
+      "frameFollows": "Billedformatet følger dit billede.",
+      "costNoteSound": "Med lyd. Hver optagelse opkræves på din Seedance-konto; en længere video koster mere, og at filme igen opkræves igen.",
+      "costNote": "Hver optagelse opkræves på din Seedance-konto; en længere video koster mere, og at filme igen opkræves igen.",
+      "create": "Film video · {duration}",
+      "confirmTitle": "Film denne video?",
+      "confirmBody": "Den opkræves på din egen Seedance-konto. En længere video koster mere, og at filme igen opkræves igen.",
+      "confirmKeep": "Ikke endnu",
+      "confirmGo": "Ja, film",
+      "connect": "Forbind Seedance under Integrationer for at filme videoer med AI. Videoer opkræves på din egen Seedance-konto. “Sammensæt af billeder” virker også uden.",
+      "connectLink": "Forbind Seedance",
+      "unavailable": "AI-video er ikke tilgængelig lige nu. “Sammensæt af billeder” virker stadig.",
+      "working": "AI filmer…",
+      "workingHint": "Det tager som regel nogle minutter. Du kan forlade denne skærm; videoen tilføjes til opslaget, når den er klar.",
+      "cancel": "Annuller video",
+      "errors": {
+        "aiVideoDailyLimit": "Du har nået dagens grænse for AI-videoer. Prøv igen i morgen, eller sammensæt en video af billeder. Der er ikke opkrævet noget.",
+        "aiVideoDisabled": "AI-video er slået fra på denne server. Der er ikke opkrævet noget.",
+        "aiVideoNotConnected": "Seedance er ikke forbundet. Forbind det under Integrationer. Der er ikke opkrævet noget.",
+        "integrationUnavailable": "Seedance accepterede ikke din nøgle. Forbind igen under Integrationer. Hvis videoen allerede var startet, så tjek din Seedance-konto for en opkrævning.",
+        "rateLimited": "Seedance har travlt. Prøv igen om lidt. Der er ikke opkrævet noget.",
+        "resultUnknown": "Vi ved ikke, om Seedance modtog anmodningen. Den kan være opkrævet: tjek din Seedance-konto, før du prøver igen.",
+        "videoDownloadFailed": "Videoen blev lavet og opkrævet, men kunne ikke gemmes. Tjek din Seedance-konto for filen.",
+        "videoFailed": "Seedance kunne ikke lave denne video. Den kan være opkrævet: tjek din Seedance-konto, før du prøver igen.",
+        "videoModelNotOpen": "Denne Seedance-model er ikke aktiveret på din BytePlus-konto. Aktivér den dér, og prøv igen. Der er ikke opkrævet noget.",
+        "videoAccountOverdue": "Din BytePlus-konto har en forfalden saldo. Indbetal penge i BytePlus' faktureringscenter, og prøv igen. Der blev ikke trukket noget.",
+        "videoQuotaExceeded": "Din BytePlus-konto har nået forbrugs- eller prøvekvoten for denne model, eller der venter for mange videoer. Tjek din kvote i BytePlus-konsollen, og prøv igen. Der blev ikke trukket noget.",
+        "videoRealFaceRejected": "Seedance accepterer ikke et foto af en virkelig person. Vælg et andet startfoto, eller fjern det, og prøv igen.",
+        "videoContentRejected": "Seedance afviste anmodningen, fordi beskrivelsen, fotoet eller resultatet kan indeholde følsomt eller ophavsretligt beskyttet indhold. Ret dem, og prøv igen.",
+        "videoOptionUnsupported": "Den forbundne model laver ikke denne længde eller dette billedformat. Vælg et andet. Der er ikke opkrævet noget.",
+        "videoRejected": "Seedance afviste anmodningen, for eksempel på grund af et startfoto med en rigtig persons ansigt. Skift fotoet eller beskrivelsen, og prøv igen. Der er ikke opkrævet noget.",
+        "videoStartImageMissing": "Startbilledet blev fjernet fra dit bibliotek. Vælg et andet. Der er ikke opkrævet noget.",
+        "videoStartImageInvalid": "Startfotoet opfylder ikke Seedances krav: 300 til 6000 pixel på hver side, et forhold mellem bredde og højde fra 0,4 til 2,5, under 30 MB og en JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- eller HEIF-fil. Vælg et andet foto. Der blev ikke trukket noget.",
+        "videoReferenceImageInvalid": "Et referencebillede opfylder ikke Seedances krav: 300 til 6000 pixel på hver side, et forhold mellem bredde og højde fra 0,4 til 2,5, under 30 MB og en JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- eller HEIF-fil. Udskift det, og prøv igen. Der blev ikke trukket noget.",
+        "videoReferenceImageMissing": "Et referencebillede er fjernet fra dit bibliotek. Vælg et andet. Der blev ikke trukket noget.",
+        "videoTimeout": "Seedance var for længe om det, og anmodningen blev stoppet. Den kan være opkrævet: tjek din Seedance-konto, før du prøver igen.",
+        "workerUnavailable": "Tjenesten, der laver videoer, stoppede før den blev færdig. Hvis videoen allerede var sendt til Seedance, kan den være opkrævet: tjek din Seedance-konto, før du prøver igen.",
+        "unknown": "Noget gik galt. Hvis videoen allerede var sendt til Seedance, kan den være opkrævet: tjek din Seedance-konto, før du prøver igen."
+      },
+      "cancelTitle": "Stop med at lave videoen?",
+      "cancelBody": "Din videoudbyder kan stadig opkræve for denne.",
+      "cancelKeep": "Fortsæt",
+      "cancelGo": "Stop",
+      "unavailableModel": "Den forbundne Seedance-model understøttes ikke. Tjek den under Integrationer.",
+      "ratioLabel": "Videoformat",
+      "resolutionLabel": "Kvalitet",
+      "watermarkLabel": "Tilføj vandmærket “AI Generated”",
+      "frameModeLabel": "Lav videoen ud fra",
+      "modeStart": "Ét startfoto",
+      "modeReference": "Referencebilleder",
+      "referenceHint": "Videoen følger disse billeder. Ingen fotos med en virkelig persons ansigt: Seedance afviser dem.",
+      "referenceAdd": "Tilføj et billede",
+      "referenceRemove": "Fjern dette billede",
+      "referenceCount": "{count} af {max} billeder",
+      "errorDetailLabel": "Udbyderen siger:",
+      "off": "AI-video er slået fra på denne server. “Sammensæt af billeder” virker stadig.",
+      "resolutionHint": "Højere kvalitet koster mere hos Seedance."
+    },
+    "series": {
+      "entry": "Tilbagevendende AI-opslag",
+      "title": "Tilbagevendende AI-opslag",
+      "intro": "Når tiden er inde, skriver AI et nyt opslag med et billede. Du godkender det, og så bliver det udgivet.",
+      "publishTo": "Udgiv på",
+      "topicLabel": "Hvad skal der skrives om",
+      "topicPlaceholder": "For eksempel: tips til at brygge kaffe derhjemme",
+      "topicIdeas": {
+        "product": "Præsenter et produkt",
+        "questions": "Besvar et spørgsmål, kunder ofte stiller",
+        "behindScenes": "Bag kulisserne"
+      },
+      "whenLabel": "Hvornår",
+      "kind": {
+        "daily": "Hver dag",
+        "weekdays": "Ugedage",
+        "dates": "Bestemte datoer"
+      },
+      "weekdaysLabel": "Ugedage",
+      "timeLabel": "Kl.",
+      "timeNote": "I tidszonen {timezone}.",
+      "datesPick": "Vælg datoer",
+      "datesCount": "{count} af {max} datoer valgt",
+      "datesRemove": "Fjern {date}",
+      "imageTitle": "Billede til hvert opslag",
+      "imageNote": "Et produktfoto, hvis der er et, ellers tegner AI et.",
+      "leadNote": "AI er færdig med at skrive 1 dag før udgivelsestidspunktet og giver dig besked. Hvis du ikke har godkendt det inden da, bliver opslaget ikke udgivet.",
+      "cost": "Omkring {count} AI-skrivekald og op til {count} AI-tegnede billeder om måneden, betalt via din AI-konto.",
+      "costTotal": "Omkring {count} AI-skrivekald og op til {count} AI-tegnede billeder i alt, betalt via din AI-konto.",
+      "noAi": "Forbind en AI, der skriver tekst, for at aktivere en plan.",
+      "turnOn": "Aktivér denne plan",
+      "reason": {
+        "destination": "Vælg mindst én side at udgive på.",
+        "topic": "Skriv, hvad der skal skrives om.",
+        "weekdays": "Vælg mindst én dag.",
+        "dates": "Vælg mindst én dato.",
+        "time": "Vælg et tidspunkt."
+      },
+      "created": "Planen er aktiv. Det første opslag er til {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Du har allerede det maksimale antal planer. Afslut en først.",
+        "aiSeriesEnded": "Denne plan er afsluttet."
+      },
+      "list": {
+        "title": "Dine planer",
+        "state": {
+          "active": "Kører",
+          "paused": "Sat på pause",
+          "ended": "Afsluttet"
+        },
+        "next": "Næste opslag: {date}",
+        "daily": "Hver dag kl. {time}",
+        "weekdays": "{days} kl. {time}",
+        "dates": "{count, plural, one {# dato} other {# datoer}} kl. {time}",
+        "pause": "Sæt på pause",
+        "resume": "Genoptag",
+        "edit": "Rediger",
+        "end": "Afslut",
+        "endTitle": "Afslut denne plan?",
+        "endDescription": "Planen stopper for altid og kan ikke åbnes igen. Opslag, der allerede venter på din godkendelse, bevares.",
+        "endConfirm": "Afslut plan"
+      },
+      "editTitle": "Rediger plan: {topic}",
+      "saveChanges": "Gem ændringer",
+      "cancelEdit": "Annuller",
+      "saved": "Planen er gemt. Ændringerne gælder fra næste opslag."
+    },
+    "approval": {
+      "title": "Venter på din godkendelse",
+      "intro": "AI har skrevet {count}{more, select, yes {+} other {}} {count, plural, one {opslag} other {opslag}} på forhånd. Et opslag udgives først, når du har godkendt det.",
+      "banner": "{count}{more, select, yes {+} other {}} AI-skrevne {count, plural, one {opslag venter} other {opslag venter}} på din godkendelse",
+      "bannerAction": "Se dem",
+      "publishAt": "Udgives {date} · {time}",
+      "hoursLeft": "{count, plural, one {# time} other {# timer}} tilbage",
+      "pastTime": "Tiden er gået · {date} {time}",
+      "notApproved": "Dette opslag blev ikke udgivet, fordi det ikke blev godkendt.",
+      "aiPicture": "AI-tegnet billede",
+      "needsMedia": "Mangler et billede",
+      "viewEdit": "Se og rediger",
+      "discard": "Kassér dette opslag",
+      "discardShort": "Kassér",
+      "discardTitle": "Kassér dette opslag?",
+      "discardDescription": "Dette opslag bliver ikke udgivet kl. {time}. Indholdet bliver liggende i Kladder.",
+      "approve": "Godkend",
+      "approveAnyway": "Godkend alligevel",
+      "pickTime": "Vælg et andet tidspunkt",
+      "pickTimeTitle": "Vælg et andet tidspunkt",
+      "pickTimeConfirm": "Godkend på dette tidspunkt",
+      "facts": {
+        "price": "{name} er ændret, siden opslaget blev skrevet ({oldPrice} → {newPrice}). Tjek teksten, og godkend så igen.",
+        "name": "Produktnavnet er ændret, siden opslaget blev skrevet ({oldName} → {newName}). Tjek teksten, og godkend så igen.",
+        "gone": "{name} er ikke længere i butikken. Tjek opslaget, og godkend så igen."
+      },
+      "approveAll": "Godkend {count} {count, plural, one {opslag} other {opslag}}, der stadig er i tide",
+      "approveAllNote": "Du ser listen og tidspunkterne, før du bekræfter.",
+      "allTitle": "Godkend {count, plural, one {# opslag} other {# opslag}}?",
+      "allDescription": "Hvert opslag udgives på det viste tidspunkt.",
+      "allConfirm": "Godkend",
+      "allResultTitle": "{ok} af {total} godkendt",
+      "allDone": "Færdig",
+      "result": {
+        "approved": "Godkendt",
+        "approvalSlotPassed": "Tiden er gået",
+        "factsChanged": "Produktet er ændret: åbn det for at tjekke",
+        "socialPostChangedMeanwhile": "Redigeret i mellemtiden: åbn det for at tjekke",
+        "alreadyDecided": "Allerede afgjort",
+        "other": "Kunne ikke godkendes",
+        "notSent": "Ikke sendt: prøv igen"
+      },
+      "errors": {
+        "slotPassed": "Det planlagte tidspunkt er gået. Vælg et andet tidspunkt.",
+        "changed": "Dette opslag blev ændret, mens du læste det. Læs det igen, og godkend så.",
+        "alreadyDecided": "Nogen har allerede afgjort dette opslag."
+      },
+      "loadMore": "Vis mere",
+      "composerNote": {
+        "pending": "AI skrev dette opslag. Det udgives kl. {time}, når du godkender det.",
+        "expired": "Det planlagte tidspunkt er gået. Vælg et nyt tidspunkt, og godkend så.",
+        "rejected": "Du kasserede dette opslag. Vælg et tidspunkt, og godkend det for at udgive det."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} ikke godkendt i tide",
+      "approveAllShown": "Godkend de {count} viste {count, plural, one {opslag} other {opslag}}, der stadig er i tide",
+      "leftOutNoPicture": "{count, plural, one {# opslag mangler et billede og er ikke med.} other {# opslag mangler et billede og er ikke med.}}",
+      "leftOutNotLoaded": "Kun de viste opslag er med. Vis mere for at tage resten med.",
+      "emptyHint": "Ingen opslag afventer godkendelse endnu. Opslag vises her, når dine tilbagevendende AI-opslag har et klar."
+    },
+    "language": {
+      "label": "Opslagets sprog",
+      "byPage": "Sidens sprog",
+      "byPageNamed": "Sidens sprog ({name})",
+      "other": "Andet…",
+      "search": "Søg efter et sprog",
+      "noMatch": "Intet sprog fundet",
+      "hint": "AI skriver opslaget, slides og video på dette sprog."
     }
   }
 }

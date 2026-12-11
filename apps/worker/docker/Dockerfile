@@ -32,7 +32,7 @@ RUN node scripts/prune-sourcemaps.mjs apps/worker/dist
 
 FROM base AS release
 RUN apt update && \
-  apt install -y tini redis && \
+  apt install -y tini redis ffmpeg && \
   apt-get autoremove -y && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*

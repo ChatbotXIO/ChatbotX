@@ -12,14 +12,17 @@ const REFETCH_MAX_WAIT_MS = 2000
 
 /**
  * The reads a post change can alter: the list and its counts (which the calendar
- * pages through as well), a post's detail on the edit page, and the channel
- * post list a published post lands in. Only mounted queries refetch.
+ * pages through as well), a post's detail on the edit page, the channel post
+ * list a published post lands in, and the posts waiting for approval. Only
+ * mounted queries refetch.
  */
 const socialPostQueryKeys = () => [
   ...socialPostListQueryKeys(),
   orpc.socialPostsAPIs.privateGetSocialPostAPI.key(),
   // A published post becomes (or refreshes) a row of the "On channels" list.
   orpc.channelPostManagementAPIs.privateListManagedChannelPostsAPI.key(),
+  // Both waiting lists (in time and late) and the counts read from them.
+  orpc.socialPostsAiSeriesAPIs.privateListAwaitingApprovalSocialPostsAPI.key(),
 ]
 
 /**

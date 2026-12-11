@@ -164,3 +164,32 @@ export const isGraphNothingToUnsubscribe = (
   NOTHING_TO_UNSUBSCRIBE_MESSAGES.some((message) =>
     Boolean(source.message?.includes(message)),
   )
+
+const PERMISSION_DENIED_CODE = 10
+const PERMISSION_RANGE_START = 200
+const PERMISSION_RANGE_END = 299
+/** Code 200 + this subcode is "the person opted out of messages" (a send-path state), not a missing permission. */
+const USER_OPTED_OUT_SUBCODE = 1_545_041
+
+/**
+ * A READ the token is not allowed to make: code 10 or the 200-299 permission
+ * range. Deliberately narrower than a send path's "permission denied" bucket,
+ * which also holds temporary states (341 application limit, 368 temporary
+ * policy block) that must be retried, never stored as "no permission".
+ */
+export const isGraphReadPermissionError = (
+  source: Pick<GraphErrorSource, "code" | "subCode">,
+): boolean => {
+  const code = toCode(source.code)
+  if (code === undefined) {
+    return false
+  }
+  if (code === PERMISSION_DENIED_CODE) {
+    return true
+  }
+  return (
+    code >= PERMISSION_RANGE_START &&
+    code <= PERMISSION_RANGE_END &&
+    toCode(source.subCode) !== USER_OPTED_OUT_SUBCODE
+  )
+}

@@ -4655,7 +4655,13 @@
     "title": "Token ruang kerja"
   },
   "dialog": {
-    "deleteConfirmation": "Apakah Anda benar-benar yakin?\nTindakan ini tidak dapat dibatalkan.\nTindakan ini akan menghapus {feature} Anda secara permanen dari server kami."
+    "deleteConfirmation": "Apakah Anda benar-benar yakin?\nTindakan ini tidak dapat dibatalkan.\nTindakan ini akan menghapus {feature} Anda secara permanen dari server kami.",
+    "leaveGuard": {
+      "title": "Tinggalkan halaman?",
+      "body": "Perubahan yang baru Anda buat belum disimpan.",
+      "stay": "Tetap di sini",
+      "leave": "Tinggalkan halaman"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -14057,7 +14063,11 @@
       "hideComments": "Sembunyikan semua komentar",
       "hidePhoneComments": "Sembunyikan komentar dengan nomor telepon",
       "skipComments": "Lewati komentar (tandai sudah dibaca)",
-      "unavailable": "Kanal ini belum mendukung pengaturan komentar per postingan."
+      "unavailable": "Kanal ini belum mendukung pengaturan komentar per postingan.",
+      "label": "Pengaturan",
+      "connected": "Halaman terhubung",
+      "feeds": "Sumber posting otomatis (RSS)",
+      "aiInUse": "AI yang digunakan"
     },
     "sync": {
       "refresh": "Segarkan postingan",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "Postingan",
       "calendar": "Kalender",
-      "connect": "Hubungkan",
-      "feeds": "Feed",
-      "analytics": "Analitik"
+      "analytics": "Kinerja"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "Jadwalkan untuk",
       "pickTime": "Pilih tanggal dan waktu",
       "status": {
-        "draft": "Draf"
+        "draft": "Draf",
+        "awaitingApproval": "Menunggu persetujuan Anda"
       },
       "errors": {
         "past": "Pilih waktu minimal 15 menit dari sekarang.",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "Tampilkan",
-      "channels": "Di saluran"
+      "channels": "Daftar postingan",
+      "awaiting": "Menunggu persetujuan"
     },
     "composed": {
       "deleted": "Postingan dihapus.",
       "deleteTitle": "Hapus postingan ini?",
-      "deleteDescription": "Draf dihapus permanen. Postingan terjadwal dibatalkan dan tidak akan dipublikasikan."
+      "deleteDescription": "Draf dihapus permanen. Postingan terjadwal dibatalkan dan tidak akan dipublikasikan.",
+      "primary": {
+        "continue": "Lanjutkan",
+        "approve": "Setujui",
+        "viewError": "Lihat error"
+      }
     },
     "analytics": {
       "title": "Analitik postingan",
@@ -14607,7 +14622,7 @@
         "description": "{metric} yang bertambah per kanal atau halaman",
         "by": {
           "channel": "Kanal",
-          "inbox": "Halaman dan akun"
+          "inbox": "Halaman"
         },
         "empty": "Tidak ada data untuk filter ini"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}: tidak ada postingan",
         "legendLow": "Lebih rendah",
         "legendHigh": "Lebih tinggi",
-        "legendTop": "Slot terbaik",
-        "scoreHint": "Skor 1,0 setara dengan postingan biasa di halaman yang sama.",
+        "legendTop": "Waktu terbaik ({min}+ postingan)",
+        "scoreHint": "Warna menunjukkan skor tiap slot, bahkan slot dengan satu postingan, jadi sel paling gelap bisa berupa slot yang datanya terlalu sedikit untuk diperingkat. Skor 1,0 adalah postingan umum dari halaman yang sama. Waktu terbaik hanya diperingkat dari slot dengan minimal {min} postingan.",
         "topHeading": "Slot terkuat",
         "slotDetail": "Skor {score} · {posts, plural, one {# postingan} other {# postingan}}",
         "insufficientTitle": "Belum cukup data",
         "insufficientHint": "Waktu terbaik memerlukan minimal {min} postingan yang dipublikasikan 90 hingga 3 hari lalu. Ditemukan: {count}.",
-        "capped": "Hanya sampel dari postingan terbaru yang digunakan."
+        "capped": "Hanya sampel dari postingan terbaru yang digunakan.",
+        "topReason": "Diperingkat berdasarkan skor median di antara slot dengan minimal {min} postingan. Slot pertama didasarkan pada {posts} postingan."
       },
       "coverage": {
         "noneTitle": "Belum ada riwayat",
@@ -14695,6 +14711,29 @@
         "rateLimited": "Kanal meminta untuk memperlambat. Coba lagi dalam beberapa menit.",
         "failed": "Ekspor gagal. Coba lagi."
       }
+    },
+    "header": {
+      "plan": "Rencanakan",
+      "create": "Buat postingan",
+      "blocked": "Paket atau masa uji coba ruang kerja ini telah berakhir, sehingga postingan tidak dapat dibuat."
+    },
+    "create": {
+      "label": "Cara membuat postingan",
+      "quick": "Cepat dengan AI",
+      "write": "Tulis sendiri"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# postingan perlu perhatian} other {# postingan perlu perhatian}}",
+      "view": "Lihat"
+    },
+    "moreActions": "Tindakan lainnya",
+    "start": {
+      "noPageTitle": "Hubungkan halaman untuk mulai memposting",
+      "noPageAction": "Hubungkan halaman",
+      "noPostsTitle": "Belum ada postingan"
+    },
+    "edit": {
+      "title": "Edit postingan"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "Draf disimpan",
     "noTargets": "Pilih setidaknya satu tujuan untuk memulai.",
     "preview": "Pratinjau",
+    "previewPage": "Halaman untuk pratinjau",
     "previewError": "Pratinjau tidak dapat diperbarui.",
     "issueCount": "Masalah yang perlu diperbaiki: {count}",
     "saveDraft": "Simpan draf",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "Ada video yang terlalu panjang.",
       "mediaTooMany": "Terlalu banyak file.",
       "mediaTooShort": "Ada video yang terlalu pendek.",
+      "mediaResolutionTooLow": "Ukuran gambar video lebih kecil dari yang diizinkan jaringan.",
       "optionsInvalid": "Pengaturan tidak valid.",
       "textRequired": "Teks wajib diisi.",
       "textTooLong": "Teks terlalu panjang.",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "Jumlah bagian melebihi yang diizinkan jaringan.",
       "partTextRequired": "Bagian ini perlu teks.",
       "partTextTooLong": "Bagian ini lebih panjang dari yang diizinkan jaringan.",
-      "tooManyLinks": "Teks ini memiliki lebih banyak tautan daripada yang diizinkan Threads (maksimal 5)."
+      "tooManyLinks": "Teks ini memiliki lebih banyak tautan daripada yang diizinkan Threads (maksimal 5).",
+      "mediaProcessingFailed": "Sebuah file tidak dapat dioptimalkan. Ganti dengan file lain.",
+      "coverImageInvalid": "Gambar sampul tidak dapat dipakai. Pilih gambar lain (Instagram memerlukan JPEG maksimal 8 MB)."
     },
     "publishStarted": "Publikasi dimulai",
     "publishRefused": "Postingan tidak dapat dipublikasikan seperti ini. Perbaiki masalah yang ditampilkan.",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "Dihapus dari jaringan",
     "removalPermissionMissing": "Hubungkan ulang akun ini untuk mengizinkan penghapusan postingan.",
     "removalQueueFailed": "Penghapusan tidak dapat dimasukkan ke antrean. Coba lagi.",
-    "postMessageQuotaExceeded": "Kuota pesan akun ini sudah habis, sehingga postingan ini tidak dipublikasikan. Tingkatkan paket atau tunggu periode tagihan berikutnya, lalu coba lagi.",
+    "postMessageQuotaExceeded": "Akun ini tidak memiliki cukup pesan tersisa untuk memublikasikan (setiap halaman membutuhkan 50), sehingga postingan ini tidak dipublikasikan. Tingkatkan paket atau tunggu periode penagihan berikutnya, lalu publikasikan lagi.",
     "tiktokLoading": "Memuat pengaturan akun TikTok…",
     "tiktokUnavailable": "Pengaturan akun TikTok tidak dapat dimuat. Coba lagi.",
     "tiktokCreator": "Memposting ke akun TikTok {nickname}",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {# bagian lagi dapat ditambahkan} other {# bagian lagi dapat ditambahkan}}",
     "firstCommentTitle": "Komentar pertama",
     "firstCommentPlaceholder": "Diposting sebagai komentar tepat setelah postingan",
-    "aiAssist": "Tulis dengan AI",
-    "aiPrivacy": "Teks yang Anda berikan dikirim ke penyedia AI yang Anda pilih di bawah. Tidak ada yang disimpan atau dipublikasikan sampai Anda menyisipkannya.",
-    "aiIntegration": "Integrasi AI",
-    "aiNoIntegration": "Belum ada integrasi AI yang terhubung.",
-    "aiConnectIntegration": "Hubungkan integrasi AI",
-    "aiMode": "Apa yang harus dilakukan AI?",
-    "aiModes": {
-      "write": "Tulis postingan baru",
-      "rewrite": "Tulis ulang",
-      "shorten": "Persingkat",
-      "expand": "Perluas",
-      "tone": "Ubah nada",
-      "fit": "Sesuaikan dengan batas tujuan",
-      "hashtags": "Sarankan hashtag"
-    },
     "aiTone": "Nada",
     "aiTones": {
       "friendly": "Ramah",
@@ -14917,38 +14945,17 @@
       "persuasive": "Persuasif",
       "inspiring": "Menginspirasi"
     },
-    "aiBrief": "Postingan ini tentang apa?",
-    "aiBriefPlaceholder": "Contoh: umumkan diskon akhir pekan, diskon 20%",
-    "aiUsesPostText": "Menggunakan teks postingan di atas.",
-    "aiNeedsPostText": "Tulis teks postingan terlebih dahulu.",
-    "aiFitNeedsDestination": "Pilih tujuan terlebih dahulu.",
-    "aiGenerate": "Buat",
-    "aiGenerating": "Sedang menulis…",
-    "aiSuggestion": "Saran",
-    "aiCutToLimit": "Dipotong sesuai batas {limit, plural, one {# karakter} other {# karakter}}.",
-    "aiInsert": "Sisipkan di akhir",
-    "aiReplace": "Ganti teks postingan",
-    "aiHashtags": "Hashtag",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Ajakan bertindak",
-    "aiCallToActionText": "Kalimat ajakan bertindak (opsional)",
-    "aiCallToActionPlaceholder": "Contoh: Pesan meja Anda hari ini",
-    "aiVariants": "Opsi",
-    "aiPerNetwork": "Tulis per kanal",
-    "aiPerNetworkHint": "Satu versi sesuai gaya tiap jaringan.",
-    "aiOption": "Opsi {number}",
-    "aiApplyTo": "Terapkan ke {network}",
-    "aiApplyToEach": "Terapkan ke setiap kanal",
-    "aiHashtagPick": "Klik hashtag untuk menambahkannya ke postingan.",
     "aiErrors": {
-      "modelNotChosen": "Pilih integrasi AI dan model untuk menulis dengan AI.",
       "needsReconfiguration": "Integrasi AI yang dipilih hilang, dinonaktifkan, atau tidak valid.",
       "rateLimited": "Terlalu banyak permintaan AI. Coba lagi sebentar lagi.",
       "timeout": "Model AI tidak merespons tepat waktu. Coba lagi.",
       "provider": "Penyedia AI tidak dapat menulis teks. Coba lagi.",
       "inProgress": "Sebuah permintaan AI sedang berjalan.",
       "blocked": "Paket atau masa percobaan ruang kerja ini telah berakhir.",
-      "generic": "Tidak dapat menulis teks. Coba lagi."
+      "generic": "Tidak dapat menulis teks. Coba lagi.",
+      "notConnected": "Hubungkan integrasi AI di Pengaturan untuk menulis dengan AI.",
+      "dailyLimit": "Batas AI hari ini sudah habis. Coba lagi besok."
     },
     "snippets": "Cuplikan",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "Dilewati",
       "missed": "Terlewat",
       "skipped": "Tidak dibuat"
+    },
+    "videoCover": {
+      "title": "Sampul",
+      "frame": "Pratinjau sampul",
+      "position": "Pilih bingkai sampul",
+      "at": "Pada detik {seconds}",
+      "usedBy": "{used} memakai sampul ini.",
+      "usedAndIgnored": "{used} memakai sampul ini; {ignored} memilih sendiri.",
+      "modeFrame": "Pilih bingkai",
+      "modeImage": "Unggah sampul",
+      "chooseImage": "Pilih gambar",
+      "changeImage": "Ganti gambar",
+      "removeImage": "Hapus gambar",
+      "imageAlt": "Pratinjau gambar sampul",
+      "imageUsedBy": "{used} memakai gambar ini.",
+      "frameUsedBy": "{used} memakai bingkai yang dipilih.",
+      "othersPickOwn": "{ignored} memilih sampulnya sendiri.",
+      "imageHint": "Instagram memerlukan JPEG maksimal 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Mengoptimalkan video…} other {Mengoptimalkan gambar…}}",
+      "failed": "{kind, select, video {Video ini tidak dapat dibaca} other {Gambar ini tidak dapat dibaca}}",
+      "retry": "Coba lagi",
+      "uploadAnother": "{kind, select, video {Unggah video lain} other {Unggah gambar lain}}",
+      "publishWait": "{kind, select, video {Tunggu hingga video selesai dioptimalkan} other {Tunggu hingga gambar selesai dioptimalkan}}",
+      "scheduleHint": "{kind, select, video {Postingan akan terbit setelah video dioptimalkan} other {Postingan akan terbit setelah gambar dioptimalkan}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}: hanya {styles}",
       "none": "{channel} menampilkan simbol apa adanya"
+    }
+  },
+  "forbidden": {
+    "title": "Anda perlu akses admin",
+    "description": "Bagian ini hanya untuk admin ruang kerja. Minta admin memberi Anda akses atau melakukan perubahan."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Bacakan video Anda dengan suara alami dari akun ElevenLabs Anda sendiri. ElevenLabs menagih akun Anda untuk setiap karakter yang dibacakan.",
+      "label": "Pengisi suara (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Gaya suara",
+      "modelHint": "Keduanya membaca bahasa Vietnam. “Lebih alami” memakai kredit sekitar dua kali lipat per karakter.",
+      "models": {
+        "eleven_flash_v2_5": "Cepat, hemat",
+        "eleven_v3": "Lebih alami"
+      },
+      "save": "Simpan",
+      "saved": "Pengaturan disimpan"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Buat video pendek dengan AI dari akun Seedance Anda sendiri. Setiap video ditagihkan ke akun tersebut.",
+      "label": "Video AI (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Resolusi default",
+      "resolutionHint": "Dipakai untuk video AI baru, kecuali sebuah video meminta resolusi lain. Resolusi lebih tinggi lebih mahal, dan tidak semua model mendukung semua resolusi.",
+      "watermarkLabel": "Tambahkan tanda air “AI Generated” secara default",
+      "save": "Simpan",
+      "saved": "Pengaturan disimpan"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Sarankan ide",
+    "suggestingIdeas": "Menyarankan ide…",
+    "stepOf": "Langkah {step} / {total}",
+    "aiInUse": {
+      "title": "AI yang dipakai",
+      "intro": "Sistem sudah memilih dari AI yang Anda hubungkan. Bisa diganti kapan saja; pilihan ini juga dipakai saat memanggil lewat API.",
+      "change": "Ganti",
+      "connect": "Hubungkan",
+      "done": "Selesai",
+      "notConnected": "Belum terhubung",
+      "connectMore": "Hubungkan AI lain",
+      "onlyConnected": "Hanya AI yang sudah Anda hubungkan yang ditampilkan.",
+      "adminOnly": "Hanya admin workspace yang dapat mengubah AI yang digunakan.",
+      "tasks": {
+        "write": "Menulis postingan",
+        "image": "Menggambar gambar",
+        "voice": "Suara narasi di video",
+        "video": "Merekam video"
+      },
+      "needs": {
+        "write": "perlu AI yang terhubung",
+        "image": "perlu OpenAI, Gemini, atau Muse",
+        "voice": "perlu OpenAI atau ElevenLabs",
+        "video": "perlu Seedance"
+      },
+      "pick": "Pilih AI: {task}",
+      "voiceName": "suara {voice}",
+      "line": "Dipakai: {name}",
+      "changeAi": "Ganti AI",
+      "replaced": "AI yang Anda pilih sudah tidak tersedia. {name} dipakai sebagai gantinya.",
+      "saveError": "Tidak bisa mengganti AI. Silakan coba lagi."
+    },
+    "prompt": {
+      "boxLabel": "Apa yang ingin Anda posting?",
+      "placeholder": "Apa yang ingin Anda posting? Misalnya: produk baru, promosi, tips yang berguna",
+      "create": "Buat postingan",
+      "preparing": "Menyiapkan postingan Anda…",
+      "selectOne": "Pilih minimal satu halaman",
+      "noAi": "Hubungkan AI untuk membuat postingan dari satu kalimat",
+      "connectAi": "Hubungkan AI",
+      "writeMyself": "Tulis postingan sendiri",
+      "noDestination": "Anda belum menghubungkan halaman untuk memposting",
+      "connectPage": "Hubungkan halaman",
+      "needsTopic": "Info tentang halaman ini terlalu sedikit agar AI bisa memilih topik. Tulis apa yang ingin kamu posting."
+    },
+    "draft": {
+      "bannerTitle": "AI menulis ini dari kalimat Anda",
+      "bannerNoSentence": "AI memilih ide dari halaman Anda",
+      "rewrite": "Tulis ulang",
+      "rewriting": "Menulis ulang…",
+      "rewritten": "Versi baru telah ditulis",
+      "rewriteConfirmTitle": "Ganti perubahan Anda?",
+      "rewriteConfirmBody": "Anda telah mengedit teks. Menulis ulang akan menggantinya dengan versi baru. Anda bisa membatalkannya setelahnya.",
+      "mediaPreparing": "Menyiapkan gambar…",
+      "mediaDrawnByAi": "Digambar oleh AI",
+      "mediaDrawAnother": "Gambar yang lain",
+      "mediaUseMine": "Pakai foto saya",
+      "mediaChoose": "Pilih gambar",
+      "mediaFailed": "Postingan sudah ditulis. Gambar tidak dapat dibuat.",
+      "mediaRequiredFor": "Tidak bisa diposting tanpa gambar: {names}.",
+      "missingList": "Detail yang perlu diisi",
+      "missingChip": "Ketuk untuk mengisi [{name}]",
+      "missingFooter": "{count, plural, one {Masih ada # bagian yang perlu Anda isi} other {Masih ada # bagian yang perlu Anda isi}}: {names}",
+      "fill": "Isi",
+      "fillTitle": "Isi {name}",
+      "fillApply": "Terapkan",
+      "postingTime": "Waktu posting",
+      "pickOwnTime": "Pilih sendiri",
+      "scheduleAt": "Jadwalkan untuk {time}",
+      "scheduleMissingTitle": "Beberapa detail masih kurang",
+      "scheduleMissingBody": "Masih perlu diisi: {names}. Tetap jadwalkan?",
+      "scheduleAnyway": "Tetap jadwalkan"
+    },
+    "inline": {
+      "shorten": "Perpendek untuk {name}",
+      "useProductImage": "Gunakan gambar produk",
+      "shortened": "Teks dipersingkat untuk {name}",
+      "outdated": "Teks berubah saat AI bekerja, jadi tidak ada yang diganti.",
+      "productImageAdded": "Gambar produk ditambahkan",
+      "firstCommentAdded": "Komentar pertama ditambahkan",
+      "useFirstComment": "Gunakan komentar yang disarankan: {text}",
+      "suggestFirstComment": "Sarankan komentar pertama",
+      "createImage": "Buat gambar untuk postingan ini",
+      "createVideo": "Buat video dari postingan ini"
+    },
+    "review": {
+      "remaining": "{count, plural, one {# hal lagi sebelum diposting} other {# hal lagi sebelum diposting}}"
+    },
+    "errors": {
+      "cannotWrite": "Postingan tidak dapat ditulis. Coba lagi.",
+      "brokenAi": "AI menolak permintaan: kunci tidak valid, atau akun AI kehabisan kredit atau mencapai batas pengeluaran. Periksa di Integrasi.",
+      "reconnectAi": "Buka Integrasi"
+    },
+    "pageProfile": {
+      "entry": "Yang dipahami AI tentang halaman Anda",
+      "title": "Yang dipahami AI tentang halaman Anda",
+      "intro": "AI membaca halaman dan postingan lama Anda. Perbaiki yang keliru, AI akan mengingatnya.",
+      "sells": "Yang Anda jual",
+      "voice": "Cara Anda menulis",
+      "contact": "Alamat, jam buka, telepon",
+      "questions": "Yang sering ditanyakan pelanggan",
+      "edit": "Ubah",
+      "editField": "Ubah {field}",
+      "sourceLine": "AI membaca dari: {sources}",
+      "sources": {
+        "facts": "informasi halaman",
+        "posts": "postingan lama",
+        "comments": "komentar di postingan Anda",
+        "products": "produk Anda"
+      },
+      "editedByYou": "Anda menulis ini sendiri",
+      "empty": "Belum menemukan apa pun",
+      "instructionsTitle": "Yang Anda pesankan ke AI",
+      "instructionAdd": "Tambah catatan",
+      "instructionPlaceholder": "Contoh: jangan pakai emoji",
+      "instructionRemove": "Hapus: {text}",
+      "instructionRemoved": "Catatan dihapus",
+      "updated": "Diperbarui {time}",
+      "rebuild": "Baca ulang halaman",
+      "rebuilding": "Membaca halaman…",
+      "notRead": "AI belum membaca halaman ini.",
+      "readNow": "Baca halaman",
+      "thinTitle": "Halaman belum punya cukup data",
+      "sellsQuestion": "Apa yang Anda jual?",
+      "sellsPlaceholder": "Contoh: kopi asin dan kue pagi",
+      "failedTitle": "AI belum bisa membaca halaman Anda. Coba baca ulang.",
+      "pickPage": "Halaman",
+      "rebuildTooSoon": "Anda bisa membaca ulang halaman {minutes} menit setelah terakhir kali.",
+      "refreshFailed": "AI belum bisa membaca halaman Anda sekarang. Yang tampil adalah versi sebelumnya.",
+      "slow": "Ini memakan waktu lebih lama dari biasanya. Halaman ini akan diperbarui saat selesai."
+    },
+    "guided": {
+      "rail": {
+        "label": "Langkah postingan",
+        "1": "Topik",
+        "2": "Konten",
+        "3": "Gambar / video",
+        "4": "Waktu posting",
+        "5": "Tinjau"
+      },
+      "entry": "Langkah demi langkah dengan AI",
+      "skip": "Lewati",
+      "createForMe": "Buatkan postingan untuk saya",
+      "noAi": {
+        "title": "Ingin AI menulis postingan untuk Anda?",
+        "body": "Hubungkan AI sekali dengan kunci API Anda. Anda tetap bisa menulis sendiri di bawah."
+      },
+      "source": {
+        "product": "Dari produk",
+        "comment": "Pelanggan sering bertanya",
+        "occasion": "Segera",
+        "pastPost": "Dari postingan sebelumnya",
+        "pageFit": "Cocok untuk halaman Anda"
+      },
+      "step1": {
+        "title": "Ingin memposting tentang apa?",
+        "description": "Pilih satu ide. AI menyarankan dari halaman, postingan lama, produk, dan pertanyaan pelanggan.",
+        "more": "Lihat ide lain",
+        "haveOwn": "Sudah punya sesuatu?",
+        "ownIdea": "Ide saya",
+        "myImage": "Gambar saya",
+        "oneProduct": "Satu produk",
+        "askNote": "Anda memberi detail, AI menulis",
+        "createForMeHint": "Tidak mau memilih? AI memilih ide, menulis postingan, memilih gambar dan jam.",
+        "sellsContinue": "Tampilkan ide"
+      },
+      "question": {
+        "title": "AI butuh sesuatu dari Anda",
+        "description": "AI tidak menebak harga atau promo. Anda isi, AI menulis postingan.",
+        "extra": "Hal lain (opsional)",
+        "write": "Tulis postingan",
+        "ownTitle": "Postingan ini tentang apa?",
+        "ownLabel": "Ide Anda"
+      },
+      "step2": {
+        "title": "Pilih kalimat pembuka",
+        "start": "Tulis dengan AI",
+        "perPage": "Postingan untuk tiap halaman",
+        "next": "Berikutnya: pilih gambar",
+        "rewrite": "Tulis ulang",
+        "shorter": "Lebih singkat",
+        "funnier": "Lebih lucu",
+        "edit": "Edit teks",
+        "doneEditing": "Selesai"
+      },
+      "step3": {
+        "title": "Pilih gambar",
+        "yours": "Gambar Anda",
+        "upload": "Unggah gambar",
+        "noImage": "Tidak perlu gambar",
+        "next": "Berikutnya: pilih jam",
+        "tab": {
+          "image": "Satu gambar",
+          "video": "Video",
+          "carousel": "Beberapa gambar"
+        },
+        "makeVideo": "Buat video",
+        "videoOnly": "{names} hanya menerima video.",
+        "uploadVideo": "Unggah video Anda"
+      },
+      "step4": {
+        "title": "Kapan diposting?",
+        "next": "Tinjau postingan",
+        "now": "Posting sekarang",
+        "pick": "Pilih jam",
+        "later": "Nanti",
+        "reasonGeneral": "Halaman Anda belum punya cukup postingan untuk mengetahui jam terbaik. Pada jam ini banyak orang online.",
+        "reason": {
+          "bestTime": "Postingan Anda pada jam ini biasanya lebih banyak dilihat.",
+          "nextFreeSlot": "Jam berikutnya saat halaman Anda biasa memposting.",
+          "emptyDay": "Anda belum punya postingan pada hari ini."
+        },
+        "error": "Jam posting tidak dapat dimuat. Coba lagi."
+      },
+      "step5": {
+        "title": "Tinjau sebelum memposting",
+        "todo": "{count, plural, one {Masih # hal sebelum memposting} other {Masih # hal sebelum memposting}}",
+        "issue": {
+          "missingFact": "Postingan kekurangan: {name}.",
+          "tooLong": "Postingan terlalu panjang untuk {name}.",
+          "mediaRequired": "{name} memerlukan gambar atau video.",
+          "channelUnsupported": "{name} belum bisa menerbitkan postingan ini.",
+          "videoRequired": "{name} memerlukan video."
+        },
+        "fixText": "Edit",
+        "postTo": "Posting ke",
+        "when": "Kapan",
+        "change": "Ubah",
+        "saveDraft": "Simpan draf",
+        "postNow": "Posting sekarang",
+        "footerNote": "Postingan baru terbit saat Anda menekan tombol ini. Postingan yang sedang dibuat disimpan otomatis.",
+        "editMore": "Edit lebih detail",
+        "done": "Selesai",
+        "makeVideo": "Buat video",
+        "renderVideo": "Susun video",
+        "waitsForMedia": "Gambar atau video Anda masih dibuat. Anda bisa menjadwalkan atau memostingnya setelah siap."
+      },
+      "working": {
+        "title": "AI sedang menyiapkan postingan Anda",
+        "stop": "Berhenti",
+        "idea": "Memilih ide",
+        "write": "Menulis postingan",
+        "image": "Memilih gambar",
+        "time": "Memilih jam",
+        "hint": "Teks muncul lebih dulu. Biasanya kurang dari satu menit."
+      },
+      "inProgress": {
+        "title": "Sedang dikerjakan",
+        "continue": "Lanjutkan",
+        "noText": "Postingan tanpa teks",
+        "missing": "{count, plural, one {Masih perlu # hal} other {Masih perlu # hal}}",
+        "delete": "Hapus"
+      },
+      "changedElsewhere": "Postingan ini diubah di tempat lain, jadi kami membukanya di editor."
+    },
+    "composerIdeas": {
+      "title": "Bingung mau menulis apa?"
+    },
+    "chips": {
+      "better": "Tulis lebih baik",
+      "opening": "Ganti kalimat pembuka",
+      "perChannel": "Sesuaikan per kanal"
+    },
+    "sheet": {
+      "titleBetter": "Tulis lebih baik",
+      "titleOpening": "Ganti kalimat pembuka",
+      "titlePerChannel": "Sesuaikan per kanal",
+      "description": "Pilih satu versi untuk postinganmu.",
+      "youWrote": "Tulisanmu",
+      "again": "Coba lagi",
+      "shorter": "Lebih singkat",
+      "playful": "Lebih ceria",
+      "hashtags": "Tambah hashtag",
+      "options": "Opsi",
+      "toneAuto": "Pertahankan nada saya",
+      "keep": "Pertahankan versi saya",
+      "use": "Pakai versi ini",
+      "applied": "Teks postingan diganti",
+      "stale": "Teksmu berubah saat ini terbuka. Tutup dan coba lagi.",
+      "close": "Tutup",
+      "replacesOwn": "Teks yang kamu tulis khusus untuk halaman tertentu juga akan diganti."
+    },
+    "media": {
+      "attachError": "File sudah siap tetapi tidak dapat ditambahkan. Pilih dari pustaka Anda.",
+      "keptInRow": "Gambar AI sudah siap. Gambar ada di deretan gambar; pilihan Anda tidak berubah.",
+      "videoKept": "Video sudah siap dan disimpan di pustaka Anda. Media Anda sendiri tidak diganti.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Video dibuat tanpa suara: tidak ada AI suara yang terhubung. Hubungkan OpenAI atau ElevenLabs.",
+        "voiceTextTooLong": "Video dibuat tanpa suara: ada kalimat yang terlalu panjang untuk dibacakan. Persingkat kalimatnya.",
+        "voiceKeyInvalid": "Video dibuat tanpa suara: ElevenLabs menolak kunci Anda. Hubungkan ulang ElevenLabs.",
+        "voiceQuotaExceeded": "Video dibuat tanpa suara: kredit ElevenLabs atau batas harian Anda habis.",
+        "voiceNotFound": "Video dibuat tanpa suara: suara yang dipilih sudah tidak ada di akun ElevenLabs Anda. Pilih suara lain.",
+        "voiceRateLimited": "Video dibuat tanpa suara: ElevenLabs sedang sibuk. Coba lagi sebentar lagi.",
+        "voiceFailed": "Video dibuat tanpa suara: suara tidak dapat dibacakan. Coba lagi."
+      },
+      "aiRowTitle": "AI menggambar untuk postingan ini",
+      "drawForPost": "Buat gambar untuk postingan ini",
+      "noImageAi": "Hubungkan AI yang dapat menggambar untuk membuat gambar di sini.",
+      "imageWorking": "Sedang menggambar…",
+      "videoWorking": "Sedang menyusun video…",
+      "imageHint": "Anda boleh terus bekerja. Gambar ditambahkan saat sudah siap.",
+      "videoHint": "Video vertikal. Ditambahkan saat sudah siap.",
+      "scene": "adegan {done} / {total}",
+      "stop": "Berhenti",
+      "errors": {
+        "generic": "Tidak berhasil dibuat. Tidak ada yang ditambahkan ke postingan Anda. Coba lagi.",
+        "imageModelUnavailable": "Belum ada AI penggambar yang terhubung. Hubungkan satu atau pilih gambar Anda sendiri.",
+        "integrationUnavailable": "AI yang terhubung tidak tersedia. Periksa di Integrasi lalu coba lagi.",
+        "mediaJobInProgress": "Sedang ada yang dibuat. Tunggu sampai selesai.",
+        "mediaKindUnavailable": "Server ini belum bisa melakukannya. Pilih file Anda sendiri.",
+        "providerError": "Kali ini AI tidak berhasil membuatnya. Coba lagi.",
+        "rateLimited": "Terlalu banyak permintaan ke AI. Coba lagi sebentar lagi.",
+        "resultUnknown": "Kami tidak tahu apakah sudah dibuat. Periksa pustaka Anda sebelum mencoba lagi.",
+        "sceneImageInvalid": "Salah satu gambar tidak dapat dipakai. Ganti gambar adegan itu lalu coba lagi.",
+        "sceneImageMissing": "Salah satu gambar sudah dihapus dari pustaka. Ganti gambar adegan itu.",
+        "timeout": "Terlalu lama. Coba lagi.",
+        "videoRenderFailed": "Video tidak dapat disusun. Coba lagi.",
+        "videoTooLong": "Video akan lebih dari 60 detik. Persingkat kalimat atau hapus satu adegan.",
+        "videoUnsupportedOnServer": "Server ini belum bisa membuat video. Unggah video Anda sendiri.",
+        "workerUnavailable": "Layanan pembuat media tidak berjalan. Coba lagi dalam beberapa menit.",
+        "readFailed": "Kami tidak dapat membaca kemajuannya. Coba lagi.",
+        "contentRejected": "AI menolak permintaan ini karena alasan keamanan. Ubah deskripsi atau gambarnya, lalu coba lagi."
+      },
+      "cancelError": "Tidak berhasil dihentikan. Coba lagi.",
+      "notVideo": "Pilih file video.",
+      "aiBadge": "AI",
+      "waitsForOther": "Gambar atau video lain sedang dibuat. Tunggu sampai selesai.",
+      "carouselWorking": "Menggambar slide…",
+      "slide": "slide {done} / {total}",
+      "carouselHint": "Beberapa gambar. Ditambahkan saat sudah siap.",
+      "carouselKept": "Slide sudah siap dan disimpan di pustaka Anda. Media Anda sendiri tidak diganti.",
+      "styleLabel": "Gaya",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Gaya hidup",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalis",
+        "seasonal": "Musiman"
+      },
+      "promptLabel": "Tulis sendiri seluruh deskripsi",
+      "directionLabel": "Petunjuk tambahan (opsional)",
+      "advancedToggle": "Lanjutan",
+      "directionExample": "Contoh: latar kayu, cahaya terang",
+      "promptNote": "AI akan menggambar persis seperti ini dan mengabaikan petunjuk di atas."
+    },
+    "video": {
+      "scenesTitle": "Adegan: masing-masing satu gambar dan satu kalimat",
+      "sceneText": "Teks adegan {number}",
+      "imageOwn": "Gambar Anda",
+      "imageAi": "Digambar AI",
+      "editText": "Ubah teks",
+      "changeImage": "Ganti gambar",
+      "removeScene": "Hapus adegan {number}",
+      "addScene": "Tambah adegan",
+      "needsImageAi": "Adegan tanpa gambar memerlukan AI penggambar. Hubungkan satu atau pilih gambar.",
+      "voice": "Pengisi suara",
+      "voiceHint": "Membacakan setiap kalimat",
+      "noVoiceAi": "Tidak ada AI suara yang terhubung, jadi video tidak bersuara. Hubungkan OpenAI atau ElevenLabs untuk menambahkan suara.",
+      "unavailable": "Server ini belum bisa membuat video. Unggah video Anda sendiri.",
+      "render": "Susun video",
+      "drawsMissing": "AI menggambar satu gambar untuk setiap adegan yang belum punya.",
+      "dialogTitle": "Buat video dari postingan ini",
+      "dialogDescription": "Pilih adegan, lalu susun videonya.",
+      "voiceName": "Suara",
+      "voiceNamed": "Suara: {voice}",
+      "voicePreview": "Dengarkan suara {voice}",
+      "voiceSaveError": "Suara tidak dapat disimpan. Video tetap memakai suara yang Anda pilih.",
+      "formatLabel": "Format video",
+      "formatVertical": "Vertikal 9:16",
+      "formatSquare": "Persegi 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Vertikal cocok untuk Reels, TikTok, dan Stories. Persegi dan 4:5 tampil terbaik di feed.",
+      "customize": "Sesuaikan",
+      "transitions": "Transisi halus antar adegan",
+      "transitionsHint": "Tiap adegan menyatu halus ke adegan berikutnya.",
+      "captions": "Teks di video",
+      "captionsHint": "Menampilkan tiap kalimat di video. Dengan narasi, kalimat muncul saat dibacakan.",
+      "voiceProvider": "Siapa yang membacakan video",
+      "elevenlabsKeyRejected": "ElevenLabs menolak kunci API Anda.",
+      "elevenlabsLoadError": "Suara ElevenLabs Anda tidak dapat dimuat.",
+      "elevenlabsReconnect": "Hubungkan ulang",
+      "elevenlabsRetry": "Coba lagi",
+      "elevenlabsLanguageOnly": "Suara {language}",
+      "elevenlabsCost": "ElevenLabs menagih per karakter yang dibacakan, dipotong dari paket ElevenLabs Anda. Video ini: sekitar {count} karakter."
+    },
+    "carousel": {
+      "intro": "Postingan yang digeser, satu ide per gambar.",
+      "chose": "AI memilih <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Hubungkan AI yang bisa menulis untuk mendapat saran slide.",
+      "kindsLabel": "Gaya carousel",
+      "writing": "Menulis slide…",
+      "slidesTitle": "{count, plural, one {# gambar} other {# gambar}} · geser untuk melihat",
+      "headline": "Judul slide {number}",
+      "body": "Baris di bawah judul slide {number}",
+      "imageOwn": "Gambar Anda",
+      "imageAi": "Gambar ini digambar AI",
+      "editText": "Ubah teks",
+      "changeImage": "Ganti gambar",
+      "removeSlide": "Hapus slide {number}",
+      "addSlide": "Tambah slide",
+      "gap": "Slide {number} masih butuh {name}.",
+      "fillGap": "Isi",
+      "skipped": "Tidak dikirim ke {names}: tidak menerima beberapa gambar.",
+      "range": "Halaman Anda menerima {min} sampai {max} slide.",
+      "create": "Buat gambar",
+      "needsImageAi": "Slide tanpa gambar butuh AI yang bisa menggambar. Hubungkan satu atau pilih gambar Anda sendiri.",
+      "drawsMissing": "{count, plural, one {# slide tanpa gambar. AI akan menggambarnya, dan itu berbayar.} other {# slide tanpa gambar. AI akan menggambarnya, dan itu berbayar.}}",
+      "rewriteTitle": "Tulis ulang slide?",
+      "rewriteBody": "Anda mengubah beberapa slide sendiri. Gaya lain akan menulis ulang dan mengganti teks Anda.",
+      "rewriteKeep": "Pertahankan slide saya",
+      "rewriteConfirm": "Tulis ulang",
+      "writeSlides": "Tulis slide",
+      "kinds": {
+        "sales": "Berjualan",
+        "salesHint": "Masalah, solusi, ajakan membeli",
+        "educational": "Berbagi tips",
+        "educationalHint": "Satu tips per gambar",
+        "story": "Bercerita",
+        "storyHint": "Pembuka, puncak, penutup",
+        "fromPhotos": "Dari foto Anda",
+        "fromPhotosHint": "Foto asli dengan teks"
+      },
+      "drawByAi": "Biarkan AI menggambar slide ini",
+      "videoOnly": "{names} hanya menerima video.",
+      "textChanged": "Postingan berubah. Tulis ulang slide?"
+    },
+    "plan": {
+      "entry": "Rencana konten",
+      "title": "Rencana posting",
+      "intro": "AI menata posting berikutnya hari demi hari, memvariasikan jenis posting, dan menghitung hari promo.",
+      "range": {
+        "week": "1 minggu",
+        "month": "1 bulan"
+      },
+      "perWeek": "{count, plural, one {# posting per minggu} other {# posting per minggu}}",
+      "perWeekLabel": "Posting per minggu",
+      "daysLabel": "Lama rencana",
+      "create": "Buat rencana",
+      "creating": "AI sedang merencanakan posting Anda. Ini bisa memakan waktu satu atau dua menit.",
+      "summary": "{count, plural, one {# posting} other {# posting}} dari {from} sampai {to}.",
+      "week": {
+        "this": "Minggu ini",
+        "next": "Minggu depan",
+        "of": "Minggu {date}"
+      },
+      "format": {
+        "image": "Satu gambar",
+        "carousel": "Beberapa gambar",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Ubah",
+      "changeTitle": "Ubah posting ini",
+      "anotherIdea": "Ide lain",
+      "anotherIdeaHint": "AI menyarankan ide lain untuk hari yang sama.",
+      "skip": "Lewati posting ini",
+      "skipHint": "Keluarkan dari rencana. Anda bisa mengembalikannya.",
+      "restore": "Kembalikan",
+      "writing": "Sedang ditulis",
+      "failed": "Tidak bisa ditulis. Ubah untuk mencoba lagi.",
+      "openDraft": "Buka draf",
+      "needsInputStrip": "{count, plural, one {# posting butuh informasi dari Anda.} other {# posting butuh informasi dari Anda.}} AI meninggalkan [...] di bagian yang kurang.",
+      "more": "{count, plural, one {# posting lagi} other {# posting lagi}}",
+      "seeAll": "Lihat semua",
+      "showLess": "Tampilkan lebih sedikit",
+      "writeDrafts": "{count, plural, one {Buat # draf} other {Buat # draf}}",
+      "writeNote": "AI menulis teksnya dan menaruh posting di kalender sebagai draf. Gambar, video, dan tombol terbit tiap posting tetap Anda pilih.",
+      "progress": "Tertulis {done} / {total}",
+      "stalledTitle": "Penulisan berhenti.",
+      "stalledBody": "Saat ini tidak ada yang ditulis. Mulai lagi untuk melanjutkan dari tempat berhenti.",
+      "startAgain": "Mulai lagi",
+      "done": "{count, plural, one {# draf selesai ditulis.} other {# draf selesai ditulis.}}",
+      "seeCalendar": "Lihat di kalender",
+      "newPlan": "Rencanakan lagi",
+      "thinTitle": "AI perlu tahu dulu apa yang Anda jual.",
+      "thinAction": "Ceritakan halaman Anda ke AI",
+      "emptyHint": "Pilih durasi dan frekuensi, lalu AI menata posting Anda.",
+      "errors": {
+        "planDraftsInProgress": "Rencana lain di ruang kerja ini sedang ditulis. Tunggu sampai selesai.",
+        "planItemNotEditable": "Posting ini sedang ditulis atau sudah ditulis.",
+        "planNothingToDraft": "Tidak ada posting rencana ini yang menunggu draf.",
+        "planNoFreeSlot": "Tidak ada jam terbit yang kosong pada periode ini. Atur jam terbit Anda dulu.",
+        "planStartInPast": "Hari mulai itu sudah lewat. Pilih hari ini atau hari berikutnya.",
+        "planStartInvalid": "Hari mulai itu tidak ada atau lebih dari setahun lagi. Pilih hari lain."
+      },
+      "reason": {
+        "stopped": "Penulisan berhenti sebelum posting ini selesai. Buat draf lagi.",
+        "connection": "Koneksi AI Anda ditolak. Periksa di Integrasi, lalu buat draf lagi.",
+        "notConnected": "Belum ada AI yang terhubung. Hubungkan satu, lalu buat draf lagi.",
+        "busy": "AI terlalu sibuk. Buat draf lagi sebentar lagi.",
+        "dailyLimit": "Batas AI hari ini sudah habis. Buat draf lagi besok.",
+        "retry": "Kali ini tidak bisa ditulis. Buat draf lagi.",
+        "slow": "AI terlalu lama menjawab. Buat draf lagi."
+      },
+      "dailyLimitNote": "Batas AI hari ini sudah habis. Posting yang belum ditulis tetap ada di rencana: buat draf lagi besok.",
+      "destinationsLabel": "Posting dikirim ke",
+      "startDate": "Mulai",
+      "shortfall": "{planned, plural, one {Hanya # postingan yang muat} other {Hanya # postingan yang muat}} dari {requested} yang diminta. Jam posting dan postingan dalam antrean menyisakan terlalu sedikit hari kosong.",
+      "shortfallAction": "Atur jam posting"
+    },
+    "occasions": {
+      "title": "Tanggal khusus toko",
+      "intro": "AI mengingatkan dan menyarankan postingan sebelum hari-hari ini, selain hari libur dan hari diskon bawaan.",
+      "yearly": "setiap tahun",
+      "onceIn": "hanya pada {year}",
+      "deleted": "Dihapus",
+      "deleteTitle": "Hapus tanggal ini?",
+      "deleteDescription": "AI tidak akan lagi mengingatkan Anda atau menyarankan postingan untuk {name}.",
+      "nameLabel": "Nama tanggal",
+      "dayLabel": "Hari",
+      "monthLabel": "Bulan",
+      "yearLabel": "Tahun",
+      "repeats": "Berulang setiap tahun",
+      "saveError": "Tanggal tidak dapat disimpan. Periksa harinya lalu coba lagi.",
+      "addDate": "Tambah tanggal",
+      "changeDate": "Ubah tanggal ini",
+      "limit": "Anda dapat menyimpan hingga {max} tanggal khusus. Hapus satu untuk menambah yang baru.",
+      "dayError": "Hari itu tidak ada di bulan tersebut. Periksa hari dan bulannya."
+    },
+    "aiVideo": {
+      "modeLabel": "Cara membuat video",
+      "assembleTitle": "Susun dari gambar",
+      "assembleHint": "Cepat, memakai foto asli Anda",
+      "aiTitle": "AI merekam video",
+      "aiHint": "Adegan bergerak, berbayar",
+      "using": "Memakai:",
+      "changeAi": "Ganti AI",
+      "promptLabel": "AI berencana merekam adegan ini · bisa Anda ubah",
+      "promptAria": "Deskripsi adegan",
+      "promptWriting": "Menulis deskripsi adegan…",
+      "writePrompt": "Tulis deskripsi adegan",
+      "startTitle": "Mulai dari foto ini",
+      "startHint": "Agar video terlihat seperti barang aslinya",
+      "startNone": "Mulai dari foto (opsional)",
+      "startNoneHint": "Tanpa foto, AI merekam hanya dari deskripsi",
+      "startChange": "Ganti",
+      "startChoose": "Pilih foto",
+      "startRemove": "Tanpa gambar awal",
+      "durationLabel": "Berapa lama",
+      "seconds": "{count, plural, one {# detik} other {# detik}}",
+      "frameFollows": "Bingkai mengikuti gambar Anda.",
+      "costNoteSound": "Dengan suara. Setiap rekaman ditagih ke akun Seedance Anda; video yang lebih panjang lebih mahal, dan merekam ulang ditagih lagi.",
+      "costNote": "Setiap rekaman ditagih ke akun Seedance Anda; video yang lebih panjang lebih mahal, dan merekam ulang ditagih lagi.",
+      "create": "Rekam video · {duration}",
+      "confirmTitle": "Rekam video ini?",
+      "confirmBody": "Ditagih ke akun Seedance Anda sendiri. Video yang lebih panjang lebih mahal, dan merekam ulang ditagih lagi.",
+      "confirmKeep": "Belum",
+      "confirmGo": "Ya, rekam",
+      "connect": "Hubungkan Seedance di Integrasi untuk merekam video dengan AI. Video ditagih ke akun Seedance Anda sendiri. “Susun dari gambar” tetap bisa dipakai tanpa itu.",
+      "connectLink": "Hubungkan Seedance",
+      "unavailable": "Video AI sedang tidak tersedia. “Susun dari gambar” tetap bisa dipakai.",
+      "working": "AI sedang merekam…",
+      "workingHint": "Biasanya butuh beberapa menit. Anda boleh meninggalkan layar ini; video ditambahkan ke postingan saat selesai.",
+      "cancel": "Batalkan video",
+      "errors": {
+        "aiVideoDailyLimit": "Anda mencapai batas video AI hari ini. Coba lagi besok, atau susun video dari gambar. Tidak ada biaya yang ditagih.",
+        "aiVideoDisabled": "Video AI dimatikan di server ini. Tidak ada biaya yang ditagih.",
+        "aiVideoNotConnected": "Seedance belum terhubung. Hubungkan di Integrasi. Tidak ada biaya yang ditagih.",
+        "integrationUnavailable": "Seedance tidak menerima kunci Anda. Hubungkan ulang di Integrasi. Jika video sudah mulai dibuat, periksa akun Seedance Anda untuk melihat apakah ada tagihan.",
+        "rateLimited": "Seedance sedang sibuk. Coba lagi sebentar lagi. Tidak ada biaya yang ditagih.",
+        "resultUnknown": "Kami tidak tahu apakah Seedance menerima permintaan. Mungkin sudah ditagih: periksa akun Seedance Anda sebelum mencoba lagi.",
+        "videoDownloadFailed": "Video sudah dibuat dan ditagih, tetapi tidak dapat disimpan. Periksa akun Seedance Anda untuk mengambil filenya.",
+        "videoFailed": "Seedance tidak dapat membuat video ini. Mungkin sudah ditagih: periksa akun Seedance Anda sebelum mencoba lagi.",
+        "videoModelNotOpen": "Model Seedance ini belum diaktifkan di akun BytePlus Anda. Aktifkan di sana, lalu coba lagi. Tidak ada biaya yang ditagih.",
+        "videoAccountOverdue": "Akun BytePlus Anda memiliki saldo tertunggak. Isi saldo di pusat penagihan BytePlus, lalu coba lagi. Tidak ada biaya yang dikenakan.",
+        "videoQuotaExceeded": "Akun BytePlus Anda mencapai kuota penggunaan atau uji coba untuk model ini, atau terlalu banyak video yang menunggu. Periksa kuota Anda di konsol BytePlus, lalu coba lagi. Tidak ada biaya yang dikenakan.",
+        "videoRealFaceRejected": "Seedance tidak menerima foto orang sungguhan. Pilih foto awal lain atau hapus foto tersebut, lalu coba lagi.",
+        "videoContentRejected": "Seedance menolak permintaan ini karena deskripsi, foto, atau hasilnya mungkin mengandung konten sensitif atau berhak cipta. Ubah lalu coba lagi.",
+        "videoOptionUnsupported": "Model yang terhubung tidak mendukung durasi atau bingkai ini. Pilih yang lain. Tidak ada biaya yang ditagih.",
+        "videoRejected": "Seedance menolak permintaan ini, misalnya karena foto awal menampilkan wajah orang asli. Ganti foto atau deskripsi lalu coba lagi. Tidak ada biaya yang ditagih.",
+        "videoStartImageMissing": "Gambar awal telah dihapus dari pustaka Anda. Pilih yang lain. Tidak ada biaya yang ditagih.",
+        "videoStartImageInvalid": "Foto awal tidak sesuai dengan yang diterima Seedance: 300 hingga 6000 piksel di setiap sisi, rasio lebar terhadap tinggi 0,4 hingga 2,5, di bawah 30 MB, dan berupa file JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, atau HEIF. Pilih foto lain. Tidak ada biaya yang dikenakan.",
+        "videoReferenceImageInvalid": "Satu gambar referensi tidak sesuai dengan yang diterima Seedance: 300 hingga 6000 piksel di setiap sisi, rasio lebar terhadap tinggi 0,4 hingga 2,5, di bawah 30 MB, dan berupa file JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, atau HEIF. Ganti lalu coba lagi. Tidak ada biaya yang dikenakan.",
+        "videoReferenceImageMissing": "Satu gambar referensi telah dihapus dari pustaka Anda. Pilih yang lain. Tidak ada biaya yang dikenakan.",
+        "videoTimeout": "Seedance terlalu lama dan permintaan dihentikan. Mungkin sudah ditagih: periksa akun Seedance Anda sebelum mencoba lagi.",
+        "workerUnavailable": "Layanan pembuat video berhenti sebelum selesai. Jika video sudah terkirim ke Seedance, mungkin sudah ditagih: periksa akun Seedance Anda sebelum mencoba lagi.",
+        "unknown": "Terjadi kesalahan. Jika video sudah terkirim ke Seedance, mungkin sudah ditagih: periksa akun Seedance Anda sebelum mencoba lagi."
+      },
+      "cancelTitle": "Hentikan pembuatan video?",
+      "cancelBody": "Penyedia video Anda mungkin tetap menagih untuk video ini.",
+      "cancelKeep": "Lanjutkan",
+      "cancelGo": "Hentikan",
+      "unavailableModel": "Model Seedance yang terhubung tidak didukung. Periksa di Integrasi.",
+      "ratioLabel": "Bentuk video",
+      "resolutionLabel": "Kualitas",
+      "watermarkLabel": "Tambahkan tanda air “AI Generated”",
+      "frameModeLabel": "Buat video dari",
+      "modeStart": "Satu foto awal",
+      "modeReference": "Gambar referensi",
+      "referenceHint": "Video mengikuti gambar-gambar ini. Jangan gunakan foto yang menampilkan wajah orang sungguhan: Seedance menolaknya.",
+      "referenceAdd": "Tambah gambar",
+      "referenceRemove": "Hapus gambar ini",
+      "referenceCount": "{count} dari {max} gambar",
+      "errorDetailLabel": "Penyedia menyatakan:",
+      "off": "Video AI dimatikan di server ini. “Susun dari gambar” tetap bisa dipakai.",
+      "resolutionHint": "Kualitas lebih tinggi lebih mahal di Seedance."
+    },
+    "series": {
+      "entry": "Postingan AI berulang",
+      "title": "Postingan AI berulang",
+      "intro": "Pada waktunya, AI menulis postingan baru beserta gambar. Anda menyetujuinya, lalu postingan diterbitkan.",
+      "publishTo": "Terbitkan ke",
+      "topicLabel": "Menulis tentang apa",
+      "topicPlaceholder": "Contoh: tips menyeduh kopi di rumah",
+      "topicIdeas": {
+        "product": "Perkenalkan satu produk",
+        "questions": "Jawab pertanyaan yang sering diajukan pelanggan",
+        "behindScenes": "Di balik layar"
+      },
+      "whenLabel": "Kapan",
+      "kind": {
+        "daily": "Setiap hari",
+        "weekdays": "Hari dalam seminggu",
+        "dates": "Tanggal tertentu"
+      },
+      "weekdaysLabel": "Hari dalam seminggu",
+      "timeLabel": "Pukul",
+      "timeNote": "Dalam zona waktu {timezone}.",
+      "datesPick": "Pilih tanggal",
+      "datesCount": "{count} dari {max} tanggal dipilih",
+      "datesRemove": "Hapus {date}",
+      "imageTitle": "Gambar untuk setiap postingan",
+      "imageNote": "Foto produk jika ada, jika tidak AI menggambarnya.",
+      "leadNote": "AI selesai menulis 1 hari sebelum waktu terbit dan memberi tahu Anda. Jika belum Anda setujui saat itu, postingan tidak diterbitkan.",
+      "cost": "Sekitar {count} panggilan penulisan AI dan hingga {count} gambar buatan AI per bulan, ditagihkan ke akun AI Anda.",
+      "costTotal": "Sekitar {count} panggilan penulisan AI dan hingga {count} gambar buatan AI secara total, ditagihkan ke akun AI Anda.",
+      "noAi": "Hubungkan AI yang menulis teks untuk mengaktifkan jadwal.",
+      "turnOn": "Aktifkan jadwal ini",
+      "reason": {
+        "destination": "Pilih setidaknya satu halaman untuk diterbitkan.",
+        "topic": "Tulis topik postingannya.",
+        "weekdays": "Pilih setidaknya satu hari.",
+        "dates": "Pilih setidaknya satu tanggal.",
+        "time": "Pilih waktu."
+      },
+      "created": "Jadwal aktif. Postingan pertama untuk {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Anda sudah memiliki jumlah jadwal maksimum. Akhiri satu jadwal terlebih dahulu.",
+        "aiSeriesEnded": "Jadwal ini telah berakhir."
+      },
+      "list": {
+        "title": "Jadwal Anda",
+        "state": {
+          "active": "Berjalan",
+          "paused": "Dijeda",
+          "ended": "Berakhir"
+        },
+        "next": "Postingan berikutnya: {date}",
+        "daily": "Setiap hari pukul {time}",
+        "weekdays": "{days} pukul {time}",
+        "dates": "{count, plural, one {# tanggal} other {# tanggal}} pukul {time}",
+        "pause": "Jeda",
+        "resume": "Lanjutkan",
+        "edit": "Edit",
+        "end": "Akhiri",
+        "endTitle": "Akhiri jadwal ini?",
+        "endDescription": "Jadwal berhenti selamanya dan tidak dapat dibuka kembali. Postingan yang sudah menunggu persetujuan Anda tetap disimpan.",
+        "endConfirm": "Akhiri jadwal"
+      },
+      "editTitle": "Edit jadwal: {topic}",
+      "saveChanges": "Simpan perubahan",
+      "cancelEdit": "Batal",
+      "saved": "Jadwal disimpan. Perubahan berlaku mulai posting berikutnya."
+    },
+    "approval": {
+      "title": "Menunggu persetujuan Anda",
+      "intro": "AI telah menulis {count}{more, select, yes {+} other {}} {count, plural, one {postingan} other {postingan}} lebih awal. Postingan baru diterbitkan setelah Anda menyetujuinya.",
+      "banner": "{count}{more, select, yes {+} other {}} {count, plural, one {postingan} other {postingan}} tulisan AI menunggu persetujuan Anda",
+      "bannerAction": "Lihat",
+      "publishAt": "Terbit {date} · {time}",
+      "hoursLeft": "Sisa {count, plural, one {# jam} other {# jam}}",
+      "pastTime": "Waktu terlewat · {date} {time}",
+      "notApproved": "Postingan ini tidak diterbitkan karena tidak disetujui.",
+      "aiPicture": "Gambar buatan AI",
+      "needsMedia": "Perlu gambar",
+      "viewEdit": "Lihat dan edit",
+      "discard": "Buang postingan ini",
+      "discardShort": "Buang",
+      "discardTitle": "Buang postingan ini?",
+      "discardDescription": "Postingan ini tidak akan diterbitkan pukul {time}. Isinya tetap ada di Draf.",
+      "approve": "Setujui",
+      "approveAnyway": "Tetap setujui",
+      "pickTime": "Pilih waktu lain",
+      "pickTimeTitle": "Pilih waktu lain",
+      "pickTimeConfirm": "Setujui pada waktu ini",
+      "facts": {
+        "price": "{name} berubah sejak postingan ini ditulis ({oldPrice} → {newPrice}). Periksa teksnya, lalu setujui lagi.",
+        "name": "Nama produk berubah sejak postingan ini ditulis ({oldName} → {newName}). Periksa teksnya, lalu setujui lagi.",
+        "gone": "{name} sudah tidak ada di toko. Periksa postingannya, lalu setujui lagi."
+      },
+      "approveAll": "Setujui {count} {count, plural, one {postingan} other {postingan}} yang masih sempat",
+      "approveAllNote": "Anda akan melihat daftar dan waktunya sebelum mengonfirmasi.",
+      "allTitle": "Setujui {count, plural, one {# postingan} other {# postingan}}?",
+      "allDescription": "Setiap postingan diterbitkan pada waktu yang ditampilkan.",
+      "allConfirm": "Setujui",
+      "allResultTitle": "{ok} dari {total} disetujui",
+      "allDone": "Selesai",
+      "result": {
+        "approved": "Disetujui",
+        "approvalSlotPassed": "Waktunya sudah lewat",
+        "factsChanged": "Produk berubah: buka untuk memeriksa",
+        "socialPostChangedMeanwhile": "Diedit sementara itu: buka untuk memeriksa",
+        "alreadyDecided": "Sudah diputuskan",
+        "other": "Tidak dapat disetujui",
+        "notSent": "Tidak terkirim: coba lagi"
+      },
+      "errors": {
+        "slotPassed": "Waktu yang direncanakan sudah lewat. Pilih waktu lain.",
+        "changed": "Postingan ini berubah saat Anda membacanya. Baca lagi, lalu setujui.",
+        "alreadyDecided": "Seseorang sudah memutuskan postingan ini."
+      },
+      "loadMore": "Tampilkan lebih banyak",
+      "composerNote": {
+        "pending": "AI menulis postingan ini. Postingan diterbitkan pukul {time} setelah Anda menyetujuinya.",
+        "expired": "Waktu yang direncanakan sudah lewat. Pilih waktu baru, lalu setujui.",
+        "rejected": "Anda membuang postingan ini. Pilih waktu dan setujui untuk menerbitkannya."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} tidak disetujui tepat waktu",
+      "approveAllShown": "Setujui {count} {count, plural, one {postingan} other {postingan}} yang ditampilkan dan masih sempat",
+      "leftOutNoPicture": "{count, plural, one {# postingan tidak punya gambar dan tidak disertakan.} other {# postingan tidak punya gambar dan tidak disertakan.}}",
+      "leftOutNotLoaded": "Hanya postingan yang ditampilkan yang disertakan. Tampilkan lebih banyak untuk menyertakan sisanya.",
+      "emptyHint": "Belum ada postingan yang menunggu persetujuan. Postingan akan muncul di sini saat postingan AI berulang Anda menyiapkan satu."
+    },
+    "language": {
+      "label": "Bahasa postingan",
+      "byPage": "Bahasa halaman",
+      "byPageNamed": "Bahasa halaman ({name})",
+      "other": "Lainnya…",
+      "search": "Cari bahasa",
+      "noMatch": "Bahasa tidak ditemukan",
+      "hint": "AI menulis postingan, slide, dan video dalam bahasa ini."
     }
   }
 }

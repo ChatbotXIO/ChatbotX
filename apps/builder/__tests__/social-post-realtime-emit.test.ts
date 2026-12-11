@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  messageUsageService: { assertRoom: vi.fn() },
+  assertRoomToPublish: vi.fn(),
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: mocks.emit,
   publishDestinationService: {
@@ -29,6 +29,10 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   socialPostIssuesException: (issues: unknown[]) =>
     new Error(`invalid:${issues.length}`),
+  socialPostApprovalService: {
+    assertCallerMay: vi.fn(),
+    refreshReminder: vi.fn(),
+  },
   socialPostPublishService: { publishNow: mocks.publishNow },
   socialPostRecurrenceService: {
     assertNotTemplate: vi.fn(),
@@ -121,10 +125,14 @@ describe("socialPostChanged after composed-post writes (docs/posts.md, Realtime 
   test("update emits the stored post's status", async () => {
     mocks.service.update.mockResolvedValue({ id: "p-3", status: "draft" })
 
-    await socialPostOperations.update(WORKSPACE, {
-      id: "p-3",
-      text: "edited",
-    } as never)
+    await socialPostOperations.update(
+      WORKSPACE,
+      {
+        id: "p-3",
+        text: "edited",
+      },
+      { createdById: "u-1", createdVia: "ui" } as never,
+    )
 
     expect(mocks.emit).toHaveBeenCalledWith({
       socialPostId: "p-3",
@@ -138,13 +146,18 @@ describe("socialPostChanged after composed-post writes (docs/posts.md, Realtime 
     mocks.service.get.mockResolvedValue({ id: "p-3", targets: [] })
     mocks.publishNow.mockResolvedValue({ id: "p-3", status: "publishing" })
 
-    await socialPostOperations.update(WORKSPACE, {
-      id: "p-3",
-      publish: "now",
-      text: "edited",
-    } as never)
+    await socialPostOperations.update(
+      WORKSPACE,
+      {
+        id: "p-3",
+        publish: "now",
+        text: "edited",
+      },
+      { createdById: "u-1", createdVia: "ui" } as never,
+    )
 
     expect(mocks.publishNow).toHaveBeenCalledWith({
+      caller: expect.any(Object),
       id: "p-3",
       workspaceId: WS,
     })
@@ -155,10 +168,14 @@ describe("socialPostChanged after composed-post writes (docs/posts.md, Realtime 
     mocks.reschedule.mockResolvedValue({ id: "p-4", status: "scheduled" })
     mocks.service.duplicate.mockResolvedValue({ id: "p-5", status: "draft" })
 
-    await socialPostOperations.reschedule(WORKSPACE, {
-      id: "p-4",
-      unschedule: true,
-    } as never)
+    await socialPostOperations.reschedule(
+      WORKSPACE,
+      {
+        id: "p-4",
+        unschedule: true,
+      } as never,
+      AUTHOR,
+    )
     await socialPostOperations.duplicate(WORKSPACE, AUTHOR, "p-4")
 
     expect(mocks.emit).toHaveBeenNthCalledWith(1, {

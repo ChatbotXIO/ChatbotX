@@ -25,6 +25,8 @@ install, sync, uninstall and fan-out) and `channelPostExport` (the "read from ch
 campaign steps have their own `marketingMessage` worker, while schedule crons enqueue them.
 Check `apps/worker/tsdown.config.ts` for the authoritative entry list.
 
+`mediaNormalize` (group `bulk`, `src/media-normalize/worker.ts`, concurrency `MEDIA_NORMALIZE_WORKER_CONCURRENCY`, 1 to 4, default 1) re-encodes uploaded and imported media-library files (job types `normalizeImage` / `normalizeVideo`, id `media-normalize-<fileId>`, 2 attempts). It runs in its own entry `worker media-normalize` and is also started by `src/core.ts` (through `src/media-normalize/start.ts`), so `worker core` / `worker standalone` host it unless `MEDIA_NORMALIZE_IN_CORE=false`. It needs `ffmpeg` and `ffprobe` on the machine (`FFMPEG_PATH`, `FFPROBE_PATH`). A stuck `processing` row is re-enqueued by the hourly `requeueStuckMediaNormalize` schedule job.
+
 The `low` queue is a workload-class queue too: besides media and replay backfill it hosts the
 bookkeeping ingress that `enqueueIntegrationJob` routes off `integration` (`messageStatus`
 without a flow branch, `contactMarkAsRead`, `incomingMessageEcho`), so a new "nobody waits

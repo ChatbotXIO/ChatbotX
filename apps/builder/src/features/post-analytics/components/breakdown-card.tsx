@@ -6,6 +6,9 @@ import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { getChannelOptionIcon } from "@/features/channel-posts/lib/post-filter-options"
 import { useInboxList } from "@/features/inboxes/provider/inbox-hook"
+import { ProviderAvatar } from "@/features/social-accounts/components/provider-avatar"
+import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
+import { flattenDestinations } from "@/features/social-posts/lib/publish-destination-options"
 import { orpc } from "@/lib/orpc/query"
 import { formatGain } from "../lib/analytics-format"
 import { seriesChannel, seriesLabel } from "../lib/group-labels"
@@ -25,7 +28,7 @@ import {
 
 type BreakdownGroup = Exclude<PostAnalyticsGroupByValue, "none">
 
-const GROUPS: readonly BreakdownGroup[] = ["channel", "inbox"]
+const GROUPS: readonly BreakdownGroup[] = ["inbox", "channel"]
 const SKELETON_KEYS = ["a", "b", "c", "d", "e"].slice(0, 4)
 
 /** The gain of each channel, or of each page / account, over the range, as bars. */
@@ -41,7 +44,17 @@ export const BreakdownCard = ({
   const t = useTranslations("posts.analytics")
   const locale = useLocale()
   const inboxes = useInboxList()
-  const [group, setGroup] = useState<BreakdownGroup>("channel")
+  // Page pictures: only the connected pages are listed, the others keep the channel icon.
+  const destinations = usePublishDestinations(workspaceId)
+  const destinationByInbox = new Map(
+    flattenDestinations(destinations.data?.items ?? []).flatMap(
+      (destination) =>
+        destination.inboxId
+          ? [[destination.inboxId, destination] as const]
+          : [],
+    ),
+  )
+  const [group, setGroup] = useState<BreakdownGroup>("inbox")
   const query = useQuery(
     orpc.postAnalyticsAPIs.privatePostAnalyticsTimeseriesAPI.queryOptions({
       input: { ...scope, groupBy: group, metric, workspaceId },
@@ -88,41 +101,52 @@ export const BreakdownCard = ({
     if (rows.length === 0) {
       return <SectionEmpty title={t("breakdown.empty")} />
     }
+    // One row per series: name | thin bar from the same baseline | value.
     return (
-      <ul className="space-y-3">
+      <ul className="space-y-1">
         {rows.map((row) => {
           const channel = seriesChannel(row.key, group, inboxes)
           const ChannelIcon = channel
             ? getChannelOptionIcon(channel)
             : undefined
+          const destination =
+            group === "inbox" ? destinationByInbox.get(row.key) : undefined
           const label = seriesLabel(row.key, group, inboxes, {
             all: "",
             other: "",
           })
+          const value = formatGain(row.total, locale)
+          const share = widest > 0 ? Math.abs(row.total) / widest : 0
           return (
-            <li key={row.key}>
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="flex min-w-0 items-center gap-2">
-                  {ChannelIcon ? (
-                    <ChannelIcon className="size-4 shrink-0" />
+            <li
+              className="grid grid-cols-[minmax(0,11rem)_1fr_3.5rem] items-center gap-3 rounded-md px-1 py-1.5 text-sm transition-colors hover:bg-muted/50"
+              key={row.key}
+              title={`${label}: ${value}`}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="flex size-5 shrink-0 items-center justify-center">
+                  {destination ? (
+                    <ProviderAvatar
+                      avatar={destination.avatar}
+                      className="size-5"
+                      provider={destination.provider}
+                    />
                   ) : null}
-                  <span className="truncate">{label}</span>
+                  {!destination && ChannelIcon ? (
+                    <ChannelIcon className="size-4" />
+                  ) : null}
                 </span>
-                <span className="shrink-0 font-medium tabular-nums">
-                  {formatGain(row.total, locale)}
-                </span>
-              </div>
-              <div
-                aria-hidden="true"
-                className="mt-1 h-1.5 rounded-full bg-muted"
-              >
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{
-                    width: `${widest > 0 ? (Math.abs(row.total) / widest) * 100 : 0}%`,
-                  }}
-                />
-              </div>
+                <span className="truncate">{label}</span>
+              </span>
+              <span aria-hidden="true" className="h-2 rounded-e bg-muted/60">
+                {share > 0 ? (
+                  <span
+                    className="block h-full rounded-e bg-primary"
+                    style={{ width: `${share * 100}%` }}
+                  />
+                ) : null}
+              </span>
+              <span className="text-end font-medium tabular-nums">{value}</span>
             </li>
           )
         })}

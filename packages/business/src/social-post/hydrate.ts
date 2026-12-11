@@ -1,3 +1,4 @@
+import type { MediaLibraryFileStatus } from "@chatbotx.io/database/partials"
 import type {
   SocialPostMediaRow,
   SocialPostRow,
@@ -10,6 +11,7 @@ import {
   socialPostRecurrenceRepository,
   socialPostRepository,
 } from "@chatbotx.io/database/repositories"
+import { readAiStudio } from "@chatbotx.io/utils/post-ai-studio"
 import { resolveTenantSettings } from "../platform/settings"
 import { getPublicFileUrl } from "../utils"
 import { loadPostGraph } from "./post-graph"
@@ -35,9 +37,14 @@ type MediaRow = Pick<
   | "position"
   | "size"
   | "width"
->
+> & {
+  aiGenerated: boolean
+  fileStatus: MediaLibraryFileStatus
+  fileStatusReason: string | null
+}
 
 const toMediaDto = (row: MediaRow, storageUrl: string): SocialPostMediaDto => ({
+  aiGenerated: row.aiGenerated,
   altText: row.altText,
   durationMs: row.durationMs,
   height: row.height,
@@ -47,6 +54,8 @@ const toMediaDto = (row: MediaRow, storageUrl: string): SocialPostMediaDto => ({
   mimeType: row.mimeType,
   position: row.position,
   size: row.size,
+  status: row.fileStatus,
+  statusReason: row.fileStatusReason,
   url: getPublicFileUrl(row.path, storageUrl),
   width: row.width,
 })
@@ -174,6 +183,9 @@ export const hydratePosts = async (
     )
     const postTargets = targetsByPost.get(post.id) ?? []
     return {
+      aiStudio: readAiStudio(post.aiStudio),
+      approvalSlotAt: post.approvalSlotAt,
+      approvalState: post.approvalState,
       completedAt: post.completedAt,
       createdAt: post.createdAt,
       createdById: post.createdById,

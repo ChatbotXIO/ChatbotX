@@ -117,6 +117,13 @@ const ENCODERS: Record<
   },
 }
 
+const PNG_ENCODER = {
+  mimeType: "image/png",
+  extension: "png",
+  encode: (image: Sharp, settings: ProfileSettings) =>
+    resizeInside(image, settings.maxDimension).png({ compressionLevel: 9 }),
+}
+
 /**
  * Width and height from the image header, or null when the bytes are not an
  * image libvips can read. Header only: nothing is decoded, so the decode
@@ -135,9 +142,38 @@ export const readImageDimensions = async (
   }
 }
 
+/**
+ * Overrides for a caller that must meet a network's limit rather than save
+ * space (media normalization): the profile's size and quality, an encode kept
+ * whatever it saves, or a PNG kept as PNG.
+ */
+export type ImageOptimizeOverrides = {
+  /** Keep the re-encode even when it saves less than the profile asks (a transparent image is put on white for JPEG). */
+  force?: boolean
+  maxDimension?: number
+  /** Encode PNG (for an image with real transparency) instead of JPEG. */
+  png?: boolean
+  quality?: number
+}
+
+/** True only for an image with an alpha channel that is not fully opaque; false when unreadable. */
+export const hasRealTransparency = async (bytes: Buffer): Promise<boolean> => {
+  try {
+    configureSharp()
+    const options = {
+      limitInputPixels: getImageOptimizationSettings().maxInputPixels,
+    }
+    const { hasAlpha } = await sharp(bytes, options).metadata()
+    return Boolean(hasAlpha) && !(await sharp(bytes, options).stats()).isOpaque
+  } catch {
+    return false
+  }
+}
+
 export async function optimizeImageForStorage(input: {
   bytes: Buffer | ArrayBuffer | Uint8Array
   mimeType: string
+  overrides?: ImageOptimizeOverrides
   profile: ImageOptimizeProfile
 }): Promise<OptimizedImage> {
   const original = toBuffer(input.bytes)
@@ -160,7 +196,14 @@ export async function optimizeImageForStorage(input: {
     // Inside the try: a misconfigured setting keeps the source, like any
     // other reason the encode cannot run.
     const settings = getImageOptimizationSettings()
-    const profileSettings = settings[profile]
+    const { overrides } = input
+    const profileSettings = {
+      ...settings[profile],
+      ...(overrides?.maxDimension
+        ? { maxDimension: overrides.maxDimension }
+        : {}),
+      ...(overrides?.quality ? { quality: overrides.quality } : {}),
+    }
     const options = { limitInputPixels: settings.maxInputPixels }
     const metadata = await sharp(original, options).metadata()
     if ((metadata.pages ?? 1) > 1) {
@@ -170,6 +213,7 @@ export async function optimizeImageForStorage(input: {
     // format. Phone screenshots often carry a fully opaque alpha channel.
     if (
       profile === "media" &&
+      !overrides?.force &&
       metadata.hasAlpha &&
       !(await sharp(original, options).stats()).isOpaque
     ) {
@@ -178,9 +222,15 @@ export async function optimizeImageForStorage(input: {
 
     // `rotate()` with no argument bakes the EXIF orientation into the pixels;
     // the encoders drop metadata by default, so it must not be lost.
-    const { mimeType, extension, encode } = ENCODERS[profile]
+    const { mimeType, extension, encode } = overrides?.png
+      ? PNG_ENCODER
+      : ENCODERS[profile]
+    const upright = sharp(original, options).rotate()
     const { data, info } = await encode(
-      sharp(original, options).rotate(),
+      // JPEG has no alpha: a forced re-encode of a transparent image goes on white.
+      overrides?.force && !overrides.png
+        ? upright.flatten({ background: "#ffffff" })
+        : upright,
       profileSettings,
     )
       .timeout({ seconds: settings.encodeTimeoutSeconds })
@@ -188,7 +238,7 @@ export async function optimizeImageForStorage(input: {
 
     const maxBytes =
       original.length * (1 - profileSettings.minSavingPercent / 100)
-    if (data.length > maxBytes) {
+    if (!overrides?.force && data.length > maxBytes) {
       return unchanged
     }
 

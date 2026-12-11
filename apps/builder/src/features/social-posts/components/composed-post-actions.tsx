@@ -1,9 +1,16 @@
 "use client"
 
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@chatbotx.io/ui/components/ui/dropdown-menu"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
   CopyIcon,
+  EllipsisIcon,
   Loader2Icon,
   PencilIcon,
   RefreshCwIcon,
@@ -16,6 +23,70 @@ import { useTranslations } from "next-intl"
 export const ACTION_BUTTON_CLASS = "size-7"
 export const ACTION_ICON_CLASS = "size-3.5"
 
+type ComposedPostActionHandlers = {
+  busy: boolean
+  canDelete: boolean
+  canRetry: boolean
+  duplicating: boolean
+  onDelete: () => void
+  onDuplicate: () => void
+  onRetry: () => void
+  readOnly: boolean
+}
+
+/** A phone card's menu: the same duplicate, retry and delete as the icon buttons, in one `⋯` menu. */
+export const ComposedPostMenu = ({
+  busy,
+  canDelete,
+  canRetry,
+  duplicating,
+  onDelete,
+  onDuplicate,
+  onRetry,
+  readOnly,
+}: ComposedPostActionHandlers) => {
+  const t = useTranslations()
+  const disabled = busy || readOnly
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            aria-label={t("posts.moreActions")}
+            size="icon-sm"
+            title={t("posts.moreActions")}
+            variant="ghost"
+          >
+            {duplicating ? (
+              <Loader2Icon className="animate-spin" />
+            ) : (
+              <EllipsisIcon />
+            )}
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={disabled} onClick={onDuplicate}>
+          <CopyIcon />
+          {t("actions.duplicate")}
+        </DropdownMenuItem>
+        {canRetry ? (
+          <DropdownMenuItem disabled={disabled} onClick={onRetry}>
+            <RefreshCwIcon />
+            {t("actions.retry")}
+          </DropdownMenuItem>
+        ) : null}
+        {canDelete ? (
+          <DropdownMenuItem disabled={disabled} onClick={onDelete}>
+            <Trash2Icon />
+            {t("actions.delete")}
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 /** Up to four icon buttons: edit, duplicate, retry and delete. */
 export const ComposedPostActions = ({
   busy,
@@ -27,17 +98,7 @@ export const ComposedPostActions = ({
   onDuplicate,
   onRetry,
   readOnly,
-}: {
-  busy: boolean
-  canDelete: boolean
-  canRetry: boolean
-  duplicating: boolean
-  editHref: string
-  onDelete: () => void
-  onDuplicate: () => void
-  onRetry: () => void
-  readOnly: boolean
-}) => {
+}: ComposedPostActionHandlers & { editHref: string }) => {
   const t = useTranslations()
   const disabled = busy || readOnly
 

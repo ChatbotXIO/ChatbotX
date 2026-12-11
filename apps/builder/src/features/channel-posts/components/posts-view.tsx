@@ -1,13 +1,6 @@
 "use client"
 
-import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@chatbotx.io/ui/components/ui/dropdown-menu"
-import { Input } from "@chatbotx.io/ui/components/ui/input"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { isPostManagementChannel } from "@chatbotx.io/utils/channel"
@@ -17,19 +10,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import {
-  ArrowRightIcon,
-  CalendarDaysIcon,
-  DownloadIcon,
-  LayersIcon,
-  ListIcon,
-  Loader2Icon,
-  MessageCircleIcon,
-  NewspaperIcon,
-  RefreshCwIcon,
-  SearchIcon,
-} from "lucide-react"
-import Link from "next/link"
+import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useQueryStates } from "nuqs"
 import { useEffect, useState } from "react"
@@ -39,6 +20,12 @@ import { useInboxAvatars } from "@/features/inboxes/hooks/use-inbox-avatars"
 import { useInboxListState } from "@/features/inboxes/provider/inbox-hook"
 import { ComposedPostsTable } from "@/features/social-posts/components/composed-posts-table"
 import { usePostCounts } from "@/features/social-posts/hooks/use-calendar-posts"
+import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
+import { flattenDestinations } from "@/features/social-posts/lib/publish-destination-options"
+import { AwaitingApprovalBanner } from "@/features/social-posts-ai/components/awaiting-approval-banner"
+import { LoadError } from "@/features/social-posts-ai/components/load-error"
+import { PendingApprovalList } from "@/features/social-posts-ai/components/pending-approval-list"
+import { useAwaitingTotal } from "@/features/social-posts-ai/hooks/use-approval"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { orpc } from "@/lib/orpc/query"
 import { useChannelCommentExport } from "../hooks/use-channel-comment-export"
@@ -48,7 +35,6 @@ import { useRefreshWhenSyncSettles } from "../hooks/use-refresh-when-sync-settle
 import { channelsReportLive } from "../lib/post-capability"
 import {
   listInputFromFilters,
-  MAX_EXPORT_POSTS,
   type PostsExportKind,
 } from "../lib/posts-list-input"
 import {
@@ -56,7 +42,12 @@ import {
   postListWaitsForInboxes,
   postsSearchParsers,
 } from "../lib/posts-search-params"
-import { bucketOfShow, composedNarrowingOf } from "../lib/posts-show"
+import {
+  bucketOfShow,
+  composedNarrowingOf,
+  DEFAULT_SHOW,
+  type PostsShow,
+} from "../lib/posts-show"
 import { failedConnectedSyncs } from "../lib/sync-failures"
 import { syncRefetchInterval } from "../lib/sync-polling"
 import type { channelPostManagementCursor } from "../schema/management"
@@ -71,74 +62,21 @@ import {
   POST_TABLE_MIN_WIDTH,
   PostRow,
 } from "./post-row"
+import { PostsHeader } from "./posts-header"
 import { PostsShowBar } from "./posts-show-bar"
+import { PostsToolbar } from "./posts-toolbar"
+import {
+  NeedsAttentionAlert,
+  PostsEmptyState,
+  PostsStartCard,
+  resolveStartState,
+} from "./posts-view-states"
 import { SyncFailureNotice } from "./sync-failure-notice"
 
 type PostsCursor = z.infer<typeof channelPostManagementCursor>
 
 const SEARCH_DEBOUNCE_MS = 400
 const SKELETON_ROWS = 5
-
-const EMPTY_COPY = {
-  filtered: { hint: "posts.emptyHint", title: "posts.empty" },
-  neverSynced: {
-    hint: "posts.state.neverSyncedHint",
-    title: "posts.state.neverSyncedTitle",
-  },
-  noChannel: {
-    hint: "posts.state.noChannelHint",
-    title: "posts.state.noChannelTitle",
-  },
-}
-
-type EmptyKind = keyof typeof EMPTY_COPY
-
-/** What an empty list says: connect a channel, load the first posts, or change a filter. */
-const PostsEmptyState = ({
-  neverSynced,
-  noChannel,
-  onLoadPosts,
-  readOnly,
-  workspaceId,
-}: {
-  neverSynced: boolean
-  noChannel: boolean
-  onLoadPosts: () => void
-  readOnly: boolean
-  workspaceId: string
-}) => {
-  const t = useTranslations()
-  const kind: EmptyKind = emptyKind(noChannel, neverSynced)
-  return (
-    <div className="flex min-h-64 flex-col items-center justify-center gap-2 p-6 text-center">
-      <NewspaperIcon className="size-8 text-muted-foreground" />
-      <p className="font-medium">{t(EMPTY_COPY[kind].title)}</p>
-      <p className="text-muted-foreground text-sm">
-        {t(EMPTY_COPY[kind].hint)}
-      </p>
-      {kind === "noChannel" ? (
-        <Link
-          className={buttonVariants({ size: "sm", variant: "outline" })}
-          href={`/space/${workspaceId}/dashboard`}
-        >
-          {t("posts.state.connectChannel")}
-        </Link>
-      ) : null}
-      {kind === "neverSynced" ? (
-        <Button disabled={readOnly} onClick={onLoadPosts} size="sm">
-          {t("posts.state.loadPosts")}
-        </Button>
-      ) : null}
-    </div>
-  )
-}
-
-const emptyKind = (noChannel: boolean, neverSynced: boolean): EmptyKind => {
-  if (noChannel) {
-    return "noChannel"
-  }
-  return neverSynced ? "neverSynced" : "filtered"
-}
 
 export const PostsView = ({
   canViewPhones,
@@ -205,8 +143,28 @@ export const PostsView = ({
       providers: composedNarrowing.providers,
     },
   )
-  const showsChannels = filters.show === "channels"
-  const composedBucket = bucketOfShow(filters.show)
+  const awaiting = useAwaitingTotal(workspaceId)
+  const destinations = usePublishDestinations(workspaceId)
+  const countsReady = !(counts.isPending || awaiting.isPending)
+  const composedCounts = counts.data
+  const composedAllZero =
+    countsReady &&
+    awaiting.count === 0 &&
+    !(
+      composedCounts &&
+      [
+        composedCounts.drafts,
+        composedCounts.needsAttention,
+        composedCounts.published,
+        composedCounts.scheduled,
+      ].some((count) => count > 0)
+    )
+  const narrowed = Object.values(composedNarrowing).some(
+    (value) => value !== undefined,
+  )
+  // No tab chosen and nothing composed: look at the channel's own posts too,
+  // to tell an empty workspace from one that only has posts on its pages.
+  const probesChannels = filters.show === null && composedAllZero && !narrowed
 
   const channelPostsOptions =
     orpc.channelPostManagementAPIs.privateListManagedChannelPostsAPI.infiniteOptions(
@@ -221,7 +179,8 @@ export const PostsView = ({
     )
   const posts = useInfiniteQuery({
     ...channelPostsOptions,
-    enabled: showsChannels && !waitsForInboxes,
+    enabled:
+      (filters.show === "channels" || probesChannels) && !waitsForInboxes,
   })
 
   const syncStatus = useQuery(
@@ -265,6 +224,11 @@ export const PostsView = ({
     rows.map((post) => post.inboxId),
   )
   const detailPost = rows.find((post) => post.id === detailPostId) ?? null
+  // No tab chosen: the post list, once the counts tell an empty workspace apart.
+  const show: PostsShow | null =
+    filters.show ?? (countsReady ? DEFAULT_SHOW : null)
+  const showsChannels = show === "channels"
+  const composedBucket = show ? bucketOfShow(show) : undefined
   useRefreshVisiblePostMetrics({
     enabled: showsChannels && !readOnly,
     visibleIds: rows.map((post) => post.id),
@@ -282,256 +246,254 @@ export const PostsView = ({
     hasChannel &&
     syncStatus.isSuccess &&
     !managedSyncItems.some((item) => item.lastSyncedAt)
+  const pagesReady = !destinations.isPending && inboxState.status !== "pending"
+  const hasPage =
+    hasChannel || flattenDestinations(destinations.data?.items ?? []).length > 0
+  const startState = resolveStartState({
+    countsReady,
+    hasError: Boolean((counts.isError && !counts.data) || awaiting.isError),
+    hasPage,
+    pagesReady,
+    probesChannels,
+    rowsCount: rows.length,
+    showChosen: filters.show !== null,
+    channelPostsPending: posts.isPending,
+  })
+  // The tab is decided once: written to the URL (no history entry) so a later
+  // count change, a realtime refetch included, never moves a reader away.
+  useEffect(() => {
+    if (filters.show === null && show && !startState) {
+      setFilters({ show }, { history: "replace" })
+    }
+  }, [filters.show, show, startState, setFilters])
 
   const exportComments = useExportFilteredComments({
     filters: listFilters,
     workspaceId,
   })
   const exportDisabled =
-    readOnly ||
-    exportComments.isExporting ||
-    noChannel ||
-    Boolean(composedBucket)
+    readOnly || exportComments.isExporting || noChannel || !showsChannels
   const exportTitle = readOnly
     ? t("posts.export.blocked")
     : t("posts.export.menu")
 
-  const showBar = (
-    <PostsShowBar
-      counts={counts.data}
-      onChange={(show) => setFilters({ show })}
-      show={filters.show}
-    />
-  )
+  const tabCounts: Partial<Record<PostsShow, number>> = {
+    awaiting: awaiting.count,
+    drafts: composedCounts?.drafts,
+    needsAttention: composedCounts?.needsAttention,
+    published: composedCounts?.published,
+    scheduled: composedCounts?.scheduled,
+  }
+  const failedPosts = composedCounts?.needsAttention ?? 0
 
   return (
     <div className="space-y-4">
-      {showBar}
-      <header className="space-y-4 rounded-2xl border bg-card p-5">
-        <h1 className="font-semibold text-lg">{t("posts.title")}</h1>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative w-full sm:min-w-56 sm:max-w-md sm:flex-1">
-            <SearchIcon className="absolute start-3 top-2.5 size-4 text-muted-foreground" />
-            <Input
-              className="h-10 rounded-lg border-0 bg-muted ps-9 shadow-none"
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder={t("posts.searchPlaceholder")}
-              value={searchText}
-            />
-          </div>
-          <div className="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
-            <Button
-              aria-label={t("posts.merge.title")}
-              className="size-10 rounded-lg bg-muted"
-              onClick={() => setMergeOpen(true)}
-              size="icon"
-              title={t("posts.merge.title")}
-              variant="ghost"
-            >
-              <LayersIcon />
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    aria-label={t("posts.export.menu")}
-                    className="size-10 rounded-lg bg-muted"
-                    disabled={exportDisabled}
-                    size="icon"
-                    title={exportTitle}
-                    variant="ghost"
-                  >
-                    {exportComments.isExporting ? (
-                      <Loader2Icon className="animate-spin" />
-                    ) : (
-                      <DownloadIcon />
-                    )}
-                  </Button>
-                }
-              />
-              <DropdownMenuContent align="end" className="w-72">
-                <DropdownMenuItem
-                  disabled={!exportComments.canExport}
-                  onClick={() => exportComments.run()}
-                  title={
-                    exportComments.canExport
-                      ? undefined
-                      : t("posts.export.needsRange")
-                  }
-                >
-                  <MessageCircleIcon />
-                  {t("posts.export.title", { count: MAX_EXPORT_POSTS })}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportComments.runRows()}>
-                  <ListIcon />
-                  {t("posts.export.rowsTitle")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button
-              aria-label={t("posts.sync.refresh")}
-              className="size-10 rounded-lg bg-muted"
-              disabled={sync.isPending || readOnly || noChannel}
-              onClick={() => sync.mutate({ workspaceId })}
-              size="icon"
-              title={t("posts.sync.refresh")}
-              variant="ghost"
-            >
-              {sync.isPending ? (
-                <Loader2Icon className="animate-spin" />
-              ) : (
-                <RefreshCwIcon />
-              )}
-            </Button>
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-2 sm:h-10 sm:flex-none sm:flex-nowrap sm:py-0">
-              <CalendarDaysIcon className="size-4 text-muted-foreground" />
-              <input
-                aria-label={t("posts.dateFrom")}
-                className="min-w-0 flex-1 rounded-sm bg-transparent text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-32 sm:flex-none"
-                max={filters.to ?? undefined}
-                onChange={(event) =>
-                  setFilters({ from: event.target.value || null })
-                }
-                type="date"
-                value={filters.from ?? ""}
-              />
-              <ArrowRightIcon className="size-4 text-muted-foreground" />
-              <input
-                aria-label={t("posts.dateTo")}
-                className="min-w-0 flex-1 rounded-sm bg-transparent text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-32 sm:flex-none"
-                min={filters.from ?? undefined}
-                onChange={(event) =>
-                  setFilters({ to: event.target.value || null })
-                }
-                type="date"
-                value={filters.to ?? ""}
-              />
-            </div>
-          </div>
+      <PostsHeader
+        readOnly={readOnly}
+        title={t("posts.title")}
+        workspaceId={workspaceId}
+      />
+      {startState === "loading" || (show === null && startState !== "error") ? (
+        <div aria-busy className="space-y-3">
+          <Skeleton className="h-9 w-72 max-w-full" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
-      </header>
-
-      {composedBucket ? null : (
-        <SyncFailureNotice
-          failures={failedSyncs}
-          isRetrying={sync.isPending || readOnly}
-          onRetry={(inboxId) =>
-            sync.mutate({ inboxIds: [inboxId], workspaceId })
-          }
+      ) : null}
+      {startState === "error" ? (
+        <LoadError
+          onRetry={() => {
+            counts.refetch()
+            awaiting.refetch()
+          }}
+        />
+      ) : null}
+      {startState === "noPage" || startState === "noPosts" ? (
+        <PostsStartCard
+          kind={startState}
+          readOnly={readOnly}
           workspaceId={workspaceId}
         />
-      )}
-
-      <div className="flex flex-col gap-4 lg:flex-row">
-        <PostFilters
-          scope={composedBucket ? "composed" : "channels"}
-          workspaceId={workspaceId}
-        />
-        <section className="relative min-w-0 max-w-full flex-1 self-start overflow-x-auto rounded-2xl border bg-card">
-          {composedBucket ? (
-            <ComposedPostsTable
-              bucket={composedBucket}
-              narrowing={composedNarrowing}
+      ) : null}
+      {show && !startState ? (
+        <>
+          {show === "awaiting" ? null : (
+            <AwaitingApprovalBanner
+              awaiting={awaiting}
+              workspaceId={workspaceId}
+            />
+          )}
+          {show !== "needsAttention" && failedPosts > 0 ? (
+            <NeedsAttentionAlert
+              count={failedPosts}
+              workspaceId={workspaceId}
+            />
+          ) : null}
+          <PostsShowBar
+            awaitingHasMore={awaiting.hasMore}
+            counts={tabCounts}
+            onChange={(next) => setFilters({ show: next })}
+            show={show}
+          />
+          {show === "awaiting" ? (
+            <PendingApprovalList
               readOnly={readOnly}
               workspaceId={workspaceId}
             />
           ) : (
             <>
-              <div className={POST_TABLE_MIN_WIDTH}>
-                <div>
-                  <div
-                    className={cn(
-                      POST_GRID,
-                      "hidden border-b px-5 py-5 font-semibold text-sm md:grid",
-                    )}
-                  >
-                    <span>{t("posts.columns.content")}</span>
-                    <span className="border-s ps-4">
-                      {t("posts.columns.topic")}
-                    </span>
-                    <span className="border-s ps-4">
-                      {t("posts.columns.author")}
-                    </span>
-                    <span className="border-s ps-4">
-                      {t("actions.actions")}
-                    </span>
-                  </div>
-                  {posts.isPending
-                    ? Array.from({ length: SKELETON_ROWS }, (_, index) => (
-                        <div
-                          className={cn(POST_GRID, "border-b px-5 py-4")}
-                          key={`skeleton-${index.toString()}`}
-                        >
-                          <div className="flex gap-3">
-                            <Skeleton className="size-16 rounded-lg" />
-                            <div className="space-y-2">
-                              <Skeleton className="h-4 w-64 max-w-full" />
-                              <Skeleton className="h-3 w-40" />
-                            </div>
-                          </div>
-                          <Skeleton className="mx-auto hidden h-6 w-20 md:block" />
-                          <Skeleton className="hidden h-9 w-28 md:ms-4 md:block" />
-                          <Skeleton className="mx-auto hidden size-8 rounded-md md:block" />
-                        </div>
-                      ))
-                    : rows.map((post) => (
-                        <PostRow
-                          canViewPhones={canViewPhones}
-                          key={post.id}
-                          onOpenComments={(opened) => setOpenedPosts([opened])}
-                          onOpenDetail={(opened) => setDetailPostId(opened.id)}
-                          onOpenDownload={(opened, kind) =>
-                            setDownloadRequest({ kind, post: opened })
-                          }
-                          pageAvatar={
-                            pageAvatars.get(post.inboxId)?.avatar ?? null
-                          }
-                          post={post}
-                          readOnly={readOnly}
-                          workspaceId={workspaceId}
-                        />
-                      ))}
-                </div>
-              </div>
-              {posts.isError ? (
-                <div className="flex items-center justify-center gap-2 p-6 text-destructive text-sm">
-                  {t("messages.errorLoadingData")}
-                  <Button
-                    onClick={() => posts.refetch()}
-                    size="sm"
-                    variant="ghost"
-                  >
-                    {t("actions.retry")}
-                  </Button>
-                </div>
-              ) : null}
-              {posts.isSuccess && rows.length === 0 ? (
-                <PostsEmptyState
-                  neverSynced={neverSynced}
-                  noChannel={noChannel}
-                  onLoadPosts={() => sync.mutate({ workspaceId })}
-                  readOnly={readOnly || sync.isPending}
+              <PostsToolbar
+                exportComments={exportComments}
+                exportDisabled={exportDisabled}
+                exportTitle={exportTitle}
+                from={filters.from}
+                isSyncing={sync.isPending}
+                noChannel={noChannel}
+                onFromChange={(value) => setFilters({ from: value })}
+                onOpenMerge={() => setMergeOpen(true)}
+                onSearchTextChange={setSearchText}
+                onSync={() => sync.mutate({ workspaceId })}
+                onToChange={(value) => setFilters({ to: value })}
+                readOnly={readOnly}
+                searchText={searchText}
+                to={filters.to}
+              />
+
+              {composedBucket ? null : (
+                <SyncFailureNotice
+                  failures={failedSyncs}
+                  isRetrying={sync.isPending || readOnly}
+                  onRetry={(inboxId) =>
+                    sync.mutate({ inboxIds: [inboxId], workspaceId })
+                  }
                   workspaceId={workspaceId}
                 />
-              ) : null}
-              {posts.hasNextPage ? (
-                <div className="flex justify-center border-t p-4">
-                  <Button
-                    disabled={posts.isFetchingNextPage}
-                    onClick={() => posts.fetchNextPage()}
-                    variant="outline"
-                  >
-                    {posts.isFetchingNextPage ? (
-                      <Loader2Icon className="animate-spin" />
-                    ) : null}
-                    {t("posts.loadMore")}
-                  </Button>
-                </div>
-              ) : null}
+              )}
+
+              <div className="flex flex-col gap-4 xl:flex-row">
+                <PostFilters
+                  scope={composedBucket ? "composed" : "channels"}
+                  workspaceId={workspaceId}
+                />
+                <section className="relative min-w-0 max-w-full flex-1 self-start overflow-x-auto rounded-2xl border bg-card">
+                  {composedBucket ? (
+                    <ComposedPostsTable
+                      bucket={composedBucket}
+                      narrowing={composedNarrowing}
+                      readOnly={readOnly}
+                      workspaceId={workspaceId}
+                    />
+                  ) : (
+                    <>
+                      <div className={POST_TABLE_MIN_WIDTH}>
+                        <div>
+                          <div
+                            className={cn(
+                              POST_GRID,
+                              "hidden border-b px-5 py-5 font-semibold text-sm md:grid",
+                            )}
+                          >
+                            <span>{t("posts.columns.content")}</span>
+                            <span className="border-s ps-4">
+                              {t("posts.columns.topic")}
+                            </span>
+                            <span className="border-s ps-4">
+                              {t("posts.columns.author")}
+                            </span>
+                            <span className="border-s ps-4">
+                              {t("actions.actions")}
+                            </span>
+                          </div>
+                          {posts.isPending
+                            ? Array.from(
+                                { length: SKELETON_ROWS },
+                                (_, index) => (
+                                  <div
+                                    className={cn(
+                                      POST_GRID,
+                                      "border-b px-5 py-4",
+                                    )}
+                                    key={`skeleton-${index.toString()}`}
+                                  >
+                                    <div className="flex gap-3">
+                                      <Skeleton className="size-16 rounded-lg" />
+                                      <div className="space-y-2">
+                                        <Skeleton className="h-4 w-64 max-w-full" />
+                                        <Skeleton className="h-3 w-40" />
+                                      </div>
+                                    </div>
+                                    <Skeleton className="mx-auto hidden h-6 w-20 md:block" />
+                                    <Skeleton className="hidden h-9 w-28 md:ms-4 md:block" />
+                                    <Skeleton className="mx-auto hidden size-8 rounded-md md:block" />
+                                  </div>
+                                ),
+                              )
+                            : rows.map((post) => (
+                                <PostRow
+                                  canViewPhones={canViewPhones}
+                                  key={post.id}
+                                  onOpenComments={(opened) =>
+                                    setOpenedPosts([opened])
+                                  }
+                                  onOpenDetail={(opened) =>
+                                    setDetailPostId(opened.id)
+                                  }
+                                  onOpenDownload={(opened, kind) =>
+                                    setDownloadRequest({ kind, post: opened })
+                                  }
+                                  pageAvatar={
+                                    pageAvatars.get(post.inboxId)?.avatar ??
+                                    null
+                                  }
+                                  post={post}
+                                  readOnly={readOnly}
+                                  workspaceId={workspaceId}
+                                />
+                              ))}
+                        </div>
+                      </div>
+                      {posts.isError ? (
+                        <div className="flex items-center justify-center gap-2 p-6 text-destructive text-sm">
+                          {t("messages.errorLoadingData")}
+                          <Button
+                            onClick={() => posts.refetch()}
+                            size="sm"
+                            variant="ghost"
+                          >
+                            {t("actions.retry")}
+                          </Button>
+                        </div>
+                      ) : null}
+                      {posts.isSuccess && rows.length === 0 ? (
+                        <PostsEmptyState
+                          neverSynced={neverSynced}
+                          noChannel={noChannel}
+                          onLoadPosts={() => sync.mutate({ workspaceId })}
+                          readOnly={readOnly || sync.isPending}
+                          workspaceId={workspaceId}
+                        />
+                      ) : null}
+                      {posts.hasNextPage ? (
+                        <div className="flex justify-center border-t p-4">
+                          <Button
+                            disabled={posts.isFetchingNextPage}
+                            onClick={() => posts.fetchNextPage()}
+                            variant="outline"
+                          >
+                            {posts.isFetchingNextPage ? (
+                              <Loader2Icon className="animate-spin" />
+                            ) : null}
+                            {t("posts.loadMore")}
+                          </Button>
+                        </div>
+                      ) : null}
+                    </>
+                  )}
+                </section>
+              </div>
             </>
           )}
-        </section>
-      </div>
+        </>
+      ) : null}
       <MergePostsDialog
         onMerge={(merged) => {
           setMergeOpen(false)

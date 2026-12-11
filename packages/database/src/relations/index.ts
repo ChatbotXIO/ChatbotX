@@ -9,6 +9,7 @@ import { aiFunctionRelations } from "./ai-function"
 import { aiHandoverBulkRunRelations } from "./ai-handover-bulk-run"
 import { aiHandoverSettingsRelations } from "./ai-handover-settings"
 import { aiMCPServerRelations } from "./ai-mcp-server"
+import { aiMediaJobRelations } from "./ai-media-job"
 import {
   analyticsAgentResponseEventRelations,
   analyticsBotMessageEventRelations,
@@ -115,6 +116,7 @@ import { integrationApiRelations } from "./integration-api"
 import { integrationClaudeRelations } from "./integration-claude"
 import { integrationDeepseekRelations } from "./integration-deepseek"
 import { integrationDripRelations } from "./integration-drip"
+import { integrationElevenLabsRelations } from "./integration-elevenlabs"
 import { integrationFacebookAdsRelations } from "./integration-facebook-ads"
 import { integrationGeminiRelations } from "./integration-gemini"
 import { integrationGetResponseRelations } from "./integration-get-response"
@@ -133,6 +135,7 @@ import { integrationOpenaiRelations } from "./integration-openai"
 import { integrationOpenaiCompatibleRelations } from "./integration-openai-compatible"
 import { integrationOpenrouterRelations } from "./integration-openrouter"
 import { integrationOutlookCalendarRelations } from "./integration-outlook-calendar"
+import { integrationSeedanceRelations } from "./integration-seedance"
 import { integrationSendGridRelations } from "./integration-sendgrid"
 import { integrationSmtpRelations } from "./integration-smtp"
 import { integrationTelegramRelations } from "./integration-telegram"
@@ -187,7 +190,9 @@ import { sequenceStepRelations } from "./sequence-step"
 import { shortLinkRelations } from "./short-link"
 import { socialAccountRelations } from "./social-account"
 import { socialPostRelations } from "./social-post"
+import { socialPostAiSettingsRelations } from "./social-post-ai-settings"
 import { socialPostFeedRelations } from "./social-post-feed"
+import { socialPostPlanRelations } from "./social-post-plan"
 import { socialPostRecurrenceRelations } from "./social-post-recurrence"
 import { socialPostSnippetRelations } from "./social-post-snippet"
 import { socialPostTargetSetRelations } from "./social-post-target-set"
@@ -225,6 +230,7 @@ import { workspaceApiTokenRelations } from "./workspace-api-token"
 import { workspaceBotMessageUsageRelations } from "./workspace-bot-message-usage"
 import { workspaceDeletionRecordRelations } from "./workspace-deletion-record"
 import { workspaceMemberRelations } from "./workspace-member"
+import { workspaceOccasionRelations } from "./workspace-occasion"
 
 export const relations = {
   ...integrationApiRelations,
@@ -251,7 +257,9 @@ export const relations = {
   ...publishDestinationRelations,
   ...socialAccountRelations,
   ...socialPostRelations,
+  ...socialPostAiSettingsRelations,
   ...socialPostFeedRelations,
+  ...socialPostPlanRelations,
   ...socialPostRecurrenceRelations,
   ...socialPostSnippetRelations,
   ...socialPostTargetSetRelations,
@@ -269,6 +277,7 @@ export const relations = {
   ...userRelations,
   ...workspaceRelations,
   ...accountApiTokenRelations,
+  ...workspaceOccasionRelations,
   ...workspaceApiTokenRelations,
   ...workspaceBotMessageUsageRelations,
   ...workspaceDeletionRecordRelations,
@@ -317,6 +326,7 @@ export const relations = {
   ...integrationMessengerRelations,
   ...aiHandoverBulkRunRelations,
   ...aiHandoverSettingsRelations,
+  ...aiMediaJobRelations,
   ...inboxTranslationSettingsRelations,
   ...messageTranslationRelations,
   ...messengerMessageTemplateRelations,
@@ -371,6 +381,8 @@ export const relations = {
   ...integrationClaudeRelations,
   ...integrationDeepseekRelations,
   ...integrationMuseRelations,
+  ...integrationElevenLabsRelations,
+  ...integrationSeedanceRelations,
   ...integrationGeminiRelations,
   ...integrationOpenrouterRelations,
   ...integrationOutlookCalendarRelations,

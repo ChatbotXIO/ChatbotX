@@ -7,13 +7,19 @@ import {
   exists,
   ilike,
   inArray,
+  not,
   or,
   type SQL,
   sql,
 } from "../../client"
-import type { SocialPostStatus } from "../../partials/social-post"
+import type { MediaLibraryFileStatus } from "../../partials/media-library-file"
+import type {
+  SocialPostApprovalState,
+  SocialPostStatus,
+} from "../../partials/social-post"
 import {
   inboxModel,
+  mediaLibraryFileModel,
   postTopicModel,
   publishDestinationModel,
   socialAccountDestinationModel,
@@ -26,6 +32,8 @@ import {
 import { likeContains } from "../../utils"
 import { publishDestinationRepository } from "../publish-destination/repository"
 import { publishDestinationStateRepository } from "../publish-destination/state"
+import { aiSeriesTemplateExists } from "./ai-series"
+import { socialPostApprovalRepository } from "./approval"
 import { bucketCondition, countBuckets } from "./buckets"
 
 export {
@@ -52,9 +60,13 @@ import {
   targetDestinationJoins,
 } from "./columns"
 
-export type SocialPostRow = NonNullable<
-  Awaited<ReturnType<typeof socialPostRepository.findForWorkspace>>
->
+/** A post row; `aiStudio` is only there for the single-post read and the "in progress" list. */
+export type SocialPostRow = Omit<
+  NonNullable<
+    Awaited<ReturnType<typeof socialPostRepository.findForWorkspace>>
+  >,
+  "aiStudio"
+> & { aiStudio?: unknown }
 export type SocialPostTargetRow = Awaited<
   ReturnType<typeof socialPostRepository.listTargets>
 >[number]
@@ -74,7 +86,16 @@ const listConditions = (
 ): SQL[] => {
   const conditions: (SQL | undefined)[] = [
     eq(socialPostModel.workspaceId, workspaceId),
+    // An AI series' template post only holds its destinations: it is not a post
+    // of the seller's, so no list, count or calendar shows it.
+    not(aiSeriesTemplateExists()),
   ]
+  if (filters.aiStudio === "guided") {
+    conditions.push(
+      eq(socialPostModel.status, "draft"),
+      sql`(${socialPostModel.aiStudio} -> 'guided') IS NOT NULL`,
+    )
+  }
   if (filters.statuses?.length) {
     conditions.push(inArray(socialPostModel.status, filters.statuses))
   }
@@ -201,6 +222,54 @@ const listConditions = (
   return conditions.filter((condition): condition is SQL => Boolean(condition))
 }
 
+/**
+ * Whether the library file behind a media row was made by an AI. Read here,
+ * with the media itself, so the publisher learns it without another query; a
+ * row with no library file (an upload that never entered the library) is
+ * never AI.
+ */
+const aiGeneratedOf = () =>
+  sql<boolean>`coalesce(${mediaLibraryFileModel.aiGenerated}, false)`
+
+/** The library file's normalization status, read with the media (a row with no library file is `ready`). */
+const fileStatusOf = () =>
+  sql<MediaLibraryFileStatus>`coalesce(${mediaLibraryFileModel.status}, 'ready')`
+const fileStatusReasonOf = () =>
+  sql<string | null>`${mediaLibraryFileModel.statusReason}`
+
+/**
+ * The media columns with the library file's CURRENT object (path, type, size,
+ * picture size, length) winning over the copy the post took when the file was
+ * attached. Normalization replaces the object after a post may already hold
+ * the old path, so publish and the issue checks read the file, not the copy.
+ */
+const currentMediaColumns = (
+  table: typeof socialPostMediaModel | typeof socialPostTargetMediaModel,
+) => ({
+  ...mediaColumns(table),
+  durationMs: sql<
+    number | null
+  >`coalesce(${mediaLibraryFileModel.durationMs}, ${table.durationMs})`,
+  height: sql<
+    number | null
+  >`coalesce(${mediaLibraryFileModel.height}, ${table.height})`,
+  mimeType: sql<string>`coalesce(${mediaLibraryFileModel.mimeType}, ${table.mimeType})`,
+  path: sql<string>`coalesce(${mediaLibraryFileModel.path}, ${table.path})`,
+  size: sql<number>`coalesce(${mediaLibraryFileModel.size}, ${table.size})`,
+  width: sql<
+    number | null
+  >`coalesce(${mediaLibraryFileModel.width}, ${table.width})`,
+})
+
+const mediaFileJoin = (
+  table: typeof socialPostMediaModel | typeof socialPostTargetMediaModel,
+  workspaceId: string,
+) =>
+  and(
+    eq(mediaLibraryFileModel.id, table.mediaLibraryFileId),
+    eq(mediaLibraryFileModel.workspaceId, workspaceId),
+  )
+
 export const socialPostRepository = {
   /**
    * Inserts the post, or returns `null` when it conflicts with a unique key (the
@@ -244,7 +313,7 @@ export const socialPostRepository = {
     tx: DatabaseClient = db,
   ) {
     const [row] = await tx
-      .select(postColumns())
+      .select({ ...postColumns(), aiStudio: socialPostModel.aiStudio })
       .from(socialPostModel)
       .where(
         and(
@@ -261,15 +330,21 @@ export const socialPostRepository = {
     input: { id: string; workspaceId: string },
     tx: DatabaseClient,
   ): Promise<{
+    approvalSlotAt: Date | null
+    approvalState: SocialPostApprovalState | null
     id: string
     linkUrl: string | null
     status: SocialPostStatus
+    updatedAt: Date
   } | null> {
     const [row] = await tx
       .select({
+        approvalSlotAt: socialPostModel.approvalSlotAt,
+        approvalState: socialPostModel.approvalState,
         id: socialPostModel.id,
         linkUrl: socialPostModel.linkUrl,
         status: socialPostModel.status,
+        updatedAt: socialPostModel.updatedAt,
       })
       .from(socialPostModel)
       .where(
@@ -281,6 +356,38 @@ export const socialPostRepository = {
       .limit(1)
       .for("update")
     return row ?? null
+  },
+
+  /**
+   * The destinations of the workspace's most recent post (by creation, as the
+   * list orders them, so never an AI series' template), or none when it has no post yet. One statement; the
+   * `(workspaceId, createdAt, id)` index finds the post.
+   */
+  async latestPostDestinationIds(
+    input: { workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<string[]> {
+    const latest = tx
+      .select({ id: socialPostModel.id })
+      .from(socialPostModel)
+      .where(
+        and(
+          eq(socialPostModel.workspaceId, input.workspaceId),
+          not(aiSeriesTemplateExists()),
+        ),
+      )
+      .orderBy(desc(socialPostModel.createdAt), desc(socialPostModel.id))
+      .limit(1)
+    const rows = await tx
+      .selectDistinct({ id: socialPostTargetModel.publishDestinationId })
+      .from(socialPostTargetModel)
+      .where(
+        and(
+          eq(socialPostTargetModel.workspaceId, input.workspaceId),
+          inArray(socialPostTargetModel.socialPostId, latest),
+        ),
+      )
+    return rows.map((row) => row.id)
   },
 
   /** One page of posts, newest first; `limit` rows plus one to know whether more follow. */
@@ -300,7 +407,13 @@ export const socialPostRepository = {
       )
     }
     return await tx
-      .select(postColumns())
+      .select({
+        ...postColumns(),
+        // Only the "in progress" list shows what the guided flow kept.
+        ...(input.filters.aiStudio === "guided"
+          ? { aiStudio: socialPostModel.aiStudio }
+          : {}),
+      })
       .from(socialPostModel)
       .where(and(...conditions))
       .orderBy(desc(socialPostModel.createdAt), desc(socialPostModel.id))
@@ -362,10 +475,17 @@ export const socialPostRepository = {
     }
     return await tx
       .select({
-        ...mediaColumns(socialPostMediaModel),
+        ...currentMediaColumns(socialPostMediaModel),
         socialPostId: socialPostMediaModel.socialPostId,
+        aiGenerated: aiGeneratedOf(),
+        fileStatus: fileStatusOf(),
+        fileStatusReason: fileStatusReasonOf(),
       })
       .from(socialPostMediaModel)
+      .leftJoin(
+        mediaLibraryFileModel,
+        mediaFileJoin(socialPostMediaModel, input.workspaceId),
+      )
       .where(
         and(
           eq(socialPostMediaModel.workspaceId, input.workspaceId),
@@ -384,10 +504,17 @@ export const socialPostRepository = {
     }
     return await tx
       .select({
-        ...mediaColumns(socialPostTargetMediaModel),
+        ...currentMediaColumns(socialPostTargetMediaModel),
         socialPostTargetId: socialPostTargetMediaModel.socialPostTargetId,
+        aiGenerated: aiGeneratedOf(),
+        fileStatus: fileStatusOf(),
+        fileStatusReason: fileStatusReasonOf(),
       })
       .from(socialPostTargetMediaModel)
+      .leftJoin(
+        mediaLibraryFileModel,
+        mediaFileJoin(socialPostTargetMediaModel, input.workspaceId),
+      )
       .where(
         and(
           eq(socialPostTargetMediaModel.workspaceId, input.workspaceId),
@@ -629,7 +756,13 @@ export const socialPostRepository = {
     }
     const rows = await tx
       .update(socialPostModel)
-      .set({ ...changes, updatedAt: new Date() })
+      .set({
+        ...changes,
+        // The guided flow's saved copy is of the text before this edit: it
+        // writes `guided` again right after its own save.
+        aiStudio: sql`NULLIF(${socialPostModel.aiStudio} - 'guided', '{}'::jsonb)`,
+        updatedAt: new Date(),
+      })
       .where(
         and(
           eq(socialPostModel.id, input.id),
@@ -646,16 +779,34 @@ export const socialPostRepository = {
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,
   ): Promise<boolean> {
-    const rows = await tx
-      .delete(socialPostModel)
-      .where(
-        and(
-          eq(socialPostModel.id, input.id),
-          eq(socialPostModel.workspaceId, input.workspaceId),
-          eq(socialPostModel.status, "draft"),
-        ),
-      )
-      .returning({ id: socialPostModel.id })
-    return rows.length > 0
+    // Deleting a post nobody decided is a discard: its AI series run stays in
+    // the history as `rejected` (the run's post link goes null with the post).
+    return await tx.transaction(async (inner) => {
+      // The post's row lock first, then its run's: the order of approve, the
+      // expiry job and the foreign key's own cascade. Touching the run first
+      // deadlocks with them (40P01).
+      await inner
+        .select({ id: socialPostModel.id })
+        .from(socialPostModel)
+        .where(
+          and(
+            eq(socialPostModel.id, input.id),
+            eq(socialPostModel.workspaceId, input.workspaceId),
+          ),
+        )
+        .for("update")
+      await socialPostApprovalRepository.rejectRunOfUndecidedPost(input, inner)
+      const rows = await inner
+        .delete(socialPostModel)
+        .where(
+          and(
+            eq(socialPostModel.id, input.id),
+            eq(socialPostModel.workspaceId, input.workspaceId),
+            eq(socialPostModel.status, "draft"),
+          ),
+        )
+        .returning({ id: socialPostModel.id })
+      return rows.length > 0
+    })
   },
 }

@@ -2054,7 +2054,13 @@
     "allScopes": "所有作用域"
   },
   "dialog": {
-    "deleteConfirmation": "你确定吗？\n此操作无法撤销。\n这将从我们的服务器中永久删除您的 {feature}。"
+    "deleteConfirmation": "你确定吗？\n此操作无法撤销。\n这将从我们的服务器中永久删除您的 {feature}。",
+    "leaveGuard": {
+      "title": "离开此页面？",
+      "body": "你刚刚所做的更改尚未保存。",
+      "stay": "留下",
+      "leave": "离开页面"
+    }
   },
   "drip": {
     "accounts": {
@@ -14057,7 +14063,11 @@
       "hideComments": "隐藏所有评论",
       "hidePhoneComments": "隐藏含电话号码的评论",
       "skipComments": "跳过评论（标为已读）",
-      "unavailable": "此渠道暂不支持按帖子设置评论。"
+      "unavailable": "此渠道暂不支持按帖子设置评论。",
+      "label": "设置",
+      "connected": "已连接的主页",
+      "feeds": "自动发帖来源(RSS)",
+      "aiInUse": "正在使用的 AI"
     },
     "sync": {
       "refresh": "刷新帖子",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "帖子",
       "calendar": "日历",
-      "connect": "连接",
-      "feeds": "订阅源",
-      "analytics": "分析"
+      "analytics": "表现"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "排期至",
       "pickTime": "选择日期和时间",
       "status": {
-        "draft": "草稿"
+        "draft": "草稿",
+        "awaitingApproval": "等待你批准"
       },
       "errors": {
         "past": "请选择距现在至少 15 分钟之后的时间。",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "显示",
-      "channels": "渠道上"
+      "channels": "帖子列表",
+      "awaiting": "待审批"
     },
     "composed": {
       "deleted": "帖子已删除。",
       "deleteTitle": "删除这篇帖子？",
-      "deleteDescription": "草稿将被永久删除。已排期的帖子将被取消，不会发布。"
+      "deleteDescription": "草稿将被永久删除。已排期的帖子将被取消，不会发布。",
+      "primary": {
+        "continue": "继续",
+        "approve": "审批",
+        "viewError": "查看错误"
+      }
     },
     "analytics": {
       "title": "帖子分析",
@@ -14607,7 +14622,7 @@
         "description": "按渠道或主页统计的{metric}增量",
         "by": {
           "channel": "渠道",
-          "inbox": "主页和账号"
+          "inbox": "主页"
         },
         "empty": "这些筛选条件下没有数据"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}：没有帖子",
         "legendLow": "较低",
         "legendHigh": "较高",
-        "legendTop": "最佳时段",
-        "scoreHint": "得分 1.0 相当于同一主页的普通帖子。",
+        "legendTop": "最佳时段（至少 {min} 篇帖子）",
+        "scoreHint": "颜色表示每个时段的得分，即使该时段只有一篇帖子也是如此，所以最深的格子可能是数据太少、无法参与排名的时段。得分 1.0 相当于同一主页的典型帖子。最佳时段只在至少有 {min} 篇帖子的时段中排名。",
         "topHeading": "表现最好的时段",
         "slotDetail": "得分 {score} · {posts, plural, one {# 篇帖子} other {# 篇帖子}}",
         "insufficientTitle": "数据暂时不足",
         "insufficientHint": "最佳时间需要至少 {min} 篇发布于 90 天前至 3 天前的帖子。目前有 {count} 篇。",
-        "capped": "仅使用了最近帖子的样本。"
+        "capped": "仅使用了最近帖子的样本。",
+        "topReason": "按至少有 {min} 篇帖子的时段的中位得分排名。第一名时段基于 {posts} 篇帖子。"
       },
       "coverage": {
         "noneTitle": "暂无历史数据",
@@ -14695,6 +14711,29 @@
         "rateLimited": "渠道要求降低速度。请几分钟后重试。",
         "failed": "导出失败，请重试。"
       }
+    },
+    "header": {
+      "plan": "规划",
+      "create": "创建帖子",
+      "blocked": "此工作区的套餐或试用已到期,因此无法创建帖子。"
+    },
+    "create": {
+      "label": "创建帖子的方式",
+      "quick": "AI 快速生成",
+      "write": "自己写"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# 篇帖子需要处理} other {# 篇帖子需要处理}}",
+      "view": "查看"
+    },
+    "moreActions": "更多操作",
+    "start": {
+      "noPageTitle": "连接主页以开始发帖",
+      "noPageAction": "连接主页",
+      "noPostsTitle": "还没有帖子"
+    },
+    "edit": {
+      "title": "编辑帖子"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "草稿已保存",
     "noTargets": "请至少选择一个发布位置以开始。",
     "preview": "预览",
+    "previewPage": "预览的页面",
     "previewError": "无法更新预览。",
     "issueCount": "待修复的问题：{count}",
     "saveDraft": "保存草稿",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "有视频过长。",
       "mediaTooMany": "文件过多。",
       "mediaTooShort": "有视频过短。",
+      "mediaResolutionTooLow": "有视频的画面尺寸小于该网络允许的最小值。",
       "optionsInvalid": "设置无效。",
       "textRequired": "必须填写文字。",
       "textTooLong": "文字过长。",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "分段数量超过了该网络的允许上限。",
       "partTextRequired": "此段需要填写文字。",
       "partTextTooLong": "此段超过了该网络允许的长度。",
-      "tooManyLinks": "此文本的链接数量超过 Threads 允许的上限(最多 5 个)。"
+      "tooManyLinks": "此文本的链接数量超过 Threads 允许的上限(最多 5 个)。",
+      "mediaProcessingFailed": "有文件无法优化。请换成其他文件。",
+      "coverImageInvalid": "无法使用这张封面图片。请换一张(Instagram 需要不超过 8 MB 的 JPEG 图片)。"
     },
     "publishStarted": "已开始发布",
     "publishRefused": "帖子无法按当前内容发布。请修复所显示的问题。",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "已从网络中删除",
     "removalPermissionMissing": "请重新连接此账号以允许删除帖子。",
     "removalQueueFailed": "无法将删除任务加入队列。请重试。",
-    "postMessageQuotaExceeded": "此账号的消息额度已用完，因此该帖子未能发布。请升级套餐或等待下一个计费周期后重试。",
+    "postMessageQuotaExceeded": "此账户剩余的消息数不足以发布（每个页面需要 50 条），因此该帖子未发布。请升级套餐或等待下一个计费周期后重新发布。",
     "tiktokLoading": "正在加载 TikTok 账号设置…",
     "tiktokUnavailable": "无法加载 TikTok 账号设置，请重试。",
     "tiktokCreator": "发布到 TikTok 账号 {nickname}",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {还可再添加 # 段} other {还可再添加 # 段}}",
     "firstCommentTitle": "首条评论",
     "firstCommentPlaceholder": "在帖子发布后立即作为评论发布",
-    "aiAssist": "使用 AI 写作",
-    "aiPrivacy": "你提供的文本会发送给下方所选的 AI 服务商。在你插入之前，不会保存或发布任何内容。",
-    "aiIntegration": "AI 集成",
-    "aiNoIntegration": "尚未连接任何 AI 集成。",
-    "aiConnectIntegration": "连接 AI 集成",
-    "aiMode": "AI 应该做什么？",
-    "aiModes": {
-      "write": "撰写新帖子",
-      "rewrite": "改写",
-      "shorten": "缩短",
-      "expand": "扩写",
-      "tone": "更改语气",
-      "fit": "适配发布位置的字数限制",
-      "hashtags": "建议话题标签"
-    },
     "aiTone": "语气",
     "aiTones": {
       "friendly": "友好",
@@ -14917,38 +14945,17 @@
       "persuasive": "有说服力",
       "inspiring": "鼓舞人心"
     },
-    "aiBrief": "帖子是关于什么的？",
-    "aiBriefPlaceholder": "例如：宣布周末促销，8 折优惠",
-    "aiUsesPostText": "使用上方的帖子文本。",
-    "aiNeedsPostText": "请先写好帖子文本。",
-    "aiFitNeedsDestination": "请先选择一个发布位置。",
-    "aiGenerate": "生成",
-    "aiGenerating": "正在撰写…",
-    "aiSuggestion": "建议",
-    "aiCutToLimit": "已按 {limit, plural, one {# 个字符} other {# 个字符}}的限制截断。",
-    "aiInsert": "插入到末尾",
-    "aiReplace": "替换帖子文本",
-    "aiHashtags": "话题标签",
     "aiEmoji": "表情符号",
-    "aiCallToAction": "行动号召",
-    "aiCallToActionText": "行动号召的措辞（可选）",
-    "aiCallToActionPlaceholder": "例如：今天就预订您的餐位",
-    "aiVariants": "方案数量",
-    "aiPerNetwork": "按渠道分别撰写",
-    "aiPerNetworkHint": "按每个网络的风格各写一个版本。",
-    "aiOption": "方案 {number}",
-    "aiApplyTo": "应用到 {network}",
-    "aiApplyToEach": "应用到每个渠道",
-    "aiHashtagPick": "点击话题标签即可将其添加到帖子中。",
     "aiErrors": {
-      "modelNotChosen": "请选择 AI 集成和模型，以使用 AI 撰写。",
       "needsReconfiguration": "所选的 AI 集成不存在、已停用或无效。",
       "rateLimited": "AI 请求过多，请稍后再试。",
       "timeout": "AI 模型未能及时响应，请重试。",
       "provider": "AI 提供商无法撰写文本，请重试。",
       "inProgress": "已有一个 AI 请求正在运行。",
       "blocked": "此工作区的套餐或试用已到期。",
-      "generic": "无法撰写文本，请重试。"
+      "generic": "无法撰写文本，请重试。",
+      "notConnected": "请在设置中连接 AI 集成，以使用 AI 撰写。",
+      "dailyLimit": "今天的 AI 额度已用完，请明天再试。"
     },
     "snippets": "文本片段",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "已跳过",
       "missed": "已错过",
       "skipped": "未创建"
+    },
+    "videoCover": {
+      "title": "封面",
+      "frame": "封面预览",
+      "position": "选择封面画面",
+      "at": "第 {seconds} 秒",
+      "usedBy": "{used} 使用此封面。",
+      "usedAndIgnored": "{used} 使用此封面；{ignored} 会自行选择封面。",
+      "modeFrame": "选择画面",
+      "modeImage": "上传封面",
+      "chooseImage": "选择图片",
+      "changeImage": "更换图片",
+      "removeImage": "移除图片",
+      "imageAlt": "封面图片预览",
+      "imageUsedBy": "{used} 使用这张图片。",
+      "frameUsedBy": "{used} 使用所选画面。",
+      "othersPickOwn": "{ignored} 自行选择封面。",
+      "imageHint": "Instagram 需要不超过 8 MB 的 JPEG 图片。"
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {正在优化视频…} other {正在优化图片…}}",
+      "failed": "{kind, select, video {无法读取此视频} other {无法读取此图片}}",
+      "retry": "重试",
+      "uploadAnother": "{kind, select, video {上传其他视频} other {上传其他图片}}",
+      "publishWait": "{kind, select, video {请等待视频优化完成} other {请等待图片优化完成}}",
+      "scheduleHint": "{kind, select, video {视频优化完成后将发布帖子} other {图片优化完成后将发布帖子}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}：仅 {styles}",
       "none": "{channel} 按原样显示符号"
+    }
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "用你自己 ElevenLabs 账户中的自然声音朗读视频。ElevenLabs 按朗读的字符数向你的账户计费。",
+      "label": "配音 (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "声音风格",
+      "modelHint": "两种都支持越南语。“更自然”每个字符大约消耗两倍的额度。",
+      "models": {
+        "eleven_flash_v2_5": "快速、省钱",
+        "eleven_v3": "更自然"
+      },
+      "save": "保存",
+      "saved": "设置已保存"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "使用您自己的 Seedance 账户通过 AI 制作短视频。每个视频都会向该账户计费。",
+      "label": "AI 视频 (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "默认分辨率",
+      "resolutionHint": "新的 AI 视频默认使用，除非某个视频指定了其他分辨率。分辨率越高费用越高，并非每个模型都支持所有分辨率。",
+      "watermarkLabel": "默认添加“AI Generated”水印",
+      "save": "保存",
+      "saved": "设置已保存"
+    },
+    "title": "Seedance"
+  },
+  "forbidden": {
+    "title": "需要管理员权限",
+    "description": "此部分仅限工作区管理员使用。请让管理员为你授予权限或代为修改。"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "推荐点子",
+    "suggestingIdeas": "正在推荐点子…",
+    "stepOf": "第 {step} 步，共 {total} 步",
+    "aiInUse": {
+      "title": "正在使用的 AI",
+      "intro": "系统已从你连接的 AI 中自动选择。可随时更改；该选择在通过 API 调用时同样适用。",
+      "change": "更改",
+      "connect": "连接",
+      "done": "完成",
+      "notConnected": "未连接",
+      "connectMore": "连接更多 AI",
+      "onlyConnected": "仅显示你已连接的 AI。",
+      "adminOnly": "只有工作区管理员可以更改所用的 AI。",
+      "tasks": {
+        "write": "撰写帖子",
+        "image": "绘制图片",
+        "voice": "视频配音",
+        "video": "拍摄视频"
+      },
+      "needs": {
+        "write": "需要已连接的 AI",
+        "image": "需要 OpenAI、Gemini 或 Muse",
+        "voice": "需要 OpenAI 或 ElevenLabs",
+        "video": "需要 Seedance"
+      },
+      "pick": "选择 AI：{task}",
+      "voiceName": "声音 {voice}",
+      "line": "正在使用：{name}",
+      "changeAi": "更换 AI",
+      "replaced": "你选择的 AI 已不可用，现改用 {name}。",
+      "saveError": "无法更改 AI，请重试。"
+    },
+    "prompt": {
+      "boxLabel": "你想发布什么？",
+      "placeholder": "你想发布什么？例如：介绍新品、宣布优惠活动、分享一个实用小技巧",
+      "create": "创建帖子",
+      "preparing": "正在为你准备帖子…",
+      "selectOne": "请至少选择一个主页",
+      "noAi": "连接 AI，用一句话创建帖子",
+      "connectAi": "连接 AI",
+      "writeMyself": "我自己写帖子",
+      "noDestination": "你还没有连接可发布的主页",
+      "connectPage": "连接主页",
+      "needsTopic": "这个主页的信息太少，AI 无法自己选主题。请输入你想发布的内容。"
+    },
+    "draft": {
+      "bannerTitle": "AI 根据你的一句话写成",
+      "bannerNoSentence": "AI 从你的主页挑选了一个创意",
+      "rewrite": "重写",
+      "rewriting": "正在重写…",
+      "rewritten": "已写出新版本",
+      "rewriteConfirmTitle": "替换你的修改？",
+      "rewriteConfirmBody": "你编辑过文字。重写会用新版本替换它，之后可以立即撤销。",
+      "mediaPreparing": "正在准备图片…",
+      "mediaDrawnByAi": "AI 绘制",
+      "mediaDrawAnother": "再画一张",
+      "mediaUseMine": "使用我的照片",
+      "mediaChoose": "选择图片",
+      "mediaFailed": "帖子已写好，但未能生成图片。",
+      "mediaRequiredFor": "没有图片无法发布：{names}。",
+      "missingList": "需要填写的内容",
+      "missingChip": "点按填写 [{name}]",
+      "missingFooter": "{count, plural, one {还有 # 处需要你填写} other {还有 # 处需要你填写}}：{names}",
+      "fill": "填写",
+      "fillTitle": "填写 {name}",
+      "fillApply": "应用",
+      "postingTime": "发布时间",
+      "pickOwnTime": "自己选择",
+      "scheduleAt": "预约在 {time} 发布",
+      "scheduleMissingTitle": "还有信息未填写",
+      "scheduleMissingBody": "还需填写：{names}。仍要预约吗？",
+      "scheduleAnyway": "仍然预约"
+    },
+    "inline": {
+      "shorten": "为{name}缩短",
+      "useProductImage": "使用商品图片",
+      "shortened": "已为{name}缩短文字",
+      "outdated": "AI 处理期间文字已被修改，因此没有替换任何内容。",
+      "productImageAdded": "已添加商品图片",
+      "firstCommentAdded": "已添加第一条评论",
+      "useFirstComment": "使用建议的评论：{text}",
+      "suggestFirstComment": "建议第一条评论",
+      "createImage": "为这篇帖子生成图片",
+      "createVideo": "用这篇帖子生成视频"
+    },
+    "review": {
+      "remaining": "{count, plural, one {发布前还剩 # 项} other {发布前还剩 # 项}}"
+    },
+    "errors": {
+      "cannotWrite": "未能写出帖子，请重试。",
+      "brokenAi": "AI 拒绝了请求：密钥无效，或账户已无余额、已达消费上限。请在集成中检查。",
+      "reconnectAi": "打开集成"
+    },
+    "pageProfile": {
+      "entry": "AI 对你的主页的理解",
+      "title": "AI 对你的主页的理解",
+      "intro": "AI 会阅读你的主页和过往帖子。哪里不对就改哪里，AI 会记住。",
+      "sells": "你卖什么",
+      "voice": "你的写作风格",
+      "contact": "地址、营业时间、电话",
+      "questions": "客户常问的问题",
+      "edit": "编辑",
+      "editField": "编辑{field}",
+      "sourceLine": "AI 读取自：{sources}",
+      "sources": {
+        "facts": "主页信息",
+        "posts": "过往帖子",
+        "comments": "帖子下的评论",
+        "products": "你的商品"
+      },
+      "editedByYou": "这是你自己写的",
+      "empty": "暂时没有找到内容",
+      "instructionsTitle": "你对 AI 的交代",
+      "instructionAdd": "添加一条说明",
+      "instructionPlaceholder": "例如：不要用表情符号",
+      "instructionRemove": "删除：{text}",
+      "instructionRemoved": "已删除说明",
+      "updated": "{time}更新",
+      "rebuild": "重新读取主页",
+      "rebuilding": "正在读取主页…",
+      "notRead": "AI 还没有读取这个主页。",
+      "readNow": "读取主页",
+      "thinTitle": "主页的数据还不够",
+      "sellsQuestion": "你卖什么？",
+      "sellsPlaceholder": "例如：海盐咖啡和早餐糕点",
+      "failedTitle": "AI 还没能读取你的主页，请重试。",
+      "pickPage": "主页",
+      "rebuildTooSoon": "距上次读取 {minutes} 分钟后，才能再次读取主页。",
+      "refreshFailed": "AI 刚才没能读取你的主页，当前显示的是之前的版本。",
+      "slow": "这比平时花的时间更长。完成后此页面会自动更新。"
+    },
+    "guided": {
+      "rail": {
+        "label": "帖子步骤",
+        "1": "主题",
+        "2": "内容",
+        "3": "图片 / 视频",
+        "4": "发布时间",
+        "5": "检查"
+      },
+      "entry": "AI 逐步引导",
+      "skip": "跳过",
+      "createForMe": "帮我创建帖子",
+      "noAi": {
+        "title": "想让 AI 帮你写帖子吗？",
+        "body": "用你的 API 密钥连接一次 AI。你仍可在下方自己撰写。"
+      },
+      "source": {
+        "product": "来自商品",
+        "comment": "客户常问",
+        "occasion": "即将到来",
+        "pastPost": "来自之前的帖子",
+        "pageFit": "适合你的主页"
+      },
+      "step1": {
+        "title": "想发布什么内容？",
+        "description": "选择一个创意。AI 会根据你的主页、过往帖子、商品和客户问题给出建议。",
+        "more": "查看其他创意",
+        "haveOwn": "已经有想法了？",
+        "ownIdea": "我的创意",
+        "myImage": "我的图片",
+        "oneProduct": "一个商品",
+        "askNote": "你提供细节，AI 来写",
+        "createForMeHint": "不想选择？AI 会选创意、写帖子，并选好图片和时间。",
+        "sellsContinue": "显示创意"
+      },
+      "question": {
+        "title": "AI 需要你提供一项信息",
+        "description": "AI 不会猜测价格或促销。由你填写，AI 来写帖子。",
+        "extra": "其他内容（可选）",
+        "write": "撰写帖子",
+        "ownTitle": "这篇帖子是关于什么的？",
+        "ownLabel": "你的创意"
+      },
+      "step2": {
+        "title": "选择开头",
+        "start": "用 AI 撰写",
+        "perPage": "每个主页的帖子",
+        "next": "下一步：选择图片",
+        "rewrite": "重写",
+        "shorter": "更简短",
+        "funnier": "更有趣",
+        "edit": "编辑文字",
+        "doneEditing": "完成"
+      },
+      "step3": {
+        "title": "选择图片",
+        "yours": "你的图片",
+        "upload": "上传图片",
+        "noImage": "不需要图片",
+        "next": "下一步：选择时间",
+        "tab": {
+          "image": "一张图片",
+          "video": "视频",
+          "carousel": "多张图片"
+        },
+        "makeVideo": "制作视频",
+        "videoOnly": "{names} 只接受视频。",
+        "uploadVideo": "上传你的视频"
+      },
+      "step4": {
+        "title": "何时发布？",
+        "next": "检查帖子",
+        "now": "立即发布",
+        "pick": "选择时间",
+        "later": "稍后",
+        "reasonGeneral": "你的主页过往帖子不足，无法得知最佳时间。这个时间有很多人在线。",
+        "reason": {
+          "bestTime": "你在这个时间发布的帖子通常浏览更多。",
+          "nextFreeSlot": "你的主页通常发布的下一个时间。",
+          "emptyDay": "这一天你还没有帖子。"
+        },
+        "error": "无法加载发布时间。请重试。"
+      },
+      "step5": {
+        "title": "发布前检查",
+        "todo": "{count, plural, one {发布前还有 # 件事} other {发布前还有 # 件事}}",
+        "issue": {
+          "missingFact": "帖子缺少：{name}。",
+          "tooLong": "帖子对 {name} 来说太长。",
+          "mediaRequired": "{name} 需要图片或视频。",
+          "channelUnsupported": "{name} 暂时无法发布这篇帖子。",
+          "videoRequired": "{name} 需要一个视频。"
+        },
+        "fixText": "编辑",
+        "postTo": "发布到",
+        "when": "时间",
+        "change": "更改",
+        "saveDraft": "保存草稿",
+        "postNow": "立即发布",
+        "footerNote": "只有你按下此按钮，帖子才会发布。进行中的帖子会自动保存。",
+        "editMore": "详细编辑",
+        "done": "完成",
+        "makeVideo": "制作视频",
+        "renderVideo": "合成视频",
+        "waitsForMedia": "你的图片或视频仍在生成中。完成后即可定时发布或立即发布。"
+      },
+      "working": {
+        "title": "AI 正在准备你的帖子",
+        "stop": "停止",
+        "idea": "正在选择创意",
+        "write": "正在撰写帖子",
+        "image": "正在选择图片",
+        "time": "正在选择时间",
+        "hint": "文字会先出现。通常不到一分钟。"
+      },
+      "inProgress": {
+        "title": "进行中",
+        "continue": "继续",
+        "noText": "没有文字的帖子",
+        "missing": "{count, plural, one {还需要 # 项} other {还需要 # 项}}",
+        "delete": "删除"
+      },
+      "changedElsewhere": "这篇帖子已在别处被修改，所以我们在编辑器中打开了它。"
+    },
+    "composerIdeas": {
+      "title": "不知道写什么？"
+    },
+    "chips": {
+      "better": "写得更好",
+      "opening": "更换开头",
+      "perChannel": "按渠道分别调整"
+    },
+    "sheet": {
+      "titleBetter": "写得更好",
+      "titleOpening": "更换开头",
+      "titlePerChannel": "按渠道分别调整",
+      "description": "选择一个版本用于你的帖子。",
+      "youWrote": "你写的",
+      "again": "重试",
+      "shorter": "更短",
+      "playful": "更有趣",
+      "hashtags": "添加话题标签",
+      "options": "选项",
+      "toneAuto": "保持我的语气",
+      "keep": "保留我的版本",
+      "use": "使用此版本",
+      "applied": "帖子文字已替换",
+      "stale": "此窗口打开期间你的文字已更改。请关闭后重试。",
+      "close": "关闭",
+      "replacesOwn": "你为单个主页单独写的文字也会被替换。"
+    },
+    "media": {
+      "attachError": "文件已完成，但无法添加。请从素材库中选择。",
+      "keptInRow": "AI 图片已完成，位于图片行中；你的选择没有改变。",
+      "videoKept": "视频已完成并保存到素材库。你自己的素材没有被替换。",
+      "voiceSkipped": {
+        "voiceNotConnected": "视频已生成但没有声音：尚未连接语音 AI。请连接 OpenAI 或 ElevenLabs。",
+        "voiceTextTooLong": "视频已生成但没有声音：有一句话太长，无法朗读。请缩短它。",
+        "voiceKeyInvalid": "视频已生成但没有声音：ElevenLabs 拒绝了你的密钥。请重新连接 ElevenLabs。",
+        "voiceQuotaExceeded": "视频已生成但没有声音：你的 ElevenLabs 额度或每日上限已用完。",
+        "voiceNotFound": "视频已生成但没有声音：所选声音已不在你的 ElevenLabs 账户中。请选择其他声音。",
+        "voiceRateLimited": "视频已生成但没有声音：ElevenLabs 正忙。请稍后重试。",
+        "voiceFailed": "视频已生成但没有声音：无法朗读。请重试。"
+      },
+      "aiRowTitle": "AI 为这篇帖子绘制",
+      "drawForPost": "为这篇帖子生成图片",
+      "noImageAi": "请连接一个能画图的 AI，才能在这里生成图片。",
+      "imageWorking": "正在绘制图片…",
+      "videoWorking": "正在合成视频…",
+      "imageHint": "你可以继续工作。图片完成后会自动添加。",
+      "videoHint": "竖版视频。完成后会自动添加。",
+      "scene": "场景 {done} / {total}",
+      "stop": "停止",
+      "errors": {
+        "generic": "没能生成。你的帖子没有添加任何内容。请重试。",
+        "imageModelUnavailable": "尚未连接能画图的 AI。请连接一个，或选择你自己的图片。",
+        "integrationUnavailable": "已连接的 AI 不可用。请在集成中检查后重试。",
+        "mediaJobInProgress": "已有另一项正在生成。请等它完成。",
+        "mediaKindUnavailable": "此服务器暂时还不能做到。请改为选择你自己的文件。",
+        "providerError": "这次 AI 没能生成。请重试。",
+        "rateLimited": "发给 AI 的请求过多。请稍后重试。",
+        "resultUnknown": "无法确定是否已生成。重试前请先查看素材库。",
+        "sceneImageInvalid": "其中一张图片无法使用。请更换该场景的图片后重试。",
+        "sceneImageMissing": "其中一张图片已从素材库中删除。请更换该场景的图片。",
+        "timeout": "耗时过长。请重试。",
+        "videoRenderFailed": "视频无法合成。请重试。",
+        "videoTooLong": "视频将超过 60 秒。请缩短句子或删除一个场景。",
+        "videoUnsupportedOnServer": "此服务器暂时还不能生成视频。请改为上传你自己的视频。",
+        "workerUnavailable": "生成素材的服务没有运行。请几分钟后重试。",
+        "readFailed": "无法读取进度。请重试。",
+        "contentRejected": "出于安全原因，AI 拒绝了这个请求。请修改提示词或图片后重试。"
+      },
+      "cancelError": "无法停止。请重试。",
+      "notVideo": "请选择视频文件。",
+      "aiBadge": "AI",
+      "waitsForOther": "正在生成另一张图片或视频。请等它完成。",
+      "carouselWorking": "正在绘制幻灯片…",
+      "slide": "幻灯片 {done} / {total}",
+      "carouselHint": "多张图片。准备好后会自动添加。",
+      "carouselKept": "幻灯片已完成并保存到你的素材库。你自己的素材没有被替换。",
+      "styleLabel": "风格",
+      "styles": {
+        "studio": "影棚",
+        "lifestyle": "生活场景",
+        "flatLay": "平铺俯拍",
+        "minimal": "极简",
+        "seasonal": "应季"
+      },
+      "promptLabel": "自己撰写完整描述",
+      "directionLabel": "额外提示（可选）",
+      "advancedToggle": "高级",
+      "directionExample": "例如：木质背景，明亮的光线",
+      "promptNote": "AI 将完全按这段描述来画，并忽略上面的提示。"
+    },
+    "video": {
+      "scenesTitle": "场景：每个场景一张图片和一句话",
+      "sceneText": "场景 {number} 的文字",
+      "imageOwn": "你的图片",
+      "imageAi": "由 AI 绘制",
+      "editText": "编辑文字",
+      "changeImage": "更换图片",
+      "removeScene": "删除场景 {number}",
+      "addScene": "添加场景",
+      "needsImageAi": "没有图片的场景需要能画图的 AI。请连接一个，或选择图片。",
+      "voice": "配音",
+      "voiceHint": "朗读每一句话",
+      "noVoiceAi": "尚未连接语音 AI，因此视频没有声音。连接 OpenAI 或 ElevenLabs 即可添加配音。",
+      "unavailable": "此服务器暂时还不能生成视频。请上传你自己的视频。",
+      "render": "合成视频",
+      "drawsMissing": "AI 会为每个没有图片的场景绘制一张图片。",
+      "dialogTitle": "用这篇帖子生成视频",
+      "dialogDescription": "选好场景，然后合成视频。",
+      "voiceName": "语音",
+      "voiceNamed": "语音：{voice}",
+      "voicePreview": "试听 {voice} 语音",
+      "voiceSaveError": "无法保存语音。视频仍会使用你选择的语音。",
+      "formatLabel": "视频比例",
+      "formatVertical": "竖版 9:16",
+      "formatSquare": "方形 1:1",
+      "formatFeed": "信息流 4:5",
+      "formatHint": "竖版适合 Reels、TikTok 和快拍。方形和 4:5 在信息流里效果最好。",
+      "customize": "自定义",
+      "transitions": "场景之间淡入淡出",
+      "transitionsHint": "每个场景都会柔和地过渡到下一个。",
+      "captions": "视频文字",
+      "captionsHint": "在视频上显示每句话。有配音时，文字会在朗读时出现。",
+      "voiceProvider": "由谁朗读视频",
+      "elevenlabsKeyRejected": "ElevenLabs 拒绝了你的 API 密钥。",
+      "elevenlabsLoadError": "无法加载你的 ElevenLabs 声音。",
+      "elevenlabsReconnect": "重新连接",
+      "elevenlabsRetry": "重试",
+      "elevenlabsLanguageOnly": "{language}语音",
+      "elevenlabsCost": "ElevenLabs 按朗读的字符数计费，从你的 ElevenLabs 套餐中扣除。本视频：约 {count} 个字符。"
+    },
+    "carousel": {
+      "intro": "可左右滑动的帖子，每张图一个想法。",
+      "chose": "AI 选择了<b>{kind}</b>。{reason}",
+      "needsWriterAi": "连接一个会写作的 AI，即可获得幻灯片建议。",
+      "kindsLabel": "轮播样式",
+      "writing": "正在撰写幻灯片…",
+      "slidesTitle": "{count, plural, one {# 张图片} other {# 张图片}} · 滑动查看",
+      "headline": "第 {number} 张幻灯片的标题",
+      "body": "第 {number} 张幻灯片标题下方的一行",
+      "imageOwn": "你的图片",
+      "imageAi": "这张由 AI 绘制",
+      "editText": "编辑文字",
+      "changeImage": "更换图片",
+      "removeSlide": "删除第 {number} 张幻灯片",
+      "addSlide": "添加幻灯片",
+      "gap": "第 {number} 张幻灯片还缺少{name}。",
+      "fillGap": "填写",
+      "skipped": "不会发送到 {names}：它们不支持多张图片。",
+      "range": "你的主页支持 {min} 到 {max} 张幻灯片。",
+      "create": "生成图片",
+      "needsImageAi": "没有图片的幻灯片需要能绘图的 AI。请连接一个，或选择你自己的图片。",
+      "drawsMissing": "{count, plural, one {# 张幻灯片没有图片。由 AI 绘制，需要付费。} other {# 张幻灯片没有图片。由 AI 绘制，需要付费。}}",
+      "rewriteTitle": "重新撰写幻灯片？",
+      "rewriteBody": "你已手动修改了部分幻灯片。换一种样式会重新撰写并替换你的文字。",
+      "rewriteKeep": "保留我的幻灯片",
+      "rewriteConfirm": "重新撰写",
+      "writeSlides": "撰写幻灯片",
+      "kinds": {
+        "sales": "销售",
+        "salesHint": "问题、解决办法、邀请购买",
+        "educational": "分享技巧",
+        "educationalHint": "每张图一个技巧",
+        "story": "讲故事",
+        "storyHint": "开头、高潮、结尾",
+        "fromPhotos": "来自你的照片",
+        "fromPhotosHint": "真实照片加文字"
+      },
+      "drawByAi": "让 AI 绘制这张",
+      "videoOnly": "{names} 只支持视频。",
+      "textChanged": "帖子已更改，重新撰写幻灯片？"
+    },
+    "plan": {
+      "entry": "内容计划",
+      "title": "发布计划",
+      "intro": "AI 按天安排你接下来的帖子，交替不同类型，并算好促销日。",
+      "range": {
+        "week": "1 周",
+        "month": "1 个月"
+      },
+      "perWeek": "{count, plural, one {每周 # 篇} other {每周 # 篇}}",
+      "perWeekLabel": "每周帖子数",
+      "daysLabel": "计划时长",
+      "create": "创建计划",
+      "creating": "AI 正在规划你的帖子，可能需要一两分钟。",
+      "summary": "从 {from} 到 {to}，共{count, plural, one {# 篇} other {# 篇}}。",
+      "week": {
+        "this": "本周",
+        "next": "下周",
+        "of": "{date} 起的一周"
+      },
+      "format": {
+        "image": "一张图片",
+        "carousel": "多张图片",
+        "video": "视频"
+      },
+      "label": "{format} · {source}",
+      "change": "更换",
+      "changeTitle": "更换这篇帖子",
+      "anotherIdea": "换个创意",
+      "anotherIdeaHint": "AI 会为同一天提供另一个创意。",
+      "skip": "跳过这篇帖子",
+      "skipHint": "把它移出计划，之后可以恢复。",
+      "restore": "恢复",
+      "writing": "正在撰写",
+      "failed": "未能写成。请更换后重试。",
+      "openDraft": "打开草稿",
+      "needsInputStrip": "{count, plural, one {# 篇帖子需要你补充信息。} other {# 篇帖子需要你补充信息。}} 缺少的地方 AI 会留下 [...]。",
+      "more": "{count, plural, one {还有 # 篇} other {还有 # 篇}}",
+      "seeAll": "查看全部",
+      "showLess": "收起",
+      "writeDrafts": "{count, plural, one {创建 # 份草稿} other {创建 # 份草稿}}",
+      "writeNote": "AI 撰写文字，并把帖子作为草稿排到日历上。每篇帖子的图片、视频和发布按钮仍由你选择。",
+      "progress": "已写 {done} / {total}",
+      "stalledTitle": "撰写已停止。",
+      "stalledBody": "目前没有在撰写。重新开始即可从中断处继续。",
+      "startAgain": "重新开始",
+      "done": "{count, plural, one {已写好 # 份草稿。} other {已写好 # 份草稿。}}",
+      "seeCalendar": "在日历中查看",
+      "newPlan": "重新规划",
+      "thinTitle": "AI 需要先知道你卖什么。",
+      "thinAction": "向 AI 介绍你的主页",
+      "emptyHint": "选择时长和频率，AI 来安排你的帖子。",
+      "errors": {
+        "planDraftsInProgress": "此工作区的另一个计划正在撰写，请等它完成。",
+        "planItemNotEditable": "这篇帖子正在撰写或已经写好。",
+        "planNothingToDraft": "此计划中没有等待草稿的帖子。",
+        "planNoFreeSlot": "这段时间没有空闲的发布时间，请先设置发布时间。",
+        "planStartInPast": "该开始日期已过。请选择今天或之后的日期。",
+        "planStartInvalid": "该开始日期不存在，或超过一年之后。请选择其他日期。"
+      },
+      "reason": {
+        "stopped": "撰写在这篇帖子完成前停止了，请重新创建草稿。",
+        "connection": "你的 AI 连接被拒绝了，请在集成中检查后重新创建草稿。",
+        "notConnected": "没有连接任何 AI，请先连接一个，再重新创建草稿。",
+        "busy": "AI 太忙了，请稍后重新创建草稿。",
+        "dailyLimit": "今天的 AI 额度已用完，请明天重新创建草稿。",
+        "retry": "这次没有写成，请重新创建草稿。",
+        "slow": "AI 用时太长，请重新创建草稿。"
+      },
+      "dailyLimitNote": "今天的 AI 额度已用完。还没写的帖子会留在计划里，请明天重新创建草稿。",
+      "destinationsLabel": "帖子将发布到",
+      "startDate": "开始",
+      "shortfall": "你要求的 {requested} 篇中{planned, plural, one {只能排入 # 篇} other {只能排入 # 篇}}。你的发布时间和队列中的帖子留下的空闲日太少。",
+      "shortfallAction": "设置发布时间"
+    },
+    "occasions": {
+      "title": "店铺自己的日期",
+      "intro": "除内置的节日和促销日外，AI 会在这些日子之前提醒你并建议帖子。",
+      "yearly": "每年",
+      "onceIn": "仅限 {year} 年",
+      "deleted": "已删除",
+      "deleteTitle": "删除这个日期？",
+      "deleteDescription": "AI 将不再为 {name} 提醒你或推荐帖子。",
+      "nameLabel": "日期名称",
+      "dayLabel": "日",
+      "monthLabel": "月",
+      "yearLabel": "年",
+      "repeats": "每年重复",
+      "saveError": "无法保存日期。请检查日期后重试。",
+      "addDate": "添加日期",
+      "changeDate": "修改此日期",
+      "limit": "最多可保存 {max} 个自己的日期。删除一个后才能添加新的。",
+      "dayError": "该月没有这一天。请检查日和月。"
+    },
+    "aiVideo": {
+      "modeLabel": "如何制作视频",
+      "assembleTitle": "用图片合成",
+      "assembleHint": "快速，使用你的真实照片",
+      "aiTitle": "AI 拍摄视频",
+      "aiHint": "动态画面，需要付费",
+      "using": "正在使用：",
+      "changeAi": "更换 AI",
+      "promptLabel": "AI 打算拍摄这个画面 · 可以修改",
+      "promptAria": "镜头描述",
+      "promptWriting": "正在撰写镜头描述…",
+      "writePrompt": "撰写镜头描述",
+      "startTitle": "从这张照片开始",
+      "startHint": "让视频更像真实的商品",
+      "startNone": "从一张照片开始（可选）",
+      "startNoneHint": "不选照片，AI 只根据描述拍摄",
+      "startChange": "更换",
+      "startChoose": "选择照片",
+      "startRemove": "不使用起始图片",
+      "durationLabel": "时长",
+      "seconds": "{count, plural, one {# 秒} other {# 秒}}",
+      "frameFollows": "画面比例跟随你的图片。",
+      "costNoteSound": "含声音。每次拍摄都会计入你的 Seedance 账户；视频越长费用越高，重新拍摄会再次计费。",
+      "costNote": "每次拍摄都会计入你的 Seedance 账户；视频越长费用越高，重新拍摄会再次计费。",
+      "create": "拍摄视频 · {duration}",
+      "confirmTitle": "拍摄这个视频？",
+      "confirmBody": "费用会计入你自己的 Seedance 账户。视频越长费用越高，重新拍摄会再次计费。",
+      "confirmKeep": "暂不",
+      "confirmGo": "确定，开始拍摄",
+      "connect": "请在“集成”中连接 Seedance，即可用 AI 拍摄视频。视频费用会计入你自己的 Seedance 账户。未连接时仍可使用“用图片合成”。",
+      "connectLink": "连接 Seedance",
+      "unavailable": "AI 视频目前不可用。仍可使用“用图片合成”。",
+      "working": "AI 正在拍摄…",
+      "workingHint": "通常需要几分钟。你可以离开此页面；视频完成后会添加到帖子。",
+      "cancel": "取消生成",
+      "errors": {
+        "aiVideoDailyLimit": "你已达到今天的 AI 视频上限。请明天再试，或用图片合成视频。未产生费用。",
+        "aiVideoDisabled": "此服务器已关闭 AI 视频。未产生费用。",
+        "aiVideoNotConnected": "尚未连接 Seedance。请在“集成”中连接。未产生费用。",
+        "integrationUnavailable": "Seedance 不接受你的密钥。请在“集成”中重新连接。如果视频已开始拍摄，请检查 Seedance 账户是否已扣费。",
+        "rateLimited": "Seedance 正忙。请稍后再试。未产生费用。",
+        "resultUnknown": "无法确定 Seedance 是否收到请求。可能已扣费：重试前请检查你的 Seedance 账户。",
+        "videoDownloadFailed": "视频已生成并扣费，但无法保存。请在 Seedance 账户中查看该文件。",
+        "videoFailed": "Seedance 无法生成此视频。可能已扣费：重试前请检查你的 Seedance 账户。",
+        "videoModelNotOpen": "此 Seedance 模型尚未在你的 BytePlus 账户中启用。请先在那里启用，然后重试。未产生费用。",
+        "videoAccountOverdue": "你的 BytePlus 账户有逾期欠款。请在 BytePlus 计费中心充值后重试。未产生任何费用。",
+        "videoQuotaExceeded": "你的 BytePlus 账户已达到该模型的使用额度或试用额度，或排队的视频过多。请在 BytePlus 控制台查看额度后重试。未产生任何费用。",
+        "videoRealFaceRejected": "Seedance 不接受真人照片。请选择其他起始照片或移除该照片，然后重试。",
+        "videoContentRejected": "Seedance 拒绝了此请求，因为描述、照片或结果可能包含敏感内容或受版权保护的内容。请修改后重试。",
+        "videoOptionUnsupported": "已连接的模型不支持此时长或画面比例。请选择其他选项。未产生费用。",
+        "videoRejected": "Seedance 拒绝了此请求，例如起始照片中有真人面孔。请更换照片或描述后重试。未产生费用。",
+        "videoStartImageMissing": "起始图片已从你的素材库中删除。请选择其他图片。未产生费用。",
+        "videoStartImageInvalid": "起始照片不符合 Seedance 的要求：每条边 300 至 6000 像素，宽高比 0.4 至 2.5，小于 30 MB，且为 JPEG、PNG、WebP、BMP、TIFF、GIF、HEIC 或 HEIF 文件。请选择其他照片。未产生任何费用。",
+        "videoReferenceImageInvalid": "有一张参考图片不符合 Seedance 的要求：每条边 300 至 6000 像素，宽高比 0.4 至 2.5，小于 30 MB，且为 JPEG、PNG、WebP、BMP、TIFF、GIF、HEIC 或 HEIF 文件。请替换后重试。未产生任何费用。",
+        "videoReferenceImageMissing": "有一张参考图片已从你的素材库中移除。请选择其他图片。未产生任何费用。",
+        "videoTimeout": "Seedance 耗时过长，请求已停止。可能已扣费：重试前请检查你的 Seedance 账户。",
+        "workerUnavailable": "制作视频的服务在完成前停止了。如果视频已发送到 Seedance，可能已扣费：重试前请检查你的 Seedance 账户。",
+        "unknown": "出了点问题。如果视频已发送到 Seedance，可能已扣费：重试前请检查你的 Seedance 账户。"
+      },
+      "cancelTitle": "停止制作视频？",
+      "cancelBody": "你的视频服务商仍可能对这次制作收费。",
+      "cancelKeep": "继续",
+      "cancelGo": "停止",
+      "unavailableModel": "已连接的 Seedance 模型不受支持。请在“集成”中检查。",
+      "ratioLabel": "视频画幅",
+      "resolutionLabel": "画质",
+      "watermarkLabel": "添加“AI Generated”水印",
+      "frameModeLabel": "视频素材来源",
+      "modeStart": "一张起始照片",
+      "modeReference": "参考图片",
+      "referenceHint": "视频会参照这些图片生成。请勿使用包含真人面孔的照片：Seedance 会拒绝。",
+      "referenceAdd": "添加图片",
+      "referenceRemove": "移除此图片",
+      "referenceCount": "{count}/{max} 张图片",
+      "errorDetailLabel": "服务商提示：",
+      "off": "此服务器已关闭 AI 视频。仍可使用“用图片合成”。",
+      "resolutionHint": "画质越高，在 Seedance 上花费越多。"
+    },
+    "series": {
+      "entry": "定期 AI 帖子",
+      "title": "定期 AI 帖子",
+      "intro": "到时间后，AI 会写一篇带图片的新帖子。你批准后才会发布。",
+      "publishTo": "发布到",
+      "topicLabel": "写什么",
+      "topicPlaceholder": "例如：在家冲泡咖啡的小技巧",
+      "topicIdeas": {
+        "product": "介绍一款产品",
+        "questions": "回答顾客常问的问题",
+        "behindScenes": "幕后花絮"
+      },
+      "whenLabel": "何时",
+      "kind": {
+        "daily": "每天",
+        "weekdays": "每周几天",
+        "dates": "指定日期"
+      },
+      "weekdaysLabel": "每周几天",
+      "timeLabel": "时间",
+      "timeNote": "时区：{timezone}。",
+      "datesPick": "选择日期",
+      "datesCount": "已选 {count}/{max} 个日期",
+      "datesRemove": "移除 {date}",
+      "imageTitle": "每篇帖子的图片",
+      "imageNote": "有产品照片就用照片，没有则由 AI 绘制。",
+      "leadNote": "AI 会在发布时间前 1 天写好并通知你。如果到时你还没批准，这篇帖子就不会发布。",
+      "cost": "每月约 {count} 次 AI 写作调用，最多 {count} 张 AI 绘制图片，费用计入你的 AI 账户。",
+      "costTotal": "总计约 {count} 次 AI 写作调用，最多 {count} 张 AI 绘制图片，费用计入你的 AI 账户。",
+      "noAi": "请连接一个能写文字的 AI，才能开启计划。",
+      "turnOn": "开启此计划",
+      "reason": {
+        "destination": "请至少选择一个发布主页。",
+        "topic": "请填写写什么。",
+        "weekdays": "请至少选择一天。",
+        "dates": "请至少选择一个日期。",
+        "time": "请选择时间。"
+      },
+      "created": "计划已开启。第一篇帖子安排在 {date}。",
+      "errors": {
+        "aiSeriesLimitReached": "你的计划数量已达上限。请先结束一个计划。",
+        "aiSeriesEnded": "此计划已结束。"
+      },
+      "list": {
+        "title": "你的计划",
+        "state": {
+          "active": "运行中",
+          "paused": "已暂停",
+          "ended": "已结束"
+        },
+        "next": "下一篇帖子：{date}",
+        "daily": "每天 {time}",
+        "weekdays": "{days} {time}",
+        "dates": "{count, plural, one {# 个日期} other {# 个日期}}，{time}",
+        "pause": "暂停",
+        "resume": "继续",
+        "edit": "编辑",
+        "end": "结束",
+        "endTitle": "结束此计划？",
+        "endDescription": "计划将永久停止，无法重新打开。已在等待你批准的帖子会保留。",
+        "endConfirm": "结束计划"
+      },
+      "editTitle": "编辑计划：{topic}",
+      "saveChanges": "保存更改",
+      "cancelEdit": "取消",
+      "saved": "计划已保存。更改从下一篇帖子开始生效。"
+    },
+    "approval": {
+      "title": "等待你批准",
+      "intro": "AI 已提前写好 {count}{more, select, yes {+} other {}} {count, plural, one {篇帖子} other {篇帖子}}。帖子只有在你批准后才会发布。",
+      "banner": "{count}{more, select, yes {+} other {}} {count, plural, one {篇 AI 写的帖子正} other {篇 AI 写的帖子正}}在等待你批准",
+      "bannerAction": "查看",
+      "publishAt": "发布于 {date} · {time}",
+      "hoursLeft": "还剩 {count, plural, one {# 小时} other {# 小时}}",
+      "pastTime": "已过时间 · {date} {time}",
+      "notApproved": "这篇帖子因未获批准而没有发布。",
+      "aiPicture": "AI 绘制的图片",
+      "needsMedia": "需要图片",
+      "viewEdit": "查看并编辑",
+      "discard": "放弃这篇帖子",
+      "discardShort": "放弃",
+      "discardTitle": "放弃这篇帖子？",
+      "discardDescription": "这篇帖子不会在 {time} 发布。内容仍保留在草稿中。",
+      "approve": "批准",
+      "approveAnyway": "仍然批准",
+      "pickTime": "选择其他时间",
+      "pickTimeTitle": "选择其他时间",
+      "pickTimeConfirm": "按此时间批准",
+      "facts": {
+        "price": "自撰写这篇帖子以来，{name} 已变化（{oldPrice} → {newPrice}）。请检查文字后再次批准。",
+        "name": "自撰写这篇帖子以来，产品名称已变化（{oldName} → {newName}）。请检查文字后再次批准。",
+        "gone": "{name} 已不在商店中。请检查帖子后再次批准。"
+      },
+      "approveAll": "批准 {count} {count, plural, one {篇} other {篇}}仍在有效期内的帖子",
+      "approveAllNote": "确认前你会看到列表和发布时间。",
+      "allTitle": "批准 {count, plural, one {# 篇帖子} other {# 篇帖子}}？",
+      "allDescription": "每篇帖子都会在所示时间发布。",
+      "allConfirm": "批准",
+      "allResultTitle": "已批准 {ok}/{total}",
+      "allDone": "完成",
+      "result": {
+        "approved": "已批准",
+        "approvalSlotPassed": "时间已过",
+        "factsChanged": "产品已变化：打开查看",
+        "socialPostChangedMeanwhile": "期间已被编辑：打开查看",
+        "alreadyDecided": "已有决定",
+        "other": "无法批准",
+        "notSent": "未发送：请重试"
+      },
+      "errors": {
+        "slotPassed": "计划时间已过。请选择其他时间。",
+        "changed": "你阅读时这篇帖子已发生变化。请重新阅读后再批准。",
+        "alreadyDecided": "已有人对这篇帖子做出决定。"
+      },
+      "loadMore": "显示更多",
+      "composerNote": {
+        "pending": "这篇帖子由 AI 撰写。你批准后将在 {time} 发布。",
+        "expired": "计划时间已过。请选择新的时间后再批准。",
+        "rejected": "你已放弃这篇帖子。请选择时间并批准后即可发布。"
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} 篇未及时批准",
+      "approveAllShown": "批准显示的 {count} {count, plural, one {篇} other {篇}}仍在有效期内的帖子",
+      "leftOutNoPicture": "{count, plural, one {# 篇帖子没有图片，未包含在内。} other {# 篇帖子没有图片，未包含在内。}}",
+      "leftOutNotLoaded": "仅包含已显示的帖子。显示更多以包含其余帖子。",
+      "emptyHint": "还没有待审批的帖子。定期 AI 发帖准备好一篇后,会显示在这里。"
+    },
+    "language": {
+      "label": "帖子语言",
+      "byPage": "跟随主页",
+      "byPageNamed": "跟随主页（{name}）",
+      "other": "其他…",
+      "search": "搜索语言",
+      "noMatch": "未找到语言",
+      "hint": "AI 将用这种语言撰写帖子、幻灯片和视频文案。"
     }
   }
 }

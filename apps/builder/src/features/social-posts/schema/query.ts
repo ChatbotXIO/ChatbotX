@@ -35,6 +35,12 @@ export const socialPostCursor = z.object({
 })
 
 export const listSocialPostsRequest = z.strictObject({
+  aiStudio: z
+    .enum(["guided"])
+    .optional()
+    .describe(
+      '`guided`: only drafts the guided AI flow left half-made (their `aiStudio.guided` is set): its "In progress" list.',
+    ),
   bucket: socialPostBuckets
     .optional()
     .describe(

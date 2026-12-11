@@ -10,5 +10,8 @@ export const createMediaLibraryFileAction = workspaceActionClient
   .inputSchema(createFileInputSchema)
   .action(async ({ bindArgsParsedInputs, parsedInput }) => {
     const [workspaceId] = bindArgsParsedInputs
-    return await mediaLibraryService.createFile({ ...parsedInput, workspaceId })
+    return await mediaLibraryService.createFile(
+      { ...parsedInput, workspaceId },
+      { verifyContent: true },
+    )
   })

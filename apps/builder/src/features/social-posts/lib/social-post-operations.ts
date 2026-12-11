@@ -1,13 +1,16 @@
 import {
+  assertRoomToPublish,
   assertSchedulePlan,
   emitSocialPostChanged,
-  messageUsageService,
+  type PostCaller,
   type PostWriteHook,
   publishDestinationService,
   type RescheduleChange,
   type SchedulePlan,
   type SocialPostDto,
   type SocialPostRemovalResult,
+  socialPostAiStudioService,
+  socialPostApprovalService,
   socialPostIssuesException,
   socialPostPublishService,
   socialPostRecurrenceService,
@@ -34,6 +37,7 @@ import type {
   setSocialPostRecurrenceRequest,
   socialPostIdRequest,
   socialPostTargetIdRequest,
+  updateSocialPostAiStudioRequest,
   updateSocialPostRequest,
   validateSocialPostRequest,
 } from "../schema"
@@ -41,6 +45,7 @@ import { MAX_TEXT_LENGTH } from "../schema"
 
 type CreateInput = z.output<typeof createSocialPostRequest>
 type UpdateInput = z.output<typeof updateSocialPostRequest>
+type AiStudioInput = z.output<typeof updateSocialPostAiStudioRequest>
 type ListInput = z.output<typeof listSocialPostsRequest>
 type CountInput = z.output<typeof countSocialPostsRequest>
 type ContentInput = z.output<typeof validateSocialPostRequest>
@@ -232,7 +237,28 @@ export type SocialPostWorkspace = { id: string; ownerId: string }
 /** Who composed the post: a member's session, or a token (no user). */
 export type SocialPostAuthor = {
   createdById: string | null
-  createdVia: Exclude<SocialPostCreatedVia, "feed">
+  createdVia: Exclude<SocialPostCreatedVia, "aiSeries" | "feed">
+}
+
+/**
+ * Who asks, from the constant the handler passed: a token (`createdVia: "api"`)
+ * or the signed-in member. The services refuse a token anything that is a
+ * person's to decide, and let a member's scheduling or publishing approve.
+ */
+const callerOf = (author: SocialPostAuthor): PostCaller =>
+  author.createdVia === "api" || !author.createdById
+    ? { kind: "apiToken" }
+    : { kind: "member", userId: author.createdById }
+
+/** The kind of change a request makes to a guarded post: publishing, scheduling, else only the planned time. */
+const guardedChangeOf = (fields: {
+  plan: SchedulePlan | null
+  publish?: "draft" | "now" | "queue"
+}): "plannedTime" | "publish" | "schedule" => {
+  if (fields.publish === "now") {
+    return "publish"
+  }
+  return fields.plan ? "schedule" : "plannedTime"
 }
 
 /** Appended once, before the post is stored: what is stored is what is published. */
@@ -268,29 +294,45 @@ const assertPublishable = async (
   }
 }
 
+type CreatorSettingsTargets = Parameters<typeof creatorSettingsIssues>[1]
+
+const assertCreatorSettings = async (
+  workspaceId: string,
+  targets: CreatorSettingsTargets,
+): Promise<void> => {
+  const issues = await creatorSettingsIssues(workspaceId, targets)
+  if (issues.length > 0) {
+    throw socialPostIssuesException(issues)
+  }
+}
+
 /**
  * The creator-settings preflight of the post as it will stand: the new
  * destinations when the caller replaces them, the stored ones otherwise. Run
  * before anything is saved, scheduled or published, so stale TikTok settings
  * are refused here (422) like on create rather than failing later in the worker.
+ * Returns how many destinations publishing now would publish (what it costs):
+ * every new one, or the stored ones still pending (one already published is
+ * not published again).
  */
 const assertStoredCreatorSettings = async (
   workspaceId: string,
   id: string,
-  targets?: Parameters<typeof creatorSettingsIssues>[1],
-): Promise<void> => {
-  const finalTargets =
-    targets ??
-    (await socialPostService.get({ id, workspaceId })).targets.map(
-      (target) => ({
-        destinationId: target.destination.id,
-        options: target.options,
-      }),
-    )
-  const issues = await creatorSettingsIssues(workspaceId, finalTargets)
-  if (issues.length > 0) {
-    throw socialPostIssuesException(issues)
+  targets?: CreatorSettingsTargets,
+): Promise<number> => {
+  if (targets) {
+    await assertCreatorSettings(workspaceId, targets)
+    return targets.length
   }
+  const stored = (await socialPostService.get({ id, workspaceId })).targets
+  await assertCreatorSettings(
+    workspaceId,
+    stored.map((target) => ({
+      destinationId: target.destination.id,
+      options: target.options,
+    })),
+  )
+  return stored.filter((target) => target.status === "pending").length
 }
 
 /**
@@ -301,9 +343,10 @@ const afterWriteOf = async (
   workspaceId: string,
   plan: SchedulePlan | null,
   recurrence: RecurrenceRule | undefined,
+  caller: PostCaller,
 ): Promise<PostWriteHook | undefined> =>
   plan
-    ? await socialPostScheduleService.prepare({ plan, workspaceId })
+    ? await socialPostScheduleService.prepare({ caller, plan, workspaceId })
     : recurrenceHook(workspaceId, recurrence)
 
 /** A planned time only places a draft on the calendar; it cannot ride along with anything that publishes. */
@@ -332,6 +375,7 @@ const assertPlannedTimeIsDraftOnly = (fields: {
 const afterWriteWithPlannedTime = async (
   workspaceId: string,
   parts: {
+    caller: PostCaller
     plan: SchedulePlan | null
     plannedAt: string | null | undefined
     recurrence: RecurrenceRule | undefined
@@ -339,9 +383,15 @@ const afterWriteWithPlannedTime = async (
   },
 ): Promise<PostWriteHook | undefined> => {
   if (parts.plannedAt === undefined || parts.plan || parts.recurrence) {
-    return await afterWriteOf(workspaceId, parts.plan, parts.recurrence)
+    return await afterWriteOf(
+      workspaceId,
+      parts.plan,
+      parts.recurrence,
+      parts.caller,
+    )
   }
   return await socialPostScheduleService.prepareDraftTime({
+    caller: parts.caller,
     plannedAt: parts.plannedAt === null ? null : new Date(parts.plannedAt),
     timezone: parts.timezone,
     workspaceId,
@@ -358,12 +408,14 @@ const dispatchCreated = async (
   post: SocialPostDto,
   publish: "draft" | "now" | "queue" | undefined,
   plan: SchedulePlan | null,
+  caller: PostCaller,
 ): Promise<SocialPostDto> => {
   if (post.status !== "draft") {
     return await announce(workspaceId, post)
   }
   if (publish === "now") {
     return await socialPostPublishService.publishNow({
+      caller,
       id: post.id,
       workspaceId,
     })
@@ -372,6 +424,7 @@ const dispatchCreated = async (
     return await announce(
       workspaceId,
       await socialPostScheduleService.schedule({
+        caller,
         id: post.id,
         plan,
         workspaceId,
@@ -433,12 +486,17 @@ export const socialPostOperations = {
       await assertPublishable(workspace.id, content)
     }
     if (publish === "now") {
-      await assertRoomUnlessReplay(workspace.id, rest.idempotencyKey)
+      await assertRoomUnlessReplay(
+        workspace.id,
+        rest.idempotencyKey,
+        content.targets.length,
+      )
     }
     const post = await socialPostService.create({
       ...content,
       ...author,
       afterWrite: await afterWriteWithPlannedTime(workspace.id, {
+        caller: callerOf(author),
         plan,
         plannedAt,
         recurrence,
@@ -446,7 +504,13 @@ export const socialPostOperations = {
       }),
       workspaceId: workspace.id,
     })
-    return await dispatchCreated(workspace.id, post, publish, plan)
+    return await dispatchCreated(
+      workspace.id,
+      post,
+      publish,
+      plan,
+      callerOf(author),
+    )
   },
 
   list: async (workspaceId: string, input: ListInput) => {
@@ -461,7 +525,18 @@ export const socialPostOperations = {
   get: async (workspaceId: string, id: string) =>
     await socialPostService.get({ id, workspaceId }),
 
-  update: async (workspace: SocialPostWorkspace, input: UpdateInput) => {
+  /** Changes what the Posts AI screens keep about a draft (`aiStudio`); the same call for the public and the private API. */
+  updateAiStudio: async (workspaceId: string, input: AiStudioInput) => {
+    const { id, ...patch } = input
+    return await socialPostAiStudioService.update({ id, patch, workspaceId })
+  },
+
+  update: async (
+    workspace: SocialPostWorkspace,
+    input: UpdateInput,
+    author: SocialPostAuthor,
+  ) => {
+    const caller = callerOf(author)
     await assertWorkspaceNotBlocked(workspace.ownerId)
     const {
       id,
@@ -506,26 +581,51 @@ export const socialPostOperations = {
     if (plan) {
       assertSchedulePlan(plan, new Date())
     }
-    if (plan || publish === "now") {
-      await assertStoredCreatorSettings(workspace.id, id, changes.targets)
+    // Refused before anything is saved, so a token's edit that also schedules,
+    // publishes or moves the time of a guarded post is not stored then answered
+    // 403. The locked check inside the write is the one that decides.
+    if (plan || publish === "now" || plannedAt !== undefined) {
+      await socialPostApprovalService.assertCallerMay({
+        caller,
+        change: guardedChangeOf({ plan, publish }),
+        socialPostId: id,
+        workspaceId: workspace.id,
+      })
     }
-    if (publish === "now") {
-      await messageUsageService.assertRoom(workspace.id)
+    if (plan || publish === "now") {
+      const toPublish = await assertStoredCreatorSettings(
+        workspace.id,
+        id,
+        changes.targets,
+      )
+      if (publish === "now") {
+        await assertRoomToPublish(workspace.id, toPublish)
+      }
     }
     const post = await socialPostService.update({
       ...changes,
       afterWrite: await afterWriteWithPlannedTime(workspace.id, {
+        caller,
         plan,
         plannedAt,
         recurrence,
         timezone,
       }),
+      caller,
       id,
       targets: changes.targets ? withoutTimes(changes.targets) : undefined,
       workspaceId: workspace.id,
     })
+    if (plannedAt) {
+      // A member moved the slot of a waiting post with its planned time.
+      await socialPostApprovalService.refreshReminder({
+        socialPostId: id,
+        workspaceId: workspace.id,
+      })
+    }
     if (publish === "now") {
       return await socialPostPublishService.publishNow({
+        caller,
         id,
         workspaceId: workspace.id,
       })
@@ -533,15 +633,20 @@ export const socialPostOperations = {
     return await announce(workspace.id, post)
   },
 
-  publish: async (workspace: SocialPostWorkspace, id: string) => {
+  publish: async (
+    workspace: SocialPostWorkspace,
+    id: string,
+    author: SocialPostAuthor,
+  ) => {
     await assertWorkspaceNotBlocked(workspace.ownerId)
     await socialPostRecurrenceService.assertNotTemplate({
       socialPostId: id,
       workspaceId: workspace.id,
     })
-    await assertStoredCreatorSettings(workspace.id, id)
-    await messageUsageService.assertRoom(workspace.id)
+    const toPublish = await assertStoredCreatorSettings(workspace.id, id)
+    await assertRoomToPublish(workspace.id, toPublish)
     return await socialPostPublishService.publishNow({
+      caller: callerOf(author),
       id,
       workspaceId: workspace.id,
     })
@@ -555,6 +660,7 @@ export const socialPostOperations = {
   reschedule: async (
     workspace: SocialPostWorkspace,
     input: RescheduleInput,
+    author: SocialPostAuthor,
   ) => {
     const change = changeOf(input)
     if (change.kind !== "unschedule") {
@@ -567,6 +673,8 @@ export const socialPostOperations = {
     return await announce(
       workspace.id,
       await socialPostScheduleService.reschedule({
+        // Taking a time away is open to everyone: the caller is not read then.
+        ...(change.kind === "unschedule" ? {} : { caller: callerOf(author) }),
         change,
         id: input.id,
         targetId: input.targetId,
@@ -594,16 +702,17 @@ export const socialPostOperations = {
         return post
       }
     }
-    return await socialPostOperations.reschedule(workspace, {
-      id: input.id,
-      targetId: input.targetId,
-      unschedule: true,
-    })
+    // Taking a time away is open to any caller, so the author is not read.
+    return await socialPostOperations.reschedule(
+      workspace,
+      { id: input.id, targetId: input.targetId, unschedule: true },
+      { createdById: null, createdVia: "api" },
+    )
   },
 
   retryTarget: async (workspace: SocialPostWorkspace, input: TargetInput) => {
     await assertWorkspaceNotBlocked(workspace.ownerId)
-    await messageUsageService.assertRoom(workspace.id)
+    await assertRoomToPublish(workspace.id, 1)
     return await socialPostPublishService.retryTarget({
       ...input,
       workspaceId: workspace.id,
@@ -617,7 +726,7 @@ export const socialPostOperations = {
     await assertWorkspaceNotBlocked(workspace.ownerId)
     // Resolving "retry" publishes again (advisory; the worker gates for real).
     if (input.outcome === "retry") {
-      await messageUsageService.assertRoom(workspace.id)
+      await assertRoomToPublish(workspace.id, 1)
     }
     return await socialPostPublishService.resolveTarget({
       ...input,
@@ -682,6 +791,7 @@ export const socialPostOperations = {
       workspace.id,
       await socialPostService.duplicate({
         ...author,
+        caller: callerOf(author),
         id,
         workspaceId: workspace.id,
       }),
@@ -828,6 +938,7 @@ export const socialPostOperations = {
 async function assertRoomUnlessReplay(
   workspaceId: string,
   idempotencyKey: string | undefined,
+  destinations: number,
 ): Promise<void> {
   if (
     idempotencyKey &&
@@ -835,5 +946,5 @@ async function assertRoomUnlessReplay(
   ) {
     return
   }
-  await messageUsageService.assertRoom(workspaceId)
+  await assertRoomToPublish(workspaceId, destinations)
 }

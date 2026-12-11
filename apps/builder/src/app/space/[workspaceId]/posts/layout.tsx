@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { PostsSectionShell } from "@/features/channel-posts/components/posts-section-shell"
 import { PostsTabs } from "@/features/channel-posts/components/posts-tabs"
 import { SocialPostsRealtimeSync } from "@/features/social-posts/components/social-posts-realtime-sync"
 import { resolveGuardedWorkspaceId } from "@/lib/auth/require-workspace-permission"
@@ -16,7 +17,9 @@ export default async function PostsLayout({
     <div>
       <SocialPostsRealtimeSync />
       <PostsTabs workspaceId={workspaceId} />
-      {children}
+      <PostsSectionShell workspaceId={workspaceId}>
+        {children}
+      </PostsSectionShell>
     </div>
   )
 }

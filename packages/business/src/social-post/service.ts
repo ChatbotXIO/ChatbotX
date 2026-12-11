@@ -17,6 +17,12 @@ import {
   notFoundException,
   validationException,
 } from "../errors"
+import { assertNotAiSeriesTemplate } from "./ai-series-template"
+import {
+  API_TOKEN_CALLER,
+  gateCaller,
+  type PostCaller,
+} from "./approval-transitions"
 import { cancelScheduledPost } from "./cancel"
 import { cloneSocialPostInTx } from "./clone"
 import { evaluateContent } from "./evaluate"
@@ -45,6 +51,7 @@ import {
 } from "./plan"
 import type {
   CreateSocialPostInput,
+  PostWriteHook,
   SocialPostContentInput,
   SocialPostCursor,
   SocialPostDto,
@@ -60,6 +67,7 @@ export { MAX_SOCIAL_POST_TARGETS } from "./plan"
 export const SOCIAL_POST_NOT_EDITABLE_CODE = "socialPostNotEditable"
 export const SOCIAL_POST_NOT_DELETABLE_CODE = "socialPostNotDeletable"
 export const IDEMPOTENCY_KEY_CONFLICT_CODE = "socialPostKeyConflict"
+export const SOCIAL_POST_CHANGED_MEANWHILE_CODE = "socialPostChangedMeanwhile"
 const MAX_IDEMPOTENCY_KEY_LENGTH = 200
 
 const notEditable = () =>
@@ -244,6 +252,7 @@ class SocialPostService extends BaseService {
     const { content, hash, idempotencyKey, socialPostId } = prepared
     const inserted = await socialPostRepository.insertPost(
       {
+        aiStudio: input.aiStudio,
         createdById: input.createdById,
         createdVia: input.createdVia,
         id: socialPostId,
@@ -327,6 +336,37 @@ class SocialPostService extends BaseService {
    * imported are removed again when the edit is not stored.
    */
   async update(input: UpdateSocialPostInput): Promise<SocialPostDto> {
+    await assertNotAiSeriesTemplate({
+      socialPostId: input.id,
+      workspaceId: input.workspaceId,
+    })
+    return await this.applyUpdate(input)
+  }
+
+  /**
+   * Replaces the destinations of an AI series' template post. Only
+   * `aiSeriesService` calls it: the template is refused by `update`, and this
+   * is the one door that does not take a request type, so no caller's input can
+   * reach it.
+   */
+  async updateTemplateDestinations(input: {
+    /** The series' own writes, in the same transaction (after the post is locked and written). */
+    afterWrite: PostWriteHook
+    destinationIds: readonly string[]
+    id: string
+    workspaceId: string
+  }): Promise<SocialPostDto> {
+    return await this.applyUpdate({
+      afterWrite: input.afterWrite,
+      id: input.id,
+      targets: input.destinationIds.map((destinationId) => ({ destinationId })),
+      workspaceId: input.workspaceId,
+    })
+  }
+
+  private async applyUpdate(
+    input: UpdateSocialPostInput,
+  ): Promise<SocialPostDto> {
     const { workspaceId, id } = input
     if (input.targets) {
       assertShape({ targets: input.targets })
@@ -401,6 +441,22 @@ class SocialPostService extends BaseService {
     )
     if (!locked) {
       throw notFoundException("Post not found")
+    }
+    // Anyone edits the content of a post that waits for a person; once a
+    // person approved it only a member can.
+    gateCaller(
+      locked.approvalState,
+      input.caller ?? API_TOKEN_CALLER,
+      "content",
+    )
+    if (
+      input.onlyIfUnchangedSince &&
+      locked.updatedAt.getTime() !== input.onlyIfUnchangedSince.getTime()
+    ) {
+      throw conflictException(
+        "The post changed since it was read",
+        SOCIAL_POST_CHANGED_MEANWHILE_CODE,
+      )
     }
     // Lock order is post, then destinations (sorted), then target rows: the
     // same as scheduling and the posting-schedule reflow, which take a
@@ -633,6 +689,10 @@ class SocialPostService extends BaseService {
    * cancelled and their queue slots freed; the post stays as history).
    */
   async delete(input: { id: string; workspaceId: string }): Promise<void> {
+    await assertNotAiSeriesTemplate({
+      socialPostId: input.id,
+      workspaceId: input.workspaceId,
+    })
     const deleted = await socialPostRepository.deleteDraft(input)
     if (deleted) {
       return
@@ -652,14 +712,20 @@ class SocialPostService extends BaseService {
 
   /** A new draft with the same content, destinations, files and topics, and no schedule. */
   async duplicate(input: {
+    caller?: PostCaller
     createdById: string | null
     createdVia: CreateSocialPostInput["createdVia"]
     id: string
     workspaceId: string
   }): Promise<SocialPostDto> {
     const newId = createId()
+    await assertNotAiSeriesTemplate({
+      socialPostId: input.id,
+      workspaceId: input.workspaceId,
+    })
     await db.transaction(async (tx) => {
       await cloneSocialPostInTx(tx, {
+        caller: input.caller,
         createdById: input.createdById,
         createdVia: input.createdVia,
         newId,

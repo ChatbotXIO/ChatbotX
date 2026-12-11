@@ -168,7 +168,7 @@ export const FeedFilterBar = ({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative w-full sm:w-64">
+      <div className="relative w-full sm:w-auto sm:min-w-72 sm:flex-1">
         <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           aria-label={t("posts.feeds.filters.search")}

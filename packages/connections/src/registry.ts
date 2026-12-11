@@ -10,11 +10,13 @@ import {
   type ConnectionRegistry,
   claudeConnectionProvider,
   deepseekConnectionProvider,
+  elevenlabsConnectionProvider,
   geminiConnectionProvider,
   museConnectionProvider,
   openaiCompatibleConnectionProvider,
   openaiConnectionProvider,
   openrouterConnectionProvider,
+  seedanceConnectionProvider,
 } from "@chatbotx.io/business/connection"
 import { integration as integrationActiveCampaign } from "@chatbotx.io/integration-active-campaign"
 import { integration as integrationApi } from "@chatbotx.io/integration-api"
@@ -202,6 +204,11 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
     "openrouter",
   ),
   outlookCalendar: null,
+  elevenlabs: fromCredentialProvider(
+    elevenlabsConnectionProvider,
+    "elevenlabs",
+  ),
+  seedance: fromCredentialProvider(seedanceConnectionProvider, "seedance"),
   sendGrid: fromIntegration(integrationSendGrid, "sendGrid"),
   smtp: fromIntegration(integrationSmtp, "smtp"),
   line: fromIntegration(integrationLine, "line"),

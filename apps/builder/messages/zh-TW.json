@@ -3557,7 +3557,13 @@
     "title": "工作區代幣"
   },
   "dialog": {
-    "deleteConfirmation": "你確定嗎？\n此操作無法撤銷。\n這將從我們的伺服器中永久刪除您的 {feature}。"
+    "deleteConfirmation": "你確定嗎？\n此操作無法撤銷。\n這將從我們的伺服器中永久刪除您的 {feature}。",
+    "leaveGuard": {
+      "title": "離開此頁面？",
+      "body": "你剛剛所做的變更尚未儲存。",
+      "stay": "留下",
+      "leave": "離開頁面"
+    }
   },
   "flows": {
     "export": {
@@ -14057,7 +14063,11 @@
       "hideComments": "隱藏所有留言",
       "hidePhoneComments": "隱藏含電話號碼的留言",
       "skipComments": "略過留言（標示為已讀）",
-      "unavailable": "此管道尚不支援依貼文設定留言。"
+      "unavailable": "此管道尚不支援依貼文設定留言。",
+      "label": "設定",
+      "connected": "已連結的粉絲專頁",
+      "feeds": "自動發文來源(RSS)",
+      "aiInUse": "使用中的 AI"
     },
     "sync": {
       "refresh": "重新整理貼文",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "貼文",
       "calendar": "日曆",
-      "connect": "連接",
-      "feeds": "訂閱源",
-      "analytics": "分析"
+      "analytics": "成效"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "排程至",
       "pickTime": "選擇日期和時間",
       "status": {
-        "draft": "草稿"
+        "draft": "草稿",
+        "awaitingApproval": "等待你核准"
       },
       "errors": {
         "past": "請選擇距現在至少 15 分鐘之後的時間。",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "顯示",
-      "channels": "頻道上"
+      "channels": "貼文列表",
+      "awaiting": "待核准"
     },
     "composed": {
       "deleted": "貼文已刪除。",
       "deleteTitle": "刪除這篇貼文？",
-      "deleteDescription": "草稿將被永久刪除。已排程的貼文將被取消，不會發佈。"
+      "deleteDescription": "草稿將被永久刪除。已排程的貼文將被取消，不會發佈。",
+      "primary": {
+        "continue": "繼續",
+        "approve": "核准",
+        "viewError": "查看錯誤"
+      }
     },
     "analytics": {
       "title": "貼文分析",
@@ -14607,7 +14622,7 @@
         "description": "依頻道或粉絲專頁統計的{metric}增量",
         "by": {
           "channel": "頻道",
-          "inbox": "粉絲專頁和帳號"
+          "inbox": "粉絲專頁"
         },
         "empty": "這些篩選條件下沒有資料"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}：沒有貼文",
         "legendLow": "較低",
         "legendHigh": "較高",
-        "legendTop": "最佳時段",
-        "scoreHint": "分數 1.0 相當於同一粉絲專頁的一般貼文。",
+        "legendTop": "最佳時段（至少 {min} 篇貼文）",
+        "scoreHint": "顏色代表每個時段的分數，即使該時段只有一篇貼文也一樣，因此最深的格子可能是資料太少、無法參與排名的時段。分數 1.0 相當於同一粉絲專頁的典型貼文。最佳時段只會從至少有 {min} 篇貼文的時段中排名。",
         "topHeading": "表現最好的時段",
         "slotDetail": "分數 {score} · {posts, plural, one {# 則貼文} other {# 則貼文}}",
         "insufficientTitle": "資料暫時不足",
         "insufficientHint": "最佳時間需要至少 {min} 則發佈於 90 天前至 3 天前的貼文。目前有 {count} 則。",
-        "capped": "僅使用了最近貼文的樣本。"
+        "capped": "僅使用了最近貼文的樣本。",
+        "topReason": "依至少有 {min} 篇貼文的時段之中位數分數排名。第一名時段是依據 {posts} 篇貼文。"
       },
       "coverage": {
         "noneTitle": "尚無歷史資料",
@@ -14695,6 +14711,29 @@
         "rateLimited": "頻道要求放慢速度。請幾分鐘後再試一次。",
         "failed": "匯出失敗，請再試一次。"
       }
+    },
+    "header": {
+      "plan": "規劃",
+      "create": "建立貼文",
+      "blocked": "此工作區的方案或試用已到期,因此無法建立貼文。"
+    },
+    "create": {
+      "label": "建立貼文的方式",
+      "quick": "AI 快速產生",
+      "write": "自己寫"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# 篇貼文需要處理} other {# 篇貼文需要處理}}",
+      "view": "查看"
+    },
+    "moreActions": "更多操作",
+    "start": {
+      "noPageTitle": "連結粉絲專頁以開始發文",
+      "noPageAction": "連結粉絲專頁",
+      "noPostsTitle": "還沒有貼文"
+    },
+    "edit": {
+      "title": "編輯貼文"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "草稿已儲存",
     "noTargets": "請至少選擇一個發佈位置以開始。",
     "preview": "預覽",
+    "previewPage": "預覽的頁面",
     "previewError": "無法更新預覽。",
     "issueCount": "待修正的問題：{count}",
     "saveDraft": "儲存草稿",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "有影片過長。",
       "mediaTooMany": "檔案過多。",
       "mediaTooShort": "有影片過短。",
+      "mediaResolutionTooLow": "有影片的畫面尺寸小於該網路允許的最小值。",
       "optionsInvalid": "設定無效。",
       "textRequired": "必須填寫文字。",
       "textTooLong": "文字過長。",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "分段數量超過了該網路的允許上限。",
       "partTextRequired": "此段需要填寫文字。",
       "partTextTooLong": "此段超過了該網路允許的長度。",
-      "tooManyLinks": "此文字的連結數量超過 Threads 允許的上限(最多 5 個)。"
+      "tooManyLinks": "此文字的連結數量超過 Threads 允許的上限(最多 5 個)。",
+      "mediaProcessingFailed": "有檔案無法最佳化。請換成其他檔案。",
+      "coverImageInvalid": "無法使用這張封面圖片。請換一張(Instagram 需要不超過 8 MB 的 JPEG 圖片)。"
     },
     "publishStarted": "已開始發佈",
     "publishRefused": "貼文無法依目前內容發佈。請修正所顯示的問題。",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "已從網路中刪除",
     "removalPermissionMissing": "請重新連線此帳號以允許刪除貼文。",
     "removalQueueFailed": "無法將刪除作業加入佇列。請再試一次。",
-    "postMessageQuotaExceeded": "此帳號的訊息額度已用完，因此這則貼文未能發佈。請升級方案或等待下一個計費週期後再重試。",
+    "postMessageQuotaExceeded": "此帳戶剩餘的訊息數不足以發佈（每個頁面需要 50 則），因此此貼文未發佈。請升級方案或等待下一個計費週期後重新發佈。",
     "tiktokLoading": "正在載入 TikTok 帳號設定…",
     "tiktokUnavailable": "無法載入 TikTok 帳號設定，請再試一次。",
     "tiktokCreator": "發佈到 TikTok 帳號 {nickname}",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {還可再新增 # 段} other {還可再新增 # 段}}",
     "firstCommentTitle": "第一則留言",
     "firstCommentPlaceholder": "在貼文發佈後立即作為留言發佈",
-    "aiAssist": "使用 AI 撰寫",
-    "aiPrivacy": "你提供的文字會傳送給下方所選的 AI 服務供應商。在你插入之前，不會儲存或發佈任何內容。",
-    "aiIntegration": "AI 整合",
-    "aiNoIntegration": "尚未連接任何 AI 整合。",
-    "aiConnectIntegration": "連接 AI 整合",
-    "aiMode": "AI 應該做什麼？",
-    "aiModes": {
-      "write": "撰寫新貼文",
-      "rewrite": "改寫",
-      "shorten": "縮短",
-      "expand": "擴寫",
-      "tone": "變更語氣",
-      "fit": "符合發布位置的字數限制",
-      "hashtags": "建議主題標籤"
-    },
     "aiTone": "語氣",
     "aiTones": {
       "friendly": "友善",
@@ -14917,38 +14945,17 @@
       "persuasive": "有說服力",
       "inspiring": "激勵人心"
     },
-    "aiBrief": "貼文是關於什麼的？",
-    "aiBriefPlaceholder": "例如：宣布週末促銷，8 折優惠",
-    "aiUsesPostText": "使用上方的貼文文字。",
-    "aiNeedsPostText": "請先寫好貼文文字。",
-    "aiFitNeedsDestination": "請先選擇一個發布位置。",
-    "aiGenerate": "產生",
-    "aiGenerating": "撰寫中…",
-    "aiSuggestion": "建議",
-    "aiCutToLimit": "已依 {limit, plural, one {# 個字元} other {# 個字元}}的限制截斷。",
-    "aiInsert": "插入到結尾",
-    "aiReplace": "取代貼文文字",
-    "aiHashtags": "主題標籤",
     "aiEmoji": "表情符號",
-    "aiCallToAction": "行動呼籲",
-    "aiCallToActionText": "行動呼籲的措辭（選填）",
-    "aiCallToActionPlaceholder": "例如：今天就預訂您的座位",
-    "aiVariants": "方案數量",
-    "aiPerNetwork": "依頻道分別撰寫",
-    "aiPerNetworkHint": "依每個網路的風格各寫一個版本。",
-    "aiOption": "方案 {number}",
-    "aiApplyTo": "套用至 {network}",
-    "aiApplyToEach": "套用至每個頻道",
-    "aiHashtagPick": "點選主題標籤即可將其加入貼文。",
     "aiErrors": {
-      "modelNotChosen": "請選擇 AI 整合和模型，以使用 AI 撰寫。",
       "needsReconfiguration": "所選的 AI 整合不存在、已停用或無效。",
       "rateLimited": "AI 請求過多，請稍後再試。",
       "timeout": "AI 模型未能及時回應，請重試。",
       "provider": "AI 供應商無法撰寫文字，請重試。",
       "inProgress": "已有一個 AI 請求正在執行。",
       "blocked": "此工作區的方案或試用已到期。",
-      "generic": "無法撰寫文字，請重試。"
+      "generic": "無法撰寫文字，請重試。",
+      "notConnected": "請在設定中連接 AI 整合，以使用 AI 撰寫。",
+      "dailyLimit": "今天的 AI 額度已用完，請明天再試。"
     },
     "snippets": "文字片段",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "已略過",
       "missed": "已錯過",
       "skipped": "未建立"
+    },
+    "videoCover": {
+      "title": "封面",
+      "frame": "封面預覽",
+      "position": "選擇封面畫面",
+      "at": "第 {seconds} 秒",
+      "usedBy": "{used} 使用此封面。",
+      "usedAndIgnored": "{used} 使用此封面；{ignored} 會自行選擇封面。",
+      "modeFrame": "選擇畫面",
+      "modeImage": "上傳封面",
+      "chooseImage": "選擇圖片",
+      "changeImage": "更換圖片",
+      "removeImage": "移除圖片",
+      "imageAlt": "封面圖片預覽",
+      "imageUsedBy": "{used} 使用這張圖片。",
+      "frameUsedBy": "{used} 使用所選畫面。",
+      "othersPickOwn": "{ignored} 自行選擇封面。",
+      "imageHint": "Instagram 需要不超過 8 MB 的 JPEG 圖片。"
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {正在最佳化影片…} other {正在最佳化圖片…}}",
+      "failed": "{kind, select, video {無法讀取此影片} other {無法讀取此圖片}}",
+      "retry": "重試",
+      "uploadAnother": "{kind, select, video {上傳其他影片} other {上傳其他圖片}}",
+      "publishWait": "{kind, select, video {請等待影片最佳化完成} other {請等待圖片最佳化完成}}",
+      "scheduleHint": "{kind, select, video {影片最佳化完成後將發佈貼文} other {圖片最佳化完成後將發佈貼文}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}：僅 {styles}",
       "none": "{channel} 會依原樣顯示符號"
+    }
+  },
+  "forbidden": {
+    "title": "需要管理員權限",
+    "description": "此部分僅限工作區管理員使用。請管理員為你授予權限或代為修改。"
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "用你自己 ElevenLabs 帳戶中的自然聲音朗讀影片。ElevenLabs 會依朗讀的字元數向你的帳戶收費。",
+      "label": "配音 (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "聲音風格",
+      "modelHint": "兩種都支援越南語。「更自然」每個字元大約消耗兩倍的額度。",
+      "models": {
+        "eleven_flash_v2_5": "快速、省錢",
+        "eleven_v3": "更自然"
+      },
+      "save": "儲存",
+      "saved": "設定已儲存"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "使用您自己的 Seedance 帳戶透過 AI 製作短影片。每支影片都會向該帳戶計費。",
+      "label": "AI 影片 (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "預設解析度",
+      "resolutionHint": "新的 AI 影片預設使用，除非某支影片指定了其他解析度。解析度越高費用越高，並非每個模型都支援所有解析度。",
+      "watermarkLabel": "預設加入「AI Generated」浮水印",
+      "save": "儲存",
+      "saved": "設定已儲存"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "推薦點子",
+    "suggestingIdeas": "正在推薦點子…",
+    "stepOf": "第 {step} 步，共 {total} 步",
+    "aiInUse": {
+      "title": "使用中的 AI",
+      "intro": "系統已從你連結的 AI 中自動選擇。可隨時變更；此選擇在透過 API 呼叫時同樣適用。",
+      "change": "變更",
+      "connect": "連結",
+      "done": "完成",
+      "notConnected": "未連結",
+      "connectMore": "連結更多 AI",
+      "onlyConnected": "僅顯示你已連結的 AI。",
+      "adminOnly": "只有工作區管理員可以變更所用的 AI。",
+      "tasks": {
+        "write": "撰寫貼文",
+        "image": "繪製圖片",
+        "voice": "影片配音",
+        "video": "拍攝影片"
+      },
+      "needs": {
+        "write": "需要已連結的 AI",
+        "image": "需要 OpenAI、Gemini 或 Muse",
+        "voice": "需要 OpenAI 或 ElevenLabs",
+        "video": "需要 Seedance"
+      },
+      "pick": "選擇 AI：{task}",
+      "voiceName": "聲音 {voice}",
+      "line": "使用中：{name}",
+      "changeAi": "更換 AI",
+      "replaced": "你選擇的 AI 已無法使用，改用 {name}。",
+      "saveError": "無法變更 AI，請重試。"
+    },
+    "prompt": {
+      "boxLabel": "你想發佈什麼？",
+      "placeholder": "你想發佈什麼？例如：介紹新品、宣布優惠活動、分享一個實用小技巧",
+      "create": "建立貼文",
+      "preparing": "正在為你準備貼文…",
+      "selectOne": "請至少選擇一個專頁",
+      "noAi": "連接 AI，用一句話建立貼文",
+      "connectAi": "連接 AI",
+      "writeMyself": "我自己寫貼文",
+      "noDestination": "你還沒有連接可發佈的專頁",
+      "connectPage": "連接專頁",
+      "needsTopic": "這個專頁的資訊太少，AI 無法自己選主題。請輸入你想發布的內容。"
+    },
+    "draft": {
+      "bannerTitle": "AI 根據你的一句話寫成",
+      "bannerNoSentence": "AI 從你的專頁挑選了一個點子",
+      "rewrite": "重寫",
+      "rewriting": "正在重寫…",
+      "rewritten": "已寫出新版本",
+      "rewriteConfirmTitle": "取代你的修改？",
+      "rewriteConfirmBody": "你編輯過文字。重寫會用新版本取代它，之後可以立即復原。",
+      "mediaPreparing": "正在準備圖片…",
+      "mediaDrawnByAi": "AI 繪製",
+      "mediaDrawAnother": "再畫一張",
+      "mediaUseMine": "使用我的照片",
+      "mediaChoose": "選擇圖片",
+      "mediaFailed": "貼文已寫好，但未能產生圖片。",
+      "mediaRequiredFor": "沒有圖片無法發佈：{names}。",
+      "missingList": "需要填寫的內容",
+      "missingChip": "點按填寫 [{name}]",
+      "missingFooter": "{count, plural, one {還有 # 處需要你填寫} other {還有 # 處需要你填寫}}：{names}",
+      "fill": "填寫",
+      "fillTitle": "填寫 {name}",
+      "fillApply": "套用",
+      "postingTime": "發佈時間",
+      "pickOwnTime": "自己選擇",
+      "scheduleAt": "預約在 {time} 發佈",
+      "scheduleMissingTitle": "還有資訊未填寫",
+      "scheduleMissingBody": "還需填寫：{names}。仍要預約嗎？",
+      "scheduleAnyway": "仍然預約"
+    },
+    "inline": {
+      "shorten": "為{name}縮短",
+      "useProductImage": "使用商品圖片",
+      "shortened": "已為{name}縮短文字",
+      "outdated": "AI 處理期間文字已被修改，因此沒有取代任何內容。",
+      "productImageAdded": "已新增商品圖片",
+      "firstCommentAdded": "已新增第一則留言",
+      "useFirstComment": "使用建議的留言：{text}",
+      "suggestFirstComment": "建議第一則留言",
+      "createImage": "為這篇貼文產生圖片",
+      "createVideo": "用這篇貼文產生影片"
+    },
+    "review": {
+      "remaining": "{count, plural, one {發布前還剩 # 項} other {發布前還剩 # 項}}"
+    },
+    "errors": {
+      "cannotWrite": "未能寫出貼文，請重試。",
+      "brokenAi": "AI 拒絕了請求：金鑰無效，或帳戶已無餘額、已達消費上限。請在整合中檢查。",
+      "reconnectAi": "開啟整合"
+    },
+    "pageProfile": {
+      "entry": "AI 對你的粉絲專頁的理解",
+      "title": "AI 對你的粉絲專頁的理解",
+      "intro": "AI 會閱讀你的專頁和過往貼文。哪裡不對就改哪裡，AI 會記住。",
+      "sells": "你賣什麼",
+      "voice": "你的寫作風格",
+      "contact": "地址、營業時間、電話",
+      "questions": "客戶常問的問題",
+      "edit": "編輯",
+      "editField": "編輯{field}",
+      "sourceLine": "AI 讀取自：{sources}",
+      "sources": {
+        "facts": "專頁資訊",
+        "posts": "過往貼文",
+        "comments": "貼文下的留言",
+        "products": "你的商品"
+      },
+      "editedByYou": "這是你自己寫的",
+      "empty": "目前沒有找到內容",
+      "instructionsTitle": "你對 AI 的交代",
+      "instructionAdd": "新增一則說明",
+      "instructionPlaceholder": "例如：不要使用表情符號",
+      "instructionRemove": "刪除：{text}",
+      "instructionRemoved": "已刪除說明",
+      "updated": "{time}更新",
+      "rebuild": "重新讀取專頁",
+      "rebuilding": "正在讀取專頁…",
+      "notRead": "AI 尚未讀取這個專頁。",
+      "readNow": "讀取專頁",
+      "thinTitle": "專頁的資料還不夠",
+      "sellsQuestion": "你賣什麼？",
+      "sellsPlaceholder": "例如：海鹽咖啡和早餐糕點",
+      "failedTitle": "AI 還沒能讀取你的專頁，請重試。",
+      "pickPage": "專頁",
+      "rebuildTooSoon": "距上次讀取 {minutes} 分鐘後，才能再次讀取專頁。",
+      "refreshFailed": "AI 剛才沒能讀取你的專頁，目前顯示的是先前的版本。",
+      "slow": "這比平常花的時間更長。完成後此頁面會自動更新。"
+    },
+    "guided": {
+      "rail": {
+        "label": "貼文步驟",
+        "1": "主題",
+        "2": "內容",
+        "3": "圖片 / 影片",
+        "4": "發布時間",
+        "5": "檢查"
+      },
+      "entry": "AI 逐步引導",
+      "skip": "略過",
+      "createForMe": "幫我建立貼文",
+      "noAi": {
+        "title": "想讓 AI 幫你寫貼文嗎？",
+        "body": "用你的 API 金鑰連接一次 AI。你仍可在下方自行撰寫。"
+      },
+      "source": {
+        "product": "來自商品",
+        "comment": "顧客常問",
+        "occasion": "即將到來",
+        "pastPost": "來自先前的貼文",
+        "pageFit": "適合你的專頁"
+      },
+      "step1": {
+        "title": "想發佈什麼內容？",
+        "description": "選擇一個想法。AI 會根據你的專頁、過往貼文、商品和顧客問題提供建議。",
+        "more": "查看其他想法",
+        "haveOwn": "已經有想法了嗎？",
+        "ownIdea": "我的想法",
+        "myImage": "我的圖片",
+        "oneProduct": "一個商品",
+        "askNote": "你提供細節，AI 來寫",
+        "createForMeHint": "不想選擇？AI 會選想法、寫貼文，並選好圖片和時間。",
+        "sellsContinue": "顯示想法"
+      },
+      "question": {
+        "title": "AI 需要你提供一項資訊",
+        "description": "AI 不會猜測價格或促銷。由你填寫，AI 來寫貼文。",
+        "extra": "其他內容（選填）",
+        "write": "撰寫貼文",
+        "ownTitle": "這則貼文是關於什麼？",
+        "ownLabel": "你的想法"
+      },
+      "step2": {
+        "title": "選擇開頭",
+        "start": "用 AI 撰寫",
+        "perPage": "每個專頁的貼文",
+        "next": "下一步：選擇圖片",
+        "rewrite": "重寫",
+        "shorter": "更簡短",
+        "funnier": "更有趣",
+        "edit": "編輯文字",
+        "doneEditing": "完成"
+      },
+      "step3": {
+        "title": "選擇圖片",
+        "yours": "你的圖片",
+        "upload": "上傳圖片",
+        "noImage": "不需要圖片",
+        "next": "下一步：選擇時間",
+        "tab": {
+          "image": "一張圖片",
+          "video": "影片",
+          "carousel": "多張圖片"
+        },
+        "makeVideo": "製作影片",
+        "videoOnly": "{names} 只接受影片。",
+        "uploadVideo": "上傳你的影片"
+      },
+      "step4": {
+        "title": "何時發佈？",
+        "next": "檢查貼文",
+        "now": "立即發佈",
+        "pick": "選擇時間",
+        "later": "稍後",
+        "reasonGeneral": "你的專頁過往貼文不足，無法得知最佳時間。這個時間有很多人在線上。",
+        "reason": {
+          "bestTime": "你在這個時間發佈的貼文通常瀏覽更多。",
+          "nextFreeSlot": "你的專頁通常發佈的下一個時間。",
+          "emptyDay": "這一天你還沒有貼文。"
+        },
+        "error": "無法載入發佈時間。請再試一次。"
+      },
+      "step5": {
+        "title": "發佈前檢查",
+        "todo": "{count, plural, one {發佈前還有 # 件事} other {發佈前還有 # 件事}}",
+        "issue": {
+          "missingFact": "貼文缺少：{name}。",
+          "tooLong": "貼文對 {name} 來說太長。",
+          "mediaRequired": "{name} 需要圖片或影片。",
+          "channelUnsupported": "{name} 暫時無法發佈這則貼文。",
+          "videoRequired": "{name} 需要一支影片。"
+        },
+        "fixText": "編輯",
+        "postTo": "發佈到",
+        "when": "時間",
+        "change": "變更",
+        "saveDraft": "儲存草稿",
+        "postNow": "立即發佈",
+        "footerNote": "只有你按下此按鈕，貼文才會發佈。進行中的貼文會自動儲存。",
+        "editMore": "詳細編輯",
+        "done": "完成",
+        "makeVideo": "製作影片",
+        "renderVideo": "合成影片",
+        "waitsForMedia": "你的圖片或影片仍在產生中。完成後即可排程或立即發布。"
+      },
+      "working": {
+        "title": "AI 正在準備你的貼文",
+        "stop": "停止",
+        "idea": "正在選擇想法",
+        "write": "正在撰寫貼文",
+        "image": "正在選擇圖片",
+        "time": "正在選擇時間",
+        "hint": "文字會先出現。通常不到一分鐘。"
+      },
+      "inProgress": {
+        "title": "進行中",
+        "continue": "繼續",
+        "noText": "沒有文字的貼文",
+        "missing": "{count, plural, one {還需要 # 項} other {還需要 # 項}}",
+        "delete": "刪除"
+      },
+      "changedElsewhere": "這則貼文已在別處被修改，所以我們在編輯器中開啟了它。"
+    },
+    "composerIdeas": {
+      "title": "不知道寫什麼？"
+    },
+    "chips": {
+      "better": "寫得更好",
+      "opening": "更換開頭",
+      "perChannel": "依頻道分別調整"
+    },
+    "sheet": {
+      "titleBetter": "寫得更好",
+      "titleOpening": "更換開頭",
+      "titlePerChannel": "依頻道分別調整",
+      "description": "選擇一個版本用於你的貼文。",
+      "youWrote": "你寫的",
+      "again": "重試",
+      "shorter": "更短",
+      "playful": "更有趣",
+      "hashtags": "新增主題標籤",
+      "options": "選項",
+      "toneAuto": "保持我的語氣",
+      "keep": "保留我的版本",
+      "use": "使用此版本",
+      "applied": "貼文文字已取代",
+      "stale": "此視窗開啟期間你的文字已變更。請關閉後重試。",
+      "close": "關閉",
+      "replacesOwn": "你為個別粉專單獨寫的文字也會被取代。"
+    },
+    "media": {
+      "attachError": "檔案已完成，但無法加入。請從素材庫中選擇。",
+      "keptInRow": "AI 圖片已完成，位於圖片列中；你的選擇沒有改變。",
+      "videoKept": "影片已完成並儲存到素材庫。你自己的素材沒有被取代。",
+      "voiceSkipped": {
+        "voiceNotConnected": "影片已產生但沒有聲音：尚未連線語音 AI。請連線 OpenAI 或 ElevenLabs。",
+        "voiceTextTooLong": "影片已產生但沒有聲音：有一句話太長，無法朗讀。請縮短它。",
+        "voiceKeyInvalid": "影片已產生但沒有聲音：ElevenLabs 拒絕了你的金鑰。請重新連線 ElevenLabs。",
+        "voiceQuotaExceeded": "影片已產生但沒有聲音：你的 ElevenLabs 額度或每日上限已用完。",
+        "voiceNotFound": "影片已產生但沒有聲音：所選聲音已不在你的 ElevenLabs 帳戶中。請選擇其他聲音。",
+        "voiceRateLimited": "影片已產生但沒有聲音：ElevenLabs 正忙。請稍後再試。",
+        "voiceFailed": "影片已產生但沒有聲音：無法朗讀。請再試一次。"
+      },
+      "aiRowTitle": "AI 為這篇貼文繪製",
+      "drawForPost": "為這篇貼文產生圖片",
+      "noImageAi": "請連接一個能畫圖的 AI，才能在這裡產生圖片。",
+      "imageWorking": "正在繪製圖片…",
+      "videoWorking": "正在合成影片…",
+      "imageHint": "你可以繼續工作。圖片完成後會自動加入。",
+      "videoHint": "直式影片。完成後會自動加入。",
+      "scene": "場景 {done} / {total}",
+      "stop": "停止",
+      "errors": {
+        "generic": "沒能產生。你的貼文沒有加入任何內容。請重試。",
+        "imageModelUnavailable": "尚未連接能畫圖的 AI。請連接一個，或選擇你自己的圖片。",
+        "integrationUnavailable": "已連接的 AI 無法使用。請在整合中檢查後重試。",
+        "mediaJobInProgress": "已有另一項正在產生。請等它完成。",
+        "mediaKindUnavailable": "此伺服器目前還無法做到。請改為選擇你自己的檔案。",
+        "providerError": "這次 AI 沒能產生。請重試。",
+        "rateLimited": "傳給 AI 的請求過多。請稍後重試。",
+        "resultUnknown": "無法確定是否已產生。重試前請先查看素材庫。",
+        "sceneImageInvalid": "其中一張圖片無法使用。請更換該場景的圖片後重試。",
+        "sceneImageMissing": "其中一張圖片已從素材庫中刪除。請更換該場景的圖片。",
+        "timeout": "耗時過長。請重試。",
+        "videoRenderFailed": "影片無法合成。請重試。",
+        "videoTooLong": "影片將超過 60 秒。請縮短句子或刪除一個場景。",
+        "videoUnsupportedOnServer": "此伺服器目前還無法產生影片。請改為上傳你自己的影片。",
+        "workerUnavailable": "產生素材的服務沒有執行。請幾分鐘後重試。",
+        "readFailed": "無法讀取進度。請重試。",
+        "contentRejected": "基於安全考量，AI 拒絕了這個請求。請修改提示詞或圖片後再試一次。"
+      },
+      "cancelError": "無法停止。請重試。",
+      "notVideo": "請選擇影片檔案。",
+      "aiBadge": "AI",
+      "waitsForOther": "正在產生另一張圖片或影片。請等它完成。",
+      "carouselWorking": "正在繪製投影片…",
+      "slide": "投影片 {done} / {total}",
+      "carouselHint": "多張圖片。準備好後會自動加入。",
+      "carouselKept": "投影片已完成並儲存到你的素材庫。你自己的素材沒有被取代。",
+      "styleLabel": "風格",
+      "styles": {
+        "studio": "攝影棚",
+        "lifestyle": "生活情境",
+        "flatLay": "平拍俯視",
+        "minimal": "極簡",
+        "seasonal": "應季"
+      },
+      "promptLabel": "自行撰寫完整描述",
+      "directionLabel": "額外提示（選填）",
+      "advancedToggle": "進階",
+      "directionExample": "例如：木質背景，明亮的光線",
+      "promptNote": "AI 會完全依照這段描述來畫，並忽略上方的提示。"
+    },
+    "video": {
+      "scenesTitle": "場景：每個場景一張圖片和一句話",
+      "sceneText": "場景 {number} 的文字",
+      "imageOwn": "你的圖片",
+      "imageAi": "由 AI 繪製",
+      "editText": "編輯文字",
+      "changeImage": "更換圖片",
+      "removeScene": "刪除場景 {number}",
+      "addScene": "新增場景",
+      "needsImageAi": "沒有圖片的場景需要能畫圖的 AI。請連接一個，或選擇圖片。",
+      "voice": "配音",
+      "voiceHint": "朗讀每一句話",
+      "noVoiceAi": "尚未連線語音 AI，因此影片沒有聲音。連線 OpenAI 或 ElevenLabs 即可加入配音。",
+      "unavailable": "此伺服器目前還無法產生影片。請上傳你自己的影片。",
+      "render": "合成影片",
+      "drawsMissing": "AI 會為每個沒有圖片的場景繪製一張圖片。",
+      "dialogTitle": "用這篇貼文產生影片",
+      "dialogDescription": "選好場景，然後合成影片。",
+      "voiceName": "語音",
+      "voiceNamed": "語音：{voice}",
+      "voicePreview": "試聽 {voice} 語音",
+      "voiceSaveError": "無法儲存語音。影片仍會使用你選擇的語音。",
+      "formatLabel": "影片比例",
+      "formatVertical": "直式 9:16",
+      "formatSquare": "方形 1:1",
+      "formatFeed": "動態消息 4:5",
+      "formatHint": "直式適合 Reels、TikTok 和限時動態。方形和 4:5 在動態消息中效果最好。",
+      "customize": "自訂",
+      "transitions": "場景之間淡入淡出",
+      "transitionsHint": "每個場景都會柔和地過渡到下一個。",
+      "captions": "影片文字",
+      "captionsHint": "在影片上顯示每句話。有配音時，文字會在朗讀時出現。",
+      "voiceProvider": "由誰朗讀影片",
+      "elevenlabsKeyRejected": "ElevenLabs 拒絕了你的 API 金鑰。",
+      "elevenlabsLoadError": "無法載入你的 ElevenLabs 聲音。",
+      "elevenlabsReconnect": "重新連線",
+      "elevenlabsRetry": "重試",
+      "elevenlabsLanguageOnly": "{language}語音",
+      "elevenlabsCost": "ElevenLabs 依朗讀的字元數計費，從你的 ElevenLabs 方案中扣除。本影片：約 {count} 個字元。"
+    },
+    "carousel": {
+      "intro": "可左右滑動的貼文，每張圖一個想法。",
+      "chose": "AI 選擇了<b>{kind}</b>。{reason}",
+      "needsWriterAi": "連接一個會寫作的 AI，即可取得投影片建議。",
+      "kindsLabel": "輪播樣式",
+      "writing": "正在撰寫投影片…",
+      "slidesTitle": "{count, plural, one {# 張圖片} other {# 張圖片}} · 滑動查看",
+      "headline": "第 {number} 張投影片的標題",
+      "body": "第 {number} 張投影片標題下方的一行",
+      "imageOwn": "你的圖片",
+      "imageAi": "這張由 AI 繪製",
+      "editText": "編輯文字",
+      "changeImage": "更換圖片",
+      "removeSlide": "刪除第 {number} 張投影片",
+      "addSlide": "新增投影片",
+      "gap": "第 {number} 張投影片還缺少{name}。",
+      "fillGap": "填寫",
+      "skipped": "不會傳送到 {names}：它們不支援多張圖片。",
+      "range": "你的粉絲專頁支援 {min} 到 {max} 張投影片。",
+      "create": "產生圖片",
+      "needsImageAi": "沒有圖片的投影片需要能繪圖的 AI。請連接一個，或選擇你自己的圖片。",
+      "drawsMissing": "{count, plural, one {# 張投影片沒有圖片。由 AI 繪製，需要付費。} other {# 張投影片沒有圖片。由 AI 繪製，需要付費。}}",
+      "rewriteTitle": "重新撰寫投影片？",
+      "rewriteBody": "你已手動修改了部分投影片。換一種樣式會重新撰寫並取代你的文字。",
+      "rewriteKeep": "保留我的投影片",
+      "rewriteConfirm": "重新撰寫",
+      "writeSlides": "撰寫投影片",
+      "kinds": {
+        "sales": "銷售",
+        "salesHint": "問題、解決辦法、邀請購買",
+        "educational": "分享技巧",
+        "educationalHint": "每張圖一個技巧",
+        "story": "說故事",
+        "storyHint": "開頭、高潮、結尾",
+        "fromPhotos": "來自你的照片",
+        "fromPhotosHint": "真實照片加文字"
+      },
+      "drawByAi": "讓 AI 繪製這張",
+      "videoOnly": "{names} 只支援影片。",
+      "textChanged": "貼文已更改，重新撰寫投影片？"
+    },
+    "plan": {
+      "entry": "內容計畫",
+      "title": "發佈計畫",
+      "intro": "AI 依日期安排你接下來的貼文，交錯不同類型，並算好促銷日。",
+      "range": {
+        "week": "1 週",
+        "month": "1 個月"
+      },
+      "perWeek": "{count, plural, one {每週 # 則} other {每週 # 則}}",
+      "perWeekLabel": "每週貼文數",
+      "daysLabel": "計畫長度",
+      "create": "建立計畫",
+      "creating": "AI 正在規劃你的貼文，可能需要一兩分鐘。",
+      "summary": "從 {from} 到 {to}，共{count, plural, one {# 則} other {# 則}}。",
+      "week": {
+        "this": "本週",
+        "next": "下週",
+        "of": "{date} 起的一週"
+      },
+      "format": {
+        "image": "一張圖片",
+        "carousel": "多張圖片",
+        "video": "影片"
+      },
+      "label": "{format} · {source}",
+      "change": "更換",
+      "changeTitle": "更換這則貼文",
+      "anotherIdea": "換個點子",
+      "anotherIdeaHint": "AI 會為同一天提供另一個點子。",
+      "skip": "略過這則貼文",
+      "skipHint": "把它移出計畫，之後可以還原。",
+      "restore": "還原",
+      "writing": "撰寫中",
+      "failed": "無法寫成。請更換後重試。",
+      "openDraft": "開啟草稿",
+      "needsInputStrip": "{count, plural, one {# 則貼文需要你補充資訊。} other {# 則貼文需要你補充資訊。}} 缺少的地方 AI 會留下 [...]。",
+      "more": "{count, plural, one {還有 # 則} other {還有 # 則}}",
+      "seeAll": "查看全部",
+      "showLess": "收合",
+      "writeDrafts": "{count, plural, one {建立 # 份草稿} other {建立 # 份草稿}}",
+      "writeNote": "AI 撰寫文字，並把貼文以草稿排到行事曆上。每則貼文的圖片、影片和發佈按鈕仍由你選擇。",
+      "progress": "已寫 {done} / {total}",
+      "stalledTitle": "撰寫已停止。",
+      "stalledBody": "目前沒有在撰寫。重新開始即可從中斷處繼續。",
+      "startAgain": "重新開始",
+      "done": "{count, plural, one {已寫好 # 份草稿。} other {已寫好 # 份草稿。}}",
+      "seeCalendar": "在行事曆中查看",
+      "newPlan": "重新規劃",
+      "thinTitle": "AI 需要先知道你賣什麼。",
+      "thinAction": "向 AI 介紹你的粉絲專頁",
+      "emptyHint": "選擇長度和頻率，AI 來安排你的貼文。",
+      "errors": {
+        "planDraftsInProgress": "此工作區的另一個計畫正在撰寫，請等它完成。",
+        "planItemNotEditable": "這則貼文正在撰寫或已經寫好。",
+        "planNothingToDraft": "此計畫中沒有等待草稿的貼文。",
+        "planNoFreeSlot": "這段期間沒有空閒的發佈時間，請先設定發佈時間。",
+        "planStartInPast": "該開始日期已過。請選擇今天或之後的日期。",
+        "planStartInvalid": "該開始日期不存在，或超過一年之後。請選擇其他日期。"
+      },
+      "reason": {
+        "stopped": "撰寫在這則貼文完成前停止了，請重新建立草稿。",
+        "connection": "你的 AI 連線被拒絕了，請在整合中檢查後重新建立草稿。",
+        "notConnected": "沒有連接任何 AI，請先連接一個，再重新建立草稿。",
+        "busy": "AI 太忙了，請稍後重新建立草稿。",
+        "dailyLimit": "今天的 AI 額度已用完，請明天重新建立草稿。",
+        "retry": "這次沒有寫成，請重新建立草稿。",
+        "slow": "AI 用時太長，請重新建立草稿。"
+      },
+      "dailyLimitNote": "今天的 AI 額度已用完。還沒寫的貼文會留在計畫裡，請明天重新建立草稿。",
+      "destinationsLabel": "貼文將發佈到",
+      "startDate": "開始",
+      "shortfall": "你要求的 {requested} 篇中{planned, plural, one {只能排入 # 篇} other {只能排入 # 篇}}。你的發佈時間與佇列中的貼文留下的空閒日太少。",
+      "shortfallAction": "設定發佈時間"
+    },
+    "occasions": {
+      "title": "店家自己的日期",
+      "intro": "除了內建的節日與促銷日，AI 也會在這些日子之前提醒你並建議貼文。",
+      "yearly": "每年",
+      "onceIn": "僅限 {year} 年",
+      "deleted": "已刪除",
+      "deleteTitle": "刪除這個日期？",
+      "deleteDescription": "AI 將不再為 {name} 提醒你或推薦貼文。",
+      "nameLabel": "日期名稱",
+      "dayLabel": "日",
+      "monthLabel": "月",
+      "yearLabel": "年",
+      "repeats": "每年重複",
+      "saveError": "無法儲存日期。請檢查日期後再試一次。",
+      "addDate": "新增日期",
+      "changeDate": "修改此日期",
+      "limit": "最多可儲存 {max} 個自己的日期。刪除一個後才能新增。",
+      "dayError": "該月沒有這一天。請檢查日與月。"
+    },
+    "aiVideo": {
+      "modeLabel": "如何製作影片",
+      "assembleTitle": "用圖片合成",
+      "assembleHint": "快速，使用你的真實照片",
+      "aiTitle": "AI 拍攝影片",
+      "aiHint": "動態畫面，需要付費",
+      "using": "使用中：",
+      "changeAi": "更換 AI",
+      "promptLabel": "AI 打算拍攝這個畫面 · 可以修改",
+      "promptAria": "鏡頭描述",
+      "promptWriting": "正在撰寫鏡頭描述…",
+      "writePrompt": "撰寫鏡頭描述",
+      "startTitle": "從這張照片開始",
+      "startHint": "讓影片更像真實的商品",
+      "startNone": "從一張照片開始（選填）",
+      "startNoneHint": "不選照片，AI 只依描述拍攝",
+      "startChange": "更換",
+      "startChoose": "選擇照片",
+      "startRemove": "不使用起始圖片",
+      "durationLabel": "長度",
+      "seconds": "{count, plural, one {# 秒} other {# 秒}}",
+      "frameFollows": "畫面比例跟隨你的圖片。",
+      "costNoteSound": "含聲音。每次拍攝都會計入你的 Seedance 帳戶；影片越長費用越高，重新拍攝會再次計費。",
+      "costNote": "每次拍攝都會計入你的 Seedance 帳戶；影片越長費用越高，重新拍攝會再次計費。",
+      "create": "拍攝影片 · {duration}",
+      "confirmTitle": "拍攝這部影片？",
+      "confirmBody": "費用會計入你自己的 Seedance 帳戶。影片越長費用越高，重新拍攝會再次計費。",
+      "confirmKeep": "暫不",
+      "confirmGo": "確定，開始拍攝",
+      "connect": "請在「整合」中連接 Seedance，即可用 AI 拍攝影片。影片費用會計入你自己的 Seedance 帳戶。未連接時仍可使用「用圖片合成」。",
+      "connectLink": "連接 Seedance",
+      "unavailable": "AI 影片目前無法使用。仍可使用「用圖片合成」。",
+      "working": "AI 正在拍攝…",
+      "workingHint": "通常需要幾分鐘。你可以離開此畫面；影片完成後會加入貼文。",
+      "cancel": "取消製作",
+      "errors": {
+        "aiVideoDailyLimit": "你已達到今天的 AI 影片上限。請明天再試，或用圖片合成影片。未產生費用。",
+        "aiVideoDisabled": "此伺服器已關閉 AI 影片。未產生費用。",
+        "aiVideoNotConnected": "尚未連接 Seedance。請在「整合」中連接。未產生費用。",
+        "integrationUnavailable": "Seedance 不接受你的金鑰。請在「整合」中重新連接。如果影片已開始拍攝，請檢查 Seedance 帳戶是否已扣款。",
+        "rateLimited": "Seedance 正忙。請稍後再試。未產生費用。",
+        "resultUnknown": "無法確定 Seedance 是否收到請求。可能已扣款：重試前請檢查你的 Seedance 帳戶。",
+        "videoDownloadFailed": "影片已產生並扣款，但無法儲存。請在 Seedance 帳戶中查看該檔案。",
+        "videoFailed": "Seedance 無法產生此影片。可能已扣款：重試前請檢查你的 Seedance 帳戶。",
+        "videoModelNotOpen": "此 Seedance 模型尚未在你的 BytePlus 帳戶中啟用。請先在那裡啟用，然後重試。未產生費用。",
+        "videoAccountOverdue": "你的 BytePlus 帳戶有逾期欠款。請至 BytePlus 計費中心儲值後再試一次。未產生任何費用。",
+        "videoQuotaExceeded": "你的 BytePlus 帳戶已達此模型的使用額度或試用額度，或排隊中的影片過多。請在 BytePlus 主控台查看額度後再試一次。未產生任何費用。",
+        "videoRealFaceRejected": "Seedance 不接受真人照片。請選擇其他起始照片或移除該照片，然後再試一次。",
+        "videoContentRejected": "Seedance 拒絕了此要求，因為描述、照片或結果可能包含敏感內容或受著作權保護的內容。請修改後再試一次。",
+        "videoOptionUnsupported": "已連接的模型不支援此長度或畫面比例。請選擇其他選項。未產生費用。",
+        "videoRejected": "Seedance 拒絕了此請求，例如起始照片中有真人面孔。請更換照片或描述後重試。未產生費用。",
+        "videoStartImageMissing": "起始圖片已從你的媒體庫中刪除。請選擇其他圖片。未產生費用。",
+        "videoStartImageInvalid": "起始照片不符合 Seedance 的要求：每邊 300 至 6000 像素，寬高比 0.4 至 2.5，小於 30 MB，且為 JPEG、PNG、WebP、BMP、TIFF、GIF、HEIC 或 HEIF 檔案。請選擇其他照片。未產生任何費用。",
+        "videoReferenceImageInvalid": "有一張參考圖片不符合 Seedance 的要求：每邊 300 至 6000 像素，寬高比 0.4 至 2.5，小於 30 MB，且為 JPEG、PNG、WebP、BMP、TIFF、GIF、HEIC 或 HEIF 檔案。請替換後再試一次。未產生任何費用。",
+        "videoReferenceImageMissing": "有一張參考圖片已從你的素材庫中移除。請選擇其他圖片。未產生任何費用。",
+        "videoTimeout": "Seedance 耗時過長，請求已停止。可能已扣款：重試前請檢查你的 Seedance 帳戶。",
+        "workerUnavailable": "製作影片的服務在完成前停止了。如果影片已傳送到 Seedance，可能已扣款：重試前請檢查你的 Seedance 帳戶。",
+        "unknown": "出了點問題。如果影片已傳送到 Seedance，可能已扣款：重試前請檢查你的 Seedance 帳戶。"
+      },
+      "cancelTitle": "停止製作影片？",
+      "cancelBody": "你的影片服務商仍可能對這次製作收費。",
+      "cancelKeep": "繼續",
+      "cancelGo": "停止",
+      "unavailableModel": "已連接的 Seedance 模型不受支援。請在「整合」中檢查。",
+      "ratioLabel": "影片畫幅",
+      "resolutionLabel": "畫質",
+      "watermarkLabel": "加入「AI Generated」浮水印",
+      "frameModeLabel": "影片素材來源",
+      "modeStart": "一張起始照片",
+      "modeReference": "參考圖片",
+      "referenceHint": "影片會參照這些圖片產生。請勿使用包含真人臉孔的照片：Seedance 會拒絕。",
+      "referenceAdd": "新增圖片",
+      "referenceRemove": "移除此圖片",
+      "referenceCount": "{count}/{max} 張圖片",
+      "errorDetailLabel": "服務供應商提示：",
+      "off": "此伺服器已關閉 AI 影片。仍可使用「用圖片合成」。",
+      "resolutionHint": "畫質越高，在 Seedance 上花費越多。"
+    },
+    "series": {
+      "entry": "定期 AI 貼文",
+      "title": "定期 AI 貼文",
+      "intro": "到了時間，AI 會撰寫一篇附圖片的新貼文。你核准後才會發佈。",
+      "publishTo": "發佈到",
+      "topicLabel": "要寫什麼",
+      "topicPlaceholder": "例如：在家沖泡咖啡的小技巧",
+      "topicIdeas": {
+        "product": "介紹一項產品",
+        "questions": "回答顧客常問的問題",
+        "behindScenes": "幕後花絮"
+      },
+      "whenLabel": "何時",
+      "kind": {
+        "daily": "每天",
+        "weekdays": "每週幾天",
+        "dates": "指定日期"
+      },
+      "weekdaysLabel": "每週幾天",
+      "timeLabel": "時間",
+      "timeNote": "時區：{timezone}。",
+      "datesPick": "選擇日期",
+      "datesCount": "已選 {count}/{max} 個日期",
+      "datesRemove": "移除 {date}",
+      "imageTitle": "每篇貼文的圖片",
+      "imageNote": "有產品照片就用照片，沒有則由 AI 繪製。",
+      "leadNote": "AI 會在發佈時間前 1 天寫好並通知你。若到時你還沒核准，這篇貼文就不會發佈。",
+      "cost": "每月約 {count} 次 AI 寫作呼叫，最多 {count} 張 AI 繪製圖片，費用計入你的 AI 帳戶。",
+      "costTotal": "總計約 {count} 次 AI 寫作呼叫，最多 {count} 張 AI 繪製圖片，費用計入你的 AI 帳戶。",
+      "noAi": "請連接能撰寫文字的 AI，才能開啟排程。",
+      "turnOn": "開啟此排程",
+      "reason": {
+        "destination": "請至少選擇一個發佈的專頁。",
+        "topic": "請填寫要寫什麼。",
+        "weekdays": "請至少選擇一天。",
+        "dates": "請至少選擇一個日期。",
+        "time": "請選擇時間。"
+      },
+      "created": "排程已開啟。第一篇貼文安排在 {date}。",
+      "errors": {
+        "aiSeriesLimitReached": "你的排程數量已達上限。請先結束一個排程。",
+        "aiSeriesEnded": "此排程已結束。"
+      },
+      "list": {
+        "title": "你的排程",
+        "state": {
+          "active": "執行中",
+          "paused": "已暫停",
+          "ended": "已結束"
+        },
+        "next": "下一篇貼文：{date}",
+        "daily": "每天 {time}",
+        "weekdays": "{days} {time}",
+        "dates": "{count, plural, one {# 個日期} other {# 個日期}}，{time}",
+        "pause": "暫停",
+        "resume": "繼續",
+        "edit": "編輯",
+        "end": "結束",
+        "endTitle": "結束此排程？",
+        "endDescription": "排程將永久停止，無法重新開啟。已在等待你核准的貼文會保留。",
+        "endConfirm": "結束排程"
+      },
+      "editTitle": "編輯排程：{topic}",
+      "saveChanges": "儲存變更",
+      "cancelEdit": "取消",
+      "saved": "排程已儲存。變更從下一篇貼文開始生效。"
+    },
+    "approval": {
+      "title": "等待你核准",
+      "intro": "AI 已提前寫好 {count}{more, select, yes {+} other {}} {count, plural, one {篇貼文} other {篇貼文}}。貼文必須經你核准才會發佈。",
+      "banner": "{count}{more, select, yes {+} other {}} {count, plural, one {篇 AI 撰寫的貼文正} other {篇 AI 撰寫的貼文正}}在等待你核准",
+      "bannerAction": "查看",
+      "publishAt": "發佈於 {date} · {time}",
+      "hoursLeft": "還剩 {count, plural, one {# 小時} other {# 小時}}",
+      "pastTime": "已過時間 · {date} {time}",
+      "notApproved": "這篇貼文因未獲核准而沒有發佈。",
+      "aiPicture": "AI 繪製的圖片",
+      "needsMedia": "需要圖片",
+      "viewEdit": "檢視並編輯",
+      "discard": "捨棄這篇貼文",
+      "discardShort": "捨棄",
+      "discardTitle": "捨棄這篇貼文？",
+      "discardDescription": "這篇貼文不會在 {time} 發佈。內容仍保留在草稿中。",
+      "approve": "核准",
+      "approveAnyway": "仍然核准",
+      "pickTime": "選擇其他時間",
+      "pickTimeTitle": "選擇其他時間",
+      "pickTimeConfirm": "以此時間核准",
+      "facts": {
+        "price": "自這篇貼文撰寫以來，{name} 已變更（{oldPrice} → {newPrice}）。請檢查文字後再次核准。",
+        "name": "自這篇貼文撰寫以來，產品名稱已變更（{oldName} → {newName}）。請檢查文字後再次核准。",
+        "gone": "{name} 已不在商店中。請檢查貼文後再次核准。"
+      },
+      "approveAll": "核准 {count} {count, plural, one {篇} other {篇}}仍在期限內的貼文",
+      "approveAllNote": "確認前你會看到清單與發佈時間。",
+      "allTitle": "核准 {count, plural, one {# 篇貼文} other {# 篇貼文}}？",
+      "allDescription": "每篇貼文都會在所示時間發佈。",
+      "allConfirm": "核准",
+      "allResultTitle": "已核准 {ok}/{total}",
+      "allDone": "完成",
+      "result": {
+        "approved": "已核准",
+        "approvalSlotPassed": "時間已過",
+        "factsChanged": "產品已變更：開啟查看",
+        "socialPostChangedMeanwhile": "期間已被編輯：開啟查看",
+        "alreadyDecided": "已有決定",
+        "other": "無法核准",
+        "notSent": "未傳送：請重試"
+      },
+      "errors": {
+        "slotPassed": "預定時間已過。請選擇其他時間。",
+        "changed": "你閱讀時這篇貼文已變更。請重新閱讀後再核准。",
+        "alreadyDecided": "已有人對這篇貼文做出決定。"
+      },
+      "loadMore": "顯示更多",
+      "composerNote": {
+        "pending": "這篇貼文由 AI 撰寫。你核准後將在 {time} 發佈。",
+        "expired": "預定時間已過。請選擇新的時間後再核准。",
+        "rejected": "你已捨棄這篇貼文。請選擇時間並核准後即可發佈。"
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} 篇未及時核准",
+      "approveAllShown": "核准顯示的 {count} {count, plural, one {篇} other {篇}}仍在期限內的貼文",
+      "leftOutNoPicture": "{count, plural, one {# 篇貼文沒有圖片，未包含在內。} other {# 篇貼文沒有圖片，未包含在內。}}",
+      "leftOutNotLoaded": "僅包含已顯示的貼文。顯示更多以包含其餘貼文。",
+      "emptyHint": "還沒有待核准的貼文。定期 AI 發文準備好一篇後,會顯示在這裡。"
+    },
+    "language": {
+      "label": "貼文語言",
+      "byPage": "跟隨粉專",
+      "byPageNamed": "跟隨粉專（{name}）",
+      "other": "其他…",
+      "search": "搜尋語言",
+      "noMatch": "找不到語言",
+      "hint": "AI 會用這種語言撰寫貼文、投影片和影片文案。"
     }
   }
 }

@@ -4655,7 +4655,13 @@
     "title": "Arbeitsbereichstoken"
   },
   "dialog": {
-    "deleteConfirmation": "Sind Sie sich ganz sicher?\nDiese Aktion kann nicht rückgängig gemacht werden.\nDadurch wird {feature} dauerhaft von unseren Servern gelöscht."
+    "deleteConfirmation": "Sind Sie sich ganz sicher?\nDiese Aktion kann nicht rückgängig gemacht werden.\nDadurch wird {feature} dauerhaft von unseren Servern gelöscht.",
+    "leaveGuard": {
+      "title": "Seite verlassen?",
+      "body": "Ihre soeben vorgenommenen Änderungen sind nicht gespeichert.",
+      "stay": "Bleiben",
+      "leave": "Seite verlassen"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -14057,7 +14063,11 @@
       "hideComments": "Alle Kommentare ausblenden",
       "hidePhoneComments": "Kommentare mit Telefonnummer ausblenden",
       "skipComments": "Kommentare überspringen (als gelesen markieren)",
-      "unavailable": "Dieser Kanal unterstützt Kommentareinstellungen pro Beitrag noch nicht."
+      "unavailable": "Dieser Kanal unterstützt Kommentareinstellungen pro Beitrag noch nicht.",
+      "label": "Einstellungen",
+      "connected": "Verbundene Seiten",
+      "feeds": "Quellen für automatische Beiträge (RSS)",
+      "aiInUse": "Verwendete KI"
     },
     "sync": {
       "refresh": "Beiträge aktualisieren",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "Beiträge",
       "calendar": "Kalender",
-      "connect": "Verbinden",
-      "feeds": "Feeds",
-      "analytics": "Analysen"
+      "analytics": "Leistung"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "Planen für",
       "pickTime": "Datum und Uhrzeit wählen",
       "status": {
-        "draft": "Entwurf"
+        "draft": "Entwurf",
+        "awaitingApproval": "Wartet auf deine Genehmigung"
       },
       "errors": {
         "past": "Wähle eine Zeit, die mindestens 15 Minuten in der Zukunft liegt.",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "Anzeigen",
-      "channels": "Auf Kanälen"
+      "channels": "Beitragsliste",
+      "awaiting": "Wartet auf Freigabe"
     },
     "composed": {
       "deleted": "Beitrag gelöscht.",
       "deleteTitle": "Diesen Beitrag löschen?",
-      "deleteDescription": "Ein Entwurf wird endgültig gelöscht. Ein geplanter Beitrag wird abgebrochen und nicht veröffentlicht."
+      "deleteDescription": "Ein Entwurf wird endgültig gelöscht. Ein geplanter Beitrag wird abgebrochen und nicht veröffentlicht.",
+      "primary": {
+        "continue": "Weiter",
+        "approve": "Freigeben",
+        "viewError": "Fehler ansehen"
+      }
     },
     "analytics": {
       "title": "Beitragsanalysen",
@@ -14607,7 +14622,7 @@
         "description": "{metric} pro Kanal oder Seite",
         "by": {
           "channel": "Kanäle",
-          "inbox": "Seiten und Konten"
+          "inbox": "Seiten"
         },
         "empty": "Keine Daten für diese Filter"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}: keine Beiträge",
         "legendLow": "Niedriger",
         "legendHigh": "Höher",
-        "legendTop": "Beste Zeitfenster",
-        "scoreHint": "Ein Wert von 1,0 entspricht einem typischen Beitrag derselben Seite.",
+        "legendTop": "Beste Zeitfenster (ab {min} Beiträgen)",
+        "scoreHint": "Die Farbe zeigt den Wert jedes Zeitfensters, auch bei nur einem Beitrag. Die dunkelste Zelle kann daher ein Zeitfenster sein, das zu wenige Daten für eine Rangliste hat. Ein Wert von 1,0 entspricht einem typischen Beitrag derselben Seite. Die besten Zeitfenster werden nur aus Fenstern mit mindestens {min} Beiträgen gerankt.",
         "topHeading": "Stärkste Zeitfenster",
         "slotDetail": "Wert {score} · {posts, plural, one {# Beitrag} other {# Beiträge}}",
         "insufficientTitle": "Noch nicht genug Daten",
         "insufficientHint": "Für die besten Zeiten werden mindestens {min} Beiträge benötigt, die vor 90 bis 3 Tagen veröffentlicht wurden. Gefunden: {count}.",
-        "capped": "Es wurde nur eine Stichprobe der neuesten Beiträge verwendet."
+        "capped": "Es wurde nur eine Stichprobe der neuesten Beiträge verwendet.",
+        "topReason": "Gerankt nach dem Medianwert unter Zeitfenstern mit mindestens {min} Beiträgen. Das erste Zeitfenster basiert auf {posts} Beiträgen."
       },
       "coverage": {
         "noneTitle": "Noch kein Verlauf",
@@ -14695,6 +14711,29 @@
         "rateLimited": "Der Kanal hat darum gebeten, langsamer zu machen. Versuche es in einigen Minuten erneut.",
         "failed": "Der Export ist fehlgeschlagen. Versuche es erneut."
       }
+    },
+    "header": {
+      "plan": "Planen",
+      "create": "Beitrag erstellen",
+      "blocked": "Der Tarif oder die Testphase dieses Arbeitsbereichs ist abgelaufen, daher können keine Beiträge erstellt werden."
+    },
+    "create": {
+      "label": "So erstellst du den Beitrag",
+      "quick": "Schnell mit KI",
+      "write": "Selbst schreiben"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# Beitrag braucht Aufmerksamkeit} other {# Beiträge brauchen Aufmerksamkeit}}",
+      "view": "Ansehen"
+    },
+    "moreActions": "Weitere Aktionen",
+    "start": {
+      "noPageTitle": "Verbinde eine Seite, um zu posten",
+      "noPageAction": "Seite verbinden",
+      "noPostsTitle": "Noch keine Beiträge"
+    },
+    "edit": {
+      "title": "Beitrag bearbeiten"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "Entwurf gespeichert",
     "noTargets": "Wähle mindestens ein Ziel, um zu beginnen.",
     "preview": "Vorschau",
+    "previewPage": "Seite für die Vorschau",
     "previewError": "Die Vorschau konnte nicht aktualisiert werden.",
     "issueCount": "Zu behebende Probleme: {count}",
     "saveDraft": "Entwurf speichern",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "Ein Video ist zu lang.",
       "mediaTooMany": "Zu viele Dateien.",
       "mediaTooShort": "Ein Video ist zu kurz.",
+      "mediaResolutionTooLow": "Das Bild eines Videos ist kleiner, als das Netzwerk erlaubt.",
       "optionsInvalid": "Die Einstellungen sind ungültig.",
       "textRequired": "Text ist erforderlich.",
       "textTooLong": "Der Text ist zu lang.",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "Es gibt mehr Teile, als das Netzwerk erlaubt.",
       "partTextRequired": "Dieser Teil braucht Text.",
       "partTextTooLong": "Dieser Teil ist länger, als das Netzwerk erlaubt.",
-      "tooManyLinks": "Dieser Text enthält mehr Links, als Threads erlaubt (höchstens 5)."
+      "tooManyLinks": "Dieser Text enthält mehr Links, als Threads erlaubt (höchstens 5).",
+      "mediaProcessingFailed": "Eine Datei konnte nicht optimiert werden. Ersetze sie durch eine andere Datei.",
+      "coverImageInvalid": "Das Titelbild kann nicht verwendet werden. Wähle ein anderes Bild (Instagram braucht ein JPEG mit höchstens 8 MB)."
     },
     "publishStarted": "Veröffentlichung gestartet",
     "publishRefused": "Der Beitrag kann so nicht veröffentlicht werden. Behebe die angezeigten Probleme.",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "Aus dem Netzwerk entfernt",
     "removalPermissionMissing": "Verbinde dieses Konto erneut, um das Löschen von Beiträgen zu erlauben.",
     "removalQueueFailed": "Das Entfernen konnte nicht eingereiht werden. Versuche es erneut.",
-    "postMessageQuotaExceeded": "Das Nachrichtenkontingent dieses Kontos ist aufgebraucht, daher wurde dieser Beitrag nicht veröffentlicht. Wechseln Sie auf einen höheren Tarif oder warten Sie auf den nächsten Abrechnungszeitraum und versuchen Sie es dann erneut.",
+    "postMessageQuotaExceeded": "Dieses Konto hat nicht mehr genug Nachrichten zum Veröffentlichen (jede Seite benötigt 50), daher wurde dieser Beitrag nicht veröffentlicht. Führe ein Upgrade des Tarifs durch oder warte auf den nächsten Abrechnungszeitraum und veröffentliche ihn dann erneut.",
     "tiktokLoading": "TikTok-Kontoeinstellungen werden geladen…",
     "tiktokUnavailable": "Die TikTok-Kontoeinstellungen konnten nicht geladen werden. Versuche es erneut.",
     "tiktokCreator": "Veröffentlichung auf dem TikTok-Konto {nickname}",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {# weiterer Teil kann hinzugefügt werden} other {# weitere Teile können hinzugefügt werden}}",
     "firstCommentTitle": "Erster Kommentar",
     "firstCommentPlaceholder": "Wird direkt nach dem Beitrag als Kommentar veröffentlicht",
-    "aiAssist": "Mit KI schreiben",
-    "aiPrivacy": "Der Text, den du angibst, wird an den unten gewählten KI-Anbieter gesendet. Es wird nichts gespeichert oder veröffentlicht, bis du ihn einfügst.",
-    "aiIntegration": "KI-Integration",
-    "aiNoIntegration": "Es ist noch keine KI-Integration verbunden.",
-    "aiConnectIntegration": "KI-Integration verbinden",
-    "aiMode": "Was soll die KI tun?",
-    "aiModes": {
-      "write": "Neuen Beitrag schreiben",
-      "rewrite": "Umschreiben",
-      "shorten": "Kürzen",
-      "expand": "Erweitern",
-      "tone": "Tonfall ändern",
-      "fit": "An das Limit des Ziels anpassen",
-      "hashtags": "Hashtags vorschlagen"
-    },
     "aiTone": "Tonfall",
     "aiTones": {
       "friendly": "Freundlich",
@@ -14917,38 +14945,17 @@
       "persuasive": "Überzeugend",
       "inspiring": "Inspirierend"
     },
-    "aiBrief": "Worum geht es im Beitrag?",
-    "aiBriefPlaceholder": "Zum Beispiel: Unsere Wochenend-Aktion ankündigen, 20 % Rabatt",
-    "aiUsesPostText": "Verwendet den Beitragstext oben.",
-    "aiNeedsPostText": "Schreibe zuerst den Beitragstext.",
-    "aiFitNeedsDestination": "Wähle zuerst ein Ziel.",
-    "aiGenerate": "Erzeugen",
-    "aiGenerating": "Schreibt…",
-    "aiSuggestion": "Vorschlag",
-    "aiCutToLimit": "Auf das Limit von {limit, plural, one {# Zeichen} other {# Zeichen}} gekürzt.",
-    "aiInsert": "Am Ende einfügen",
-    "aiReplace": "Beitragstext ersetzen",
-    "aiHashtags": "Hashtags",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Handlungsaufforderung",
-    "aiCallToActionText": "Wortlaut der Handlungsaufforderung (optional)",
-    "aiCallToActionPlaceholder": "Zum Beispiel: Reserviere heute deinen Tisch",
-    "aiVariants": "Optionen",
-    "aiPerNetwork": "Pro Kanal schreiben",
-    "aiPerNetworkHint": "Eine Version im Stil jedes Netzwerks.",
-    "aiOption": "Option {number}",
-    "aiApplyTo": "Auf {network} anwenden",
-    "aiApplyToEach": "Auf jeden Kanal anwenden",
-    "aiHashtagPick": "Klicke auf einen Hashtag, um ihn dem Beitrag hinzuzufügen.",
     "aiErrors": {
-      "modelNotChosen": "Wähle eine KI-Integration und ein Modell, um mit KI zu schreiben.",
       "needsReconfiguration": "Die gewählte KI-Integration fehlt, ist deaktiviert oder ungültig.",
       "rateLimited": "Zu viele KI-Anfragen. Versuche es gleich noch einmal.",
       "timeout": "Das KI-Modell hat nicht rechtzeitig geantwortet. Versuche es erneut.",
       "provider": "Der KI-Anbieter konnte den Text nicht schreiben. Versuche es erneut.",
       "inProgress": "Eine KI-Anfrage läuft bereits.",
       "blocked": "Der Tarif oder die Testphase dieses Arbeitsbereichs ist abgelaufen.",
-      "generic": "Der Text konnte nicht geschrieben werden. Versuche es erneut."
+      "generic": "Der Text konnte nicht geschrieben werden. Versuche es erneut.",
+      "notConnected": "Verbinde in den Einstellungen eine KI-Integration, um mit KI zu schreiben.",
+      "dailyLimit": "Das KI-Limit für heute ist aufgebraucht. Versuche es morgen erneut."
     },
     "snippets": "Textbausteine",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "Übersprungen",
       "missed": "Verpasst",
       "skipped": "Nicht erstellt"
+    },
+    "videoCover": {
+      "title": "Titelbild",
+      "frame": "Vorschau des Titelbilds",
+      "position": "Titelbild auswählen",
+      "at": "Bei {seconds} s",
+      "usedBy": "{used} verwenden dieses Titelbild.",
+      "usedAndIgnored": "{used} verwenden dieses Titelbild; {ignored} wählen selbst.",
+      "modeFrame": "Bild aus dem Video wählen",
+      "modeImage": "Titelbild hochladen",
+      "chooseImage": "Bild auswählen",
+      "changeImage": "Bild ändern",
+      "removeImage": "Bild entfernen",
+      "imageAlt": "Vorschau des Titelbilds",
+      "imageUsedBy": "{used} verwenden dieses Bild.",
+      "frameUsedBy": "{used} verwenden das gewählte Bild aus dem Video.",
+      "othersPickOwn": "{ignored} wählen ihr Titelbild selbst.",
+      "imageHint": "Instagram braucht ein JPEG mit höchstens 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Video wird optimiert …} other {Bild wird optimiert …}}",
+      "failed": "{kind, select, video {Dieses Video kann nicht gelesen werden} other {Dieses Bild kann nicht gelesen werden}}",
+      "retry": "Erneut versuchen",
+      "uploadAnother": "{kind, select, video {Anderes Video hochladen} other {Anderes Bild hochladen}}",
+      "publishWait": "{kind, select, video {Warte, bis das Video optimiert ist} other {Warte, bis das Bild optimiert ist}}",
+      "scheduleHint": "{kind, select, video {Der Beitrag wird veröffentlicht, sobald das Video optimiert ist} other {Der Beitrag wird veröffentlicht, sobald das Bild optimiert ist}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}: nur {styles}",
       "none": "{channel} zeigt die Symbole wie eingegeben"
+    }
+  },
+  "forbidden": {
+    "title": "Administratorrechte erforderlich",
+    "description": "Dieser Bereich ist nur für Administratoren des Workspace. Bitte eine Administratorin oder einen Administrator um Zugriff oder um die Änderung."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Lesen Sie Ihre Videos mit natürlichen Stimmen aus Ihrem eigenen ElevenLabs-Konto vor. ElevenLabs berechnet Ihrem Konto jedes gelesene Zeichen.",
+      "label": "Sprachausgabe (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Stimmstil",
+      "modelHint": "Beide sprechen Vietnamesisch. „Natürlicher“ verbraucht etwa doppelt so viele Credits pro Zeichen.",
+      "models": {
+        "eleven_flash_v2_5": "Schnell, günstig",
+        "eleven_v3": "Natürlicher"
+      },
+      "save": "Speichern",
+      "saved": "Einstellungen gespeichert"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Erstellen Sie kurze Videos mit KI über Ihr eigenes Seedance-Konto. Jedes Video wird diesem Konto berechnet.",
+      "label": "KI-Video (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Standardauflösung",
+      "resolutionHint": "Wird für neue KI-Videos verwendet, sofern ein Video keine andere anfordert. Eine höhere Auflösung kostet mehr, und nicht jedes Modell kann jede Auflösung.",
+      "watermarkLabel": "Wasserzeichen „AI Generated“ standardmäßig hinzufügen",
+      "save": "Speichern",
+      "saved": "Einstellungen gespeichert"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Ideen vorschlagen",
+    "suggestingIdeas": "Ideen werden vorgeschlagen…",
+    "stepOf": "Schritt {step} / {total}",
+    "aiInUse": {
+      "title": "Verwendete KI",
+      "intro": "Das System hat aus den von dir verbundenen KIs gewählt. Du kannst es jederzeit ändern; die Wahl gilt auch bei Aufrufen über die API.",
+      "change": "Ändern",
+      "connect": "Verbinden",
+      "done": "Fertig",
+      "notConnected": "Nicht verbunden",
+      "connectMore": "Weitere KI verbinden",
+      "onlyConnected": "Es werden nur die KIs angezeigt, die du verbunden hast.",
+      "adminOnly": "Nur ein Admin des Workspaces kann ändern, welche KI verwendet wird.",
+      "tasks": {
+        "write": "Beiträge schreiben",
+        "image": "Bilder zeichnen",
+        "voice": "Sprecherstimme in Videos",
+        "video": "Video drehen"
+      },
+      "needs": {
+        "write": "braucht eine verbundene KI",
+        "image": "braucht OpenAI, Gemini oder Muse",
+        "voice": "braucht OpenAI oder ElevenLabs",
+        "video": "braucht Seedance"
+      },
+      "pick": "KI wählen: {task}",
+      "voiceName": "Stimme {voice}",
+      "line": "Im Einsatz: {name}",
+      "changeAi": "KI ändern",
+      "replaced": "Die gewählte KI ist nicht mehr verfügbar. Stattdessen wird {name} verwendet.",
+      "saveError": "Die KI konnte nicht geändert werden. Versuche es erneut."
+    },
+    "prompt": {
+      "boxLabel": "Was möchtest du posten?",
+      "placeholder": "Was möchtest du posten? Zum Beispiel: ein neues Produkt, eine Aktion, ein nützlicher Tipp",
+      "create": "Beitrag erstellen",
+      "preparing": "Dein Beitrag wird vorbereitet…",
+      "selectOne": "Wähle mindestens eine Seite",
+      "noAi": "Verbinde eine KI, um einen Beitrag aus einem Satz zu erstellen",
+      "connectAi": "KI verbinden",
+      "writeMyself": "Selbst einen Beitrag schreiben",
+      "noDestination": "Du hast noch keine Seite zum Posten verbunden",
+      "connectPage": "Seite verbinden",
+      "needsTopic": "Über diese Seite ist zu wenig bekannt, damit die KI ein Thema wählen kann. Schreib, was du posten möchtest."
+    },
+    "draft": {
+      "bannerTitle": "Die KI hat das aus deinem Satz geschrieben",
+      "bannerNoSentence": "Die KI hat eine Idee von deiner Seite gewählt",
+      "rewrite": "Neu schreiben",
+      "rewriting": "Wird neu geschrieben…",
+      "rewritten": "Neue Version geschrieben",
+      "rewriteConfirmTitle": "Deine Änderungen ersetzen?",
+      "rewriteConfirmBody": "Du hast den Text bearbeitet. Neu schreiben ersetzt ihn durch eine neue Version. Du kannst es direkt danach rückgängig machen.",
+      "mediaPreparing": "Das Bild wird vorbereitet…",
+      "mediaDrawnByAi": "Von der KI gezeichnet",
+      "mediaDrawAnother": "Anderes Bild zeichnen",
+      "mediaUseMine": "Mein Foto verwenden",
+      "mediaChoose": "Bild auswählen",
+      "mediaFailed": "Der Beitrag ist geschrieben. Das Bild konnte nicht erstellt werden.",
+      "mediaRequiredFor": "Ohne Bild nicht veröffentlichbar: {names}.",
+      "missingList": "Auszufüllende Angaben",
+      "missingChip": "Tippen, um [{name}] auszufüllen",
+      "missingFooter": "{count, plural, one {# Stelle braucht noch deine Eingabe} other {# Stellen brauchen noch deine Eingabe}}: {names}",
+      "fill": "Ausfüllen",
+      "fillTitle": "{name} ausfüllen",
+      "fillApply": "Übernehmen",
+      "postingTime": "Veröffentlichungszeit",
+      "pickOwnTime": "Selbst wählen",
+      "scheduleAt": "Für {time} planen",
+      "scheduleMissingTitle": "Es fehlen noch Angaben",
+      "scheduleMissingBody": "Noch auszufüllen: {names}. Trotzdem planen?",
+      "scheduleAnyway": "Trotzdem planen"
+    },
+    "inline": {
+      "shorten": "Für {name} kürzen",
+      "useProductImage": "Produktbild verwenden",
+      "shortened": "Text für {name} gekürzt",
+      "outdated": "Der Text hat sich geändert, während die KI gearbeitet hat, daher wurde nichts ersetzt.",
+      "productImageAdded": "Produktbild hinzugefügt",
+      "firstCommentAdded": "Erster Kommentar hinzugefügt",
+      "useFirstComment": "Vorgeschlagenen Kommentar verwenden: {text}",
+      "suggestFirstComment": "Ersten Kommentar vorschlagen",
+      "createImage": "Bild für diesen Beitrag erstellen",
+      "createVideo": "Video aus diesem Beitrag erstellen"
+    },
+    "review": {
+      "remaining": "{count, plural, one {# Sache vor dem Veröffentlichen offen} other {# Sachen vor dem Veröffentlichen offen}}"
+    },
+    "errors": {
+      "cannotWrite": "Der Beitrag konnte nicht geschrieben werden. Versuche es erneut.",
+      "brokenAi": "Die KI hat die Anfrage abgelehnt: Der Schlüssel ist ungültig oder das Konto hat kein Guthaben mehr bzw. sein Ausgabenlimit erreicht. Prüfe es unter Integrationen.",
+      "reconnectAi": "Integrationen öffnen"
+    },
+    "pageProfile": {
+      "entry": "Was die KI über deine Seite versteht",
+      "title": "Was die KI über deine Seite versteht",
+      "intro": "Die KI liest deine Seite und frühere Beiträge. Korrigiere, was falsch ist, und die KI merkt es sich.",
+      "sells": "Was du verkaufst",
+      "voice": "Wie du schreibst",
+      "contact": "Adresse, Öffnungszeiten, Telefon",
+      "questions": "Was Kunden fragen",
+      "edit": "Bearbeiten",
+      "editField": "{field} bearbeiten",
+      "sourceLine": "Die KI hat gelesen: {sources}",
+      "sources": {
+        "facts": "Seiteninformationen",
+        "posts": "frühere Beiträge",
+        "comments": "Kommentare zu deinen Beiträgen",
+        "products": "deine Produkte"
+      },
+      "editedByYou": "Das hast du selbst geschrieben",
+      "empty": "Noch nichts gefunden",
+      "instructionsTitle": "Das hast du der KI gesagt",
+      "instructionAdd": "Hinweis hinzufügen",
+      "instructionPlaceholder": "Zum Beispiel: keine Emojis",
+      "instructionRemove": "Entfernen: {text}",
+      "instructionRemoved": "Hinweis entfernt",
+      "updated": "Aktualisiert {time}",
+      "rebuild": "Seite erneut lesen",
+      "rebuilding": "Seite wird gelesen…",
+      "notRead": "Die KI hat diese Seite noch nicht gelesen.",
+      "readNow": "Seite lesen",
+      "thinTitle": "Die Seite hat noch nicht genug Daten",
+      "sellsQuestion": "Was verkaufst du?",
+      "sellsPlaceholder": "Zum Beispiel: gesalzener Kaffee und Gebäck am Morgen",
+      "failedTitle": "Die KI konnte deine Seite noch nicht lesen. Versuche es erneut.",
+      "pickPage": "Seite",
+      "rebuildTooSoon": "Du kannst die Seite {minutes} Minuten nach dem letzten Mal erneut lesen lassen.",
+      "refreshFailed": "Die KI konnte deine Seite gerade nicht lesen. Du siehst die frühere Version.",
+      "slow": "Das dauert länger als üblich. Diese Seite aktualisiert sich, sobald es fertig ist."
+    },
+    "guided": {
+      "rail": {
+        "label": "Schritte des Beitrags",
+        "1": "Thema",
+        "2": "Inhalt",
+        "3": "Bild / Video",
+        "4": "Veröffentlichungszeit",
+        "5": "Überprüfen"
+      },
+      "entry": "Schritt für Schritt mit KI",
+      "skip": "Überspringen",
+      "createForMe": "Beitrag für mich erstellen",
+      "noAi": {
+        "title": "Soll die KI Beiträge für dich schreiben?",
+        "body": "Verbinde einmal eine KI mit deinem API-Schlüssel. Du kannst unten weiterhin selbst schreiben."
+      },
+      "source": {
+        "product": "Aus einem Produkt",
+        "comment": "Kunden fragen oft",
+        "occasion": "Demnächst",
+        "pastPost": "Aus einem früheren Beitrag",
+        "pageFit": "Passt zu deiner Seite"
+      },
+      "step1": {
+        "title": "Worüber möchtest du posten?",
+        "description": "Wähle eine Idee. Die KI schlägt vor, was zu deiner Seite, früheren Beiträgen, Produkten und Kundenfragen passt.",
+        "more": "Andere Ideen ansehen",
+        "haveOwn": "Du hast schon etwas?",
+        "ownIdea": "Meine Idee",
+        "myImage": "Mein Bild",
+        "oneProduct": "Ein Produkt",
+        "askNote": "Du nennst die Details, die KI schreibt",
+        "createForMeHint": "Du willst nicht wählen? Die KI wählt die Idee, schreibt den Beitrag und wählt Bild und Uhrzeit.",
+        "sellsContinue": "Ideen anzeigen"
+      },
+      "question": {
+        "title": "Die KI braucht etwas von dir",
+        "description": "Die KI rät keine Preise oder Aktionen. Du trägst sie ein, die KI schreibt den Beitrag.",
+        "extra": "Noch etwas (optional)",
+        "write": "Beitrag schreiben",
+        "ownTitle": "Worum geht es im Beitrag?",
+        "ownLabel": "Deine Idee"
+      },
+      "step2": {
+        "title": "Wähle einen Einstieg",
+        "start": "Mit KI schreiben",
+        "perPage": "Der Beitrag für jede Seite",
+        "next": "Weiter: Bild wählen",
+        "rewrite": "Neu schreiben",
+        "shorter": "Kürzer",
+        "funnier": "Lustiger",
+        "edit": "Text bearbeiten",
+        "doneEditing": "Fertig"
+      },
+      "step3": {
+        "title": "Bild wählen",
+        "yours": "Deine Bilder",
+        "upload": "Bild hochladen",
+        "noImage": "Kein Bild nötig",
+        "next": "Weiter: Zeit wählen",
+        "tab": {
+          "image": "Ein Bild",
+          "video": "Video",
+          "carousel": "Mehrere Bilder"
+        },
+        "makeVideo": "Video erstellen",
+        "videoOnly": "{names} nimmt nur Videos an.",
+        "uploadVideo": "Dein Video hochladen"
+      },
+      "step4": {
+        "title": "Wann posten?",
+        "next": "Beitrag prüfen",
+        "now": "Jetzt posten",
+        "pick": "Zeit wählen",
+        "later": "Später",
+        "reasonGeneral": "Deine Seite hat noch nicht genug frühere Beiträge, um die beste Zeit zu kennen. Zu dieser Zeit sind viele Leute online.",
+        "reason": {
+          "bestTime": "Deine Beiträge zu dieser Zeit werden meist öfter gesehen.",
+          "nextFreeSlot": "Die nächste Zeit, zu der deine Seite üblicherweise postet.",
+          "emptyDay": "Du hast an diesem Tag noch keinen Beitrag."
+        },
+        "error": "Die Zeiten konnten nicht geladen werden. Versuche es erneut."
+      },
+      "step5": {
+        "title": "Prüfen vor dem Posten",
+        "todo": "{count, plural, one {Noch # Punkt vor dem Posten} other {Noch # Punkte vor dem Posten}}",
+        "issue": {
+          "missingFact": "Im Beitrag fehlt: {name}.",
+          "tooLong": "Der Beitrag ist zu lang für {name}.",
+          "mediaRequired": "{name} braucht ein Bild oder Video.",
+          "channelUnsupported": "{name} kann diesen Beitrag noch nicht veröffentlichen.",
+          "videoRequired": "{name} braucht ein Video."
+        },
+        "fixText": "Bearbeiten",
+        "postTo": "Posten auf",
+        "when": "Wann",
+        "change": "Ändern",
+        "saveDraft": "Entwurf speichern",
+        "postNow": "Jetzt posten",
+        "footerNote": "Der Beitrag wird nur veröffentlicht, wenn du diese Schaltfläche drückst. Beiträge in Arbeit werden automatisch gespeichert.",
+        "editMore": "Genauer bearbeiten",
+        "done": "Fertig",
+        "makeVideo": "Video erstellen",
+        "renderVideo": "Video erstellen",
+        "waitsForMedia": "Dein Bild oder Video wird noch erstellt. Du kannst es planen oder veröffentlichen, sobald es fertig ist."
+      },
+      "working": {
+        "title": "Die KI bereitet deinen Beitrag vor",
+        "stop": "Stopp",
+        "idea": "Idee wählen",
+        "write": "Beitrag schreiben",
+        "image": "Bild wählen",
+        "time": "Zeit wählen",
+        "hint": "Der Text erscheint zuerst. Das dauert meist weniger als eine Minute."
+      },
+      "inProgress": {
+        "title": "In Arbeit",
+        "continue": "Weiter",
+        "noText": "Beitrag ohne Text",
+        "missing": "{count, plural, one {Noch # Punkt offen} other {Noch # Punkte offen}}",
+        "delete": "Löschen"
+      },
+      "changedElsewhere": "Dieser Beitrag wurde an anderer Stelle geändert, deshalb haben wir ihn im Editor geöffnet."
+    },
+    "composerIdeas": {
+      "title": "Du weißt nicht, was du schreiben sollst?"
+    },
+    "chips": {
+      "better": "Besser formulieren",
+      "opening": "Einstieg ändern",
+      "perChannel": "Pro Kanal anpassen"
+    },
+    "sheet": {
+      "titleBetter": "Besser formulieren",
+      "titleOpening": "Einstieg ändern",
+      "titlePerChannel": "Pro Kanal anpassen",
+      "description": "Wähle eine Version für deinen Beitrag.",
+      "youWrote": "Du hast geschrieben",
+      "again": "Nochmal versuchen",
+      "shorter": "Kürzer",
+      "playful": "Lockerer",
+      "hashtags": "Hashtags hinzufügen",
+      "options": "Optionen",
+      "toneAuto": "Meinen Ton beibehalten",
+      "keep": "Meine Version behalten",
+      "use": "Diese Version verwenden",
+      "applied": "Beitragstext ersetzt",
+      "stale": "Dein Text hat sich geändert, während dies offen war. Schließe es und versuche es erneut.",
+      "close": "Schließen",
+      "replacesOwn": "Der Text, den du für einzelne Seiten geschrieben hast, wird ebenfalls ersetzt."
+    },
+    "media": {
+      "attachError": "Die Datei ist fertig, konnte aber nicht hinzugefügt werden. Wähle sie in deiner Bibliothek aus.",
+      "keptInRow": "Das KI-Bild ist fertig. Es steht in der Bilderreihe; deine Auswahl wurde nicht geändert.",
+      "videoKept": "Das Video ist fertig und in deiner Bibliothek gespeichert. Deine eigenen Medien wurden nicht ersetzt.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Das Video wurde ohne Ton erstellt: Keine Sprach-KI ist verbunden. Verbinden Sie OpenAI oder ElevenLabs.",
+        "voiceTextTooLong": "Das Video wurde ohne Ton erstellt: Ein Satz ist zu lang zum Vorlesen. Kürzen Sie ihn.",
+        "voiceKeyInvalid": "Das Video wurde ohne Ton erstellt: ElevenLabs hat Ihren Schlüssel abgelehnt. Verbinden Sie ElevenLabs erneut.",
+        "voiceQuotaExceeded": "Das Video wurde ohne Ton erstellt: Ihre ElevenLabs-Credits oder das Tageslimit sind aufgebraucht.",
+        "voiceNotFound": "Das Video wurde ohne Ton erstellt: Die gewählte Stimme ist nicht mehr in Ihrem ElevenLabs-Konto. Wählen Sie eine andere Stimme.",
+        "voiceRateLimited": "Das Video wurde ohne Ton erstellt: ElevenLabs war ausgelastet. Versuchen Sie es gleich noch einmal.",
+        "voiceFailed": "Das Video wurde ohne Ton erstellt: Die Stimme konnte nicht gelesen werden. Versuchen Sie es erneut."
+      },
+      "aiRowTitle": "KI zeichnet für diesen Beitrag",
+      "drawForPost": "Bild für diesen Beitrag erstellen",
+      "noImageAi": "Verbinde eine KI, die Bilder zeichnen kann, um hier eins zu erstellen.",
+      "imageWorking": "Bild wird gezeichnet…",
+      "videoWorking": "Video wird erstellt…",
+      "imageHint": "Du kannst weiterarbeiten. Das Bild wird hinzugefügt, sobald es fertig ist.",
+      "videoHint": "Ein Hochformat-Video. Es wird hinzugefügt, sobald es fertig ist.",
+      "scene": "Szene {done} / {total}",
+      "stop": "Stopp",
+      "errors": {
+        "generic": "Das hat nicht geklappt. Deinem Beitrag wurde nichts hinzugefügt. Versuche es erneut.",
+        "imageModelUnavailable": "Keine KI zum Zeichnen von Bildern verbunden. Verbinde eine oder wähle ein eigenes Bild.",
+        "integrationUnavailable": "Die verbundene KI ist nicht verfügbar. Prüfe sie unter Integrationen und versuche es erneut.",
+        "mediaJobInProgress": "Es wird bereits etwas anderes erstellt. Warte, bis es fertig ist.",
+        "mediaKindUnavailable": "Dieser Server kann das noch nicht. Wähle stattdessen deine eigene Datei.",
+        "providerError": "Die KI konnte es diesmal nicht erstellen. Versuche es erneut.",
+        "rateLimited": "Zu viele Anfragen an die KI. Versuche es gleich noch einmal.",
+        "resultUnknown": "Wir wissen nicht, ob es erstellt wurde. Prüfe deine Bibliothek, bevor du es erneut versuchst.",
+        "sceneImageInvalid": "Eines der Bilder kann nicht verwendet werden. Ändere das Bild dieser Szene und versuche es erneut.",
+        "sceneImageMissing": "Eines der Bilder wurde aus deiner Bibliothek entfernt. Ändere das Bild dieser Szene.",
+        "timeout": "Es hat zu lange gedauert. Versuche es erneut.",
+        "videoRenderFailed": "Das Video konnte nicht zusammengesetzt werden. Versuche es erneut.",
+        "videoTooLong": "Das Video wäre länger als 60 Sekunden. Kürze die Sätze oder entferne eine Szene.",
+        "videoUnsupportedOnServer": "Dieser Server kann noch keine Videos erstellen. Lade stattdessen dein eigenes Video hoch.",
+        "workerUnavailable": "Der Dienst zum Erstellen läuft nicht. Versuche es in ein paar Minuten erneut.",
+        "readFailed": "Der Fortschritt konnte nicht gelesen werden. Versuche es erneut.",
+        "contentRejected": "Die KI hat dies aus Sicherheitsgründen abgelehnt. Ändere die Beschreibung oder das Bild und versuche es erneut."
+      },
+      "cancelError": "Es konnte nicht gestoppt werden. Versuche es erneut.",
+      "notVideo": "Wähle eine Videodatei.",
+      "aiBadge": "KI",
+      "waitsForOther": "Ein anderes Bild oder Video wird gerade erstellt. Warte, bis es fertig ist.",
+      "carouselWorking": "Folien werden gezeichnet…",
+      "slide": "Folie {done} / {total}",
+      "carouselHint": "Mehrere Bilder. Sie werden hinzugefügt, sobald sie fertig sind.",
+      "carouselKept": "Die Folien sind fertig und in deiner Mediathek gespeichert. Deine eigenen Medien wurden nicht ersetzt.",
+      "styleLabel": "Stil",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Lifestyle",
+        "flatLay": "Flat Lay",
+        "minimal": "Minimalistisch",
+        "seasonal": "Saisonal"
+      },
+      "promptLabel": "Die ganze Beschreibung selbst schreiben",
+      "directionLabel": "Zusätzliche Hinweise (optional)",
+      "advancedToggle": "Erweitert",
+      "directionExample": "Zum Beispiel: Holzhintergrund, helles Licht",
+      "promptNote": "Die KI zeichnet genau das und ignoriert die Hinweise oben."
+    },
+    "video": {
+      "scenesTitle": "Szenen: je ein Bild und ein Satz",
+      "sceneText": "Text der Szene {number}",
+      "imageOwn": "Dein Bild",
+      "imageAi": "Von der KI gezeichnet",
+      "editText": "Text bearbeiten",
+      "changeImage": "Bild ändern",
+      "removeScene": "Szene {number} entfernen",
+      "addScene": "Szene hinzufügen",
+      "needsImageAi": "Eine Szene ohne Bild braucht eine KI, die zeichnen kann. Verbinde eine oder wähle Bilder.",
+      "voice": "Sprecherstimme",
+      "voiceHint": "Liest jeden Satz laut vor",
+      "noVoiceAi": "Keine Sprach-KI verbunden, daher hat das Video keinen Ton. Verbinden Sie OpenAI oder ElevenLabs für eine Stimme.",
+      "unavailable": "Auf diesem Server können noch keine Videos erstellt werden. Lade dein eigenes Video hoch.",
+      "render": "Video erstellen",
+      "drawsMissing": "Die KI zeichnet ein Bild für jede Szene ohne Bild.",
+      "dialogTitle": "Video aus diesem Beitrag erstellen",
+      "dialogDescription": "Wähle die Szenen und erstelle dann das Video.",
+      "voiceName": "Stimme",
+      "voiceNamed": "Stimme: {voice}",
+      "voicePreview": "Stimme {voice} anhören",
+      "voiceSaveError": "Die Stimme konnte nicht gespeichert werden. Das Video nutzt trotzdem die gewählte Stimme.",
+      "formatLabel": "Videoformat",
+      "formatVertical": "Hochformat 9:16",
+      "formatSquare": "Quadrat 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Hochformat passt zu Reels, TikTok und Stories. Quadrat und 4:5 wirken im Feed am besten.",
+      "customize": "Anpassen",
+      "transitions": "Überblendung zwischen Szenen",
+      "transitionsHint": "Jede Szene blendet weich in die nächste über.",
+      "captions": "Untertitel im Video",
+      "captionsHint": "Zeigt jeden Satz im Video. Mit Sprecherstimme erscheint er, während er gesprochen wird.",
+      "voiceProvider": "Wer liest das Video vor",
+      "elevenlabsKeyRejected": "ElevenLabs hat Ihren API-Schlüssel abgelehnt.",
+      "elevenlabsLoadError": "Ihre ElevenLabs-Stimmen konnten nicht geladen werden.",
+      "elevenlabsReconnect": "Erneut verbinden",
+      "elevenlabsRetry": "Erneut versuchen",
+      "elevenlabsLanguageOnly": "{language} Stimmen",
+      "elevenlabsCost": "ElevenLabs rechnet pro gelesenem Zeichen ab, abgezogen von Ihrem ElevenLabs-Tarif. Dieses Video: etwa {count} Zeichen."
+    },
+    "carousel": {
+      "intro": "Ein Beitrag zum Wischen, eine Idee pro Bild.",
+      "chose": "Die KI hat <b>{kind}</b> gewählt. {reason}",
+      "needsWriterAi": "Verbinde eine KI, die schreiben kann, um Folien vorgeschlagen zu bekommen.",
+      "kindsLabel": "Stil des Karussells",
+      "writing": "Folien werden geschrieben…",
+      "slidesTitle": "{count, plural, one {# Bild} other {# Bilder}} · zum Ansehen wischen",
+      "headline": "Überschrift von Folie {number}",
+      "body": "Zeile unter der Überschrift von Folie {number}",
+      "imageOwn": "Dein Bild",
+      "imageAi": "Dieses Bild zeichnet die KI",
+      "editText": "Text bearbeiten",
+      "changeImage": "Bild ändern",
+      "removeSlide": "Folie {number} entfernen",
+      "addSlide": "Folie hinzufügen",
+      "gap": "Folie {number} braucht noch {name}.",
+      "fillGap": "Ausfüllen",
+      "skipped": "Nicht gesendet an {names}: Dort sind keine mehreren Bilder möglich.",
+      "range": "Deine Seiten nehmen {min} bis {max} Folien.",
+      "create": "Bilder erstellen",
+      "needsImageAi": "Folien ohne Bild brauchen eine KI, die zeichnen kann. Verbinde eine oder wähle eigene Bilder.",
+      "drawsMissing": "{count, plural, one {# Folie hat kein Bild. Die KI zeichnet es, das kostet etwas.} other {# Folien haben kein Bild. Die KI zeichnet sie, das kostet etwas.}}",
+      "rewriteTitle": "Folien neu schreiben?",
+      "rewriteBody": "Du hast einige Folien selbst geändert. Ein anderer Stil schreibt sie neu und ersetzt deine Texte.",
+      "rewriteKeep": "Meine Folien behalten",
+      "rewriteConfirm": "Neu schreiben",
+      "writeSlides": "Folien schreiben",
+      "kinds": {
+        "sales": "Verkaufen",
+        "salesHint": "Problem, Lösung, Aufruf zum Kauf",
+        "educational": "Tipps teilen",
+        "educationalHint": "Ein Tipp pro Bild",
+        "story": "Eine Geschichte erzählen",
+        "storyHint": "Einstieg, Höhepunkt, Ende",
+        "fromPhotos": "Aus deinen Fotos",
+        "fromPhotosHint": "Echte Fotos mit Text"
+      },
+      "drawByAi": "Diese von der KI zeichnen lassen",
+      "videoOnly": "{names} nehmen nur ein Video.",
+      "textChanged": "Der Beitrag hat sich geändert. Folien neu schreiben?"
+    },
+    "plan": {
+      "entry": "Inhaltsplan",
+      "title": "Veröffentlichungsplan",
+      "intro": "Die KI plant deine nächsten Beiträge Tag für Tag, mischt die Beitragsarten und berücksichtigt die Aktionstage.",
+      "range": {
+        "week": "1 Woche",
+        "month": "1 Monat"
+      },
+      "perWeek": "{count, plural, one {# Beitrag pro Woche} other {# Beiträge pro Woche}}",
+      "perWeekLabel": "Beiträge pro Woche",
+      "daysLabel": "Dauer des Plans",
+      "create": "Plan erstellen",
+      "creating": "Die KI plant deine Beiträge. Das kann ein bis zwei Minuten dauern.",
+      "summary": "{count, plural, one {# Beitrag} other {# Beiträge}} vom {from} bis {to}.",
+      "week": {
+        "this": "Diese Woche",
+        "next": "Nächste Woche",
+        "of": "Woche ab {date}"
+      },
+      "format": {
+        "image": "Ein Bild",
+        "carousel": "Mehrere Bilder",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Ändern",
+      "changeTitle": "Diesen Beitrag ändern",
+      "anotherIdea": "Andere Idee",
+      "anotherIdeaHint": "Die KI schlägt eine andere Idee für denselben Tag vor.",
+      "skip": "Beitrag überspringen",
+      "skipHint": "Aus dem Plan nehmen. Du kannst ihn zurückholen.",
+      "restore": "Zurückholen",
+      "writing": "Wird geschrieben",
+      "failed": "Konnte nicht geschrieben werden. Ändere ihn, um es erneut zu versuchen.",
+      "openDraft": "Entwurf öffnen",
+      "needsInputStrip": "{count, plural, one {# Beitrag braucht eine Angabe von dir.} other {# Beiträge brauchen eine Angabe von dir.}} Die KI lässt [...] dort, wo sie fehlt.",
+      "more": "{count, plural, one {# weiterer Beitrag} other {# weitere Beiträge}}",
+      "seeAll": "Alle anzeigen",
+      "showLess": "Weniger anzeigen",
+      "writeDrafts": "{count, plural, one {# Entwurf erstellen} other {# Entwürfe erstellen}}",
+      "writeNote": "Die KI schreibt den Text und legt die Beiträge als Entwürfe in den Kalender. Bilder, Videos und die Veröffentlichung wählst du weiterhin selbst.",
+      "progress": "{done} / {total} geschrieben",
+      "stalledTitle": "Das Schreiben wurde gestoppt.",
+      "stalledBody": "Gerade wird nichts geschrieben. Starte neu, um dort weiterzumachen, wo es aufgehört hat.",
+      "startAgain": "Neu starten",
+      "done": "{count, plural, one {# Entwurf geschrieben.} other {# Entwürfe geschrieben.}}",
+      "seeCalendar": "Im Kalender ansehen",
+      "newPlan": "Neu planen",
+      "thinTitle": "Die KI muss zuerst wissen, was du verkaufst.",
+      "thinAction": "Der KI von deiner Seite erzählen",
+      "emptyHint": "Wähle Dauer und Häufigkeit, dann plant die KI deine Beiträge.",
+      "errors": {
+        "planDraftsInProgress": "Ein anderer Plan dieses Arbeitsbereichs wird bereits geschrieben. Warte, bis er fertig ist.",
+        "planItemNotEditable": "Dieser Beitrag wird gerade geschrieben oder ist schon geschrieben.",
+        "planNothingToDraft": "Kein Beitrag dieses Plans wartet auf einen Entwurf.",
+        "planNoFreeSlot": "In diesem Zeitraum ist keine Veröffentlichungszeit frei. Lege zuerst deine Zeiten fest.",
+        "planStartInPast": "Dieser Starttag ist schon vorbei. Wähle heute oder einen späteren Tag.",
+        "planStartInvalid": "Dieser Starttag existiert nicht oder liegt mehr als ein Jahr voraus. Wähle einen anderen Tag."
+      },
+      "reason": {
+        "stopped": "Das Schreiben wurde vor diesem Beitrag gestoppt. Erstelle die Entwürfe erneut.",
+        "connection": "Deine KI-Verbindung wurde abgelehnt. Prüfe sie unter Integrationen und erstelle die Entwürfe erneut.",
+        "notConnected": "Keine KI ist verbunden. Verbinde eine und erstelle die Entwürfe erneut.",
+        "busy": "Die KI war zu ausgelastet. Erstelle die Entwürfe gleich noch einmal.",
+        "dailyLimit": "Das KI-Limit für heute ist aufgebraucht. Erstelle die Entwürfe morgen erneut.",
+        "retry": "Diesmal konnte es nicht geschrieben werden. Erstelle die Entwürfe erneut.",
+        "slow": "Die KI hat zu lange gebraucht. Erstelle die Entwürfe erneut."
+      },
+      "dailyLimitNote": "Das KI-Limit für heute ist aufgebraucht. Die noch nicht geschriebenen Beiträge bleiben im Plan: Erstelle die Entwürfe morgen erneut.",
+      "destinationsLabel": "Beiträge gehen an",
+      "startDate": "Start",
+      "shortfall": "{planned, plural, one {Nur # Beitrag passt} other {Nur # Beiträge passen}} von den {requested} gewünschten. Deine Veröffentlichungszeiten und eingereihten Beiträge lassen zu wenige freie Tage.",
+      "shortfallAction": "Veröffentlichungszeiten festlegen"
+    },
+    "occasions": {
+      "title": "Eigene Termine des Ladens",
+      "intro": "Die KI erinnert dich und schlägt Beiträge vor diesen Tagen vor, zusätzlich zu den eingebauten Feier- und Aktionstagen.",
+      "yearly": "jedes Jahr",
+      "onceIn": "nur {year}",
+      "deleted": "Gelöscht",
+      "deleteTitle": "Dieses Datum löschen?",
+      "deleteDescription": "Die KI erinnert dich nicht mehr an {name} und schlägt dafür keine Beiträge mehr vor.",
+      "nameLabel": "Name des Termins",
+      "dayLabel": "Tag",
+      "monthLabel": "Monat",
+      "yearLabel": "Jahr",
+      "repeats": "Wiederholt sich jedes Jahr",
+      "saveError": "Der Termin konnte nicht gespeichert werden. Prüfe den Tag und versuche es erneut.",
+      "addDate": "Termin hinzufügen",
+      "changeDate": "Diesen Termin ändern",
+      "limit": "Du kannst bis zu {max} eigene Termine behalten. Lösche einen, um einen neuen hinzuzufügen.",
+      "dayError": "Diesen Tag gibt es in diesem Monat nicht. Prüfe Tag und Monat."
+    },
+    "aiVideo": {
+      "modeLabel": "So entsteht das Video",
+      "assembleTitle": "Aus Bildern zusammenstellen",
+      "assembleHint": "Schnell, mit Ihren echten Fotos",
+      "aiTitle": "KI filmt ein Video",
+      "aiHint": "Bewegte Szene, kostenpflichtig",
+      "using": "Verwendet:",
+      "changeAi": "KI ändern",
+      "promptLabel": "Die KI plant, diese Szene zu filmen · Sie können sie bearbeiten",
+      "promptAria": "Szenenbeschreibung",
+      "promptWriting": "Szenenbeschreibung wird geschrieben…",
+      "writePrompt": "Szenenbeschreibung schreiben",
+      "startTitle": "Mit diesem Foto beginnen",
+      "startHint": "Damit das Video dem echten Produkt ähnelt",
+      "startNone": "Mit einem Foto beginnen (optional)",
+      "startNoneHint": "Ohne Foto filmt die KI nur nach der Beschreibung",
+      "startChange": "Ändern",
+      "startChoose": "Foto auswählen",
+      "startRemove": "Kein Startbild",
+      "durationLabel": "Wie lange",
+      "seconds": "{count, plural, one {# Sekunde} other {# Sekunden}}",
+      "frameFollows": "Das Bildformat folgt Ihrem Bild.",
+      "costNoteSound": "Mit Ton. Jede Aufnahme wird Ihrem Seedance-Konto berechnet; ein längeres Video kostet mehr, und erneutes Filmen wird erneut berechnet.",
+      "costNote": "Jede Aufnahme wird Ihrem Seedance-Konto berechnet; ein längeres Video kostet mehr, und erneutes Filmen wird erneut berechnet.",
+      "create": "Video filmen · {duration}",
+      "confirmTitle": "Dieses Video filmen?",
+      "confirmBody": "Es wird Ihrem eigenen Seedance-Konto berechnet. Ein längeres Video kostet mehr, und erneutes Filmen wird erneut berechnet.",
+      "confirmKeep": "Noch nicht",
+      "confirmGo": "Ja, filmen",
+      "connect": "Verbinden Sie Seedance unter Integrationen, um Videos mit KI zu filmen. Videos werden Ihrem eigenen Seedance-Konto berechnet. „Aus Bildern zusammenstellen“ funktioniert auch ohne.",
+      "connectLink": "Seedance verbinden",
+      "unavailable": "KI-Video ist gerade nicht verfügbar. „Aus Bildern zusammenstellen“ funktioniert weiterhin.",
+      "working": "KI filmt…",
+      "workingHint": "Das dauert meist einige Minuten. Sie können diesen Bildschirm verlassen; das Video wird dem Beitrag hinzugefügt, sobald es fertig ist.",
+      "cancel": "Video abbrechen",
+      "errors": {
+        "aiVideoDailyLimit": "Sie haben das heutige Limit für KI-Videos erreicht. Versuchen Sie es morgen erneut oder stellen Sie ein Video aus Bildern zusammen. Es wurde nichts berechnet.",
+        "aiVideoDisabled": "KI-Video ist auf diesem Server ausgeschaltet. Es wurde nichts berechnet.",
+        "aiVideoNotConnected": "Seedance ist nicht verbunden. Verbinden Sie es unter Integrationen. Es wurde nichts berechnet.",
+        "integrationUnavailable": "Seedance hat Ihren Schlüssel nicht akzeptiert. Verbinden Sie es unter Integrationen neu. Falls das Video schon gestartet war, prüfen Sie Ihr Seedance-Konto auf eine Abbuchung.",
+        "rateLimited": "Seedance ist ausgelastet. Versuchen Sie es gleich erneut. Es wurde nichts berechnet.",
+        "resultUnknown": "Wir wissen nicht, ob Seedance die Anfrage erhalten hat. Sie wurde möglicherweise berechnet: Prüfen Sie Ihr Seedance-Konto, bevor Sie es erneut versuchen.",
+        "videoDownloadFailed": "Das Video wurde erstellt und berechnet, konnte aber nicht gespeichert werden. Prüfen Sie Ihr Seedance-Konto auf die Datei.",
+        "videoFailed": "Seedance konnte dieses Video nicht erstellen. Es wurde möglicherweise berechnet: Prüfen Sie Ihr Seedance-Konto, bevor Sie es erneut versuchen.",
+        "videoModelNotOpen": "Dieses Seedance-Modell ist in Ihrem BytePlus-Konto nicht aktiviert. Aktivieren Sie es dort und versuchen Sie es erneut. Es wurde nichts berechnet.",
+        "videoAccountOverdue": "Auf Ihrem BytePlus-Konto besteht ein offener Betrag. Laden Sie Guthaben im BytePlus-Abrechnungscenter auf und versuchen Sie es erneut. Es wurde nichts berechnet.",
+        "videoQuotaExceeded": "Ihr BytePlus-Konto hat das Nutzungs- oder Testkontingent für dieses Modell erreicht, oder es warten zu viele Videos. Prüfen Sie Ihr Kontingent in der BytePlus-Konsole und versuchen Sie es erneut. Es wurde nichts berechnet.",
+        "videoRealFaceRejected": "Seedance akzeptiert kein Foto einer echten Person. Wählen Sie ein anderes Startfoto oder entfernen Sie es und versuchen Sie es erneut.",
+        "videoContentRejected": "Seedance hat die Anfrage abgelehnt, weil die Beschreibung, das Foto oder das Ergebnis sensible oder urheberrechtlich geschützte Inhalte enthalten könnte. Ändern Sie diese und versuchen Sie es erneut.",
+        "videoOptionUnsupported": "Das verbundene Modell erstellt diese Länge oder dieses Format nicht. Wählen Sie etwas anderes. Es wurde nichts berechnet.",
+        "videoRejected": "Seedance hat diese Anfrage abgelehnt, zum Beispiel wegen eines Startfotos mit dem Gesicht einer echten Person. Ändern Sie das Foto oder die Beschreibung und versuchen Sie es erneut. Es wurde nichts berechnet.",
+        "videoStartImageMissing": "Das Startbild wurde aus Ihrer Bibliothek entfernt. Wählen Sie ein anderes. Es wurde nichts berechnet.",
+        "videoStartImageInvalid": "Das Startfoto erfüllt nicht die Vorgaben von Seedance: 300 bis 6000 Pixel pro Seite, ein Seitenverhältnis (Breite zu Höhe) von 0,4 bis 2,5, unter 30 MB und eine JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- oder HEIF-Datei. Wählen Sie ein anderes Foto. Es wurde nichts berechnet.",
+        "videoReferenceImageInvalid": "Ein Referenzbild erfüllt nicht die Vorgaben von Seedance: 300 bis 6000 Pixel pro Seite, ein Seitenverhältnis (Breite zu Höhe) von 0,4 bis 2,5, unter 30 MB und eine JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- oder HEIF-Datei. Ersetzen Sie es und versuchen Sie es erneut. Es wurde nichts berechnet.",
+        "videoReferenceImageMissing": "Ein Referenzbild wurde aus Ihrer Bibliothek entfernt. Wählen Sie ein anderes. Es wurde nichts berechnet.",
+        "videoTimeout": "Seedance hat zu lange gebraucht und die Anfrage wurde gestoppt. Sie wurde möglicherweise berechnet: Prüfen Sie Ihr Seedance-Konto, bevor Sie es erneut versuchen.",
+        "workerUnavailable": "Der Dienst, der Videos erstellt, wurde vor dem Abschluss beendet. Falls das Video schon an Seedance gesendet war, wurde es möglicherweise berechnet: Prüfen Sie Ihr Seedance-Konto, bevor Sie es erneut versuchen.",
+        "unknown": "Etwas ist schiefgelaufen. Falls das Video schon an Seedance gesendet war, wurde es möglicherweise berechnet: Prüfen Sie Ihr Seedance-Konto, bevor Sie es erneut versuchen."
+      },
+      "cancelTitle": "Videoerstellung stoppen?",
+      "cancelBody": "Ihr Videoanbieter berechnet dieses Video möglicherweise trotzdem.",
+      "cancelKeep": "Weitermachen",
+      "cancelGo": "Stoppen",
+      "unavailableModel": "Das verbundene Seedance-Modell wird nicht unterstützt. Prüfen Sie es unter Integrationen.",
+      "ratioLabel": "Videoformat",
+      "resolutionLabel": "Qualität",
+      "watermarkLabel": "Wasserzeichen „AI Generated“ hinzufügen",
+      "frameModeLabel": "Video erstellen aus",
+      "modeStart": "Ein Startfoto",
+      "modeReference": "Referenzbilder",
+      "referenceHint": "Das Video orientiert sich an diesen Bildern. Keine Fotos mit dem Gesicht einer echten Person: Seedance lehnt sie ab.",
+      "referenceAdd": "Bild hinzufügen",
+      "referenceRemove": "Dieses Bild entfernen",
+      "referenceCount": "{count} von {max} Bildern",
+      "errorDetailLabel": "Der Anbieter meldet:",
+      "off": "KI-Video ist auf diesem Server ausgeschaltet. „Aus Bildern zusammenstellen“ funktioniert weiterhin.",
+      "resolutionHint": "Höhere Qualität kostet bei Seedance mehr."
+    },
+    "series": {
+      "entry": "Wiederkehrende KI-Beiträge",
+      "title": "Wiederkehrende KI-Beiträge",
+      "intro": "Zur festgelegten Zeit schreibt die KI einen neuen Beitrag mit Bild. Du genehmigst ihn, danach wird er veröffentlicht.",
+      "publishTo": "Veröffentlichen auf",
+      "topicLabel": "Worüber soll geschrieben werden?",
+      "topicPlaceholder": "Zum Beispiel: Tipps für Kaffee zu Hause",
+      "topicIdeas": {
+        "product": "Ein Produkt vorstellen",
+        "questions": "Eine häufige Kundenfrage beantworten",
+        "behindScenes": "Hinter den Kulissen"
+      },
+      "whenLabel": "Wann",
+      "kind": {
+        "daily": "Jeden Tag",
+        "weekdays": "Wochentage",
+        "dates": "Bestimmte Daten"
+      },
+      "weekdaysLabel": "Wochentage",
+      "timeLabel": "Um",
+      "timeNote": "In der Zeitzone {timezone}.",
+      "datesPick": "Daten wählen",
+      "datesCount": "{count} von {max} Daten gewählt",
+      "datesRemove": "{date} entfernen",
+      "imageTitle": "Bild für jeden Beitrag",
+      "imageNote": "Ein Produktfoto, falls vorhanden, sonst zeichnet die KI eines.",
+      "leadNote": "Die KI schreibt 1 Tag vor der Veröffentlichungszeit fertig und benachrichtigt dich. Wenn du bis dahin nicht genehmigt hast, wird der Beitrag nicht veröffentlicht.",
+      "cost": "Etwa {count} KI-Schreibaufrufe und bis zu {count} KI-gezeichnete Bilder pro Monat, abgerechnet über dein KI-Konto.",
+      "costTotal": "Etwa {count} KI-Schreibaufrufe und bis zu {count} KI-gezeichnete Bilder insgesamt, abgerechnet über dein KI-Konto.",
+      "noAi": "Verbinde eine KI, die Texte schreibt, um einen Zeitplan zu aktivieren.",
+      "turnOn": "Diesen Zeitplan aktivieren",
+      "reason": {
+        "destination": "Wähle mindestens eine Seite zum Veröffentlichen.",
+        "topic": "Gib an, worüber geschrieben werden soll.",
+        "weekdays": "Wähle mindestens einen Tag.",
+        "dates": "Wähle mindestens ein Datum.",
+        "time": "Wähle eine Uhrzeit."
+      },
+      "created": "Der Zeitplan ist aktiv. Der erste Beitrag ist für {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Du hast bereits die maximale Anzahl an Zeitplänen. Beende zuerst einen.",
+        "aiSeriesEnded": "Dieser Zeitplan wurde beendet."
+      },
+      "list": {
+        "title": "Deine Zeitpläne",
+        "state": {
+          "active": "Läuft",
+          "paused": "Pausiert",
+          "ended": "Beendet"
+        },
+        "next": "Nächster Beitrag: {date}",
+        "daily": "Jeden Tag um {time}",
+        "weekdays": "{days} um {time}",
+        "dates": "{count, plural, one {# Datum} other {# Daten}} um {time}",
+        "pause": "Pausieren",
+        "resume": "Fortsetzen",
+        "edit": "Bearbeiten",
+        "end": "Beenden",
+        "endTitle": "Diesen Zeitplan beenden?",
+        "endDescription": "Der Zeitplan wird endgültig gestoppt und kann nicht wieder geöffnet werden. Beiträge, die bereits auf deine Genehmigung warten, bleiben erhalten.",
+        "endConfirm": "Zeitplan beenden"
+      },
+      "editTitle": "Zeitplan bearbeiten: {topic}",
+      "saveChanges": "Änderungen speichern",
+      "cancelEdit": "Abbrechen",
+      "saved": "Zeitplan gespeichert. Die Änderungen gelten ab dem nächsten Beitrag."
+    },
+    "approval": {
+      "title": "Wartet auf deine Genehmigung",
+      "intro": "Die KI hat {count}{more, select, yes {+} other {}} {count, plural, one {Beitrag} other {Beiträge}} vorgeschrieben. Ein Beitrag wird erst nach deiner Genehmigung veröffentlicht.",
+      "banner": "{count}{more, select, yes {+} other {}} von der KI geschriebene {count, plural, one {Beitrag wartet} other {Beiträge warten}} auf deine Genehmigung",
+      "bannerAction": "Anzeigen",
+      "publishAt": "Wird veröffentlicht {date} · {time}",
+      "hoursLeft": "{count, plural, one {# Stunde} other {# Stunden}} übrig",
+      "pastTime": "Zeit überschritten · {date} {time}",
+      "notApproved": "Dieser Beitrag wurde nicht veröffentlicht, weil er nicht genehmigt wurde.",
+      "aiPicture": "Von der KI gezeichnetes Bild",
+      "needsMedia": "Bild erforderlich",
+      "viewEdit": "Ansehen und bearbeiten",
+      "discard": "Diesen Beitrag verwerfen",
+      "discardShort": "Verwerfen",
+      "discardTitle": "Diesen Beitrag verwerfen?",
+      "discardDescription": "Dieser Beitrag wird nicht um {time} veröffentlicht. Der Inhalt bleibt in den Entwürfen.",
+      "approve": "Genehmigen",
+      "approveAnyway": "Trotzdem genehmigen",
+      "pickTime": "Andere Zeit wählen",
+      "pickTimeTitle": "Andere Zeit wählen",
+      "pickTimeConfirm": "Zu dieser Zeit genehmigen",
+      "facts": {
+        "price": "{name} hat sich geändert, seit dieser Beitrag geschrieben wurde ({oldPrice} → {newPrice}). Prüfe den Text und genehmige dann erneut.",
+        "name": "Der Produktname hat sich geändert, seit dieser Beitrag geschrieben wurde ({oldName} → {newName}). Prüfe den Text und genehmige dann erneut.",
+        "gone": "{name} ist nicht mehr im Shop. Prüfe den Beitrag und genehmige dann erneut."
+      },
+      "approveAll": "{count} {count, plural, one {Beitrag} other {Beiträge}} genehmigen, die noch rechtzeitig sind",
+      "approveAllNote": "Du siehst die Liste und die Zeiten, bevor du bestätigst.",
+      "allTitle": "{count, plural, one {# Beitrag} other {# Beiträge}} genehmigen?",
+      "allDescription": "Jeder Beitrag wird zur angezeigten Zeit veröffentlicht.",
+      "allConfirm": "Genehmigen",
+      "allResultTitle": "{ok} von {total} genehmigt",
+      "allDone": "Fertig",
+      "result": {
+        "approved": "Genehmigt",
+        "approvalSlotPassed": "Die Zeit ist abgelaufen",
+        "factsChanged": "Das Produkt hat sich geändert: zum Prüfen öffnen",
+        "socialPostChangedMeanwhile": "Zwischenzeitlich bearbeitet: zum Prüfen öffnen",
+        "alreadyDecided": "Bereits entschieden",
+        "other": "Konnte nicht genehmigt werden",
+        "notSent": "Nicht gesendet: erneut versuchen"
+      },
+      "errors": {
+        "slotPassed": "Die geplante Zeit ist abgelaufen. Wähle eine andere Zeit.",
+        "changed": "Dieser Beitrag hat sich geändert, während du ihn gelesen hast. Lies ihn erneut und genehmige dann.",
+        "alreadyDecided": "Jemand hat diesen Beitrag bereits entschieden."
+      },
+      "loadMore": "Mehr anzeigen",
+      "composerNote": {
+        "pending": "Die KI hat diesen Beitrag geschrieben. Er wird um {time} veröffentlicht, sobald du ihn genehmigst.",
+        "expired": "Die geplante Zeit ist abgelaufen. Wähle eine neue Zeit und genehmige dann.",
+        "rejected": "Du hast diesen Beitrag verworfen. Wähle eine Zeit und genehmige ihn, um ihn zu veröffentlichen."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} nicht rechtzeitig genehmigt",
+      "approveAllShown": "Die {count} angezeigten {count, plural, one {Beitrag} other {Beiträge}} genehmigen, die noch rechtzeitig sind",
+      "leftOutNoPicture": "{count, plural, one {# Beitrag hat kein Bild und ist nicht enthalten.} other {# Beiträge haben kein Bild und sind nicht enthalten.}}",
+      "leftOutNotLoaded": "Nur die angezeigten Beiträge sind enthalten. Zeige mehr an, um den Rest einzuschließen.",
+      "emptyHint": "Noch keine Beiträge warten auf Freigabe. Beiträge erscheinen hier, sobald deine wiederkehrenden KI-Beiträge einen vorbereitet haben."
+    },
+    "language": {
+      "label": "Sprache des Beitrags",
+      "byPage": "Sprache der Seite",
+      "byPageNamed": "Sprache der Seite ({name})",
+      "other": "Andere…",
+      "search": "Sprache suchen",
+      "noMatch": "Keine Sprache gefunden",
+      "hint": "Die KI schreibt Beitrag, Slides und Video in dieser Sprache."
     }
   }
 }

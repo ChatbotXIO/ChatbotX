@@ -2,20 +2,23 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { mockGetCurrentUserAndTargetWorkspace, mockNotFound } = vi.hoisted(
-  () => ({
+const { mockForbidden, mockGetCurrentUserAndTargetWorkspace, mockNotFound } =
+  vi.hoisted(() => ({
+    mockForbidden: vi.fn(() => {
+      throw new Error("forbidden")
+    }),
     mockGetCurrentUserAndTargetWorkspace: vi.fn(),
     mockNotFound: vi.fn(() => {
       throw new Error("not found")
     }),
-  }),
-)
+  }))
 
 vi.mock("@/lib/auth/utils", () => ({
   getCurrentUserAndTargetWorkspace: mockGetCurrentUserAndTargetWorkspace,
 }))
 
 vi.mock("next/navigation", () => ({
+  forbidden: mockForbidden,
   notFound: mockNotFound,
 }))
 
@@ -318,5 +321,49 @@ describe("requireConversionsReadAccess", () => {
     await expect(requireConversionsReadAccess("ws-1")).rejects.toThrow(
       "not found",
     )
+  })
+})
+
+describe("resolveGuardedWorkspaceId with denied: forbidden (Settings)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+  const params = Promise.resolve({ workspaceId: "11640681410281472" })
+
+  test("a member without the permission gets a 403, not a 404", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+      user: { id: "user-1" },
+      targetWorkspace: { id: "11640681410281472" },
+      targetWorkspaceMember: {
+        permissions: { ...basePermissions, broadcast: true },
+      },
+    })
+
+    await expect(
+      resolveGuardedWorkspaceId(params, "superAdmin", { denied: "forbidden" }),
+    ).rejects.toThrow("forbidden")
+    expect(mockNotFound).not.toHaveBeenCalled()
+  })
+
+  test("a non-member still gets a 404: the workspace is not revealed", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue(null)
+
+    await expect(
+      resolveGuardedWorkspaceId(params, "superAdmin", { denied: "forbidden" }),
+    ).rejects.toThrow("not found")
+    expect(mockForbidden).not.toHaveBeenCalled()
+  })
+
+  test("without the option a member without the permission still gets a 404", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+      user: { id: "user-1" },
+      targetWorkspace: { id: "11640681410281472" },
+      targetWorkspaceMember: { permissions: basePermissions },
+    })
+
+    await expect(
+      resolveGuardedWorkspaceId(params, "superAdmin"),
+    ).rejects.toThrow("not found")
+    expect(mockForbidden).not.toHaveBeenCalled()
   })
 })

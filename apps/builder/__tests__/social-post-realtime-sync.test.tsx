@@ -26,7 +26,7 @@ function Probe() {
 }
 
 describe("useSocialPostRealtimeSync", () => {
-  test("a socialPostChanged event refetches the list, its counts, the calendar's pages, the post detail and the channel post list", () => {
+  test("a socialPostChanged event refetches the list, its counts, the calendar's pages, the post detail, the channel post list and the posts waiting for approval", () => {
     const queryClient = makeQueryClient()
     const invalidate = vi.spyOn(queryClient, "invalidateQueries")
     const root = createRoot(document.createElement("div"))
@@ -51,6 +51,9 @@ describe("useSocialPostRealtimeSync", () => {
       JSON.stringify(orpc.socialPostsAPIs.privateGetSocialPostAPI.key()),
       JSON.stringify(
         orpc.channelPostManagementAPIs.privateListManagedChannelPostsAPI.key(),
+      ),
+      JSON.stringify(
+        orpc.socialPostsAiSeriesAPIs.privateListAwaitingApprovalSocialPostsAPI.key(),
       ),
     ])
     root.unmount()

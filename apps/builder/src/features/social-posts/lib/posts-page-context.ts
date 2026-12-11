@@ -11,7 +11,11 @@ import { getWorkspaceBlockStateForRender } from "@/lib/workspace-quota"
  */
 export const resolvePostsPageContext = async (
   workspaceId: string,
-): Promise<{ permissions: PermissionsInput; readOnly: boolean }> => {
+): Promise<{
+  permissions: PermissionsInput
+  readOnly: boolean
+  timezone: string
+}> => {
   const userAndWorkspace = await getCurrentUserAndTargetWorkspace(workspaceId)
   if (!userAndWorkspace) {
     return notFound()
@@ -22,5 +26,6 @@ export const resolvePostsPageContext = async (
   return {
     permissions: userAndWorkspace.targetWorkspaceMember.permissions,
     readOnly: isCloud() && blocked,
+    timezone: userAndWorkspace.targetWorkspace.timezone,
   }
 }

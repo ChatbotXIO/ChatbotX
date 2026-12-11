@@ -371,6 +371,55 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // Suggested post text; a static path, so the generic rule would name it after
   // the `ai` segment.
   "POST /v1/posts/ai/generate": "social-posts:write-with-ai",
+  // AI studio (ideas, openings, drafts, times, review): same reason; the
+  // generic rule would file them under a `posts` group of their own.
+  "POST /v1/posts/ai/ideas": "social-posts:suggest-ideas",
+  "POST /v1/posts/ai/openings": "social-posts:suggest-openings",
+  "POST /v1/posts/ai/draft": "social-posts:draft-from-idea",
+  "GET /v1/posts/ai/time-suggestions": "social-posts:suggest-times",
+  "POST /v1/posts/ai/review": "social-posts:review-draft",
+  "POST /v1/posts/ai/auto-draft": "social-posts:auto-draft",
+  // One sentence to a saved draft, and the check an agent runs first.
+  "POST /v1/posts/ai/draft-post": "social-posts:create-draft-post",
+  "GET /v1/posts/ai/status": "social-posts:ai-status",
+  // Which AI each Posts job uses, read and changed (one path, two methods).
+  "GET /v1/posts/ai/choices": "social-posts:get-ai-choices",
+  "PUT /v1/posts/ai/choices": "social-posts:update-ai-choices",
+  // The shop's own dates (one path, two methods, plus delete by id): same reason.
+  "GET /v1/posts/ai/occasions": "social-posts:list-occasions",
+  "POST /v1/posts/ai/occasions": "social-posts:save-occasion",
+  "DELETE /v1/posts/ai/occasions/{id}": "social-posts:delete-occasion",
+  // Content plans (a calendar of ideas, then drafts): same reason.
+  "POST /v1/posts/ai/plans": "social-posts:create-plan",
+  "GET /v1/posts/ai/plans": "social-posts:list-plans",
+  "GET /v1/posts/ai/plans/{id}": "social-posts:get-plan",
+  "POST /v1/posts/ai/plans/{id}/items/{itemId}/skip":
+    "social-posts:skip-plan-item",
+  "POST /v1/posts/ai/plans/{id}/items/{itemId}/restore":
+    "social-posts:restore-plan-item",
+  "POST /v1/posts/ai/plans/{id}/items/{itemId}/replace":
+    "social-posts:replace-plan-item",
+  "POST /v1/posts/ai/plans/{id}/drafts": "social-posts:start-plan-drafts",
+  // AI image and video jobs: same reason, and `ai-media` would read as a group.
+  "POST /v1/posts/ai/media": "social-posts:create-media",
+  "GET /v1/posts/ai/media/{id}": "social-posts:get-media",
+  "POST /v1/posts/ai/media/{id}/cancel": "social-posts:cancel-media",
+  // Recurring AI-written posts: one path carries several methods, and `ai-series`
+  // alone would read as a group.
+  "POST /v1/posts/ai/series": "social-posts:create-ai-series",
+  "GET /v1/posts/ai/series": "social-posts:list-ai-series",
+  "GET /v1/posts/ai/series/{id}": "social-posts:get-ai-series",
+  "PATCH /v1/posts/ai/series/{id}": "social-posts:update-ai-series",
+  "DELETE /v1/posts/ai/series/{id}": "social-posts:end-ai-series",
+  "POST /v1/posts/ai/series/{id}/pause": "social-posts:pause-ai-series",
+  "POST /v1/posts/ai/series/{id}/resume": "social-posts:resume-ai-series",
+  "GET /v1/posts/ai/series/{id}/runs": "social-posts:list-ai-series-runs",
+  "GET /v1/posts/ai/waiting": "social-posts:list-awaiting-approval",
+  // What the AI understands about a page, read, corrected and read again (one
+  // path, two methods, plus its `rebuild` action).
+  "GET /v1/posts/ai/page-profile": "social-posts:get-page-profile",
+  "PATCH /v1/posts/ai/page-profile": "social-posts:update-page-profile",
+  "POST /v1/posts/ai/page-profile/rebuild": "social-posts:rebuild-page-profile",
   // Social accounts are the logins a workspace publishes through, separate
   // from the inbox channels.
   "GET /v1/social-accounts": "social-accounts:list",

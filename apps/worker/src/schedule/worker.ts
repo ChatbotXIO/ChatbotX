@@ -12,6 +12,7 @@ import {
   clearExpiredReplyWatchOutcomes,
   recoverStaleReplyWatches,
 } from "../meta-business-agent/reply-watch-sweeps"
+import { reconcileStaleAiMediaJobs } from "../post-studio/reconcile-stale-jobs"
 import { recoverTemporaryFiles } from "../temporary-file/recovery"
 import { purgeTemporaryFiles } from "../temporary-file/retention"
 import {
@@ -34,6 +35,7 @@ import { enqueueBroadcast } from "./handlers/enqueue-broadcast"
 import { enqueueMarketingMessages } from "./handlers/enqueue-marketing-messages"
 import { enqueueRecurringBroadcasts } from "./handlers/enqueue-recurring-broadcasts"
 import { enqueueSocialPostTargets } from "./handlers/enqueue-social-post-targets"
+import { expireAiSeriesApprovals } from "./handlers/expire-ai-series-approvals"
 import { expireUnpaidOrders } from "./handlers/expire-unpaid-orders"
 import { finalizeBroadcasts } from "./handlers/finalize-broadcasts"
 import { finalizeMarketingMessages } from "./handlers/finalize-marketing-messages"
@@ -77,8 +79,10 @@ import { refreshChannelTokens } from "./handlers/refresh-channel-tokens"
 import { refreshLicense } from "./handlers/refresh-license"
 import { refreshSocialAccountTokens } from "./handlers/refresh-social-account-tokens"
 import { registerSchedules } from "./handlers/register-schedules"
+import { requeueStuckMediaNormalize } from "./handlers/requeue-stuck-media-normalize"
 import { scanAbandonedCarts } from "./handlers/scan-abandoned-carts"
 import { scanAiHandoverBulkRuns } from "./handlers/scan-ai-handover-bulk-runs"
+import { scanAiSeriesRuns } from "./handlers/scan-ai-series-runs"
 import { scanAppointmentReminders } from "./handlers/scan-appointment-reminders"
 import { scanChannelPostSyncs } from "./handlers/scan-channel-post-syncs"
 import { scanCoexistRuns } from "./handlers/scan-coexist-runs"
@@ -255,6 +259,22 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.recoverSocialPostTargets:
               await recoverSocialPostTargets()
+              return
+
+            // Not workspace-scoped: one sweep over every workspace's jobs.
+            case ScheduleJobData.reconcileStaleAiMediaJobs:
+              await reconcileStaleAiMediaJobs()
+              return
+            case ScheduleJobData.requeueStuckMediaNormalize:
+              await requeueStuckMediaNormalize()
+              return
+
+            case ScheduleJobData.scanAiSeriesRuns:
+              await scanAiSeriesRuns()
+              return
+
+            case ScheduleJobData.expireAiSeriesApprovals:
+              await expireAiSeriesApprovals()
               return
 
             case ScheduleJobData.refreshSocialAccountTokens:

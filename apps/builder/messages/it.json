@@ -4655,7 +4655,13 @@
     "title": "Token dell'area di lavoro"
   },
   "dialog": {
-    "deleteConfirmation": "Sei assolutamente sicuro?\nQuesta azione non può essere annullata.\nIl tuo {feature} verrà eliminato definitivamente dai nostri server."
+    "deleteConfirmation": "Sei assolutamente sicuro?\nQuesta azione non può essere annullata.\nIl tuo {feature} verrà eliminato definitivamente dai nostri server.",
+    "leaveGuard": {
+      "title": "Lasciare la pagina?",
+      "body": "Le modifiche appena fatte non sono state salvate.",
+      "stay": "Resta",
+      "leave": "Lascia la pagina"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -14057,7 +14063,11 @@
       "hideComments": "Nascondi tutti i commenti",
       "hidePhoneComments": "Nascondi i commenti con numero di telefono",
       "skipComments": "Salta i commenti (segna come letti)",
-      "unavailable": "Questo canale non supporta ancora le impostazioni dei commenti per post."
+      "unavailable": "Questo canale non supporta ancora le impostazioni dei commenti per post.",
+      "label": "Impostazioni",
+      "connected": "Pagine collegate",
+      "feeds": "Fonti di pubblicazione automatica (RSS)",
+      "aiInUse": "IA in uso"
     },
     "sync": {
       "refresh": "Aggiorna i post",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "Post",
       "calendar": "Calendario",
-      "connect": "Collega",
-      "feeds": "Feed",
-      "analytics": "Analisi"
+      "analytics": "Prestazioni"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "Programma per",
       "pickTime": "Scegli data e ora",
       "status": {
-        "draft": "Bozza"
+        "draft": "Bozza",
+        "awaitingApproval": "In attesa della tua approvazione"
       },
       "errors": {
         "past": "Scegli un orario ad almeno 15 minuti da adesso.",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "Mostra",
-      "channels": "Sui canali"
+      "channels": "Elenco dei post",
+      "awaiting": "In attesa di approvazione"
     },
     "composed": {
       "deleted": "Post eliminato.",
       "deleteTitle": "Eliminare questo post?",
-      "deleteDescription": "Una bozza viene eliminata definitivamente. Un post programmato viene annullato e non sarà pubblicato."
+      "deleteDescription": "Una bozza viene eliminata definitivamente. Un post programmato viene annullato e non sarà pubblicato.",
+      "primary": {
+        "continue": "Continua",
+        "approve": "Approva",
+        "viewError": "Vedi l'errore"
+      }
     },
     "analytics": {
       "title": "Analisi dei post",
@@ -14607,7 +14622,7 @@
         "description": "{metric}: aumento per canale o pagina",
         "by": {
           "channel": "Canali",
-          "inbox": "Pagine e account"
+          "inbox": "Pagine"
         },
         "empty": "Nessun dato per questi filtri"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}: nessun post",
         "legendLow": "Più basso",
         "legendHigh": "Più alto",
-        "legendTop": "Fasce migliori",
-        "scoreHint": "Un punteggio di 1,0 corrisponde a un post tipico della stessa pagina.",
+        "legendTop": "Fasce migliori ({min}+ post)",
+        "scoreHint": "Il colore mostra il punteggio di ogni fascia, anche quella con un solo post, quindi la cella più scura può essere una fascia con troppo pochi dati per essere classificata. Un punteggio di 1,0 equivale a un post tipico della stessa pagina. Le fasce migliori sono classificate solo tra quelle con almeno {min} post.",
         "topHeading": "Fasce più forti",
         "slotDetail": "Punteggio {score} · {posts, plural, one {# post} other {# post}}",
         "insufficientTitle": "Dati ancora insufficienti",
         "insufficientHint": "Per i momenti migliori servono almeno {min} post pubblicati tra 90 e 3 giorni fa. Trovati: {count}.",
-        "capped": "È stato usato solo un campione dei post più recenti."
+        "capped": "È stato usato solo un campione dei post più recenti.",
+        "topReason": "Classificate in base al punteggio mediano tra le fasce con almeno {min} post. La prima fascia si basa su {posts} post."
       },
       "coverage": {
         "noneTitle": "Ancora nessuno storico",
@@ -14695,6 +14711,29 @@
         "rateLimited": "Il canale ha chiesto di rallentare. Riprova tra qualche minuto.",
         "failed": "Esportazione non riuscita. Riprova."
       }
+    },
+    "header": {
+      "plan": "Pianifica",
+      "create": "Crea post",
+      "blocked": "Il piano o la prova di questo spazio di lavoro è scaduto, quindi non è possibile creare post."
+    },
+    "create": {
+      "label": "Come creare il post",
+      "quick": "Veloce con l’IA",
+      "write": "Scrivo io"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# post richiede attenzione} other {# post richiedono attenzione}}",
+      "view": "Vedi"
+    },
+    "moreActions": "Altre azioni",
+    "start": {
+      "noPageTitle": "Collega una pagina per iniziare a pubblicare",
+      "noPageAction": "Collega una pagina",
+      "noPostsTitle": "Ancora nessun post"
+    },
+    "edit": {
+      "title": "Modifica post"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "Bozza salvata",
     "noTargets": "Scegli almeno una destinazione per iniziare.",
     "preview": "Anteprima",
+    "previewPage": "Pagina da visualizzare in anteprima",
     "previewError": "Impossibile aggiornare l’anteprima.",
     "issueCount": "Problemi da risolvere: {count}",
     "saveDraft": "Salva bozza",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "Un video è troppo lungo.",
       "mediaTooMany": "Troppi file.",
       "mediaTooShort": "Un video è troppo corto.",
+      "mediaResolutionTooLow": "L'immagine di un video è più piccola di quanto consentito dalla rete.",
       "optionsInvalid": "Le impostazioni non sono valide.",
       "textRequired": "Il testo è obbligatorio.",
       "textTooLong": "Il testo è troppo lungo.",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "Ci sono più parti di quante la rete ne consenta.",
       "partTextRequired": "Questa parte richiede un testo.",
       "partTextTooLong": "Questa parte è più lunga di quanto la rete consenta.",
-      "tooManyLinks": "Questo testo contiene più link di quanti ne consenta Threads (massimo 5)."
+      "tooManyLinks": "Questo testo contiene più link di quanti ne consenta Threads (massimo 5).",
+      "mediaProcessingFailed": "Non è stato possibile ottimizzare un file. Sostituiscilo con un altro.",
+      "coverImageInvalid": "La copertina non può essere usata. Scegli un'altra immagine (Instagram richiede un JPEG fino a 8 MB)."
     },
     "publishStarted": "Pubblicazione avviata",
     "publishRefused": "Il post non può essere pubblicato così com’è. Correggi i problemi indicati.",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "Rimosso dalla rete",
     "removalPermissionMissing": "Ricollega questo account per consentire l'eliminazione dei post.",
     "removalQueueFailed": "Non è stato possibile mettere in coda la rimozione. Riprova.",
-    "postMessageQuotaExceeded": "La quota di messaggi di questo account è esaurita, quindi questo post non è stato pubblicato. Passa a un piano superiore o attendi il prossimo periodo di fatturazione, poi riprova.",
+    "postMessageQuotaExceeded": "A questo account non restano abbastanza messaggi per pubblicare (ogni pagina ne richiede 50), quindi questo post non è stato pubblicato. Effettua l'upgrade del piano o attendi il prossimo periodo di fatturazione, poi pubblicalo di nuovo.",
     "tiktokLoading": "Caricamento delle impostazioni dell’account TikTok…",
     "tiktokUnavailable": "Impossibile caricare le impostazioni dell’account TikTok. Riprova.",
     "tiktokCreator": "Pubblicazione sull’account TikTok {nickname}",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {Si può aggiungere ancora # parte} other {Si possono aggiungere ancora # parti}}",
     "firstCommentTitle": "Primo commento",
     "firstCommentPlaceholder": "Pubblicato come commento subito dopo il post",
-    "aiAssist": "Scrivi con l’IA",
-    "aiPrivacy": "Il testo che fornisci viene inviato al provider di IA che scegli qui sotto. Non viene salvato né pubblicato nulla finché non lo inserisci.",
-    "aiIntegration": "Integrazione IA",
-    "aiNoIntegration": "Nessuna integrazione IA è ancora collegata.",
-    "aiConnectIntegration": "Collega un'integrazione IA",
-    "aiMode": "Cosa deve fare l’IA?",
-    "aiModes": {
-      "write": "Scrivere un nuovo post",
-      "rewrite": "Riscrivere",
-      "shorten": "Accorciare",
-      "expand": "Ampliare",
-      "tone": "Cambiare il tono",
-      "fit": "Adattare al limite della destinazione",
-      "hashtags": "Suggerisci hashtag"
-    },
     "aiTone": "Tono",
     "aiTones": {
       "friendly": "Amichevole",
@@ -14917,38 +14945,17 @@
       "persuasive": "Persuasivo",
       "inspiring": "Ispirante"
     },
-    "aiBrief": "Di cosa parla il post?",
-    "aiBriefPlaceholder": "Ad esempio: annuncia i saldi del weekend, 20% di sconto",
-    "aiUsesPostText": "Usa il testo del post qui sopra.",
-    "aiNeedsPostText": "Scrivi prima il testo del post.",
-    "aiFitNeedsDestination": "Scegli prima una destinazione.",
-    "aiGenerate": "Genera",
-    "aiGenerating": "Scrittura in corso…",
-    "aiSuggestion": "Suggerimento",
-    "aiCutToLimit": "Tagliato al limite di {limit, plural, one {# carattere} other {# caratteri}}.",
-    "aiInsert": "Inserisci alla fine",
-    "aiReplace": "Sostituisci il testo del post",
-    "aiHashtags": "Hashtag",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Invito all'azione",
-    "aiCallToActionText": "Testo dell'invito all'azione (facoltativo)",
-    "aiCallToActionPlaceholder": "Ad esempio: Prenota il tuo tavolo oggi",
-    "aiVariants": "Opzioni",
-    "aiPerNetwork": "Scrivi per canale",
-    "aiPerNetworkHint": "Una versione nello stile di ciascuna rete.",
-    "aiOption": "Opzione {number}",
-    "aiApplyTo": "Applica a {network}",
-    "aiApplyToEach": "Applica a ogni canale",
-    "aiHashtagPick": "Fai clic su un hashtag per aggiungerlo al post.",
     "aiErrors": {
-      "modelNotChosen": "Scegli un'integrazione IA e un modello per scrivere con l'IA.",
       "needsReconfiguration": "L'integrazione IA scelta è mancante, disattivata o non valida.",
       "rateLimited": "Troppe richieste all’IA. Riprova tra un momento.",
       "timeout": "Il modello di IA non ha risposto in tempo. Riprova.",
       "provider": "Il fornitore di IA non è riuscito a scrivere il testo. Riprova.",
       "inProgress": "È già in corso una richiesta all’IA.",
       "blocked": "Il piano o la prova di questo spazio di lavoro è scaduto.",
-      "generic": "Impossibile scrivere il testo. Riprova."
+      "generic": "Impossibile scrivere il testo. Riprova.",
+      "notConnected": "Collega un'integrazione IA nelle impostazioni per scrivere con l'IA.",
+      "dailyLimit": "Il limite di IA di oggi è esaurito. Riprova domani."
     },
     "snippets": "Frammenti",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "Saltata",
       "missed": "Persa",
       "skipped": "Non creato"
+    },
+    "videoCover": {
+      "title": "Copertina",
+      "frame": "Anteprima della copertina",
+      "position": "Scegli il fotogramma di copertina",
+      "at": "Al secondo {seconds}",
+      "usedBy": "{used} usano questa copertina.",
+      "usedAndIgnored": "{used} usano questa copertina; {ignored} scelgono la propria.",
+      "modeFrame": "Scegli un fotogramma",
+      "modeImage": "Carica una copertina",
+      "chooseImage": "Scegli immagine",
+      "changeImage": "Cambia immagine",
+      "removeImage": "Rimuovi immagine",
+      "imageAlt": "Anteprima della copertina",
+      "imageUsedBy": "{used} usano questa immagine.",
+      "frameUsedBy": "{used} usano il fotogramma scelto.",
+      "othersPickOwn": "{ignored} scelgono la propria copertina.",
+      "imageHint": "Instagram richiede un JPEG fino a 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Ottimizzazione del video…} other {Ottimizzazione dell'immagine…}}",
+      "failed": "{kind, select, video {Impossibile leggere questo video} other {Impossibile leggere questa immagine}}",
+      "retry": "Riprova",
+      "uploadAnother": "{kind, select, video {Carica un altro video} other {Carica un'altra immagine}}",
+      "publishWait": "{kind, select, video {Attendi che il video sia ottimizzato} other {Attendi che l'immagine sia ottimizzata}}",
+      "scheduleHint": "{kind, select, video {Il post uscirà quando il video sarà ottimizzato} other {Il post uscirà quando l'immagine sarà ottimizzata}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}: solo {styles}",
       "none": "{channel} mostra i simboli così come digitati"
+    }
+  },
+  "forbidden": {
+    "title": "Serve l’accesso da amministratore",
+    "description": "Questa sezione è solo per gli amministratori dello spazio di lavoro. Chiedi a un amministratore di darti l’accesso o di fare la modifica."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Fai leggere i tuoi video ad alta voce con voci naturali del tuo account ElevenLabs. ElevenLabs addebita al tuo account ogni carattere letto.",
+      "label": "Voce fuori campo (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Stile della voce",
+      "modelHint": "Entrambi leggono il vietnamita. «Più naturale» usa circa il doppio dei crediti per carattere.",
+      "models": {
+        "eleven_flash_v2_5": "Veloce, economica",
+        "eleven_v3": "Più naturale"
+      },
+      "save": "Salva",
+      "saved": "Impostazioni salvate"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Crea brevi video con l'IA dal tuo account Seedance. Ogni video viene addebitato su quell'account.",
+      "label": "Video IA (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Risoluzione predefinita",
+      "resolutionHint": "Usata per i nuovi video IA, a meno che un video ne richieda un’altra. Una risoluzione più alta costa di più e non tutti i modelli le supportano tutte.",
+      "watermarkLabel": "Aggiungi la filigrana “AI Generated” per impostazione predefinita",
+      "save": "Salva",
+      "saved": "Impostazioni salvate"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Suggerisci idee",
+    "suggestingIdeas": "Suggerimento idee…",
+    "stepOf": "Passo {step} / {total}",
+    "aiInUse": {
+      "title": "IA in uso",
+      "intro": "Il sistema ha scelto tra le IA che hai collegato. Puoi cambiarla quando vuoi; questa scelta vale anche per le chiamate tramite API.",
+      "change": "Cambia",
+      "connect": "Collega",
+      "done": "Fatto",
+      "notConnected": "Non collegata",
+      "connectMore": "Collega altre IA",
+      "onlyConnected": "Vengono mostrate solo le IA che hai collegato.",
+      "adminOnly": "Solo un amministratore dello spazio di lavoro può cambiare l'IA usata.",
+      "tasks": {
+        "write": "Scrivere post",
+        "image": "Disegnare immagini",
+        "voice": "Voce narrante nei video",
+        "video": "Girare video"
+      },
+      "needs": {
+        "write": "richiede un'IA collegata",
+        "image": "richiede OpenAI, Gemini o Muse",
+        "voice": "richiede OpenAI o ElevenLabs",
+        "video": "richiede Seedance"
+      },
+      "pick": "Scegli l'IA: {task}",
+      "voiceName": "voce {voice}",
+      "line": "In uso: {name}",
+      "changeAi": "Cambia IA",
+      "replaced": "L'IA che hai scelto non è più disponibile. Al suo posto viene usata {name}.",
+      "saveError": "Impossibile cambiare l'IA. Riprova."
+    },
+    "prompt": {
+      "boxLabel": "Cosa vuoi pubblicare?",
+      "placeholder": "Cosa vuoi pubblicare? Ad esempio: un nuovo prodotto, una promozione, un consiglio utile",
+      "create": "Crea post",
+      "preparing": "Sto preparando il tuo post…",
+      "selectOne": "Seleziona almeno una pagina",
+      "noAi": "Collega un'IA per creare un post da una frase",
+      "connectAi": "Collega IA",
+      "writeMyself": "Scrivo il post io",
+      "noDestination": "Non hai ancora collegato una pagina su cui pubblicare",
+      "connectPage": "Collega una pagina",
+      "needsTopic": "Ci sono troppe poche informazioni su questa pagina perché l’IA scelga un argomento. Scrivi cosa vuoi pubblicare."
+    },
+    "draft": {
+      "bannerTitle": "L'IA l'ha scritto dalla tua frase",
+      "bannerNoSentence": "L'IA ha scelto un'idea dalla tua pagina",
+      "rewrite": "Riscrivi",
+      "rewriting": "Riscrittura in corso…",
+      "rewritten": "Nuova versione scritta",
+      "rewriteConfirmTitle": "Sostituire le tue modifiche?",
+      "rewriteConfirmBody": "Hai modificato il testo. Riscrivere lo sostituisce con una nuova versione. Puoi annullare subito dopo.",
+      "mediaPreparing": "Preparazione dell'immagine…",
+      "mediaDrawnByAi": "Disegnata dall'IA",
+      "mediaDrawAnother": "Disegna un'altra immagine",
+      "mediaUseMine": "Usa la mia foto",
+      "mediaChoose": "Scegli un'immagine",
+      "mediaFailed": "Il post è scritto. Non è stato possibile creare l'immagine.",
+      "mediaRequiredFor": "Non pubblicabile senza immagine: {names}.",
+      "missingList": "Dati da compilare",
+      "missingChip": "Tocca per compilare [{name}]",
+      "missingFooter": "{count, plural, one {Manca # dato da compilare} other {Mancano # dati da compilare}}: {names}",
+      "fill": "Compila",
+      "fillTitle": "Compila {name}",
+      "fillApply": "Applica",
+      "postingTime": "Orario di pubblicazione",
+      "pickOwnTime": "Scelgo io",
+      "scheduleAt": "Programma per {time}",
+      "scheduleMissingTitle": "Mancano ancora alcuni dati",
+      "scheduleMissingBody": "Da compilare: {names}. Programmare comunque?",
+      "scheduleAnyway": "Programma comunque"
+    },
+    "inline": {
+      "shorten": "Accorcia per {name}",
+      "useProductImage": "Usa l'immagine del prodotto",
+      "shortened": "Testo accorciato per {name}",
+      "outdated": "Il testo è cambiato mentre l'IA lavorava, quindi non è stato sostituito nulla.",
+      "productImageAdded": "Immagine del prodotto aggiunta",
+      "firstCommentAdded": "Primo commento aggiunto",
+      "useFirstComment": "Usa il commento suggerito: {text}",
+      "suggestFirstComment": "Suggerisci un primo commento",
+      "createImage": "Crea un'immagine per questo post",
+      "createVideo": "Crea un video da questo post"
+    },
+    "review": {
+      "remaining": "{count, plural, one {Manca # cosa prima di pubblicare} other {Mancano # cose prima di pubblicare}}"
+    },
+    "errors": {
+      "cannotWrite": "Non siamo riusciti a scrivere il post. Riprova.",
+      "brokenAi": "L'IA ha rifiutato la richiesta: la chiave non è valida oppure l'account non ha credito o ha raggiunto il limite di spesa. Controlla in Integrazioni.",
+      "reconnectAi": "Apri Integrazioni"
+    },
+    "pageProfile": {
+      "entry": "Cosa capisce l'IA della tua pagina",
+      "title": "Cosa capisce l'IA della tua pagina",
+      "intro": "L'IA legge la tua pagina e i post passati. Correggi ciò che è sbagliato e lo ricorderà.",
+      "sells": "Cosa vendi",
+      "voice": "Come scrivi",
+      "contact": "Indirizzo, orari, telefono",
+      "questions": "Cosa chiedono i clienti",
+      "edit": "Modifica",
+      "editField": "Modifica {field}",
+      "sourceLine": "L'IA ha letto: {sources}",
+      "sources": {
+        "facts": "le informazioni della pagina",
+        "posts": "i post passati",
+        "comments": "i commenti ai tuoi post",
+        "products": "i tuoi prodotti"
+      },
+      "editedByYou": "L'hai scritto tu",
+      "empty": "Non è stato trovato ancora nulla",
+      "instructionsTitle": "Cosa hai detto all'IA",
+      "instructionAdd": "Aggiungi una nota",
+      "instructionPlaceholder": "Ad esempio: niente emoji",
+      "instructionRemove": "Rimuovi: {text}",
+      "instructionRemoved": "Nota rimossa",
+      "updated": "Aggiornato {time}",
+      "rebuild": "Rileggi la pagina",
+      "rebuilding": "Lettura della pagina…",
+      "notRead": "L'IA non ha ancora letto questa pagina.",
+      "readNow": "Leggi la pagina",
+      "thinTitle": "La pagina non ha ancora abbastanza dati",
+      "sellsQuestion": "Cosa vendi?",
+      "sellsPlaceholder": "Ad esempio: caffè salato e dolci del mattino",
+      "failedTitle": "L'IA non è ancora riuscita a leggere la tua pagina. Riprova.",
+      "pickPage": "Pagina",
+      "rebuildTooSoon": "Puoi rileggere la pagina {minutes} minuti dopo l'ultima volta.",
+      "refreshFailed": "L'IA non è riuscita a leggere la tua pagina ora. Vedi la versione precedente.",
+      "slow": "Ci sta mettendo più del solito. Questa pagina si aggiornerà quando avrà finito."
+    },
+    "guided": {
+      "rail": {
+        "label": "Passaggi del post",
+        "1": "Argomento",
+        "2": "Contenuto",
+        "3": "Immagine / video",
+        "4": "Orario di pubblicazione",
+        "5": "Revisione"
+      },
+      "entry": "Passo passo con l’IA",
+      "skip": "Salta",
+      "createForMe": "Crea un post per me",
+      "noAi": {
+        "title": "Vuoi che l’IA scriva i post per te?",
+        "body": "Collega un’IA una sola volta con la tua chiave API. Sotto puoi comunque scrivere tu."
+      },
+      "source": {
+        "product": "Da un prodotto",
+        "comment": "Domande frequenti dei clienti",
+        "occasion": "In arrivo",
+        "pastPost": "Da un post precedente",
+        "pageFit": "Adatto alla tua pagina"
+      },
+      "step1": {
+        "title": "Di cosa vuoi parlare?",
+        "description": "Scegli un’idea. L’IA propone in base alla tua pagina, ai post precedenti, ai prodotti e alle domande dei clienti.",
+        "more": "Vedi altre idee",
+        "haveOwn": "Hai già qualcosa?",
+        "ownIdea": "La mia idea",
+        "myImage": "La mia immagine",
+        "oneProduct": "Un prodotto",
+        "askNote": "Tu dai i dettagli, l’IA scrive",
+        "createForMeHint": "Non vuoi scegliere? L’IA sceglie l’idea, scrive il post e sceglie immagine e orario.",
+        "sellsContinue": "Mostra le idee"
+      },
+      "question": {
+        "title": "L’IA ha bisogno di un’informazione",
+        "description": "L’IA non inventa prezzi o promozioni. Li inserisci tu, l’IA scrive il post.",
+        "extra": "Altro (facoltativo)",
+        "write": "Scrivi il post",
+        "ownTitle": "Di cosa parla il post?",
+        "ownLabel": "La tua idea"
+      },
+      "step2": {
+        "title": "Scegli un’apertura",
+        "start": "Scrivi con l'IA",
+        "perPage": "Il post per ogni pagina",
+        "next": "Avanti: scegli l’immagine",
+        "rewrite": "Riscrivi",
+        "shorter": "Più breve",
+        "funnier": "Più divertente",
+        "edit": "Modifica il testo",
+        "doneEditing": "Fatto"
+      },
+      "step3": {
+        "title": "Scegli l’immagine",
+        "yours": "Le tue immagini",
+        "upload": "Carica un’immagine",
+        "noImage": "Non serve un’immagine",
+        "next": "Avanti: scegli l’orario",
+        "tab": {
+          "image": "Una immagine",
+          "video": "Video",
+          "carousel": "Più immagini"
+        },
+        "makeVideo": "Crea un video",
+        "videoOnly": "{names} accetta solo video.",
+        "uploadVideo": "Carica il tuo video"
+      },
+      "step4": {
+        "title": "Quando pubblicare?",
+        "next": "Controlla il post",
+        "now": "Pubblica ora",
+        "pick": "Scegli un orario",
+        "later": "Più tardi",
+        "reasonGeneral": "La tua pagina non ha ancora abbastanza post per conoscere l’orario migliore. A quest’ora molte persone sono online.",
+        "reason": {
+          "bestTime": "I tuoi post a quest’ora di solito sono più visti.",
+          "nextFreeSlot": "Il prossimo orario in cui la tua pagina di solito pubblica.",
+          "emptyDay": "Non hai ancora post in questo giorno."
+        },
+        "error": "Impossibile caricare gli orari. Riprova."
+      },
+      "step5": {
+        "title": "Da controllare prima di pubblicare",
+        "todo": "{count, plural, one {Manca ancora # cosa prima di pubblicare} other {Mancano ancora # cose prima di pubblicare}}",
+        "issue": {
+          "missingFact": "Nel post manca: {name}.",
+          "tooLong": "Il post è troppo lungo per {name}.",
+          "mediaRequired": "{name} richiede un’immagine o un video.",
+          "channelUnsupported": "{name} non può ancora pubblicare questo post.",
+          "videoRequired": "{name} richiede un video."
+        },
+        "fixText": "Modifica",
+        "postTo": "Pubblica su",
+        "when": "Quando",
+        "change": "Cambia",
+        "saveDraft": "Salva bozza",
+        "postNow": "Pubblica ora",
+        "footerNote": "Il post esce solo quando premi questo pulsante. I post in corso vengono salvati automaticamente.",
+        "editMore": "Modifica in dettaglio",
+        "done": "Fatto",
+        "makeVideo": "Crea un video",
+        "renderVideo": "Crea video",
+        "waitsForMedia": "La tua immagine o il tuo video è ancora in corso. Potrai programmarlo o pubblicarlo quando sarà pronto."
+      },
+      "working": {
+        "title": "L’IA sta preparando il tuo post",
+        "stop": "Ferma",
+        "idea": "Scelta di un’idea",
+        "write": "Scrittura del post",
+        "image": "Scelta dell’immagine",
+        "time": "Scelta dell’orario",
+        "hint": "Il testo compare per primo. Di solito ci vuole meno di un minuto."
+      },
+      "inProgress": {
+        "title": "In corso",
+        "continue": "Continua",
+        "noText": "Post senza testo",
+        "missing": "{count, plural, one {Manca ancora # cosa} other {Mancano ancora # cose}}",
+        "delete": "Elimina"
+      },
+      "changedElsewhere": "Questo post è stato modificato altrove, quindi lo abbiamo aperto nell’editor."
+    },
+    "composerIdeas": {
+      "title": "Non sai cosa scrivere?"
+    },
+    "chips": {
+      "better": "Scrivi meglio",
+      "opening": "Cambia l'attacco",
+      "perChannel": "Adatta per canale"
+    },
+    "sheet": {
+      "titleBetter": "Scrivi meglio",
+      "titleOpening": "Cambia l'attacco",
+      "titlePerChannel": "Adatta per canale",
+      "description": "Scegli una versione da usare nel tuo post.",
+      "youWrote": "Hai scritto",
+      "again": "Riprova",
+      "shorter": "Più corto",
+      "playful": "Più allegro",
+      "hashtags": "Aggiungi hashtag",
+      "options": "Opzioni",
+      "toneAuto": "Mantieni il mio tono",
+      "keep": "Mantieni la mia versione",
+      "use": "Usa questa versione",
+      "applied": "Testo del post sostituito",
+      "stale": "Il tuo testo è cambiato mentre questo era aperto. Chiudi e riprova.",
+      "close": "Chiudi",
+      "replacesOwn": "Anche il testo scritto per le singole pagine viene sostituito."
+    },
+    "media": {
+      "attachError": "Il file è pronto ma non è stato possibile aggiungerlo. Sceglilo dalla tua libreria.",
+      "keptInRow": "L'immagine dell'IA è pronta. È nella riga delle immagini; la tua scelta non è cambiata.",
+      "videoKept": "Il video è pronto e salvato nella libreria. I tuoi contenuti non sono stati sostituiti.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Il video è stato creato senza audio: nessuna IA vocale è collegata. Collega OpenAI o ElevenLabs.",
+        "voiceTextTooLong": "Il video è stato creato senza audio: una frase è troppo lunga da leggere. Accorciala.",
+        "voiceKeyInvalid": "Il video è stato creato senza audio: ElevenLabs ha rifiutato la tua chiave. Ricollega ElevenLabs.",
+        "voiceQuotaExceeded": "Il video è stato creato senza audio: i tuoi crediti ElevenLabs o il limite giornaliero sono esauriti.",
+        "voiceNotFound": "Il video è stato creato senza audio: la voce scelta non è più nel tuo account ElevenLabs. Scegli un'altra voce.",
+        "voiceRateLimited": "Il video è stato creato senza audio: ElevenLabs era occupato. Riprova tra un momento.",
+        "voiceFailed": "Il video è stato creato senza audio: non è stato possibile leggere la voce. Riprova."
+      },
+      "aiRowTitle": "L'IA disegna per questo post",
+      "drawForPost": "Crea un'immagine per questo post",
+      "noImageAi": "Collega un'IA che sappia disegnare immagini per crearne una qui.",
+      "imageWorking": "Disegno dell'immagine…",
+      "videoWorking": "Montaggio del video…",
+      "imageHint": "Puoi continuare a lavorare. L'immagine viene aggiunta quando è pronta.",
+      "videoHint": "Un video verticale. Viene aggiunto quando è pronto.",
+      "scene": "scena {done} / {total}",
+      "stop": "Ferma",
+      "errors": {
+        "generic": "Non è stato possibile crearlo. Al post non è stato aggiunto nulla. Riprova.",
+        "imageModelUnavailable": "Nessuna IA che disegna immagini è collegata. Collegane una o scegli la tua immagine.",
+        "integrationUnavailable": "L'IA collegata non è disponibile. Controllala in Integrazioni e riprova.",
+        "mediaJobInProgress": "Ne è già in corso un altro. Attendi che finisca.",
+        "mediaKindUnavailable": "Questo server non può ancora farlo. Scegli invece un tuo file.",
+        "providerError": "Stavolta l'IA non è riuscita a crearlo. Riprova.",
+        "rateLimited": "Troppe richieste all'IA. Riprova tra un attimo.",
+        "resultUnknown": "Non sappiamo se è stato creato. Controlla la libreria prima di riprovare.",
+        "sceneImageInvalid": "Una delle immagini non è utilizzabile. Cambia l'immagine di quella scena e riprova.",
+        "sceneImageMissing": "Una delle immagini è stata rimossa dalla libreria. Cambia l'immagine di quella scena.",
+        "timeout": "Ci ha messo troppo. Riprova.",
+        "videoRenderFailed": "Non è stato possibile montare il video. Riprova.",
+        "videoTooLong": "Il video durerebbe più di 60 secondi. Accorcia le frasi o togli una scena.",
+        "videoUnsupportedOnServer": "Questo server non può ancora creare video. Carica invece un tuo video.",
+        "workerUnavailable": "Il servizio che crea i contenuti non è attivo. Riprova tra qualche minuto.",
+        "readFailed": "Non siamo riusciti a leggere l'avanzamento. Riprova.",
+        "contentRejected": "L'IA ha rifiutato la richiesta per motivi di sicurezza. Cambia la descrizione o l'immagine e riprova."
+      },
+      "cancelError": "Non è stato possibile fermarlo. Riprova.",
+      "notVideo": "Scegli un file video.",
+      "aiBadge": "IA",
+      "waitsForOther": "Un'altra immagine o un altro video è in corso. Attendi che finisca.",
+      "carouselWorking": "Disegno delle diapositive…",
+      "slide": "diapositiva {done} / {total}",
+      "carouselHint": "Più immagini. Vengono aggiunte quando sono pronte.",
+      "carouselKept": "Le diapositive sono pronte e salvate nella tua libreria. I tuoi file non sono stati sostituiti.",
+      "styleLabel": "Stile",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Lifestyle",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalista",
+        "seasonal": "Stagionale"
+      },
+      "promptLabel": "Scrivi tu l'intera descrizione",
+      "directionLabel": "Indicazioni aggiuntive (facoltativo)",
+      "advancedToggle": "Avanzate",
+      "directionExample": "Per esempio: sfondo in legno, luce intensa",
+      "promptNote": "L'IA disegnerà esattamente questo e ignorerà le indicazioni qui sopra."
+    },
+    "video": {
+      "scenesTitle": "Scene: un'immagine e una frase per ciascuna",
+      "sceneText": "Testo della scena {number}",
+      "imageOwn": "La tua immagine",
+      "imageAi": "La disegna l'IA",
+      "editText": "Modifica testo",
+      "changeImage": "Cambia immagine",
+      "removeScene": "Rimuovi la scena {number}",
+      "addScene": "Aggiungi una scena",
+      "needsImageAi": "Una scena senza immagine richiede un'IA che disegna. Collegane una o scegli le immagini.",
+      "voice": "Voce narrante",
+      "voiceHint": "Legge ogni frase ad alta voce",
+      "noVoiceAi": "Nessuna IA vocale è collegata, quindi il video non ha audio. Collega OpenAI o ElevenLabs per aggiungere una voce.",
+      "unavailable": "Su questo server non si possono ancora creare video. Carica un tuo video.",
+      "render": "Crea video",
+      "drawsMissing": "L'IA disegna un'immagine per ogni scena che ne è priva.",
+      "dialogTitle": "Crea un video da questo post",
+      "dialogDescription": "Scegli le scene, poi crea il video.",
+      "voiceName": "Voce",
+      "voiceNamed": "Voce: {voice}",
+      "voicePreview": "Ascolta la voce {voice}",
+      "voiceSaveError": "Impossibile salvare la voce. Il video userà comunque la voce scelta.",
+      "formatLabel": "Formato del video",
+      "formatVertical": "Verticale 9:16",
+      "formatSquare": "Quadrato 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Il verticale va bene per Reels, TikTok e Storie. Il quadrato e il 4:5 rendono meglio nel feed.",
+      "customize": "Personalizza",
+      "transitions": "Dissolvenza tra le scene",
+      "transitionsHint": "Ogni scena sfuma dolcemente nella successiva.",
+      "captions": "Testo sul video",
+      "captionsHint": "Mostra ogni frase sul video. Con la voce narrante compare mentre viene letta.",
+      "voiceProvider": "Chi legge il video",
+      "elevenlabsKeyRejected": "ElevenLabs ha rifiutato la tua chiave API.",
+      "elevenlabsLoadError": "Impossibile caricare le tue voci ElevenLabs.",
+      "elevenlabsReconnect": "Riconnetti",
+      "elevenlabsRetry": "Riprova",
+      "elevenlabsLanguageOnly": "Voci in {language}",
+      "elevenlabsCost": "ElevenLabs addebita per carattere letto, scalato dal tuo piano ElevenLabs. Questo video: circa {count} caratteri."
+    },
+    "carousel": {
+      "intro": "Un post da scorrere, un'idea per immagine.",
+      "chose": "L'IA ha scelto <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Collega un'IA in grado di scrivere per ricevere suggerimenti sulle diapositive.",
+      "kindsLabel": "Stile del carosello",
+      "writing": "Scrittura delle diapositive…",
+      "slidesTitle": "{count, plural, one {# immagine} other {# immagini}} · scorri per vedere",
+      "headline": "Titolo della diapositiva {number}",
+      "body": "Riga sotto il titolo della diapositiva {number}",
+      "imageOwn": "La tua immagine",
+      "imageAi": "Questa la disegna l'IA",
+      "editText": "Modifica testo",
+      "changeImage": "Cambia immagine",
+      "removeSlide": "Rimuovi la diapositiva {number}",
+      "addSlide": "Aggiungi una diapositiva",
+      "gap": "Alla diapositiva {number} manca ancora {name}.",
+      "fillGap": "Compila",
+      "skipped": "Non inviato a {names}: non accettano più immagini.",
+      "range": "Le tue pagine accettano da {min} a {max} diapositive.",
+      "create": "Crea le immagini",
+      "needsImageAi": "Le diapositive senza immagine richiedono un'IA che disegna. Collegane una o scegli le tue immagini.",
+      "drawsMissing": "{count, plural, one {# diapositiva non ha immagine. La disegna l'IA, a pagamento.} other {# diapositive non hanno immagine. Le disegna l'IA, a pagamento.}}",
+      "rewriteTitle": "Riscrivere le diapositive?",
+      "rewriteBody": "Hai modificato alcune diapositive. Un altro stile le riscrive e sostituisce i tuoi testi.",
+      "rewriteKeep": "Mantieni le mie diapositive",
+      "rewriteConfirm": "Riscrivi",
+      "writeSlides": "Scrivi le diapositive",
+      "kinds": {
+        "sales": "Vendere",
+        "salesHint": "Problema, soluzione, invito all'acquisto",
+        "educational": "Condividere consigli",
+        "educationalHint": "Un consiglio per immagine",
+        "story": "Raccontare una storia",
+        "storyHint": "Apertura, culmine, finale",
+        "fromPhotos": "Dalle tue foto",
+        "fromPhotosHint": "Foto reali con testo aggiunto"
+      },
+      "drawByAi": "Fai disegnare questa all'IA",
+      "videoOnly": "{names} accettano solo un video.",
+      "textChanged": "Il post è cambiato. Riscrivere le diapositive?"
+    },
+    "plan": {
+      "entry": "Piano dei contenuti",
+      "title": "Piano di pubblicazione",
+      "intro": "L'IA organizza i tuoi prossimi post giorno per giorno, alterna i tipi di post e conta i giorni di saldi.",
+      "range": {
+        "week": "1 settimana",
+        "month": "1 mese"
+      },
+      "perWeek": "{count, plural, one {# post a settimana} other {# post a settimana}}",
+      "perWeekLabel": "Post a settimana",
+      "daysLabel": "Durata del piano",
+      "create": "Crea piano",
+      "creating": "L'IA sta pianificando i tuoi post. Può volerci un minuto o due.",
+      "summary": "{count, plural, one {# post} other {# post}} dal {from} al {to}.",
+      "week": {
+        "this": "Questa settimana",
+        "next": "Prossima settimana",
+        "of": "Settimana del {date}"
+      },
+      "format": {
+        "image": "Un'immagine",
+        "carousel": "Più immagini",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Cambia",
+      "changeTitle": "Cambia questo post",
+      "anotherIdea": "Un'altra idea",
+      "anotherIdeaHint": "L'IA propone un'altra idea per lo stesso giorno.",
+      "skip": "Salta questo post",
+      "skipHint": "Lascialo fuori dal piano. Puoi riprenderlo.",
+      "restore": "Ripristina",
+      "writing": "Scrittura in corso",
+      "failed": "Non è stato possibile scriverlo. Cambialo per riprovare.",
+      "openDraft": "Apri la bozza",
+      "needsInputStrip": "{count, plural, one {# post richiede un dato da te.} other {# post richiedono un dato da te.}} L'IA lascia [...] dove manca.",
+      "more": "{count, plural, one {# post in più} other {# post in più}}",
+      "seeAll": "Mostra tutto",
+      "showLess": "Mostra meno",
+      "writeDrafts": "{count, plural, one {Crea # bozza} other {Crea # bozze}}",
+      "writeNote": "L'IA scrive il testo e mette i post in calendario come bozze. Immagini, video e pulsante di pubblicazione di ogni post li scegli sempre tu.",
+      "progress": "Scritti {done} / {total}",
+      "stalledTitle": "La scrittura si è fermata.",
+      "stalledBody": "Al momento non si sta scrivendo nulla. Riavvia per proseguire da dove si era fermata.",
+      "startAgain": "Riavvia",
+      "done": "{count, plural, one {# bozza scritta.} other {# bozze scritte.}}",
+      "seeCalendar": "Vedi nel calendario",
+      "newPlan": "Pianifica di nuovo",
+      "thinTitle": "L'IA deve prima sapere cosa vendi.",
+      "thinAction": "Racconta all'IA la tua pagina",
+      "emptyHint": "Scegli durata e frequenza e l'IA organizza i tuoi post.",
+      "errors": {
+        "planDraftsInProgress": "Un altro piano di questo spazio di lavoro è già in scrittura. Attendi che finisca.",
+        "planItemNotEditable": "Questo post è in scrittura o è già scritto.",
+        "planNothingToDraft": "Nessun post di questo piano attende una bozza.",
+        "planNoFreeSlot": "In questo periodo non c'è nessun orario di pubblicazione libero. Imposta prima i tuoi orari.",
+        "planStartInPast": "Questo giorno di inizio è già passato. Scegli oggi o un giorno successivo.",
+        "planStartInvalid": "Questo giorno di inizio non esiste o è oltre un anno. Scegli un altro giorno."
+      },
+      "reason": {
+        "stopped": "La scrittura si è fermata prima di finire questo post. Crea di nuovo le bozze.",
+        "connection": "La connessione alla tua IA è stata rifiutata. Controllala in Integrazioni e crea di nuovo le bozze.",
+        "notConnected": "Nessuna IA è collegata. Collegane una e crea di nuovo le bozze.",
+        "busy": "L'IA era troppo occupata. Crea di nuovo le bozze tra poco.",
+        "dailyLimit": "Il limite di IA di oggi è esaurito. Crea di nuovo le bozze domani.",
+        "retry": "Questa volta non è stato possibile scriverlo. Crea di nuovo le bozze.",
+        "slow": "L'IA ha impiegato troppo tempo. Crea di nuovo le bozze."
+      },
+      "dailyLimitNote": "Il limite di IA di oggi è esaurito. I post non ancora scritti restano nel piano: crea di nuovo le bozze domani.",
+      "destinationsLabel": "I post vanno a",
+      "startDate": "Inizio",
+      "shortfall": "{planned, plural, one {Entra solo # post} other {Entrano solo # post}} dei {requested} richiesti. I tuoi orari e i post in coda lasciano troppo pochi giorni liberi.",
+      "shortfallAction": "Imposta gli orari di pubblicazione"
+    },
+    "occasions": {
+      "title": "Date proprie del negozio",
+      "intro": "L'IA ti avvisa e suggerisce post prima di questi giorni, oltre alle festività e ai giorni di saldi già inclusi.",
+      "yearly": "ogni anno",
+      "onceIn": "solo nel {year}",
+      "deleted": "Eliminata",
+      "deleteTitle": "Eliminare questa data?",
+      "deleteDescription": "L'IA non ti ricorderà più {name} e non suggerirà più post per questa data.",
+      "nameLabel": "Nome della data",
+      "dayLabel": "Giorno",
+      "monthLabel": "Mese",
+      "yearLabel": "Anno",
+      "repeats": "Si ripete ogni anno",
+      "saveError": "Impossibile salvare la data. Controlla il giorno e riprova.",
+      "addDate": "Aggiungi una data",
+      "changeDate": "Modifica questa data",
+      "limit": "Puoi tenere fino a {max} date proprie. Eliminane una per aggiungerne un'altra.",
+      "dayError": "Questo giorno non esiste in quel mese. Controlla giorno e mese."
+    },
+    "aiVideo": {
+      "modeLabel": "Come creare il video",
+      "assembleTitle": "Componi da immagini",
+      "assembleHint": "Veloce, con le tue foto reali",
+      "aiTitle": "L’IA gira un video",
+      "aiHint": "Scena in movimento, a pagamento",
+      "using": "In uso:",
+      "changeAi": "Cambia IA",
+      "promptLabel": "L’IA prevede di girare questa scena · puoi modificarla",
+      "promptAria": "Descrizione della scena",
+      "promptWriting": "Scrittura della descrizione della scena…",
+      "writePrompt": "Scrivi la descrizione della scena",
+      "startTitle": "Parti da questa foto",
+      "startHint": "Così il video somiglia al prodotto reale",
+      "startNone": "Parti da una foto (facoltativo)",
+      "startNoneHint": "Senza foto, l’IA gira solo in base alla descrizione",
+      "startChange": "Cambia",
+      "startChoose": "Scegli una foto",
+      "startRemove": "Nessuna immagine iniziale",
+      "durationLabel": "Quanto dura",
+      "seconds": "{count, plural, one {# secondo} other {# secondi}}",
+      "frameFollows": "L’inquadratura segue la tua immagine.",
+      "costNoteSound": "Con audio. Ogni ripresa viene addebitata sul tuo account Seedance; un video più lungo costa di più e girare di nuovo viene addebitato di nuovo.",
+      "costNote": "Ogni ripresa viene addebitata sul tuo account Seedance; un video più lungo costa di più e girare di nuovo viene addebitato di nuovo.",
+      "create": "Gira il video · {duration}",
+      "confirmTitle": "Girare questo video?",
+      "confirmBody": "Viene addebitato sul tuo account Seedance. Un video più lungo costa di più e girare di nuovo viene addebitato di nuovo.",
+      "confirmKeep": "Non ancora",
+      "confirmGo": "Sì, gira",
+      "connect": "Collega Seedance in Integrazioni per girare video con l’IA. I video vengono addebitati sul tuo account Seedance. “Componi da immagini” funziona anche senza.",
+      "connectLink": "Collega Seedance",
+      "unavailable": "Il video IA al momento non è disponibile. “Componi da immagini” funziona ancora.",
+      "working": "L’IA sta girando…",
+      "workingHint": "Di solito servono pochi minuti. Puoi uscire da questa schermata; il video viene aggiunto al post quando è pronto.",
+      "cancel": "Annulla video",
+      "errors": {
+        "aiVideoDailyLimit": "Hai raggiunto il limite di video IA di oggi. Riprova domani oppure componi un video da immagini. Non è stato addebitato nulla.",
+        "aiVideoDisabled": "Il video IA è disattivato su questo server. Non è stato addebitato nulla.",
+        "aiVideoNotConnected": "Seedance non è collegato. Collegalo in Integrazioni. Non è stato addebitato nulla.",
+        "integrationUnavailable": "Seedance non ha accettato la tua chiave. Ricollegalo in Integrazioni. Se il video era già iniziato, controlla il tuo account Seedance per un addebito.",
+        "rateLimited": "Seedance è occupato. Riprova tra un momento. Non è stato addebitato nulla.",
+        "resultUnknown": "Non sappiamo se Seedance ha ricevuto la richiesta. Potrebbe essere stata addebitata: controlla il tuo account Seedance prima di riprovare.",
+        "videoDownloadFailed": "Il video è stato creato e addebitato, ma non è stato possibile salvarlo. Controlla il file nel tuo account Seedance.",
+        "videoFailed": "Seedance non è riuscito a creare questo video. Potrebbe essere stato addebitato: controlla il tuo account Seedance prima di riprovare.",
+        "videoModelNotOpen": "Questo modello Seedance non è attivato sul tuo account BytePlus. Attivalo lì e riprova. Non è stato addebitato nulla.",
+        "videoAccountOverdue": "Il tuo account BytePlus ha un saldo scaduto. Ricarica dal centro di fatturazione di BytePlus e riprova. Non è stato addebitato nulla.",
+        "videoQuotaExceeded": "Il tuo account BytePlus ha raggiunto la quota di utilizzo o di prova di questo modello, oppure ci sono troppi video in attesa. Controlla la quota nella console di BytePlus e riprova. Non è stato addebitato nulla.",
+        "videoRealFaceRejected": "Seedance non accetta la foto di una persona reale. Scegli un’altra foto iniziale oppure rimuovila, poi riprova.",
+        "videoContentRejected": "Seedance ha rifiutato la richiesta perché la descrizione, la foto o il risultato potrebbero contenere contenuti sensibili o protetti da copyright. Modificali e riprova.",
+        "videoOptionUnsupported": "Il modello collegato non supporta questa durata o inquadratura. Scegline un’altra. Non è stato addebitato nulla.",
+        "videoRejected": "Seedance ha rifiutato la richiesta, ad esempio per una foto iniziale con il volto di una persona reale. Cambia la foto o la descrizione e riprova. Non è stato addebitato nulla.",
+        "videoStartImageMissing": "L’immagine iniziale è stata rimossa dalla tua libreria. Scegline un’altra. Non è stato addebitato nulla.",
+        "videoStartImageInvalid": "La foto iniziale non rispetta i requisiti di Seedance: da 300 a 6000 pixel per lato, rapporto larghezza/altezza da 0,4 a 2,5, meno di 30 MB e un file JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC o HEIF. Scegli un’altra foto. Non è stato addebitato nulla.",
+        "videoReferenceImageInvalid": "Un’immagine di riferimento non rispetta i requisiti di Seedance: da 300 a 6000 pixel per lato, rapporto larghezza/altezza da 0,4 a 2,5, meno di 30 MB e un file JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC o HEIF. Sostituiscila e riprova. Non è stato addebitato nulla.",
+        "videoReferenceImageMissing": "Un’immagine di riferimento è stata rimossa dalla tua libreria. Scegline un’altra. Non è stato addebitato nulla.",
+        "videoTimeout": "Seedance ha impiegato troppo tempo e la richiesta è stata interrotta. Potrebbe essere stata addebitata: controlla il tuo account Seedance prima di riprovare.",
+        "workerUnavailable": "Il servizio che crea i video si è fermato prima di finire. Se il video era già stato inviato a Seedance, potrebbe essere stato addebitato: controlla il tuo account Seedance prima di riprovare.",
+        "unknown": "Qualcosa è andato storto. Se il video era già stato inviato a Seedance, potrebbe essere stato addebitato: controlla il tuo account Seedance prima di riprovare."
+      },
+      "cancelTitle": "Interrompere la creazione del video?",
+      "cancelBody": "Il tuo fornitore di video potrebbe comunque addebitare questo video.",
+      "cancelKeep": "Continua",
+      "cancelGo": "Interrompi",
+      "unavailableModel": "Il modello Seedance collegato non è supportato. Controllalo in Integrazioni.",
+      "ratioLabel": "Formato del video",
+      "resolutionLabel": "Qualità",
+      "watermarkLabel": "Aggiungi la filigrana “AI Generated”",
+      "frameModeLabel": "Crea il video da",
+      "modeStart": "Una foto iniziale",
+      "modeReference": "Immagini di riferimento",
+      "referenceHint": "Il video segue queste immagini. Niente foto con il volto di una persona reale: Seedance le rifiuta.",
+      "referenceAdd": "Aggiungi un’immagine",
+      "referenceRemove": "Rimuovi questa immagine",
+      "referenceCount": "{count} di {max} immagini",
+      "errorDetailLabel": "Il fornitore indica:",
+      "off": "Il video IA è disattivato su questo server. “Componi da immagini” funziona ancora.",
+      "resolutionHint": "Una qualità maggiore costa di più su Seedance."
+    },
+    "series": {
+      "entry": "Post IA ricorrenti",
+      "title": "Post IA ricorrenti",
+      "intro": "All'ora stabilita l'IA scrive un nuovo post con un'immagine. Tu lo approvi e poi viene pubblicato.",
+      "publishTo": "Pubblica su",
+      "topicLabel": "Di cosa scrivere",
+      "topicPlaceholder": "Ad esempio: consigli per preparare il caffè a casa",
+      "topicIdeas": {
+        "product": "Presentare un prodotto",
+        "questions": "Rispondere a una domanda frequente dei clienti",
+        "behindScenes": "Dietro le quinte"
+      },
+      "whenLabel": "Quando",
+      "kind": {
+        "daily": "Ogni giorno",
+        "weekdays": "Giorni della settimana",
+        "dates": "Date specifiche"
+      },
+      "weekdaysLabel": "Giorni della settimana",
+      "timeLabel": "Alle",
+      "timeNote": "Nel fuso orario {timezone}.",
+      "datesPick": "Scegli le date",
+      "datesCount": "{count} di {max} date scelte",
+      "datesRemove": "Rimuovi {date}",
+      "imageTitle": "Immagine per ogni post",
+      "imageNote": "Una foto del prodotto se c'è, altrimenti l'IA ne disegna una.",
+      "leadNote": "L'IA finisce di scrivere 1 giorno prima dell'ora di pubblicazione e ti avvisa. Se entro allora non l'hai approvato, il post non viene pubblicato.",
+      "cost": "Circa {count} chiamate di scrittura IA e fino a {count} immagini disegnate dall'IA al mese, addebitate sul tuo account IA.",
+      "costTotal": "Circa {count} chiamate di scrittura IA e fino a {count} immagini disegnate dall'IA in totale, addebitate sul tuo account IA.",
+      "noAi": "Collega un'IA che scrive testi per attivare una pianificazione.",
+      "turnOn": "Attiva questa pianificazione",
+      "reason": {
+        "destination": "Scegli almeno una pagina su cui pubblicare.",
+        "topic": "Indica di cosa scrivere.",
+        "weekdays": "Scegli almeno un giorno.",
+        "dates": "Scegli almeno una data.",
+        "time": "Scegli un orario."
+      },
+      "created": "La pianificazione è attiva. Il primo post è per il {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Hai già il numero massimo di pianificazioni. Terminane una prima.",
+        "aiSeriesEnded": "Questa pianificazione è terminata."
+      },
+      "list": {
+        "title": "Le tue pianificazioni",
+        "state": {
+          "active": "In corso",
+          "paused": "In pausa",
+          "ended": "Terminata"
+        },
+        "next": "Prossimo post: {date}",
+        "daily": "Ogni giorno alle {time}",
+        "weekdays": "{days} alle {time}",
+        "dates": "{count, plural, one {# data} other {# date}} alle {time}",
+        "pause": "Metti in pausa",
+        "resume": "Riprendi",
+        "edit": "Modifica",
+        "end": "Termina",
+        "endTitle": "Terminare questa pianificazione?",
+        "endDescription": "La pianificazione si ferma per sempre e non può essere riaperta. I post già in attesa della tua approvazione vengono mantenuti.",
+        "endConfirm": "Termina pianificazione"
+      },
+      "editTitle": "Modifica programmazione: {topic}",
+      "saveChanges": "Salva modifiche",
+      "cancelEdit": "Annulla",
+      "saved": "Programmazione salvata. Le modifiche valgono dal prossimo post."
+    },
+    "approval": {
+      "title": "In attesa della tua approvazione",
+      "intro": "L'IA ha scritto in anticipo {count}{more, select, yes {+} other {}} {count, plural, one {post} other {post}}. Un post viene pubblicato solo dopo la tua approvazione.",
+      "banner": "{count}{more, select, yes {+} other {}} {count, plural, one {post scritto dall'IA è in attesa} other {post scritti dall'IA sono in attesa}} della tua approvazione",
+      "bannerAction": "Mostra",
+      "publishAt": "Pubblicazione {date} · {time}",
+      "hoursLeft": "{count, plural, one {# ora} other {# ore}} rimaste",
+      "pastTime": "Orario superato · {date} {time}",
+      "notApproved": "Questo post non è stato pubblicato perché non è stato approvato.",
+      "aiPicture": "Immagine disegnata dall'IA",
+      "needsMedia": "Serve un'immagine",
+      "viewEdit": "Vedi e modifica",
+      "discard": "Scarta questo post",
+      "discardShort": "Scarta",
+      "discardTitle": "Scartare questo post?",
+      "discardDescription": "Questo post non verrà pubblicato alle {time}. Il contenuto resta nelle bozze.",
+      "approve": "Approva",
+      "approveAnyway": "Approva comunque",
+      "pickTime": "Scegli un altro orario",
+      "pickTimeTitle": "Scegli un altro orario",
+      "pickTimeConfirm": "Approva a quest'ora",
+      "facts": {
+        "price": "{name} è cambiato da quando il post è stato scritto ({oldPrice} → {newPrice}). Controlla il testo, poi approva di nuovo.",
+        "name": "Il nome del prodotto è cambiato da quando il post è stato scritto ({oldName} → {newName}). Controlla il testo, poi approva di nuovo.",
+        "gone": "{name} non è più nel negozio. Controlla il post, poi approva di nuovo."
+      },
+      "approveAll": "Approva {count} {count, plural, one {post} other {post}} ancora in tempo",
+      "approveAllNote": "Vedrai l'elenco e gli orari prima di confermare.",
+      "allTitle": "Approvare {count, plural, one {# post} other {# post}}?",
+      "allDescription": "Ogni post viene pubblicato all'orario indicato.",
+      "allConfirm": "Approva",
+      "allResultTitle": "{ok} approvati su {total}",
+      "allDone": "Fatto",
+      "result": {
+        "approved": "Approvato",
+        "approvalSlotPassed": "L'orario è passato",
+        "factsChanged": "Il prodotto è cambiato: aprilo per controllare",
+        "socialPostChangedMeanwhile": "Modificato nel frattempo: aprilo per controllare",
+        "alreadyDecided": "Già deciso",
+        "other": "Impossibile approvare",
+        "notSent": "Non inviato: riprova"
+      },
+      "errors": {
+        "slotPassed": "L'orario previsto è passato. Scegli un altro orario.",
+        "changed": "Questo post è cambiato mentre lo leggevi. Rileggilo, poi approva.",
+        "alreadyDecided": "Qualcuno ha già deciso su questo post."
+      },
+      "loadMore": "Mostra altro",
+      "composerNote": {
+        "pending": "L'IA ha scritto questo post. Viene pubblicato alle {time} dopo la tua approvazione.",
+        "expired": "L'orario previsto è passato. Scegli un nuovo orario, poi approva.",
+        "rejected": "Hai scartato questo post. Scegli un orario e approvalo per pubblicarlo."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} non approvati in tempo",
+      "approveAllShown": "Approva i {count} {count, plural, one {post mostrato} other {post mostrati}} ancora in tempo",
+      "leftOutNoPicture": "{count, plural, one {# post non ha un'immagine e non è incluso.} other {# post non hanno un'immagine e non sono inclusi.}}",
+      "leftOutNotLoaded": "Sono inclusi solo i post mostrati. Mostra altro per includere il resto.",
+      "emptyHint": "Nessun post in attesa di approvazione. I post compariranno qui quando i tuoi post IA ricorrenti ne avranno uno pronto."
+    },
+    "language": {
+      "label": "Lingua del post",
+      "byPage": "Lingua della pagina",
+      "byPageNamed": "Lingua della pagina ({name})",
+      "other": "Altra…",
+      "search": "Cerca una lingua",
+      "noMatch": "Nessuna lingua trovata",
+      "hint": "L'IA scrive il post, le slide e il video in questa lingua."
     }
   }
 }

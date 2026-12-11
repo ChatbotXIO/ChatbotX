@@ -34,6 +34,7 @@ import {
   toUtcDay,
 } from "@/components/calendar/calendar-grid"
 import { CalendarGrid } from "@/components/calendar/calendar-grid-view"
+import { PostsHeader } from "@/features/channel-posts/components/posts-header"
 import {
   useDraftPosts,
   usePostCounts,
@@ -462,6 +463,11 @@ export const PostsCalendar = ({
 
   return (
     <div className="flex flex-col gap-4">
+      <PostsHeader
+        readOnly={readOnly}
+        title={t("posts.tabs.calendar")}
+        workspaceId={workspaceId}
+      />
       <CalendarToolbar
         destinationId={query.destination}
         destinations={destinationOptions}

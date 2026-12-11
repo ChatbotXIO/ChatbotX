@@ -64,6 +64,7 @@ import { integrationActiveCampaignService } from "../integration-active-campaign
 import { integrationClaudeService } from "../integration-claude/service"
 import { integrationDeepSeekService } from "../integration-deepseek/service"
 import { integrationDripService } from "../integration-drip/service"
+import { integrationElevenLabsService } from "../integration-elevenlabs/service"
 import { integrationGeminiService } from "../integration-gemini/service"
 import { integrationGetResponseService } from "../integration-get-response/service"
 import { integrationKlaviyoService } from "../integration-klaviyo/service"
@@ -73,6 +74,7 @@ import { integrationMoosendService } from "../integration-moosend/service"
 import { integrationMuseService } from "../integration-muse/service"
 import { integrationOpenAIService } from "../integration-openai/service"
 import { integrationOpenRouterService } from "../integration-openrouter/service"
+import { integrationSeedanceService } from "../integration-seedance/service"
 import { integrationSendGridService } from "../integration-sendgrid/service"
 import { purgeLeaderboardDataForWorkspace } from "../leaderboard/purge"
 import { logger } from "../logger"
@@ -183,6 +185,7 @@ class WorkspaceLifecycleService extends BaseService {
       ["claude", integrationClaudeService],
       ["deepseek", integrationDeepSeekService],
       ["drip", integrationDripService],
+      ["elevenlabs", integrationElevenLabsService],
       ["gemini", integrationGeminiService],
       ["get-response", integrationGetResponseService],
       ["klaviyo", integrationKlaviyoService],
@@ -192,6 +195,7 @@ class WorkspaceLifecycleService extends BaseService {
       ["muse", integrationMuseService],
       ["openai", integrationOpenAIService],
       ["openrouter", integrationOpenRouterService],
+      ["seedance", integrationSeedanceService],
       ["sendgrid", integrationSendGridService],
       // Store sources: the stores stop calling the workspace's webhook URLs.
       ["shopify", shopifyIntegrationService],

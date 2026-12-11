@@ -22,7 +22,8 @@ export class TranslationIntegrationUnavailableError extends Error {
 }
 
 export type ResolvedTranslationModel = {
-  model: LanguageModel
+  /** A model object (never a bare model name), so it can be wrapped. */
+  model: Exclude<LanguageModel, string>
   /** `provider/model` or `openaiCompatible/model`, stored as `MessageTranslation.modelId`. */
   modelId: string
 }
@@ -98,7 +99,9 @@ export async function resolveTranslationModel(props: {
  * calls no network, so whatever it throws (unusable credentials, an unsupported
  * provider or model id) means the integration cannot be used as configured.
  */
-function buildModel(create: () => LanguageModel): LanguageModel {
+function buildModel(
+  create: () => Exclude<LanguageModel, string>,
+): Exclude<LanguageModel, string> {
   try {
     return create()
   } catch (error) {

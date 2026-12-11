@@ -35,6 +35,7 @@ import { AnalyticsApiProvider } from "@/features/analytics/components/analytics-
 import { CouponTopicStoreProvider } from "@/features/coupons/provider/coupon-topic-store-context"
 import { getTenantSettings } from "@/features/tenant/utils"
 import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
+import { WorkspaceSettingsAccessProvider } from "@/features/workspaces/provider/workspace-settings-access-provider"
 import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { enforcePasswordCurrent } from "@/lib/auth/require-password-current"
 import {
@@ -112,9 +113,13 @@ export default async function WorkspaceLayout({
     }),
   ])
 
+  const canManageSettings = hasWorkspacePermission(
+    targetWorkspaceMember.permissions,
+    "superAdmin",
+  )
   await enforceWorkspaceNotScheduledForDeletionFromRequest(
     targetWorkspace,
-    hasWorkspacePermission(targetWorkspaceMember.permissions, "superAdmin"),
+    canManageSettings,
   )
 
   // A support session's workspace has no real membership row, so it is never
@@ -215,9 +220,13 @@ export default async function WorkspaceLayout({
                   <WorkspaceDisplaySettingsProvider
                     timeDisplayFormat={targetWorkspace.timeDisplayFormat}
                   >
-                    <NavigationPendingBoundary>
-                      {children}
-                    </NavigationPendingBoundary>
+                    <WorkspaceSettingsAccessProvider
+                      canManageSettings={canManageSettings}
+                    >
+                      <NavigationPendingBoundary>
+                        {children}
+                      </NavigationPendingBoundary>
+                    </WorkspaceSettingsAccessProvider>
                   </WorkspaceDisplaySettingsProvider>
                 </WorkspaceRealtimeShell>
               </CouponTopicStoreProvider>

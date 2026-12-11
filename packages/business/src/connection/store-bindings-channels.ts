@@ -5,6 +5,7 @@ import {
   integrationClaudeModel,
   integrationDeepseekModel,
   integrationDripModel,
+  integrationElevenLabsModel,
   integrationFacebookAdsModel,
   integrationGeminiModel,
   integrationGetResponseModel,
@@ -22,6 +23,7 @@ import {
   integrationOpenaiCompatibleModel,
   integrationOpenaiModel,
   integrationOpenrouterModel,
+  integrationSeedanceModel,
   integrationSendGridModel,
   integrationSmtpModel,
   integrationTelegramModel,
@@ -33,6 +35,12 @@ import {
   integrationZaloModel,
   integrationZaloPersonalModel,
 } from "@chatbotx.io/database/schema"
+import { ELEVENLABS_DEFAULT_MODEL } from "@chatbotx.io/utils/elevenlabs"
+import {
+  AI_VIDEO_DEFAULT_RESOLUTION,
+  AI_VIDEO_DEFAULT_WATERMARK,
+  SEEDANCE_DEFAULT_MODEL,
+} from "@chatbotx.io/utils/video-models"
 import type {
   ConnectionStoreBinding,
   makeChannelBinding,
@@ -262,6 +270,29 @@ export const buildConnectionStoreBindings = (
     duplicateConstraint: "IntegrationMuse_workspaceId_key",
     configColumns: AI_KEY_PROVIDER_CONFIG_COLUMNS,
     defaultConfigValues: () => AI_KEY_PROVIDER_DEFAULTS.muse,
+  }),
+  // A new key needs no cache drop here: the voice list is cached per key.
+  elevenlabs: makeWorkspaceIntegrationBinding({
+    table: integrationElevenLabsModel,
+    tableName: "IntegrationElevenLabs",
+    integrationType: "elevenlabs",
+    duplicateConstraint: "IntegrationElevenLabs_workspaceId_key",
+    configColumns: ["model"],
+    // Written explicitly: the DB default is only a backstop.
+    defaultConfigValues: () => ({ model: ELEVENLABS_DEFAULT_MODEL }),
+  }),
+  seedance: makeWorkspaceIntegrationBinding({
+    table: integrationSeedanceModel,
+    tableName: "IntegrationSeedance",
+    integrationType: "seedance",
+    duplicateConstraint: "IntegrationSeedance_workspaceId_key",
+    configColumns: ["model", "resolution", "watermark"],
+    // Written explicitly: the DB default is only a backstop.
+    defaultConfigValues: () => ({
+      model: SEEDANCE_DEFAULT_MODEL,
+      resolution: AI_VIDEO_DEFAULT_RESOLUTION,
+      watermark: AI_VIDEO_DEFAULT_WATERMARK,
+    }),
   }),
   openai: makeWorkspaceIntegrationBinding({
     table: integrationOpenaiModel,

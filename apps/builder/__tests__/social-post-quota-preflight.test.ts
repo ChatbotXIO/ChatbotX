@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const h = vi.hoisted(() => ({
+  get: vi.fn(),
   assertNotBlocked: vi.fn(),
   assertRoom: vi.fn(),
   create: vi.fn(),
@@ -17,7 +18,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/business", () => ({
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: vi.fn(),
-  messageUsageService: { assertRoom: h.assertRoom },
+  assertRoomToPublish: h.assertRoom,
   publishDestinationService: {
     resolveRefs: vi.fn(
       ({ refs }: { refs: readonly { destinationId?: string }[] }) =>
@@ -25,6 +26,10 @@ vi.mock("@chatbotx.io/business", () => ({
     ),
   },
   socialPostIssuesException: () => new Error("invalid"),
+  socialPostApprovalService: {
+    assertCallerMay: vi.fn(),
+    refreshReminder: vi.fn(),
+  },
   socialPostPublishService: {
     publishNow: h.publishNow,
     resolveTarget: h.resolveTarget,
@@ -39,7 +44,7 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   socialPostService: {
     create: h.create,
-    get: vi.fn().mockResolvedValue({ targets: [] }),
+    get: h.get,
     hasIdempotencyKey: h.hasIdempotencyKey,
     update: h.update,
     validate: vi.fn().mockResolvedValue({ issues: [] }),
@@ -62,6 +67,8 @@ const author = { createdById: null, createdVia: "api" } as const
 const base = { targets: [{ destinationId: "10" }], text: "Sale today" }
 const QUOTA = new Error("postMessageQuotaExceeded")
 
+const AUTHOR = { createdById: "u-1", createdVia: "ui" } as const
+
 describe("message quota preflight of publishing operations", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -70,6 +77,7 @@ describe("message quota preflight of publishing operations", () => {
     h.publishNow.mockResolvedValue({ id: "1", status: "publishing" })
     h.assertRoom.mockResolvedValue(undefined)
     h.hasIdempotencyKey.mockResolvedValue(false)
+    h.get.mockResolvedValue({ targets: [] })
   })
 
   test("create with publish now answers the quota error before anything is created", async () => {
@@ -84,6 +92,44 @@ describe("message quota preflight of publishing operations", () => {
 
     expect(h.create).not.toHaveBeenCalled()
     expect(h.publishNow).not.toHaveBeenCalled()
+  })
+
+  test("publishing now asks for the messages of every page: two pages, twice one page's cost", async () => {
+    await socialPostOperations.create(workspace, author, {
+      targets: [{ destinationId: "10" }, { destinationId: "11" }],
+      text: "Sale today",
+      publish: "now",
+    } as never)
+    await socialPostOperations.retryTarget(workspace, {
+      id: "1",
+      targetId: "t-1",
+    } as never)
+
+    expect(h.assertRoom.mock.calls).toEqual([
+      ["ws-1", 2],
+      ["ws-1", 1],
+    ])
+  })
+
+  test("publishing a stored post asks only for its pages still pending, reading the post once", async () => {
+    const target = (id: string, status: string) => ({
+      destination: { id },
+      options: {},
+      status,
+    })
+    // A scheduled post one of whose pages already went out at its own time.
+    h.get.mockResolvedValue({
+      targets: [
+        target("10", "published"),
+        target("11", "pending"),
+        target("12", "pending"),
+      ],
+    })
+
+    await socialPostOperations.publish(workspace, "1", AUTHOR)
+
+    expect(h.assertRoom).toHaveBeenCalledWith("ws-1", 2)
+    expect(h.get).toHaveBeenCalledTimes(1)
   })
 
   test("a repeated idempotency key at the limit returns the stored post instead of a 429", async () => {
@@ -120,9 +166,9 @@ describe("message quota preflight of publishing operations", () => {
     h.assertNotBlocked.mockRejectedValue(blocked)
     h.assertRoom.mockRejectedValue(QUOTA)
 
-    await expect(socialPostOperations.publish(workspace, "1")).rejects.toBe(
-      blocked,
-    )
+    await expect(
+      socialPostOperations.publish(workspace, "1", AUTHOR),
+    ).rejects.toBe(blocked)
     expect(h.assertRoom).not.toHaveBeenCalled()
     h.assertNotBlocked.mockResolvedValue(undefined)
   })
@@ -131,14 +177,18 @@ describe("message quota preflight of publishing operations", () => {
     h.assertNotBlocked.mockResolvedValue(undefined)
     h.assertRoom.mockRejectedValue(QUOTA)
 
-    await expect(socialPostOperations.publish(workspace, "1")).rejects.toBe(
-      QUOTA,
-    )
     await expect(
-      socialPostOperations.update(workspace, {
-        id: "1",
-        publish: "now",
-      } as never),
+      socialPostOperations.publish(workspace, "1", AUTHOR),
+    ).rejects.toBe(QUOTA)
+    await expect(
+      socialPostOperations.update(
+        workspace,
+        {
+          id: "1",
+          publish: "now",
+        },
+        { createdById: "u-1", createdVia: "ui" } as never,
+      ),
     ).rejects.toBe(QUOTA)
 
     expect(h.publishNow).not.toHaveBeenCalled()
@@ -178,10 +228,14 @@ describe("message quota preflight of publishing operations", () => {
       targetId: "2",
     } as never)
     await socialPostOperations.create(workspace, author, base as never)
-    await socialPostOperations.update(workspace, {
-      id: "1",
-      text: "Edited",
-    } as never)
+    await socialPostOperations.update(
+      workspace,
+      {
+        id: "1",
+        text: "Edited",
+      },
+      { createdById: "u-1", createdVia: "ui" } as never,
+    )
 
     expect(h.assertRoom).not.toHaveBeenCalled()
   })

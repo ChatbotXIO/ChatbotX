@@ -18,11 +18,11 @@ const hasTranslatedText = (
 ): code is FailureTextCode =>
   code !== null && code !== undefined && Object.hasOwn(FAILURE_TEXT_KEYS, code)
 
-/** True when the error is the oRPC refusal for a used-up message quota. */
+/** True when the error is the oRPC refusal for too few messages left. */
 const isQuotaExceededError = (error: Error): boolean =>
   error instanceof ORPCError && error.code === POST_MESSAGE_QUOTA_EXCEEDED
 
-/** The toast text of a failed post action: translated for a used-up quota, else the server message. */
+/** The toast text of a failed post action: translated when too few messages are left, else the server message. */
 export const postActionErrorMessage = (error: Error, t: Translate): string =>
   isQuotaExceededError(error)
     ? t("composer.postMessageQuotaExceeded")

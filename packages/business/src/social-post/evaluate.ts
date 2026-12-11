@@ -13,6 +13,7 @@ import {
   validateParts,
 } from "@chatbotx.io/utils/post-publishing"
 import type { PublishDestinationState } from "@chatbotx.io/utils/publish-destination"
+import { resolveCoverImage } from "./cover"
 import { specsOf } from "./media"
 import { orderedParts } from "./parts"
 import type {
@@ -128,6 +129,17 @@ export const evaluateContent = async (
           options: {},
           text: target.text ?? content.text ?? null,
         }
+    const cover = provider
+      ? await resolveCoverImage({
+          contentType,
+          options: normalised.options,
+          provider,
+          workspaceId,
+        })
+      : {}
+    if (cover.issue) {
+      normalised.issues.push(cover.issue)
+    }
     evaluations.push({
       contentType,
       destinationId: target.destinationId,

@@ -1,7 +1,18 @@
 import type { SQL } from "drizzle-orm"
-import { and, type DatabaseClient, db, eq, inArray, sql } from "../../client"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+  sql,
+} from "../../client"
 import type { SocialProvider } from "../../partials/social-account"
 import type {
+  SocialPostApprovalState,
   SocialPostStatus,
   SocialPostTargetStatus,
 } from "../../partials/social-post"
@@ -17,6 +28,7 @@ import {
   socialPostModel,
   socialPostTargetModel,
 } from "../../schema"
+import { publishableByApproval } from "./approval"
 import {
   targetDestinationJoins,
   targetPublishDestinationColumns,
@@ -117,6 +129,21 @@ const outcomeColumns = (outcome: SocialTargetOutcome) => {
         queueSlotAt: null,
         status: "needsReview" as const,
       }
+    case "returnedToDraft":
+      // A draft again: its counters start over, so it can be scheduled again.
+      return {
+        ...cleared,
+        ...errorOf(outcome.error),
+        attemptCount: 0,
+        continuation: null,
+        publishStartedAt: null,
+        queueSlotAt: null,
+        rateLimitAttempts: 0,
+        scheduleMode: "custom" as const,
+        scheduledAt: null,
+        status: "pending" as const,
+        timezone: null,
+      }
     default: {
       const exhaustive: never = outcome
       return exhaustive
@@ -144,6 +171,10 @@ export const socialPostPublishRepository = {
     const rows = await tx
       .update(socialPostTargetModel)
       .set({
+        // A destination sent back to draft publishes again: its reason goes.
+        errorCategory: null,
+        errorCode: null,
+        errorMessage: null,
         nextAttemptAt: input.now,
         queueSlotAt: null,
         scheduleMode: "custom",
@@ -187,6 +218,7 @@ export const socialPostPublishRepository = {
           AND s."nextAttemptAt" <= ${input.now}::timestamptz
           AND s."nextAttemptAt" >= ${input.lateCutoff}::timestamptz
           AND (s."leaseExpiresAt" IS NULL OR s."leaseExpiresAt" < ${input.now}::timestamptz)
+          AND ${publishableByApproval(sql`s."socialPostId"`)}
         ORDER BY s."nextAttemptAt" ASC, s."id" ASC
         LIMIT ${input.limit}
         FOR UPDATE SKIP LOCKED
@@ -233,6 +265,9 @@ export const socialPostPublishRepository = {
           // Not too late: a job queued before an outage must not publish a
           // target that has since passed the late-publish window.
           sql`${socialPostTargetModel.nextAttemptAt} >= ${input.lateCutoff}`,
+          // A post that waits for a person's approval never publishes, even if
+          // a target of it somehow became due.
+          publishableByApproval(sql`${socialPostTargetModel.socialPostId}`),
         ),
       )
       .returning({ attemptCount: socialPostTargetModel.attemptCount })
@@ -473,6 +508,9 @@ export const socialPostPublishRepository = {
         nextAttemptAt: input.now,
         publishStartedAt: null,
         queueSlotAt: null,
+        // A destination sent back to draft has no time: publishing it now
+        // gives it one, so a later automatic retry is never taken for a draft.
+        scheduledAt: sql`COALESCE(${socialPostTargetModel.scheduledAt}, ${input.now.toISOString()}::timestamptz)`,
         scheduleMode: "custom",
         status: "pending",
       })
@@ -480,7 +518,17 @@ export const socialPostPublishRepository = {
         and(
           eq(socialPostTargetModel.id, input.id),
           eq(socialPostTargetModel.workspaceId, input.workspaceId),
-          inArray(socialPostTargetModel.status, ["failed", "needsReview"]),
+          or(
+            inArray(socialPostTargetModel.status, ["failed", "needsReview"]),
+            // Sent back to draft (no time, a reason kept): published again
+            // from here. A target waiting to retry has a time; a plain draft
+            // has no reason.
+            and(
+              eq(socialPostTargetModel.status, "pending"),
+              isNull(socialPostTargetModel.nextAttemptAt),
+              isNotNull(socialPostTargetModel.errorCode),
+            ),
+          ),
         ),
       )
       .returning({ socialPostId: socialPostTargetModel.socialPostId })
@@ -687,12 +735,27 @@ export const socialPostPublishRepository = {
     return row ?? null
   },
 
-  async listTargetStatuses(
+  /**
+   * Every target's state and clock of a post, in ONE read: the post's state is
+   * derived from this single snapshot, so a target claimed meanwhile is never
+   * seen half (pending in one read, gone from a second one).
+   */
+  async listTargetStates(
     input: { socialPostId: string; workspaceId: string },
     tx: DatabaseClient,
-  ): Promise<SocialPostTargetStatus[]> {
-    const rows = await tx
-      .select({ status: socialPostTargetModel.status })
+  ): Promise<
+    {
+      attemptCount: number
+      nextAttemptAt: Date | null
+      status: SocialPostTargetStatus
+    }[]
+  > {
+    return await tx
+      .select({
+        attemptCount: socialPostTargetModel.attemptCount,
+        nextAttemptAt: socialPostTargetModel.nextAttemptAt,
+        status: socialPostTargetModel.status,
+      })
       .from(socialPostTargetModel)
       .where(
         and(
@@ -700,16 +763,21 @@ export const socialPostPublishRepository = {
           eq(socialPostTargetModel.workspaceId, input.workspaceId),
         ),
       )
-    return rows.map((row) => row.status)
   },
 
   /** Locks the post row, so concurrent target results recompute its status one after the other. */
   async lockPost(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient,
-  ): Promise<{ status: SocialPostStatus } | null> {
+  ): Promise<{
+    approvalState: SocialPostApprovalState | null
+    status: SocialPostStatus
+  } | null> {
     const [row] = await tx
-      .select({ status: socialPostModel.status })
+      .select({
+        approvalState: socialPostModel.approvalState,
+        status: socialPostModel.status,
+      })
       .from(socialPostModel)
       .where(
         and(
@@ -733,7 +801,12 @@ export const socialPostPublishRepository = {
   ): Promise<void> {
     await tx
       .update(socialPostModel)
-      .set({ completedAt: input.completedAt, status: input.status })
+      .set({
+        completedAt: input.completedAt,
+        status: input.status,
+        // The AI screens' state belongs to a draft only.
+        ...(input.status === "draft" ? {} : { aiStudio: null }),
+      })
       .where(
         and(
           eq(socialPostModel.id, input.id),
@@ -767,6 +840,7 @@ export const socialPostPublishRepository = {
         provider: socialPostTargetModel.provider,
         publishedAt: socialPostTargetModel.publishedAt,
         publishStartedAt: socialPostTargetModel.publishStartedAt,
+        scheduledAt: socialPostTargetModel.scheduledAt,
         socialPostId: socialPostTargetModel.socialPostId,
         status: socialPostTargetModel.status,
         textOverride: socialPostTargetModel.textOverride,

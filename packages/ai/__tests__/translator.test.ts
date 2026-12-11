@@ -1,4 +1,4 @@
-import { APICallError, NoObjectGeneratedError } from "ai"
+import { APICallError, NoObjectGeneratedError, RetryError } from "ai"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ generateText: vi.fn() }))
@@ -47,6 +47,15 @@ const apiError = (statusCode: number) =>
     url: "https://api.example.com",
     requestBodyValues: {},
     statusCode,
+  })
+
+const billingError = (code: string) =>
+  new APICallError({
+    message: "provider error",
+    url: "https://api.example.com",
+    requestBodyValues: {},
+    statusCode: 429,
+    responseBody: JSON.stringify({ error: { code } }),
   })
 
 beforeEach(() => {
@@ -223,6 +232,24 @@ describe("translateBatch call timeout", () => {
 describe("toTranslationFailureCode", () => {
   test.each([
     [apiError(429), "rateLimited"],
+    [billingError("insufficient_quota"), "integrationUnavailable"],
+    [
+      new RetryError({
+        errors: [billingError("insufficient_quota")],
+        message: "Failed after 3 attempts",
+        reason: "maxRetriesExceeded",
+      }),
+      "integrationUnavailable",
+    ],
+    [
+      new RetryError({
+        errors: [apiError(401)],
+        message: "Failed after 3 attempts",
+        reason: "maxRetriesExceeded",
+      }),
+      "integrationUnavailable",
+    ],
+    [billingError("credit_balance_exhausted"), "integrationUnavailable"],
     [apiError(401), "integrationUnavailable"],
     [apiError(403), "integrationUnavailable"],
     [apiError(500), "providerError"],

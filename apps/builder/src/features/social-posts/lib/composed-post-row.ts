@@ -1,3 +1,4 @@
+import { isWaitingForApproval } from "./approval"
 import type { ComposerPost } from "./composer-state"
 
 type PostTarget = ComposerPost["targets"][number]
@@ -38,4 +39,24 @@ export const composedPostTime = (post: ComposerPost): Date | null => {
     return at ? [at.getTime()] : []
   })
   return times.length > 0 ? new Date(Math.min(...times)) : null
+}
+
+/** The one thing a seller most likely does next with a post, by its state. */
+export type ComposedPrimaryAction =
+  | "approve"
+  | "continue"
+  | "view"
+  | "viewError"
+
+export const composedPrimaryAction = (
+  post: ComposerPost,
+): ComposedPrimaryAction => {
+  const badge = composedPostBadge(post)
+  if (badge === "failed") {
+    return "viewError"
+  }
+  if (badge === "draft") {
+    return isWaitingForApproval(post.approvalState) ? "approve" : "continue"
+  }
+  return "view"
 }

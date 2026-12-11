@@ -27,6 +27,12 @@ export type SocialPublishErrorCategory = z.infer<
 >
 
 export type SocialPublishMedia = {
+  /**
+   * The file was made by an AI (the library file's label, which travels with
+   * the file). A publisher whose network accepts a self-disclosure sends it;
+   * the rest ignore it.
+   */
+  aiGenerated?: boolean
   altText: string | null
   /** Length of a video in milliseconds when the media row knows it. */
   durationMs?: number | null
@@ -38,6 +44,12 @@ export type SocialPublishMedia = {
 export type SocialPublishRequest = {
   accessToken: string
   contentType: SocialContentType
+  /**
+   * Public URL of the uploaded cover image (the `coverMediaFileId` option
+   * resolved by the service); absent = none. Instagram reels send it as
+   * `cover_url`; a Facebook page video downloads it and uploads it as `thumb`.
+   */
+  coverUrl?: string
   /** Id of the page / profile on the network (the destination's `externalId`). */
   destinationExternalId: string
   linkUrl: string | null

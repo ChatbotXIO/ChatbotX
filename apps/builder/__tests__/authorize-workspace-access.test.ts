@@ -126,6 +126,8 @@ describe("the Posts area's read-through-POST routes", () => {
     "/v1/posts/preview",
     "/workspaces/{workspaceId}/social-posts/validate",
     "/workspaces/{workspaceId}/social-posts/preview",
+    "/v1/posts/ai/review",
+    "/workspaces/{workspaceId}/social-posts/ai/review",
   ]
   const commentReads = [
     "/v1/channel-posts/management/merge-view",
@@ -183,6 +185,7 @@ describe("the Posts area's read-through-POST routes", () => {
   test.each([
     "/v1/posts/validate",
     "/v1/posts/preview",
+    "/v1/posts/ai/review",
     "/v1/channel-posts/management/merge-view",
   ])("a read_only token may call %s", (path) => {
     expect(isReadOnlyTokenAllowedMethod("POST", path)).toBe(true)
@@ -507,6 +510,11 @@ describe("assertWorkspaceOwnerAccessForMethod", () => {
   test.each([
     ["a contact scan", "/v1/contact-scans/cancel"],
     ["a contact sync", "/v1/contact-syncs/{runId}/cancel"],
+    ["an AI media job", "/v1/posts/ai/media/{id}/cancel"],
+    [
+      "an AI media job (session)",
+      "/workspaces/{workspaceId}/social-posts/ai/media/{id}/cancel",
+    ],
   ])("allows cancelling %s on a trial-expired workspace (UI parity), never for a read_only token", async (_label, path) => {
     isCloud.mockReturnValue(true)
     getAccessState.mockResolvedValue({ blocked: true, reason: "status" })
@@ -519,6 +527,61 @@ describe("assertWorkspaceOwnerAccessForMethod", () => {
       }),
     ).resolves.toBeUndefined()
     expect(isReadOnlyTokenAllowedMethod("POST", path)).toBe(false)
+  })
+
+  test.each([
+    [
+      "create a plan",
+      "POST",
+      "/workspaces/{workspaceId}/social-posts/ai/plans",
+    ],
+    [
+      "replace a plan line",
+      "POST",
+      "/workspaces/{workspaceId}/social-posts/ai/plans/{id}/items/{itemId}/replace",
+    ],
+    [
+      "skip a plan line",
+      "POST",
+      "/workspaces/{workspaceId}/social-posts/ai/plans/{id}/items/{itemId}/skip",
+    ],
+    [
+      "start the drafts of a plan",
+      "POST",
+      "/workspaces/{workspaceId}/social-posts/ai/plans/{id}/drafts",
+    ],
+    [
+      "start the drafts of a plan (API)",
+      "POST",
+      "/v1/posts/ai/plans/{id}/drafts",
+    ],
+  ] as const)("refuses to %s on a trial-expired workspace", async (_label, method, path) => {
+    isCloud.mockReturnValue(true)
+    getAccessState.mockResolvedValue({ blocked: true, reason: "status" })
+
+    await expect(
+      assertWorkspaceOwnerAccessForMethod({
+        method,
+        ownerId: "owner-1",
+        path,
+      }),
+    ).rejects.toMatchObject({ code: "trialExpired", status: 403 })
+  })
+
+  test.each([
+    "/workspaces/{workspaceId}/social-posts/ai/plans",
+    "/workspaces/{workspaceId}/social-posts/ai/plans/{id}",
+  ])("reading plans (GET %s) stays open on a trial-expired workspace", async (path) => {
+    isCloud.mockReturnValue(true)
+    getAccessState.mockResolvedValue({ blocked: true, reason: "status" })
+
+    await expect(
+      assertWorkspaceOwnerAccessForMethod({
+        method: "GET",
+        ownerId: "owner-1",
+        path,
+      }),
+    ).resolves.toBeUndefined()
   })
 
   test("blocks a different POST path for a trial-expired workspace", async () => {

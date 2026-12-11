@@ -30,3 +30,25 @@ export const requestHash = async (request: unknown): Promise<string> => {
     byte.toString(HEX_RADIX).padStart(HEX_BYTE_WIDTH, "0"),
   ).join("")
 }
+
+/**
+ * What an AI or media call is called for the replay guard, scoped to its
+ * caller so two members or two API tokens of one workspace never share a key.
+ * With the caller's own `idempotencyKey`, that key; without one, the request
+ * itself, so the same call repeated within the replay window returns the
+ * earlier result and a lost response followed by a retry costs nothing extra.
+ * `caller` is `user:<id>` on a session and `token:<id>` on the public API.
+ */
+export const callKey = (props: {
+  caller: string
+  idempotencyKey?: string
+  procedure: string
+  request: unknown
+}): Promise<string> =>
+  requestHash({
+    caller: props.caller,
+    procedure: props.procedure,
+    ...(props.idempotencyKey
+      ? { key: props.idempotencyKey }
+      : { request: props.request }),
+  })

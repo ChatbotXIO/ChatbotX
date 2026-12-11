@@ -6,54 +6,19 @@ const mocks = vi.hoisted(() => ({
 }))
 
 /** An in-memory stand-in for the Redis calls the guard makes. */
-vi.mock("@chatbotx.io/redis", () => {
-  const counters = new Map<string, number>()
-  return {
-    distributedStore: {
-      claimKey: vi.fn((key: string, owner: string) => {
-        if (mocks.store.has(key)) {
-          return Promise.resolve(false)
-        }
-        mocks.store.set(key, owner)
-        return Promise.resolve(true)
-      }),
-      delete: vi.fn((key: string) => {
-        mocks.store.delete(key)
-        return Promise.resolve()
-      }),
-      getKeyOwner: vi.fn((key: string) =>
-        Promise.resolve(mocks.store.get(key) ?? null),
-      ),
-      incrWithWindow: vi.fn((key: string) => {
-        const next = (counters.get(key) ?? 0) + 1
-        counters.set(key, next)
-        return Promise.resolve(next)
-      }),
-      put: vi.fn((key: string, value: unknown) => {
-        mocks.store.set(key, JSON.stringify(value))
-        return Promise.resolve()
-      }),
-      releaseKeyIfOwner: vi.fn((key: string, owner: string) => {
-        if (mocks.store.get(key) === owner) {
-          mocks.store.delete(key)
-          return Promise.resolve(true)
-        }
-        return Promise.resolve(false)
-      }),
-    },
-    invalidateCacheByTags: vi.fn(),
-    __resetCounters: () => counters.clear(),
-  }
-})
+vi.mock("@chatbotx.io/redis", async () => ({
+  ...(await import("./helpers/post-ai-redis")).fakePostAiRedis(mocks.store),
+  invalidateCacheByTags: vi.fn(),
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   socialPostRepository: { findDestinations: mocks.findDestinations },
 }))
 
+const { postAiLimits } = await import("@chatbotx.io/utils/post-ai-limits")
 const redis = await import("@chatbotx.io/redis")
 const { ChatbotXException } = await import("../src/errors")
 const {
-  POST_AI_MAX_PER_DAY,
-  POST_AI_MAX_PER_MINUTE,
+  POST_AI_INFLIGHT_MARGIN_SECONDS,
   PostAiProviderFailure,
   clampToLimits,
   postTextLimitsFor,
@@ -118,6 +83,185 @@ describe("socialPostAiService.generate", () => {
     expect(produce).toHaveBeenCalledTimes(1)
   })
 
+  test.each([
+    ["timeout"],
+    ["providerError"],
+    ["emptyOutput"],
+  ] as const)("a %s failure (the provider may have charged) is replayed", async (code) => {
+    const produce = vi.fn(() => Promise.reject(new PostAiProviderFailure(code)))
+
+    expect(await codeOf(run({ produce }))).toBe(code)
+    expect(await codeOf(run({ produce }))).toBe(code)
+    expect(produce).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ["integrationUnavailable"],
+    ["rateLimited"],
+  ] as const)("a %s failure (nothing was charged, the seller can fix it) frees the key so the same call can be made again", async (code) => {
+    const produce = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new PostAiProviderFailure(code))
+      .mockResolvedValueOnce("Fixed now")
+
+    expect(await codeOf(run({ produce }))).toBe(code)
+    const second = await run({ produce })
+
+    expect(produce).toHaveBeenCalledTimes(2)
+    expect(second.text).toBe("Fixed now")
+  })
+
+  test("a run the caller aborted before any paid call frees its key instead of storing a failure", async () => {
+    const controller = new AbortController()
+    const produce = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(() => {
+        controller.abort()
+        return Promise.reject(new PostAiProviderFailure("timeout"))
+      })
+      .mockResolvedValueOnce("Again")
+
+    expect(
+      await codeOf(run({ produce, requestSignal: controller.signal })),
+    ).toBe("timeout")
+    const second = await run({ produce })
+
+    expect(produce).toHaveBeenCalledTimes(2)
+    expect(second.text).toBe("Again")
+  })
+
+  test("a run aborted after a paid call keeps the stored failure", async () => {
+    const controller = new AbortController()
+    const produce = vi.fn((context: { paid: () => void }): Promise<string> => {
+      context.paid()
+      controller.abort()
+      return Promise.reject(new PostAiProviderFailure("timeout"))
+    })
+    const guarded = () =>
+      run({
+        prepare: async (context) => context,
+        produce,
+        requestSignal: controller.signal,
+      })
+
+    expect(await codeOf(guarded())).toBe("timeout")
+    expect(await codeOf(guarded())).toBe("timeout")
+    expect(produce).toHaveBeenCalledTimes(1)
+  })
+
+  test("a rateLimited failure AFTER an earlier call of the same run was paid is replayed, so a retry never pays the first call again", async () => {
+    const produce = vi.fn((context: { paid: () => void }): Promise<string> => {
+      context.paid()
+      return Promise.reject(new PostAiProviderFailure("rateLimited"))
+    })
+    const guarded = () => run({ prepare: async (context) => context, produce })
+
+    expect(await codeOf(guarded())).toBe("rateLimited")
+    expect(await codeOf(guarded())).toBe("rateLimited")
+    expect(produce).toHaveBeenCalledTimes(1)
+  })
+
+  test("a rateLimited failure before anything was paid still frees the key", async () => {
+    const produce = vi
+      .fn<(context: { paid: () => void }) => Promise<string>>()
+      .mockRejectedValueOnce(new PostAiProviderFailure("rateLimited"))
+      .mockResolvedValueOnce("ok")
+    const guarded = () => run({ prepare: async (context) => context, produce })
+
+    expect(await codeOf(guarded())).toBe("rateLimited")
+    await guarded()
+
+    expect(produce).toHaveBeenCalledTimes(2)
+  })
+
+  test("a failure after paid work that is not a provider failure (saving the post) is replayed, so a retry never pays again", async () => {
+    const produce = vi.fn((context: { paid: () => void }): Promise<string> => {
+      context.paid()
+      return Promise.reject(
+        new ChatbotXException("image import failed", "upstream", 503),
+      )
+    })
+    const guarded = () => run({ prepare: async (context) => context, produce })
+
+    expect(await codeOf(guarded())).toBe("upstream")
+    expect(await codeOf(guarded())).toBe("providerError")
+    expect(produce).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failure that is not a provider failure before anything was paid frees the key", async () => {
+    const produce = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce("ok")
+
+    expect(await codeOf(run({ produce }))).toBe("other")
+    expect((await run({ produce })).text).toBe("ok")
+    expect(produce).toHaveBeenCalledTimes(2)
+  })
+
+  test("renews its claim after prepare, so a slow prepare does not eat into the deadline", async () => {
+    await run({ deadlineSeconds: 50 })
+
+    expect(redis.distributedStore.renewKeyIfOwner).toHaveBeenCalledWith(
+      expect.stringContaining(":idem:"),
+      expect.stringContaining('"state":"running"'),
+      50 + POST_AI_INFLIGHT_MARGIN_SECONDS,
+    )
+  })
+
+  test("a run whose claim expired during prepare and was taken by another call neither pays nor touches that call's claim", async () => {
+    const produce = vi.fn(async () => "text")
+    const other = JSON.stringify({
+      hash: "h",
+      runId: "other",
+      state: "running",
+    })
+    const prepare = () => {
+      const idemKey = [...mocks.store.keys()].find((key) =>
+        key.includes(":idem:"),
+      )
+      mocks.store.set(String(idemKey), other)
+      return Promise.resolve("model")
+    }
+
+    expect(await codeOf(run({ prepare, produce }))).toBe("aiRequestInProgress")
+    expect(produce).not.toHaveBeenCalled()
+    expect([...mocks.store.values()]).toContain(other)
+  })
+
+  test("a run that lost its claim mid-run does not overwrite the new owner's claim with its outcome", async () => {
+    const other = JSON.stringify({
+      hash: "h",
+      runId: "other",
+      state: "running",
+    })
+    const takeOver = () => {
+      const idemKey = [...mocks.store.keys()].find((key) =>
+        key.includes(":idem:"),
+      )
+      mocks.store.set(String(idemKey), other)
+    }
+
+    await run({
+      produce: () => {
+        takeOver()
+        return Promise.resolve("text")
+      },
+    })
+    expect([...mocks.store.values()]).toContain(other)
+
+    mocks.store.clear()
+    await codeOf(
+      run({
+        produce: () => {
+          takeOver()
+          return Promise.reject(new PostAiProviderFailure("timeout"))
+        },
+      }),
+    )
+    expect([...mocks.store.values()]).toContain(other)
+  })
+
   test("refuses the same key with another request", async () => {
     await run()
 
@@ -164,7 +308,7 @@ describe("socialPostAiService.generate", () => {
   test("refuses past the per-minute cap before the provider call and frees the key", async () => {
     const produce = vi.fn(async () => "text")
     vi.mocked(redis.distributedStore.incrWithWindow).mockResolvedValueOnce(
-      POST_AI_MAX_PER_MINUTE + 1,
+      postAiLimits().perMinute + 1,
     )
 
     expect(await codeOf(run({ produce }))).toBe("aiRateLimited")
@@ -178,9 +322,10 @@ describe("socialPostAiService.generate", () => {
     const produce = vi.fn(async () => "text")
     vi.mocked(redis.distributedStore.incrWithWindow)
       .mockResolvedValueOnce(1)
-      .mockResolvedValueOnce(POST_AI_MAX_PER_DAY + 1)
+      .mockResolvedValueOnce(postAiLimits().perDay + 1)
 
-    expect(await codeOf(run({ produce }))).toBe("aiRateLimited")
+    // A distinct code: waiting a minute does not help, only tomorrow does.
+    expect(await codeOf(run({ produce }))).toBe("aiDailyLimitReached")
     expect(produce).not.toHaveBeenCalled()
   })
 

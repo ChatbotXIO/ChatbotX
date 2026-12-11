@@ -89,8 +89,8 @@ const Tile = ({
     <button
       aria-pressed={selected}
       className={cn(
-        "flex min-w-0 flex-col gap-1.5 rounded-xl border bg-card p-4 text-start outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring",
-        selected && "border-primary bg-primary/5",
+        "flex size-full min-w-0 flex-col gap-1.5 rounded-xl border bg-card p-4 text-start outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring",
+        selected && "border-primary bg-primary/10 hover:bg-primary/10",
       )}
       onClick={() => onSelect(metric)}
       type="button"

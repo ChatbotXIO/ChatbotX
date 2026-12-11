@@ -7,8 +7,15 @@ import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
+import { useAiStudioUpdate } from "@/features/social-posts-ai/hooks/use-ai-studio-update"
+import { remapMediaJobContexts } from "@/features/social-posts-ai/lib/media-job-memory"
+import {
+  type SavedFiles,
+  savedFilesOf,
+} from "@/features/social-posts-ai/lib/saved-files"
 import { orpc } from "@/lib/orpc/query"
 import { repeatToSend } from "../components/repeat-control"
+import { isWaitingForApproval } from "../lib/approval"
 import {
   type ComposerContent,
   type ComposerIssue,
@@ -36,7 +43,7 @@ const LEAVE_TOASTS: Partial<
 const refusedPostData = z.object({ issues: z.array(socialPostIssueResource) })
 
 /** The issues of a post the server refused whole (422), or `null` for any other error. */
-const refusalIssues = (error: Error): ComposerIssue[] | null => {
+export const refusalIssues = (error: Error): ComposerIssue[] | null => {
   if (
     !(error instanceof ORPCError) ||
     error.code !== "socialPostContentInvalid"
@@ -75,13 +82,25 @@ export const outcomeOf = (variables: {
  * outcome lands afterwards.
  */
 export const useComposerSubmit = ({
+  aiFilled,
+  navigate,
   content,
+  onCreated,
+  onFilesSaved,
   repeat,
   signatureId,
   socialPost,
   workspaceId,
 }: {
+  /** The text came from the idea cards: kept for the post's own address. */
+  aiFilled: boolean
+  /** Moves the page on after a save; the unsaved-edit guard's own `navigate`, so the save does not ask "Leave page?". */
+  navigate?: (href: string) => void
   content: ComposerContent
+  /** The save landed (`post` as saved); files sent by address became library files, which the composer swaps into its state. */
+  onFilesSaved?: (saved: SavedFiles, post: ComposerPost) => void
+  /** A new post was saved: its id, before the page moves to it (AI media jobs follow it). */
+  onCreated?: (postId: string) => void
   repeat: RecurrenceRule | null
   signatureId: string | null | undefined
   socialPost: ComposerPost | undefined
@@ -90,6 +109,8 @@ export const useComposerSubmit = ({
   const t = useTranslations()
   const router = useRouter()
   const queryClient = useQueryClient()
+  // `finish` refreshes the post's queries itself.
+  const keepAiFilled = useAiStudioUpdate(workspaceId, { refresh: false })
   const base = `/space/${workspaceId}/posts`
   // Issues the server refused the post with; an edit makes them stale.
   const [refusedIssues, setRefusedIssues] = useState<ComposerIssue[]>([])
@@ -103,8 +124,30 @@ export const useComposerSubmit = ({
     }
     toast.error(postActionErrorMessage(error, t))
   }
+  const go = navigate ?? ((href: string) => router.push(href))
   // Saving or publishing a post ends on the list; a saved draft stays editable.
-  const finish = async (post: ComposerPost, outcome: SubmitOutcome) => {
+  const finish = async (
+    post: ComposerPost,
+    outcome: SubmitOutcome,
+    sent: Partial<ComposerContent>,
+  ) => {
+    // Files sent by address (a product's image) are library files now: the
+    // media jobs pressed with the address and the composer's own state change
+    // together, or a finished job would see files it was not pressed with.
+    const becameLibrary = savedFilesOf(sent, post)
+    remapMediaJobContexts(workspaceId, becameLibrary)
+    onFilesSaved?.(becameLibrary, post)
+    if (!socialPost) {
+      onCreated?.(post.id)
+    }
+    const leaveToast = LEAVE_TOASTS[outcome]
+    if (!(socialPost || leaveToast) && aiFilled) {
+      // The new draft reopens on its own address: the server keeps the mark
+      // for it. Losing it only drops the gap chips, never the saved post.
+      await keepAiFilled
+        .mutateAsync({ aiFilled: true, id: post.id, workspaceId })
+        .catch(() => null)
+    }
     await invalidateSocialPost(queryClient, workspaceId, post.id)
     const viewFilter = viewFilterAfterSave(outcome)
     const action = viewFilter
@@ -113,28 +156,29 @@ export const useComposerSubmit = ({
           onClick: () => router.push(postsListUrl(workspaceId, viewFilter)),
         }
       : undefined
-    const leaveToast = LEAVE_TOASTS[outcome]
     if (leaveToast) {
       toast.success(t(leaveToast), { action })
-      router.push(base)
+      go(base)
       return
     }
     toast.success(t("composer.draftSaved"), { action })
     if (!socialPost) {
-      router.push(`${base}/${post.id}/edit`)
+      go(`${base}/${post.id}/edit`)
     }
   }
 
   const create = useMutation(
     orpc.socialPostsAPIs.privateCreateSocialPostAPI.mutationOptions({
       onError,
-      onSuccess: (post, variables) => finish(post, outcomeOf(variables)),
+      onSuccess: (post, variables) =>
+        finish(post, outcomeOf(variables), variables),
     }),
   )
   const update = useMutation(
     orpc.socialPostsAPIs.privateUpdateSocialPostAPI.mutationOptions({
       onError,
-      onSuccess: (post, variables) => finish(post, outcomeOf(variables)),
+      onSuccess: (post, variables) =>
+        finish(post, outcomeOf(variables), variables),
     }),
   )
 
@@ -150,9 +194,14 @@ export const useComposerSubmit = ({
     const unscheduled = withoutTargetTimes(content)
     const planned =
       publish === "draft" && repeat === null ? plannedAt : undefined
-    // `undefined` leaves the planned time alone, `null` forgets it.
+    // `undefined` leaves the planned time alone, `null` forgets it. A post
+    // waiting for approval keeps its time (clearing it is refused, 422): it can
+    // be moved but not removed.
+    const keepsTime = isWaitingForApproval(socialPost?.approvalState)
     const plannedAtOnUpdate =
-      planned === undefined ? undefined : (planned?.toISOString() ?? null)
+      planned === undefined || (planned === null && keepsTime)
+        ? undefined
+        : (planned?.toISOString() ?? null)
     if (socialPost) {
       const recurrence = repeatToSend(repeat, socialPost)
       update.mutate({

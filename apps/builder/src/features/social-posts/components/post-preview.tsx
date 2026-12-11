@@ -1,5 +1,12 @@
 "use client"
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@chatbotx.io/ui/components/ui/select"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { GlobeIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -16,9 +23,9 @@ import {
 } from "../lib/composer-state"
 import {
   linkDomain,
-  type PreviewTab,
+  type PreviewPage,
   previewMediaLayout,
-  previewTabs,
+  previewPages,
 } from "../lib/preview-media-layout"
 import { PreviewMedia } from "./post-preview-media"
 import type { TargetDestination } from "./target-card"
@@ -30,7 +37,11 @@ const FRAME_BY_PROVIDER = {
   tiktok: "rounded-2xl",
 } as const satisfies Record<ComposerPreviewItem["provider"], string>
 
-const TabNetworkIcon = ({ provider }: { provider: PreviewTab["provider"] }) => {
+const PageNetworkIcon = ({
+  provider,
+}: {
+  provider: PreviewPage["provider"]
+}) => {
   const { Icon, className, fill } = PROVIDER_ICON_CONFIG[provider]
   return (
     <Icon
@@ -41,44 +52,73 @@ const TabNetworkIcon = ({ provider }: { provider: PreviewTab["provider"] }) => {
   )
 }
 
-/** One tab per destination: its picture, the network mark and its page or profile name. */
-const PreviewTabs = ({
+/** A destination as the preview picker lists it: its picture, its name and the network mark. */
+const PreviewPageLabel = ({ page }: { page: PreviewPage }) => (
+  <span className="flex min-w-0 items-center gap-2">
+    <ProviderAvatar
+      avatar={page.avatar}
+      className="size-5"
+      provider={page.provider}
+    />
+    <span className="truncate">{page.label}</span>
+    <PageNetworkIcon provider={page.provider} />
+  </span>
+)
+
+/**
+ * Which destination the preview shows, as a dropdown: one line however many
+ * pages are chosen. Hidden for a single destination (the card names it).
+ */
+export const PreviewPagePicker = ({
+  ariaLabel,
   onChoose,
   selectedId,
-  tabs,
+  pages,
 }: {
+  /** The trigger's name; the preview's "Page to preview" when absent. */
+  ariaLabel?: string
   onChoose: (destinationId: string) => void
   selectedId: string
-  tabs: PreviewTab[]
-}) => (
-  <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
-    {tabs.map((tab) => {
-      const isSelected = tab.destinationId === selectedId
-      return (
-        <button
-          aria-label={`${PROVIDER_LABELS[tab.provider]}: ${tab.label}`}
-          aria-pressed={isSelected}
-          className={cn(
-            "flex max-w-44 shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-            isSelected && "border-primary/30 bg-primary/10 text-primary",
-          )}
-          key={tab.destinationId}
-          onClick={() => onChoose(tab.destinationId)}
-          title={tab.label}
-          type="button"
-        >
-          <ProviderAvatar
-            avatar={tab.avatar}
-            className="size-5"
-            provider={tab.provider}
-          />
-          <span className="truncate">{tab.label}</span>
-          <TabNetworkIcon provider={tab.provider} />
-        </button>
-      )
-    })}
-  </div>
-)
+  pages: PreviewPage[]
+}) => {
+  const t = useTranslations()
+  const selected = pages.find((page) => page.destinationId === selectedId)
+  if (pages.length < 2 || !selected) {
+    return null
+  }
+  return (
+    <Select
+      onValueChange={(value) => {
+        if (typeof value === "string") {
+          onChoose(value)
+        }
+      }}
+      value={selectedId}
+    >
+      <SelectTrigger
+        aria-label={ariaLabel ?? t("composer.previewPage")}
+        className="w-full"
+      >
+        <SelectValue>
+          <PreviewPageLabel page={selected} />
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {pages.map((page) => (
+          <SelectItem
+            aria-label={`${PROVIDER_LABELS[page.provider]}: ${page.label}`}
+            key={page.destinationId}
+            // Typing a name jumps to it; the avatar's text is not part of it.
+            label={page.label}
+            value={page.destinationId}
+          >
+            <PreviewPageLabel page={page} />
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 /** The Facebook link card: the host above the full address. */
 const LinkCard = ({ url }: { url: string }) => (
@@ -123,7 +163,7 @@ export const PostPreview = ({
       </p>
     )
   }
-  const tabs = previewTabs(
+  const pages = previewPages(
     items,
     destinations,
     (provider) => PROVIDER_LABELS[provider],
@@ -156,10 +196,10 @@ export const PostPreview = ({
 
   return (
     <div className="space-y-3">
-      <PreviewTabs
+      <PreviewPagePicker
         onChoose={setChosenId}
+        pages={pages}
         selectedId={item.destinationId}
-        tabs={tabs}
       />
       <article
         aria-busy={isLoading}

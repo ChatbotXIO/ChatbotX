@@ -4,21 +4,26 @@ import type { SocialPostBucket } from "@chatbotx.io/utils/social-post"
 import { PROVIDER_BY_POST_CHANNEL } from "./post-provider"
 
 /**
- * What the Posts tab shows, left to right: the posts on the channels (the
- * synced table) or one bucket of composed posts.
+ * What the Posts tab shows, left to right: the post list read from the
+ * channels (the synced table), the AI posts waiting for approval, or one
+ * bucket of composed posts.
  */
 export const POSTS_SHOW_OPTIONS = [
   "channels",
+  "awaiting",
+  "needsAttention",
   "drafts",
   "scheduled",
-  "needsAttention",
   "published",
-] as const satisfies readonly (SocialPostBucket | "channels")[]
+] as const satisfies readonly (SocialPostBucket | "awaiting" | "channels")[]
 export type PostsShow = (typeof POSTS_SHOW_OPTIONS)[number]
 
-/** The composed-post bucket a choice lists, or `undefined` for the channel table. */
+/** The composed-post bucket a choice lists, or `undefined` for the waiting list and the channel table. */
 export const bucketOfShow = (show: PostsShow): SocialPostBucket | undefined =>
-  show === "channels" ? undefined : show
+  show === "channels" || show === "awaiting" ? undefined : show
+
+/** The tab that opens when the URL names none: the post list, the first tab. */
+export const DEFAULT_SHOW = POSTS_SHOW_OPTIONS[0]
 
 /** What the Posts tab's shared filters narrow a composed-post list by. */
 export type ComposedNarrowing = {

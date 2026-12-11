@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
-  listByFolder: vi.fn(),
   deleteByFolder: vi.fn(),
   deleteFolderById: vi.fn(),
   createFile: vi.fn(),
   findById: vi.fn(),
+  findByIds: vi.fn(),
   deleteFileById: vi.fn(),
   setFavourite: vi.fn(),
   listByWorkspace: vi.fn(),
@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   moveToFolder: vi.fn(),
   touchLastAccessedAt: vi.fn(),
   deleteObject: vi.fn(),
+  getObjectHead: vi.fn(),
   deleteIfUnused: vi.fn(),
   getPresignedUpload: vi.fn(),
   resolveTenantSettings: vi.fn(),
@@ -31,10 +32,10 @@ vi.mock("@chatbotx.io/database/client", () => ({
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   mediaLibraryFileRepository: {
-    listByFolder: mocks.listByFolder,
     deleteByFolder: mocks.deleteByFolder,
     create: mocks.createFile,
     findById: mocks.findById,
+    findByIds: mocks.findByIds,
     deleteById: mocks.deleteFileById,
     deleteIfUnusedByPosts: mocks.deleteIfUnused,
     setFavourite: mocks.setFavourite,
@@ -51,8 +52,10 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 }))
 
 vi.mock("@chatbotx.io/filesystem", () => ({
+  normalizeMimeType: (mimeType: string) => mimeType.trim().toLowerCase(),
   uploader: {
     deleteObject: mocks.deleteObject,
+    getObjectHead: mocks.getObjectHead,
     getPresignedUpload: mocks.getPresignedUpload,
   },
 }))
@@ -165,10 +168,66 @@ describe("mediaLibraryService.createFile", () => {
   })
 })
 
+describe("mediaLibraryService.createFile with verifyContent", () => {
+  const upload = {
+    workspaceId: "ws-1",
+    name: "logo.png",
+    path: "public/space/ws-1/media-library/obj",
+    mimeType: "image/png",
+    size: 100,
+  }
+  const PNG_HEAD = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0,
+  ])
+
+  test("registers a file whose first bytes are the declared type", async () => {
+    mocks.getObjectHead.mockResolvedValue(PNG_HEAD)
+    mocks.createFile.mockResolvedValue({ id: "file-1", path: upload.path })
+
+    await mediaLibraryService.createFile(upload, { verifyContent: true })
+
+    expect(mocks.createFile).toHaveBeenCalled()
+    expect(mocks.deleteObject).not.toHaveBeenCalled()
+  })
+
+  test("answers 422 and drops the object when the bytes are another type", async () => {
+    mocks.getObjectHead.mockResolvedValue(Buffer.from("<html><body>nope"))
+    mocks.deleteObject.mockResolvedValue(undefined)
+
+    await expect(
+      mediaLibraryService.createFile(upload, { verifyContent: true }),
+    ).rejects.toMatchObject({ httpStatusCode: 422 })
+
+    expect(mocks.deleteObject).toHaveBeenCalledWith(upload.path)
+    expect(mocks.createFile).not.toHaveBeenCalled()
+  })
+
+  test("answers 422 when nothing was uploaded to the path", async () => {
+    mocks.getObjectHead.mockRejectedValue(
+      Object.assign(new Error("missing"), { name: "NoSuchKey" }),
+    )
+
+    await expect(
+      mediaLibraryService.createFile(upload, { verifyContent: true }),
+    ).rejects.toMatchObject({ httpStatusCode: 422 })
+  })
+
+  test("reads no bytes for a type it has no signature for", async () => {
+    mocks.createFile.mockResolvedValue({ id: "file-1", path: upload.path })
+
+    await mediaLibraryService.createFile(
+      { ...upload, mimeType: "application/pdf" },
+      { verifyContent: true },
+    )
+
+    expect(mocks.getObjectHead).not.toHaveBeenCalled()
+  })
+})
+
 describe("mediaLibraryService.deleteFolder", () => {
   test("swallows an S3 delete failure and still deletes both tables inside one transaction", async () => {
-    mocks.listByFolder.mockResolvedValue([
-      { id: "file-1", path: "workspaces/ws-1/a.png" },
+    mocks.deleteByFolder.mockResolvedValue([
+      { originalPath: "workspaces/ws-1/a.mov", path: "workspaces/ws-1/a.mp4" },
     ])
     mocks.deleteObject.mockRejectedValue(new Error("S3 down"))
 
@@ -178,6 +237,10 @@ describe("mediaLibraryService.deleteFolder", () => {
     })
 
     expect(mocks.warn).toHaveBeenCalled()
+    expect(mocks.deleteObject.mock.calls.map((call) => call[0])).toEqual([
+      "workspaces/ws-1/a.mp4",
+      "workspaces/ws-1/a.mov",
+    ])
     expect(mocks.deleteByFolder).toHaveBeenCalledWith(
       { workspaceId: "ws-1", folderId: "folder-1" },
       expect.anything(),
@@ -189,7 +252,7 @@ describe("mediaLibraryService.deleteFolder", () => {
   })
 
   test("deletes files and the folder in the same transaction on the happy path", async () => {
-    mocks.listByFolder.mockResolvedValue([])
+    mocks.deleteByFolder.mockResolvedValue([])
     mocks.deleteObject.mockResolvedValue(undefined)
 
     await mediaLibraryService.deleteFolder({
@@ -204,8 +267,8 @@ describe("mediaLibraryService.deleteFolder", () => {
 })
 
 describe("mediaLibraryService.deleteFile", () => {
-  test("throws notFound when the file does not exist", async () => {
-    mocks.findById.mockResolvedValue(null)
+  test("throws notFound when the row was not there to delete", async () => {
+    mocks.deleteFileById.mockResolvedValue(null)
 
     await expect(
       mediaLibraryService.deleteFile({
@@ -214,13 +277,13 @@ describe("mediaLibraryService.deleteFile", () => {
       }),
     ).rejects.toMatchObject({ code: "notFound" })
 
-    expect(mocks.deleteFileById).not.toHaveBeenCalled()
+    expect(mocks.deleteObject).not.toHaveBeenCalled()
   })
 
-  test("best-effort deletes the S3 object then the row", async () => {
-    mocks.findById.mockResolvedValue({
-      id: "file-1",
-      path: "workspaces/ws-1/a.png",
+  test("removes the objects the delete returned, after the row, and survives an S3 failure", async () => {
+    mocks.deleteFileById.mockResolvedValue({
+      originalPath: "workspaces/ws-1/orig.mov",
+      path: "workspaces/ws-1/a.mp4",
     })
     mocks.deleteObject.mockRejectedValue(new Error("S3 down"))
 
@@ -229,11 +292,15 @@ describe("mediaLibraryService.deleteFile", () => {
       fileId: "file-1",
     })
 
-    expect(mocks.warn).toHaveBeenCalled()
     expect(mocks.deleteFileById).toHaveBeenCalledWith({
       id: "file-1",
       workspaceId: "ws-1",
     })
+    expect(mocks.deleteObject.mock.calls.map((call) => call[0])).toEqual([
+      "workspaces/ws-1/a.mp4",
+      "workspaces/ws-1/orig.mov",
+    ])
+    expect(mocks.warn).toHaveBeenCalled()
   })
 })
 
@@ -418,6 +485,39 @@ describe("mediaLibraryService.findFile", () => {
       path: "workspaces/ws-1/a.png",
       url: "https://cdn.example.test/workspaces/ws-1/a.png",
     })
+  })
+})
+
+describe("mediaLibraryService.findFiles", () => {
+  test("finds the workspace's files in one query and gives each its url", async () => {
+    mocks.findByIds.mockResolvedValue([
+      { id: "a", path: "workspaces/ws-1/a.png" },
+    ])
+
+    const result = await mediaLibraryService.findFiles({
+      ids: ["a", "other"],
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.findByIds).toHaveBeenCalledTimes(1)
+    expect(mocks.findByIds).toHaveBeenCalledWith({
+      ids: ["a", "other"],
+      workspaceId: "ws-1",
+    })
+    expect(result).toEqual([
+      {
+        id: "a",
+        path: "workspaces/ws-1/a.png",
+        url: "https://cdn.example.test/workspaces/ws-1/a.png",
+      },
+    ])
+  })
+
+  test("no ids asks for nothing", async () => {
+    await expect(
+      mediaLibraryService.findFiles({ ids: [], workspaceId: "ws-1" }),
+    ).resolves.toEqual([])
+    expect(mocks.findByIds).not.toHaveBeenCalled()
   })
 })
 

@@ -12,12 +12,33 @@ export const SOCIAL_POST_QUOTA_ERROR = {
   category: "quotaExceeded",
   code: MESSAGE_QUOTA_EXCEEDED,
   message:
-    "The message quota of this account is used up. Upgrade the plan or wait for the next billing period, then retry.",
+    "This account does not have the 50 messages a page needs to publish, so it was not published. Upgrade the plan or wait for the next billing period, then publish it again.",
 } as const
 
 /** What one charge attempt did: charged now, nothing owed (another caller won), or failed (claim given back). */
 export const quotaChargeOutcomeSchema = z.enum(["charged", "failed", "notOwed"])
 export type QuotaChargeOutcome = z.infer<typeof quotaChargeOutcomeSchema>
+
+/** The messages one destination costs once it is published (its parts included). */
+export const POST_PUBLISH_MESSAGE_COST = 50
+
+/** Whether the owner has the messages one more destination costs (the worker's gate before it publishes). */
+export const hasRoomToPublish = (workspaceId: string): Promise<boolean> =>
+  messageUsageService.hasRoom(workspaceId, POST_PUBLISH_MESSAGE_COST)
+
+/**
+ * The advisory check before publishing `destinations` pages now: 429
+ * `postMessageQuotaExceeded` unless the owner has the messages for all of
+ * them (two pages: twice {@link POST_PUBLISH_MESSAGE_COST}).
+ */
+export const assertRoomToPublish = (
+  workspaceId: string,
+  destinations: number,
+): Promise<void> =>
+  messageUsageService.assertRoom(
+    workspaceId,
+    destinations * POST_PUBLISH_MESSAGE_COST,
+  )
 
 export interface QuotaChargeTarget {
   id: string
@@ -25,7 +46,8 @@ export interface QuotaChargeTarget {
 }
 
 /**
- * Charges one message for a target that settled `published` (parts included).
+ * Charges {@link POST_PUBLISH_MESSAGE_COST} messages for a target that settled
+ * `published` (parts included): a post to two pages costs twice that.
  * The durable `quotaChargePending` flag was written in the settling UPDATE; this
  * claims it with a conditional UPDATE (only the winner charges), then charges.
  * A charge that throws gives the claim back so the recovery sweep retries; a
@@ -45,7 +67,7 @@ export async function chargePublishedTarget(
     }
     try {
       await messageUsageService.charge({
-        count: 1,
+        count: POST_PUBLISH_MESSAGE_COST,
         workspaceId: target.workspaceId,
       })
     } catch (err) {

@@ -106,19 +106,14 @@ describe("Posts analytics section", () => {
     container.remove()
   })
 
-  test("PostsTabs links to Analytics between Calendar and Feeds", async () => {
+  // The full tab list is pinned in posts-navigation.test.tsx.
+  test("PostsTabs links to the analytics section", async () => {
     await render(<PostsTabs workspaceId="ws-1" />)
 
-    const hrefs = Array.from(container.querySelectorAll("a"))
-      .map((a) => a.getAttribute("href"))
-      .filter((href) => href !== "/space/ws-1/posts/create")
-    expect(hrefs).toEqual([
-      "/space/ws-1/posts",
-      "/space/ws-1/posts/calendar",
-      "/space/ws-1/posts/analytics",
-      "/space/ws-1/posts/feeds",
-      "/space/ws-1/posts/connect",
-    ])
+    const hrefs = Array.from(container.querySelectorAll("a")).map((a) =>
+      a.getAttribute("href"),
+    )
+    expect(hrefs).toContain("/space/ws-1/posts/analytics")
     expect(container.textContent).toContain("posts.tabs.analytics")
   })
 

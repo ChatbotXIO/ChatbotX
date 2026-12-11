@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { decodeBase64UrlText, encodeBase64UrlText } from "./encode"
 
 /**
  * Where a composed post stands.
@@ -70,8 +71,8 @@ export type SocialPostPartStatus = z.infer<typeof socialPostPartStatuses>
 export const socialPostScheduleModes = z.enum(["custom", "queue"])
 export type SocialPostScheduleMode = z.infer<typeof socialPostScheduleModes>
 
-/** Where a post was composed: the page, the public API, or a feed auto-poster. */
-export const socialPostCreatedVia = z.enum(["ui", "api", "feed"])
+/** Where a post was composed: the page, the public API, a feed auto-poster, or the run of an AI series. */
+export const socialPostCreatedVia = z.enum(["ui", "api", "feed", "aiSeries"])
 export type SocialPostCreatedVia = z.infer<typeof socialPostCreatedVia>
 
 /** What a stored media file is, as far as the publishing rules care. */
@@ -103,3 +104,59 @@ export const socialTargetRemovalStatuses = z.enum([
 export type SocialTargetRemovalStatus = z.infer<
   typeof socialTargetRemovalStatuses
 >
+
+/** The most posts one approve-many call decides. */
+export const APPROVE_MANY_MAX = 50
+
+const CURSOR_ID = /^\d{1,19}$/
+const BIGINT_MAX = 9_223_372_036_854_775_807n
+
+/** Is `id` a database bigint id in text form (digits only, within range)? */
+export const isBigintId = (id: string): boolean =>
+  CURSOR_ID.test(id) && BigInt(id) <= BIGINT_MAX
+
+/**
+ * The cursor of the waiting-for-approval list: where a page stopped (the last
+ * post's slot and id), as one opaque URL-safe string, so a client that sends
+ * every query parameter as plain text (the CLI, an MCP tool) can page.
+ */
+export const encodeAwaitingApprovalCursor = (
+  approvalSlotAt: Date,
+  id: string,
+): string => encodeBase64UrlText(`${approvalSlotAt.toISOString()}|${id}`)
+
+/** The position a cursor names, or `null` when it is not exactly one `encodeAwaitingApprovalCursor` made. */
+export const decodeAwaitingApprovalCursor = (
+  cursor: string,
+): { approvalSlotAt: Date; id: string } | null => {
+  try {
+    const parts = decodeBase64UrlText(cursor).split("|")
+    if (parts.length !== 2) {
+      return null
+    }
+    const [iso, id] = parts
+    const approvalSlotAt = new Date(iso ?? "")
+    // Strict: the id fits a bigint and the time is the exact ISO text `toISOString` makes
+    // (no rounded-into-range dates, no missing milliseconds), so a cursor is only ever one we issued.
+    const exact =
+      !Number.isNaN(approvalSlotAt.getTime()) &&
+      approvalSlotAt.toISOString() === iso
+    return id && isBigintId(id) && exact ? { approvalSlotAt, id } : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A destination not published for lack of messages and sent back to draft:
+ * pending, with no time, still saying why. Giving it a time (a schedule, a
+ * planned time, Publish now, Retry) clears the reason.
+ */
+export const isSentBackToDraft = (target: {
+  errorCode?: string | null
+  scheduledAt: Date | string | null
+  status: SocialPostTargetStatus
+}): boolean =>
+  target.status === "pending" &&
+  !target.scheduledAt &&
+  Boolean(target.errorCode)

@@ -29,6 +29,8 @@ const {
   MediaImportSession,
   SOCIAL_MEDIA_IMPORT_FILE_MAX_BYTES,
   SOCIAL_MEDIA_IMPORT_TOTAL_MAX_BYTES,
+  specsOf,
+  specsOfRows,
 } = await import("../src/social-post/media")
 const { MediaImportRefusedError, registerMediaUrlImporter } = await import(
   "../src/social-post/media-url-importer"
@@ -188,5 +190,54 @@ describe("MediaImportSession", () => {
       session.resolve([{ url: "https://e.com/a.png" }]),
     ).rejects.toThrow("db down")
     expect(mocks.deleteObject).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("media specs carry the picture size the rules check", () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
+
+  test("a library file gives its stored width and height", async () => {
+    mocks.findById.mockResolvedValue({
+      aiGenerated: false,
+      durationMs: 5000,
+      height: 240,
+      mimeType: "video/mp4",
+      size: 1000,
+      width: 320,
+    })
+
+    const [spec] = await specsOf(WORKSPACE, [{ mediaLibraryFileId: "f1" }])
+
+    expect(spec).toMatchObject({ height: 240, kind: "video", width: 320 })
+    expect(mocks.findById).toHaveBeenCalledTimes(1)
+  })
+
+  test("stored rows keep their width and height, a URL has none", async () => {
+    expect(
+      specsOfRows([
+        {
+          durationMs: 5000,
+          height: 1920,
+          kind: "video",
+          mimeType: "video/mp4",
+          size: 1000,
+          width: 1080,
+        },
+      ]),
+    ).toEqual([
+      {
+        aiGenerated: undefined,
+        durationMs: 5000,
+        height: 1920,
+        kind: "video",
+        mimeType: "video/mp4",
+        size: 1000,
+        width: 1080,
+      },
+    ])
+    const [spec] = await specsOf(WORKSPACE, [{ url: "https://e.com/a.mp4" }])
+    expect(spec?.width).toBeUndefined()
   })
 })

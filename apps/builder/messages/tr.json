@@ -1523,7 +1523,13 @@
     "title": "Çalışma alanı token'ı"
   },
   "dialog": {
-    "deleteConfirmation": "Kesinlikle emin misiniz?\nBu işlem geri alınamaz.\nBu, {feature} öğenizi sunucularımızdan kalıcı olarak silecektir."
+    "deleteConfirmation": "Kesinlikle emin misiniz?\nBu işlem geri alınamaz.\nBu, {feature} öğenizi sunucularımızdan kalıcı olarak silecektir.",
+    "leaveGuard": {
+      "title": "Sayfadan ayrılınsın mı?",
+      "body": "Az önce yaptığınız değişiklikler kaydedilmedi.",
+      "stay": "Kal",
+      "leave": "Sayfadan ayrıl"
+    }
   },
   "fields": {
     "optionalHint": "(isteğe bağlı)",
@@ -14057,7 +14063,11 @@
       "hideComments": "Tüm yorumları gizle",
       "hidePhoneComments": "Telefon numaralı yorumları gizle",
       "skipComments": "Yorumları atla (okundu olarak işaretle)",
-      "unavailable": "Bu kanal henüz gönderi başına yorum ayarlarını desteklemiyor."
+      "unavailable": "Bu kanal henüz gönderi başına yorum ayarlarını desteklemiyor.",
+      "label": "Ayarlar",
+      "connected": "Bağlı sayfalar",
+      "feeds": "Otomatik gönderi kaynakları (RSS)",
+      "aiInUse": "Kullanılan yapay zekâ"
     },
     "sync": {
       "refresh": "Gönderileri yenile",
@@ -14126,9 +14136,7 @@
     "tabs": {
       "posts": "Gönderiler",
       "calendar": "Takvim",
-      "connect": "Bağla",
-      "feeds": "Beslemeler",
-      "analytics": "Analizler"
+      "analytics": "Performans"
     },
     "calendar": {
       "views": {
@@ -14165,7 +14173,8 @@
       "scheduleLabel": "Şuna planla",
       "pickTime": "Tarih ve saat seçin",
       "status": {
-        "draft": "Taslak"
+        "draft": "Taslak",
+        "awaitingApproval": "Onayını bekliyor"
       },
       "errors": {
         "past": "Şu andan en az 15 dakika sonrası için bir zaman seçin.",
@@ -14548,12 +14557,18 @@
     },
     "show": {
       "label": "Göster",
-      "channels": "Kanallarda"
+      "channels": "Gönderi listesi",
+      "awaiting": "Onay bekliyor"
     },
     "composed": {
       "deleted": "Gönderi silindi.",
       "deleteTitle": "Bu gönderi silinsin mi?",
-      "deleteDescription": "Taslak kalıcı olarak silinir. Planlanmış gönderi iptal edilir ve yayınlanmaz."
+      "deleteDescription": "Taslak kalıcı olarak silinir. Planlanmış gönderi iptal edilir ve yayınlanmaz.",
+      "primary": {
+        "continue": "Devam et",
+        "approve": "Onayla",
+        "viewError": "Hatayı gör"
+      }
     },
     "analytics": {
       "title": "Gönderi analizleri",
@@ -14607,7 +14622,7 @@
         "description": "{metric}: kanal veya sayfa başına artış",
         "by": {
           "channel": "Kanallar",
-          "inbox": "Sayfalar ve hesaplar"
+          "inbox": "Sayfalar"
         },
         "empty": "Bu filtreler için veri yok"
       },
@@ -14636,13 +14651,14 @@
         "cellEmpty": "{when}: gönderi yok",
         "legendLow": "Daha düşük",
         "legendHigh": "Daha yüksek",
-        "legendTop": "En iyi zaman dilimleri",
-        "scoreHint": "1,0 puan, aynı sayfanın tipik bir gönderisine eşittir.",
+        "legendTop": "En iyi zamanlar ({min}+ gönderi)",
+        "scoreHint": "Renk, tek gönderisi olan aralık dahil her aralığın puanını gösterir; bu yüzden en koyu hücre sıralanamayacak kadar az veriye sahip bir aralık olabilir. 1,0 puan, aynı sayfanın tipik bir gönderisine denk gelir. En iyi zamanlar yalnızca en az {min} gönderisi olan aralıklar arasından sıralanır.",
         "topHeading": "En güçlü zaman dilimleri",
         "slotDetail": "Puan {score} · {posts, plural, one {# gönderi} other {# gönderi}}",
         "insufficientTitle": "Henüz yeterli veri yok",
         "insufficientHint": "En iyi zamanlar için 90 ile 3 gün önce arasında yayınlanmış en az {min} gönderi gerekir. Bulunan: {count}.",
-        "capped": "Yalnızca en son gönderilerden bir örnek kullanıldı."
+        "capped": "Yalnızca en son gönderilerden bir örnek kullanıldı.",
+        "topReason": "En az {min} gönderisi olan aralıklar arasında medyan puana göre sıralandı. İlk aralık {posts} gönderiye dayanıyor."
       },
       "coverage": {
         "noneTitle": "Henüz geçmiş yok",
@@ -14695,6 +14711,29 @@
         "rateLimited": "Kanal yavaşlamayı istedi. Birkaç dakika sonra tekrar deneyin.",
         "failed": "Dışa aktarma başarısız oldu. Tekrar deneyin."
       }
+    },
+    "header": {
+      "plan": "Planla",
+      "create": "Gönderi oluştur",
+      "blocked": "Bu çalışma alanının planı veya deneme süresi doldu, bu yüzden gönderi oluşturulamaz."
+    },
+    "create": {
+      "label": "Gönderi nasıl oluşturulsun",
+      "quick": "Yapay zekâ ile hızlı",
+      "write": "Kendim yazayım"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# gönderi dikkat gerektiriyor} other {# gönderi dikkat gerektiriyor}}",
+      "view": "Görüntüle"
+    },
+    "moreActions": "Diğer işlemler",
+    "start": {
+      "noPageTitle": "Paylaşıma başlamak için bir sayfa bağlayın",
+      "noPageAction": "Sayfa bağla",
+      "noPostsTitle": "Henüz gönderi yok"
+    },
+    "edit": {
+      "title": "Gönderiyi düzenle"
     }
   },
   "socialAccounts": {
@@ -14745,6 +14784,7 @@
     "draftSaved": "Taslak kaydedildi",
     "noTargets": "Başlamak için en az bir hedef seçin.",
     "preview": "Önizleme",
+    "previewPage": "Önizlenecek sayfa",
     "previewError": "Önizleme güncellenemedi.",
     "issueCount": "Düzeltilecek sorun: {count}",
     "saveDraft": "Taslağı kaydet",
@@ -14795,6 +14835,7 @@
       "mediaTooLong": "Bir video çok uzun.",
       "mediaTooMany": "Çok fazla dosya.",
       "mediaTooShort": "Bir video çok kısa.",
+      "mediaResolutionTooLow": "Bir videonun görüntüsü ağın izin verdiğinden küçük.",
       "optionsInvalid": "Ayarlar geçerli değil.",
       "textRequired": "Metin gerekli.",
       "textTooLong": "Metin çok uzun.",
@@ -14803,7 +14844,9 @@
       "tooManyParts": "Bölüm sayısı ağın izin verdiğinden fazla.",
       "partTextRequired": "Bu bölümün metne ihtiyacı var.",
       "partTextTooLong": "Bu bölüm ağın izin verdiğinden uzun.",
-      "tooManyLinks": "Bu metinde Threads'in izin verdiğinden fazla bağlantı var (en fazla 5)."
+      "tooManyLinks": "Bu metinde Threads'in izin verdiğinden fazla bağlantı var (en fazla 5).",
+      "mediaProcessingFailed": "Bir dosya optimize edilemedi. Başka bir dosyayla değiştirin.",
+      "coverImageInvalid": "Kapak görseli kullanılamıyor. Başka bir görsel seçin (Instagram en fazla 8 MB'lık bir JPEG ister)."
     },
     "publishStarted": "Yayınlama başladı",
     "publishRefused": "Gönderi bu haliyle yayınlanamıyor. Gösterilen sorunları düzeltin.",
@@ -14857,7 +14900,7 @@
     "removedFromChannel": "Ağdan kaldırıldı",
     "removalPermissionMissing": "Gönderilerin silinmesine izin vermek için bu hesabı yeniden bağlayın.",
     "removalQueueFailed": "Kaldırma işlemi kuyruğa alınamadı. Tekrar deneyin.",
-    "postMessageQuotaExceeded": "Bu hesabın mesaj kotası doldu, bu nedenle bu gönderi yayınlanmadı. Planı yükseltin veya bir sonraki fatura dönemini bekleyin, ardından yeniden deneyin.",
+    "postMessageQuotaExceeded": "Bu hesapta yayınlamak için yeterli mesaj kalmadı (her sayfa için 50 gerekir), bu nedenle bu gönderi yayınlanmadı. Planı yükseltin veya bir sonraki fatura dönemini bekleyin, ardından yeniden yayınlayın.",
     "tiktokLoading": "TikTok hesap ayarları yükleniyor…",
     "tiktokUnavailable": "TikTok hesap ayarları yüklenemedi. Tekrar deneyin.",
     "tiktokCreator": "{nickname} TikTok hesabında paylaşılıyor",
@@ -14892,21 +14935,6 @@
     "partsRemaining": "{count, plural, one {# bölüm daha eklenebilir} other {# bölüm daha eklenebilir}}",
     "firstCommentTitle": "İlk yorum",
     "firstCommentPlaceholder": "Gönderiden hemen sonra yorum olarak yayınlanır",
-    "aiAssist": "Yapay zekâ ile yaz",
-    "aiPrivacy": "Verdiğiniz metin, aşağıda seçtiğiniz yapay zekâ sağlayıcısına gönderilir. Siz eklemeden hiçbir şey kaydedilmez veya yayınlanmaz.",
-    "aiIntegration": "Yapay zekâ entegrasyonu",
-    "aiNoIntegration": "Henüz bağlı bir yapay zekâ entegrasyonu yok.",
-    "aiConnectIntegration": "Yapay zekâ entegrasyonu bağla",
-    "aiMode": "Yapay zekâ ne yapsın?",
-    "aiModes": {
-      "write": "Yeni gönderi yaz",
-      "rewrite": "Yeniden yaz",
-      "shorten": "Kısalt",
-      "expand": "Genişlet",
-      "tone": "Tonu değiştir",
-      "fit": "Hedefin sınırına sığdır",
-      "hashtags": "Hashtag öner"
-    },
     "aiTone": "Ton",
     "aiTones": {
       "friendly": "Samimi",
@@ -14917,38 +14945,17 @@
       "persuasive": "İkna edici",
       "inspiring": "İlham verici"
     },
-    "aiBrief": "Gönderi ne hakkında?",
-    "aiBriefPlaceholder": "Örneğin: hafta sonu indirimimizi duyur, %20 indirim",
-    "aiUsesPostText": "Yukarıdaki gönderi metnini kullanır.",
-    "aiNeedsPostText": "Önce gönderi metnini yaz.",
-    "aiFitNeedsDestination": "Önce bir hedef seç.",
-    "aiGenerate": "Oluştur",
-    "aiGenerating": "Yazılıyor…",
-    "aiSuggestion": "Öneri",
-    "aiCutToLimit": "{limit, plural, one {# karakter} other {# karakter}} sınırına göre kesildi.",
-    "aiInsert": "Sona ekle",
-    "aiReplace": "Gönderi metnini değiştir",
-    "aiHashtags": "Hashtag'ler",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Harekete geçirici mesaj",
-    "aiCallToActionText": "Harekete geçirici mesajın ifadesi (isteğe bağlı)",
-    "aiCallToActionPlaceholder": "Örneğin: Masanı bugün ayırt",
-    "aiVariants": "Seçenekler",
-    "aiPerNetwork": "Kanal başına yaz",
-    "aiPerNetworkHint": "Her ağın tarzında bir sürüm.",
-    "aiOption": "Seçenek {number}",
-    "aiApplyTo": "{network} için uygula",
-    "aiApplyToEach": "Her kanala uygula",
-    "aiHashtagPick": "Gönderiye eklemek için bir hashtag'e tıklayın.",
     "aiErrors": {
-      "modelNotChosen": "Yapay zekâ ile yazmak için bir yapay zekâ entegrasyonu ve model seçin.",
       "needsReconfiguration": "Seçilen yapay zekâ entegrasyonu eksik, devre dışı veya geçersiz.",
       "rateLimited": "Çok fazla yapay zekâ isteği. Birazdan tekrar dene.",
       "timeout": "Yapay zekâ modeli zamanında yanıt vermedi. Tekrar dene.",
       "provider": "Yapay zekâ sağlayıcısı metni yazamadı. Tekrar dene.",
       "inProgress": "Zaten çalışan bir yapay zekâ isteği var.",
       "blocked": "Bu çalışma alanının planı veya deneme süresi sona erdi.",
-      "generic": "Metin yazılamadı. Tekrar dene."
+      "generic": "Metin yazılamadı. Tekrar dene.",
+      "notConnected": "Yapay zekâ ile yazmak için Ayarlar'da bir yapay zekâ entegrasyonu bağlayın.",
+      "dailyLimit": "Bugünkü yapay zeka sınırı doldu. Yarın tekrar dene."
     },
     "snippets": "Metin parçaları",
     "snippetsKinds": {
@@ -15034,6 +15041,32 @@
       "excluded": "Atlandı",
       "missed": "Kaçırıldı",
       "skipped": "Oluşturulmadı"
+    },
+    "videoCover": {
+      "title": "Kapak",
+      "frame": "Kapak önizlemesi",
+      "position": "Kapak karesini seçin",
+      "at": "{seconds}. saniyede",
+      "usedBy": "{used} bu kapağı kullanır.",
+      "usedAndIgnored": "{used} bu kapağı kullanır; {ignored} kendi kapağını seçer.",
+      "modeFrame": "Bir kare seç",
+      "modeImage": "Kapak yükle",
+      "chooseImage": "Görsel seç",
+      "changeImage": "Görseli değiştir",
+      "removeImage": "Görseli kaldır",
+      "imageAlt": "Kapak görseli önizlemesi",
+      "imageUsedBy": "{used} bu görseli kullanır.",
+      "frameUsedBy": "{used} seçilen kareyi kullanır.",
+      "othersPickOwn": "{ignored} kendi kapağını seçer.",
+      "imageHint": "Instagram en fazla 8 MB'lık bir JPEG ister."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Video optimize ediliyor…} other {Görsel optimize ediliyor…}}",
+      "failed": "{kind, select, video {Bu video okunamıyor} other {Bu görsel okunamıyor}}",
+      "retry": "Tekrar dene",
+      "uploadAnother": "{kind, select, video {Başka bir video yükle} other {Başka bir görsel yükle}}",
+      "publishWait": "{kind, select, video {Videonun optimize edilmesini bekleyin} other {Görselin optimize edilmesini bekleyin}}",
+      "scheduleHint": "{kind, select, video {Gönderi, video optimize edilince yayınlanacak} other {Gönderi, görsel optimize edilince yayınlanacak}}"
     }
   },
   "postCommentVariables": {
@@ -15979,6 +16012,775 @@
     "notes": {
       "some": "{channel}: yalnızca {styles}",
       "none": "{channel} simgeleri yazıldığı gibi gösterir"
+    }
+  },
+  "forbidden": {
+    "title": "Yönetici erişimi gerekiyor",
+    "description": "Bu bölüm yalnızca çalışma alanının yöneticileri içindir. Bir yöneticiden sana erişim vermesini veya değişikliği yapmasını iste."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Videolarınızı kendi ElevenLabs hesabınızdaki doğal seslerle sesli okutun. ElevenLabs okunan her karakteri hesabınızdan ücretlendirir.",
+      "label": "Seslendirme (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Ses stili",
+      "modelHint": "İkisi de Vietnamca okur. “Daha doğal” karakter başına yaklaşık iki kat kredi harcar.",
+      "models": {
+        "eleven_flash_v2_5": "Hızlı, ekonomik",
+        "eleven_v3": "Daha doğal"
+      },
+      "save": "Kaydet",
+      "saved": "Ayarlar kaydedildi"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Kendi Seedance hesabınızla yapay zekayla kısa videolar oluşturun. Her video o hesaba ücretlendirilir.",
+      "label": "Yapay zeka videosu (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Varsayılan çözünürlük",
+      "resolutionHint": "Bir video başka bir çözünürlük istemedikçe yeni AI videolarında kullanılır. Daha yüksek çözünürlük daha pahalıdır ve her model her çözünürlüğü üretmez.",
+      "watermarkLabel": "Varsayılan olarak “AI Generated” filigranı ekle",
+      "save": "Kaydet",
+      "saved": "Ayarlar kaydedildi"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Fikir öner",
+    "suggestingIdeas": "Fikirler öneriliyor…",
+    "stepOf": "Adım {step} / {total}",
+    "aiInUse": {
+      "title": "Kullanılan yapay zeka",
+      "intro": "Sistem, bağladığınız yapay zekalar arasından seçti. İstediğiniz zaman değiştirebilirsiniz; bu seçim API üzerinden yapılan çağrılarda da kullanılır.",
+      "change": "Değiştir",
+      "connect": "Bağla",
+      "done": "Tamam",
+      "notConnected": "Bağlı değil",
+      "connectMore": "Daha fazla yapay zeka bağla",
+      "onlyConnected": "Yalnızca bağladığınız yapay zekalar gösterilir.",
+      "adminOnly": "Kullanılan yapay zekâyı yalnızca çalışma alanı yöneticisi değiştirebilir.",
+      "tasks": {
+        "write": "Gönderi yazma",
+        "image": "Görsel çizme",
+        "voice": "Videolarda seslendirme",
+        "video": "Video çekme"
+      },
+      "needs": {
+        "write": "bağlı bir yapay zeka gerekir",
+        "image": "OpenAI, Gemini veya Muse gerekir",
+        "voice": "OpenAI veya ElevenLabs gerekir",
+        "video": "Seedance gerekir"
+      },
+      "pick": "Yapay zekayı seçin: {task}",
+      "voiceName": "ses {voice}",
+      "line": "Kullanılıyor: {name}",
+      "changeAi": "Yapay zekayı değiştir",
+      "replaced": "Seçtiğiniz yapay zeka artık kullanılamıyor. Yerine {name} kullanılıyor.",
+      "saveError": "Yapay zeka değiştirilemedi. Lütfen tekrar deneyin."
+    },
+    "prompt": {
+      "boxLabel": "Ne paylaşmak istiyorsun?",
+      "placeholder": "Ne paylaşmak istiyorsun? Örneğin: yeni bir ürün, bir kampanya, faydalı bir ipucu",
+      "create": "Gönderi oluştur",
+      "preparing": "Gönderin hazırlanıyor…",
+      "selectOne": "En az bir sayfa seç",
+      "noAi": "Tek bir cümleden gönderi oluşturmak için bir yapay zekâ bağla",
+      "connectAi": "Yapay zekâ bağla",
+      "writeMyself": "Gönderiyi kendim yazayım",
+      "noDestination": "Paylaşım yapacağın bir sayfa bağlamadın",
+      "connectPage": "Sayfa bağla",
+      "needsTopic": "Yapay zekânın konu seçmesi için bu sayfa hakkında yeterli bilgi yok. Ne paylaşmak istediğini yaz."
+    },
+    "draft": {
+      "bannerTitle": "Yapay zekâ bunu cümlenden yazdı",
+      "bannerNoSentence": "Yapay zekâ sayfandan bir fikir seçti",
+      "rewrite": "Yeniden yaz",
+      "rewriting": "Yeniden yazılıyor…",
+      "rewritten": "Yeni sürüm yazıldı",
+      "rewriteConfirmTitle": "Değişikliklerin değiştirilsin mi?",
+      "rewriteConfirmBody": "Metni düzenledin. Yeniden yazmak onu yeni bir sürümle değiştirir. Hemen ardından geri alabilirsin.",
+      "mediaPreparing": "Görsel hazırlanıyor…",
+      "mediaDrawnByAi": "Yapay zekâ çizdi",
+      "mediaDrawAnother": "Başka bir görsel çiz",
+      "mediaUseMine": "Kendi fotoğrafımı kullan",
+      "mediaChoose": "Görsel seç",
+      "mediaFailed": "Gönderi yazıldı. Görsel oluşturulamadı.",
+      "mediaRequiredFor": "Görsel olmadan yayınlanamaz: {names}.",
+      "missingList": "Doldurulacak bilgiler",
+      "missingChip": "[{name}] alanını doldurmak için dokun",
+      "missingFooter": "{count, plural, one {# yerin doldurulması gerekiyor} other {# yerin doldurulması gerekiyor}}: {names}",
+      "fill": "Doldur",
+      "fillTitle": "{name} alanını doldur",
+      "fillApply": "Uygula",
+      "postingTime": "Paylaşım zamanı",
+      "pickOwnTime": "Kendim seçeyim",
+      "scheduleAt": "{time} için planla",
+      "scheduleMissingTitle": "Bazı bilgiler hâlâ eksik",
+      "scheduleMissingBody": "Doldurulması gereken: {names}. Yine de planlansın mı?",
+      "scheduleAnyway": "Yine de planla"
+    },
+    "inline": {
+      "shorten": "{name} için kısalt",
+      "useProductImage": "Ürün görselini kullan",
+      "shortened": "Metin {name} için kısaltıldı",
+      "outdated": "Yapay zeka çalışırken metin değişti, bu yüzden hiçbir şey değiştirilmedi.",
+      "productImageAdded": "Ürün görseli eklendi",
+      "firstCommentAdded": "İlk yorum eklendi",
+      "useFirstComment": "Önerilen yorumu kullan: {text}",
+      "suggestFirstComment": "İlk yorumu öner",
+      "createImage": "Bu gönderi için görsel oluştur",
+      "createVideo": "Bu gönderiden video oluştur"
+    },
+    "review": {
+      "remaining": "{count, plural, one {Paylaşmadan önce # iş kaldı} other {Paylaşmadan önce # iş kaldı}}"
+    },
+    "errors": {
+      "cannotWrite": "Gönderi yazılamadı. Tekrar dene.",
+      "brokenAi": "Yapay zekâ isteği reddetti: anahtar geçersiz ya da hesabın kredisi bitti veya harcama sınırına ulaştı. Entegrasyonlar'dan kontrol et.",
+      "reconnectAi": "Entegrasyonları aç"
+    },
+    "pageProfile": {
+      "entry": "Yapay zekanın sayfan hakkında anladıkları",
+      "title": "Yapay zekanın sayfan hakkında anladıkları",
+      "intro": "Yapay zeka sayfanı ve eski gönderilerini okur. Yanlış olanı düzelt, hatırlayacaktır.",
+      "sells": "Ne satıyorsun",
+      "voice": "Nasıl yazıyorsun",
+      "contact": "Adres, çalışma saatleri, telefon",
+      "questions": "Müşteriler ne soruyor",
+      "edit": "Düzenle",
+      "editField": "{field} alanını düzenle",
+      "sourceLine": "Yapay zeka şuradan okudu: {sources}",
+      "sources": {
+        "facts": "sayfa bilgileri",
+        "posts": "eski gönderiler",
+        "comments": "gönderilerindeki yorumlar",
+        "products": "ürünlerin"
+      },
+      "editedByYou": "Bunu sen yazdın",
+      "empty": "Henüz bir şey bulunamadı",
+      "instructionsTitle": "Yapay zekaya söylediklerin",
+      "instructionAdd": "Not ekle",
+      "instructionPlaceholder": "Örneğin: emoji kullanma",
+      "instructionRemove": "Kaldır: {text}",
+      "instructionRemoved": "Not kaldırıldı",
+      "updated": "Güncellendi {time}",
+      "rebuild": "Sayfayı yeniden oku",
+      "rebuilding": "Sayfa okunuyor…",
+      "notRead": "Yapay zekâ bu sayfayı henüz okumadı.",
+      "readNow": "Sayfayı oku",
+      "thinTitle": "Sayfada henüz yeterli veri yok",
+      "sellsQuestion": "Ne satıyorsun?",
+      "sellsPlaceholder": "Örneğin: tuzlu kahve ve sabah pastaları",
+      "failedTitle": "Yapay zeka sayfanı henüz okuyamadı. Yeniden dene.",
+      "pickPage": "Sayfa",
+      "rebuildTooSoon": "Sayfayı son okumadan {minutes} dakika sonra yeniden okutabilirsin.",
+      "refreshFailed": "Yapay zeka sayfanı şu an okuyamadı. Gördüğün önceki sürüm.",
+      "slow": "Bu işlem normalden uzun sürüyor. Bittiğinde bu sayfa güncellenecek."
+    },
+    "guided": {
+      "rail": {
+        "label": "Gönderi adımları",
+        "1": "Konu",
+        "2": "İçerik",
+        "3": "Görsel / video",
+        "4": "Paylaşım zamanı",
+        "5": "Gözden geçir"
+      },
+      "entry": "Yapay zekâ ile adım adım",
+      "skip": "Atla",
+      "createForMe": "Benim için gönderi oluştur",
+      "noAi": {
+        "title": "Yapay zekanın senin için gönderi yazmasını ister misin?",
+        "body": "API anahtarınla bir kez yapay zekâ bağla. Aşağıda yine kendin yazabilirsin."
+      },
+      "source": {
+        "product": "Bir üründen",
+        "comment": "Müşteriler sık soruyor",
+        "occasion": "Yakında",
+        "pastPost": "Önceki bir gönderiden",
+        "pageFit": "Sayfana uygun"
+      },
+      "step1": {
+        "title": "Ne hakkında paylaşmak istiyorsun?",
+        "description": "Bir fikir seç. Yapay zekâ sayfandan, önceki gönderilerden, ürünlerden ve müşteri sorularından öneri üretir.",
+        "more": "Başka fikirler gör",
+        "haveOwn": "Zaten bir şeyin var mı?",
+        "ownIdea": "Benim fikrim",
+        "myImage": "Benim görselim",
+        "oneProduct": "Bir ürün",
+        "askNote": "Ayrıntıları sen ver, yapay zekâ yazsın",
+        "createForMeHint": "Seçmek istemiyor musun? Yapay zekâ fikri seçer, gönderiyi yazar, görseli ve saati seçer.",
+        "sellsContinue": "Fikirleri göster"
+      },
+      "question": {
+        "title": "Yapay zekânın senden bir şeye ihtiyacı var",
+        "description": "Yapay zekâ fiyat veya kampanya uydurmaz. Sen doldurursun, o gönderiyi yazar.",
+        "extra": "Başka bir şey (isteğe bağlı)",
+        "write": "Gönderiyi yaz",
+        "ownTitle": "Gönderi ne hakkında?",
+        "ownLabel": "Fikrin"
+      },
+      "step2": {
+        "title": "Bir giriş seç",
+        "start": "Yapay zekayla yaz",
+        "perPage": "Her sayfa için gönderi",
+        "next": "Sonraki: görsel seç",
+        "rewrite": "Yeniden yaz",
+        "shorter": "Daha kısa",
+        "funnier": "Daha eğlenceli",
+        "edit": "Metni düzenle",
+        "doneEditing": "Bitti"
+      },
+      "step3": {
+        "title": "Görseli seç",
+        "yours": "Görsellerin",
+        "upload": "Görsel yükle",
+        "noImage": "Görsel gerekmiyor",
+        "next": "Sonraki: saat seç",
+        "tab": {
+          "image": "Tek görsel",
+          "video": "Video",
+          "carousel": "Birden çok görsel"
+        },
+        "makeVideo": "Video yap",
+        "videoOnly": "{names} yalnızca video kabul eder.",
+        "uploadVideo": "Videonuzu yükleyin"
+      },
+      "step4": {
+        "title": "Ne zaman paylaşılsın?",
+        "next": "Gönderiyi gözden geçir",
+        "now": "Şimdi paylaş",
+        "pick": "Saat seç",
+        "later": "Sonra",
+        "reasonGeneral": "Sayfanda en iyi saati bilmek için yeterli gönderi yok. Bu saatte birçok kişi çevrimiçi.",
+        "reason": {
+          "bestTime": "Bu saatteki gönderilerin genellikle daha çok görülür.",
+          "nextFreeSlot": "Sayfanın genelde paylaşım yaptığı sonraki saat.",
+          "emptyDay": "Bu güne ait henüz gönderin yok."
+        },
+        "error": "Saatler yüklenemedi. Tekrar dene."
+      },
+      "step5": {
+        "title": "Paylaşmadan önce",
+        "todo": "{count, plural, one {Paylaşmadan önce # iş kaldı} other {Paylaşmadan önce # iş kaldı}}",
+        "issue": {
+          "missingFact": "Gönderide eksik: {name}.",
+          "tooLong": "Gönderi {name} için çok uzun.",
+          "mediaRequired": "{name} için görsel veya video gerekiyor.",
+          "channelUnsupported": "{name} bu gönderiyi henüz yayımlayamıyor.",
+          "videoRequired": "{name} için video gerekli."
+        },
+        "fixText": "Düzenle",
+        "postTo": "Şurada paylaş",
+        "when": "Ne zaman",
+        "change": "Değiştir",
+        "saveDraft": "Taslağı kaydet",
+        "postNow": "Şimdi paylaş",
+        "footerNote": "Gönderi yalnızca bu düğmeye bastığında yayımlanır. Süren gönderiler otomatik kaydedilir.",
+        "editMore": "Ayrıntılı düzenle",
+        "done": "Bitti",
+        "makeVideo": "Video yap",
+        "renderVideo": "Videoyu hazırla",
+        "waitsForMedia": "Görseliniz veya videonuz hâlâ hazırlanıyor. Hazır olunca zamanlayabilir veya paylaşabilirsiniz."
+      },
+      "working": {
+        "title": "Yapay zekâ gönderini hazırlıyor",
+        "stop": "Durdur",
+        "idea": "Fikir seçiliyor",
+        "write": "Gönderi yazılıyor",
+        "image": "Görsel seçiliyor",
+        "time": "Saat seçiliyor",
+        "hint": "Metin önce görünür. Genellikle bir dakikadan az sürer."
+      },
+      "inProgress": {
+        "title": "Devam eden",
+        "continue": "Devam et",
+        "noText": "Metinsiz gönderi",
+        "missing": "{count, plural, one {Hâlâ # şey gerekiyor} other {Hâlâ # şey gerekiyor}}",
+        "delete": "Sil"
+      },
+      "changedElsewhere": "Bu gönderi başka bir yerde değiştirildi, bu yüzden düzenleyicide açtık."
+    },
+    "composerIdeas": {
+      "title": "Ne yazacağınızı bilmiyor musunuz?"
+    },
+    "chips": {
+      "better": "Daha iyi yaz",
+      "opening": "Girişi değiştir",
+      "perChannel": "Kanala göre ayarla"
+    },
+    "sheet": {
+      "titleBetter": "Daha iyi yaz",
+      "titleOpening": "Girişi değiştir",
+      "titlePerChannel": "Kanala göre ayarla",
+      "description": "Gönderin için bir sürüm seç.",
+      "youWrote": "Sen yazdın",
+      "again": "Tekrar dene",
+      "shorter": "Daha kısa",
+      "playful": "Daha eğlenceli",
+      "hashtags": "Hashtag ekle",
+      "options": "Seçenekler",
+      "toneAuto": "Tonumu koru",
+      "keep": "Sürümümü koru",
+      "use": "Bu sürümü kullan",
+      "applied": "Gönderi metni değiştirildi",
+      "stale": "Bu açıkken metnin değişti. Kapatıp tekrar dene.",
+      "close": "Kapat",
+      "replacesOwn": "Tek tek sayfalar için yazdığın metin de değiştirilir."
+    },
+    "media": {
+      "attachError": "Dosya hazır ama eklenemedi. Kütüphanenizden seçin.",
+      "keptInRow": "Yapay zekâ görseli hazır. Görsel satırında duruyor; seçiminiz değişmedi.",
+      "videoKept": "Video hazır ve kütüphanenize kaydedildi. Kendi dosyalarınızın yerine geçmedi.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Video sessiz oluşturuldu: bağlı bir ses yapay zekâsı yok. OpenAI veya ElevenLabs’i bağlayın.",
+        "voiceTextTooLong": "Video sessiz oluşturuldu: bir cümle okunamayacak kadar uzun. Kısaltın.",
+        "voiceKeyInvalid": "Video sessiz oluşturuldu: ElevenLabs anahtarınızı reddetti. ElevenLabs’i yeniden bağlayın.",
+        "voiceQuotaExceeded": "Video sessiz oluşturuldu: ElevenLabs krediniz veya günlük limitiniz doldu.",
+        "voiceNotFound": "Video sessiz oluşturuldu: seçilen ses artık ElevenLabs hesabınızda yok. Başka bir ses seçin.",
+        "voiceRateLimited": "Video sessiz oluşturuldu: ElevenLabs yoğundu. Biraz sonra tekrar deneyin.",
+        "voiceFailed": "Video sessiz oluşturuldu: ses okunamadı. Tekrar deneyin."
+      },
+      "aiRowTitle": "Yapay zekâ bu gönderi için çizer",
+      "drawForPost": "Bu gönderi için görsel oluştur",
+      "noImageAi": "Burada görsel oluşturmak için görsel çizebilen bir yapay zekâ bağlayın.",
+      "imageWorking": "Görsel çiziliyor…",
+      "videoWorking": "Video hazırlanıyor…",
+      "imageHint": "Çalışmaya devam edebilirsiniz. Görsel hazır olunca eklenir.",
+      "videoHint": "Dikey bir video. Hazır olunca eklenir.",
+      "scene": "sahne {done} / {total}",
+      "stop": "Durdur",
+      "errors": {
+        "generic": "Oluşturulamadı. Gönderinize hiçbir şey eklenmedi. Tekrar deneyin.",
+        "imageModelUnavailable": "Görsel çizebilen bir yapay zekâ bağlı değil. Bir tane bağlayın veya kendi görselinizi seçin.",
+        "integrationUnavailable": "Bağlı yapay zekâ kullanılamıyor. Entegrasyonlar'dan kontrol edip tekrar deneyin.",
+        "mediaJobInProgress": "Başka bir içerik zaten hazırlanıyor. Bitmesini bekleyin.",
+        "mediaKindUnavailable": "Bu sunucu bunu henüz yapamıyor. Bunun yerine kendi dosyanızı seçin.",
+        "providerError": "Yapay zekâ bu sefer oluşturamadı. Tekrar deneyin.",
+        "rateLimited": "Yapay zekâya çok fazla istek gitti. Birazdan tekrar deneyin.",
+        "resultUnknown": "Oluşturulup oluşturulmadığını bilmiyoruz. Tekrar denemeden önce kütüphanenize bakın.",
+        "sceneImageInvalid": "Görsellerden biri kullanılamıyor. O sahnenin görselini değiştirip tekrar deneyin.",
+        "sceneImageMissing": "Görsellerden biri kütüphanenizden silinmiş. O sahnenin görselini değiştirin.",
+        "timeout": "Çok uzun sürdü. Tekrar deneyin.",
+        "videoRenderFailed": "Video birleştirilemedi. Tekrar deneyin.",
+        "videoTooLong": "Video 60 saniyeden uzun olurdu. Cümleleri kısaltın veya bir sahneyi kaldırın.",
+        "videoUnsupportedOnServer": "Bu sunucu henüz video oluşturamıyor. Bunun yerine kendi videonuzu yükleyin.",
+        "workerUnavailable": "İçerik oluşturan servis çalışmıyor. Birkaç dakika sonra tekrar deneyin.",
+        "readFailed": "İlerleme okunamadı. Tekrar deneyin.",
+        "contentRejected": "Yapay zekâ bu isteği güvenlik nedeniyle reddetti. Açıklamayı veya görseli değiştirip tekrar deneyin."
+      },
+      "cancelError": "Durdurulamadı. Tekrar deneyin.",
+      "notVideo": "Bir video dosyası seçin.",
+      "aiBadge": "YZ",
+      "waitsForOther": "Başka bir görsel veya video hazırlanıyor. Bitmesini bekleyin.",
+      "carouselWorking": "Slaytlar çiziliyor…",
+      "slide": "slayt {done} / {total}",
+      "carouselHint": "Birden çok görsel. Hazır olunca eklenir.",
+      "carouselKept": "Slaytlar hazır ve kitaplığına kaydedildi. Kendi dosyaların değiştirilmedi.",
+      "styleLabel": "Stil",
+      "styles": {
+        "studio": "Stüdyo",
+        "lifestyle": "Günlük yaşam",
+        "flatLay": "Düz zemin çekimi (flat lay)",
+        "minimal": "Minimal",
+        "seasonal": "Mevsimlik"
+      },
+      "promptLabel": "Açıklamanın tamamını kendiniz yazın",
+      "directionLabel": "Ek ipuçları (isteğe bağlı)",
+      "advancedToggle": "Gelişmiş",
+      "directionExample": "Örneğin: ahşap arka plan, parlak ışık",
+      "promptNote": "Yapay zekâ tam olarak bunu çizer ve yukarıdaki ipuçlarını yok sayar."
+    },
+    "video": {
+      "scenesTitle": "Sahneler: her birinde bir görsel ve bir cümle",
+      "sceneText": "{number}. sahnenin metni",
+      "imageOwn": "Sizin görseliniz",
+      "imageAi": "Yapay zekâ çizer",
+      "editText": "Metni düzenle",
+      "changeImage": "Görseli değiştir",
+      "removeScene": "{number}. sahneyi kaldır",
+      "addScene": "Sahne ekle",
+      "needsImageAi": "Görselsiz sahne için görsel çizebilen bir yapay zekâ gerekir. Bir tane bağlayın veya görsel seçin.",
+      "voice": "Seslendirme",
+      "voiceHint": "Her cümleyi sesli okur",
+      "noVoiceAi": "Bağlı bir ses yapay zekâsı yok, bu yüzden videoda ses olmayacak. Ses eklemek için OpenAI veya ElevenLabs’i bağlayın.",
+      "unavailable": "Bu sunucuda henüz video oluşturulamıyor. Kendi videonuzu yükleyin.",
+      "render": "Videoyu hazırla",
+      "drawsMissing": "Yapay zekâ, görseli olmayan her sahne için bir görsel çizer.",
+      "dialogTitle": "Bu gönderiden video oluştur",
+      "dialogDescription": "Sahneleri seçin, sonra videoyu hazırlayın.",
+      "voiceName": "Ses",
+      "voiceNamed": "Ses: {voice}",
+      "voicePreview": "{voice} sesini dinle",
+      "voiceSaveError": "Ses kaydedilemedi. Video yine de seçtiğiniz sesi kullanacak.",
+      "formatLabel": "Video biçimi",
+      "formatVertical": "Dikey 9:16",
+      "formatSquare": "Kare 1:1",
+      "formatFeed": "Akış 4:5",
+      "formatHint": "Dikey biçim Reels, TikTok ve Hikayeler için uygundur. Kare ve 4:5 akışta daha iyi görünür.",
+      "customize": "Özelleştir",
+      "transitions": "Sahneler arasında yumuşak geçiş",
+      "transitionsHint": "Her sahne bir sonrakine yumuşakça karışır.",
+      "captions": "Videoda yazı",
+      "captionsHint": "Her cümleyi videoda gösterir. Seslendirme varsa cümle okunurken görünür.",
+      "voiceProvider": "Videoyu kim okusun",
+      "elevenlabsKeyRejected": "ElevenLabs API anahtarınızı reddetti.",
+      "elevenlabsLoadError": "ElevenLabs sesleriniz yüklenemedi.",
+      "elevenlabsReconnect": "Yeniden bağla",
+      "elevenlabsRetry": "Tekrar dene",
+      "elevenlabsLanguageOnly": "{language} sesler",
+      "elevenlabsCost": "ElevenLabs okunan karakter başına ücret alır ve ElevenLabs paketinizden düşer. Bu video: yaklaşık {count} karakter."
+    },
+    "carousel": {
+      "intro": "Kaydırarak gezilen bir gönderi, her görselde bir fikir.",
+      "chose": "Yapay zeka <b>{kind}</b> stilini seçti. {reason}",
+      "needsWriterAi": "Slayt önerileri almak için yazabilen bir yapay zekâ bağla.",
+      "kindsLabel": "Karusel stili",
+      "writing": "Slaytlar yazılıyor…",
+      "slidesTitle": "{count, plural, one {# görsel} other {# görsel}} · görmek için kaydır",
+      "headline": "{number}. slaytın başlığı",
+      "body": "{number}. slaytın başlığının altındaki satır",
+      "imageOwn": "Senin görselin",
+      "imageAi": "Bunu yapay zeka çizer",
+      "editText": "Metni düzenle",
+      "changeImage": "Görseli değiştir",
+      "removeSlide": "{number}. slaytı kaldır",
+      "addSlide": "Slayt ekle",
+      "gap": "{number}. slaytta hâlâ {name} eksik.",
+      "fillGap": "Doldur",
+      "skipped": "{names} hedeflerine gönderilmez: birden çok görsel kabul etmiyorlar.",
+      "range": "Sayfaların {min} ile {max} arası slayt kabul eder.",
+      "create": "Görselleri oluştur",
+      "needsImageAi": "Görseli olmayan slaytlar için çizebilen bir yapay zekâ gerekir. Bir tane bağla veya kendi görsellerini seç.",
+      "drawsMissing": "{count, plural, one {# slaytın görseli yok. Yapay zeka çizer, bu ücretlidir.} other {# slaytın görseli yok. Yapay zeka çizer, bu ücretlidir.}}",
+      "rewriteTitle": "Slaytlar yeniden yazılsın mı?",
+      "rewriteBody": "Bazı slaytları kendin değiştirdin. Başka bir stil onları yeniden yazar ve metinlerini değiştirir.",
+      "rewriteKeep": "Slaytlarımı koru",
+      "rewriteConfirm": "Yeniden yaz",
+      "writeSlides": "Slaytları yaz",
+      "kinds": {
+        "sales": "Satış",
+        "salesHint": "Sorun, çözüm, satın alma çağrısı",
+        "educational": "İpucu paylaş",
+        "educationalHint": "Her görselde bir ipucu",
+        "story": "Hikâye anlat",
+        "storyHint": "Giriş, doruk, son",
+        "fromPhotos": "Fotoğraflarından",
+        "fromPhotosHint": "Yazı eklenmiş gerçek fotoğraflar"
+      },
+      "drawByAi": "Bunu yapay zeka çizsin",
+      "videoOnly": "{names} yalnızca video kabul eder.",
+      "textChanged": "Gönderi değişti. Slaytlar yeniden yazılsın mı?"
+    },
+    "plan": {
+      "entry": "İçerik planı",
+      "title": "Paylaşım planı",
+      "intro": "Yapay zeka sonraki gönderilerini gün gün planlar, gönderi türlerini değiştirir ve indirim günlerini hesaba katar.",
+      "range": {
+        "week": "1 hafta",
+        "month": "1 ay"
+      },
+      "perWeek": "{count, plural, one {Haftada # gönderi} other {Haftada # gönderi}}",
+      "perWeekLabel": "Haftalık gönderi sayısı",
+      "daysLabel": "Planın uzunluğu",
+      "create": "Plan oluştur",
+      "creating": "Yapay zeka gönderilerini planlıyor. Bir iki dakika sürebilir.",
+      "summary": "{count, plural, one {# gönderi} other {# gönderi}}, {from} - {to} arası.",
+      "week": {
+        "this": "Bu hafta",
+        "next": "Gelecek hafta",
+        "of": "{date} haftası"
+      },
+      "format": {
+        "image": "Tek görsel",
+        "carousel": "Birden çok görsel",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Değiştir",
+      "changeTitle": "Bu gönderiyi değiştir",
+      "anotherIdea": "Başka fikir",
+      "anotherIdeaHint": "Yapay zeka aynı gün için başka bir fikir önerir.",
+      "skip": "Bu gönderiyi atla",
+      "skipHint": "Plandan çıkar. Geri alabilirsin.",
+      "restore": "Geri al",
+      "writing": "Yazılıyor",
+      "failed": "Yazılamadı. Tekrar denemek için değiştir.",
+      "openDraft": "Taslağı aç",
+      "needsInputStrip": "{count, plural, one {# gönderi senden bir bilgi bekliyor.} other {# gönderi senden bir bilgi bekliyor.}} Yapay zeka eksik olan yere [...] bırakır.",
+      "more": "{count, plural, one {# gönderi daha} other {# gönderi daha}}",
+      "seeAll": "Tümünü gör",
+      "showLess": "Daha az göster",
+      "writeDrafts": "{count, plural, one {# taslak oluştur} other {# taslak oluştur}}",
+      "writeNote": "Yapay zeka metni yazar ve gönderileri taslak olarak takvime yerleştirir. Her gönderinin görsellerini, videolarını ve yayın düğmesini yine sen seçersin.",
+      "progress": "{done} / {total} yazıldı",
+      "stalledTitle": "Yazma durdu.",
+      "stalledBody": "Şu anda hiçbir şey yazılmıyor. Kaldığı yerden devam etmek için yeniden başlat.",
+      "startAgain": "Yeniden başlat",
+      "done": "{count, plural, one {# taslak yazıldı.} other {# taslak yazıldı.}}",
+      "seeCalendar": "Takvimde gör",
+      "newPlan": "Yeniden planla",
+      "thinTitle": "Yapay zekanın önce ne sattığını bilmesi gerekir.",
+      "thinAction": "Yapay zekaya sayfandan bahset",
+      "emptyHint": "Ne kadar süre ve ne sıklıkta olacağını seç, yapay zeka gönderilerini planlasın.",
+      "errors": {
+        "planDraftsInProgress": "Bu çalışma alanının başka bir planı zaten yazılıyor. Bitmesini bekle.",
+        "planItemNotEditable": "Bu gönderi yazılıyor ya da zaten yazıldı.",
+        "planNothingToDraft": "Bu planın hiçbir gönderisi taslak beklemiyor.",
+        "planNoFreeSlot": "Bu dönemde boş bir yayın saati yok. Önce yayın saatlerini ayarla.",
+        "planStartInPast": "Bu başlangıç günü geçti. Bugünü veya sonraki bir günü seçin.",
+        "planStartInvalid": "Bu başlangıç günü yok ya da bir yıldan uzakta. Başka bir gün seçin."
+      },
+      "reason": {
+        "stopped": "Yazma, bu gönderi bitmeden durdu. Taslakları yeniden oluştur.",
+        "connection": "Yapay zeka bağlantın reddedildi. Entegrasyonlar'da kontrol et, sonra taslakları yeniden oluştur.",
+        "notConnected": "Bağlı bir yapay zeka yok. Birini bağla, sonra taslakları yeniden oluştur.",
+        "busy": "Yapay zeka çok meşguldü. Biraz sonra taslakları yeniden oluştur.",
+        "dailyLimit": "Bugünkü yapay zeka sınırı doldu. Taslakları yarın yeniden oluştur.",
+        "retry": "Bu sefer yazılamadı. Taslakları yeniden oluştur.",
+        "slow": "Yapay zeka çok geç yanıt verdi. Taslakları yeniden oluştur."
+      },
+      "dailyLimitNote": "Bugünkü yapay zeka sınırı doldu. Henüz yazılmamış gönderiler planda kalır: taslakları yarın yeniden oluştur.",
+      "destinationsLabel": "Gönderiler şuraya gider:",
+      "startDate": "Başlangıç",
+      "shortfall": "İstediğiniz {requested} gönderiden {planned, plural, one {yalnızca # tanesi sığıyor} other {yalnızca # tanesi sığıyor}}. Paylaşım saatleriniz ve sıradaki gönderiler çok az boş gün bırakıyor.",
+      "shortfallAction": "Paylaşım saatlerini ayarla"
+    },
+    "occasions": {
+      "title": "Mağazanın kendi tarihleri",
+      "intro": "Yapay zekâ, yerleşik tatil ve indirim günlerine ek olarak bu günlerden önce size hatırlatır ve gönderi önerir.",
+      "yearly": "her yıl",
+      "onceIn": "yalnızca {year}",
+      "deleted": "Silindi",
+      "deleteTitle": "Bu tarih silinsin mi?",
+      "deleteDescription": "Yapay zekâ artık {name} için hatırlatma yapmayacak ve gönderi önermeyecek.",
+      "nameLabel": "Tarihin adı",
+      "dayLabel": "Gün",
+      "monthLabel": "Ay",
+      "yearLabel": "Yıl",
+      "repeats": "Her yıl tekrarlanır",
+      "saveError": "Tarih kaydedilemedi. Günü kontrol edip tekrar deneyin.",
+      "addDate": "Tarih ekle",
+      "changeDate": "Bu tarihi değiştir",
+      "limit": "En fazla {max} kendi tarihinizi tutabilirsiniz. Yenisini eklemek için birini silin.",
+      "dayError": "Bu gün o ayda yok. Günü ve ayı kontrol edin."
+    },
+    "aiVideo": {
+      "modeLabel": "Video nasıl yapılır",
+      "assembleTitle": "Görsellerden birleştir",
+      "assembleHint": "Hızlı, gerçek fotoğraflarınızı kullanır",
+      "aiTitle": "Yapay zeka video çeker",
+      "aiHint": "Hareketli sahne, ücretli",
+      "using": "Kullanılan:",
+      "changeAi": "Yapay zekayı değiştir",
+      "promptLabel": "Yapay zeka bu sahneyi çekmeyi planlıyor · düzenleyebilirsiniz",
+      "promptAria": "Sahne açıklaması",
+      "promptWriting": "Sahne açıklaması yazılıyor…",
+      "writePrompt": "Sahne açıklamasını yaz",
+      "startTitle": "Bu fotoğrafla başla",
+      "startHint": "Video gerçek ürüne benzesin diye",
+      "startNone": "Bir fotoğrafla başla (isteğe bağlı)",
+      "startNoneHint": "Fotoğraf yoksa yapay zeka yalnızca açıklamaya göre çeker",
+      "startChange": "Değiştir",
+      "startChoose": "Fotoğraf seç",
+      "startRemove": "Başlangıç görseli yok",
+      "durationLabel": "Ne kadar sürsün",
+      "seconds": "{count, plural, one {# saniye} other {# saniye}}",
+      "frameFollows": "Kare, görselinizi izler.",
+      "costNoteSound": "Sesli. Her çekim Seedance hesabınızdan tahsil edilir; daha uzun video daha pahalıdır ve yeniden çekim tekrar tahsil edilir.",
+      "costNote": "Her çekim Seedance hesabınızdan tahsil edilir; daha uzun video daha pahalıdır ve yeniden çekim tekrar tahsil edilir.",
+      "create": "Video çek · {duration}",
+      "confirmTitle": "Bu video çekilsin mi?",
+      "confirmBody": "Kendi Seedance hesabınızdan tahsil edilir. Daha uzun video daha pahalıdır ve yeniden çekim tekrar tahsil edilir.",
+      "confirmKeep": "Henüz değil",
+      "confirmGo": "Evet, çek",
+      "connect": "Yapay zekayla video çekmek için Entegrasyonlar’dan Seedance’i bağlayın. Videolar kendi Seedance hesabınızdan tahsil edilir. “Görsellerden birleştir” bağlamadan da çalışır.",
+      "connectLink": "Seedance’i bağla",
+      "unavailable": "Yapay zeka videosu şu anda kullanılamıyor. “Görsellerden birleştir” çalışmaya devam ediyor.",
+      "working": "Yapay zeka çekiyor…",
+      "workingHint": "Genellikle birkaç dakika sürer. Bu ekrandan ayrılabilirsiniz; video hazır olunca gönderiye eklenir.",
+      "cancel": "Videoyu iptal et",
+      "errors": {
+        "aiVideoDailyLimit": "Bugünkü yapay zeka videosu sınırına ulaştınız. Yarın tekrar deneyin veya görsellerden bir video birleştirin. Ücret alınmadı.",
+        "aiVideoDisabled": "Yapay zeka videosu bu sunucuda kapalı. Ücret alınmadı.",
+        "aiVideoNotConnected": "Seedance bağlı değil. Entegrasyonlar’dan bağlayın. Ücret alınmadı.",
+        "integrationUnavailable": "Seedance anahtarınızı kabul etmedi. Entegrasyonlar’dan yeniden bağlayın. Video zaten başlamışsa Seedance hesabınızda tahsilat olup olmadığını kontrol edin.",
+        "rateLimited": "Seedance meşgul. Birazdan tekrar deneyin. Ücret alınmadı.",
+        "resultUnknown": "Seedance’in isteği alıp almadığını bilemiyoruz. Ücret alınmış olabilir: tekrar denemeden önce Seedance hesabınızı kontrol edin.",
+        "videoDownloadFailed": "Video yapıldı ve ücretlendirildi ancak kaydedilemedi. Dosya için Seedance hesabınızı kontrol edin.",
+        "videoFailed": "Seedance bu videoyu yapamadı. Ücret alınmış olabilir: tekrar denemeden önce Seedance hesabınızı kontrol edin.",
+        "videoModelNotOpen": "Bu Seedance modeli BytePlus hesabınızda etkinleştirilmemiş. Orada etkinleştirip tekrar deneyin. Ücret alınmadı.",
+        "videoAccountOverdue": "BytePlus hesabınızda vadesi geçmiş bir bakiye var. BytePlus faturalandırma merkezinden bakiye yükleyin ve tekrar deneyin. Ücret alınmadı.",
+        "videoQuotaExceeded": "BytePlus hesabınız bu model için kullanım veya deneme kotasına ulaştı ya da bekleyen çok fazla video var. BytePlus konsolunda kotanızı kontrol edin ve tekrar deneyin. Ücret alınmadı.",
+        "videoRealFaceRejected": "Seedance gerçek bir kişinin fotoğrafını kabul etmez. Başka bir başlangıç fotoğrafı seçin veya fotoğrafı kaldırın ve tekrar deneyin.",
+        "videoContentRejected": "Seedance bu isteği reddetti çünkü açıklama, fotoğraf veya sonuç hassas ya da telif hakkıyla korunan içerik barındırıyor olabilir. Bunları değiştirip tekrar deneyin.",
+        "videoOptionUnsupported": "Bağlı model bu süreyi veya kareyi desteklemiyor. Başka bir seçenek belirleyin. Ücret alınmadı.",
+        "videoRejected": "Seedance bu isteği reddetti; örneğin başlangıç fotoğrafında gerçek bir kişinin yüzü olabilir. Fotoğrafı veya açıklamayı değiştirip tekrar deneyin. Ücret alınmadı.",
+        "videoStartImageMissing": "Başlangıç görseli kitaplığınızdan kaldırıldı. Başka birini seçin. Ücret alınmadı.",
+        "videoStartImageInvalid": "Başlangıç fotoğrafı Seedance’in kabul ettiği koşullara uymuyor: her kenar 300 ile 6000 piksel arasında, genişlik/yükseklik oranı 0,4 ile 2,5 arasında, 30 MB’tan küçük ve JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC veya HEIF dosyası olmalı. Başka bir fotoğraf seçin. Ücret alınmadı.",
+        "videoReferenceImageInvalid": "Referans görsellerden biri Seedance’in kabul ettiği koşullara uymuyor: her kenar 300 ile 6000 piksel arasında, genişlik/yükseklik oranı 0,4 ile 2,5 arasında, 30 MB’tan küçük ve JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC veya HEIF dosyası olmalı. Değiştirip tekrar deneyin. Ücret alınmadı.",
+        "videoReferenceImageMissing": "Referans görsellerden biri kitaplığınızdan kaldırıldı. Başka birini seçin. Ücret alınmadı.",
+        "videoTimeout": "Seedance çok uzun sürdü ve istek durduruldu. Ücret alınmış olabilir: tekrar denemeden önce Seedance hesabınızı kontrol edin.",
+        "workerUnavailable": "Video yapan hizmet işi bitirmeden durdu. Video Seedance’e zaten gönderilmişse ücret alınmış olabilir: tekrar denemeden önce Seedance hesabınızı kontrol edin.",
+        "unknown": "Bir şeyler ters gitti. Video Seedance’e zaten gönderilmişse ücret alınmış olabilir: tekrar denemeden önce Seedance hesabınızı kontrol edin."
+      },
+      "cancelTitle": "Video yapımı durdurulsun mu?",
+      "cancelBody": "Video sağlayıcınız bu video için yine de ücret alabilir.",
+      "cancelKeep": "Devam et",
+      "cancelGo": "Durdur",
+      "unavailableModel": "Bağlı Seedance modeli desteklenmiyor. Entegrasyonlar’dan kontrol edin.",
+      "ratioLabel": "Video biçimi",
+      "resolutionLabel": "Kalite",
+      "watermarkLabel": "“AI Generated” filigranı ekle",
+      "frameModeLabel": "Videoyu şundan oluştur",
+      "modeStart": "Tek bir başlangıç fotoğrafı",
+      "modeReference": "Referans görseller",
+      "referenceHint": "Video bu görselleri izler. Gerçek bir kişinin yüzünü gösteren fotoğraflar kullanmayın: Seedance bunları reddeder.",
+      "referenceAdd": "Görsel ekle",
+      "referenceRemove": "Bu görseli kaldır",
+      "referenceCount": "{count}/{max} görsel",
+      "errorDetailLabel": "Sağlayıcı diyor ki:",
+      "off": "Yapay zeka videosu bu sunucuda kapalı. “Görsellerden birleştir” çalışmaya devam ediyor.",
+      "resolutionHint": "Daha yüksek kalite Seedance'te daha pahalıdır."
+    },
+    "series": {
+      "entry": "Yinelenen yapay zekâ gönderileri",
+      "title": "Yinelenen yapay zekâ gönderileri",
+      "intro": "Zamanı geldiğinde yapay zekâ görselli yeni bir gönderi yazar. Sen onaylarsın, sonra yayınlanır.",
+      "publishTo": "Şurada yayınla",
+      "topicLabel": "Ne hakkında yazılsın",
+      "topicPlaceholder": "Örneğin: evde kahve demleme ipuçları",
+      "topicIdeas": {
+        "product": "Bir ürünü tanıt",
+        "questions": "Müşterilerin sık sorduğu bir soruyu yanıtla",
+        "behindScenes": "Perde arkası"
+      },
+      "whenLabel": "Ne zaman",
+      "kind": {
+        "daily": "Her gün",
+        "weekdays": "Haftanın günleri",
+        "dates": "Belirli tarihler"
+      },
+      "weekdaysLabel": "Haftanın günleri",
+      "timeLabel": "Saat",
+      "timeNote": "{timezone} saat diliminde.",
+      "datesPick": "Tarih seç",
+      "datesCount": "{max} tarihten {count} tanesi seçildi",
+      "datesRemove": "{date} tarihini kaldır",
+      "imageTitle": "Her gönderi için görsel",
+      "imageNote": "Varsa ürün fotoğrafı, yoksa yapay zekâ bir görsel çizer.",
+      "leadNote": "Yapay zekâ yazmayı yayın saatinden 1 gün önce bitirir ve sana haber verir. O zamana kadar onaylamazsan gönderi yayınlanmaz.",
+      "cost": "Ayda yaklaşık {count} yapay zekâ yazma çağrısı ve en fazla {count} yapay zekâ çizimi resim; AI hesabınızdan ücretlendirilir.",
+      "costTotal": "Toplamda yaklaşık {count} yapay zekâ yazma çağrısı ve en fazla {count} yapay zekâ çizimi resim; AI hesabınızdan ücretlendirilir.",
+      "noAi": "Takvimi açmak için metin yazan bir yapay zekâ bağla.",
+      "turnOn": "Bu takvimi aç",
+      "reason": {
+        "destination": "Yayınlanacak en az bir sayfa seç.",
+        "topic": "Ne hakkında yazılacağını belirt.",
+        "weekdays": "En az bir gün seç.",
+        "dates": "En az bir tarih seç.",
+        "time": "Bir saat seç."
+      },
+      "created": "Takvim açık. İlk gönderi {date} için.",
+      "errors": {
+        "aiSeriesLimitReached": "Zaten izin verilen en fazla takvime sahipsin. Önce birini bitir.",
+        "aiSeriesEnded": "Bu takvim sona erdi."
+      },
+      "list": {
+        "title": "Takvimlerin",
+        "state": {
+          "active": "Çalışıyor",
+          "paused": "Duraklatıldı",
+          "ended": "Sona erdi"
+        },
+        "next": "Sonraki gönderi: {date}",
+        "daily": "Her gün saat {time}",
+        "weekdays": "{days} saat {time}",
+        "dates": "{count, plural, one {# tarih} other {# tarih}} saat {time}",
+        "pause": "Duraklat",
+        "resume": "Devam et",
+        "edit": "Düzenle",
+        "end": "Bitir",
+        "endTitle": "Bu takvim bitirilsin mi?",
+        "endDescription": "Takvim kalıcı olarak durur ve yeniden açılamaz. Onayını bekleyen gönderiler korunur.",
+        "endConfirm": "Takvimi bitir"
+      },
+      "editTitle": "Programı düzenle: {topic}",
+      "saveChanges": "Değişiklikleri kaydet",
+      "cancelEdit": "İptal",
+      "saved": "Program kaydedildi. Değişiklikler bir sonraki gönderiden itibaren geçerli."
+    },
+    "approval": {
+      "title": "Onayını bekliyor",
+      "intro": "Yapay zekâ önceden {count}{more, select, yes {+} other {}} {count, plural, one {gönderi} other {gönderi}} yazdı. Bir gönderi ancak sen onayladıktan sonra yayınlanır.",
+      "banner": "Yapay zekânın yazdığı {count}{more, select, yes {+} other {}} {count, plural, one {gönderi} other {gönderi}} onayını bekliyor",
+      "bannerAction": "Göster",
+      "publishAt": "Yayın: {date} · {time}",
+      "hoursLeft": "{count, plural, one {# saat} other {# saat}} kaldı",
+      "pastTime": "Süre geçti · {date} {time}",
+      "notApproved": "Bu gönderi onaylanmadığı için yayınlanmadı.",
+      "aiPicture": "Yapay zekâ çizimi görsel",
+      "needsMedia": "Görsel gerekli",
+      "viewEdit": "Görüntüle ve düzenle",
+      "discard": "Bu gönderiyi at",
+      "discardShort": "At",
+      "discardTitle": "Bu gönderi atılsın mı?",
+      "discardDescription": "Bu gönderi saat {time} itibarıyla yayınlanmayacak. İçerik Taslaklar'da kalır.",
+      "approve": "Onayla",
+      "approveAnyway": "Yine de onayla",
+      "pickTime": "Başka bir zaman seç",
+      "pickTimeTitle": "Başka bir zaman seç",
+      "pickTimeConfirm": "Bu zamanda onayla",
+      "facts": {
+        "price": "Bu gönderi yazıldığından beri {name} değişti ({oldPrice} → {newPrice}). Metni kontrol et, sonra tekrar onayla.",
+        "name": "Bu gönderi yazıldığından beri ürün adı değişti ({oldName} → {newName}). Metni kontrol et, sonra tekrar onayla.",
+        "gone": "{name} artık mağazada yok. Gönderiyi kontrol et, sonra tekrar onayla."
+      },
+      "approveAll": "Süresi geçmemiş {count} {count, plural, one {gönderiyi} other {gönderiyi}} onayla",
+      "approveAllNote": "Onaylamadan önce listeyi ve saatleri göreceksin.",
+      "allTitle": "{count, plural, one {# gönderi} other {# gönderi}} onaylansın mı?",
+      "allDescription": "Her gönderi gösterilen saatte yayınlanır.",
+      "allConfirm": "Onayla",
+      "allResultTitle": "{total} gönderiden {ok} tanesi onaylandı",
+      "allDone": "Bitti",
+      "result": {
+        "approved": "Onaylandı",
+        "approvalSlotPassed": "Zaman geçti",
+        "factsChanged": "Ürün değişti: kontrol etmek için aç",
+        "socialPostChangedMeanwhile": "Bu arada düzenlendi: kontrol etmek için aç",
+        "alreadyDecided": "Zaten karara bağlandı",
+        "other": "Onaylanamadı",
+        "notSent": "Gönderilmedi: tekrar dene"
+      },
+      "errors": {
+        "slotPassed": "Planlanan zaman geçti. Başka bir zaman seç.",
+        "changed": "Bu gönderi sen okurken değişti. Tekrar oku, sonra onayla.",
+        "alreadyDecided": "Biri bu gönderiye zaten karar verdi."
+      },
+      "loadMore": "Daha fazla göster",
+      "composerNote": {
+        "pending": "Bu gönderiyi yapay zekâ yazdı. Onayladığında saat {time} itibarıyla yayınlanır.",
+        "expired": "Planlanan zaman geçti. Yeni bir zaman seç, sonra onayla.",
+        "rejected": "Bu gönderiyi attın. Yayınlamak için bir zaman seç ve onayla."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} zamanında onaylanmadı",
+      "approveAllShown": "Süresi geçmemiş, gösterilen {count} {count, plural, one {gönderiyi} other {gönderiyi}} onayla",
+      "leftOutNoPicture": "{count, plural, one {# gönderinin görseli yok ve dahil edilmedi.} other {# gönderinin görseli yok ve dahil edilmedi.}}",
+      "leftOutNotLoaded": "Yalnızca gösterilen gönderiler dahildir. Gerisini dahil etmek için daha fazla göster.",
+      "emptyHint": "Henüz onay bekleyen gönderi yok. Yinelenen yapay zekâ gönderileriniz biri hazırladığında burada görünecek."
+    },
+    "language": {
+      "label": "Gönderi dili",
+      "byPage": "Sayfanın dili",
+      "byPageNamed": "Sayfanın dili ({name})",
+      "other": "Diğer…",
+      "search": "Dil ara",
+      "noMatch": "Dil bulunamadı",
+      "hint": "Yapay zeka gönderiyi, slaytları ve videoyu bu dilde yazar."
     }
   }
 }

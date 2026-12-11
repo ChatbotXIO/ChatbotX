@@ -24,6 +24,10 @@ export const RealtimeEventType = {
   pipelineItemChanged: "pipelineItemChanged",
   socialPostChanged: "socialPostChanged",
   contactTagsChanged: "contactTagsChanged",
+  aiMediaJobChanged: "aiMediaJobChanged",
+  mediaLibraryFileChanged: "mediaLibraryFileChanged",
+  pageProfileChanged: "pageProfileChanged",
+  socialPostPlanChanged: "socialPostPlanChanged",
 } as const
 
 type RealtimeEventTypeValue =
@@ -55,6 +59,10 @@ export const EVENT_DELIVERY = {
   [RealtimeEventType.pipelineItemChanged]: "workspace",
   [RealtimeEventType.socialPostChanged]: "workspace",
   [RealtimeEventType.contactTagsChanged]: "workspace",
+  [RealtimeEventType.aiMediaJobChanged]: "workspace",
+  [RealtimeEventType.mediaLibraryFileChanged]: "workspace",
+  [RealtimeEventType.pageProfileChanged]: "workspace",
+  [RealtimeEventType.socialPostPlanChanged]: "workspace",
 } as const satisfies Record<RealtimeEventTypeValue, RealtimeEventDelivery>
 
 const guestRealtimeEventTypes = new Set<RealtimeEventTypeValue>([
@@ -584,6 +592,81 @@ export type RealtimeEventContactTagsChanged = {
 }
 
 /**
+ * An AI media job (image, video, carousel) changed status: queued, running,
+ * ready, failed or canceled. Ids and a status only, so the client re-reads the
+ * job through `getMedia`. Sent once per status change, not per progress step.
+ */
+export const aiMediaJobChangedSchema = z.object({
+  jobId: z.string(),
+  status: z.string(),
+})
+export type AiMediaJobChangedData = z.infer<typeof aiMediaJobChangedSchema>
+
+export type RealtimeEventAiMediaJobChanged = {
+  eventType: typeof RealtimeEventType.aiMediaJobChanged
+  data: AiMediaJobChangedData
+}
+
+/**
+ * A library file finished normalization for the networks: `ready` or `failed`
+ * (a new file starts `processing`, which its creator already knows). Ids and a
+ * status only; the client re-reads the file.
+ */
+export const mediaLibraryFileChangedSchema = z.object({
+  fileId: z.string(),
+  status: z.string(),
+})
+export type MediaLibraryFileChangedData = z.infer<
+  typeof mediaLibraryFileChangedSchema
+>
+
+export type RealtimeEventMediaLibraryFileChanged = {
+  eventType: typeof RealtimeEventType.mediaLibraryFileChanged
+  data: MediaLibraryFileChangedData
+}
+
+/**
+ * A page profile build settled for a destination: `ready` or `thin` when it
+ * wrote a profile, `failed` when it ended without one (the stored profile, if
+ * any, is unchanged). Ids and an outcome only; the client re-reads the profile
+ * through `getPageProfile`. Sent once per settled build, never per try.
+ */
+export const pageProfileChangedSchema = z.object({
+  destinationId: z.string(),
+  status: z.string(),
+})
+export type PageProfileChangedData = z.infer<typeof pageProfileChangedSchema>
+
+export type RealtimeEventPageProfileChanged = {
+  eventType: typeof RealtimeEventType.pageProfileChanged
+  data: PageProfileChangedData
+}
+
+/**
+ * A content plan or one of its lines changed while drafts are written: a line
+ * settled, or the plan started, finished or was released. Ids and the plan's
+ * status only; the client re-reads the plan through `getPlan`. Sent once per
+ * settled line and per plan state change, after the write has committed.
+ */
+export const socialPostPlanChangedStatuses = z.enum([
+  "ready",
+  "drafting",
+  "done",
+])
+export const socialPostPlanChangedSchema = z.object({
+  planId: z.string(),
+  status: socialPostPlanChangedStatuses,
+})
+export type SocialPostPlanChangedData = z.infer<
+  typeof socialPostPlanChangedSchema
+>
+
+export type RealtimeEventSocialPostPlanChanged = {
+  eventType: typeof RealtimeEventType.socialPostPlanChanged
+  data: SocialPostPlanChangedData
+}
+
+/**
  * Inbox translation results for a conversation. Member-only: it is NOT in
  * `guestRealtimeEventTypes`, because an outgoing message's `displayText` is the
  * agent's original sentence and must never reach the customer.
@@ -640,6 +723,10 @@ type AllRealtimeEventData =
   | RealtimeEventPipelineItemChanged
   | RealtimeEventSocialPostChanged
   | RealtimeEventContactTagsChanged
+  | RealtimeEventAiMediaJobChanged
+  | RealtimeEventMediaLibraryFileChanged
+  | RealtimeEventPageProfileChanged
+  | RealtimeEventSocialPostPlanChanged
 
 type RealtimeConversationScopedEventData = Extract<
   AllRealtimeEventData,

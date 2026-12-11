@@ -299,7 +299,86 @@ const optionTitle = (
     ? { title: options.title }
     : {}
 
-/** Feed video: one call with a hosted file; the returned video id is the identity. */
+/** The cover image is downloaded whole before it is uploaded; the cap protects the worker's memory. */
+const COVER_IMAGE_MAX_BYTES = 8 * 1024 * 1024
+const COVER_DOWNLOAD_TIMEOUT_MS = 30_000
+
+/** Reads a body until the end, or `null` as soon as it passes the cap (the rest is never buffered). */
+const readCapped = async (
+  response: Response,
+  maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer> | null> => {
+  const declared = Number(response.headers.get("content-length"))
+  if (declared > maxBytes || !response.body) {
+    await response.body?.cancel()
+    return null
+  }
+  const chunks: Uint8Array[] = []
+  let total = 0
+  const reader = response.body.getReader()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) {
+      break
+    }
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
+}
+
+/**
+ * Downloads the uploaded cover so it can be sent as `thumb`. Nothing was sent to
+ * Facebook yet, so a failure is safe to retry.
+ */
+const downloadCover = async (
+  url: string,
+): Promise<{ blob: Blob; filename: string } | SocialPublishFailed> => {
+  const unavailable = () =>
+    failure(
+      "mediaInvalid",
+      "cover_unavailable",
+      "The cover image could not be downloaded.",
+      true,
+    )
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(COVER_DOWNLOAD_TIMEOUT_MS),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      return unavailable()
+    }
+    const bytes = await readCapped(response, COVER_IMAGE_MAX_BYTES)
+    if (bytes === null || bytes.byteLength === 0) {
+      return unavailable()
+    }
+    const type = response.headers.get("content-type") ?? ""
+    return {
+      blob: new Blob([bytes], type ? { type } : undefined),
+      filename: new URL(url).pathname.split("/").pop() || "cover",
+    }
+  } catch {
+    return unavailable()
+  }
+}
+
+/**
+ * Feed video: one call with a hosted file; the returned video id is the identity.
+ * An uploaded cover is sent as `thumb` in a multipart form. Docs (Page Videos
+ * reference, https://developers.facebook.com/docs/graph-api/reference/page/videos/):
+ * `thumb` "The video thumbnail raw data to be uploaded and associated with a video."
+ */
 const publishVideo = async (
   request: SocialPublishRequest,
 ): Promise<SocialPublishResult> => {
@@ -308,9 +387,14 @@ const publishVideo = async (
     return invalidPayload("A Facebook video post needs exactly one video.")
   }
   const text = request.text?.trim() ?? ""
+  const cover = request.coverUrl ? await downloadCover(request.coverUrl) : null
+  if (cover && "status" in cover) {
+    return cover
+  }
   const outcome = await callGraph({
     accessToken: request.accessToken,
     baseUrl: VIDEO_HOST_URL,
+    ...(cover ? { files: { thumb: cover } } : {}),
     method: "POST",
     params: {
       file_url: file.url,

@@ -1,0 +1,4464 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "78aae11c-74a2-4d9d-a15a-5502e317d265",
+  "prevIds": [
+    "ce94406c-1301-4bfe-9ba7-de7e2144eb0d",
+    "cafde2c9-040f-4773-b289-720756d15b28"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "aiMediaJobKind"
+      ],
+      "writes": [
+        "s|enum|public.aiMediaJobKind",
+        "n|enum|public.aiMediaJobKind",
+        "e|enum|public.aiMediaJobKind",
+        "n|type|public.aiMediaJobKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "aiMediaJobStatus"
+      ],
+      "writes": [
+        "s|enum|public.aiMediaJobStatus",
+        "n|enum|public.aiMediaJobStatus",
+        "e|enum|public.aiMediaJobStatus",
+        "n|type|public.aiMediaJobStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "MediaLibraryFileStatus"
+      ],
+      "writes": [
+        "s|enum|public.MediaLibraryFileStatus",
+        "n|enum|public.MediaLibraryFileStatus",
+        "e|enum|public.MediaLibraryFileStatus",
+        "n|type|public.MediaLibraryFileStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "publishDestinationProfileFactsStatus"
+      ],
+      "writes": [
+        "s|enum|public.publishDestinationProfileFactsStatus",
+        "n|enum|public.publishDestinationProfileFactsStatus",
+        "e|enum|public.publishDestinationProfileFactsStatus",
+        "n|type|public.publishDestinationProfileFactsStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "publishDestinationProfileStatus"
+      ],
+      "writes": [
+        "s|enum|public.publishDestinationProfileStatus",
+        "n|enum|public.publishDestinationProfileStatus",
+        "e|enum|public.publishDestinationProfileStatus",
+        "n|type|public.publishDestinationProfileStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostApprovalState"
+      ],
+      "writes": [
+        "s|enum|public.socialPostApprovalState",
+        "n|enum|public.socialPostApprovalState",
+        "e|enum|public.socialPostApprovalState",
+        "n|type|public.socialPostApprovalState"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostPlanFormat"
+      ],
+      "writes": [
+        "s|enum|public.socialPostPlanFormat",
+        "n|enum|public.socialPostPlanFormat",
+        "e|enum|public.socialPostPlanFormat",
+        "n|type|public.socialPostPlanFormat"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostPlanItemStatus"
+      ],
+      "writes": [
+        "s|enum|public.socialPostPlanItemStatus",
+        "n|enum|public.socialPostPlanItemStatus",
+        "e|enum|public.socialPostPlanItemStatus",
+        "n|type|public.socialPostPlanItemStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostPlanStatus"
+      ],
+      "writes": [
+        "s|enum|public.socialPostPlanStatus",
+        "n|enum|public.socialPostPlanStatus",
+        "e|enum|public.socialPostPlanStatus",
+        "n|type|public.socialPostPlanStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostRecurrenceMode"
+      ],
+      "writes": [
+        "s|enum|public.socialPostRecurrenceMode",
+        "n|enum|public.socialPostRecurrenceMode",
+        "e|enum|public.socialPostRecurrenceMode",
+        "n|type|public.socialPostRecurrenceMode"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostCreatedVia"
+      ],
+      "writes": [
+        "s|enum|public.socialPostCreatedVia"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "socialPostRecurrenceOutcome"
+      ],
+      "writes": [
+        "s|enum|public.socialPostRecurrenceOutcome"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AiMediaJob"
+      ],
+      "writes": [
+        "s|tbl|public.AiMediaJob",
+        "n|tbl|public.AiMediaJob",
+        "e|tbl|public.AiMediaJob",
+        "n|rel|public.AiMediaJob",
+        "n|type|public.AiMediaJob",
+        "n|rel|public.AiMediaJob_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.aiMediaJobKind",
+        "n|enum|public.aiMediaJobStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationElevenLabs"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationElevenLabs",
+        "n|tbl|public.IntegrationElevenLabs",
+        "e|tbl|public.IntegrationElevenLabs",
+        "n|rel|public.IntegrationElevenLabs",
+        "n|type|public.IntegrationElevenLabs",
+        "n|rel|public.IntegrationElevenLabs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSeedance"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationSeedance",
+        "n|tbl|public.IntegrationSeedance",
+        "e|tbl|public.IntegrationSeedance",
+        "n|rel|public.IntegrationSeedance",
+        "n|type|public.IntegrationSeedance",
+        "n|rel|public.IntegrationSeedance_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PublishDestinationProfile"
+      ],
+      "writes": [
+        "s|tbl|public.PublishDestinationProfile",
+        "n|tbl|public.PublishDestinationProfile",
+        "e|tbl|public.PublishDestinationProfile",
+        "n|rel|public.PublishDestinationProfile",
+        "n|type|public.PublishDestinationProfile",
+        "n|rel|public.PublishDestinationProfile_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.publishDestinationProfileStatus",
+        "n|enum|public.publishDestinationProfileFactsStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostAiSettings"
+      ],
+      "writes": [
+        "s|tbl|public.SocialPostAiSettings",
+        "n|tbl|public.SocialPostAiSettings",
+        "e|tbl|public.SocialPostAiSettings",
+        "n|rel|public.SocialPostAiSettings",
+        "n|type|public.SocialPostAiSettings",
+        "n|rel|public.SocialPostAiSettings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlanItem"
+      ],
+      "writes": [
+        "s|tbl|public.SocialPostPlanItem",
+        "n|tbl|public.SocialPostPlanItem",
+        "e|tbl|public.SocialPostPlanItem",
+        "n|rel|public.SocialPostPlanItem",
+        "n|type|public.SocialPostPlanItem",
+        "n|rel|public.SocialPostPlanItem_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.socialPostPlanFormat",
+        "n|enum|public.socialPostPlanItemStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlan"
+      ],
+      "writes": [
+        "s|tbl|public.SocialPostPlan",
+        "n|tbl|public.SocialPostPlan",
+        "e|tbl|public.SocialPostPlan",
+        "n|rel|public.SocialPostPlan",
+        "n|type|public.SocialPostPlan",
+        "n|rel|public.SocialPostPlan_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.socialPostPlanStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "WorkspaceOccasion"
+      ],
+      "writes": [
+        "s|tbl|public.WorkspaceOccasion",
+        "n|tbl|public.WorkspaceOccasion",
+        "e|tbl|public.WorkspaceOccasion",
+        "n|rel|public.WorkspaceOccasion",
+        "n|type|public.WorkspaceOccasion",
+        "n|rel|public.WorkspaceOccasion_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "aiGenerated"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.aiGenerated",
+        "n|col|public.MediaLibraryFile.aiGenerated",
+        "e|col|public.MediaLibraryFile.aiGenerated"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.status",
+        "n|col|public.MediaLibraryFile.status",
+        "e|col|public.MediaLibraryFile.status"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public",
+        "n|enum|public.MediaLibraryFileStatus"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "statusReason"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.statusReason",
+        "n|col|public.MediaLibraryFile.statusReason",
+        "e|col|public.MediaLibraryFile.statusReason"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "originalPath"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.originalPath",
+        "n|col|public.MediaLibraryFile.originalPath",
+        "e|col|public.MediaLibraryFile.originalPath"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "width"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.width",
+        "n|col|public.MediaLibraryFile.width",
+        "e|col|public.MediaLibraryFile.width"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "height"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.height",
+        "n|col|public.MediaLibraryFile.height",
+        "e|col|public.MediaLibraryFile.height"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MediaLibraryFile",
+        "durationMs"
+      ],
+      "writes": [
+        "s|col|public.MediaLibraryFile.durationMs",
+        "n|col|public.MediaLibraryFile.durationMs",
+        "e|col|public.MediaLibraryFile.durationMs"
+      ],
+      "reads": [
+        "n|tbl|public.MediaLibraryFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPost",
+        "approvalState"
+      ],
+      "writes": [
+        "s|col|public.SocialPost.approvalState",
+        "n|col|public.SocialPost.approvalState",
+        "e|col|public.SocialPost.approvalState"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPost",
+        "n|sch|public",
+        "n|enum|public.socialPostApprovalState"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPost",
+        "approvalSlotAt"
+      ],
+      "writes": [
+        "s|col|public.SocialPost.approvalSlotAt",
+        "n|col|public.SocialPost.approvalSlotAt",
+        "e|col|public.SocialPost.approvalSlotAt"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPost",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPost",
+        "aiStudio"
+      ],
+      "writes": [
+        "s|col|public.SocialPost.aiStudio",
+        "n|col|public.SocialPost.aiStudio",
+        "e|col|public.SocialPost.aiStudio"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPost",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "mode"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.mode",
+        "n|col|public.SocialPostRecurrence.mode",
+        "e|col|public.SocialPostRecurrence.mode"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public",
+        "n|enum|public.socialPostRecurrenceMode"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "aiTopic"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.aiTopic",
+        "n|col|public.SocialPostRecurrence.aiTopic",
+        "e|col|public.SocialPostRecurrence.aiTopic"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "language"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.language",
+        "n|col|public.SocialPostRecurrence.language",
+        "e|col|public.SocialPostRecurrence.language"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "aiSchedule"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.aiSchedule",
+        "n|col|public.SocialPostRecurrence.aiSchedule",
+        "e|col|public.SocialPostRecurrence.aiSchedule"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "aiMemory"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.aiMemory",
+        "n|col|public.SocialPostRecurrence.aiMemory",
+        "e|col|public.SocialPostRecurrence.aiMemory"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "aiPrepareLeaseExpiresAt"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.aiPrepareLeaseExpiresAt",
+        "n|col|public.SocialPostRecurrence.aiPrepareLeaseExpiresAt",
+        "e|col|public.SocialPostRecurrence.aiPrepareLeaseExpiresAt"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "aiPrepareAttempts"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.aiPrepareAttempts",
+        "n|col|public.SocialPostRecurrence.aiPrepareAttempts",
+        "e|col|public.SocialPostRecurrence.aiPrepareAttempts"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrence",
+        "aiPrepareFence"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrence.aiPrepareFence",
+        "n|col|public.SocialPostRecurrence.aiPrepareFence",
+        "e|col|public.SocialPostRecurrence.aiPrepareFence"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrenceOccurrence",
+        "errorCode"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrenceOccurrence.errorCode",
+        "n|col|public.SocialPostRecurrenceOccurrence.errorCode",
+        "e|col|public.SocialPostRecurrenceOccurrence.errorCode"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrenceOccurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "SocialPostRecurrenceOccurrence",
+        "writtenFacts"
+      ],
+      "writes": [
+        "s|col|public.SocialPostRecurrenceOccurrence.writtenFacts",
+        "n|col|public.SocialPostRecurrenceOccurrence.writtenFacts",
+        "e|col|public.SocialPostRecurrenceOccurrence.writtenFacts"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrenceOccurrence",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AiMediaJob",
+        "AiMediaJob_workspaceId_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.AiMediaJob_workspaceId_status_idx",
+        "n|idx|public.AiMediaJob_workspaceId_status_idx",
+        "e|idx|public.AiMediaJob_workspaceId_status_idx",
+        "n|rel|public.AiMediaJob_workspaceId_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.workspaceId",
+        "n|col|public.AiMediaJob.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AiMediaJob",
+        "AiMediaJob_workspaceId_kind_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.AiMediaJob_workspaceId_kind_createdAt_idx",
+        "n|idx|public.AiMediaJob_workspaceId_kind_createdAt_idx",
+        "e|idx|public.AiMediaJob_workspaceId_kind_createdAt_idx",
+        "n|rel|public.AiMediaJob_workspaceId_kind_createdAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.workspaceId",
+        "n|col|public.AiMediaJob.kind",
+        "n|col|public.AiMediaJob.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AiMediaJob",
+        "AiMediaJob_live_leaseExpiresAt_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.AiMediaJob_live_leaseExpiresAt_id_idx",
+        "n|idx|public.AiMediaJob_live_leaseExpiresAt_id_idx",
+        "e|idx|public.AiMediaJob_live_leaseExpiresAt_id_idx",
+        "n|rel|public.AiMediaJob_live_leaseExpiresAt_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.leaseExpiresAt",
+        "n|col|public.AiMediaJob.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AiMediaJob",
+        "AiMediaJob_workspaceId_idempotencyKey_idx"
+      ],
+      "writes": [
+        "s|idx|public.AiMediaJob_workspaceId_idempotencyKey_idx",
+        "n|idx|public.AiMediaJob_workspaceId_idempotencyKey_idx",
+        "e|idx|public.AiMediaJob_workspaceId_idempotencyKey_idx",
+        "n|rel|public.AiMediaJob_workspaceId_idempotencyKey_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.workspaceId",
+        "n|col|public.AiMediaJob.idempotencyKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AiMediaJob",
+        "AiMediaJob_createdBy_idx"
+      ],
+      "writes": [
+        "s|idx|public.AiMediaJob_createdBy_idx",
+        "n|idx|public.AiMediaJob_createdBy_idx",
+        "e|idx|public.AiMediaJob_createdBy_idx",
+        "n|rel|public.AiMediaJob_createdBy_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.createdBy"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationElevenLabs",
+        "IntegrationElevenLabs_workspaceId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationElevenLabs_workspaceId_key",
+        "n|idx|public.IntegrationElevenLabs_workspaceId_key",
+        "e|idx|public.IntegrationElevenLabs_workspaceId_key",
+        "n|rel|public.IntegrationElevenLabs_workspaceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationElevenLabs",
+        "n|sch|public",
+        "n|col|public.IntegrationElevenLabs.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationElevenLabs",
+        "IntegrationElevenLabs_integrationId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationElevenLabs_integrationId_key",
+        "n|idx|public.IntegrationElevenLabs_integrationId_key",
+        "e|idx|public.IntegrationElevenLabs_integrationId_key",
+        "n|rel|public.IntegrationElevenLabs_integrationId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationElevenLabs",
+        "n|sch|public",
+        "n|col|public.IntegrationElevenLabs.integrationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSeedance",
+        "IntegrationSeedance_workspaceId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSeedance_workspaceId_key",
+        "n|idx|public.IntegrationSeedance_workspaceId_key",
+        "e|idx|public.IntegrationSeedance_workspaceId_key",
+        "n|rel|public.IntegrationSeedance_workspaceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSeedance",
+        "n|sch|public",
+        "n|col|public.IntegrationSeedance.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSeedance",
+        "IntegrationSeedance_integrationId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSeedance_integrationId_key",
+        "n|idx|public.IntegrationSeedance_integrationId_key",
+        "e|idx|public.IntegrationSeedance_integrationId_key",
+        "n|rel|public.IntegrationSeedance_integrationId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSeedance",
+        "n|sch|public",
+        "n|col|public.IntegrationSeedance.integrationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PublishDestinationProfile",
+        "PublishDestinationProfile_destination_key"
+      ],
+      "writes": [
+        "s|idx|public.PublishDestinationProfile_destination_key",
+        "n|idx|public.PublishDestinationProfile_destination_key",
+        "e|idx|public.PublishDestinationProfile_destination_key",
+        "n|rel|public.PublishDestinationProfile_destination_key"
+      ],
+      "reads": [
+        "n|tbl|public.PublishDestinationProfile",
+        "n|sch|public",
+        "n|col|public.PublishDestinationProfile.publishDestinationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PublishDestinationProfile",
+        "PublishDestinationProfile_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.PublishDestinationProfile_workspaceId_idx",
+        "n|idx|public.PublishDestinationProfile_workspaceId_idx",
+        "e|idx|public.PublishDestinationProfile_workspaceId_idx",
+        "n|rel|public.PublishDestinationProfile_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PublishDestinationProfile",
+        "n|sch|public",
+        "n|col|public.PublishDestinationProfile.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostAiSettings",
+        "SocialPostAiSettings_workspaceId_key"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostAiSettings_workspaceId_key",
+        "n|idx|public.SocialPostAiSettings_workspaceId_key",
+        "e|idx|public.SocialPostAiSettings_workspaceId_key",
+        "n|rel|public.SocialPostAiSettings_workspaceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostAiSettings",
+        "n|sch|public",
+        "n|col|public.SocialPostAiSettings.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostPlanItem",
+        "SocialPostPlanItem_planId_position_key"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostPlanItem_planId_position_key",
+        "n|idx|public.SocialPostPlanItem_planId_position_key",
+        "e|idx|public.SocialPostPlanItem_planId_position_key",
+        "n|rel|public.SocialPostPlanItem_planId_position_key"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlanItem",
+        "n|sch|public",
+        "n|col|public.SocialPostPlanItem.planId",
+        "n|col|public.SocialPostPlanItem.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostPlanItem",
+        "SocialPostPlanItem_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostPlanItem_workspaceId_idx",
+        "n|idx|public.SocialPostPlanItem_workspaceId_idx",
+        "e|idx|public.SocialPostPlanItem_workspaceId_idx",
+        "n|rel|public.SocialPostPlanItem_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlanItem",
+        "n|sch|public",
+        "n|col|public.SocialPostPlanItem.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostPlanItem",
+        "SocialPostPlanItem_socialPostId_idx"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostPlanItem_socialPostId_idx",
+        "n|idx|public.SocialPostPlanItem_socialPostId_idx",
+        "e|idx|public.SocialPostPlanItem_socialPostId_idx",
+        "n|rel|public.SocialPostPlanItem_socialPostId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlanItem",
+        "n|sch|public",
+        "n|col|public.SocialPostPlanItem.socialPostId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostPlan",
+        "SocialPostPlan_workspaceId_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostPlan_workspaceId_createdAt_idx",
+        "n|idx|public.SocialPostPlan_workspaceId_createdAt_idx",
+        "e|idx|public.SocialPostPlan_workspaceId_createdAt_idx",
+        "n|rel|public.SocialPostPlan_workspaceId_createdAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlan",
+        "n|sch|public",
+        "n|col|public.SocialPostPlan.workspaceId",
+        "n|col|public.SocialPostPlan.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostPlan",
+        "SocialPostPlan_createdBy_idx"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostPlan_createdBy_idx",
+        "n|idx|public.SocialPostPlan_createdBy_idx",
+        "e|idx|public.SocialPostPlan_createdBy_idx",
+        "n|rel|public.SocialPostPlan_createdBy_idx"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlan",
+        "n|sch|public",
+        "n|col|public.SocialPostPlan.createdBy"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostPlan",
+        "SocialPostPlan_workspaceId_drafting_key"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostPlan_workspaceId_drafting_key",
+        "n|idx|public.SocialPostPlan_workspaceId_drafting_key",
+        "e|idx|public.SocialPostPlan_workspaceId_drafting_key",
+        "n|rel|public.SocialPostPlan_workspaceId_drafting_key"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlan",
+        "n|sch|public",
+        "n|col|public.SocialPostPlan.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostRecurrence",
+        "SocialPostRecurrence_aiDue_idx"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostRecurrence_aiDue_idx",
+        "n|idx|public.SocialPostRecurrence_aiDue_idx",
+        "e|idx|public.SocialPostRecurrence_aiDue_idx",
+        "n|rel|public.SocialPostRecurrence_aiDue_idx"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public",
+        "n|col|public.SocialPostRecurrence.nextRunAt",
+        "n|col|public.SocialPostRecurrence.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "SocialPostRecurrence",
+        "SocialPostRecurrence_aiWorkspace_idx"
+      ],
+      "writes": [
+        "s|idx|public.SocialPostRecurrence_aiWorkspace_idx",
+        "n|idx|public.SocialPostRecurrence_aiWorkspace_idx",
+        "e|idx|public.SocialPostRecurrence_aiWorkspace_idx",
+        "n|rel|public.SocialPostRecurrence_aiWorkspace_idx"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public",
+        "n|col|public.SocialPostRecurrence.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "WorkspaceOccasion",
+        "WorkspaceOccasion_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.WorkspaceOccasion_workspaceId_idx",
+        "n|idx|public.WorkspaceOccasion_workspaceId_idx",
+        "e|idx|public.WorkspaceOccasion_workspaceId_idx",
+        "n|rel|public.WorkspaceOccasion_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.WorkspaceOccasion",
+        "n|sch|public",
+        "n|col|public.WorkspaceOccasion.workspaceId",
+        "n|col|public.WorkspaceOccasion.month",
+        "n|col|public.WorkspaceOccasion.day"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AiMediaJob"
+      ],
+      "writes": [
+        "s|fk|public.AiMediaJob.AiMediaJob_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AiMediaJob.AiMediaJob_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AiMediaJob.AiMediaJob_workspaceId_Workspace_id_fkey",
+        "n|con|public.AiMediaJob.AiMediaJob_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AiMediaJob"
+      ],
+      "writes": [
+        "s|fk|public.AiMediaJob.AiMediaJob_createdBy_User_id_fkey",
+        "n|fk|public.AiMediaJob.AiMediaJob_createdBy_User_id_fkey",
+        "e|fk|public.AiMediaJob.AiMediaJob_createdBy_User_id_fkey",
+        "n|con|public.AiMediaJob.AiMediaJob_createdBy_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AiMediaJob",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.AiMediaJob.createdBy",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationElevenLabs"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationElevenLabs.IntegrationElevenLabs_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationElevenLabs.IntegrationElevenLabs_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationElevenLabs.IntegrationElevenLabs_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationElevenLabs.IntegrationElevenLabs_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationElevenLabs",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationElevenLabs.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationElevenLabs"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationElevenLabs.IntegrationElevenLabs_integrationId_Integration_id_fkey",
+        "n|fk|public.IntegrationElevenLabs.IntegrationElevenLabs_integrationId_Integration_id_fkey",
+        "e|fk|public.IntegrationElevenLabs.IntegrationElevenLabs_integrationId_Integration_id_fkey",
+        "n|con|public.IntegrationElevenLabs.IntegrationElevenLabs_integrationId_Integration_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationElevenLabs",
+        "n|sch|public",
+        "n|tbl|public.Integration",
+        "n|sch|public",
+        "n|col|public.IntegrationElevenLabs.integrationId",
+        "n|col|public.Integration.id",
+        "e|uniqueness|public.Integration.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSeedance"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationSeedance.IntegrationSeedance_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationSeedance.IntegrationSeedance_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationSeedance.IntegrationSeedance_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationSeedance.IntegrationSeedance_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSeedance",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationSeedance.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSeedance"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationSeedance.IntegrationSeedance_integrationId_Integration_id_fkey",
+        "n|fk|public.IntegrationSeedance.IntegrationSeedance_integrationId_Integration_id_fkey",
+        "e|fk|public.IntegrationSeedance.IntegrationSeedance_integrationId_Integration_id_fkey",
+        "n|con|public.IntegrationSeedance.IntegrationSeedance_integrationId_Integration_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSeedance",
+        "n|sch|public",
+        "n|tbl|public.Integration",
+        "n|sch|public",
+        "n|col|public.IntegrationSeedance.integrationId",
+        "n|col|public.Integration.id",
+        "e|uniqueness|public.Integration.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PublishDestinationProfile"
+      ],
+      "writes": [
+        "s|fk|public.PublishDestinationProfile.PublishDestinationProfile_workspaceId_Workspace_id_fkey",
+        "n|fk|public.PublishDestinationProfile.PublishDestinationProfile_workspaceId_Workspace_id_fkey",
+        "e|fk|public.PublishDestinationProfile.PublishDestinationProfile_workspaceId_Workspace_id_fkey",
+        "n|con|public.PublishDestinationProfile.PublishDestinationProfile_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PublishDestinationProfile",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.PublishDestinationProfile.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PublishDestinationProfile"
+      ],
+      "writes": [
+        "s|fk|public.PublishDestinationProfile.PublishDestinationProfile_rH2Ko7He1qeZ_fkey",
+        "n|fk|public.PublishDestinationProfile.PublishDestinationProfile_rH2Ko7He1qeZ_fkey",
+        "e|fk|public.PublishDestinationProfile.PublishDestinationProfile_rH2Ko7He1qeZ_fkey",
+        "n|con|public.PublishDestinationProfile.PublishDestinationProfile_rH2Ko7He1qeZ_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PublishDestinationProfile",
+        "n|sch|public",
+        "n|tbl|public.PublishDestination",
+        "n|sch|public",
+        "n|col|public.PublishDestinationProfile.publishDestinationId",
+        "n|col|public.PublishDestination.id",
+        "e|uniqueness|public.PublishDestination.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostAiSettings"
+      ],
+      "writes": [
+        "s|fk|public.SocialPostAiSettings.SocialPostAiSettings_workspaceId_Workspace_id_fkey",
+        "n|fk|public.SocialPostAiSettings.SocialPostAiSettings_workspaceId_Workspace_id_fkey",
+        "e|fk|public.SocialPostAiSettings.SocialPostAiSettings_workspaceId_Workspace_id_fkey",
+        "n|con|public.SocialPostAiSettings.SocialPostAiSettings_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostAiSettings",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.SocialPostAiSettings.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlanItem"
+      ],
+      "writes": [
+        "s|fk|public.SocialPostPlanItem.SocialPostPlanItem_planId_SocialPostPlan_id_fkey",
+        "n|fk|public.SocialPostPlanItem.SocialPostPlanItem_planId_SocialPostPlan_id_fkey",
+        "e|fk|public.SocialPostPlanItem.SocialPostPlanItem_planId_SocialPostPlan_id_fkey",
+        "n|con|public.SocialPostPlanItem.SocialPostPlanItem_planId_SocialPostPlan_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlanItem",
+        "n|sch|public",
+        "n|tbl|public.SocialPostPlan",
+        "n|sch|public",
+        "n|col|public.SocialPostPlanItem.planId",
+        "n|col|public.SocialPostPlan.id",
+        "e|uniqueness|public.SocialPostPlan.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlanItem"
+      ],
+      "writes": [
+        "s|fk|public.SocialPostPlanItem.SocialPostPlanItem_workspaceId_Workspace_id_fkey",
+        "n|fk|public.SocialPostPlanItem.SocialPostPlanItem_workspaceId_Workspace_id_fkey",
+        "e|fk|public.SocialPostPlanItem.SocialPostPlanItem_workspaceId_Workspace_id_fkey",
+        "n|con|public.SocialPostPlanItem.SocialPostPlanItem_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlanItem",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.SocialPostPlanItem.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlanItem"
+      ],
+      "writes": [
+        "s|fk|public.SocialPostPlanItem.SocialPostPlanItem_socialPostId_SocialPost_id_fkey",
+        "n|fk|public.SocialPostPlanItem.SocialPostPlanItem_socialPostId_SocialPost_id_fkey",
+        "e|fk|public.SocialPostPlanItem.SocialPostPlanItem_socialPostId_SocialPost_id_fkey",
+        "n|con|public.SocialPostPlanItem.SocialPostPlanItem_socialPostId_SocialPost_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlanItem",
+        "n|sch|public",
+        "n|tbl|public.SocialPost",
+        "n|sch|public",
+        "n|col|public.SocialPostPlanItem.socialPostId",
+        "n|col|public.SocialPost.id",
+        "e|uniqueness|public.SocialPost.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlan"
+      ],
+      "writes": [
+        "s|fk|public.SocialPostPlan.SocialPostPlan_workspaceId_Workspace_id_fkey",
+        "n|fk|public.SocialPostPlan.SocialPostPlan_workspaceId_Workspace_id_fkey",
+        "e|fk|public.SocialPostPlan.SocialPostPlan_workspaceId_Workspace_id_fkey",
+        "n|con|public.SocialPostPlan.SocialPostPlan_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlan",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.SocialPostPlan.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostPlan"
+      ],
+      "writes": [
+        "s|fk|public.SocialPostPlan.SocialPostPlan_createdBy_User_id_fkey",
+        "n|fk|public.SocialPostPlan.SocialPostPlan_createdBy_User_id_fkey",
+        "e|fk|public.SocialPostPlan.SocialPostPlan_createdBy_User_id_fkey",
+        "n|con|public.SocialPostPlan.SocialPostPlan_createdBy_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostPlan",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.SocialPostPlan.createdBy",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "WorkspaceOccasion"
+      ],
+      "writes": [
+        "s|fk|public.WorkspaceOccasion.WorkspaceOccasion_workspaceId_Workspace_id_fkey",
+        "n|fk|public.WorkspaceOccasion.WorkspaceOccasion_workspaceId_Workspace_id_fkey",
+        "e|fk|public.WorkspaceOccasion.WorkspaceOccasion_workspaceId_Workspace_id_fkey",
+        "n|con|public.WorkspaceOccasion.WorkspaceOccasion_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.WorkspaceOccasion",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.WorkspaceOccasion.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "SocialPostRecurrence"
+      ],
+      "writes": [
+        "s|ck|public.SocialPostRecurrence.SocialPostRecurrence_ai_fields_check",
+        "n|ck|public.SocialPostRecurrence.SocialPostRecurrence_ai_fields_check",
+        "e|ck|public.SocialPostRecurrence.SocialPostRecurrence_ai_fields_check",
+        "n|con|public.SocialPostRecurrence.SocialPostRecurrence_ai_fields_check"
+      ],
+      "reads": [
+        "n|tbl|public.SocialPostRecurrence",
+        "n|sch|public",
+        "n|col|public.SocialPostRecurrence.mode",
+        "n|col|public.SocialPostRecurrence.aiTopic",
+        "n|col|public.SocialPostRecurrence.aiSchedule"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AiMediaJob",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationElevenLabs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationSeedance",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PublishDestinationProfile",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "SocialPostAiSettings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "SocialPostPlanItem",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "SocialPostPlan",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "WorkspaceOccasion",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aiMediaJobKind",
+        "values": [
+          "image",
+          "video",
+          "carousel",
+          "aiVideo"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aiMediaJobStatus",
+        "values": [
+          "queued",
+          "running",
+          "ready",
+          "failed",
+          "canceled"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "MediaLibraryFileStatus",
+        "values": [
+          "processing",
+          "ready",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "publishDestinationProfileFactsStatus",
+        "values": [
+          "ok",
+          "noPermission",
+          "unsupported"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "publishDestinationProfileStatus",
+        "values": [
+          "building",
+          "ready",
+          "thin",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "socialPostApprovalState",
+        "values": [
+          "pending",
+          "approved",
+          "rejected",
+          "expired"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "socialPostPlanFormat",
+        "values": [
+          "image",
+          "carousel",
+          "video"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "socialPostPlanItemStatus",
+        "values": [
+          "planned",
+          "skipped",
+          "drafting",
+          "drafted",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "socialPostPlanStatus",
+        "values": [
+          "ready",
+          "drafting",
+          "done"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "socialPostRecurrenceMode",
+        "values": [
+          "copy",
+          "ai"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "createdBy",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "origin",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "kind",
+        "type": "aiMediaJobKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "status",
+        "type": "aiMediaJobStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "progress",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "input",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "resultFileIds",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "ARRAY[]",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "providerTaskId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "attempt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "leaseExpiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "queuedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "errorCode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "idempotencyKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "integrationId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'eleven_flash_v2_5'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "integrationId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "resolution",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'720p'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "watermark",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "aiGenerated",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "status",
+        "type": "MediaLibraryFileStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ready'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "statusReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "originalPath",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "width",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "height",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MediaLibraryFile",
+        "name": "durationMs",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "publishDestinationId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "data",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "instructions",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "ARRAY[]",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "status",
+        "type": "publishDestinationProfileStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "builtAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "factsStatus",
+        "type": "publishDestinationProfileFactsStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPost",
+        "name": "approvalState",
+        "type": "socialPostApprovalState",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPost",
+        "name": "approvalSlotAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPost",
+        "name": "aiStudio",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "choices",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "planId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "date",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "time",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "format",
+        "type": "socialPostPlanFormat",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "idea",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "status",
+        "type": "socialPostPlanItemStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'planned'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "socialPostId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "errorCode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "attempt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "leaseExpiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "createdBy",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "destinationIds",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "days",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "postsPerWeek",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "timezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "status",
+        "type": "socialPostPlanStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ready'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "draftingLeaseExpiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "mode",
+        "type": "socialPostRecurrenceMode",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'copy'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "aiTopic",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "aiSchedule",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "aiMemory",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "aiPrepareLeaseExpiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "aiPrepareAttempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "aiPrepareFence",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrenceOccurrence",
+        "name": "errorCode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrenceOccurrence",
+        "name": "writtenFacts",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "month",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "day",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "repeatsYearly",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_workspaceId_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_workspaceId_kind_createdAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_live_leaseExpiresAt_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "leaseExpiresAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" IN ('queued', 'running')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_workspaceId_idempotencyKey_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "idempotencyKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"idempotencyKey\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_createdBy_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "createdBy",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"createdBy\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "IntegrationElevenLabs_workspaceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "IntegrationElevenLabs_integrationId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "integrationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "IntegrationSeedance_workspaceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "IntegrationSeedance_integrationId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "integrationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "PublishDestinationProfile_destination_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "publishDestinationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "PublishDestinationProfile_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "SocialPostAiSettings_workspaceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_planId_position_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "planId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_socialPostId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "socialPostId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"socialPostId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_workspaceId_createdAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_createdBy_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "createdBy",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"createdBy\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_workspaceId_drafting_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'drafting'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "SocialPostRecurrence_aiDue_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "nextRunAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"mode\" = 'ai' AND \"endedAt\" IS NULL AND \"pausedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "SocialPostRecurrence_aiWorkspace_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"mode\" = 'ai' AND \"endedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "WorkspaceOccasion_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "month",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_createdBy_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "createdBy"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "IntegrationElevenLabs_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "IntegrationElevenLabs_integrationId_Integration_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "integrationId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Integration",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "IntegrationSeedance_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "IntegrationSeedance_integrationId_Integration_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "integrationId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Integration",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "PublishDestinationProfile_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "PublishDestinationProfile_rH2Ko7He1qeZ_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "publishDestinationId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "PublishDestination",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "SocialPostAiSettings_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_planId_SocialPostPlan_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "planId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "SocialPostPlan",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_socialPostId_SocialPost_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "socialPostId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "SocialPost",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_createdBy_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "createdBy"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "WorkspaceOccasion_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AiMediaJob",
+        "name": "AiMediaJob_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationElevenLabs",
+        "name": "IntegrationElevenLabs_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSeedance",
+        "name": "IntegrationSeedance_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PublishDestinationProfile",
+        "name": "PublishDestinationProfile_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostAiSettings",
+        "name": "SocialPostAiSettings_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlanItem",
+        "name": "SocialPostPlanItem_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "WorkspaceOccasion_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_days_check",
+        "value": "\"days\" IN (7, 30)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostPlan",
+        "name": "SocialPostPlan_postsPerWeek_check",
+        "value": "\"postsPerWeek\" BETWEEN 1 AND 7",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "SocialPostRecurrence",
+        "name": "SocialPostRecurrence_ai_fields_check",
+        "value": "\"mode\" = 'copy' OR (\"aiTopic\" IS NOT NULL AND char_length(\"aiTopic\") <= 300 AND \"aiSchedule\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "WorkspaceOccasion_month_check",
+        "value": "\"month\" BETWEEN 1 AND 12",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "WorkspaceOccasion_day_check",
+        "value": "\"day\" BETWEEN 1 AND 31",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceOccasion",
+        "name": "WorkspaceOccasion_year_check",
+        "value": "\"repeatsYearly\" OR \"year\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"socialPostCreatedVia\"]",
+      "set": {
+        "values": [
+          "ui",
+          "api",
+          "feed",
+          "aiSeries"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"socialPostRecurrenceOutcome\"]",
+      "set": {
+        "values": [
+          "created",
+          "skipped",
+          "missed",
+          "excluded",
+          "prepared",
+          "approved",
+          "expired",
+          "rejected",
+          "prepareFailed"
+        ]
+      }
+    }
+  ]
+}

@@ -8,9 +8,11 @@ import {
   ilike,
   inArray,
   isNull,
+  lt,
   type SQL,
   sql,
 } from "../../client"
+import type { MediaLibraryFileStatus } from "../../partials/media-library-file"
 import {
   mediaLibraryFileModel,
   socialPostMediaModel,
@@ -70,6 +72,151 @@ export const mediaLibraryFileRepository = {
           inArray(mediaLibraryFileModel.id, input.ids),
         ),
       )
+  },
+
+  /**
+   * Settles a file that is still `processing`. The `status = 'processing'`
+   * condition is the whole concurrency story: a delete, a retry or a second
+   * worker that got there first leaves 0 rows, and the caller drops its result.
+   * `ready` also rewrites the copies of the file's metadata (and, after a
+   * re-encode, path, type and size) that posts hold, in the same transaction.
+   */
+  async settleProcessing(
+    input: {
+      id: string
+      result:
+        | {
+            kind: "ready"
+            durationMs: number | null
+            height: number | null
+            /** Set when the object was replaced: the old one is kept (flows and saved replies hold its URL). */
+            replacement?: {
+              mimeType: string
+              originalPath: string
+              path: string
+              size: number
+            }
+            width: number | null
+          }
+        | { kind: "failed"; reason: string }
+      workspaceId: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<MediaLibraryFileModel | null> {
+    const { result } = input
+    const [file] = await tx
+      .update(mediaLibraryFileModel)
+      .set(
+        result.kind === "failed"
+          ? { status: "failed", statusReason: result.reason }
+          : {
+              durationMs: result.durationMs,
+              height: result.height,
+              status: "ready",
+              statusReason: null,
+              width: result.width,
+              ...result.replacement,
+            },
+      )
+      .where(
+        and(
+          eq(mediaLibraryFileModel.id, input.id),
+          eq(mediaLibraryFileModel.workspaceId, input.workspaceId),
+          eq(mediaLibraryFileModel.status, "processing"),
+        ),
+      )
+      .returning()
+    if (file && result.kind === "ready") {
+      // Posts read the file's current object through the join; these copies
+      // keep the rest of the app that reads them in step, skipped files included.
+      const copy = {
+        durationMs: result.durationMs,
+        height: result.height,
+        width: result.width,
+        ...(result.replacement && {
+          mimeType: result.replacement.mimeType,
+          path: result.replacement.path,
+          size: result.replacement.size,
+        }),
+      }
+      for (const model of [socialPostMediaModel, socialPostTargetMediaModel]) {
+        await tx
+          .update(model)
+          .set(copy)
+          .where(
+            and(
+              eq(model.workspaceId, input.workspaceId),
+              eq(model.mediaLibraryFileId, input.id),
+            ),
+          )
+      }
+    }
+    return file ?? null
+  },
+
+  /** A failed file goes back to `processing` (the seller asked to try again). */
+  async resetFailedToProcessing(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<MediaLibraryFileModel | null> {
+    const [file] = await tx
+      .update(mediaLibraryFileModel)
+      .set({ status: "processing", statusReason: null })
+      .where(
+        and(
+          eq(mediaLibraryFileModel.id, input.id),
+          eq(mediaLibraryFileModel.workspaceId, input.workspaceId),
+          eq(mediaLibraryFileModel.status, "failed"),
+        ),
+      )
+      .returning()
+    return file ?? null
+  },
+
+  /**
+   * The hourly sweep's pick: files stuck in `processing` for longer than
+   * `olderThan` (every workspace), oldest first, and stamped `updatedAt = now`
+   * in the same statement. The stamp moves them to the back of the queue, so a
+   * file whose job the worker skips (a blocked owner) cannot hold the front of
+   * every later sweep: each live file is picked again within a few sweeps.
+   */
+  async claimStuckProcessing(input: {
+    limit: number
+    olderThan: Date
+  }): Promise<
+    Pick<MediaLibraryFileModel, "id" | "mimeType" | "workspaceId">[]
+  > {
+    return await db.transaction(async (tx) => {
+      const picked = await tx
+        .select({ id: mediaLibraryFileModel.id })
+        .from(mediaLibraryFileModel)
+        .where(
+          and(
+            eq(mediaLibraryFileModel.status, "processing"),
+            lt(mediaLibraryFileModel.updatedAt, input.olderThan),
+          ),
+        )
+        .orderBy(mediaLibraryFileModel.updatedAt, mediaLibraryFileModel.id)
+        .limit(input.limit)
+        .for("update", { skipLocked: true })
+      if (picked.length === 0) {
+        return []
+      }
+      return await tx
+        .update(mediaLibraryFileModel)
+        .set({ updatedAt: sql`CURRENT_TIMESTAMP` })
+        .where(
+          inArray(
+            mediaLibraryFileModel.id,
+            picked.map((file) => file.id),
+          ),
+        )
+        .returning({
+          id: mediaLibraryFileModel.id,
+          mimeType: mediaLibraryFileModel.mimeType,
+          workspaceId: mediaLibraryFileModel.workspaceId,
+        })
+    })
   },
 
   async list(input: {
@@ -141,21 +288,11 @@ export const mediaLibraryFileRepository = {
       .groupBy(mediaLibraryFileModel.folderId)
   },
 
-  listByFolder(
-    input: { workspaceId: string; folderId: string },
-    tx: DatabaseClient = db,
-  ): Promise<Pick<MediaLibraryFileModel, "id" | "path">[]> {
-    return tx.query.mediaLibraryFileModel.findMany({
-      where: {
-        folderId: input.folderId,
-        workspaceId: input.workspaceId,
-      },
-      columns: { id: true, path: true },
-    })
-  },
-
+  /** `status` is required: only `createFile` starts a file `processing`, every other insert says `ready`. */
   async create(
-    values: typeof mediaLibraryFileModel.$inferInsert,
+    values: typeof mediaLibraryFileModel.$inferInsert & {
+      status: MediaLibraryFileStatus
+    },
     tx: DatabaseClient = db,
   ): Promise<MediaLibraryFileModel> {
     const [file] = await tx
@@ -165,11 +302,12 @@ export const mediaLibraryFileRepository = {
     return file
   },
 
+  /** Deletes the row and returns the object paths it held, read by the delete itself so a concurrent settle cannot slip a newer path past it. */
   async deleteById(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,
-  ): Promise<void> {
-    await tx
+  ): Promise<Pick<MediaLibraryFileModel, "originalPath" | "path"> | null> {
+    const [file] = await tx
       .delete(mediaLibraryFileModel)
       .where(
         and(
@@ -177,6 +315,11 @@ export const mediaLibraryFileRepository = {
           eq(mediaLibraryFileModel.workspaceId, input.workspaceId),
         ),
       )
+      .returning({
+        originalPath: mediaLibraryFileModel.originalPath,
+        path: mediaLibraryFileModel.path,
+      })
+    return file ?? null
   },
 
   /**
@@ -192,7 +335,7 @@ export const mediaLibraryFileRepository = {
     workspaceId: string
   }): Promise<
     | { deleted: false }
-    | { deleted: true; path: string }
+    | { deleted: true; originalPath: string | null; path: string }
     | { deleted: false; missing: true }
   > {
     return await db.transaction(async (tx) => {
@@ -243,15 +386,20 @@ export const mediaLibraryFileRepository = {
             eq(mediaLibraryFileModel.workspaceId, input.workspaceId),
           ),
         )
-      return { deleted: true, path: file.path } as const
+      return {
+        deleted: true,
+        originalPath: file.originalPath,
+        path: file.path,
+      } as const
     })
   },
 
+  /** Deletes the folder's files and returns the object paths they held, read by the delete itself. */
   async deleteByFolder(
     input: { workspaceId: string; folderId: string },
     tx: DatabaseClient = db,
-  ): Promise<void> {
-    await tx
+  ): Promise<Pick<MediaLibraryFileModel, "originalPath" | "path">[]> {
+    return await tx
       .delete(mediaLibraryFileModel)
       .where(
         and(
@@ -259,6 +407,10 @@ export const mediaLibraryFileRepository = {
           eq(mediaLibraryFileModel.workspaceId, input.workspaceId),
         ),
       )
+      .returning({
+        originalPath: mediaLibraryFileModel.originalPath,
+        path: mediaLibraryFileModel.path,
+      })
   },
 
   async moveToFolder(

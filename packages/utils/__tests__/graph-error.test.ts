@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   formatGraphErrorMessage,
   isGraphNothingToUnsubscribe,
+  isGraphReadPermissionError,
 } from "../src/graph-error"
 
 describe("formatGraphErrorMessage", () => {
@@ -131,5 +132,41 @@ describe("isGraphNothingToUnsubscribe", () => {
 
     expect(isGraphNothingToUnsubscribe({ code: 100, message })).toBe(true)
     expect(isGraphNothingToUnsubscribe({ code: 200, message })).toBe(false)
+  })
+})
+
+describe("isGraphReadPermissionError", () => {
+  it.each([
+    [10, undefined],
+    [200, undefined],
+    [210, 1234],
+    [299, undefined],
+    ["200", null],
+  ])("code %s is a missing read permission", (code, subCode) => {
+    expect(isGraphReadPermissionError({ code, subCode })).toBe(true)
+  })
+
+  it.each([
+    [341, "application limit, temporary"],
+    [368, "temporary policy block"],
+    [25, "account restricted"],
+    [190, "expired token"],
+    [4, "rate limit"],
+    [2, "service error"],
+    [3, "capability, not decided as a read permission"],
+    [300, "outside the permission range"],
+    [-1, "no code"],
+  ])("code %s (%s) is not", (code) => {
+    expect(isGraphReadPermissionError({ code })).toBe(false)
+  })
+
+  it("code 200 with the opted-out subcode is a send-path state, not a permission", () => {
+    expect(isGraphReadPermissionError({ code: 200, subCode: 1_545_041 })).toBe(
+      false,
+    )
+  })
+
+  it("no code at all is not", () => {
+    expect(isGraphReadPermissionError({})).toBe(false)
   })
 })

@@ -48,6 +48,9 @@ const makeTarget = (overrides: Partial<Target> & { id: string }): Target => ({
 const makePost = (
   overrides: Partial<ComposerPost> & { id: string },
 ): ComposerPost => ({
+  aiStudio: null,
+  approvalSlotAt: null,
+  approvalState: null,
   completedAt: null,
   createdAt: new Date("2026-09-01T00:00:00Z"),
   createdById: null,
