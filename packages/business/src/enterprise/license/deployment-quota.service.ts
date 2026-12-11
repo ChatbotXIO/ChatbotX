@@ -1,5 +1,8 @@
 import { utcMonthBounds } from "@chatbotx.io/analytics/mac-period"
-import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
+import {
+  type DeploymentUsagePeriodFigures,
+  deploymentQuotaRepository,
+} from "@chatbotx.io/database/repositories/deployment-quota"
 import { workspaceBotMessageUsageRepository } from "@chatbotx.io/database/repositories/workspace-bot-message-usage"
 import { workspaceMacRepository } from "@chatbotx.io/database/repositories/workspace-mac"
 import { deploymentQuotaModel } from "@chatbotx.io/database/schema"
@@ -20,12 +23,7 @@ import {
   type QuotaMetric,
 } from "../../quota-shared/live-counter-store"
 import { userQuotaService } from "../../user-quota/service"
-import {
-  LICENSE_LIMIT_KEYS,
-  LICENSE_LIMIT_TO_QUOTA_METRIC,
-  type LicenseQuotaMetric,
-  resolveLicenseLimit,
-} from "./schema"
+import { type LicenseQuotaMetric, resolveLicenseLimitsByMetric } from "./schema"
 import { getLicense, isLicenseEntitled } from "./service"
 
 type DeploymentMetric = Exclude<QuotaMetric, "subAccounts">
@@ -33,9 +31,11 @@ type DeploymentMetric = Exclude<QuotaMetric, "subAccounts">
 /**
  * Counters written per message / contact: a DB write per event would hammer
  * the one hot row, so they live in Redis between syncs and `reconcile`
- * grounds the DB columns on a schedule.
+ * grounds the DB columns on a schedule. `contacts` has no license limit and
+ * `reconcile` overwrites it from a count, so it needs no write-through.
  */
 const REDIS_ONLY_METRICS: ReadonlySet<QuotaMetric> = new Set([
+  "contacts",
   "mac",
   "botMessages",
   "monthlyBotMessages",
@@ -55,16 +55,6 @@ const usedOf = (
   row && metric !== "subAccounts"
     ? row[`${metric}Used` as `${DeploymentMetric}Used`]
     : 0
-
-/** One month's reported figures, as recorded for a license. */
-type PeriodFigures = {
-  workspacesPeak: number
-  channelsPeak: number
-  teamMembersPeak: number
-  macUsed: number
-  monthlyBotMessagesUsed: number
-  botMessagesUsed: number
-}
 
 /**
  * The enterprise license deployment pool: deployment-wide usage stored on the
@@ -157,10 +147,11 @@ class DeploymentQuotaService implements QuotaLevelStore {
       periodEnd: period.end,
     }
     if (entitled) {
-      for (const key of LICENSE_LIMIT_KEYS) {
-        const metric = LICENSE_LIMIT_TO_QUOTA_METRIC[key]
+      for (const { metric, resolved } of resolveLicenseLimitsByMetric(
+        license,
+      )) {
         quota[`${metric}Limit` as `${LicenseQuotaMetric}Limit`] =
-          resolveLicenseLimit(license, key)?.hardCeiling ?? null
+          resolved?.hardCeiling ?? null
       }
     }
     return quota
@@ -268,7 +259,9 @@ class DeploymentQuotaService implements QuotaLevelStore {
    *    recorded from the ledger sums of that month (never from Redis, which
    *    may already hold new-month usage) and the period counters reset;
    * 3. the row is upserted and the current month recorded (`GREATEST`).
-   * Recording is skipped when no license id is readable.
+   * Recording is skipped when no license id is readable. A failed closing
+   * record aborts the run before the row moves to the new month, so the next
+   * run retries it.
    */
   async reconcile(input: {
     periodStart: Date
@@ -340,39 +333,40 @@ class DeploymentQuotaService implements QuotaLevelStore {
       periodEnd,
     })
 
-    // Assigned resource metrics: a plain overwrite is correct.
-    await client.hset(
-      liveKey,
-      "contacts",
-      String(counts.contactsUsed),
-      "workspaces",
-      String(counts.workspacesUsed),
-      "channels",
-      String(counts.channelsUsed),
-      "teamMembers",
-      String(counts.teamMembersUsed),
-    )
+    // One MULTI: the assigned resource metrics (a plain overwrite is
+    // correct) and, on a new month, both period counters with their marker,
+    // so a reader never sees one reset beside last month's other count.
+    const tx = client
+      .multi()
+      .hset(
+        liveKey,
+        "contacts",
+        String(counts.contactsUsed),
+        "workspaces",
+        String(counts.workspacesUsed),
+        "channels",
+        String(counts.channelsUsed),
+        "teamMembers",
+        String(counts.teamMembersUsed),
+      )
     if (resetPeriod) {
-      // New month: both period counters and their marker move in one MULTI
-      // so a reader never sees one reset beside last month's other count.
-      await client
-        .multi()
-        .hset(
-          liveKey,
-          "mac",
-          String(macUsed),
-          "monthlyBotMessages",
-          String(monthlyBotMessagesUsed),
-          LIVE_PERIOD_FIELD,
-          periodIso,
-        )
-        .exec()
+      tx.hset(
+        liveKey,
+        "mac",
+        String(macUsed),
+        "monthlyBotMessages",
+        String(monthlyBotMessagesUsed),
+        LIVE_PERIOD_FIELD,
+        periodIso,
+      )
     } else if (livePeriod === null || livePeriod === undefined) {
-      await client.hsetnx(liveKey, LIVE_PERIOD_FIELD, periodIso)
+      tx.hsetnx(liveKey, LIVE_PERIOD_FIELD, periodIso)
     }
+    await tx.exec()
     // Raise-only: an increment landing after the read above is never lost.
     // The period counters are raised only while the marker is still this
-    // month's, so a concurrent rollover is never overwritten.
+    // month's, so a concurrent rollover is never overwritten. The current
+    // month's record is independent of Redis, so it runs alongside.
     const periodGuard = { periodField: LIVE_PERIOD_FIELD, periodIso }
     await Promise.all([
       resetPeriod
@@ -393,23 +387,26 @@ class DeploymentQuotaService implements QuotaLevelStore {
         field: "botMessages",
         value: botMessagesUsed,
       }),
+      licenseId
+        ? this.recordPeriod(licenseId, periodStart, periodEnd, {
+            workspacesPeak: counts.workspacesUsed,
+            channelsPeak: counts.channelsUsed,
+            teamMembersPeak: counts.teamMembersUsed,
+            macUsed,
+            monthlyBotMessagesUsed,
+            botMessagesUsed,
+          })
+        : undefined,
     ])
     await this.store.invalidate(this.id)
-
-    if (licenseId) {
-      await this.recordPeriod(licenseId, periodStart, periodEnd, {
-        workspacesPeak: counts.workspacesUsed,
-        channelsPeak: counts.channelsUsed,
-        teamMembersPeak: counts.teamMembersUsed,
-        macUsed,
-        monthlyBotMessagesUsed,
-        botMessagesUsed,
-      })
-    }
     return { rolledOver }
   }
 
-  /** D4: the closing month comes from its ledgers, not the live counters. */
+  /**
+   * D4: the closing month comes from its ledgers, not the live counters.
+   * Throws on failure: `reconcile` must not move the row to the new month
+   * (it would lose the closing month's stored period) until this succeeds.
+   */
   private async recordClosingPeriod(
     licenseId: string,
     existing: DeploymentQuotaModel,
@@ -419,26 +416,34 @@ class DeploymentQuotaService implements QuotaLevelStore {
       workspaceMacRepository.sumForPeriod(storedPeriod),
       workspaceBotMessageUsageRepository.sumForPeriod(storedPeriod),
     ])
-    await this.recordPeriod(
-      licenseId,
-      storedPeriod,
-      existing.periodEnd ?? utcMonthBounds(storedPeriod).end,
-      {
-        workspacesPeak: existing.workspacesUsed,
-        channelsPeak: existing.channelsUsed,
-        teamMembersPeak: existing.teamMembersUsed,
-        macUsed,
-        monthlyBotMessagesUsed,
-        botMessagesUsed: existing.botMessagesUsed,
-      },
-    )
+    try {
+      await deploymentQuotaRepository.recordPeriod({
+        licenseId,
+        periodStart: storedPeriod,
+        periodEnd: existing.periodEnd ?? utcMonthBounds(storedPeriod).end,
+        figures: {
+          workspacesPeak: existing.workspacesUsed,
+          channelsPeak: existing.channelsUsed,
+          teamMembersPeak: existing.teamMembersUsed,
+          macUsed,
+          monthlyBotMessagesUsed,
+          botMessagesUsed: existing.botMessagesUsed,
+        },
+      })
+    } catch (err) {
+      logger.error(
+        { err, licenseId, periodStart: storedPeriod },
+        "deployment-quota: could not record the closing month; the rollover waits for the next run",
+      )
+      throw err
+    }
   }
 
   private async recordPeriod(
     licenseId: string,
     periodStart: Date,
     periodEnd: Date,
-    figures: PeriodFigures,
+    figures: DeploymentUsagePeriodFigures,
   ): Promise<void> {
     try {
       await deploymentQuotaRepository.recordPeriod({
@@ -448,8 +453,8 @@ class DeploymentQuotaService implements QuotaLevelStore {
         figures,
       })
     } catch (err) {
-      // Reported usage must never stop the quota sync; the next run retries
-      // and `GREATEST` makes the retry safe.
+      // The current month's record must never stop the quota sync; the next
+      // run retries and `GREATEST` makes the retry safe.
       logger.warn(
         { err, licenseId, periodStart },
         "deployment-quota: could not record reported usage",

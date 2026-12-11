@@ -8,7 +8,7 @@ export const LICENSE_FEATURES = [
   "prioritySupport",
 ] as const
 
-export const licenseFeatureSchema = z.enum(LICENSE_FEATURES)
+const licenseFeatureSchema = z.enum(LICENSE_FEATURES)
 
 const isKnownFeature = (value: unknown): boolean =>
   (LICENSE_FEATURES as readonly unknown[]).includes(value)
@@ -46,7 +46,7 @@ export const LICENSE_LIMIT_KEYS = [
 
 const licenseLimitKeySchema = z.enum(LICENSE_LIMIT_KEYS)
 
-export const licenseLimitPolicySchema = z
+const licenseLimitPolicySchema = z
   .object({
     warnAtPercent: z.number().finite().positive().max(100),
     hardAtPercent: z.number().finite().min(100).max(200),
@@ -92,7 +92,7 @@ export type LicenseFeature = z.infer<typeof licenseFeatureSchema>
 export type LicenseLimits = z.infer<typeof licenseLimitsSchema>
 export type LicensePayload = z.infer<typeof licensePayloadSchema>
 export type LicenseLimitKey = (typeof LICENSE_LIMIT_KEYS)[number]
-export type LicenseLimitPolicy = z.infer<typeof licenseLimitPolicySchema>
+type LicenseLimitPolicy = z.infer<typeof licenseLimitPolicySchema>
 export type LicenseLimitPolicies = z.infer<typeof licenseLimitPoliciesSchema>
 export type LicenseDelivery = z.infer<typeof licenseDeliverySchema>
 
@@ -117,10 +117,7 @@ export const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
 }
 
 /** Resource metrics are hard at 100 %; usage metrics warn at 80 %, block at 110 %. */
-export const DEFAULT_LIMIT_POLICIES: Record<
-  LicenseLimitKey,
-  LicenseLimitPolicy
-> = {
+const DEFAULT_LIMIT_POLICIES: Record<LicenseLimitKey, LicenseLimitPolicy> = {
   maxWorkspaces: { warnAtPercent: 100, hardAtPercent: 100 },
   maxChannels: { warnAtPercent: 100, hardAtPercent: 100 },
   maxSeats: { warnAtPercent: 100, hardAtPercent: 100 },
@@ -129,7 +126,7 @@ export const DEFAULT_LIMIT_POLICIES: Record<
   maxMonthlyBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
 }
 
-export interface ResolvedLicenseLimit {
+interface ResolvedLicenseLimit {
   /** Value the gate enforces (base limit at `hardAtPercent`, rounded up). */
   hardCeiling: number
   /** Displayed limit. */
@@ -158,3 +155,22 @@ export const resolveLicenseLimit = (
     warnAt: Math.ceil((limit * policy.warnAtPercent) / 100),
   }
 }
+
+type LicenseLimitSource = Parameters<typeof resolveLicenseLimit>[0]
+
+/**
+ * Every license limit resolved against its quota metric, in
+ * {@link LICENSE_LIMIT_KEYS} order; `resolved` is `null` when unlimited.
+ */
+export const resolveLicenseLimitsByMetric = (
+  license: LicenseLimitSource,
+): {
+  key: LicenseLimitKey
+  metric: LicenseQuotaMetric
+  resolved: ResolvedLicenseLimit | null
+}[] =>
+  LICENSE_LIMIT_KEYS.map((key) => ({
+    key,
+    metric: LICENSE_LIMIT_TO_QUOTA_METRIC[key],
+    resolved: resolveLicenseLimit(license, key),
+  }))

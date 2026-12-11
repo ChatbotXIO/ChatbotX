@@ -123,6 +123,10 @@ redisClient.multi.mockImplementation(() => {
       ops.push(() => hset(key, ...pairs))
       return tx
     },
+    hsetnx: (key: string, field: string, value: string) => {
+      ops.push(() => hsetnx(key, field, value))
+      return tx
+    },
     exec: () => Promise.resolve(ops.map((op) => [null, op()])),
   }
   return tx
@@ -318,6 +322,7 @@ describe("getQuota: license limit overlay", () => {
 
 describe("Redis-only counters", () => {
   test.each([
+    "contacts",
     "mac",
     "botMessages",
     "monthlyBotMessages",
@@ -446,6 +451,31 @@ describe("reconcile", () => {
         figures: expect.objectContaining({ macUsed: 35 }),
       }),
     )
+  })
+
+  test("a failed closing-month record aborts before the row moves on, so the next run retries it", async () => {
+    repo.find.mockResolvedValue(
+      storedRow({ periodStart: OCTOBER, periodEnd: NOVEMBER }),
+    )
+    repo.recordPeriod.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(
+      deploymentQuotaService.reconcile({
+        periodStart: NOVEMBER,
+        periodEnd: DECEMBER,
+      }),
+    ).rejects.toThrow("db down")
+    expect(repo.upsertUsage).not.toHaveBeenCalled()
+
+    // The row still names October, so the retry records the closing month.
+    await deploymentQuotaService.reconcile({
+      periodStart: NOVEMBER,
+      periodEnd: DECEMBER,
+    })
+    expect(repo.recordPeriod).toHaveBeenCalledWith(
+      expect.objectContaining({ periodStart: OCTOBER }),
+    )
+    expect(repo.upsertUsage).toHaveBeenCalledTimes(1)
   })
 
   test("a repeated run in the same month records no closing month", async () => {

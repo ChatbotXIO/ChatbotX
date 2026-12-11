@@ -274,4 +274,25 @@ describe("assertLicenseAtStartup", () => {
     expect(deploymentQuotaRepository.getOrCreate).toHaveBeenCalledTimes(1)
     expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
   })
+
+  test("a failed deployment-pool bootstrap is logged as counting from 0 and does not stop startup", async () => {
+    setEdition("enterprise")
+    process.env.LICENSE_KEY = await signLicense({
+      exp: NOW_SECONDS + 31 * 24 * 60 * 60,
+    })
+    mockPublicKeys()
+    deploymentQuotaRepository.getOrCreate.mockRejectedValueOnce(
+      new Error("db down"),
+    )
+    const exitSpy = vi
+      .spyOn(process, "exit")
+      .mockImplementation((() => undefined) as never)
+    vi.resetModules()
+    const assertLicenseAtStartup = await importAssertLicenseAtStartup()
+
+    await expect(assertLicenseAtStartup()).resolves.toBeUndefined()
+    expect(exitSpy).not.toHaveBeenCalled()
+    exitSpy.mockRestore()
+    expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
+  })
 })

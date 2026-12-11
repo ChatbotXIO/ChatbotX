@@ -57,13 +57,20 @@ const ensureEnterpriseDeployment = async (): Promise<void> => {
   if (!isEnterprise()) {
     return
   }
-  try {
-    await deploymentQuotaRepository.getOrCreate()
-    await getInstallationId()
-  } catch (err) {
+  const [pool, installation] = await Promise.allSettled([
+    deploymentQuotaRepository.getOrCreate(),
+    getInstallationId(),
+  ])
+  if (pool.status === "rejected") {
     logger.error(
-      { err },
-      "license: could not prepare the deployment pool; license limits will not be enforced until it exists",
+      { err: pool.reason },
+      "license: could not create the deployment pool row; usage counts from 0 until the first quota sync creates it",
+    )
+  }
+  if (installation.status === "rejected") {
+    logger.error(
+      { err: installation.reason },
+      "license: could not read or create the installation id; the next license refresh tries again",
     )
   }
 }
