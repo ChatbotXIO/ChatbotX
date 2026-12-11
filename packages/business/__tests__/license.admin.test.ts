@@ -190,7 +190,8 @@ describe("licenseAdminService vendor calls", () => {
 
     await expect(licenseAdminService.listPacks()).resolves.toEqual({
       status: "failed",
-      reason: "license_inactive",
+      reason: "vendor_error",
+      detail: "license_inactive",
     })
     expect(mocks.logError).toHaveBeenCalledWith(
       expect.objectContaining({ status: 403 }),

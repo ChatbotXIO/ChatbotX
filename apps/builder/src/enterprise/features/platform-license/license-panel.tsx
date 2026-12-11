@@ -41,6 +41,21 @@ const HEALTH_VARIANT = {
   unlimited: "secondary",
 } as const
 
+/** One error toast for every action's server error. */
+const showServerError = ({ error }: { error: { serverError?: string } }) => {
+  if (error.serverError) {
+    toast.error(error.serverError)
+  }
+}
+
+/** The vendor's own error code when it sent one, else the failure reason. */
+const failureReason = (
+  data: { status: string; reason?: string; detail?: string } | undefined,
+): string =>
+  data?.status === "failed"
+    ? (data.detail ?? data.reason ?? "unknown")
+    : "unknown"
+
 export function LicensePanel({ overview }: { overview: LicenseOverview }) {
   const t = useTranslations()
   const router = useRouter()
@@ -60,8 +75,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         )
         router.refresh()
       },
-      onError: ({ error }) =>
-        error.serverError && toast.error(error.serverError),
+      onError: showServerError,
     },
   )
 
@@ -79,8 +93,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
           t(`platformAdmin.license.pasteRejected.${data?.reason ?? "invalid"}`),
         )
       },
-      onError: ({ error }) =>
-        error.serverError && toast.error(error.serverError),
+      onError: showServerError,
     },
   )
 
@@ -96,12 +109,11 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         }
         toast.error(
           t("platformAdmin.license.redeemFailed", {
-            reason: data?.status === "failed" ? data.reason : "unknown",
+            reason: failureReason(data),
           }),
         )
       },
-      onError: ({ error }) =>
-        error.serverError && toast.error(error.serverError),
+      onError: showServerError,
     },
   )
 
@@ -118,10 +130,11 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         }
         toast.error(
           t("platformAdmin.license.buyFailed", {
-            reason: data?.reason ?? "unknown",
+            reason: failureReason(data),
           }),
         )
       },
+      onError: showServerError,
     },
   )
 
@@ -135,10 +148,11 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         }
         toast.error(
           t("platformAdmin.license.buyFailed", {
-            reason: data?.reason ?? "unknown",
+            reason: failureReason(data),
           }),
         )
       },
+      onError: showServerError,
     },
   )
 
@@ -156,8 +170,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         link.click()
         URL.revokeObjectURL(url)
       },
-      onError: ({ error }) =>
-        error.serverError && toast.error(error.serverError),
+      onError: showServerError,
     },
   )
 

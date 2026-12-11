@@ -10,7 +10,7 @@ import type {
 } from "../../types"
 
 /** Usage/period columns written by the deployment-quota sync (no limits exist). */
-export type DeploymentQuotaUsage = Pick<
+type DeploymentQuotaUsage = Pick<
   DeploymentQuotaModel,
   | "workspacesUsed"
   | "channelsUsed"

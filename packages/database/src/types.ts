@@ -168,8 +168,6 @@ export type DecisionConnectionModel =
 export type DecisionProfileModel =
   typeof schema.decisionProfileModel.$inferSelect
 export type TenantModel = typeof schema.tenantModel.$inferSelect
-export type InstanceSettingModel =
-  typeof schema.instanceSettingModel.$inferSelect
 export type DeploymentQuotaModel =
   typeof schema.deploymentQuotaModel.$inferSelect
 export type DeploymentUsagePeriodModel =

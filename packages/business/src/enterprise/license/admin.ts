@@ -29,7 +29,7 @@ export interface LicenseOverview {
   online: boolean
 }
 
-export type PasteTokenResult =
+type PasteTokenResult =
   | { status: "stored"; expiresAt: string }
   | {
       status: "rejected"
@@ -41,17 +41,22 @@ export type PasteTokenResult =
         | "not_enterprise"
     }
 
-export type VendorCallResult<T> =
-  | { status: "ok"; data: T }
-  | {
-      status: "failed"
-      reason:
-        | "no_license_key"
-        | "not_online"
-        | "request_failed"
-        | "bad_body"
-        | string
-    }
+/**
+ * A failed vendor call. `vendor_error` is a non-OK vendor answer; `detail`
+ * then carries the vendor's own error code (or `http_<status>`).
+ */
+type VendorCallFailure = {
+  status: "failed"
+  reason:
+    | "no_license_key"
+    | "not_online"
+    | "request_failed"
+    | "bad_body"
+    | "vendor_error"
+  detail?: string
+}
+
+type VendorCallResult<T> = { status: "ok"; data: T } | VendorCallFailure
 
 export interface LicensePack {
   currency: string | null
@@ -190,12 +195,12 @@ class LicenseAdminService {
       | (T & { error?: string })
       | null
     if (!response.ok) {
-      const reason = json?.error ?? `http_${response.status}`
+      const detail = json?.error ?? `http_${response.status}`
       logger.error(
-        { action, status: response.status, reason },
+        { action, status: response.status, detail },
         "license: vendor returned a non-OK status",
       )
-      return { status: "failed", reason }
+      return { status: "failed", reason: "vendor_error", detail }
     }
     if (!json || typeof json !== "object") {
       logger.error(
@@ -226,7 +231,11 @@ class LicenseAdminService {
    */
   async redeemCode(
     code: string,
-  ): Promise<{ status: "redeemed" } | { status: "failed"; reason: string }> {
+  ): Promise<
+    | { status: "redeemed" }
+    | VendorCallFailure
+    | { status: "failed"; reason: "rejected_token" }
+  > {
     const result = await this.callVendor<{ token: string | null }>("redeem", {
       code: code.trim(),
     })

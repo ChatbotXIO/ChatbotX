@@ -223,8 +223,6 @@ export const sendAccountCredentials = async (
   )
 }
 
-export type { SystemNoticeProps } from "./emails/system-notice"
-
 /** An operator notice (license expiry, limits) with one call to action. */
 export const sendSystemNotice = async (
   email: string,
