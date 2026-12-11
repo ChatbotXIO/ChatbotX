@@ -5,15 +5,13 @@ import { logger } from "../../logger"
 import { userQuotaService } from "../../user-quota/service"
 import { deploymentQuotaService } from "./deployment-quota.service"
 import {
-  LICENSE_LIMIT_KEYS,
-  LICENSE_LIMIT_TO_QUOTA_METRIC,
   type LicenseLimitKey,
   type LicenseQuotaMetric,
-  resolveLicenseLimit,
+  resolveLicenseLimitsByMetric,
 } from "./schema"
 import { getLicense, isLicenseEntitled } from "./service"
 
-export type LimitHealth = "ok" | "warn" | "blocked" | "unlimited"
+type LimitHealth = "ok" | "warn" | "blocked" | "unlimited"
 
 export interface DeploymentLimitRow {
   /**
@@ -88,28 +86,44 @@ const listReportedPeriods = async (
   }))
 }
 
+/**
+ * Current deployment usage per license metric, without the recorded months.
+ * `null` outside enterprise.
+ */
+const getDeploymentMetrics = async (): Promise<Record<
+  LicenseQuotaMetric,
+  number
+> | null> => {
+  const live = await deploymentQuotaService.getLiveUsage()
+  if (!live) {
+    return null
+  }
+  const teamMembers =
+    await userQuotaService.countDistinctTeamMembersForDeployment()
+  return {
+    workspaces: live.workspaces,
+    channels: live.channels,
+    teamMembers,
+    mac: live.mac,
+    botMessages: live.botMessages,
+    monthlyBotMessages: live.monthlyBotMessages,
+  }
+}
+
 /** Deployment usage as the vendor receives it for true-up. `null` outside enterprise. */
 export const getDeploymentUsage =
   async (): Promise<DeploymentUsageSnapshot | null> => {
-    const live = await deploymentQuotaService.getLiveUsage()
-    if (!live) {
-      return null
-    }
     const now = new Date()
-    const [teamMembers, license] = await Promise.all([
-      userQuotaService.countDistinctTeamMembersForDeployment(),
+    const [metrics, license] = await Promise.all([
+      getDeploymentMetrics(),
       getLicense(),
     ])
+    if (!metrics) {
+      return null
+    }
     return {
       periodStart: utcMonthStart(now).toISOString(),
-      metrics: {
-        workspaces: live.workspaces,
-        channels: live.channels,
-        teamMembers,
-        mac: live.mac,
-        botMessages: live.botMessages,
-        monthlyBotMessages: live.monthlyBotMessages,
-      },
+      metrics,
       periods: await listReportedPeriods(license.licenseId, now),
     }
   }
@@ -138,27 +152,29 @@ const healthOf = (
 export const getDeploymentLimitRows = async (): Promise<
   DeploymentLimitRow[]
 > => {
-  const [license, usage] = await Promise.all([
+  // Limit rows need only the current usage, never the recorded months.
+  const [license, metrics] = await Promise.all([
     getLicense(),
-    getDeploymentUsage(),
+    getDeploymentMetrics(),
   ])
   const enforced = isLicenseEntitled(license.state)
   const shown = enforced || license.state === "expired"
-  return LICENSE_LIMIT_KEYS.map((key) => {
-    const metric = LICENSE_LIMIT_TO_QUOTA_METRIC[key]
-    const resolved = shown ? resolveLicenseLimit(license, key) : null
-    const used = usage?.metrics[metric] ?? 0
-    return {
-      key,
-      metric,
-      used,
-      enforced,
-      limit: resolved?.limit ?? null,
-      hardCeiling: resolved?.hardCeiling ?? null,
-      warnAt: resolved?.warnAt ?? null,
-      health: healthOf(used, resolved, enforced),
-    }
-  })
+  return resolveLicenseLimitsByMetric(license).map(
+    ({ key, metric, resolved: signed }) => {
+      const resolved = shown ? signed : null
+      const used = metrics?.[metric] ?? 0
+      return {
+        key,
+        metric,
+        used,
+        enforced,
+        limit: resolved?.limit ?? null,
+        hardCeiling: resolved?.hardCeiling ?? null,
+        warnAt: resolved?.warnAt ?? null,
+        health: healthOf(used, resolved, enforced),
+      }
+    },
+  )
 }
 
 const LAST_REFRESH_KEY = "license.lastRefresh"

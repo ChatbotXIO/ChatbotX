@@ -1,18 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-type LimitRow = {
-  enforced: boolean
-  health: "ok" | "warn" | "blocked" | "unlimited"
-  metric: string
-  used: number
-  limit: number | null
-  hardCeiling: number | null
+type Notice = {
+  kind: string
+  metric?: string
+  used?: number
+  limit?: number | null
 }
 
 const mocks = vi.hoisted(() => ({
   reconcile: vi.fn(),
-  getDeploymentLimitRows: vi.fn(async () => [] as LimitRow[]),
-  notifyLicenseNotices: vi.fn(async () => undefined),
+  notifyLicenseNotices: vi.fn(async () => [] as Notice[]),
   keys: new Set<string>(),
   warn: vi.fn(),
   info: vi.fn(),
@@ -20,8 +17,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/business/license/deployment", () => ({
   deploymentQuotaService: { reconcile: mocks.reconcile },
-  getDeploymentLimitRows: mocks.getDeploymentLimitRows,
   notifyLicenseNotices: mocks.notifyLicenseNotices,
+}))
+vi.mock("@chatbotx.io/analytics/mac-period", () => ({
   utcMonthBounds: (now: Date) => ({
     start: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
     end: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
@@ -49,13 +47,11 @@ const { syncDeploymentQuota } = await import(
   "../src/schedule/handlers/sync-deployment-quota"
 )
 
-const row = (overrides: Partial<LimitRow> = {}): LimitRow => ({
-  enforced: true,
-  health: "warn",
+const notice = (overrides: Partial<Notice> = {}): Notice => ({
+  kind: "limitWarn",
   metric: "workspaces",
   used: 9,
   limit: 10,
-  hardCeiling: 10,
   ...overrides,
 })
 
@@ -66,7 +62,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.keys.clear()
   mocks.reconcile.mockResolvedValue({ rolledOver: false })
-  mocks.getDeploymentLimitRows.mockResolvedValue([])
+  mocks.notifyLicenseNotices.mockResolvedValue([])
 })
 
 describe("syncDeploymentQuota", () => {
@@ -75,14 +71,13 @@ describe("syncDeploymentQuota", () => {
 
     await syncDeploymentQuota()
 
-    expect(mocks.getDeploymentLimitRows).not.toHaveBeenCalled()
     expect(mocks.notifyLicenseNotices).not.toHaveBeenCalled()
   })
 
   test("warns once per metric and period (SET NX dedupe)", async () => {
-    mocks.getDeploymentLimitRows.mockResolvedValue([
-      row({ metric: "workspaces", health: "warn" }),
-      row({ metric: "channels", health: "blocked" }),
+    mocks.notifyLicenseNotices.mockResolvedValue([
+      notice({ metric: "workspaces", kind: "limitWarn" }),
+      notice({ metric: "channels", kind: "limitBlocked" }),
     ])
 
     await syncDeploymentQuota()
@@ -95,11 +90,10 @@ describe("syncDeploymentQuota", () => {
     ])
   })
 
-  test("skips unenforced and healthy rows", async () => {
-    mocks.getDeploymentLimitRows.mockResolvedValue([
-      row({ metric: "workspaces", enforced: false, health: "blocked" }),
-      row({ metric: "channels", health: "ok" }),
-      row({ metric: "mac", health: "unlimited" }),
+  test("logs only limit notices", async () => {
+    mocks.notifyLicenseNotices.mockResolvedValue([
+      { kind: "expired" },
+      { kind: "refreshFailing" },
     ])
 
     await syncDeploymentQuota()

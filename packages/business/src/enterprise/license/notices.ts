@@ -14,11 +14,11 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** Days before `licenseEndsAt` at which `expiring` fires, widest first. */
-export const LICENSE_EXPIRING_THRESHOLDS_DAYS = [30, 14, 7] as const
+/** Days before `licenseEndsAt` at which `expiring` fires, narrowest first. */
+const LICENSE_EXPIRING_THRESHOLDS_DAYS = [7, 14, 30] as const
 
 /** An online license whose refresh has failed this long gets `refreshFailing`. */
-export const LICENSE_REFRESH_FAILING_AFTER_MS = DAY_MS
+const LICENSE_REFRESH_FAILING_AFTER_MS = DAY_MS
 
 export type LicenseNoticeKind =
   | "expiring"
@@ -28,7 +28,7 @@ export type LicenseNoticeKind =
   | "limitWarn"
   | "limitBlocked"
 
-export type LicenseNoticeSeverity = "warning" | "critical"
+type LicenseNoticeSeverity = "warning" | "critical"
 
 /**
  * One thing a platform admin should act on. `dedupeKey` names the notice,
@@ -68,7 +68,7 @@ export type LicenseNotice = { dedupeKey: string } & (
     }
 )
 
-export interface LicenseNoticeInput {
+interface LicenseNoticeInput {
   lastRefresh: LastRefresh | null
   license: LicenseStatus
   limitRows: DeploymentLimitRow[]
@@ -90,9 +90,9 @@ const expiringNotice = (
     (Date.parse(license.licenseEndsAt) - now.getTime()) / DAY_MS,
   )
   // The narrowest threshold still at or above the days left (10 days → 14).
-  const threshold = [...LICENSE_EXPIRING_THRESHOLDS_DAYS]
-    .reverse()
-    .find((days) => daysLeft <= days)
+  const threshold = LICENSE_EXPIRING_THRESHOLDS_DAYS.find(
+    (days) => daysLeft <= days,
+  )
   if (threshold === undefined || daysLeft < 0) {
     return null
   }
@@ -209,17 +209,25 @@ export const selectLicenseNotices = ({
   return notices.sort((a, b) => rank(a) - rank(b))
 }
 
-/** Current notices for platform admins. Enterprise (self-host) only. */
-export const getLicenseNotices = async (
+/**
+ * Current notices for platform admins. Enterprise (self-host) only. Pass
+ * `limitRows` when the caller already has them (or `[]` when it wants no
+ * limit notices) to skip computing them again.
+ */
+export const getLicenseNotices = async ({
   now = new Date(),
-): Promise<LicenseNotice[]> => {
+  limitRows,
+}: {
+  now?: Date
+  limitRows?: DeploymentLimitRow[]
+} = {}): Promise<LicenseNotice[]> => {
   if (!isEnterprise()) {
     return []
   }
-  const [license, limitRows, lastRefresh] = await Promise.all([
+  const [license, rows, lastRefresh] = await Promise.all([
     getLicenseStatus(),
-    getDeploymentLimitRows(),
+    limitRows ?? getDeploymentLimitRows(),
     getLastLicenseRefresh(),
   ])
-  return selectLicenseNotices({ lastRefresh, license, limitRows, now })
+  return selectLicenseNotices({ lastRefresh, license, limitRows: rows, now })
 }

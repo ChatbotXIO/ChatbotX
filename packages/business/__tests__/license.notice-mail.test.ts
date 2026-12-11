@@ -50,13 +50,13 @@ vi.mock("../src/platform/settings", () => ({
 vi.mock("../src/platform/smtp", () => ({
   resolvePlatformSmtpTransport: mocks.resolvePlatformSmtpTransport,
 }))
-vi.mock("../src/enterprise/license/notices", () => ({
-  getLicenseNotices: vi.fn(async () => []),
-}))
-
-const { licenseNoticeText, sendLicenseNoticeEmails } = await import(
-  "../src/enterprise/license/notice-mail"
+const getLicenseNotices = vi.hoisted(() =>
+  vi.fn(async (_options?: unknown) => [] as unknown[]),
 )
+vi.mock("../src/enterprise/license/notices", () => ({ getLicenseNotices }))
+
+const { licenseNoticeText, notifyLicenseNotices, sendLicenseNoticeEmails } =
+  await import("../src/enterprise/license/notice-mail")
 
 const grace: LicenseNotice = {
   kind: "grace",
@@ -202,6 +202,28 @@ describe("sendLicenseNoticeEmails — partial failures", () => {
     await sendLicenseNoticeEmails([grace], ["grace"])
 
     expect(mocks.sendSystemNotice).not.toHaveBeenCalled()
+  })
+})
+
+describe("notifyLicenseNotices", () => {
+  test("without limit kinds it never computes the limit rows", async () => {
+    await notifyLicenseNotices(["grace", "expired"])
+
+    expect(getLicenseNotices).toHaveBeenCalledWith({ limitRows: [] })
+  })
+
+  test("with a limit kind it lets getLicenseNotices compute the limit rows", async () => {
+    await notifyLicenseNotices(["limitWarn", "limitBlocked"])
+
+    expect(getLicenseNotices).toHaveBeenCalledWith({})
+  })
+
+  test("returns the loaded notices, and [] when loading fails", async () => {
+    getLicenseNotices.mockResolvedValueOnce([grace])
+    await expect(notifyLicenseNotices(["grace"])).resolves.toEqual([grace])
+
+    getLicenseNotices.mockRejectedValueOnce(new Error("db down"))
+    await expect(notifyLicenseNotices(["grace"])).resolves.toEqual([])
   })
 })
 

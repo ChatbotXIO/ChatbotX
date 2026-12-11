@@ -6,5 +6,3 @@ export const getInstallationId = (): Promise<string> =>
     "license.installationId",
     crypto.randomUUID(),
   )
-
-export { utcMonthBounds } from "@chatbotx.io/analytics/mac-period"

@@ -9,11 +9,12 @@ import {
   type LicenseNotice,
   type LicenseNoticeKind,
 } from "./notices"
+import type { LicenseQuotaMetric } from "./schema"
 
 /** Outlives any notice period (a UTC month, a 30-day threshold window). */
 const NOTICE_DEDUPE_TTL_SECONDS = 40 * 24 * 60 * 60
 
-const METRIC_LABELS: Record<string, string> = {
+const METRIC_LABELS: Record<LicenseQuotaMetric, string> = {
   workspaces: "Workspaces",
   channels: "Channels",
   teamMembers: "Seats",
@@ -52,7 +53,7 @@ export const licenseNoticeText = (
       }
     case "limitWarn":
     case "limitBlocked": {
-      const metric = METRIC_LABELS[notice.metric] ?? notice.metric
+      const metric = METRIC_LABELS[notice.metric]
       const limit = notice.limit ?? "—"
       return notice.kind === "limitBlocked"
         ? {
@@ -179,16 +180,30 @@ export const sendLicenseNoticeEmails = async (
   }
 }
 
+const LIMIT_NOTICE_KINDS: readonly LicenseNoticeKind[] = [
+  "limitWarn",
+  "limitBlocked",
+]
+
 /**
- * Loads the current notices and emails those of `kinds`. Enterprise only
+ * Loads the current notices and emails those of `kinds`, returning the
+ * notices it loaded (`[]` when loading failed) so the caller can reuse them.
+ * Without limit kinds the limit rows are never computed. Enterprise only
  * (`getLicenseNotices` is empty elsewhere); best effort, never throws.
  */
 export const notifyLicenseNotices = async (
   kinds: readonly LicenseNoticeKind[],
-): Promise<void> => {
+): Promise<LicenseNotice[]> => {
+  const wantsLimits = kinds.some((kind) => LIMIT_NOTICE_KINDS.includes(kind))
+  let notices: LicenseNotice[]
   try {
-    await sendLicenseNoticeEmails(await getLicenseNotices(), kinds)
+    notices = await getLicenseNotices({
+      ...(wantsLimits ? {} : { limitRows: [] }),
+    })
   } catch (err) {
     logger.error({ err }, "license: could not load notices to email")
+    return []
   }
+  await sendLicenseNoticeEmails(notices, kinds)
+  return notices
 }
