@@ -235,6 +235,26 @@ describe("quotaEnforcementService.tryConsume", () => {
       expect(userQuotaService.hasCapacity).toHaveBeenCalledTimes(1)
     })
 
+    test("rolls back the deployment level when the user-level consume throws", async () => {
+      asRootUser()
+      const err = new Error("db down")
+      userQuotaService.consume.mockRejectedValueOnce(err)
+
+      await expect(
+        quotaEnforcementService.tryConsume({
+          userId: ROOT_USER,
+          metric: "channels",
+        }),
+      ).rejects.toBe(err)
+
+      expect(deploymentQuotaService.consume).toHaveBeenCalledWith("channels")
+      expect(deploymentQuotaService.releaseBy).toHaveBeenCalledWith(
+        "channels",
+        1,
+      )
+      expect(userQuotaService.releaseBy).not.toHaveBeenCalled()
+    })
+
     test("blocks a reseller sub-account on the deployment pool despite tenant room", async () => {
       asCustomer()
       deploymentQuotaService.hasCapacity.mockResolvedValue(false)

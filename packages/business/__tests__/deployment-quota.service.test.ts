@@ -530,6 +530,48 @@ describe("reconcile", () => {
     ).toEqual([5, 4])
   })
 
+  test("a live counter from last month reads as 0, without a DB rollover", async () => {
+    // The DB row already moved to November (another run rolled it over), but
+    // Redis still carries October's period counters.
+    repo.find.mockResolvedValue(
+      storedRow({ periodStart: NOVEMBER, periodEnd: DECEMBER }),
+    )
+    hash(LIVE_KEY).set("mac", "500")
+    hash(LIVE_KEY).set("monthlyBotMessages", "700")
+    hash(LIVE_KEY).set("periodStart", OCTOBER.toISOString())
+    ledgers.mac.set(NOVEMBER.toISOString(), 4)
+    ledgers.monthlyBotMessages.set(NOVEMBER.toISOString(), 6)
+
+    const result = await deploymentQuotaService.reconcile({
+      periodStart: NOVEMBER,
+      periodEnd: DECEMBER,
+    })
+
+    expect(result).toEqual({ rolledOver: false })
+    expect(repo.upsertUsage).toHaveBeenCalledWith(
+      expect.objectContaining({ macUsed: 4, monthlyBotMessagesUsed: 6 }),
+    )
+    expect(hash(LIVE_KEY).get("mac")).toBe("4")
+    expect(hash(LIVE_KEY).get("monthlyBotMessages")).toBe("6")
+    expect(hash(LIVE_KEY).get("periodStart")).toBe(NOVEMBER.toISOString())
+  })
+
+  test("an unmarked live hash is adopted into the current month", async () => {
+    repo.find.mockResolvedValue(
+      storedRow({ periodStart: NOVEMBER, periodEnd: DECEMBER }),
+    )
+    hash(LIVE_KEY).set("mac", "3")
+    ledgers.mac.set(NOVEMBER.toISOString(), 9)
+
+    await deploymentQuotaService.reconcile({
+      periodStart: NOVEMBER,
+      periodEnd: DECEMBER,
+    })
+
+    expect(hash(LIVE_KEY).get("periodStart")).toBe(NOVEMBER.toISOString())
+    expect(hash(LIVE_KEY).get("mac")).toBe("9")
+  })
+
   test("skips recording without a readable license id", async () => {
     state.license.licenseId = null
     repo.find.mockResolvedValue(

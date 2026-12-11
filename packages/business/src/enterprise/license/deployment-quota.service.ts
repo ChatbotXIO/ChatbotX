@@ -41,6 +41,13 @@ const REDIS_ONLY_METRICS: ReadonlySet<QuotaMetric> = new Set([
   "monthlyBotMessages",
 ])
 
+/**
+ * Live-hash marker naming the UTC month the period counters (`mac`,
+ * `monthlyBotMessages`) belong to, so a counter left from last month is never
+ * read or raised as this month's.
+ */
+const LIVE_PERIOD_FIELD = "periodStart"
+
 const usedOf = (
   row: DeploymentQuotaModel | null,
   metric: QuotaMetric,
@@ -128,7 +135,7 @@ class DeploymentQuotaService implements QuotaLevelStore {
       getLicense(),
     ])
     const entitled = isLicenseEntitled(license.state)
-    const now = new Date()
+    const period = utcMonthBounds(new Date())
     const quota: QuotaRow = {
       workspacesUsed: usedOf(stored, "workspaces"),
       channelsUsed: usedOf(stored, "channels"),
@@ -146,8 +153,8 @@ class DeploymentQuotaService implements QuotaLevelStore {
       botMessagesLimit: null,
       monthlyBotMessagesLimit: null,
       subAccountsLimit: null,
-      periodStart: utcMonthBounds(now).start,
-      periodEnd: utcMonthBounds(now).end,
+      periodStart: period.start,
+      periodEnd: period.end,
     }
     if (entitled) {
       for (const key of LICENSE_LIMIT_KEYS) {
@@ -296,21 +303,31 @@ class DeploymentQuotaService implements QuotaLevelStore {
 
     const client = await cacheConnections.useExisting()
     const liveKey = this.store.liveKey(this.id)
-    const [liveMac, liveMonthly, liveLifetime] = await client.hmget(
+    const periodIso = periodStart.toISOString()
+    const [liveMac, liveMonthly, liveLifetime, livePeriod] = await client.hmget(
       liveKey,
       "mac",
       "monthlyBotMessages",
       "botMessages",
+      LIVE_PERIOD_FIELD,
     )
+    // A marker for another month means the period counters are last month's:
+    // they read as 0 and are reset like a rollover. No marker (first run, or
+    // a cold seed after a Redis flush) adopts the counters into this month.
+    const livePeriodIsStale =
+      livePeriod !== null &&
+      livePeriod !== undefined &&
+      livePeriod !== periodIso
+    const resetPeriod = rolledOver || livePeriodIsStale
     // Usage counters only rise within a period: the Redis-only live value can
-    // lead the ledger, never the other way. A rollover starts from the ledger.
+    // lead the ledger, never the other way. A reset starts from the ledger.
     const rising = (ledger: number, liveRaw: string | null, reset: boolean) =>
       reset ? ledger : Math.max(ledger, parseLiveCount(liveRaw) ?? 0)
-    const macUsed = rising(macLedger, liveMac ?? null, rolledOver)
+    const macUsed = rising(macLedger, liveMac ?? null, resetPeriod)
     const monthlyBotMessagesUsed = rising(
       monthlyLedger,
       liveMonthly ?? null,
-      rolledOver,
+      resetPeriod,
     )
     const botMessagesUsed = rising(lifetimeLedger, liveLifetime ?? null, false)
 
@@ -335,9 +352,9 @@ class DeploymentQuotaService implements QuotaLevelStore {
       "teamMembers",
       String(counts.teamMembersUsed),
     )
-    if (rolledOver) {
-      // New month: both period counters reset in one MULTI so a reader never
-      // sees one reset beside last month's other count.
+    if (resetPeriod) {
+      // New month: both period counters and their marker move in one MULTI
+      // so a reader never sees one reset beside last month's other count.
       await client
         .multi()
         .hset(
@@ -346,22 +363,37 @@ class DeploymentQuotaService implements QuotaLevelStore {
           String(macUsed),
           "monthlyBotMessages",
           String(monthlyBotMessagesUsed),
+          LIVE_PERIOD_FIELD,
+          periodIso,
         )
         .exec()
-    } else {
-      // Raise-only: an increment landing after the read above is never lost.
-      await Promise.all([
-        this.store.raise(this.id, { field: "mac", value: macUsed }),
-        this.store.raise(this.id, {
-          field: "monthlyBotMessages",
-          value: monthlyBotMessagesUsed,
-        }),
-      ])
+    } else if (livePeriod === null || livePeriod === undefined) {
+      await client.hsetnx(liveKey, LIVE_PERIOD_FIELD, periodIso)
     }
-    await this.store.raise(this.id, {
-      field: "botMessages",
-      value: botMessagesUsed,
-    })
+    // Raise-only: an increment landing after the read above is never lost.
+    // The period counters are raised only while the marker is still this
+    // month's, so a concurrent rollover is never overwritten.
+    const periodGuard = { periodField: LIVE_PERIOD_FIELD, periodIso }
+    await Promise.all([
+      resetPeriod
+        ? undefined
+        : this.store.raise(this.id, {
+            field: "mac",
+            value: macUsed,
+            ...periodGuard,
+          }),
+      resetPeriod
+        ? undefined
+        : this.store.raise(this.id, {
+            field: "monthlyBotMessages",
+            value: monthlyBotMessagesUsed,
+            ...periodGuard,
+          }),
+      this.store.raise(this.id, {
+        field: "botMessages",
+        value: botMessagesUsed,
+      }),
+    ])
     await this.store.invalidate(this.id)
 
     if (licenseId) {

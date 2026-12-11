@@ -244,8 +244,24 @@ class QuotaEnforcementService {
         if (full) {
           return { ok: false, level: full.level }
         }
-        for (const level of levels) {
-          await level.store.consume(metric)
+        // A later level's failure must not leave the earlier ones charged:
+        // release what was consumed, newest first, then surface the error.
+        const consumed: typeof levels = []
+        try {
+          for (const level of levels) {
+            await level.store.consume(metric)
+            consumed.push(level)
+          }
+        } catch (err) {
+          for (const level of consumed.reverse()) {
+            await level.store.releaseBy(metric, 1).catch((releaseErr) => {
+              logger.error(
+                { err: releaseErr, level: level.level, metric, userId },
+                "quota: could not roll back a consumed level; it will reconcile on the next sync",
+              )
+            })
+          }
+          throw err
         }
         return { ok: true }
       },
