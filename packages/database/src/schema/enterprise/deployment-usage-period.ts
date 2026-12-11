@@ -1,4 +1,5 @@
 import {
+  bigint,
   integer,
   pgTable,
   primaryKey,
@@ -30,7 +31,7 @@ export const deploymentUsagePeriodModel = pgTable(
     macUsed: integer().notNull().default(0),
     monthlyBotMessagesUsed: integer().notNull().default(0),
     /** Lifetime bot-message total at the last sync of the month. */
-    botMessagesUsed: integer().notNull().default(0),
+    botMessagesUsed: bigint({ mode: "number" }).notNull().default(0),
   },
   (table) => [
     primaryKey({

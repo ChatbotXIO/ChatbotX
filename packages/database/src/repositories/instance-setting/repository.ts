@@ -11,12 +11,19 @@ class InstanceSettingRepository {
     return row?.value
   }
 
-  /** Insert only if absent; returns the stored value either way (race-safe). */
+  /**
+   * Insert only if absent; returns the stored value either way (race-safe).
+   * The insert returns the new value; only a lost race reads it back.
+   */
   async getOrCreate(key: string, value: string): Promise<string> {
-    await db
+    const [inserted] = await db
       .insert(instanceSettingModel)
       .values({ key, value })
       .onConflictDoNothing({ target: instanceSettingModel.key })
+      .returning({ value: instanceSettingModel.value })
+    if (inserted) {
+      return inserted.value
+    }
     const stored = await this.get(key)
     if (stored === undefined) {
       throw new Error(`Instance setting ${key} could not be created`)

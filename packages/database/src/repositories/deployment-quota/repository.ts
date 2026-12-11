@@ -1,8 +1,23 @@
-import { and, asc, type DatabaseClient, db, eq, gte, sql } from "../../client"
+import { DEPLOYMENT_QUOTA_ID } from "@chatbotx.io/utils"
 import {
-  DEPLOYMENT_QUOTA_ID,
+  and,
+  asc,
+  count,
+  countDistinct,
+  type DatabaseClient,
+  db,
+  eq,
+  gte,
+  inArray,
+  sql,
+} from "../../client"
+import { ACTIVE_CONNECTION_STATUSES } from "../../partials/connection"
+import {
+  connectionModel,
   deploymentQuotaModel,
   deploymentUsagePeriodModel,
+  workspaceMemberModel,
+  workspaceModel,
 } from "../../schema"
 import type {
   DeploymentQuotaModel,
@@ -41,19 +56,67 @@ class DeploymentQuotaRepository {
       .then((row) => row ?? null)
   }
 
-  /** Creates the singleton row if absent (race-safe) and returns it. */
+  /**
+   * Creates the singleton row if absent (race-safe) and returns it. The
+   * insert returns the new row; only a lost race reads it back.
+   */
   async getOrCreate(
     client: DatabaseClient = db,
   ): Promise<DeploymentQuotaModel> {
-    await client
+    const [inserted] = await client
       .insert(deploymentQuotaModel)
       .values({ id: DEPLOYMENT_QUOTA_ID })
       .onConflictDoNothing({ target: deploymentQuotaModel.id })
+      .returning()
+    if (inserted) {
+      return inserted
+    }
     const row = await this.find(client)
     if (!row) {
       throw new Error("DeploymentQuota row could not be created")
     }
     return row
+  }
+
+  /**
+   * Source-of-truth resource counts across every workspace on the
+   * deployment, for the reconcile: workspaces, active channels and distinct
+   * team members. Contacts are not counted here: they have no license limit
+   * and a deployment-wide `Contact` count is too costly to run every minute.
+   */
+  async countResources(client: DatabaseClient = db): Promise<{
+    workspacesUsed: number
+    channelsUsed: number
+    teamMembersUsed: number
+  }> {
+    const [[workspaces], [channels], [teamMembers]] = await Promise.all([
+      client.select({ count: count() }).from(workspaceModel),
+      client
+        .select({ count: count() })
+        .from(connectionModel)
+        .innerJoin(
+          workspaceModel,
+          eq(connectionModel.workspaceId, workspaceModel.id),
+        )
+        .where(
+          and(
+            eq(connectionModel.kind, "channel"),
+            inArray(connectionModel.status, ACTIVE_CONNECTION_STATUSES),
+          ),
+        ),
+      client
+        .select({ count: countDistinct(workspaceMemberModel.userId) })
+        .from(workspaceMemberModel)
+        .innerJoin(
+          workspaceModel,
+          eq(workspaceMemberModel.workspaceId, workspaceModel.id),
+        ),
+    ])
+    return {
+      workspacesUsed: workspaces?.count ?? 0,
+      channelsUsed: channels?.count ?? 0,
+      teamMembersUsed: teamMembers?.count ?? 0,
+    }
   }
 
   /** Assigns the reconciled usage and period (insert-or-update). */

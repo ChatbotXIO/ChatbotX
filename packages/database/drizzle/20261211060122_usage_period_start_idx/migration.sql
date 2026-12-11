@@ -3,7 +3,8 @@
 -- workspace and month, so the indexes are built CONCURRENTLY: this file runs
 -- unwrapped and every statement is re-runnable. A failed CONCURRENTLY build
 -- leaves an INVALID index that IF NOT EXISTS would skip, so it is dropped
--- first; the session lock_timeout bounds that drop's wait.
+-- first; the session lock_timeout bounds only that drop's wait and is reset
+-- before the CONCURRENTLY builds, which must wait out long transactions.
 SET lock_timeout = '5s';--> statement-breakpoint
 DO $$
 BEGIN
@@ -14,6 +15,6 @@ BEGIN
     DROP INDEX "WorkspaceMac_periodStart_idx";
   END IF;
 END $$;--> statement-breakpoint
+RESET lock_timeout;--> statement-breakpoint
 CREATE INDEX CONCURRENTLY IF NOT EXISTS "WorkspaceBotMessageUsage_periodStart_idx" ON "WorkspaceBotMessageUsage" ("periodStart");--> statement-breakpoint
-CREATE INDEX CONCURRENTLY IF NOT EXISTS "WorkspaceMac_periodStart_idx" ON "WorkspaceMac" ("periodStart");--> statement-breakpoint
-RESET lock_timeout;
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "WorkspaceMac_periodStart_idx" ON "WorkspaceMac" ("periodStart");

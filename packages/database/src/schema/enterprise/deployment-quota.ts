@@ -1,7 +1,5 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { bigint, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 import { timestampConfig } from "../../partials/shared"
-
-export { DEPLOYMENT_QUOTA_ID } from "@chatbotx.io/utils"
 
 /**
  * Usage of the enterprise license deployment pool: one singleton row
@@ -19,7 +17,8 @@ export const deploymentQuotaModel = pgTable("DeploymentQuota", {
   teamMembersUsed: integer().notNull().default(0),
   contactsUsed: integer().notNull().default(0),
   macUsed: integer().notNull().default(0),
-  botMessagesUsed: integer().notNull().default(0),
+  /** Lifetime total: can outgrow a 32-bit integer on a busy deployment. */
+  botMessagesUsed: bigint({ mode: "number" }).notNull().default(0),
   monthlyBotMessagesUsed: integer().notNull().default(0),
   /** UTC month the period counters (MAC, monthly bot messages) belong to. */
   periodStart: timestamp(timestampConfig),

@@ -6,7 +6,7 @@
  * database or before the `DeploymentQuota` migration is applied.
  */
 
-import { createId } from "@chatbotx.io/utils"
+import { createId, DEPLOYMENT_QUOTA_ID } from "@chatbotx.io/utils"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
@@ -78,7 +78,7 @@ describe.skipIf(!ready)("deploymentQuotaRepository", () => {
       deploymentQuotaRepository.getOrCreate(db),
       deploymentQuotaRepository.getOrCreate(db),
     ])
-    expect(first.id).toBe(schema.DEPLOYMENT_QUOTA_ID)
+    expect(first.id).toBe(DEPLOYMENT_QUOTA_ID)
     expect(second.id).toBe(first.id)
     const rows = await db.select().from(schema.deploymentQuotaModel)
     expect(rows).toHaveLength(1)

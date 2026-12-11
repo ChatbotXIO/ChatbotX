@@ -1,0 +1,2 @@
+ALTER TABLE "DeploymentQuota" ALTER COLUMN "botMessagesUsed" SET DATA TYPE bigint USING "botMessagesUsed"::bigint;--> statement-breakpoint
+ALTER TABLE "DeploymentUsagePeriod" ALTER COLUMN "botMessagesUsed" SET DATA TYPE bigint USING "botMessagesUsed"::bigint;
