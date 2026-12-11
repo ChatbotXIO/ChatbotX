@@ -45,8 +45,11 @@ export async function LicenseNoticeBanner({
           used: notice.used,
           limit: notice.limit ?? "—",
         })
-      default:
-        return ""
+      default: {
+        // A new notice kind must get its own message above.
+        const unhandled: never = notice
+        return (unhandled as LicenseNotice).kind
+      }
     }
   }
 

@@ -17,8 +17,7 @@ import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Progress } from "@chatbotx.io/ui/components/ui/progress"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { Loader2Icon } from "lucide-react"
-import { useRouter } from "next/navigation"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -30,9 +29,6 @@ import {
   redeemLicenseCodeAction,
   startLicenseTopUpAction,
 } from "./license-actions.action"
-
-const formatDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString() : "—"
 
 const HEALTH_VARIANT = {
   ok: "secondary",
@@ -58,7 +54,16 @@ const failureReason = (
 
 export function LicensePanel({ overview }: { overview: LicenseOverview }) {
   const t = useTranslations()
-  const router = useRouter()
+  const format = useFormatter()
+  const formatDate = (iso: string | null) =>
+    iso ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : "—"
+  const formatPrice = (cents: number, currency: string | null) =>
+    currency
+      ? format.number(cents / 100, { style: "currency", currency })
+      : format.number(cents / 100, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
   const [token, setToken] = useState("")
   const [code, setCode] = useState("")
   const [packs, setPacks] = useState<LicensePack[]>([])
@@ -73,7 +78,6 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
             outcome: data?.status ?? "unknown",
           }),
         )
-        router.refresh()
       },
       onError: showServerError,
     },
@@ -86,7 +90,6 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         if (data?.status === "stored") {
           toast.success(t("platformAdmin.license.pasteStored"))
           setToken("")
-          router.refresh()
           return
         }
         toast.error(
@@ -104,7 +107,6 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
         if (data?.status === "redeemed") {
           toast.success(t("platformAdmin.license.redeemed"))
           setCode("")
-          router.refresh()
           return
         }
         toast.error(
@@ -203,7 +205,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
           <div>
             {t("platformAdmin.license.lastRefresh")}:{" "}
             {lastRefresh
-              ? `${new Date(lastRefresh.at).toLocaleString()} (${lastRefresh.outcome})`
+              ? `${format.dateTime(new Date(lastRefresh.at), { dateStyle: "medium", timeStyle: "short" })} (${lastRefresh.outcome})`
               : t("platformAdmin.license.never")}
           </div>
           {lastRefresh?.outcome === "failed:superseded" && (
@@ -302,7 +304,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
                       <span>
                         {pack.name}
                         {pack.unitAmountCents !== null &&
-                          ` — ${(pack.unitAmountCents / 100).toFixed(2)} ${pack.currency?.toUpperCase() ?? ""}`}
+                          ` — ${formatPrice(pack.unitAmountCents, pack.currency)}`}
                       </span>
                       <Button
                         disabled={isBuying}
