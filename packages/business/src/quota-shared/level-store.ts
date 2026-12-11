@@ -44,51 +44,6 @@ export interface QuotaLevelStore {
   revokeAdmission(metric: QuotaMetric): Promise<void>
 }
 
-/** The id-keyed `UserQuotaService` methods a per-user level store delegates to. */
-export interface UserKeyedQuotaService {
-  admit(
-    userId: string,
-    metric: QuotaMetric,
-    quota: QuotaRow | null,
-  ): Promise<number | null>
-  commitAdmission(userId: string, metric: QuotaMetric): Promise<void>
-  consume(userId: string, metric: QuotaMetric): Promise<void>
-  getForUser(userId: string): Promise<QuotaRow | null>
-  getRemainingSlots(userId: string, metric: QuotaMetric): Promise<number | null>
-  hasCapacity(userId: string, metric: QuotaMetric): Promise<boolean>
-  incrementBy(userId: string, metric: QuotaMetric, count: number): Promise<void>
-  isLimitReached(userId: string, metric: QuotaMetric): Promise<boolean>
-  isTeamMemberLimitReached(
-    scope: TeamMemberScope,
-    limitUserId: string,
-    additionalCount?: number,
-  ): Promise<boolean>
-  releaseBy(userId: string, metric: QuotaMetric, count: number): Promise<void>
-  revokeAdmission(userId: string, metric: QuotaMetric): Promise<void>
-}
-
-/** A {@link QuotaLevelStore} bound to one user id of a user-keyed service. */
-export const userLevelStore = (
-  service: UserKeyedQuotaService,
-  userId: string,
-): QuotaLevelStore => ({
-  id: userId,
-  admit: (metric, quota) => service.admit(userId, metric, quota),
-  commitAdmission: (metric) => service.commitAdmission(userId, metric),
-  consume: (metric) => service.consume(userId, metric),
-  getQuota: () => service.getForUser(userId),
-  getRemainingSlots: (metric) => service.getRemainingSlots(userId, metric),
-  hasCapacity: (metric) => service.hasCapacity(userId, metric),
-  incrementBy: (metric, count) => service.incrementBy(userId, metric, count),
-  isLimitReached: (metric) => service.isLimitReached(userId, metric),
-  isTeamMemberLimitReached: (scope, additionalCount) =>
-    additionalCount === undefined
-      ? service.isTeamMemberLimitReached(scope, userId)
-      : service.isTeamMemberLimitReached(scope, userId, additionalCount),
-  releaseBy: (metric, count) => service.releaseBy(userId, metric, count),
-  revokeAdmission: (metric) => service.revokeAdmission(userId, metric),
-})
-
 /** `{ limit, used }` of one metric on a quota row (`null` row → unlimited/unused). */
 export const readQuotaMetric = (
   quota: QuotaRow | null,

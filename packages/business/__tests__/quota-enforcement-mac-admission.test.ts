@@ -85,7 +85,7 @@ const userQuotaService = vi.hoisted(() => ({
   isLimitReached: vi.fn(async () => false),
   getForUser: vi.fn(async () => null as unknown),
   forUser: (userId: string) =>
-    userLevelStore(userQuotaService as never, userId),
+    mockUserLevelStore(userQuotaService as never, userId),
 }))
 vi.mock("../src/user-quota/service", () => ({ userQuotaService }))
 
@@ -108,7 +108,7 @@ vi.mock("../src/enterprise/license/deployment-quota.service", () => ({
 }))
 
 import { quotaEnforcementService } from "../src/quota-enforcement/service"
-import { userLevelStore } from "../src/quota-shared/level-store"
+import { mockUserLevelStore } from "./helpers/user-level-store"
 
 const ROOT_USER = "root-user"
 const RESELLER = "reseller-1"

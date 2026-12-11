@@ -41,7 +41,7 @@ import { contactInboxPostService } from "../contact-inbox-post/service"
 import { markRawHistoryDaysDirty } from "../conversions/local-days"
 import { tenantService } from "../enterprise/tenant/service"
 import {
-  licenseLimitReachedException,
+  limitReachedFor,
   notFoundException,
   WorkspacePurgeIncompleteError,
   workspaceDeletionStartedException,
@@ -1231,9 +1231,11 @@ class WorkspaceService extends BaseService {
       metric: "workspaces",
     })
     if (!consumed.ok) {
-      throw consumed.level === "deployment"
-        ? licenseLimitReachedException("workspaces")
-        : workspaceLimitReachedException()
+      throw limitReachedFor(
+        consumed.level,
+        "workspaces",
+        workspaceLimitReachedException,
+      )
     }
 
     // Filled by `writeWorkspace` as it goes, so the catch below knows which

@@ -26,7 +26,7 @@ import {
 import {
   ChatbotXException,
   channelLimitReachedException,
-  licenseLimitReachedException,
+  limitReachedFor,
 } from "../errors"
 import { inboxService } from "../inbox/service"
 import { logger } from "../logger"
@@ -730,9 +730,11 @@ class ConnectionStateService extends BaseService {
           metric: "channels",
         })
         if (!consumed.ok) {
-          throw consumed.level === "deployment"
-            ? licenseLimitReachedException("channels")
-            : channelLimitReachedException()
+          throw limitReachedFor(
+            consumed.level,
+            "channels",
+            channelLimitReachedException,
+          )
         }
         Object.assign(quotaConsumption, {
           consumed: true,

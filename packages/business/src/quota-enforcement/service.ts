@@ -5,7 +5,10 @@ import { distributedLock, withCache } from "@chatbotx.io/redis"
 import { deploymentQuotaService } from "../enterprise/license/deployment-quota.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { logger } from "../logger"
-import type { QuotaLevelStore } from "../quota-shared/level-store"
+import {
+  type QuotaLevelStore,
+  readQuotaMetric,
+} from "../quota-shared/level-store"
 import {
   type QuotaMetric,
   type TeamMemberScope,
@@ -405,12 +408,10 @@ class QuotaEnforcementService {
         // MAC limit exists and must be consumed via the live quota counter.
         // It is refreshed inside the lock so a rollover while waiting cannot
         // write the ledger row under the old period.
-        const quota = await userQuotaService.getForUser(args.ownerId)
-        let periodStart = quota?.periodStart ?? null
-        if (!periodStart && args.ctx.deploymentEnabled) {
-          periodStart =
-            (await deploymentQuotaService.getQuota())?.periodStart ?? null
-        }
+        const periodStart = ledgerPeriodStart(
+          await this.loadLevels(args.ctx, args.ownerId),
+          args.ownerId,
+        )
         const { value, counted } = await runNewContactTransaction({
           ...args,
           periodStart,
@@ -749,7 +750,7 @@ class QuotaEnforcementService {
           metric,
           {
             used: metric === "teamMembers" ? teamMembersUsed : liveUsed[metric],
-            limit: userQuotaService.metricValues(ownerQuota, metric).limit,
+            limit: readQuotaMetric(ownerQuota, metric).limit,
           },
         ]),
       ) as QuotaUsageSummary
@@ -767,7 +768,7 @@ class QuotaEnforcementService {
         metric,
         {
           used: metric === "teamMembers" ? teamMembersUsed : liveUsed[metric],
-          limit: userQuotaService.metricValues(quota, metric).limit,
+          limit: readQuotaMetric(quota, metric).limit,
         },
       ]),
     ) as QuotaUsageSummary

@@ -34,7 +34,6 @@ import {
   type QuotaRow,
   readQuotaMetric,
   type TeamMemberScope,
-  userLevelStore,
 } from "../quota-shared/level-store"
 import {
   LiveCounterStore,
@@ -192,7 +191,23 @@ class UserQuotaService extends BaseService {
 
   /** This user's quota row as a {@link QuotaLevelStore} for enforcement. */
   forUser(userId: string): QuotaLevelStore {
-    return userLevelStore(this, userId)
+    return {
+      id: userId,
+      admit: (metric, quota) => this.admit(userId, metric, quota),
+      commitAdmission: (metric) => this.commitAdmission(userId, metric),
+      consume: (metric) => this.consume(userId, metric),
+      getQuota: () => this.getForUser(userId),
+      getRemainingSlots: (metric) => this.getRemainingSlots(userId, metric),
+      hasCapacity: (metric) => this.hasCapacity(userId, metric),
+      incrementBy: (metric, count) => this.incrementBy(userId, metric, count),
+      isLimitReached: (metric) => this.isLimitReached(userId, metric),
+      isTeamMemberLimitReached: (scope, additionalCount) =>
+        additionalCount === undefined
+          ? this.isTeamMemberLimitReached(scope, userId)
+          : this.isTeamMemberLimitReached(scope, userId, additionalCount),
+      releaseBy: (metric, count) => this.releaseBy(userId, metric, count),
+      revokeAdmission: (metric) => this.revokeAdmission(userId, metric),
+    }
   }
 
   async getForUser(userId: string): Promise<UserQuotaModel | null> {
@@ -1037,18 +1052,6 @@ class UserQuotaService extends BaseService {
   }
 
   /**
-   * Pure read of a metric's configured limit + DB-synced used value from a
-   * quota row (`null` row → unlimited/unused). Exposed for the level-aware
-   * usage-summary display in `QuotaEnforcementService`.
-   */
-  metricValues(
-    quota: QuotaRow | null,
-    metric: QuotaMetric,
-  ): { limit: number | null; used: number } {
-    return readQuotaMetric(quota, metric)
-  }
-
-  /**
    * `sync-user-quota.ts` reconcileUser (non-reseller path): re-grounds a
    * plain user's own `UserQuota.*Used` from the source-of-truth DB counts —
    * modeled directly on `reconcileOwnerPoolUsage` above (same `Promise.all`
@@ -1160,27 +1163,15 @@ class UserQuotaService extends BaseService {
   }
 
   /**
-   * Raises a live counter only when it is behind `value` (see
-   * `LiveCounterStore.raise`). With `periodField`/`periodIso` the raise applies
-   * only while the counter still belongs to the period read by the caller.
+   * Raises the live MAC counter only when it is behind `value` and still
+   * belongs to `periodIso` (see `LiveCounterStore.raise`).
    */
-  async raiseLiveCounter(input: {
-    userId: string
-    field: string
-    value: number
-    periodField?: string
-    periodIso?: string
-  }): Promise<void> {
-    await this.store.raise(input.userId, input)
-  }
-
-  raiseLiveMac(input: {
+  async raiseLiveMac(input: {
     userId: string
     value: number
     periodIso: string
   }): Promise<void> {
-    return this.raiseLiveCounter({
-      userId: input.userId,
+    await this.store.raise(input.userId, {
       field: "mac",
       value: input.value,
       periodField: "macPeriodStart",

@@ -37,7 +37,7 @@ import {
 } from "../channel-post/sync-reset"
 import {
   channelLimitReachedException,
-  licenseLimitReachedException,
+  limitReachedFor,
   notFoundException,
 } from "../errors"
 import { projectIntegrationSmtp } from "../integration-smtp/resource"
@@ -551,9 +551,11 @@ class InboxService extends BaseService {
       metric: "channels",
     })
     if (!consumed.ok) {
-      throw consumed.level === "deployment"
-        ? licenseLimitReachedException("channels")
-        : channelLimitReachedException()
+      throw limitReachedFor(
+        consumed.level,
+        "channels",
+        channelLimitReachedException,
+      )
     }
   }
 
@@ -648,9 +650,11 @@ class InboxService extends BaseService {
       metric: "channels",
     })
     if (!consumed.ok) {
-      throw consumed.level === "deployment"
-        ? licenseLimitReachedException("channels")
-        : channelLimitReachedException()
+      throw limitReachedFor(
+        consumed.level,
+        "channels",
+        channelLimitReachedException,
+      )
     }
 
     try {

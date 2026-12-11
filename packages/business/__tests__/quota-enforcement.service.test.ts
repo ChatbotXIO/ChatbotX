@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { userLevelStore } from "../src/quota-shared/level-store"
+import { mockUserLevelStore } from "./helpers/user-level-store"
 
 const findFirstUser = vi.fn(async () => ({ tenantId: "1" }) as unknown)
 const fakeTx = { __tx: true }
@@ -84,6 +84,24 @@ const tenantService = {
 }
 vi.mock("../src/enterprise/tenant/service", () => ({ tenantService }))
 
+/** A quota row whose every metric has the same limit and stored used value. */
+const uniformQuota = (limit: number, used: number) =>
+  Object.fromEntries(
+    [
+      "workspaces",
+      "channels",
+      "teamMembers",
+      "contacts",
+      "mac",
+      "botMessages",
+      "monthlyBotMessages",
+      "subAccounts",
+    ].flatMap((metric) => [
+      [`${metric}Limit`, limit],
+      [`${metric}Used`, used],
+    ]),
+  )
+
 const zeroLiveUsage = () => ({
   workspaces: 0,
   channels: 0,
@@ -111,9 +129,8 @@ const userQuotaService = {
   releaseBy: vi.fn(async () => undefined),
   getForUser: vi.fn(async () => null as unknown),
   getLiveUsage: vi.fn(async () => zeroLiveUsage()),
-  metricValues: vi.fn(() => ({ limit: null as number | null, used: 0 })),
   forUser: (userId: string) =>
-    userLevelStore(userQuotaService as never, userId),
+    mockUserLevelStore(userQuotaService as never, userId),
 }
 vi.mock("../src/user-quota/service", () => ({ userQuotaService }))
 
@@ -855,7 +872,7 @@ describe("quotaEnforcementService.getUsageSummary", () => {
     asRootUser()
     // limit from the (slow) quota row, used from the live counter — the live
     // value (3) is shown, not the stale row's used (which is ignored).
-    userQuotaService.metricValues.mockReturnValue({ limit: 10, used: 99 })
+    userQuotaService.getForUser.mockResolvedValue(uniformQuota(10, 99))
     userQuotaService.getLiveUsage.mockResolvedValue({
       ...zeroLiveUsage(),
       workspaces: 3,
@@ -879,7 +896,7 @@ describe("quotaEnforcementService.getUsageSummary", () => {
       ...zeroLiveUsage(),
       workspaces: 8,
     })
-    userQuotaService.metricValues.mockReturnValue({ limit: 10, used: 8 })
+    userQuotaService.getForUser.mockResolvedValue(uniformQuota(10, 8))
 
     const summary = await quotaEnforcementService.getUsageSummary(RESELLER)
 
@@ -894,7 +911,7 @@ describe("quotaEnforcementService.getUsageSummary", () => {
 
   test("sub-account reports its own live allocation, not the pool", async () => {
     asCustomer()
-    userQuotaService.metricValues.mockReturnValue({ limit: 5, used: 99 })
+    userQuotaService.getForUser.mockResolvedValue(uniformQuota(5, 99))
     userQuotaService.getLiveUsage.mockResolvedValue({
       ...zeroLiveUsage(),
       workspaces: 2,
@@ -910,7 +927,7 @@ describe("quotaEnforcementService.getUsageSummary", () => {
 describe("quotaEnforcementService.getWorkspaceUsageSummary", () => {
   test("reuses the workspace lifetime bot-message count for the monthly metric", async () => {
     asRootUser()
-    userQuotaService.metricValues.mockReturnValue({ limit: 100, used: 0 })
+    userQuotaService.getForUser.mockResolvedValue(uniformQuota(100, 0))
     userQuotaService.getLiveUsage.mockResolvedValue({
       ...zeroLiveUsage(),
       botMessages: 25,

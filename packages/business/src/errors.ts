@@ -455,6 +455,19 @@ export const licenseLimitReachedException = (metric: string) =>
     "LICENSE_LIMIT_REACHED",
   )
 
+/**
+ * The exception for a refused quota consume: the license pool's when the
+ * deployment level refused, else the plan's own `planException`.
+ */
+export const limitReachedFor = (
+  level: string | undefined,
+  metric: string,
+  planException: () => ChatbotXException,
+): ChatbotXException =>
+  level === "deployment"
+    ? licenseLimitReachedException(metric)
+    : planException()
+
 export const channelLimitReachedException = () =>
   new ChatbotXException(
     "Channel limit reached for this plan",
