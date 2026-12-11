@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   edition: "enterprise" as string,
   licenseKey: "env-token" as string | undefined,
   usage: null as unknown,
+  logError: vi.fn(),
+  lastRefresh: vi.fn(async () => null as unknown),
 }))
 
 vi.mock("@chatbotx.io/database/repositories/license", () => ({
@@ -23,16 +25,19 @@ vi.mock("../src/keys", () => ({
   keys: () => ({
     LICENSE_KEY: mocks.licenseKey,
     LICENSE_REFRESH_ENABLED: true,
+    LICENSE_REFRESH_URL: "https://licenses.test/api/licenses/refresh",
   }),
 }))
-vi.mock("../src/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn() } }))
+vi.mock("../src/logger", () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: mocks.logError },
+}))
 vi.mock("../src/enterprise/license/deployment-pool", () => ({
   getInstallationId: async () => "inst",
 }))
 vi.mock("../src/enterprise/license/deployment-usage", () => ({
   getDeploymentLimitRows: async () => [],
   getDeploymentUsage: async () => mocks.usage,
-  getLastLicenseRefresh: async () => null,
+  getLastLicenseRefresh: mocks.lastRefresh,
 }))
 vi.mock("../src/enterprise/license/refresh", () => ({
   refreshLicense: async () => ({ status: "unchanged", expiresAt: "x" }),
@@ -171,5 +176,54 @@ describe("licenseAdminService.exportUsage", () => {
         ],
       },
     })
+  })
+})
+
+describe("licenseAdminService vendor calls", () => {
+  test("a non-OK response is logged and carries the vendor error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({ error: "license_inactive" }, { status: 403 }),
+      ),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "failed",
+      reason: "license_inactive",
+    })
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 403 }),
+      "license: vendor returned a non-OK status",
+    )
+    vi.unstubAllGlobals()
+  })
+
+  test("an OK response whose body does not parse is bad_body", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html>", { status: 200 })),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "failed",
+      reason: "bad_body",
+    })
+    expect(mocks.logError).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+})
+
+describe("licenseAdminService.getOverview", () => {
+  test("logs a failed last-refresh read and still answers", async () => {
+    mocks.lastRefresh.mockRejectedValueOnce(new Error("db down"))
+
+    const overview = await licenseAdminService.getOverview()
+
+    expect(overview.lastRefresh).toBeNull()
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      "license: could not read the last refresh",
+    )
   })
 })

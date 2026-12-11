@@ -1,6 +1,7 @@
 import { utcMonthStart } from "@chatbotx.io/analytics/mac-period"
 import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
 import { instanceSettingRepository } from "@chatbotx.io/database/repositories/instance-setting"
+import { logger } from "../../logger"
 import { userQuotaService } from "../../user-quota/service"
 import { deploymentQuotaService } from "./deployment-quota.service"
 import {
@@ -172,13 +173,46 @@ export interface LastRefresh {
 const isRefreshSuccess = (outcome: string): boolean =>
   outcome === "refreshed" || outcome === "unchanged"
 
+type ParsedLastRefresh =
+  | { ok: true; value: LastRefresh | null }
+  | { ok: false; raw: string }
+
+const readLastRefresh = async (): Promise<ParsedLastRefresh> => {
+  const raw = await instanceSettingRepository.get(LAST_REFRESH_KEY)
+  if (!raw) {
+    return { ok: true, value: null }
+  }
+  try {
+    return { ok: true, value: JSON.parse(raw) as LastRefresh }
+  } catch (err) {
+    logger.error(
+      { err, key: LAST_REFRESH_KEY },
+      "license: the last-refresh record is unreadable",
+    )
+    return { ok: false, raw }
+  }
+}
+
+const LAST_SUCCESS_AT_PATTERN = /"lastSuccessAt"\s*:\s*"([^"]+)"/
+
+/** Best effort: recover `lastSuccessAt` from a record that no longer parses. */
+const salvageLastSuccessAt = (raw: string): string | null => {
+  const match = LAST_SUCCESS_AT_PATTERN.exec(raw)
+  const value = match?.[1]
+  return value && !Number.isNaN(Date.parse(value)) ? value : null
+}
+
 export const recordLicenseRefresh = async (
   outcome: string,
   at = new Date(),
 ): Promise<void> => {
-  const lastSuccessAt = isRefreshSuccess(outcome)
-    ? at.toISOString()
-    : ((await getLastLicenseRefresh())?.lastSuccessAt ?? null)
+  let lastSuccessAt: string | null = at.toISOString()
+  if (!isRefreshSuccess(outcome)) {
+    const previous = await readLastRefresh()
+    lastSuccessAt = previous.ok
+      ? (previous.value?.lastSuccessAt ?? null)
+      : salvageLastSuccessAt(previous.raw)
+  }
   await instanceSettingRepository.set(
     LAST_REFRESH_KEY,
     JSON.stringify({
@@ -190,13 +224,6 @@ export const recordLicenseRefresh = async (
 }
 
 export const getLastLicenseRefresh = async (): Promise<LastRefresh | null> => {
-  const raw = await instanceSettingRepository.get(LAST_REFRESH_KEY)
-  if (!raw) {
-    return null
-  }
-  try {
-    return JSON.parse(raw) as LastRefresh
-  } catch {
-    return null
-  }
+  const record = await readLastRefresh()
+  return record.ok ? record.value : null
 }

@@ -193,4 +193,21 @@ describe("recordLicenseRefresh", () => {
       lastSuccessAt: t1.toISOString(),
     })
   })
+
+  test("a corrupt record reads as null and keeps its last success time", async () => {
+    const t0 = new Date("2026-12-04T00:00:00.000Z")
+    mocks.settings.set(
+      "license.lastRefresh",
+      '{"at":"2026-12-02T00:00:00.000Z","lastSuccessAt":"2026-12-01T00:00:00.000Z",',
+    )
+
+    expect(await getLastLicenseRefresh()).toBeNull()
+
+    await recordLicenseRefresh("failed:requestFailed", t0)
+    expect(await getLastLicenseRefresh()).toEqual({
+      at: t0.toISOString(),
+      outcome: "failed:requestFailed",
+      lastSuccessAt: "2026-12-01T00:00:00.000Z",
+    })
+  })
 })

@@ -64,8 +64,12 @@ export const licenseNoticeText = (
             message: `${metric}: ${notice.used} of ${limit} used, close to the license limit.`,
           }
     }
-    default:
-      return { subject: "License notice", message: "" }
+    default: {
+      const unhandled: never = notice
+      throw new Error(
+        `Unhandled license notice kind: ${(unhandled as LicenseNotice).kind}`,
+      )
+    }
   }
 }
 
@@ -76,7 +80,8 @@ export const licenseNoticeText = (
  * failed send retries on the next run; after a Redis flush at worst one
  * notice repeats (D8). Skipped when
  * neither the platform SMTP override nor an explicit `SMTP_SERVER` is set.
- * Best effort: never throws.
+ * Best effort: never throws, and one recipient's failure (Redis or SMTP)
+ * never stops the others.
  */
 export const sendLicenseNoticeEmails = async (
   notices: LicenseNotice[],
@@ -98,6 +103,10 @@ export const sendLicenseNoticeEmails = async (
     const recipients =
       await platformAdminRepository.listEmailsByRole("super-admin")
     if (recipients.length === 0) {
+      logger.warn(
+        { kinds: due.map((notice) => notice.kind) },
+        "license: notice email skipped, no super-admin recipients",
+      )
       return
     }
     const [settings, client] = await Promise.all([
@@ -105,47 +114,68 @@ export const sendLicenseNoticeEmails = async (
       cacheConnections.useExisting(),
     ])
     const actionUrl = new URL("/admin/license", settings.appUrl).toString()
-    for (const notice of due) {
-      const { subject, message } = licenseNoticeText(notice)
-      await Promise.all(
-        recipients.map(async (email) => {
-          const key = `license-notice:${notice.dedupeKey}:${email}`
-          const claimed = await client.set(
-            key,
-            "1",
-            "EX",
-            NOTICE_DEDUPE_TTL_SECONDS,
-            "NX",
-          )
-          if (claimed !== "OK") {
-            return
-          }
-          try {
-            await sendSystemNotice(
-              email,
-              {
-                subject,
-                message,
-                actionLabel: "Manage license",
-                actionUrl,
-                brandName: settings.name,
-                brandLogoUrl: settings.logoLightUrl,
-                brandUrl: settings.appUrl,
-              },
-              transport,
-            )
-          } catch (err) {
-            await client.del(key)
-            logger.warn(
-              { err, kind: notice.kind },
-              "license: could not send a notice email; will retry next run",
-            )
-          }
-        }),
+
+    const sendTo = async (
+      notice: LicenseNotice,
+      text: { subject: string; message: string },
+      email: string,
+    ): Promise<void> => {
+      const key = `license-notice:${notice.dedupeKey}:${email}`
+      const claimed = await client.set(
+        key,
+        "1",
+        "EX",
+        NOTICE_DEDUPE_TTL_SECONDS,
+        "NX",
       )
+      if (claimed !== "OK") {
+        return
+      }
+      try {
+        await sendSystemNotice(
+          email,
+          {
+            ...text,
+            actionLabel: "Manage license",
+            actionUrl,
+            brandName: settings.name,
+            brandLogoUrl: settings.logoLightUrl,
+            brandUrl: settings.appUrl,
+          },
+          transport,
+        )
+      } catch (err) {
+        logger.warn(
+          { err, kind: notice.kind },
+          "license: could not send a notice email; will retry next run",
+        )
+        try {
+          await client.del(key)
+        } catch (delErr) {
+          logger.error(
+            { err: delErr, kind: notice.kind },
+            "license: could not release a failed notice key; it will not retry until the key expires",
+          )
+        }
+      }
+    }
+
+    for (const notice of due) {
+      const text = licenseNoticeText(notice)
+      const results = await Promise.allSettled(
+        recipients.map((email) => sendTo(notice, text, email)),
+      )
+      for (const result of results) {
+        if (result.status === "rejected") {
+          logger.error(
+            { err: result.reason, kind: notice.kind },
+            "license: could not process a notice email for a recipient",
+          )
+        }
+      }
     }
   } catch (err) {
-    logger.warn({ err }, "license: notice emails failed")
+    logger.error({ err }, "license: notice emails failed")
   }
 }
 
@@ -159,6 +189,6 @@ export const notifyLicenseNotices = async (
   try {
     await sendLicenseNoticeEmails(await getLicenseNotices(), kinds)
   } catch (err) {
-    logger.warn({ err }, "license: could not load notices to email")
+    logger.error({ err }, "license: could not load notices to email")
   }
 }

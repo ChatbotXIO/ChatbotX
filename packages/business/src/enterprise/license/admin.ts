@@ -45,7 +45,12 @@ export type VendorCallResult<T> =
   | { status: "ok"; data: T }
   | {
       status: "failed"
-      reason: "no_license_key" | "not_online" | "request_failed" | string
+      reason:
+        | "no_license_key"
+        | "not_online"
+        | "request_failed"
+        | "bad_body"
+        | string
     }
 
 export interface LicensePack {
@@ -77,8 +82,14 @@ class LicenseAdminService {
     const [license, limits, lastRefresh, installationId] = await Promise.all([
       getLicenseStatus(),
       getDeploymentLimitRows(),
-      getLastLicenseRefresh().catch(() => null),
-      getInstallationId().catch(() => null),
+      getLastLicenseRefresh().catch((err) => {
+        logger.error({ err }, "license: could not read the last refresh")
+        return null
+      }),
+      getInstallationId().catch((err) => {
+        logger.error({ err }, "license: could not read the installation id")
+        return null
+      }),
     ])
     return {
       license,
@@ -178,11 +189,20 @@ class LicenseAdminService {
     const json = (await response.json().catch(() => null)) as
       | (T & { error?: string })
       | null
-    if (!(response.ok && json)) {
-      return {
-        status: "failed",
-        reason: json?.error ?? `http_${response.status}`,
-      }
+    if (!response.ok) {
+      const reason = json?.error ?? `http_${response.status}`
+      logger.error(
+        { action, status: response.status, reason },
+        "license: vendor returned a non-OK status",
+      )
+      return { status: "failed", reason }
+    }
+    if (!json || typeof json !== "object") {
+      logger.error(
+        { action, status: response.status },
+        "license: vendor returned an unreadable body",
+      )
+      return { status: "failed", reason: "bad_body" }
     }
     return { status: "ok", data: json }
   }

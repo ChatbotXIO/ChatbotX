@@ -240,10 +240,24 @@ export const sendSystemNotice = async (
   )
 }
 
+let warnedMissingSmtpFrom = false
+
 /**
- * Whether the env transport was configured on purpose (`SMTP_SERVER` set):
- * its default points at a local catcher, so optional mail (operator notices)
- * is skipped rather than sent there.
+ * Whether the env transport was configured on purpose: both `SMTP_SERVER` and
+ * `SMTP_FROM` must be set. The server default points at a local catcher, so
+ * optional mail (operator notices) is skipped rather than sent there. A server
+ * without `SMTP_FROM` warns once, since that half-configured state otherwise
+ * drops the notices silently.
  */
-export const isEnvSmtpConfigured = (): boolean =>
-  Boolean(process.env.SMTP_SERVER?.trim() && process.env.SMTP_FROM?.trim())
+export const isEnvSmtpConfigured = (): boolean => {
+  const hasServer = Boolean(process.env.SMTP_SERVER?.trim())
+  const hasFrom = Boolean(process.env.SMTP_FROM?.trim())
+  if (hasServer && !hasFrom && !warnedMissingSmtpFrom) {
+    warnedMissingSmtpFrom = true
+    // This package has no logger dependency; a one-time console line is enough.
+    console.warn(
+      "mail: SMTP_SERVER is set but SMTP_FROM is not; optional mail (operator notices) is skipped",
+    )
+  }
+  return hasServer && hasFrom
+}

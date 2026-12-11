@@ -3,6 +3,8 @@ import type { LicenseNotice } from "../src/enterprise/license/notices"
 
 const mocks = vi.hoisted(() => ({
   store: new Map<string, string>(),
+  failSetFor: null as string | null,
+  failDel: false,
   sendSystemNotice: vi.fn(async () => undefined),
   isEnvSmtpConfigured: vi.fn(() => true),
   resolvePlatformSmtpTransport: vi.fn(async () => undefined as unknown),
@@ -20,13 +22,21 @@ vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: {
     useExisting: async () => ({
       set: (key: string, value: string, ..._args: unknown[]) => {
+        if (mocks.failSetFor && key.endsWith(mocks.failSetFor)) {
+          return Promise.reject(new Error("redis down"))
+        }
         if (mocks.store.has(key)) {
           return Promise.resolve(null)
         }
         mocks.store.set(key, value)
         return Promise.resolve("OK")
       },
-      del: async (key: string) => (mocks.store.delete(key) ? 1 : 0),
+      del: (key: string) => {
+        if (mocks.failDel) {
+          return Promise.reject(new Error("redis down"))
+        }
+        return Promise.resolve(mocks.store.delete(key) ? 1 : 0)
+      },
     }),
   },
 }))
@@ -65,6 +75,8 @@ const blocked: LicenseNotice = {
 
 beforeEach(() => {
   mocks.store.clear()
+  mocks.failSetFor = null
+  mocks.failDel = false
   mocks.sendSystemNotice.mockReset()
   mocks.sendSystemNotice.mockResolvedValue(undefined)
   mocks.isEnvSmtpConfigured.mockReturnValue(true)
@@ -155,6 +167,41 @@ describe("sendLicenseNoticeEmails", () => {
       expect.any(Object),
       transport,
     )
+  })
+})
+
+describe("sendLicenseNoticeEmails — partial failures", () => {
+  test("a Redis failure for one recipient does not stop the others", async () => {
+    mocks.listEmailsByRole.mockResolvedValue(["a@example.com", "b@example.com"])
+    mocks.failSetFor = "a@example.com"
+
+    await expect(
+      sendLicenseNoticeEmails([grace, blocked], ["grace", "limitBlocked"]),
+    ).resolves.toBeUndefined()
+
+    expect(mocks.sendSystemNotice).toHaveBeenCalledTimes(2)
+    expect(mocks.sendSystemNotice).toHaveBeenCalledWith(
+      "b@example.com",
+      expect.any(Object),
+      undefined,
+    )
+  })
+
+  test("a failed key release after a failed send does not throw", async () => {
+    mocks.sendSystemNotice.mockRejectedValueOnce(new Error("smtp down"))
+    mocks.failDel = true
+
+    await expect(
+      sendLicenseNoticeEmails([grace], ["grace"]),
+    ).resolves.toBeUndefined()
+  })
+
+  test("no recipients sends nothing", async () => {
+    mocks.listEmailsByRole.mockResolvedValue([])
+
+    await sendLicenseNoticeEmails([grace], ["grace"])
+
+    expect(mocks.sendSystemNotice).not.toHaveBeenCalled()
   })
 })
 
