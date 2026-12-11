@@ -155,9 +155,9 @@
     "remove": "Poista",
     "restore": "Palauta",
     "loadMore": "Lataa lisää",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "Tallenna luonnoksena",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "Siirrä luonnoksiin",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Näytä ajot",
@@ -281,7 +281,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Käsittelytietoja ei ole vielä saatavilla."
     },
     "chunking": {
       "title": "Chunking",
@@ -297,19 +297,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Jakoparametrit: oletukset ({chunkSize} merkkiä, päällekkäisyys {overlapSize}).",
+      "configCustom": "Jakoparametrit: {chunkSize} merkkiä, päällekkäisyys {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Tälle tiedostolle ei ole vielä seurattu yhtään käsittelyajoa.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "Käsittely näyttää jumittuneen",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Jako osiin ja upotusten jonotus valmistui. Tiedosto on haettavissa, kun upotuksen tilakin on valmis.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -317,100 +317,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "Tiedosto on liian suuri käsiteltäväksi.",
+        "tooManyChunks": "Tiedostosta syntyi liian monta osaa.",
+        "fileUnreadable": "Tiedostoa ei voitu lukea. Tallenna CSV-tiedostot CSV UTF-8 -muodossa ja yritä uudelleen.",
+        "noExtractableContent": "Sisältöä ei voitu poimia. Tarkista taulukon otsikkorivi tai tiedosto voi olla skannaus tai tyhjä.",
+        "noEmbeddingProvider": "Upotuspalveluntarjoajaa ei ole määritetty.",
+        "enqueueFailed": "Tiedosto tallennettiin, mutta käsittelyä ei voitu asettaa jonoon. Indeksoi se uudelleen yrittääksesi uudelleen.",
+        "unknown": "Käsittely epäonnistui odottamattomasti."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Indeksoidaanko tämä tiedosto uudelleen?",
+      "confirmDescription": "Tiedosto käsitellään nykyisellä jakajalla.",
+      "downtimeWarning": "Haku voi olla tilapäisesti pois käytöstä, kun tiedostoa indeksoidaan uudelleen.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Tämän tiedoston käsittely on jo käynnissä.",
+      "rateLimited": "Liian monta pyyntöä. Yritä hetken kuluttua uudelleen.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Jakotapa",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Automaattinen (tiedostotyypin mukaan)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Osan koko (merkkejä)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Taulukoissa jokainen rivi pidetään kokonaisena, joten päällekkäisyyttä ei käytetä.",
+      "tabularHeaderRow": "Otsikkorivi (taulukot)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Mukautettu osan koko"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Arvio: noin {estimate} osaa (nyt {current})",
+      "reembedWarning": "Parametrien muuttaminen upottaa koko tiedoston uudelleen (noin {count} osaa) työtilasi avaimella, eikä tiedostosta voi hakea ennen kuin se on valmis.",
+      "largeChunkWarning": "Suuremmat osat saavat jokaisen agentin vastauksen lukemaan enemmän tekstiä ja kuluttamaan enemmän tokeneita.",
+      "noChangeNote": "Parametrit eivät ole muuttuneet: jo upotetut osat säilytetään eikä niitä upoteta uudelleen.",
+      "conflict": "Tätä tiedostoa käsitellään, joten uusia parametreja ei otettu käyttöön. Yritä uudelleen, kun käsittely on valmis."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Joillakin osilla ei ole vielä sijaintia. Indeksoi tiedosto uudelleen numeroidaksesi ne."
     },
     "description": "Anna agenteillesi pääsy PDF-tiedostoihin, asiakirjoihin ja muuhun sisältöön",
     "title": "Tietämys",
     "noEmbeddingProvider": "Upotuspalveluntarjoajaa ei ole määritetty. AI-tiedostojen upotukset edellyttävät OpenAI- tai Gemini-integraatiota. DeepSeek ja Claude eivät tue upotusmalleja.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Valitse tiedostot, esitä kysymys ja katso, mikä osa siihen vastaa. Vain hakuvaihe simuloidaan; tekoälyn vastausta ei luoda.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Takaisin tietopankkiin",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Suodata tiedostoja nimen mukaan",
+      "selectAllReady": "Valitse kaikki valmiit tiedostot",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "Tällä tiedostolla ei ole vielä hakuun valmiita osia.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Odotettu vastaus (valinnainen)",
+      "expectedHelp": "Kirjoita vastaus täsmälleen sellaisena kuin se on asiakirjassa, aksentit mukaan lukien. Sitä verrataan valittujen tiedostojen jokaiseen osaan.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Tämä simuloi vain hakua; agentti voi muotoilla kysymyksen eri tavalla. Jokainen ajo käyttää yhtä upotusta työtilasi avaimella.",
+      "rateLimited": "Liian monta testipyyntöä. Yritä hetken kuluttua uudelleen.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} vastaavaa osaa",
+      "bestRank": "paras sija {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "osaa ei ole numeroitu",
+      "aiWillSee": "Tekoäly näkee",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Sisältää vastauksen",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Agentin oletuskynnys",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Samankaltaisuuspisteet eivät ole suoraan vertailukelpoisia eri upotusmallien välillä.",
+      "answerLocation": "Vastaus on kohdassa {file} · {chunk} · sija {rank}",
+      "splitHint": "Vastaus voi olla jakautunut kahden osan kesken. Kokeile suurempaa osan kokoa tai päällekkäisyyttä tai tarkista, että tiedosto luettiin oikein.",
+      "previousRun": "Edellinen ajo ({time}): vastauksen sija {from} → nyt {to}",
+      "previousRunTop": "Edellinen ajo ({time}): {changed} / {total} parhaasta osasta muuttui",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "Tekoäly näkee odotetun vastauksen.",
+        "foundButLowRank": "Vastaus löytyy asiakirjoista, mutta sijoittuu liian alas, jotta tekoäly näkisi sen. Kokeile täsmällisempää kysymystä tai indeksoi uudelleen pienemmillä osilla.",
+        "notInAnyChunk": "Mikään valittujen tiedostojen osa ei sisällä vastausta. Asiakirja on voitu lukea tai jakaa väärin: tarkastele osia tai indeksoi uudelleen muilla asetuksilla."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Vastaavia osia löytyi.",
+        "noReadyChunks": "Hakuun valmiita osia ei ole vielä. Avaa tiedosto tarkistaaksesi sen käsittelytilan.",
+        "allBelowThreshold": "Osia löytyi, mutta ne kaikki alittavat kynnyksen. Kokeile alempaa kokeilukynnystä.",
+        "noMatches": "Vastaavia osia ei löytynyt.",
+        "agentHasNoFiles": "Tällä agentilla ei ole tietotiedostoja."
       }
     },
     "create": {
@@ -764,19 +764,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "Ei vielä lähetyksiä",
+      "description": "Luo ensimmäinen lähetyksesi tavoittaaksesi yhteystietosi.",
+      "filteredTitle": "Ei vastaavia lähetyksiä",
+      "filteredDescription": "Kokeile toista tilaa tai tyhjennä haku."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "Valitse, milloin \"{name}\" lähetetään."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {Poista lähetys} other {Poista lähetykset}}",
+      "description": "{count, plural, one {\"{name}\" poistetaan. Sen tiedot poistetaan taustalla.} other {# lähetystä poistetaan. Niiden tiedot poistetaan taustalla.}}",
+      "partial": "{deleted} / {requested} poistettu — loppujen tila muuttui"
     },
     "calendar": {
       "today": "Today",
@@ -790,28 +790,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "Ei lähetyksiä tänä päivänä",
+      "emptyRange": "Ei lähetyksiä tällä aikavälillä",
+      "jumpToDate": "Siirry päivämäärään"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "Siirrä luonnoksiin",
+      "description": "\"{name}\" poistetaan ajastuksesta ja siirretään takaisin luonnoksiin.",
       "templateTitle": "Muokkaa aikataulua",
       "templateDescription": "\"{name}\" keskeytetään ja siirretään takaisin luonnoksiin, jotta voit muuttaa aikataulua."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "\"{name}\" -lähetyksen jäljellä olevat viestit pysähtyvät noin minuutin kuluessa. Muutama jo kanavalle luovutettu viesti voi silti toimittua perille. Voit jatkaa myöhemmin — vain vastaanottajat, joille ei ole vielä lähetetty, saavat viestin.",
       "templateTitle": "Keskeytä toistuva lähetys",
       "templateDescription": "\"{name}\" ei luo uusia ajoja. Jo käynnissä oleva ajo jatkuu. Voit jatkaa myöhemmin; tauon aikaiset ajot ohitetaan."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "\"{name}\" jatkaa lähettämistä vastaanottajille, jotka eivät ole vielä saaneet sitä.",
       "templateDescription": "\"{name}\" alkaa toistua uudelleen seuraavasta ajastetusta ajankohdasta. Tauon aikaiset ajot ohitettiin.",
       "blocked": {
         "title": "Pysäytetty, koska kanavan tili ei voi lähettää",
@@ -1632,14 +1632,14 @@
       "increase": "Kasvata määrällä",
       "decrease": "Vähennä määrällä",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Käytä mukautettua kaavaa",
+      "set_now": "Aseta nykyhetkeen",
+      "date_expression": "Vapaamuotoinen päivämäärä (laskutoimituksin)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "Laskutoimitus, jossa value on nykyinen luku, esim. round(value * 1.1). Funktiot: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "esim. now + 2 days - 3 hours. Yksiköt: min, h, d, w, mo, y.",
       "groupSystemFields": "Järjestelmäkentät",
       "groupCustomFields": "Mukautetut kentät",
       "groupAccountFields": "Bottikentät"
@@ -1652,12 +1652,12 @@
       "label": "Oletusvastaus"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "Määrittää, kuinka usein oletusvastauksen Flow voi laueta samalle yhteystiedolle kanavalla.",
+      "label": "Oletusvastauksen aktivointitiheys",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "Kerran tunnissa",
+        "oncePerDay": "Kerran 24 tunnissa"
       }
     },
     "smartResponseDelaySeconds": {
@@ -1737,7 +1737,7 @@
       "webchatGuestId": "Webchat-vierastunnus",
       "externalId": "Ulkoinen tunnus",
       "channelId": "Kanavan tunnus",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE-käyttäjätunnus"
     },
     "channelProfile": {
       "followsBusiness": "Seuraa yritystä",
@@ -2274,7 +2274,7 @@
       "placeholders": {
         "instagram": "Instagram-käyttäjätunnus",
         "messenger": "Messenger PSID",
-        "line": "LINE user ID",
+        "line": "LINE-käyttäjätunnus",
         "telegram": "Telegram-keskustelun tunnus",
         "tiktok": "TikTok-käyttäjätunnus",
         "zalo": "Zalo-käyttäjätunnus"
@@ -2566,7 +2566,7 @@
       "label": "Sovellusmäärityksen tunnus"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "Unified Login -määrityksen tunnus"
     },
     "legacyInstagramAppSecret": {
       "label": "Vanha Instagram App Secret",
@@ -2716,9 +2716,9 @@
         "step3": "Yhdistä liittämällä tunnistetiedot alle."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "Sallii tämän tilin vastata korkean ostoaikeen kommentteihin suoraviestillä. Pakollinen TikTok-kommenttiautomaatioille, jotka käyttävät yksityistä vastausta.",
+      "commentToMessageEligibility": "Käytettävissä vain Vietnamiin, Indonesiaan tai Thaimaahan rekisteröidyille Business-tileille, joiden omistaja on yli 18-vuotias ja jotka ovat rekisteröityjä yrityksiä tai ovat ajaneet Messaging-mainoksia ja joiden viestioikeudeksi on asetettu \"Requests\".",
+      "commentToMessageUnknown": "Ei vielä tarkistettu TikTokista — päivitä lukeaksesi nykyisen asetuksen.",
       "features": "Ominaisuudet",
       "featureMessaging": "Viestit",
       "featureMessagingDescription": "Vastaanota ja lähetä yksityisviestejä. TikTok ei tarjoa viestejä ETA-alueella, Sveitsissä tai Isossa-Britanniassa rekisteröidyille tileille — poista se käytöstä niille.",
@@ -2957,7 +2957,7 @@
       "label": "Suosittelijan nimi"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "Conversions API -määrityksen tunnus",
       "description": "Embedded Signup -määrityksen tunnus, jolla pyydetään whatsapp_business_manage_events-oikeus Conversions API:n yhdistämisen yhteydessä."
     },
     "outboundAutomatedResponse": {
@@ -3622,7 +3622,7 @@
       "noMatch": "Haulla ei löytynyt julkaisuja."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Soittajat vastaavat puhumalla tai näppäimistöllä lopettaen #-merkkiin. Sähköpostiosoitteet ja linkit kuullaan usein väärin."
     }
   },
   "folders": {
@@ -4452,7 +4452,7 @@
     "duplicated": {
       "generic": "Tämä tili on jo yhdistetty toiseen työtilaan.",
       "instagram": "Tämä Instagram-tili on jo yhdistetty toiseen työtilaan.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Tämä LINE-kanava on jo yhdistetty toiseen työtilaan.",
       "messenger": "Tämä Facebook-sivu on jo yhdistetty toiseen työtilaan.",
       "telegram": "Tämä Telegram-botti on jo yhdistetty toiseen työtilaan.",
       "threads": "Tämä Threads-tili on jo yhdistetty toiseen työtilaan.",
@@ -4638,7 +4638,7 @@
       "permissionRequired": "Sinun on oltava pääylläpitäjä muuttaaksesi alustan tukipääsyä.",
       "enabledToast": "Alustan tukipääsy otettu käyttöön.",
       "disabledToast": "Alustan tukipääsy poistettu käytöstä.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Alustan ylläpitäjillä on tukipääsy alustaan ilman tätä asetusta.",
       "toggleError": "Jokin meni pieleen. Yritä uudelleen."
     }
   },
@@ -4921,7 +4921,7 @@
     "title": "Synkronoidaanko nykyiset yhteystiedot ja keskusteluhistoria?",
     "descriptionWhatsapp": "Kun toiminto on käytössä, yhteystiedot ja enintään kuuden kuukauden keskusteluhistoria tuodaan tästä WhatsApp-numerosta.",
     "descriptionMessenger": "Kun toiminto on käytössä, nykyiset Messenger-yhteystiedot ja enintään kolmen kuukauden keskusteluhistoria tuodaan tältä sivulta.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "Kun tämä on käytössä, tämän Instagram-tilin olemassa olevat Instagram-yhteystiedot ja enintään 3 kuukauden keskusteluhistoria tuodaan.",
     "enable": "Ota synkronointi käyttöön",
     "decline": "Älä synkronoi",
     "billingNote": "Suurten sivujen käsittely voi kestää useita tunteja.",
@@ -4941,7 +4941,7 @@
       "notEligible": "Tämä numero ei täytä historiallisen synkronoinnin ehtoja.",
       "triggerFailed": "Synkronointia ei voitu aloittaa. Yritä myöhemmin uudelleen.",
       "unknown": "Synkronointia ei voitu ottaa käyttöön. Yritä myöhemmin uudelleen.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Historian synkronointi ei voi alkaa, kun tämän sivun yhteystietoja tuodaan; se alkaa itsestään sen jälkeen."
     }
   },
   "messenger": {
@@ -5074,41 +5074,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "Lisää AI Router -yhteys",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "AI Router -tyypin vaihtaminen hylkää sen kriteerit ja kynnyksen.",
+    "discardTypeChangeTitle": "Vaihdetaanko AI Router -tyyppi?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Vaadi vähimmäisluottamus",
+    "thresholdNoul": "Vaadi TOSI-todennäköisyyden vähimmäisarvo",
+    "thresholdScore": "Vaadi pisteraja",
+    "thresholds": "Luottamus ja kynnykset",
+    "addProfile": "Lisää AI Router -profiili",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Myös Global Router -reitit ja metatietokartoitukset poistetaan.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Tästä profiilista tulee työtilan Global Router, ja se korvaa aiemmin valitun Global Routerin.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Valitse, minne vastaamattomat viestit ohjataan.",
+    "globalRouterRouteDestinationRequired": "Valitse kohde tälle tulokselle.",
+    "globalRouterRoutes": "Ohjaa tunnistetut tulokset",
+    "globalRouterUsesFallback": "Käyttää oletuskohdetta",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Määritä keskustelu ylläpitäjälle"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "Oletuskohde vaaditaan. Sitä käytetään vain, kun Global Router on käytettävissä, mutta arvioinnilla ei ole kelvollista tulosta tai reittiä; jos yhteydet tai mallit eivät ole käytettävissä, käytetään työtilan oletus-AI:ta tai -Flowta.",
+    "globalRouterFalseMaximum": "EPÄTOSI-todennäköisyyden enimmäisarvo",
+    "globalRouterMetadataMappings": "Valinnaiset tuloksen metatietojen yhdistämiset",
+    "globalRouterNoulDescription": "EPÄTOSI-enimmäisarvon ja TOSI-vähimmäisarvon väliset arvot käyttävät varakohdetta. Profiilin kynnys ei vaikuta Global Routerin Noul-reititykseen.",
+    "globalRouterRuntimeUnsupported": "Tätä mallia ei ole sertifioitu AI Routerin suoritusaikaan. Voit tallentaa määrityksen, mutta Global Router pysyy passiivisena sertifioinnin saamiseen asti.",
+    "globalRouterTrueMinimum": "TOSI-todennäköisyyden vähimmäisarvo",
+    "flowStepDescription": "Valitse aktiivinen profiili ja yhdistä sen tyypitetyt tulokset yhteystiedon mukautettuihin kenttiin.",
+    "profile": "AI Router -profiili",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5118,41 +5118,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AI Router -yhteys",
+    "connectionUnavailable": "AI Router -yhteys ei ole käytettävissä",
+    "charactersRemaining": "{count} merkkiä jäljellä",
+    "modelUnavailable": "Valittu malli ei ole enää käytettävissä. Valitse toinen malli.",
     "editProfile": "Muokkaa AI Router -profiilia",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "Profiili yhdistää AI Router -yhteyden, mallin ja tyypitetyn kysymyssopimuksen.",
+    "profiles": "AI Router -profiilit",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Määritä palveluntarjoajan tunnistetiedot ja AI Router -mallit, joita se voi käyttää.",
+    "connections": "AI Router -yhteydet",
+    "connectionsDescription": "Yhteydet ovat tämän työtilan AI Router -profiilien käytettävissä.",
+    "credentialKeepExisting": "Jätä tyhjäksi säilyttääksesi nykyiset tunnistetiedot.",
+    "credentialRequired": "Palveluntarjoajan tunnistetiedot vaaditaan.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "Muokkaa AI Router -yhteyttä",
+    "empty": "Ei vielä AI Router -yhteyksiä.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Käytä palveluntarjoajan System One -yhteensopivaa API-päätepistettä.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Syötä yksi mallin tunnus riville tai erota mallitunnukset pilkuilla.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "AI Router -yhteyden testi epäonnistui.",
+    "testPassed": "AI Router -yhteyden testi onnistui.",
+    "toolDescription": "Luo uudelleenkäytettäviä profiileja AI Router -Flow-vaiheelle.",
     "title": "AI Router",
     "contactContext": "Yhteystiedon konteksti",
     "contextProviderWarning": "Valitut yhteystietokenttien arvot lähetetään AI Router -palveluntarjoajalle."
@@ -5289,7 +5289,7 @@
     "invalidApiKey": "Virheellinen API-avain",
     "maxMustBeGreaterThanMin": "Kentän {maxField} arvon on oltava vähintään kentän {minField} arvo",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "Toiminto viittaa tietueeseen, jota ei enää ole. Valitse se toiminnossa uudelleen ja tallenna uudelleen.",
       "postCommentPostsInvalid": "Valittua julkaisua ei ole tässä työtilassa tai se ei kuulu valittuun saapuneet-kansioon. Valitse julkaisut uudelleen ja tallenna uudelleen."
     },
     "inboundWebhook": {
@@ -5666,7 +5666,7 @@
     "manualAppSecretMissingNotice": "Webhook-allekirjoituksia ei vahvisteta, ennen kuin lisäät Meta-sovelluksen salaisuuden.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "Anna asiakkaiden soittaa yrityksellesi WhatsAppissa ja hallitse, miten soittaminen toimii tässä numerossa.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5674,29 +5674,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Soittoasetusten lataaminen Metasta epäonnistui. Tarkista tämän numeron yhteys ja yritä uudelleen.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "WhatsApp-integraatiota ei löytynyt",
+        "notWhatsappConversation": "Tämä keskustelu ei ole WhatsAppissa",
+        "callNotFound": "Puhelua ei löytynyt",
+        "callNotReady": "Puhelu ei ole vielä valmis vastattavaksi — yritä uudelleen",
+        "inAppCallingUnavailable": "Sovelluksen sisäistä soittamista ei ole määritetty tällä palvelimella",
+        "noCallPermission": "Yhteystieto ei ole antanut soittolupaa",
         "permissionRequestLimitReached": "WhatsApp sallii vain 2 soittolupapyyntöä yhteystietoa kohden 7 päivän aikana. Tämä yhteystieto on saavuttanut rajan — yritä myöhemmin uudelleen.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "Puhelun äänen yhdistäminen epäonnistui",
         "updateFailed": "Meta hylkäsi puheluasetusten muutoksen",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta tallensi muutoksen, mutta tämä työtila ei. Tallenna uudelleen viimeistelläksesi.",
         "bicUnavailable": "Yrityksen aloittamat puhelut eivät ole käytettävissä tässä maassa",
         "callAlreadyInProgress": "Puhelu tähän yhteystietoon on jo käynnissä",
         "hangupFailed": "Puhelua ei voitu lopettaa",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Tähän puheluun ei voi enää vastata",
+        "voipCallEnded": "Puhelu päättyi ennen kuin siihen ehdittiin vastata",
+        "voipAnswerFailed": "WhatsApp-puheluun vastaaminen epäonnistui",
         "voipRejectFailed": "WhatsApp-puhelua ei voitu hylätä",
         "voipHangupFailed": "WhatsApp-puhelua ei voitu lopettaa",
         "voipNotReservedAgent": "Et ole tähän puheluun määritetty agentti",
         "voipCallAccessDenied": "Sinulla ei ole oikeutta käsitellä tätä puhelua",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "Liian monta puhelun määrityspyyntöä. Odota hetki ja yritä uudelleen.",
         "callNoLongerRinging": "Tuo puhelu ei enää soi",
         "transcriptionRequiresRecording": "Ota puheluiden tallennus käyttöön ennen litteroinnin käyttöönottoa.",
         "supportSessionCallingBlocked": "Soittaminen ei ole käytettävissä alustan tukiistunnon aikana.",
@@ -5704,19 +5704,19 @@
         "callArtifactAccessDenied": "Sinulla ei ole oikeutta tarkastella tätä puhelua.",
         "callHistoryAccessDenied": "Sinulla ei ole pääsyä tämän työtilan puheluhistoriaan."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "Pyydä soittolupa",
+      "permissionRequestDescription": "Pyydä tätä asiakasta sallimaan yrityksesi puhelut WhatsAppissa. Meta rajoittaa pyynnöt yhteen 24 tunnissa ja kahteen 7 päivässä asiakasta kohden.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "Haluaisimme soittaa sinulle WhatsAppissa palvellaksemme sinua nopeammin. Sallitko meidän soittaa sinulle?",
+      "permissionRequestSent": "Soittolupapyyntö lähetetty",
+      "inAppCallingLabel": "Sovelluksen sisäinen soittaminen (beta)",
+      "inAppCallingHelper": "Ohjaa tämän numeron WhatsApp-puhelut saapuneisiin, jotta agentit voivat vastata niihin selaimessa.",
       "recordingLabel": "Record calls",
       "recordingHelper": "Tallenna saapuneessa postissa vastatut tai soitetut puhelut ja lisää tallenne keskusteluun.",
       "recordingInProgress": "Nauhoitus pyydetty",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "Saapuva WhatsApp-puhelu…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Saapuva WhatsApp-puhelu",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5745,18 +5745,18 @@
         "hideTranscript": "Piilota litteroitu teksti"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Tarvitset luvan soittaa tälle yhteystiedolle. Pyydä ensin lupa.",
+        "permissionCheckFailed": "Soittolupasi tarkistaminen tälle yhteystiedolle ei onnistunut juuri nyt. Yritä hetken kuluttua uudelleen.",
         "businessCallingUnavailable": "WhatsApp ei ole ottanut yrityksen aloittamia puheluita käyttöön tälle numerolle. Tämä riippuu maakohtaisesta saatavuudesta ja tilin kelpoisuudesta Metassa, joten sitä ei voi ottaa käyttöön täällä.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Puhelu tälle yhteystiedolle on jo käynnissä.",
+        "dailyLimitReached": "Olet saavuttanut tämän yhteystiedon kanssa yhdistettyjen puheluiden rajan toistaiseksi.",
+        "ineligibleNumber": "Tämä numero ei kelpaa yrityksen aloittamaan soittamiseen.",
+        "recipientUncallable": "Tälle yhteystiedolle ei voi soittaa WhatsAppissa juuri nyt.",
+        "temporarilyDisabled": "Soittaminen on tilapäisesti poistettu käytöstä tältä numerolta puhelun laadun vuoksi.",
+        "rateLimited": "Liian monta soittoyritystä. Odota hetki ja yritä uudelleen.",
+        "paymentIssue": "WhatsApp Business -tililläsi on laskutusongelma.",
+        "callingNotEnabled": "Soittaminen ei ole käytössä tässä WhatsApp-numerossa.",
+        "callFailed": "Puhelua ei voitu soittaa. Yritä uudelleen.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Mikrofonin käyttöoikeus evättiin. Salli käyttöoikeus selaimen asetuksista ja yritä uudelleen.",
@@ -5884,8 +5884,8 @@
           "noOpenHours": "Lisää aikoja vähintään yhdelle päivälle."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "Hyväksy saapuvat puhelut",
+      "inboundHelper": "Anna asiakkaiden soittaa sisään. Poista käytöstä, jos haluat jatkaa soittamista ulos ilman, että saapuneet soivat.",
       "page": {
         "title": "Puhelut",
         "subtitle": "Tämän työtilan puheluhistoria",
@@ -6311,7 +6311,7 @@
       "oaId": "Zalo OA -tunnus",
       "openId": "TikTok-tilin open id",
       "threadsUserId": "Threads-käyttäjätunnus (id)",
-      "channelId": "LINE Channel ID"
+      "channelId": "LINE-kanavan tunnus"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -6322,7 +6322,7 @@
       "threadsUsername": "Threads-käyttäjänimi",
       "apiSourceId": "Yhteystiedon lähteen tunnus",
       "whatsappId": "WhatsApp-tunnus (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINE-käyttäjätunnus"
     },
     "mappings": {
       "title": "Tallenna saapuvat tiedot",
@@ -6505,7 +6505,7 @@
       "setCustomField": "Aseta mukautettu kenttä",
       "clearCustomField": "Tyhjennä mukautettu kenttä",
       "startAnotherFlow": "Käynnistä toinen flow",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "Käynnistä ulkoinen vaihe",
       "notifyAdmins": "Ilmoita ylläpitäjille",
       "transferConversationToHuman": "Siirrä keskustelu ihmiselle",
       "sendMetaCapiEvent": "Lähetä Meta CAPI -tapahtuma",
@@ -6570,38 +6570,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "Tuo tiedostosta",
+      "automaticScan": "Automaattinen asiakasskannaus"
     },
-    "title": "Automatic Customer Scan",
+    "title": "Automaattinen asiakasskannaus",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "Skannaa saapuneet ajankohdasta alkaen"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "Järjestelmä skannaa asiakkaat, jotka ovat lähettäneet sivulle viestin ajalta {from} nykyhetkeen.",
+      "beforeChoose": "Skannauksen jälkeen sinun on odotettava vielä 24 tuntia, ennen kuin voit käyttää tätä ominaisuutta uudelleen."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "Tälle saapuneet-kansiolle ei ole vielä ajettu skannausta. Valitse aloituspäivä ja aja ensimmäinen automaattinen asiakasskannaus.",
+      "running": "Järjestelmä suorittaa automaattista skannausta; arvioitu valmistumisaika on {eta}.",
+      "nextScan": "Seuraava skannausaika: {at}",
+      "finished": "Järjestelmä suoritti viimeisimmän asiakasskannauspyynnön {at}.",
+      "total": "Skannattuja asiakkaita yhteensä: {count}",
+      "waitCooldown": "Sinun on odotettava vielä 24 tuntia, ennen kuin voit käyttää tätä ominaisuutta uudelleen.",
+      "failed": "Viimeisin skannaus epäonnistui. Voit yrittää uudelleen, kun odotusaika päättyy.",
+      "partial": "Viimeisin skannaus valmistui osittain — joitakin keskusteluja ei voitu tuoda.",
       "cancelled": "Viimeisin skannaus peruttiin ennen valmistumista."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "Skannauksen aloitusajan on oltava menneisyydessä.",
+      "contactScanInboxNotFound": "Saapuneet-kansiota ei löytynyt.",
+      "contactScanChannelUnsupported": "Tämä kanava ei tue automaattista asiakasskannausta.",
+      "contactScanIntegrationDisconnected": "Tätä saapuneet-kansiota ei ole yhdistetty.",
+      "contactScanCooldown": "Tämä saapuneet-kansio skannattiin äskettäin. Odota ennen uutta skannausta.",
+      "contactScanAlreadyRunning": "Tälle saapuneet-kansiolle on jo käynnissä skannaus.",
+      "contactScanForbidden": "Sinulla ei ole oikeutta ajaa automaattista asiakasskannausta."
     },
     "histories": {
       "title": "Scan History",
@@ -6621,7 +6621,7 @@
         "failed": "Failed",
         "cancelled": "Peruttu"
       },
-      "empty": "No scans have been run yet."
+      "empty": "Skannauksia ei ole vielä ajettu."
     },
     "cancel": {
       "button": "Peruuta skannaus",
@@ -6936,7 +6936,7 @@
     "title": "Kyselyjen hallinta",
     "description": "Toteuta kysely- tai äänestysjärjestelmiä. Voit käyttää sitä myös asiakkaiden mielipiteiden keräämiseen.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Kyselyn poistaminen poistaa myös sen ehdokkaat ja äänet. Tätä ei voi perua.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6945,36 +6945,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Jaa linkki, joka avaa keskustelun ja käynnistää kyselyn.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Yksikään yhdistetty kanava ei voi vielä avata tätä kyselyä.",
+      "loadError": "Linkkien lataaminen epäonnistui."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "Kuva vaaditaan.",
       "dateRangeInvalid": "Päättymispäivän on oltava aloituspäivän jälkeen.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Ehdokkaat tai vaihtoehdot",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Käyttäjän äänestyksen jälkeen lähetettävä Flow",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Ehdokkaiden poistaminen poistaa myös heidän äänensä."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Äänet sukupuolen mukaan",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Ei vielä ääniä",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Analytiikan lataaminen epäonnistui.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7313,29 +7313,29 @@
     "liveReplyNote": "Instagram sallii live-kommenttiin vain yksityisen vastauksen ja vain lähetyksen aikana. Julkiset vastaukset, piilottaminen ja tykkääminen eivät ole käytettävissä."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Threads-kommenttiautomaatio",
+    "description": "Automatisoi julkiset Threads-kommenttivastaukset yhteystiedoillesi.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Ei vielä Threads-kommenttiautomaatioita.",
+    "publicOnlyNote": "Threads tukee tällä hetkellä vain julkisia vastauksia.",
+    "trackCommentsOn": "Seuraa kommentteja kohteessa",
+    "publicReply": "Julkinen vastaus kommenttiin",
     "publicReplyDescription": "Send a public reply to matching Threads comments. Enintään 10 tekstiviestiä (spintax tuettu), kukin julkaistaan erillisenä vastauksena.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Vastaa tekoälyagentilla",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Vastaavat avainsanat",
     "excludeKeywords": "Sulje pois kommentit, jotka sisältävät",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Kirjoita ja paina Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "Tietyt julkaisutunnukset",
     "postIdPlaceholder": "Syötä julkaisujen numeeriset tunnukset ja paina Enter (ei linkin koodia)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Kohdennus ja vastaus",
+      "filters": "Suodattimet ja asetukset",
       "replyTiming": "Reply Timing",
       "hideComments": "Piilota kommentit"
     },
@@ -7356,32 +7356,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "X sekunnin kuluttua",
+      "minutes": "X minuutin kuluttua",
+      "hours": "X tunnin kuluttua",
+      "randomWithin3Minutes": "Satunnaisesti 3 minuutin sisällä",
+      "randomWithin5Minutes": "Satunnaisesti 5 minuutin sisällä",
+      "randomWithin10Minutes": "Satunnaisesti 10 minuutin sisällä",
+      "randomWithin20Minutes": "Satunnaisesti 20 minuutin sisällä",
+      "randomWithin30Minutes": "Satunnaisesti 30 minuutin sisällä",
+      "randomWithin60Minutes": "Satunnaisesti 60 minuutin sisällä"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "Vastaa vain uusille yhteystiedoille",
+      "replyOncePerUserPerPost": "Vastaa vain kerran jokaiselle käyttäjälle julkaisua kohti",
+      "replyToUsersWhoCommentedOnOtherPosts": "Vastaa käyttäjille, jotka ovat kommentoineet muita julkaisuja",
+      "ignoreCommentReplies": "Älä vastaa kommenttien vastauksiin"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Julkaisutunnusten on oltava tyhjiä, kun kohteena ovat kaikki julkaisut.",
+      "postIdsRequired": "Valitse vähintään yksi julkaisutunnus, kun kohteena ovat tietyt julkaisut.",
+      "keywordsMustBeEmptyForAll": "Avainsanojen on oltava tyhjiä, kun kaikki kommentit vastaavat.",
+      "keywordsRequired": "Syötä vähintään yksi avainsana valitulle vastaavuustyypille.",
+      "delayMustBePositive": "Viiveen arvon on oltava suurempi kuin nolla.",
+      "delayMustBeZero": "Viiveen arvon on oltava nolla valitulle ajoitusvaihtoehdolle.",
+      "atLeastOneFieldRequired": "Vähintään yksi kenttä vaaditaan.",
       "replyTextRequired": "Anna vähintään yksi vastausviesti.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "Syötä vähintään yksi avainsana piilottaaksesi kommentit avainsanan perusteella.",
       "hashtagsRequired": "Lisää vähintään yksi aihetunniste."
     },
     "hideCommentsDescription": "Vain julkaisujesi ylimmän tason vastaukset voidaan piilottaa.",
@@ -7405,30 +7405,30 @@
     "loadPostsError": "Julkaisujen lataus epäonnistui. Voit silti syöttää tunnukset käsin."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "TikTok-kommenttiautomaatio",
+    "description": "Automatisoi vastaukset, tykkäykset ja piilottaminen TikTok-videoidesi kommenteissa.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Ei vielä TikTok-kommenttiautomaatioita.",
+    "deliveryDelayNote": "TikTok toimittaa kommenttitapahtumat viiden minuutin kuluessa, joten vastaukset eivät ole välittömiä. Asettamasi vastausviive lisätään tämän päälle.",
+    "trackCommentsOn": "Seuraa kommentteja kohteessa",
+    "publicReply": "Julkinen vastaus kommenttiin",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. Enintään 10 tekstiviestiä (spintax tuettu), kukin julkaistaan erillisenä vastauksena.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Vastaa tekoälyagentilla",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Vastaavat avainsanat",
     "excludeKeywords": "Sulje pois kommentit, jotka sisältävät",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Kirjoita ja paina Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "Tietyt videotunnukset",
+    "postIdPlaceholder": "Syötä videotunnuksia ja paina Enter...",
+    "hideCommentsDescription": "Piilotetut kommentit näkyvät vain niiden kirjoittajalle.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Kohdennus ja vastaus",
+      "filters": "Suodattimet ja asetukset",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7449,30 +7449,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "X sekunnin kuluttua",
+      "minutes": "X minuutin kuluttua",
+      "hours": "X tunnin kuluttua",
+      "randomWithin3Minutes": "Satunnaisesti 3 minuutin sisällä",
+      "randomWithin5Minutes": "Satunnaisesti 5 minuutin sisällä",
+      "randomWithin10Minutes": "Satunnaisesti 10 minuutin sisällä",
+      "randomWithin20Minutes": "Satunnaisesti 20 minuutin sisällä",
+      "randomWithin30Minutes": "Satunnaisesti 30 minuutin sisällä",
+      "randomWithin60Minutes": "Satunnaisesti 60 minuutin sisällä"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "Vastaa vain uusille yhteystiedoille",
+      "replyOncePerUserPerPost": "Vastaa vain kerran jokaiselle käyttäjälle videota kohti",
+      "replyToUsersWhoCommentedOnOtherPosts": "Vastaa käyttäjille, jotka ovat kommentoineet muita videoita",
+      "ignoreCommentReplies": "Älä vastaa kommenttien vastauksiin",
+      "likeUserComment": "Tykkää käyttäjän kommentista"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "Piilota jokainen kommentti",
+      "hasPhoneNumber": "Piilota puhelinnumeron sisältävät kommentit",
+      "hasLink": "Piilota linkin sisältävät kommentit",
+      "hasKeywords": "Piilota avainsanoja sisältävät kommentit",
+      "keywords": "Piilotettavat avainsanat",
+      "showCommentsAfter": "Näytä piilotetut kommentit uudelleen"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7490,22 +7490,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Videotunnusten on oltava tyhjiä, kun kohteena ovat kaikki videot.",
+      "postIdsRequired": "Valitse vähintään yksi videotunnus, kun kohteena ovat tietyt videot.",
+      "keywordsMustBeEmptyForAll": "Avainsanojen on oltava tyhjiä, kun kaikki kommentit vastaavat.",
+      "keywordsRequired": "Syötä vähintään yksi avainsana valitulle vastaavuustyypille.",
+      "delayMustBePositive": "Viiveen arvon on oltava suurempi kuin nolla.",
+      "delayMustBeZero": "Viiveen arvon on oltava nolla valitulle ajoitusvaihtoehdolle.",
+      "hideKeywordsRequired": "Syötä vähintään yksi avainsana piilottaaksesi kommentit avainsanan perusteella.",
+      "atLeastOneFieldRequired": "Vähintään yksi kenttä vaaditaan.",
       "replyTextRequired": "Anna vähintään yksi vastausviesti.",
       "hashtagsRequired": "Lisää vähintään yksi aihetunniste."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "Yksityinen vastaus (Comment-to-Message)",
+    "privateReplyDescription": "Lähetä kommentoijalle suoraviesti. TikTok sallii tämän vain kommenteille, jotka se merkitsee korkean ostoaikeen kommenteiksi, joten se ei lauea jokaisesta vastaavasta kommentista.",
+    "privateReplyMessage": "Yksityisen vastauksen viesti",
+    "privateReplyHighIntentTitle": "TikTok päättää, mille kommenteille voi lähettää viestin",
+    "privateReplyHighIntentNotice": "Comment-to-Message on otettava käyttöön yhdistetyllä TikTok-tilillä, ja tilin on oltava Vietnamiin, Indonesiaan tai Thaimaahan rekisteröity Business-tili. TikTok lähettää suoraviestin vain ensimmäisen tason kommenteille, jotka se merkitsee korkean ostoaikeen kommenteiksi, 48 tunnin kuluessa, kerran kommenttia kohti, eikä silloin, jos kommentoija on lähettänyt sinulle viestin viimeisten 24 tunnin aikana.",
     "postHashtags": {
       "reconnectRequired": "Tämä TikTok-tili ei vielä voi lukea videoiden kuvauksia, joten kaikki kommentit ohitetaan. Yhdistä tili uudelleen kohdassa Asetukset → Kanavat → TikTok salliaksesi sen.",
       "someAccountsReconnectRequired": "Osa TikTok-tileistäsi ei vielä voi lukea videoiden kuvauksia, joten niiden kommentit ohitetaan. Yhdistä ne uudelleen kohdassa Asetukset → Kanavat → TikTok."
@@ -7628,8 +7628,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Avaa ajanvaraussivu",
+      "checkAvailability": "Avaa saatavuussivu",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -7883,7 +7883,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (Facebook-kirjautuminen)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -8022,51 +8022,51 @@
       "supportEnabledUntil": "Käytössä {time} asti",
       "supportOff": "Pois",
       "searchPlaceholder": "Hae nimen, omistajan sähköpostin tai tunnuksen perusteella",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Alustan ylläpitäjät voivat avata kaikki työtilat.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Tilaus poistohetkellä",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Poistettujen työtilojen tyhjennystodisteet.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Poistoa pyydetty",
+      "scheduledDeletionAt": "Poisto ajastettu",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Luo työtila omistajalle",
+      "createDescription": "Luo työtilan omistajan sähköpostiosoitteelle ja lisää kaikki luettelemasi jäsenten sähköpostiosoitteet. Uusi sähköpostiosoite saa väliaikaisen salasanan sähköpostitse.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Jokainen jäsen saa alla valitut oikeudet. Uudet sähköpostiosoitteet saavat väliaikaisen salasanan sähköpostitse.",
+      "createdSummary": "Työtila luotu käyttäjälle {ownerEmail} — {memberCount} jäsentä lisätty, {newAccountCount} uudelle tilille lähetettiin väliaikainen salasana sähköpostitse."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Hallitse käyttäjiä, joilla on pääsy alustan hallintakonsoliin.",
+      "addTitle": "Lisää alustan ylläpitäjä",
+      "addDescription": "Myönnä alustan hallintaoikeus root-tenantin käyttäjälle.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Ympäristön käynnistysylläpitäjä",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Alustan ylläpitäjiä ei ole määritetty.",
+      "added": "Alustan ylläpitäjä lisätty.",
+      "removed": "Alustan ylläpitäjä poistettu.",
+      "addError": "Alustan ylläpitäjän lisääminen epäonnistui.",
+      "removeError": "Alustan ylläpitäjän poistaminen epäonnistui."
     },
     "auditLogs": {
       "title": "Alustan tarkastuslokit",
@@ -8083,7 +8083,7 @@
     },
     "license": {
       "title": "License",
-      "description": "Your enterprise license, its resource limits and current usage.",
+      "description": "Enterprise-lisenssisi, sen resurssirajat ja nykyinen käyttö.",
       "statusTitle": "License status",
       "state": "State",
       "contractEnd": "Contract end",
@@ -8103,15 +8103,15 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "usageTitle": "Usage vs. limits",
-      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "usageTitle": "Käyttö ja rajat",
+      "usageDescription": "Rajat koskevat koko tätä käyttöönottoa. Resurssit pysähtyvät 100 %:iin; käyttömittarit varoittavat 80 %:ssa ja pysähtyvät 110 %:ssa.",
       "metrics": {
         "workspaces": "Workspaces",
         "channels": "Channels",
         "teamMembers": "Seats",
-        "mac": "Monthly active contacts",
-        "botMessages": "Bot messages (lifetime)",
-        "monthlyBotMessages": "Bot messages (monthly)"
+        "mac": "Kuukausittain aktiiviset yhteystiedot",
+        "botMessages": "Bottiviestit (yhteensä)",
+        "monthlyBotMessages": "Bottiviestit (kuukausittain)"
       },
       "health": {
         "ok": "OK",
@@ -8120,28 +8120,28 @@
         "unlimited": "Unlimited"
       },
       "manageTitle": "Manage license",
-      "checkUpdate": "Check for license update",
+      "checkUpdate": "Tarkista lisenssipäivitys",
       "exportUsage": "Export usage",
-      "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
-      "pastePlaceholder": "Paste license token",
+      "refreshOutcome": "Lisenssin päivitys: {outcome}",
+      "pasteDescription": "Offline-käyttöönotot: liitä saamasi uusi lisenssitunnus. Sen on kuuluttava samalle lisenssille.",
+      "pastePlaceholder": "Liitä lisenssitunnus",
       "pasteButton": "Apply token",
-      "pasteStored": "License token applied",
+      "pasteStored": "Lisenssitunnus otettu käyttöön",
       "pasteRejected": {
-        "invalid": "This token is invalid or expired.",
-        "different_license": "This token belongs to a different license.",
-        "not_newer": "This token is not newer than the current one.",
-        "no_license_key": "LICENSE_KEY is not configured.",
-        "not_enterprise": "Licenses only apply to the enterprise edition."
+        "invalid": "Tämä tunnus on virheellinen tai vanhentunut.",
+        "different_license": "Tämä tunnus kuuluu toiselle lisenssille.",
+        "not_newer": "Tämä tunnus ei ole nykyistä uudempi.",
+        "no_license_key": "LICENSE_KEY ei ole määritetty.",
+        "not_enterprise": "Lisenssit koskevat vain Enterprise-versiota."
       },
-      "redeemed": "License code redeemed.",
-      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemed": "Lisenssikoodi lunastettu.",
+      "redeemFailed": "Koodin lunastaminen epäonnistui ({reason}).",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
-      "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason}).",
+      "noPacks": "Kapasiteettipaketteja ei ole tällä hetkellä saatavilla.",
+      "buyFailed": "Maksun aloittaminen epäonnistui ({reason}).",
       "superseded": "Tämä lisenssi on korvattu. Liitä uusi lisenssiavain säilyttääksesi enterprise-ominaisuudet."
     }
   },
@@ -8319,26 +8319,26 @@
     "scopeMissingTitle": "Käyttöoikeuksia puuttuu",
     "scopeMissingDescription": "Kaikkia pyydettyjä oikeuksia ei hyväksytty. Yritä uudelleen ja hyväksy kaikki.",
     "tryAgain": "Yritä uudelleen",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Tämä työtila on saavuttanut kanavarajansa, joten tiliä ei voitu yhdistää. Ota yhteyttä henkilöön, joka lähetti sinulle tämän linkin.",
+    "errorDuplicated": "Tämä tili on jo yhdistetty työtilaan.",
+    "errorUnavailable": "Tätä linkkiä ei voi enää käyttää. Pyydä sen lähettäjältä uusi linkki.",
+    "errorProviderRejected": "Palveluntarjoaja ei hyväksynyt tätä tiliä. Kokeile toista tiliä tai pyydä uusi linkki.",
+    "errorInternal": "Meidän päässämme tapahtui virhe. Yritä hetken kuluttua uudelleen."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Voit sulkea tämän ikkunan. Yhteyden aloittanut sovellus viimeistelee asetukset pian.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Voit nyt sulkea tämän ikkunan.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Yhdistämisessä tapahtui virhe. Yritä uudelleen sovelluksesta, joka tämän aloitti.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Voit sulkea tämän ikkunan.",
+    "expiredTitle": "Tämä linkki on vanhentunut.",
+    "expiredDescription": "Aloita yhdistäminen uudelleen sovelluksesta, joka sen aloitti.",
+    "invalidTitle": "Tämä linkki ei ole enää voimassa.",
+    "invalidDescription": "Tämä yhdistämislinkki on virheellinen tai se on jo käytetty."
   },
   "templatesPublicPage": {
     "invalidTitle": "Tämä linkki ei ole enää käytettävissä.",
@@ -10030,8 +10030,8 @@
       "confirmationFlowId": "Vahvistus-flow",
       "cancellationFlowId": "Peruutus-flow",
       "externalConnectionId": "Ulkoinen kalenteri",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "Tapahtuman otsikkomalli",
+      "externalEventDescriptionTemplate": "Tapahtuman kuvausmalli",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "Muistutukset",
       "reminderTimingValue": "Arvo",
@@ -10039,7 +10039,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "Lisää tapaamisen tiedot tai muuttujia",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10262,8 +10262,8 @@
       "connect": "Yhdistä"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Rajoitettu tietojen käyttö (USA:n tietosuoja)",
+      "description": "Rajoita Metan oikeutta käyttää tapahtumatietoja käyttäjille tietyissä USA:n osavaltioissa. Meta tunnistaa käyttäjän sijainnin automaattisesti tästä tapahtumasta; ChatbotX ei lähetä sijaintitietoja."
     },
     "actionSource": {
       "label": "Toiminnon lähde",
@@ -10813,12 +10813,12 @@
         "title": "Tulosten jakauma"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Google Adsin raportoima",
+        "description": "Google Adsin itse kirjaamat konversiot näiltä päiviltä sen rinnalla, mitä ChatbotX lähetti ja Google vahvisti.",
+        "sent": "ChatbotXin vahvistama",
+        "reported": "Googlen raportoima",
+        "note": "Googlen raporttien päivittyminen voi kestää tunteja, ja luvut noudattavat toiminnon omia asetuksia, joten pienet erot ovat normaaleja.",
+        "unavailable": "Google Ads -raportointi ei ole tällä hetkellä saatavilla."
       }
     }
   },
@@ -11188,10 +11188,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "Anna tekoälyn suorittaa toimintoja automaattisesti asiakkaiden kanssa keskustellessaan.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "Kuvaile, milloin tekoälyn pitäisi tehdä tämä...",
+    "whatShouldAIDo": "Mitä tekoälyn pitäisi tehdä?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11199,17 +11199,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "Siirrä toiminto ylös",
+    "moveDown": "Siirrä toiminto alas",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "Yksityiset ohjeet, joita käytetään vain tekoälyn arvioidessa toimintosääntöjä.",
+      "placeholder": "Lisää valinnaisia ohjeita toimintosääntöjen vastaavuuden tunnistamiseen...",
+      "open": "Määritä toimintokehote",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11283,7 +11283,7 @@
       "success": "Keskustelu palautettu tekoälyavustajalle"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "Vastaaminen ottaa keskustelun haltuun tekoälyavustajalta.",
       "title": "Olet valmiustilassa (vain kuuntelu)",
       "description": "Kolmannen osapuolen kumppani hoitaa tätä keskustelua. Viestikenttä on lukittu kaksoisvastausten välttämiseksi.",
       "takeOver": "Ota haltuun",
@@ -11923,7 +11923,7 @@
       "no": "Ei",
       "off": "Pois",
       "seconds": "{seconds} sekuntia",
-      "resetTimeValue": "{utc} UTC (= {local} Vietnam)",
+      "resetTimeValue": "{utc} UTC (= {local} Vietnamin aikaa)",
       "noRules": "Yhtään sääntöä ei ole vielä käytössä.",
       "rulePoints": "{points} p.",
       "maxPerDay": "enint. {count}/päivä",
@@ -12980,7 +12980,7 @@
       "paymentProviderInUse": "Avoimet tilaukset tarvitsevat vielä tätä Stripe-tiliä. Viimeistele tai peruuta ne ensin."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "Connect-asiakastunnus",
       "connectClientIdHint": "Kohdasta Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (alkaa merkeillä ca_). Kaupat yhdistävät sen kautta oman Stripe-tilinsä.",
       "redirectUri": "Redirect URI",
       "webhookReady": "Kaupat voivat yhdistää Stripen, ja niiden maksut vahvistetaan automaattisesti.",
@@ -13416,9 +13416,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Tämä sovellus pyytää pääsyä työtilaasi.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Kirjautuneena käyttäjänä",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "Valtuutusta ei voitu suorittaa. Yritä uudelleen.",
@@ -13564,10 +13564,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "Palveluntarjoaja yhdistää tätä tiliä uudelleen. Viestit pidätetään, kunnes se on valmis.",
+    "accessRemoved": "Palveluntarjoaja poisti pääsyn tälle tilille. Yhdistä uudelleen jatkaaksesi.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Tämä kanava ei ole aktiivinen."
   },
   "inbox": {
     "createAppointment": {
@@ -13682,9 +13682,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Omistamasi työtilat poistetaan tilisi mukana.",
+    "resellerDescription": "Jälleenmyyjätilisi, omistamasi työtilat ja kaikki jälleenmyyjäsi alaiset alatilit poistetaan.",
+    "warningReseller": "Kaikki jälleenmyyjäsi alatilit ja kaikki niiden tiedot (työtilat, yhteystiedot, keskustelut, kanavat ja muut) poistetaan pysyvästi. Alatiliesi käyttäjät menettävät pääsynsä.",
     "workspacesTitle": "Työtilat, jotka poistetaan",
     "moreWorkspaces": "ja {count} muuta",
     "noWorkspaces": "Et omista yhtään työtilaa.",
@@ -13694,25 +13694,25 @@
     "signedInAs": "Kirjautunut sisään käyttäjänä {email}",
     "confirmationLabel": "Vahvistus",
     "confirmationHint": "Kirjoita <code>DELETE</code> vahvistaaksesi.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Kirjoita DELETE täsmälleen vahvistaaksesi.",
     "submit": "Delete account",
     "cancel": "Peruuta",
     "backToSignIn": "Takaisin kirjautumiseen",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Poistopyyntö vastaanotettu",
+    "receivedDescription": "Tilisi ja omistamasi työtilat on ajastettu poistettaviksi."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Hallitse profiiliasi ja tilin asetuksia.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Päivitä nimesi ja profiilikuvasi."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "Sähköpostiosoitetta ei voi muuttaa",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Poistaa tilisi ja omistamasi {count, plural, =0 {0 työtilaa} one {# työtilan} other {# työtilaa}}.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13720,52 +13720,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Löydät molemmat arvot LINE Developers -konsolista: avaa Messaging API -kanavasi ja siirry kohtaan Basic settings.",
+    "webhookNotEnabled": "LINE ei vielä toimita viestejä. Ota LINE Official Account Managerissa käyttöön \"Use webhook\" ja poista käytöstä \"Auto-reply messages\" ja paina sitten Test webhook.",
+    "webhookReplaced": "Tälle LINE-kanavalle aiemmin asetettu webhook-URL ({url}) korvattiin ChatbotXin URL:lla.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "LINE-webhook toimii.",
+    "webhookTestFailed": "LINE-webhookin testi epäonnistui: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE ei ole käytettävissä tässä työtilassa.",
+      "credentialsRejected": "Virheellinen LINE Channel ID tai Channel secret.",
+      "webhookRejected": "LINE hylkäsi webhook-URL:n. Yritä myöhemmin uudelleen tai ota yhteyttä tukeen.",
+      "providerUnavailable": "LINE ei ole tilapäisesti käytettävissä. Yritä hetken kuluttua uudelleen."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "Synkronoi AhaChatin kanssa",
+    "title": "Synkronoi AhaChatin kanssa",
+    "description": "Hae nopeasti yhteystiedot, tunnisteet ja mukautetut kentät AhaChatista yhdistetyille sivuillesi, jotka löytyvät sieltä.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Yhdistä ensin Messenger-, Instagram-, Zalo- tai Telegram-sivu.",
+    "noneInAhachat": "Mikään yhdistetyistä sivuistasi ei ole AhaChatissa.",
+    "cooldown": "Yksi synkronointi 4 tunnin välein. Seuraava alkaen {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Synkronoi mukautetut kentät",
+      "overwriteExisting": "Korvaa olemassa olevat tiedot",
+      "hint": "Kun korvaaminen on pois päältä, vain puuttuvat tiedot täytetään. Tunnisteita ei koskaan poisteta eivätkä tyhjät arvot koskaan tyhjennä tietoja."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Yhdistä nimen mukaan",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Tällä sivulla ei ole tunnisteita.",
+      "noFields": "Tällä sivulla ei ole mukautettuja kenttiä.",
+      "typeMismatch": "Tyyppi eroaa: arvot ohitetaan.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} luotu · {updated} päivitetty · {skipped} ohitettu · {failed} epäonnistui",
       "skippedValues": "{count} mukautetun kentän arvoa ohitettiin (yhteensopimaton tyyppi tai virheellinen arvo)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13774,9 +13774,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "Ei AhaChatissa",
+      "pageAmbiguous": "Vastaa useita AhaChat-sivuja",
+      "ahachatUnavailable": "AhaChat ei ole käytettävissä. Yritä uudelleen."
     },
     "status": {
       "pending": "Waiting",
@@ -13788,31 +13788,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "Saapuneet-kansion yhteys katkaistiin.",
+      "sourceUnavailable": "AhaChat palautti odottamattomia tietoja.",
+      "sourceDisconnected": "AhaChat-sivu poistettiin.",
+      "pageLimitReached": "Pysähtyi sivukohtaiseen rajaan.",
+      "maxAttempts": "Pysähtyi toistuvien epäonnistumisten jälkeen.",
+      "channelUnsupported": "Tämän kanavan yhteystietoja ei voi enää synkronoida.",
+      "pageNotFound": "Sivu poistettiin AhaChatista."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "Synkronointi on jo käynnissä tässä työtilassa.",
+      "cooldown": "Voit synkronoida kerran 4 tunnissa.",
+      "noSources": "Valitse vähintään yksi sivu.",
+      "tooManySources": "Liian monta sivua yhdessä synkronoinnissa.",
+      "sourceNotEligible": "Yhtä sivuista ei voi synkronoida.",
+      "mappingInvalid": "Jotkin yhdistämiset ovat virheellisiä.",
+      "forbidden": "Vain työtilan ylläpitäjä voi synkronoida yhteystietoja AhaChatista.",
+      "generic": "Jokin meni pieleen. Yritä uudelleen.",
+      "sourceUnavailable": "AhaChatiin ei saatu yhteyttä. Yritä hetken kuluttua uudelleen.",
+      "notConfigured": "AhaChat-synkronointia ei ole määritetty tällä palvelimella."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "AhaChat-synkronoinnin historia",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Ei vielä synkronointeja.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13823,16 +13823,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Historian synkronointi: {status}",
+      "pending": "Historia synkronoidaan tämän tuonnin jälkeen",
+      "linked": "Historian synkronointi aloitettu",
+      "cancelled": "Peruttu: sivun yhteys katkaistiin",
+      "channelUnavailable": "Ei aloitettu: sivua ei ole enää yhdistetty",
+      "superseded": "Tämän sivun uudempi tuonti synkronoi historian",
+      "workspaceUnavailable": "Ei aloitettu: työtila ei ole käytettävissä",
+      "expired": "Ei aloitettu: odotti liian kauan",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Historian synkronointi alkaa pian"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13855,18 +13855,18 @@
     "retained": "Muiden workspaceihin kirjoittamasi muistiinpanot säilyvät ilman nimeäsi. Tieto poiston tapahtumisesta säilytetään. Laskutustietoja voidaan säilyttää lain vaatiman ajan."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "Käytetäänkö AhaChatin tietoja?",
+    "dialogDescription": "{page} on jo AhaChatissa. Käytä sen tietoja, jotta yhteystiedot saapuvat heti ja historian synkronointi toimii nopeammin.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Yhteystiedot, tunnisteet ja mukautetut kentät tulevat AhaChatista; historia synkronoidaan itsestään.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "AhaChat-tuonnin aloittaminen epäonnistui. Yritä myöhemmin uudelleen.",
+      "historyNotStarted": "Tuonnin tai historian synkronoinnin aloittaminen epäonnistui. Yritä myöhemmin uudelleen."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "Käyttää AhaChatin tietoja"
     }
   },
   "conversationPages": {

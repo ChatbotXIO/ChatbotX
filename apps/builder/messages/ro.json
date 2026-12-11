@@ -563,7 +563,7 @@
       "noMatch": "Nicio postare nu corespunde căutării tale."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Apelanții răspund vorbind sau de la tastatură, încheind cu #. E-mailurile și linkurile sunt adesea înțelese greșit."
     }
   },
   "folders": {
@@ -1632,9 +1632,9 @@
     "remove": "Elimină",
     "restore": "Restaurează",
     "loadMore": "Încarcă mai multe",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "Salvează ca ciornă",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "Mută în ciorne",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Vezi rulările",
@@ -1670,7 +1670,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Nu sunt disponibile încă informații despre procesare."
     },
     "chunking": {
       "title": "Chunking",
@@ -1686,19 +1686,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Parametri de segmentare: impliciți ({chunkSize} caractere, suprapunere {overlapSize}).",
+      "configCustom": "Parametri de segmentare: {chunkSize} caractere, suprapunere {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Nu a fost urmărită încă nicio rulare de procesare pentru acest fișier.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "Procesarea pare blocată",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Segmentarea și punerea în coadă a embedding-ului s-au încheiat. Fișierul poate fi căutat când și starea embedding-ului este finalizată.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -1706,100 +1706,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "Fișierul este prea mare pentru a fi procesat.",
+        "tooManyChunks": "Fișierul a produs prea multe segmente.",
+        "fileUnreadable": "Fișierul nu a putut fi citit. Pentru fișiere CSV, salvați-le ca CSV UTF-8 și încercați din nou.",
+        "noExtractableContent": "Nu s-a putut extrage conținut. Verificați rândul de antet al foii de calcul sau este posibil ca fișierul să fie o scanare ori să fie gol.",
+        "noEmbeddingProvider": "Nu este configurat niciun furnizor de embedding.",
+        "enqueueFailed": "Fișierul a fost salvat, dar procesarea nu a putut fi pusă în coadă. Reindexați-l pentru a încerca din nou.",
+        "unknown": "Procesarea a eșuat în mod neașteptat."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Reindexați acest fișier?",
+      "confirmDescription": "Fișierul va fi procesat cu segmentatorul curent.",
+      "downtimeWarning": "Căutarea poate fi temporar indisponibilă cât timp acest fișier este reindexat.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Procesarea rulează deja pentru acest fișier.",
+      "rateLimited": "Prea multe solicitări. Încercați din nou în scurt timp.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Cum se împarte",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Automat (după tipul fișierului)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Dimensiunea segmentului (caractere)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Foile de calcul păstrează fiecare rând întreg, deci suprapunerea nu este folosită.",
+      "tabularHeaderRow": "Rând de antet (foi de calcul)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Dimensiune personalizată a segmentului"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Estimare: aproximativ {estimate} segmente (în prezent {current})",
+      "reembedWarning": "Modificarea parametrilor regenerează embedding-ul întregului fișier (aproximativ {count} segmente) cu cheia spațiului dvs. de lucru, iar fișierul nu poate fi căutat până la finalizare.",
+      "largeChunkWarning": "Segmentele mai mari fac ca fiecare răspuns al agentului să citească mai mult text și să consume mai mulți tokeni.",
+      "noChangeNote": "Parametrii nu s-au modificat: segmentele deja procesate prin embedding sunt păstrate și nu sunt procesate din nou.",
+      "conflict": "Acest fișier este în curs de procesare, deci noii parametri nu au fost aplicați. Încercați din nou când se termină procesarea."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Unele segmente nu au încă o poziție. Reindexați fișierul pentru a le numerota."
     },
     "description": "Oferă agenților acces la PDF-uri, documente și altele",
     "title": "Cunoștințe",
     "noEmbeddingProvider": "Nu este configurat niciun furnizor de încorporări. Încorporările fișierelor AI necesită integrarea OpenAI sau Gemini. DeepSeek și Claude nu acceptă modele de încorporare.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Alegeți fișiere, puneți o întrebare și vedeți care segment răspunde. Doar pasul de regăsire este simulat; nu se generează niciun răspuns AI.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Înapoi la Cunoștințe",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Filtrați fișierele după nume",
+      "selectAllReady": "Selectați toate fișierele gata",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "Acest fișier nu are încă segmente pregătite pentru căutare.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Răspuns așteptat (opțional)",
+      "expectedHelp": "Tastați răspunsul exact așa cum apare în document, inclusiv diacriticele. Este comparat cu fiecare segment al fișierelor selectate.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Aceasta simulează doar regăsirea; un agent poate formula o întrebare diferit. Fiecare rulare folosește un embedding din cheia spațiului dvs. de lucru.",
+      "rateLimited": "Prea multe solicitări de test. Încercați din nou în scurt timp.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} segmente potrivite",
+      "bestRank": "cel mai bun rang {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "segment nenumerotat",
+      "aiWillSee": "AI-ul va vedea",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Conține răspunsul",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Pragul implicit al agentului",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Scorurile de similaritate nu sunt direct comparabile între modelele de embedding.",
+      "answerLocation": "Răspunsul se află în {file} · {chunk} · rang {rank}",
+      "splitHint": "Răspunsul poate fi împărțit între două segmente. Încercați o dimensiune sau o suprapunere mai mare a segmentului ori verificați dacă fișierul a fost citit corect.",
+      "previousRun": "Rularea anterioară ({time}): rangul răspunsului {from} → acum {to}",
+      "previousRunTop": "Rularea anterioară ({time}): {changed} din {total} segmente de top s-au schimbat",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "AI-ul va vedea răspunsul așteptat.",
+        "foundButLowRank": "Răspunsul se află în documente, dar are un rang prea mic pentru ca AI-ul să-l vadă. Încercați o întrebare mai apropiată sau reindexați cu segmente mai mici.",
+        "notInAnyChunk": "Niciun segment al fișierelor selectate nu conține răspunsul. Este posibil ca documentul să fie citit sau împărțit greșit: vizualizați segmentele sau reindexați cu alte setări."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Au fost găsite segmente potrivite.",
+        "noReadyChunks": "Încă nu există segmente pregătite pentru căutare. Deschideți fișierul pentru a verifica starea procesării.",
+        "allBelowThreshold": "Au fost găsite segmente, dar toate sunt sub prag. Încercați un prag de test mai mic.",
+        "noMatches": "Nu au fost găsite segmente potrivite.",
+        "agentHasNoFiles": "Acest agent nu are fișiere de cunoștințe."
       }
     },
     "create": {
@@ -2153,19 +2153,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "Nicio difuzare încă",
+      "description": "Creați prima difuzare pentru a ajunge la contactele dvs.",
+      "filteredTitle": "Nicio difuzare nu corespunde",
+      "filteredDescription": "Încercați alt status sau ștergeți căutarea."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "Alegeți când să fie trimisă „{name}”."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {Ștergeți difuzarea} other {Ștergeți difuzările}}",
+      "description": "{count, plural, one {„{name}” va fi eliminată. Datele ei sunt șterse în fundal.} other {# difuzări vor fi eliminate. Datele lor sunt șterse în fundal.}}",
+      "partial": "{deleted} din {requested} șterse — restul și-au schimbat statusul"
     },
     "calendar": {
       "today": "Today",
@@ -2179,28 +2179,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "Nicio difuzare în această zi",
+      "emptyRange": "Nicio difuzare în acest interval",
+      "jumpToDate": "Mergi la dată"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "Mută în ciorne",
+      "description": "Programarea pentru „{name}” va fi anulată, iar difuzarea va fi mutată înapoi în ciorne.",
       "templateTitle": "Editează programarea",
       "templateDescription": "„{name}” este întrerupt și mutat înapoi în ciorne pentru a-i putea schimba programarea."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "Mesajele rămase pentru „{name}” se opresc în aproximativ un minut. Câteva mesaje predate deja canalului pot fi totuși livrate. Puteți relua mai târziu — doar destinatarii care nu au primit mesajul îl vor primi.",
       "templateTitle": "Întrerupe difuzarea repetitivă",
       "templateDescription": "„{name}” nu mai creează rulări noi. O rulare care deja trimite continuă. Puteți relua mai târziu; rulările din timpul pauzei sunt omise."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "„{name}” va continua să fie trimisă destinatarilor care nu au primit-o încă.",
       "templateDescription": "„{name}” se repetă din nou de la următoarea oră programată. Rulările din timpul pauzei au fost omise.",
       "blocked": {
         "title": "Oprit deoarece contul canalului nu poate trimite",
@@ -2368,7 +2368,7 @@
       "engine": "Clasifică cu",
       "engines": {
         "aiAgent": "Agent AI",
-        "decision": "AI Router (Jev)"
+        "decision": "Router AI (Jev)"
       },
       "decisionConnection": "Conexiune AI Router",
       "decisionConnectionDescription": "Sunt afișate doar conexiunile activate. Cheia API a conexiunii este folosită pentru a clasifica fiecare comentariu.",
@@ -3017,14 +3017,14 @@
       "savePayloadTo": "Salvează răspunsul în câmpul personalizat",
       "set_value": "Setează valoarea",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Folosește formulă personalizată",
+      "set_now": "Setează la momentul curent",
+      "date_expression": "Dată liberă (cu calcule)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "Calcul în care value este numărul curent, de ex. round(value * 1.1). Funcții: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "de ex. now + 2 days - 3 hours. Unități: min, h, d, w, mo, y.",
       "append": "Adaugă la sfârșit",
       "prepend": "Adaugă la început",
       "increase": "Mărește cu",
@@ -3041,12 +3041,12 @@
       "label": "Răspuns implicit"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "Controlează cât de des poate fi declanșat fluxul Răspuns implicit pentru același contact pe un canal.",
+      "label": "Frecvența de activare a răspunsului implicit",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "O dată la 1 h",
+        "oncePerDay": "O dată la 24 h"
       }
     },
     "smartResponseDelaySeconds": {
@@ -3126,7 +3126,7 @@
       "webchatGuestId": "ID vizitator Webchat",
       "externalId": "ID extern",
       "channelId": "ID canal",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "ID utilizator LINE"
     },
     "channelProfile": {
       "followsBusiness": "Urmărește afacerea",
@@ -3663,7 +3663,7 @@
       "placeholders": {
         "instagram": "ID-ul utilizatorului Instagram",
         "messenger": "PSID Messenger",
-        "line": "LINE user ID",
+        "line": "ID utilizator LINE",
         "telegram": "ID-ul conversației Telegram",
         "tiktok": "ID-ul utilizatorului TikTok",
         "zalo": "ID-ul utilizatorului Zalo"
@@ -3955,7 +3955,7 @@
       "label": "ID-ul configurației aplicației"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "ID configurare Unified Login"
     },
     "legacyInstagramAppSecret": {
       "label": "App Secret Instagram vechi",
@@ -4105,9 +4105,9 @@
         "step3": "Lipiți datele de autentificare de mai jos pentru conectare."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "Permite acestui cont să răspundă la comentariile cu intenție ridicată printr-un mesaj direct. Necesar pentru automatizările de comentarii TikTok care folosesc un răspuns privat.",
+      "commentToMessageEligibility": "Disponibil doar pentru conturile Business înregistrate în Vietnam, Indonezia sau Thailanda, deținute de o persoană peste 18 ani, care sunt afaceri înregistrate sau au rulat Messaging Ads, cu permisiunile de mesagerie setate la „Requests”.",
+      "commentToMessageUnknown": "Încă nu a fost verificat cu TikTok — reîmprospătați pentru a citi setarea curentă.",
       "features": "Funcționalități",
       "featureMessaging": "Mesaje",
       "featureMessagingDescription": "Primește și trimite mesaje directe. TikTok nu oferă mesageria conturilor înregistrate în SEE, Elveția sau Regatul Unit — dezactiveaz-o pentru acestea.",
@@ -4346,7 +4346,7 @@
       "label": "Numele celui care a recomandat"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "ID configurare Conversions API",
       "description": "ID-ul configurației Embedded Signup folosit pentru a cere permisiunea whatsapp_business_manage_events la conectarea Conversions API."
     },
     "outboundAutomatedResponse": {
@@ -4452,7 +4452,7 @@
     "duplicated": {
       "generic": "Acest cont este deja conectat la un alt spațiu de lucru.",
       "instagram": "Acest cont Instagram este deja conectat la un alt spațiu de lucru.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Acest canal LINE este deja conectat la un alt spațiu de lucru.",
       "messenger": "Această pagină de Facebook este deja conectată la un alt spațiu de lucru.",
       "telegram": "Acest bot Telegram este deja conectat la un alt spațiu de lucru.",
       "threads": "Acest cont Threads este deja conectat la un alt spațiu de lucru.",
@@ -4638,7 +4638,7 @@
       "permissionRequired": "Trebuie să fii super administrator pentru a modifica accesul de suport al platformei.",
       "enabledToast": "Accesul de suport al platformei a fost activat.",
       "disabledToast": "Accesul de suport al platformei a fost dezactivat.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Accesul de asistență al platformei este disponibil administratorilor platformei fără această setare.",
       "toggleError": "Ceva nu a mers bine. Vă rugăm să încercați din nou."
     }
   },
@@ -4921,7 +4921,7 @@
     "title": "Sincronizezi contactele existente și istoricul conversațiilor?",
     "descriptionWhatsapp": "Când este activată, contactele și până la 6 luni din istoricul conversațiilor vor fi importate din acest număr WhatsApp.",
     "descriptionMessenger": "Când este activată, contactele Messenger existente și până la 3 luni din istoricul conversațiilor vor fi importate din această pagină.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "Când este activat, contactele Instagram existente și până la 3 luni de istoric al conversațiilor vor fi importate din acest cont Instagram.",
     "enable": "Activează sincronizarea",
     "decline": "Nu sincroniza",
     "billingNote": "Paginile mari pot dura câteva ore pentru a se finaliza.",
@@ -4941,7 +4941,7 @@
       "notEligible": "Acest număr nu este eligibil pentru sincronizarea istoricului.",
       "triggerFailed": "Sincronizarea nu a putut fi pornită. Te rugăm să încerci din nou mai târziu.",
       "unknown": "Sincronizarea nu a putut fi activată. Te rugăm să încerci din nou mai târziu.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Sincronizarea istoricului nu poate porni cât timp contactele acestei pagini sunt în curs de import; pornește singură după aceea."
     }
   },
   "messenger": {
@@ -5074,41 +5074,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "Adaugă conexiune Router AI",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "Schimbarea tipului Routerului AI va elimina criteriile și pragul acestuia.",
+    "discardTypeChangeTitle": "Schimbați tipul Routerului AI?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Necesită încredere minimă",
+    "thresholdNoul": "Necesită probabilitate minimă TRUE",
+    "thresholdScore": "Necesită prag de scor",
+    "thresholds": "Încredere și praguri",
+    "addProfile": "Adaugă profil Router AI",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Rutele și mapările de metadate ale Global Router vor fi, de asemenea, eliminate.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Acest profil devine Routerul global al spațiului de lucru și îl înlocuiește pe cel selectat anterior.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Alegeți unde ar trebui să meargă mesajele nepotrivite.",
+    "globalRouterRouteDestinationRequired": "Alegeți o destinație pentru acest rezultat.",
+    "globalRouterRoutes": "Direcționează rezultatele recunoscute",
+    "globalRouterUsesFallback": "Folosește destinația implicită",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Atribuie conversația unui administrator"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "Este necesară o destinație implicită. Se aplică doar când Routerul global este utilizabil, dar evaluarea nu are un rezultat sau o rută validă; conexiunile sau modelele indisponibile folosesc AI/fluxul implicit al spațiului de lucru.",
+    "globalRouterFalseMaximum": "Probabilitate maximă FALSE",
+    "globalRouterMetadataMappings": "Mapări opționale ale metadatelor rezultatului",
+    "globalRouterNoulDescription": "Valorile dintre maximul FALSE și minimul TRUE folosesc varianta de rezervă. Pragul profilului nu afectează direcționarea Noul a Routerului global.",
+    "globalRouterRuntimeUnsupported": "Acest model nu a fost certificat pentru rularea Routerului AI. Puteți salva configurația, dar Routerul global rămâne inactiv până la certificare.",
+    "globalRouterTrueMinimum": "Probabilitate minimă TRUE",
+    "flowStepDescription": "Selectați un profil activ și mapați rezultatele sale tipizate la câmpurile personalizate ale contactului.",
+    "profile": "Profil Router AI",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5118,41 +5118,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "Conexiune Router AI",
+    "connectionUnavailable": "Conexiunea Router AI este indisponibilă",
+    "charactersRemaining": "{count} caractere rămase",
+    "modelUnavailable": "Modelul selectat nu mai este disponibil. Alegeți alt model.",
     "editProfile": "Editează profilul AI Router",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "Un profil combină o conexiune Router AI, un model și un contract de întrebare tipizat.",
+    "profiles": "Profiluri Router AI",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Configurați o credențială de furnizor și modelele Router AI pe care le poate folosi.",
+    "connections": "Conexiuni Router AI",
+    "connectionsDescription": "Conexiunile sunt disponibile profilurilor Router AI din acest spațiu de lucru.",
+    "credentialKeepExisting": "Lăsați gol pentru a păstra credențiala existentă.",
+    "credentialRequired": "Este necesară o credențială de furnizor.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "Editează conexiunea Router AI",
+    "empty": "Nicio conexiune Router AI încă.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Folosiți endpoint-ul API compatibil System One al furnizorului.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Introduceți câte un ID de model pe rând sau separați ID-urile modelelor prin virgule.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "Testul conexiunii Router AI a eșuat.",
+    "testPassed": "Testul conexiunii Router AI a reușit.",
+    "toolDescription": "Creați profiluri reutilizabile pentru pasul de flux Router AI.",
     "title": "AI Router",
     "contactContext": "Contextul contactului",
     "contextProviderWarning": "Valorile selectate ale câmpurilor de contact sunt trimise furnizorului AI Router."
@@ -5289,7 +5289,7 @@
     "invalidApiKey": "Cheie API invalidă",
     "maxMustBeGreaterThanMin": "{maxField} trebuie să fie mai mare sau egal cu {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "O acțiune face referire la o înregistrare care nu mai există. Selectați-o din nou în acțiune și salvați din nou.",
       "postCommentPostsInvalid": "O postare selectată nu există în acest spațiu de lucru sau nu aparține căsuței alese. Selectează din nou postările și salvează din nou."
     },
     "inboundWebhook": {
@@ -5666,7 +5666,7 @@
     "manualAppSecretMissingNotice": "Semnăturile webhook nu sunt verificate până când adaugi secretul aplicației Meta.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "Permiteți clienților să sune compania dvs. pe WhatsApp și controlați cum funcționează apelurile pentru acest număr.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5674,29 +5674,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Setările de apelare nu au putut fi încărcate de la Meta. Verificați conexiunea acestui număr și încercați din nou.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "Integrarea WhatsApp nu a fost găsită",
+        "notWhatsappConversation": "Această conversație nu este pe WhatsApp",
+        "callNotFound": "Apelul nu a fost găsit",
+        "callNotReady": "Apelul nu este încă gata de preluat — încercați din nou",
+        "inAppCallingUnavailable": "Apelarea în aplicație nu este configurată pe acest server",
+        "noCallPermission": "Contactul nu a acordat permisiunea de apelare",
         "permissionRequestLimitReached": "WhatsApp permite doar 2 solicitări de permisiune pentru apel per contact la fiecare 7 zile. Acest contact a atins limita — încearcă din nou mai târziu.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "Nu s-a putut conecta sunetul apelului",
         "updateFailed": "Meta a respins modificarea setărilor de apelare",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta a salvat modificarea, dar acest spațiu de lucru nu. Salvați din nou pentru a finaliza.",
         "bicUnavailable": "Apelurile inițiate de afacere nu sunt disponibile pentru această țară",
         "callAlreadyInProgress": "Există deja un apel în curs cu acest contact",
         "hangupFailed": "Apelul nu a putut fi încheiat",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Acest apel nu mai poate fi preluat",
+        "voipCallEnded": "Apelul s-a încheiat înainte de a putea fi preluat",
+        "voipAnswerFailed": "Nu s-a putut prelua apelul WhatsApp",
         "voipRejectFailed": "Apelul WhatsApp nu a putut fi refuzat",
         "voipHangupFailed": "Apelul WhatsApp nu a putut fi încheiat",
         "voipNotReservedAgent": "Nu sunteți agentul alocat acestui apel",
         "voipCallAccessDenied": "Nu aveți permisiunea de a gestiona acest apel",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "Prea multe solicitări de inițializare a apelului. Așteptați puțin și încercați din nou.",
         "callNoLongerRinging": "Acel apel nu mai sună",
         "transcriptionRequiresRecording": "Activează înregistrarea apelurilor înainte de a activa transcrierea.",
         "supportSessionCallingBlocked": "Apelurile nu sunt disponibile în timpul unei sesiuni de asistență a platformei.",
@@ -5704,19 +5704,19 @@
         "callArtifactAccessDenied": "Nu ai permisiunea de a vedea acest apel.",
         "callHistoryAccessDenied": "Nu ai acces la istoricul apelurilor din acest spațiu de lucru."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "Solicitați permisiunea de apelare",
+      "permissionRequestDescription": "Rugați acest client să permită apeluri de la compania dvs. pe WhatsApp. Meta limitează solicitările la 1 la 24 de ore și 2 la 7 zile pentru fiecare client.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "Dorim să vă sunăm pe WhatsApp pentru a vă ajuta mai rapid. Ne permiteți să vă sunăm?",
+      "permissionRequestSent": "Solicitarea permisiunii de apelare a fost trimisă",
+      "inAppCallingLabel": "Apelare în aplicație (beta)",
+      "inAppCallingHelper": "Direcționați apelurile WhatsApp ale acestui număr către inbox, astfel încât agenții să le poată prelua în browser.",
       "recordingLabel": "Record calls",
       "recordingHelper": "Înregistrează apelurile preluate sau inițiate din inbox și adaugă înregistrarea în conversație.",
       "recordingInProgress": "Înregistrare solicitată",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "Apel WhatsApp primit…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Apel WhatsApp primit",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5745,18 +5745,18 @@
         "hideTranscript": "Ascunde transcrierea"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Aveți nevoie de permisiune pentru a apela acest contact. Solicitați mai întâi permisiunea.",
+        "permissionCheckFailed": "Momentan nu am putut verifica permisiunea dvs. de apelare pentru acest contact. Încercați din nou într-un moment.",
         "businessCallingUnavailable": "WhatsApp nu a activat apelurile inițiate de companie pentru acest număr. Depinde de disponibilitatea din țara ta și de eligibilitatea contului la Meta, așa că nu poate fi activat aici.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Un apel către acest contact este deja în desfășurare.",
+        "dailyLimitReached": "Ați atins deocamdată limita de apeluri conectate cu acest contact.",
+        "ineligibleNumber": "Acest număr nu este eligibil pentru apeluri inițiate de companie.",
+        "recipientUncallable": "Acest contact nu poate fi apelat pe WhatsApp în acest moment.",
+        "temporarilyDisabled": "Apelarea este dezactivată temporar pentru acest număr din cauza calității apelurilor.",
+        "rateLimited": "Prea multe încercări de apelare. Așteptați puțin și încercați din nou.",
+        "paymentIssue": "Există o problemă de facturare cu contul dvs. WhatsApp Business.",
+        "callingNotEnabled": "Apelarea nu este activată pentru acest număr WhatsApp.",
+        "callFailed": "Apelul nu a putut fi efectuat. Încercați din nou.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Accesul la microfon a fost refuzat. Permite accesul din setările browserului și încearcă din nou.",
@@ -5884,8 +5884,8 @@
           "noOpenHours": "Adaugă un interval pentru cel puțin o zi."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "Acceptă apeluri primite",
+      "inboundHelper": "Permiteți clienților să sune. Dezactivați pentru a continua să efectuați apeluri fără ca inbox-ul să sune.",
       "page": {
         "title": "Apeluri",
         "subtitle": "Istoricul apelurilor pentru acest spațiu de lucru",
@@ -6311,7 +6311,7 @@
       "oaId": "ID Zalo OA",
       "openId": "Open ID cont TikTok",
       "threadsUserId": "ID utilizator Threads",
-      "channelId": "LINE Channel ID"
+      "channelId": "ID canal LINE"
     },
     "channelUserIdKinds": {
       "psid": "PSID Messenger",
@@ -6322,7 +6322,7 @@
       "threadsUsername": "Nume utilizator Threads",
       "apiSourceId": "ID sursă contact",
       "whatsappId": "ID WhatsApp (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "ID utilizator LINE"
     },
     "mappings": {
       "title": "Salvează datele primite",
@@ -6505,7 +6505,7 @@
       "setCustomField": "Setează câmpul personalizat",
       "clearCustomField": "Golește câmpul personalizat",
       "startAnotherFlow": "Pornește alt flux",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "Pornește pasul extern",
       "notifyAdmins": "Notifică administratorii",
       "transferConversationToHuman": "Transferă conversația către un operator",
       "sendMetaCapiEvent": "Trimite eveniment Meta CAPI",
@@ -6570,38 +6570,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "Importă din fișier",
+      "automaticScan": "Scanare automată a clienților"
     },
-    "title": "Automatic Customer Scan",
+    "title": "Scanare automată a clienților",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "Scanează inbox-ul de la data"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "Sistemul va scana clienții care au trimis mesaje paginii de la {from} până acum.",
+      "beforeChoose": "După scanare, trebuie să așteptați încă 24 de ore înainte de a putea folosi din nou această funcție."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "Nu a fost rulată încă nicio scanare pentru acest inbox. Alegeți o dată de început și rulați prima Scanare automată a clienților.",
+      "running": "Sistemul efectuează o scanare automată; timpul estimat de finalizare este {eta}.",
+      "nextScan": "Următoarea scanare: {at}",
+      "finished": "Sistemul a finalizat ultima solicitare de scanare a clienților la {at}.",
+      "total": "Total clienți scanați: {count}",
+      "waitCooldown": "Trebuie să așteptați încă 24 de ore înainte de a putea folosi din nou această funcție.",
+      "failed": "Ultima scanare a eșuat. Puteți încerca din nou după încheierea perioadei de așteptare.",
+      "partial": "Ultima scanare s-a finalizat parțial — unele conversații nu au putut fi importate.",
       "cancelled": "Ultima scanare a fost anulată înainte de a se termina."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "Data de început a scanării trebuie să fie în trecut.",
+      "contactScanInboxNotFound": "Inbox-ul nu a fost găsit.",
+      "contactScanChannelUnsupported": "Acest canal nu acceptă Scanarea automată a clienților.",
+      "contactScanIntegrationDisconnected": "Acest inbox nu este conectat.",
+      "contactScanCooldown": "Acest inbox a fost scanat recent. Așteptați înainte de a scana din nou.",
+      "contactScanAlreadyRunning": "O scanare rulează deja pentru acest inbox.",
+      "contactScanForbidden": "Nu aveți permisiunea de a rula o Scanare automată a clienților."
     },
     "histories": {
       "title": "Scan History",
@@ -6621,7 +6621,7 @@
         "failed": "Failed",
         "cancelled": "Anulată"
       },
-      "empty": "No scans have been run yet."
+      "empty": "Nu a fost rulată încă nicio scanare."
     },
     "cancel": {
       "button": "Anulează scanarea",
@@ -6936,7 +6936,7 @@
     "title": "Manager de sondaje",
     "description": "Desfășoară sisteme de sondaj sau de vot. Le poți folosi și pentru a colecta opiniile clienților.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Ștergerea unui sondaj șterge și candidații și voturile sale. Această acțiune nu poate fi anulată.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6945,36 +6945,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Distribuiți un link care deschide un chat și pornește sondajul.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Încă nu există canale conectate care pot deschide acest sondaj.",
+      "loadError": "Linkurile nu au putut fi încărcate."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "O imagine este obligatorie.",
       "dateRangeInvalid": "Data de sfârșit trebuie să fie după data de început.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Candidați sau opțiuni",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Flux de trimis după ce utilizatorul votează",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Ștergerea candidaților șterge și voturile lor."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Voturi pe gen",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Încă nu există voturi",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Analizele nu au putut fi încărcate.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7094,8 +7094,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Deschide pagina de rezervare",
+      "checkAvailability": "Deschide pagina de disponibilitate",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -7520,29 +7520,29 @@
     "liveReplyNote": "Instagram permite doar un răspuns privat la un comentariu live și doar cât timp ești live. Răspunsurile publice, ascunderea și aprecierile nu sunt disponibile."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Automatizarea comentariilor Threads",
+    "description": "Automatizați răspunsurile publice la comentariile Threads pentru contactele dvs.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Nicio automatizare a comentariilor Threads încă.",
+    "publicOnlyNote": "Threads acceptă momentan doar răspunsuri publice.",
+    "trackCommentsOn": "Urmărește comentariile de la",
+    "publicReply": "Răspuns public la comentariu",
     "publicReplyDescription": "Send a public reply to matching Threads comments. Până la 10 mesaje text (spintax acceptat), fiecare publicat ca răspuns separat.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Agent AI care răspunde",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Cuvinte-cheie de potrivit",
     "excludeKeywords": "Exclude comentariile care conțin",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Tastați și apăsați Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "ID-uri de postări specifice",
     "postIdPlaceholder": "Introdu ID-urile numerice ale postărilor și apasă Enter (nu codul din link)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Țintire și răspuns",
+      "filters": "Filtre și opțiuni",
       "replyTiming": "Reply Timing",
       "hideComments": "Ascunde comentarii"
     },
@@ -7563,32 +7563,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "După X secunde",
+      "minutes": "După X minute",
+      "hours": "După X ore",
+      "randomWithin3Minutes": "Aleatoriu în 3 minute",
+      "randomWithin5Minutes": "Aleatoriu în 5 minute",
+      "randomWithin10Minutes": "Aleatoriu în 10 minute",
+      "randomWithin20Minutes": "Aleatoriu în 20 de minute",
+      "randomWithin30Minutes": "Aleatoriu în 30 de minute",
+      "randomWithin60Minutes": "Aleatoriu în 60 de minute"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "Răspunde doar contactelor noi",
+      "replyOncePerUserPerPost": "Răspunde o singură dată fiecărui utilizator per postare",
+      "replyToUsersWhoCommentedOnOtherPosts": "Răspunde utilizatorilor care au comentat la alte postări",
+      "ignoreCommentReplies": "Nu răspunde la răspunsurile la comentarii"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "ID-urile postărilor trebuie să fie goale când sunt vizate toate postările.",
+      "postIdsRequired": "Selectați cel puțin un ID de postare când sunt vizate postări specifice.",
+      "keywordsMustBeEmptyForAll": "Cuvintele-cheie trebuie să fie goale când se potrivesc toate comentariile.",
+      "keywordsRequired": "Introduceți cel puțin un cuvânt-cheie pentru tipul de potrivire selectat.",
+      "delayMustBePositive": "Valoarea întârzierii trebuie să fie mai mare decât zero.",
+      "delayMustBeZero": "Valoarea întârzierii trebuie să fie zero pentru opțiunea de moment selectată.",
+      "atLeastOneFieldRequired": "Cel puțin un câmp este obligatoriu.",
       "replyTextRequired": "Introdu cel puțin un mesaj de răspuns.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "Introduceți cel puțin un cuvânt-cheie pentru a ascunde comentariile după cuvinte-cheie.",
       "hashtagsRequired": "Adaugă cel puțin un hashtag."
     },
     "hideCommentsDescription": "Doar răspunsurile de prim nivel la postările tale pot fi ascunse.",
@@ -7612,30 +7612,30 @@
     "loadPostsError": "Postările nu au putut fi încărcate. Poți introduce în continuare ID-urile manual."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "Automatizarea comentariilor TikTok",
+    "description": "Automatizați răspunsurile, aprecierile și ascunderea comentariilor de la videoclipurile TikTok.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Nicio automatizare a comentariilor TikTok încă.",
+    "deliveryDelayNote": "TikTok livrează evenimentele de comentarii în cinci minute, deci răspunsurile nu sunt instantanee. Orice întârziere de răspuns setată se adaugă peste aceasta.",
+    "trackCommentsOn": "Urmărește comentariile de la",
+    "publicReply": "Răspuns public la comentariu",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. Până la 10 mesaje text (spintax acceptat), fiecare publicat ca răspuns separat.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Agent AI care răspunde",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Cuvinte-cheie de potrivit",
     "excludeKeywords": "Exclude comentariile care conțin",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Tastați și apăsați Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "ID-uri de videoclipuri specifice",
+    "postIdPlaceholder": "Introduceți ID-uri de videoclipuri și apăsați Enter...",
+    "hideCommentsDescription": "Comentariile ascunse rămân vizibile doar autorului lor.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Țintire și răspuns",
+      "filters": "Filtre și opțiuni",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7656,30 +7656,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "După X secunde",
+      "minutes": "După X minute",
+      "hours": "După X ore",
+      "randomWithin3Minutes": "Aleatoriu în 3 minute",
+      "randomWithin5Minutes": "Aleatoriu în 5 minute",
+      "randomWithin10Minutes": "Aleatoriu în 10 minute",
+      "randomWithin20Minutes": "Aleatoriu în 20 de minute",
+      "randomWithin30Minutes": "Aleatoriu în 30 de minute",
+      "randomWithin60Minutes": "Aleatoriu în 60 de minute"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "Răspunde doar contactelor noi",
+      "replyOncePerUserPerPost": "Răspunde o singură dată fiecărui utilizator per videoclip",
+      "replyToUsersWhoCommentedOnOtherPosts": "Răspunde utilizatorilor care au comentat la alte videoclipuri",
+      "ignoreCommentReplies": "Nu răspunde la răspunsurile la comentarii",
+      "likeUserComment": "Apreciază comentariul utilizatorului"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "Ascunde toate comentariile",
+      "hasPhoneNumber": "Ascunde comentariile care conțin un număr de telefon",
+      "hasLink": "Ascunde comentariile care conțin un link",
+      "hasKeywords": "Ascunde comentariile care conțin cuvinte-cheie",
+      "keywords": "Cuvinte-cheie de ascuns",
+      "showCommentsAfter": "Afișează din nou comentariile ascunse după"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7697,22 +7697,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "ID-urile videoclipurilor trebuie să fie goale când sunt vizate toate videoclipurile.",
+      "postIdsRequired": "Selectați cel puțin un ID de videoclip când sunt vizate videoclipuri specifice.",
+      "keywordsMustBeEmptyForAll": "Cuvintele-cheie trebuie să fie goale când se potrivesc toate comentariile.",
+      "keywordsRequired": "Introduceți cel puțin un cuvânt-cheie pentru tipul de potrivire selectat.",
+      "delayMustBePositive": "Valoarea întârzierii trebuie să fie mai mare decât zero.",
+      "delayMustBeZero": "Valoarea întârzierii trebuie să fie zero pentru opțiunea de moment selectată.",
+      "hideKeywordsRequired": "Introduceți cel puțin un cuvânt-cheie pentru a ascunde comentariile după cuvinte-cheie.",
+      "atLeastOneFieldRequired": "Cel puțin un câmp este obligatoriu.",
       "replyTextRequired": "Introdu cel puțin un mesaj de răspuns.",
       "hashtagsRequired": "Adaugă cel puțin un hashtag."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "Răspuns privat (Comment-to-Message)",
+    "privateReplyDescription": "Trimiteți un mesaj direct autorului comentariului. TikTok permite acest lucru doar pentru comentariile pe care le marchează ca având intenție ridicată, deci nu se va declanșa pentru fiecare comentariu potrivit.",
+    "privateReplyMessage": "Mesaj de răspuns privat",
+    "privateReplyHighIntentTitle": "TikTok decide ce comentarii pot primi mesaje",
+    "privateReplyHighIntentNotice": "Comment-to-Message trebuie să fie activat pe contactul TikTok conectat, iar contul trebuie să fie un cont Business înregistrat în Vietnam, Indonezia sau Thailanda. TikTok trimite mesajul direct doar pentru comentariile de primul nivel pe care le marchează ca având intenție ridicată, în 48 de ore, o singură dată per comentariu și nu dacă autorul comentariului v-a trimis deja un mesaj în ultimele 24 de ore.",
     "postHashtags": {
       "reconnectRequired": "Acest cont TikTok nu poate încă citi descrierile videoclipurilor, așa că toate comentariile vor fi omise. Reconectează contul din Setări → Canale → TikTok pentru a permite acest lucru.",
       "someAccountsReconnectRequired": "Unele dintre conturile tale TikTok nu pot încă citi descrierile videoclipurilor, așa că comentariile lor vor fi omise. Reconectează-le din Setări → Canale → TikTok."
@@ -8096,51 +8096,51 @@
       "supportEnabledUntil": "Activat până la {time}",
       "supportOff": "Dezactivat",
       "searchPlaceholder": "Căutați după nume, e-mailul proprietarului sau ID",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Toate spațiile de lucru pot fi deschise de administratorii platformei.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Planul la ștergere",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Dovezi de purjare pentru spațiile de lucru șterse.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Ștergere solicitată la",
+      "scheduledDeletionAt": "Ștergere programată la",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Creați un spațiu de lucru pentru un proprietar",
+      "createDescription": "Creează un spațiu de lucru pentru e-mailul proprietarului, adăugând toate e-mailurile de membri pe care le listați. Un e-mail nou primește prin e-mail o parolă temporară.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Fiecare membru primește permisiunile selectate mai jos. E-mailurile noi primesc prin e-mail o parolă temporară.",
+      "createdSummary": "Spațiu de lucru creat pentru {ownerEmail} — {memberCount} membri adăugați, {newAccountCount} conturi noi au primit prin e-mail o parolă temporară."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Gestionați utilizatorii care pot accesa consola de administrare a platformei.",
+      "addTitle": "Adăugați un administrator al platformei",
+      "addDescription": "Acordați acces de administrare a platformei unui utilizator din tenantul rădăcină.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Administrator inițial din mediu",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Nu este configurat niciun administrator al platformei.",
+      "added": "Administratorul platformei a fost adăugat.",
+      "removed": "Administratorul platformei a fost eliminat.",
+      "addError": "Administratorul platformei nu a putut fi adăugat.",
+      "removeError": "Administratorul platformei nu a putut fi eliminat."
     },
     "auditLogs": {
       "title": "Jurnale de audit ale platformei",
@@ -8157,7 +8157,7 @@
     },
     "license": {
       "title": "License",
-      "description": "Your enterprise license, its resource limits and current usage.",
+      "description": "Licența dvs. enterprise, limitele sale de resurse și utilizarea curentă.",
       "statusTitle": "License status",
       "state": "State",
       "contractEnd": "Contract end",
@@ -8177,15 +8177,15 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "usageTitle": "Usage vs. limits",
-      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "usageTitle": "Utilizare față de limite",
+      "usageDescription": "Limitele se aplică întregii implementări. Resursele se opresc la 100%; metricile de utilizare avertizează la 80% și se opresc la 110%.",
       "metrics": {
         "workspaces": "Workspaces",
         "channels": "Channels",
         "teamMembers": "Seats",
-        "mac": "Monthly active contacts",
-        "botMessages": "Bot messages (lifetime)",
-        "monthlyBotMessages": "Bot messages (monthly)"
+        "mac": "Contacte active lunar",
+        "botMessages": "Mesaje bot (total)",
+        "monthlyBotMessages": "Mesaje bot (lunar)"
       },
       "health": {
         "ok": "OK",
@@ -8194,28 +8194,28 @@
         "unlimited": "Unlimited"
       },
       "manageTitle": "Manage license",
-      "checkUpdate": "Check for license update",
+      "checkUpdate": "Verifică actualizarea licenței",
       "exportUsage": "Export usage",
-      "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
-      "pastePlaceholder": "Paste license token",
+      "refreshOutcome": "Reîmprospătarea licenței: {outcome}",
+      "pasteDescription": "Implementări offline: lipiți noul token de licență primit. Trebuie să aparțină aceleiași licențe.",
+      "pastePlaceholder": "Lipiți tokenul de licență",
       "pasteButton": "Apply token",
-      "pasteStored": "License token applied",
+      "pasteStored": "Tokenul de licență a fost aplicat",
       "pasteRejected": {
-        "invalid": "This token is invalid or expired.",
-        "different_license": "This token belongs to a different license.",
-        "not_newer": "This token is not newer than the current one.",
-        "no_license_key": "LICENSE_KEY is not configured.",
-        "not_enterprise": "Licenses only apply to the enterprise edition."
+        "invalid": "Acest token este invalid sau expirat.",
+        "different_license": "Acest token aparține unei alte licențe.",
+        "not_newer": "Acest token nu este mai nou decât cel curent.",
+        "no_license_key": "LICENSE_KEY nu este configurat.",
+        "not_enterprise": "Licențele se aplică doar ediției enterprise."
       },
-      "redeemed": "License code redeemed.",
-      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemed": "Codul de licență a fost valorificat.",
+      "redeemFailed": "Codul nu a putut fi valorificat ({reason}).",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
-      "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason}).",
+      "noPacks": "Momentan nu sunt disponibile pachete de capacitate.",
+      "buyFailed": "Plata nu a putut fi pornită ({reason}).",
       "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise."
     }
   },
@@ -9590,7 +9590,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (autentificare Facebook)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -9775,26 +9775,26 @@
     "scopeMissingTitle": "Lipsesc permisiuni",
     "scopeMissingDescription": "Unele permisiuni cerute nu au fost aprobate. Încearcă din nou și aprobă-le pe toate.",
     "tryAgain": "Încearcă din nou",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Acest spațiu de lucru a atins limita de canale, deci contul nu a putut fi conectat. Contactați persoana care v-a trimis acest link.",
+    "errorDuplicated": "Acest cont este deja conectat la spațiul de lucru.",
+    "errorUnavailable": "Acest link nu mai poate fi folosit. Cereți persoanei care vi l-a trimis unul nou.",
+    "errorProviderRejected": "Furnizorul nu a acceptat acest cont. Încercați alt cont sau cereți un link nou.",
+    "errorInternal": "Ceva nu a funcționat de partea noastră. Încercați din nou într-un moment."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Puteți închide această fereastră. Aplicația care a inițiat această conexiune va finaliza configurarea în scurt timp.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Acum puteți închide această fereastră.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Ceva nu a funcționat la conectare. Încercați din nou din aplicația care a inițiat-o.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Puteți închide această fereastră.",
+    "expiredTitle": "Acest link a expirat.",
+    "expiredDescription": "Reporniți conexiunea din aplicația care a inițiat-o.",
+    "invalidTitle": "Acest link nu mai este valid.",
+    "invalidDescription": "Acest link de conexiune este invalid sau a fost deja folosit."
   },
   "templatesPublicPage": {
     "invalidTitle": "Acest link nu mai este disponibil.",
@@ -10030,8 +10030,8 @@
       "confirmationFlowId": "Flux de confirmare",
       "cancellationFlowId": "Flux de anulare",
       "externalConnectionId": "Calendar extern",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "Șablon pentru titlul evenimentului",
+      "externalEventDescriptionTemplate": "Șablon pentru descrierea evenimentului",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "Mementouri",
       "reminderTimingValue": "Valoare",
@@ -10039,7 +10039,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "Adăugați detalii despre programare sau variabile",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10262,8 +10262,8 @@
       "connect": "Conectează"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Limited Data Use (confidențialitate SUA)",
+      "description": "Restricționează utilizarea de către Meta a datelor evenimentului pentru utilizatorii din statele SUA aplicabile. Meta detectează automat locația utilizatorului din acest eveniment; ChatbotX nu trimite date de localizare."
     },
     "actionSource": {
       "label": "Sursa acțiunii",
@@ -10813,12 +10813,12 @@
         "title": "Distribuția rezultatelor"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Raportat de Google Ads",
+        "description": "Conversiile înregistrate chiar de Google Ads pentru aceste zile, alături de ce a trimis ChatbotX și a confirmat Google.",
+        "sent": "Confirmat de ChatbotX",
+        "reported": "Raportat de Google",
+        "note": "Google poate dura ore pentru a-și actualiza rapoartele, iar numărătoarea urmează setările proprii ale acțiunii, deci mici diferențe sunt normale.",
+        "unavailable": "Raportarea Google Ads nu este disponibilă momentan."
       }
     }
   },
@@ -11188,10 +11188,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "Lăsați AI-ul să execute automat acțiuni în timpul conversațiilor cu clienții.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "Descrieți când ar trebui să facă AI-ul acest lucru...",
+    "whatShouldAIDo": "Ce ar trebui să facă AI-ul?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11199,17 +11199,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "Mută acțiunea în sus",
+    "moveDown": "Mută acțiunea în jos",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "Instrucțiuni private folosite doar când AI-ul evaluează regulile acțiunilor.",
+      "placeholder": "Adăugați instrucțiuni opționale pentru potrivirea regulilor acțiunilor...",
+      "open": "Configurați promptul acțiunii",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11283,7 +11283,7 @@
       "success": "Conversație returnată asistentului AI"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "Răspunsul preia această conversație de la asistentul AI.",
       "title": "Ești în standby (doar ascultare)",
       "description": "Un partener terț gestionează această conversație. Caseta de mesaje este blocată pentru a evita răspunsurile duplicate.",
       "takeOver": "Preia",
@@ -12980,7 +12980,7 @@
       "paymentProviderInUse": "Comenzile deschise încă au nevoie de acest cont Stripe. Finalizează-le sau anulează-le mai întâi."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "ID client Connect",
       "connectClientIdHint": "Din Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (începe cu ca_). Magazinele își conectează propriul cont Stripe prin el.",
       "redirectUri": "Redirect URI",
       "webhookReady": "Magazinele pot conecta Stripe, iar plățile lor sunt confirmate automat.",
@@ -13416,9 +13416,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Această aplicație solicită acces la spațiul dvs. de lucru.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Autentificat ca",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "Autorizarea nu a putut fi finalizată. Încercați din nou.",
@@ -13564,10 +13564,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "Furnizorul reconectează acest cont. Mesajele sunt reținute până se finalizează.",
+    "accessRemoved": "Furnizorul a eliminat accesul la acest cont. Reconectați pentru a relua.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Acest canal este inactiv."
   },
   "inbox": {
     "createAppointment": {
@@ -13682,9 +13682,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Spațiile de lucru pe care le dețineți vor fi șterse împreună cu contul dvs.",
+    "resellerDescription": "Contul dvs. de reseller, spațiile de lucru pe care le dețineți și toate subconturile de sub reseller-ul dvs. vor fi șterse.",
+    "warningReseller": "Toate subconturile reseller-ului dvs. și toate datele lor (spații de lucru, contacte, conversații, canale și altele) vor fi șterse definitiv. Utilizatorii subconturilor dvs. își vor pierde accesul.",
     "workspacesTitle": "Spații de lucru care vor fi șterse",
     "moreWorkspaces": "și încă {count}",
     "noWorkspaces": "Nu dețineți niciun spațiu de lucru.",
@@ -13694,25 +13694,25 @@
     "signedInAs": "Autentificat ca {email}",
     "confirmationLabel": "Confirmare",
     "confirmationHint": "Tastați <code>DELETE</code> pentru confirmare.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Tastați exact DELETE pentru a confirma.",
     "submit": "Delete account",
     "cancel": "Anulare",
     "backToSignIn": "Înapoi la autentificare",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Solicitarea de ștergere a fost primită",
+    "receivedDescription": "Contul dvs. și spațiile de lucru pe care le dețineți sunt programate pentru ștergere."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Gestionați profilul și setările contului.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Actualizați-vă numele și imaginea de profil."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "E-mailul nu poate fi schimbat",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Șterge contul dvs. și {count, plural, =0 {0 spații de lucru} one {# spațiu de lucru} other {# spații de lucru}} pe care le dețineți.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13720,52 +13720,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Găsiți ambele valori în consola LINE Developers: deschideți canalul Messaging API și mergeți la Basic settings.",
+    "webhookNotEnabled": "LINE nu livrează încă mesaje. În LINE Official Account Manager, activați „Use webhook” și dezactivați „Auto-reply messages”, apoi apăsați Test webhook.",
+    "webhookReplaced": "URL-ul webhook setat anterior pe acest canal LINE ({url}) a fost înlocuit cu cel al ChatbotX.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "Webhook-ul LINE funcționează.",
+    "webhookTestFailed": "Testul webhook-ului LINE a eșuat: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE nu este disponibil pentru acest spațiu de lucru.",
+      "credentialsRejected": "LINE Channel ID sau Channel secret invalid.",
+      "webhookRejected": "LINE a respins URL-ul webhook. Încercați din nou mai târziu sau contactați asistența.",
+      "providerUnavailable": "LINE este temporar indisponibil. Încercați din nou într-un moment."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "Sincronizare cu AhaChat",
+    "title": "Sincronizare cu AhaChat",
+    "description": "Obțineți rapid contacte, etichete și câmpuri personalizate din AhaChat pentru paginile conectate care se găsesc acolo.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Conectați mai întâi o pagină Messenger, Instagram, Zalo sau Telegram.",
+    "noneInAhachat": "Niciuna dintre paginile conectate nu există în AhaChat.",
+    "cooldown": "O sincronizare la fiecare 4 ore. Următoarea de la {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Sincronizează câmpurile personalizate",
+      "overwriteExisting": "Suprascrie datele existente",
+      "hint": "Cu suprascrierea dezactivată, sunt completate doar datele lipsă. Etichetele nu sunt niciodată eliminate, iar valorile goale nu șterg niciodată datele."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Potrivire după nume",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Această pagină nu are etichete.",
+      "noFields": "Această pagină nu are câmpuri personalizate.",
+      "typeMismatch": "Tipul diferă: valorile sunt omise.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} create · {updated} actualizate · {skipped} omise · {failed} eșuate",
       "skippedValues": "{count} valori de câmpuri personalizate omise (tip incompatibil sau valoare nevalidă)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13774,9 +13774,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "Nu este în AhaChat",
+      "pageAmbiguous": "Se potrivește cu mai multe pagini AhaChat",
+      "ahachatUnavailable": "AhaChat este indisponibil. Încercați din nou."
     },
     "status": {
       "pending": "Waiting",
@@ -13788,31 +13788,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "Inbox-ul a fost deconectat.",
+      "sourceUnavailable": "AhaChat a returnat date neașteptate.",
+      "sourceDisconnected": "Pagina AhaChat a fost eliminată.",
+      "pageLimitReached": "Oprit la limita per pagină.",
+      "maxAttempts": "Oprit după eșecuri repetate.",
+      "channelUnsupported": "Contactele acestui canal nu mai pot fi sincronizate.",
+      "pageNotFound": "Pagina a fost eliminată din AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "O sincronizare rulează deja în acest spațiu de lucru.",
+      "cooldown": "Puteți sincroniza o dată la 4 ore.",
+      "noSources": "Alegeți cel puțin o pagină.",
+      "tooManySources": "Prea multe pagini într-o singură sincronizare.",
+      "sourceNotEligible": "Una dintre pagini nu poate fi sincronizată.",
+      "mappingInvalid": "Unele mapări sunt invalide.",
+      "forbidden": "Doar un administrator al spațiului de lucru poate sincroniza contacte din AhaChat.",
+      "generic": "Ceva nu a funcționat. Încercați din nou.",
+      "sourceUnavailable": "AhaChat nu a putut fi contactat. Încercați din nou în scurt timp.",
+      "notConfigured": "Sincronizarea AhaChat nu este configurată pe acest server."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "Istoricul sincronizărilor AhaChat",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Nicio sincronizare încă.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13823,16 +13823,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Sincronizarea istoricului: {status}",
+      "pending": "Istoricul se sincronizează după acest import",
+      "linked": "Sincronizarea istoricului a pornit",
+      "cancelled": "Anulat: pagina a fost deconectată",
+      "channelUnavailable": "Nepornit: pagina nu mai este conectată",
+      "superseded": "Un import mai nou al acestei pagini sincronizează istoricul",
+      "workspaceUnavailable": "Nepornit: spațiul de lucru este indisponibil",
+      "expired": "Nepornit: a așteptat prea mult",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Sincronizarea istoricului pornește în scurt timp"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13855,18 +13855,18 @@
     "retained": "Notele scrise în workspace-urile altora rămân, fără numele tău. Se păstrează o înregistrare a faptului că ștergerea a avut loc. Datele de facturare pot fi păstrate cât cere legea."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "Folosiți datele din AhaChat?",
+    "dialogDescription": "{page} este deja pe AhaChat. Folosiți datele de acolo pentru ca contactele să apară imediat, iar sincronizarea istoricului să ruleze mai rapid.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Contactele, etichetele și câmpurile personalizate provin din AhaChat; istoricul se sincronizează singur.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "Importul AhaChat nu a putut fi pornit. Încercați din nou mai târziu.",
+      "historyNotStarted": "Importul sau sincronizarea istoricului nu au putut fi pornite. Încercați din nou mai târziu."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "Folosește datele AhaChat"
     }
   },
   "conversationPages": {

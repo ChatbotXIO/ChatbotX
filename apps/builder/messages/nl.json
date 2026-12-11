@@ -155,9 +155,9 @@
     "remove": "Verwijderen",
     "restore": "Herstellen",
     "loadMore": "Meer laden",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "Opslaan als concept",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "Terugzetten naar concept",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Uitvoeringen bekijken",
@@ -281,7 +281,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Er is nog geen verwerkingsinformatie beschikbaar."
     },
     "chunking": {
       "title": "Chunking",
@@ -297,19 +297,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Chunkingparameters: standaardwaarden ({chunkSize} tekens, overlap {overlapSize}).",
+      "configCustom": "Chunkingparameters: {chunkSize} tekens, overlap {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Er is nog geen verwerkingsrun bijgehouden voor dit bestand.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "De verwerking lijkt vast te zitten",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Chunking en het in de wachtrij plaatsen van embeddings zijn voltooid. Het bestand is doorzoekbaar zodra ook de embeddingstatus voltooid is.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -317,100 +317,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "Het bestand is te groot om te verwerken.",
+        "tooManyChunks": "Het bestand leverde te veel chunks op.",
+        "fileUnreadable": "Het bestand kon niet worden gelezen. Sla CSV-bestanden op als CSV UTF-8 en probeer het opnieuw.",
+        "noExtractableContent": "Er kon geen inhoud worden geëxtraheerd. Controleer de koprij van het spreadsheet, of het bestand is een scan of leeg.",
+        "noEmbeddingProvider": "Er is geen embeddingprovider geconfigureerd.",
+        "enqueueFailed": "Het bestand is opgeslagen, maar de verwerking kon niet in de wachtrij worden geplaatst. Indexeer het opnieuw om het nog eens te proberen.",
+        "unknown": "De verwerking is onverwacht mislukt."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Dit bestand opnieuw indexeren?",
+      "confirmDescription": "Het bestand wordt verwerkt met de huidige chunker.",
+      "downtimeWarning": "Zoeken is mogelijk tijdelijk niet beschikbaar terwijl dit bestand opnieuw wordt geïndexeerd.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Dit bestand wordt al verwerkt.",
+      "rateLimited": "Te veel verzoeken. Probeer het zo meteen opnieuw.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Hoe splitsen",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Automatisch (op basis van bestandstype)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Chunkgrootte (tekens)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Spreadsheets houden elke rij heel, dus overlap wordt niet gebruikt.",
+      "tabularHeaderRow": "Koprij (spreadsheets)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Aangepaste chunkgrootte"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Schatting: ongeveer {estimate} chunks (nu {current})",
+      "reembedWarning": "Het wijzigen van parameters embedt het hele bestand opnieuw (ongeveer {count} chunks) met je werkruimtesleutel, en het bestand kan niet worden doorzocht totdat dit klaar is.",
+      "largeChunkWarning": "Grotere chunks zorgen ervoor dat elk antwoord van de agent meer tekst leest en meer tokens kost.",
+      "noChangeNote": "De parameters zijn ongewijzigd: chunks die al zijn geëmbed blijven behouden en worden niet opnieuw geëmbed.",
+      "conflict": "Dit bestand wordt verwerkt, dus de nieuwe parameters zijn niet toegepast. Probeer het opnieuw wanneer de verwerking klaar is."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Sommige chunks hebben nog geen positie. Indexeer het bestand opnieuw om ze te nummeren."
     },
     "description": "Geef je agents toegang tot pdf's, documenten en meer",
     "title": "Kennis",
     "noEmbeddingProvider": "Er is geen embeddingprovider geconfigureerd. Voor embeddings van AI-bestanden is een integratie met OpenAI of Gemini vereist. DeepSeek en Claude ondersteunen geen embeddingmodellen.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Kies bestanden, stel een vraag en zie welke chunk deze beantwoordt. Alleen de ophaalstap wordt gesimuleerd; er wordt geen AI-antwoord gegenereerd.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Terug naar Kennis",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Bestanden filteren op naam",
+      "selectAllReady": "Alle gereed bestanden selecteren",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "Dit bestand heeft nog geen chunks die klaar zijn voor zoeken.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Verwacht antwoord (optioneel)",
+      "expectedHelp": "Typ het antwoord precies zoals het in het document staat, inclusief accenten. Het wordt vergeleken met elke chunk van de geselecteerde bestanden.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Dit simuleert alleen het ophalen; een agent kan een vraag anders formuleren. Elke run gebruikt één embedding van je werkruimtesleutel.",
+      "rateLimited": "Te veel testverzoeken. Probeer het zo meteen opnieuw.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} overeenkomende chunks",
+      "bestRank": "beste positie {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "chunk niet genummerd",
+      "aiWillSee": "De AI ziet",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Bevat het antwoord",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Standaarddrempel van de agent",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Gelijkenisscores zijn niet direct vergelijkbaar tussen embeddingmodellen.",
+      "answerLocation": "Antwoord staat in {file} · {chunk} · positie {rank}",
+      "splitHint": "Het antwoord is mogelijk verdeeld over twee chunks. Probeer een grotere chunkgrootte of overlap, of controleer of het bestand correct is gelezen.",
+      "previousRun": "Vorige run ({time}): positie van antwoord {from} → nu {to}",
+      "previousRunTop": "Vorige run ({time}): {changed} van {total} bovenste chunks gewijzigd",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "De AI ziet het verwachte antwoord.",
+        "foundButLowRank": "Het antwoord staat in de documenten, maar staat te laag om door de AI te worden gezien. Probeer een nauwkeurigere vraag, of indexeer opnieuw met kleinere chunks.",
+        "notInAnyChunk": "Geen enkele chunk van de geselecteerde bestanden bevat het antwoord. Het document wordt mogelijk verkeerd gelezen of gesplitst: bekijk de chunks of indexeer opnieuw met andere instellingen."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Overeenkomende chunks gevonden.",
+        "noReadyChunks": "Er zijn nog geen chunks klaar voor zoeken. Open het bestand om de verwerkingsstatus te controleren.",
+        "allBelowThreshold": "Er zijn chunks gevonden, maar ze liggen allemaal onder de drempel. Probeer een lagere proefdrempel.",
+        "noMatches": "Er zijn geen overeenkomende chunks gevonden.",
+        "agentHasNoFiles": "Deze agent heeft geen kennisbestanden."
       }
     },
     "create": {
@@ -764,19 +764,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "Nog geen broadcasts",
+      "description": "Maak je eerste broadcast om je contacten te bereiken.",
+      "filteredTitle": "Geen broadcasts gevonden",
+      "filteredDescription": "Probeer een andere status of wis de zoekopdracht."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "Kies wanneer \"{name}\" moet worden verzonden."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {Broadcast verwijderen} other {Broadcasts verwijderen}}",
+      "description": "{count, plural, one {\"{name}\" wordt verwijderd. De bijbehorende gegevens worden op de achtergrond verwijderd.} other {# broadcasts worden verwijderd. Hun gegevens worden op de achtergrond verwijderd.}}",
+      "partial": "{deleted} van {requested} verwijderd — de rest is van status veranderd"
     },
     "calendar": {
       "today": "Today",
@@ -790,28 +790,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "Geen broadcasts op deze dag",
+      "emptyRange": "Geen broadcasts in dit bereik",
+      "jumpToDate": "Naar datum gaan"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "Terugzetten naar concept",
+      "description": "De planning van \"{name}\" wordt ongedaan gemaakt en de broadcast wordt teruggezet naar concepten.",
       "templateTitle": "Planning bewerken",
       "templateDescription": "\"{name}\" wordt gepauzeerd en teruggezet naar concepten zodat u de planning kunt wijzigen."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "De resterende berichten van \"{name}\" stoppen binnen ongeveer een minuut. Een paar berichten die al aan het kanaal zijn doorgegeven, kunnen nog worden afgeleverd. Je kunt later hervatten — alleen ontvangers die het nog niet hebben ontvangen krijgen het bericht.",
       "templateTitle": "Herhalende broadcast pauzeren",
       "templateDescription": "\"{name}\" maakt geen nieuwe uitvoeringen meer. Een uitvoering die al verzendt, gaat door. U kunt later hervatten; uitvoeringen tijdens de pauze worden overgeslagen."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "\"{name}\" wordt verder verzonden naar ontvangers die het nog niet hebben ontvangen.",
       "templateDescription": "\"{name}\" herhaalt zich weer vanaf het volgende geplande tijdstip. Uitvoeringen tijdens de pauze zijn overgeslagen.",
       "blocked": {
         "title": "Gestopt omdat het kanaalaccount niet kan verzenden",
@@ -1390,14 +1390,14 @@
       "increase": "Verhogen met",
       "decrease": "Verlagen met",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Aangepaste formule gebruiken",
+      "set_now": "Instellen op nu",
+      "date_expression": "Vrije datum (met berekening)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "Berekening waarbij value het huidige getal is, bijv. round(value * 1.1). Functies: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "bijv. now + 2 days - 3 hours. Eenheden: min, h, d, w, mo, y.",
       "groupSystemFields": "Systeemvelden",
       "groupCustomFields": "Aangepaste velden",
       "groupAccountFields": "Botvelden"
@@ -1410,12 +1410,12 @@
       "label": "Standaardantwoord"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "Bepaalt hoe vaak de Standaardantwoord-flow kan starten voor hetzelfde contact op een kanaal.",
+      "label": "Activeringsfrequentie standaardantwoord",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "Eén keer per uur",
+        "oncePerDay": "Eén keer per 24 uur"
       }
     },
     "smartResponseDelaySeconds": {
@@ -1495,7 +1495,7 @@
       "webchatGuestId": "Webchat-gast-ID",
       "externalId": "Externe ID",
       "channelId": "Kanaal-ID",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE-gebruikers-ID"
     },
     "channelProfile": {
       "followsBusiness": "Volgt het bedrijf",
@@ -2032,7 +2032,7 @@
       "placeholders": {
         "instagram": "Instagram-gebruikers-ID",
         "messenger": "Messenger-PSID",
-        "line": "LINE user ID",
+        "line": "LINE-gebruikers-ID",
         "telegram": "Telegram-chat-ID",
         "tiktok": "TikTok-gebruikers-ID",
         "zalo": "Zalo-gebruikers-ID"
@@ -2324,7 +2324,7 @@
       "label": "App-configuratie-ID"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "Unified Login-configuratie-ID"
     },
     "legacyInstagramAppSecret": {
       "label": "Oude Instagram App Secret",
@@ -2474,9 +2474,9 @@
         "step3": "Plak de inloggegevens hieronder om verbinding te maken."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "Laat dit account reacties met een hoge intentie beantwoorden met een direct bericht. Vereist voor TikTok-reactieautomatiseringen die een privéantwoord gebruiken.",
+      "commentToMessageEligibility": "Alleen beschikbaar voor Business-accounts die geregistreerd zijn in Vietnam, Indonesië of Thailand, eigendom van iemand ouder dan 18, die geregistreerde bedrijven zijn of Messaging Ads hebben gedraaid, met berichtmachtigingen ingesteld op \"Verzoeken\".",
+      "commentToMessageUnknown": "Nog niet gecontroleerd bij TikTok — ververs om de huidige instelling te lezen.",
       "features": "Functies",
       "featureMessaging": "Berichten",
       "featureMessagingDescription": "Directe berichten ontvangen en verzenden. TikTok biedt geen berichten aan voor accounts die in de EER, Zwitserland of het VK zijn geregistreerd — schakel het voor die accounts uit.",
@@ -2715,7 +2715,7 @@
       "label": "Naam doorverwijzer"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "Conversions API-configuratie-ID",
       "description": "Embedded Signup-configuratie-ID waarmee de machtiging whatsapp_business_manage_events wordt aangevraagd bij het koppelen van de Conversions API."
     },
     "outboundAutomatedResponse": {
@@ -3622,7 +3622,7 @@
       "noMatch": "Geen berichten komen overeen met je zoekopdracht."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Bellers antwoorden door te spreken of via het toetsenbord, afgesloten met #. E-mailadressen en links worden vaak verkeerd verstaan."
     }
   },
   "folders": {
@@ -4452,7 +4452,7 @@
     "duplicated": {
       "generic": "Dit account is al gekoppeld aan een andere workspace.",
       "instagram": "Dit Instagram-account is al gekoppeld aan een andere workspace.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Dit LINE-kanaal is al verbonden met een andere werkruimte.",
       "messenger": "Deze Facebook-pagina is al gekoppeld aan een andere workspace.",
       "telegram": "Deze Telegram-bot is al gekoppeld aan een andere workspace.",
       "threads": "Dit Threads-account is al gekoppeld aan een andere workspace.",
@@ -4638,7 +4638,7 @@
       "permissionRequired": "Je moet superbeheerder zijn om platformondersteuningstoegang te wijzigen.",
       "enabledToast": "Platformondersteuningstoegang ingeschakeld.",
       "disabledToast": "Platformondersteuningstoegang uitgeschakeld.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Platformbeheerders hebben ondersteuningstoegang zonder deze instelling.",
       "toggleError": "Er is iets misgegaan. Probeer het opnieuw."
     }
   },
@@ -4921,7 +4921,7 @@
     "title": "Bestaande contacten en chatgeschiedenis synchroniseren?",
     "descriptionWhatsapp": "Wanneer dit is ingeschakeld, worden contacten en maximaal 6 maanden chatgeschiedenis van dit WhatsApp-nummer geïmporteerd.",
     "descriptionMessenger": "Wanneer dit is ingeschakeld, worden bestaande Messenger-contacten en maximaal 3 maanden gespreksgeschiedenis van deze pagina geïmporteerd.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "Indien ingeschakeld worden bestaande Instagram-contacten en maximaal 3 maanden aan gespreksgeschiedenis van dit Instagram-account geïmporteerd.",
     "enable": "Synchronisatie inschakelen",
     "decline": "Niet synchroniseren",
     "billingNote": "Bij grote pagina's kan dit enkele uren duren.",
@@ -4941,7 +4941,7 @@
       "notEligible": "Dit nummer komt niet in aanmerking voor historische synchronisatie.",
       "triggerFailed": "De synchronisatie kon niet worden gestart. Probeer het later opnieuw.",
       "unknown": "Synchronisatie kon niet worden ingeschakeld. Probeer het later opnieuw.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Geschiedenissynchronisatie kan niet starten terwijl de contacten van deze pagina worden geïmporteerd; deze start daarna vanzelf."
     }
   },
   "messenger": {
@@ -5074,41 +5074,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "AI Router-verbinding toevoegen",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "Als je het type AI Router wijzigt, worden de criteria en drempel verwijderd.",
+    "discardTypeChangeTitle": "Type AI Router wijzigen?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Minimale zekerheid vereisen",
+    "thresholdNoul": "Minimale TRUE-waarschijnlijkheid vereisen",
+    "thresholdScore": "Scoredrempel vereisen",
+    "thresholds": "Zekerheid en drempels",
+    "addProfile": "AI Router-profiel toevoegen",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Global Router-routes en metadatatoewijzingen worden ook verwijderd.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Dit profiel wordt de globale router van de werkruimte en vervangt een eerder geselecteerde globale router.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Kies waar niet-gematchte berichten naartoe moeten gaan.",
+    "globalRouterRouteDestinationRequired": "Kies een bestemming voor dit resultaat.",
+    "globalRouterRoutes": "Herkende resultaten routeren",
+    "globalRouterUsesFallback": "Gebruikt standaardbestemming",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Gesprek toewijzen aan een beheerder"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "Een standaardbestemming is vereist. Deze geldt alleen wanneer de globale router bruikbaar is maar de evaluatie geen geldig resultaat of geldige route oplevert; bij niet-beschikbare verbindingen of modellen wordt de standaard-AI/flow van de werkruimte gebruikt.",
+    "globalRouterFalseMaximum": "Maximale FALSE-waarschijnlijkheid",
+    "globalRouterMetadataMappings": "Optionele koppelingen voor resultaatmetadata",
+    "globalRouterNoulDescription": "Waarden tussen het FALSE-maximum en het TRUE-minimum gebruiken de terugvaloptie. De drempel van het profiel heeft geen invloed op Noul-routering van de globale router.",
+    "globalRouterRuntimeUnsupported": "Dit model is niet gecertificeerd voor AI Router-runtime. Je kunt de configuratie opslaan, maar de globale router blijft inactief tot certificering.",
+    "globalRouterTrueMinimum": "Minimale TRUE-waarschijnlijkheid",
+    "flowStepDescription": "Selecteer een actief profiel en koppel de getypeerde resultaten aan aangepaste contactvelden.",
+    "profile": "AI Router-profiel",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5118,41 +5118,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AI Router-verbinding",
+    "connectionUnavailable": "AI Router-verbinding niet beschikbaar",
+    "charactersRemaining": "{count} tekens resterend",
+    "modelUnavailable": "Het geselecteerde model is niet langer beschikbaar. Kies een ander model.",
     "editProfile": "AI Router-profiel bewerken",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "Een profiel combineert een AI Router-verbinding, een model en een getypeerd vraagcontract.",
+    "profiles": "AI Router-profielen",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Configureer een providerreferentie en de AI Router-modellen die deze mag gebruiken.",
+    "connections": "AI Router-verbindingen",
+    "connectionsDescription": "Verbindingen zijn beschikbaar voor AI Router-profielen in deze werkruimte.",
+    "credentialKeepExisting": "Laat leeg om de bestaande referentie te behouden.",
+    "credentialRequired": "Een providerreferentie is vereist.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "AI Router-verbinding bewerken",
+    "empty": "Nog geen AI Router-verbindingen.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Gebruik het System One-compatibele API-eindpunt van de provider.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Voer één model-ID per regel in, of scheid model-ID's met komma's.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "Test van AI Router-verbinding mislukt.",
+    "testPassed": "Test van AI Router-verbinding geslaagd.",
+    "toolDescription": "Maak herbruikbare profielen voor de AI Router-flowstap.",
     "title": "AI Router",
     "contactContext": "Contactcontext",
     "contextProviderWarning": "Geselecteerde contactveldwaarden worden naar de AI Router-provider verzonden."
@@ -5289,7 +5289,7 @@
     "invalidApiKey": "Ongeldige API-sleutel",
     "maxMustBeGreaterThanMin": "{maxField} moet groter zijn dan of gelijk zijn aan {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "Een actie verwijst naar een record dat niet meer bestaat. Selecteer het opnieuw in de actie en sla opnieuw op.",
       "postCommentPostsInvalid": "Een geselecteerd bericht bestaat niet in deze werkruimte of hoort niet bij de gekozen inbox. Selecteer de berichten opnieuw en sla opnieuw op."
     },
     "inboundWebhook": {
@@ -5666,7 +5666,7 @@
     "manualAppSecretMissingNotice": "Webhook-handtekeningen worden niet gecontroleerd totdat je je Meta App-geheim toevoegt.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "Laat klanten je bedrijf bellen via WhatsApp en bepaal hoe bellen werkt voor dit nummer.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5674,29 +5674,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Beloninstellingen laden vanuit Meta mislukt. Controleer de verbinding van dit nummer en probeer het opnieuw.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "WhatsApp-integratie niet gevonden",
+        "notWhatsappConversation": "Dit gesprek staat niet op WhatsApp",
+        "callNotFound": "Oproep niet gevonden",
+        "callNotReady": "De oproep is nog niet klaar om te beantwoorden — probeer het opnieuw",
+        "inAppCallingUnavailable": "Bellen in de app is niet geconfigureerd op deze server",
+        "noCallPermission": "Het contact heeft geen toestemming gegeven om te bellen",
         "permissionRequestLimitReached": "WhatsApp staat slechts 2 verzoeken om belrechten per contact per 7 dagen toe. Dit contact heeft die limiet bereikt — probeer het later opnieuw.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "Kon de audio van de oproep niet verbinden",
         "updateFailed": "Meta heeft de wijziging van de belinstellingen afgewezen",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta heeft de wijziging opgeslagen, maar deze werkruimte niet. Sla opnieuw op om het af te ronden.",
         "bicUnavailable": "Door het bedrijf geïnitieerde oproepen zijn niet beschikbaar voor dit land",
         "callAlreadyInProgress": "Er is al een gesprek met dit contact gaande",
         "hangupFailed": "Kan het gesprek niet beëindigen",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Deze oproep kan niet meer worden beantwoord",
+        "voipCallEnded": "De oproep is beëindigd voordat deze kon worden beantwoord",
+        "voipAnswerFailed": "Kon de WhatsApp-oproep niet beantwoorden",
         "voipRejectFailed": "Kan het WhatsApp-gesprek niet weigeren",
         "voipHangupFailed": "Kan het WhatsApp-gesprek niet beëindigen",
         "voipNotReservedAgent": "U bent niet de aan dit gesprek toegewezen agent",
         "voipCallAccessDenied": "U heeft geen toestemming om dit gesprek te behandelen",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "Te veel verzoeken om een oproep op te zetten. Wacht even en probeer het opnieuw.",
         "callNoLongerRinging": "Die oproep gaat niet meer over",
         "transcriptionRequiresRecording": "Schakel het opnemen van gesprekken in voordat je transcriptie inschakelt.",
         "supportSessionCallingBlocked": "Bellen is niet beschikbaar tijdens een platformondersteuningssessie.",
@@ -5704,19 +5704,19 @@
         "callArtifactAccessDenied": "Je hebt geen toestemming om deze oproep te bekijken.",
         "callHistoryAccessDenied": "Je hebt geen toegang tot de oproepgeschiedenis in deze werkruimte."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "Belmachtiging aanvragen",
+      "permissionRequestDescription": "Vraag deze klant om oproepen van je bedrijf op WhatsApp toe te staan. Meta beperkt verzoeken tot 1 per 24 uur en 2 per 7 dagen per klant.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "We willen je graag bellen via WhatsApp om je sneller te helpen. Sta je dat toe?",
+      "permissionRequestSent": "Verzoek om belmachtiging verzonden",
+      "inAppCallingLabel": "Bellen in de app (bèta)",
+      "inAppCallingHelper": "Leid de WhatsApp-oproepen van dit nummer door naar de inbox zodat medewerkers ze in de browser kunnen beantwoorden.",
       "recordingLabel": "Record calls",
       "recordingHelper": "Neem gesprekken op die in de inbox worden aangenomen of gestart en voeg de opname toe aan het gesprek.",
       "recordingInProgress": "Opname aangevraagd",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "Inkomende WhatsApp-oproep…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Inkomende WhatsApp-oproep",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5745,18 +5745,18 @@
         "hideTranscript": "Transcript verbergen"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Je hebt toestemming nodig om dit contact te bellen. Vraag eerst toestemming aan.",
+        "permissionCheckFailed": "We konden je belmachtiging voor dit contact nu niet controleren. Probeer het zo meteen opnieuw.",
         "businessCallingUnavailable": "WhatsApp heeft door het bedrijf gestarte gesprekken niet ingeschakeld voor dit nummer. Dit hangt af van de beschikbaarheid in je land en de geschiktheid van het account bij Meta, dus het kan hier niet worden ingeschakeld.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Er is al een oproep naar dit contact bezig.",
+        "dailyLimitReached": "Je hebt de limiet voor tot stand gekomen oproepen met dit contact voorlopig bereikt.",
+        "ineligibleNumber": "Dit nummer komt niet in aanmerking voor bellen op initiatief van het bedrijf.",
+        "recipientUncallable": "Dit contact kan op dit moment niet via WhatsApp worden gebeld.",
+        "temporarilyDisabled": "Bellen is tijdelijk uitgeschakeld voor dit nummer vanwege de gesprekskwaliteit.",
+        "rateLimited": "Te veel belpogingen. Wacht even en probeer het opnieuw.",
+        "paymentIssue": "Er is een betalingsprobleem met je WhatsApp Business-account.",
+        "callingNotEnabled": "Bellen is niet ingeschakeld voor dit WhatsApp-nummer.",
+        "callFailed": "De oproep kon niet worden geplaatst. Probeer het opnieuw.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Microfoontoegang is geweigerd. Sta microfoontoegang toe in je browserinstellingen en probeer het opnieuw.",
@@ -5884,8 +5884,8 @@
           "noOpenHours": "Voeg tijden toe aan ten minste één dag."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "Inkomende oproepen accepteren",
+      "inboundHelper": "Laat klanten inbellen. Schakel uit om te blijven uitbellen zonder dat de inbox overgaat.",
       "page": {
         "title": "Oproepen",
         "subtitle": "Oproepgeschiedenis voor deze werkruimte",
@@ -6311,7 +6311,7 @@
       "oaId": "Zalo OA-id",
       "openId": "TikTok-account-open-id",
       "threadsUserId": "Threads-gebruikers-id",
-      "channelId": "LINE Channel ID"
+      "channelId": "LINE-kanaal-ID"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -6322,7 +6322,7 @@
       "threadsUsername": "Threads-gebruikersnaam",
       "apiSourceId": "Contactbron-id",
       "whatsappId": "WhatsApp-ID (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINE-gebruikers-ID"
     },
     "mappings": {
       "title": "Binnenkomende gegevens opslaan",
@@ -6505,7 +6505,7 @@
       "setCustomField": "Aangepast veld instellen",
       "clearCustomField": "Aangepast veld wissen",
       "startAnotherFlow": "Andere flow starten",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "Externe stap starten",
       "notifyAdmins": "Beheerders informeren",
       "transferConversationToHuman": "Gesprek overdragen aan een medewerker",
       "sendMetaCapiEvent": "Meta CAPI-gebeurtenis verzenden",
@@ -6570,38 +6570,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "Importeren uit bestand",
+      "automaticScan": "Automatische klantenscan"
     },
-    "title": "Automatic Customer Scan",
+    "title": "Automatische klantenscan",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "Inbox scannen vanaf tijdstip"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "Het systeem scant klanten die de pagina een bericht hebben gestuurd van {from} tot nu.",
+      "beforeChoose": "Na het scannen moet je nog 24 uur wachten voordat je deze functie opnieuw kunt gebruiken."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "Er is nog geen scan uitgevoerd voor deze inbox. Kies een startdatum en voer je eerste automatische klantenscan uit.",
+      "running": "Het systeem voert een automatische scan uit; geschatte voltooiingstijd is {eta}.",
+      "nextScan": "Volgende scan: {at}",
+      "finished": "Het systeem heeft het laatste klantenscanverzoek voltooid op {at}.",
+      "total": "Totaal aantal gescande klanten: {count}",
+      "waitCooldown": "Je moet nog 24 uur wachten voordat je deze functie opnieuw kunt gebruiken.",
+      "failed": "De laatste scan is mislukt. Je kunt het opnieuw proberen zodra de wachttijd voorbij is.",
+      "partial": "De laatste scan is gedeeltelijk voltooid — sommige gesprekken konden niet worden geïmporteerd.",
       "cancelled": "De laatste scan is geannuleerd voordat hij klaar was."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "Het starttijdstip van de scan moet in het verleden liggen.",
+      "contactScanInboxNotFound": "Inbox niet gevonden.",
+      "contactScanChannelUnsupported": "Dit kanaal ondersteunt geen automatische klantenscan.",
+      "contactScanIntegrationDisconnected": "Deze inbox is niet verbonden.",
+      "contactScanCooldown": "Deze inbox is onlangs gescand. Wacht even voordat je opnieuw scant.",
+      "contactScanAlreadyRunning": "Er loopt al een scan voor deze inbox.",
+      "contactScanForbidden": "Je hebt geen toestemming om een automatische klantenscan uit te voeren."
     },
     "histories": {
       "title": "Scan History",
@@ -6621,7 +6621,7 @@
         "failed": "Failed",
         "cancelled": "Geannuleerd"
       },
-      "empty": "No scans have been run yet."
+      "empty": "Er zijn nog geen scans uitgevoerd."
     },
     "cancel": {
       "button": "Scan annuleren",
@@ -6936,7 +6936,7 @@
     "title": "Pollbeheer",
     "description": "Voer peilings- of stemsystemen uit. Je kunt het ook gebruiken om de meningen van klanten te verzamelen.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Als je een poll verwijdert, worden ook de kandidaten en stemmen verwijderd. Dit kan niet ongedaan worden gemaakt.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6945,36 +6945,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Deel een link die een chat opent en de poll start.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Er zijn nog geen verbonden kanalen die deze poll kunnen openen.",
+      "loadError": "Kon de links niet laden."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "Een afbeelding is vereist.",
       "dateRangeInvalid": "De einddatum moet na de startdatum liggen.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Kandidaten of opties",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Flow die wordt verzonden nadat de gebruiker heeft gestemd",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Als je kandidaten verwijdert, worden ook hun stemmen verwijderd."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Stemmen per geslacht",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Nog geen stemmen",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Kon de analyses niet laden.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7313,29 +7313,29 @@
     "liveReplyNote": "Instagram staat op een Live-reactie alleen een privéantwoord toe, en alleen terwijl je live bent. Openbare antwoorden, verbergen en liken zijn niet beschikbaar."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Threads-reactieautomatisering",
+    "description": "Automatiseer openbare antwoorden op Threads-reacties voor je contacten.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Nog geen Threads-reactieautomatiseringen.",
+    "publicOnlyNote": "Threads ondersteunt momenteel alleen openbare antwoorden.",
+    "trackCommentsOn": "Reacties volgen op",
+    "publicReply": "Openbaar antwoord op reactie",
     "publicReplyDescription": "Send a public reply to matching Threads comments. Maximaal 10 tekstberichten (spintax ondersteund), elk geplaatst als afzonderlijk antwoord.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "AI-agent laten antwoorden",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Trefwoorden om te matchen",
     "excludeKeywords": "Reacties uitsluiten die bevatten",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Typ en druk op Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "Specifieke post-ID's",
     "postIdPlaceholder": "Voer numerieke bericht-ID's in en druk op Enter (niet de code in de link)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Doelgroep en antwoord",
+      "filters": "Filters en opties",
       "replyTiming": "Reply Timing",
       "hideComments": "Opmerkingen verbergen"
     },
@@ -7356,32 +7356,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Na X seconden",
+      "minutes": "Na X minuten",
+      "hours": "Na X uur",
+      "randomWithin3Minutes": "Willekeurig binnen 3 minuten",
+      "randomWithin5Minutes": "Willekeurig binnen 5 minuten",
+      "randomWithin10Minutes": "Willekeurig binnen 10 minuten",
+      "randomWithin20Minutes": "Willekeurig binnen 20 minuten",
+      "randomWithin30Minutes": "Willekeurig binnen 30 minuten",
+      "randomWithin60Minutes": "Willekeurig binnen 60 minuten"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "Alleen antwoorden aan nieuwe contacten",
+      "replyOncePerUserPerPost": "Slechts één keer per gebruiker per post antwoorden",
+      "replyToUsersWhoCommentedOnOtherPosts": "Antwoorden aan gebruikers die op andere posts hebben gereageerd",
+      "ignoreCommentReplies": "Niet antwoorden op antwoorden op reacties"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Post-ID's moeten leeg zijn wanneer alle posts worden getarget.",
+      "postIdsRequired": "Selecteer ten minste één post-ID wanneer je specifieke posts target.",
+      "keywordsMustBeEmptyForAll": "Trefwoorden moeten leeg zijn wanneer alle reacties worden gematcht.",
+      "keywordsRequired": "Voer ten minste één trefwoord in voor het geselecteerde matchtype.",
+      "delayMustBePositive": "De vertragingswaarde moet groter zijn dan nul.",
+      "delayMustBeZero": "De vertragingswaarde moet nul zijn voor de geselecteerde timingoptie.",
+      "atLeastOneFieldRequired": "Ten minste één veld is vereist.",
       "replyTextRequired": "Voer minstens één antwoordbericht in.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "Voer ten minste één trefwoord in om reacties op trefwoord te verbergen.",
       "hashtagsRequired": "Voeg minstens één hashtag toe."
     },
     "hideCommentsDescription": "Alleen antwoorden op het hoogste niveau op je berichten kunnen worden verborgen.",
@@ -7405,30 +7405,30 @@
     "loadPostsError": "Berichten konden niet worden geladen. Je kunt ID's nog steeds handmatig invoeren."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "TikTok-reactieautomatisering",
+    "description": "Automatiseer antwoorden, likes en het verbergen van reacties onder je TikTok-video's.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Nog geen TikTok-reactieautomatiseringen.",
+    "deliveryDelayNote": "TikTok levert reactiegebeurtenissen binnen vijf minuten af, dus antwoorden zijn niet direct. Een ingestelde antwoordvertraging komt daar bovenop.",
+    "trackCommentsOn": "Reacties volgen op",
+    "publicReply": "Openbaar antwoord op reactie",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. Maximaal 10 tekstberichten (spintax ondersteund), elk geplaatst als afzonderlijk antwoord.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "AI-agent laten antwoorden",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Trefwoorden om te matchen",
     "excludeKeywords": "Reacties uitsluiten die bevatten",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Typ en druk op Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "Specifieke video-ID's",
+    "postIdPlaceholder": "Voer video-ID's in en druk op Enter...",
+    "hideCommentsDescription": "Verborgen reacties blijven alleen zichtbaar voor hun auteur.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Doelgroep en antwoord",
+      "filters": "Filters en opties",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7449,30 +7449,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Na X seconden",
+      "minutes": "Na X minuten",
+      "hours": "Na X uur",
+      "randomWithin3Minutes": "Willekeurig binnen 3 minuten",
+      "randomWithin5Minutes": "Willekeurig binnen 5 minuten",
+      "randomWithin10Minutes": "Willekeurig binnen 10 minuten",
+      "randomWithin20Minutes": "Willekeurig binnen 20 minuten",
+      "randomWithin30Minutes": "Willekeurig binnen 30 minuten",
+      "randomWithin60Minutes": "Willekeurig binnen 60 minuten"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "Alleen antwoorden aan nieuwe contacten",
+      "replyOncePerUserPerPost": "Slechts één keer per gebruiker per video antwoorden",
+      "replyToUsersWhoCommentedOnOtherPosts": "Antwoorden aan gebruikers die op andere video's hebben gereageerd",
+      "ignoreCommentReplies": "Niet antwoorden op antwoorden op reacties",
+      "likeUserComment": "De reactie van de gebruiker liken"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "Elke reactie verbergen",
+      "hasPhoneNumber": "Reacties met een telefoonnummer verbergen",
+      "hasLink": "Reacties met een link verbergen",
+      "hasKeywords": "Reacties met trefwoorden verbergen",
+      "keywords": "Te verbergen trefwoorden",
+      "showCommentsAfter": "Verborgen reacties opnieuw tonen na"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7490,22 +7490,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Video-ID's moeten leeg zijn wanneer alle video's worden getarget.",
+      "postIdsRequired": "Selecteer ten minste één video-ID wanneer je specifieke video's target.",
+      "keywordsMustBeEmptyForAll": "Trefwoorden moeten leeg zijn wanneer alle reacties worden gematcht.",
+      "keywordsRequired": "Voer ten minste één trefwoord in voor het geselecteerde matchtype.",
+      "delayMustBePositive": "De vertragingswaarde moet groter zijn dan nul.",
+      "delayMustBeZero": "De vertragingswaarde moet nul zijn voor de geselecteerde timingoptie.",
+      "hideKeywordsRequired": "Voer ten minste één trefwoord in om reacties op trefwoord te verbergen.",
+      "atLeastOneFieldRequired": "Ten minste één veld is vereist.",
       "replyTextRequired": "Voer minstens één antwoordbericht in.",
       "hashtagsRequired": "Voeg minstens één hashtag toe."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "Privéantwoord (Comment-to-Message)",
+    "privateReplyDescription": "Stuur de reageerder een direct bericht. TikTok staat dit alleen toe voor reacties die het als hoge intentie markeert, dus dit wordt niet voor elke overeenkomende reactie geactiveerd.",
+    "privateReplyMessage": "Bericht voor privéantwoord",
+    "privateReplyHighIntentTitle": "TikTok bepaalt welke reacties een bericht kunnen krijgen",
+    "privateReplyHighIntentNotice": "Comment-to-Message moet zijn ingeschakeld op het verbonden TikTok-account, en het account moet een Business-account zijn dat is geregistreerd in Vietnam, Indonesië of Thailand. TikTok verstuurt het directe bericht alleen voor reacties op het eerste niveau die het als hoge intentie markeert, binnen 48 uur, eenmaal per reactie, en niet als de reageerder je de afgelopen 24 uur al een bericht heeft gestuurd.",
     "postHashtags": {
       "reconnectRequired": "Dit TikTok-account kan nog geen videobeschrijvingen lezen, dus alle reacties worden overgeslagen. Koppel het account opnieuw via Instellingen → Kanalen → TikTok om dit toe te staan.",
       "someAccountsReconnectRequired": "Sommige van je TikTok-accounts kunnen nog geen videobeschrijvingen lezen, dus hun reacties worden overgeslagen. Koppel ze opnieuw via Instellingen → Kanalen → TikTok."
@@ -7628,8 +7628,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Boekingspagina openen",
+      "checkAvailability": "Beschikbaarheidspagina openen",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -8022,51 +8022,51 @@
       "supportEnabledUntil": "Ingeschakeld tot {time}",
       "supportOff": "Uit",
       "searchPlaceholder": "Zoeken op naam, e-mailadres eigenaar of ID",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Alle werkruimtes kunnen worden geopend door platformbeheerders.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Abonnement bij verwijdering",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Verwijderingsbewijs voor verwijderde werkruimtes.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Verwijdering aangevraagd op",
+      "scheduledDeletionAt": "Verwijdering gepland op",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Werkruimte aanmaken voor een eigenaar",
+      "createDescription": "Maakt een werkruimte aan voor het e-mailadres van de eigenaar en voegt alle opgegeven e-mailadressen van leden toe. Een nieuw e-mailadres ontvangt een tijdelijk wachtwoord per e-mail.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Elk lid krijgt de hieronder geselecteerde machtigingen. Nieuwe e-mailadressen ontvangen een tijdelijk wachtwoord per e-mail.",
+      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Beheer gebruikers die toegang hebben tot de beheerconsole van het platform.",
+      "addTitle": "Platformbeheerder toevoegen",
+      "addDescription": "Geef een gebruiker van de roottenant toegang tot het platformbeheer.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Bootstrap-beheerder uit de omgeving",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Er zijn geen platformbeheerders geconfigureerd.",
+      "added": "Platformbeheerder toegevoegd.",
+      "removed": "Platformbeheerder verwijderd.",
+      "addError": "Kon de platformbeheerder niet toevoegen.",
+      "removeError": "Kon de platformbeheerder niet verwijderen."
     },
     "auditLogs": {
       "title": "Platform-auditlogboeken",
@@ -8083,7 +8083,7 @@
     },
     "license": {
       "title": "License",
-      "description": "Your enterprise license, its resource limits and current usage.",
+      "description": "Je enterprise-licentie, de bijbehorende limieten en het huidige gebruik.",
       "statusTitle": "License status",
       "state": "State",
       "contractEnd": "Contract end",
@@ -8103,15 +8103,15 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "usageTitle": "Usage vs. limits",
-      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "usageTitle": "Gebruik versus limieten",
+      "usageDescription": "Limieten gelden voor deze hele implementatie. Resources stoppen bij 100%; gebruiksstatistieken waarschuwen bij 80% en stoppen bij 110%.",
       "metrics": {
         "workspaces": "Workspaces",
         "channels": "Channels",
         "teamMembers": "Seats",
-        "mac": "Monthly active contacts",
-        "botMessages": "Bot messages (lifetime)",
-        "monthlyBotMessages": "Bot messages (monthly)"
+        "mac": "Maandelijks actieve contacten",
+        "botMessages": "Botberichten (totaal)",
+        "monthlyBotMessages": "Botberichten (maandelijks)"
       },
       "health": {
         "ok": "OK",
@@ -8120,28 +8120,28 @@
         "unlimited": "Unlimited"
       },
       "manageTitle": "Manage license",
-      "checkUpdate": "Check for license update",
+      "checkUpdate": "Controleren op licentie-update",
       "exportUsage": "Export usage",
-      "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
-      "pastePlaceholder": "Paste license token",
+      "refreshOutcome": "Licentie vernieuwen: {outcome}",
+      "pasteDescription": "Offline implementaties: plak het nieuwe licentietoken dat je hebt ontvangen. Het moet bij dezelfde licentie horen.",
+      "pastePlaceholder": "Plak licentietoken",
       "pasteButton": "Apply token",
-      "pasteStored": "License token applied",
+      "pasteStored": "Licentietoken toegepast",
       "pasteRejected": {
-        "invalid": "This token is invalid or expired.",
-        "different_license": "This token belongs to a different license.",
-        "not_newer": "This token is not newer than the current one.",
-        "no_license_key": "LICENSE_KEY is not configured.",
-        "not_enterprise": "Licenses only apply to the enterprise edition."
+        "invalid": "Dit token is ongeldig of verlopen.",
+        "different_license": "Dit token hoort bij een andere licentie.",
+        "not_newer": "Dit token is niet nieuwer dan het huidige.",
+        "no_license_key": "LICENSE_KEY is niet geconfigureerd.",
+        "not_enterprise": "Licenties zijn alleen van toepassing op de enterprise-editie."
       },
-      "redeemed": "License code redeemed.",
-      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemed": "Licentiecode ingewisseld.",
+      "redeemFailed": "Kon de code niet inwisselen ({reason}).",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
-      "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason}).",
+      "noPacks": "Er zijn momenteel geen capaciteitspakketten beschikbaar.",
+      "buyFailed": "Kon de checkout niet starten ({reason}).",
       "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden."
     }
   },
@@ -8319,26 +8319,26 @@
     "scopeMissingTitle": "Machtigingen ontbreken",
     "scopeMissingDescription": "Sommige gevraagde machtigingen zijn niet goedgekeurd. Probeer het opnieuw en keur alles goed.",
     "tryAgain": "Opnieuw proberen",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Deze werkruimte heeft de kanaallimiet bereikt, dus het account kon niet worden verbonden. Neem contact op met de persoon die je deze link heeft gestuurd.",
+    "errorDuplicated": "Dit account is al verbonden met de werkruimte.",
+    "errorUnavailable": "Deze link kan niet meer worden gebruikt. Vraag de persoon die hem stuurde om een nieuwe.",
+    "errorProviderRejected": "De provider heeft dit account niet geaccepteerd. Probeer een ander account of vraag om een nieuwe link.",
+    "errorInternal": "Er is iets misgegaan aan onze kant. Probeer het zo meteen opnieuw."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Je kunt dit venster sluiten. De applicatie die deze verbinding heeft gestart, rondt de installatie zo meteen af.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Je kunt dit venster nu sluiten.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Er is iets misgegaan bij het verbinden. Probeer het opnieuw vanuit de applicatie die dit heeft gestart.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Je kunt dit venster sluiten.",
+    "expiredTitle": "Deze link is verlopen.",
+    "expiredDescription": "Start de verbinding opnieuw vanuit de applicatie die dit heeft gestart.",
+    "invalidTitle": "Deze link is niet meer geldig.",
+    "invalidDescription": "Deze verbindingslink is ongeldig of is al gebruikt."
   },
   "templatesPublicPage": {
     "invalidTitle": "Deze link is niet meer beschikbaar.",
@@ -10030,8 +10030,8 @@
       "confirmationFlowId": "Bevestigingsflow",
       "cancellationFlowId": "Annuleringsflow",
       "externalConnectionId": "Externe kalender",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "Sjabloon voor gebeurtenistitel",
+      "externalEventDescriptionTemplate": "Sjabloon voor gebeurtenisbeschrijving",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "Herinneringen",
       "reminderTimingValue": "Waarde",
@@ -10039,7 +10039,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "Voeg afspraakdetails of variabelen toe",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10262,8 +10262,8 @@
       "connect": "Koppelen"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Beperkt gegevensgebruik (Amerikaanse privacy)",
+      "description": "Beperk het gebruik van gebeurtenisgegevens door Meta voor gebruikers in van toepassing zijnde Amerikaanse staten. Meta detecteert de locatie van de gebruiker automatisch via deze gebeurtenis; ChatbotX verzendt geen locatiegegevens."
     },
     "actionSource": {
       "label": "Actiebron",
@@ -10813,12 +10813,12 @@
         "title": "Verdeling van resultaten"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Gerapporteerd door Google Ads",
+        "description": "Conversies die Google Ads zelf heeft geregistreerd voor deze dagen, naast wat ChatbotX heeft verzonden en Google heeft bevestigd.",
+        "sent": "Bevestigd door ChatbotX",
+        "reported": "Gerapporteerd door Google",
+        "note": "Google kan uren nodig hebben om rapporten bij te werken en de aantallen volgen de eigen instellingen van de actie, dus kleine verschillen zijn normaal.",
+        "unavailable": "Google Ads-rapportage is momenteel niet beschikbaar."
       }
     }
   },
@@ -11188,10 +11188,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "Laat de AI automatisch acties uitvoeren tijdens gesprekken met klanten.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "Beschrijf wanneer de AI dit moet doen...",
+    "whatShouldAIDo": "Wat moet de AI doen?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11199,17 +11199,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "Actie omhoog verplaatsen",
+    "moveDown": "Actie omlaag verplaatsen",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "Privé-instructies die alleen worden gebruikt wanneer de AI actieregels beoordeelt.",
+      "placeholder": "Voeg optionele instructies toe voor het matchen van actieregels...",
+      "open": "Actieprompt configureren",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11283,7 +11283,7 @@
       "success": "Gesprek teruggegeven aan de AI-assistent"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "Als je antwoordt, neem je dit gesprek over van de AI-assistent.",
       "title": "Je staat in standby (alleen luisteren)",
       "description": "Een externe partner behandelt dit gesprek. Het berichtenveld is vergrendeld om dubbele antwoorden te voorkomen.",
       "takeOver": "Overnemen",
@@ -12980,7 +12980,7 @@
       "paymentProviderInUse": "Openstaande bestellingen hebben dit Stripe-account nog nodig. Rond ze eerst af of annuleer ze."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "Connect-client-ID",
       "connectClientIdHint": "Uit Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (begint met ca_). Winkels verbinden hiermee hun eigen Stripe-account.",
       "redirectUri": "Redirect URI",
       "webhookReady": "Winkels kunnen Stripe verbinden en hun betalingen worden automatisch bevestigd.",
@@ -13416,9 +13416,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Deze applicatie vraagt toegang tot je werkruimte.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Ingelogd als",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "De autorisatie kon niet worden voltooid. Probeer het opnieuw.",
@@ -13564,10 +13564,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "De provider verbindt dit account opnieuw. Berichten worden vastgehouden totdat dit klaar is.",
+    "accessRemoved": "De provider heeft de toegang tot dit account ingetrokken. Verbind opnieuw om te hervatten.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Dit kanaal is inactief."
   },
   "inbox": {
     "createAppointment": {
@@ -13682,9 +13682,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Je eigen werkruimtes worden samen met je account verwijderd.",
+    "resellerDescription": "Je resellersaccount, je eigen werkruimtes en alle subaccounts onder je reseller worden verwijderd.",
+    "warningReseller": "Alle subaccounts van je reseller en al hun gegevens (werkruimtes, contacten, gesprekken, kanalen en meer) worden permanent verwijderd. De gebruikers van je subaccounts verliezen hun toegang.",
     "workspacesTitle": "Werkruimten die worden verwijderd",
     "moreWorkspaces": "en nog {count}",
     "noWorkspaces": "Je bezit geen werkruimten.",
@@ -13694,25 +13694,25 @@
     "signedInAs": "Aangemeld als {email}",
     "confirmationLabel": "Bevestiging",
     "confirmationHint": "Typ <code>DELETE</code> om te bevestigen.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Typ precies DELETE om te bevestigen.",
     "submit": "Delete account",
     "cancel": "Annuleren",
     "backToSignIn": "Terug naar aanmelden",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Verwijderingsverzoek ontvangen",
+    "receivedDescription": "Je account en je eigen werkruimtes zijn gepland voor verwijdering."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Beheer je profiel en accountinstellingen.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Werk je naam en profielafbeelding bij."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "E-mailadres kan niet worden gewijzigd",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Verwijdert je account en de {count, plural, =0 {0 werkruimtes} one {# werkruimte} other {# werkruimtes}} waarvan je eigenaar bent.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13720,52 +13720,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Je vindt beide waarden in de LINE Developers-console: open je Messaging API-kanaal en ga naar Basic settings.",
+    "webhookNotEnabled": "LINE levert nog geen berichten af. Schakel in LINE Official Account Manager \"Use webhook\" in en \"Auto-reply messages\" uit, en druk vervolgens op Test webhook.",
+    "webhookReplaced": "De webhook-URL die eerder op dit LINE-kanaal was ingesteld ({url}) is vervangen door die van ChatbotX.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "De LINE-webhook werkt.",
+    "webhookTestFailed": "De webhooktest van LINE is mislukt: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE is niet beschikbaar voor deze werkruimte.",
+      "credentialsRejected": "Ongeldig LINE Channel ID of Channel secret.",
+      "webhookRejected": "LINE heeft de webhook-URL geweigerd. Probeer het later opnieuw of neem contact op met support.",
+      "providerUnavailable": "LINE is tijdelijk niet beschikbaar. Probeer het zo meteen opnieuw."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "Synchroniseren met AhaChat",
+    "title": "Synchroniseren met AhaChat",
+    "description": "Haal snel contacten, tags en aangepaste velden op uit AhaChat voor je verbonden pagina's die daar te vinden zijn.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Verbind eerst een Messenger-, Instagram-, Zalo- of Telegram-pagina.",
+    "noneInAhachat": "Geen van je verbonden pagina's bestaat in AhaChat.",
+    "cooldown": "Eén synchronisatie per 4 uur. Volgende vanaf {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Aangepaste velden synchroniseren",
+      "overwriteExisting": "Bestaande gegevens overschrijven",
+      "hint": "Als overschrijven uitstaat, worden alleen ontbrekende gegevens aangevuld. Tags worden nooit verwijderd en lege waarden wissen nooit gegevens."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Matchen op naam",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Deze pagina heeft geen tags.",
+      "noFields": "Deze pagina heeft geen aangepaste velden.",
+      "typeMismatch": "Type verschilt: waarden worden overgeslagen.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} aangemaakt · {updated} bijgewerkt · {skipped} overgeslagen · {failed} mislukt",
       "skippedValues": "{count} waarden van aangepaste velden overgeslagen (incompatibel type of ongeldige waarde)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13774,9 +13774,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "Niet in AhaChat",
+      "pageAmbiguous": "Komt overeen met meerdere AhaChat-pagina's",
+      "ahachatUnavailable": "AhaChat niet beschikbaar. Probeer het opnieuw."
     },
     "status": {
       "pending": "Waiting",
@@ -13788,31 +13788,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "De inbox is losgekoppeld.",
+      "sourceUnavailable": "AhaChat gaf onverwachte gegevens terug.",
+      "sourceDisconnected": "De AhaChat-pagina is verwijderd.",
+      "pageLimitReached": "Gestopt bij de limiet per pagina.",
+      "maxAttempts": "Gestopt na herhaalde fouten.",
+      "channelUnsupported": "Contacten van dit kanaal kunnen niet meer worden gesynchroniseerd.",
+      "pageNotFound": "De pagina is verwijderd uit AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "Er loopt al een synchronisatie in deze werkruimte.",
+      "cooldown": "Je kunt één keer per 4 uur synchroniseren.",
+      "noSources": "Kies ten minste één pagina.",
+      "tooManySources": "Te veel pagina's in één synchronisatie.",
+      "sourceNotEligible": "Een van de pagina's kan niet worden gesynchroniseerd.",
+      "mappingInvalid": "Sommige koppelingen zijn ongeldig.",
+      "forbidden": "Alleen een werkruimtebeheerder kan contacten synchroniseren vanuit AhaChat.",
+      "generic": "Er is iets misgegaan. Probeer het opnieuw.",
+      "sourceUnavailable": "AhaChat kon niet worden bereikt. Probeer het zo meteen opnieuw.",
+      "notConfigured": "De AhaChat-synchronisatie is niet ingesteld op deze server."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "AhaChat-synchronisatiegeschiedenis",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Nog geen synchronisaties.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13823,16 +13823,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Geschiedenissynchronisatie: {status}",
+      "pending": "Geschiedenis wordt na deze import gesynchroniseerd",
+      "linked": "Geschiedenissynchronisatie gestart",
+      "cancelled": "Geannuleerd: de pagina is losgekoppeld",
+      "channelUnavailable": "Niet gestart: de pagina is niet meer verbonden",
+      "superseded": "Een nieuwere import van deze pagina synchroniseert de geschiedenis",
+      "workspaceUnavailable": "Niet gestart: de werkruimte is niet beschikbaar",
+      "expired": "Niet gestart: het heeft te lang gewacht",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Geschiedenissynchronisatie start zo meteen"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13855,18 +13855,18 @@
     "retained": "Notities die je in workspaces van anderen schreef blijven bestaan, zonder je naam. Een registratie dat de verwijdering heeft plaatsgevonden blijft bewaard. Facturatiegegevens kunnen worden bewaard zolang de wet dat vereist."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "Gegevens uit AhaChat gebruiken?",
+    "dialogDescription": "{page} staat al op AhaChat. Gebruik de gegevens ervan zodat contacten meteen binnenkomen en de geschiedenissynchronisatie sneller verloopt.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Contacten, tags en aangepaste velden komen uit AhaChat; de geschiedenis wordt vanzelf gesynchroniseerd.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "Kon de AhaChat-import niet starten. Probeer het later opnieuw.",
+      "historyNotStarted": "Kon de import of de geschiedenissynchronisatie niet starten. Probeer het later opnieuw."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "Gebruikt AhaChat-gegevens"
     }
   },
   "conversationPages": {
@@ -15904,7 +15904,7 @@
       }
     },
     "logs": {
-      "title": "Logs · {name}",
+      "title": "Logboek · {name}",
       "description": "Aanroepen die de AI in echte gesprekken naar je API deed.",
       "summary": "Overzicht",
       "events": "Gebeurtenissen",
