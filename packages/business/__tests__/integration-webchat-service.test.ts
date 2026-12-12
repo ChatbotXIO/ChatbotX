@@ -32,6 +32,8 @@ const {
   mockUpdateSet,
   mockUpdateWhere,
   mockUpsertConnectionRow,
+  mockWebTouchRecord,
+  mockWebTouchResolve,
   mockWorkspaceCreate,
   mockWorkspaceFindById,
   mockWorkspaceFindOrFail,
@@ -77,6 +79,8 @@ const {
       }),
     ),
     mockUpsertConnectionRow: vi.fn(async () => ({ id: "conn-1" })),
+    mockWebTouchRecord: vi.fn(async () => undefined),
+    mockWebTouchResolve: vi.fn(async () => []),
     mockWorkspaceCreate: vi.fn(async () => ({
       id: "ws-new",
       ownerId: "user-1",
@@ -118,6 +122,13 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   connectionRepository: {
     findByProviderSourceId: mockConnectionFindByProviderSourceId,
   },
+}))
+
+// The service only holds a reference to it (its own tests are the builder's
+// create-webchat-message-action test and the worker chain tests); loading it for real
+// would pull the conversation / contact services into this schema mock.
+vi.mock("../src/integration-webchat/record-guest-message", () => ({
+  recordGuestMessage: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({
@@ -226,6 +237,13 @@ vi.mock("../src/workspace", () => ({
     create: mockWorkspaceCreate,
     findById: mockWorkspaceFindById,
     findOrFail: mockWorkspaceFindOrFail,
+  },
+}))
+
+vi.mock("../src/contact-activity/web-touch", () => ({
+  webTouchService: {
+    record: mockWebTouchRecord,
+    resolve: mockWebTouchResolve,
   },
 }))
 
@@ -927,6 +945,7 @@ describe("integrationWebchatService.findOrCreateGuestConversation", () => {
       id: "ws-1",
       ownerId: "owner-1",
     })
+    mockWebTouchResolve.mockResolvedValue([])
   })
 
   test("returns null when the atomic contact quota denies creation", async () => {
@@ -1005,7 +1024,12 @@ describe("integrationWebchatService.findOrCreateGuestConversation", () => {
         workspace: { ownerId: "owner-1" },
         workspaceId: "ws-1",
       }),
-    ).resolves.toEqual({ contact, contactInbox, conversation })
+    ).resolves.toEqual({
+      contact,
+      contactInbox,
+      conversation,
+      webTouches: [],
+    })
 
     expect(fakeTx.insert).toHaveBeenCalledTimes(3)
     expect(fakeTx.insert.mock.results[0]?.value.values).toHaveBeenCalledWith(
@@ -1033,5 +1057,55 @@ describe("integrationWebchatService.findOrCreateGuestConversation", () => {
       "guest-1",
       "contact-inbox-1",
     )
+  })
+
+  test("resolves the visitor's page before the quota transaction and records its web visit inside it", async () => {
+    const contact = { id: "contact-1", createdAt: new Date("2026-12-01") }
+    const createdRows = [
+      contact,
+      { id: "ci-1", sourceId: "guest-1" },
+      { id: "conv-1" },
+    ]
+    const fakeTx = {
+      insert: vi.fn(() => ({
+        values: vi.fn(() => ({
+          returning: vi.fn(async () => [createdRows.shift()]),
+        })),
+      })),
+    }
+    const references = [{ referenceId: "9", referenceType: "webPage" as const }]
+    mockWebTouchResolve.mockResolvedValue(references)
+    mockCreateNewContactWithMac.mockImplementation(
+      async (input: {
+        create: (tx: typeof fakeTx) => Promise<Record<string, unknown>>
+      }) => ({ ok: true, ...(await input.create(fakeTx)) }),
+    )
+
+    const created =
+      await integrationWebchatService.findOrCreateGuestConversation({
+        guestConversationId: "guest-1",
+        integration: { inboxId: "inbox-1" },
+        parentUrl: "https://shop.test/pricing?utm_source=ads",
+        workspace: { ownerId: "owner-1" },
+        workspaceId: "ws-1",
+      })
+
+    expect(mockWebTouchResolve).toHaveBeenCalledWith({
+      url: "https://shop.test/pricing?utm_source=ads",
+      workspaceId: "ws-1",
+    })
+    expect(mockWebTouchResolve.mock.invocationCallOrder[0]).toBeLessThan(
+      mockCreateNewContactWithMac.mock.invocationCallOrder[0] ?? 0,
+    )
+    expect(mockWebTouchRecord).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      occurredAt: contact.createdAt,
+      references,
+      tx: fakeTx,
+      workspaceId: "ws-1",
+    })
+    // The same set is handed on, so a first message sent with the guest's
+    // creation does not resolve it again for the contact's origin.
+    expect(created?.webTouches).toBe(references)
   })
 })

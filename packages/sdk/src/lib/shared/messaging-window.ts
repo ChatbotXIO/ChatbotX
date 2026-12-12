@@ -1,5 +1,6 @@
 import { stepTypes } from "@chatbotx.io/flow-config/step-action"
 import { type ChannelType, channelTypes } from "@chatbotx.io/utils/channel"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { ChannelError } from "../channel-error"
 import { ChannelErrorCategory } from "../channel-error-codes"
@@ -111,8 +112,7 @@ export const MESSAGING_WINDOW_POLICY: Record<
 /** `directConversation()`: a chat thread, not a comment thread (email counts as chat). */
 export const isDirectConversationSource = (
   sourceId: string | null | undefined,
-): boolean =>
-  sourceId === null || sourceId === undefined || sourceId.startsWith("email:")
+): boolean => conversationKindOfSource(sourceId) === "direct"
 
 const NO_CHANGE = {
   changesAt: null,

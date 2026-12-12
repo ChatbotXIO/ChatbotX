@@ -21,6 +21,7 @@ import { messageCleanupService } from "../message-cleanup/service"
 import { quotaEnforcementService } from "../quota-enforcement/service"
 import { workspaceService } from "../workspace/service"
 import { resolveNewContactInboxSourceId } from "./contact-inbox-identity"
+import { assertMayWriteEmailAndPhone } from "./email-phone-write-guard"
 import { normalizePhoneToE164 } from "./phone"
 import { contactService } from "./service"
 
@@ -55,12 +56,21 @@ export const createContactWithInbox = async ({
   input: parsedInput,
   source = contactSources.enum.direct,
   phoneUniqueness = "workspace",
+  canViewEmailAndPhone,
 }: {
   workspaceId: string
   input: CreateContactInput
   source?: ContactSource
   phoneUniqueness?: ContactPhoneUniqueness
+  /** `false` for a member without `emailAndPhone`; omitted means unscoped. */
+  canViewEmailAndPhone?: boolean
 }) => {
+  assertMayWriteEmailAndPhone({
+    canViewEmailAndPhone,
+    submitted: parsedInput,
+    mode: "create",
+  })
+
   const inbox = await findOrFail({
     table: inboxModel,
     where: { workspaceId, id: parsedInput.inboxId },

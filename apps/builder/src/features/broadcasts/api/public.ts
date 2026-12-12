@@ -7,7 +7,6 @@ import {
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { resolveContactAvatars } from "@/features/contacts/queries/resolve-contact-avatars"
-import { TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE } from "@/features/contacts/token-caller-permissions"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
   possibleErrorsOnActivatingBroadcast,
@@ -18,6 +17,7 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
+import { callerCanViewEmailAndPhone } from "@/lib/public-api/member-scope"
 import { BROADCAST_STOP_TOKEN_PATH } from "@/lib/workspace/authorize-workspace-access"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { BROADCAST_AUDIENCE_PREVIEW_TOKEN_PATH } from "../lib/api-paths"
@@ -46,23 +46,13 @@ import { broadcastsRecurrencePublicRouter } from "./public-recurrence"
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("broadcasts")
 
 // A workspace-token caller is a workspace-level credential mintable only by
-// a superAdmin, so it is not subject to the member-level email/phone field
-// permission the builder UI derives per-session — every public create/edit
-// route treats the caller as fully privileged (`TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE`,
-// shared with the Posts API) rather than refusing the audience filter it was
-// given.
-//
-// That flag governs *the write-side restricted-condition refusal only*
-// (`usesRestrictedFields` → BroadcastRestrictedFilterException,
-// applied in `create`/`updateDraft`/`resend`/`cloneBroadcast`). Reads are unaffected by it: `get`/
-// `list`, and in particular `getAudience` below, already return full
-// contact PII (email, phone, gender) for any `broadcasts`-scoped token —
-// including a
-// `read_only` one — because a superAdmin who can mint the token already has
-// that PII in the builder UI. There is no field-level read gate to apply
-// here without diverging from the private route this public route mirrors
-// (invariant #9); see the "Broadcasts scope" table in
-// `docs/developer/workspace-api-tokens.md` for the caller-facing writeup.
+// a superAdmin, so `callerCanViewEmailAndPhone(context)` is true for it. A
+// member principal (mobile JWT) is held to its own `emailAndPhone` permission,
+// like the builder UI: the create/edit/resend/duplicate routes refuse a
+// restricted audience condition (`usesRestrictedFields` →
+// BroadcastRestrictedFilterException), `previewAudience` drops such conditions
+// (as the builder's preview does), and `getAudience` masks the recipients'
+// email and phone.
 
 export const broadcastsPublicRouter = {
   ...broadcastsRecurrencePublicRouter,
@@ -170,6 +160,7 @@ export const broadcastsPublicRouter = {
           workspaceId: context.workspace.id,
           page: input.page,
           perPage: input.perPage,
+          includeEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 
@@ -193,6 +184,9 @@ export const broadcastsPublicRouter = {
         integrationWhatsappId: input.integrationWhatsappId,
         integrationMessengerId: input.integrationMessengerId,
         contactFilter: input.contactFilter,
+        // As in the builder's preview: a member without email/phone has those
+        // conditions dropped, so the count cannot confirm a guessed value.
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         subaction: input.subaction,
         audienceRange: resolveBroadcastAudienceRange(input),
       }
@@ -245,6 +239,7 @@ export const broadcastsPublicRouter = {
         eventType,
         page,
         perPage,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       })
     }),
 
@@ -268,7 +263,7 @@ export const broadcastsPublicRouter = {
           request: input,
         })),
         workspaceId: context.workspace.id,
-        canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       }),
     ),
 
@@ -333,7 +328,7 @@ export const broadcastsPublicRouter = {
       return await broadcastService.updateDraft({
         workspaceId: context.workspace.id,
         broadcastId: id,
-        canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         data: await resolvePublicBroadcastTemplateParams({
           workspaceId: context.workspace.id,
           request,
@@ -493,7 +488,7 @@ export const broadcastsPublicRouter = {
         await broadcastService.resend({
           workspaceId: context.workspace.id,
           id: input.id,
-          canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 
@@ -521,7 +516,7 @@ export const broadcastsPublicRouter = {
         await broadcastService.cloneBroadcast({
           workspaceId: context.workspace.id,
           broadcastId: input.id,
-          canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 
@@ -553,7 +548,7 @@ export const broadcastsPublicRouter = {
         await broadcastService.cloneBroadcast({
           workspaceId: context.workspace.id,
           broadcastId: input.id,
-          canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,
+          canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 

@@ -1,4 +1,4 @@
-import { db, inArray } from "@chatbotx.io/database/client"
+import { db, inArray, sql } from "@chatbotx.io/database/client"
 import { contactSources } from "@chatbotx.io/database/partials"
 import {
   contactInboxModel,
@@ -64,6 +64,10 @@ export async function insertImportedContactBatch(
         email: row.email,
         firstName: row.firstName,
         lastName: row.lastName,
+        // Every survivor of this batch gets the tag link below (its contact
+        // row is new in this transaction, so the link cannot conflict), so the
+        // stamp is written with the row instead of by a second update.
+        tagsChangedAt: tagId ? sql`clock_timestamp()` : null,
       })),
     )
 

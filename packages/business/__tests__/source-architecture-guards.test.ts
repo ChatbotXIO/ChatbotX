@@ -137,11 +137,6 @@ const CALLERS: [path: string, call: RegExp, provenance: string][] = [
     "customerProvided",
   ],
   [
-    "apps/worker/src/integration/handlers/received-message.ts",
-    /updateWithInfo\([\s\S]*?"providerSynced"/,
-    "providerSynced",
-  ],
-  [
     "packages/business/src/system-field/service.ts",
     /updateWithInfo\([\s\S]*?"erased"/,
     "erased",

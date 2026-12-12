@@ -1,5 +1,7 @@
 import type { ChannelPostRefreshPurpose } from "@chatbotx.io/utils/channel-post"
+import { zodBigintIdAsString } from "@chatbotx.io/utils/zod"
 import { Queue } from "bullmq"
+import { z } from "zod"
 import {
   defaultJobOptions,
   fakeQueue,
@@ -38,6 +40,7 @@ export const LowJobAction = {
   refreshPostAuthorAvatar: "refreshPostAuthorAvatar",
   recheckPublishDestinationScopes: "recheckPublishDestinationScopes",
   zaloPersonalQrLogin: "zaloPersonalQrLogin",
+  backfillFirstCustomerMessageAt: "backfillFirstCustomerMessageAt",
   // Routed here by `enqueueIntegrationJob`; same strings as IntegrationJobAction.
   messageStatus: "messageStatus",
   contactMarkAsRead: "contactMarkAsRead",
@@ -245,11 +248,62 @@ export type LowJobZaloPersonalQrLogin = {
   }
 }
 
+/**
+ * One step of the `Conversation.firstCustomerMessageAt` backfill. The job IS
+ * the durable cursor: `runStart` (when the run began) is set by whoever starts
+ * the run and carried unchanged by every later job; `afterConversationId` is the
+ * primary-key position the previous step reached (`null` = from the first
+ * conversation).
+ *
+ * Why: the live writers only propose the time of the message they record, so a
+ * stored marker may be later than the true earliest contact message. Each step
+ * selects EVERY conversation created before `runStart`, whatever its marker, and
+ * lowers or fills it (it never raises one), scanning a bounded global
+ * primary-key window per statement. The job covers every workspace, frozen ones
+ * included (it only fills a column derived from existing data, so a renewed plan
+ * or a cancelled deletion needs no rerun), which is why it has no top-level
+ * `workspaceId`. Rerunning the whole backfill is safe.
+ *
+ * An unfinished step queues the next one with the new `afterConversationId`. A
+ * failed job (including a statement timeout) keeps its payload (`removeOnFail`
+ * age), so a stalled run resumes from exactly where it stopped by retrying that
+ * failed job, or by removing it and then re-adding its payload (the retained job
+ * holds its id, so a bare re-add is a duplicate and does nothing).
+ *
+ * Nothing enqueues the first job but `pnpm --filter worker
+ * backfill:first-customer-message`. Built to be started by hand, once an
+ * `EXPLAIN (ANALYZE, BUFFERS)` of its queries is approved.
+ */
+const firstCustomerMessageBackfillCursorSchema = z.object({
+  /** ISO timestamp taken once when the run started: conversations created at or after it are the live writers' alone. */
+  runStart: z.iso.datetime(),
+  /** Primary-key position the previous step reached; `null` starts the walk. */
+  afterConversationId: zodBigintIdAsString().nullable(),
+})
+
+export type FirstCustomerMessageBackfillCursor = z.infer<
+  typeof firstCustomerMessageBackfillCursorSchema
+>
+
+export type LowJobBackfillFirstCustomerMessageAt = {
+  type: typeof LowJobAction.backfillFirstCustomerMessageAt
+  data: {
+    cursor: FirstCustomerMessageBackfillCursor
+  }
+}
+
+/** `first-customer-message-backfill-<runStart ms>-<after|start>`: one job per run and cursor position, so a double enqueue of a step is a no-op and a later run (another start time) is not swallowed by an earlier run's retained ids. */
+export const firstCustomerMessageBackfillJobId = (
+  cursor: FirstCustomerMessageBackfillCursor,
+): string =>
+  `first-customer-message-backfill-${new Date(cursor.runStart).getTime()}-${cursor.afterConversationId ?? "start"}`
+
 /** `zalo-qr-<sessionId>`: one job per login, so a double enqueue is a no-op. */
 export const zaloPersonalQrLoginJobId = (sessionId: string): string =>
   `zalo-qr-${sessionId}`
 
 export type LowJobData =
+  | LowJobBackfillFirstCustomerMessageAt
   | LowJobZaloPersonalQrLogin
   | LowJobRecheckPublishDestinationScopes
   | LowJobReconnectPublishFanOut
@@ -325,3 +379,44 @@ export const enqueueConversationMessageResync = (
       },
     },
   )
+
+const FIRST_CUSTOMER_MESSAGE_BACKFILL_RETRY_MS = 60_000
+const FIRST_CUSTOMER_MESSAGE_BACKFILL_RETENTION_SECONDS = 7 * 24 * 60 * 60
+
+/**
+ * Queues the batch at `cursor` on `low`, behind the latency-sensitive work
+ * (`LOW_BULK_PRIORITY`) and after `delayMs`, the pause that spreads a run's
+ * batches out. Three attempts with backoff: a batch is idempotent (`LEAST`).
+ * Completed ids are kept for the retention so the same step cannot be queued
+ * twice; failed ones are kept for the same time, payload included, so the run
+ * can be resumed.
+ */
+export const enqueueFirstCustomerMessageBackfill = (
+  cursor: FirstCustomerMessageBackfillCursor,
+  delayMs = 0,
+) => {
+  const validCursor = firstCustomerMessageBackfillCursorSchema.parse(cursor)
+  return lowQueue.add(
+    LowJobAction.backfillFirstCustomerMessageAt,
+    {
+      type: LowJobAction.backfillFirstCustomerMessageAt,
+      data: { cursor: validCursor },
+    },
+    {
+      jobId: firstCustomerMessageBackfillJobId(validCursor),
+      delay: delayMs,
+      priority: LOW_BULK_PRIORITY,
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: FIRST_CUSTOMER_MESSAGE_BACKFILL_RETRY_MS,
+      },
+      removeOnComplete: {
+        age: FIRST_CUSTOMER_MESSAGE_BACKFILL_RETENTION_SECONDS,
+      },
+      removeOnFail: {
+        age: FIRST_CUSTOMER_MESSAGE_BACKFILL_RETENTION_SECONDS,
+      },
+    },
+  )
+}

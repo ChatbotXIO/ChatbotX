@@ -110,7 +110,7 @@ describe("ConversationTagPreview", () => {
     expect(more()?.textContent).toBe("more:5")
   })
 
-  test("a chip with an invalid stored color uses the neutral pastel, a valid one its tint", () => {
+  test("a chip with an invalid stored color uses the neutral solid colour, a valid one its own colour", () => {
     render({
       tagCount: 2,
       tagPreview: [tag(1, "red; background:url(x)"), tag(2, "#FF0000")],
@@ -119,7 +119,9 @@ describe("ConversationTagPreview", () => {
     const [bad, good] = Array.from(
       container.querySelectorAll<HTMLElement>("[title]"),
     )
-    expect(bad.style.backgroundColor).toBe("rgb(243, 244, 246)")
-    expect(good.style.backgroundColor).not.toBe("rgb(243, 244, 246)")
+    // Same solid colours as the composer's tag cells (`solidTagBadgeStyle`).
+    expect(bad.style.background).not.toContain("url")
+    expect(bad.style.backgroundColor).not.toBe(good.style.backgroundColor)
+    expect(good.style.backgroundColor).toBe("rgb(255, 0, 0)")
   })
 })

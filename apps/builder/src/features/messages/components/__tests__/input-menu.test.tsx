@@ -4,15 +4,8 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { InputMenu } from "../input-menu"
 
-const chatState = vi.hoisted(() => ({ activePost: null as unknown }))
-
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
-}))
-
-vi.mock("@/features/chat/store/chat-store-provider", () => ({
-  useChatStore: (selector: (state: typeof chatState) => unknown) =>
-    selector(chatState),
 }))
 
 vi.mock("@/features/flows/components/select-flow-dialog", () => ({
@@ -78,7 +71,6 @@ beforeEach(() => {
   container = document.createElement("div")
   document.body.appendChild(container)
   root = createRoot(container)
-  chatState.activePost = null
 })
 
 afterEach(() => {
@@ -129,15 +121,26 @@ describe("InputMenu — send products", () => {
     expect(sendProducts()).toBeNull()
   })
 
-  test("is not offered while replying to a post comment, like the flow button", () => {
-    chatState.activePost = { id: "post-1" }
+  test("is not offered on a comment thread, whether or not its post loaded, like the flow button", () => {
     render({
       setContent: vi.fn(),
+      sourceId: "post-1",
       contactInbox: { channel: "whatsapp", inboxId: "inbox-1" },
     })
 
     expect(sendProducts()).toBeNull()
     expect(container.querySelector('[data-testid="flow-dialog"]')).toBeNull()
+  })
+
+  test("is offered on a direct and an email conversation", () => {
+    for (const sourceId of [null, "email:thread-1"]) {
+      render({
+        setContent: vi.fn(),
+        sourceId,
+        contactInbox: { channel: "whatsapp", inboxId: "inbox-1" },
+      })
+      expect(sendProducts()).not.toBeNull()
+    }
   })
 
   test("keeps the flow button next to it", () => {
@@ -205,10 +208,10 @@ describe("InputMenu — create appointment", () => {
     expect(createAppointment()).toBeNull()
   })
 
-  test("is not offered while replying to a post comment", () => {
-    chatState.activePost = { id: "post-1" }
+  test("is not offered on a comment thread, whether or not its post loaded", () => {
     render({
       setContent: vi.fn(),
+      sourceId: "post-1",
       contactInbox: { channel: "messenger", inboxId: "inbox-1" },
     })
 
@@ -259,10 +262,10 @@ describe("InputMenu — send a post", () => {
     expect(sendPost()).toBeNull()
   })
 
-  test("is not offered while replying to a post comment", () => {
-    chatState.activePost = { id: "post-1" }
+  test("is not offered on a comment thread, whether or not its post loaded", () => {
     render({
       setContent: vi.fn(),
+      sourceId: "post-1",
       contactInbox: { channel: "instagram", inboxId: "inbox-1" },
     })
 

@@ -1,3 +1,4 @@
+import { markContactTagsChanged } from "@chatbotx.io/database/repositories/contact-tags-changed"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // ---------------------------------------------------------------------------
@@ -26,6 +27,10 @@ const insertChain = () => ({
   },
 })
 
+vi.mock("@chatbotx.io/database/repositories/contact-tags-changed", () => ({
+  markContactTagsChanged: vi.fn().mockResolvedValue(undefined),
+}))
+
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     query: {
@@ -36,7 +41,13 @@ vi.mock("@chatbotx.io/database/client", () => ({
     },
     insert: insertChain,
     transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
-      await callback({ insert: insertChain }),
+      await callback({
+        select: () => ({ from: () => ({ where: () => "soft-deleted-tag" }) }),
+        insert: insertChain,
+        delete: () => ({
+          where: (...args: unknown[]) => deleteWhere(...args),
+        }),
+      }),
     delete: () => ({
       where: (...args: unknown[]) => deleteWhere(...args),
     }),
@@ -189,16 +200,26 @@ describe("findNameByIdForWorkspace", () => {
 
 describe("hardDeleteSoftDeleted", () => {
   test("keeps the isNotNull(deletedAt) guard so an un-deleted tag cannot be hard-deleted", async () => {
-    deleteWhere.mockResolvedValue(undefined)
+    deleteWhere.mockImplementation(() =>
+      Object.assign(Promise.resolve(undefined), {
+        returning: async () => [{ contactId: "c-9" }],
+      }),
+    )
 
     await tagService.hardDeleteSoftDeleted({
       workspaceId: "ws-1",
       tagId: "t-1",
     })
 
-    const whereArg = deleteWhere.mock.calls[0]?.[0] as { and: unknown[] }
-    const flat = JSON.stringify(whereArg)
-    expect(flat).toContain("isNotNull")
+    // The unlink (scoped to the soft-deleted tag) and the tag delete both keep
+    // the guard; the links left behind are stamped before the tag goes.
+    expect(deleteWhere).toHaveBeenCalledTimes(2)
+    const tagDeleteWhere = JSON.stringify(deleteWhere.mock.calls[1]?.[0])
+    expect(tagDeleteWhere).toContain("isNotNull")
+    expect(markContactTagsChanged).toHaveBeenCalledWith(
+      ["c-9"],
+      expect.anything(),
+    )
     expect(invalidateCacheByTags).toHaveBeenCalled()
   })
 })

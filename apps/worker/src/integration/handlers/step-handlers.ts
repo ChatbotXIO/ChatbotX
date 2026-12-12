@@ -623,6 +623,7 @@ export async function stepDisableBot({
     !isProactiveOutboundMetadata(metadata)
   await conversationService.disableBotState({
     workspaceId: conversation.workspaceId,
+    botPauseReason: "flow",
     conversations: [conversation],
     reopenUnansweredHumanReplyWindow: reactsToContactMessage,
     triggerContext: {

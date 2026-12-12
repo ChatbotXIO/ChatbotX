@@ -582,17 +582,18 @@ an endpoint's scope.
     repeating broadcast by local `dates` or `occurrenceAts` (also `broadcasts` scope, workspace-scoped
     lookup, rejected with 422 once the run started).
   - *`GET /v1/broadcasts/{idOrName}/audience` returns full contact PII*
-    (email, phone, gender) with no field-level gating, including for a
-    `read_only` token — unlike the write paths (`create`/`updateDraft`/
-    `resend`/`cloneBroadcast`), which refuse a filter with email/phone
-    (and phone-revealing) *filter conditions* a member without that
-    permission may not use (`BroadcastRestrictedFilterException`, 403
-    `broadcastRestrictedFilter`, via `usesRestrictedFields`). This is
-    deliberate, not an oversight: minting any workspace token already
-    requires workspace superAdmin, who has full contact PII in the UI
-    regardless. A `read_only` `broadcasts` token is still, in effect, a bulk
-    contact-PII export path for every broadcast's audience — call this out
-    to anyone issuing such a token for a narrower purpose.
+    (email, phone, gender) to a workspace token, including a `read_only`
+    one: minting any workspace token already requires workspace superAdmin,
+    who has full contact PII in the UI regardless. A `read_only` `broadcasts`
+    token is still, in effect, a bulk contact-PII export path for every
+    broadcast's audience — call this out to anyone issuing such a token for a
+    narrower purpose. A member principal (mobile JWT) is held to its own
+    `emailAndPhone` permission: without it the audience's email and phone are
+    masked, the audience preview drops email/phone filter conditions (as the
+    builder's preview does), and the write paths (`create`/`updateDraft`/
+    `resend`/`cloneBroadcast`) refuse a filter with such conditions
+    (`BroadcastRestrictedFilterException`, 403 `broadcastRestrictedFilter`,
+    via `usesRestrictedFields`).
   - *`upsertStep`'s request body has no `sequenceId` field* — the `{id}`
     path segment is the sole source of truth for which sequence a step
     belongs to. `publicUpsertSequenceStepRequest`

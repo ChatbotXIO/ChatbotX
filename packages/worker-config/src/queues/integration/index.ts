@@ -56,6 +56,7 @@ export const IntegrationJobAction = {
   incomingMessageEcho: "incomingMessageEcho",
   liveVideoStatusChange: "liveVideoStatusChange",
   incomingComment: "incomingComment",
+  incomingReview: "incomingReview",
   tiktokHighIntentComment: "tiktokHighIntentComment",
   deferredCommentPrivateReply: "deferredCommentPrivateReply",
   updateIncomingComment: "updateIncomingComment",
@@ -284,6 +285,13 @@ export type IntegrationJobReceiveComment = {
        * `live_broadcast_timestamp`.
        */
       isLive?: boolean
+      /**
+       * Where the comment is anchored when the channel said it is not a post:
+       * set by the Messenger `ratings` webhook (a comment under a review, or
+       * the review itself). Absent on every other producer: the comment is
+       * then anchored on its post, exactly as before.
+       */
+      anchor?: "review"
     }
     /**
      * Set by "process missed comments": the comment is replayed from the
@@ -301,6 +309,32 @@ export type IntegrationJobReceiveComment = {
     tiktokIdentityRecheck?:
       | { source: "retry"; attempt: number }
       | { source: "visibility" }
+  }
+}
+
+/**
+ * A review event of the Messenger `ratings` webhook. `fields` holds only the
+ * keys the event carried (an absent key keeps the stored value; `text: null`
+ * clears it); `createdTime` is the event's Unix seconds and is read for an
+ * `add` only. A `remove` carries no fields.
+ */
+export type IntegrationJobReceiveReview = {
+  type: typeof IntegrationJobAction.incomingReview
+  data: {
+    integrationType: string
+    integrationIdentifier: string
+    review: {
+      providerReviewKey: string
+      action: "add" | "edit" | "remove"
+      fields?: {
+        reviewerExternalId?: string
+        reviewerName?: string
+        rating?: number
+        recommendation?: "positive" | "negative"
+        text?: string | null
+        createdTime?: number
+      }
+    }
   }
 }
 
@@ -1162,6 +1196,11 @@ export type IntegrationJobProcessCommentAutomation = {
     contactInboxId: string
     commentId: string
     postId: string
+    /**
+     * The internal `ChannelPost.id` of `postId`, when the post is tracked.
+     * Optional for jobs queued before the field existed.
+     */
+    channelPostId?: string
     parentId?: string
     fromId: string
     message?: string
@@ -1260,6 +1299,8 @@ export type IntegrationJobDeferredCommentPrivateReply = {
       | "tiktok"
     commentId: string
     postId: string
+    /** The internal `ChannelPost.id` of `postId`; absent on an older job. */
+    channelPostId?: string
     conversationId: string
     contactInboxId: string
     message?: string
@@ -1700,6 +1741,7 @@ export type IntegrationJobData =
   | IntegrationJobReceiveMessageEcho
   | IntegrationJobLiveVideoStatusChange
   | IntegrationJobReceiveComment
+  | IntegrationJobReceiveReview
   | IntegrationJobUpdateIncomingComment
   | IntegrationJobDeleteIncomingComment
   | IntegrationJobDeleteIncomingMessage

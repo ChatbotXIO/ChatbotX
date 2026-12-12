@@ -106,6 +106,9 @@ const aiJobCommentAIReplySchema = z.object({
     conversationId: z.string().min(1),
     contactInboxId: z.string().min(1),
     commentId: z.string().min(1),
+    // The internal `ChannelPost.id` of the commented post; absent on a job
+    // queued before the field existed.
+    channelPostId: z.string().min(1).optional(),
     agentId: z.string().min(1),
     replyChannel: z.enum(["public", "private"]),
     channelType: z.enum([

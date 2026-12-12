@@ -157,9 +157,19 @@ describe("conversation-state trigger actions", () => {
       () => mocks.updateAssignment,
       { assignedUserId: null, assignedInboxTeamId: null },
     ],
-    ["disableBot", {}, () => mocks.disableBotState, {}],
+    [
+      "disableBot",
+      {},
+      () => mocks.disableBotState,
+      { botPauseReason: "trigger" },
+    ],
     ["enableBot", {}, () => mocks.enableBotState, {}],
-    ["transferConversationToHuman", {}, () => mocks.disableBotState, {}],
+    [
+      "transferConversationToHuman",
+      {},
+      () => mocks.disableBotState,
+      { botPauseReason: "trigger" },
+    ],
   ])("%s calls its service for the conversation with trigger attribution", async (type, extra, service, expected) => {
     const outcome = await run({ type, ...extra })
 

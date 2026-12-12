@@ -1,5 +1,6 @@
 import { z } from "zod"
 import type { RichResponseContentAttributes } from "../../schema"
+import type { StatementTimeout } from "../../statement-timeout"
 import type { AttachmentModel, MessageModel } from "../../types"
 
 /** The parent message columns an attachment lookup or write needs. */
@@ -191,6 +192,19 @@ export interface FindLastByConversationOptions {
   workspaceId: string
 }
 
+/**
+ * One conversation of a batched last-message read: `sinceTime` is the lower
+ * time bound of that conversation, exactly as in `FindLastByConversationOptions`.
+ */
+export interface LastMessageLookup {
+  conversationId: string
+  sinceTime: Date
+}
+
+export interface FindLastByConversationsOptions {
+  workspaceId: string
+}
+
 export interface FindManyByConversationOptions {
   limit: number
   messageTypes?: ("incoming" | "outgoing" | "activity")[]
@@ -354,6 +368,26 @@ export interface ListIncomingTextsByContactInboxParams {
    */
   sinceTime?: Date
   workspaceId: string
+}
+
+export interface FindEarliestContactMessagesParams {
+  /** Caps every statement of the read (a backfill must fail, not hang, on a slow database). */
+  statementTimeout?: StatementTimeout
+  /** The conversations to look up, per workspace; one call may span many workspaces. */
+  workspaces: { conversationIds: string[]; workspaceId: string }[]
+}
+
+/** The earliest contact-authored message of one conversation, across every message database. */
+export type EarliestContactMessage = {
+  conversationId: string
+  /** Exact UTC microsecond text (`YYYY-MM-DDTHH:MM:SS.UUUUUUZ`) of its `createdAt`: a `Date` would cut the microseconds. */
+  createdAtText: string
+  workspaceId: string
+}
+
+/** A stored message found by source id, with its exact creation time as UTC microsecond text (a `Date` cuts it to milliseconds). */
+export type StoredMessageSourceRow = MessageSourceRow & {
+  createdAtText: string
 }
 
 export type MessageSourceRow = Pick<
@@ -538,6 +572,25 @@ export interface IMessageRepository {
   ): Promise<MessageModel | null>
 
   /**
+   * The earliest `senderType = 'contact'` message of each given conversation
+   * (deleted or not), the minimum over every message database. The databases
+   * are discovered once for every workspace (one registry read) and the floors
+   * of every (workspace, conversation) pair are read once per database, then the
+   * scans are merged per physical database and age bucket: ONE statement per
+   * (database, bucket) for all workspaces, so neither the planning cost nor the
+   * round trips grow with the number of workspaces. Every statement runs under
+   * `statementTimeout`. A database
+   * without trusted floors is read by its own unbounded statement. Databases
+   * are read one at a time, oldest registered first. A conversation without
+   * such a message has no entry. Reads the primaries; an unavailable database
+   * or a cancelled statement fails the call (a caller never takes "could not
+   * read" for "no customer message").
+   */
+  findEarliestContactMessages(
+    params: FindEarliestContactMessagesParams,
+  ): Promise<EarliestContactMessage[]>
+
+  /**
    * The newest delivered email message (carries a `sourceId` and `email`
    * content attributes) of one contact inbox in a conversation, or the one
    * named by `messageId`. Filters run in SQL before the limit, and reads use
@@ -564,6 +617,20 @@ export interface IMessageRepository {
     conversationId: string,
     options?: FindLastByConversationOptions,
   ): Promise<MessageWithAttachments[]>
+
+  /**
+   * The newest message of each listed conversation, with its attachment count,
+   * in one statement per message database and age bucket (the full-history
+   * lookups apart) plus one batched attachment count per database: the batched form of
+   * `findLastByConversation(id, { attachmentCountOnly: true, limit: 1, sinceTime })`
+   * with the same filters, order, shard selection and failure handling. Every
+   * listed conversation has an entry (`null` when no message matches), so the
+   * caller maps by id instead of by position.
+   */
+  findLastByConversations(
+    lookups: LastMessageLookup[],
+    options: FindLastByConversationsOptions,
+  ): Promise<Map<string, MessageWithAttachments | null>>
 
   findManyByConversation(
     conversationId: string,
@@ -596,7 +663,7 @@ export interface IMessageRepository {
 
   findManyBySourceIds(
     params: FindManyBySourceIdsParams,
-  ): Promise<MessageSourceRow[]>
+  ): Promise<StoredMessageSourceRow[]>
 
   /**
    * Reads messages by `{ id, createdAt }` (the shard key) for translation.

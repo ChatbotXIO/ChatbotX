@@ -338,10 +338,13 @@ function ContactPanelCallEntry({
 
 export const ContactDetail = ({
   activeConversationId,
+  canViewEmailAndPhone,
   contact,
   onCustomFieldsReset = () => undefined,
 }: {
   activeConversationId: string | null
+  /** Without it the email and phone rows are left out: their values are hidden, and an empty row would invite overwriting them. */
+  canViewEmailAndPhone: boolean
   contact: GetContactResponse | null
   onCustomFieldsReset?: () => void
 }) => {
@@ -624,13 +627,17 @@ export const ContactDetail = ({
             options: timezoneOptions,
             type: "shortText",
           },
-          {
-            key: "email",
-            icon: AtSignIcon,
-            label: t("fields.email.label"),
-            value: conversation.contact.email,
-            type: "shortText",
-          },
+          ...(canViewEmailAndPhone
+            ? [
+                {
+                  key: "email",
+                  icon: AtSignIcon,
+                  label: t("fields.email.label"),
+                  value: conversation.contact.email,
+                  type: "shortText" as const,
+                },
+              ]
+            : []),
           {
             key: "firstName",
             icon: TextIcon,
@@ -645,13 +652,17 @@ export const ContactDetail = ({
             value: conversation.contact.lastName,
             type: "shortText",
           },
-          {
-            key: "phoneNumber",
-            icon: PhoneIcon,
-            label: t("fields.phoneNumber.label"),
-            value: conversation.contact.phoneNumber,
-            type: "shortText",
-          },
+          ...(canViewEmailAndPhone
+            ? [
+                {
+                  key: "phoneNumber",
+                  icon: PhoneIcon,
+                  label: t("fields.phoneNumber.label"),
+                  value: conversation.contact.phoneNumber,
+                  type: "shortText" as const,
+                },
+              ]
+            : []),
         ]
 
         for (const contactCustomField of contact?.customFields ?? []) {
@@ -694,6 +705,7 @@ export const ContactDetail = ({
     }
   }, [
     activeConversationId,
+    canViewEmailAndPhone,
     conversations,
     contact,
     genderOptions,

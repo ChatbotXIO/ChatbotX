@@ -1,0 +1,413 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ff27a266-4de2-4c48-abda-28da3eb9f591",
+  "prevIds": [
+    "4b5c0801-00e0-4846-9bc4-a850d29785e8"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "contactActivityReferenceType"
+      ],
+      "writes": [
+        "s|enum|public.contactActivityReferenceType"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "contactActivityType"
+      ],
+      "writes": [
+        "s|enum|public.contactActivityType"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ContactActivityTextReference"
+      ],
+      "writes": [
+        "s|tbl|public.ContactActivityTextReference",
+        "n|tbl|public.ContactActivityTextReference",
+        "e|tbl|public.ContactActivityTextReference",
+        "n|rel|public.ContactActivityTextReference",
+        "n|type|public.ContactActivityTextReference",
+        "n|rel|public.ContactActivityTextReference_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.contactActivityReferenceType"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactActivityTextReference",
+        "ContactActivityTextReference_value_key"
+      ],
+      "writes": [
+        "s|idx|public.ContactActivityTextReference_value_key",
+        "n|idx|public.ContactActivityTextReference_value_key",
+        "e|idx|public.ContactActivityTextReference_value_key",
+        "n|rel|public.ContactActivityTextReference_value_key"
+      ],
+      "reads": [
+        "n|tbl|public.ContactActivityTextReference",
+        "n|sch|public",
+        "n|col|public.ContactActivityTextReference.workspaceId",
+        "n|col|public.ContactActivityTextReference.referenceType",
+        "n|col|public.ContactActivityTextReference.value"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactActivityTextReference",
+        "ContactActivityTextReference_type_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.ContactActivityTextReference_type_id_idx",
+        "n|idx|public.ContactActivityTextReference_type_id_idx",
+        "e|idx|public.ContactActivityTextReference_type_id_idx",
+        "n|rel|public.ContactActivityTextReference_type_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ContactActivityTextReference",
+        "n|sch|public",
+        "n|col|public.ContactActivityTextReference.workspaceId",
+        "n|col|public.ContactActivityTextReference.referenceType",
+        "n|col|public.ContactActivityTextReference.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactActivityTextReference",
+        "ContactActivityTextReference_value_prefix_idx"
+      ],
+      "writes": [
+        "s|idx|public.ContactActivityTextReference_value_prefix_idx",
+        "n|idx|public.ContactActivityTextReference_value_prefix_idx",
+        "e|idx|public.ContactActivityTextReference_value_prefix_idx",
+        "n|rel|public.ContactActivityTextReference_value_prefix_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ContactActivityTextReference",
+        "n|sch|public",
+        "n|col|public.ContactActivityTextReference.workspaceId",
+        "n|col|public.ContactActivityTextReference.referenceType",
+        "n|col|public.ContactActivityTextReference.value",
+        "n|col|public.ContactActivityTextReference.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ContactActivity"
+      ],
+      "writes": [
+        "s|ck|public.ContactActivity.ContactActivity_allowed_pair_check"
+      ],
+      "reads": [
+        "n|tbl|public.ContactActivity",
+        "n|sch|public",
+        "n|col|public.ContactActivity.activityType",
+        "n|col|public.ContactActivity.referenceType",
+        "n|col|public.ContactActivity.parentReferenceId",
+        "e|col|public.ContactActivity.activityType",
+        "e|col|public.ContactActivity.referenceType",
+        "e|col|public.ContactActivity.parentReferenceId"
+      ],
+      "sqlHash": "b62707a251a8921b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ContactActivityTextReference",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "referenceType",
+        "type": "contactActivityReferenceType",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "value",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "ContactActivityTextReference_value_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "referenceType",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "value",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "ContactActivityTextReference_type_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "referenceType",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "ContactActivityTextReference_value_prefix_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "referenceType",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "value",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "text_pattern_ops",
+              "default": false
+            }
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "ContactActivityTextReference_pkey",
+        "columns": [
+          "workspaceId",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactActivityTextReference",
+        "name": "ContactActivityTextReference_referenceType_check",
+        "value": "\"referenceType\" IN ('webPage', 'webParam')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"contactActivityReferenceType\"]",
+      "set": {
+        "values": [
+          "flow",
+          "flowNode",
+          "automatedResponse",
+          "whatsappFlow",
+          "emailTopic",
+          "ad",
+          "adProvider",
+          "webPage",
+          "webParam",
+          "channelPost"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"contactActivityType\"]",
+      "set": {
+        "values": [
+          "flowExecuted",
+          "flowNodeExecuted",
+          "automatedResponseMatched",
+          "formCompleted",
+          "messageSent",
+          "messageDelivered",
+          "messageOpened",
+          "messageClicked",
+          "adClicked",
+          "webPageVisited",
+          "privateReplyReceived",
+          "originatedFrom"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"ContactActivity\",\"ContactActivity_allowed_pair_check\"]",
+      "set": {
+        "value": "(\"activityType\" = 'flowExecuted' AND \"referenceType\" = 'flow' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'flowNodeExecuted' AND \"referenceType\" = 'flowNode' AND \"parentReferenceId\" <> 0) OR (\"activityType\" = 'automatedResponseMatched' AND \"referenceType\" = 'automatedResponse' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'formCompleted' AND \"referenceType\" = 'whatsappFlow' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageSent' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageDelivered' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageOpened' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageClicked' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'adClicked' AND \"referenceType\" = 'ad' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'adClicked' AND \"referenceType\" = 'adProvider' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'webPageVisited' AND \"referenceType\" = 'webPage' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'webPageVisited' AND \"referenceType\" = 'webParam' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'privateReplyReceived' AND \"referenceType\" = 'channelPost' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'ad' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'adProvider' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'webPage' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'webParam' AND \"parentReferenceId\" = 0)"
+      }
+    }
+  ]
+}

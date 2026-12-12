@@ -8,6 +8,7 @@ const {
   mockDeleteById,
   mockDeleteBySourceId,
   mockFindById,
+  mockAssertModeratable,
 } = vi.hoisted(() => ({
   mockQueueWorkspaceRealtimeEvent: vi.fn().mockResolvedValue(undefined),
   mockChatQueueAdd: vi.fn().mockResolvedValue(undefined),
@@ -16,6 +17,7 @@ const {
   mockDeleteById: vi.fn(),
   mockDeleteBySourceId: vi.fn(),
   mockFindById: vi.fn(),
+  mockAssertModeratable: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -28,6 +30,7 @@ vi.mock("@chatbotx.io/business", () => ({
     delete: ({ sourceId }: { sourceId?: string | null }) =>
       sourceId ? mockDeleteBySourceId(sourceId) : mockDeleteById(),
     findWithAttachments: mockFindById,
+    assertModeratable: mockAssertModeratable,
   },
 }))
 
@@ -76,6 +79,7 @@ const createdAt = new Date("2026-01-01T00:00:00Z")
 describe("deleteMessage", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockAssertModeratable.mockReset()
     mockQueueWorkspaceRealtimeEvent.mockResolvedValue(undefined)
     mockConversationFindByOrFail.mockResolvedValue({
       id: "conv-1",
@@ -104,6 +108,39 @@ describe("deleteMessage", () => {
       data: { messageIds: ["msg-1"] },
       route: { assignedTeamIds: [], assignedUserIds: [] },
     })
+  })
+
+  test("a message the review guard refuses is neither deleted nor announced nor queued", async () => {
+    const refusal = new Error("review message")
+    mockAssertModeratable.mockImplementation(() => {
+      throw refusal
+    })
+    mockFindById.mockResolvedValue({
+      id: "msg-1",
+      conversationId: "conv-1",
+      createdAt,
+      messageType: "incoming",
+      sourceId: "source-1",
+      contactInboxId: "ci-1",
+    })
+
+    await expect(
+      deleteMessage({
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        parsedInput: { id: "msg-1", createdAt },
+      }),
+    ).rejects.toBe(refusal)
+
+    expect(mockAssertModeratable).toHaveBeenCalledWith({
+      conversation: { id: "conv-1", workspaceId: "ws-1" },
+      message: expect.objectContaining({ id: "msg-1" }),
+      operation: "delete",
+    })
+    expect(mockDeleteById).not.toHaveBeenCalled()
+    expect(mockDeleteBySourceId).not.toHaveBeenCalled()
+    expect(mockQueueWorkspaceRealtimeEvent).not.toHaveBeenCalled()
+    expect(mockChatQueueAdd).not.toHaveBeenCalled()
   })
 
   test("queues a channel deletion job when the message has a sourceId", async () => {

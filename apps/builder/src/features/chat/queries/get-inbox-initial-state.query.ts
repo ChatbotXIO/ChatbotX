@@ -6,11 +6,13 @@ import type {
   ChatStoreMessagesSeed,
 } from "@/features/chat/store/chat-store"
 import {
+  type ConversationFilters,
   INBOX_CONVERSATIONS_PER_PAGE,
   INBOX_MESSAGES_PER_PAGE,
 } from "@/features/chat/store/chat-store"
 import type { ContactPermissionScope } from "@/features/contacts/permissions"
 import { getContact } from "@/features/contacts/queries/get-contact.query"
+import { isNarrowedByFilters } from "@/features/conversations/lib/conversation-filter-url"
 import {
   findConversation,
   listConversations,
@@ -128,12 +130,14 @@ const shapeInitialState = ({
   listedConversations,
   nextCursor,
   activeConversation,
+  filters,
   messagesResult,
   contactResult,
 }: {
   listedConversations: ListConversationItemResource[]
   nextCursor: string | null
   activeConversation: ListConversationItemResource | null
+  filters: ConversationFilters
   messagesResult: PromiseSettledResult<ChatStoreInitialState>
   contactResult: PromiseSettledResult<ChatStoreInitialState>
 }): ChatStoreInitialState => {
@@ -145,9 +149,23 @@ const shapeInitialState = ({
         ),
       ]
     : listedConversations
+  // Under a filter, an open conversation the page does not list is carried the
+  // way a filter change carries it (open in the thread, not a row, dropped once
+  // another one is opened). With no filter the list is everything, so the open
+  // one is simply shown.
+  const isRetained =
+    activeConversation !== null &&
+    isNarrowedByFilters(filters) &&
+    !listedConversations.some(({ id }) => id === activeConversation.id)
 
   return {
     conversations,
+    ...(isRetained
+      ? {
+          retainedConversationId: activeConversation.id,
+          isRetainedConversationCarried: true,
+        }
+      : {}),
     nextCursorConversation: nextCursor,
     isFirstLoadConversation: false,
     activeConversationId: activeConversation?.id ?? null,
@@ -163,12 +181,14 @@ const loadInitialState = async ({
   urlConversation,
   contactPermissionScope,
   canSeeConversation,
+  filters,
 }: {
   workspaceId: string
+  filters: ConversationFilters
   urlConversation: UrlConversation
   contactPermissionScope: ContactPermissionScope
   canSeeConversation: ConversationAccessCheck | undefined
-}): Promise<ChatStoreInitialState | null> => {
+}): Promise<ChatStoreInitialState> => {
   const conversationId =
     urlConversation.kind === "valid" ? urlConversation.id : undefined
   const conversationsPromise = listConversations(
@@ -176,13 +196,17 @@ const loadInitialState = async ({
       workspaceId,
       perPage: INBOX_CONVERSATIONS_PER_PAGE,
       cursor: "",
+      ...filters,
     },
     {
       includeEmailAndPhone: contactPermissionScope.canViewEmailAndPhone,
     },
   )
   const findConversationPromise = conversationId
-    ? findConversation({ workspaceId, id: conversationId })
+    ? findConversation(
+        { workspaceId, id: conversationId },
+        { includeEmailAndPhone: contactPermissionScope.canViewEmailAndPhone },
+      )
     : null
 
   const activeConversationPromise: Promise<ListConversationItemResource | null> =
@@ -267,7 +291,8 @@ const loadInitialState = async ({
       { err: conversationsResult.reason, workspaceId, conversationId },
       "getInboxInitialState: failed to list conversations",
     )
-    return null
+    // The store loads the first page itself, with the filters of the URL.
+    return { filters }
   }
 
   const { data: listedConversations, nextCursor } = conversationsResult.value
@@ -283,13 +308,17 @@ const loadInitialState = async ({
     }
   }
 
-  return shapeInitialState({
-    listedConversations,
-    nextCursor,
-    activeConversation,
-    messagesResult,
-    contactResult,
-  })
+  return {
+    ...shapeInitialState({
+      listedConversations,
+      nextCursor,
+      activeConversation,
+      filters,
+      messagesResult,
+      contactResult,
+    }),
+    filters,
+  }
 }
 
 export const getInboxInitialState = async ({
@@ -297,16 +326,19 @@ export const getInboxInitialState = async ({
   conversationId,
   contactPermissionScope,
   canSeeConversation,
+  filters = {},
 }: {
   workspaceId: string
   conversationId?: string
+  /** The filters the URL asks for; the seeded first page is filtered by them and the store starts with them. */
+  filters?: ConversationFilters
   contactPermissionScope: ContactPermissionScope
   /**
    * The member's conversation scope: the seeded messages of a conversation
    * outside it carry no translation. Omitted: unscoped.
    */
   canSeeConversation?: ConversationAccessCheck
-}): Promise<ChatStoreInitialState | null> => {
+}): Promise<ChatStoreInitialState> => {
   try {
     const signal = AbortSignal.timeout(INBOX_SEED_TIMEOUT_MS)
     return await withAbortSignal(
@@ -315,6 +347,7 @@ export const getInboxInitialState = async ({
         urlConversation: parseUrlConversation(conversationId),
         contactPermissionScope,
         canSeeConversation,
+        filters,
       }),
       signal,
       "Inbox initial state seed timed out",
@@ -324,6 +357,6 @@ export const getInboxInitialState = async ({
       { err, workspaceId, conversationId },
       "getInboxInitialState: failed to seed inbox state",
     )
-    return null
+    return { filters }
   }
 }

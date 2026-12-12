@@ -13,6 +13,7 @@ const updateSet = vi.fn()
 const updateWhere = vi.fn()
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  buildContactListWhere: (input: unknown) => ({ __listWhereInput: input }),
   contactRepository: {
     listForExportPage: (...args: unknown[]) => findManyContacts(...args),
   },
@@ -27,11 +28,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 vi.mock("@chatbotx.io/database/partials", async () =>
   vi.importActual("@chatbotx.io/database/partials"),
 )
-
-vi.mock("@chatbotx.io/database/queries", () => ({
-  applyContactFilter: (criteria: unknown) => ({ __filter: criteria }),
-  pruneEmailPhoneFilterConditions: (criteria: unknown) => criteria,
-}))
 
 vi.mock("@chatbotx.io/business", () => ({
   // The handler reads the workspace timezone to format date/datetime custom
@@ -360,6 +356,64 @@ describe("loopableExportContacts", () => {
     )
   })
 
+  describe("the Contact ID column", () => {
+    const pageOf = () => [
+      contact({
+        id: "1",
+        contactInboxes: [
+          { channel: "whatsapp", sourceId: "84900000001", sourceUserId: null },
+        ],
+      }),
+      contact({
+        id: "2",
+        contactInboxes: [
+          { channel: "smtp", sourceId: "ada@example.test", sourceUserId: null },
+        ],
+      }),
+      contact({
+        id: "3",
+        contactInboxes: [
+          { channel: "messenger", sourceId: "psid-3", sourceUserId: null },
+        ],
+      }),
+    ]
+
+    test("is hidden for a phone or email identity without email and phone access", async () => {
+      const csv = captureCsv()
+      findManyContacts.mockResolvedValueOnce(pageOf()).mockResolvedValueOnce([])
+
+      await loopableExportContacts(
+        buildData({
+          fields: ["sys:contactId"],
+          canExportEmailAndPhone: false,
+        }),
+      )
+
+      expect(csv.text().trim().split("\n")).toEqual([
+        '"Contact ID"',
+        '""',
+        '""',
+        '"psid-3"',
+      ])
+    })
+
+    test("is exported whole with email and phone access", async () => {
+      const csv = captureCsv()
+      findManyContacts.mockResolvedValueOnce(pageOf()).mockResolvedValueOnce([])
+
+      await loopableExportContacts(
+        buildData({ fields: ["sys:contactId"], canExportEmailAndPhone: true }),
+      )
+
+      expect(csv.text().trim().split("\n")).toEqual([
+        '"Contact ID"',
+        '"84900000001"',
+        '"ada@example.test"',
+        '"psid-3"',
+      ])
+    })
+  })
+
   test("asks each page only for the relations the selected columns render", async () => {
     captureCsv()
     findManyContacts.mockResolvedValueOnce([])
@@ -461,10 +515,7 @@ describe("loopableExportContacts", () => {
     )
 
     const where = findManyContacts.mock.calls[0][0] as { where: unknown }
-    expect(where.where).toMatchObject({
-      workspaceId: "ws-1",
-      id: { in: ["7", "8"] },
-    })
+    expect(where.where).toMatchObject({ id: { in: ["7", "8"] } })
   })
 
   test("applies keyword and contactFilter when a filter is supplied", async () => {
@@ -484,11 +535,10 @@ describe("loopableExportContacts", () => {
     const where = findManyContacts.mock.calls[0][0] as {
       where: Record<string, unknown>
     }
-    expect(where.where.workspaceId).toBe("ws-1")
-    expect(where.where.OR).toBeDefined()
-    expect(where.where.__filter).toEqual({
-      operator: "and",
-      conditions: [],
+    expect(where.where.__listWhereInput).toMatchObject({
+      workspaceId: "ws-1",
+      keyword: "Acme",
+      contactFilter: { operator: "and", conditions: [] },
     })
   })
 

@@ -11,6 +11,12 @@ import {
 } from "@chatbotx.io/utils/contact-identifier"
 import { normalizeForMatch } from "@chatbotx.io/utils/normalize-for-match"
 import { type AnyColumn, inArray, type SQL, sql } from "drizzle-orm"
+import {
+  contactNamesMatch,
+  contactPhoneMatches,
+  contactSearchWords,
+  normalizeContactSearchKeyword,
+} from "../../contact-search-expressions"
 import { operatorTypes } from "../../partials"
 import { isContactActivityFilterField } from "../../partials/contact-activity"
 import { relationsFilterToSQL } from "../../relations-filter"
@@ -24,6 +30,7 @@ import {
   questionnaireSubmissionModel,
 } from "../../schema"
 import { escapeLikePattern, isBigintId, likeContains } from "../../utils"
+import { isBotPausedSql } from "../conversation"
 import { buildBotFieldWhere } from "./bot-field-predicates"
 import { buildCommentedOnPostWhere } from "./commented-on-post"
 import {
@@ -52,8 +59,14 @@ import {
   ctwaRetargetSegments,
 } from "./ctwa-retarget"
 import { buildCustomFieldWhere } from "./custom-field-predicates"
-import { contactInboxExists, existsWhere, joinTableExists } from "./exists"
+import {
+  contactInboxExists,
+  contactSourceIdMatches,
+  existsWhere,
+  joinTableExists,
+} from "./exists"
 import { buildLeaderboardScoreWhere } from "./leaderboard-score"
+import { isPhoneLikeKeyword, phoneSearchNeedle } from "./phone-search-needle"
 import { buildPipelineItemConditionWhere } from "./pipeline-item"
 import {
   buildBooleanColumn,
@@ -79,10 +92,14 @@ import type {
   ContactFilterConditionInput as FilterConditionInput,
   ContactFilterCriteriaInput as FilterCriteriaInput,
   ContactWhereInput as FilterWhereInput,
+  RawTable,
 } from "./types"
 import { buildIsWithinWorkingHoursWhere } from "./working-hours-predicates"
 
-export { isContactActivityFiltersEnabled } from "./contact-activity"
+export {
+  buildContactActivityExistsSql,
+  isContactActivityFiltersEnabled,
+} from "./contact-activity"
 export {
   parseConversationAssigneeValues,
   UNASSIGNED_ASSIGNEE_VALUE,
@@ -104,6 +121,7 @@ export {
 } from "./permission"
 export {
   buildContactInboxScopeWhere,
+  buildContactInfoPresenceWhere,
   type ContactInboxScope,
   contactInboxHasDmSQL,
   contactInboxInteractedWithin24hSQL,
@@ -286,36 +304,37 @@ const buildCouponTopicWhere = (
   return {}
 }
 
-const WHITESPACE_PATTERN = /\s+/
-// Each word adds two ILIKE checks; cap them so a pasted sentence can't build a
-// huge predicate.
-const MAX_KEYWORD_WORDS = 6
 const EMAIL_KEYWORD_PATTERN = /@/
-const PHONE_KEYWORD_PATTERN = /^[+\d\s\-()]+$/
 const PURE_DIGITS_KEYWORD_PATTERN = /^\d+$/
 
 type SmartKeywordOptions = {
-  includeEmailAndPhone?: boolean
+  /** The workspace the keyword is searched in: scopes the source-id lookup to its inboxes. */
+  workspaceId: string
+  /** Required: `false` keeps email and phone out of the search (caller lacks the permission). */
+  includeEmailAndPhone: boolean
   includeSourceId?: boolean
 }
 
 export const buildSmartKeywordWhere = (
   keyword: string,
-  options: SmartKeywordOptions = {},
+  options: SmartKeywordOptions,
 ): ContactWhere => {
-  const trimmedKeyword = keyword.trim()
-  if (trimmedKeyword === "") {
+  // Full-width digits and letters (`０３２５…`) become their ASCII forms, so
+  // they reach the digit and phone branches. The exact source id keeps the
+  // keyword as typed.
+  const searchKeyword = normalizeContactSearchKeyword(keyword)
+  if (searchKeyword === "") {
     return {}
   }
 
-  const includeEmailAndPhone = options.includeEmailAndPhone !== false
+  const { includeEmailAndPhone } = options
   const includeSourceId = options.includeSourceId !== false
-  const normalizedKeyword = trimmedKeyword.toLowerCase()
-  const likeKeyword = likeContains(normalizedKeyword)
+  const likeKeyword = likeContains(searchKeyword.toLowerCase())
   const sourceIdWhere = includeSourceId
-    ? contactInboxExists(
-        sql`${contactInboxModel.sourceId} = ${trimmedKeyword}`,
-        false,
+    ? contactSourceIdMatches(
+        options.workspaceId,
+        keyword.trim(),
+        includeEmailAndPhone,
       )
     : undefined
 
@@ -324,63 +343,45 @@ export const buildSmartKeywordWhere = (
   // keyword and render a fully unfiltered list.
   //
   // A multi-word keyword ("Nguyen Van") often spans firstName and lastName, so
-  // every word must match one of the two columns, in any order. Words are
-  // deduplicated and capped; a single word keeps the plain per-column match.
-  const words = [...new Set(normalizedKeyword.split(WHITESPACE_PATTERN))].slice(
-    0,
-    MAX_KEYWORD_WORDS,
-  )
+  // every word must match one of the two columns, in any order.
+  const namesWhere: ContactWhere = {
+    RAW: (table: RawTable): SQL =>
+      contactNamesMatch(
+        table.firstName,
+        table.lastName,
+        contactSearchWords(searchKeyword),
+      ),
+  }
+  const phoneWhere: ContactWhere = {
+    RAW: (table: RawTable): SQL =>
+      contactPhoneMatches(table.phoneNumber, phoneSearchNeedle(searchKeyword)),
+  }
   const namesAndSourceIdWhere: ContactWhere = {
-    OR: [
-      ...(words.length > 1
-        ? [
-            {
-              AND: words.map((word) => ({
-                OR: [
-                  { firstName: { ilike: likeContains(word) } },
-                  { lastName: { ilike: likeContains(word) } },
-                ],
-              })),
-            },
-          ]
-        : [
-            { firstName: { ilike: likeContains(words[0] ?? "") } },
-            { lastName: { ilike: likeContains(words[0] ?? "") } },
-          ]),
-      ...(sourceIdWhere ? [sourceIdWhere] : []),
-    ],
+    OR: [namesWhere, ...(sourceIdWhere ? [sourceIdWhere] : [])],
   }
 
-  if (EMAIL_KEYWORD_PATTERN.test(trimmedKeyword)) {
+  if (EMAIL_KEYWORD_PATTERN.test(searchKeyword)) {
     return includeEmailAndPhone
       ? { email: { ilike: likeKeyword } }
       : namesAndSourceIdWhere
   }
 
-  const digitCount = trimmedKeyword.replace(/\D/g, "").length
-  if (PURE_DIGITS_KEYWORD_PATTERN.test(trimmedKeyword)) {
+  if (PURE_DIGITS_KEYWORD_PATTERN.test(searchKeyword)) {
     return {
       OR: [
         // A pasted contact id matches exactly; longer digit runs cannot be ids.
-        ...(isBigintId(trimmedKeyword) ? [{ id: trimmedKeyword }] : []),
-        { firstName: { ilike: likeKeyword } },
-        { lastName: { ilike: likeKeyword } },
+        ...(isBigintId(searchKeyword) ? [{ id: searchKeyword }] : []),
+        namesWhere,
         ...(includeEmailAndPhone
-          ? [
-              { email: { ilike: likeKeyword } },
-              { phoneNumber: { ilike: likeKeyword } },
-            ]
+          ? [{ email: { ilike: likeKeyword } }, phoneWhere]
           : []),
         ...(sourceIdWhere ? [sourceIdWhere] : []),
       ],
     }
   }
 
-  if (PHONE_KEYWORD_PATTERN.test(trimmedKeyword) && digitCount >= 6) {
-    const normalizedPhoneKeyword = trimmedKeyword.replace(/[\s\-()]/g, "")
-    return includeEmailAndPhone
-      ? { phoneNumber: { ilike: likeContains(normalizedPhoneKeyword) } }
-      : namesAndSourceIdWhere
+  if (isPhoneLikeKeyword(searchKeyword)) {
+    return includeEmailAndPhone ? phoneWhere : namesAndSourceIdWhere
   }
 
   return namesAndSourceIdWhere
@@ -392,7 +393,12 @@ export function buildContactWhere(input: FilterWhereInput): ContactWhere {
   }
 
   const filters = [
-    input.keyword ? buildSmartKeywordWhere(input.keyword) : undefined,
+    input.keyword
+      ? buildSmartKeywordWhere(input.keyword, {
+          workspaceId: input.workspaceId,
+          includeEmailAndPhone: input.includeEmailAndPhone,
+        })
+      : undefined,
     input.contactFilter
       ? applyContactFilter(input.contactFilter, input.workspaceId)
       : undefined,
@@ -816,7 +822,10 @@ function buildConditionWhere(
     case "conversationTransferredToHuman":
       return buildExistsBooleanWhere(
         conversationExists,
-        sql`${conversationModel.botEnabled} = false AND (${conversationModel.botResumeAt} IS NULL OR ${conversationModel.botResumeAt} > NOW())`,
+        isBotPausedSql(
+          conversationModel.botEnabled,
+          conversationModel.botResumeAt,
+        ),
         operator,
         value,
       )

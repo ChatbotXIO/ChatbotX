@@ -25,7 +25,10 @@ import {
   resolveTimezone,
 } from "../ads-analytics/date-range"
 import { verifyReaderParity } from "../ads-conversion/reader-parity"
-import { contactActivityService } from "../contact-activity"
+import {
+  type ContactActivityEntry,
+  contactActivityService,
+} from "../contact-activity"
 import { isHistoryReady } from "../conversions/history-readiness"
 import { reportTimeoutException } from "../errors"
 import type { IdLabel } from "../select-labels-by-ids"
@@ -55,7 +58,7 @@ export type AdStats = {
 }
 
 /** "Headline (id)" when the ad has a known headline, else the bare id. */
-export const formatAdLabel = (ad: RecentAd): string =>
+export const formatAdLabel = (ad: Pick<RecentAd, "adId" | "title">): string =>
   ad.title ? `${ad.title} (${ad.adId})` : ad.adId
 
 class ContactReferralEventService {
@@ -64,6 +67,8 @@ class ContactReferralEventService {
    * clicked each ad for the "Clicked ad" filter. Idempotent per touch (webhook
    * retry, repeat profile lookup). A failure throws; `updateTracking` contains
    * it so the message carrying the referral is never failed by this log.
+   * Returns the activity it recorded, so a caller that needs it (the contact's
+   * origin) does not parse the referral a second time.
    */
   async recordAdTouches(
     input: {
@@ -75,7 +80,7 @@ class ContactReferralEventService {
       occurrence: ReferralOccurrence
     },
     tx: DatabaseClient = db,
-  ): Promise<void> {
+  ): Promise<ContactActivityEntry[]> {
     const touches = toAdTouches(input.referral, input.occurrence)
 
     for (const touch of touches) {
@@ -92,11 +97,13 @@ class ContactReferralEventService {
       )
     }
 
+    const entries = toAdClickActivityEntries(touches, input.contactId)
     await contactActivityService.record({
-      entries: toAdClickActivityEntries(touches, input.contactId),
+      entries,
       tx,
       workspaceId: input.workspaceId,
     })
+    return entries
   }
 
   /**
@@ -104,7 +111,10 @@ class ContactReferralEventService {
    * the newest touches are looked at (see `RECENT_AD_TOUCH_SCAN_LIMIT`).
    */
   async listRecentAds(
-    input: { workspaceId: string; limit: number; search?: string },
+    input: Pick<
+      Parameters<typeof contactReferralEventRepository.listRecentAds>[0],
+      "workspaceId" | "limit" | "search" | "provider"
+    >,
     tx: DatabaseClient = db,
   ): Promise<RecentAd[]> {
     return await contactReferralEventRepository.listRecentAds(input, tx)

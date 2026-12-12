@@ -11,6 +11,7 @@ import {
 import { notFoundException } from "@chatbotx.io/business/errors"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import { z } from "zod"
+import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import {
@@ -208,7 +209,7 @@ export const broadcastPrivateAPIs = {
     .input(listBroadcastContactsRequest)
     .output(listBroadcastContactsResponse)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
-    .handler(async ({ input }) => {
+    .handler(async ({ input, context }) => {
       const { workspaceId, broadcastId, eventType, page, perPage } = input
 
       if (!eventType) {
@@ -229,6 +230,9 @@ export const broadcastPrivateAPIs = {
           eventType,
           page,
           perPage,
+          canViewEmailAndPhone: canViewContactEmailAndPhone(
+            context.workspaceMember.permissions,
+          ),
         })
 
       return { data, total, page, pageCount }

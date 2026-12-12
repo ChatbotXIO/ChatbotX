@@ -336,6 +336,7 @@ describe("ContactInboxPanel", () => {
           <ContactInboxPanel
             activeConversationId={activeConversationId}
             canOpenBroadcasts={canOpenBroadcasts}
+            canViewEmailAndPhone
             workspaceId="ws-1"
           />
         </QueryClientProvider>,

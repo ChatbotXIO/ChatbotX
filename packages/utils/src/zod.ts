@@ -7,7 +7,7 @@ export const zodBigintAsString = (message?: string) =>
   z.string().regex(DIGITS_REGEX, message ? { message } : undefined)
 
 /** A bigint id always fits in 18 digits; one more can overflow the column. */
-const BIGINT_ID_MAX_DIGITS = 18
+export const BIGINT_ID_MAX_DIGITS = 18
 
 /**
  * A bigint id from outside (a request, a saved condition) that is safe to hand

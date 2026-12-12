@@ -158,6 +158,14 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   keywordsReceived: SET_OPERATORS,
   completedWhatsAppFlows: SET_OPERATORS,
   clickedAd: SET_OPERATORS,
+  clickedAdProvider: SET_OPERATORS,
+  visitedWebPage: SET_OPERATORS,
+  visitedWebParam: SET_OPERATORS,
+  privateReplyReceived: SET_OPERATORS,
+  originatedFromAd: SET_OPERATORS,
+  originatedFromAdProvider: SET_OPERATORS,
+  originatedFromWebPage: SET_OPERATORS,
+  originatedFromWebParam: SET_OPERATORS,
   emailSent: SET_OPERATORS,
   emailDelivered: SET_OPERATORS,
   emailOpened: SET_OPERATORS,
@@ -326,19 +334,18 @@ export const staticFieldFilter = <T extends string>(
       }
 
       if (isContactActivityFilterField(field)) {
-        if (
-          !parseContactActivityReferences(
-            CONTACT_ACTIVITY_FILTERS[field],
-            condition.value,
-          )
-        ) {
+        const config = CONTACT_ACTIVITY_FILTERS[field]
+        if (!parseContactActivityReferences(config, condition.value)) {
+          const fixedValues = Object.keys(config.fixedReferences)
+          const accepted = [
+            ...(config.valueFormat === "fixed"
+              ? []
+              : [`${config.valueFormat} ids`]),
+            ...fixedValues,
+          ]
           ctx.addIssue({
             code: "custom",
-            message: `Values must be ${CONTACT_ACTIVITY_FILTERS[field].valueFormat} ids${
-              CONTACT_ACTIVITY_FILTERS[field].fixedValues.length > 0
-                ? ` or ${CONTACT_ACTIVITY_FILTERS[field].fixedValues.join(", ")}`
-                : ""
-            } (one to 500)`,
+            message: `Values must be ${accepted.join(" or ")} (one to 500)`,
             path: ["value"],
           })
         }

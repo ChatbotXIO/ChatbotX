@@ -1,3 +1,4 @@
+import { resolveIdentityPhoneNumber } from "@chatbotx.io/business/contact-inbox"
 import {
   guessFileTypeFromMimeType,
   type IncomingAttachment,
@@ -366,6 +367,10 @@ type WaIdentityLookups = {
   usernameByWaId: Map<string, string>
 }
 
+/** A wa_id as the `+E.164` phone every other writer stores; an odd spelling is kept as sent. */
+const waIdToPhone = (waId: string): string =>
+  resolveIdentityPhoneNumber("whatsapp", { sourceId: waId }) ?? waId
+
 /**
  * Builds the coexist `IncomingContact` for a raw wa_id + optional scoped user
  * id. Username adopters: Meta can send an empty wa_id (hidden phone)
@@ -390,7 +395,7 @@ const buildCoexistIncomingContact = (
     contact: {
       sourceId: customerWaId,
       // Only a real wa_id is a phone number — never the BSUID fallback.
-      ...(rawWaId ? { phoneNumber: rawWaId } : {}),
+      ...(rawWaId ? { phoneNumber: waIdToPhone(rawWaId) } : {}),
       firstName: lookups.nameByWaId.get(rawWaId),
       ...(customerUserId ? { sourceUserId: customerUserId } : {}),
       ...(sourceUsername ? { sourceUsername } : {}),
@@ -530,7 +535,7 @@ const collectStateSync = (value: WaValue, acc: ExtractAccumulator): void => {
     acc.entries.push({
       contact: {
         sourceId: phone,
-        phoneNumber: phone,
+        phoneNumber: waIdToPhone(phone),
         firstName: entry.contact.first_name ?? entry.contact.full_name,
       },
       message: null,

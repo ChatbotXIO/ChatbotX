@@ -38,6 +38,20 @@ describe("isChannelOriginatedJob", () => {
     expect(isInboundWebhookJob(jobData)).toBe(true)
   })
 
+  test("a review event runs in webhook context like a comment", () => {
+    const jobData = {
+      type: IntegrationJobAction.incomingReview,
+      data: {
+        integrationType: "messenger",
+        integrationIdentifier: "page-1",
+        review: { providerReviewKey: "page_story", action: "remove" },
+      },
+    } satisfies IntegrationJobData
+
+    expect(isChannelOriginatedJob(jobData)).toBe(true)
+    expect(isInboundWebhookJob(jobData)).toBe(true)
+  })
+
   test("keeps questionnaire challenge replies in webhook context", () => {
     const jobData = {
       type: IntegrationJobAction.runChallenge,

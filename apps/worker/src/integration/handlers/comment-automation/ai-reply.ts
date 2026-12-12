@@ -10,6 +10,7 @@ import type { IntegrationType } from "@chatbotx.io/database/partials"
 import type { ContactInboxModel } from "@chatbotx.io/database/types"
 import type { AIJobCommentAIReply } from "@chatbotx.io/worker-config"
 import { logger } from "../../../lib/logger"
+import { dispatchWithPrivateReplyMarker } from "../../../lib/private-reply-marker"
 import { integrationService } from "../../../services/integrations"
 import { IntegrationNotFoundError } from "../../../services/orphaned-integration-cleanup"
 import {
@@ -303,11 +304,21 @@ async function generateAndDeliverAIReply(
         data.integrationIdentifier,
       )
 
-    const sendResult = await sendPrivateReplyText(
-      integrationRow.auth as PrivateReplyAuth,
-      data.commentId,
-      generated.text,
-    )
+    const replyText = generated.text
+    const sendResult = await dispatchWithPrivateReplyMarker({
+      workspaceId: data.workspaceId,
+      sourceCommentConversationId: data.conversationId,
+      source: {
+        contactId: contactInbox.contactId,
+        channelPostId: data.channelPostId,
+      },
+      send: () =>
+        sendPrivateReplyText(
+          integrationRow.auth as PrivateReplyAuth,
+          data.commentId,
+          replyText,
+        ),
+    })
     await settleDeliveredPrivateAIReply({
       data,
       contactInbox,

@@ -21,6 +21,12 @@ import {
 import type { CustomFieldType } from "@chatbotx.io/utils/custom-field"
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import {
+  contactNamesMatch,
+  contactPhoneMatches,
+  contactSearchWords,
+  normalizeContactSearchKeyword,
+} from "../../contact-search-expressions"
+import {
   isSingleValueOperator,
   PIPELINE_AUTOMATION_ACTOR_KINDS,
   type PipelineActivityKind,
@@ -30,6 +36,10 @@ import {
   type PipelineValueOperator,
   pipelineActivityKinds,
 } from "../../partials/pipeline"
+import {
+  isPhoneLikeKeyword,
+  phoneSearchNeedle,
+} from "../../queries/contact-filter/phone-search-needle"
 import { isBigintId, likeContains } from "../../utils"
 import {
   fieldConditionSql,
@@ -38,12 +48,10 @@ import {
 
 const NUMERIC_SEARCH_PATTERN = /^#?\d+$/
 const LEADING_ZEROS = /^0+/
-// Same shapes the contacts keyword search uses: email only for an "@" input,
-// phone only for a phone-like input with enough digits. A bare "9" must not
-// match every email or synthetic guest identifier that contains a 9.
+// Same rules as the contacts keyword search (shared predicates): email only for
+// an "@" input, phone only for a phone-like input with enough digits. A bare
+// "9" must not match every email or synthetic guest identifier that contains a 9.
 const EMAIL_SEARCH_PATTERN = /@/
-const PHONE_SEARCH_PATTERN = /^[+\d\s\-()]+$/
-const MIN_PHONE_SEARCH_DIGITS = 6
 
 /**
  * Contact columns a board search looks at, by what the input looks like.
@@ -51,20 +59,24 @@ const MIN_PHONE_SEARCH_DIGITS = 6
  * cannot reveal them by matching.
  */
 const contactSearchConditions = (
-  search: string,
+  typedSearch: string,
   includeEmailAndPhone: boolean,
 ): SQL[] => {
-  const conditions = [ilike(contactModel.fullName, likeContains(search))]
+  const search = normalizeContactSearchKeyword(typedSearch)
+  const conditions = [
+    contactNamesMatch(
+      contactModel.firstName,
+      contactModel.lastName,
+      contactSearchWords(search),
+    ),
+  ]
   if (includeEmailAndPhone && EMAIL_SEARCH_PATTERN.test(search)) {
     conditions.push(ilike(contactModel.email, likeContains(search)))
   }
-  const digits = search.replace(/\D/g, "")
-  if (
-    includeEmailAndPhone &&
-    PHONE_SEARCH_PATTERN.test(search) &&
-    digits.length >= MIN_PHONE_SEARCH_DIGITS
-  ) {
-    conditions.push(ilike(contactModel.phoneNumber, likeContains(digits)))
+  if (includeEmailAndPhone && isPhoneLikeKeyword(search)) {
+    conditions.push(
+      contactPhoneMatches(contactModel.phoneNumber, phoneSearchNeedle(search)),
+    )
   }
   if (isBigintId(search)) {
     conditions.push(sql`${contactModel.id}::text = ${search}`)
@@ -86,7 +98,12 @@ export type PipelineActivityMatch = {
   occurredAt?: DateRange
 }
 
-export type PipelineItemFilter = {
+/**
+ * What a caller can ask for. The repository only runs a filter whose
+ * `searchContactEmailAndPhone` is decided (`PipelineItemFilter`), so a search
+ * can never reach contact email and phone by default.
+ */
+export type PipelineItemFilterInput = {
   stageIds?: string[]
   statuses?: PipelineItemStatus[]
   priorities?: PipelineItemPriority[]
@@ -94,8 +111,6 @@ export type PipelineItemFilter = {
   assigneeMemberIds?: string[]
   assigneeTeamIds?: string[]
   search?: string
-  /** `false` keeps contact email and phone out of `search` (caller lacks the permission). */
-  searchContactEmailAndPhone?: boolean
   /**
    * Without `operator` this is the `min`/`max` interval. `eq/gt/lt/ne` compare
    * against `amount` ("ne" also matches items with no value); `between` uses `min`/`max`.
@@ -142,6 +157,13 @@ export type PipelineItemFilter = {
   /** Items currently in that closed status whose closure falls inside the range. */
   closedAs?: Partial<Record<"won" | "lost", DateRange>>
 }
+
+export type PipelineItemFilter = PipelineItemFilterInput & {
+  /** `false` keeps contact email and phone out of `search` (caller lacks the permission). */
+  searchContactEmailAndPhone: boolean
+}
+
+const NO_FILTER: PipelineItemFilter = { searchContactEmailAndPhone: false }
 
 const rangeConditions = (column: AnyPgColumn, range?: DateRange) => {
   const conditions: SQL[] = []
@@ -271,7 +293,7 @@ const hasActivityMatch = (match: PipelineActivityMatch | undefined) =>
  */
 export function buildPipelineItemWhere(
   base: { workspaceId: string; pipelineId?: string },
-  filter: PipelineItemFilter = {},
+  filter: PipelineItemFilter = NO_FILTER,
 ): SQL {
   const conditions: Array<SQL | undefined> = [
     eq(pipelineItemModel.workspaceId, base.workspaceId),
@@ -350,7 +372,7 @@ export function buildPipelineItemWhere(
             or(
               ...contactSearchConditions(
                 search,
-                filter.searchContactEmailAndPhone !== false,
+                filter.searchContactEmailAndPhone,
               ),
             ),
           )})`,

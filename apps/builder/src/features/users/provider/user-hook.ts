@@ -152,13 +152,19 @@ export type ContactAssigneeMultiSelectConfig = {
 export const useContactAssigneeMultiSelectOptions = ({
   groupLabels,
   agentValue = "userId",
-}: ContactAssigneeMultiSelectConfig = {}): MultiSelectGroup[] => {
+}: ContactAssigneeMultiSelectConfig = {}): {
+  groups: MultiSelectGroup[]
+  /** Whether the agents or the teams are still loading. */
+  isPending: boolean
+} => {
   const workspaceId = useWorkspaceId()
-  const { data: workspaceMembers = [] } = useWorkspaceMembers(workspaceId)
-  const { data: inboxTeams = [] } = useInboxTeams(workspaceId)
+  const { data: workspaceMembers = [], isPending: isWorkspaceMembersPending } =
+    useWorkspaceMembers(workspaceId)
+  const { data: inboxTeams = [], isPending: isInboxTeamsPending } =
+    useInboxTeams(workspaceId)
   const agentsHeading = groupLabels?.agents ?? "Agents"
   const teamsHeading = groupLabels?.teams ?? "Inbox Teams"
-  return useMemo(
+  const groups = useMemo(
     () => [
       {
         heading: agentsHeading,
@@ -177,4 +183,5 @@ export const useContactAssigneeMultiSelectOptions = ({
     ],
     [workspaceMembers, inboxTeams, agentsHeading, teamsHeading, agentValue],
   )
+  return { groups, isPending: isWorkspaceMembersPending || isInboxTeamsPending }
 }

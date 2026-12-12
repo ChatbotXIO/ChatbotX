@@ -7,8 +7,14 @@ import {
   flowService,
   UNSCOPED,
 } from "@chatbotx.io/business"
-import { maskContactEmailAndPhone } from "@chatbotx.io/business/contact-utils"
-import { notFoundException } from "@chatbotx.io/business/errors"
+import {
+  maskContactEmailAndPhone,
+  parseContactIdentifier,
+} from "@chatbotx.io/business/contact-utils"
+import {
+  ChatbotXException,
+  notFoundException,
+} from "@chatbotx.io/business/errors"
 import { hasWorkspacePermission } from "@chatbotx.io/business/workspace-member/permissions"
 import type {
   UserModel,
@@ -70,20 +76,30 @@ export const contactScopeForCaller = async (context: MemberScopeContext) => {
 }
 
 /**
- * Resolves a contact identifier to an id and, for a member, proves the member
- * may see that contact. Anything else is the same 404 a missing contact gets,
- * so existence is never exposed.
+ * A phone/email identifier is a lookup by a value the member may not see: 200
+ * vs 404 would confirm a guess. A member without `emailAndPhone` gets the same
+ * 404 a missing contact gets, before any lookup.
  */
-export const contactIdFor = async (
+export const assertIdentifierVisibleToCaller = (
   context: MemberScopeContext,
   identifier: string,
-): Promise<string> => {
-  const contactId = await contactService.resolveIdByIdentifier({
-    identifier,
-    workspaceId: context.workspace.id,
-  })
+): void => {
+  if (callerCanViewEmailAndPhone(context)) {
+    return
+  }
+  const { prefix } = parseContactIdentifier(identifier)
+  if (prefix === "phone" || prefix === "email") {
+    throw notFoundException("Contact not found")
+  }
+}
+
+/** Proves a member may see one contact; anything else is the 404 a missing one gets. */
+const assertContactInScopeForCaller = async (
+  context: MemberScopeContext,
+  contactId: string,
+): Promise<void> => {
   if (!context.member) {
-    return contactId
+    return
   }
   const scope = await contactScopeForCaller(context)
   const accessScope =
@@ -100,20 +116,75 @@ export const contactIdFor = async (
     id: contactId,
     accessScope,
   })
+}
+
+/**
+ * Resolves a contact identifier to an id and, for a member, proves the member
+ * may see that contact. Anything else is the same 404 a missing contact gets,
+ * so existence is never exposed.
+ */
+export const contactIdFor = async (
+  context: MemberScopeContext,
+  identifier: string,
+): Promise<string> => {
+  assertIdentifierVisibleToCaller(context, identifier)
+  const contactId = await contactService.resolveIdByIdentifier({
+    identifier,
+    workspaceId: context.workspace.id,
+  })
+  await assertContactInScopeForCaller(context, contactId)
   return contactId
 }
 
-/** Hides email/phone from a member who lacks the `emailAndPhone` permission. */
+/**
+ * The guard before an upsert by identifier: a member without `emailAndPhone`
+ * may not probe `phone:`/`email:`, and an EXISTING contact must be inside the
+ * member's scope (a missing one is created, so it is not an error here).
+ */
+export const assertMayUpsertContactForCaller = async (
+  context: MemberScopeContext,
+  identifier: string,
+): Promise<void> => {
+  if (!context.member) {
+    return
+  }
+  assertIdentifierVisibleToCaller(context, identifier)
+  let existingId: string | undefined
+  try {
+    existingId = await contactService.resolveIdByIdentifier({
+      identifier,
+      workspaceId: context.workspace.id,
+    })
+  } catch (error) {
+    if (!(error instanceof ChatbotXException && error.code === "notFound")) {
+      throw error
+    }
+  }
+  if (existingId) {
+    await assertContactInScopeForCaller(context, existingId)
+  }
+}
+
+/** Workspace tokens are workspace-level; a member needs `emailAndPhone`. */
+export const callerCanViewEmailAndPhone = (
+  context: MemberScopeContext,
+): boolean =>
+  !context.member ||
+  hasWorkspacePermission(context.member.permissions, "emailAndPhone")
+
+/**
+ * Hides email/phone, and with them the channel identifiers that ARE a phone
+ * number or an email address, from a member who lacks `emailAndPhone`.
+ */
 export const maskContactForCaller = <
   TContact extends { email: string | null; phoneNumber: string | null },
 >(
   context: MemberScopeContext,
   contact: TContact,
 ): TContact =>
-  context.member &&
-  !hasWorkspacePermission(context.member.permissions, "emailAndPhone")
-    ? maskContactEmailAndPhone(contact)
-    : contact
+  callerCanViewEmailAndPhone(context)
+    ? contact
+    : maskContactEmailAndPhone(contact)
 
 /** Returns the middleware-resolved mobile user for outgoing message attribution. */
 export const resolveSenderForCaller = (

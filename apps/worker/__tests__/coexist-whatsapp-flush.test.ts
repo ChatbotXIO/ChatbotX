@@ -525,7 +525,7 @@ describe("coexistWhatsappFlush", () => {
     ]
     expect(bulkArgs.batch).toHaveLength(1)
     expect(bulkArgs.batch[0]?.contact.sourceId).toBe("84921378409")
-    expect(bulkArgs.batch[0]?.contact.phoneNumber).toBe("84921378409")
+    expect(bulkArgs.batch[0]?.contact.phoneNumber).toBe("+84921378409")
     expect(bulkArgs.batch[0]?.contact.firstName).toBe("Thắng Rửa Xe")
     expect(bulkArgs.batch[0]?.messages).toEqual([])
   })

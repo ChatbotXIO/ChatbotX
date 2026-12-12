@@ -95,6 +95,7 @@ async function executeRichAction(
           fieldName: action.field_name,
           value: action.value,
           provenance: "customerProvided",
+          blankPhoneClears: true,
         })
         return
       }

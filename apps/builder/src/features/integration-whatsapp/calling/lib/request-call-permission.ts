@@ -2,6 +2,7 @@ import {
   contactInboxService,
   type conversationService,
   messageService,
+  reviewService,
 } from "@chatbotx.io/business"
 import {
   ChatbotXException,
@@ -69,6 +70,10 @@ export async function requestWhatsappCallPermission(props: {
   sendFrom: SendFrom
 }): Promise<void> {
   const { workspaceId, conversation, messages } = props
+
+  // A review thread takes public replies only; this request is a DM. Refused
+  // before Meta is asked.
+  reviewService.assertDirectMessageAllowed(conversation)
 
   // Prefer the caller's `inboxId` to pin the send to the number being viewed (a
   // contact can have WhatsApp ContactInbox rows on several connected numbers).

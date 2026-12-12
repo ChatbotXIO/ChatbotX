@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import {
   type ChannelType,
+  CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   type ContactFilterField,
   type ContactInfoFilterValue,
@@ -312,11 +313,21 @@ const resolveContactFilterOptions = (
     case "flowNodes":
       return ctx.flowNodeOptions
     // Searched on the server by the value field, not listed up front. Email
-    // topics carry the one fixed choice that is not a topic row.
+    // topics carry the one fixed choice that is not a topic row. Web pages and
+    // campaign parameters are searched by prefix on the server too.
     case "keywords":
     case "whatsappFlows":
     case "ads":
+    case "webPages":
+    case "webParams":
       return
+    case "adProviders":
+      return Object.keys(
+        CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences,
+      ).map((provider) => ({
+        label: ctx.t(`condition.fields.adProviders.${provider}`),
+        value: provider,
+      }))
     case "emailTopics":
       return [
         { label: ctx.t("condition.noTopic"), value: NO_TOPIC_FIXED_VALUE },
@@ -423,6 +434,11 @@ const BASE_GROUP_FIELDS = {
     "keywordsReceived",
     "executedFlow",
     "executedStep",
+    "visitedWebPage",
+    "visitedWebParam",
+    "privateReplyReceived",
+    "originatedFromWebPage",
+    "originatedFromWebParam",
     "consecutiveAiFailures",
     "questionnaireStarted",
     "questionnaireInProgress",
@@ -453,7 +469,15 @@ const BASE_GROUP_FIELDS = {
     "emailOpened",
     "emailClicked",
   ],
-  ctwaAds: ["fromCtwaAd", "fromGoogleAd", "clickedAd", "ctwaConversion"],
+  ctwaAds: [
+    "fromCtwaAd",
+    "fromGoogleAd",
+    "clickedAd",
+    "clickedAdProvider",
+    "originatedFromAd",
+    "originatedFromAdProvider",
+    "ctwaConversion",
+  ],
   systemTime: [
     "isWithinWorkingHours",
     "currentDate",

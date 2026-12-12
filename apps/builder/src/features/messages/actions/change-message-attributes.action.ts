@@ -4,6 +4,7 @@ import {
   commentLikeFence,
   contactInboxService,
   conversationService,
+  messageService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { createMessageRepository } from "@chatbotx.io/database/repositories"
@@ -36,6 +37,11 @@ export const changeMessageAttributes = async (props: {
   if (!message || message.conversationId !== conversationId) {
     throw new ChatbotXException("Message not found")
   }
+  await messageService.assertModeratable({
+    conversation,
+    message,
+    operation: "changeState",
+  })
 
   const contactInbox = await contactInboxService.findBy({
     where: { id: message.contactInboxId },

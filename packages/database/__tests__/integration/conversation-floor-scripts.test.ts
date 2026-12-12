@@ -43,7 +43,7 @@ import { createMessageShardClient } from "../../src/sharding/message/client"
 import {
   CONVERSATION_FLOOR_MARKER_KEY,
   CONVERSATION_FLOOR_VERSION,
-  readConversationFloorState,
+  planBatchConversationFloors,
 } from "../../src/sharding/message/repository/timeline-reader/conversation-floor-plan"
 import { realDatabaseUrl } from "./database-url"
 import {
@@ -122,12 +122,13 @@ describe.skipIf(!databaseUrl)("conversation floor scripts", () => {
       ).rows[0]?.xmin
     }`
   const isTrusted = async (): Promise<boolean> =>
+    // Trusted floors: a conversation without a floor row has no scan.
     (
-      await readConversationFloorState(scratch.client, {
-        conversationIds: [],
-        workspaceId: W,
+      await planBatchConversationFloors({
+        readable: [{ client: scratch.client, shard: { id: "local" } as never }],
+        workspaces: [{ conversationIds: ["999999999999"], workspaceId: W }],
       })
-    ).verified
+    ).scans.length === 0
   const dropFloors = () =>
     scratch.client.execute(sql`DELETE FROM "ConversationMessageFloor"`)
   const marker = () =>

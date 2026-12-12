@@ -14,8 +14,11 @@ discovery and labels; a new reference type is one enum value plus one row.
   its own) and the dialog shows a hint.
 - **Values** are validated by one parser, `parseContactActivityReferences`,
   shared by Zod (4xx) and SQL (fail closed): ids are positive bigints, an
-  `Executed Step` is `flowId:nodeId` (a node id alone is not unique), and
-  `noTopic` is the fixed email "No Topic" bucket. Max 500 values.
+  `Executed Step` is `flowId:nodeId` (a node id alone is not unique), and a
+  fixed value (`noTopic`, the ad platforms `meta` / `google`) is looked up in the
+  field's `fixedReferences`, each mapping to its own stored reference. Max 500
+  values. A `hidden` field (the conversation-source fields until their writers
+  ship, `docs/contact-activity.md`) validates but is not offered or discovered.
 - **Fail closed, never `{}`**: malformed value, unknown operator, missing
   workspace or the kill switch all render `FALSE`, so an AND audience never
   widens. Negatives are `NOT EXISTS`, so a contact with no history matches them.
@@ -24,9 +27,11 @@ discovery and labels; a new reference type is one enum value plus one row.
   default on): discovery and the picker hide the activity fields. Writers have their
   own `CONTACT_ACTIVITY_WRITES_ENABLED` (business).
 - **Discovery** (`contacts.listFilterFields`): each field has `operators` and,
-  for these fields, `valueSource` = `{ operation, scope, fixedValues, valueFormat,
-  trackingStartedAt }` (`flows.list`, `flows.listNodes`, `keywords.list`,
-  `whatsappFlows.list`, `emailTopics.list`, `ads.listReferralAds`).
+  for these fields, `valueSource` = `{ operation, operationInput, scope, fixedValues, valueFormat,
+  trackingStartedAt }` (`operationInput` = `{ referenceType: "webPage" | "webParam" }`, sent to
+  `conversations.listWebsiteSources`, which serves both website fields) (`flows.list`, `flows.listNodes`, `keywords.list`,
+  `whatsappFlows.list`, `emailTopics.list`, `ads.listReferralAds`,
+  `conversations.listWebsiteSources`, `channelPostManagement.list`).
   `trackingStartedAt` is per field (`getContactActivityTrackingStartedAt`).
 - **Pickers**: keywords / WhatsApp Flows / email topics / ads are searched on the
   server (`contactFilterAPI.listActivityValueOptionsAPI`, one bounded page, no

@@ -35,6 +35,7 @@ import {
   SdkException,
   type Variables,
 } from "@chatbotx.io/sdk"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import type { SendFrom } from "@chatbotx.io/utils/send-from"
 import {
   type BotResponseTrackingContext,
@@ -259,6 +260,18 @@ const createFlowActionWarningContext = (data: {
   action: data.action,
 })
 
+/** A review thread takes public replies only: a flow would answer the reviewer by DM. */
+const isReviewConversationRefused = (
+  conversation: Pick<ConversationModel, "id" | "sourceId">,
+  handler: string,
+): boolean => {
+  if (conversationKindOfSource(conversation.sourceId) !== "review") {
+    return false
+  }
+  logger.warn({ conversationId: conversation.id, handler }, "reviewFlowRefused")
+  return true
+}
+
 export const runFlowNode = async (
   props: IntegrationJobRunFlowNode["data"],
   options?: FlowExecutionOptions,
@@ -328,6 +341,9 @@ export const runFlowNode = async (
       conversationId: props.conversationId,
       contactInboxId: props.contactInboxId,
     })
+  if (isReviewConversationRefused(conversation, "runFlowNode")) {
+    return
+  }
   const { flowVersion, useLatestFlowVersion } = await detectFlowVersion({
     flowId: props.flowId,
     flowVersionId: props.flowVersionId,
@@ -1136,6 +1152,9 @@ async function runFlowAction(
       conversationId: data.conversationId,
       contactInboxId: data.contactInboxId,
     })
+  if (isReviewConversationRefused(conversation, "runFlowAction")) {
+    return
+  }
   // Every tap ends a pending quick reply retry, whatever it then resolves to.
   await clearQuickReplyChallengeOnTap({
     workspaceId: conversation.workspaceId,

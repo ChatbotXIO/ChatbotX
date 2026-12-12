@@ -17,6 +17,8 @@ type ImportSettingsRequest = {
   /** Omitted: the workspace time zone. */
   timezone?: string
   allowDuplicates?: boolean
+  /** Omitted: allowed. `false` keeps email / phone from matching contacts (a member without `emailAndPhone`). */
+  matchContactsByEmailOrPhone?: boolean
 }
 
 /**
@@ -38,6 +40,7 @@ async function importSettingsOf(
     defaultCurrency: request.currency,
     timezone: request.timezone,
     allowDuplicates: request.allowDuplicates ?? false,
+    matchContactsByEmailOrPhone: request.matchContactsByEmailOrPhone,
   }
 }
 

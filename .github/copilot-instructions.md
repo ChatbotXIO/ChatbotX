@@ -70,6 +70,8 @@ These instructions apply repository-wide. Read the relevant detailed rule in `.a
 26. **`User.connectionAuthorizations` is a secret column** — the encrypted backup of each user's latest provider authorization, kept independently of `Connection`/channel rows. Every `User` read that reaches a client, cache, log or `ctx` goes through `userColumnsWithoutSecrets` (`UserModel` omits the column); never declare it in better-auth `additionalFields`; write only through `userService.recordConnectionAuthorization`; guarded by `packages/database/__tests__/user-secret-projection.test.ts`.
 
 27. **Every resource a user builds has a template decision** — declare `TOOL_TEMPLATE_COVERAGE` for a new Tools card, classify every column of a template-copied table in the adapter map, and keep shared `insertInTx`/`deleteInTx` cores; see `template-integration`.
+
+28. **Derive the conversation kind** — `direct` / `comment` / `review` come from `conversationKindOfSource` (TS) and the `isDirect|Review|CommentConversationSql` predicates (SQL); never test `sourceId` by hand (lint-checked).
 <!-- END GENERATED: SHARED-INVARIANTS -->
 
 ## Rule index

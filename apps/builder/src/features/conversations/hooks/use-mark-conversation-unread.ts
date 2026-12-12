@@ -1,9 +1,12 @@
 "use client"
 
 import { useAction } from "next-safe-action/hooks"
-import { useCallback } from "react"
+import { useCallback, useContext } from "react"
 import { toast } from "sonner"
-import { useChatStore } from "@/features/chat/store/chat-store-provider"
+import {
+  ChatStoreContext,
+  useChatStore,
+} from "@/features/chat/store/chat-store-provider"
 import { useWorkspaceId } from "@/hooks/routing"
 import { unreadConversationAction } from "../actions/unread-conversation.action"
 import { registerPendingUnread, waitForPendingRead } from "../lib/pending-reads"
@@ -19,7 +22,7 @@ import { useConversationIdParam } from "./use-conversation-id-param"
  * issued meanwhile (a deliberate reopen) queues behind the write instead of
  * reusing the older in-flight read.
  *
- * Marking the *open* conversation unread also closes it (like Chatwoot): an
+ * Marking the *open* conversation unread also closes it: an
  * open thread is by definition read, so leaving it on screen as a bold row
  * would only invite the next interaction to read it straight back. The write
  * is registered before the close so the thread's leave path, which runs in
@@ -43,13 +46,39 @@ export function useMarkConversationUnread(conversationId: string) {
   const markManuallyUnread = useChatStore((state) => state.markManuallyUnread)
   const clearManuallyUnread = useChatStore((state) => state.clearManuallyUnread)
   const applyUnreadResult = useChatStore((state) => state.applyUnreadResult)
+  const applyMembership = useChatStore((state) => state.applyMembership)
+  const chatStoreApi = useContext(ChatStoreContext)
 
   const { executeAsync, isExecuting } = useAction(
     unreadConversationAction.bind(null, workspaceId, conversationId),
   )
 
   const markAsUnread = useCallback((): Promise<void> => {
+    // Read before the pin: marking hands the kept row back and clears the flag.
+    const markedState = chatStoreApi?.getState()
+    // A carried row is never handed back (the close drops it), so only a
+    // listed row that stopped matching has anything to remove on failure.
+    const wasRetained =
+      markedState?.retainedConversationId === conversationId &&
+      !markedState.isRetainedConversationCarried
+    const filtersAtMark = markedState?.filters
     markManuallyUnread(conversationId)
+    // A kept row was handed back to the list on the promise of a membership
+    // answer. When the write fails none comes, so the row is removed, unless
+    // the list moved on meanwhile: a filter change or a reload of the list
+    // always replaces the filters object, and a reopened conversation is
+    // never removed.
+    const dropIfNoLongerKept = () => {
+      const state = chatStoreApi?.getState()
+      if (
+        wasRetained &&
+        state &&
+        state.filters === filtersAtMark &&
+        state.activeConversationId !== conversationId
+      ) {
+        applyMembership([conversationId], [])
+      }
+    }
     const write = waitForPendingRead(conversationId)
       .then(() => executeAsync())
       .then(
@@ -65,6 +94,7 @@ export function useMarkConversationUnread(conversationId: string) {
             return
           }
           clearManuallyUnread(conversationId)
+          dropIfNoLongerKept()
           if (result?.serverError) {
             toast.error(result.serverError)
           }
@@ -73,6 +103,7 @@ export function useMarkConversationUnread(conversationId: string) {
           // Transport failure: same as `useAction`'s fetchError, which the
           // inbox never surfaces — the row simply stays as it was.
           clearManuallyUnread(conversationId)
+          dropIfNoLongerKept()
         },
       )
     registerPendingUnread(conversationId, write)
@@ -83,6 +114,7 @@ export function useMarkConversationUnread(conversationId: string) {
     return write
   }, [
     activeConversationId,
+    applyMembership,
     applyUnreadResult,
     clearManuallyUnread,
     conversationId,
@@ -90,6 +122,7 @@ export function useMarkConversationUnread(conversationId: string) {
     executeAsync,
     markManuallyUnread,
     setActiveConversationId,
+    chatStoreApi,
   ])
 
   return { markAsUnread, isMarkingUnread: isExecuting }

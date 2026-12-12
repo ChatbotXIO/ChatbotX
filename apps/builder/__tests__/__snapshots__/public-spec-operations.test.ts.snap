@@ -1433,6 +1433,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/conversations/{id}/participants",
   },
   {
+    "method": "GET",
+    "operationId": "conversations.listWebsiteSources",
+    "path": "/v1/conversations/website-sources",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversations.markOrder",
+    "path": "/v1/conversations/{id}/mark-order",
+  },
+  {
     "method": "POST",
     "operationId": "conversations.read",
     "path": "/v1/conversations/{id}/read",
@@ -1456,6 +1466,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "conversations.unfollow",
     "path": "/v1/conversations/{id}/unfollow",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversations.unmarkOrder",
+    "path": "/v1/conversations/{id}/unmark-order",
   },
   {
     "method": "POST",
@@ -4076,6 +4091,21 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "responseSla.update",
     "path": "/v1/response-sla",
+  },
+  {
+    "method": "GET",
+    "operationId": "reviews.get",
+    "path": "/v1/reviews/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "reviews.list",
+    "path": "/v1/reviews",
+  },
+  {
+    "method": "POST",
+    "operationId": "reviews.reply",
+    "path": "/v1/reviews/{id}/reply",
   },
   {
     "method": "POST",

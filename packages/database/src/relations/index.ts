@@ -179,6 +179,7 @@ import { publishDestinationRelations } from "./publish-destination"
 import { questionnaireRelations } from "./questionnaire"
 import { reflinkRelations } from "./reflink"
 import { resourceDeletionLogRelations } from "./resource-deletion-log"
+import { reviewRelations } from "./review"
 import { savedReplyRelations } from "./save-reply"
 import { savedReplyImageRelations } from "./saved-reply-image"
 import { sequenceRelations } from "./sequence"
@@ -382,6 +383,7 @@ export const relations = {
   ...contactToTagChannelRelations,
   ...reflinkRelations,
   ...resourceDeletionLogRelations,
+  ...reviewRelations,
   ...magicLinkRelations,
   ...sequenceRelations,
   ...sequenceStepRelations,

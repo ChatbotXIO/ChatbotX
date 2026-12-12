@@ -29,6 +29,8 @@ const resolved = (
   pipelineStages: [],
   ads: [],
   polls: [],
+  webPages: [],
+  webParams: [],
   ...overrides,
 })
 

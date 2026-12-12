@@ -55,6 +55,7 @@ describe("sequenceService.listStepContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     expect(result).toEqual({ data: [], total: 0, pageCount: 0 })
@@ -75,6 +76,7 @@ describe("sequenceService.listStepContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     expect(result.total).toBe(5)
@@ -122,6 +124,7 @@ describe("sequenceService.listStepContactsPage", () => {
       eventType: "flow:ref",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     // Previously this event type fell outside getStepStats's five keys and
@@ -191,6 +194,7 @@ describe("sequenceService.listStepContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     // Both rows are kept — a contact inbox with no conversation still
@@ -261,6 +265,7 @@ describe("sequenceService.listStepContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     // Unresolvable rows are dropped rather than emitted as nulls, and
@@ -314,6 +319,7 @@ describe("sequenceService.listStepContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     expect(mocks.getContacts).toHaveBeenCalledWith(

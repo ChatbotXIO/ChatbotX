@@ -63,6 +63,10 @@ import type { AttachmentResource } from "@/features/attachments/schema/resource"
 import { useAttachmentSource } from "@/features/attachments/utils"
 import { contactDisplayName } from "@/features/contacts/lib/contact-display-name"
 import { ParticipantAvatar } from "@/features/conversations/components/participant-avatar"
+import {
+  ReviewRootReplyFailedNotice,
+  ReviewRootVerdict,
+} from "@/features/conversations/components/review-thread-parts"
 import type { ConversationParticipantResource } from "@/features/conversations/schema/resource"
 import {
   OutgoingTranslationStatus,
@@ -149,6 +153,14 @@ type MessageItemProps = {
    */
   authorMarker?: ConversationParticipantResource
   /**
+   * Inbox only: this message is the review itself (the root of the reviewer's
+   * thread). It shows the review's verdict and offers Reply only: Facebook
+   * accepts no like, hide, edit or delete on a review.
+   */
+  isReviewRoot?: boolean
+  /** Inbox only: this failed reply went to the review itself; a note says Facebook may not take it. */
+  isFailedReviewRootReply?: boolean
+  /**
    * How the bubble shows message text formatting: the way the contact's
    * channel renders it. Omitted keeps the raw text (a comment, or a channel
    * that formats nothing).
@@ -183,6 +195,8 @@ export const MessageItem = (props: MessageItemProps) => {
     onEdit,
     translation,
     authorMarker,
+    isReviewRoot = false,
+    isFailedReviewRootReply = false,
     textFormatting = RAW_TEXT,
   } = props
   const t = useTranslations("messages")
@@ -323,18 +337,22 @@ export const MessageItem = (props: MessageItemProps) => {
               isHidden && "opacity-50",
             )}
           >
-            {!isEditing && (isDeleted || message.text || !hasAttachments) && (
-              <pre className="wrap-break-word whitespace-pre-line font-sans">
-                <CommentText
-                  deletedLabel={t("messageDeleted")}
-                  hiddenLabel={t("commentHidden")}
-                  isDeleted={isDeleted}
-                  isHidden={isHidden}
-                  mediaUnavailableLabel={t("commentMediaUnavailable")}
-                  text={message.text}
-                />
-              </pre>
-            )}
+            {isReviewRoot && !isDeleted && <ReviewRootVerdict />}
+            {!isEditing &&
+              (isDeleted ||
+                message.text ||
+                !(hasAttachments || isReviewRoot)) && (
+                <pre className="wrap-break-word whitespace-pre-line font-sans">
+                  <CommentText
+                    deletedLabel={t("messageDeleted")}
+                    hiddenLabel={t("commentHidden")}
+                    isDeleted={isDeleted}
+                    isHidden={isHidden}
+                    mediaUnavailableLabel={t("commentMediaUnavailable")}
+                    text={message.text}
+                  />
+                </pre>
+              )}
             {!(isEditing || isDeleted) && hasAttachments && (
               <RenderAttachments message={message} />
             )}
@@ -405,6 +423,7 @@ export const MessageItem = (props: MessageItemProps) => {
           </>
         )}
         {RenderContentAttributes(props, paymentRequests)}
+        {isFailedReviewRootReply && <ReviewRootReplyFailedNotice />}
         {outgoingTranslationStatus && (
           <OutgoingTranslationStatus status={outgoingTranslationStatus} />
         )}
@@ -435,17 +454,22 @@ export const MessageItem = (props: MessageItemProps) => {
             label={t("callFailed")}
           />
         )}
-        {isComment && !isEditing && message.messageType === "incoming" && (
-          <Button
-            className="self-center opacity-0 transition-opacity group-hover:opacity-100"
-            onClick={onChangeLike}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <ThumbsUp className={cn("size-4", isLiked && "fill-current")} />
-          </Button>
-        )}
+        {isComment &&
+          !isEditing &&
+          !isReviewRoot &&
+          message.messageType === "incoming" && (
+            <Button
+              aria-label={t("changeLikeState")}
+              aria-pressed={isLiked}
+              className="self-center opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+              onClick={onChangeLike}
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <ThumbsUp className={cn("size-4", isLiked && "fill-current")} />
+            </Button>
+          )}
 
         {isComment &&
           !isEditing &&
@@ -453,7 +477,8 @@ export const MessageItem = (props: MessageItemProps) => {
           message.messageType === "incoming" &&
           message.sourceId && (
             <Button
-              className="self-center opacity-0 transition-opacity group-hover:opacity-100"
+              aria-label={t("reply")}
+              className="self-center opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
               onClick={() =>
                 onReply({
                   commentId: message.sourceId as string,
@@ -499,7 +524,7 @@ export const MessageItem = (props: MessageItemProps) => {
             </Tooltip>
           )}
 
-        {isComment && !isEditing && (
+        {isComment && !isEditing && !isReviewRoot && (
           <MessageActions
             message={message}
             onChangeHide={onChangeHide}

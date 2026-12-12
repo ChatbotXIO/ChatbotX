@@ -16,6 +16,7 @@ import {
   adsConversionEventTypeSchema,
   adsConversionRuleFrequencySchema,
   adsConversionRuleValueSourceSchema,
+  contactReferralEventProviderSchema,
 } from "@chatbotx.io/database/schema"
 import {
   facebookAdAccountSchema,
@@ -496,6 +497,11 @@ export const listReferralAdsPublicRequest = z.object({
     .max(100)
     .optional()
     .describe("Match the ad id or its headline (case-insensitive)."),
+  provider: contactReferralEventProviderSchema
+    .optional()
+    .describe(
+      "Only ads clicked through this ad platform (`meta` or `google`; the values of `adProviders`). Omit it for all platforms.",
+    ),
   limit: z.coerce
     .number()
     .int()
@@ -517,6 +523,11 @@ export const listReferralAdsPublicResponse = z.object({
         .string()
         .nullable()
         .describe("The ad's latest headline, when the channel carried one."),
+      provider: contactReferralEventProviderSchema
+        .nullable()
+        .describe(
+          "The ad platform of the ad's latest click that named one (`meta` or `google`), or null when none did. Use it as an `adProviders` value to filter by platform. With `provider` set in the request, every row carries that platform.",
+        ),
     }),
   ),
 })

@@ -31,6 +31,15 @@ export const conversationIdPathParam = z.object({
   ),
 })
 
+export const orderMarkResponse = z.object({
+  orderMarkedAt: z
+    .date()
+    .nullable()
+    .describe(
+      "When the conversation was marked as an order created; null when it is not marked. Marking a marked conversation (or unmarking an unmarked one) changes nothing and returns the current state.",
+    ),
+})
+
 export const listConversationParticipantsRequest =
   conversationIdPathParam.extend({
     // Bounded: a longer number would overflow the bigint column and fail in SQL as a 500.

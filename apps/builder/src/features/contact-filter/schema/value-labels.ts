@@ -55,6 +55,8 @@ export const resolveFilterValueLabelsRequest = z.object({
   pipelineStages: filterValueIdsSchema,
   ads: filterValueIdsSchema,
   polls: filterValueIdsSchema,
+  webPages: filterValueIdsSchema,
+  webParams: filterValueIdsSchema,
 })
 
 const filterValueLabelSchema = z.object({ id: z.string(), name: z.string() })
@@ -76,6 +78,8 @@ export const resolveFilterValueLabelsResponse = z.object({
   pipelineStages: z.array(filterValueLabelSchema),
   ads: z.array(filterValueLabelSchema),
   polls: z.array(filterValueLabelSchema),
+  webPages: z.array(filterValueLabelSchema),
+  webParams: z.array(filterValueLabelSchema),
 })
 
 export type ResolveFilterValueLabelsResponse = z.infer<

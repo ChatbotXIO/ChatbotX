@@ -19,8 +19,10 @@
     "./capabilities": "./src/capabilities/index.ts",
     "./capabilities/schema": "./src/capabilities/schema.ts",
     "./custom-domain": "./src/enterprise/custom-domain/index.ts",
+    "./review/moderation-policy": "./src/review/moderation-policy.ts",
     "./google-ads/click-fields": "./src/google-ads/click-fields.ts",
     "./google-ads/stat-buckets": "./src/google-ads/stat-buckets.ts",
+    "./contact-activity/web-source": "./src/contact-activity/web-source.ts",
     "./contact-custom-field": "./src/contact-custom-field/index.ts",
     "./contact-custom-field-value": "./src/contact-custom-field/value-service.ts",
     "./contact-inbox": "./src/contact-inbox/index.ts",
@@ -216,8 +218,9 @@
   "scripts": {
     "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "test": "vitest run --passWithNoTests",
-    "test:db": "pnpm test:db:parallel && pnpm test:db:conversions",
-    "test:db:parallel": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --exclude '**/*conversion*-db.test.ts'",
+    "test:db": "pnpm test:db:parallel && pnpm test:db:conversions && pnpm test:db:backfill",
+    "test:db:parallel": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --exclude '**/*conversion*-db.test.ts' --exclude '**/first-customer-message-*-db.test.ts' --exclude '**/contact-origin-db.test.ts'",
+    "test:db:backfill": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --fileParallelism=false first-customer-message contact-origin-db",
     "test:db:conversions": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --fileParallelism=false conversion",
     "test:watch": "vitest"
   }

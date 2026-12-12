@@ -2,7 +2,10 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { possibleErrorsOnMutatingResource } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
-import { contactIdFor } from "@/lib/public-api/member-scope"
+import {
+  callerCanViewEmailAndPhone,
+  contactIdFor,
+} from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { refreshContactProfile } from "../../lib/refresh-contact-profile"
 import { refreshContactProfilePublicResponse } from "../../schema/public/refresh-profile"
@@ -36,6 +39,7 @@ export const contactsRefreshProfilePublicRouter = {
         workspaceId,
         contactId,
         contactInboxId: input.contactInboxId,
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       })
     }),
 }

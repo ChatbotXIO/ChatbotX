@@ -7,6 +7,7 @@ const {
   mockConversationFindByOrFail,
   mockEditMessage,
   mockFindById,
+  mockAssertModeratable,
 } = vi.hoisted(() => ({
   mockQueueWorkspaceRealtimeEvent: vi.fn().mockResolvedValue(undefined),
   mockChatQueueAdd: vi.fn().mockResolvedValue(undefined),
@@ -14,6 +15,7 @@ const {
   mockConversationFindByOrFail: vi.fn(),
   mockEditMessage: vi.fn().mockResolvedValue({ id: "msg-1" }),
   mockFindById: vi.fn(),
+  mockAssertModeratable: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -25,6 +27,7 @@ vi.mock("@chatbotx.io/business", () => ({
   messageService: {
     edit: mockEditMessage,
     findWithAttachments: mockFindById,
+    assertModeratable: mockAssertModeratable,
   },
 }))
 
@@ -70,6 +73,7 @@ const createdAt = new Date("2026-01-01T00:00:00Z")
 describe("editMessage", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockAssertModeratable.mockReset()
     mockQueueWorkspaceRealtimeEvent.mockResolvedValue(undefined)
     mockConversationFindByOrFail.mockResolvedValue({
       id: "conv-1",
@@ -141,6 +145,32 @@ describe("editMessage", () => {
         data: expect.objectContaining({ removedAttachment: true }),
       }),
     )
+  })
+
+  test("a message the review guard refuses is neither edited nor announced nor queued", async () => {
+    const refusal = new Error("review message")
+    mockAssertModeratable.mockImplementation(() => {
+      throw refusal
+    })
+
+    await expect(
+      editMessage({
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        parsedInput: {
+          messageId: "msg-1",
+          createdAt,
+          newText: "updated text",
+        } as never,
+      }),
+    ).rejects.toBe(refusal)
+
+    expect(mockAssertModeratable).toHaveBeenCalledWith(
+      expect.objectContaining({ operation: "edit" }),
+    )
+    expect(mockEditMessage).not.toHaveBeenCalled()
+    expect(mockQueueWorkspaceRealtimeEvent).not.toHaveBeenCalled()
+    expect(mockChatQueueAdd).not.toHaveBeenCalled()
   })
 
   test("throws and does not broadcast when the message is not an editable comment", async () => {

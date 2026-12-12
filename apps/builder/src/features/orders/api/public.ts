@@ -1,5 +1,4 @@
 import {
-  contactService,
   type OrderActor,
   orderPaymentService,
   orderService,
@@ -12,6 +11,7 @@ import {
   possibleErrorsOnStartingOrderPayment,
   possibleErrorsOnTransitioningOrder,
 } from "@/lib/orpc/orpc-error-helper"
+import { contactIdFor } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   createOrderPublicRequest,
@@ -108,12 +108,7 @@ export const ordersPublicRouter = {
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
       const { contact, ...order } = input
-      const contactId = contact
-        ? await contactService.resolveIdByIdentifier({
-            workspaceId,
-            identifier: contact,
-          })
-        : null
+      const contactId = contact ? await contactIdFor(context, contact) : null
       return await orderService.place({
         ...order,
         workspaceId,

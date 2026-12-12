@@ -29,7 +29,10 @@
       "!**/.github/assets/readme",
       "!**/apps/builder/public/brand",
       "!**/apps/builder/public/chat-widget/plugin-toggle.svg",
-      "!**/.claude"
+      "!**/.claude",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/blob-report"
     ]
   },
   "formatter": {
@@ -145,6 +148,10 @@
     {
       "includes": ["apps/builder/**", "packages/auth/**", "packages/ui/**"],
       "linter": { "domains": { "next": "recommended" } }
+    },
+    {
+      "includes": ["apps/builder/e2e/**"],
+      "linter": { "rules": { "performance": { "useTopLevelRegex": "off" } } }
     }
   ],
   "extends": ["ultracite/biome/core", "ultracite/biome/next"]

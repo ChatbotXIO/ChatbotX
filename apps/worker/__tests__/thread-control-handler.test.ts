@@ -567,6 +567,7 @@ describe("receiveThreadControlEvent — handover (T-6)", () => {
       previousOwnerRole: "ai_agent",
       ownerAppId: null,
       previousOwnerAppId: null,
+      isHandBackToUs: true,
       occurredAt: OCCURRED_AT,
       context: { type: "summary", text: "Wants a refund" },
       handoverNote: "needs a human",
@@ -769,6 +770,25 @@ describe("receiveThreadControlEvent — handover (T-6)", () => {
 
     expect(mocks.recordEvent).toHaveBeenCalledTimes(1)
     expect(mocks.queueAdd).not.toHaveBeenCalled()
+  })
+
+  test("only the channel's resumeEligible marks a pass as a genuine hand-back to us (a raw take normalized into a pass is not)", async () => {
+    mocks.runChannelHandler.mockResolvedValueOnce(handover())
+    await receiveThreadControlEvent(jobData)
+    expect(mocks.recordEvent).toHaveBeenLastCalledWith(
+      expect.objectContaining({ event: "controlPassed", isHandBackToUs: true }),
+    )
+
+    mocks.runChannelHandler.mockResolvedValueOnce(
+      handover({ resumeEligible: undefined }),
+    )
+    await receiveThreadControlEvent(jobData)
+    expect(mocks.recordEvent).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        event: "controlPassed",
+        isHandBackToUs: false,
+      }),
+    )
   })
 
   test("an app-id channel: the owner app ids are persisted, and only a resume-eligible pass starts the flow", async () => {

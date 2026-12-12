@@ -31,6 +31,7 @@ vi.mock("next-intl/server", () => ({
 const {
   assertMayReportOrders,
   contactAccessGuardFor,
+  contactLookupFor,
   limitActionsToCallerScope,
   memberScopeOf,
 } = await import("@/features/conversions/lib/caller-scope")
@@ -93,6 +94,19 @@ const memberWith = (permissions: Partial<typeof allPermissions>) => ({
     permissions: { ...allPermissions, ...permissions },
   },
   user: { id: "u-1" },
+})
+
+describe("contactLookupFor", () => {
+  test("a member without emailAndPhone may not match by phone or email; one with it may", () => {
+    expect(
+      contactLookupFor(memberWith({ emailAndPhone: false }))
+        .canMatchByEmailOrPhone,
+    ).toBe(false)
+    expect(
+      contactLookupFor(memberWith({ emailAndPhone: true }))
+        .canMatchByEmailOrPhone,
+    ).toBe(true)
+  })
 })
 
 describe("assertMayReportOrders", () => {

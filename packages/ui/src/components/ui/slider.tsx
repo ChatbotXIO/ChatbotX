@@ -11,8 +11,12 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  getThumbAriaLabel,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  /** Accessible name of each thumb of a range slider, by thumb index. */
+  getThumbAriaLabel?: (index: number) => string
+}) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -59,6 +63,7 @@ function Slider({
               // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
               key={index}
               index={index}
+              getAriaLabel={getThumbAriaLabel}
               className="border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50"
             />
           ))}

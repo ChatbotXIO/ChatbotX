@@ -1,5 +1,9 @@
 import { type SQL, sql } from "drizzle-orm"
 import { getSafeSinceTime } from "../../../../repositories/message/safe-since-time"
+import {
+  runWithStatementTimeout,
+  type StatementTimeout,
+} from "../../../../statement-timeout"
 import { withShardRetry } from "../../../shared"
 import type { MessageShardDatabaseClient } from "../../client"
 import type { ReadableShard, UnavailableShard } from "../../connection-manager"
@@ -82,48 +86,197 @@ const floorsVerifiedSql: SQL = sql`EXISTS (
     ), '') = ${`${CONVERSATION_FLOOR_VERSION}:`}::text || t.xmin::text
 )`
 
-export interface ConversationFloorState {
+interface ConversationFloorState {
   /** Per conversation that has a floor row; a conversation without one has no entry. */
   floors: Map<string, Date>
   verified: boolean
 }
 
+/** The key of one conversation in a floor map shared by several workspaces. */
+const floorKey = (workspaceId: string, conversationId: string): string =>
+  `${workspaceId}:${conversationId}`
+
 /**
  * Whether this database's floors can be trusted AND the floors of the given
- * conversations, in ONE statement (one round trip per database). A conversation
- * without a row has no entry; the answer always has at least one row, so
- * `verified` is read even when no floor exists.
+ * (workspaceId, conversationId) pairs, in ONE statement (one round trip per
+ * database), joined on both keys so the conversations of any number of
+ * workspaces are read together. A pair without a floor row has no entry (keyed
+ * by `floorKey`); the answer always has at least one row, so `verified` is read
+ * even when no floor exists.
  *
  * Pass a client that reads the primary: a replica may lag behind the trigger
  * and return a floor above a row that already exists. The `Date` truncates the
  * microseconds down, never up; callers bound a scan with `getSafeSinceTime`
  * (start of the previous hour), so the lost fraction cannot hide a row.
  */
-export const readConversationFloorState = async (
+const readPairFloorState = async (
   client: MessageShardDatabaseClient,
-  props: { workspaceId: string; conversationIds: string[] },
+  props: {
+    pairs: { conversationIds: string[]; workspaceIds: string[] }
+    statementTimeout?: StatementTimeout
+  },
 ): Promise<ConversationFloorState> => {
-  const result = await client.execute<{
-    conversationId: string | null
-    oldestMessageAt: string | null
-    verified: boolean
-  }>(sql`
+  const result = await runWithStatementTimeout(
+    client,
+    props.statementTimeout,
+    (executor) =>
+      executor.execute<{
+        conversationId: string | null
+        oldestMessageAt: string | null
+        verified: boolean
+        workspaceId: string | null
+      }>(sql`
     SELECT
       ${floorsVerifiedSql} AS verified,
+      f."workspaceId"::text AS "workspaceId",
       f."conversationId"::text AS "conversationId",
       to_char(f."oldestMessageAt" AT TIME ZONE 'UTC', ${UTC_MICROS_TEXT_FORMAT}) AS "oldestMessageAt"
     FROM (SELECT 1) AS probe
-    LEFT JOIN "ConversationMessageFloor" f
-      ON f."workspaceId" = ${props.workspaceId}::bigint
-     AND f."conversationId" = ANY(${sql.param(props.conversationIds)}::bigint[])
-  `)
+    LEFT JOIN (
+      SELECT floor.*
+      FROM unnest(
+        ${sql.param(props.pairs.workspaceIds)}::bigint[],
+        ${sql.param(props.pairs.conversationIds)}::bigint[]
+      ) AS pair("workspaceId", "conversationId")
+      JOIN "ConversationMessageFloor" AS floor
+        ON floor."workspaceId" = pair."workspaceId"
+       AND floor."conversationId" = pair."conversationId"
+    ) AS f ON true
+  `),
+  )
   const floors = new Map<string, Date>()
   for (const row of result.rows) {
-    if (row.conversationId !== null && row.oldestMessageAt !== null) {
-      floors.set(row.conversationId, new Date(row.oldestMessageAt))
+    if (
+      row.workspaceId !== null &&
+      row.conversationId !== null &&
+      row.oldestMessageAt !== null
+    ) {
+      floors.set(
+        floorKey(row.workspaceId, row.conversationId),
+        new Date(row.oldestMessageAt),
+      )
     }
   }
   return { floors, verified: result.rows[0]?.verified === true }
+}
+
+const earliest = (dates: Date[]): Date =>
+  new Date(Math.min(...dates.map((date) => date.getTime())))
+
+/** One planned scan: a workspace's conversations on one database. */
+export interface PlannedScan {
+  /** Per conversation of `scan.conversationIds`, its safe floor; `null` where floors are not trusted. */
+  floors: Map<string, Date> | null
+  scan: ReadableShardScan
+  workspaceId: string
+}
+
+/**
+ * The scan of one database for the given conversations of one workspace, or
+ * `null` when it holds none of them, from the database's floor state. Trust is
+ * per database: where it is not trusted every conversation may have rows
+ * anywhere (no floor); where it is, only conversations with a floor row have
+ * rows, and they share one lower limit, the safe start of the oldest of their
+ * floors.
+ */
+const scanForFloorState = (
+  entry: ReadableShard,
+  props: {
+    conversationIds: string[]
+    floorOf: (conversationId: string) => Date | undefined
+    verified: boolean
+    workspaceId: string
+  },
+): PlannedScan | null => {
+  const { conversationIds, floorOf, verified, workspaceId } = props
+  if (!verified) {
+    return {
+      floors: null,
+      scan: { ...entry, conversationIds, lowerLimit: null },
+      workspaceId,
+    }
+  }
+  const withFloor = conversationIds.filter((id) => floorOf(id) !== undefined)
+  if (withFloor.length === 0) {
+    return null
+  }
+  return {
+    floors: new Map(
+      withFloor.map((id) => [id, getSafeSinceTime(floorOf(id)) as Date]),
+    ),
+    scan: {
+      ...entry,
+      conversationIds: withFloor,
+      lowerLimit:
+        getSafeSinceTime(
+          earliest(withFloor.map((id) => floorOf(id) as Date)),
+        ) ?? null,
+    },
+    workspaceId,
+  }
+}
+
+/**
+ * The plan for the conversations of one or SEVERAL workspaces: the floor state
+ * of each database is read ONCE for every (workspaceId, conversationId) pair
+ * (all databases in parallel), then split per workspace with the
+ * per-database verified / unverified rules. Floors and the trust marker are read
+ * on the primary every time: a stale floor would hide rows. A database whose
+ * floors cannot be read is `unavailable`; the reader decides whether that fails
+ * the call. `statementTimeout` caps each floor read (a backfill must fail, not
+ * hang, on a slow database).
+ */
+export const planBatchConversationFloors = async (params: {
+  readable: ReadableShard[]
+  statementTimeout?: StatementTimeout
+  /** The conversations to plan, per workspace. */
+  workspaces: { conversationIds: string[]; workspaceId: string }[]
+}): Promise<{ scans: PlannedScan[]; unavailable: UnavailableShard[] }> => {
+  const { readable, statementTimeout, workspaces } = params
+  const pairs = {
+    conversationIds: workspaces.flatMap(
+      ({ conversationIds }) => conversationIds,
+    ),
+    workspaceIds: workspaces.flatMap(({ conversationIds, workspaceId }) =>
+      conversationIds.map(() => workspaceId),
+    ),
+  }
+  const outcomes = await Promise.all(
+    readable.map(
+      async (
+        entry,
+      ): Promise<{
+        scans: PlannedScan[]
+        unavailable?: UnavailableShard
+      }> => {
+        try {
+          // One statement per database: the trust check and the floors, never cached.
+          const { floors, verified } = await withShardRetry(() =>
+            readPairFloorState(entry.client, { pairs, statementTimeout }),
+          )
+          return {
+            scans: workspaces.flatMap(({ conversationIds, workspaceId }) => {
+              const planned = scanForFloorState(entry, {
+                conversationIds,
+                floorOf: (id) => floors.get(floorKey(workspaceId, id)),
+                verified,
+                workspaceId,
+              })
+              return planned ? [planned] : []
+            }),
+          }
+        } catch (error) {
+          return { scans: [], unavailable: { error, shard: entry.shard } }
+        }
+      },
+    ),
+  )
+  return {
+    scans: outcomes.flatMap(({ scans }) => scans),
+    unavailable: outcomes.flatMap(({ unavailable }) =>
+      unavailable ? [unavailable] : [],
+    ),
+  }
 }
 
 export interface PlanConversationFloorsParams {
@@ -133,83 +286,32 @@ export interface PlanConversationFloorsParams {
   workspaceId: string
 }
 
-/** Every database, read without a floor and not narrowed by conversation (contact inbox listings). */
-const planUnboundedScans = (readable: ReadableShard[]): ReadableShardScan[] =>
-  readable.map((entry) => ({ ...entry, conversationIds: [], lowerLimit: null }))
-
-const earliest = (dates: Date[]): Date =>
-  new Date(Math.min(...dates.map((date) => date.getTime())))
-
-/**
- * The scan of one database for the given conversations, or `null` when it holds
- * none of them. Trust is per database: where it is not trusted every
- * conversation may have rows anywhere (no floor); where it is, only conversations
- * with a floor row have rows, and they share one lower limit, the safe start of
- * the oldest of their floors.
- */
-const planShard = async (
-  entry: ReadableShard,
-  params: PlanConversationFloorsParams,
-): Promise<ReadableShardScan | null> => {
-  const { conversationIds, workspaceId } = params
-  const withoutFloor = { ...entry, conversationIds, lowerLimit: null }
-  // One statement per database: the trust check and the floors, never cached.
-  const { floors, verified } = await withShardRetry(() =>
-    readConversationFloorState(entry.client, { conversationIds, workspaceId }),
-  )
-  if (!verified) {
-    return withoutFloor
-  }
-  const withFloor = conversationIds.filter((id) => floors.has(id))
-  if (withFloor.length === 0) {
-    return null
-  }
-  return {
-    ...entry,
-    conversationIds: withFloor,
-    lowerLimit:
-      getSafeSinceTime(
-        earliest(withFloor.map((id) => floors.get(id) as Date)),
-      ) ?? null,
-  }
-}
-
 /**
  * Which databases to read for the conversations of one workspace, and from
- * where, with ONE query per database, all in parallel. Floors and the trust
- * marker are read on the primary every time: a stale floor would hide rows.
- * A database whose floors cannot be read is returned as `unavailable`; the
- * reader decides whether that fails the page.
+ * where. No conversations means "unknown": every database is read from the
+ * beginning of time with no floor (contact inbox listings).
  */
 export const planConversationFloors = async (
   params: PlanConversationFloorsParams,
 ): Promise<TimelinePlan> => {
   if (params.conversationIds.length === 0) {
     return {
-      readable: planUnboundedScans(params.readable),
+      readable: params.readable.map((entry) => ({
+        ...entry,
+        conversationIds: [],
+        lowerLimit: null,
+      })),
       unavailable: [],
     }
   }
-  const outcomes = await Promise.all(
-    params.readable.map(
-      async (
-        entry,
-      ): Promise<{
-        scan: ReadableShardScan | null
-        unavailable?: UnavailableShard
-      }> => {
-        try {
-          return { scan: await planShard(entry, params) }
-        } catch (error) {
-          return { scan: null, unavailable: { error, shard: entry.shard } }
-        }
+  const { scans, unavailable } = await planBatchConversationFloors({
+    readable: params.readable,
+    workspaces: [
+      {
+        conversationIds: params.conversationIds,
+        workspaceId: params.workspaceId,
       },
-    ),
-  )
-  return {
-    readable: outcomes.flatMap(({ scan }) => (scan ? [scan] : [])),
-    unavailable: outcomes.flatMap(({ unavailable }) =>
-      unavailable ? [unavailable] : [],
-    ),
-  }
+    ],
+  })
+  return { readable: scans.map(({ scan }) => scan), unavailable }
 }

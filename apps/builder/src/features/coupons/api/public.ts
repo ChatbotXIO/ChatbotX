@@ -1,4 +1,4 @@
-import { contactService, couponService } from "@chatbotx.io/business"
+import { couponService } from "@chatbotx.io/business"
 import { uploader } from "@chatbotx.io/filesystem"
 import { createId, zodBigintAsString } from "@chatbotx.io/utils"
 import { DefaultJobAction, defaultQueue } from "@chatbotx.io/worker-config"
@@ -13,6 +13,7 @@ import {
 } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
 import { withPublicPaging } from "@/lib/public-api/list"
+import { contactIdFor } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { createPublicCouponImportUpload } from "../lib/create-public-import-upload"
 import {
@@ -291,11 +292,9 @@ export const couponsPublicRouter = {
       // unchecked, so an unvalidated `contactId` would stamp a foreign
       // workspace's contact onto this workspace's coupon. Every other caller
       // (the flow step) takes `contactId` from the conversation, which is
-      // already workspace-bound; a token-supplied id is not.
-      await contactService.findByIdOrFail({
-        workspaceId: context.workspace.id,
-        id: input.contactId,
-      })
+      // already workspace-bound; a token-supplied id is not. A member is also
+      // held to its contact scope.
+      await contactIdFor(context, `id:${input.contactId}`)
       const result = await couponService.issueCoupon({
         workspaceId: context.workspace.id,
         topicId: input.id,
@@ -331,11 +330,8 @@ export const couponsPublicRouter = {
     })
     .handler(async ({ context, input }) => {
       // Same reason as `issueCoupon`: scope the caller-supplied contact to
-      // this workspace before it reaches the coupon row.
-      await contactService.findByIdOrFail({
-        workspaceId: context.workspace.id,
-        id: input.contactId,
-      })
+      // this workspace and the member before it reaches the coupon row.
+      await contactIdFor(context, `id:${input.contactId}`)
       const result = await couponService.markCouponUsed({
         workspaceId: context.workspace.id,
         topicId: input.id,
@@ -367,10 +363,7 @@ export const couponsPublicRouter = {
     .output(listContactCouponsPublicResponse)
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
-      const contactId = await contactService.resolveIdByIdentifier({
-        identifier: input.identifier,
-        workspaceId: context.workspace.id,
-      })
+      const contactId = await contactIdFor(context, input.identifier)
       const data = await couponService.listIssuedCouponsForContact({
         workspaceId: context.workspace.id,
         contactId,

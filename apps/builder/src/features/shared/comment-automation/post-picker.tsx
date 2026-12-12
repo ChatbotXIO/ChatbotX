@@ -16,6 +16,8 @@ export type PickerPost = {
   created_time: string
   /** Set when the post cannot be picked: the card is disabled and shows this. */
   disabledReason?: string
+  /** Set when the post cannot be picked for a reason the surrounding UI already states: the card is disabled without a message. */
+  isDisabled?: boolean
 }
 
 const SKELETON_KEYS = ["sk-1", "sk-2", "sk-3", "sk-4"]
@@ -93,20 +95,21 @@ function PostCard({
   selected: boolean
   onToggle: () => void
 }) {
+  const isDisabled = Boolean(post.disabledReason) || post.isDisabled === true
   return (
     <button
-      aria-disabled={post.disabledReason ? true : undefined}
+      aria-disabled={isDisabled ? true : undefined}
       className={cn(
         "relative w-full rounded-md border p-2 text-start transition-colors",
-        post.disabledReason
+        isDisabled
           ? "cursor-not-allowed border-border opacity-60"
           : "cursor-pointer",
-        !post.disabledReason &&
+        !isDisabled &&
           (selected
             ? "border-primary bg-primary/5"
             : "border-border hover:bg-muted"),
       )}
-      disabled={Boolean(post.disabledReason)}
+      disabled={isDisabled}
       onClick={onToggle}
       type="button"
     >

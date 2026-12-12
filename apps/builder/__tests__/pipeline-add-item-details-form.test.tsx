@@ -12,7 +12,10 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }))
 vi.mock("@/features/users/provider/user-hook", () => ({
-  useContactAssigneeMultiSelectOptions: () => [],
+  useContactAssigneeMultiSelectOptions: () => ({
+    groups: [],
+    isPending: false,
+  }),
 }))
 vi.mock("@/features/media-library/components/media-library-trigger", () => ({
   MediaLibraryTrigger: ({ children }: { children: React.ReactNode }) =>

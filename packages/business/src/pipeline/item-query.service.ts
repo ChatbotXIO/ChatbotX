@@ -9,6 +9,7 @@ import {
   ManualSortRequiresStageError,
   type PipelineItemCommentPage,
   type PipelineItemFilter,
+  type PipelineItemFilterInput,
   type PipelineItemSort,
   pipelineActivityRepository,
   pipelineItemContentRepository,
@@ -127,7 +128,7 @@ async function withValidCursor<T>(
 
 /** The filter with contact email/phone left out of `search` when the scope may not see them. */
 const scopeSearch = (
-  filter: PipelineItemFilter | undefined,
+  filter: PipelineItemFilterInput | undefined,
   scope: PipelineAccessScope,
 ): PipelineItemFilter | undefined =>
   filter && {
@@ -191,7 +192,7 @@ export class PipelineItemQueryService extends BaseService {
     workspaceId: string
     pipelineId: string
     scope: PipelineAccessScope
-    filter?: PipelineItemFilter
+    filter?: PipelineItemFilterInput
     sort?: PipelineItemSort
     perStageLimit?: number
   }): Promise<{
@@ -265,7 +266,7 @@ export class PipelineItemQueryService extends BaseService {
     workspaceId: string
     pipelineId: string
     scope: PipelineAccessScope
-    filter?: PipelineItemFilter
+    filter?: PipelineItemFilterInput
   }): Promise<
     Array<{ stageId: string; name: string; count: number; totalValue: number }>
   > {
@@ -304,7 +305,7 @@ export class PipelineItemQueryService extends BaseService {
     pipelineId: string
     stageId: string
     scope: PipelineAccessScope
-    filter?: PipelineItemFilter
+    filter?: PipelineItemFilterInput
     sort?: PipelineItemSort
     limit?: number
     cursor?: string
@@ -317,7 +318,7 @@ export class PipelineItemQueryService extends BaseService {
     workspaceId: string
     pipelineId: string
     scope: PipelineAccessScope
-    filter?: PipelineItemFilter
+    filter?: PipelineItemFilterInput
     sort?: PipelineItemSort
     limit?: number
     cursor?: string
@@ -494,7 +495,7 @@ export class PipelineItemQueryService extends BaseService {
     pipelineId: string
     stageId?: string
     scope: PipelineAccessScope
-    filter?: PipelineItemFilter
+    filter?: PipelineItemFilterInput
     sort?: PipelineItemSort
     limit?: number
     cursor?: string

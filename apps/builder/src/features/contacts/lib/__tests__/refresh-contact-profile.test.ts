@@ -48,6 +48,7 @@ describe("refreshContactProfile", () => {
         workspaceId: WORKSPACE_ID,
         contactId: CONTACT_ID,
         contactInboxId: CONTACT_INBOX_ID,
+        canViewEmailAndPhone: true,
       }),
     ).rejects.toThrow("Contact not found")
 
@@ -64,6 +65,7 @@ describe("refreshContactProfile", () => {
         workspaceId: WORKSPACE_ID,
         contactId: CONTACT_ID,
         contactInboxId: CONTACT_INBOX_ID,
+        canViewEmailAndPhone: true,
       }),
     ).rejects.toThrow("Contact inbox not found")
 
@@ -89,6 +91,7 @@ describe("refreshContactProfile", () => {
       workspaceId: WORKSPACE_ID,
       contactId: CONTACT_ID,
       contactInboxId: CONTACT_INBOX_ID,
+      canViewEmailAndPhone: true,
     })
 
     expect(result).toEqual({ status: "skipped", reason: "channelNotCapable" })
@@ -117,6 +120,7 @@ describe("refreshContactProfile", () => {
       workspaceId: WORKSPACE_ID,
       contactId: CONTACT_ID,
       contactInboxId: CONTACT_INBOX_ID,
+      canViewEmailAndPhone: true,
     })
 
     expect(mocks.refresh).toHaveBeenCalledWith(
@@ -160,6 +164,7 @@ describe("refreshContactProfile", () => {
       workspaceId: WORKSPACE_ID,
       contactId: CONTACT_ID,
       contactInboxId: CONTACT_INBOX_ID,
+      canViewEmailAndPhone: true,
       accessScope,
     })
 
@@ -172,5 +177,49 @@ describe("refreshContactProfile", () => {
       expect.objectContaining({ accessScope }),
     )
     expect(result).toEqual({ status: "unavailable" })
+  })
+
+  test("masks email, phone and phone/email-like inbox ids for a member without emailAndPhone", async () => {
+    const refreshed = {
+      id: CONTACT_ID,
+      firstName: "Ada",
+      email: "ada@example.com",
+      phoneNumber: "+84900000001",
+      contactInboxes: [
+        { id: "ci-1", channel: "whatsapp", sourceId: "84900000001" },
+        { id: "ci-2", channel: "messenger", sourceId: "psid-1" },
+      ],
+    }
+    const run = async (canViewEmailAndPhone: boolean) => {
+      mocks.findByIdOrFail.mockResolvedValueOnce({ id: CONTACT_ID })
+      mocks.findContactInboxByUncached.mockResolvedValueOnce({
+        id: CONTACT_INBOX_ID,
+        contactId: CONTACT_ID,
+        channel: "messenger",
+        inboxId: "inbox-1",
+        sourceId: "source-1",
+        language: "en",
+      })
+      mocks.refresh.mockResolvedValueOnce({
+        status: "updated",
+        contact: refreshed,
+      })
+      return await refreshContactProfile({
+        workspaceId: WORKSPACE_ID,
+        contactId: CONTACT_ID,
+        contactInboxId: CONTACT_INBOX_ID,
+        canViewEmailAndPhone,
+      })
+    }
+
+    const restricted = await run(false)
+    expect(restricted).toMatchObject({
+      status: "updated",
+      contact: { firstName: "Ada", email: null, phoneNumber: null },
+    })
+    expect(JSON.stringify(restricted)).not.toContain("84900000001")
+    expect(JSON.stringify(restricted)).not.toContain("ada@example.com")
+
+    expect(await run(true)).toEqual({ status: "updated", contact: refreshed })
   })
 })

@@ -28,6 +28,7 @@ export const enableLiveChatConversationAction = workspaceActionClient
 
       await conversationService.disableBotState({
         workspaceId,
+        botPauseReason: "manual",
         conversations,
         userId: ctx.user.id,
         triggerContext: {

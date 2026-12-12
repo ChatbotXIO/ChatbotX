@@ -124,6 +124,7 @@ import {
 import { startOfMinute } from "date-fns"
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core"
 import { BaseService } from "../base.service"
+import { maskContactEmailAndPhone } from "../contact/utils"
 import {
   mapStatsContactRow,
   type StatsContactRow,
@@ -604,13 +605,15 @@ class BroadcastService extends BaseService {
    * Gates the audience read behind a non-deleted broadcast owned by this
    * workspace (resolved by id-or-name), then returns the paginated audience
    * rows. A single existence gate — callers must not re-resolve the
-   * broadcast separately before calling this.
+   * broadcast separately before calling this. Email and phone are masked
+   * unless `includeEmailAndPhone`.
    */
   async listAudience(input: {
     idOrName: string
     workspaceId: string
     page?: number | null
     perPage?: number | null
+    includeEmailAndPhone: boolean
   }) {
     const { limit, offset } = getPaginationWithDefaults(input)
 
@@ -633,9 +636,8 @@ class BroadcastService extends BaseService {
     ])
 
     return {
-      data: rows.map((row) => ({
-        contactId: row.contactId,
-        contact: {
+      data: rows.map((row) => {
+        const contact = {
           id: row.contact.id,
           firstName: row.contact.firstName,
           lastName: row.contact.lastName,
@@ -644,9 +646,15 @@ class BroadcastService extends BaseService {
           phoneNumber: row.contact.phoneNumber,
           avatar: row.contact.avatar,
           gender: row.contact.gender,
-        },
-        sent: row.sent,
-      })),
+        }
+        return {
+          contactId: row.contactId,
+          contact: input.includeEmailAndPhone
+            ? contact
+            : maskContactEmailAndPhone(contact),
+          sent: row.sent,
+        }
+      }),
       pageCount: Math.ceil(total / limit),
     }
   }
@@ -790,12 +798,21 @@ class BroadcastService extends BaseService {
     eventType: BroadcastEventType
     page: number
     perPage: number
+    /** Hides the phone/email-valued channel ids of the rows from a caller who may not see them. */
+    canViewEmailAndPhone: boolean
   }): Promise<{
     data: (StatsContactRow & { conversationId: string })[]
     total: number
     pageCount: number
   }> {
-    const { workspaceId, broadcastId, eventType, page, perPage } = input
+    const {
+      workspaceId,
+      broadcastId,
+      eventType,
+      page,
+      perPage,
+      canViewEmailAndPhone,
+    } = input
 
     const [existingId] = await this.listExistingIds({
       workspaceId,
@@ -831,6 +848,7 @@ class BroadcastService extends BaseService {
           contactInboxId,
           contactEventMap.get(contactInboxId),
           contactMap.get(contactInboxId),
+          canViewEmailAndPhone,
         )
         if (!row) {
           return null

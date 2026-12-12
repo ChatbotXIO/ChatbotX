@@ -22,6 +22,7 @@ import {
 import {
   contactInboxRepository,
   contactRepository,
+  phoneAutoFillableSql,
   pipelineActivityRepository,
 } from "@chatbotx.io/database/repositories"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
@@ -41,6 +42,7 @@ import { emitContactCreated } from "@chatbotx.io/events"
 import { uploadFileFromUrl } from "@chatbotx.io/filesystem"
 import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { resolveIdentityPhoneNumber } from "@chatbotx.io/utils/contact-identifier"
 import { enqueueStoredImageOptimizations } from "@chatbotx.io/worker-config"
 import { dispatchAuditRecord } from "../audit/dispatcher"
 import { BaseService } from "../base.service"
@@ -58,8 +60,10 @@ import { workspaceUsageService } from "../workspace-usage/service"
 import {
   type ContactInfoProvenance,
   emitContactInfoChangeEvents,
+  phoneClearMarkerPatch,
 } from "./contact-info-changes"
 import { createContactWithInbox } from "./create-with-inbox"
+import { assertMayWriteEmailAndPhone } from "./email-phone-write-guard"
 import {
   type InsertImportedContactBatchInput,
   type InsertImportedContactBatchResult,
@@ -89,9 +93,32 @@ import { writeContactInfo } from "./write-contact-info"
 const CONTACT_DELETE_CHUNK_SIZE = 50
 
 const digitsOnly = (value: string): string => value.replace(/\D/g, "")
+const LEADING_PLUS = /^\+/
 
-const preservePhoneStyle = (storedPhone: string | null, newPhone: string) =>
-  storedPhone?.trim().startsWith("+") ? `+${digitsOnly(newPhone)}` : newPhone
+// Only a WhatsApp identity rotation adopts a phone (the callers are the
+// `phone_number_changed` webhook and the identity sync of a known wa_id).
+const PHONE_ADOPTION_CHANNEL = "whatsapp"
+
+/**
+ * The phone to write on a rotation, or `undefined` when there is none to fill.
+ * A stored phone keeps its style (`+` or bare digits); an EMPTY phone is filled
+ * through the shared identity rule (`+<wa_id>`), like every other automatic fill.
+ */
+const resolveAdoptedPhone = (
+  storedPhone: string | null,
+  newPhone: string,
+): string | undefined => {
+  if (!storedPhone) {
+    // Only an optional leading `+` is dropped: stripping every non-digit would
+    // turn a BSUID ("US.1349…") or any id with digits into a phone number.
+    return resolveIdentityPhoneNumber(PHONE_ADOPTION_CHANNEL, {
+      sourceId: newPhone.trim().replace(LEADING_PLUS, ""),
+    })
+  }
+  return storedPhone.trim().startsWith("+")
+    ? `+${digitsOnly(newPhone)}`
+    : newPhone
+}
 
 type ContactWriteData = Partial<
   Pick<
@@ -531,7 +558,10 @@ class ContactService extends BaseService {
       write: async (client) => {
         const [row] = await client
           .update(contactModel)
-          .set(data)
+          .set({
+            ...data,
+            ...phoneClearMarkerPatch(data.phoneNumber, provenance),
+          })
           .where(eq(contactModel.id, ctx.id))
           .returning()
         return row
@@ -638,7 +668,7 @@ class ContactService extends BaseService {
     newPhone: string
   }): Promise<ContactModel | undefined> {
     const adoption = await this.adoptPhoneNumberIfSafeInTransaction(props, db)
-    if (!adoption) {
+    if (!adoption || "suppressed" in adoption) {
       return
     }
     await this.finalizePhoneNumberAdoption({
@@ -657,13 +687,24 @@ class ContactService extends BaseService {
       newPhone: string
     },
     tx: DatabaseClient,
-  ): Promise<{ existing: ContactModel; updated: ContactModel } | undefined> {
+  ): Promise<
+    | { existing: ContactModel; updated: ContactModel }
+    // The empty profile phone was cleared on purpose: the identity change is
+    // fine, only the profile phone stays unwritten.
+    | { suppressed: true }
+    | undefined
+  > {
     const existing = await this.findByIdOrFail({
       workspaceId: props.workspaceId,
       id: props.id,
       tx,
     })
     const storedPhone = existing.phoneNumber
+    // An empty phone is filled only by the shared rule (`phoneAutoFillableSql`):
+    // `''` is an older member clear, and the marker a recorded one.
+    if (!storedPhone && (storedPhone === "" || existing.phoneNumberClearedAt)) {
+      return { suppressed: true }
+    }
     const canAdopt =
       !storedPhone ||
       (props.previousPhone !== undefined &&
@@ -672,7 +713,12 @@ class ContactService extends BaseService {
       return
     }
 
-    const phoneNumber = preservePhoneStyle(storedPhone, props.newPhone)
+    const phoneNumber = resolveAdoptedPhone(storedPhone, props.newPhone)
+    if (!phoneNumber) {
+      // The new identity is not a phone: the identity change stands, the empty
+      // profile phone stays unwritten.
+      return { suppressed: true }
+    }
     const exactStoredPhoneGuard =
       storedPhone === null
         ? isNull(contactModel.phoneNumber)
@@ -685,15 +731,61 @@ class ContactService extends BaseService {
           eq(contactModel.id, props.id),
           eq(contactModel.workspaceId, props.workspaceId),
           exactStoredPhoneGuard,
+          // Filling an empty phone never overrides a clear made on purpose,
+          // nor refills a phone the contact once had (a capture row).
+          storedPhone ? undefined : phoneAutoFillableSql("Contact"),
         ),
       )
       .returning()
 
     if (!updated) {
+      if (!storedPhone) {
+        // Zero rows because a clear landed after the read above?
+        const current = await this.findByIdOrFail({
+          workspaceId: props.workspaceId,
+          id: props.id,
+          tx,
+        })
+        if (!current.phoneNumber) {
+          return { suppressed: true }
+        }
+      }
       return
     }
 
     return { existing, updated }
+  }
+
+  /**
+   * Fills a phone the contact never had (NULL, no clear marker, no phone
+   * capture: `phoneAutoFillableSql`, the rule the identity-phone backfill
+   * shares; `''` is an older member clear and stays) with one guarded UPDATE and
+   * no read: `existing` is the
+   * row the caller already holds. A phone written in between (a member's edit,
+   * a message) makes the guard miss, so it always wins. The phone is the
+   * channel's own identity, not something the customer provided or changed, so
+   * this only invalidates the cache and emits nothing (no `contactInfoUpdated`: a
+   * Trigger on it with `sendMetaCapiEvent` is the Lead rule's duplicate), as creating a contact with a phone
+   * emits only `contactCreated`.
+   */
+  async fillEmptyPhoneNumber(props: {
+    workspaceId: string
+    existing: Pick<ContactModel, "id">
+    phoneNumber: string
+  }): Promise<ContactModel | undefined> {
+    const updated = await contactRepository.fillEmptyPhone({
+      workspaceId: props.workspaceId,
+      id: props.existing.id,
+      phoneNumber: props.phoneNumber,
+    })
+    if (!updated) {
+      return
+    }
+    await this.invalidate({
+      workspaceId: props.workspaceId,
+      ids: [props.existing.id],
+    })
+    return updated
   }
 
   async finalizePhoneNumberAdoption(props: {
@@ -703,6 +795,12 @@ class ContactService extends BaseService {
     updated: ContactModel
   }): Promise<void> {
     await this.invalidate({ workspaceId: props.workspaceId, ids: [props.id] })
+    // Filling an empty phone is the channel's own identity, as in
+    // `fillEmptyPhoneNumber`: no `contactInfoUpdated` (it fires fake Meta Lead
+    // triggers). Only a change from one phone to another is a real update.
+    if (!props.existing.phoneNumber) {
+      return
+    }
     await emitContactInfoChangeEvents(
       props.workspaceId,
       props.id,
@@ -767,6 +865,13 @@ class ContactService extends BaseService {
     value: string
     /** Where the value came from, when the field is the phone or the email. */
     provenance: ContactInfoProvenance
+    /**
+     * The caller means a blank phone as a deliberate erase (an agent set it to
+     * empty): it takes the unset path, so it is recorded as a clear and the
+     * identity fill never refills it. Without it a blank value is written as
+     * given, like an imported blank.
+     */
+    blankPhoneClears?: boolean
     tx?: DatabaseClient
     /** Runs the callback after `tx` commits (see `updateWithInfo`). */
     afterCommit?: AfterCommit
@@ -780,6 +885,18 @@ class ContactService extends BaseService {
       tx = db,
       afterCommit,
     } = input
+    if (
+      input.blankPhoneClears &&
+      (fieldName === "phone" || fieldName === "phone_number") &&
+      !value.trim()
+    ) {
+      return await this.unsetRichSystemFieldByKey({
+        workspaceId,
+        contactId,
+        fieldName,
+        tx,
+      })
+    }
     return await this.updateWithInfo(
       { workspaceId, id: contactId },
       richSystemFieldToContactData(fieldName, value),
@@ -1047,6 +1164,8 @@ class ContactService extends BaseService {
     data: Omit<ContactWriteData, "blockedAt" | "emailOptIn">
     source: ContactSource
     avatar?: string
+    /** `false` for a member without `emailAndPhone`; omitted means unscoped. */
+    canViewEmailAndPhone?: boolean
   }): Promise<{ contact: ContactModel; isNew: boolean }> {
     const { workspaceId, identifier, data, source, avatar } = props
 
@@ -1056,6 +1175,19 @@ class ContactService extends BaseService {
     const existing = await db.query.contactModel.findFirst({
       where: whereClause,
       columns: { id: true },
+    })
+
+    // A `phone:` / `email:` identifier that creates a contact is a write too.
+    assertMayWriteEmailAndPhone({
+      canViewEmailAndPhone: props.canViewEmailAndPhone,
+      submitted: existing
+        ? data
+        : {
+            ...data,
+            ...(prefix === "phone" && { phoneNumber: value }),
+            ...(prefix === "email" && { email: value }),
+          },
+      mode: existing ? "update" : "create",
     })
 
     if (existing) {

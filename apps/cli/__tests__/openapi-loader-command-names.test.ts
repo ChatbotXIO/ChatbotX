@@ -775,6 +775,22 @@ describe("pathAndMethodToCommandName — Inbox participants", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — conversation website sources", () => {
+  test("listing website sources does not collide with the conversation commands", () => {
+    const names = [
+      ["/v1/conversations", "GET"],
+      ["/v1/conversations/{id}", "GET"],
+      ["/v1/conversations/website-sources", "GET"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+    expect(names).toEqual([
+      "conversations:list",
+      "conversations:get",
+      "conversations:website-sources",
+    ])
+    expect(new Set(names)).toHaveLength(names.length)
+  })
+})
+
 describe("pathAndMethodToCommandName — managed channel posts", () => {
   test("every managed-post operation gets its own command name", () => {
     const names = [
@@ -931,5 +947,15 @@ describe("pathAndMethodToCommandName — post analytics", () => {
       "channel-posts:get-metrics",
     ])
     expect(names[6]).toBe("social-posts:get-metrics")
+  })
+})
+
+describe("pathAndMethodToCommandName — reviews", () => {
+  test("list, get and reply are three distinct commands, reply is a verb of one review", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/reviews", "GET"),
+      pathAndMethodToCommandName("/v1/reviews/{id}", "GET"),
+      pathAndMethodToCommandName("/v1/reviews/{id}/reply", "POST"),
+    ]).toEqual(["reviews:list", "reviews:get", "reviews:reply"])
   })
 })

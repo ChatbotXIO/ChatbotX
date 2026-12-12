@@ -56,6 +56,7 @@ async function resolveReadConversationId(props: {
     : await conversationService.findByContactWithInboxes({
         contactId,
         workspaceId,
+        includeReviews: true,
       })
   if (!conversation) {
     throw notFoundException("Conversation not found")

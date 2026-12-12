@@ -333,7 +333,13 @@ describe("receiveThreadControlEvent", () => {
 
     expect(result).toMatchObject({
       kind: "handover",
-      event: { event: "controlPassed" },
+      // The named app is not the AI: no AI role rides along, so the writer
+      // never classifies this hand-back as "AI handed over" from a stored label.
+      event: {
+        event: "controlPassed",
+        previousOwnerAppId: PARTNER_APP,
+        previousOwnerRole: null,
+      },
     })
     // Any partner handing control back to us (the primary receiver) resumes.
     expect(result?.kind === "handover" && result.event.resumeEligible).toBe(

@@ -30,6 +30,8 @@ export const MOBILE_MEMBER_ROUTES = [
   "POST /v1/conversations/{id}/unfollow",
   "POST /v1/conversations/{id}/enable-bot",
   "POST /v1/conversations/{id}/disable-bot",
+  "POST /v1/conversations/{id}/mark-order",
+  "POST /v1/conversations/{id}/unmark-order",
   // Messages — scoped through their conversation.
   "GET /v1/conversations/{conversationId}/messages",
   "GET /v1/conversations/{conversationId}/messages/{messageId}",

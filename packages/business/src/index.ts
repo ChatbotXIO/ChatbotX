@@ -178,6 +178,7 @@ export * from "./referral"
 export * from "./reflink"
 export * from "./resource-deletion-log"
 export * from "./response-sla"
+export * from "./review"
 export * from "./saved-reply"
 // Not barrel-exported: `sequenceService.upsertStep`/`deleteStep` reach
 // sequence-scheduler's `createDispatch`, which hashes with Node's `crypto`.

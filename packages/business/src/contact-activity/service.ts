@@ -132,6 +132,54 @@ const dedupeActivities = (
   return Array.from(byKey.values()).sort(compareActivities)
 }
 
+/**
+ * Validates entries against the registry (throws on an unregistered pair) and
+ * returns one record per primary key. A producer id that is not a bigint (an
+ * imported flow with a legacy node id) is skipped rather than failing the
+ * caller's flow run or message send.
+ */
+const toWritableRecords = (
+  entries: ContactActivityEntry[],
+  workspaceId: string,
+): ContactActivityRecord[] => {
+  const candidates = entries.map(toRecord)
+  for (const record of candidates) {
+    if (!isAllowedContactActivity(record)) {
+      throw new Error(
+        `Contact activity ${record.activityType}/${record.referenceType} is not registered`,
+      )
+    }
+  }
+  return dedupeActivities(
+    candidates.filter((record) => {
+      const valid =
+        isBigintId(record.contactId) &&
+        isBigintId(record.parentReferenceId) &&
+        isBigintId(record.referenceId)
+      if (!valid) {
+        logger.warn(
+          {
+            activityType: record.activityType,
+            contactId: record.contactId,
+            referenceId: record.referenceId,
+            workspaceId,
+          },
+          "contact-activity: skipped an activity with a non-bigint id",
+        )
+      }
+      return valid
+    }),
+  )
+}
+
+/**
+ * The activity types whose rows can be replaced as a set. Every other type is
+ * append-only with the earliest occurrence kept.
+ */
+const REPLACEABLE_ACTIVITY_TYPES: readonly ContactActivityType[] = [
+  "originatedFrom",
+]
+
 /** One row per contact, latest delivery wins. */
 const collapseDelivered = (
   records: ContactDeliveredRecord[],
@@ -177,36 +225,7 @@ class ContactActivityService {
       return false
     }
 
-    const candidates = input.entries.map(toRecord)
-    for (const record of candidates) {
-      if (!isAllowedContactActivity(record)) {
-        throw new Error(
-          `Contact activity ${record.activityType}/${record.referenceType} is not registered`,
-        )
-      }
-    }
-    // A producer id that is not a bigint (an imported flow with a legacy node
-    // id) is skipped rather than failing the caller's flow run or message send.
-    const records = dedupeActivities(
-      candidates.filter((record) => {
-        const valid =
-          isBigintId(record.contactId) &&
-          isBigintId(record.parentReferenceId) &&
-          isBigintId(record.referenceId)
-        if (!valid) {
-          logger.warn(
-            {
-              activityType: record.activityType,
-              contactId: record.contactId,
-              referenceId: record.referenceId,
-              workspaceId: input.workspaceId,
-            },
-            "contact-activity: skipped an activity with a non-bigint id",
-          )
-        }
-        return valid
-      }),
-    )
+    const records = toWritableRecords(input.entries, input.workspaceId)
     if (records.length === 0) {
       return false
     }
@@ -230,6 +249,97 @@ class ContactActivityService {
     }
 
     return input.tx ? await write(input.tx) : await db.transaction(write)
+  }
+
+  /**
+   * Replaces everything a contact has of one replaceable activity type
+   * (`originatedFrom`: the source of the contact's earliest message) with
+   * `entries`, which may be empty. Only that contact's rows of that type are
+   * deleted. Runs in the caller's transaction, which holds the lock that
+   * orders the contact's writers. With the kill switch off nothing is deleted
+   * and nothing is inserted; an unregistered pair throws before any delete.
+   * Returns false when writing is skipped (switch off or purging).
+   */
+  async replaceActivityTypeForContact(input: {
+    activityType: ContactActivityType
+    contactId: string
+    entries: Omit<ContactActivityEntry, "activityType" | "contactId">[]
+    tx: DatabaseClient
+    workspaceId: string
+  }): Promise<boolean> {
+    const { activityType, contactId, entries, tx, workspaceId } = input
+    const records = toWritableRecords(
+      entries.map((entry) => ({ ...entry, activityType, contactId })),
+      workspaceId,
+    )
+    if (!isBigintId(contactId)) {
+      return false
+    }
+    return await this.replaceRows({
+      activityType,
+      contactIds: [contactId],
+      records,
+      tx,
+      workspaceId,
+    })
+  }
+
+  /**
+   * Deletes everything the contacts have of one replaceable activity type, in
+   * one statement. Same guards as `replaceActivityTypeForContact`, except that
+   * `ignoreWritesSwitch` skips the recording kill switch: a maintenance write
+   * that must clear what was recorded earlier even while recording is off.
+   */
+  async clearActivityTypeForContacts(input: {
+    activityType: ContactActivityType
+    contactIds: string[]
+    ignoreWritesSwitch?: boolean
+    tx: DatabaseClient
+    workspaceId: string
+  }): Promise<boolean> {
+    return await this.replaceRows({
+      ...input,
+      contactIds: input.contactIds.filter(isBigintId),
+      records: [],
+    })
+  }
+
+  /** The one place that guards, deletes and re-inserts a replaceable type. */
+  private async replaceRows(input: {
+    activityType: ContactActivityType
+    contactIds: string[]
+    ignoreWritesSwitch?: boolean
+    records: ContactActivityRecord[]
+    tx: DatabaseClient
+    workspaceId: string
+  }): Promise<boolean> {
+    const { activityType, contactIds, records, tx, workspaceId } = input
+    if (!REPLACEABLE_ACTIVITY_TYPES.includes(activityType)) {
+      throw new Error(`Contact activity ${activityType} is append-only`)
+    }
+    if (
+      !(
+        (input.ignoreWritesSwitch || this.writesEnabled()) &&
+        (await workspaceRepository.lockWorkspaceForChildWrite(
+          { workspaceId },
+          tx,
+        ))
+      )
+    ) {
+      return false
+    }
+
+    await contactActivityRepository.deleteByContactsAndType(
+      { activityType, contactIds, workspaceId },
+      tx,
+    )
+    for (const batch of chunk(records, CONTACT_ACTIVITY_WRITE_CHUNK_SIZE)) {
+      await contactActivityRepository.upsertActivities(
+        { records: batch, workspaceId },
+        tx,
+      )
+    }
+    return true
   }
 
   /**
@@ -341,6 +451,54 @@ class ContactActivityService {
       { contactIds: input.contactIds, workspaceId: input.workspaceId },
       input.tx,
     )
+  }
+
+  /**
+   * Records that a private reply to a comment on a post was accepted by the
+   * channel, so the contact can later be found by "Messages from comments" on
+   * that post. Best effort: it never throws, because it runs after the DM has
+   * left and a failure must not turn a delivered reply into a retried send.
+   *
+   * `channelPostId` is the internal `ChannelPost.id`. The provider's post id is
+   * a different value and is never used here; a job queued before the id was
+   * propagated has none, and records nothing. The row is contact-level, so it
+   * does not depend on the contact's DM conversation existing yet: the inline
+   * automation path creates that conversation only after the send.
+   */
+  async recordPrivateReplySource(input: {
+    channelPostId: string | undefined
+    contactId: string
+    occurredAt: Date
+    workspaceId: string
+  }): Promise<void> {
+    const { channelPostId, contactId, occurredAt, workspaceId } = input
+    if (!channelPostId) {
+      logger.info(
+        { contactId, workspaceId },
+        "contact-activity: private reply source skipped, the comment carries no internal post id",
+      )
+      return
+    }
+
+    try {
+      await this.record({
+        entries: [
+          {
+            activityType: "privateReplyReceived",
+            contactId,
+            occurredAt,
+            referenceId: channelPostId,
+            referenceType: "channelPost",
+          },
+        ],
+        workspaceId,
+      })
+    } catch (err) {
+      logger.warn(
+        { err, channelPostId, contactId, workspaceId },
+        "contact-activity: could not record a private reply source",
+      )
+    }
   }
 
   /**

@@ -94,19 +94,23 @@ export function EditContactField(props: EditContactField) {
       },
     )
 
+  // The form holds ONLY the opened field (plus what its request needs). Reset
+  // instead of setValue, so a field opened and cancelled earlier never stays in
+  // the next submit: an empty `phoneNumber` would clear the phone for good.
   useEffect(() => {
-    if (targetField) {
-      const value = targetField.formValue ?? targetField.value ?? ""
-      form.setValue(
-        targetField.key ?? "",
-        isTemporalCustomFieldType(targetField.type)
-          ? resolveTemporalCustomFieldFormValue(targetField.type, value)
-          : value,
-      )
-      form.setValue(contactInboxIdField, targetField.contactInboxId ?? "")
-      form.setValue("clientTimezone", getBrowserTimezone())
+    if (!(open && targetField)) {
+      form.reset({})
+      return
     }
-  }, [targetField, form])
+    const value = targetField.formValue ?? targetField.value ?? ""
+    form.reset({
+      [targetField.key ?? ""]: isTemporalCustomFieldType(targetField.type)
+        ? resolveTemporalCustomFieldFormValue(targetField.type, value)
+        : value,
+      [contactInboxIdField]: targetField.contactInboxId ?? "",
+      clientTimezone: getBrowserTimezone(),
+    })
+  }, [open, targetField, form])
 
   const { execute: executeDelete, isPending: isDeleting } = useAction(
     deleteContactCustomFieldAction.bind(null, workspaceId),

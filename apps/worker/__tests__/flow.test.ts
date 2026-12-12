@@ -3343,6 +3343,57 @@ describe("runStepsAndQuickReplies — node execution loop guard", () => {
   })
 })
 
+describe("flows on a review conversation", () => {
+  const reviewConversation = {
+    ...(makeConversation() as object),
+    sourceId: "review:11640681410281472",
+  }
+
+  beforeEach(() => {
+    integrationQueueAdd.mockClear()
+    vi.mocked(logger.warn).mockClear()
+    detectConversationAndContactInbox.mockReset()
+    detectFlowVersion.mockReset()
+    detectConversationAndContactInbox.mockResolvedValue({
+      conversation: reviewConversation,
+      contactInbox: makeContactInbox(),
+    })
+  })
+
+  test("runFlowNode stops before resolving the flow version", async () => {
+    await expect(
+      runFlowNode({
+        flowId: "flow-1",
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(detectFlowVersion).not.toHaveBeenCalled()
+    expect(logger.warn).toHaveBeenCalledWith(
+      { conversationId: "conv-1", handler: "runFlowNode" },
+      "reviewFlowRefused",
+    )
+  })
+
+  test("a button tap stops before it enqueues anything", async () => {
+    await expect(
+      runFlowPostback({
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+        action: "foreign-postback",
+        ref: null,
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(integrationQueueAdd).not.toHaveBeenCalled()
+    expect(logger.warn).toHaveBeenCalledWith(
+      { conversationId: "conv-1", handler: "runFlowAction" },
+      "reviewFlowRefused",
+    )
+  })
+})
+
 describe("runFlowNode — stop/resume guard", () => {
   beforeEach(() => {
     findSendableBroadcast.mockReset()

@@ -9,6 +9,7 @@ import {
   contactInboxRepository,
   contactRepository,
 } from "@chatbotx.io/database/repositories"
+import { CONTACT_INFO_IDENTITY_CHANNELS } from "@chatbotx.io/utils/contact-identifier"
 import {
   type MetaCapiActionSource,
   metaCapiOrderIdSchema,
@@ -99,7 +100,11 @@ export type ConversionEventImportRowOutcome = {
 
 type ImportSettings = Pick<
   ConversionEventImportMeta,
-  "defaultEventName" | "defaultCurrency" | "allowDuplicates" | "dryRun"
+  | "defaultEventName"
+  | "defaultCurrency"
+  | "allowDuplicates"
+  | "dryRun"
+  | "matchContactsByEmailOrPhone"
 >
 
 /** Everything a run of one import shares between its batches. */
@@ -243,8 +248,16 @@ async function loadMatches(
   )
   const emails = new Set<string>()
   const phones = new Set<string>()
+  // A member without `emailAndPhone` never has a guess confirmed: no lookup by
+  // the file's emails / phones, nor by its channel ids on a channel whose id IS
+  // a phone or an address (WhatsApp's wa_id), so no row can match through them.
+  const mayMatchContacts =
+    context.settings.matchContactsByEmailOrPhone !== false
+  const mayMatchSourceIds =
+    mayMatchContacts ||
+    !CONTACT_INFO_IDENTITY_CHANNELS.includes(destination.channel)
   for (const [index, result] of identified.entries()) {
-    if (result.ok) {
+    if (result.ok && mayMatchContacts) {
       if (result.normalized.email) {
         emails.add(result.normalized.email)
         const typed = rows[index]?.email?.trim()
@@ -261,7 +274,9 @@ async function loadMatches(
     contactInboxRepository.listForDestinationBySourceIds({
       workspaceId,
       inboxId: destination.inboxId,
-      sourceIds: [...new Set(rows.flatMap((row) => row.psid ?? []))],
+      sourceIds: mayMatchSourceIds
+        ? [...new Set(rows.flatMap((row) => row.psid ?? []))]
+        : [],
       requireCtwaClid,
     }),
     contactRepository.listByIdentities({

@@ -89,6 +89,12 @@ vi.mock("../../../packages/business/src/conversation/service", () => ({
   },
 }))
 
+vi.mock("../../../packages/business/src/workspace/service", () => ({
+  workspaceService: {
+    find: vi.fn().mockResolvedValue({ targetCountry: "VN" }),
+  },
+}))
+
 vi.mock("@chatbotx.io/event-bus", () => ({ emit: mockEmit }))
 vi.mock("@chatbotx.io/events", () => ({
   emitContactCreated: mockEmitContactCreated,

@@ -25,13 +25,13 @@ const contactInbox = {
 describe("mapStatsContactRow", () => {
   test("returns null when the event data is missing", () => {
     expect(
-      mapStatsContactRow("contact-inbox-1", undefined, contactInbox),
+      mapStatsContactRow("contact-inbox-1", undefined, contactInbox, true),
     ).toBeNull()
   })
 
   test("returns null when the contact inbox is missing", () => {
     expect(
-      mapStatsContactRow("contact-inbox-1", eventData, undefined),
+      mapStatsContactRow("contact-inbox-1", eventData, undefined, true),
     ).toBeNull()
   })
 
@@ -42,14 +42,24 @@ describe("mapStatsContactRow", () => {
   // by Contact id. Broadcasts got this right first; sequences was fixed to
   // match by switching to this shared mapper.
   test("sources contactId from the event data, not the ContactInbox id", () => {
-    const row = mapStatsContactRow("contact-inbox-1", eventData, contactInbox)
+    const row = mapStatsContactRow(
+      "contact-inbox-1",
+      eventData,
+      contactInbox,
+      true,
+    )
     expect(row?.contactId).toBe("contact-1")
     expect(row?.contactId).not.toBe(contactInbox.id)
     expect(row?.contactInboxId).toBe("contact-inbox-1")
   })
 
   test("maps contact display fields from the contact inbox", () => {
-    const row = mapStatsContactRow("contact-inbox-1", eventData, contactInbox)
+    const row = mapStatsContactRow(
+      "contact-inbox-1",
+      eventData,
+      contactInbox,
+      true,
+    )
     expect(row).toMatchObject({
       firstName: "Ada",
       lastName: "Lovelace",
@@ -60,5 +70,27 @@ describe("mapStatsContactRow", () => {
       errorContent: null,
       occurredAt: "2026-01-01T00:00:00.000Z",
     })
+  })
+
+  test("hides a phone/email-valued sourceId from a caller who may not see email and phone", () => {
+    const whatsapp = {
+      ...contactInbox,
+      channel: "whatsapp",
+      sourceId: "+84900000000",
+    }
+    const messenger = {
+      ...contactInbox,
+      channel: "messenger",
+      sourceId: "psid-1",
+    }
+    expect(
+      mapStatsContactRow("c", eventData, whatsapp as never, false)?.sourceId,
+    ).toBe("")
+    expect(
+      mapStatsContactRow("c", eventData, whatsapp as never, true)?.sourceId,
+    ).toBe("+84900000000")
+    expect(
+      mapStatsContactRow("c", eventData, messenger as never, false)?.sourceId,
+    ).toBe("psid-1")
   })
 })

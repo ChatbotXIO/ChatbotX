@@ -122,9 +122,15 @@ describe("testAdsConversionRule", () => {
 
   test("passes the member access guard through, and a gone integration or unsupported channel is refused", async () => {
     const assertContactAccess = vi.fn()
-    await testAdsConversionRule(input, { assertContactAccess })
+    await testAdsConversionRule(input, {
+      assertContactAccess,
+      canMatchByEmailOrPhone: false,
+    })
     expect(mocks.sendTestEvent.mock.calls[0]?.[0].assertContactAccess).toBe(
       assertContactAccess,
+    )
+    expect(mocks.sendTestEvent.mock.calls[0]?.[0].canMatchByEmailOrPhone).toBe(
+      false,
     )
 
     mocks.findEventIntegration.mockResolvedValue(null)

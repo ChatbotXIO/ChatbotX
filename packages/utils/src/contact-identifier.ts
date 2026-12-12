@@ -78,6 +78,8 @@ type ContactIdentityKind = {
   excludesSourceUserIdKeyedRows?: true
   /** The identifier is the contact's phone number, so it needs phone access. */
   revealsPhoneNumber?: true
+  /** The identifier is the contact's email address, so it needs email access. */
+  revealsEmail?: true
   /**
    * The sender chooses the id, so it may contain commas or semicolons: a pasted
    * list of them is split on line breaks only.
@@ -213,14 +215,82 @@ export const CHANNEL_CONTACT_IDENTITIES: Record<
     ),
   },
   smtp: {
-    sourceId: asSentIdentity("fields.email.label", null, "ada@example.com"),
+    sourceId: {
+      ...asSentIdentity("fields.email.label", null, "ada@example.com"),
+      revealsEmail: true,
+    },
   },
   // Keyed by the caller's E.164 number, as sent.
   voice: {
-    sourceId: asSentIdentity("fields.phone.label", null, "+14155550123"),
+    sourceId: {
+      ...asSentIdentity("fields.phone.label", null, "+14155550123"),
+      revealsPhoneNumber: true,
+    },
   },
   omnichannel: { sourceId: null },
 }
+
+/**
+ * The channels whose `ContactInbox.sourceId` is the contact's phone number or
+ * email address. Matching on that id would confirm who owns a number or an
+ * address, so it needs the same email-and-phone access as reading them.
+ */
+export const CONTACT_INFO_IDENTITY_CHANNELS: ChannelType[] =
+  channelTypes.options.filter((channel) => {
+    const identity = CHANNEL_CONTACT_IDENTITIES[channel].sourceId
+    return (
+      identity?.revealsPhoneNumber === true || identity?.revealsEmail === true
+    )
+  })
+
+/** The channels whose contact-inbox `sourceId` can be a phone number (the registry flag). */
+export const PHONE_IDENTITY_CHANNELS: readonly ChannelType[] =
+  channelTypes.options.filter(
+    (channel) =>
+      CHANNEL_CONTACT_IDENTITIES[channel].sourceId?.revealsPhoneNumber,
+  )
+
+// A `wa_id`: the international number without `+`, in E.164 length (7 to 15
+// digits, no leading zero). A BSUID ("US.1349...") or a username never matches.
+export const PHONE_IDENTITY_PATTERN = /^[1-9]\d{6,14}$/
+
+type ScopedIdentity = {
+  sourceId: string
+  sourceUserId?: string | null
+}
+
+/**
+ * Whether an identity's primary `sourceId` IS its channel-scoped user id (e.g. a
+ * WhatsApp BSUID), so it must be addressed by the scoped id and is never a phone.
+ */
+export const isSourceUserIdKeyedIdentity = (
+  identity: ScopedIdentity,
+): boolean =>
+  Boolean(identity.sourceUserId) && identity.sourceId === identity.sourceUserId
+
+/**
+ * The `+E.164` phone number a contact's primary channel identity already is, or
+ * `undefined` when it is not one. Only a channel whose `sourceId` is declared a
+ * phone (`revealsPhoneNumber`: a WhatsApp `wa_id`) qualifies, and only while the
+ * id is a real number: a scoped-user-id keyed identity (a hidden-phone username
+ * adopter) and anything that is not E.164-length digits are not. A `wa_id` is the
+ * international number without its `+`, so `+<wa_id>` needs no country guess.
+ * `+E.164` is the form every other phone writer stores and the one Meta
+ * matching, offline conversion import and `findByPhone` compare; voice never
+ * qualifies (its `sourceId` is `+E164` or `anonymous:<callId>`, and its adapter
+ * sets the phone itself), so do not widen the pattern to accept a `+`.
+ */
+export const resolveIdentityPhoneNumber = (
+  // A plain string: an `Inbox.channel` value as stored, which may be a legacy
+  // channel the registry no longer lists (it simply does not qualify).
+  channel: string,
+  identity: ScopedIdentity,
+): string | undefined =>
+  PHONE_IDENTITY_CHANNELS.some((phoneChannel) => phoneChannel === channel) &&
+  !isSourceUserIdKeyedIdentity(identity) &&
+  PHONE_IDENTITY_PATTERN.test(identity.sourceId)
+    ? `+${identity.sourceId}`
+    : undefined
 
 export const isContactIdentifierFilterField = (
   field: string,

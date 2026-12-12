@@ -584,7 +584,7 @@ const adsReferralPublicRouter = {
       path: "/v1/ads/referral-ads",
       summary: "List ads contacts recently came from",
       description:
-        "Lists the ads (Click-to-WhatsApp, Click-to-Messenger/Instagram and Google Ads clicks) the workspace's contacts most recently came from, newest first, with each ad's latest headline. Only recent ad activity is searched, so an older ad does not appear here; its id is still a valid `clickedAd` value. Use the returned `id` values in a `clickedAd` condition of a `contactFilter` (see `contacts.listFilterFields`, which also reports from when clicks are recorded: earlier clicks are not known).",
+        "Lists the ads (Click-to-WhatsApp, Click-to-Messenger/Instagram and Google Ads clicks) the workspace's contacts most recently came from, newest first, with each ad's latest headline. Only recent ad activity is searched, so an older ad does not appear here; its id is still a valid `clickedAd` value. Use the returned `id` values in a `clickedAd` condition of a `contactFilter` (see `contacts.listFilterFields`, which also reports from when clicks are recorded: earlier clicks are not known) or as `adIds` of `conversations.list`. Each ad carries its ad `provider` (`meta` or `google`), and `provider` narrows the list to one ad platform; the platforms themselves are the fixed `adProviders` values of `conversations.list`.",
       tags: ["Ads"],
     })
     .input(listReferralAdsPublicRequest)
@@ -595,9 +595,10 @@ const adsReferralPublicRouter = {
         await contactReferralEventService.listRecentAds({
           workspaceId: context.workspace.id,
           search: input.search || undefined,
+          provider: input.provider,
           limit: input.limit,
         })
-      ).map((ad) => ({ id: ad.adId, title: ad.title })),
+      ).map((ad) => ({ id: ad.adId, title: ad.title, provider: ad.provider })),
     })),
 }
 

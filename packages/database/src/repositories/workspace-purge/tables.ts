@@ -70,6 +70,10 @@ export const HEAVY_WORKSPACE_TABLES = [
   // Up to 10,000 per workspace; the post link is SET NULL, so order is free,
   // but draining them here keeps the final cascade small.
   "SocialPost",
+  // Provider reviews: one row per review the provider reported, with no FK
+  // to the conversations that anchor on it. Bounded batches by `workspaceId`
+  // through `Review_workspaceId_createdAt_id_idx`; both FKs are indexed.
+  "Review",
   // Every post of every connected page is synced (backfill), so this is a
   // high-volume table. Its topic links drain earlier (partitioned stage); the
   // targets that point at it (SET NULL) drained above, so no per-row SET NULL.
@@ -127,6 +131,13 @@ export const PARTITIONED_WORKSPACE_TABLES = [
     table: "ContactInfoCapture",
   },
   {
+    // No FKs: a workspace's page and campaign-parameter dictionary. Nothing
+    // in it points back at the workspace's other rows, so it drains in any order.
+    primaryKey: ["workspaceId", "id"],
+    selector: "workspace",
+    table: "ContactActivityTextReference",
+  },
+  {
     primaryKey: ["workspaceId", "hourBucket", "contactInboxId"],
     selector: "workspace",
     table: "ContactActiveHourly",
@@ -178,6 +189,10 @@ export const NO_FK_WORKSPACE_TABLES = [
   {
     stage: "partitioned",
     table: "ContactInfoCapture",
+  },
+  {
+    stage: "partitioned",
+    table: "ContactActivityTextReference",
   },
   {
     stage: "partitioned",

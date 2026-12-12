@@ -11,6 +11,12 @@ vi.mock("@chatbotx.io/channel-registry/coexist/messenger-helpers", () => ({
   fetchConvMessages: mocks.fetchConvMessages,
 }))
 vi.mock("@chatbotx.io/business/coexist/historical-message-import", () => ({
+  earlierOf: (a: Date | null, b: Date | null): Date | null => {
+    if (!(a && b)) {
+      return a ?? b
+    }
+    return a < b ? a : b
+  },
   bulkImportMessages: mocks.bulkImportMessages,
   maxNumericId: (a: string | null, b: string | null) => {
     if (a === null || b === null) {

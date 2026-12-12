@@ -4,16 +4,22 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { returnValidationErrors } from "next-safe-action"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { workspaceActionClient } from "@/lib/safe-action"
+import { translateEmailAndPhoneForbidden } from "../lib/translate-email-phone-forbidden"
+import { canViewContactEmailAndPhone } from "../permissions"
 import { createContactRequest } from "../schema/action"
 
 export const createContactAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(createContactRequest)
-  .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
+  .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput, ctx }) => {
+    const canViewEmailAndPhone = canViewContactEmailAndPhone(
+      ctx.workspaceMemberPermissions,
+    )
     try {
       const { contact } = await contactService.createWithInbox({
         workspaceId,
         input: parsedInput,
+        canViewEmailAndPhone,
       })
       return contact
     } catch (error) {
@@ -22,11 +28,16 @@ export const createContactAction = workspaceActionClient
         error.code === "validation" &&
         error.field
       ) {
+        // No phone input without the permission: show the error on the BSUID.
+        const field =
+          !canViewEmailAndPhone && error.field === "phoneNumber"
+            ? "sourceUserId"
+            : error.field
         returnValidationErrors(createContactRequest, {
           _errors: ["Validation Exception"],
-          [error.field]: { _errors: [error.message] },
+          [field]: { _errors: [error.message] },
         })
       }
-      throw error
+      throw await translateEmailAndPhoneForbidden(error)
     }
   })

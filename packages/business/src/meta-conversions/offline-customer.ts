@@ -6,7 +6,10 @@ import {
 import type { HashedCapiUserData } from "@chatbotx.io/utils/meta-capi"
 import { parseContactIdentifier } from "../contact/utils"
 import { ChatbotXException } from "../errors"
-import type { ContactAccessGuard } from "./accessible-contact"
+import {
+  type ContactAccessGuard,
+  refusesEmailOrPhoneMatch,
+} from "./accessible-contact"
 import { capiEventRequiresCtwaClid } from "./channel-policy"
 import type { MetaDestination } from "./destination"
 import {
@@ -129,8 +132,17 @@ type ContactRow = {
 
 type IdentifierWhere = ReturnType<typeof parseContactIdentifier>["where"]
 
-/** The `where` of an identifier, or null when it is malformed (the contact then cannot exist). */
-function parseIdentifier(identifier: string): IdentifierWhere | null {
+/**
+ * The `where` of an identifier, or null when it is malformed or the caller may
+ * not match by it (the contact then cannot be answered).
+ */
+function parseIdentifier(
+  identifier: string,
+  canMatchByEmailOrPhone: boolean | undefined,
+): IdentifierWhere | null {
+  if (refusesEmailOrPhoneMatch(identifier, canMatchByEmailOrPhone)) {
+    return null
+  }
   try {
     return parseContactIdentifier(identifier).where
   } catch (error) {
@@ -155,11 +167,12 @@ async function resolveContacts(input: {
   workspaceId: string
   identifiers: string[]
   assertContactAccess?: ContactAccessGuard
+  canMatchByEmailOrPhone?: boolean
 }): Promise<Map<string, ContactRow | null>> {
   const parsed = new Map(
     input.identifiers.map((identifier) => [
       identifier,
-      parseIdentifier(identifier),
+      parseIdentifier(identifier, input.canMatchByEmailOrPhone),
     ]),
   )
   const wheres = [...parsed.values()].filter((where) => where !== null)
@@ -268,6 +281,7 @@ export async function resolveCustomers(input: {
   destination: MetaDestination
   customers: CustomerInput[]
   assertContactAccess?: ContactAccessGuard
+  canMatchByEmailOrPhone?: boolean
 }): Promise<CustomerResolution[]> {
   const { destination } = input
   const plain = await Promise.all(
@@ -285,6 +299,7 @@ export async function resolveCustomers(input: {
       ),
     ],
     assertContactAccess: input.assertContactAccess,
+    canMatchByEmailOrPhone: input.canMatchByEmailOrPhone,
   })
   const contactIds = [
     ...new Set(

@@ -46,6 +46,8 @@ const FILTER_VALUE_LABEL_SOURCES: Partial<
   whatsappFlows: { lookups: [{ type: "whatsappFlows" }] },
   ads: { lookups: [{ type: "ads" }] },
   polls: { lookups: [{ type: "polls" }] },
+  webPages: { lookups: [{ type: "webPages" }] },
+  webParams: { lookups: [{ type: "webParams" }] },
   emailTopics: {
     lookups: [{ type: "emailTopics" }],
     fixedValues: [NO_TOPIC_FIXED_VALUE],

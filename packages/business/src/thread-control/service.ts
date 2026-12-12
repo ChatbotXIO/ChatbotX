@@ -62,6 +62,7 @@ import {
   type OwnerEvidence,
   observedOwnerRoleProvenance,
   ownerEvidenceOf,
+  resolveAiExitDecision,
   resolveOwnerRoleProvenance,
   resolveStandbyProvenance,
   resolveThreadRecovery,
@@ -120,6 +121,20 @@ export type RecordThreadControlEventInput = {
    * divider neutrally. Every other applied event clears `threadRecovery`.
    */
   recoveryReason?: ThreadRecoveryReason
+  /**
+   * An unnamed standby delivery: the owner role and its provenance are inherited
+   * from the CURRENT row by the guarded UPDATE (a newer takeover that landed
+   * since the row was read is never overwritten with a stale label); `ownerRole`
+   * only describes the snapshot, for the divider.
+   */
+  inheritStandbyOwner?: boolean
+  /**
+   * Set by the channel for a `controlPassed` that is a genuine hand-back to this
+   * app (WhatsApp: every pass; Messenger: not our own take that direction
+   * normalization turned into a pass). With an identified AI previous owner it
+   * records `threadAiExitReason = handedOver`.
+   */
+  isHandBackToUs?: boolean
   /** Meta event time for webhook events, `now` for our own calls. */
   occurredAt: Date
   /**
@@ -512,6 +527,11 @@ class ThreadControlService extends BaseService {
       }
     }
 
+    // An unnamed standby delivery inherits the owner the CURRENT row holds, so
+    // what changed, and who the divider names, is the row the UPDATE returned.
+    const effectiveOwnerRole = input.inheritStandbyOwner
+      ? parseThreadControlRole(row.threadOwnerRole)
+      : ownerRole
     const previousState = resolveStoredState(contactInbox, new Date())
     // A remapped repeat that turned out stale means a newer event landed
     // after our row was read (e.g. Meta's control_taken during our call), so
@@ -520,7 +540,7 @@ class ThreadControlService extends BaseService {
     const stateChanged =
       isRemapStale ||
       previousState !== nextState ||
-      (contactInbox.threadOwnerRole ?? null) !== ownerRole ||
+      (contactInbox.threadOwnerRole ?? null) !== effectiveOwnerRole ||
       (contactInbox.threadOwnerAppId ?? null) !== (input.ownerAppId ?? null)
     const isRedelivery = isSameEvent(contactInbox, event, occurredAt)
 
@@ -536,7 +556,7 @@ class ThreadControlService extends BaseService {
     // still rethrown so the job retries.
     const dividerFailure = await settle(
       stateChanged || isRedelivery
-        ? this.writeMessage(input, "activity", ownerRole, isRedelivery)
+        ? this.writeMessage(input, "activity", effectiveOwnerRole, isRedelivery)
         : Promise.resolve(false),
     )
     await this.announceAfterDivider(input, row, dividerFailure)
@@ -546,7 +566,12 @@ class ThreadControlService extends BaseService {
     // had standby access, but may still send `metadata` (the note) — without
     // this the note would be invisible.
     if (context || input.handoverNote) {
-      await this.writeMessage(input, "context", ownerRole, isRedelivery)
+      await this.writeMessage(
+        input,
+        "context",
+        effectiveOwnerRole,
+        isRedelivery,
+      )
     }
 
     return { eventApplied: true, stateChanged, isRedelivery, row }
@@ -583,6 +608,8 @@ class ThreadControlService extends BaseService {
         threadOwnerExpiresAt,
         ownerRoleProvenance: resolveOwnerRoleProvenance(input, ownerRole),
         recovery: resolveThreadRecovery(input),
+        aiExit: resolveAiExitDecision(input),
+        inheritStandbyOwner: input.inheritStandbyOwner,
         occurredAt: input.occurredAt,
       })
     const write = async (input: RecordThreadControlEventInput) => {
@@ -740,9 +767,12 @@ class ThreadControlService extends BaseService {
         ownerRole,
         resolvedRole,
         standbyOwnerRole,
-        contactInbox,
         now,
       }),
+      // An unnamed delivery that learned nobody new keeps the owner the CURRENT
+      // row holds (decided by the UPDATE, not by this earlier read).
+      inheritStandbyOwner:
+        delivery === "standby" && isOwnerUnnamed && resolvedRole === null,
     })
   }
 

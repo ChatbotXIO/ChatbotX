@@ -259,6 +259,7 @@ describe("stepDisableBot", () => {
     expect(mocks.disableBotState).toHaveBeenCalledWith(
       expect.objectContaining({
         workspaceId: "ws-1",
+        botPauseReason: "flow",
         reopenUnansweredHumanReplyWindow: true,
       }),
     )

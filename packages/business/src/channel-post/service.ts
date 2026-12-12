@@ -509,6 +509,15 @@ class ChannelPostService extends BaseService {
     }
   }
 
+  /** Whether the post was ever recorded (one probe of the unique key). */
+  async existsByExternalId(input: {
+    channel: string
+    externalPostId: string
+    workspaceId: string
+  }): Promise<boolean> {
+    return (await channelPostRepository.findByExternalId(input)) !== null
+  }
+
   /**
    * The caption saved when the post's first comment arrived, or `null` when
    * none was saved. Only a fallback: it is never refreshed, so a caption the

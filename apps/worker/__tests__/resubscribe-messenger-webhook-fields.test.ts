@@ -12,18 +12,8 @@ vi.mock("@chatbotx.io/integration-messenger/apis/page", () => ({
   subscribePageToAppWebhook: vi.fn(),
   getPageSubscribedFields: vi.fn(),
   PAGE_SUBSCRIBE_SCOPES: ["messages", "standby", "messaging_handovers"],
-  LEAD_ADS_PAGE_SUBSCRIBE_FIELDS: [
-    "messages",
-    "standby",
-    "messaging_handovers",
-    "leadgen",
-  ],
   ROUTING_PAGE_SUBSCRIBE_FIELDS: ["messaging_handovers", "standby"],
-  MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS: [
-    "marketing_message_echoes",
-    "marketing_message_deliveries",
-    "marketing_message_delivery_failed",
-  ],
+  RATINGS_PAGE_SUBSCRIBE_FIELD: "ratings",
 }))
 vi.mock("../src/lib/logger", () => ({
   logger: {
@@ -55,7 +45,7 @@ describe("resubscribeMessengerWebhookFields", () => {
   const getSubscribedFields = vi.fn()
 
   beforeEach(() => {
-    subscribe.mockReset().mockResolvedValue(undefined)
+    subscribe.mockReset().mockResolvedValue("messages,ratings")
     getSubscribedFields.mockReset().mockResolvedValue(["messages"])
     mocks.loggerError.mockReset()
   })
@@ -82,32 +72,15 @@ describe("resubscribeMessengerWebhookFields", () => {
     }
   }
 
-  it("resubscribe adds marketing_message fields to existing subscriptions", async () => {
+  it("asks the integration to add the marketing and ratings fields to the base", async () => {
     getSubscribedFields.mockResolvedValue(["messages", "leadgen"])
     await run([row(1)]).result
-    const fields = (
-      subscribe.mock.calls[0]?.[0].subscribedFields as string
-    ).split(",")
-    expect(fields).toEqual(
-      expect.arrayContaining([
-        "messages",
-        "leadgen",
-        "marketing_message_echoes",
-        "marketing_message_deliveries",
-        "marketing_message_delivery_failed",
-      ]),
-    )
-  })
-
-  it("falls back to fields without marketing ones when the first subscribe fails", async () => {
-    getSubscribedFields.mockResolvedValue(["messages", "leadgen"])
-    subscribe
-      .mockRejectedValueOnce(new Error("graph"))
-      .mockResolvedValue(undefined)
-    const summary = await run([row(1)]).result
-    expect(summary).toMatchObject({ subscribed: 1, failed: 0 })
-    expect(subscribe.mock.calls[1]?.[0].subscribedFields).toBe(
-      "messages,leadgen,messaging_handovers,standby",
+    expect(subscribe).toHaveBeenCalledTimes(1)
+    expect(subscribe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        includeMarketingMessages: true,
+        includeRatings: true,
+      }),
     )
   })
 
@@ -147,8 +120,7 @@ describe("resubscribeMessengerWebhookFields", () => {
 
     expect(subscribe).toHaveBeenCalledWith(
       expect.objectContaining({
-        subscribedFields:
-          "messages,leadgen,messaging_handovers,standby,marketing_message_echoes,marketing_message_deliveries,marketing_message_delivery_failed",
+        subscribedFields: "messages,leadgen,messaging_handovers,standby",
       }),
     )
   })
@@ -160,8 +132,7 @@ describe("resubscribeMessengerWebhookFields", () => {
 
     expect(subscribe).toHaveBeenCalledWith(
       expect.objectContaining({
-        subscribedFields:
-          "standby,leadgen,messaging_handovers,marketing_message_echoes,marketing_message_deliveries,marketing_message_delivery_failed",
+        subscribedFields: "standby,leadgen,messaging_handovers",
       }),
     )
   })
@@ -173,26 +144,21 @@ describe("resubscribeMessengerWebhookFields", () => {
 
     expect(subscribe).toHaveBeenCalledWith(
       expect.objectContaining({
-        subscribedFields:
-          "messages,standby,messaging_handovers,marketing_message_echoes,marketing_message_deliveries,marketing_message_delivery_failed",
+        subscribedFields: "messages,standby,messaging_handovers",
       }),
     )
   })
 
-  it("falls back to the leadgen-inclusive scope and logs err when the read fails", async () => {
+  it("fails the Page without writing when its current fields cannot be read", async () => {
     const boom = new Error("graph down")
     getSubscribedFields.mockRejectedValue(boom)
 
     await expect(run([row(1)]).result).resolves.toMatchObject({
-      subscribed: 1,
-      failed: 0,
+      subscribed: 0,
+      failed: 1,
     })
 
-    expect(subscribe).toHaveBeenCalledWith(
-      expect.objectContaining({
-        subscribedFields: "messages,standby,messaging_handovers,leadgen",
-      }),
-    )
+    expect(subscribe).not.toHaveBeenCalled()
     expect(mocks.loggerError).toHaveBeenCalledWith(
       expect.objectContaining({ err: boom, pageId: "page-1" }),
       expect.any(String),
@@ -202,7 +168,7 @@ describe("resubscribeMessengerWebhookFields", () => {
   it("logs a failing Page with err and still runs the rest", async () => {
     const boom = new Error("token revoked")
     subscribe.mockImplementation(({ pageId }: { pageId: string }) =>
-      pageId === "page-2" ? Promise.reject(boom) : Promise.resolve(),
+      pageId === "page-2" ? Promise.reject(boom) : Promise.resolve("messages"),
     )
 
     const { result } = run([row(1), row(2), row(3)])
@@ -212,8 +178,7 @@ describe("resubscribeMessengerWebhookFields", () => {
       subscribed: 2,
       failed: 1,
     })
-    // page-2 is retried once without the marketing fields, then fails.
-    expect(subscribe).toHaveBeenCalledTimes(4)
+    expect(subscribe).toHaveBeenCalledTimes(3)
     expect(mocks.loggerError).toHaveBeenCalledWith(
       expect.objectContaining({ err: boom, pageId: "page-2" }),
       expect.any(String),
@@ -268,5 +233,41 @@ describe("resubscribeMessengerWebhookFields", () => {
       failed: 0,
     })
     expect(subscribe).not.toHaveBeenCalled()
+  })
+})
+
+describe("resubscribeMessengerWebhookFields ratings", () => {
+  const subscribe = vi.fn()
+  const run = () =>
+    resubscribeMessengerWebhookFields({
+      listPage: vi
+        .fn()
+        .mockResolvedValueOnce([row(1)])
+        .mockResolvedValue([]),
+      getSubscribedFields: vi.fn().mockResolvedValue(["messages"]),
+      subscribe,
+    })
+
+  it("reports ratings as held when the accepted fields carry it", async () => {
+    subscribe.mockReset().mockResolvedValue("messages,ratings")
+
+    await run()
+
+    expect(mocks.loggerInfo).toHaveBeenCalledWith(
+      { pageId: "page-1", ratingsHeld: true },
+      expect.any(String),
+    )
+  })
+
+  it("reports the Page as not holding ratings when the fallback dropped it", async () => {
+    subscribe.mockReset().mockResolvedValue("messages")
+
+    const summary = await run()
+
+    expect(summary).toMatchObject({ subscribed: 1, failed: 0 })
+    expect(mocks.loggerInfo).toHaveBeenCalledWith(
+      { pageId: "page-1", ratingsHeld: false },
+      expect.any(String),
+    )
   })
 })

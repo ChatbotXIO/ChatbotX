@@ -1,7 +1,8 @@
 import {
+  contrastRatio,
   hexColorSchema,
+  solidTagBadgeStyle,
   tagGridCellStyle,
-  tintedBadgeStyle,
 } from "@chatbotx.io/utils/color"
 import { describe, expect, test } from "vitest"
 import { buildUpdateTagPayload } from "@/features/tags/lib/update-tag-payload"
@@ -15,11 +16,6 @@ import {
 /** D3/D4: the tag color boundary values and the omitted / null / value semantics. */
 
 const LOWER_HEX = /^#[0-9a-f]{6}$/
-const NEUTRAL = {
-  backgroundColor: "#f3f4f6",
-  borderColor: "#e5e7eb",
-  color: "#374151",
-}
 
 const invalid = [
   ["empty", ""],
@@ -155,16 +151,24 @@ describe("update: omitted vs null vs value", () => {
 describe("rendering never trusts a stored color blindly", () => {
   test.each(
     invalid,
-  )("tintedBadgeStyle(%s) falls back to the neutral pastel", (_n, value) => {
-    expect(tintedBadgeStyle(value)).toEqual(NEUTRAL)
+  )("solidTagBadgeStyle(%s) falls back to the neutral grey badge, readable", (_n, value) => {
+    const style = solidTagBadgeStyle(value)
+    expect(style.backgroundColor).toBe(
+      tagGridCellStyle(null, true).backgroundColor,
+    )
+    expect(
+      contrastRatio(style.backgroundColor, style.color),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 
-  test("tintedBadgeStyle of white and black stays readable and well-formed", () => {
+  test("solidTagBadgeStyle of white and black stays readable and well-formed", () => {
     for (const hex of ["#FFFFFF", "#000000"]) {
-      const style = tintedBadgeStyle(hex)
-      for (const value of Object.values(style)) {
-        expect(value).toMatch(LOWER_HEX)
-      }
+      const style = solidTagBadgeStyle(hex)
+      expect(style.backgroundColor).toBe(hex)
+      expect(style.color).toMatch(LOWER_HEX)
+      expect(
+        contrastRatio(style.backgroundColor, style.color),
+      ).toBeGreaterThanOrEqual(4.5)
     }
   })
 

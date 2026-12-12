@@ -554,8 +554,28 @@ describe("executeRichActions", () => {
       fieldName: "email",
       value: "foo@bar.com",
       provenance: "customerProvided",
+      blankPhoneClears: true,
     })
     expect(setValueByKeyMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "phone",
+    "phone_number",
+  ] as const)("set_field_value with a blank %s asks the service to treat it as a deliberate clear", async (fieldName) => {
+    await executeRichActions(
+      [{ action: "set_field_value", field_name: fieldName, value: " " }],
+      ctx,
+    )
+
+    expect(setRichSystemFieldByKeyMock).toHaveBeenCalledWith({
+      workspaceId: ctx.workspaceId,
+      contactId: ctx.contactId,
+      fieldName,
+      value: " ",
+      provenance: "customerProvided",
+      blankPhoneClears: true,
+    })
   })
 
   test("set_field_value routes custom fields to contactCustomFieldService", async () => {

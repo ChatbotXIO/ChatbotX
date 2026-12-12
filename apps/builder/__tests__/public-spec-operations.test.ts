@@ -2,7 +2,7 @@
 
 import { mkdir, writeFile } from "node:fs/promises"
 import { dirname } from "node:path"
-
+import { CONTACT_ACTIVITY_FILTERS } from "@chatbotx.io/database/partials"
 import {
   type JSONSchema,
   OpenAPIGenerator,
@@ -601,6 +601,8 @@ describe("public API spec — operation naming guard", () => {
       "messages.list",
       "messages.create",
       "messages.get",
+      // `reviews.reply` returns the queued reply as `messageResourceWithRelations`.
+      "reviews.reply",
       "savedReplies.create",
       "savedReplies.get",
       "savedReplies.update",
@@ -1331,5 +1333,41 @@ describe("public API spec — workspace settings time format", () => {
     )
     expect(output?.enum).toEqual(["24-hour", "12-hour"])
     expect(output?.description).toContain("Inbox")
+  })
+})
+
+describe("public API spec — filter value listings", () => {
+  const parametersOf = (operationId: string) =>
+    (operations.find((op) => op.operationId === operationId)?.parameters ?? [])
+      .map((parameter) => parameter.name)
+      .sort()
+
+  test("every value source a contact filter field names is a public operation", () => {
+    const operationIds = new Set(operations.map((op) => op.operationId))
+    const missing = Object.entries(CONTACT_ACTIVITY_FILTERS).flatMap(
+      ([field, config]) =>
+        "valueSourceOperation" in config &&
+        !operationIds.has(config.valueSourceOperation)
+          ? [`${field}: ${config.valueSourceOperation}`]
+          : [],
+    )
+
+    expect(missing).toEqual([])
+  })
+
+  test("website sources take a reference type, a prefix search and a cursor page", () => {
+    expect(parametersOf("conversations.listWebsiteSources")).toEqual([
+      "cursor",
+      "perPage",
+      "referenceType",
+      "search",
+    ])
+  })
+
+  test("referral ads take a platform and carry it in every row", () => {
+    expect(parametersOf("ads.listReferralAds")).toContain("provider")
+    expect(
+      JSON.stringify(responseSchemasByOperationId["ads.listReferralAds"]),
+    ).toContain('"provider"')
   })
 })

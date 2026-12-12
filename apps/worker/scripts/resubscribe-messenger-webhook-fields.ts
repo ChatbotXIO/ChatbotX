@@ -20,17 +20,20 @@
  * `POST /me/subscribed_apps` REPLACES the field list, so each Page's current
  * fields are read first (`GET /me/subscribed_apps`) and the routing fields are
  * UNIONed in: a Page never loses a field it had (notably `leadgen`). If that
- * read fails the Page is re-subscribed with the leadgen-inclusive reconnect
- * scope instead of the bare base set, and the failure is logged (`err`).
+ * read fails the Page counts as failed and is not written, so a re-run retries
+ * it with a list it could read.
+ *
+ * The marketing and `ratings` (reviews) fields are added by
+ * `subscribePageToAppWebhook`, whose fallback ladder is the one a new connect
+ * uses; the script logs per Page whether `ratings` was accepted (`ratingsHeld`).
  */
 import { pathToFileURL } from "node:url"
 import { messengerIntegrationService } from "@chatbotx.io/business"
 import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger"
 import {
   getPageSubscribedFields,
-  LEAD_ADS_PAGE_SUBSCRIBE_FIELDS,
-  MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS,
   PAGE_SUBSCRIBE_SCOPES,
+  RATINGS_PAGE_SUBSCRIBE_FIELD,
   ROUTING_PAGE_SUBSCRIBE_FIELDS,
   subscribePageToAppWebhook,
 } from "@chatbotx.io/integration-messenger/apis/page"
@@ -62,9 +65,11 @@ export type BackfillDeps = {
     pageId: string
     accessToken: string
     version?: string
-    /** Comma-separated `subscribed_fields`; replaces the app's list. */
+    /** Comma-separated base `subscribed_fields`; replaces the app's list. */
     subscribedFields: string
-  }) => Promise<void>
+    includeMarketingMessages: boolean
+    includeRatings: boolean
+  }) => Promise<string>
 }
 
 export type BackfillSummary = {
@@ -74,41 +79,22 @@ export type BackfillSummary = {
 }
 
 /**
- * The fields to POST: what the Page already has plus the routing fields. An
- * app with no current subscription gets the full base set (which includes the
- * routing fields). A failed read falls back to the leadgen-inclusive scope so
- * a Lead Ads Page cannot lose lead delivery.
+ * The base fields to POST: what the Page already has plus the routing fields.
+ * An app with no current subscription gets the full base set (which includes
+ * the routing fields). A failed read fails the Page: the POST replaces the
+ * whole list, so a list that was not read is never written.
  */
 const resolveSubscribedFields = async (
   integration: BackfillIntegration,
   getSubscribedFields: BackfillDeps["getSubscribedFields"],
 ): Promise<string[]> => {
-  try {
-    const current = await getSubscribedFields({
-      accessToken: integration.auth.tokens.accessToken,
-      version: integration.auth.metadata.version,
-      appId: integration.auth.clientId,
-    })
-    const base = current.length > 0 ? current : PAGE_SUBSCRIBE_SCOPES
-    return [
-      ...new Set([
-        ...base,
-        ...ROUTING_PAGE_SUBSCRIBE_FIELDS,
-        ...MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS,
-      ]),
-    ]
-  } catch (err) {
-    logger.error(
-      {
-        err,
-        pageId: integration.pageId,
-        integrationId: integration.id,
-        workspaceId: integration.workspaceId,
-      },
-      "[resubscribeMessengerWebhookFields] could not read current fields; using the leadgen-inclusive scope",
-    )
-    return LEAD_ADS_PAGE_SUBSCRIBE_FIELDS
-  }
+  const current = await getSubscribedFields({
+    accessToken: integration.auth.tokens.accessToken,
+    version: integration.auth.metadata.version,
+    appId: integration.auth.clientId,
+  })
+  const base = current.length > 0 ? current : PAGE_SUBSCRIBE_SCOPES
+  return [...new Set([...base, ...ROUTING_PAGE_SUBSCRIBE_FIELDS])]
 }
 
 const subscribeRow = async (
@@ -116,27 +102,25 @@ const subscribeRow = async (
   deps: Pick<BackfillDeps, "subscribe" | "getSubscribedFields">,
 ): Promise<boolean> => {
   try {
-    const fields = await resolveSubscribedFields(
+    const base = await resolveSubscribedFields(
       integration,
       deps.getSubscribedFields,
     )
-    const send = (subscribedFields: string[]) =>
-      deps.subscribe({
+    const accepted = await deps.subscribe({
+      pageId: integration.pageId,
+      accessToken: integration.auth.tokens.accessToken,
+      version: integration.auth.metadata.version,
+      subscribedFields: base.join(","),
+      includeMarketingMessages: true,
+      includeRatings: true,
+    })
+    logger.info(
+      {
         pageId: integration.pageId,
-        accessToken: integration.auth.tokens.accessToken,
-        version: integration.auth.metadata.version,
-        subscribedFields: subscribedFields.join(","),
-      })
-    try {
-      await send(fields)
-    } catch (err) {
-      const marketing = new Set<string>(MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS)
-      logger.warn(
-        { err, pageId: integration.pageId },
-        "[resubscribeMessengerWebhookFields] subscribe with marketing message fields failed; retrying without them",
-      )
-      await send(fields.filter((f) => !marketing.has(f)))
-    }
+        ratingsHeld: accepted.split(",").includes(RATINGS_PAGE_SUBSCRIBE_FIELD),
+      },
+      "[resubscribeMessengerWebhookFields] ratings subscription",
+    )
     return true
   } catch (err) {
     logger.error(

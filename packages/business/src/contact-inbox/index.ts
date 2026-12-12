@@ -1,3 +1,4 @@
+export { resolveIdentityPhoneNumber } from "@chatbotx.io/utils/contact-identifier"
 export { resolvePhoneTransition } from "./identity-rotation"
 export * from "./input-attachments"
 export * from "./last-user-input"

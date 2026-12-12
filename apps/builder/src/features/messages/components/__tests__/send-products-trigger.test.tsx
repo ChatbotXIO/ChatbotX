@@ -65,9 +65,12 @@ vi.mock("next-safe-action/hooks", () => ({
   },
 }))
 
-vi.mock("@/features/conversations/actions/disable-bot.action", () => ({
-  disableBotAction: { bind: () => ({}) },
-}))
+vi.mock(
+  "@/features/conversations/actions/disable-bot-after-member-reply.action",
+  () => ({
+    disableBotAfterMemberReplyAction: { bind: () => ({}) },
+  }),
+)
 vi.mock("../../actions/create-message.action", () => ({
   createMessageAction: { bind: () => ({}) },
 }))

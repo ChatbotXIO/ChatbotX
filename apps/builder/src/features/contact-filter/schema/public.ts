@@ -1,4 +1,7 @@
-import { formFieldTypes } from "@chatbotx.io/database/partials"
+import {
+  contactActivityTextReferenceTypes,
+  formFieldTypes,
+} from "@chatbotx.io/database/partials"
 import { channelTypes } from "@chatbotx.io/utils/channel"
 import { MAX_EXACT_MATCH_LIST_VALUES } from "@chatbotx.io/utils/contact-filter-value-format"
 import { contactIdentifierNormalizations } from "@chatbotx.io/utils/contact-identifier"
@@ -21,6 +24,16 @@ const contactFilterFieldValueSourcePublicResource = z.object({
     .describe(
       "Public operation that lists the selectable values (e.g. `flows.list`); absent for free-form fields. `Executed Step` takes `flowId:nodeId` — get node ids from `flows.listNodes`.",
     ),
+  operationInput: z
+    .object({
+      referenceType: contactActivityTextReferenceTypes
+        .optional()
+        .describe("Text reference type to list: `webPage` or `webParam`."),
+    })
+    .optional()
+    .describe(
+      'Parameters to send to `operation` to list this field\'s values, when it serves several fields (e.g. `{ referenceType: "webPage" }` for `conversations.listWebsiteSources`).',
+    ),
   scope: z
     .string()
     .optional()
@@ -31,14 +44,15 @@ const contactFilterFieldValueSourcePublicResource = z.object({
       "Values accepted without being listed by `operation`, e.g. `noTopic` for emails sent without a topic.",
     ),
   valueFormat: z
-    .enum(["id", "flowId:nodeId", "text", "datetime"])
+    .enum(["id", "flowId:nodeId", "fixed", "text", "datetime"])
     .describe(
-      "Shape of a condition value: a bigint id, a `flowId:nodeId` pair, free text, or a date/time.",
+      "Shape of a condition value: a bigint id, a `flowId:nodeId` pair, one of `fixedValues` (`fixed`), free text, or a date/time.",
     ),
   trackingStartedAt: z
     .string()
+    .optional()
     .describe(
-      "ISO time activity recording began. There is no backfill, so negative and empty operators mean 'since tracking began'.",
+      "ISO time activity recording began. There is no backfill, so negative and empty operators mean 'since tracking began'. Omitted for fields that have no tracking date: they match what was recorded, with no back-fill.",
     ),
 })
 

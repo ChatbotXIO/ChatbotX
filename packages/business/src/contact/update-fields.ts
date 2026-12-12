@@ -15,6 +15,7 @@ import {
   type ContactInfoProvenance,
   emitContactInfoChangeEvents,
 } from "./contact-info-changes"
+import { assertMayWriteEmailAndPhone } from "./email-phone-write-guard"
 import { type ContactAccessScope, contactService } from "./service"
 
 const contactInboxIdField = "contactInboxId"
@@ -25,6 +26,8 @@ export const updateFieldsAndCustomFields = async (
     workspaceId: string
     id: string
     accessScope?: ContactAccessScope
+    /** `false` for a member without `emailAndPhone`; omitted means unscoped. */
+    canViewEmailAndPhone?: boolean
   },
   parsedInput: Record<string, string>,
   /** Where a phone or email in `parsedInput` came from. */
@@ -85,11 +88,28 @@ export const updateFieldsAndCustomFields = async (
     }
   }
 
+  assertMayWriteEmailAndPhone({
+    canViewEmailAndPhone: ctx.canViewEmailAndPhone,
+    submitted: submittedContactFields,
+    mode: "update",
+  })
+
+  // An explicit clear of an already-empty phone still has to reach the write
+  // core so it can record the intent (`phoneNumberClearedAt`); it changes no
+  // value, so it emits no event.
+  const isUnmarkedPhoneClear = (key: FillableContactKey, value: unknown) =>
+    key === "phoneNumber" &&
+    provenance === "operatorEntered" &&
+    typeof value === "string" &&
+    value.trim() === "" &&
+    !existingContact.phoneNumber &&
+    !existingContact.phoneNumberClearedAt
+
   for (const [key, value] of Object.entries(submittedContactFields) as [
     FillableContactKey,
     ContactModel[FillableContactKey],
   ][]) {
-    if (value !== existingContact[key]) {
+    if (value !== existingContact[key] || isUnmarkedPhoneClear(key, value)) {
       contactFields[key] = value
     }
   }

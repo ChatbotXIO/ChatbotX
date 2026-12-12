@@ -52,4 +52,19 @@ describe("resolveChannelConversationId", () => {
       }),
     ).toBeNull()
   })
+
+  test("returns null for a review source: its sourceId is an anchor, not a provider conversation", () => {
+    expect(
+      resolveChannelConversationId({
+        sourceId: "review:11640681410281472",
+        additionalAttributes: {},
+      }),
+    ).toBeNull()
+    expect(
+      resolveChannelConversationId({
+        sourceId: "review:11640681410281472",
+        additionalAttributes: null,
+      }),
+    ).toBeNull()
+  })
 })

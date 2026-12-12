@@ -325,6 +325,8 @@ describe("pipelineItem filter UI configs", () => {
         pipelineStages: [{ id: "21", name: "Lead" }],
         ads: [],
         polls: [],
+        webPages: [],
+        webParams: [],
       },
     })
     const stage = all.find((config) => config.name === "pipelineItem:stage:11")

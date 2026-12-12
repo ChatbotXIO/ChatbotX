@@ -1,4 +1,4 @@
-const EMAIL_THREAD_SOURCE_PREFIX = "email:"
+export const EMAIL_THREAD_SOURCE_PREFIX = "email:"
 
 export const isEmailThreadSourceId = (
   sourceId: string | null | undefined,

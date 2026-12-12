@@ -8,7 +8,8 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
-import { z } from "zod"
+import type { z } from "zod"
+import { contactActivityAdProviders } from "../partials/contact-activity"
 import {
   bigintAsString,
   sharedColumns,
@@ -17,7 +18,8 @@ import {
 import { contactInboxModel } from "./contact-inbox"
 import { workspaceModel } from "./workspace"
 
-export const contactReferralEventProviderSchema = z.enum(["meta", "google"])
+/** The ad platforms of a touch: the activity registry's list, so a new platform is added once. */
+export const contactReferralEventProviderSchema = contactActivityAdProviders
 export type ContactReferralEventProvider = z.infer<
   typeof contactReferralEventProviderSchema
 >

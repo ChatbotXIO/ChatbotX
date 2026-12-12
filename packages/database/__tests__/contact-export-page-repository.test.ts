@@ -91,7 +91,7 @@ describe("contactRepository.listForExportPage", () => {
     const relations = await withOf({ contactInboxes: "earliest" })
 
     expect(relations.contactInboxes).toEqual({
-      columns: { sourceId: true, sourceUserId: true },
+      columns: { channel: true, sourceId: true, sourceUserId: true },
       orderBy: { id: "asc" },
       limit: 1,
     })
