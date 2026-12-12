@@ -1,0 +1,83 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "babdc014-073b-4e5c-b97e-613c04f67e09",
+  "prevIds": [
+    "b8f79ec4-0a64-494e-9c36-17cf481d9b47",
+    "854edf2c-af33-4fe4-9076-d0017220a4e3",
+    "6ba68939-7486-4c95-99e5-0eb69bf1fb67"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditLimitMicros"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditLimitMicros",
+        "n|col|public.UserQuota.aiCreditLimitMicros",
+        "e|col|public.UserQuota.aiCreditLimitMicros"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditUsedMicros"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditUsedMicros",
+        "n|col|public.UserQuota.aiCreditUsedMicros",
+        "e|col|public.UserQuota.aiCreditUsedMicros"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiCreditLimitMicros",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiCreditUsedMicros",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
