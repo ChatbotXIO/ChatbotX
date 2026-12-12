@@ -5035,3 +5035,113 @@ describe("processCommentAutomation post-target priority", () => {
     expect(ranAutomationIds()).toEqual(["all-posts-1", "all-posts-2"])
   })
 })
+
+describe("processCommentAutomation post-target priority after AI moderation and dedup", () => {
+  const ranAutomationIds = () =>
+    mockInsertDedup.mock.calls.map(([dedup]) => dedup.automationId)
+
+  const aiModeration = {
+    enabled: true,
+    aiAgentId: "agent-1",
+    categories: ["hate"],
+    action: "hide",
+  }
+
+  function arrangeSpecificPostWithAI() {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({ id: "all-posts" }),
+      buildAutomation({
+        id: "specific-post",
+        post: { type: "postIds", value: [POST_ID] },
+        includeKeywords: { type: "contain", value: ["price"] },
+        hideComments: { aiModeration },
+      }),
+    ])
+    mockCreateMessageRepository.mockResolvedValue({
+      findBySourceId: vi.fn().mockResolvedValue({
+        id: "message-1",
+        createdAt: new Date("2026-07-10T00:00:00Z"),
+      }),
+      create: mockMessageCreate,
+    })
+  }
+
+  test("waiting for AI moderation holds the comment from lower automations", async () => {
+    arrangeSpecificPostWithAI()
+
+    await processCommentAutomation(buildJobData({ message: "hello" }) as any)
+
+    expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
+      "commentModeration",
+      expect.anything(),
+      expect.anything(),
+    )
+    expect(ranAutomationIds()).toEqual([])
+  })
+
+  test("the resumed run declining the comment lets the lower automations run", async () => {
+    arrangeSpecificPostWithAI()
+
+    await processCommentAutomation({
+      ...buildJobData({ message: "hello" }),
+      onlyAutomationId: "specific-post",
+      moderationChecked: true,
+      continueAfterDecline: true,
+    } as any)
+
+    expect(ranAutomationIds()).toEqual(["all-posts"])
+    expect(mockRecordMisses.mock.calls[0]?.[0]).toEqual([
+      expect.objectContaining({
+        automationId: "specific-post",
+        reason: "keywordsNotMatched",
+      }),
+    ])
+  })
+
+  test("the resumed run taking the comment keeps the lower automations stopped", async () => {
+    arrangeSpecificPostWithAI()
+
+    await processCommentAutomation({
+      ...buildJobData({ message: "price?" }),
+      onlyAutomationId: "specific-post",
+      moderationChecked: true,
+      continueAfterDecline: true,
+    } as any)
+
+    expect(ranAutomationIds()).toEqual(["specific-post"])
+  })
+
+  test("a resumed replay never continues to other automations", async () => {
+    arrangeSpecificPostWithAI()
+
+    await processCommentAutomation({
+      ...buildJobData({ message: "hello" }),
+      onlyAutomationId: "specific-post",
+      moderationChecked: true,
+    } as any)
+
+    expect(ranAutomationIds()).toEqual([])
+  })
+
+  test("a specific-post automation that already answered this person still stops the all-post one", async () => {
+    mockFindDedup.mockResolvedValueOnce({ id: "dedup-1" })
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({ id: "all-posts" }),
+      buildAutomation({
+        id: "specific-post",
+        post: { type: "postIds", value: [POST_ID] },
+        options: { replyOncePerUserPerPost: true },
+      }),
+    ])
+
+    await processCommentAutomation(buildJobData() as any)
+
+    expect(ranAutomationIds()).toEqual([])
+    expect(mockRecordMisses.mock.calls[0]?.[0]).toEqual([
+      expect.objectContaining({
+        automationId: "specific-post",
+        reason: "alreadyRepliedOnPost",
+      }),
+    ])
+  })
+})

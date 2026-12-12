@@ -151,12 +151,19 @@ A comment's automations (every channel) run in post-target order: `postIds` (spe
 posts) first, then `hashtags`, then every broad target (`all`, `published`, `ads`, `reels`,
 `live`) — `sortByPostTargetPriority`; ties keep `findActiveAutomations`' order (oldest
 `createdAt` first). The first `postIds` or `hashtags` automation that **takes** the comment
-— passes every filter above, or hands it to AI moderation (`pendingAI`) — is the only one
-that runs: the loop stops there (`exclusiveHandlerId`, one `info` log listing the skipped
+— passes every filter above, hands it to AI moderation (`pendingAI`), or declines it only
+with `alreadyRepliedOnPost` (it already answered this person on this post, which also keeps
+a re-run of the job from slipping past it) — is the only one that runs: the loop stops there (`exclusiveHandlerId`, one `info` log listing the skipped
 ids), and the automations after it neither answer nor record a miss. One whose filters
 decline the comment does not stop the loop. Broad automations never stop each other, so
 several `all` automations still all run. A missed-comment replay runs one automation and is
 unaffected.
+
+AI moderation: the run that stopped at a `pendingAI` automation resumes it alone
+(`onlyAutomationId` + `moderationChecked`) with `continueAfterDecline` set (not on a replay).
+If that automation then declines the comment (e.g. a keyword filter), the same job runs the
+automations ranked after it (`startAfterAutomationId`, `selectAutomationsToRun`), each with
+its own moderation. A comment the AI moderates is answered by no one.
 
 ## Account scope
 

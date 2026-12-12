@@ -103,6 +103,30 @@ export function sortByPostTargetPriority<T extends { post: CommentPost }>(
   )
 }
 
+/**
+ * Which of the (already sorted) automations this run evaluates: the one
+ * `onlyAutomationId` names (a replay or a run resumed after AI moderation), or
+ * every one ranked after `startAfterAutomationId` (the follow-up run when that
+ * resumed automation declined). None if that automation is gone.
+ */
+export function selectAutomationsToRun<T extends { id: string }>(
+  automations: T[],
+  scope: { onlyAutomationId?: string; startAfterAutomationId?: string },
+): T[] {
+  if (scope.onlyAutomationId) {
+    return automations.filter(
+      (automation) => automation.id === scope.onlyAutomationId,
+    )
+  }
+  if (scope.startAfterAutomationId) {
+    const index = automations.findIndex(
+      (automation) => automation.id === scope.startAfterAutomationId,
+    )
+    return index === -1 ? [] : automations.slice(index + 1)
+  }
+  return automations
+}
+
 export type PostHashtagMatch = "matched" | "notMatched" | "captionUnavailable"
 
 /**

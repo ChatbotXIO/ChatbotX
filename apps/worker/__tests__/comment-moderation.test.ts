@@ -189,6 +189,7 @@ describe("processCommentModeration", () => {
         data: expect.objectContaining({
           onlyAutomationId: "automation-1",
           moderationChecked: true,
+          continueAfterDecline: true,
         }),
       }),
       {
@@ -210,7 +211,11 @@ describe("processCommentModeration", () => {
     expect(mocks.integrationQueueAdd).toHaveBeenCalledWith(
       "processCommentAutomation",
       expect.objectContaining({
-        data: expect.objectContaining({ replay: true }),
+        // A replay ran one automation only: nothing ranked after it resumes.
+        data: expect.objectContaining({
+          replay: true,
+          continueAfterDecline: false,
+        }),
       }),
       expect.objectContaining({
         jobId: expect.stringMatching(REPLAY_RESUME_JOB_ID_RE),
