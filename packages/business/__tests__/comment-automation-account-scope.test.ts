@@ -116,6 +116,7 @@ describe("findActiveAutomations — account scope", () => {
         type: "messenger",
         OR: [{ inboxId: { isNull: true } }, { inboxId: "inbox-a" }],
       },
+      orderBy: { createdAt: "asc", id: "asc" },
     })
   })
 

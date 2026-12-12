@@ -66,6 +66,67 @@ export function matchPost(
   return post.value.some((v) => v === postId || normalizePostId(v) === target)
 }
 
+/**
+ * Run order of a comment's automations, lowest first: `postIds` (specific
+ * posts), then `hashtags`, then every broad target (`all`, `published`,
+ * `ads`, `reels`, `live`).
+ */
+function postTargetPriority(post: CommentPost): number {
+  if (post.type === "postIds") {
+    return 0
+  }
+  if (post.type === "hashtags") {
+    return 1
+  }
+  return 2
+}
+
+/**
+ * Whether an automation with this target, once it takes a comment, stops every
+ * automation after it from running on that comment. Specific-post and hashtag
+ * automations are the narrow, deliberate setups; a broad one never blocks.
+ */
+export function isExclusivePostTarget(post: CommentPost): boolean {
+  return postTargetPriority(post) < 2
+}
+
+/**
+ * The automations in the order the loop runs them: specific posts first, then
+ * hashtags, then all posts. Stable, so ties keep the query's order
+ * (oldest first).
+ */
+export function sortByPostTargetPriority<T extends { post: CommentPost }>(
+  automations: T[],
+): T[] {
+  return [...automations].sort(
+    (a, b) => postTargetPriority(a.post) - postTargetPriority(b.post),
+  )
+}
+
+/**
+ * Which of the (already sorted) automations this run evaluates: the one
+ * `onlyAutomationId` names (a replay or a run resumed after AI moderation), or
+ * every one ranked after `startAfterAutomationId` (the follow-up run when that
+ * resumed automation declined). None if that automation is gone.
+ */
+export function selectAutomationsToRun<T extends { id: string }>(
+  automations: T[],
+  scope: { onlyAutomationId?: string; startAfterAutomationId?: string },
+): T[] {
+  if (scope.onlyAutomationId) {
+    return automations.filter(
+      (automation) => automation.id === scope.onlyAutomationId,
+    )
+  }
+  if (scope.startAfterAutomationId) {
+    const index = automations.findIndex(
+      (automation) => automation.id === scope.startAfterAutomationId,
+    )
+    return index === -1 ? [] : automations.slice(index + 1)
+  }
+  return automations
+}
+
 export type PostHashtagMatch = "matched" | "notMatched" | "captionUnavailable"
 
 /**

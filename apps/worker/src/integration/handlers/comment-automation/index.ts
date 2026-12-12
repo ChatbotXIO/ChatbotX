@@ -31,11 +31,14 @@ import { integrationService } from "../../../services/integrations"
 import {
   computeDelayMs,
   isCommentReply,
+  isExclusivePostTarget,
   matchKeywords,
   matchMentionCount,
   matchPost,
   matchPostHashtags,
   needsMentionCount,
+  selectAutomationsToRun,
+  sortByPostTargetPriority,
   willSendReply,
   withLiveCapabilityLimits,
 } from "./automation-matching"
@@ -140,6 +143,8 @@ export async function processCommentAutomation(
     createdTime,
     isLive = false,
     onlyAutomationId,
+    continueAfterDecline,
+    startAfterAutomationId,
   } = data
 
   // When the customer commented, not when this job runs — `replyAfter` can put
@@ -187,18 +192,25 @@ export async function processCommentAutomation(
 
   // A replayed missed comment runs its one automation only. Filtered before the
   // loop, so every other automation neither replies nor records a miss for it.
-  const automations = (
-    onlyAutomationId
-      ? context.automations.filter(
-          (automation) => automation.id === onlyAutomationId,
-        )
-      : context.automations
+  //
+  // Run order is specific-post automations, then hashtag ones, then all-post
+  // ones — see `exclusiveHandlerId` in the loop below.
+  const automations = selectAutomationsToRun(
+    sortByPostTargetPriority(context.automations),
+    { onlyAutomationId, startAfterAutomationId },
   ).map((automation) => withLiveCapabilityLimits(automation, channelType))
 
   if (onlyAutomationId && automations.length === 0) {
     logger.info(
       { automationId: onlyAutomationId, workspaceId, commentId },
       "Missed comment replay skipped: automation no longer active",
+    )
+    return
+  }
+  if (startAfterAutomationId && automations.length === 0) {
+    logger.info(
+      { automationId: startAfterAutomationId, workspaceId, commentId },
+      "Comment automation: no automation ranked after the declined one",
     )
     return
   }
@@ -288,14 +300,16 @@ export async function processCommentAutomation(
   // Meta allows a single comment_id-anchored DM per comment, and that budget is
   // shared by every automation matching this one comment — so it is tracked
   // across the loop, not per automation. A replay runs long after the webhook's
-  // own run, so that budget may already be spent by another automation.
-  let privateReplyClaimed = onlyAutomationId
-    ? await commentAutomationService.hasSentPrivateReply({
-        workspaceId,
-        channelType,
-        commentId,
-      })
-    : false
+  // own run, so that budget may already be spent by another automation — and
+  // so may a run resumed after AI moderation.
+  let privateReplyClaimed =
+    onlyAutomationId || startAfterAutomationId
+      ? await commentAutomationService.hasSentPrivateReply({
+          workspaceId,
+          channelType,
+          commentId,
+        })
+      : false
 
   // Read at most once per comment, and only once an automation actually has a
   // private reply to send — see `isPrivateReplyQuotaReached`.
@@ -330,7 +344,34 @@ export async function processCommentAutomation(
     })
   }
 
+  // The first specific-post / hashtag automation that takes this comment —
+  // passes every filter, hands it to AI moderation, or declines it only because
+  // it already answered this person on this post — is the only one that runs:
+  // every automation after it is left alone, neither answering nor recording a
+  // miss. An all-post automation never stops the ones after it.
+  let exclusiveHandlerId: string | null = null
+  const takeComment = (automation: CommentAutomationModel) => {
+    if (isExclusivePostTarget(automation.post)) {
+      exclusiveHandlerId = automation.id
+    }
+  }
+
   for (const automation of automations) {
+    if (exclusiveHandlerId) {
+      logger.info(
+        {
+          handledByAutomationId: exclusiveHandlerId,
+          skippedAutomationIds: automations
+            .slice(automations.indexOf(automation))
+            .map((skipped) => skipped.id),
+          commentId,
+          postId,
+          workspaceId,
+        },
+        "Comment automation: comment taken by a specific-post or hashtag automation, later automations not run",
+      )
+      break
+    }
     // Set once this run holds the automation's "once per user per post" row,
     // so a run that ends up sending nothing can hand it back.
     let dedupClaimed = false
@@ -399,6 +440,10 @@ export async function processCommentAutomation(
         loadCommentMessage,
       })
       if (moderation === "pendingAI") {
+        // The AI job re-runs this automation alone, so it holds the comment
+        // now: a lower-priority automation must not answer it meanwhile. If
+        // the resumed run declines it, the rest run then (`continueAfterDecline`).
+        takeComment(automation)
         // Not a miss yet: the AI job records one if it moderates the comment,
         // or re-runs this automation past moderation if it does not.
         logAutomationSkipped({
@@ -520,6 +565,10 @@ export async function processCommentAutomation(
             reason: "already replied to this user on this post",
           })
           collectMiss(automation.id, "alreadyRepliedOnPost")
+          // Already answered this person on this post: it still holds the
+          // comment, so a lower-priority automation must not answer instead
+          // (and a re-run of this job cannot slip past it either).
+          takeComment(automation)
           continue
         }
       }
@@ -565,9 +614,17 @@ export async function processCommentAutomation(
               "already replied to this user on this post (concurrent comment)",
           })
           collectMiss(automation.id, "alreadyRepliedOnPost")
+          // Already answered this person on this post: it still holds the
+          // comment, so a lower-priority automation must not answer instead
+          // (and a re-run of this job cannot slip past it either).
+          takeComment(automation)
           continue
         }
       }
+
+      // Every filter passed: from here on this automation has taken the
+      // comment, even if a send below fails.
+      takeComment(automation)
 
       const delay = computeDelayMs(automation.replyAfter)
 
@@ -988,6 +1045,26 @@ export async function processCommentAutomation(
   // `recordMisses` never throws, so this can neither fail a reply nor be
   // skipped because some other automation in the list blew up.
   await commentAutomationAnalyticsService.recordMisses(misses)
+
+  // The run AI moderation resumed for one specific-post / hashtag automation,
+  // which then declined the comment: the original run stopped at it while it
+  // waited, so the automations ranked after it get their turn now.
+  const resumedAutomation = automations[0]
+  if (
+    continueAfterDecline &&
+    onlyAutomationId &&
+    resumedAutomation &&
+    isExclusivePostTarget(resumedAutomation.post) &&
+    !exclusiveHandlerId
+  ) {
+    await processCommentAutomation({
+      ...data,
+      onlyAutomationId: undefined,
+      moderationChecked: undefined,
+      continueAfterDecline: undefined,
+      startAfterAutomationId: onlyAutomationId,
+    })
+  }
 }
 
 /**

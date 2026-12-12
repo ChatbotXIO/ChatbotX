@@ -52,15 +52,53 @@ type DownloadedAttachment = { bytes: ArrayBuffer; mimeType: string }
 const waitFor = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
 
+/**
+ * Domains Zalo serves attachments from. The URLs come from the webhook body,
+ * so the OA access token is only sent to these hosts (or their subdomains)
+ * over https; any other URL is still downloaded, but without the token.
+ */
+const ZALO_ATTACHMENT_DOMAINS = [
+  "zdn.vn",
+  "zadn.vn",
+  "zalo.me",
+  "zaloapp.com",
+] as const
+
+export const isZaloAttachmentHost = (url: string): boolean => {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return false
+  }
+  if (parsed.protocol !== "https:") {
+    return false
+  }
+  const hostname = parsed.hostname.toLowerCase()
+  return ZALO_ATTACHMENT_DOMAINS.some(
+    (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
+  )
+}
+
+const buildAttachmentRequestHeaders = (
+  url: string,
+  accessToken: string,
+): Record<string, string> => {
+  const headers: Record<string, string> = {
+    "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
+  }
+  if (isZaloAttachmentHost(url)) {
+    headers.Authorization = `Bearer ${accessToken}`
+  }
+  return headers
+}
+
 const fetchAttachmentBytes = async (
   url: string,
   accessToken: string,
 ): Promise<DownloadedAttachment> => {
   const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
-    },
+    headers: buildAttachmentRequestHeaders(url, accessToken),
   })
 
   if (!response.ok) {
