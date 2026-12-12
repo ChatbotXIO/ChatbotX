@@ -4930,7 +4930,7 @@ describe("processCommentAutomation post-target priority", () => {
   const ranAutomationIds = () =>
     mockInsertDedup.mock.calls.map(([dedup]) => dedup.automationId)
 
-  test("runs hashtag automations, then specific posts, then all posts", async () => {
+  test("runs specific-post automations, then hashtags, then all posts", async () => {
     mockLoadPostCaption.mockResolvedValue("#sale")
     mockFindActiveAutomations.mockResolvedValue([
       buildAutomation({ id: "all-posts" }),
@@ -4952,32 +4952,17 @@ describe("processCommentAutomation post-target priority", () => {
       mockRecordMisses.mock.calls[0]?.[0].map(
         (miss: { automationId: string }) => miss.automationId,
       ),
-    ).toEqual(["hashtag", "specific-post"])
+    ).toEqual(["specific-post", "hashtag"])
   })
 
-  test("a matching hashtag automation stops the specific-post and all-post ones", async () => {
+  test("a matching specific-post automation stops the hashtag and all-post ones", async () => {
     mockLoadPostCaption.mockResolvedValue("#vip")
     mockFindActiveAutomations.mockResolvedValue([
       buildAutomation({ id: "all-posts" }),
       buildAutomation({
-        id: "specific-post",
-        post: { type: "postIds", value: [POST_ID] },
-      }),
-      buildAutomation({
         id: "hashtag",
         post: { type: "hashtags", value: ["vip"] },
       }),
-    ])
-
-    await processCommentAutomation(buildJobData() as any)
-
-    expect(ranAutomationIds()).toEqual(["hashtag"])
-    expect(mockRecordMisses.mock.calls[0]?.[0]).toEqual([])
-  })
-
-  test("a matching specific-post automation stops the all-post one", async () => {
-    mockFindActiveAutomations.mockResolvedValue([
-      buildAutomation({ id: "all-posts" }),
       buildAutomation({
         id: "specific-post",
         post: { type: "postIds", value: [POST_ID] },
@@ -4987,6 +4972,24 @@ describe("processCommentAutomation post-target priority", () => {
     await processCommentAutomation(buildJobData() as any)
 
     expect(ranAutomationIds()).toEqual(["specific-post"])
+    expect(mockRecordMisses.mock.calls[0]?.[0]).toEqual([])
+    // Stopped before the hashtag automation, so its caption is never read.
+    expect(mockLoadPostCaption).not.toHaveBeenCalled()
+  })
+
+  test("a matching hashtag automation stops the all-post one", async () => {
+    mockLoadPostCaption.mockResolvedValue("#vip")
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({ id: "all-posts" }),
+      buildAutomation({
+        id: "hashtag",
+        post: { type: "hashtags", value: ["vip"] },
+      }),
+    ])
+
+    await processCommentAutomation(buildJobData() as any)
+
+    expect(ranAutomationIds()).toEqual(["hashtag"])
   })
 
   test("only the first of two matching specific-post automations runs", async () => {

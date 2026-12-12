@@ -189,7 +189,7 @@ export async function processCommentAutomation(
   // A replayed missed comment runs its one automation only. Filtered before the
   // loop, so every other automation neither replies nor records a miss for it.
   //
-  // Run order is hashtag automations, then specific-post ones, then all-post
+  // Run order is specific-post automations, then hashtag ones, then all-post
   // ones — see `exclusiveHandlerId` in the loop below.
   const automations = sortByPostTargetPriority(
     onlyAutomationId
@@ -334,7 +334,7 @@ export async function processCommentAutomation(
     })
   }
 
-  // The first hashtag / specific-post automation that takes this comment —
+  // The first specific-post / hashtag automation that takes this comment —
   // passes every filter, or hands it to AI moderation — is the only one that
   // runs: every automation after it is left alone, neither answering nor
   // recording a miss. An all-post automation never stops the ones after it.
@@ -352,7 +352,7 @@ export async function processCommentAutomation(
           postId,
           workspaceId,
         },
-        "Comment automation: comment taken by a hashtag or specific-post automation, later automations not run",
+        "Comment automation: comment taken by a specific-post or hashtag automation, later automations not run",
       )
       break
     }

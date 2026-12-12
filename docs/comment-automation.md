@@ -147,10 +147,10 @@ Each filter that fails calls `logAutomationSkipped(..., reason)` (logged at `inf
 
 ### Run order and the stop rule
 
-A comment's automations (every channel) run in post-target order: `hashtags` first, then
-`postIds` (specific posts), then every broad target (`all`, `published`, `ads`, `reels`,
+A comment's automations (every channel) run in post-target order: `postIds` (specific
+posts) first, then `hashtags`, then every broad target (`all`, `published`, `ads`, `reels`,
 `live`) — `sortByPostTargetPriority`; ties keep `findActiveAutomations`' order (oldest
-`createdAt` first). The first `hashtags` or `postIds` automation that **takes** the comment
+`createdAt` first). The first `postIds` or `hashtags` automation that **takes** the comment
 — passes every filter above, or hands it to AI moderation (`pendingAI`) — is the only one
 that runs: the loop stops there (`exclusiveHandlerId`, one `info` log listing the skipped
 ids), and the automations after it neither answer nor record a miss. One whose filters

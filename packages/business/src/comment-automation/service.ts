@@ -496,8 +496,8 @@ class CommentAutomationService extends BaseService {
         type: props.channelType,
         OR: [{ inboxId: { isNull: true } }, { inboxId: props.inboxId }],
       },
-      // Oldest first: the worker answers a comment with the first hashtag /
-      // specific-post automation that takes it, so ties within a priority tier
+      // Oldest first: the worker answers a comment with the first specific-post /
+      // hashtag automation that takes it, so ties within a priority tier
       // must resolve the same way on every comment.
       orderBy: { createdAt: "asc", id: "asc" },
     })

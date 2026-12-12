@@ -67,15 +67,15 @@ export function matchPost(
 }
 
 /**
- * Run order of a comment's automations, lowest first: `hashtags`, then
- * `postIds` (specific posts), then every broad target (`all`, `published`,
+ * Run order of a comment's automations, lowest first: `postIds` (specific
+ * posts), then `hashtags`, then every broad target (`all`, `published`,
  * `ads`, `reels`, `live`).
  */
 function postTargetPriority(post: CommentPost): number {
-  if (post.type === "hashtags") {
+  if (post.type === "postIds") {
     return 0
   }
-  if (post.type === "postIds") {
+  if (post.type === "hashtags") {
     return 1
   }
   return 2
@@ -83,7 +83,7 @@ function postTargetPriority(post: CommentPost): number {
 
 /**
  * Whether an automation with this target, once it takes a comment, stops every
- * automation after it from running on that comment. Hashtag and specific-post
+ * automation after it from running on that comment. Specific-post and hashtag
  * automations are the narrow, deliberate setups; a broad one never blocks.
  */
 export function isExclusivePostTarget(post: CommentPost): boolean {
@@ -91,8 +91,8 @@ export function isExclusivePostTarget(post: CommentPost): boolean {
 }
 
 /**
- * The automations in the order the loop runs them: hashtag ones first, then
- * specific posts, then all posts. Stable, so ties keep the query's order
+ * The automations in the order the loop runs them: specific posts first, then
+ * hashtags, then all posts. Stable, so ties keep the query's order
  * (oldest first).
  */
 export function sortByPostTargetPriority<T extends { post: CommentPost }>(
