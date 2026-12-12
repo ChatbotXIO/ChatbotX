@@ -239,6 +239,7 @@ describe("GET /v1/conversations, boundary matrix over real query decoding", () =
     ["a negative perPage", "perPage=-1", "perPage"],
     ["a fractional perPage", "perPage=1.5", "perPage"],
     ["a text perPage", "perPage=abc", "perPage"],
+    ["perPage=501, above the maximum", "perPage=501", "perPage"],
     ["an empty perPage", "perPage=", "perPage"],
     ["19-digit tag id", `tagIds[0]=${"1".repeat(19)}`, "tagIds"],
     [
@@ -354,8 +355,7 @@ describe("GET /v1/conversations, boundary matrix over real query decoding", () =
 
   test.each([
     ["perPage=1", "perPage=1", { perPage: 1 }],
-    ["perPage=100", "perPage=100", { perPage: 100 }],
-    ["perPage=101 (no maximum is declared)", "perPage=101", { perPage: 101 }],
+    ["perPage=500", "perPage=500", { perPage: 500 }],
     ["a single tagIds value", "tagIds=7", { tagIds: ["7"] }],
     [
       "50 distinct tag ids",

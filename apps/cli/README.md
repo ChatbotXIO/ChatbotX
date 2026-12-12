@@ -392,7 +392,7 @@ chatbotx conversations list                          # [--botCategory --assigned
                                                      #  --websiteUrls --websiteParams --websiteMatch --websiteRelation
                                                      #  --hasPhone --hasEmail --orderMarked --privateReplyStatus --postLiveState --aiState --providerAiState
                                                      #  --dateField --from --to --hourFrom --hourTo --timezone]
-                                                     # Open conversations by default; filters combine with AND (see docs/inbox-filters.md)
+                                                     # Open conversations by default; filters combine with AND; perPage default 20, max 500 (see docs/inbox-filters.md)
                                                      # --hasPhone / --hasEmail (the contact's phone / email field is present or empty) / --orderMarked true|false  --privateReplyStatus sent|notSent  --postLiveState live|notLive
                                                      # --aiState handling|paused|turnedOff|handedOver (not with --botCategory / --botEnabled)
                                                      # --providerAiState handling|turnedOff|handedOver (the channel provider's business AI on WhatsApp / Messenger; combines with --aiState, --botCategory, --botEnabled)

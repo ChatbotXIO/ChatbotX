@@ -656,9 +656,23 @@ export const refineInboxFilters = (
   }
 }
 
+/** Most conversations one list page returns. */
+export const CONVERSATION_LIST_MAX_PER_PAGE = 500
+
 /** Cursor paging; `sort` is a leftover of the shared paging schema that the inbox ignores. */
 export const conversationCursorPaging = {
   ...cursorPaginationRequest.shape,
+  // Bounded like every public list: an unbounded page would let one request
+  // read (and build the rows of) any number of conversations.
+  perPage: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(CONVERSATION_LIST_MAX_PER_PAGE)
+    .nullish()
+    .describe(
+      `Number of items per page, up to ${CONVERSATION_LIST_MAX_PER_PAGE}.`,
+    ),
   sort: cursorPaginationRequest.shape.sort.describe(
     "Deprecated: accepted and ignored. Use `order` to choose the ordering.",
   ),

@@ -817,6 +817,14 @@ describe.skipIf(!hasThrowawayDatabase())(
           return Promise.resolve(state.live ? "notDisabled" : "disabled")
         })
       }
+      // The take gate is fail-closed: it needs a fresh routing snapshot with a
+      // take role. The refresh it runs inline reads this scripted answer.
+      beforeEach(() => {
+        respondGraph("/routing_roles", {
+          roles: ["escalation"],
+          is_standby: true,
+        })
+      })
       const queued = () =>
         vi.spyOn(integrationQueue, "add").mockResolvedValue(undefined as never)
       const takeBackJobs = (added: ReturnType<typeof queued>) =>
@@ -983,7 +991,9 @@ describe.skipIf(!hasThrowawayDatabase())(
 
           agent.live = false
           await standbyInbound(world, "third")
-          const [[, job]] = takeBackJobs(added)
+          // The first delivery (Meta failing) queued a delayed re-check of its
+          // own; the take-back of this delivery is the newest job.
+          const [, job] = takeBackJobs(added).at(-1) ?? []
           const { runAiHandoverTakeBack } = await import(
             "../../src/integration/handlers/ai-handover-take-back"
           )
@@ -1120,7 +1130,17 @@ describe.skipIf(!hasThrowawayDatabase())(
         }
       })
 
-      test("a standby thread with an unknown owner (the agent was never live) is never taken", async () => {
+      const runLatestTakeBack = async (added: ReturnType<typeof queued>) => {
+        const { runAiHandoverTakeBack } = await import(
+          "../../src/integration/handlers/ai-handover-take-back"
+        )
+        const [, job] = takeBackJobs(added).at(-1) ?? []
+        await runAiHandoverTakeBack(
+          (job as { data: Parameters<typeof runAiHandoverTakeBack>[0] }).data,
+        )
+      }
+
+      test("a standby thread with an unknown owner while the agent is off is taken (owner-evidence rule: unclear whose chat it is, take it back)", async () => {
         const world = await buildRoutingWorld()
         await withAgent({ live: false })
         const added = queued()
@@ -1131,8 +1151,45 @@ describe.skipIf(!hasThrowawayDatabase())(
             state: "standby",
             ownerRole: null,
           })
-          expect(takeBackJobs(added)).toHaveLength(0)
+          expect(takeBackJobs(added).length).toBeGreaterThan(0)
+
+          await runLatestTakeBack(added)
+
+          // The fresh snapshot (take role) lets the evidence rule decide: no evidence = take.
+          expect(lastThreadControlBody()).toMatchObject({ action: "take" })
+          expect(await stateOf(world)).toMatchObject({
+            state: "owned",
+            lastEvent: "taken",
+          })
+        } finally {
+          added.mockRestore()
+          vi.restoreAllMocks()
+        }
+      })
+
+      test("the routing snapshot cannot be refreshed: the take is refused (fail closed), no thread_control call, the thread stays standby and is flagged for a person", async () => {
+        const world = await buildRoutingWorld()
+        await withAgent({ live: false })
+        const added = queued()
+        try {
+          // No stored snapshot and Meta fails the one inline refresh.
+          failGraphNext("/routing_roles", {
+            code: 2,
+            message: "Service unavailable",
+          })
+          await standbyInbound(world, "Hello?")
+          await runLatestTakeBack(added)
+
+          expect(graphCalls("/routing_roles")).toHaveLength(1)
           expect(graphCalls("/thread_control")).toHaveLength(0)
+          expect(await stateOf(world)).toMatchObject({
+            state: "standby",
+            ownerRole: null,
+          })
+          const row = await db.query.contactInboxModel.findFirst({
+            where: { id: world.contact.contactInboxId },
+          })
+          expect(row?.aiReplyWatchOutcome).toBe("flagged")
         } finally {
           added.mockRestore()
           vi.restoreAllMocks()
@@ -1259,12 +1316,18 @@ describe.skipIf(!hasThrowawayDatabase())(
         const { integrationWhatsappService } = await import(
           "@chatbotx.io/business"
         )
-        expect(
-          await integrationWhatsappService.findRoutingRolesByInbox({
-            inboxId: world.inboxId,
-            workspaceId: world.workspaceId,
-          }),
-        ).toEqual(before)
+        // The roles are kept; the failed check is recorded beside them.
+        const after = await integrationWhatsappService.findRoutingRolesByInbox({
+          inboxId: world.inboxId,
+          workspaceId: world.workspaceId,
+        })
+        expect(after).toMatchObject({
+          enabled: before.enabled,
+          roles: before.roles,
+          isStandby: before.isStandby,
+          checkedAt: before.checkedAt,
+        })
+        expect(after?.lastSyncFailedAt).toBeTruthy()
       })
     })
 

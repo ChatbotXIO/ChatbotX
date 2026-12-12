@@ -169,6 +169,60 @@
         "n|sch|public",
         "n|enum|public.botPauseReason"
       ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Contact",
+        "phoneNumberClearedAt"
+      ],
+      "writes": [
+        "s|col|public.Contact.phoneNumberClearedAt",
+        "n|col|public.Contact.phoneNumberClearedAt",
+        "e|col|public.Contact.phoneNumberClearedAt"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "threadAiExitReason"
+      ],
+      "writes": [
+        "s|enum|public.threadAiExitReason",
+        "n|enum|public.threadAiExitReason",
+        "e|enum|public.threadAiExitReason",
+        "n|type|public.threadAiExitReason"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ContactInbox",
+        "threadAiExitReason"
+      ],
+      "writes": [
+        "s|col|public.ContactInbox.threadAiExitReason",
+        "n|col|public.ContactInbox.threadAiExitReason",
+        "e|col|public.ContactInbox.threadAiExitReason"
+      ],
+      "reads": [
+        "n|tbl|public.ContactInbox",
+        "n|sch|public",
+        "n|enum|public.threadAiExitReason"
+      ]
     }
   ],
   "deltas": [
@@ -303,6 +357,50 @@
         "table": "Conversation",
         "name": "botPauseReason",
         "type": "botPauseReason",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "phoneNumberClearedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "threadAiExitReason",
+        "values": [
+          "turnedOff",
+          "handedOver"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactInbox",
+        "name": "threadAiExitReason",
+        "type": "threadAiExitReason",
         "typeSchema": "public",
         "notNull": false,
         "dimensions": 0,

@@ -469,23 +469,20 @@ describe.each(SURFACES)("$name: boundaries", ({ name, parse }) => {
       [1],
       [20],
       [50],
-      [100],
+      [500],
       ["20"],
-      ["1e3"],
+      ["5e2"],
       [null],
       [undefined],
-      [Number.MAX_SAFE_INTEGER],
     ])("accepts %j", (value) => {
       accepts({ perPage: value })
     })
 
-    test("has no maximum today: 101 and far above are accepted (the other lists cap at 100)", () => {
-      accepts({ perPage: 101 })
-      accepts({ perPage: 1_000_000 })
-    })
-
     test.each([
       [0],
+      [501],
+      ["1e3"],
+      [Number.MAX_SAFE_INTEGER],
       [-1],
       [1.5],
       ["1.5"],

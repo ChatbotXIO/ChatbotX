@@ -4,31 +4,9 @@
   "dialect": "postgres",
   "id": "f8527d34-8080-42b7-bf48-13997d9ec51c",
   "prevIds": [
-    "f10207ab-d0c9-4bd1-923c-ddfc3d2a6941"
+    "6506661d-9edd-4b4e-9c95-ce1c0c5a1f4e"
   ],
   "footprints": [
-    {
-      "statementType": "drop_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "Conversation",
-        "Conversation_workspaceId_sourceId_review_idx"
-      ],
-      "writes": [
-        "s|idx|public.Conversation_workspaceId_sourceId_review_idx",
-        "n|idx|public.Conversation_workspaceId_sourceId_review_idx",
-        "e|idx|public.Conversation_workspaceId_sourceId_review_idx",
-        "n|rel|public.Conversation_workspaceId_sourceId_review_idx"
-      ],
-      "reads": [
-        "e|tbl|public.Conversation",
-        "n|sch|public",
-        "e|col|public.Conversation.workspaceId",
-        "e|col|public.Conversation.sourceId"
-      ],
-      "sharedWrites": []
-    },
     {
       "statementType": "create_index",
       "statementTarget": [
@@ -148,10 +126,6 @@
         "method": "btree",
         "entityType": "indexes"
       }
-    },
-    {
-      "op": "drop",
-      "key": "indexes\u0000[\"public\",\"Conversation_workspaceId_sourceId_review_idx\"]"
     }
   ]
 }
