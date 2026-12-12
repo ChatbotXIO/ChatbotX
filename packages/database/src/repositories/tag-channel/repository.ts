@@ -8,6 +8,7 @@ import {
   tagModel,
 } from "../../schema"
 import type { TagChannelModel } from "../../types"
+import { markContactTagsChanged } from "../contact/tags-changed"
 
 // A function, not a module-scope constant: referencing `tagChannelModel`'s
 // columns at import time breaks any test that partially mocks
@@ -88,11 +89,19 @@ export const tagChannelRepository = {
       return false
     }
 
-    const linkedNow = await tx
-      .insert(contactsToTagsModel)
-      .values({ contactId: contactInbox.contactId, tagId: tag.id })
-      .onConflictDoNothing()
-      .returning({ contactId: contactsToTagsModel.contactId })
+    // The link and its `tagsChangedAt` stamp commit together.
+    const linkedNow = await tx.transaction(async (trx) => {
+      const linked = await trx
+        .insert(contactsToTagsModel)
+        .values({ contactId: contactInbox.contactId, tagId: tag.id })
+        .onConflictDoNothing()
+        .returning({ contactId: contactsToTagsModel.contactId })
+      await markContactTagsChanged(
+        linked.map((row) => row.contactId),
+        trx,
+      )
+      return linked
+    })
     await tx
       .insert(contactToTagChannelModel)
       .values({
@@ -378,16 +387,21 @@ export const tagChannelRepository = {
     if (input.contactIds.length === 0) {
       return []
     }
-    const removed = await tx
-      .delete(contactsToTagsModel)
-      .where(
-        and(
-          eq(contactsToTagsModel.tagId, input.tagId),
-          inArray(contactsToTagsModel.contactId, input.contactIds),
-        ),
-      )
-      .returning({ contactId: contactsToTagsModel.contactId })
-    return removed.map((row) => row.contactId)
+    // The unlink and its `tagsChangedAt` stamp commit together.
+    return await tx.transaction(async (trx) => {
+      const removed = await trx
+        .delete(contactsToTagsModel)
+        .where(
+          and(
+            eq(contactsToTagsModel.tagId, input.tagId),
+            inArray(contactsToTagsModel.contactId, input.contactIds),
+          ),
+        )
+        .returning({ contactId: contactsToTagsModel.contactId })
+      const removedContactIds = removed.map((row) => row.contactId)
+      await markContactTagsChanged(removedContactIds, trx)
+      return removedContactIds
+    })
   },
 
   /** `sync-tag(delete)` catch-all page: id-paged by `contactId`. */

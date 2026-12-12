@@ -17,7 +17,7 @@ import {
   conversionsActionClient,
   conversionsActionClientAllowExpired,
 } from "@/lib/safe-action"
-import { contactAccessGuardFor, memberScopeOf } from "../lib/caller-scope"
+import { contactLookupFor } from "../lib/caller-scope"
 import { ruleRefusalOf } from "../lib/rule-errors"
 import { settleRefusal, settleTestSend } from "../lib/settle-refusal"
 
@@ -89,9 +89,7 @@ export const testConversionRuleAction = conversionsActionClient
     settleTestSend(workspaceId, async () => {
       const { contactId } = await testAdsConversionRule(
         { ...parsedInput, workspaceId },
-        {
-          assertContactAccess: contactAccessGuardFor(memberScopeOf(ctx)),
-        },
+        contactLookupFor(ctx),
       )
       return { contactId }
     }),

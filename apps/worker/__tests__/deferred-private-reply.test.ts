@@ -1,5 +1,18 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+// The channel mappers always return a `ChannelError`; the integration mocks
+// below stand in for them with the same contract.
+const { mockMapToChannelError } = await vi.hoisted(async () => {
+  const { ChannelError } = await import("@chatbotx.io/sdk")
+  return {
+    mockMapToChannelError: (error: unknown) =>
+      new ChannelError(
+        error instanceof Error ? error.message : "failed",
+        "unknown",
+      ),
+  }
+})
+
 const {
   mockFindContactInboxBy,
   mockIncrementRepliesCount,
@@ -13,7 +26,9 @@ const {
   mockContactVariableReplaceAll,
   mockLoggerInfo,
   mockIsBotMessageQuotaReached,
+  mockRecordPrivateReplySource,
 } = vi.hoisted(() => ({
+  mockRecordPrivateReplySource: vi.fn(),
   mockFindContactInboxBy: vi.fn(),
   mockIncrementRepliesCount: vi.fn(),
   mockCreateMessageRepository: vi.fn(),
@@ -32,10 +47,15 @@ vi.mock("@chatbotx.io/business", () => ({
   commentAutomationService: {
     incrementRepliesCount: mockIncrementRepliesCount,
   },
+  contactActivityService: {
+    recordPrivateReplySource: mockRecordPrivateReplySource,
+  },
   contactInboxService: { findBy: mockFindContactInboxBy },
   conversationService: {
     findDMByContact: vi.fn(),
     findOrCreate: vi.fn(),
+    tryMarkPrivateReply: vi.fn().mockResolvedValue(true),
+    clearPrivateReplyAttempt: vi.fn().mockResolvedValue(undefined),
   },
   logProviderError: vi.fn(),
   recordDeliveredPrivateReply: vi.fn(),
@@ -54,15 +74,19 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 vi.mock("@chatbotx.io/integration-messenger", () => ({
   sendPrivateReply: vi.fn(),
+  mapToChannelError: mockMapToChannelError,
 }))
 vi.mock("@chatbotx.io/integration-instagram", () => ({
   sendPrivateReply: vi.fn(),
+  mapToChannelError: mockMapToChannelError,
 }))
 vi.mock("@chatbotx.io/integration-instagram-facebook", () => ({
   sendPrivateReply: vi.fn(),
+  mapToChannelError: mockMapToChannelError,
 }))
 vi.mock("@chatbotx.io/integration-tiktok", () => ({
   sendPrivateReply: mockSendTiktokPrivateReply,
+  mapToChannelError: mockMapToChannelError,
 }))
 
 vi.mock("@chatbotx.io/variables", () => ({
@@ -193,6 +217,37 @@ describe("runDeferredCommentPrivateReply", () => {
         data: expect.objectContaining({ attempt: 1 }),
       }),
       expect.objectContaining({ attempts: 1 }),
+    )
+  })
+
+  test("records the private reply source for the job's internal post id", async () => {
+    mockFindBySourceId.mockResolvedValue(flaggedComment)
+
+    await runDeferredCommentPrivateReply(
+      buildData({ channelPostId: "channel-post-1" }),
+    )
+
+    expect(mockRecordPrivateReplySource).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "workspace-1",
+        channelPostId: "channel-post-1",
+      }),
+    )
+  })
+
+  test("a deferred re-check keeps the internal post id on the re-enqueued job", async () => {
+    mockFindBySourceId.mockResolvedValue(unflaggedComment)
+
+    await runDeferredCommentPrivateReply(
+      buildData({ channelPostId: "channel-post-1" }),
+    )
+
+    expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+      "deferredCommentPrivateReply",
+      expect.objectContaining({
+        data: expect.objectContaining({ channelPostId: "channel-post-1" }),
+      }),
+      expect.anything(),
     )
   })
 

@@ -25,7 +25,11 @@ import { createTestPoster, isProviderException } from "./offline-event"
 /** The settings of the import the sample is a test of (the wizard's mapping step). */
 export type ConversionImportSampleSettings = Pick<
   ConversionEventImportMeta,
-  "columnMap" | "defaultEventName" | "defaultCurrency" | "allowDuplicates"
+  | "columnMap"
+  | "defaultEventName"
+  | "defaultCurrency"
+  | "allowDuplicates"
+  | "matchContactsByEmailOrPhone"
 > & { timezone?: string }
 
 export type ConversionImportSampleResult = {
@@ -108,6 +112,7 @@ export async function sendConversionImportSampleRow(input: {
       defaultEventName: settings.defaultEventName,
       defaultCurrency: settings.defaultCurrency,
       allowDuplicates: settings.allowDuplicates,
+      matchContactsByEmailOrPhone: settings.matchContactsByEmailOrPhone,
       dryRun: true,
     },
     now: new Date(),

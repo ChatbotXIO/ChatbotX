@@ -20,7 +20,7 @@ vi.mock("@/lib/orpc/orpc", () => ({
   },
 }))
 
-type Groups = ReturnType<typeof useContactAssigneeMultiSelectOptions>
+type Groups = ReturnType<typeof useContactAssigneeMultiSelectOptions>["groups"]
 
 async function render(
   config?: Parameters<typeof useContactAssigneeMultiSelectOptions>[0],
@@ -32,7 +32,7 @@ async function render(
   teams.mockResolvedValue({ data: [{ id: "t1", name: "Sales" }] })
   let latest: Groups = []
   function Probe() {
-    latest = useContactAssigneeMultiSelectOptions(config)
+    latest = useContactAssigneeMultiSelectOptions(config).groups
     return null
   }
   const root = createRoot(document.createElement("div"))

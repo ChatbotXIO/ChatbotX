@@ -93,6 +93,8 @@ const updateContactFields = vi.fn()
 const blockAndRecord = vi.fn()
 const unblockAndRecord = vi.fn()
 const upsertByIdentifier = vi.fn()
+const findByIdOrFail = vi.fn(async () => ({ id: "contact-1" }))
+const listByCustomFieldValue = vi.fn()
 
 const contactImportService = { startImport: vi.fn() }
 
@@ -126,7 +128,18 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => {
   return {
     inboxResource: actual.inboxResource,
     UNSCOPED: actual.UNSCOPED,
+    buildContactPermissionScope: () => ({
+      restrictToAssignedUserId: undefined,
+    }),
+    conversationMemberScope: {
+      resolve: async () => ({ chatScope: "all", teamIds: [] }),
+      allows: () => true,
+    },
+    conversationService: {},
+    flowService: {},
     contactService: {
+      findByIdOrFail,
+      listByCustomFieldValue,
       list: listContacts,
       count: countContacts,
       resolveIdByIdentifier: resolveContactId,
@@ -405,6 +418,7 @@ describe("POST /v1/contacts", () => {
     expect(createContact).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
       input,
+      canViewEmailAndPhone: true,
     })
     expect(findPublicContactOrFail).toHaveBeenCalledWith({
       id: "contact-1",
@@ -431,10 +445,80 @@ describe("PATCH /v1/contacts/{identifier}", () => {
       workspaceId: "workspace-1",
     })
     expect(updateContactFields).toHaveBeenCalledWith(
-      { workspaceId: "workspace-1", id: "contact-1" },
+      {
+        workspaceId: "workspace-1",
+        id: "contact-1",
+        canViewEmailAndPhone: true,
+      },
       { firstName: "Ada" },
       "operatorEntered",
     )
+  })
+})
+
+describe("a member without the email and phone permission on /v1/contacts/{identifier}", () => {
+  const member = { userId: "user-1", permissions: { contacts: true } }
+  const context = { workspace: { id: "workspace-1" }, member }
+
+  test.each([
+    "phone:+84900000000",
+    "email:ada@example.com",
+  ])("GET answers %s with the 404 of a missing contact, without looking it up", async (identifier) => {
+    await expect(
+      findProcedure("GET", "/v1/contacts/{identifier}").handler?.({
+        context,
+        input: { identifier },
+      }),
+    ).rejects.toMatchObject({ message: "Contact not found" })
+
+    expect(resolveContactId).not.toHaveBeenCalled()
+    expect(findPublicContactOrFail).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "phone:+84900000000",
+    "email:ada@example.com",
+  ])("PATCH answers %s with the 404 of a missing contact, without writing", async (identifier) => {
+    await expect(
+      findProcedure("PATCH", "/v1/contacts/{identifier}").handler?.({
+        context,
+        input: { identifier, firstName: "Ada" },
+      }),
+    ).rejects.toMatchObject({ message: "Contact not found" })
+
+    expect(resolveContactId).not.toHaveBeenCalled()
+    expect(updateContactFields).not.toHaveBeenCalled()
+  })
+
+  test("GET by id: still works and hides email and phone", async () => {
+    resolveContactId.mockResolvedValueOnce("contact-1")
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-1",
+      email: "ada@example.com",
+      phoneNumber: "+84900000000",
+      contactInboxes: [],
+    })
+
+    const result = await findProcedure(
+      "GET",
+      "/v1/contacts/{identifier}",
+    ).handler?.({ context, input: { identifier: "id:1" } })
+
+    expect(result).toMatchObject({ email: null, phoneNumber: null })
+  })
+
+  test("PATCH by id: tells the service the caller may not write email or phone", async () => {
+    resolveContactId.mockResolvedValueOnce("contact-1")
+    updateContactFields.mockResolvedValueOnce(undefined)
+
+    await findProcedure("PATCH", "/v1/contacts/{identifier}").handler?.({
+      context,
+      input: { identifier: "id:1", email: "" },
+    })
+
+    expect(updateContactFields.mock.calls.at(-1)?.[0]).toMatchObject({
+      canViewEmailAndPhone: false,
+    })
   })
 })
 
@@ -568,6 +652,193 @@ describe("POST /v1/contacts/{identifier}/upsert", () => {
     expect(call.data).not.toHaveProperty("email")
     expect(call.data).not.toHaveProperty("phoneNumber")
     expect(call.data).not.toHaveProperty("gender")
+  })
+})
+
+describe("POST /v1/contacts and upsert scope for email and phone", () => {
+  test("create passes canViewEmailAndPhone false to the service guard for a member without the permission (not reachable by a mobile member today)", async () => {
+    createContact.mockResolvedValueOnce({ contact: { id: "contact-1" } })
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-1",
+      email: null,
+      phoneNumber: null,
+      contactInboxes: [],
+    })
+
+    await findProcedure("POST", "/v1/contacts").handler?.({
+      context: {
+        workspace: { id: "workspace-1" },
+        member: { userId: "user-1", permissions: { contacts: true } },
+      },
+      input: { inboxId: "inbox-1", email: "a@example.com" },
+    })
+
+    expect(createContact.mock.calls.at(-1)?.[0]).toMatchObject({
+      canViewEmailAndPhone: false,
+    })
+  })
+
+  test("upsert passes canViewEmailAndPhone true to the service guard for a workspace token and a member with the permission (member not reachable today)", async () => {
+    const procedure = findProcedure("POST", "/v1/contacts/{identifier}/upsert")
+    for (const member of [
+      undefined,
+      { userId: "user-1", permissions: { emailAndPhone: true } },
+    ]) {
+      upsertByIdentifier.mockResolvedValueOnce({
+        contact: { id: "contact-1" },
+        isNew: false,
+      })
+      findPublicContactOrFail.mockResolvedValueOnce({
+        id: "contact-1",
+        email: null,
+        phoneNumber: null,
+      })
+      await procedure.handler?.({
+        context: { workspace: { id: "workspace-1" }, member },
+        input: { identifier: "id:contact-1", email: "a@example.com" },
+      })
+      expect(upsertByIdentifier.mock.calls.at(-1)?.[0]).toMatchObject({
+        canViewEmailAndPhone: true,
+      })
+    }
+  })
+
+  test("upsert passes canViewEmailAndPhone false to the service guard for a member without the permission (not reachable by a mobile member today)", async () => {
+    upsertByIdentifier.mockResolvedValueOnce({
+      contact: { id: "contact-1" },
+      isNew: false,
+    })
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-1",
+      email: null,
+      phoneNumber: null,
+    })
+
+    await findProcedure("POST", "/v1/contacts/{identifier}/upsert").handler?.({
+      context: {
+        workspace: { id: "workspace-1" },
+        member: { userId: "user-1", permissions: { contacts: true } },
+      },
+      input: { identifier: "id:1", phoneNumber: "+84900000000" },
+    })
+
+    expect(upsertByIdentifier.mock.calls.at(-1)?.[0]).toMatchObject({
+      canViewEmailAndPhone: false,
+    })
+  })
+})
+
+describe("a member without the email and phone permission on upsert and find-by-custom-field (defence in depth, not member-reachable today)", () => {
+  const member = { userId: "user-1", permissions: { contacts: true } }
+  const context = { workspace: { id: "workspace-1" }, member }
+  const upsert = findProcedure("POST", "/v1/contacts/{identifier}/upsert")
+  const findByCustomField = findProcedure(
+    "GET",
+    "/v1/contacts/find-by-custom-field",
+  )
+
+  test.each([
+    "phone:+84900000000",
+    "email:ada@example.com",
+  ])("upsert answers %s with the 404 of a missing contact, before any lookup or write", async (identifier) => {
+    await expect(
+      upsert.handler?.({ context, input: { identifier, firstName: "Ada" } }),
+    ).rejects.toMatchObject({ message: "Contact not found" })
+
+    expect(resolveContactId).not.toHaveBeenCalled()
+    expect(upsertByIdentifier).not.toHaveBeenCalled()
+  })
+
+  test("upsert of an existing contact outside the member's scope is a 404 and writes nothing", async () => {
+    resolveContactId.mockResolvedValueOnce("contact-9")
+    findByIdOrFail.mockRejectedValueOnce(
+      Object.assign(new Error("Contact not found"), { code: "notFound" }),
+    )
+
+    await expect(
+      upsert.handler?.({
+        context,
+        input: { identifier: "id:9", firstName: "Ada" },
+      }),
+    ).rejects.toMatchObject({ message: "Contact not found" })
+
+    expect(upsertByIdentifier).not.toHaveBeenCalled()
+  })
+
+  test("upsert of a contact that does not exist yet still reaches the service", async () => {
+    const { notFoundException } = await import("@chatbotx.io/business/errors")
+    resolveContactId.mockRejectedValueOnce(
+      notFoundException("Contact not found"),
+    )
+    upsertByIdentifier.mockResolvedValueOnce({
+      contact: { id: "contact-2" },
+      isNew: true,
+    })
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-2",
+      email: null,
+      phoneNumber: null,
+    })
+
+    await upsert.handler?.({
+      context,
+      input: { identifier: "id:2", firstName: "Ada" },
+    })
+
+    expect(upsertByIdentifier).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    "email",
+    "phone",
+  ])("find-by-custom-field rejects the %s id without a lookup", async (customFieldId) => {
+    await expect(
+      findByCustomField.handler?.({
+        context,
+        input: { customFieldId, value: "x" },
+      }),
+    ).rejects.toMatchObject({ message: "Contact not found" })
+
+    expect(listByCustomFieldValue).not.toHaveBeenCalled()
+  })
+
+  test("find-by-custom-field on a custom field passes the member scope and masks email and phone", async () => {
+    listByCustomFieldValue.mockResolvedValueOnce({
+      data: [
+        {
+          id: "contact-1",
+          email: "ada@example.com",
+          phoneNumber: "+84900000000",
+        },
+      ],
+    })
+
+    const result = await findByCustomField.handler?.({
+      context,
+      input: { customFieldId: "cf-1", value: "gold" },
+    })
+
+    expect(listByCustomFieldValue.mock.calls.at(-1)?.[0]).toMatchObject({
+      workspaceId: "workspace-1",
+      scope: { restrictToAssignedUserId: undefined },
+    })
+    expect(result.data[0]).toMatchObject({ email: null, phoneNumber: null })
+  })
+
+  test("a workspace token is unscoped and unmasked on find-by-custom-field", async () => {
+    listByCustomFieldValue.mockResolvedValueOnce({
+      data: [{ id: "contact-1", email: "ada@example.com", phoneNumber: null }],
+    })
+
+    const result = await findByCustomField.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { customFieldId: "email", value: "ada@example.com" },
+    })
+
+    expect(listByCustomFieldValue.mock.calls.at(-1)?.[0]).toMatchObject({
+      scope: "unscoped",
+    })
+    expect(result.data[0].email).toBe("ada@example.com")
   })
 })
 

@@ -6,7 +6,9 @@ import type {
   ImagesNotSupportedOnChannelReason,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   ProductMessageUnresolvableReason,
+  REVIEW_UNAVAILABLE_CODE,
   RestrictedBroadcastPlanPolicy,
+  ReviewUnavailableReason,
 } from "@chatbotx.io/database/partials"
 import {
   type ParsedError,
@@ -222,6 +224,91 @@ export class WorkspacePurgeIncompleteError extends Error {
     }
   }
 }
+
+/** Code of `orderMarkNotSupportedException`, declared by `conversations.markOrder` / `unmarkOrder`. */
+const ORDER_MARK_NOT_SUPPORTED_CODE = "orderMarkNotSupported"
+
+/** The order mark exists on comment conversations only; a direct or email conversation cannot carry it. */
+export const orderMarkNotSupportedException = () =>
+  new ChatbotXException(
+    "Only a comment conversation can be marked as an order created",
+    ORDER_MARK_NOT_SUPPORTED_CODE,
+    422,
+  )
+
+/** Code of `reviewActionNotSupportedException`, declared by `messages.create` and `messages.sendWhatsappTemplate`. */
+const REVIEW_ACTION_NOT_SUPPORTED_CODE = "reviewActionNotSupported"
+/** Code of `reviewReplyTargetRequiredException`, declared by `messages.create`. */
+const REVIEW_REPLY_TARGET_REQUIRED_CODE = "reviewReplyTargetRequired"
+/** Code of `reviewReplyTargetInvalidException`, declared by `messages.create`. */
+const REVIEW_REPLY_TARGET_INVALID_CODE = "reviewReplyTargetInvalid"
+/** Code of `reviewMessageNotModeratableException`, declared by `messages.delete` / `edit` / `changeAttributes`. */
+const REVIEW_MESSAGE_NOT_MODERATABLE_CODE = "reviewMessageNotModeratable"
+
+const reviewUnavailableCode: typeof REVIEW_UNAVAILABLE_CODE =
+  "reviewUnavailable"
+
+const reviewUnavailableMessages: Record<ReviewUnavailableReason, string> = {
+  deleted: "This review was removed",
+  detailsNotReceived:
+    "The review details were not received, so there is no review message to reply to",
+  inboxDisconnected: "The inbox of this review is disconnected",
+  rootNotFound: "There is no review message you can reply to",
+}
+
+/** A review conversation accepts only a public reply to a message of its thread: no flow, products, post share, private reply, quick replies, caller attributes or template. */
+export const reviewActionNotSupportedException = () =>
+  new ChatbotXException(
+    "This action is not supported in a review conversation",
+    REVIEW_ACTION_NOT_SUPPORTED_CODE,
+    422,
+  )
+
+/** A message in a review conversation must name the comment it answers, or it would go out as a direct message. */
+export const reviewReplyTargetRequiredException = () =>
+  new ChatbotXException(
+    "A reply in a review conversation must name the message it answers (replyToMessageId and replyToMessageCreatedAt)",
+    REVIEW_REPLY_TARGET_REQUIRED_CODE,
+    422,
+  )
+
+/** The named reply target is not a live comment of this review conversation. */
+export const reviewReplyTargetInvalidException = () =>
+  new ChatbotXException(
+    "The message to reply to is not a comment of this review conversation",
+    REVIEW_REPLY_TARGET_INVALID_CODE,
+    422,
+  )
+
+/** Incoming messages of a review conversation cannot be edited, deleted or have their attributes changed. */
+export const reviewMessageNotModeratableException = () =>
+  new ChatbotXException(
+    "This message of a review conversation cannot be changed",
+    REVIEW_MESSAGE_NOT_MODERATABLE_CODE,
+    422,
+  )
+
+/**
+ * A review cannot be replied to (or resolved for a reply): `reason` says why, so an
+ * API caller can branch on it. Declared by `messages.create` and `reviews.reply`.
+ */
+export const reviewUnavailableException = (reason: ReviewUnavailableReason) => {
+  const exception = new ChatbotXException(
+    reviewUnavailableMessages[reason],
+    reviewUnavailableCode,
+    409,
+  )
+  exception.data = { reason }
+  return exception
+}
+
+/** The conversation's contact inbox is not the inbox the review belongs to. */
+export const reviewInboxMismatchException = () =>
+  new ChatbotXException(
+    "The inbox does not match the inbox of this review",
+    "reviewInboxMismatch",
+    422,
+  )
 
 export const workspaceDeletionStartedException = () =>
   new ChatbotXException(
@@ -442,6 +529,17 @@ export const notWorkspaceMemberException = () =>
   new ChatbotXException(
     "You are not a member of this workspace.",
     "notWorkspaceMember",
+    403,
+  )
+
+/**
+ * A member without the `emailAndPhone` permission tried to write a contact's
+ * email or phone: they cannot read those values either, so they cannot set them.
+ */
+export const contactEmailAndPhoneForbiddenException = () =>
+  new ChatbotXException(
+    "You do not have permission to edit contact emails and phone numbers.",
+    "emailAndPhoneForbidden",
     403,
   )
 

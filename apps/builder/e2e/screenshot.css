@@ -1,0 +1,4 @@
+/* The Next.js development indicator floats over the page and is not part of the product. */
+nextjs-portal {
+  display: none !important;
+}

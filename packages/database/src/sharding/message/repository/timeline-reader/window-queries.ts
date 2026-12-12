@@ -24,7 +24,9 @@ import type {
 import { likeContains } from "../../../../utils"
 import type { MessageShardDatabaseClient } from "../../client"
 import { messageModel } from "../../shard-schema"
+import { bucketByAge } from "../age-buckets"
 import {
+  type PlannedScan,
   type ReadableShardScan,
   UTC_MICROS_TEXT_FORMAT,
 } from "./conversation-floor-plan"
@@ -325,3 +327,115 @@ export const buildEarlierIncomingWindowQuery = (
     )
     .limit(1)
 }
+
+/**
+ * One earliest-message statement: aligned arrays, one entry per conversation
+ * (the same conversation id may appear under two workspaces).
+ */
+export interface EarliestContactStatement {
+  conversationIds: string[]
+  /** One safe floor per conversation; `null` when the database is not verified. */
+  floors: Date[] | null
+  /** The oldest instant any conversation of the statement can have a row at; `null` = unbounded. */
+  lowerLimit: Date | null
+  workspaceIds: string[]
+}
+
+/**
+ * The statements ONE database needs for the earliest contact messages of the
+ * conversations of several workspaces. Where floors are trusted the
+ * conversations of every workspace are pooled and split by the age of their
+ * floor, each bucket bounded by its oldest floor, so a stale conversation never
+ * widens the planning of the recent ones. A scan without trusted floors is read
+ * by its own unbounded statement, never merged into a bounded bucket (its rows
+ * may be anywhere in time, which would widen the bucket).
+ */
+export const earliestContactGroups = (
+  scans: PlannedScan[],
+  now?: Date,
+): EarliestContactStatement[] => {
+  const unbounded: EarliestContactStatement = {
+    conversationIds: [],
+    floors: null,
+    lowerLimit: null,
+    workspaceIds: [],
+  }
+  const verified: {
+    conversationId: string
+    floor: Date
+    workspaceId: string
+  }[] = []
+  for (const { floors, scan, workspaceId } of scans) {
+    for (const conversationId of scan.conversationIds) {
+      const floor = floors?.get(conversationId)
+      if (floor) {
+        verified.push({ conversationId, floor, workspaceId })
+      } else {
+        unbounded.conversationIds.push(conversationId)
+        unbounded.workspaceIds.push(workspaceId)
+      }
+    }
+  }
+  const bounded = bucketByAge(verified, (item) => item.floor, now).map(
+    (bucket): EarliestContactStatement => ({
+      conversationIds: bucket.items.map((item) => item.conversationId),
+      floors: bucket.items.map((item) => item.floor),
+      lowerLimit: bucket.lowerBound,
+      workspaceIds: bucket.items.map((item) => item.workspaceId),
+    }),
+  )
+  return unbounded.conversationIds.length > 0
+    ? [...bounded, unbounded]
+    : bounded
+}
+
+/**
+ * The earliest contact-authored message (`senderType = 'contact'` and
+ * `messageType = 'incoming'`, the rows the live writer stamps: a reaction is a
+ * contact-authored `activity` row and is not a customer message) of each
+ * listed conversation on one database, in ONE statement: one index probe per
+ * conversation (`LIMIT 1` over the `(conversationId, createdAt)` index read
+ * oldest first), never one query per conversation. The probe is correlated on
+ * both the workspace and the conversation of its row, so the same conversation
+ * id under two workspaces never mixes. A conversation with no such message on
+ * this database has no row. `lowerLimit` is the statement's safe floor: nothing
+ * older exists, so the chunks below it are never planned. With `floors` each
+ * conversation is also bounded by its own floor. Built apart from running it so
+ * a test can EXPLAIN exactly this SQL.
+ */
+export const earliestContactMessagesSql = (
+  props: EarliestContactStatement,
+): SQL => sql`
+  SELECT
+    c."workspaceId"::text AS "workspaceId",
+    c."conversationId"::text AS "conversationId",
+    to_char(m."createdAt" AT TIME ZONE 'UTC', ${UTC_MICROS_TEXT_FORMAT}) AS "createdAtText"
+  FROM ${
+    props.floors
+      ? sql`unnest(
+    ${sql.param(props.workspaceIds)}::bigint[],
+    ${sql.param(props.conversationIds)}::bigint[],
+    ${sql.param(props.floors.map((floor) => floor.toISOString()))}::timestamptz[]
+  ) AS c("workspaceId", "conversationId", "floor")`
+      : sql`unnest(
+    ${sql.param(props.workspaceIds)}::bigint[],
+    ${sql.param(props.conversationIds)}::bigint[]
+  ) AS c("workspaceId", "conversationId")`
+  }
+  CROSS JOIN LATERAL (
+    SELECT ${messageModel.createdAt} AS "createdAt"
+    FROM ${messageModel}
+    WHERE ${and(
+      sql`${messageModel.workspaceId} = c."workspaceId"`,
+      sql`${messageModel.conversationId} = c."conversationId"`,
+      props.floors ? sql`${messageModel.createdAt} >= c."floor"` : undefined,
+      eq(messageModel.senderType, "contact"),
+      eq(messageModel.messageType, "incoming"),
+      props.lowerLimit
+        ? gte(messageModel.createdAt, props.lowerLimit)
+        : undefined,
+    )}
+    ORDER BY ${messageModel.createdAt} ASC, ${messageModel.id} ASC
+    LIMIT 1
+  ) AS m
+`

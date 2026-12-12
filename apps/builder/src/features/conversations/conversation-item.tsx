@@ -24,7 +24,6 @@ import {
   PhoneMissedIcon,
   PhoneOffIcon,
   PhoneOutgoingIcon,
-  StarIcon,
   UsersRoundIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -42,8 +41,10 @@ import { ConversationLanguageBadge } from "../translation/components/conversatio
 import { ConversationParticipantStack } from "./components/conversation-participant-stack"
 import { ConversationTagPreview } from "./components/conversation-tag-preview"
 import { LastActivityAgo } from "./components/last-activity-ago"
+import { ReviewRowLabel } from "./components/review-row-label"
 import { SlaPill } from "./components/sla-pill"
 import { ThreadControlPill } from "./components/thread-control-pill"
+import { FollowUpFlagIcon } from "./follow-up-flag-icon"
 import { useMarkConversationRead } from "./hooks/use-mark-conversation-read"
 import { isConversationUnread } from "./lib/is-conversation-unread"
 import { ROW_PILL_CLASS } from "./lib/tag-preview"
@@ -347,8 +348,10 @@ export default function ConversationItem({
             ))}
           </div>
           {conversation.followed && (
-            <div className="absolute end-0 top-0 transform">
-              <StarIcon className="fill-yellow-400 text-zinc-500" />
+            // An opaque, theme-aware backing: the flag overlays the avatar (an image or a grey fallback), so its
+            // outline is measured against the page surface, where it reaches 3:1, never against the avatar.
+            <div className="absolute end-0 top-0 flex rounded-full bg-background p-0.5">
+              <FollowUpFlagIcon className="size-3.5" />
             </div>
           )}
         </div>
@@ -409,6 +412,7 @@ export default function ConversationItem({
                   label={t(googleAdsBadgeLabelKey(googleAdsBadge.channel))}
                 />
               )}
+              <ReviewRowLabel review={conversation.review} />
               <ConversationLanguageBadge conversation={conversation} />
               <ThreadControlPill conversation={conversation} />
               <SlaPill

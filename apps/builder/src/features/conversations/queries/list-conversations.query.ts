@@ -1,15 +1,21 @@
 import {
   type ConversationParticipantPreview,
   conversationService,
+  listInboxPage,
   resolveContactAvatarUrl,
   tagService,
 } from "@chatbotx.io/business"
 import { resolveAdReferral } from "@chatbotx.io/business/ads-conversion/channel-fields"
+import {
+  maskContactEmailAndPhone,
+  maskContactInboxIdentifier,
+} from "@chatbotx.io/business/contact-utils"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import { resolveGoogleAdsClick } from "@chatbotx.io/business/google-ads/click-fields"
 import {
   contactInboxOperationalColumns,
   createMessageRepository,
+  type InboxListAccess,
   recentParticipantsRelation,
 } from "@chatbotx.io/database/repositories"
 import type { ContactTagPreview } from "@chatbotx.io/database/repositories/tag"
@@ -19,16 +25,23 @@ import type {
   InboxModel,
 } from "@chatbotx.io/database/types"
 import { resolveConversationMessagingWindow } from "@chatbotx.io/sdk"
-import { zodBigintAsString } from "@chatbotx.io/utils"
-import { inboxStatuses } from "@chatbotx.io/utils/conversation"
+import {
+  conversationKindOfSource,
+  inboxStatuses,
+} from "@chatbotx.io/utils/conversation"
 import { endOfHour } from "date-fns"
-import z from "zod"
 import {
   type AvatarFinalizer,
   createAvatarFinalizer,
 } from "@/features/contacts/queries/avatar-finalizer"
 import type { ListConversationsRequest } from "@/features/conversations/schema/query"
-import { decodeCursor, encodeCursor } from "@/lib/pagination"
+import { invalidCursorException } from "@/lib/pagination/cursor-validation"
+import {
+  compactReviewOf,
+  fullReviewOf,
+  loadPageReviews,
+} from "../lib/conversation-review"
+import { decodeInboxCursor, encodeInboxCursor } from "../lib/inbox-cursor"
 import { mapConversationParticipants } from "../lib/map-participants"
 import { ROW_TAG_PREVIEW_LIMIT } from "../lib/tag-preview"
 import type {
@@ -39,7 +52,6 @@ import type {
   ListConversationsCompactResponse,
   ListConversationsResponse,
 } from "../schema/resource"
-import { buildConversationWhere } from "./build-conversation-where"
 import { resolveLastMessageSinceTime } from "./last-message-window"
 
 const DEFAULT_PER_PAGE = 20
@@ -61,37 +73,50 @@ const resolveContactInboxMessagingWindow = (
   })
 
 const mapConversationContactInbox = (
-  contactInbox: ContactInboxOperationalModel & { inbox: InboxModel },
+  rawContactInbox: ContactInboxOperationalModel & { inbox: InboxModel },
   conversationSourceId: string | null,
-) => ({
-  messagingWindow: resolveContactInboxMessagingWindow(
-    contactInbox,
-    conversationSourceId,
-  ),
-  id: contactInbox.id,
-  contactId: contactInbox.contactId,
-  inboxId: contactInbox.inboxId,
-  channel: contactInbox.channel,
-  source: contactInbox.source,
-  sourceId: contactInbox.sourceId,
-  sourceUserId: contactInbox.sourceUserId,
-  sourceUsername: contactInbox.sourceUsername,
-  followsBusiness: contactInbox.followsBusiness,
-  followerCount: contactInbox.followerCount,
-  language: contactInbox.language,
-  lastMessageAt: contactInbox.lastMessageAt,
-  lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
-  contactLastReadAt: contactInbox.contactLastReadAt,
-})
+  canViewEmailAndPhone: boolean,
+) => {
+  // The channel id of WhatsApp / voice / smtp IS a phone number or an email
+  // address: hidden with them, here, for every payload this mapper feeds.
+  const contactInbox = canViewEmailAndPhone
+    ? rawContactInbox
+    : maskContactInboxIdentifier(rawContactInbox)
+  return {
+    messagingWindow: resolveContactInboxMessagingWindow(
+      contactInbox,
+      conversationSourceId,
+    ),
+    id: contactInbox.id,
+    contactId: contactInbox.contactId,
+    inboxId: contactInbox.inboxId,
+    channel: contactInbox.channel,
+    source: contactInbox.source,
+    sourceId: contactInbox.sourceId,
+    sourceUserId: contactInbox.sourceUserId,
+    sourceUsername: contactInbox.sourceUsername,
+    followsBusiness: contactInbox.followsBusiness,
+    followerCount: contactInbox.followerCount,
+    language: contactInbox.language,
+    lastMessageAt: contactInbox.lastMessageAt,
+    lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
+    contactLastReadAt: contactInbox.contactLastReadAt,
+  }
+}
 
 const mapConversationContactInboxes = (
   contactInboxes: readonly (ContactInboxOperationalModel & {
     inbox: InboxModel
   })[],
   conversationSourceId: string | null,
+  canViewEmailAndPhone: boolean,
 ): ConversationContactInboxResource[] =>
   contactInboxes.map((contactInbox) => ({
-    ...mapConversationContactInbox(contactInbox, conversationSourceId),
+    ...mapConversationContactInbox(
+      contactInbox,
+      conversationSourceId,
+      canViewEmailAndPhone,
+    ),
     inbox: {
       name: contactInbox.inbox.name,
       status: inboxStatuses.safeParse(contactInbox.inbox.status).data ?? null,
@@ -114,9 +139,14 @@ const mapCompactConversationContactInboxes = (
     inbox: InboxModel
   })[],
   conversationSourceId: string | null,
+  canViewEmailAndPhone: boolean,
 ): ConversationCompactContactInboxResource[] =>
   contactInboxes.map((contactInbox) => ({
-    ...mapConversationContactInbox(contactInbox, conversationSourceId),
+    ...mapConversationContactInbox(
+      contactInbox,
+      conversationSourceId,
+      canViewEmailAndPhone,
+    ),
     inbox: {
       id: contactInbox.inbox.id,
       name: contactInbox.inbox.name,
@@ -172,9 +202,17 @@ const createConversationContactResolver = (
   workspaceId: string,
   finalize: AvatarFinalizer,
   tagPreviews: ReadonlyMap<string, ContactTagPreview>,
+  canViewEmailAndPhone: boolean,
 ) => {
   const avatars = new Map<string, Promise<string | null>>()
-  return async <T extends { id: string; avatar: string | null }>(
+  return async <
+    T extends {
+      id: string
+      avatar: string | null
+      email: string | null
+      phoneNumber: string | null
+    },
+  >(
     contact: T | null,
     contactInboxes: readonly ConversationContactInbox[],
   ): Promise<(T & ContactTagPreview) | null> => {
@@ -190,24 +228,18 @@ const createConversationContactResolver = (
       )
       avatars.set(key, avatar)
     }
-    return {
+    const resolved = {
       ...contact,
       avatar: await avatar,
       ...(tagPreviews.get(contact.id) ?? NO_TAGS),
     }
+    // Email and phone are masked here, at the server, for every payload this
+    // resolver feeds: the UI no longer receives what it must not show.
+    return canViewEmailAndPhone ? resolved : maskContactEmailAndPhone(resolved)
   }
 }
 
-const conversationCursorSchema = z.object({
-  lastActivityAt: z.coerce.date().nullable(),
-  id: zodBigintAsString(),
-})
-type ConversationCursor = z.infer<typeof conversationCursorSchema>
-
-type ListConversationsAccess = {
-  includeEmailAndPhone: boolean
-  /** Restricts the list to a member's chat scope (mobile API only). */
-  scopeWhere?: Record<string, unknown>
+type ListConversationsAccess = InboxListAccess & {
   view?: "compact" | "full"
   /** Return contact avatars as absolute URLs (public API) instead of storage
    * keys (builder UI); see `createAvatarFinalizer`. */
@@ -222,6 +254,10 @@ export function listConversations(
   data: ListConversationsRequest,
   access: ListConversationsAccess & { view?: "full" },
 ): Promise<ListConversationsResponse>
+export function listConversations(
+  data: ListConversationsRequest,
+  access: ListConversationsAccess,
+): Promise<ListConversationsResponse | ListConversationsCompactResponse>
 export async function listConversations(
   data: ListConversationsRequest,
   access: ListConversationsAccess,
@@ -229,27 +265,29 @@ export async function listConversations(
   const { workspaceId, ...input } = data
 
   const limit = input.perPage ?? DEFAULT_PER_PAGE
-  const cursor = input.cursor
-    ? decodeCursor(input.cursor, conversationCursorSchema)
-    : null
+  const order = input.order ?? "recentActivity"
+  const cursor = input.cursor ? decodeInboxCursor(input.cursor, order) : null
+  if (input.cursor && !cursor) {
+    throw invalidCursorException()
+  }
 
   // Inbox keyword search must not become an email/phone oracle for agents who
   // lack the emailAndPhone permission — the caller resolves visibility (from
   // the member's permissions for the private path, or `true` for workspace
   // tokens, which are workspace-level not member-scoped) and threads it through.
-  const where = buildConversationWhere(workspaceId, input, cursor, {
-    includeEmailAndPhone: access.includeEmailAndPhone,
-    scopeWhere: access.scopeWhere,
-  })
-
-  const conversations = await conversationService.findManyQuery({
-    where,
-    orderBy: (table, { sql: orderSql, desc }) => [
-      orderSql`${table.lastActivityAt} IS NULL`,
-      desc(table.lastActivityAt),
-      desc(table.id),
-    ],
-    limit: limit + 1,
+  const {
+    rows: page,
+    nextCursor: nextPosition,
+    firstCursor,
+  } = await listInboxPage({
+    workspaceId,
+    filters: input,
+    cursor,
+    access: {
+      includeEmailAndPhone: access.includeEmailAndPhone,
+      scopeWhere: access.scopeWhere,
+    },
+    limit,
     with: {
       contact: true,
       contactInboxes: {
@@ -262,85 +300,78 @@ export async function listConversations(
     },
   })
 
-  const hasMore = conversations.length > limit
-  const page = hasMore ? conversations.slice(0, limit) : conversations
-
   // ── Shard-aware message lookups (parallelized) ──────────────────────────
   const messageRepository = await createMessageRepository()
   // The tag previews are one batched read, independent of the message lookups.
-  const [lastMessagesResults, tagPreviews] = await Promise.all([
-    Promise.all(
-      page.map((c) => {
-        // Anchor on this conversation's own lastActivityAt, not a contactInbox's
-        // lastMessageAt — a contact's ContactInbox is shared across their DM and
-        // every comment-thread conversation, so its lastMessageAt reflects
-        // whichever of those was most recently active, not this specific one.
-        // Using the wrong (later) anchor excludes this conversation's real last
-        // message from the sharded time window, returning an empty preview.
-        // Don't bail when lastActivityAt is missing: historical imports populate
-        // messages but never set it, so bailing hid the last-message preview.
-        // resolveLastMessageSinceTime falls back to a full-history scan instead.
-        return messageRepository.findLastByConversation(c.id, {
-          attachmentCountOnly: true,
-          limit: 1,
+  const [lastMessagesByConversationId, tagPreviews, reviews] =
+    await Promise.all([
+      // One statement per message database and age bucket for the whole page
+      // (the full-history lookups apart), not one per row.
+      // Anchor on each conversation's own lastActivityAt, not a contactInbox's
+      // lastMessageAt — a contact's ContactInbox is shared across their DM and
+      // every comment-thread conversation, so its lastMessageAt reflects
+      // whichever of those was most recently active, not this specific one.
+      // Using the wrong (later) anchor excludes this conversation's real last
+      // message from the sharded time window, returning an empty preview.
+      // Don't bail when lastActivityAt is missing: historical imports populate
+      // messages but never set it, so bailing hid the last-message preview.
+      // resolveLastMessageSinceTime falls back to a full-history scan instead.
+      messageRepository.findLastByConversations(
+        page.map((c) => ({
+          conversationId: c.id,
           sinceTime: resolveLastMessageSinceTime(c.lastActivityAt),
-          workspaceId,
-        })
-      }),
-    ),
-    loadTagPreviews(
-      workspaceId,
-      page.map((c) => c.contact),
-    ),
-  ])
+        })),
+        { workspaceId },
+      ),
+      loadTagPreviews(
+        workspaceId,
+        page.map((c) => c.contact),
+      ),
+      // One statement for every review thread of the page.
+      loadPageReviews(workspaceId, page),
+    ])
   const resolveContact = createConversationContactResolver(
     workspaceId,
     createAvatarFinalizer(workspaceId, { publicUrls: access.publicUrls }),
     tagPreviews,
-  )
-
-  const lastMessagesByConversationId = new Map(
-    page.map((c, index) => [c.id, lastMessagesResults[index]?.[0] ?? null]),
+    access.includeEmailAndPhone,
   )
 
   // ── Build cursor pagination response ────────────────────────────────────
-  const lastItem = page.at(-1)
-  const nextCursor =
-    hasMore && lastItem
-      ? encodeCursor({
-          lastActivityAt: lastItem.lastActivityAt,
-          id: lastItem.id,
-        } satisfies ConversationCursor)
-      : null
+  const nextCursor = nextPosition ? encodeInboxCursor(nextPosition) : null
 
   const prevCursor = cursor
-    ? encodeCursor({
-        lastActivityAt: page[0]?.lastActivityAt ?? new Date(),
-        id: page[0]?.id ?? "0",
-      } satisfies ConversationCursor)
+    ? encodeInboxCursor(firstCursor ?? { order, sortAt: new Date(), id: "0" })
     : null
 
   const pagination = {
     nextCursor,
     prevCursor,
   }
+  // Both views share every field but the review and the contact inboxes.
+  const sharedRow = async (c: (typeof page)[number]) => {
+    const lastMessage = lastMessagesByConversationId.get(c.id)
+    return {
+      ...withRecentParticipants(c),
+      kind: conversationKindOfSource(c.sourceId),
+      contact: await resolveContact(c.contact ?? null, c.contactInboxes),
+      assignedUser: c.assignedUser ?? null,
+      assignedInboxTeam: c.assignedInboxTeam ?? null,
+      messages: lastMessage ? [lastMessage] : [],
+    }
+  }
   if (access.view === "compact") {
     return {
       data: await Promise.all(
-        page.map(async (c) => {
-          const lastMessage = lastMessagesByConversationId.get(c.id)
-          return {
-            ...withRecentParticipants(c),
-            contact: await resolveContact(c.contact ?? null, c.contactInboxes),
-            contactInboxes: mapCompactConversationContactInboxes(
-              c.contactInboxes,
-              c.sourceId,
-            ),
-            assignedUser: c.assignedUser ?? null,
-            assignedInboxTeam: c.assignedInboxTeam ?? null,
-            messages: lastMessage ? [lastMessage] : [],
-          }
-        }),
+        page.map(async (c) => ({
+          ...(await sharedRow(c)),
+          review: compactReviewOf(c, reviews),
+          contactInboxes: mapCompactConversationContactInboxes(
+            c.contactInboxes,
+            c.sourceId,
+            access.includeEmailAndPhone,
+          ),
+        })),
       ),
       ...pagination,
     }
@@ -348,20 +379,15 @@ export async function listConversations(
 
   return {
     data: await Promise.all(
-      page.map(async (c) => {
-        const lastMessage = lastMessagesByConversationId.get(c.id)
-        return {
-          ...withRecentParticipants(c),
-          contact: await resolveContact(c.contact ?? null, c.contactInboxes),
-          contactInboxes: mapConversationContactInboxes(
-            c.contactInboxes,
-            c.sourceId,
-          ),
-          assignedUser: c.assignedUser ?? null,
-          assignedInboxTeam: c.assignedInboxTeam ?? null,
-          messages: lastMessage ? [lastMessage] : [],
-        }
-      }),
+      page.map(async (c) => ({
+        ...(await sharedRow(c)),
+        review: fullReviewOf(c, reviews),
+        contactInboxes: mapConversationContactInboxes(
+          c.contactInboxes,
+          c.sourceId,
+          access.includeEmailAndPhone,
+        ),
+      })),
     ),
     ...pagination,
   }
@@ -371,7 +397,7 @@ export async function listConversations(
 
 export const findConversation = async (
   input: FindConversationRequest,
-  options: { publicUrls?: boolean } = {},
+  options: { publicUrls?: boolean; includeEmailAndPhone: boolean },
 ): Promise<FindConversationResponse> => {
   const conversation = await conversationService.findWithFullRelations({
     where: input,
@@ -381,7 +407,7 @@ export const findConversation = async (
   }
 
   const messageRepository = await createMessageRepository()
-  const [lastMessages, tagPreviews] = await Promise.all([
+  const [lastMessages, tagPreviews, reviews] = await Promise.all([
     messageRepository.findLastByConversation(conversation.id, {
       attachmentCountOnly: true,
       messageTypes: ["incoming", "outgoing"],
@@ -398,19 +424,24 @@ export const findConversation = async (
       workspaceId: input.workspaceId,
     }),
     loadTagPreviews(input.workspaceId, [conversation.contact]),
+    loadPageReviews(input.workspaceId, [conversation]),
   ])
 
   return {
     data: {
       ...withRecentParticipants(conversation),
+      kind: conversationKindOfSource(conversation.sourceId),
+      review: fullReviewOf(conversation, reviews),
       contact: await createConversationContactResolver(
         input.workspaceId,
         createAvatarFinalizer(input.workspaceId, options),
         tagPreviews,
+        options.includeEmailAndPhone,
       )(conversation.contact, conversation.contactInboxes),
       contactInboxes: mapConversationContactInboxes(
         conversation.contactInboxes,
         conversation.sourceId,
+        options.includeEmailAndPhone,
       ),
       messages: lastMessages.length > 0 ? [lastMessages[0]] : [],
     },

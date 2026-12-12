@@ -10,9 +10,13 @@ describe("canPrivateReplyToComment", () => {
     "instagram",
     "instagramFacebook",
   ])("%s can DM any comment", (channel) => {
-    expect(canPrivateReplyToComment({ channel, message: comment(null) })).toBe(
-      true,
-    )
+    expect(
+      canPrivateReplyToComment({
+        channel,
+        conversationKind: "comment",
+        message: comment(null),
+      }),
+    ).toBe(true)
   })
 
   // Threads has no DM endpoint at all; the button used to be offered anyway and
@@ -21,6 +25,7 @@ describe("canPrivateReplyToComment", () => {
     expect(
       canPrivateReplyToComment({
         channel: "threads",
+        conversationKind: "comment",
         message: comment({ tiktokHighIntent: { at: "2026-01-01" } }),
       }),
     ).toBe(false)
@@ -32,26 +37,50 @@ describe("canPrivateReplyToComment", () => {
     expect(
       canPrivateReplyToComment({
         channel: "tiktok",
+        conversationKind: "comment",
         message: comment({ tiktokHighIntent: { at: "2026-01-01" } }),
       }),
     ).toBe(true)
     expect(
       canPrivateReplyToComment({
         channel: "tiktok",
+        conversationKind: "comment",
         message: comment({ postId: "video-1" }),
       }),
     ).toBe(false)
     expect(
-      canPrivateReplyToComment({ channel: "tiktok", message: comment(null) }),
+      canPrivateReplyToComment({
+        channel: "tiktok",
+        conversationKind: "comment",
+        message: comment(null),
+      }),
     ).toBe(false)
   })
 
   test("an unknown or missing channel is refused", () => {
     expect(
-      canPrivateReplyToComment({ channel: null, message: comment(null) }),
+      canPrivateReplyToComment({
+        channel: null,
+        conversationKind: "comment",
+        message: comment(null),
+      }),
     ).toBe(false)
     expect(
-      canPrivateReplyToComment({ channel: "webchat", message: comment(null) }),
+      canPrivateReplyToComment({
+        channel: "webchat",
+        conversationKind: "comment",
+        message: comment(null),
+      }),
+    ).toBe(false)
+  })
+
+  test("a review thread never offers a private reply, whatever the channel", () => {
+    expect(
+      canPrivateReplyToComment({
+        channel: "messenger",
+        conversationKind: "review",
+        message: comment(null),
+      }),
     ).toBe(false)
   })
 })

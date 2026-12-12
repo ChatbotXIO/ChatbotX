@@ -16,8 +16,10 @@ import {
   assertCommentPrivateReplyFollowUpDeliverable,
   ChannelError,
   ChannelErrorCategory,
+  COMMENT_PRIVATE_REPLY_SPENT_CODE,
   contentTypes,
   getCanonicalReplyPayload,
+  isGraphApiRejection,
   MESSENGER_NATIVE_QUICK_REPLY,
   type MessageButtonTemplate,
   type MessageHandlers,
@@ -25,6 +27,7 @@ import {
   type OutgoingMessage,
   resolveMessagingWindow,
   type SendFlowStepProps,
+  toDeliveryError,
 } from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { sendPrivateReplyMessage } from "../../../apis/comment"
@@ -317,7 +320,17 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      throw mapToChannelError(error)
+      const channelError = mapToChannelError(error)
+      // The first anchored message is a private reply: the worker undoes its
+      // marker only when the error proves nothing was accepted.
+      throw toDeliveryError(channelError, {
+        acceptedCount: sentCount,
+        // The template branch asserts before any provider call; with nothing
+        // accepted yet that refusal proves the DM never left.
+        providerRejected:
+          isGraphApiRejection(channelError) ||
+          channelError.code === COMMENT_PRIVATE_REPLY_SPENT_CODE,
+      })
     }
 
     // Return the Send API message id(s) so the worker can persist messageIds[0]

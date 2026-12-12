@@ -49,6 +49,7 @@ const conversationService = {
 }
 
 vi.mock("@chatbotx.io/business", () => ({
+  reviewService: { findWithInboxByIds: vi.fn(async () => []) },
   AVATAR_HYDRATION_CHANNELS: new Set(["messenger", "instagram"]),
   conversationMemberScope: {
     resolve: vi.fn(),
@@ -67,6 +68,7 @@ vi.mock("@chatbotx.io/business", () => ({
 vi.mock("@chatbotx.io/database/repositories", () => ({
   createMessageRepository: vi.fn().mockResolvedValue({
     findLastByConversation: vi.fn().mockResolvedValue([]),
+    findLastByConversations: vi.fn().mockResolvedValue(new Map()),
   }),
 }))
 
@@ -131,6 +133,8 @@ const buildConversationFixture = () => ({
   updatedAt: new Date("2026-01-01T00:00:00Z"),
   botEnabled: true,
   botResumeAt: null,
+  botPauseReason: null,
+  orderMarkedAt: null,
   archivedAt: null,
   assignedUserAt: null,
   responseDueAt: null,
@@ -220,5 +224,35 @@ describe("real router: conversations public API scope wiring", () => {
     expect(result.data).not.toHaveProperty("awaitingHumanReplyClosedAt")
     expect(result.data).toHaveProperty("awaitingHumanReplySince")
     expect(result.data).toHaveProperty("assignedUserAt")
+  })
+
+  test("the inbox-filter markers are not in the output, even when set", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(null))
+    const at = new Date("2026-12-01T00:00:00Z")
+    conversationService.findWithFullRelations.mockResolvedValue({
+      ...buildConversationFixture(),
+      firstCustomerMessageAt: at,
+      inboxStateChangedAt: at,
+      privateReplyAt: at,
+      orderMarkedAt: at,
+      sourcePostLiveState: "live",
+      botPauseReason: "manual",
+    })
+
+    const result = (await invoke(conversationsPublicRouter.get)) as {
+      data: Record<string, unknown>
+    }
+    for (const marker of [
+      "firstCustomerMessageAt",
+      "inboxStateChangedAt",
+      "privateReplyAt",
+      "sourcePostLiveState",
+    ]) {
+      expect(result.data).not.toHaveProperty(marker)
+    }
+    expect(result.data).toMatchObject({
+      orderMarkedAt: at,
+      botPauseReason: "manual",
+    })
   })
 })

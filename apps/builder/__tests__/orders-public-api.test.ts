@@ -99,6 +99,27 @@ describe("POST /v1/orders", () => {
     })
   })
 
+  test("a member without emailAndPhone cannot place an order by a phone: identifier", async () => {
+    await expect(
+      handlerOf(
+        "POST",
+        "/v1/orders",
+      )({
+        context: {
+          workspace: { id: "ws-1" },
+          member: { userId: "u-1", permissions: { contacts: true } },
+        },
+        input: {
+          contact: "phone:+84900000000",
+          items: [{ productId: "1", quantity: 1 }],
+        },
+      }),
+    ).rejects.toThrow("Contact not found")
+
+    expect(contactService.resolveIdByIdentifier).not.toHaveBeenCalled()
+    expect(orderService.place).not.toHaveBeenCalled()
+  })
+
   test("places an order without a contact", async () => {
     await handlerOf(
       "POST",

@@ -3,14 +3,18 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  findManyQuery: vi.fn(),
+  listInboxPage: vi.fn(),
   findWithFullRelations: vi.fn(),
-  repo: { findLastByConversation: vi.fn().mockResolvedValue([]) },
+  repo: {
+    findLastByConversation: vi.fn().mockResolvedValue([]),
+    findLastByConversations: vi.fn().mockResolvedValue(new Map()),
+  },
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  reviewService: { findWithInboxByIds: vi.fn(async () => []) },
+  listInboxPage: mocks.listInboxPage,
   conversationService: {
-    findManyQuery: mocks.findManyQuery,
     findWithFullRelations: mocks.findWithFullRelations,
   },
   resolveContactAvatarUrl: vi.fn(async () => null),
@@ -32,13 +36,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 vi.mock("@/lib/auth/utils", () => ({
   assertCurrentUserCanAccessChatbot: vi.fn().mockResolvedValue(undefined),
 }))
-vi.mock(
-  "../src/features/conversations/queries/build-conversation-where",
-  () => ({
-    buildConversationWhere: vi.fn().mockReturnValue({}),
-  }),
-)
-
 const { listConversations, findConversation } = await import(
   "../src/features/conversations/queries/list-conversations.query"
 )
@@ -91,6 +88,7 @@ const buildConversation = (
 describe("conversation contact inbox profile facts", () => {
   beforeEach(() => {
     mocks.repo.findLastByConversation.mockResolvedValue([])
+    mocks.repo.findLastByConversations.mockResolvedValue(new Map())
   })
 
   test.each([
@@ -99,14 +97,20 @@ describe("conversation contact inbox profile facts", () => {
     { followsBusiness: null, followerCount: null },
   ])("full list and findConversation carry %o", async (profile) => {
     const conversation = buildConversation(buildContactInbox(profile))
-    mocks.findManyQuery.mockResolvedValue([conversation])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversation],
+      nextCursor: null,
+    })
     mocks.findWithFullRelations.mockResolvedValue(conversation)
 
     const list = await listConversations(
       { workspaceId: "ws-1" },
       { includeEmailAndPhone: true },
     )
-    const found = await findConversation({ id: "conv-1", workspaceId: "ws-1" })
+    const found = await findConversation(
+      { id: "conv-1", workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
 
     for (const contactInbox of [
       list.data[0]?.contactInboxes[0],
@@ -121,9 +125,10 @@ describe("conversation contact inbox profile facts", () => {
 
   test("the compact list carries the facts and validates", async () => {
     const profile = { followsBusiness: false, followerCount: 0 }
-    mocks.findManyQuery.mockResolvedValue([
-      buildConversation(buildContactInbox(profile)),
-    ])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [buildConversation(buildContactInbox(profile))],
+      nextCursor: null,
+    })
 
     const list = await listConversations(
       { workspaceId: "ws-1" },
@@ -135,5 +140,120 @@ describe("conversation contact inbox profile facts", () => {
     expect(
       conversationCompactContactInboxResource.safeParse(contactInbox).success,
     ).toBe(true)
+  })
+
+  describe("the channel id of an identity that is a phone number or an email", () => {
+    const inboxOf = (channel: string, sourceId: string) => ({
+      ...buildContactInbox({ followsBusiness: null, followerCount: null }),
+      channel,
+      sourceId,
+    })
+    const idsOf = async (
+      includeEmailAndPhone: boolean,
+      view: "full" | "compact",
+    ) => {
+      mocks.listInboxPage.mockResolvedValue({
+        rows: [
+          {
+            ...buildConversation(inboxOf("whatsapp", "84900000001")),
+            contactInboxes: [
+              inboxOf("whatsapp", "84900000001"),
+              inboxOf("smtp", "ada@example.test"),
+              inboxOf("messenger", "psid-1"),
+            ],
+          },
+        ],
+        nextCursor: null,
+      })
+      const request = { workspaceId: "ws-1" }
+      // Each branch narrows `view`, so the matching overload is picked.
+      const list =
+        view === "compact"
+          ? await listConversations(request, { includeEmailAndPhone, view })
+          : await listConversations(request, { includeEmailAndPhone, view })
+      return list.data[0]?.contactInboxes.map((ci) => ci.sourceId)
+    }
+
+    test.each([
+      "full",
+      "compact",
+    ] as const)("is hidden from a member without email and phone access (%s list), others stay", async (view) => {
+      expect(await idsOf(false, view)).toEqual(["", "", "psid-1"])
+    })
+
+    test("is returned to a member with the permission", async () => {
+      expect(await idsOf(true, "full")).toEqual([
+        "84900000001",
+        "ada@example.test",
+        "psid-1",
+      ])
+    })
+
+    test("is hidden from findConversation too", async () => {
+      mocks.findWithFullRelations.mockResolvedValue(
+        buildConversation(inboxOf("whatsapp", "84900000001")),
+      )
+
+      const found = await findConversation(
+        { id: "conv-1", workspaceId: "ws-1" },
+        { includeEmailAndPhone: false },
+      )
+
+      expect(found.data.contactInboxes[0]?.sourceId).toBe("")
+    })
+  })
+
+  describe("the contact's email and phone", () => {
+    const withContact = () => ({
+      ...buildConversation(
+        buildContactInbox({ followsBusiness: null, followerCount: null }),
+      ),
+      contact: {
+        id: "contact-1",
+        avatar: null,
+        email: "ada@example.test",
+        phoneNumber: "+84900000001",
+        firstName: "Ada",
+      },
+    })
+
+    test.each([
+      [true, "ada@example.test", "+84900000001"],
+      [false, null, null],
+    ])("list with includeEmailAndPhone=%s returns %s / %s", async (includeEmailAndPhone, email, phoneNumber) => {
+      mocks.listInboxPage.mockResolvedValue({
+        rows: [withContact()],
+        nextCursor: null,
+      })
+
+      const list = await listConversations(
+        { workspaceId: "ws-1" },
+        { includeEmailAndPhone },
+      )
+
+      expect(list.data[0]?.contact).toMatchObject({
+        firstName: "Ada",
+        email,
+        phoneNumber,
+      })
+    })
+
+    test.each([
+      [true, "ada@example.test", "+84900000001"],
+      [false, null, null],
+    ])("findConversation with includeEmailAndPhone=%s returns %s / %s", async (includeEmailAndPhone, email, phoneNumber) => {
+      mocks.findWithFullRelations.mockResolvedValue(withContact())
+
+      const found = await findConversation(
+        { id: "conv-1", workspaceId: "ws-1" },
+        { includeEmailAndPhone },
+      )
+
+      expect(found.data.contact).toMatchObject({
+        firstName: "Ada",
+        email,
+        phoneNumber,
+      })
+    })
   })
 })

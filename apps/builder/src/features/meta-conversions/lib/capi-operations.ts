@@ -105,6 +105,7 @@ export async function sendCapiTestEventFor(
     messagingId?: string
     contact?: string
     assertContactAccess?: (contactId: string) => Promise<void>
+    canMatchByEmailOrPhone?: boolean
   },
 ): Promise<{ contactId: string | null }> {
   const integration = await requireIntegration(input.channel, input)
@@ -116,6 +117,7 @@ export async function sendCapiTestEventFor(
       messagingId: input.messagingId,
       contact: input.contact,
       assertContactAccess: input.assertContactAccess,
+      canMatchByEmailOrPhone: input.canMatchByEmailOrPhone,
       provisionDataset: capiDatasetProvisioner(input.channel),
       send: sendConversionEvent,
     })

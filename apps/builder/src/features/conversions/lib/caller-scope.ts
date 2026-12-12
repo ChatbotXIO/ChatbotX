@@ -12,6 +12,7 @@ import type {
 import { buildContactPermissionScope } from "@/features/contacts/permissions"
 import { permissionRequiredException } from "@/lib/auth/permission-required-exception"
 import {
+  callerCanViewEmailAndPhone,
   contactIdFor,
   type MemberScopeContext,
 } from "@/lib/public-api/member-scope"
@@ -45,6 +46,29 @@ export const contactAccessGuardFor =
   async (contactId: string): Promise<void> => {
     await contactIdFor(context, `id:${contactId}`)
   }
+
+/**
+ * What a send/test names its contact through, for a member: the scope guard plus
+ * whether `phone:`/`email:` may match at all (a member without `emailAndPhone`
+ * gets the answer a miss gets, so a guess is never confirmed).
+ */
+export const contactLookupFor = (caller: ConversionsActionCaller) => {
+  const context = memberScopeOf(caller)
+  return {
+    assertContactAccess: contactAccessGuardFor(context),
+    canMatchByEmailOrPhone: callerCanViewEmailAndPhone(context),
+  }
+}
+
+/**
+ * Whether an import may match a row's email / phone (or a channel id that is a
+ * phone, e.g. WhatsApp's) to a contact: a member
+ * without `emailAndPhone` gets the answer a miss gets (the row goes in as an
+ * in-store sale by hashed data only), so a guess is never confirmed.
+ */
+export const canMatchContactsByEmailOrPhone = (
+  caller: ConversionsActionCaller,
+): boolean => callerCanViewEmailAndPhone(memberScopeOf(caller))
 
 /** True when the member reaches every contact: contacts access, not limited to assigned ones. */
 export const hasUnrestrictedContactScope = (member: Member): boolean => {

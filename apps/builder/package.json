@@ -11,7 +11,11 @@
     "i18n:check": "i18n-check --source en --locales messages",
     "lint": "pnpm i18n:check",
     "start": "next start",
+    "e2e:setup": "dotenv -e ../../.env -- tsx e2e/fixtures/setup.ts",
+    "e2e:teardown": "dotenv -e ../../.env -- tsx e2e/fixtures/teardown.ts",
     "test": "vitest run --passWithNoTests",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -133,7 +137,7 @@
     "next-intl": "^4.14.8",
     "next-safe-action": "^8.7.3",
     "next-themes": "^0.4.6",
-    "nuqs": "^2.8.9",
+    "nuqs": "^2.10.3",
     "pretty-bytes": "^7.1.0",
     "react": "catalog:",
     "react-day-picker": "9.14.0",
@@ -158,9 +162,11 @@
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "catalog:",
+    "@axe-core/playwright": "catalog:",
     "@chatbotx.io/typescript-config": "workspace:*",
     "@chatbotx.io/vitest-config": "workspace:*",
     "@lingual/i18n-check": "^0.9.4",
+    "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "^4.3.2",
     "@types/facebook-js-sdk": "^3.3.12",
     "@types/lodash.unset": "^4.5.9",

@@ -4,6 +4,7 @@ import {
   db,
   eq,
   inArray,
+  isNull,
   or,
   type SQL,
 } from "@chatbotx.io/database/client"
@@ -248,7 +249,12 @@ class CoexistImportService extends BaseService {
             contactId: conversationModel.contactId,
           })
           .from(conversationModel)
-          .where(inArray(conversationModel.contactId, [...existingContactIds]))
+          .where(
+            and(
+              inArray(conversationModel.contactId, [...existingContactIds]),
+              isNull(conversationModel.sourceId),
+            ),
+          )
         const convByContact = new Map(
           conversations.map((c) => [c.contactId, c.id]),
         )
@@ -273,7 +279,12 @@ class CoexistImportService extends BaseService {
               contactId: conversationModel.contactId,
             })
             .from(conversationModel)
-            .where(inArray(conversationModel.contactId, orphanContactIds))
+            .where(
+              and(
+                inArray(conversationModel.contactId, orphanContactIds),
+                isNull(conversationModel.sourceId),
+              ),
+            )
           for (const c of healed) {
             convByContact.set(c.contactId, c.id)
           }
@@ -455,7 +466,12 @@ class CoexistImportService extends BaseService {
             contactId: conversationModel.contactId,
           })
           .from(conversationModel)
-          .where(inArray(conversationModel.contactId, acceptedContactIds))
+          .where(
+            and(
+              inArray(conversationModel.contactId, acceptedContactIds),
+              isNull(conversationModel.sourceId),
+            ),
+          )
         const convByContactNew = new Map(
           newConversations.map((c) => [c.contactId, c.id]),
         )
@@ -538,7 +554,10 @@ class CoexistImportService extends BaseService {
       .from(contactInboxModel)
       .leftJoin(
         conversationModel,
-        eq(conversationModel.contactId, contactInboxModel.contactId),
+        and(
+          eq(conversationModel.contactId, contactInboxModel.contactId),
+          isNull(conversationModel.sourceId),
+        ),
       )
       .where(
         and(

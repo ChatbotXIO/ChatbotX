@@ -95,6 +95,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
     transaction: (fn: (tx: unknown) => unknown) => fn(tx),
   },
   inArray: (a: unknown, b: unknown) => ({ inArray: [a, b] }),
+  sql: (strings: TemplateStringsArray) => ({ sql: strings.join("?") }),
 }))
 
 vi.mock("@chatbotx.io/database/partials", () => ({
@@ -190,6 +191,7 @@ describe("insertImportedContactBatch", () => {
         email: "a@example.com",
         firstName: "Ada",
         lastName: "Lovelace",
+        tagsChangedAt: null,
       },
     ])
     // A BSUID-only row is keyed by its sourceUserId: sourceId equals it.
@@ -296,6 +298,11 @@ describe("insertImportedContactBatch", () => {
     })
     expect(insertTagsOnConflictDoNothing).toHaveBeenCalledWith([
       { contactId: "c-1", tagId: "tag-1" },
+    ])
+    // The tagged contacts are inserted with their `tagsChangedAt` stamp (no
+    // second update); an import without a tag inserts them unstamped.
+    expect(insertContact).toHaveBeenCalledWith([
+      expect.objectContaining({ tagsChangedAt: expect.anything() }),
     ])
   })
 

@@ -465,6 +465,24 @@ const parseContactInfoFilterValues = (
   return parsed.success ? [...new Set(parsed.data)] : []
 }
 
+/**
+ * One contact column's presence (`present`) or its complement, through the
+ * same {@link contactInfoPresenceSQL} the `hasContactInfo` filter uses. Not
+ * `isEmpty`, which means "neither phone nor email". The expression is never
+ * NULL, so the negation needs no NULL branch.
+ */
+export function buildContactInfoPresenceWhere(
+  infoType: ContactInfoType,
+  present: boolean,
+): ContactWhere {
+  return {
+    RAW: (table: RawTable): SQL =>
+      present
+        ? contactInfoPresenceSQL(table, infoType)
+        : sql`NOT ${contactInfoPresenceSQL(table, infoType)}`,
+  }
+}
+
 export function buildHasContactInfoWhere(
   operator: string,
   value: unknown,

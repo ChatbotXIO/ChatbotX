@@ -2,6 +2,10 @@ import type { Pool } from "pg"
 import type { DatabaseClient } from "../../client"
 import { logger } from "../../logger"
 import {
+  type StatementTimeout,
+  statementTimeoutToMs,
+} from "../../statement-timeout"
+import {
   createReadShardPool,
   createShardPool,
   envInt,
@@ -19,6 +23,22 @@ import {
   MessageShardRegistry,
   type MessageShardTimeRangeInfo,
 } from "./registry"
+
+/** `promise`, or `onTimeout()`'s error once `timeout` has passed (the timer is always cleared); no timeout waits as long as the promise takes. */
+const waitAtMost = <T>(
+  promise: Promise<T>,
+  timeout: StatementTimeout | undefined,
+  onTimeout: () => Error,
+): Promise<T> => {
+  if (!timeout) {
+    return promise
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const expired = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(onTimeout()), statementTimeoutToMs(timeout))
+  })
+  return Promise.race([promise, expired]).finally(() => clearTimeout(timer))
+}
 
 interface PoolEntry {
   client: MessageShardDatabaseClient
@@ -236,7 +256,9 @@ export class MessageShardConnectionManager {
   }
 
   /** The registry list only: client health is never cached. */
-  private async getRegisteredShardsForRead(): Promise<ShardConfig[]> {
+  private async getRegisteredShardsForRead(
+    statementTimeout?: StatementTimeout,
+  ): Promise<ShardConfig[]> {
     if (this.readableShardsCache) {
       const age = Date.now() - this.readableShardsCache.cachedAt.getTime()
       if (age < MessageShardConnectionManager.ACTIVE_SHARD_TTL_MS) {
@@ -244,7 +266,7 @@ export class MessageShardConnectionManager {
       }
       this.readableShardsCache = null
     }
-    const records = await this.registry.listAll()
+    const records = await this.registry.listAll(statementTimeout)
     const shards: ShardConfig[] =
       records.length === 0 ? [this.getMainDbShardInfo().shard] : records
     this.readableShardsCache = { shards, cachedAt: new Date() }
@@ -259,15 +281,19 @@ export class MessageShardConnectionManager {
    * health check fails) is returned in `unavailable`, not skipped: a caller that
    * must find a row fails on it, one that tolerates a partial answer flags it.
    */
-  async discoverReadableShards(): Promise<{
+  async discoverReadableShards(statementTimeout?: StatementTimeout): Promise<{
     readable: ReadableShard[]
     unavailable: UnavailableShard[]
   }> {
-    const shards = await withShardRetry(() => this.getRegisteredShardsForRead())
+    const shards = await withShardRetry(() =>
+      this.getRegisteredShardsForRead(statementTimeout),
+    )
     // Each database is retried on its own: one transient connection failure
     // must not make a healthy database look unavailable.
     const settled = await Promise.allSettled(
-      shards.map((shard) => withShardRetry(() => this.getShardClient(shard))),
+      shards.map((shard) =>
+        withShardRetry(() => this.getShardClient(shard, statementTimeout)),
+      ),
     )
     const readable: ReadableShard[] = []
     const unavailable: UnavailableShard[] = []
@@ -286,8 +312,56 @@ export class MessageShardConnectionManager {
     return { readable, unavailable }
   }
 
+  /**
+   * Every database a batch of workspaces may read: the registered ones plus the
+   * write shard of EACH workspace (a shard activated moments ago may not be in
+   * the cached list yet), one entry per physical database. The write shards of
+   * all the workspaces come from ONE registry read, so the cost does not grow
+   * with the number of workspaces. A shard already reported by the registered
+   * list, readable or unavailable, is never reported a second time. Every
+   * registry read and every cold connection check runs under `statementTimeout`
+   * when given.
+   */
+  async discoverReadableShardsForWorkspaces(
+    workspaceIds: string[],
+    statementTimeout?: StatementTimeout,
+  ): Promise<{
+    readable: ReadableShard[]
+    unavailable: UnavailableShard[]
+  }> {
+    const discovered = await this.discoverReadableShards(statementTimeout)
+    const writeShards = await withShardRetry(() =>
+      this.registry.findShardsForWrite(workspaceIds, statementTimeout),
+    )
+    const readable = [...discovered.readable]
+    const unavailable = [...discovered.unavailable]
+    const seen = new Set(
+      [...readable, ...unavailable].map(({ shard }) => shard.id),
+    )
+    for (const shard of writeShards.length > 0
+      ? writeShards
+      : [this.getMainDbShardInfo().shard]) {
+      if (seen.has(shard.id)) {
+        continue
+      }
+      seen.add(shard.id)
+      try {
+        const client = await withShardRetry(() =>
+          this.getShardClient(shard, statementTimeout),
+        )
+        if (!readable.some((entry) => entry.client === client)) {
+          readable.push({ client, shard })
+        }
+      } catch (error) {
+        unavailable.push({ error, shard })
+      }
+    }
+    return { readable, unavailable }
+  }
+
   async getShardClient(
     shard: ShardConfig,
+    statementTimeout?: StatementTimeout,
   ): Promise<MessageShardDatabaseClient> {
     if (
       shard.id === MessageShardConnectionManager.MAIN_DB_SHARD_ID ||
@@ -295,10 +369,13 @@ export class MessageShardConnectionManager {
     ) {
       return this.mainDbShardClient
     }
-    return (await this.ensureEntry(shard)).client
+    return (await this.ensureEntry(shard, statementTimeout)).client
   }
 
-  private async ensureEntry(shard: ShardConfig): Promise<PoolEntry> {
+  private async ensureEntry(
+    shard: ShardConfig,
+    statementTimeout?: StatementTimeout,
+  ): Promise<PoolEntry> {
     const existing = this.pools.get(shard.id)
     if (existing) {
       existing.lastUsed = new Date()
@@ -307,23 +384,35 @@ export class MessageShardConnectionManager {
 
     const pending = this.pendingEntries.get(shard.id)
     if (pending) {
-      return await pending
+      // The creation may have been started by a caller without a timeout: this
+      // caller still gives up after its own.
+      return await waitAtMost(
+        pending,
+        statementTimeout,
+        () =>
+          new ShardUnreachableError(
+            `Shard ${shard.id} connection did not complete within ${statementTimeout}`,
+          ),
+      )
     }
-    const creation = this.createEntry(shard).finally(() => {
+    const creation = this.createEntry(shard, statementTimeout).finally(() => {
       this.pendingEntries.delete(shard.id)
     })
     this.pendingEntries.set(shard.id, creation)
     return await creation
   }
 
-  private async createEntry(shard: ShardConfig): Promise<PoolEntry> {
+  private async createEntry(
+    shard: ShardConfig,
+    statementTimeout?: StatementTimeout,
+  ): Promise<PoolEntry> {
     // Creations still in flight count: a cold discovery starts them together.
     if (this.pools.size + this.pendingEntries.size >= this.poolCapacity()) {
       this.evictLeastRecentlyUsed()
     }
 
     const pool = createShardPool(shard)
-    await this.healthCheck(pool, shard.id)
+    await this.healthCheck(pool, shard.id, statementTimeout)
 
     const readPool = this.readReplicasEnabled
       ? createReadShardPool(shard)
@@ -332,7 +421,7 @@ export class MessageShardConnectionManager {
     let readFailedAt: Date | null = null
     if (readPool) {
       try {
-        await this.healthCheck(readPool, `${shard.id}:read`)
+        await this.healthCheck(readPool, `${shard.id}:read`, statementTimeout)
         readClient = createMessageShardClient(readPool)
       } catch (error) {
         logger.warn(
@@ -497,9 +586,30 @@ export class MessageShardConnectionManager {
     }
   }
 
-  private async healthCheck(pool: Pool, shardId: string): Promise<void> {
+  /**
+   * `SELECT 1` on a freshly opened pool. With a `statementTimeout` the query is
+   * given the standard pg client-side `query_timeout`, so a database that
+   * accepts the connection but never answers fails the check instead of
+   * hanging the caller.
+   */
+  private async healthCheck(
+    pool: Pool,
+    shardId: string,
+    statementTimeout?: StatementTimeout,
+  ): Promise<void> {
     try {
-      await pool.query("SELECT 1")
+      // The background replica recovery has no caller, so no timeout: it keeps
+      // the plain query.
+      if (statementTimeout) {
+        // `query_timeout` is a pg query option its typings omit.
+        const withTimeout = {
+          text: "SELECT 1",
+          query_timeout: statementTimeoutToMs(statementTimeout),
+        }
+        await pool.query(withTimeout)
+      } else {
+        await pool.query("SELECT 1")
+      }
     } catch (error) {
       await pool.end().catch((_e) => undefined)
       throw new ShardUnreachableError(`Shard ${shardId} health check failed`, {

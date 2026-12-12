@@ -33,6 +33,7 @@ import {
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { composerContactInbox } from "@/features/conversations/lib/review-thread"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useChatStore } from "../../chat/store/chat-store-provider"
@@ -281,7 +282,8 @@ export const MessageActions = ({
   const activeConversation = conversations.find(
     (c) => c.id === activeConversationId,
   )
-  const channel = activeConversation?.contactInboxes?.[0]?.channel
+  const channel =
+    activeConversation && composerContactInbox(activeConversation)?.channel
 
   const isDeleted = message.deletedAt != null
   const isOutgoing = message.messageType === "outgoing"
@@ -303,7 +305,8 @@ export const MessageActions = ({
       <PopoverTrigger
         render={
           <Button
-            className="self-center opacity-0 transition-opacity group-hover:opacity-100"
+            aria-label={t("actions.moreOptions")}
+            className="self-center opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
             size="icon"
             type="button"
             variant="ghost"

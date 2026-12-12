@@ -22,6 +22,7 @@ const pipelineItemQueryService = {
   getItem: vi.fn(),
   getItemView: vi.fn(),
   listItems: vi.fn(),
+  listForContact: vi.fn(),
 }
 const pipelineStageBulkService = { deleteStage: vi.fn() }
 const pipelineAnalyticsService = { getStats: vi.fn() }
@@ -122,6 +123,27 @@ describe("real router: pipelines public API scope wiring", () => {
     await expect(invoke(pipelinesPublicRouter.list)).resolves.toEqual({
       items: [],
     })
+  })
+
+  test("a member without emailAndPhone cannot list contact items by an email: identifier", async () => {
+    const handler = pipelinesPublicRouter.listContactItems["~orpc"]
+      .handler as (options: {
+      context: unknown
+      input: unknown
+    }) => Promise<unknown>
+
+    await expect(
+      handler({
+        context: {
+          workspace: { id: "ws-1" },
+          member: { userId: "u-1", permissions: { contacts: true } },
+        },
+        input: { identifier: "email:a@b.co" },
+      }),
+    ).rejects.toThrow("Contact not found")
+
+    expect(contactService.resolveIdByIdentifier).not.toHaveBeenCalled()
+    expect(pipelineItemQueryService.listForContact).not.toHaveBeenCalled()
   })
 
   test("a read-only token cannot move an item", async () => {

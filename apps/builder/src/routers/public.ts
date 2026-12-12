@@ -117,6 +117,7 @@ import { questionnairesPublicRouter } from "@/features/questionnaires/api/public
 import { realtimePublicRouter } from "@/features/realtime/api/public"
 import { reflinksPublicRouter } from "@/features/reflinks/api/public"
 import { responseSlaPublicRouter } from "@/features/response-sla/api/public"
+import { reviewsPublicRouter } from "@/features/reviews/api/public"
 import { savedRepliesPublicRouter } from "@/features/saved-replies/api/public"
 import { sequencesPublicRouter } from "@/features/sequences/api/public"
 import { commentAutomationsPublicRouter } from "@/features/shared/comment-automation/api/public"
@@ -260,6 +261,7 @@ export const publicRouter = {
   questionnaires: questionnairesPublicRouter,
   realtime: realtimePublicRouter,
   reflinks: reflinksPublicRouter,
+  reviews: reviewsPublicRouter,
   savedReplies: savedRepliesPublicRouter,
   schemas: schemasPublicRouter,
   sequences: sequencesPublicRouter,

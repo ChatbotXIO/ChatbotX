@@ -10,7 +10,7 @@ import { useAction } from "next-safe-action/hooks"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { useChatStore } from "@/features/chat/store/chat-store-provider"
-import { disableBotAction } from "@/features/conversations/actions/disable-bot.action"
+import { disableBotAfterMemberReplyAction } from "@/features/conversations/actions/disable-bot-after-member-reply.action"
 import {
   BOT_DISABLE_DURATION_MS,
   isConversationActive,
@@ -50,7 +50,10 @@ export function SendProductsDialogTrigger({
   const emptyMessage = useMemo(() => sendProductsStepDefaultFn(), [])
 
   const { execute: disableBot } = useAction(
-    disableBotAction.bind(null, conversation?.workspaceId ?? ""),
+    disableBotAfterMemberReplyAction.bind(
+      null,
+      conversation?.workspaceId ?? "",
+    ),
     {
       onSuccess: () => {
         if (conversation) {

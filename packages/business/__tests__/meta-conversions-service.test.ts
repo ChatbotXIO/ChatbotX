@@ -2190,6 +2190,34 @@ describe("MetaConversionsService", () => {
       expect(send).not.toHaveBeenCalled()
     })
 
+    test("a caller that may not match by email or phone gets contactNotFound for phone:/email: before any lookup, and id: still resolves", async () => {
+      const send = sendOk()
+      mocks.findNewestForDestination.mockResolvedValue(null)
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-5")
+      const sendTest = (contact: string) =>
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          contact,
+          canMatchByEmailOrPhone: false,
+          provisionDataset: vi.fn(),
+          send,
+        })
+
+      for (const contact of ["phone:+84901234567", "email:a@b.co"]) {
+        await expect(sendTest(contact)).rejects.toMatchObject({
+          reason: "contactNotFound",
+        })
+      }
+      expect(mocks.resolveIdByIdentifier).not.toHaveBeenCalled()
+
+      await expect(sendTest("id:5")).rejects.toMatchObject({
+        reason: "contactNoConversation",
+      })
+      expect(mocks.resolveIdByIdentifier).toHaveBeenCalledTimes(1)
+    })
+
     test("a member-scoped caller's access guard hides a contact it may not see", async () => {
       const send = sendOk()
       mocks.resolveIdByIdentifier.mockResolvedValue("c-9")

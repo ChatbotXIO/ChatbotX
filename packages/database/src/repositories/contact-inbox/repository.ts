@@ -21,9 +21,11 @@ import {
   eventsOutrankedBy,
   type OwnerRoleProvenance,
   THREAD_CONTROL_TRANSITIONS,
+  type ThreadAiExitDecision,
   type ThreadControlEvent,
   type ThreadControlRole,
   type ThreadRecovery,
+  threadControlRoles,
 } from "../../partials/thread-control"
 import { adConversationPredicate } from "../../queries/ad-referral"
 import {
@@ -32,6 +34,10 @@ import {
   bulkEligibilityWhere,
 } from "../../queries/ai-handover-bulk-eligibility"
 import { googleClickPredicate } from "../../queries/google-click"
+import {
+  isOwnerEvidenceFreshSql,
+  isThreadControlActiveSql,
+} from "../../queries/thread-control"
 import type { AdsConversionChannel } from "../../schema"
 import {
   type ContactInboxIdentityChangeReason,
@@ -245,6 +251,53 @@ export type ContactInboxBySourceIdRow = Pick<
   "id" | "sourceId" | "lastIncomingMessageAt" | "createdAt"
 >
 
+const threadAiExitReasonSql = (
+  input: ApplyThreadControlTransitionInput,
+  decision: ThreadAiExitDecision,
+): SQL => {
+  const table = contactInboxModel
+  const at = sql`${input.occurredAt.toISOString()}::timestamptz`
+  const isActive = isThreadControlActiveSql(table, at)
+  const value =
+    decision.reason === null
+      ? sql`NULL::"threadAiExitReason"`
+      : sql`${decision.reason}::"threadAiExitReason"`
+  let fresh: SQL = value
+  if (decision.keepWhileOwned) {
+    fresh = sql`(CASE WHEN ${table.threadControlState} = 'owned' AND ${isActive} THEN ${table.threadAiExitReason} END)`
+  } else if (decision.requiresStoredAiOwner) {
+    fresh = sql`(CASE WHEN ${table.threadControlState} = 'standby' AND ${isActive} AND ${table.threadOwnerRole} = ${threadControlRoles.enum.ai_agent} AND ${table.threadOwnerRoleSource} IN ('metaEvent', 'ourAction') AND ${isOwnerEvidenceFreshSql(table)} THEN ${value} END)`
+  }
+  return sql`(CASE WHEN ${table.threadControlLastEvent} = ${input.event} AND ${table.threadControlUpdatedAt} = ${at} THEN ${table.threadAiExitReason} ELSE ${fresh} END)`
+}
+
+/**
+ * The owner a standby row keeps through an unnamed delivery, read from the row
+ * the UPDATE replaces. The role always stays; its provenance (source and
+ * observation time) stays too, except when the CHANNEL expiry of the row has
+ * passed at the event time: that expiry is cleared by the same transition
+ * (`deriveThreadOwnerExpiresAt`), which would make evidence of the ended episode
+ * look current to the 24h freshness rule (`isOwnerEvidenceFreshSql`). Only a row
+ * with a channel expiry is affected, and none of them is role-based: the expiry
+ * is Messenger's (every WhatsApp row has `NULL`, so its evidence is only ever
+ * judged by age), and a Messenger thread is labelled only as the AI agent, whose
+ * label without provenance reads as "no evidence" (`ownerEvidenceOf`), never as a
+ * partner's fresh legacy label; the take-back of that channel decides by the
+ * owner's app id, and it never infers a label (`clearInferredOwnerLabels` reads
+ * `inferredLiveEveryone` rows only).
+ */
+const inheritedStandbyOwnerSql = (input: ApplyThreadControlTransitionInput) => {
+  const table = contactInboxModel
+  const isStandby = sql`${table.threadControlState} = 'standby'`
+  const expiredAt = sql`${table.threadOwnerExpiresAt} IS NOT NULL AND ${table.threadOwnerExpiresAt} <= ${input.occurredAt.toISOString()}::timestamptz`
+  const isEvidenceKept = sql`${isStandby} AND NOT (${expiredAt})`
+  return {
+    threadOwnerRole: sql`(CASE WHEN ${isStandby} THEN ${table.threadOwnerRole} END)`,
+    threadOwnerRoleSource: sql`(CASE WHEN ${isEvidenceKept} THEN ${table.threadOwnerRoleSource} END)`,
+    threadOwnerRoleObservedAt: sql`(CASE WHEN ${isEvidenceKept} THEN ${table.threadOwnerRoleObservedAt} END)`,
+  }
+}
+
 export type ApplyThreadControlTransitionInput = {
   id: string
   workspaceId: string
@@ -278,6 +331,21 @@ export type ApplyThreadControlTransitionInput = {
    * it (absent/null), so a replay can never outlive the take it belongs to.
    */
   recovery?: ThreadRecovery | null
+  /**
+   * How the channel's business AI left the thread (`threadAiExitReason`),
+   * resolved INSIDE the guarded UPDATE against the CURRENT row, never against a
+   * snapshot read earlier (see `ThreadAiExitDecision`). `undefined` leaves the
+   * column alone.
+   */
+  aiExit?: ThreadAiExitDecision
+  /**
+   * Keep the owner the CURRENT row holds instead of writing `ownerRole` and
+   * `ownerRoleProvenance`: a standby row keeps its role, source and observation
+   * time as they are (other states keep none). For an unnamed standby delivery,
+   * whose owner was read earlier. Whether that evidence is still fresh is the
+   * reader's rule (`isOwnerEvidenceFreshSql`), not the writer's.
+   */
+  inheritStandbyOwner?: boolean
   /** Meta event time for webhook events, `now` for our own calls. */
   occurredAt: Date
 }
@@ -1236,6 +1304,10 @@ export const contactInboxRepository = {
         threadOwnerRoleObservedAt:
           input.ownerRoleProvenance?.observedAt ?? null,
         threadRecovery: input.recovery ?? null,
+        ...(input.inheritStandbyOwner ? inheritedStandbyOwnerSql(input) : {}),
+        ...(input.aiExit === undefined
+          ? {}
+          : { threadAiExitReason: threadAiExitReasonSql(input, input.aiExit) }),
         ...(input.threadOwnerExpiresAt === undefined
           ? {}
           : { threadOwnerExpiresAt: input.threadOwnerExpiresAt }),
@@ -1296,6 +1368,7 @@ export const contactInboxRepository = {
         threadOwnerRoleObservedAt:
           input.ownerRoleProvenance?.observedAt ?? null,
         threadRecovery: null,
+        threadAiExitReason: null,
         threadOwnerAppId: null,
         threadPreviousOwnerAppId: input.previousOwnerAppId ?? null,
         threadControlUpdatedAt: input.occurredAt,

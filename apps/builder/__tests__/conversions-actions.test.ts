@@ -127,12 +127,23 @@ vi.mock("@/features/contacts/permissions", () => ({
   buildContactPermissionScope: mocks.buildContactPermissionScope,
 }))
 
-vi.mock("@/lib/public-api/member-scope", () => ({
-  contactIdFor: mocks.contactIdFor,
-  assertConversationAccessForCaller: vi
-    .fn()
-    .mockResolvedValue({ id: "11", workspaceId: "123" }),
-}))
+vi.mock("@/lib/public-api/member-scope", async () => {
+  const { hasWorkspacePermission } = await vi.importActual<
+    typeof import("@chatbotx.io/business/workspace-member/permissions")
+  >("@chatbotx.io/business/workspace-member/permissions")
+  return {
+    contactIdFor: mocks.contactIdFor,
+    // The real rule: a workspace token has no member; a member needs `emailAndPhone`.
+    callerCanViewEmailAndPhone: (context: {
+      member?: { permissions: Record<string, boolean> } | null
+    }) =>
+      !context.member ||
+      hasWorkspacePermission(context.member.permissions, "emailAndPhone"),
+    assertConversationAccessForCaller: vi
+      .fn()
+      .mockResolvedValue({ id: "11", workspaceId: "123" }),
+  }
+})
 
 vi.mock("@/lib/tenant/request-tenant", async () =>
   (await import("./helpers/workspace-action-mocks")).requestTenantMock(),
@@ -1042,6 +1053,54 @@ describe("conversions actions: contact scope", () => {
 
     expect(result?.serverError).toBeUndefined()
     expect(mocks.requestCancel).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("conversions actions: email and phone matching", () => {
+  const withoutPermission = { conversions: true }
+  const withPermission = { conversions: true, emailAndPhone: true }
+
+  const forwarded = {
+    "an offline send": async () => {
+      await callers.send()
+      return mocks.sendOfflineEvents.mock.calls[0]?.[1]?.canMatchByEmailOrPhone
+    },
+    "a rule test": async () => {
+      await callers.testRule()
+      return mocks.testAdsConversionRule.mock.calls[0]?.[1]
+        ?.canMatchByEmailOrPhone
+    },
+    "an event test": async () => {
+      await callers.testSend()
+      return mocks.sendCapiTestEventFor.mock.calls[0]?.[0]
+        ?.canMatchByEmailOrPhone
+    },
+    "an import start": async () => {
+      await callers.startImport()
+      return mocks.startConversionEventImportFor.mock.calls[0]?.[0]?.request
+        ?.matchContactsByEmailOrPhone
+    },
+    "an import row test": async () => {
+      await callers.testImportRow()
+      return mocks.testConversionImportRowFor.mock.calls[0]?.[0]?.request
+        ?.matchContactsByEmailOrPhone
+    },
+  }
+
+  test.each(
+    Object.entries(forwarded),
+  )("%s cannot match by email or phone for a member without emailAndPhone", async (_name, run) => {
+    mockMember(withoutPermission)
+
+    expect(await run()).toBe(false)
+  })
+
+  test.each(
+    Object.entries(forwarded),
+  )("%s may match by email or phone for a member with emailAndPhone", async (_name, run) => {
+    mockMember(withPermission)
+
+    expect(await run()).toBe(true)
   })
 })
 

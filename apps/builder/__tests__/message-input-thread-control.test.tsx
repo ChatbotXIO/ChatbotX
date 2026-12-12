@@ -46,6 +46,12 @@ vi.mock("@next-safe-action/adapter-react-hook-form/hooks", () => ({
 vi.mock("@/features/conversations/actions/disable-bot.action", () => ({
   disableBotAction: { bind: () => "disable-bot" },
 }))
+vi.mock(
+  "@/features/conversations/actions/disable-bot-after-member-reply.action",
+  () => ({
+    disableBotAfterMemberReplyAction: { bind: () => "disable-bot-after-reply" },
+  }),
+)
 // Stub the take hook so the real server action is never imported into the
 // client test (it reads a server-only env var at module load).
 vi.mock("@/features/conversations/hooks/use-thread-control-action", () => ({

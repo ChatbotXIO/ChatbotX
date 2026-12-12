@@ -2,9 +2,11 @@ import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { AppBreadcrumb } from "@/components/app-breadcrumb"
+import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
 import { PipelineBoard } from "@/features/pipelines/components/board/pipeline-board"
 import { canViewPipeline } from "@/features/pipelines/queries/can-view-pipeline.query"
 import { LockedIdsProvider } from "@/features/templates/components/lock-context"
+import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 
 export default async function PipelineBoardPage({
   params,
@@ -22,6 +24,10 @@ export default async function PipelineBoardPage({
     return notFound()
   }
 
+  const current = await getCurrentUserAndTargetWorkspace(workspaceId)
+  const canViewEmailAndPhone = current
+    ? canViewContactEmailAndPhone(current.targetWorkspaceMember.permissions)
+    : false
   const t = await getTranslations()
 
   return (
@@ -40,7 +46,11 @@ export default async function PipelineBoardPage({
         resourceKind="pipeline"
         workspaceId={workspaceId}
       >
-        <PipelineBoard pipelineId={pipelineId} workspaceId={workspaceId} />
+        <PipelineBoard
+          canViewEmailAndPhone={canViewEmailAndPhone}
+          pipelineId={pipelineId}
+          workspaceId={workspaceId}
+        />
       </LockedIdsProvider>
     </div>
   )

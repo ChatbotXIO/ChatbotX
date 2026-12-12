@@ -41,7 +41,12 @@ export type LatestMetaAdTouch = Pick<
  */
 export const RECENT_AD_TOUCH_SCAN_LIMIT = 2000
 
-export type RecentAd = { adId: string; title: string | null }
+export type RecentAd = {
+  adId: string
+  title: string | null
+  /** The ad platform of the ad's latest touch that carried one. */
+  provider: ContactReferralEventProvider | null
+}
 
 /** One ad touch of a contact, as shown on its profile (no click ids). */
 export type ContactAdTouch = Pick<
@@ -314,8 +319,10 @@ export const contactReferralEventRepository = {
 
   /**
    * The ads a workspace's newest touches came from, most recently touched
-   * first, with each ad's latest headline. `search` matches the ad id or the
-   * headline; `adIds` narrows to those ads (label lookup).
+   * first, with each ad's latest headline and ad platform. `search` matches
+   * the ad id or the headline; `adIds` narrows to those ads (label lookup);
+   * `provider` keeps only touches of that ad platform, before the newest
+   * touches are cut, so it lists that platform's recent ads.
    */
   async listRecentAds(
     input: {
@@ -323,6 +330,7 @@ export const contactReferralEventRepository = {
       limit: number
       search?: string
       adIds?: string[]
+      provider?: ContactReferralEventProvider
     },
     tx: DatabaseClient = db,
   ): Promise<RecentAd[]> {
@@ -332,6 +340,7 @@ export const contactReferralEventRepository = {
         title: sql<
           string | null
         >`${contactReferralEventModel.metadata}->>'adTitle'`.as("title"),
+        provider: contactReferralEventModel.provider,
         occurredAt: contactReferralEventModel.occurredAt,
       })
       .from(contactReferralEventModel)
@@ -339,6 +348,9 @@ export const contactReferralEventRepository = {
         and(
           adTouchScope(input.workspaceId, { withAdId: true }),
           filterableAdId(contactReferralEventModel.adId),
+          input.provider
+            ? eq(contactReferralEventModel.provider, input.provider)
+            : undefined,
         ),
       )
       .orderBy(desc(contactReferralEventModel.occurredAt))
@@ -352,6 +364,7 @@ export const contactReferralEventRepository = {
         title: sql<
           string | null
         >`(array_agg(${recent.title} ORDER BY ${recent.occurredAt} DESC) FILTER (WHERE ${recent.title} IS NOT NULL))[1]`,
+        provider: sql<ContactReferralEventProvider | null>`(array_agg(${recent.provider} ORDER BY ${recent.occurredAt} DESC) FILTER (WHERE ${recent.provider} IS NOT NULL))[1]`,
       })
       .from(recent)
       .where(
@@ -366,7 +379,9 @@ export const contactReferralEventRepository = {
       .orderBy(desc(max(recent.occurredAt)))
       .limit(input.limit)
 
-    return rows.flatMap(({ adId, title }) => (adId ? [{ adId, title }] : []))
+    return rows.flatMap(({ adId, title, provider }) =>
+      adId ? [{ adId, title, provider }] : [],
+    )
   },
 
   /**

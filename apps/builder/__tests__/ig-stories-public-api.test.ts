@@ -74,6 +74,8 @@ vi.mock("@chatbotx.io/database/partials", async () => {
     PRODUCT_MESSAGE_UNRESOLVABLE_CODE: "productMessageUnresolvable",
     productMessageUnresolvableDataSchema: z.object({}),
     CHANNEL_POST_SHARE_REFUSED_CODE: "channelPostShareRefused",
+    REVIEW_UNAVAILABLE_CODE: "reviewUnavailable",
+    reviewUnavailableDataSchema: z.object({}),
     channelPostShareRefusedDataSchema: z.object({}),
     IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE: "imagesNotSupportedOnChannel",
     imagesNotSupportedOnChannelDataSchema: z.object({}),

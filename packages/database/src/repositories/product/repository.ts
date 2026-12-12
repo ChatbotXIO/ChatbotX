@@ -180,6 +180,24 @@ export const productRepository = {
     }
   },
 
+  /** Whether the workspace has at least one product in `source` (one single-row read, no count). */
+  async hasAny(
+    input: { workspaceId: string; source: StoreSource },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: productModel.id })
+      .from(productModel)
+      .where(
+        and(
+          eq(productModel.workspaceId, input.workspaceId),
+          eq(productModel.source, input.source),
+        ),
+      )
+      .limit(1)
+    return row !== undefined
+  },
+
   async findDetail(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,

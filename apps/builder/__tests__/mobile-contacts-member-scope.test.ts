@@ -289,7 +289,7 @@ describe("per-contact routes for a mobile member", () => {
       "/v1/contacts/{identifier}",
     ).handler?.({
       context: memberContext(ASSIGNED_ONLY),
-      input: { identifier: "id:contact-1" },
+      input: { identifier: "id:1" },
     })
 
     expect(findByIdOrFail).toHaveBeenCalledWith({
@@ -318,7 +318,7 @@ describe("per-contact routes for a mobile member", () => {
       "/v1/contacts/{identifier}",
     ).handler?.({
       context: memberContext(FULL_ACCESS),
-      input: { identifier: "id:contact-1" },
+      input: { identifier: "id:1" },
     })
 
     expect(result).toMatchObject({
@@ -339,7 +339,7 @@ describe("per-contact routes for a mobile member", () => {
     await expect(
       findProcedure(method, path).handler?.({
         context: memberContext(ASSIGNED_ONLY),
-        input: { identifier: "id:contact-9", ...extra },
+        input: { identifier: "id:9", ...extra },
       }),
     ).rejects.toThrow("Contact not found")
 
@@ -356,7 +356,7 @@ describe("per-contact routes for a mobile member", () => {
     await expect(
       findProcedure("DELETE", "/v1/contacts/{identifier}").handler?.({
         context: memberContext(NO_CONTACTS),
-        input: { identifier: "id:contact-1" },
+        input: { identifier: "id:1" },
       }),
     ).rejects.toThrow("Contact not found")
 
@@ -369,7 +369,7 @@ describe("per-contact routes for a mobile member", () => {
 
     await findProcedure("DELETE", "/v1/contacts/{identifier}").handler?.({
       context: memberContext(ASSIGNED_ONLY),
-      input: { identifier: "id:contact-1" },
+      input: { identifier: "id:1" },
     })
 
     expect(deleteContact).toHaveBeenCalledWith({
@@ -384,7 +384,7 @@ describe("per-contact routes for a mobile member", () => {
 
     await findProcedure("DELETE", "/v1/contacts/{identifier}").handler?.({
       context: { workspace },
-      input: { identifier: "id:contact-1" },
+      input: { identifier: "id:1" },
     })
 
     expect(findByIdOrFail).not.toHaveBeenCalled()

@@ -13,6 +13,7 @@ export type {
   FindAttachmentByIdParams,
   FindEmailParentParams,
   FindLastByConversationOptions,
+  FindLastByConversationsOptions,
   FindManyByConversationOptions,
   FindManyByRefsParams,
   FindManyBySourceIdsParams,
@@ -24,6 +25,7 @@ export type {
   HardDeleteAllByContactInboxResult,
   HasIncomingBeforeParams,
   IMessageRepository,
+  LastMessageLookup,
   ListCommentsQuery,
   ListContactInboxMessagesQuery,
   ListConversationMessagesQuery,
@@ -39,6 +41,7 @@ export type {
   PaginatedMessages,
   Pagination,
   PaginationCursor,
+  StoredMessageSourceRow,
   TranslationContextMessage,
   UpdateAttachmentParams,
 } from "./message-repository"

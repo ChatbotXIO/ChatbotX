@@ -34,6 +34,10 @@ const insertChain = () => ({
   },
 })
 
+vi.mock("@chatbotx.io/database/repositories/contact-tags-changed", () => ({
+  markContactTagsChanged: vi.fn().mockResolvedValue(undefined),
+}))
+
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     query: {

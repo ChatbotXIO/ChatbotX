@@ -370,20 +370,42 @@ describe("buildPipelineItemWhere", () => {
     ["+84 90-123", { email: false, phone: true }],
   ])("search %j checks email %o", (search, expected) => {
     const where = render(
-      buildPipelineItemWhere({ workspaceId: "7" }, { search }),
+      buildPipelineItemWhere(
+        { workspaceId: "7" },
+        { search, searchContactEmailAndPhone: true },
+      ),
     )
 
     expect(where.sql.includes('"email"')).toBe(expected.email)
     expect(where.sql.includes('"phoneNumber"')).toBe(expected.phone)
-    expect(where.sql).toContain('"fullName"')
+    expect(where.sql).toContain('contact_search_fold("Contact"."firstName")')
+    expect(where.sql).toContain('contact_search_fold("Contact"."lastName")')
   })
 
-  test("a phone search matches the digits whatever the formatting", () => {
+  test("a phone search matches the digits whatever the formatting, like the contacts search", () => {
     const where = render(
-      buildPipelineItemWhere({ workspaceId: "7" }, { search: "+84 (90) 123" }),
+      buildPipelineItemWhere(
+        { workspaceId: "7" },
+        { search: "+84 (90) 123", searchContactEmailAndPhone: true },
+      ),
     )
 
-    expect(where.params).toContain("%8490123%")
+    expect(where.params).toContain("%90123%")
+  })
+
+  test("a full-width phone search reaches the phone branch like the contacts search", () => {
+    const where = render(
+      buildPipelineItemWhere(
+        { workspaceId: "7" },
+        {
+          search:
+            "\uFF10\uFF13\uFF12\uFF15\uFF19\uFF17\uFF13\uFF17\uFF10\uFF15",
+          searchContactEmailAndPhone: true,
+        },
+      ),
+    )
+
+    expect(where.params).toContain("%325973705%")
   })
 
   test("closedAs pairs the status with its closure range as bound params", () => {

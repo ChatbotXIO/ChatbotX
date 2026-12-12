@@ -122,6 +122,7 @@ describe("broadcastService.listContactsPage", () => {
         eventType: "message:sent",
         page: 1,
         perPage: 20,
+        canViewEmailAndPhone: true,
       }),
     ).rejects.toThrow("Broadcast not found")
 
@@ -142,6 +143,7 @@ describe("broadcastService.listContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     expect(result).toEqual({ data: [], total: 0, pageCount: 0 })
@@ -207,6 +209,7 @@ describe("broadcastService.listContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     // Both rows are kept — a contact inbox with no conversation still
@@ -275,6 +278,7 @@ describe("broadcastService.listContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     // Unresolvable rows are dropped rather than emitted as nulls, and
@@ -328,6 +332,7 @@ describe("broadcastService.listContactsPage", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     expect(mocks.getContacts).toHaveBeenCalledWith(
@@ -385,6 +390,7 @@ describe("broadcastService.listContactsPage", () => {
       eventType: "contactInfo:phoneCaptured",
       page: 2,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
 
     expect(mocks.getContacts).toHaveBeenCalledWith({

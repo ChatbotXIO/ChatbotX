@@ -2,6 +2,7 @@ import { createId } from "@chatbotx.io/utils"
 import { and, type DatabaseClient, db, eq, isNull, sql } from "../../client"
 import { conversationModel } from "../../schema"
 import type { ConversationModel } from "../../types"
+import { stampInboxStateChangedSql } from "./inbox-state"
 
 /**
  * Opens the DM (`sourceId IS NULL`) of each contact that has none. A contact
@@ -50,6 +51,8 @@ export async function assignUserIfUnassigned(
     .set({
       assignedUserId: userId,
       assignedUserAt: params.assignedAt ?? new Date(),
+      // The `IS NULL` guards below make this claim a real assignee change.
+      inboxStateChangedAt: stampInboxStateChangedSql(),
     })
     .where(
       and(
@@ -81,6 +84,10 @@ export async function assignTargetIfUnassigned(
       // A team-only assignment never moves the measurement start.
       ...(params.assignedUserId
         ? { assignedUserAt: params.assignedAt ?? new Date() }
+        : {}),
+      // Claiming nothing (no user, no team) leaves the row as it was.
+      ...(params.assignedUserId || params.assignedInboxTeamId
+        ? { inboxStateChangedAt: stampInboxStateChangedSql() }
         : {}),
     })
     .where(
@@ -122,8 +129,10 @@ const toDateOrNull = (value: string | Date | null): Date | null =>
  * claim. `FOR NO KEY UPDATE` (only non-key columns change, so child-row FK key-share locks are not blocked) makes a concurrent second reply re-read the row after the
  * first commits, so only one of two concurrent replies receives the closed
  * window's start (the other gets `closedAwaitingSince: null`). A window opened
- * after `repliedAt` (`since > repliedAt`) is left open. Returns `null` when the
- * conversation is not in the workspace.
+ * after `repliedAt` (`since > repliedAt`) is left open. `adminRepliedAt`,
+ * `agentLastReadAt` and `lastActivityAt` only move forward (`GREATEST` ignores
+ * a NULL operand), so a delayed or out-of-order reply never moves them back.
+ * Returns `null` when the conversation is not in the workspace.
  */
 export async function closeHumanReplyWindow(
   params: { workspaceId: string; conversationId: string; repliedAt: Date },
@@ -139,9 +148,9 @@ export async function closeHumanReplyWindow(
       FOR NO KEY UPDATE
     )
     UPDATE "Conversation" c
-    SET "adminRepliedAt" = ${repliedAt}::timestamptz,
-        "agentLastReadAt" = ${repliedAt}::timestamptz,
-        "lastActivityAt" = ${repliedAt}::timestamptz,
+    SET "adminRepliedAt" = GREATEST(c."adminRepliedAt", ${repliedAt}::timestamptz),
+        "agentLastReadAt" = GREATEST(c."agentLastReadAt", ${repliedAt}::timestamptz),
+        "lastActivityAt" = GREATEST(c."lastActivityAt", ${repliedAt}::timestamptz),
         "awaitingHumanReplySince" = CASE
           WHEN old."awaitingHumanReplySince" IS NOT NULL
             AND old."awaitingHumanReplySince" <= ${repliedAt}::timestamptz THEN NULL
@@ -206,7 +215,8 @@ export async function unassignUserBatch(
       FOR UPDATE SKIP LOCKED
     )
     UPDATE "Conversation"
-    SET "assignedUserId" = NULL
+    SET "assignedUserId" = NULL,
+        "inboxStateChangedAt" = ${stampInboxStateChangedSql()}
     FROM batch
     WHERE "Conversation"."id" = batch."id"
     RETURNING "Conversation"."id"

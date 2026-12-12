@@ -59,11 +59,10 @@ describe("conversationService.resolveContactInboxForSend", () => {
     })
   })
 
-  // The DM-vs-comment-thread choice belongs to `findByContactWithInboxes` and
-  // is not a flag this caller passes — that is what keeps the send path and the
-  // list/get paths on the same conversation. Asserted here only so the send
-  // path cannot start routing around it.
-  test("takes the conversation findByContactWithInboxes settles on, passing no opt-in", async () => {
+  // The DM-vs-comment-thread choice belongs to `findByContactWithInboxes`; the
+  // send path only says it never lands on a review thread (a review is
+  // answered by a public thread reply, never as a contact message).
+  test("takes the conversation findByContactWithInboxes settles on, never a review thread", async () => {
     const findConversation = vi
       .spyOn(conversationService, "findByContactWithInboxes")
       .mockResolvedValue({
@@ -84,6 +83,7 @@ describe("conversationService.resolveContactInboxForSend", () => {
     expect(findConversation).toHaveBeenCalledWith({
       contactId: "contact-1",
       workspaceId: "ws-1",
+      includeReviews: false,
     })
     expect(result.conversation.id).toBe("conv-dm")
   })

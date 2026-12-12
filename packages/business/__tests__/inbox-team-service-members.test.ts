@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   listUserIdsByTeamId: vi.fn(),
   listTeamNamesByUserId: vi.fn(),
   listUserIdsByTeamIds: vi.fn(),
+  unassignInboxTeams: vi.fn(),
   invalidateCacheByTags: vi.fn(),
   dispatchAuditRecord: vi.fn().mockResolvedValue(undefined),
   enqueueWorkspaceMemberRealtimeConnectionRevocationRetry: vi.fn(),
@@ -37,6 +38,14 @@ const makeTx = () => ({
         ])
       return result
     },
+  }),
+  // `select(...).from().where().orderBy().for("update")`: the locked team read.
+  select: () => ({
+    from: () => ({
+      where: () => ({
+        orderBy: () => ({ for: () => Promise.resolve([{ id: TEAM_ID }]) }),
+      }),
+    }),
   }),
   query: {
     inboxTeamModel: { findMany: mocks.teamFindMany },
@@ -81,6 +90,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listTeamNamesByUserId: mocks.listTeamNamesByUserId,
     listUserIdsByTeamIds: mocks.listUserIdsByTeamIds,
   },
+  unassignInboxTeams: mocks.unassignInboxTeams,
 }))
 
 vi.mock("../src/workspace-member/service", () => ({
@@ -304,6 +314,15 @@ describe("InboxTeamService membership mutation revocation", () => {
       inboxTeamIds: [TEAM_ID],
       tx: expect.anything(),
     })
+    // The team's conversations are unassigned (and stamped) in the same
+    // transaction, before the delete's `ON DELETE SET NULL` would clear them.
+    expect(mocks.unassignInboxTeams).toHaveBeenCalledWith(
+      { workspaceId: WORKSPACE_ID, inboxTeamIds: [TEAM_ID] },
+      expect.anything(),
+    )
+    expect(mocks.unassignInboxTeams.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.delete.mock.invocationCallOrder[0],
+    )
     expect(
       mocks.enqueueWorkspaceMemberRealtimeConnectionRevocationRetry,
     ).toHaveBeenCalledWith({

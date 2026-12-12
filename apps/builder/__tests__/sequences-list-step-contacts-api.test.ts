@@ -24,7 +24,10 @@ type HandlerResult = {
   pageCount: number
 }
 
-type Handler = (args: { input: HandlerInput }) => Promise<HandlerResult>
+type Handler = (args: {
+  input: HandlerInput
+  context: { workspaceMember: { permissions: { emailAndPhone: boolean } } }
+}) => Promise<HandlerResult>
 
 const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
   () => {
@@ -54,6 +57,10 @@ const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
 )
 
 vi.mock("@/orpc", () => ({ authorizedAPI }))
+vi.mock("@/features/contacts/permissions", () => ({
+  canViewContactEmailAndPhone: (permissions: { emailAndPhone: boolean }) =>
+    permissions.emailAndPhone,
+}))
 vi.mock("@/middlewares/auth", () => ({ workspaceAuthorizedMidddleware }))
 
 vi.mock("@chatbotx.io/analytics", () => ({
@@ -67,6 +74,13 @@ vi.mock("@chatbotx.io/business/sequence", () => ({
 }))
 
 const { sequencesPrivateAPI } = await import("@/features/sequences/api/private")
+
+const adminContext = {
+  workspaceMember: { permissions: { emailAndPhone: true } },
+}
+const restrictedContext = {
+  workspaceMember: { permissions: { emailAndPhone: false } },
+}
 
 describe("privateListSequenceStepContactsAPI", () => {
   test("registers the expected route", () => {
@@ -103,6 +117,7 @@ describe("privateListSequenceStepContactsAPI", () => {
 
     expect(mocks.state.handler).toBeDefined()
     const result = await mocks.state.handler?.({
+      context: adminContext,
       input: {
         workspaceId: "ws-1",
         sequenceId: "seq-1",
@@ -120,6 +135,7 @@ describe("privateListSequenceStepContactsAPI", () => {
       eventType: "message:sent",
       page: 1,
       perPage: 20,
+      canViewEmailAndPhone: true,
     })
     expect(result).toEqual({
       data: [
@@ -151,6 +167,7 @@ describe("privateListSequenceStepContactsAPI", () => {
     })
 
     const result = await mocks.state.handler?.({
+      context: adminContext,
       input: {
         workspaceId: "ws-1",
         sequenceId: "seq-1",
@@ -166,5 +183,29 @@ describe("privateListSequenceStepContactsAPI", () => {
       expect.not.objectContaining({ total: expect.anything() }),
     )
     expect(result).toMatchObject({ total: 7, pageCount: 1 })
+  })
+
+  test("tells the service a member without the email and phone permission may not see them", async () => {
+    mocks.listStepContactsPage.mockResolvedValue({
+      data: [],
+      total: 0,
+      pageCount: 0,
+    })
+
+    await mocks.state.handler?.({
+      context: restrictedContext,
+      input: {
+        workspaceId: "ws-1",
+        sequenceId: "seq-1",
+        stepId: "step-1",
+        eventType: "message:sent",
+        page: 1,
+        perPage: 20,
+      },
+    })
+
+    expect(mocks.listStepContactsPage).toHaveBeenCalledWith(
+      expect.objectContaining({ canViewEmailAndPhone: false }),
+    )
   })
 })

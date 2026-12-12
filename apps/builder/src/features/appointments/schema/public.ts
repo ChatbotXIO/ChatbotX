@@ -75,7 +75,9 @@ export const listAppointmentsPublicRequest = publicListRequest.extend({
   search: z
     .string()
     .optional()
-    .describe("Case-insensitive substring match against the contact's name."),
+    .describe(
+      "Matches the contact's name: every word must appear in the first or last name, in any order, ignoring case and accents (`nguyen` finds `Nguyễn`).",
+    ),
 })
 
 export const appointmentIdPublicRequest = z.object({

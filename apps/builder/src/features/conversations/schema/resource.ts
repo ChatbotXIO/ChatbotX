@@ -1,5 +1,7 @@
 import {
   inboxStatuses,
+  reviewProviders,
+  reviewRecommendations,
   threadControlEvents,
   threadControlStates,
 } from "@chatbotx.io/database/partials"
@@ -9,6 +11,7 @@ import {
 } from "@chatbotx.io/database/schema"
 import { CLOSED_SEND_OPTIONS } from "@chatbotx.io/sdk"
 import { zodBigintAsString } from "@chatbotx.io/utils"
+import { conversationKinds } from "@chatbotx.io/utils/conversation"
 import z from "zod"
 import { inboxTeamResource } from "@/enterprise/features/inbox-teams/schema/resource"
 import { contactInboxResource } from "@/features/contact-inboxes/schema/resource"
@@ -24,9 +27,23 @@ export const conversationResource = createSelectSchema(conversationModel, {
   id: z.string(),
   contactId: z.string(),
   workspaceId: z.string(),
+  orderMarkedAt: (schema) =>
+    schema.describe(
+      "Comment conversations: when it was marked as an order created (`conversations.markOrder`); null when it is not marked and always null on a direct conversation.",
+    ),
+  botPauseReason: (schema) =>
+    schema.describe(
+      "Why the bot is paused: `manual`, `memberReply` (a member replied) or `flow`, `trigger`, `aiHandoff`, `threadControl` (an automatic transfer to a human). Null while the bot is on and on a pause recorded before reasons were stored.",
+    ),
 }).omit({
   // Bookkeeping-only column for the human-reply window; not part of the API.
   awaitingHumanReplyClosedAt: true,
+  // Inbox-filter markers that stay internal. `orderMarkedAt` and `botPauseReason`
+  // are part of the response; the other markers are never returned.
+  firstCustomerMessageAt: true,
+  inboxStateChangedAt: true,
+  privateReplyAt: true,
+  sourcePostLiveState: true,
 })
 export type ConversationResource = z.infer<typeof conversationResource>
 
@@ -221,7 +238,63 @@ export type ConversationContactResource = z.infer<
   typeof conversationContactResource
 >
 
+/** The review a review conversation belongs to, as the compact list shows it. */
+export const conversationReviewCompactResource = z.object({
+  id: z.string().describe("Review id (`reviews.get`)."),
+  recommendation: reviewRecommendations
+    .nullable()
+    .describe("`positive` or `negative`; null when it was not received."),
+  deleted: z.boolean().describe("The reviewer removed the review."),
+})
+export type ConversationReviewCompactResource = z.infer<
+  typeof conversationReviewCompactResource
+>
+
+/** The review a review conversation belongs to: the header of its thread. */
+export const conversationReviewResource = conversationReviewCompactResource
+  .omit({ deleted: true })
+  .extend({
+    inboxId: z.string(),
+    inboxConnected: z.boolean(),
+    provider: reviewProviders,
+    rating: z.number().int().nullable(),
+    text: z.string().nullable(),
+    reviewerName: z.string().nullable(),
+    providerReviewKey: z
+      .string()
+      .describe(
+        "The provider's id of the review: the `sourceId` of the review message in the reviewer's thread.",
+      ),
+    isReviewerThread: z
+      .boolean()
+      .describe(
+        "True in the thread of the person who wrote the review; false in the thread of someone who commented under it.",
+      ),
+    detailsReceived: z
+      .boolean()
+      .describe(
+        "False when only comments under the review were seen: its text, rating and reviewer are unknown.",
+      ),
+    createdAt: z.coerce.date().describe("When the review was first seen here."),
+    providerCreatedAt: z.coerce
+      .date()
+      .nullable()
+      .describe("When the review was written, when known."),
+    deletedAt: z.coerce.date().nullable(),
+  })
+export type ConversationReviewResource = z.infer<
+  typeof conversationReviewResource
+>
+
 export const listConversationsItemResource = conversationResource.extend({
+  kind: conversationKinds.describe(
+    "`direct`, `comment` or `review`: derived from the conversation, never from `sourceId`.",
+  ),
+  review: conversationReviewResource
+    .nullable()
+    .describe(
+      "The review of a review conversation (`kind` is `review`), null for any other.",
+    ),
   recentParticipants: z
     .array(conversationParticipantResource)
     .describe(
@@ -263,6 +336,11 @@ export type ConversationCompactContactInboxResource = z.infer<
 export const listConversationsCompactItemResource =
   listConversationsItemResource.extend({
     contactInboxes: z.array(conversationCompactContactInboxResource),
+    review: conversationReviewCompactResource
+      .nullable()
+      .describe(
+        "The review of a review conversation, null for any other. `conversations.get` has the full review.",
+      ),
   })
 
 export const listConversationsResponse = z.object({
@@ -272,6 +350,20 @@ export const listConversationsResponse = z.object({
 })
 export type ListConversationsResponse = z.infer<
   typeof listConversationsResponse
+>
+
+/** The conversations of a membership check that the list still shows, with the keys the list sorts by. */
+export const recheckConversationMembershipResponse = z.object({
+  data: z.array(
+    z.object({
+      id: z.string(),
+      lastActivityAt: z.date().nullable(),
+      contactRepliedAt: z.date().nullable(),
+    }),
+  ),
+})
+export type RecheckConversationMembershipResponse = z.infer<
+  typeof recheckConversationMembershipResponse
 >
 
 export const listConversationsCompactResponse = z.object({

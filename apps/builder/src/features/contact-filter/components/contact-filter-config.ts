@@ -5,10 +5,13 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import {
   type ChannelType,
+  CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
+  type ContactBotStateFilterValue,
   type ContactFilterField,
   type ContactInfoFilterValue,
   type ContactInfoType,
+  contactBotStateFilterValues,
   contactFilterFields,
   contactInfoFilterValues,
   contactInfoTypes,
@@ -20,7 +23,10 @@ import {
   NO_TOPIC_FIXED_VALUE,
   type OperatorType,
   operatorTypes,
+  orderStatuses,
   type PipelineItemFilterAttribute,
+  type ReviewRecommendationFilter,
+  reviewRecommendationFilters,
 } from "@chatbotx.io/database/partials"
 import type { SelectOption } from "@chatbotx.io/ui/components/form/select-field"
 import { channelTypes } from "@chatbotx.io/utils/channel"
@@ -234,6 +240,19 @@ export const getContactInfoFilterOptions = (
     value,
   }))
 
+// The inbox filters' own labels, so both places name a state the same way.
+const BOT_STATE_LABEL_KEYS = {
+  handling: "inboxFilters.rail.aiHandling",
+  turnedOff: "inboxFilters.rail.aiTurnedOff",
+  handedOver: "inboxFilters.rail.aiHandedOver",
+} as const satisfies Record<ContactBotStateFilterValue, string>
+
+const REVIEW_RECOMMENDATION_LABEL_KEYS = {
+  positive: "inboxFilters.rail.reviewsRecommends",
+  negative: "inboxFilters.rail.reviewsDoesNotRecommend",
+  unknown: "condition.reviewRecommendationUnknown",
+} as const satisfies Record<ReviewRecommendationFilter, string>
+
 const getLocaleOptions = (t: (key: string) => string): SelectOption[] => {
   const localeOptions = [...languageOptions]
   const existingValues = new Set(localeOptions.map((option) => option.value))
@@ -312,11 +331,21 @@ const resolveContactFilterOptions = (
     case "flowNodes":
       return ctx.flowNodeOptions
     // Searched on the server by the value field, not listed up front. Email
-    // topics carry the one fixed choice that is not a topic row.
+    // topics carry the one fixed choice that is not a topic row. Web pages and
+    // campaign parameters are searched by prefix on the server too.
     case "keywords":
     case "whatsappFlows":
     case "ads":
+    case "webPages":
+    case "webParams":
       return
+    case "adProviders":
+      return Object.keys(
+        CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences,
+      ).map((provider) => ({
+        label: ctx.t(`condition.fields.adProviders.${provider}`),
+        value: provider,
+      }))
     case "emailTopics":
       return [
         { label: ctx.t("condition.noTopic"), value: NO_TOPIC_FIXED_VALUE },
@@ -337,6 +366,21 @@ const resolveContactFilterOptions = (
       return ctx.workingHourOptions
     case "products":
       return ctx.productOptions
+    case "orderStatuses":
+      return orderStatuses.options.map((status) => ({
+        label: ctx.t(`orders.statuses.${status}`),
+        value: status,
+      }))
+    case "reviewRecommendations":
+      return reviewRecommendationFilters.options.map((recommendation) => ({
+        label: ctx.t(REVIEW_RECOMMENDATION_LABEL_KEYS[recommendation]),
+        value: recommendation,
+      }))
+    case "botStates":
+      return contactBotStateFilterValues.options.map((state) => ({
+        label: ctx.t(BOT_STATE_LABEL_KEYS[state]),
+        value: state,
+      }))
     case "ctwaConversionTypes":
       return [
         {
@@ -410,6 +454,7 @@ const BASE_GROUP_FIELDS = {
     "lastSeenMinutesAgo",
     "lastInteraction",
     "lastInteractionMinutesAgo",
+    "firstMessageAt",
     "unreplied",
     "unread",
     "appliedJobs",
@@ -423,6 +468,11 @@ const BASE_GROUP_FIELDS = {
     "keywordsReceived",
     "executedFlow",
     "executedStep",
+    "visitedWebPage",
+    "visitedWebParam",
+    "privateReplyReceived",
+    "originatedFromWebPage",
+    "originatedFromWebParam",
     "consecutiveAiFailures",
     "questionnaireStarted",
     "questionnaireInProgress",
@@ -432,6 +482,9 @@ const BASE_GROUP_FIELDS = {
   facebookInstagramComment: [
     "lastComment",
     "commentedOnPost",
+    "orderMarked",
+    "commentedDuringLive",
+    "reviewRecommendation",
     "reactedOnPost",
     "lastTotalTaggedUsers",
     "lastTotalNewTaggedUsers",
@@ -453,7 +506,15 @@ const BASE_GROUP_FIELDS = {
     "emailOpened",
     "emailClicked",
   ],
-  ctwaAds: ["fromCtwaAd", "fromGoogleAd", "clickedAd", "ctwaConversion"],
+  ctwaAds: [
+    "fromCtwaAd",
+    "fromGoogleAd",
+    "clickedAd",
+    "clickedAdProvider",
+    "originatedFromAd",
+    "originatedFromAdProvider",
+    "ctwaConversion",
+  ],
   systemTime: [
     "isWithinWorkingHours",
     "currentDate",
@@ -467,6 +528,7 @@ const BASE_GROUP_FIELDS = {
     "boughtItems",
     "totalSpent",
     "numberOfOrders",
+    "orderStatus",
     "shoppingCartTotal",
     "shoppingCartSubtotal",
     "shoppingCartIsEmpty",

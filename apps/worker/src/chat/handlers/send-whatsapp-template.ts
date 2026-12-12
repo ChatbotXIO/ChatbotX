@@ -56,6 +56,7 @@ import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
 } from "../utils/retry"
+import { checkReviewChatJob } from "../utils/review-chat-guard"
 import { recordTemplateSent } from "./record-template-sent"
 import { convertButtonsToTemplate } from "./send-flow-step"
 import {
@@ -539,6 +540,15 @@ export async function sendWhatsappTemplateMessage(
   } = data
 
   if (
+    checkReviewChatJob({
+      action: "sendWhatsappTemplateMessage",
+      conversation,
+    })
+  ) {
+    return
+  }
+
+  if (
     await skipIfBroadcastNotSendable({
       broadcastId,
       contactId: conversation.contactId,
@@ -648,6 +658,15 @@ export async function sendWhatsappTemplateToConversation(
     adminId,
     sendFrom,
   } = data
+
+  if (
+    checkReviewChatJob({
+      action: "sendWhatsappTemplateToConversation",
+      conversation,
+    })
+  ) {
+    return
+  }
 
   try {
     const validated = await validateWhatsappTemplate(

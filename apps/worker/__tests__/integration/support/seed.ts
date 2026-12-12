@@ -11,9 +11,14 @@ import {
   inboxTeamModel,
   integrationInstagramModel,
   integrationMessengerModel,
+  integrationSmtpModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationVoiceModel,
+  integrationWebchatModel,
   integrationWhatsappModel,
+  integrationZaloModel,
+  integrationZaloPersonalModel,
   messageModel,
   questionnaireModel,
   questionnaireSubmissionModel,
@@ -456,4 +461,156 @@ export const seedMessage = async (input: {
     })
   }
   return id
+}
+
+/** A webchat channel: the inbox and its integration row, as connecting the widget creates them. */
+export const seedWebchatChannel = async (
+  workspaceId: string,
+): Promise<{ inboxId: string }> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: "Site chat",
+    channel: "webchat",
+    sourceId: `web-${inboxId}`,
+    workspaceId,
+  })
+  await db.insert(integrationWebchatModel).values({
+    id: createId(),
+    auth: {},
+    authorizedDomains: [],
+    conversationStarters: [],
+    persistentMenus: [],
+    brandColor: "#111111",
+    inboxId,
+    name: "Site chat",
+    workspaceId,
+  })
+  return { inboxId }
+}
+
+/** A Zalo Official Account, as connecting it stores it (`oaId` rides next to the OAuth tokens). */
+export const seedZaloChannel = async (
+  workspaceId: string,
+  oaId: string,
+  clientId: string,
+): Promise<{ inboxId: string }> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: `Zalo OA ${oaId}`,
+    channel: "zalo",
+    sourceId: oaId,
+    workspaceId,
+  })
+  await db.insert(integrationZaloModel).values({
+    id: createId(),
+    auth: {
+      ...oauth2Auth("zalo-token", { version: "v4", oaName: `OA ${oaId}` }),
+      clientId,
+      tokens: {
+        accessToken: "zalo-token",
+        refreshToken: "zalo-refresh",
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      },
+      oaId,
+    },
+    oaId,
+    name: `OA ${oaId}`,
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId }
+}
+
+/**
+ * A personal Zalo account. The encrypted session is a placeholder: the inbound
+ * path never opens it (only the live socket and sends do).
+ */
+export const seedZaloPersonalChannel = async (
+  workspaceId: string,
+  zaloUserId: string,
+): Promise<{ inboxId: string }> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: `Zalo ${zaloUserId}`,
+    channel: "zaloPersonal",
+    sourceId: zaloUserId,
+    workspaceId,
+  })
+  await db.insert(integrationZaloPersonalModel).values({
+    id: createId(),
+    auth: {
+      authType: "custom",
+      zaloUserId,
+      session: { v: 1, iv: "iv", text: "text", tag: "tag" },
+    },
+    zaloUserId,
+    name: `Zalo ${zaloUserId}`,
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId }
+}
+
+/** An email inbox (SMTP credentials; `id === inboxId === sourceId`, as the connect service writes it). */
+export const seedSmtpChannel = async (
+  workspaceId: string,
+  fromAddress: string,
+): Promise<{ inboxId: string }> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: fromAddress,
+    channel: "smtp",
+    sourceId: inboxId,
+    workspaceId,
+  })
+  await db.insert(integrationSmtpModel).values({
+    id: inboxId,
+    auth: {
+      authType: "custom",
+      provider: "sendgrid",
+      host: "smtp.sendgrid.net",
+      port: 587,
+      username: "apikey",
+      password: "e2e-password",
+    },
+    name: fromAddress,
+    fromAddress,
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId }
+}
+
+/** A Twilio voice number; the Auth Token is whatever the caller already encrypted. */
+export const seedVoiceChannel = async (
+  workspaceId: string,
+  phoneNumber: string,
+  auth: {
+    accountSid: string
+    authTokenEncrypted: string
+    webhookBaseUrl: string
+  },
+): Promise<{ inboxId: string }> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: phoneNumber,
+    channel: "voice",
+    sourceId: phoneNumber,
+    workspaceId,
+  })
+  await db.insert(integrationVoiceModel).values({
+    id: createId(),
+    auth: { authType: "custom", provider: "twilio", ...auth },
+    name: phoneNumber,
+    provider: "twilio",
+    phoneNumber,
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId }
 }

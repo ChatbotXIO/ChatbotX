@@ -1,3 +1,4 @@
+import type { ConversationKind } from "@chatbotx.io/utils/conversation"
 import type { MessageResource } from "../schema/resource"
 
 /**
@@ -28,10 +29,12 @@ const CHANNELS_WITH_CONDITIONAL_COMMENT_PRIVATE_REPLY = new Set<string>([
 
 export const canPrivateReplyToComment = (props: {
   channel: string | null | undefined
+  conversationKind: ConversationKind
   message: Pick<MessageResource, "contentAttributes">
 }): boolean => {
-  const { channel, message } = props
-  if (!channel) {
+  const { channel, conversationKind, message } = props
+  // A review thread is answered in public only (no private reply from a review).
+  if (!channel || conversationKind === "review") {
     return false
   }
 
