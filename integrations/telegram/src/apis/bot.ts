@@ -282,7 +282,13 @@ export const getTelegramFileUrl = async (
       return `https://api.telegram.org/file/bot${auth.secretText}/${filePath}`
     })
   } catch (error) {
-    if (error instanceof TelegramAPIException && error.httpStatusCode === 404) {
+    // getFile only serves files up to 20 MB: a larger one can never be
+    // downloaded, so it is skipped like a missing file.
+    if (
+      error instanceof TelegramAPIException &&
+      (error.httpStatusCode === 404 ||
+        error.message.includes("file is too big"))
+    ) {
       return
     }
     throw error
