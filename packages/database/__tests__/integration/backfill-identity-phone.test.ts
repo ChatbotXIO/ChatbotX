@@ -8,7 +8,8 @@
  * no other row is read or written and the tests do not depend on each other;
  * the workspace is removed afterwards.
  */
-import { eq, sql } from "drizzle-orm"
+import { eq, type SQL, sql } from "drizzle-orm"
+import { PgDialect } from "drizzle-orm/pg-core"
 import { afterAll, describe, expect, test, vi } from "vitest"
 import { realDatabaseUrl } from "./database-url"
 
@@ -172,6 +173,51 @@ describe.skipIf(!databaseUrl)("identity phone backfill", async () => {
       }) as typeof db.transaction,
     }
   }
+
+  test("a write that hits its statement timeout rolls the batch back, fails visibly, and a re-run fills it", async () => {
+    const { IdentityPhoneWriteError } = await import(
+      "../../scripts/backfill-identity-phone"
+    )
+    const w = await world()
+    const inbox = await w.inbox("whatsapp")
+    const first = await w.contact(inbox, "whatsapp", `84${next()}`)
+    const second = await w.contact(inbox, "whatsapp", `85${next()}`)
+    const dialect = new PgDialect()
+    // The real write transaction, with its 60s cap shortened to 100ms and a
+    // slow statement ahead of the UPDATE that the cap has to cut off.
+    const slowWrite = {
+      execute: db.execute.bind(db),
+      transaction: (async (callback: Parameters<typeof db.transaction>[0]) =>
+        await db.transaction(async (tx) => {
+          let writes = 0
+          const execute = tx.execute.bind(tx)
+          tx.execute = ((query: SQL) => {
+            const text = dialect.sqlToQuery(query).sql
+            if (text.includes("SET LOCAL statement_timeout")) {
+              writes += 1
+              return execute(sql.raw("SET LOCAL statement_timeout = '100ms'"))
+            }
+            if (text.includes("UPDATE") && writes > 0) {
+              return execute(sql`SELECT pg_sleep(2)`)
+            }
+            return execute(query)
+          }) as typeof tx.execute
+          return await callback(tx)
+        })) as typeof db.transaction,
+    }
+
+    await expect(w.run({}, { database: slowWrite })).rejects.toBeInstanceOf(
+      IdentityPhoneWriteError,
+    )
+    expect(await w.phoneOf(first)).toBeNull()
+    expect(await w.phoneOf(second)).toBeNull()
+
+    const again = await w.run()
+
+    expect(again).toMatchObject({ filled: 2, conflicts: 0 })
+    expect((await w.phoneOf(first))?.startsWith("+84")).toBe(true)
+    expect((await w.phoneOf(second))?.startsWith("+85")).toBe(true)
+  })
 
   test("a page where no contact qualifies does not end the scan: the next page is still filled", async () => {
     const w = await world()

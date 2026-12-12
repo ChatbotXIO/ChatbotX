@@ -286,11 +286,14 @@ class ContactActivityService {
 
   /**
    * Deletes everything the contacts have of one replaceable activity type, in
-   * one statement. Same guards as `replaceActivityTypeForContact`.
+   * one statement. Same guards as `replaceActivityTypeForContact`, except that
+   * `ignoreWritesSwitch` skips the recording kill switch: a maintenance write
+   * that must clear what was recorded earlier even while recording is off.
    */
   async clearActivityTypeForContacts(input: {
     activityType: ContactActivityType
     contactIds: string[]
+    ignoreWritesSwitch?: boolean
     tx: DatabaseClient
     workspaceId: string
   }): Promise<boolean> {
@@ -305,6 +308,7 @@ class ContactActivityService {
   private async replaceRows(input: {
     activityType: ContactActivityType
     contactIds: string[]
+    ignoreWritesSwitch?: boolean
     records: ContactActivityRecord[]
     tx: DatabaseClient
     workspaceId: string
@@ -315,7 +319,7 @@ class ContactActivityService {
     }
     if (
       !(
-        this.writesEnabled() &&
+        (input.ignoreWritesSwitch || this.writesEnabled()) &&
         (await workspaceRepository.lockWorkspaceForChildWrite(
           { workspaceId },
           tx,

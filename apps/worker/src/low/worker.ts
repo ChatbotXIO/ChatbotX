@@ -57,8 +57,8 @@ import "../post-publish/register-feed-fetcher"
 async function resolveLowJobWorkspaceId(
   jobData: LowJobData,
 ): Promise<string | undefined> {
-  // A backfill run walks workspaces: it applies the guard to each workspace's
-  // batch itself, so a frozen one is skipped and the run goes on.
+  // The backfill covers every workspace, so it has no guard workspace (see its
+  // job JSDoc in worker-config).
   if (jobData.type === LowJobAction.backfillFirstCustomerMessageAt) {
     return
   }

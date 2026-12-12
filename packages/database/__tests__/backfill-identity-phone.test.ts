@@ -281,4 +281,22 @@ describe("runIdentityPhoneBackfill", () => {
     const { statements } = database as unknown as { statements: string[] }
     expect(statements[0]).toContain("SET LOCAL statement_timeout")
   })
+
+  test("the write runs under both a lock timeout and a statement timeout, set before the UPDATE", async () => {
+    const database = fakeDatabase(
+      [[candidate("1", "whatsapp", "84912345678")]],
+      () => [{ id: "1", workspaceId: "ws-1" }],
+    )
+
+    await runIdentityPhoneBackfill(options, { database, invalidate: vi.fn() })
+
+    const { statements } = database as unknown as { statements: string[] }
+    // Scan: statement timeout. Write: lock timeout, statement timeout, UPDATE.
+    expect(statements.filter((text) => text.startsWith("SET LOCAL"))).toEqual([
+      "SET LOCAL statement_timeout = '60s'",
+      "SET LOCAL lock_timeout = '5000ms'",
+      "SET LOCAL statement_timeout = '60s'",
+    ])
+    expect(statements.at(-1)).toContain("UPDATE")
+  })
 })

@@ -5,6 +5,7 @@ import type {
   BulkCreateAttachmentInput,
   CreateMessageInput,
   IMessageRepository,
+  StoredMessageSourceRow,
 } from "@chatbotx.io/database/repositories"
 import {
   contactRepository,
@@ -309,8 +310,10 @@ export type BulkImportMessagesResult = {
   newestMessageId: string | null
   /** Earliest persisted `createdAt` of a contact-authored message of this pull
    *  (null when none): the rows this call wrote plus the copies it found
-   *  already stored, so a retry after a crash reports them again. */
-  firstCustomerMessageAt: Date | null
+   *  already stored, so a retry after a crash reports them again. Exact UTC
+   *  microsecond text (`toUtcMicrosText`): a stored copy's `Date` would cut it
+   *  to milliseconds and the marker could end up below the real message. */
+  firstCustomerMessageAt: string | null
 }
 
 /** One contact's activity-timestamp bump, collected by a batching caller.
@@ -331,8 +334,8 @@ export type CoexistActivityUpdate = {
    *  null it out only when the integration opted into letting the AI read
    *  synced history. Null = do not advance the marker. */
   aiMarkerMessageId: string | null
-  /** Earliest persisted contact-authored message; null = leave the marker untouched. */
-  firstCustomerMessageAt: Date | null
+  /** Earliest persisted contact-authored message as exact UTC microsecond text; null = leave the marker untouched. */
+  firstCustomerMessageAt: string | null
 }
 
 type ContactInboxMerge = {
@@ -345,10 +348,23 @@ type ContactInboxMerge = {
 type ConversationMerge = {
   newestMessageAt: Date | null
   aiMarkerMessageId: string | null
-  firstCustomerMessageAt: Date | null
+  firstCustomerMessageAt: string | null
 }
 
-export const earlierOf = (a: Date | null, b: Date | null): Date | null => {
+/**
+ * A time as fixed-width UTC text with all six microsecond digits
+ * (`YYYY-MM-DDTHH:MM:SS.UUUUUUZ`), the form the message databases return: it
+ * sorts as text and round-trips through `::timestamptz` without losing the
+ * microseconds a `Date` cannot hold.
+ */
+const toUtcMicrosText = (date: Date): string =>
+  date.toISOString().replace("Z", "000Z")
+
+/** The earlier of two `toUtcMicrosText` times (null-safe); fixed width, so a text compare is exact. */
+export const earlierOf = (
+  a: string | null,
+  b: string | null,
+): string | null => {
   if (!(a && b)) {
     return a ?? b
   }
@@ -556,8 +572,8 @@ const reconcileWithStoredCopies = async (
   },
 ): Promise<{
   missing: HistoricalMessage[]
-  /** When each already stored copy of a pulled message was persisted. */
-  storedAtBySourceId: Map<string, Date>
+  /** Each already stored copy of a pulled message, with when it was persisted (`createdAtText` is exact to the microsecond, a `Date` is not). */
+  storedBySourceId: Map<string, StoredMessageSourceRow>
 }> => {
   const { messages } = props
   const sentTimes = messages
@@ -573,23 +589,28 @@ const reconcileWithStoredCopies = async (
     sinceTime: new Date(oldestSentAt - STORED_COPY_LOOKBACK_MS),
     consistentRead: true,
   })
-  const storedAtBySourceId = new Map(
-    stored.flatMap((row): [string, Date][] =>
-      row.sourceId ? [[row.sourceId, row.createdAt]] : [],
+  const storedBySourceId = new Map(
+    stored.flatMap((row): [string, StoredMessageSourceRow][] =>
+      row.sourceId ? [[row.sourceId, row]] : [],
     ),
   )
   // Each stored copy found in this pull: when it was sent, when it was stamped.
   const storedCopies = messages.flatMap((msg) => {
-    const storedAt = storedAtBySourceId.get(msg.sourceId)
-    return storedAt && isValidDate(msg.createdAt)
-      ? [{ sentAt: msg.createdAt.getTime(), storedAt: storedAt.getTime() }]
+    const stored = storedBySourceId.get(msg.sourceId)
+    return stored && isValidDate(msg.createdAt)
+      ? [
+          {
+            sentAt: msg.createdAt.getTime(),
+            storedAt: stored.createdAt.getTime(),
+          },
+        ]
       : []
   })
   const deliveredBefore = Date.now() - LIVE_DELIVERY_GRACE_MS
   const missing = messages.filter(
     (msg) =>
       !(
-        storedAtBySourceId.has(msg.sourceId) ||
+        storedBySourceId.has(msg.sourceId) ||
         (isValidDate(msg.createdAt) &&
           msg.createdAt.getTime() > deliveredBefore)
       ),
@@ -622,7 +643,7 @@ const reconcileWithStoredCopies = async (
       const at = movedTo.get(msg)
       return at ? { ...msg, createdAt: at } : msg
     }),
-    storedAtBySourceId,
+    storedBySourceId,
   }
 }
 
@@ -694,8 +715,8 @@ export const bulkImportMessages = async (props: {
         contactInboxId,
         messages: pulledMessages,
       })
-    : { missing: pulledMessages, storedAtBySourceId: new Map<string, Date>() }
-  const messages = reconciled.missing
+    : null
+  const messages = reconciled?.missing ?? pulledMessages
 
   const makeMessageId = idFactory ?? createHistoricalIdFactory()
   const insertedAttachmentIds: string[] = []
@@ -894,11 +915,16 @@ export const bulkImportMessages = async (props: {
   // pull covers, the copies found already stored included: a retry after a
   // crash between the insert and the batched activity write must report it.
   // A message left to its live delivery is stored nowhere yet and is skipped.
-  const firstCustomerMessageAt = pulledMessages.reduce<Date | null>(
+  const firstCustomerMessageAt = pulledMessages.reduce<string | null>(
     (earliest, msg) => {
+      const insertedAt = msg.sourceId
+        ? messageCreatedAtBySourceId.get(msg.sourceId)
+        : undefined
+      // A stored copy keeps its exact stored time; a row this call inserted
+      // carries the millisecond `Date` it was inserted with.
       const persistedAt = msg.sourceId
-        ? (reconciled.storedAtBySourceId.get(msg.sourceId) ??
-          messageCreatedAtBySourceId.get(msg.sourceId))
+        ? (reconciled?.storedBySourceId.get(msg.sourceId)?.createdAtText ??
+          (insertedAt ? toUtcMicrosText(insertedAt) : undefined))
         : undefined
       return msg.messageType !== "outgoing" && persistedAt
         ? earlierOf(earliest, persistedAt)

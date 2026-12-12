@@ -23,15 +23,20 @@ const {
   backfillFirstCustomerMessageAt,
   FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_DELAY_MS,
   FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_SIZE,
+  FIRST_CUSTOMER_MESSAGE_BACKFILL_MAX_WINDOWS,
+  FIRST_CUSTOMER_MESSAGE_BACKFILL_SCAN_WINDOW_ROWS,
+  FIRST_CUSTOMER_MESSAGE_BACKFILL_STATEMENT_TIMEOUT,
 } = await import("../src/backfill/first-customer-message-at")
 
-const cutoff = "2026-12-11T00:00:00.000Z"
-const cursor = { cutoff, afterConversationId: "900" }
+const runStart = "2026-12-12T00:00:00.000Z"
+const cursor = { runStart, afterConversationId: "900" }
 const fullBatch = {
-  conversationCount: FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_SIZE,
+  candidateCount: FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_SIZE,
   changedCount: 17,
+  windowCount: 3,
   lastConversationId: "1100",
-  skippedWorkspaceIds: [] as string[],
+  done: false,
+  workspaceCount: 40,
 }
 
 describe("backfillFirstCustomerMessageAt", () => {
@@ -40,81 +45,81 @@ describe("backfillFirstCustomerMessageAt", () => {
     mocks.backfillBatch.mockResolvedValue(fullBatch)
   })
 
-  test("runs one bounded batch of conversations created before the cutoff, after the cursor", async () => {
+  test("runs one bounded batch of conversations created before the run start, after the cursor", async () => {
     await backfillFirstCustomerMessageAt({ cursor })
 
     expect(mocks.backfillBatch).toHaveBeenCalledWith({
       afterConversationId: "900",
-      cutoff: new Date(cutoff),
+      runStart: new Date(runStart),
       limit: FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_SIZE,
+      scanWindowRows: FIRST_CUSTOMER_MESSAGE_BACKFILL_SCAN_WINDOW_ROWS,
+      maxWindows: FIRST_CUSTOMER_MESSAGE_BACKFILL_MAX_WINDOWS,
+      statementTimeout: FIRST_CUSTOMER_MESSAGE_BACKFILL_STATEMENT_TIMEOUT,
     })
   })
 
-  test("a full batch continues after the last conversation it passed, with the same cutoff, after a pause", async () => {
+  test("a full batch continues after the last conversation it passed, with the same run start, after a pause", async () => {
     await backfillFirstCustomerMessageAt({ cursor })
 
     expect(mocks.enqueue).toHaveBeenCalledWith(
-      { cutoff, afterConversationId: "1100" },
+      { runStart, afterConversationId: "1100" },
       FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_DELAY_MS,
     )
   })
 
-  test("prints the progress of every batch: where it started and ended, what it read and wrote, how long it took", async () => {
+  test("prints one line per step: where it started and ended, what it read and wrote, how long it took", async () => {
     await backfillFirstCustomerMessageAt({ cursor })
 
     expect(mocks.loggerInfo).toHaveBeenCalledWith(
       {
-        cutoff,
+        runStart,
         afterConversationId: "900",
         lastConversationId: "1100",
-        scannedCount: FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_SIZE,
+        scanWindows: 3,
+        candidateCount: FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_SIZE,
+        workspaceCount: 40,
         changedCount: 17,
         elapsedMs: expect.any(Number),
       },
-      "firstCustomerMessageAt backfill batch",
+      "firstCustomerMessageAt backfill step",
     )
   })
 
-  test("a short batch ends the run: nothing is queued", async () => {
+  test("the last step ends the run with a summary and queues nothing", async () => {
     mocks.backfillBatch.mockResolvedValue({
-      conversationCount: 3,
+      candidateCount: 3,
       changedCount: 1,
+      windowCount: 1,
       lastConversationId: "905",
-      skippedWorkspaceIds: [],
+      done: true,
+      workspaceCount: 1,
     })
 
     await backfillFirstCustomerMessageAt({ cursor })
 
     expect(mocks.enqueue).not.toHaveBeenCalled()
-    expect(mocks.loggerInfo).toHaveBeenCalled()
-  })
-
-  test("an empty batch ends the run", async () => {
-    mocks.backfillBatch.mockResolvedValue({
-      conversationCount: 0,
-      changedCount: 0,
-      lastConversationId: null,
-      skippedWorkspaceIds: [],
-    })
-
-    await backfillFirstCustomerMessageAt({ cursor })
-
-    expect(mocks.enqueue).not.toHaveBeenCalled()
-  })
-
-  test("frozen workspaces are logged and the run goes on past them", async () => {
-    mocks.backfillBatch.mockResolvedValue({
-      ...fullBatch,
-      skippedWorkspaceIds: ["12"],
-    })
-
-    await backfillFirstCustomerMessageAt({ cursor })
-
-    expect(mocks.loggerWarn).toHaveBeenCalledWith(
-      expect.objectContaining({ skippedWorkspaceIds: ["12"] }),
-      expect.any(String),
+    expect(mocks.loggerInfo).toHaveBeenCalledWith(
+      { runStart, durationMs: expect.any(Number) },
+      "firstCustomerMessageAt backfill finished",
     )
-    expect(mocks.enqueue).toHaveBeenCalledOnce()
+  })
+
+  test("a step with no candidate that is not at the end still queues the next window", async () => {
+    mocks.backfillBatch.mockResolvedValue({
+      candidateCount: 0,
+      changedCount: 0,
+      windowCount: 10,
+      lastConversationId: "5000",
+      done: false,
+      workspaceCount: 0,
+    })
+
+    await backfillFirstCustomerMessageAt({ cursor })
+
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      { runStart, afterConversationId: "5000" },
+      FIRST_CUSTOMER_MESSAGE_BACKFILL_BATCH_DELAY_MS,
+    )
   })
 
   test("a failing batch throws so BullMQ retries it, and queues nothing", async () => {

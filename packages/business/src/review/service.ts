@@ -35,7 +35,6 @@ import {
   reviewInboxMismatchException,
   reviewUnavailableException,
 } from "../errors"
-import { reviewEnv } from "./keys"
 
 /** The `Review` an event or comment belongs to. */
 type ReviewRow = NonNullable<
@@ -51,10 +50,7 @@ export type CommentAnchor =
   | { kind: "review"; review: ReviewRow }
   | {
       kind: "dropped"
-      reason:
-        | "reviewCommentOnDeletedReview"
-        | "reviewEventNotAdmitted"
-        | "reviewUnavailable"
+      reason: "reviewCommentOnDeletedReview" | "reviewUnavailable"
     }
 
 /** A review of the workspace as the API lists it: the row, its inbox's state and its conversations. */
@@ -84,24 +80,8 @@ type ReviewReplyTarget = {
 
 class ReviewService extends BaseService {
   /**
-   * The switch (kill switch + canary allowlist) for a workspace, read at
-   * execution time. The only reader of the env.
-   */
-  isAdmitted(workspaceId: string): boolean {
-    const env = reviewEnv()
-    if (env.REVIEW_INGESTION_ENABLED !== true) {
-      return false
-    }
-    const allowed = env.REVIEW_INGESTION_WORKSPACE_IDS.split(",")
-      .map((id) => id.trim())
-      .filter((id) => id.length > 0)
-    return allowed.length === 0 || allowed.includes(workspaceId)
-  }
-
-  /**
    * Resolves the anchor of a comment whose `postId` may be a review key.
-   * A channel without reviews, or a `feed` comment of a workspace the switch
-   * does not admit, is a post comment without any query. A comment that came
+   * A channel without reviews is a post comment without any query. A comment that came
    * through the `ratings` field (`viaReviewField`) creates the review row when
    * it was never seen.
    */
@@ -113,11 +93,6 @@ class ReviewService extends BaseService {
     const provider = reviewProviderOf(input.inbox.channel)
     if (!provider) {
       return { kind: "post" }
-    }
-    if (!this.isAdmitted(input.inbox.workspaceId)) {
-      return input.viaReviewField
-        ? { kind: "dropped", reason: "reviewEventNotAdmitted" }
-        : { kind: "post" }
     }
     const identity: ReviewIdentity = {
       inboxId: input.inbox.id,

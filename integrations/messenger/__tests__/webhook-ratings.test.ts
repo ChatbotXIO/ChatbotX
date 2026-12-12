@@ -147,7 +147,6 @@ describe("ratings webhook: comment family", () => {
         integrationIdentifier: PAGE_ID,
         commentId: "story_c1",
         newText: "new",
-        origin: "ratings",
       },
     })
   })
@@ -184,7 +183,6 @@ describe("ratings webhook: comment family", () => {
         integrationType: "messenger",
         integrationIdentifier: PAGE_ID,
         commentId: "story_c1",
-        origin: "ratings",
       },
     })
   })

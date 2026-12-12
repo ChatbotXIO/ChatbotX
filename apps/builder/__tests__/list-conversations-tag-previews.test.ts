@@ -7,7 +7,10 @@ const mocks = vi.hoisted(() => ({
   listInboxPage: vi.fn(),
   findWithFullRelations: vi.fn(),
   listTagPreviewsByContactIds: vi.fn(),
-  repo: { findLastByConversation: vi.fn().mockResolvedValue([]) },
+  repo: {
+    findLastByConversation: vi.fn().mockResolvedValue([]),
+    findLastByConversations: vi.fn().mockResolvedValue(new Map()),
+  },
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -58,6 +61,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.createMessageRepository.mockResolvedValue(mocks.repo)
   mocks.repo.findLastByConversation.mockResolvedValue([])
+  mocks.repo.findLastByConversations.mockResolvedValue(new Map())
 })
 
 describe("conversation contact tag previews", () => {

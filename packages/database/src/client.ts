@@ -79,6 +79,7 @@ export type DatabaseClient = typeof db | Transaction
 // imported without booting the connection pool). Re-exported here so callers
 // keep using the single `@chatbotx.io/database/client` entrypoint.
 export {
+  runWithStatementTimeout,
   type StatementTimeout,
   setLocalStatementTimeout,
   withLocalStatementTimeout,

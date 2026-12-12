@@ -35,11 +35,11 @@ export type RatingsJob =
     }
   | {
       name: "updateIncomingComment"
-      data: { commentId: string; newText: string; origin: "ratings" }
+      data: { commentId: string; newText: string }
     }
   | {
       name: "deleteIncomingComment"
-      data: { commentId: string; origin: "ratings" }
+      data: { commentId: string }
     }
   | {
       name: "incomingReview"
@@ -134,7 +134,6 @@ const commentOutcome = (
         data: {
           commentId: v.comment_id,
           newText: v.message ?? "",
-          origin: "ratings",
         },
       },
     }
@@ -149,7 +148,7 @@ const commentOutcome = (
       kind: "job",
       job: {
         name: "deleteIncomingComment",
-        data: { commentId: parsed.data.comment_id, origin: "ratings" },
+        data: { commentId: parsed.data.comment_id },
       },
     }
   }

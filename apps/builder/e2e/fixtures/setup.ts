@@ -943,7 +943,7 @@ type ReviewThreadRow = {
  * per person, the review message and comments as incoming comments, and for
  * a review that is not `unreplied` the page's reply. A removed review's
  * messages are soft-deleted as the removal does. Nothing is enqueued, no worker
- * handler runs, the ingestion switch is not read and nothing calls Meta. A
+ * handler runs, nothing calls Meta. A
  * rerun finds every row again. All times sit within a few milliseconds of the
  * review rows' own `createdAt` (the setup time of the first run), so the review
  * threads are the oldest rows of the workspace on the first run and on every

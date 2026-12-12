@@ -1,7 +1,9 @@
 export {
-  filterConversationsNeedingFirstCustomerMessage,
-  listConversationsCreatedBefore,
+  findFirstCustomerMessageScanWindowEnd,
+  listFirstCustomerMessageCandidates,
   lockFirstCustomerMessage,
+  originSupersededSql,
+  setFirstCustomerMessageIfEarlier,
 } from "./first-customer-message"
 export {
   buildInboxListWhere,

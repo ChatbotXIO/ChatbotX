@@ -217,8 +217,9 @@
   "scripts": {
     "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "test": "vitest run --passWithNoTests",
-    "test:db": "pnpm test:db:parallel && pnpm test:db:conversions",
-    "test:db:parallel": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --exclude '**/*conversion*-db.test.ts'",
+    "test:db": "pnpm test:db:parallel && pnpm test:db:conversions && pnpm test:db:backfill",
+    "test:db:parallel": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --exclude '**/*conversion*-db.test.ts' --exclude '**/first-customer-message-*-db.test.ts' --exclude '**/contact-origin-db.test.ts'",
+    "test:db:backfill": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --fileParallelism=false first-customer-message contact-origin-db",
     "test:db:conversions": "dotenv -e ../../.env -- vitest run --dir __tests__/integration --fileParallelism=false conversion",
     "test:watch": "vitest"
   }

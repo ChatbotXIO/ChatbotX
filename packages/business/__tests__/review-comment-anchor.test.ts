@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   ensureForComment: vi.fn(),
@@ -22,44 +22,9 @@ const identity = {
   workspaceId: "11",
 }
 
-const setSwitch = (enabled: string | undefined, ids?: string) => {
-  for (const [key, value] of [
-    ["REVIEW_INGESTION_ENABLED", enabled],
-    ["REVIEW_INGESTION_WORKSPACE_IDS", ids],
-  ] as const) {
-    if (value === undefined) {
-      delete process.env[key]
-    } else {
-      process.env[key] = value
-    }
-  }
-}
-
-describe("reviewService.isAdmitted", () => {
-  afterEach(() => {
-    setSwitch(undefined, undefined)
-  })
-
-  test.each([
-    ["the switch is unset", undefined, undefined, false],
-    ["the switch is off", "false", "", false],
-    ["on with an empty allowlist", "true", "", true],
-    ["on and the workspace is allowlisted", "true", "3, 11 ,4", true],
-    ["on and the workspace is not allowlisted", "true", "3,4", false],
-    ["off, even when allowlisted", "false", "11", false],
-  ])("%s", (_name, enabled, ids, expected) => {
-    setSwitch(enabled, ids)
-    expect(reviewService.isAdmitted("11")).toBe(expected)
-  })
-})
-
 describe("reviewService.findCommentAnchor", () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    setSwitch("true", "")
-  })
-  afterEach(() => {
-    setSwitch(undefined, undefined)
   })
 
   const find = (viaReviewField: boolean, channel: string = inbox.channel) =>
@@ -83,18 +48,6 @@ describe("reviewService.findCommentAnchor", () => {
       kind: "post",
     })
     expect(mocks.findByKey).not.toHaveBeenCalled()
-  })
-
-  test("a workspace that is not admitted: feed is a post comment without a lookup, ratings is dropped", async () => {
-    setSwitch("false", "")
-
-    expect(await find(false)).toEqual({ kind: "post" })
-    expect(await find(true)).toEqual({
-      kind: "dropped",
-      reason: "reviewEventNotAdmitted",
-    })
-    expect(mocks.findByKey).not.toHaveBeenCalled()
-    expect(mocks.ensureForComment).not.toHaveBeenCalled()
   })
 
   test("a feed comment on a known review takes the review anchor", async () => {

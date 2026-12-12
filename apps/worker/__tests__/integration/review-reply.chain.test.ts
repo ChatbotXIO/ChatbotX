@@ -148,16 +148,12 @@ describe.skipIf(!hasThrowawayDatabase())(
       await closeDatabase()
     })
     beforeEach(() => {
-      process.env.REVIEW_INGESTION_ENABLED = "true"
-      process.env.REVIEW_INGESTION_WORKSPACE_IDS = ""
       vi.spyOn(integrationQueue as never, "add").mockResolvedValue("" as never)
       vi.spyOn(lowQueue as never, "add").mockResolvedValue("" as never)
       vi.spyOn(chatQueue as never, "add").mockResolvedValue("" as never)
       outboundHttp.reset()
     })
     afterEach(() => {
-      delete process.env.REVIEW_INGESTION_ENABLED
-      delete process.env.REVIEW_INGESTION_WORKSPACE_IDS
       expect(outboundHttp.unexpected()).toEqual([])
     })
 

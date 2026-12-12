@@ -54,7 +54,7 @@ import { numericId } from "./support/seed"
  * fake for `GET /{post_id}`: a review root that looked up its Post ID, or
  * fetched post details, would fail the `unexpected()` assertion.
  *
- * Needs the `Review` table (migration 1 `20261211050314_reviews`), so it cannot
+ * Needs the `Review` table (migration `20261210175747_inbox_filters_source_pair_check_and_text_reference`), so it cannot
  * pass on a database that has not applied it.
  */
 
@@ -93,8 +93,6 @@ describe.skipIf(!hasThrowawayDatabase())(
       await closeDatabase()
     })
     beforeEach(async () => {
-      process.env.REVIEW_INGESTION_ENABLED = "true"
-      process.env.REVIEW_INGESTION_WORKSPACE_IDS = ""
       // No Redis here: every queue shares the same fake, so this spy records
       // the jobs of ALL queues.
       integrationAdd = vi
@@ -111,8 +109,6 @@ describe.skipIf(!hasThrowawayDatabase())(
       )
     })
     afterEach(() => {
-      delete process.env.REVIEW_INGESTION_ENABLED
-      delete process.env.REVIEW_INGESTION_WORKSPACE_IDS
       expect(outboundHttp.unexpected()).toEqual([])
     })
 
@@ -397,133 +393,78 @@ describe.skipIf(!hasThrowawayDatabase())(
       )
     })
 
-    test("with the switch off every ratings job is dropped at execution; a feed edit and removal still apply", async () => {
-      const world = await buildWorld()
+    /** A review with one ratings comment `commentId` in `world`, and a reader of that comment's stored message. */
+    const seedReviewComment = async (
+      world: Awaited<ReturnType<typeof buildWorld>>,
+      commentId: string,
+    ) => {
       const key = `${world.pageId}_${numericId()}`
-      const commentId = `${key}_c1`
       armGraph("reviewer-1", "commenter-1")
       armCommentNode(commentId)
       await run(await deliver(world, "ratings", reviewValue(key)))
       await run(await deliver(world, "ratings", ratingsComment(key, commentId)))
       const review = await reviewOf(world, key)
-      process.env.REVIEW_INGESTION_ENABLED = "false"
+      return {
+        key,
+        read: () =>
+          messageOf(world, commentId, `review:${review?.id}`, "commenter-1"),
+      }
+    }
 
-      await run(
-        await deliver(world, "ratings", reviewValue(key, { review_text: "x" })),
-      )
-      await run(
-        await deliver(world, "ratings", {
-          comment_id: commentId,
-          message: "ratings edit",
-          sender_id: "commenter-1",
-          verb: "edited",
-        }),
-      )
-      await run(
-        await deliver(world, "ratings", { post_id: key, verb: "remove" }),
-      )
-      expect((await reviewOf(world, key))?.text).toBe("Great")
-      expect((await reviewOf(world, key))?.deletedAt).toBeNull()
-      expect(
-        (
-          await messageOf(
-            world,
-            commentId,
-            `review:${review?.id}`,
-            "commenter-1",
-          )
-        )?.text,
-      ).toBe("thanks")
-
-      await run(
-        await deliver(world, "feed", {
-          comment_id: commentId,
-          from: { id: "commenter-1" },
-          item: "comment",
-          message: "feed edit",
-          post_id: key,
-          created_time: COMMENTED_AT,
-          verb: "edited",
-        }),
-      )
-      expect(
-        (
-          await messageOf(
-            world,
-            commentId,
-            `review:${review?.id}`,
-            "commenter-1",
-          )
-        )?.text,
-      ).toBe("feed edit")
+    test.each([
+      ["feed", "edit", "feed edit"],
+      ["ratings", "edit", "ratings edit"],
+    ] as const)("a %s comment edit updates the stored text in the review thread and leaves another workspace's comment with the same id untouched", async (field, _kind, text) => {
+      const world = await buildWorld()
+      const other = await buildWorld()
+      const commentId = `shared_${numericId()}`
+      const mine = await seedReviewComment(world, commentId)
+      const theirs = await seedReviewComment(other, commentId)
 
       await run(
         await deliver(
           world,
-          "feed",
-          feedComment(key, commentId, { verb: "remove" }),
+          field,
+          field === "feed"
+            ? feedComment(mine.key, commentId, {
+                message: text,
+                verb: "edited",
+              })
+            : {
+                comment_id: commentId,
+                message: text,
+                sender_id: "commenter-1",
+                verb: "edited",
+              },
         ),
       )
-      const removed = await messageOf(
-        world,
-        commentId,
-        `review:${review?.id}`,
-        "commenter-1",
-      )
-      expect(removed?.deletedAt).toBeInstanceOf(Date)
+
+      expect((await mine.read())?.text).toBe(text)
+      expect((await theirs.read())?.text).toBe("thanks")
+      expect((await theirs.read())?.deletedAt).toBeNull()
     })
 
-    test("a ratings comment removal is applied with the switch on", async () => {
-      const world = await buildWorld()
-      const key = `${world.pageId}_${numericId()}`
-      const commentId = `${key}_c1`
-      armGraph("reviewer-1", "commenter-1")
-      armCommentNode(commentId)
-      await run(await deliver(world, "ratings", reviewValue(key)))
-      await run(await deliver(world, "ratings", ratingsComment(key, commentId)))
-      const review = await reviewOf(world, key)
-
-      await run(
-        await deliver(world, "ratings", {
-          comment_id: commentId,
-          verb: "remove",
-        }),
-      )
-
-      const comment = await messageOf(
-        world,
-        commentId,
-        `review:${review?.id}`,
-        "commenter-1",
-      )
-      expect(comment?.deletedAt).toBeInstanceOf(Date)
-    })
-
-    test("a ratings comment add is dropped at execution with the switch off", async () => {
-      const world = await buildWorld()
-      const key = `${world.pageId}_${numericId()}`
-      const commentId = `${key}_c1`
-      armGraph("reviewer-1")
-      await run(await deliver(world, "ratings", reviewValue(key)))
-      const review = await reviewOf(world, key)
-      const jobs = await deliver(
-        world,
+    test.each([
+      [
+        "feed",
+        (key: string, id: string) => feedComment(key, id, { verb: "remove" }),
+      ],
+      [
         "ratings",
-        ratingsComment(key, commentId),
-      )
-      process.env.REVIEW_INGESTION_ENABLED = "false"
+        (_key: string, id: string) => ({ comment_id: id, verb: "remove" }),
+      ],
+    ] as const)("a %s comment removal soft-deletes it in the review thread and leaves another workspace's comment with the same id untouched", async (field, payload) => {
+      const world = await buildWorld()
+      const other = await buildWorld()
+      const commentId = `shared_${numericId()}`
+      const mine = await seedReviewComment(world, commentId)
+      const theirs = await seedReviewComment(other, commentId)
 
-      await run(jobs)
+      await run(await deliver(world, field, payload(mine.key, commentId)))
 
-      expect(
-        await messageOf(
-          world,
-          commentId,
-          `review:${review?.id}`,
-          "commenter-1",
-        ),
-      ).toBeNull()
-      expect(await reviewConversations(world)).toHaveLength(1)
+      expect((await mine.read())?.deletedAt).toBeInstanceOf(Date)
+      expect((await theirs.read())?.deletedAt).toBeNull()
+      expect((await theirs.read())?.text).toBe("thanks")
     })
 
     // A root in an OLDER shard (plan W4) is not reachable here: the harness has

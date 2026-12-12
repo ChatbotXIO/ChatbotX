@@ -1,19 +1,17 @@
 /**
  * Starts the `Conversation.firstCustomerMessageAt` backfill: queues its first
- * batch on the `low` queue; every later batch is queued by the previous one
- * (`apps/worker/src/backfill/first-customer-message-at.ts`).
+ * step on the `low` queue; every later step is queued by the previous one
+ * (`apps/worker/src/backfill/first-customer-message-at.ts`; why the backfill
+ * exists and what it covers: the job JSDoc in
+ * `packages/worker-config/src/queues/low/index.ts`).
  *
- * Usage:
- *   pnpm --filter worker backfill:first-customer-message -- --cutoff <iso>
- *
- * `--cutoff` is an ISO timestamp at or after the full-fleet deploy of the live
- * writers: conversations created before it are walked, later ones belong to
- * the writers alone. It is carried unchanged by every batch and is part of the
- * job id, so a run with another cutoff is a new run. Run the `EXPLAIN` approval
- * of `docs/inbox-filters.md` ("Backfill of `firstCustomerMessageAt`") first.
- * Idempotent: repeating the same command while the first batch is still stored
- * (kept 7 days) is a no-op. To cover workspaces skipped as frozen, start a new
- * run with a later `--cutoff`.
+ * Usage: `pnpm --filter worker backfill:first-customer-message` (no arguments;
+ * an unknown flag throws). Start it right after the worker deploy, once the
+ * `EXPLAIN` approval of `docs/inbox-filters.md` ("Backfill of
+ * `firstCustomerMessageAt`") is done. The run's own start (now) is taken once
+ * here and carried in every job; rerunning is a full, safe pass. The job id is
+ * `(run start, position)` and is kept for 7 days. Progress is one log line per
+ * step.
  */
 import { parseArgs } from "node:util"
 import {
@@ -23,19 +21,17 @@ import {
 import { logger } from "../src/lib/logger"
 
 const main = async (): Promise<void> => {
-  // `pnpm run script -- --flag` may forward the bare `--`; drop it.
-  const { values } = parseArgs({
+  // `pnpm run script -- ...` may forward a bare `--`; any other argument throws.
+  parseArgs({
     args: process.argv.slice(2).filter((arg) => arg !== "--"),
-    options: { cutoff: { type: "string" } },
+    options: {},
   })
-  if (!values.cutoff) {
-    throw new Error("--cutoff <iso timestamp> is required")
-  }
-  const cursor = { cutoff: values.cutoff, afterConversationId: null }
+  const runStart = new Date().toISOString()
+  const cursor = { runStart, afterConversationId: null }
   await enqueueFirstCustomerMessageBackfill(cursor)
   logger.info(
-    { jobId: firstCustomerMessageBackfillJobId(cursor), cutoff: values.cutoff },
-    "[startFirstCustomerMessageBackfill] first batch queued",
+    { jobId: firstCustomerMessageBackfillJobId(cursor), runStart },
+    "[startFirstCustomerMessageBackfill] first step queued",
   )
 }
 

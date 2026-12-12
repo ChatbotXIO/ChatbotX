@@ -53,13 +53,18 @@ import { type SQL, sql } from "drizzle-orm"
 import { type DatabaseClient, db } from "../src/client"
 import { logger } from "../src/logger"
 import { phoneAutoFillableSql } from "../src/repositories/contact/phone-fill"
-import { setLocalStatementTimeout } from "../src/statement-timeout"
+import {
+  setLocalLockTimeout,
+  setLocalStatementTimeout,
+} from "../src/statement-timeout"
 
 export const DEFAULT_BATCH_SIZE = 1000
 /** The write binds 3 parameters per row; PostgreSQL allows 65,535 per statement. */
 export const MAX_BATCH_SIZE = 5000
 const LOCK_TIMEOUT_MS = 5000
 const SCAN_STATEMENT_TIMEOUT = "60s"
+/** The guarded UPDATE of one batch; a lock wait counts toward it as well. */
+const WRITE_STATEMENT_TIMEOUT = "60s"
 const PAUSE_BETWEEN_BATCHES_MS = 150
 const INVALIDATE_CHUNK = 100
 const SAMPLE_SIZE = 10
@@ -204,18 +209,44 @@ const scanPage = async (
     return rows
   })
 
+/**
+ * A batch write that failed (a `statement_timeout`, a `lock_timeout`, a lost
+ * connection). The batch's transaction rolled back, so nothing of it is
+ * written; the guarded UPDATE only fills a NULL phone, so running the backfill
+ * again redoes exactly that batch.
+ */
+export class IdentityPhoneWriteError extends Error {
+  constructor(
+    position: { inboxId: string; afterId: string },
+    options: { cause: unknown },
+  ) {
+    super(
+      `identity phone backfill write failed at inbox ${position.inboxId} after contact inbox ${position.afterId}; the batch was rolled back, run the backfill again`,
+      options,
+    )
+    this.name = "IdentityPhoneWriteError"
+  }
+}
+
 const fill = async (
   database: Executor,
   rows: { contactId: string; workspaceId: string; phone: string }[],
-): Promise<{ id: string; workspaceId: string }[]> =>
-  await database.transaction(async (tx) => {
-    await tx.execute(sql.raw(`SET LOCAL lock_timeout = '${LOCK_TIMEOUT_MS}ms'`))
-    const { rows: written } = await tx.execute<{
-      id: string
-      workspaceId: string
-    }>(fillSql(rows))
-    return written
-  })
+  position: { inboxId: string; afterId: string },
+): Promise<{ id: string; workspaceId: string }[]> => {
+  try {
+    return await database.transaction(async (tx) => {
+      await setLocalLockTimeout(tx, `${LOCK_TIMEOUT_MS}ms`)
+      await setLocalStatementTimeout(tx, WRITE_STATEMENT_TIMEOUT)
+      const { rows: written } = await tx.execute<{
+        id: string
+        workspaceId: string
+      }>(fillSql(rows))
+      return written
+    })
+  } catch (error) {
+    throw new IdentityPhoneWriteError(position, { cause: error })
+  }
+}
 
 /** The contact cache tags `contactService.invalidate` clears, minus the global one. */
 const cacheTags = (
@@ -316,7 +347,10 @@ export const runIdentityPhoneBackfill = async (
       if (options.dryRun) {
         summary.wouldFill += toFill.length
       } else if (toFill.length > 0) {
-        const written = await fill(database, toFill)
+        const written = await fill(database, toFill, {
+          inboxId: inbox.id,
+          afterId,
+        })
         summary.filled += written.length
         summary.conflicts += toFill.length - written.length
         const tags = cacheTags(written)

@@ -1,4 +1,5 @@
 import type { ChannelPostRefreshPurpose } from "@chatbotx.io/utils/channel-post"
+import { zodBigintIdAsString } from "@chatbotx.io/utils/zod"
 import { Queue } from "bullmq"
 import { z } from "zod"
 import {
@@ -248,31 +249,36 @@ export type LowJobZaloPersonalQrLogin = {
 }
 
 /**
- * One batch of the `Conversation.firstCustomerMessageAt` backfill. The job IS
- * the durable cursor: `cutoff` (set by whoever starts the run, carried
- * unchanged by every later job) bounds the walk to conversations created before
- * it, and `afterConversationId` is the last conversation the previous batch
- * passed (`null` = from the first one). A full batch queues the next one with
- * the new `afterConversationId`; a short batch ends the run. A failed job keeps
- * its payload (`removeOnFail` age), so a stalled run resumes from exactly where
- * it stopped by retrying that failed job, or by removing it and then re-adding
- * its payload (the retained job holds its id, so a bare re-add is a duplicate
- * and does nothing).
+ * One step of the `Conversation.firstCustomerMessageAt` backfill. The job IS
+ * the durable cursor: `runStart` (when the run began) is set by whoever starts
+ * the run and carried unchanged by every later job; `afterConversationId` is the
+ * primary-key position the previous step reached (`null` = from the first
+ * conversation).
  *
- * Deliberately has no top-level `workspaceId`: a batch spans workspaces and the
- * blocked-owner guard is applied inside the handler per workspace, so a frozen
- * one is skipped and the run moves on instead of ending there.
+ * Why: the live writers only propose the time of the message they record, so a
+ * stored marker may be later than the true earliest contact message. Each step
+ * selects EVERY conversation created before `runStart`, whatever its marker, and
+ * lowers or fills it (it never raises one), scanning a bounded global
+ * primary-key window per statement. The job covers every workspace, frozen ones
+ * included (it only fills a column derived from existing data, so a renewed plan
+ * or a cancelled deletion needs no rerun), which is why it has no top-level
+ * `workspaceId`. Rerunning the whole backfill is safe.
+ *
+ * An unfinished step queues the next one with the new `afterConversationId`. A
+ * failed job (including a statement timeout) keeps its payload (`removeOnFail`
+ * age), so a stalled run resumes from exactly where it stopped by retrying that
+ * failed job, or by removing it and then re-adding its payload (the retained job
+ * holds its id, so a bare re-add is a duplicate and does nothing).
  *
  * Nothing enqueues the first job but `pnpm --filter worker
- * backfill:first-customer-message -- --cutoff <iso>`. Built to be started by
- * hand, with a `cutoff` at or after the full-fleet deploy of the live writers, once an
- * `EXPLAIN (ANALYZE, BUFFERS)` of its two queries is approved.
+ * backfill:first-customer-message`. Built to be started by hand, once an
+ * `EXPLAIN (ANALYZE, BUFFERS)` of its queries is approved.
  */
 const firstCustomerMessageBackfillCursorSchema = z.object({
-  /** ISO timestamp: conversations created at or after it are the live writers' alone. */
-  cutoff: z.iso.datetime(),
-  /** Last conversation id the previous batch passed; `null` starts the walk. */
-  afterConversationId: z.string().min(1).nullable(),
+  /** ISO timestamp taken once when the run started: conversations created at or after it are the live writers' alone. */
+  runStart: z.iso.datetime(),
+  /** Primary-key position the previous step reached; `null` starts the walk. */
+  afterConversationId: zodBigintIdAsString().nullable(),
 })
 
 export type FirstCustomerMessageBackfillCursor = z.infer<
@@ -286,11 +292,11 @@ export type LowJobBackfillFirstCustomerMessageAt = {
   }
 }
 
-/** `first-customer-message-backfill-<cutoff ms>-<after|start>`: one job per run and cursor position, so a double enqueue of a step is a no-op and a later run (another cutoff) is not swallowed by an earlier run's retained ids. */
+/** `first-customer-message-backfill-<runStart ms>-<after|start>`: one job per run and cursor position, so a double enqueue of a step is a no-op and a later run (another start time) is not swallowed by an earlier run's retained ids. */
 export const firstCustomerMessageBackfillJobId = (
   cursor: FirstCustomerMessageBackfillCursor,
 ): string =>
-  `first-customer-message-backfill-${new Date(cursor.cutoff).getTime()}-${cursor.afterConversationId ?? "start"}`
+  `first-customer-message-backfill-${new Date(cursor.runStart).getTime()}-${cursor.afterConversationId ?? "start"}`
 
 /** `zalo-qr-<sessionId>`: one job per login, so a double enqueue is a no-op. */
 export const zaloPersonalQrLoginJobId = (sessionId: string): string =>

@@ -1,11 +1,11 @@
 # Reviews
 
-Facebook Page recommendations ("reviews") and the comments under them are inbox conversations: a review thread is a comment thread whose anchor is a review instead of a post. This page documents the public API, the worker guard and the operations runbook (the `ratings` webhook, the ingestion switch, rollout and rollback).
+Facebook Page recommendations ("reviews") and the comments under them are inbox conversations: a review thread is a comment thread whose anchor is a review instead of a post. This page documents the public API, the worker guard and the operations runbook (the `ratings` webhook, rollout and rollback).
 
 ## Model
 
 - `Review` (`packages/database/src/schema/review.ts`) is the anchor: one row per (inbox, provider review key). Its conversations are `Conversation.sourceId = 'review:<Review.id>'`, one per person (the reviewer and each commenter). Derive the kind with `conversationKindOfSource`, never from `sourceId` by hand (invariant 28).
-- Review ingestion is off by default (`REVIEW_INGESTION_ENABLED`, `REVIEW_INGESTION_WORKSPACE_IDS`). With it off the API works and lists nothing.
+- Review ingestion has no switch: a Page that is subscribed to `ratings` delivers reviews, and every review event the worker receives is processed. A workspace whose Pages are not subscribed to `ratings` has an empty review list.
 - A review first seen through a comment shows `detailsReceived: false`; one first seen through an edit has its details but no review message (`reviews.reply` answers 409 `rootNotFound`).
 
 ## Public API (scope `inbox`)
@@ -59,35 +59,24 @@ The chat worker runs `checkReviewChatJob` (`apps/worker/src/chat/utils/review-ch
 
 ## Release notes
 
-Apply the `conversation_review_order_indexes` migration before deploying 7d (`CREATE INDEX CONCURRENTLY`; verify `indisvalid` on both indexes).
+Apply the `20261210165820_inbox_filters_conversation_marker_indexes` migration before deploying 7d (`CREATE INDEX CONCURRENTLY`; verify `indisvalid` on `Conversation_workspaceId_lastActivityAt_id_review_idx`, `Conversation_workspaceId_contactRepliedAt_id_review_idx` and the rebuilt `Conversation_workspaceId_lastActivityAt_id_idx`).
 
 ## Operations runbook
 
-### The ingestion switch
-
-Read at execution time, in the worker, by `reviewService.isAdmitted(workspaceId)` (`packages/business/src/review/keys.ts`, the only reader):
-
-- `REVIEW_INGESTION_ENABLED` (default `false`) is the kill switch.
-- `REVIEW_INGESTION_WORKSPACE_IDS` is a comma list of workspace ids (the canary allowlist). Empty means every workspace once the switch is on.
-
-Off, or a workspace not on the list: a `ratings` review add, edit or removal, a `ratings` comment add, and a `ratings` comment edit or removal are dropped and logged as `reviewEventNotAdmitted`. A `feed` comment on a review key is stored as an ordinary post comment (no review lookup). Stored review rows stay listed and replyable, the API, the UI and the guards keep working, and `feed` edits and removals still apply by comment id.
-
-Admission is decided when the job runs, not when it was received: a job received while on but processed while off is dropped, one received while off but processed after switching on is applied, and a handler already past its check finishes. A `ratings` removal dropped while off is lost, so the review stays live.
-
 ### Release order
 
-1. Deploy the guards and classifier (every worker group, builder, realtime), then the schema (apply the migration only with the owner's explicit approval, off-peak), then the ingestion code with `REVIEW_INGESTION_ENABLED=false`. For the ingestion code deploy every worker group first and the builder after it (the builder hosts the webhook that produces the jobs); confirm every integration worker runs it before the next step.
-2. Deploy the API and the builder UI. With no rows yet the empty state of the review list shows.
+Every review event is processed as soon as it reaches the worker; there is no env switch or allowlist.
+
+1. Deploy the guards and classifier (every worker group, builder, realtime), then the schema (apply the migration only with the owner's explicit approval, off-peak).
+2. Deploy every worker group with the ingestion code first, and confirm every integration worker runs it. Then deploy the builder: it hosts the webhook that produces the jobs and subscribes Pages to `ratings`, so a job never reaches a worker that cannot run it.
 3. Add `ratings` to the app-level Page subscription (Meta app settings). Only then can `ratings` events, and so `incomingReview` jobs, exist.
-4. Run `pnpm --filter worker backfill:messenger-webhook-fields` so the connected Pages get the field, and check its per-Page `ratings` report.
-5. Mobile gate: the mobile app is not in this repo. Before the switch is on for any workspace, record the owner's decision: either a forced minimum mobile version that reads `kind` (or ignores unknown kinds), or older versions declared unsupported for review rows. "All" includes reviews; `kind=comment` never returns them.
-6. The owner accepts the event-only history (a review first seen through an edit has no reviewer thread, and reviews written before the switch are not imported), the behaviours reviews inherit from ordinary comments, the possible duplicate placements of a comment (as a post comment and as a review comment) and the off-state contract above.
-7. Canary: `REVIEW_INGESTION_ENABLED=true` and `REVIEW_INGESTION_WORKSPACE_IDS=<workspaces whose Pages have reviews>`. The list must exclude every production customer Page the owner names. Watch the telemetry below.
-8. Open to all: unset `REVIEW_INGESTION_WORKSPACE_IDS`.
+4. Reviews flow in as soon as a Page is subscribed to `ratings`: on connect or reconnect (the subscription includes `ratings`), or for already connected Pages by running `pnpm --filter worker backfill:messenger-webhook-fields` and checking its per-Page `ratingsHeld` line.
+5. Mobile gate: the mobile app is not in this repo. Before any Page is subscribed to `ratings`, record the owner's decision: either a forced minimum mobile version that reads `kind` (or ignores unknown kinds), or older versions declared unsupported for review rows. "All" includes reviews; `kind=comment` never returns them.
+6. The owner accepts the event-only history (a review first seen through an edit has no reviewer thread, and reviews written before the Page was subscribed are not imported), the behaviours reviews inherit from ordinary comments and the possible duplicate placements of a comment (as a post comment and as a review comment).
 
 ### Rollback
 
-To stop ingestion, set `REVIEW_INGESTION_ENABLED=false`. Once any review row exists, the oldest deployable version is the one with the guards, schema, ingestion, API and UI (readers and guards for the existing rows); before the first row, roll the steps back in reverse order.
+`backfill:messenger-webhook-fields` only adds: it re-subscribes every connected Page with `ratings` included (and keeps the fields a Page already has), so it cannot unsubscribe a Page. To stop new reviews, remove `ratings` from the app-level Page subscription (Meta app settings), or redeploy the previous version, which does not process review events. Events already queued are processed by whatever version runs them. Once any review row exists, the oldest deployable version is the one with the guards, schema, ingestion, API and UI (readers and guards for the existing rows); before the first row, roll the steps back in reverse order.
 
 ### Telemetry
 
@@ -96,10 +85,9 @@ Pino lines with a stable `event` field and no review text:
 | Question | Event | Fields |
 |---|---|---|
 | Which webhook shapes arrive, which are skipped | `reviewWebhookShape`, `reviewWebhookSkipped`, `reviewReaction` | `pageId`, `field`, `family`, `verb`, `keys`, `issuePaths` |
-| Switch drops | `reviewEventNotAdmitted` | `inboxId`, `workspaceId`, `action` |
 | Did replies to the review itself go through? | `reviewReply` (worker, one line per reply to the review message; never the text) | `conversationId`, `messageId`, `outcome` (`sent` / `failed`), and on failure the provider `code`, `subcode`, `type` |
-| Gaps in the data | `reviewCommentOnDeletedReview`, `reviewEventOnDeletedReview`, `reviewWithoutReviewer`, `reviewEditRootNotFound` | `inboxId`, `reviewId` or `providerReviewKey` |
+| Gaps in the data | `reviewCommentOnDeletedReview`, `reviewEventOnDeletedReview`, `reviewWithoutReviewer`, `reviewEditRootNotFound`, `reviewEventUnsupportedChannel` | `inboxId`, `reviewId` or `providerReviewKey` |
 | Comment stored as both a review and a post comment (indicator only, with false positives and negatives) | `reviewCommentPostAnchorOverlap` | `inboxId`, `reviewId`, `commentId` |
 | Does the reviewer already have a direct conversation (indirect evidence that the reviewer id matches the sender id) | `reviewReviewerMatch` | `matchedIndependentDirect` |
 
-`reviewWebhookSkipped` is logged at warn, the others at info. Canary exit: at least 14 days with 20 review events and 20 comment events, no `reviewWebhookSkipped` of a family that would change data, a reviewer match seen for at least 10 reviews, and the overlap and edit-root counts reported to the owner as indicators.
+`reviewWebhookSkipped` is logged at warn, the others at info. Watch `reviewWebhookSkipped` for a family that would change data, and report the overlap and edit-root counts to the owner as indicators.

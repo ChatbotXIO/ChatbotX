@@ -39,6 +39,7 @@ import type {
   FindEarliestContactMessagesParams,
   FindEmailParentParams,
   FindLastByConversationOptions,
+  FindLastByConversationsOptions,
   FindManyByConversationOptions,
   FindManyByRefsParams,
   FindManyBySourceIdsParams,
@@ -51,6 +52,7 @@ import type {
   HardDeleteAllByContactInboxResult,
   HasIncomingBeforeParams,
   IMessageRepository,
+  LastMessageLookup,
   ListCommentsQuery,
   ListContactInboxMessagesQuery,
   ListConversationMessagesQuery,
@@ -66,11 +68,13 @@ import type {
   PaginatedMessages,
   Pagination,
   PaginationCursor,
+  StoredMessageSourceRow,
   TranslationContextMessage,
   UpdateAttachmentParams,
 } from "../../../repositories/message/message-repository"
 import { getSafeSinceTime } from "../../../repositories/message/safe-since-time"
 import type { RichResponseContentAttributes } from "../../../schema"
+import { runWithStatementTimeout } from "../../../statement-timeout"
 import type { AttachmentModel, MessageModel } from "../../../types"
 import {
   endOfHour,
@@ -94,11 +98,13 @@ import {
 } from "./attachment-scope"
 import { compareBigintIds, compareIdDesc } from "./bigint-id-order"
 import { eraseContactInboxFromShard } from "./contact-inbox-erase"
+import { readLastMessagesFromShard } from "./last-messages"
 import {
   withCreatedAt,
   withPrimaryKeyCollisionRecovery,
 } from "./primary-key-collision"
 import {
+  planBatchConversationFloors,
   planConversationFloors,
   type TimelinePlan,
 } from "./timeline-reader/conversation-floor-plan"
@@ -117,7 +123,7 @@ import {
   buildIncomingTextWindowQuery,
   commentFilterConditions,
   createdAtExactSql,
-  type EarliestContactMessageRow,
+  earliestContactGroups,
   earliestContactMessagesSql,
   type ListedIncomingText,
   type ListedMessageRow,
@@ -319,7 +325,11 @@ export class ShardedMessageRepository implements IMessageRepository {
     await invalidateCacheByTags([SHARD_RANGE_CACHE_TAG])
   }
 
-  private async getShardsForRange(
+  /**
+   * Every registered time range overlapping the window, one entry per range: a
+   * physical shard registered for several ranges appears several times.
+   */
+  private async getRangesForWindow(
     start: Date,
     end: Date,
   ): Promise<MessageShardTimeRangeInfo[]> {
@@ -336,7 +346,14 @@ export class ShardedMessageRepository implements IMessageRepository {
       },
     )
 
-    return dedupeShardsByPhysicalId(rehydrateTimeRangeDates(cached))
+    return rehydrateTimeRangeDates(cached)
+  }
+
+  private async getShardsForRange(
+    start: Date,
+    end: Date,
+  ): Promise<MessageShardTimeRangeInfo[]> {
+    return dedupeShardsByPhysicalId(await this.getRangesForWindow(start, end))
   }
 
   /**
@@ -375,6 +392,48 @@ export class ShardedMessageRepository implements IMessageRepository {
       ? await this.shardManager.getWriteShardInfo(workspaceId)
       : null
     return this.mergeWriteShard(timeRangeShards, writeShard)
+  }
+
+  /**
+   * The shards a batched last-message read touches, each with the lookups it
+   * serves. The shard set is read once for the oldest `sinceTime`; a lookup
+   * then keeps exactly the shards `getConversationReadShards` would have chosen
+   * for its own `sinceTime`: the workspace's write shard, and every physical
+   * shard with a range that did not end before the hour its window starts in.
+   */
+  private async planLastMessageReads(
+    lookups: LastMessageLookup[],
+    workspaceId: string,
+  ): Promise<
+    { lookups: LastMessageLookup[]; shard: MessageShardTimeRangeInfo }[]
+  > {
+    const oldest = new Date(
+      Math.min(...lookups.map((lookup) => lookup.sinceTime.getTime())),
+    )
+    // Membership is decided per physical shard over ALL its ranges (a shard may
+    // be registered for several), as the single read does before it dedupes.
+    const ranges = await this.getRangesForWindow(oldest, new Date())
+    const rangesByShard = Map.groupBy(ranges, (range) => range.shard.id)
+    const writeShard = await this.shardManager.getWriteShardInfo(workspaceId)
+    const writePhysicalId = writeShard?.shard.id
+    return this.mergeWriteShard(dedupeShardsByPhysicalId(ranges), writeShard)
+      .map((shard) => {
+        const shardRanges = rangesByShard.get(shard.shard.id) ?? []
+        return {
+          shard,
+          lookups: lookups.filter(
+            (lookup) =>
+              shard.shard.id === writePhysicalId ||
+              shardRanges.some(
+                (range) =>
+                  range.endTime === null ||
+                  range.endTime.getTime() >=
+                    startOfHour(lookup.sinceTime).getTime(),
+              ),
+          ),
+        }
+      })
+      .filter((read) => read.lookups.length > 0)
   }
 
   private executeWithLock<T>(
@@ -1453,51 +1512,68 @@ export class ShardedMessageRepository implements IMessageRepository {
   }
 
   async findEarliestContactMessages({
-    conversationIds,
-    workspaceId,
+    statementTimeout,
+    workspaces,
   }: FindEarliestContactMessagesParams): Promise<EarliestContactMessage[]> {
     const action = "findEarliestContactMessages"
-    if (conversationIds.length === 0) {
+    const asked = workspaces.filter(
+      ({ conversationIds }) => conversationIds.length > 0,
+    )
+    if (asked.length === 0) {
       return []
     }
-    // The plan keeps the order of the registry (oldest registered first) and
-    // names, per database, the conversations it holds and the floor below which
-    // it holds nothing.
-    const scans = this.readableOrThrow(
-      action,
-      await this.planScans(action, workspaceId, conversationIds),
-    )
-    const earliest = new Map<string, Date>()
-    // One database after the other: a backfill must not fan out over all of
-    // them at once. The databases' time ranges overlap (historical imports are
-    // stored where the workspace writes), so an older database never proves
-    // that a newer one holds nothing earlier: every database is asked.
-    for (const scan of scans) {
-      try {
-        const result = await withShardRetry(() =>
-          scan.client.execute<EarliestContactMessageRow>(
-            earliestContactMessagesSql({
-              conversationIds: scan.conversationIds,
-              lowerLimit: scan.lowerLimit,
-              workspaceId,
-            }),
-          ),
+    try {
+      // The databases of the whole step (one registry read for every
+      // workspace's write shard) and the floors of every pair on each of them
+      // (one statement per database): the cost of the plan does not grow with
+      // the number of workspaces. Every one of these statements runs under the
+      // caller's timeout, and a database that cannot be read fails the call
+      // (never "no customer message").
+      const discovered =
+        await this.shardManager.discoverReadableShardsForWorkspaces(
+          asked.map(({ workspaceId }) => workspaceId),
+          statementTimeout,
         )
-        for (const row of result.rows) {
-          const createdAt = new Date(row.createdAtText)
-          const known = earliest.get(row.conversationId)
-          if (!known || createdAt < known) {
-            earliest.set(row.conversationId, createdAt)
+      const plan = await planBatchConversationFloors({
+        readable: discovered.readable,
+        statementTimeout,
+        workspaces: asked,
+      })
+      const [unavailable] = [...discovered.unavailable, ...plan.unavailable]
+      if (unavailable) {
+        throw unavailable.error
+      }
+      // The scans of each physical database, keyed by its client, in registry
+      // order (oldest registered first).
+      const scansByDatabase = Map.groupBy(plan.scans, ({ scan }) => scan.client)
+      // The minimum per conversation as exact UTC microsecond text, which is
+      // fixed-width and so sorts as text.
+      const earliest = new Map<string, EarliestContactMessage>()
+      // One database after the other: a backfill must not fan out over all of
+      // them at once. The databases' time ranges overlap (historical imports
+      // are stored where the workspace writes), so an older database never
+      // proves that a newer one holds nothing earlier: every database is asked.
+      for (const [client, scans] of scansByDatabase) {
+        for (const statement of earliestContactGroups(scans)) {
+          const query = earliestContactMessagesSql(statement)
+          const result = await withShardRetry(() =>
+            runWithStatementTimeout(client, statementTimeout, (executor) =>
+              executor.execute<EarliestContactMessage>(query),
+            ),
+          )
+          for (const row of result.rows) {
+            const key = `${row.workspaceId}:${row.conversationId}`
+            const known = earliest.get(key)
+            if (!known || row.createdAtText < known.createdAtText) {
+              earliest.set(key, row)
+            }
           }
         }
-      } catch (error) {
-        throw this.toStorageError(action, error)
       }
+      return [...earliest.values()]
+    } catch (error) {
+      throw this.toStorageError(action, error)
     }
-    return [...earliest].map(([conversationId, createdAt]) => ({
-      conversationId,
-      createdAt,
-    }))
   }
 
   async hardDeleteAllByContactInbox({
@@ -2436,7 +2512,7 @@ export class ShardedMessageRepository implements IMessageRepository {
     workspaceId,
     sinceTime,
     consistentRead = false,
-  }: FindManyBySourceIdsParams): Promise<MessageSourceRow[]> {
+  }: FindManyBySourceIdsParams): Promise<StoredMessageSourceRow[]> {
     if (contactInboxIds.length === 0 || sourceIds.length === 0) {
       return []
     }
@@ -2453,7 +2529,7 @@ export class ShardedMessageRepository implements IMessageRepository {
 
     const query = async (
       shardClient: MessageShardDatabaseClient,
-    ): Promise<MessageSourceRow[]> =>
+    ): Promise<StoredMessageSourceRow[]> =>
       (await shardClient
         .select({
           id: messageModel.id,
@@ -2461,6 +2537,7 @@ export class ShardedMessageRepository implements IMessageRepository {
           contactInboxId: messageModel.contactInboxId,
           sourceId: messageModel.sourceId,
           createdAt: messageModel.createdAt,
+          createdAtText: createdAtExactSql,
         })
         .from(messageModel)
         .where(
@@ -2470,10 +2547,10 @@ export class ShardedMessageRepository implements IMessageRepository {
             inArray(messageModel.sourceId, sourceIds),
             gte(messageModel.createdAt, sinceTime),
           ),
-        )) as MessageSourceRow[]
+        )) as StoredMessageSourceRow[]
 
     const shardResults = await Promise.all(
-      shards.map(async (shardInfo): Promise<MessageSourceRow[]> => {
+      shards.map(async (shardInfo): Promise<StoredMessageSourceRow[]> => {
         if (consistentRead) {
           // A replica may lag behind a just-stored row: read the primary, and
           // let a shard that cannot be read fail the call.
@@ -2839,6 +2916,76 @@ export class ShardedMessageRepository implements IMessageRepository {
     )
 
     return shardResults.flat().sort(compareMessageDesc).slice(0, limit)
+  }
+
+  async findLastByConversations(
+    lookups: LastMessageLookup[],
+    options: FindLastByConversationsOptions,
+  ): Promise<Map<string, MessageWithAttachments | null>> {
+    // One lookup per conversation, the widest window if it is listed twice.
+    const byConversation = new Map<string, LastMessageLookup>()
+    for (const lookup of lookups) {
+      const kept = byConversation.get(lookup.conversationId)
+      if (!kept || lookup.sinceTime < kept.sinceTime) {
+        byConversation.set(lookup.conversationId, lookup)
+      }
+    }
+    const result = new Map<string, MessageWithAttachments | null>(
+      [...byConversation.keys()].map((id) => [id, null]),
+    )
+    if (byConversation.size === 0) {
+      return result
+    }
+
+    // Best effort, like the list that calls it: a database that cannot be
+    // planned or read only loses its own conversations (logged).
+    let plan: Awaited<ReturnType<typeof this.planLastMessageReads>>
+    try {
+      plan = await this.planLastMessageReads(
+        [...byConversation.values()],
+        options.workspaceId,
+      )
+    } catch (error) {
+      logger.warn(
+        { err: error },
+        "Shard selection failed in findLastByConversations",
+      )
+      return result
+    }
+
+    const shardResults = await Promise.all(
+      plan.map(async ({ shard, lookups: shardLookups }) => {
+        try {
+          return await this.shardManager.withShardClientForRead(
+            shard.shard,
+            (shardClient) =>
+              readLastMessagesFromShard(shardClient, {
+                attachCounts: async (messages) =>
+                  this.mapMessagesToWithAttachmentCounts(
+                    messages,
+                    await this.fetchAttachmentCounts(shardClient, messages),
+                  ),
+                lookups: shardLookups,
+                workspaceId: options.workspaceId,
+              }),
+          )
+        } catch (error) {
+          logger.warn(
+            { err: error, shardId: shard.shard.id },
+            "Shard query failed in findLastByConversations",
+          )
+          return []
+        }
+      }),
+    )
+
+    for (const message of shardResults.flat()) {
+      const current = result.get(message.conversationId)
+      if (!current || compareMessageDesc(message, current) < 0) {
+        result.set(message.conversationId, message)
+      }
+    }
+    return result
   }
 
   async findManyByConversation(

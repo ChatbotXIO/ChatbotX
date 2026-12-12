@@ -202,7 +202,8 @@ describe.skipIf(!hasThrowawayDatabase())(
           expect(row?.contactRepliedAt ?? null).toBeNull()
         }
 
-        // The customer's own first message is the first customer message.
+        // The customer's own first message is the first customer message: the
+        // live writer proposes its time and the min-merge stores it.
         vi.setSystemTime(T(30))
         const { id } = await customerSays(world, cara, T(30), "now I write")
         expect((await conversationRow(id)).firstCustomerMessageAt).toEqual(

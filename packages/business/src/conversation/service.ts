@@ -10,6 +10,8 @@ import {
   lt,
   or,
   type SQL,
+  type StatementTimeout,
+  setLocalStatementTimeout,
   sql,
 } from "@chatbotx.io/database/client"
 import type {
@@ -34,7 +36,9 @@ import {
   getSafeSinceTime,
   insertDmConversationsIfAbsent,
   integrationSmtpRepository,
+  originSupersededSql,
   recentParticipantsRelation,
+  setFirstCustomerMessageIfEarlier,
   stampInboxStateChangedSql,
 } from "@chatbotx.io/database/repositories"
 import { userColumnsWithoutSecrets } from "@chatbotx.io/database/repositories/user-columns"
@@ -2870,8 +2874,8 @@ class ConversationService extends BaseService {
       newestMessageAt: Date | null
       /** Id of the newest sync-inserted message (either direction); null = leave marker untouched. */
       aiMarkerMessageId: string | null
-      /** Earliest persisted contact-authored message; null = leave the marker untouched. */
-      firstCustomerMessageAt: Date | null
+      /** Earliest persisted contact-authored message as exact UTC microsecond text; null = leave the marker untouched. */
+      firstCustomerMessageAt: string | null
     }>
     tx?: DatabaseClient
   }): Promise<void> {
@@ -2920,9 +2924,10 @@ class ConversationService extends BaseService {
         FROM u JOIN prior p ON p."id" = u.id
         WHERE t."id" = u.id AND t."workspaceId" = ${workspaceId}::int8
         RETURNING t."contactId"::text AS "contactId",
-          (t."sourceId" IS NULL
-            AND p."priorFirst" IS NOT NULL
-            AND u."firstCustomerMessageAt" < p."priorFirst") AS "originSuperseded"
+          ${originSupersededSql({
+            prior: sql`p."priorFirst"`,
+            proposed: sql`u."firstCustomerMessageAt"`,
+          })} AS "originSuperseded"
       `)
       await this.clearSupersededOrigins({
         contactIds: updated
@@ -2940,6 +2945,62 @@ class ConversationService extends BaseService {
       workspaceId,
       ids: rows.map((row) => row.conversationId),
     })
+  }
+
+  /**
+   * Backfill writer: the min-merge of `firstCustomerMessageAt` for the rows of a
+   * whole step (any number of workspaces) in ONE transaction under the
+   * statement timeout: only the rows whose stored marker is NULL or later are
+   * locked and written (ascending id), and the origins superseded by a marker
+   * that moved strictly earlier are cleared in the same transaction, STRICTLY:
+   * a failure of the clear (or the recording switch being off) neither
+   * suppresses it nor is swallowed, so the marker is rolled back with it and a
+   * retry redoes both (unlike the best-effort clear of the history imports,
+   * `clearSupersededOrigins`). After the commit it invalidates the cache of
+   * EVERY row given, not only the changed ones: the write is idempotent, so a
+   * retry after a failed invalidation (which then finds nothing to change)
+   * still repairs it. Returns the number of rows changed.
+   */
+  async setFirstCustomerMessageIfEarlier(props: {
+    rows: {
+      conversationId: string
+      firstCustomerMessageAt: string
+      workspaceId: string
+    }[]
+    statementTimeout: StatementTimeout
+  }): Promise<number> {
+    const { rows, statementTimeout } = props
+    if (rows.length === 0) {
+      return 0
+    }
+    // Always its own transaction (never the optional-timeout passthrough): the
+    // marker UPDATE and the origin clear commit or roll back together.
+    const changed = await db.transaction(async (tx) => {
+      await setLocalStatementTimeout(tx, statementTimeout)
+      const written = await setFirstCustomerMessageIfEarlier(rows, tx)
+      const superseded = Map.groupBy(
+        written.filter((row) => row.originSuperseded),
+        (row) => row.workspaceId,
+      )
+      for (const [workspaceId, changedRows] of superseded) {
+        await contactActivityService.clearActivityTypeForContacts({
+          activityType: "originatedFrom",
+          contactIds: changedRows.map((row) => row.contactId),
+          ignoreWritesSwitch: true,
+          tx,
+          workspaceId,
+        })
+      }
+      return written.length
+    })
+    const idsByWorkspace = Map.groupBy(rows, (row) => row.workspaceId)
+    for (const [workspaceId, workspaceRows] of idsByWorkspace) {
+      await this.invalidate({
+        workspaceId,
+        ids: workspaceRows.map((row) => row.conversationId),
+      })
+    }
+    return changed
   }
 
   /** See `backfillFirstCustomerMessageBatch` in `./first-customer-message-backfill`. */

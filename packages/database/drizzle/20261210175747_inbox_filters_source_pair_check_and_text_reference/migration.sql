@@ -95,6 +95,36 @@ BEGIN
   END IF;
 END $$;
 --> statement-breakpoint
+-- The Review table.
+CREATE TYPE "reviewProvider" AS ENUM('facebook');--> statement-breakpoint
+CREATE TYPE "reviewRecommendation" AS ENUM('positive', 'negative');--> statement-breakpoint
+CREATE TABLE "Review" (
+	"id" bigint PRIMARY KEY,
+	"createdAt" timestamp(6) with time zone DEFAULT now() NOT NULL,
+	"updatedAt" timestamp(6) with time zone DEFAULT now() NOT NULL,
+	"workspaceId" bigint NOT NULL,
+	"inboxId" bigint NOT NULL,
+	"provider" "reviewProvider" NOT NULL,
+	"providerReviewKey" text NOT NULL,
+	"reviewerExternalId" text,
+	"reviewerName" text,
+	"recommendation" "reviewRecommendation",
+	"rating" smallint,
+	"text" text,
+	"providerCreatedAt" timestamp(6) with time zone,
+	"deletedAt" timestamp(6) with time zone,
+	CONSTRAINT "Review_rating_check" CHECK ("rating" BETWEEN 1 AND 5)
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX "Review_inboxId_providerReviewKey_key" ON "Review" ("inboxId","providerReviewKey");--> statement-breakpoint
+CREATE INDEX "Review_workspaceId_createdAt_id_idx" ON "Review" ("workspaceId","createdAt" DESC NULLS LAST,"id" DESC NULLS LAST);--> statement-breakpoint
+-- The lock timeout is set once, before the first statement that locks a hot table (the
+-- foreign keys lock "Workspace" and "Inbox"), and also bounds the CHECK swap that comes last:
+-- give up after 5s instead of queueing traffic behind a long transaction.
+SET LOCAL lock_timeout = '5s';--> statement-breakpoint
+ALTER TABLE "Review" ADD CONSTRAINT "Review_workspaceId_Workspace_id_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "Review" ADD CONSTRAINT "Review_inboxId_Inbox_id_fkey" FOREIGN KEY ("inboxId") REFERENCES "Inbox"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+--> statement-breakpoint
 -- ContactActivity is large and hash-partitioned, so the widened CHECK is added
 -- NOT VALID: enforced for new rows at once, with no table scan. Dropping the old
 -- CHECK in the same transaction leaves no window without one. It is never
@@ -102,8 +132,7 @@ END $$;
 -- widens, so a scan under a lock would prove nothing (same as
 -- 20261026044146_contact_activity_ad_pair_check). These two statements come
 -- last so their ACCESS EXCLUSIVE lock on ContactActivity is held only until the
--- commit that follows, not while the new table and its indexes are built.
--- A brief ACCESS EXCLUSIVE lock on a hot table: give up after 5s instead of queueing traffic behind it.
-SET LOCAL lock_timeout = '5s';--> statement-breakpoint
+-- commit that follows, not while the new tables and their indexes are built
+-- (the lock timeout set above applies).
 ALTER TABLE "ContactActivity" DROP CONSTRAINT "ContactActivity_allowed_pair_check";--> statement-breakpoint
 ALTER TABLE "ContactActivity" ADD CONSTRAINT "ContactActivity_allowed_pair_check" CHECK (("activityType" = 'flowExecuted' AND "referenceType" = 'flow' AND "parentReferenceId" = 0) OR ("activityType" = 'flowNodeExecuted' AND "referenceType" = 'flowNode' AND "parentReferenceId" <> 0) OR ("activityType" = 'automatedResponseMatched' AND "referenceType" = 'automatedResponse' AND "parentReferenceId" = 0) OR ("activityType" = 'formCompleted' AND "referenceType" = 'whatsappFlow' AND "parentReferenceId" = 0) OR ("activityType" = 'messageSent' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'messageDelivered' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'messageOpened' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'messageClicked' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'adClicked' AND "referenceType" = 'ad' AND "parentReferenceId" = 0) OR ("activityType" = 'adClicked' AND "referenceType" = 'adProvider' AND "parentReferenceId" = 0) OR ("activityType" = 'webPageVisited' AND "referenceType" = 'webPage' AND "parentReferenceId" = 0) OR ("activityType" = 'webPageVisited' AND "referenceType" = 'webParam' AND "parentReferenceId" = 0) OR ("activityType" = 'privateReplyReceived' AND "referenceType" = 'channelPost' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'ad' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'adProvider' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'webPage' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'webParam' AND "parentReferenceId" = 0)) NOT VALID;

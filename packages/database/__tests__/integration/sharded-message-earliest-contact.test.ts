@@ -9,6 +9,7 @@
  */
 
 import { createId } from "@chatbotx.io/utils"
+import { sql } from "drizzle-orm"
 import { describe, expect, test, vi } from "vitest"
 import { type DatabaseClient, db } from "../../src/client"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
@@ -44,7 +45,7 @@ const withRolledBackTransaction = async (
 const repositoryOn = (tx: DatabaseClient) => {
   const shard = { id: "local" }
   return new ShardedMessageRepository({
-    discoverReadableShards: () =>
+    discoverReadableShardsForWorkspaces: () =>
       Promise.resolve({
         readable: [{ client: tx, shard }],
         unavailable: [],
@@ -109,12 +110,14 @@ describe.skipIf(!databaseUrl)(
       conversationIds: string[],
       workspace = workspaceId,
     ): Promise<Record<string, string>> => {
-      const rows = await repositoryOn(tx).findEarliestContactMessages({
-        workspaceId: workspace,
-        conversationIds,
+      const messages = await repositoryOn(tx).findEarliestContactMessages({
+        workspaces: [{ workspaceId: workspace, conversationIds }],
       })
       return Object.fromEntries(
-        rows.map((row) => [row.conversationId, row.createdAt.toISOString()]),
+        messages.map((row) => [
+          row.conversationId,
+          new Date(row.createdAtText).toISOString(),
+        ]),
       )
     }
 
@@ -282,20 +285,84 @@ describe.skipIf(!databaseUrl)(
       })
     })
 
-    test("returns the stored time to the millisecond", async () => {
+    test("one statement reads several workspaces and a conversation id shared by two of them never mixes", async () => {
       await withRolledBackTransaction(async (tx) => {
-        const conversation = createId()
+        const shared = createId()
+        const onlyInOther = createId()
         await seed(tx, [
           {
-            conversationId: conversation,
-            createdAt: new Date("2026-12-04T10:00:00.123Z"),
+            conversationId: shared,
+            createdAt: at("10:00:00"),
             senderType: "contact",
+          },
+          {
+            conversationId: shared,
+            createdAt: at("08:00:00"),
+            senderType: "contact",
+            workspaceId: otherWorkspaceId,
+          },
+          {
+            conversationId: onlyInOther,
+            createdAt: at("07:00:00"),
+            senderType: "contact",
+            workspaceId: otherWorkspaceId,
           },
         ])
 
-        expect(await earliestOf(tx, [conversation])).toEqual({
-          [conversation]: "2026-12-04T10:00:00.123Z",
+        const result = await repositoryOn(tx).findEarliestContactMessages({
+          workspaces: [
+            { workspaceId, conversationIds: [shared] },
+            {
+              workspaceId: otherWorkspaceId,
+              conversationIds: [shared, onlyInOther],
+            },
+          ],
         })
+
+        expect(
+          result
+            .map((row) => [
+              row.workspaceId,
+              row.conversationId,
+              row.createdAtText,
+            ])
+            .sort(),
+        ).toEqual(
+          [
+            [workspaceId, shared, "2026-12-04T10:00:00.000000Z"],
+            [otherWorkspaceId, shared, "2026-12-04T08:00:00.000000Z"],
+            [otherWorkspaceId, onlyInOther, "2026-12-04T07:00:00.000000Z"],
+          ].sort(),
+        )
+      })
+    })
+
+    test("keeps the microseconds of the stored time as exact text", async () => {
+      await withRolledBackTransaction(async (tx) => {
+        const conversation = createId()
+        await tx.insert(schema.messageModel).values({
+          id: createId(),
+          workspaceId,
+          conversationId: conversation,
+          contactInboxId,
+          createdAt: new Date("2026-12-04T10:00:00.123Z"),
+          messageType: "incoming",
+          senderType: "contact",
+          contentType: "text",
+          type: "message",
+          text: "hi",
+        })
+        await tx.execute(
+          sql`UPDATE "Message" SET "createdAt" = '2026-12-04T10:00:00.123456Z'::timestamptz WHERE "conversationId" = ${conversation}::bigint`,
+        )
+
+        const messages = await repositoryOn(tx).findEarliestContactMessages({
+          workspaces: [{ workspaceId, conversationIds: [conversation] }],
+        })
+
+        expect(messages.map((row) => row.createdAtText)).toEqual([
+          "2026-12-04T10:00:00.123456Z",
+        ])
       })
     })
   },

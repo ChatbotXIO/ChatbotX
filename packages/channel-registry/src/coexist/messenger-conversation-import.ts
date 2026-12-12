@@ -74,7 +74,7 @@ export const importMessengerConversation = async (
   let newestIncoming: Date | null =
     tally.activity?.newestIncomingMessageAt ?? null
   let newestMessageId: string | null = tally.activity?.aiMarkerMessageId ?? null
-  let firstCustomer: Date | null =
+  let firstCustomer: string | null =
     tally.activity?.firstCustomerMessageAt ?? null
 
   const buildActivity = (): CoexistActivityUpdate | null => {

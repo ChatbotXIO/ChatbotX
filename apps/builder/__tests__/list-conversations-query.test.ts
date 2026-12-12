@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => {
   const repo = {
     findLastByConversation: vi.fn().mockResolvedValue([]),
+    findLastByConversations: vi.fn().mockResolvedValue(new Map()),
   }
   return {
     assertCurrentUserCanAccessChatbot: vi.fn().mockResolvedValue(undefined),
@@ -85,6 +86,7 @@ describe("listConversations / findConversation last-message sinceTime", () => {
     vi.clearAllMocks()
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
     mocks.repo.findLastByConversation.mockResolvedValue([])
+    mocks.repo.findLastByConversations.mockResolvedValue(new Map())
   })
 
   test("anchors each conversation's sinceTime on its own lastActivityAt, not a shared contactInbox anchor", async () => {
@@ -128,18 +130,21 @@ describe("listConversations / findConversation last-message sinceTime", () => {
       { includeEmailAndPhone: true },
     )
 
-    expect(mocks.repo.findLastByConversation).toHaveBeenCalledWith(
-      "conv-comment",
-      expect.objectContaining({
-        sinceTime: olderCommentConversation.lastActivityAt,
-      }),
+    expect(mocks.repo.findLastByConversations).toHaveBeenCalledTimes(1)
+    expect(mocks.repo.findLastByConversations).toHaveBeenCalledWith(
+      [
+        {
+          conversationId: "conv-comment",
+          sinceTime: olderCommentConversation.lastActivityAt,
+        },
+        {
+          conversationId: "conv-dm",
+          sinceTime: newerDmConversation.lastActivityAt,
+        },
+      ],
+      { workspaceId: "ws-1" },
     )
-    expect(mocks.repo.findLastByConversation).toHaveBeenCalledWith(
-      "conv-dm",
-      expect.objectContaining({
-        sinceTime: newerDmConversation.lastActivityAt,
-      }),
-    )
+    expect(mocks.repo.findLastByConversation).not.toHaveBeenCalled()
   })
 
   test("findConversation anchors sinceTime on the conversation's own lastActivityAt", async () => {
@@ -179,11 +184,12 @@ describe("listConversations / findConversation attachment count", () => {
     vi.clearAllMocks()
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
     mocks.repo.findLastByConversation.mockResolvedValue([])
+    mocks.repo.findLastByConversations.mockResolvedValue(new Map())
   })
 
-  test("listConversations requests attachmentCountOnly instead of full attachment rows", async () => {
-    const conversation = {
-      id: "conv-1",
+  test("listConversations reads every last message in one batch call, mapped by id", async () => {
+    const row = (id: string) => ({
+      id,
       contactId: "contact-1",
       lastActivityAt: new Date("2026-01-01T00:00:00Z"),
       contactInboxes: [],
@@ -191,25 +197,29 @@ describe("listConversations / findConversation attachment count", () => {
       assignedUser: null,
       assignedInboxTeam: null,
       conversationParticipants: [],
-    }
+    })
     mocks.listInboxPage.mockResolvedValue({
-      rows: [conversation],
+      rows: [row("conv-1"), row("conv-2")],
       nextCursor: null,
     })
+    mocks.repo.findLastByConversations.mockResolvedValue(
+      new Map([
+        ["conv-2", { id: "msg-2", attachmentCount: 0 }],
+        ["conv-1", null],
+      ]),
+    )
 
-    await listConversations(
+    const result = await listConversations(
       { workspaceId: "ws-1" },
       { includeEmailAndPhone: true },
     )
 
-    expect(mocks.repo.findLastByConversation).toHaveBeenCalledWith(
-      "conv-1",
-      expect.objectContaining({ attachmentCountOnly: true }),
-    )
-    expect(mocks.repo.findLastByConversation).not.toHaveBeenCalledWith(
-      "conv-1",
-      expect.objectContaining({ withAttachments: true }),
-    )
+    expect(mocks.repo.findLastByConversations).toHaveBeenCalledTimes(1)
+    expect(mocks.repo.findLastByConversation).not.toHaveBeenCalled()
+    expect(result.data.map((c) => c.messages.map((m) => m.id))).toEqual([
+      [],
+      ["msg-2"],
+    ])
   })
 
   test("listConversations loads the assigned user without the secret column", async () => {
@@ -437,9 +447,14 @@ describe("listConversations / findConversation attachment count", () => {
       rows: [conversation],
       nextCursor: null,
     })
-    mocks.repo.findLastByConversation.mockResolvedValue([
-      { id: "msg-1", text: "", attachmentCount: 2, attachments: [] },
-    ])
+    mocks.repo.findLastByConversations.mockResolvedValue(
+      new Map([
+        [
+          "conv-1",
+          { id: "msg-1", text: "", attachmentCount: 2, attachments: [] },
+        ],
+      ]),
+    )
 
     const result = await listConversations(
       { workspaceId: "ws-1" },
@@ -738,6 +753,7 @@ describe("listConversations paging through the inbox list service", () => {
     vi.clearAllMocks()
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
     mocks.repo.findLastByConversation.mockResolvedValue([])
+    mocks.repo.findLastByConversations.mockResolvedValue(new Map())
     mocks.listInboxPage.mockResolvedValue({ rows: [], nextCursor: null })
   })
 
@@ -915,6 +931,7 @@ describe("listConversations review threads", () => {
     vi.clearAllMocks()
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
     mocks.repo.findLastByConversation.mockResolvedValue([])
+    mocks.repo.findLastByConversations.mockResolvedValue(new Map())
     mocks.findWithInboxByIds.mockResolvedValue([reviewRow])
   })
 

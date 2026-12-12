@@ -17,6 +17,12 @@ type StatementExecutor = { execute: (query: SQL) => PromiseLike<unknown> }
  */
 export type StatementTimeout = `${number}ms` | `${number}s`
 
+/** A {@link StatementTimeout} in milliseconds, for client-side timers. */
+export const statementTimeoutToMs = (timeout: StatementTimeout): number =>
+  timeout.endsWith("ms")
+    ? Number.parseInt(timeout, 10)
+    : Number.parseInt(timeout, 10) * 1000
+
 /**
  * Runtime twin of {@link StatementTimeout}: the type is erased at runtime, so
  * a caller crossing the boundary with a cast or from JavaScript is still held
@@ -107,4 +113,41 @@ export const withLocalStatementTimeout = async <TResult>(
     sql`SELECT set_config('statement_timeout', ${previous}, true)`,
   )
   return result
+}
+
+/** The transaction handle a client's `transaction` callback receives. */
+type TransactionOf<Client> = Client extends {
+  transaction: (work: (tx: infer Tx) => never, ...rest: never[]) => unknown
+}
+  ? Tx
+  : never
+
+/**
+ * Runs `work` under `timeout`: in its own transaction after `SET LOCAL
+ * statement_timeout`, so every statement of `work` is cancelled when it runs
+ * longer (a cancelled statement throws, SQLSTATE 57014, and is never read as an
+ * empty answer). Without a `timeout` it runs `work` on the client as is, with
+ * no transaction and no extra round trip. For reads only: a write that must
+ * commit or roll back as one opens its own transaction.
+ */
+export const runWithStatementTimeout = <
+  Client extends { transaction: (...args: never[]) => unknown },
+  Result,
+>(
+  client: Client,
+  timeout: StatementTimeout | undefined,
+  work: (executor: Client | TransactionOf<Client>) => Promise<Result>,
+): Promise<Result> => {
+  if (!timeout) {
+    return work(client)
+  }
+  // The one cast: the client's own `transaction` method, typed by what its
+  // callback receives (drizzle's overloads cannot be inferred generically).
+  const transaction = client.transaction as unknown as (
+    run: (tx: TransactionOf<Client>) => Promise<Result>,
+  ) => Promise<Result>
+  return transaction.call(client, async (tx) => {
+    await setLocalStatementTimeout(tx as StatementExecutor, timeout)
+    return await work(tx)
+  })
 }

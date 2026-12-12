@@ -1,94 +1,123 @@
+import type { StatementTimeout } from "@chatbotx.io/database/client"
 import {
   createMessageRepository,
-  filterConversationsNeedingFirstCustomerMessage,
-  listConversationsCreatedBefore,
+  findFirstCustomerMessageScanWindowEnd,
+  listFirstCustomerMessageCandidates,
 } from "@chatbotx.io/database/repositories"
-import { withBlockedOwnerGuard } from "../workspace-lifecycle/with-blocked-owner-guard"
-
-type BackfillDeps = {
-  bulkAdvanceActivityAndAiContextMarker(props: {
-    workspaceId: string
-    rows: Array<{
-      conversationId: string
-      newestMessageAt: Date | null
-      aiMarkerMessageId: string | null
-      firstCustomerMessageAt: Date | null
-    }>
-  }): Promise<void>
-}
+import type { conversationService } from "./service"
 
 /**
- * One batch of the `firstCustomerMessageAt` backfill: the next conversations
- * of every workspace after `afterConversationId` that were created before
- * `cutoff` (the marker is not consulted, so a value stamped too late by a
- * live writer is corrected too). The batch is grouped by workspace; each
- * group runs behind the blocked-owner guard (a frozen workspace is skipped,
- * reported in `skippedWorkspaceIds`, and the run goes on), reads its
- * conversations' earliest contact message from the message databases in one
- * call, and writes the markers with the backwards-only rule the live writers
- * use (`LEAST`), so a retried batch or one racing a live message converges
- * on the true earliest. `lastConversationId` is where the next batch starts
- * (`null` when nothing was left); `conversationCount < limit` ends the run.
- * Only a conversation whose marker is unknown or later than its true
- * earliest message is written (`changedCount`): a row that is already correct
- * is read but never rewritten, so a repeated run changes nothing.
+ * One step of the `firstCustomerMessageAt` backfill (why it exists and who it
+ * covers: the job JSDoc in `packages/worker-config/src/queues/low/index.ts`).
+ *
+ * A candidate is every conversation created before `runStart` (the moment the
+ * run began; later ones belong to the live writers), whatever its marker. The
+ * walk is a keyset on the primary key cut into scan windows of `scanWindowRows`
+ * ids: each statement reads at most one window (an index-only `OFFSET` walk of
+ * the GLOBAL primary key finds its end, then the candidate query runs inside
+ * it), so a stretch of the table with no candidate costs one bounded scan. A
+ * step takes windows until it holds `limit` candidates, reaches the end of the
+ * run, or has taken `maxWindows`. `lastConversationId` is where the next step
+ * starts: the last candidate when the batch filled, else the end of the last
+ * window; `done` ends the run. Every statement of the step (the walk, the
+ * registry and floor reads, the message reads and the write) runs under
+ * `statementTimeout`; a cancelled one throws, so the job fails and is retried
+ * (never skipped).
+ *
+ * The candidates of every workspace are read TOGETHER: ids are time-ordered, so
+ * a step spans many workspaces, and discovery, floors and messages are batched
+ * across them (see `findEarliestContactMessages`). The earliest contact message
+ * travels as exact UTC microsecond text to ONE transaction that writes the
+ * whole step with the min-merge (stored NULL or later; a conversation with no
+ * contact message stays NULL). `changedCount` counts the rows actually written,
+ * so a row a live writer set earlier meanwhile, or a retried step, changes
+ * nothing. Nothing is written unless every database was read.
  */
 export async function backfillFirstCustomerMessageBatch(
-  conversations: BackfillDeps,
+  conversations: Pick<
+    typeof conversationService,
+    "setFirstCustomerMessageIfEarlier"
+  >,
   props: {
     afterConversationId: string | null
-    cutoff: Date
+    runStart: Date
+    /** Candidates per step. */
     limit: number
+    /** Primary-key rows one statement may scan. */
+    scanWindowRows: number
+    /** Windows one step may take before it returns. */
+    maxWindows: number
+    /** Timeout of every statement of the step's database reads and writes. */
+    statementTimeout: StatementTimeout
   },
 ): Promise<{
-  conversationCount: number
+  candidateCount: number
   changedCount: number
+  windowCount: number
   lastConversationId: string | null
-  skippedWorkspaceIds: string[]
+  done: boolean
+  /** Distinct workspaces among the candidates. */
+  workspaceCount: number
 }> {
-  const rows = await listConversationsCreatedBefore(props)
-  const idsByWorkspace = new Map<string, string[]>()
-  for (const { id, workspaceId } of rows) {
-    idsByWorkspace.set(workspaceId, [
-      ...(idsByWorkspace.get(workspaceId) ?? []),
-      id,
-    ])
+  const { runStart, limit, scanWindowRows, maxWindows, statementTimeout } =
+    props
+  const candidates: Awaited<
+    ReturnType<typeof listFirstCustomerMessageCandidates>
+  > = []
+  let position = props.afterConversationId
+  let windowCount = 0
+  let done = false
+  while (!done && candidates.length < limit && windowCount < maxWindows) {
+    const windowEnd = await findFirstCustomerMessageScanWindowEnd({
+      afterConversationId: position,
+      runStart,
+      windowRows: scanWindowRows,
+      statementTimeout,
+    })
+    windowCount += 1
+    const found = await listFirstCustomerMessageCandidates({
+      afterConversationId: position,
+      runStart,
+      limit: limit - candidates.length,
+      upToConversationId: windowEnd,
+      statementTimeout,
+    })
+    candidates.push(...found)
+    // The run ends only when the window reached the end AND the batch did not
+    // stop early inside it on a full `limit`.
+    done = windowEnd === null && candidates.length < limit
+    // A full batch stops inside the window: resume after its last candidate.
+    position =
+      candidates.length >= limit
+        ? (candidates.at(-1)?.id ?? position)
+        : (windowEnd ?? position)
   }
-  const skippedWorkspaceIds: string[] = []
-  let changedCount = 0
-  if (idsByWorkspace.size > 0) {
-    const repository = await createMessageRepository()
-    for (const [workspaceId, conversationIds] of idsByWorkspace) {
-      const processed = await withBlockedOwnerGuard(workspaceId, async () => {
-        const earliest = await repository.findEarliestContactMessages({
-          workspaceId,
-          conversationIds,
-        })
-        const stale = await filterConversationsNeedingFirstCustomerMessage({
-          workspaceId,
-          rows: earliest,
-        })
-        changedCount += stale.length
-        await conversations.bulkAdvanceActivityAndAiContextMarker({
-          workspaceId,
-          rows: stale.map(({ conversationId, createdAt }) => ({
-            conversationId,
-            newestMessageAt: null,
-            aiMarkerMessageId: null,
-            firstCustomerMessageAt: createdAt,
-          })),
-        })
-        return true
-      })
-      if (!processed) {
-        skippedWorkspaceIds.push(workspaceId)
-      }
-    }
-  }
+
+  const workspaces = [
+    ...Map.groupBy(candidates, (candidate) => candidate.workspaceId),
+  ].map(([workspaceId, rows]) => ({
+    workspaceId,
+    conversationIds: rows.map((row) => row.id),
+  }))
+  const repository = await createMessageRepository()
+  const messages = await repository.findEarliestContactMessages({
+    statementTimeout,
+    workspaces,
+  })
+  const changedCount = await conversations.setFirstCustomerMessageIfEarlier({
+    rows: messages.map(({ conversationId, createdAtText, workspaceId }) => ({
+      conversationId,
+      firstCustomerMessageAt: createdAtText,
+      workspaceId,
+    })),
+    statementTimeout,
+  })
   return {
-    conversationCount: rows.length,
+    candidateCount: candidates.length,
     changedCount,
-    lastConversationId: rows.at(-1)?.id ?? null,
-    skippedWorkspaceIds,
+    windowCount,
+    lastConversationId: position,
+    done,
+    workspaceCount: workspaces.length,
   }
 }

@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   listInboxPage: vi.fn(),
   findWithFullRelations: vi.fn(),
-  repo: { findLastByConversation: vi.fn().mockResolvedValue([]) },
+  repo: {
+    findLastByConversation: vi.fn().mockResolvedValue([]),
+    findLastByConversations: vi.fn().mockResolvedValue(new Map()),
+  },
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -85,6 +88,7 @@ const buildConversation = (
 describe("conversation contact inbox profile facts", () => {
   beforeEach(() => {
     mocks.repo.findLastByConversation.mockResolvedValue([])
+    mocks.repo.findLastByConversations.mockResolvedValue(new Map())
   })
 
   test.each([

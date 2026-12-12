@@ -77,6 +77,7 @@ const {
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   createMessageRepository: mockCreateMessageRepository,
+  originSupersededSql: () => "origin-superseded",
   contactRepository: {
     backdateCreatedAt: mockBackdateCreatedAt,
   },
@@ -253,7 +254,13 @@ describe("bulkImportMessages", () => {
     // send time (s): the insert arbiter alone would keep both.
     const sentAt = new Date("2026-11-29T15:33:04Z")
     mockFindManyBySourceIds.mockResolvedValue([
-      { id: "live-1", sourceId: "src-live", contactInboxId: "ci-1" },
+      {
+        id: "live-1",
+        sourceId: "src-live",
+        contactInboxId: "ci-1",
+        createdAt: new Date("2026-06-18T08:00:00.100Z"),
+        createdAtText: "2026-06-18T08:00:00.100000Z",
+      },
     ])
     mockBulkCreate.mockResolvedValue([{ id: "msg-2", sourceId: "src-new" }])
 
@@ -389,7 +396,13 @@ describe("bulkImportMessages", () => {
 
   test("inserts nothing when every pulled message is already stored", async () => {
     mockFindManyBySourceIds.mockResolvedValue([
-      { id: "live-1", sourceId: "src-1", contactInboxId: "ci-1" },
+      {
+        id: "live-1",
+        sourceId: "src-1",
+        contactInboxId: "ci-1",
+        createdAt: new Date("2026-06-18T08:00:00.100Z"),
+        createdAtText: "2026-06-18T08:00:00.100000Z",
+      },
     ])
 
     const result = await bulkImportMessages({
@@ -665,7 +678,7 @@ describe("bulkImportMessages", () => {
         ],
       })
 
-      expect(result.firstCustomerMessageAt).toEqual(at("08:00:00"))
+      expect(result.firstCustomerMessageAt).toBe("2026-06-18T08:00:00.000000Z")
     })
 
     test("a retry that finds the contact rows already stored reports their stored time", async () => {
@@ -677,6 +690,8 @@ describe("bulkImportMessages", () => {
           sourceId: "src-stored",
           contactInboxId: "ci-1",
           createdAt: at("08:00:00.500"),
+          // A stored copy keeps its microseconds in the exact text.
+          createdAtText: "2026-06-18T08:00:00.500123Z",
         },
       ])
 
@@ -692,7 +707,7 @@ describe("bulkImportMessages", () => {
       })
 
       expect(mockBulkCreate).not.toHaveBeenCalled()
-      expect(result.firstCustomerMessageAt).toEqual(at("08:00:00.500"))
+      expect(result.firstCustomerMessageAt).toBe("2026-06-18T08:00:00.500123Z")
     })
 
     test("reports nothing for a pull without contact-authored text", async () => {
@@ -1063,8 +1078,8 @@ describe("applyCoexistActivityUpdates", () => {
       newestIncomingMessageAt: null,
       aiMarkerMessageId: null,
     }
-    const early = new Date("2026-06-18T08:00:00.000Z")
-    const late = new Date("2026-06-19T08:00:00.000Z")
+    const early = "2026-06-18T08:00:00.000123Z"
+    const late = "2026-06-19T08:00:00.000000Z"
 
     await applyCoexistActivityUpdates(
       [

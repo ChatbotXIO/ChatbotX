@@ -20,6 +20,7 @@ import {
   contactModel,
   conversationModel,
   inboxModel,
+  messageModel,
   userModel,
   workspaceModel,
 } from "@chatbotx.io/database/schema"
@@ -40,6 +41,9 @@ vi.mock("@chatbotx.io/event-bus", async (importOriginal) => ({
 }))
 
 const { conversationService } = await import("../../src/conversation/service")
+const { contactActivityService } = await import(
+  "../../src/contact-activity/service"
+)
 
 const databaseUrl = (() => {
   const url = process.env.DATABASE_URL
@@ -143,6 +147,39 @@ describe.skipIf(!databaseUrl)("contact origin", () => {
       `)
     ).rows.map((row) => `${row.referenceType}:${row.referenceId}`)
 
+  /** A stored contact message, as the backfill reads it. */
+  const storeMessage = (fixture: Fixture, when: Date) =>
+    db.insert(messageModel).values({
+      workspaceId,
+      conversationId: fixture.dm,
+      contactInboxId: fixture.contactInboxId,
+      createdAt: when,
+      messageType: "incoming" as const,
+      senderType: "contact" as const,
+      contentType: "text" as const,
+      type: "message" as const,
+      text: "stored",
+    })
+
+  /** One backfill step over the DM of this fixture's workspace. */
+  const backfill = (fixture: Fixture) =>
+    conversationService.backfillFirstCustomerMessageBatch({
+      afterConversationId: (BigInt(fixture.dm) - 1n).toString(),
+      runStart: new Date(Date.now() + 60_000),
+      limit: 1000,
+      scanWindowRows: 1000,
+      maxWindows: 10,
+      statementTimeout: "30s",
+    })
+
+  const markerOf = async (fixture: Fixture) =>
+    (
+      await db.query.conversationModel.findFirst({
+        where: { id: fixture.dm },
+        columns: { firstCustomerMessageAt: true },
+      })
+    )?.firstCustomerMessageAt?.getTime() ?? null
+
   const adClickedOf = async (fixture: Fixture) =>
     (
       await db.execute<{ referenceId: string }>(sql`
@@ -183,6 +220,9 @@ describe.skipIf(!databaseUrl)("contact origin", () => {
   })
 
   afterAll(async () => {
+    await db
+      .delete(messageModel)
+      .where(eq(messageModel.workspaceId, workspaceId))
     for (const table of ["ContactActivity", "ContactReferralEvent"]) {
       await db.execute(
         sql`DELETE FROM ${sql.identifier(table)} WHERE "workspaceId" = ${workspaceId}::bigint`,
@@ -203,6 +243,74 @@ describe.skipIf(!databaseUrl)("contact origin", () => {
       "webPage:7001",
     ])
     expect(await adClickedOf(fixture)).toEqual(["5001"])
+  })
+
+  test("the backfill lowering a marker a live ad message set too late clears the origin that message wrote", async () => {
+    const fixture = await newContact()
+    // The conversation has an older stored message but its marker is still
+    // NULL: a live ad message fills the marker and writes the origin.
+    await storeMessage(fixture, at(10))
+    await receive(fixture, at(500), { adId: "5001", pages: ["7001"] })
+    expect(await originOf(fixture)).toEqual([
+      "ad:5001",
+      "adProvider:1",
+      "webPage:7001",
+    ])
+
+    await backfill(fixture)
+
+    // The marker is now the stored message, which carried no touches.
+    expect(await originOf(fixture)).toEqual([])
+    // What the live message was seen doing is still recorded.
+    expect(await adClickedOf(fixture)).toEqual(["5001"])
+  })
+
+  test("a failed origin clear rolls the marker back with it: nothing is half written and a retry redoes both", async () => {
+    const fixture = await newContact()
+    await storeMessage(fixture, at(10))
+    await receive(fixture, at(500), { adId: "5003" })
+    const clear = vi
+      .spyOn(contactActivityService, "clearActivityTypeForContacts")
+      .mockRejectedValueOnce(new Error("origin delete failed"))
+
+    try {
+      await expect(backfill(fixture)).rejects.toThrow("origin delete failed")
+      // The marker is still the live one and the stale origin is still there,
+      // so a rerun sees a row to change and clears it.
+      expect(await markerOf(fixture)).toBe(at(500).getTime())
+      expect(await originOf(fixture)).toEqual(["ad:5003", "adProvider:1"])
+
+      const retry = await backfill(fixture)
+
+      expect(retry.changedCount).toBe(1)
+      expect(await markerOf(fixture)).toBe(at(10).getTime())
+      expect(await originOf(fixture)).toEqual([])
+    } finally {
+      clear.mockRestore()
+    }
+  })
+
+  test("the backfill clears a superseded origin even while activity recording is switched off", async () => {
+    const fixture = await newContact()
+    await storeMessage(fixture, at(10))
+    await receive(fixture, at(500), { adId: "5004" })
+    process.env.CONTACT_ACTIVITY_WRITES_ENABLED = "false"
+
+    await backfill(fixture)
+
+    expect(await originOf(fixture)).toEqual([])
+  })
+
+  test("the backfill leaves the origin alone when the live marker was already the true earliest", async () => {
+    const fixture = await newContact()
+    await storeMessage(fixture, at(100))
+    await receive(fixture, at(100), { adId: "5002" })
+    expect(await originOf(fixture)).toEqual(["ad:5002", "adProvider:1"])
+
+    const step = await backfill(fixture)
+
+    expect(step.changedCount).toBe(0)
+    expect(await originOf(fixture)).toEqual(["ad:5002", "adProvider:1"])
   })
 
   test("a later message adds its touches but leaves the origin as it was", async () => {

@@ -345,12 +345,6 @@ export type IntegrationJobUpdateIncomingComment = {
     integrationIdentifier: string
     commentId: string
     newText: string
-    /**
-     * Set by the Messenger `ratings` webhook only: the job is then subject to
-     * the review ingestion switch at execution time. Absent on every `feed`
-     * job and on every job queued before the field existed.
-     */
-    origin?: "ratings"
   }
 }
 
@@ -360,8 +354,6 @@ export type IntegrationJobDeleteIncomingComment = {
     integrationType: string
     integrationIdentifier: string
     commentId: string
-    /** As on {@link IntegrationJobUpdateIncomingComment}. */
-    origin?: "ratings"
   }
 }
 

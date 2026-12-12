@@ -229,7 +229,7 @@ export const inboxListOrderStrategies: Record<
   // Newest activity first, conversations without activity last. Spelled
   // exactly as the `Conversation_workspaceId_lastActivityAt_id_idx` index is
   // (`"lastActivityAt" DESC NULLS LAST, "id" DESC NULLS LAST`, rebuilt that way
-  // by 20261211142546_conversation_last_activity_index_nulls_last: the original
+  // by 20261210165820_inbox_filters_conversation_marker_indexes: the original
   // migration made it a bare `DESC`, which is NULLS FIRST), not with a leading
   // `lastActivityAt IS NULL` key that no index can produce. A planner reads an
   // index as sorted only when each column's direction AND null placement match

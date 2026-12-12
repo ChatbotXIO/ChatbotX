@@ -20,7 +20,7 @@ import {
   CONVERSATION_FLOOR_MARKER_KEY,
   CONVERSATION_FLOOR_TRIGGER_NAME,
   CONVERSATION_FLOOR_VERSION,
-  readConversationFloorState,
+  planBatchConversationFloors,
 } from "../../src/sharding/message/repository/timeline-reader/conversation-floor-plan"
 import { realDatabaseUrl } from "./database-url"
 import { writeFloorMarker } from "./scratch-message-database"
@@ -247,43 +247,18 @@ describe.skipIf(!(databaseUrl && installed))(
       })
     })
 
-    test("readConversationFloorState returns one entry per conversation that has a floor", async () => {
-      await withRolledBackTransaction(async (tx) => {
-        const [a, b, withoutFloor] = [createId(), createId(), createId()] as [
-          string,
-          string,
-          string,
-        ]
-        await insertMessages(tx, [
-          { conversationId: a, createdAt: "2026-12-02T00:00:00Z" },
-          { conversationId: b, createdAt: "2026-12-04T00:00:00Z" },
-        ])
-
-        const { floors } = await readConversationFloorState(tx as never, {
-          workspaceId,
-          conversationIds: [a, b, withoutFloor],
-        })
-        const { floors: otherWorkspace } = await readConversationFloorState(
-          tx as never,
-          { workspaceId: createId(), conversationIds: [a] },
-        )
-
-        expect(floors.get(a)).toEqual(new Date("2026-12-02T00:00:00Z"))
-        expect(floors.get(b)).toEqual(new Date("2026-12-04T00:00:00Z"))
-        expect(floors.has(withoutFloor)).toBe(false)
-        expect(otherWorkspace.size).toBe(0)
-      })
-    })
-
     test("verified needs a marker bound to the current trigger row AND an enabled trigger on Message", async () => {
       await withRolledBackTransaction(async (tx) => {
+        // Trusted floors: a conversation without a floor row has no scan.
         const read = async () =>
           (
-            await readConversationFloorState(tx as never, {
-              workspaceId,
-              conversationIds: [],
+            await planBatchConversationFloors({
+              readable: [
+                { client: tx as never, shard: { id: "local" } as never },
+              ],
+              workspaces: [{ conversationIds: [createId()], workspaceId }],
             })
-          ).verified
+          ).scans.length === 0
         const trigger = sql.raw(`"${CONVERSATION_FLOOR_TRIGGER_NAME}"`)
         await tx.execute(sql`
           DELETE FROM "_shard_meta" WHERE "key" = ${CONVERSATION_FLOOR_MARKER_KEY}

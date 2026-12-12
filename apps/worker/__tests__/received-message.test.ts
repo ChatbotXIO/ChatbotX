@@ -299,7 +299,6 @@ const mockReserveLiveCommentWindow = vi.hoisted(() => vi.fn())
 const mockFindCommentAnchor = vi.hoisted(() =>
   vi.fn(async (): Promise<unknown> => ({ kind: "post" })),
 )
-const mockReviewIsAdmitted = vi.hoisted(() => vi.fn(() => true))
 const mockReviewUpsertFromEvent = vi.hoisted(() => vi.fn())
 const mockReviewMarkDeleted = vi.hoisted(() => vi.fn())
 const mockChannelPostExists = vi.hoisted(() => vi.fn(async () => false))
@@ -405,7 +404,6 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   reviewService: {
     findCommentAnchor: mockFindCommentAnchor,
-    isAdmitted: mockReviewIsAdmitted,
     upsertFromEvent: mockReviewUpsertFromEvent,
     markDeleted: mockReviewMarkDeleted,
   },
@@ -9927,7 +9925,6 @@ describe("review anchored comments", () => {
     mockBroadcast.mockReturnValue(undefined)
     mockIntegrationQueueAdd.mockResolvedValue(undefined)
     mockWorkspaceIsActiveNow.mockReturnValue(true)
-    mockReviewIsAdmitted.mockReturnValue(true)
     mockFindCommentAnchor.mockResolvedValue({
       kind: "review",
       review: reviewRow,
@@ -10023,7 +10020,6 @@ describe("review anchored comments", () => {
     })
 
     test.each([
-      "reviewEventNotAdmitted",
       "reviewCommentOnDeletedReview",
       "reviewUnavailable",
     ])("%s drops the comment and logs the reason", async (reason) => {
@@ -10156,44 +10152,6 @@ describe("review anchored comments", () => {
       mockReviewMarkDeleted.mockResolvedValue(reviewRow)
     })
 
-    test.each([
-      ["add", addEvent()],
-      [
-        "edit",
-        {
-          ...base,
-          review: { providerReviewKey: "page_story", action: "edit" as const },
-        },
-      ],
-      [
-        "remove",
-        {
-          ...base,
-          review: {
-            providerReviewKey: "page_story",
-            action: "remove" as const,
-          },
-        },
-      ],
-    ])("a %s is dropped when the workspace is not admitted", async (_a, event) => {
-      mockReviewIsAdmitted.mockReturnValue(false)
-
-      await receiveReview(event)
-
-      expect(mockReviewUpsertFromEvent).not.toHaveBeenCalled()
-      expect(mockReviewMarkDeleted).not.toHaveBeenCalled()
-      expect(mockDeleteBySourceId).not.toHaveBeenCalled()
-      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
-      expect(infoEvents()).toContain("reviewEventNotAdmitted")
-      expect(logger.info).toHaveBeenCalledWith(
-        expect.objectContaining({
-          event: "reviewEventNotAdmitted",
-          inboxId: expect.any(String),
-        }),
-        expect.any(String),
-      )
-    })
-
     test("an add saves the root from the merged row in the reviewer's review conversation", async () => {
       mockReviewUpsertFromEvent.mockResolvedValue({
         ...reviewRow,
@@ -10305,18 +10263,6 @@ describe("review anchored comments", () => {
         "ws-1",
         expect.any(Date),
       )
-      // Admission was decided once, for the whole removal.
-      expect(mockReviewIsAdmitted).toHaveBeenCalledTimes(1)
-    })
-
-    test("the same job is dropped, then applied, as the switch flips between runs", async () => {
-      mockReviewIsAdmitted.mockReturnValueOnce(false)
-      await receiveReview(addEvent())
-      expect(mockCreateOrUpdate).not.toHaveBeenCalled()
-
-      mockReviewIsAdmitted.mockReturnValue(true)
-      await receiveReview(addEvent())
-      expect(savedMessage()).toBeDefined()
     })
 
     test("a redelivered add saves nothing new", async () => {
@@ -10349,38 +10295,10 @@ describe("review anchored comments", () => {
       commentId: "page_story_c1",
     }
 
-    test("an edit from ratings is dropped when the workspace is not admitted", async () => {
-      mockReviewIsAdmitted.mockReturnValue(false)
+    test("an edit and a removal from ratings are applied", async () => {
+      await updateIncomingComment({ ...edit })
+      await deleteIncomingComment({ ...removal })
 
-      await updateIncomingComment({ ...edit, origin: "ratings" })
-
-      expect(mockReviewIsAdmitted).toHaveBeenCalledWith("ws-1")
-      expect(mockUpdateTextBySourceId).not.toHaveBeenCalled()
-    })
-
-    test("a removal from ratings is dropped when the workspace is not admitted", async () => {
-      mockReviewIsAdmitted.mockReturnValue(false)
-
-      await deleteIncomingComment({ ...removal, origin: "ratings" })
-
-      expect(mockDeleteBySourceId).not.toHaveBeenCalled()
-    })
-
-    test("an admitted edit and removal from ratings are applied", async () => {
-      await updateIncomingComment({ ...edit, origin: "ratings" })
-      await deleteIncomingComment({ ...removal, origin: "ratings" })
-
-      expect(mockUpdateTextBySourceId).toHaveBeenCalledTimes(1)
-      expect(mockDeleteBySourceId).toHaveBeenCalledTimes(1)
-    })
-
-    test("a feed job (no origin) never asks the switch and is applied even when it is off", async () => {
-      mockReviewIsAdmitted.mockReturnValue(false)
-
-      await updateIncomingComment(edit)
-      await deleteIncomingComment(removal)
-
-      expect(mockReviewIsAdmitted).not.toHaveBeenCalled()
       expect(mockUpdateTextBySourceId).toHaveBeenCalledTimes(1)
       expect(mockDeleteBySourceId).toHaveBeenCalledTimes(1)
     })

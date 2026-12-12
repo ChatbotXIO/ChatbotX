@@ -503,7 +503,7 @@ describe("translation of a changed message", () => {
   })
 })
 
-describe("applyIncomingTextUpdate admission", () => {
+describe("applyIncomingTextUpdate", () => {
   const props = {
     integrationType: "messenger",
     integrationIdentifier: "page-1",
@@ -512,32 +512,29 @@ describe("applyIncomingTextUpdate admission", () => {
     action: "updateIncomingComment",
   }
 
-  test("a refusal ends the update before anything is written", async () => {
-    const onMissing = vi.fn()
-    const admit = vi.fn().mockReturnValue(false)
-
-    await applyIncomingTextUpdate({ ...props, admit, onMissing })
-
-    expect(admit).toHaveBeenCalledWith(
-      expect.objectContaining({ workspaceId: "ws-1" }),
-    )
-    expect(mocks.updateTextBySourceId).not.toHaveBeenCalled()
-    expect(onMissing).not.toHaveBeenCalled()
-  })
-
-  test("an admission applies the update; no admit callback changes nothing", async () => {
+  test("a stored message gets the new text and onMissing is not called", async () => {
     mocks.updateTextBySourceId.mockResolvedValue({
       id: "msg-1",
       conversationId: "conv-1",
     })
+    const onMissing = vi.fn()
 
-    await applyIncomingTextUpdate({
-      ...props,
-      admit: () => true,
-      onMissing: vi.fn(),
-    })
-    await applyIncomingTextUpdate({ ...props, onMissing: vi.fn() })
+    await applyIncomingTextUpdate({ ...props, onMissing })
 
-    expect(mocks.updateTextBySourceId).toHaveBeenCalledTimes(2)
+    expect(mocks.updateTextBySourceId).toHaveBeenCalledWith(
+      "comment-1",
+      "ws-1",
+      "edited",
+    )
+    expect(onMissing).not.toHaveBeenCalled()
+  })
+
+  test("a message that is not stored yet is reported through onMissing", async () => {
+    mocks.updateTextBySourceId.mockResolvedValue(undefined)
+    const onMissing = vi.fn()
+
+    await applyIncomingTextUpdate({ ...props, onMissing })
+
+    expect(onMissing).toHaveBeenCalledOnce()
   })
 })

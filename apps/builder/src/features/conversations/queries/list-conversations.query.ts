@@ -299,42 +299,38 @@ export async function listConversations(
   // ── Shard-aware message lookups (parallelized) ──────────────────────────
   const messageRepository = await createMessageRepository()
   // The tag previews are one batched read, independent of the message lookups.
-  const [lastMessagesResults, tagPreviews, reviews] = await Promise.all([
-    Promise.all(
-      page.map((c) => {
-        // Anchor on this conversation's own lastActivityAt, not a contactInbox's
-        // lastMessageAt — a contact's ContactInbox is shared across their DM and
-        // every comment-thread conversation, so its lastMessageAt reflects
-        // whichever of those was most recently active, not this specific one.
-        // Using the wrong (later) anchor excludes this conversation's real last
-        // message from the sharded time window, returning an empty preview.
-        // Don't bail when lastActivityAt is missing: historical imports populate
-        // messages but never set it, so bailing hid the last-message preview.
-        // resolveLastMessageSinceTime falls back to a full-history scan instead.
-        return messageRepository.findLastByConversation(c.id, {
-          attachmentCountOnly: true,
-          limit: 1,
+  const [lastMessagesByConversationId, tagPreviews, reviews] =
+    await Promise.all([
+      // One statement per message database and age bucket for the whole page
+      // (the full-history lookups apart), not one per row.
+      // Anchor on each conversation's own lastActivityAt, not a contactInbox's
+      // lastMessageAt — a contact's ContactInbox is shared across their DM and
+      // every comment-thread conversation, so its lastMessageAt reflects
+      // whichever of those was most recently active, not this specific one.
+      // Using the wrong (later) anchor excludes this conversation's real last
+      // message from the sharded time window, returning an empty preview.
+      // Don't bail when lastActivityAt is missing: historical imports populate
+      // messages but never set it, so bailing hid the last-message preview.
+      // resolveLastMessageSinceTime falls back to a full-history scan instead.
+      messageRepository.findLastByConversations(
+        page.map((c) => ({
+          conversationId: c.id,
           sinceTime: resolveLastMessageSinceTime(c.lastActivityAt),
-          workspaceId,
-        })
-      }),
-    ),
-    loadTagPreviews(
-      workspaceId,
-      page.map((c) => c.contact),
-    ),
-    // One statement for every review thread of the page.
-    loadPageReviews(workspaceId, page),
-  ])
+        })),
+        { workspaceId },
+      ),
+      loadTagPreviews(
+        workspaceId,
+        page.map((c) => c.contact),
+      ),
+      // One statement for every review thread of the page.
+      loadPageReviews(workspaceId, page),
+    ])
   const resolveContact = createConversationContactResolver(
     workspaceId,
     createAvatarFinalizer(workspaceId, { publicUrls: access.publicUrls }),
     tagPreviews,
     access.includeEmailAndPhone,
-  )
-
-  const lastMessagesByConversationId = new Map(
-    page.map((c, index) => [c.id, lastMessagesResults[index]?.[0] ?? null]),
   )
 
   // ── Build cursor pagination response ────────────────────────────────────

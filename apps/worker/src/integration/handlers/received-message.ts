@@ -2081,28 +2081,6 @@ const logReviewSaveTelemetry = async (props: {
 }
 
 /**
- * The review switch for a job that came through the `ratings` webhook, checked
- * at execution time; a refusal is logged and the job does nothing.
- */
-const admitReviewEvent =
-  (context: { action: string; commentId?: string; reviewKey?: string }) =>
-  (inbox: { id: string; workspaceId: string }): boolean => {
-    const admitted = reviewService.isAdmitted(inbox.workspaceId)
-    if (!admitted) {
-      logger.info(
-        {
-          event: "reviewEventNotAdmitted",
-          inboxId: inbox.id,
-          workspaceId: inbox.workspaceId,
-          ...context,
-        },
-        "review event dropped: ingestion is off for this workspace",
-      )
-    }
-    return admitted
-  }
-
-/**
  * A review event of the `ratings` webhook. The review is the root message of
  * its reviewer's thread: an add saves it through `receiveComment` (the one
  * comment pipeline, anchored on the review), an edit updates the stored text
@@ -2128,18 +2106,9 @@ export const receiveReview = async (
   }
   if (!provider) {
     logger.warn(
-      { event: "reviewEventNotAdmitted", ...logContext },
+      { event: "reviewEventUnsupportedChannel", ...logContext },
       "review event for a channel without reviews dropped",
     )
-    return
-  }
-  // Every action, whether or not the row exists: a kill switch must stop edits
-  // and removals too.
-  const admit = admitReviewEvent({
-    action: event.action,
-    reviewKey: event.providerReviewKey,
-  })
-  if (!admit(inbox)) {
     return
   }
 
@@ -3030,14 +2999,6 @@ export const updateIncomingComment = async (
     sourceId: props.commentId,
     newText: props.newText,
     action: "updateIncomingComment",
-    // Only a `ratings` job is subject to the review switch.
-    admit:
-      props.origin === "ratings"
-        ? admitReviewEvent({
-            action: "commentEdit",
-            commentId: props.commentId,
-          })
-        : undefined,
     onMissing: () =>
       logger.warn(
         { commentId: props.commentId },
@@ -3057,13 +3018,6 @@ export const deleteIncomingComment = async (
       integrationType as IntegrationType,
       integrationIdentifier,
     )
-
-  if (
-    props.origin === "ratings" &&
-    !admitReviewEvent({ action: "commentRemove", commentId })(inbox)
-  ) {
-    return
-  }
 
   const repository = await createMessageRepository()
   const deleted = await repository.deleteBySourceId(
