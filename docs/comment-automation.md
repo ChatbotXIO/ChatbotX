@@ -145,6 +145,19 @@ Each filter that fails calls `logAutomationSkipped(..., reason)` (logged at `inf
 `replyToUsersWhoCommentedOnOtherPosts`) and `incrementRepliesCount` bumps the counter when
 `willSendReply` is true.
 
+### Run order and the stop rule
+
+A comment's automations (every channel) run in post-target order: `hashtags` first, then
+`postIds` (specific posts), then every broad target (`all`, `published`, `ads`, `reels`,
+`live`) — `sortByPostTargetPriority`; ties keep `findActiveAutomations`' order (oldest
+`createdAt` first). The first `hashtags` or `postIds` automation that **takes** the comment
+— passes every filter above, or hands it to AI moderation (`pendingAI`) — is the only one
+that runs: the loop stops there (`exclusiveHandlerId`, one `info` log listing the skipped
+ids), and the automations after it neither answer nor record a miss. One whose filters
+decline the comment does not stop the loop. Broad automations never stop each other, so
+several `all` automations still all run. A missed-comment replay runs one automation and is
+unaffected.
+
 ## Account scope
 
 A workspace can connect several accounts of one channel (two Pages, two Instagram
