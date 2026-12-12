@@ -11,8 +11,11 @@ vi.mock("@chatbotx.io/utils/store-incoming-image", async (importOriginal) => ({
   storeIncomingImage: mocks.storeIncomingImage,
 }))
 
-const { getMessageAttachmentEntity, EMPTY_ATTACHMENT_RETRY_DELAYS_MS } =
-  await import("../src/api/message")
+const {
+  getMessageAttachmentEntity,
+  EMPTY_ATTACHMENT_RETRY_DELAYS_MS,
+  isZaloAttachmentHost,
+} = await import("../src/api/message")
 
 const PHOTO_URL = "https://photo-stal-1.zdn.vn/photo.jpg"
 const THUMBNAIL_URL = "https://photo-stal-1.zdn.vn/thumb.jpg"
@@ -137,6 +140,50 @@ describe("zalo attachment — empty download body (#1903)", () => {
 
     expect(result).toHaveProperty("error")
     expect(mocks.storeIncomingImage).not.toHaveBeenCalled()
+  })
+
+  test("the access token is sent to a Zalo CDN host", async () => {
+    let authorization: string | null = null
+    server.use(
+      http.get(PHOTO_URL, ({ request }) => {
+        authorization = request.headers.get("authorization")
+        return imageResponse(PHOTO_BYTES)
+      }),
+    )
+
+    await downloadPhoto({ url: PHOTO_URL })
+
+    expect(authorization).toBe("Bearer oa-token")
+  })
+
+  test("the access token is never sent to a host outside Zalo", async () => {
+    const foreignThumbnailUrl = "https://attacker.example.com/thumb.jpg"
+    servePhotoAfterEmptyResponses(Number.POSITIVE_INFINITY)
+    let authorization: string | null = "unset"
+    server.use(
+      http.get(foreignThumbnailUrl, ({ request }) => {
+        authorization = request.headers.get("authorization")
+        return imageResponse(THUMBNAIL_BYTES)
+      }),
+    )
+
+    await downloadPhoto({ url: PHOTO_URL, thumbnail: foreignThumbnailUrl })
+
+    expect(authorization).toBeNull()
+  })
+
+  test.each([
+    ["https://photo-stal-1.zdn.vn/a.jpg", true],
+    ["https://s120-ava-talk.zadn.vn/a.jpg", true],
+    ["https://cdn.zalo.me/a.jpg", true],
+    ["https://zalo.me/a.jpg", true],
+    ["http://photo-stal-1.zdn.vn/a.jpg", false],
+    ["https://zdn.vn.attacker.com/a.jpg", false],
+    ["https://evilzdn.vn/a.jpg", false],
+    ["https://attacker.com/zdn.vn/a.jpg", false],
+    ["not a url", false],
+  ])("isZaloAttachmentHost(%s) is %s", (url, expected) => {
+    expect(isZaloAttachmentHost(url)).toBe(expected)
   })
 
   test("a video's thumbnail is never stored in place of the video", async () => {
