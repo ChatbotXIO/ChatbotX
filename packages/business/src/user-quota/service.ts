@@ -442,6 +442,8 @@ class UserQuotaService extends BaseService {
       monthlyBotMessagesUsed: 0,
       monthlyBotMessagesPeriodStart: null,
       botMessagesTopUpGranted: 0,
+      aiCreditLimitMicros: 0,
+      aiCreditUsedMicros: 0,
       whiteLabel: false,
       ssoSaml: false,
       saasMode: false,
