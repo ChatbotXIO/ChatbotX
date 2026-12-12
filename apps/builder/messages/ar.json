@@ -154,9 +154,9 @@
     "remove": "إزالة",
     "restore": "استعادة",
     "loadMore": "تحميل المزيد",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "حفظ كمسودة",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "النقل إلى المسودات",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "عرض عمليات التشغيل",
@@ -280,7 +280,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "لا تتوفر معلومات المعالجة بعد."
     },
     "chunking": {
       "title": "Chunking",
@@ -296,19 +296,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "معلمات التقسيم: الإعدادات الافتراضية ({chunkSize} حرفًا، تداخل {overlapSize}).",
+      "configCustom": "معلمات التقسيم: {chunkSize} حرفًا، تداخل {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "لم يتم تتبع أي عملية معالجة لهذا الملف بعد.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "تبدو المعالجة متوقفة",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "اكتمل التقسيم وإضافة التضمين إلى قائمة الانتظار. يصبح الملف قابلًا للبحث عندما تكتمل حالة التضمين أيضًا.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -316,100 +316,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "الملف كبير جدًا للمعالجة.",
+        "tooManyChunks": "أنتج الملف عددًا كبيرًا جدًا من الأجزاء.",
+        "fileUnreadable": "تعذّرت قراءة الملف. بالنسبة لملفات CSV، احفظها بصيغة CSV UTF-8 وحاول مرة أخرى.",
+        "noExtractableContent": "تعذّر استخراج أي محتوى. تحقق من صف العناوين في جدول البيانات، أو قد يكون الملف ممسوحًا ضوئيًا أو فارغًا.",
+        "noEmbeddingProvider": "لم يتم إعداد أي مزوّد للتضمين.",
+        "enqueueFailed": "تم حفظ الملف لكن تعذّرت إضافة المعالجة إلى قائمة الانتظار. أعد الفهرسة للمحاولة مرة أخرى.",
+        "unknown": "فشلت المعالجة بشكل غير متوقع."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "إعادة فهرسة هذا الملف؟",
+      "confirmDescription": "ستتم معالجة الملف باستخدام أداة التقسيم الحالية.",
+      "downtimeWarning": "قد يتعذّر البحث مؤقتًا أثناء إعادة فهرسة هذا الملف.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "المعالجة قيد التشغيل بالفعل لهذا الملف.",
+      "rateLimited": "طلبات كثيرة جدًا. حاول مرة أخرى بعد قليل.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "طريقة التقسيم",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "تلقائي (حسب نوع الملف)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "حجم الجزء (بالأحرف)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "تحتفظ جداول البيانات بكل صف كاملًا، لذلك لا يُستخدم التداخل.",
+      "tabularHeaderRow": "صف العناوين (جداول البيانات)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "حجم جزء مخصص"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "التقدير: حوالي {estimate} جزءًا (حاليًا {current})",
+      "reembedWarning": "يؤدي تغيير المعلمات إلى إعادة تضمين الملف بالكامل (حوالي {count} جزءًا) باستخدام مفتاح مساحة العمل الخاصة بك، ولن يمكن البحث في الملف حتى تنتهي العملية.",
+      "largeChunkWarning": "الأجزاء الأكبر تجعل كل إجابة من الوكيل تقرأ نصًا أكثر وتستهلك رموزًا أكثر.",
+      "noChangeNote": "لم تتغير المعلمات: ستُحفظ الأجزاء المضمّنة بالفعل ولن يُعاد تضمينها.",
+      "conflict": "هذا الملف قيد المعالجة، لذلك لم تُطبَّق المعلمات الجديدة. حاول مرة أخرى عند انتهاء المعالجة."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "بعض الأجزاء ليس لها موضع بعد. أعد فهرسة الملف لترقيمها."
     },
     "description": "امنح وكلاءك إمكانية الوصول إلى ملفات PDF والمستندات والمزيد",
     "title": "المعرفة",
     "noEmbeddingProvider": "لم يتم تهيئة مزود تضمين. تتطلب تضمينات ملفات الذكاء الاصطناعي تكامل OpenAI أو Gemini. لا يدعم DeepSeek وClaude نماذج التضمين.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "اختر ملفات واطرح سؤالًا لترى أي جزء يجيب عنه. تتم محاكاة خطوة الاسترجاع فقط؛ ولا يتم إنشاء إجابة بالذكاء الاصطناعي.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "العودة إلى قاعدة المعرفة",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "تصفية الملفات حسب الاسم",
+      "selectAllReady": "تحديد جميع الملفات الجاهزة",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "لا توجد أجزاء جاهزة للبحث في هذا الملف بعد.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "الإجابة المتوقعة (اختياري)",
+      "expectedHelp": "اكتب الإجابة تمامًا كما تظهر في المستند، بما في ذلك علامات التشكيل. ستتم مطابقتها مع كل جزء من الملفات المحددة.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "تحاكي هذه العملية الاسترجاع فقط؛ فقد يصوغ الوكيل السؤال بشكل مختلف. يستخدم كل تشغيل تضمينًا واحدًا من مفتاح مساحة العمل الخاصة بك.",
+      "rateLimited": "طلبات اختبار كثيرة جدًا. حاول مرة أخرى بعد قليل.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} جزءًا مطابقًا",
+      "bestRank": "أفضل ترتيب {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "الجزء غير مرقّم",
+      "aiWillSee": "ما سيراه الذكاء الاصطناعي",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "يحتوي على الإجابة",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "الحد الافتراضي للوكيل",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "درجات التشابه غير قابلة للمقارنة مباشرة بين نماذج التضمين المختلفة.",
+      "answerLocation": "الإجابة في {file} · {chunk} · الترتيب {rank}",
+      "splitHint": "قد تكون الإجابة موزعة بين جزأين. جرّب حجم جزء أو تداخلًا أكبر، أو تحقق من قراءة الملف بشكل صحيح.",
+      "previousRun": "التشغيل السابق ({time}): ترتيب الإجابة {from} ← الآن {to}",
+      "previousRunTop": "التشغيل السابق ({time}): تغيّر {changed} من أصل {total} من أفضل الأجزاء",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "سيرى الذكاء الاصطناعي الإجابة المتوقعة.",
+        "foundButLowRank": "الإجابة موجودة في المستندات لكن ترتيبها منخفض جدًا بحيث لا يراها الذكاء الاصطناعي. جرّب سؤالًا أقرب، أو أعد الفهرسة بأجزاء أصغر.",
+        "notInAnyChunk": "لا يحتوي أي جزء من الملفات المحددة على الإجابة. قد يكون المستند قد قُرئ أو قُسّم بشكل خاطئ: اعرض الأجزاء أو أعد الفهرسة بإعدادات أخرى."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "تم العثور على أجزاء مطابقة.",
+        "noReadyChunks": "لا توجد أجزاء جاهزة للبحث بعد. افتح الملف للتحقق من حالة معالجته.",
+        "allBelowThreshold": "تم العثور على أجزاء لكنها جميعًا أقل من الحد. جرّب حدًا تجريبيًا أقل.",
+        "noMatches": "لم يتم العثور على أجزاء مطابقة.",
+        "agentHasNoFiles": "ليس لدى هذا الوكيل ملفات معرفة."
       }
     },
     "create": {
@@ -763,19 +763,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "لا توجد حملات بث بعد",
+      "description": "أنشئ أول حملة بث للوصول إلى جهات الاتصال.",
+      "filteredTitle": "لا توجد حملات بث مطابقة",
+      "filteredDescription": "جرّب حالة أخرى أو امسح البحث."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "اختر موعد إرسال \"{name}\"."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {حذف حملة البث} other {حذف حملات البث}}",
+      "description": "{count, plural, one {سيتم حذف \"{name}\". تُحذف بياناتها في الخلفية.} other {سيتم حذف # حملة بث. تُحذف بياناتها في الخلفية.}}",
+      "partial": "تم حذف {deleted} من أصل {requested} — تغيّرت حالة البقية"
     },
     "calendar": {
       "today": "Today",
@@ -789,28 +789,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "لا توجد حملات بث في هذا اليوم",
+      "emptyRange": "لا توجد حملات بث في هذا النطاق",
+      "jumpToDate": "الانتقال إلى تاريخ"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "النقل إلى المسودات",
+      "description": "سيتم إلغاء جدولة \"{name}\" وإعادتها إلى المسودات.",
       "templateTitle": "تعديل الجدول",
       "templateDescription": "سيتم إيقاف \"{name}\" مؤقتًا ونقله إلى المسودات لتتمكن من تغيير جدوله."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "ستتوقف الرسائل المتبقية لـ \"{name}\" خلال دقيقة تقريبًا. قد تُسلَّم بعض الرسائل التي سُلّمت بالفعل إلى القناة. يمكنك الاستئناف لاحقًا — لن يستلم سوى المستلمين الذين لم تُرسل إليهم.",
       "templateTitle": "إيقاف البث المتكرر مؤقتًا",
       "templateDescription": "لن ينشئ \"{name}\" عمليات تشغيل جديدة. ستستمر عملية التشغيل الجارية. يمكنك الاستئناف لاحقًا؛ وسيتم تخطي عمليات التشغيل أثناء الإيقاف."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "ستواصل \"{name}\" الإرسال إلى المستلمين الذين لم يستلموها بعد.",
       "templateDescription": "سيعود \"{name}\" إلى التكرار من الموعد المجدول التالي. تم تخطي عمليات التشغيل أثناء الإيقاف.",
       "blocked": {
         "title": "تم الإيقاف لأن حساب القناة لا يستطيع الإرسال",
@@ -978,7 +978,7 @@
       "engine": "التصنيف بواسطة",
       "engines": {
         "aiAgent": "وكيل الذكاء الاصطناعي",
-        "decision": "AI Router (Jev)"
+        "decision": "موجّه الذكاء الاصطناعي (Jev)"
       },
       "decisionConnection": "اتصال AI Router",
       "decisionConnectionDescription": "تظهر الاتصالات المفعلة فقط. يُستخدم مفتاح API الخاص بالاتصال لتصنيف كل تعليق.",
@@ -1333,7 +1333,7 @@
     "duplicated": {
       "generic": "هذا الحساب متصل بالفعل بمساحة عمل أخرى.",
       "instagram": "حساب إنستغرام هذا متصل بالفعل بمساحة عمل أخرى.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "قناة LINE هذه متصلة بالفعل بمساحة عمل أخرى.",
       "messenger": "صفحة فيسبوك هذه متصلة بالفعل بمساحة عمل أخرى.",
       "telegram": "بوت تيليجرام هذا متصل بالفعل بمساحة عمل أخرى.",
       "threads": "حساب Threads هذا متصل بالفعل بمساحة عمل أخرى.",
@@ -1519,7 +1519,7 @@
       "permissionRequired": "يجب أن تكون مسؤولاً فائقاً لتغيير وصول دعم المنصة.",
       "enabledToast": "تم تفعيل وصول دعم المنصة.",
       "disabledToast": "تم إيقاف وصول دعم المنصة.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "يتاح الوصول إلى الدعم للمشرفين على المنصة دون هذا الإعداد.",
       "toggleError": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
     }
   },
@@ -1845,14 +1845,14 @@
       "savePayloadTo": "حفظ الرد في حقل مخصص",
       "set_value": "تعيين القيمة",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "استخدام صيغة مخصصة",
+      "set_now": "التعيين إلى الآن",
+      "date_expression": "تاريخ حر (مع عمليات حسابية)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "عملية حسابية حيث value هي الرقم الحالي، مثال: round(value * 1.1). الدوال: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "مثال: now + 2 days - 3 hours. الوحدات: min, h, d, w, mo, y.",
       "append": "إضافة في النهاية",
       "prepend": "إضافة إلى البداية",
       "increase": "زيادة بمقدار",
@@ -1869,12 +1869,12 @@
       "label": "الرد الافتراضي"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "يتحكم في عدد مرات تشغيل تدفق الرد الافتراضي لنفس جهة الاتصال على القناة.",
+      "label": "تكرار تفعيل الرد الافتراضي",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "مرة كل ساعة",
+        "oncePerDay": "مرة كل 24 ساعة"
       }
     },
     "smartResponseDelaySeconds": {
@@ -1954,7 +1954,7 @@
       "webchatGuestId": "معرّف زائر Webchat",
       "externalId": "المعرّف الخارجي",
       "channelId": "معرّف القناة",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "معرّف مستخدم LINE"
     },
     "channelProfile": {
       "followsBusiness": "يتابع النشاط التجاري",
@@ -2491,7 +2491,7 @@
       "placeholders": {
         "instagram": "معرّف مستخدم Instagram",
         "messenger": "معرّف PSID في Messenger",
-        "line": "LINE user ID",
+        "line": "معرّف مستخدم LINE",
         "telegram": "معرّف محادثة Telegram",
         "tiktok": "معرّف مستخدم TikTok",
         "zalo": "معرّف مستخدم Zalo"
@@ -2783,7 +2783,7 @@
       "label": "معرّف إعداد التطبيق"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "معرّف إعدادات تسجيل الدخول الموحد"
     },
     "instagramLoginApp": {
       "title": "تطبيق Instagram Login (اختياري)",
@@ -2936,9 +2936,9 @@
         "step3": "الصق بيانات الاعتماد أدناه للاتصال."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "يتيح لهذا الحساب الرد على التعليقات عالية الاهتمام برسالة مباشرة. مطلوب لأتمتة تعليقات TikTok التي تستخدم رد خاص.",
+      "commentToMessageEligibility": "متاح فقط لحسابات الأعمال المسجلة في فيتنام أو إندونيسيا أو تايلاند، التي يملكها شخص يزيد عمره عن 18 عامًا، والتي هي شركات مسجلة أو سبق أن شغّلت إعلانات المراسلة، مع ضبط أذونات المراسلة على \"الطلبات\".",
+      "commentToMessageUnknown": "لم يتم التحقق منه مع TikTok بعد — حدّث لقراءة الإعداد الحالي.",
       "features": "الميزات",
       "featureMessaging": "الرسائل",
       "featureMessagingDescription": "استقبال الرسائل المباشرة وإرسالها. لا يوفر TikTok المراسلة للحسابات المسجلة في المنطقة الاقتصادية الأوروبية أو سويسرا أو المملكة المتحدة — أوقف تشغيلها لتلك الحسابات.",
@@ -3842,7 +3842,7 @@
       "noMatch": "لا توجد منشورات تطابق بحثك."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "يجيب المتصلون بالتحدث أو باستخدام لوحة المفاتيح مع إنهاء الإدخال بـ #. غالبًا ما يُساء سماع البريد الإلكتروني والروابط."
     }
   },
   "folders": {
@@ -4934,7 +4934,7 @@
     "title": "هل تريد مزامنة جهات الاتصال وسجل الدردشة الحاليين؟",
     "descriptionWhatsapp": "عند التفعيل، سيستورد ChatbotX جهات الاتصال وما يصل إلى 6 أشهر من سجل الدردشة من رقم WhatsApp هذا.",
     "descriptionMessenger": "عند التفعيل، سيستورد ChatbotX جهات اتصال Messenger الحالية وما يصل إلى 3 أشهر من سجل المحادثات من هذه الصفحة.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "عند التفعيل، سيتم استيراد جهات اتصال Instagram الحالية وما يصل إلى 3 أشهر من سجل المحادثات من حساب Instagram هذا.",
     "enable": "تفعيل المزامنة",
     "decline": "عدم المزامنة",
     "billingNote": "قد تستغرق الصفحات الكبيرة عدة ساعات حتى تكتمل.",
@@ -4954,7 +4954,7 @@
       "notEligible": "هذا الرقم غير مؤهل لمزامنة البيانات السابقة.",
       "triggerFailed": "تعذّر بدء المزامنة. يُرجى المحاولة لاحقًا.",
       "unknown": "تعذّر تفعيل المزامنة. يُرجى المحاولة لاحقًا.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "لا يمكن بدء مزامنة السجل أثناء استيراد جهات اتصال هذه الصفحة؛ ستبدأ تلقائيًا بعد ذلك."
     }
   },
   "messenger": {
@@ -5087,41 +5087,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "إضافة اتصال موجّه الذكاء الاصطناعي",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "سيؤدي تغيير نوع موجّه الذكاء الاصطناعي إلى تجاهل معاييره وحدّه.",
+    "discardTypeChangeTitle": "تغيير نوع موجّه الذكاء الاصطناعي؟",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "اشتراط حد أدنى من الثقة",
+    "thresholdNoul": "اشتراط حد أدنى لاحتمال TRUE",
+    "thresholdScore": "اشتراط حد للدرجة",
+    "thresholds": "الثقة والحدود",
+    "addProfile": "إضافة ملف تعريف موجّه الذكاء الاصطناعي",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "سيتم أيضًا حذف مسارات الموجّه العام وتعيينات البيانات الوصفية.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "يصبح هذا الملف الموجّه العام لمساحة العمل ويحل محل أي موجّه عام محدد سابقًا.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "اختر وجهة الرسائل غير المطابقة.",
+    "globalRouterRouteDestinationRequired": "اختر وجهة لهذه النتيجة.",
+    "globalRouterRoutes": "توجيه النتائج المعروفة",
+    "globalRouterUsesFallback": "يستخدم الوجهة الافتراضية",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "تعيين المحادثة لمشرف"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "الوجهة الافتراضية مطلوبة. تُطبَّق فقط عندما يكون الموجّه العام قابلًا للاستخدام لكن التقييم لا يعطي نتيجة أو مسارًا صالحًا؛ أما الاتصالات أو النماذج غير المتاحة فتستخدم الذكاء الاصطناعي/التدفق الافتراضي لمساحة العمل.",
+    "globalRouterFalseMaximum": "الحد الأقصى لاحتمال FALSE",
+    "globalRouterMetadataMappings": "تعيينات بيانات تعريف النتيجة (اختياري)",
+    "globalRouterNoulDescription": "القيم الواقعة بين الحد الأقصى لـ FALSE والحد الأدنى لـ TRUE تستخدم الوجهة الاحتياطية. لا يؤثر حد ملف التعريف على توجيه Noul في الموجّه العام.",
+    "globalRouterRuntimeUnsupported": "لم يتم اعتماد هذا النموذج لتشغيل موجّه الذكاء الاصطناعي. يمكنك حفظ الإعدادات، لكن يبقى الموجّه العام غير نشط حتى الاعتماد.",
+    "globalRouterTrueMinimum": "الحد الأدنى لاحتمال TRUE",
+    "flowStepDescription": "اختر ملف تعريف نشطًا وعيّن نتائجه المصنّفة إلى حقول مخصصة لجهة الاتصال.",
+    "profile": "ملف تعريف موجّه الذكاء الاصطناعي",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5131,41 +5131,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "اتصال موجّه الذكاء الاصطناعي",
+    "connectionUnavailable": "اتصال موجّه الذكاء الاصطناعي غير متاح",
+    "charactersRemaining": "{count} حرفًا متبقيًا",
+    "modelUnavailable": "النموذج المحدد لم يعد متاحًا. اختر نموذجًا آخر.",
     "editProfile": "تعديل ملف تعريف موجه الذكاء الاصطناعي",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "يجمع ملف التعريف بين اتصال موجّه الذكاء الاصطناعي ونموذج وعقد أسئلة مصنّف.",
+    "profiles": "ملفات تعريف موجّه الذكاء الاصطناعي",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "اضبط بيانات اعتماد المزوّد ونماذج موجّه الذكاء الاصطناعي التي يمكنه استخدامها.",
+    "connections": "اتصالات موجّه الذكاء الاصطناعي",
+    "connectionsDescription": "الاتصالات متاحة لملفات تعريف موجّه الذكاء الاصطناعي في مساحة العمل هذه.",
+    "credentialKeepExisting": "اتركه فارغًا للإبقاء على بيانات الاعتماد الحالية.",
+    "credentialRequired": "بيانات اعتماد المزوّد مطلوبة.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "تعديل اتصال موجّه الذكاء الاصطناعي",
+    "empty": "لا توجد اتصالات لموجّه الذكاء الاصطناعي بعد.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "استخدم نقطة نهاية API الخاصة بالمزوّد المتوافقة مع System One.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "أدخل معرّف نموذج واحدًا في كل سطر، أو افصل بين المعرّفات بفواصل.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "فشل اختبار اتصال موجّه الذكاء الاصطناعي.",
+    "testPassed": "نجح اختبار اتصال موجّه الذكاء الاصطناعي.",
+    "toolDescription": "أنشئ ملفات تعريف قابلة لإعادة الاستخدام لخطوة تدفق موجّه الذكاء الاصطناعي.",
     "title": "AI Router",
     "contactContext": "سياق جهة الاتصال",
     "contextProviderWarning": "تُرسل قيم حقول جهة الاتصال المحددة إلى مزود موجه الذكاء الاصطناعي."
@@ -5302,7 +5302,7 @@
     "invalidApiKey": "مفتاح API غير صالح",
     "maxMustBeGreaterThanMin": "يجب أن يكون {maxField} أكبر من أو يساوي {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "يشير أحد الإجراءات إلى سجل لم يعد موجودًا. أعد تحديده في الإجراء ثم احفظ مرة أخرى.",
       "postCommentPostsInvalid": "أحد المنشورات المحددة غير موجودة في مساحة العمل هذه أو لا تنتمي إلى صندوق الوارد المختار. أعد تحديد المنشورات ثم احفظ مرة أخرى."
     },
     "inboundWebhook": {
@@ -5679,7 +5679,7 @@
     "manualAppSecretMissingNotice": "لن يتم التحقق من توقيعات webhook حتى تضيف سر تطبيق Meta الخاص بك.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "اسمح للعملاء بالاتصال بنشاطك التجاري عبر WhatsApp وتحكّم في طريقة عمل الاتصال لهذا الرقم.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5687,29 +5687,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "فشل تحميل إعدادات الاتصال من Meta. تحقق من اتصال هذا الرقم وحاول مرة أخرى.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "لم يتم العثور على تكامل WhatsApp",
+        "notWhatsappConversation": "هذه المحادثة ليست على WhatsApp",
+        "callNotFound": "لم يتم العثور على المكالمة",
+        "callNotReady": "المكالمة ليست جاهزة للرد بعد — حاول مرة أخرى",
+        "inAppCallingUnavailable": "الاتصال داخل التطبيق غير مُعدّ على هذا الخادم",
+        "noCallPermission": "لم تمنح جهة الاتصال إذن الاتصال",
         "permissionRequestLimitReached": "يسمح واتساب بإرسال طلبين فقط لإذن الاتصال لكل جهة اتصال خلال 7 أيام. وصلت جهة الاتصال هذه إلى الحد الأقصى — حاول مرة أخرى لاحقًا.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "تعذّر توصيل صوت المكالمة",
         "updateFailed": "رفضت Meta تغيير إعدادات المكالمات",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "حفظت Meta التغيير لكن مساحة العمل هذه لم تحفظه. احفظ مرة أخرى للإنهاء.",
         "bicUnavailable": "الاتصال الذي يبدأه النشاط التجاري غير متاح لهذا البلد",
         "callAlreadyInProgress": "توجد مكالمة جارية مع جهة الاتصال هذه",
         "hangupFailed": "تعذّر إنهاء المكالمة",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "لم تعد هذه المكالمة متاحة للرد",
+        "voipCallEnded": "انتهت المكالمة قبل أن يتسنى الرد عليها",
+        "voipAnswerFailed": "تعذّر الرد على مكالمة WhatsApp",
         "voipRejectFailed": "تعذر رفض مكالمة واتساب",
         "voipHangupFailed": "تعذر إنهاء مكالمة واتساب",
         "voipNotReservedAgent": "أنت لست الوكيل المخصص لهذه المكالمة",
         "voipCallAccessDenied": "ليس لديك إذن للتعامل مع هذه المكالمة",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "طلبات إعداد مكالمات كثيرة جدًا. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
         "callNoLongerRinging": "لم تعد تلك المكالمة ترن",
         "transcriptionRequiresRecording": "فعّل تسجيل المكالمات قبل تفعيل النسخ النصي.",
         "supportSessionCallingBlocked": "الاتصال غير متاح أثناء جلسة دعم المنصة.",
@@ -5717,19 +5717,19 @@
         "callArtifactAccessDenied": "ليس لديك إذن لعرض هذه المكالمة.",
         "callHistoryAccessDenied": "ليس لديك إمكانية الوصول إلى سجل المكالمات في مساحة العمل هذه."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "طلب إذن الاتصال",
+      "permissionRequestDescription": "اطلب من هذا العميل السماح بالمكالمات من نشاطك التجاري عبر WhatsApp. تحدّ Meta الطلبات بطلب واحد كل 24 ساعة وطلبين كل 7 أيام لكل عميل.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "نود الاتصال بك عبر WhatsApp لمساعدتك بشكل أسرع. هل تسمح لنا بالاتصال بك؟",
+      "permissionRequestSent": "تم إرسال طلب إذن الاتصال",
+      "inAppCallingLabel": "الاتصال داخل التطبيق (تجريبي)",
+      "inAppCallingHelper": "وجّه مكالمات WhatsApp لهذا الرقم إلى صندوق الوارد ليتمكن الوكلاء من الرد عليها في المتصفح.",
       "recordingLabel": "Record calls",
       "recordingHelper": "سجّل المكالمات التي يُرد عليها أو تُجرى من صندوق الوارد وأضف التسجيل إلى المحادثة.",
       "recordingInProgress": "طُلب التسجيل",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "مكالمة WhatsApp واردة…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "مكالمة WhatsApp واردة",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5758,18 +5758,18 @@
         "hideTranscript": "إخفاء النص"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "تحتاج إلى إذن للاتصال بجهة الاتصال هذه. اطلب الإذن أولًا.",
+        "permissionCheckFailed": "تعذّر التحقق من إذن الاتصال بجهة الاتصال هذه الآن. يرجى المحاولة مرة أخرى بعد قليل.",
         "businessCallingUnavailable": "لم تفعّل واتساب المكالمات التي تبدأها الشركة لهذا الرقم. يعتمد ذلك على توفّر الخدمة في بلدك وأهلية الحساب لدى Meta، لذا لا يمكن تفعيله من هنا.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "هناك مكالمة جارية بالفعل مع جهة الاتصال هذه.",
+        "dailyLimitReached": "لقد بلغت حد المكالمات المتصلة مع جهة الاتصال هذه في الوقت الحالي.",
+        "ineligibleNumber": "هذا الرقم غير مؤهل للاتصال الذي يبدؤه النشاط التجاري.",
+        "recipientUncallable": "لا يمكن الاتصال بجهة الاتصال هذه على WhatsApp الآن.",
+        "temporarilyDisabled": "الاتصال معطّل مؤقتًا لهذا الرقم بسبب جودة المكالمات.",
+        "rateLimited": "محاولات اتصال كثيرة جدًا. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
+        "paymentIssue": "هناك مشكلة في الفوترة في حساب WhatsApp Business الخاص بك.",
+        "callingNotEnabled": "الاتصال غير مفعّل لرقم WhatsApp هذا.",
+        "callFailed": "تعذّر إجراء المكالمة. يرجى المحاولة مرة أخرى.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "تم رفض الوصول إلى الميكروفون. فعّل الوصول من إعدادات المتصفح وحاول مرة أخرى.",
@@ -5897,8 +5897,8 @@
           "noOpenHours": "أضف ساعات ليوم واحد على الأقل."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "قبول المكالمات الواردة",
+      "inboundHelper": "اسمح للعملاء بالاتصال بك. أوقفه لمواصلة إجراء المكالمات الصادرة دون رنين صندوق الوارد.",
       "page": {
         "title": "المكالمات",
         "subtitle": "سجل المكالمات لمساحة العمل هذه",
@@ -6324,7 +6324,7 @@
       "oaId": "معرّف Zalo OA",
       "openId": "open id لحساب TikTok",
       "threadsUserId": "معرّف مستخدم Threads",
-      "channelId": "LINE Channel ID"
+      "channelId": "معرّف قناة LINE"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -6335,7 +6335,7 @@
       "threadsUsername": "اسم مستخدم Threads",
       "apiSourceId": "معرّف مصدر جهة الاتصال",
       "whatsappId": "معرّف WhatsApp (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "معرّف مستخدم LINE"
     },
     "mappings": {
       "title": "حفظ البيانات الواردة",
@@ -6518,7 +6518,7 @@
       "setCustomField": "تعيين حقل مخصص",
       "clearCustomField": "مسح حقل مخصص",
       "startAnotherFlow": "بدء مسار آخر",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "بدء خطوة خارجية",
       "notifyAdmins": "إشعار المسؤولين",
       "transferConversationToHuman": "نقل المحادثة إلى موظف",
       "sendMetaCapiEvent": "إرسال حدث Meta CAPI",
@@ -6583,38 +6583,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "الاستيراد من ملف",
+      "automaticScan": "المسح التلقائي للعملاء"
     },
-    "title": "Automatic Customer Scan",
+    "title": "المسح التلقائي للعملاء",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "مسح صندوق الوارد منذ وقت"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "سيقوم النظام بمسح العملاء الذين راسلوا الصفحة من {from} حتى الآن.",
+      "beforeChoose": "بعد المسح، يجب الانتظار 24 ساعة أخرى قبل أن تتمكن من استخدام هذه الميزة مرة أخرى."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "لم يتم إجراء أي مسح لصندوق الوارد هذا بعد. اختر تاريخ البدء وشغّل أول مسح تلقائي للعملاء.",
+      "running": "يُجري النظام مسحًا تلقائيًا؛ وقت الاكتمال المقدّر {eta}.",
+      "nextScan": "موعد المسح التالي: {at}",
+      "finished": "أكمل النظام آخر طلب مسح للعملاء في {at}.",
+      "total": "إجمالي العملاء الذين تم مسحهم: {count}",
+      "waitCooldown": "يجب الانتظار 24 ساعة أخرى قبل أن تتمكن من استخدام هذه الميزة مرة أخرى.",
+      "failed": "فشل آخر مسح. يمكنك المحاولة مرة أخرى عند انتهاء فترة الانتظار.",
+      "partial": "اكتمل آخر مسح جزئيًا — تعذّر استيراد بعض المحادثات.",
       "cancelled": "تم إلغاء آخر عملية مسح قبل اكتمالها."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "يجب أن يكون وقت بدء المسح في الماضي.",
+      "contactScanInboxNotFound": "لم يتم العثور على صندوق الوارد.",
+      "contactScanChannelUnsupported": "هذه القناة لا تدعم المسح التلقائي للعملاء.",
+      "contactScanIntegrationDisconnected": "صندوق الوارد هذا غير متصل.",
+      "contactScanCooldown": "تم مسح صندوق الوارد هذا مؤخرًا. يرجى الانتظار قبل المسح مرة أخرى.",
+      "contactScanAlreadyRunning": "هناك مسح قيد التشغيل بالفعل لصندوق الوارد هذا.",
+      "contactScanForbidden": "ليست لديك صلاحية تشغيل المسح التلقائي للعملاء."
     },
     "histories": {
       "title": "Scan History",
@@ -6634,7 +6634,7 @@
         "failed": "Failed",
         "cancelled": "تم الإلغاء"
       },
-      "empty": "No scans have been run yet."
+      "empty": "لم يتم إجراء أي مسح بعد."
     },
     "cancel": {
       "button": "إلغاء المسح",
@@ -6949,7 +6949,7 @@
     "title": "إدارة الاستطلاعات",
     "description": "أجرِ أنظمة الاستطلاع أو التصويت. يمكنك استخدامها أيضًا لجمع آراء العملاء.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "يؤدي حذف الاستطلاع إلى حذف مرشحيه وأصواته أيضًا. لا يمكن التراجع عن ذلك.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6958,36 +6958,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "شارك رابطًا يفتح محادثة ويبدأ الاستطلاع.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "لا توجد قنوات متصلة يمكنها فتح هذا الاستطلاع بعد.",
+      "loadError": "تعذّر تحميل الروابط."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "الصورة مطلوبة.",
       "dateRangeInvalid": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "المرشحون أو الخيارات",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "التدفق الذي يُرسل بعد تصويت المستخدم",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "يؤدي حذف المرشحين إلى حذف أصواتهم أيضًا."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "الأصوات حسب الجنس",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "لا توجد أصوات بعد",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "تعذّر تحميل التحليلات.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7245,8 +7245,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "فتح صفحة الحجز",
+      "checkAvailability": "فتح صفحة التوفر",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -7500,7 +7500,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (تسجيل الدخول عبر Facebook)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -7639,51 +7639,51 @@
       "supportEnabledUntil": "مفعّل حتى {time}",
       "supportOff": "متوقف",
       "searchPlaceholder": "ابحث بالاسم أو بريد المالك الإلكتروني أو المعرف",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "يمكن لمشرفي المنصة فتح جميع مساحات العمل.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "الخطة عند الحذف",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "أدلة التنظيف لمساحات العمل المحذوفة.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "وقت طلب الحذف",
+      "scheduledDeletionAt": "وقت الحذف المجدول",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "إنشاء مساحة عمل لمالك",
+      "createDescription": "تنشئ مساحة عمل لبريد المالك الإلكتروني، وتضيف أي عناوين بريد إلكتروني للأعضاء تدرجها. يتلقى البريد الإلكتروني الجديد كلمة مرور مؤقتة عبر البريد.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "يحصل كل عضو على الأذونات المحددة أدناه. تتلقى عناوين البريد الإلكتروني الجديدة كلمة مرور مؤقتة عبر البريد.",
+      "createdSummary": "تم إنشاء مساحة العمل لـ {ownerEmail} — تمت إضافة {memberCount} عضو، وأُرسلت كلمة مرور مؤقتة بالبريد إلى {newAccountCount} حساب جديد."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "إدارة المستخدمين الذين يمكنهم الوصول إلى وحدة إدارة المنصة.",
+      "addTitle": "إضافة مشرف منصة",
+      "addDescription": "منح صلاحية إدارة المنصة لمستخدم في المستأجر الجذر.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "مشرف التهيئة من البيئة",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "لم يتم إعداد أي مشرفين للمنصة.",
+      "added": "تمت إضافة مشرف المنصة.",
+      "removed": "تمت إزالة مشرف المنصة.",
+      "addError": "تعذّرت إضافة مشرف المنصة.",
+      "removeError": "تعذّرت إزالة مشرف المنصة."
     },
     "auditLogs": {
       "title": "سجلات تدقيق المنصة",
@@ -7697,6 +7697,82 @@
       "errors": {
         "passwordRequired": "أدخل كلمة مرور SMTP."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "ترخيص المؤسسة الخاص بك وحدود موارده والاستخدام الحالي.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "الاستخدام مقابل الحدود",
+      "usageDescription": "تنطبق الحدود على هذا النشر بأكمله. تتوقف الموارد عند 100%؛ وتحذّر مقاييس الاستخدام عند 80% وتتوقف عند 110%.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "جهات الاتصال النشطة شهريًا",
+        "botMessages": "رسائل البوت (إجمالي)",
+        "monthlyBotMessages": "رسائل البوت (شهريًا)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "التحقق من تحديث الترخيص",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "تحديث الترخيص: {outcome}",
+      "pasteDescription": "للنشر دون اتصال: الصق رمز الترخيص الجديد الذي استلمته. يجب أن يعود إلى الترخيص نفسه.",
+      "pastePlaceholder": "الصق رمز الترخيص",
+      "pasteButton": "Apply token",
+      "pasteStored": "تم تطبيق رمز الترخيص",
+      "pasteRejected": {
+        "invalid": "هذا الرمز غير صالح أو منتهي الصلاحية.",
+        "different_license": "هذا الرمز يعود إلى ترخيص مختلف.",
+        "not_newer": "هذا الرمز ليس أحدث من الرمز الحالي.",
+        "no_license_key": "لم يتم إعداد LICENSE_KEY.",
+        "not_enterprise": "تنطبق التراخيص على إصدار المؤسسات فقط."
+      },
+      "redeemed": "تم استرداد رمز الترخيص.",
+      "redeemFailed": "تعذّر استرداد الرمز ({reason}).",
+      "redeemedNotStored": "تم تطبيق الرمز، لكن لم يتم حفظ مفتاح الترخيص الجديد. استخدم «التحقق من تحديث الترخيص».",
+      "refreshFailed": "فشل تحديث الترخيص ({reason}).",
+      "refreshSuperseded": "مفتاح ترخيص أحدث قيد الاستخدام بالفعل.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
+      "buyFailed": "تعذّر بدء الدفع ({reason}).",
+      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -7878,26 +7954,26 @@
     "scopeMissingTitle": "الأذونات ناقصة",
     "scopeMissingDescription": "لم تتم الموافقة على بعض الأذونات المطلوبة. حاول مرة أخرى ووافق على جميعها.",
     "tryAgain": "حاول مرة أخرى",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "وصلت مساحة العمل هذه إلى حد القنوات، لذلك تعذّر ربط الحساب. يرجى التواصل مع الشخص الذي أرسل لك هذا الرابط.",
+    "errorDuplicated": "هذا الحساب متصل بالفعل بمساحة العمل.",
+    "errorUnavailable": "لم يعد بالإمكان استخدام هذا الرابط. يرجى طلب رابط جديد من الشخص الذي أرسله.",
+    "errorProviderRejected": "لم يقبل المزوّد هذا الحساب. يرجى تجربة حساب آخر أو طلب رابط جديد.",
+    "errorInternal": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "يمكنك إغلاق هذه النافذة. سيُنهي التطبيق الذي بدأ هذا الاتصال الإعداد قريبًا.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "يمكنك إغلاق هذه النافذة الآن.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "حدث خطأ أثناء الاتصال. يرجى المحاولة مرة أخرى من التطبيق الذي بدأ هذه العملية.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "يمكنك إغلاق هذه النافذة.",
+    "expiredTitle": "انتهت صلاحية هذا الرابط.",
+    "expiredDescription": "يرجى بدء الاتصال مرة أخرى من التطبيق الذي بدأ هذه العملية.",
+    "invalidTitle": "هذا الرابط لم يعد صالحًا.",
+    "invalidDescription": "رابط الاتصال هذا غير صالح أو سبق استخدامه."
   },
   "templatesPublicPage": {
     "invalidTitle": "هذا الرابط لم يعد متاحًا.",
@@ -8499,29 +8575,29 @@
     "liveReplyNote": "يسمح Instagram فقط بالرد الخاص على تعليقات البث المباشر، وأثناء البث فقط. الردود العامة والإخفاء والإعجاب غير متاحة."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "أتمتة تعليقات Threads",
+    "description": "أتمتة الردود العامة على تعليقات Threads لجهات الاتصال.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "لا توجد أتمتة لتعليقات Threads بعد.",
+    "publicOnlyNote": "يدعم Threads حاليًا الردود العامة فقط.",
+    "trackCommentsOn": "تتبع التعليقات على",
+    "publicReply": "رد عام على التعليق",
     "publicReplyDescription": "Send a public reply to matching Threads comments. حتى 10 رسائل نصية (يدعم spintax)، تُنشر كل منها كرد منفصل.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "وكيل الذكاء الاصطناعي للرد",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "الكلمات المفتاحية للمطابقة",
     "excludeKeywords": "استبعاد التعليقات التي تحتوي على",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "اكتب ثم اضغط Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "معرّفات منشورات محددة",
     "postIdPlaceholder": "أدخل معرّفات المنشورات الرقمية ثم اضغط Enter (وليس الرمز الموجود في الرابط)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "الاستهداف والرد",
+      "filters": "عوامل التصفية والخيارات",
       "replyTiming": "Reply Timing",
       "hideComments": "إخفاء التعليقات"
     },
@@ -8542,32 +8618,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "بعد X ثانية",
+      "minutes": "بعد X دقيقة",
+      "hours": "بعد X ساعة",
+      "randomWithin3Minutes": "عشوائي خلال 3 دقائق",
+      "randomWithin5Minutes": "عشوائي خلال 5 دقائق",
+      "randomWithin10Minutes": "عشوائي خلال 10 دقائق",
+      "randomWithin20Minutes": "عشوائي خلال 20 دقيقة",
+      "randomWithin30Minutes": "عشوائي خلال 30 دقيقة",
+      "randomWithin60Minutes": "عشوائي خلال 60 دقيقة"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "الرد على جهات الاتصال الجديدة فقط",
+      "replyOncePerUserPerPost": "الرد مرة واحدة فقط على كل مستخدم لكل منشور",
+      "replyToUsersWhoCommentedOnOtherPosts": "الرد على المستخدمين الذين علّقوا على منشورات أخرى",
+      "ignoreCommentReplies": "عدم الرد على الردود على التعليقات"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "يجب أن تكون معرّفات المنشورات فارغة عند استهداف جميع المنشورات.",
+      "postIdsRequired": "اختر معرّف منشور واحدًا على الأقل عند استهداف منشورات محددة.",
+      "keywordsMustBeEmptyForAll": "يجب أن تكون الكلمات المفتاحية فارغة عند مطابقة جميع التعليقات.",
+      "keywordsRequired": "أدخل كلمة مفتاحية واحدة على الأقل لنوع المطابقة المحدد.",
+      "delayMustBePositive": "يجب أن تكون قيمة التأخير أكبر من الصفر.",
+      "delayMustBeZero": "يجب أن تكون قيمة التأخير صفرًا لخيار التوقيت المحدد.",
+      "atLeastOneFieldRequired": "حقل واحد على الأقل مطلوب.",
       "replyTextRequired": "أدخل رسالة رد واحدة على الأقل.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "أدخل كلمة مفتاحية واحدة على الأقل لإخفاء التعليقات حسب الكلمة المفتاحية.",
       "hashtagsRequired": "أضف وسمًا واحدًا على الأقل."
     },
     "hideCommentsDescription": "يمكن إخفاء الردود المباشرة على منشوراتك فقط.",
@@ -8591,30 +8667,30 @@
     "loadPostsError": "تعذّر تحميل المنشورات. لا يزال بإمكانك إدخال المعرّفات يدويًا."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "أتمتة تعليقات TikTok",
+    "description": "أتمتة الردود والإعجابات وإخفاء التعليقات على مقاطع فيديو TikTok الخاصة بك.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "لا توجد أتمتة لتعليقات TikTok بعد.",
+    "deliveryDelayNote": "يسلّم TikTok أحداث التعليقات خلال خمس دقائق، لذا لا تكون الردود فورية. يُضاف أي تأخير للرد تحدده فوق ذلك.",
+    "trackCommentsOn": "تتبع التعليقات على",
+    "publicReply": "رد عام على التعليق",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. حتى 10 رسائل نصية (يدعم spintax)، تُنشر كل منها كرد منفصل.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "وكيل الذكاء الاصطناعي للرد",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "الكلمات المفتاحية للمطابقة",
     "excludeKeywords": "استبعاد التعليقات التي تحتوي على",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "اكتب ثم اضغط Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "معرّفات فيديوهات محددة",
+    "postIdPlaceholder": "أدخل معرّفات الفيديوهات ثم اضغط Enter...",
+    "hideCommentsDescription": "تظل التعليقات المخفية مرئية لكاتبها فقط.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "الاستهداف والرد",
+      "filters": "عوامل التصفية والخيارات",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -8635,30 +8711,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "بعد X ثانية",
+      "minutes": "بعد X دقيقة",
+      "hours": "بعد X ساعة",
+      "randomWithin3Minutes": "عشوائي خلال 3 دقائق",
+      "randomWithin5Minutes": "عشوائي خلال 5 دقائق",
+      "randomWithin10Minutes": "عشوائي خلال 10 دقائق",
+      "randomWithin20Minutes": "عشوائي خلال 20 دقيقة",
+      "randomWithin30Minutes": "عشوائي خلال 30 دقيقة",
+      "randomWithin60Minutes": "عشوائي خلال 60 دقيقة"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "الرد على جهات الاتصال الجديدة فقط",
+      "replyOncePerUserPerPost": "الرد مرة واحدة فقط على كل مستخدم لكل فيديو",
+      "replyToUsersWhoCommentedOnOtherPosts": "الرد على المستخدمين الذين علّقوا على فيديوهات أخرى",
+      "ignoreCommentReplies": "عدم الرد على الردود على التعليقات",
+      "likeUserComment": "الإعجاب بتعليق المستخدم"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "إخفاء كل تعليق",
+      "hasPhoneNumber": "إخفاء التعليقات التي تحتوي على رقم هاتف",
+      "hasLink": "إخفاء التعليقات التي تحتوي على رابط",
+      "hasKeywords": "إخفاء التعليقات التي تحتوي على كلمات مفتاحية",
+      "keywords": "الكلمات المفتاحية للإخفاء",
+      "showCommentsAfter": "إظهار التعليقات المخفية مرة أخرى بعد"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -8676,22 +8752,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "يجب أن تكون معرّفات الفيديوهات فارغة عند استهداف جميع الفيديوهات.",
+      "postIdsRequired": "اختر معرّف فيديو واحدًا على الأقل عند استهداف فيديوهات محددة.",
+      "keywordsMustBeEmptyForAll": "يجب أن تكون الكلمات المفتاحية فارغة عند مطابقة جميع التعليقات.",
+      "keywordsRequired": "أدخل كلمة مفتاحية واحدة على الأقل لنوع المطابقة المحدد.",
+      "delayMustBePositive": "يجب أن تكون قيمة التأخير أكبر من الصفر.",
+      "delayMustBeZero": "يجب أن تكون قيمة التأخير صفرًا لخيار التوقيت المحدد.",
+      "hideKeywordsRequired": "أدخل كلمة مفتاحية واحدة على الأقل لإخفاء التعليقات حسب الكلمة المفتاحية.",
+      "atLeastOneFieldRequired": "حقل واحد على الأقل مطلوب.",
       "replyTextRequired": "أدخل رسالة رد واحدة على الأقل.",
       "hashtagsRequired": "أضف وسمًا واحدًا على الأقل."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "رد خاص (تعليق إلى رسالة)",
+    "privateReplyDescription": "أرسل رسالة مباشرة إلى كاتب التعليق. يسمح TikTok بذلك فقط للتعليقات التي يصنّفها عالية الاهتمام، لذا لن يعمل مع كل تعليق مطابق.",
+    "privateReplyMessage": "رسالة الرد الخاص",
+    "privateReplyHighIntentTitle": "يحدد TikTok التعليقات التي يمكن مراسلة أصحابها",
+    "privateReplyHighIntentNotice": "يجب تفعيل ميزة تعليق إلى رسالة (Comment-to-Message) على حساب TikTok المتصل، ويجب أن يكون الحساب حساب أعمال مسجلًا في فيتنام أو إندونيسيا أو تايلاند. يرسل TikTok الرسالة المباشرة فقط للتعليقات من المستوى الأول التي يصنّفها عالية الاهتمام، خلال 48 ساعة، مرة واحدة لكل تعليق، ولا يرسلها إذا كان كاتب التعليق قد راسلك خلال الـ 24 ساعة الماضية.",
     "postHashtags": {
       "reconnectRequired": "لا يمكن لحساب TikTok هذا قراءة أوصاف الفيديو بعد، لذلك سيتم تخطي كل التعليقات. أعد ربط الحساب من الإعدادات ← القنوات ← TikTok للسماح بذلك.",
       "someAccountsReconnectRequired": "بعض حسابات TikTok لا يمكنها قراءة أوصاف الفيديو بعد، لذلك سيتم تخطي تعليقاتها. أعد ربطها من الإعدادات ← القنوات ← TikTok."
@@ -9985,8 +10061,8 @@
       "confirmationFlowId": "مسار التأكيد",
       "cancellationFlowId": "مسار الإلغاء",
       "externalConnectionId": "التقويم الخارجي",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "قالب عنوان الحدث",
+      "externalEventDescriptionTemplate": "قالب وصف الحدث",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "التذكيرات",
       "reminderTimingValue": "القيمة",
@@ -9994,7 +10070,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "أضف تفاصيل الموعد أو المتغيرات",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10217,8 +10293,8 @@
       "connect": "ربط"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "الاستخدام المحدود للبيانات (خصوصية الولايات المتحدة)",
+      "description": "تقييد استخدام Meta لبيانات الأحداث للمستخدمين في ولايات الولايات المتحدة المعنية. تكتشف Meta موقع المستخدم تلقائيًا من هذا الحدث؛ ولا ترسل ChatbotX أي بيانات موقع."
     },
     "actionSource": {
       "label": "مصدر الإجراء",
@@ -10768,12 +10844,12 @@
         "title": "توزيع النتائج"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "المُبلَّغ عنه من Google Ads",
+        "description": "التحويلات التي سجلتها Google Ads نفسها لهذه الأيام، بجانب ما أرسلته ChatbotX وأكدته Google.",
+        "sent": "مؤكَّد من ChatbotX",
+        "reported": "مُبلَّغ عنه من Google",
+        "note": "قد تستغرق Google ساعات لتحديث تقاريرها، وتتبع الأعداد إعدادات الإجراء نفسه، لذا فالفروق الصغيرة طبيعية.",
+        "unavailable": "تقارير Google Ads غير متاحة حاليًا."
       }
     }
   },
@@ -11143,10 +11219,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "دع الذكاء الاصطناعي ينفّذ الإجراءات تلقائيًا أثناء محادثة العملاء.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "صِف متى ينبغي للذكاء الاصطناعي تنفيذ ذلك...",
+    "whatShouldAIDo": "ماذا ينبغي أن يفعل الذكاء الاصطناعي؟",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11154,17 +11230,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "نقل الإجراء لأعلى",
+    "moveDown": "نقل الإجراء لأسفل",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "تعليمات خاصة تُستخدم فقط عندما يقيّم الذكاء الاصطناعي قواعد الإجراءات.",
+      "placeholder": "أضف تعليمات اختيارية لمطابقة قواعد الإجراءات...",
+      "open": "إعداد توجيه الإجراءات",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11238,7 +11314,7 @@
       "success": "تمت إعادة المحادثة إلى مساعد الذكاء الاصطناعي"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "الرد يستلم هذه المحادثة من مساعد الذكاء الاصطناعي.",
       "title": "أنت في وضع الاستماع فقط",
       "description": "شريك خارجي يتولى هذه المحادثة. تم قفل مربع الرسائل لتجنب الردود المكررة.",
       "takeOver": "استلام",
@@ -12935,7 +13011,7 @@
       "paymentProviderInUse": "لا تزال هناك طلبات مفتوحة تحتاج إلى حساب Stripe هذا. أكمِلها أو ألغِها أولًا."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "معرّف عميل Connect",
       "connectClientIdHint": "من Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (يبدأ بـ ca_). تربط المتاجر حساباتها في Stripe من خلاله.",
       "redirectUri": "Redirect URI",
       "webhookReady": "يمكن للمتاجر ربط Stripe، ويتم تأكيد مدفوعاتها تلقائيًا.",
@@ -13371,9 +13447,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "يطلب هذا التطبيق الوصول إلى مساحة العمل الخاصة بك.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "تم تسجيل الدخول باسم",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "تعذر إكمال التفويض. يرجى المحاولة مرة أخرى.",
@@ -13519,10 +13595,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "يعيد المزوّد الاتصال بهذا الحساب. تُحتجز الرسائل حتى ينتهي ذلك.",
+    "accessRemoved": "أزال المزوّد الوصول إلى هذا الحساب. أعد الاتصال للاستئناف.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "هذه القناة غير نشطة."
   },
   "inbox": {
     "createAppointment": {
@@ -13618,7 +13694,7 @@
       "empty": "لا توجد قوالب متاحة للإضافة.",
       "error": "تعذّر تحميل القوالب.",
       "retry": "إعادة المحاولة",
-      "meta": "ID {id} · {workspace}"
+      "meta": "المعرّف {id} · {workspace}"
     },
     "bulk": {
       "setCategories": "تعيين الفئات",
@@ -13637,9 +13713,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "سيتم حذف مساحات العمل التي تملكها مع حسابك.",
+    "resellerDescription": "سيتم حذف حساب الموزّع الخاص بك ومساحات العمل التي تملكها وكل حساب فرعي تحت حساب الموزّع.",
+    "warningReseller": "سيتم حذف جميع الحسابات الفرعية للموزّع الخاص بك وجميع بياناتها (مساحات العمل وجهات الاتصال والمحادثات والقنوات وغير ذلك) نهائيًا. سيفقد مستخدمو حساباتك الفرعية إمكانية الوصول.",
     "workspacesTitle": "مساحات العمل التي سيتم حذفها",
     "moreWorkspaces": "و {count} أخرى",
     "noWorkspaces": "لا تملك أي مساحات عمل.",
@@ -13649,25 +13725,25 @@
     "signedInAs": "تم تسجيل الدخول باسم {email}",
     "confirmationLabel": "التأكيد",
     "confirmationHint": "اكتب <code>DELETE</code> للتأكيد.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "اكتب DELETE تمامًا للتأكيد.",
     "submit": "Delete account",
     "cancel": "إلغاء",
     "backToSignIn": "العودة إلى تسجيل الدخول",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "تم استلام طلب الحذف",
+    "receivedDescription": "تمت جدولة حذف حسابك ومساحات العمل التي تملكها."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "إدارة ملفك الشخصي وإعدادات حسابك.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "حدّث اسمك وصورة ملفك الشخصي."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "لا يمكن تغيير البريد الإلكتروني",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "يحذف حسابك و{count, plural, =0 {0 مساحة عمل} one {# مساحة عمل} other {# مساحة عمل}} التي تملكها.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13675,52 +13751,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "ابحث عن القيمتين في وحدة تحكم LINE Developers: افتح قناة Messaging API الخاصة بك وانتقل إلى Basic settings.",
+    "webhookNotEnabled": "لا يسلّم LINE الرسائل بعد. في LINE Official Account Manager، فعّل \"Use webhook\" وعطّل \"Auto-reply messages\"، ثم اضغط Test webhook.",
+    "webhookReplaced": "تم استبدال عنوان webhook الذي كان معيّنًا سابقًا لقناة LINE هذه ({url}) بعنوان ChatbotX.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "webhook الخاص بـ LINE يعمل.",
+    "webhookTestFailed": "فشل اختبار webhook الخاص بـ LINE: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE غير متاح لمساحة العمل هذه.",
+      "credentialsRejected": "معرّف قناة LINE أو سر القناة غير صالح.",
+      "webhookRejected": "رفض LINE عنوان webhook. يرجى المحاولة مرة أخرى لاحقًا أو التواصل مع الدعم.",
+      "providerUnavailable": "LINE غير متاح مؤقتًا. يرجى المحاولة مرة أخرى بعد قليل."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "المزامنة مع AhaChat",
+    "title": "المزامنة مع AhaChat",
+    "description": "احصل بسرعة على جهات الاتصال والوسوم والحقول المخصصة من AhaChat للصفحات المتصلة الموجودة هناك.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "اربط صفحة Messenger أو Instagram أو Zalo أو Telegram أولًا.",
+    "noneInAhachat": "لا توجد أي من صفحاتك المتصلة في AhaChat.",
+    "cooldown": "مزامنة واحدة كل 4 ساعات. التالية بدءًا من {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "مزامنة الحقول المخصصة",
+      "overwriteExisting": "استبدال البيانات الحالية",
+      "hint": "عند إيقاف الاستبدال، تُملأ البيانات المفقودة فقط. لا تُزال الوسوم أبدًا، ولا تمسح القيم الفارغة أي بيانات."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "المطابقة حسب الاسم",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "لا توجد وسوم في هذه الصفحة.",
+      "noFields": "لا توجد حقول مخصصة في هذه الصفحة.",
+      "typeMismatch": "النوع مختلف: سيتم تخطي القيم.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} تم إنشاؤها · {updated} تم تحديثها · {skipped} تم تخطيها · {failed} فشلت",
       "skippedValues": "تم تخطي {count} من قيم الحقول المخصصة (نوع غير متوافق أو قيمة غير صالحة)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13729,9 +13805,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "غير موجودة في AhaChat",
+      "pageAmbiguous": "تطابق عدة صفحات في AhaChat",
+      "ahachatUnavailable": "AhaChat غير متاح. حاول مرة أخرى."
     },
     "status": {
       "pending": "Waiting",
@@ -13743,31 +13819,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "تم فصل صندوق الوارد.",
+      "sourceUnavailable": "أعاد AhaChat بيانات غير متوقعة.",
+      "sourceDisconnected": "تمت إزالة صفحة AhaChat.",
+      "pageLimitReached": "توقفت عند حد الصفحة.",
+      "maxAttempts": "توقفت بعد إخفاقات متكررة.",
+      "channelUnsupported": "لم تعد مزامنة جهات اتصال هذه القناة ممكنة.",
+      "pageNotFound": "تمت إزالة الصفحة من AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "هناك مزامنة قيد التشغيل بالفعل في مساحة العمل هذه.",
+      "cooldown": "يمكنك المزامنة مرة واحدة كل 4 ساعات.",
+      "noSources": "اختر صفحة واحدة على الأقل.",
+      "tooManySources": "عدد الصفحات كبير جدًا في مزامنة واحدة.",
+      "sourceNotEligible": "لا يمكن مزامنة إحدى الصفحات.",
+      "mappingInvalid": "بعض التعيينات غير صالحة.",
+      "forbidden": "يمكن لمشرف مساحة العمل فقط مزامنة جهات الاتصال من AhaChat.",
+      "generic": "حدث خطأ ما. حاول مرة أخرى.",
+      "sourceUnavailable": "تعذّر الوصول إلى AhaChat. حاول مرة أخرى بعد قليل.",
+      "notConfigured": "مزامنة AhaChat غير مُعدّة على هذا الخادم."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "سجل مزامنة AhaChat",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "لا توجد مزامنات بعد.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13778,19 +13854,19 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "مزامنة السجل: {status}",
+      "pending": "تتم مزامنة السجل بعد هذا الاستيراد",
+      "linked": "بدأت مزامنة السجل",
+      "cancelled": "أُلغيت: تم فصل الصفحة",
+      "channelUnavailable": "لم تبدأ: لم تعد الصفحة متصلة",
+      "superseded": "استيراد أحدث لهذه الصفحة سيزامن السجل",
+      "workspaceUnavailable": "لم تبدأ: مساحة العمل غير متاحة",
+      "expired": "لم تبدأ: انتظرت وقتًا طويلًا",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "ستبدأ مزامنة السجل قريبًا"
     },
     "source": {
-      "mapsTo": "{channel} → AhaChat: {page}"
+      "mapsTo": "{channel} ← AhaChat: {page}"
     }
   },
   "deleteAccountPage": {
@@ -13810,18 +13886,18 @@
     "retained": "تبقى الملاحظات التي كتبتها في مساحات عمل يملكها آخرون، مع إزالة اسمك. يُحتفظ بسجل يفيد بحدوث الحذف. قد يُحتفظ بسجلات الفوترة والفواتير للمدة التي يتطلبها القانون."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "استخدام بيانات من AhaChat؟",
+    "dialogDescription": "{page} موجودة بالفعل على AhaChat. استخدم بياناتها لتصل جهات الاتصال فورًا وتعمل مزامنة السجل بشكل أسرع.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "تأتي جهات الاتصال والوسوم والحقول المخصصة من AhaChat؛ ويُزامَن السجل تلقائيًا.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "تعذّر بدء الاستيراد من AhaChat. حاول مرة أخرى لاحقًا.",
+      "historyNotStarted": "تعذّر بدء الاستيراد أو مزامنة السجل. حاول مرة أخرى لاحقًا."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "يستخدم بيانات AhaChat"
     }
   },
   "conversationPages": {

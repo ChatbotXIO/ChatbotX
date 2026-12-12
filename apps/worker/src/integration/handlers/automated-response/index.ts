@@ -37,7 +37,7 @@ import { TRIGGER_MESSAGE_LOOKBACK_MS } from "../shared/trigger-message"
 import { triggerDefaultReplyFlow } from "./default-reply"
 import {
   runGlobalRouter,
-  shouldRunGlobalRouterAfterAutomatedResponse,
+  shouldStopAfterAutomatedResponse,
   shouldStopAutomatedResponseAfterGlobalRouter,
 } from "./global-router"
 import { replyWithMatchingProducts } from "./product-search"
@@ -131,8 +131,9 @@ export async function processAutomatedResponse(
   const automatedResponseResult = await automatedResponseService.process({
     conversation,
     contactInbox,
+    triggerMessageId: messageId,
   })
-  if (automatedResponseResult.status === "handled") {
+  if (shouldStopAfterAutomatedResponse(automatedResponseResult)) {
     return
   }
 
@@ -156,12 +157,9 @@ export async function processAutomatedResponse(
     return
   }
 
-  // Keyword/Automated Response has priority only when it handled a message.
-  // An empty debounce queue is not proof that the worker's trigger is invalid.
-  if (
-    shouldRunGlobalRouterAfterAutomatedResponse(automatedResponseResult) &&
-    triggerMessage
-  ) {
+  // Keywords did not answer (the early return above). An empty debounce queue
+  // is not proof that the worker's trigger is invalid.
+  if (triggerMessage) {
     const globalRouterResult = await runGlobalRouter({
       contactId: contactInbox.contactId,
       contactInboxId: contactInbox.id,

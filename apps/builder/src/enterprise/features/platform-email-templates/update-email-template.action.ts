@@ -1,6 +1,6 @@
 "use server"
 
-import { assertEnterpriseFeatures, tenantService } from "@chatbotx.io/business"
+import { assertLicenseFeature, tenantService } from "@chatbotx.io/business"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import type { TenantModel, UserModel } from "@chatbotx.io/database/types"
 import {
@@ -47,7 +47,7 @@ export const updateEmailTemplateAction = platformAdminActionClient
       ctx: { user: UserModel }
       parsedInput: UpdateEmailTemplateSchema
     }) => {
-      await assertEnterpriseFeatures()
+      await assertLicenseFeature("customBranding")
       await tenantService.upsertByOwner(
         ctx.user.id,
         toTemplateUpdate(parsedInput),
@@ -59,7 +59,7 @@ export const updateRootEmailTemplateAction = superAdminActionClient
   .inputSchema(updateEmailTemplateSchema)
   .action(
     async ({ parsedInput }: { parsedInput: UpdateEmailTemplateSchema }) => {
-      await assertEnterpriseFeatures()
+      await assertLicenseFeature("customBranding")
       await tenantService.upsertById(
         ROOT_TENANT_ID,
         toTemplateUpdate(parsedInput),

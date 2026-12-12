@@ -1,19 +1,21 @@
-import { licenseRepository } from "@chatbotx.io/database/repositories"
+import { licenseRepository } from "@chatbotx.io/database/repositories/license"
+import { distributedLock } from "@chatbotx.io/redis"
 import { decodeProtectedHeader, errors, importSPKI, jwtVerify } from "jose"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
 import { LICENSE_ISSUER, LICENSE_PUBLIC_KEYS } from "./public-keys"
 import {
+  type LicenseDelivery,
   type LicenseFeature,
-  type LicenseLimitKey,
+  type LicenseLimitPolicies,
   type LicenseLimits,
   type LicensePayload,
   licensePayloadSchema,
 } from "./schema"
+import { MS_PER_DAY } from "./time"
 
 const LICENSE_ALGORITHM = "EdDSA"
 const LICENSE_TOKEN_TYPE = "JWT"
-const DAY_IN_MS = 24 * 60 * 60 * 1000
 
 /**
  * Days an expired license keeps its entitlements before the deployment falls
@@ -21,8 +23,8 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000
  * env var: this is an MIT codebase, so an operator-tunable grace length would
  * be an unbounded free-enterprise switch.
  */
-export const LICENSE_GRACE_PERIOD_DAYS = 7
-const LICENSE_GRACE_PERIOD_MS = LICENSE_GRACE_PERIOD_DAYS * DAY_IN_MS
+export const LICENSE_GRACE_PERIOD_DAYS = 14
+const LICENSE_GRACE_PERIOD_MS = LICENSE_GRACE_PERIOD_DAYS * MS_PER_DAY
 
 export type LicenseState = "valid" | "grace" | "expired" | "invalid" | "missing"
 
@@ -33,6 +35,7 @@ export const isLicenseEntitled = (state: LicenseState): boolean =>
 export interface LicenseStatus {
   customerName: string | null
   daysRemaining: number | null
+  delivery: LicenseDelivery | null
   error: string | null
   expiresAt: string | null
   features: LicenseFeature[]
@@ -40,7 +43,13 @@ export interface LicenseStatus {
   graceEndsAt: string | null
   issuedAt: string | null
   keyId: string | null
+  /**
+   * Contract end. `null` means a lifetime license (the claim was signed as
+   * `null`); falls back to `expiresAt` only when the token omits the claim.
+   */
+  licenseEndsAt: string | null
   licenseId: string | null
+  limitPolicies: LicenseLimitPolicies | null
   limits: LicenseLimits | null
   state: LicenseState
   tier: LicensePayload["tier"] | null
@@ -60,17 +69,11 @@ let cached: { status: LicenseStatus; readAt: number } | undefined
 let inFlight: Promise<LicenseStatus> | undefined
 let generation = 0
 
-const emptyLimits = (): LicenseLimits => ({
-  maxWorkspaces: null,
-  maxSeats: null,
-  maxChannels: null,
-})
-
 const toIsoDate = (seconds: number): string =>
   new Date(seconds * 1000).toISOString()
 
 const calculateDaysRemaining = (expiresAt: number, currentDate: Date): number =>
-  Math.ceil((expiresAt * 1000 - currentDate.getTime()) / DAY_IN_MS)
+  Math.ceil((expiresAt * 1000 - currentDate.getTime()) / MS_PER_DAY)
 
 const errorMessage = (error: unknown): string => {
   if (typeof error === "string") {
@@ -91,6 +94,9 @@ const missingStatus = (): LicenseStatus => ({
   tier: null,
   features: [],
   limits: null,
+  limitPolicies: null,
+  licenseEndsAt: null,
+  delivery: null,
   issuedAt: null,
   expiresAt: null,
   daysRemaining: null,
@@ -109,6 +115,9 @@ const invalidStatus = (
   tier: null,
   features: [],
   limits: null,
+  limitPolicies: null,
+  licenseEndsAt: null,
+  delivery: null,
   issuedAt: null,
   expiresAt: null,
   daysRemaining: null,
@@ -151,6 +160,12 @@ const statusFromPayload = ({
     tier: parsed.tier,
     features: parsed.features,
     limits: parsed.limits,
+    limitPolicies: parsed.limitPolicies ?? null,
+    licenseEndsAt:
+      parsed.licenseEndsAt === undefined
+        ? toIsoDate(parsed.exp)
+        : parsed.licenseEndsAt,
+    delivery: parsed.delivery ?? null,
     issuedAt: toIsoDate(parsed.iat),
     expiresAt: toIsoDate(parsed.exp),
     daysRemaining: calculateDaysRemaining(parsed.exp, currentDate),
@@ -262,23 +277,34 @@ export const isNewerLicense = (
   )
 }
 
-const readStoredToken = async (
-  licenseId: string,
-): Promise<string | undefined> => {
+type StoredTokenRead =
+  | { ok: true; token: string | undefined }
+  | { ok: false; error: unknown }
+
+const readStoredToken = async (licenseId: string): Promise<StoredTokenRead> => {
   try {
-    return await licenseRepository.findTokenByLicenseId(licenseId)
-  } catch (err) {
-    // A fresh deployment reaches this before migrations run, and the DB can be
-    // down at boot. Neither may take enterprise features offline.
-    logger.warn({ err }, "license: could not read the stored license token")
-    return
+    return {
+      ok: true,
+      token: await licenseRepository.findTokenByLicenseId(licenseId),
+    }
+  } catch (error) {
+    return { ok: false, error }
   }
 }
 
-const resolveLicense = async (): Promise<LicenseStatus> => {
+interface ResolvedLicense {
+  /**
+   * `false` when the stored token could not be read: the env status may be
+   * worse than the stored one, so it must not replace a cached status.
+   */
+  cacheable: boolean
+  status: LicenseStatus
+}
+
+const resolveLicense = async (): Promise<ResolvedLicense> => {
   const envToken = keys().LICENSE_KEY?.trim()
   if (!envToken) {
-    return missingStatus()
+    return { status: missingStatus(), cacheable: true }
   }
 
   const allowedTiers = resolveAllowedTiers()
@@ -286,12 +312,23 @@ const resolveLicense = async (): Promise<LicenseStatus> => {
     allowedTiers,
   })
   if (!envStatus.licenseId) {
-    return envStatus
+    return { status: envStatus, cacheable: true }
   }
 
-  const storedToken = await readStoredToken(envStatus.licenseId)
+  const stored = await readStoredToken(envStatus.licenseId)
+  if (!stored.ok) {
+    // A fresh deployment reaches this before migrations run, and the DB can be
+    // down at boot. Neither may take enterprise features offline, so the env
+    // status is served uncached and a previously cached status is kept.
+    logger.error(
+      { err: stored.error, licenseId: envStatus.licenseId },
+      "license: could not read the stored license token",
+    )
+    return { status: envStatus, cacheable: false }
+  }
+  const storedToken = stored.token
   if (!storedToken) {
-    return envStatus
+    return { status: envStatus, cacheable: true }
   }
 
   const storedStatus = await verifyLicenseToken(
@@ -311,10 +348,13 @@ const resolveLicense = async (): Promise<LicenseStatus> => {
       },
       "license: ignoring an unusable stored license token",
     )
-    return envStatus
+    return { status: envStatus, cacheable: true }
   }
 
-  return isNewerLicense(storedStatus, envStatus) ? storedStatus : envStatus
+  return {
+    status: isNewerLicense(storedStatus, envStatus) ? storedStatus : envStatus,
+    cacheable: true,
+  }
 }
 
 export const loadLicense = (): Promise<LicenseStatus> => {
@@ -329,10 +369,15 @@ export const loadLicense = (): Promise<LicenseStatus> => {
   const cacheGeneration = generation
   let pending: Promise<LicenseStatus>
   pending = resolveLicense()
-    .then((status) => {
-      if (generation === cacheGeneration) {
-        cached = { status, readAt: Date.now() }
+    .then(({ status, cacheable }) => {
+      if (generation !== cacheGeneration) {
+        return status
       }
+      if (!cacheable) {
+        // Keep serving the last good status; the next call retries the read.
+        return cached?.status ?? status
+      }
+      cached = { status, readAt: Date.now() }
       return status
     })
     .finally(() => {
@@ -354,22 +399,44 @@ export const invalidateLicenseCache = (): void => {
 
 export const getLicense = loadLicense
 
+const LICENSE_STORE_LOCK_KEY = "license:store"
+const LICENSE_STORE_LOCK_SECONDS = 30
+
+export type StoreLicenseTokenResult =
+  | { status: "stored" }
+  | { status: "not_newer"; current: LicenseStatus }
+
+/**
+ * Stores a verified `candidate` token only when it is newer than the token in
+ * use. The refresh cron and the admin paste / redeem paths each compare
+ * against a 60 s process cache, so the decision is made again here, under one
+ * lock, against a fresh read of the stored token: a slow writer can never
+ * overwrite a newer token with an older one. Throws when the stored token
+ * cannot be read, since nothing can then be compared.
+ */
+export const storeLicenseTokenIfNewer = (input: {
+  candidate: LicenseStatus & { expiresAt: string; licenseId: string }
+  token: string
+}): Promise<StoreLicenseTokenResult> =>
+  distributedLock.runExclusive({
+    key: LICENSE_STORE_LOCK_KEY,
+    timeoutInSeconds: LICENSE_STORE_LOCK_SECONDS,
+    fn: async (): Promise<StoreLicenseTokenResult> => {
+      const { status: current, cacheable } = await resolveLicense()
+      if (!cacheable) {
+        throw new Error("license: could not read the stored license token")
+      }
+      if (!isNewerLicense(input.candidate, current)) {
+        return { status: "not_newer", current }
+      }
+      await licenseRepository.upsert({
+        licenseId: input.candidate.licenseId,
+        token: input.token,
+        expiresAt: new Date(input.candidate.expiresAt),
+      })
+      invalidateLicenseCache()
+      return { status: "stored" }
+    },
+  })
+
 export const getLicenseStatus = loadLicense
-
-export const hasFeature = async (feature: LicenseFeature): Promise<boolean> => {
-  const license = await getLicense()
-
-  return isLicenseEntitled(license.state) && license.features.includes(feature)
-}
-
-export const getLimit = async (
-  key: LicenseLimitKey,
-): Promise<LicenseLimits[LicenseLimitKey] | undefined> => {
-  const license = await getLicense()
-
-  if (!isLicenseEntitled(license.state)) {
-    return
-  }
-
-  return (license.limits ?? emptyLimits())[key]
-}

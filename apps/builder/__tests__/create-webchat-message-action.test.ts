@@ -605,10 +605,13 @@ describe("handleCreateWebchatMessage", () => {
       },
     })
 
+    // The queue entry carries the stored row's own createdAt.
+    const stored = await mockRepositoryCreate.mock.results[0]?.value
     expect(mockAutomatedResponseEnqueue).toHaveBeenCalledWith({
       conversationId: "conv-1",
       contactInboxId: "ci-1",
       messageId: "msg-1",
+      messageCreatedAt: stored.createdAt,
       messageText: "hello",
       attachmentFileTypes: [],
       workspaceId: "ws-1",

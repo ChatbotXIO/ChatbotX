@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  assertEnterpriseFeatures: vi.fn(),
+  assertLicenseFeature: vi.fn(),
   assertWorkspaceSuperAdmin: vi.fn(),
   listWorkspaceMembers: vi.fn(
     async (_input: unknown): Promise<unknown[]> => [],
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  assertEnterpriseFeatures: mocks.assertEnterpriseFeatures,
+  assertLicenseFeature: mocks.assertLicenseFeature,
   workspaceMemberService: {
     listByWorkspaceId: (input: unknown) => mocks.listWorkspaceMembers(input),
   },
@@ -39,7 +39,7 @@ const { getDefaultAuditLogsRange, parseAuditLogsDateRange } = await import(
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.assertEnterpriseFeatures.mockResolvedValue(undefined)
+  mocks.assertLicenseFeature.mockResolvedValue(undefined)
   mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
   mocks.listWorkspaceMembers.mockResolvedValue([])
   mocks.listAuditLogsService.mockResolvedValue({ data: [], pageCount: 0 })
@@ -67,7 +67,7 @@ describe("listAuditLogAdmins", () => {
       { id: "user-3", label: "three@example.com" },
     ])
 
-    expect(mocks.assertEnterpriseFeatures).toHaveBeenCalled()
+    expect(mocks.assertLicenseFeature).toHaveBeenCalled()
     expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith("workspace-1")
     expect(mocks.listWorkspaceMembers).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
@@ -167,7 +167,7 @@ describe("listAuditLogs", () => {
       sort: [{ id: "createdAt", desc: true }],
     })
 
-    expect(mocks.assertEnterpriseFeatures).toHaveBeenCalled()
+    expect(mocks.assertLicenseFeature).toHaveBeenCalled()
     expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith("workspace-1")
   })
 

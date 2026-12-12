@@ -1,5 +1,3 @@
--- Metadata-only ADD COLUMNs on hot tables still take a brief ACCESS EXCLUSIVE lock: give up after 5s.
-SET LOCAL lock_timeout = '5s';--> statement-breakpoint
 CREATE TYPE "botPauseReason" AS ENUM('manual', 'memberReply', 'flow', 'trigger', 'aiHandoff', 'threadControl');--> statement-breakpoint
 CREATE TYPE "sourcePostLiveState" AS ENUM('live', 'notLive');--> statement-breakpoint
 CREATE TYPE "threadAiExitReason" AS ENUM('turnedOff', 'handedOver');--> statement-breakpoint

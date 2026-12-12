@@ -75,7 +75,8 @@ const enqueueProps = {
   workspaceId: "workspace-1",
 }
 
-const queueKey = "automated-response:conversation-1-contact-inbox-1:messages"
+const dedupKey = "automated-response:conversation-1-contact-inbox-1:messages"
+const queueKey = `${dedupKey}:v2`
 
 describe("enqueueMessage", () => {
   beforeEach(() => {
@@ -107,12 +108,7 @@ describe("enqueueMessage", () => {
         },
       },
       {
-        deduplication: {
-          id: queueKey,
-          ttl: 30_000,
-          extend: true,
-          replace: true,
-        },
+        deduplication: { id: dedupKey, replace: true, keepLastIfActive: true },
         delay: 30_000,
         jobId: "automated-response-message-1",
       },
@@ -120,7 +116,40 @@ describe("enqueueMessage", () => {
     expect(mockSimpleQueueEnqueue).toHaveBeenCalledWith(
       queueKey,
       "message-1",
-      150_000,
+      10_800,
+    )
+    // The entry is in the list before a job that could run at once exists.
+    expect(mockSimpleQueueEnqueue.mock.invocationCallOrder[0]).toBeLessThan(
+      mockAiAgentQueueAdd.mock.invocationCallOrder[0] ?? 0,
+    )
+  })
+
+  test("pushes a ref with the stored createdAt to the v2 key", async () => {
+    mockWorkspaceFindById.mockResolvedValue({ smartResponseDelaySeconds: 30 })
+
+    await enqueueMessage({
+      ...enqueueProps,
+      messageCreatedAt: new Date("2026-12-04T10:00:00.123Z"),
+    })
+
+    expect(mockSimpleQueueEnqueue).toHaveBeenCalledTimes(1)
+    expect(mockSimpleQueueEnqueue).toHaveBeenCalledWith(
+      queueKey,
+      { id: "message-1", createdAt: "2026-12-04T10:00:00.123Z" },
+      10_800,
+    )
+  })
+
+  test("pushes the bare id to the v2 key when the createdAt is unknown", async () => {
+    mockWorkspaceFindById.mockResolvedValue({ smartResponseDelaySeconds: 30 })
+
+    await enqueueMessage(enqueueProps)
+
+    expect(mockSimpleQueueEnqueue).toHaveBeenCalledTimes(1)
+    expect(mockSimpleQueueEnqueue).toHaveBeenCalledWith(
+      queueKey,
+      "message-1",
+      10_800,
     )
   })
 
@@ -137,17 +166,12 @@ describe("enqueueMessage", () => {
     expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(Object),
-      expect.objectContaining({
-        delay: 2000,
-        deduplication: expect.objectContaining({
-          ttl: 2000,
-        }),
-      }),
+      expect.objectContaining({ delay: 2000 }),
     )
     expect(mockSimpleQueueEnqueue).toHaveBeenCalledWith(
       queueKey,
       "message-1",
-      10_000,
+      10_800,
     )
   })
 
@@ -162,12 +186,7 @@ describe("enqueueMessage", () => {
     expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(Object),
-      expect.objectContaining({
-        delay: 2000,
-        deduplication: expect.objectContaining({
-          ttl: 2000,
-        }),
-      }),
+      expect.objectContaining({ delay: 2000 }),
     )
   })
 
@@ -183,10 +202,7 @@ describe("enqueueMessage", () => {
     expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(Object),
-      expect.objectContaining({
-        delay: 30_000,
-        deduplication: expect.objectContaining({ ttl: 30_000 }),
-      }),
+      expect.objectContaining({ delay: 30_000 }),
     )
   })
 
@@ -207,12 +223,7 @@ describe("enqueueMessage", () => {
     expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(Object),
-      expect.objectContaining({
-        delay: 30_000,
-        deduplication: expect.objectContaining({
-          ttl: 30_000,
-        }),
-      }),
+      expect.objectContaining({ delay: 30_000 }),
     )
   })
 
@@ -228,17 +239,12 @@ describe("enqueueMessage", () => {
     expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(Object),
-      expect.objectContaining({
-        delay: 2000,
-        deduplication: expect.objectContaining({
-          ttl: 2000,
-        }),
-      }),
+      expect.objectContaining({ delay: 2000 }),
     )
     expect(mockSimpleQueueEnqueue).toHaveBeenCalledWith(
       queueKey,
       "message-1",
-      10_000,
+      10_800,
     )
   })
 
@@ -255,12 +261,7 @@ describe("enqueueMessage", () => {
     expect(mockAiAgentQueueAdd).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(Object),
-      expect.objectContaining({
-        delay: 2000,
-        deduplication: expect.objectContaining({
-          ttl: 2000,
-        }),
-      }),
+      expect.objectContaining({ delay: 2000 }),
     )
   })
 

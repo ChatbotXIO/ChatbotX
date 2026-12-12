@@ -7,6 +7,7 @@ import {
   withFloorMaintenanceLock,
 } from "../conversation-floor/database"
 import { repairContactInboxTimestamps } from "./contact-inbox"
+import { deleteDuplicateThreadControlMessages } from "./duplicates"
 import {
   readAffectedContactInboxIds,
   repairThreadControlMessages,
@@ -15,6 +16,8 @@ import {
 export interface RepairShardOptions {
   abortSignal?: AbortSignal
   batchSize: number
+  /** Delete the 1970 rows that have an exact twin, instead of the repair. */
+  deleteDuplicates?: boolean
   dryRun: boolean
   label: string
   pause?: CompressionPauseOptions
@@ -36,7 +39,7 @@ export const repairShard = async (
   mainDb: SqlExecutor,
   options: RepairShardOptions,
 ): Promise<void> => {
-  const { abortSignal, batchSize, dryRun, label } = options
+  const { abortSignal, batchSize, deleteDuplicates, dryRun, label } = options
   const run = async (messages: LockedShardClient): Promise<void> => {
     // Read before the repair moves the 1970 rows, and repair the contact
     // inboxes of this shard right away: a message repair that fails after a
@@ -44,6 +47,16 @@ export const repairShard = async (
     // longer finds the rows it moved. The update is guarded and idempotent.
     if (abortSignal?.aborted) {
       throw new Error("Stopped by a signal before the repair started.")
+    }
+    if (deleteDuplicates) {
+      console.log(
+        `${label} duplicates ${dryRun ? "(dry run)" : ""}`,
+        await deleteDuplicateThreadControlMessages(messages, {
+          abortSignal,
+          dryRun,
+        }),
+      )
+      return
     }
     const contactInboxIds = await readAffectedContactInboxIds(messages)
     console.log(

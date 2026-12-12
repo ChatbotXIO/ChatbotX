@@ -118,10 +118,6 @@ CREATE TABLE "Review" (
 --> statement-breakpoint
 CREATE UNIQUE INDEX "Review_inboxId_providerReviewKey_key" ON "Review" ("inboxId","providerReviewKey");--> statement-breakpoint
 CREATE INDEX "Review_workspaceId_createdAt_id_idx" ON "Review" ("workspaceId","createdAt" DESC NULLS LAST,"id" DESC NULLS LAST);--> statement-breakpoint
--- The lock timeout is set once, before the first statement that locks a hot table (the
--- foreign keys lock "Workspace" and "Inbox"), and also bounds the CHECK swap that comes last:
--- give up after 5s instead of queueing traffic behind a long transaction.
-SET LOCAL lock_timeout = '5s';--> statement-breakpoint
 ALTER TABLE "Review" ADD CONSTRAINT "Review_workspaceId_Workspace_id_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "Review" ADD CONSTRAINT "Review_inboxId_Inbox_id_fkey" FOREIGN KEY ("inboxId") REFERENCES "Inbox"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 --> statement-breakpoint
@@ -132,7 +128,6 @@ ALTER TABLE "Review" ADD CONSTRAINT "Review_inboxId_Inbox_id_fkey" FOREIGN KEY (
 -- widens, so a scan under a lock would prove nothing (same as
 -- 20261026044146_contact_activity_ad_pair_check). These two statements come
 -- last so their ACCESS EXCLUSIVE lock on ContactActivity is held only until the
--- commit that follows, not while the new tables and their indexes are built
--- (the lock timeout set above applies).
+-- commit that follows, not while the new tables and their indexes are built.
 ALTER TABLE "ContactActivity" DROP CONSTRAINT "ContactActivity_allowed_pair_check";--> statement-breakpoint
 ALTER TABLE "ContactActivity" ADD CONSTRAINT "ContactActivity_allowed_pair_check" CHECK (("activityType" = 'flowExecuted' AND "referenceType" = 'flow' AND "parentReferenceId" = 0) OR ("activityType" = 'flowNodeExecuted' AND "referenceType" = 'flowNode' AND "parentReferenceId" <> 0) OR ("activityType" = 'automatedResponseMatched' AND "referenceType" = 'automatedResponse' AND "parentReferenceId" = 0) OR ("activityType" = 'formCompleted' AND "referenceType" = 'whatsappFlow' AND "parentReferenceId" = 0) OR ("activityType" = 'messageSent' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'messageDelivered' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'messageOpened' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'messageClicked' AND "referenceType" = 'emailTopic' AND "parentReferenceId" = 0) OR ("activityType" = 'adClicked' AND "referenceType" = 'ad' AND "parentReferenceId" = 0) OR ("activityType" = 'adClicked' AND "referenceType" = 'adProvider' AND "parentReferenceId" = 0) OR ("activityType" = 'webPageVisited' AND "referenceType" = 'webPage' AND "parentReferenceId" = 0) OR ("activityType" = 'webPageVisited' AND "referenceType" = 'webParam' AND "parentReferenceId" = 0) OR ("activityType" = 'privateReplyReceived' AND "referenceType" = 'channelPost' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'ad' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'adProvider' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'webPage' AND "parentReferenceId" = 0) OR ("activityType" = 'originatedFrom' AND "referenceType" = 'webParam' AND "parentReferenceId" = 0)) NOT VALID;

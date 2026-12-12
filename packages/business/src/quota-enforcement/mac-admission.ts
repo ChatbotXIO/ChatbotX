@@ -5,7 +5,7 @@ import {
   setLocalStatementTimeout,
   type Transaction,
 } from "@chatbotx.io/database/client"
-import type { UserQuotaModel } from "@chatbotx.io/database/types"
+import type { QuotaLevelStore, QuotaRow } from "../quota-shared/level-store"
 import type { MacAdmissionStrategy } from "./keys"
 
 /**
@@ -16,19 +16,22 @@ import type { MacAdmissionStrategy } from "./keys"
  */
 const MAC_CREATE_STATEMENT_TIMEOUT: StatementTimeout = "30s"
 
-export type ConsumeLevel = "user" | "pool"
+export type ConsumeLevel = "user" | "pool" | "deployment"
 export type { MacAdmissionStrategy } from "./keys"
 
 export type QuotaLevel = {
-  userId: string
   level: ConsumeLevel
-  quota: UserQuotaModel | null
+  /** The row this level reads and writes (a user's `UserQuota`, or the deployment). */
+  store: QuotaLevelStore
+  quota: QuotaRow | null
 }
 
 export type QuotaContext = {
   tenantId: string
   /** Tenant owner (reseller). `null` for the root tenant (no pool). */
   ownerId: string | null
+  /** Enterprise edition: the license deployment level gates every actor first. */
+  deploymentEnabled?: boolean
 }
 
 export type CreateNewContactResult<T> = {
@@ -98,14 +101,50 @@ export const runNewContactTransaction = <T>(
  * Atomic admission is safe only when every quota level has a resetting period.
  * The preference table handles the operational lock rollback switch first.
  */
+const hasPeriod = (quota: QuotaLevel["quota"]): boolean =>
+  quota?.periodStart != null && quota.periodEnd != null
+
+/**
+ * With a deployment level the pool's UTC-month period governs, so a user or
+ * pool level that has no row, or has no MAC limit, is just an increment
+ * (self-host users have no plan and `consume` upserts rows without a period).
+ */
+const levelAllowsAtomic = (
+  { level, quota }: QuotaLevel,
+  withDeployment: boolean,
+): boolean => {
+  if (level === "deployment" || !withDeployment) {
+    return hasPeriod(quota)
+  }
+  return quota === null || quota.macLimit === null || hasPeriod(quota)
+}
+
+/**
+ * Picks atomic admission when every level can be admitted by an increment,
+ * else the owner lock.
+ */
 const resolveMacAdmissionStrategy = (input: {
   levels: QuotaLevel[]
-}): MacAdmissionStrategy =>
-  input.levels.every(
-    ({ quota }) => quota?.periodStart != null && quota.periodEnd != null,
+}): MacAdmissionStrategy => {
+  const withDeployment = input.levels.some(
+    (level) => level.level === "deployment",
   )
+  return input.levels.every((level) => levelAllowsAtomic(level, withDeployment))
     ? "atomic"
     : "lock"
+}
+
+/**
+ * The anchor the new-contact ledger row is written under: the owner's own
+ * billing period, else (enterprise) the deployment's UTC-month period.
+ */
+export const ledgerPeriodStart = (
+  levels: QuotaLevel[],
+  ownerId: string,
+): Date | null =>
+  levels.find((level) => level.store.id === ownerId)?.quota?.periodStart ??
+  levels.find((level) => level.level === "deployment")?.quota?.periodStart ??
+  null
 
 type MacAdmissionResolution = {
   strategy: MacAdmissionStrategy

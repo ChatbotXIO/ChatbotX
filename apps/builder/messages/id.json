@@ -154,9 +154,9 @@
     "remove": "Hapus",
     "restore": "Pulihkan",
     "loadMore": "Muat lebih banyak",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "Simpan sebagai draf",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "Pindahkan ke draf",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Lihat eksekusi",
@@ -280,7 +280,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Belum ada informasi pemrosesan."
     },
     "chunking": {
       "title": "Chunking",
@@ -296,19 +296,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Parameter chunking: default ({chunkSize} karakter, tumpang tindih {overlapSize}).",
+      "configCustom": "Parameter chunking: {chunkSize} karakter, tumpang tindih {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Belum ada proses yang dilacak untuk file ini.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "Pemrosesan tampaknya terhenti",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Chunking dan antrean embedding selesai. File dapat dicari setelah status embedding juga selesai.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -316,100 +316,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "File terlalu besar untuk diproses.",
+        "tooManyChunks": "File menghasilkan terlalu banyak chunk.",
+        "fileUnreadable": "File tidak dapat dibaca. Untuk file CSV, simpan sebagai CSV UTF-8 lalu coba lagi.",
+        "noExtractableContent": "Tidak ada konten yang dapat diekstrak. Periksa baris header spreadsheet, atau file mungkin berupa hasil pindaian atau kosong.",
+        "noEmbeddingProvider": "Penyedia embedding belum dikonfigurasi.",
+        "enqueueFailed": "File tersimpan tetapi pemrosesan tidak dapat diantrekan. Indeks ulang untuk mencoba lagi.",
+        "unknown": "Pemrosesan gagal secara tak terduga."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Indeks ulang file ini?",
+      "confirmDescription": "File akan diproses dengan chunker saat ini.",
+      "downtimeWarning": "Pencarian mungkin tidak tersedia sementara saat file ini diindeks ulang.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Pemrosesan sudah berjalan untuk file ini.",
+      "rateLimited": "Terlalu banyak permintaan. Coba lagi sebentar lagi.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Cara memisahkan",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Otomatis (sesuai jenis file)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Ukuran chunk (karakter)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Spreadsheet menjaga setiap baris tetap utuh, sehingga tumpang tindih tidak digunakan.",
+      "tabularHeaderRow": "Baris header (spreadsheet)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Ukuran chunk kustom"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Perkiraan: sekitar {estimate} chunk (saat ini {current})",
+      "reembedWarning": "Mengubah parameter akan melakukan embedding ulang seluruh file (sekitar {count} chunk) dengan kunci workspace Anda, dan file tidak dapat dicari sampai selesai.",
+      "largeChunkWarning": "Chunk yang lebih besar membuat setiap jawaban agen membaca lebih banyak teks dan menggunakan lebih banyak token.",
+      "noChangeNote": "Parameter tidak berubah: chunk yang sudah di-embed dipertahankan dan tidak di-embed lagi.",
+      "conflict": "File ini sedang diproses, sehingga parameter baru tidak diterapkan. Coba lagi setelah pemrosesan selesai."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Beberapa chunk belum memiliki posisi. Indeks ulang file untuk memberi nomor."
     },
     "description": "Berikan Agen Anda Akses ke PDF, Dokumen, dan Lainnya",
     "title": "Pengetahuan",
     "noEmbeddingProvider": "Tidak ada penyedia embedding yang dikonfigurasi. Embedding file AI memerlukan integrasi OpenAI atau Gemini. DeepSeek dan Claude tidak mendukung model embedding.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Pilih file, ajukan pertanyaan, dan lihat chunk mana yang menjawabnya. Hanya langkah pengambilan yang disimulasikan; tidak ada jawaban AI yang dihasilkan.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Kembali ke Knowledge",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Filter file berdasarkan nama",
+      "selectAllReady": "Pilih semua file yang siap",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "File ini belum memiliki chunk yang siap dicari.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Jawaban yang diharapkan (opsional)",
+      "expectedHelp": "Ketik jawaban persis seperti di dokumen, termasuk aksen. Jawaban dicocokkan dengan setiap chunk dari file yang dipilih.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Ini hanya menyimulasikan pengambilan; agen mungkin merumuskan pertanyaan secara berbeda. Setiap proses menggunakan satu embedding dari kunci workspace Anda.",
+      "rateLimited": "Terlalu banyak permintaan uji. Coba lagi sebentar lagi.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} chunk cocok",
+      "bestRank": "peringkat terbaik {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "chunk belum bernomor",
+      "aiWillSee": "Yang akan dilihat AI",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Berisi jawaban",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Ambang batas default agen",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Skor kemiripan tidak dapat dibandingkan secara langsung antar model embedding.",
+      "answerLocation": "Jawaban ada di {file} · {chunk} · peringkat {rank}",
+      "splitHint": "Jawaban mungkin terbagi di antara dua chunk. Coba ukuran chunk atau tumpang tindih yang lebih besar, atau periksa apakah file dibaca dengan benar.",
+      "previousRun": "Proses sebelumnya ({time}): peringkat jawaban {from} → sekarang {to}",
+      "previousRunTop": "Proses sebelumnya ({time}): {changed} dari {total} chunk teratas berubah",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "AI akan melihat jawaban yang diharapkan.",
+        "foundButLowRank": "Jawaban ada di dokumen tetapi peringkatnya terlalu rendah untuk dilihat AI. Coba pertanyaan yang lebih mirip, atau indeks ulang dengan chunk yang lebih kecil.",
+        "notInAnyChunk": "Tidak ada chunk dari file yang dipilih yang berisi jawaban. Dokumen mungkin dibaca atau dipisah dengan salah: lihat chunk atau indeks ulang dengan pengaturan lain."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Chunk yang cocok ditemukan.",
+        "noReadyChunks": "Belum ada chunk yang siap dicari. Buka file untuk memeriksa status pemrosesannya.",
+        "allBelowThreshold": "Chunk ditemukan tetapi semuanya di bawah ambang batas. Coba ambang batas uji yang lebih rendah.",
+        "noMatches": "Tidak ada chunk yang cocok.",
+        "agentHasNoFiles": "Agen ini tidak memiliki file knowledge."
       }
     },
     "create": {
@@ -763,19 +763,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "Belum ada broadcast",
+      "description": "Buat broadcast pertama Anda untuk menjangkau kontak.",
+      "filteredTitle": "Tidak ada broadcast yang cocok",
+      "filteredDescription": "Coba status lain atau hapus pencarian."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "Pilih kapan \"{name}\" harus dikirim."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {Hapus broadcast} other {Hapus broadcast}}",
+      "description": "{count, plural, one {\"{name}\" akan dihapus. Datanya dihapus di latar belakang.} other {# broadcast akan dihapus. Data mereka dihapus di latar belakang.}}",
+      "partial": "{deleted} dari {requested} dihapus — sisanya berubah status"
     },
     "calendar": {
       "today": "Today",
@@ -789,28 +789,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "Tidak ada broadcast pada hari ini",
+      "emptyRange": "Tidak ada broadcast dalam rentang ini",
+      "jumpToDate": "Lompat ke tanggal"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "Pindahkan ke draf",
+      "description": "Jadwal \"{name}\" akan dibatalkan dan dipindahkan kembali ke draf.",
       "templateTitle": "Ubah jadwal",
       "templateDescription": "\"{name}\" dijeda dan dipindahkan kembali ke draf agar Anda dapat mengubah jadwalnya."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "Pesan yang tersisa untuk \"{name}\" berhenti dalam sekitar satu menit. Beberapa pesan yang sudah diteruskan ke channel mungkin masih terkirim. Anda dapat melanjutkan nanti — hanya penerima yang belum dikirimi yang akan menerima.",
       "templateTitle": "Jeda siaran berulang",
       "templateDescription": "\"{name}\" berhenti membuat eksekusi baru. Eksekusi yang sedang mengirim tetap berjalan. Anda dapat melanjutkan nanti; eksekusi selama jeda dilewati."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "\"{name}\" akan melanjutkan pengiriman ke penerima yang belum menerimanya.",
       "templateDescription": "\"{name}\" berulang kembali mulai waktu terjadwal berikutnya. Eksekusi selama jeda telah dilewati.",
       "blocked": {
         "title": "Dihentikan karena akun kanal tidak dapat mengirim",
@@ -1638,14 +1638,14 @@
       "savePayloadTo": "Simpan respons ke Kustom Field",
       "set_value": "Atur nilai",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Gunakan rumus kustom",
+      "set_now": "Setel ke sekarang",
+      "date_expression": "Tanggal bebas (dengan perhitungan)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "Perhitungan dengan value sebagai angka saat ini, mis. round(value * 1.1). Fungsi: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "mis. now + 2 days - 3 hours. Satuan: min, h, d, w, mo, y.",
       "append": "Append ke end",
       "prepend": "Prepend ke beginning",
       "increase": "Tambah sebesar",
@@ -1662,12 +1662,12 @@
       "label": "Balasan Default"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "Mengatur seberapa sering flow Balasan Default dapat dijalankan untuk kontak yang sama pada sebuah channel.",
+      "label": "Frekuensi aktivasi Balasan Default",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "Sekali per 1 jam",
+        "oncePerDay": "Sekali per 24 jam"
       }
     },
     "smartResponseDelaySeconds": {
@@ -1747,7 +1747,7 @@
       "webchatGuestId": "ID Tamu Webchat",
       "externalId": "ID Eksternal",
       "channelId": "ID Kanal",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "ID Pengguna LINE"
     },
     "channelProfile": {
       "followsBusiness": "Mengikuti bisnis",
@@ -2284,7 +2284,7 @@
       "placeholders": {
         "instagram": "ID pengguna Instagram",
         "messenger": "PSID Messenger",
-        "line": "LINE user ID",
+        "line": "ID pengguna LINE",
         "telegram": "ID chat Telegram",
         "tiktok": "ID pengguna TikTok",
         "zalo": "ID pengguna Zalo"
@@ -2576,7 +2576,7 @@
       "label": "ID Konfigurasi Aplikasi"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "ID Konfigurasi Unified Login"
     },
     "instagramLoginApp": {
       "title": "Aplikasi Instagram Login (opsional)",
@@ -2729,9 +2729,9 @@
         "step3": "Tempel kredensial di bawah ini untuk menghubungkan."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "Memungkinkan akun ini menjawab komentar berminat tinggi dengan pesan langsung. Diperlukan untuk otomatisasi komentar TikTok yang menggunakan balasan pribadi.",
+      "commentToMessageEligibility": "Hanya tersedia untuk Akun Bisnis yang terdaftar di Vietnam, Indonesia, atau Thailand, dimiliki oleh seseorang berusia di atas 18 tahun, yang merupakan bisnis terdaftar atau pernah menjalankan Messaging Ads, dengan izin pesan diatur ke \"Requests\".",
+      "commentToMessageUnknown": "Belum diperiksa dengan TikTok — segarkan untuk membaca pengaturan saat ini.",
       "features": "Fitur",
       "featureMessaging": "Pesan",
       "featureMessagingDescription": "Terima dan kirim pesan langsung. TikTok tidak menyediakan pesan untuk akun yang terdaftar di EEA, Swiss, atau Inggris — matikan untuk akun tersebut.",
@@ -2970,7 +2970,7 @@
       "label": "Nama perujuk"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "ID Konfigurasi Conversions API",
       "description": "ID konfigurasi Embedded Signup yang digunakan untuk meminta izin whatsapp_business_manage_events saat menghubungkan Conversions API."
     },
     "outboundAutomatedResponse": {
@@ -3635,7 +3635,7 @@
       "noMatch": "Tidak ada postingan yang cocok dengan pencarian Anda."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Penelepon menjawab dengan berbicara atau dengan keypad diakhiri #. Email dan tautan sering salah terdengar."
     }
   },
   "folders": {
@@ -4465,7 +4465,7 @@
     "duplicated": {
       "generic": "Akun ini sudah terhubung ke ruang kerja lain.",
       "instagram": "Akun Instagram ini sudah terhubung ke ruang kerja lain.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Channel LINE ini sudah terhubung ke workspace lain.",
       "messenger": "Halaman Facebook ini sudah terhubung ke ruang kerja lain.",
       "telegram": "Bot Telegram ini sudah terhubung ke ruang kerja lain.",
       "threads": "Akun Threads ini sudah terhubung ke ruang kerja lain.",
@@ -4651,7 +4651,7 @@
       "permissionRequired": "Anda harus menjadi super admin untuk mengubah akses dukungan platform.",
       "enabledToast": "Akses dukungan platform diaktifkan.",
       "disabledToast": "Akses dukungan platform dinonaktifkan.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Akses dukungan platform tersedia bagi administrator platform tanpa pengaturan ini.",
       "toggleError": "Terjadi kesalahan. Silakan coba lagi."
     }
   },
@@ -4934,7 +4934,7 @@
     "title": "Sinkronkan kontak dan riwayat obrolan yang sudah ada?",
     "descriptionWhatsapp": "Jika diaktifkan, kontak dan riwayat obrolan hingga 6 bulan akan diimpor dari nomor WhatsApp ini.",
     "descriptionMessenger": "Jika diaktifkan, kontak Messenger dan riwayat percakapan hingga 3 bulan akan diimpor dari Halaman ini.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "Jika diaktifkan, kontak Instagram yang ada dan riwayat percakapan hingga 3 bulan akan diimpor dari akun Instagram ini.",
     "enable": "Aktifkan sinkronisasi",
     "decline": "Jangan sinkronkan",
     "billingNote": "Halaman besar mungkin memerlukan beberapa jam untuk selesai.",
@@ -4954,7 +4954,7 @@
       "notEligible": "Nomor ini tidak memenuhi syarat untuk sinkronisasi historis.",
       "triggerFailed": "Sinkronisasi tidak dapat dimulai. Silakan coba lagi nanti.",
       "unknown": "Sinkronisasi tidak dapat diaktifkan. Silakan coba lagi nanti.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Sinkronisasi riwayat tidak dapat dimulai saat kontak halaman ini sedang diimpor; sinkronisasi dimulai sendiri setelahnya."
     }
   },
   "messenger": {
@@ -5087,41 +5087,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "Tambah koneksi AI Router",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "Mengubah tipe AI Router akan membuang kriteria dan ambang batasnya.",
+    "discardTypeChangeTitle": "Ubah tipe AI Router?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Wajibkan keyakinan minimum",
+    "thresholdNoul": "Wajibkan probabilitas TRUE minimum",
+    "thresholdScore": "Wajibkan ambang batas skor",
+    "thresholds": "Keyakinan & ambang batas",
+    "addProfile": "Tambah profil AI Router",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Rute Global Router dan pemetaan metadata juga akan dihapus.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Profil ini menjadi Global Router workspace dan menggantikan Global Router yang dipilih sebelumnya.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Pilih tujuan untuk pesan yang tidak cocok.",
+    "globalRouterRouteDestinationRequired": "Pilih tujuan untuk hasil ini.",
+    "globalRouterRoutes": "Rutekan hasil yang dikenali",
+    "globalRouterUsesFallback": "Menggunakan tujuan default",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Tugaskan Percakapan ke Admin"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "Tujuan default wajib diisi. Hanya berlaku saat Global Router dapat digunakan tetapi evaluasi tidak memiliki hasil atau rute yang valid; koneksi atau model yang tidak tersedia menggunakan AI/Flow Default workspace.",
+    "globalRouterFalseMaximum": "Probabilitas maksimum FALSE",
+    "globalRouterMetadataMappings": "Pemetaan metadata hasil (opsional)",
+    "globalRouterNoulDescription": "Nilai di antara maksimum FALSE dan minimum TRUE menggunakan fallback. Ambang batas profil tidak memengaruhi perutean Noul Global Router.",
+    "globalRouterRuntimeUnsupported": "Model ini belum disertifikasi untuk runtime AI Router. Anda dapat menyimpan konfigurasi, tetapi Global Router tetap tidak aktif hingga disertifikasi.",
+    "globalRouterTrueMinimum": "Probabilitas minimum TRUE",
+    "flowStepDescription": "Pilih profil aktif dan petakan hasil bertipenya ke custom field kontak.",
+    "profile": "Profil AI Router",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5131,41 +5131,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "Koneksi AI Router",
+    "connectionUnavailable": "Koneksi AI Router tidak tersedia",
+    "charactersRemaining": "{count} karakter tersisa",
+    "modelUnavailable": "Model yang dipilih tidak tersedia lagi. Pilih model lain.",
     "editProfile": "Edit profil AI Router",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "Profil menggabungkan koneksi AI Router, model, dan kontrak pertanyaan bertipe.",
+    "profiles": "Profil AI Router",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Konfigurasikan kredensial penyedia dan model AI Router yang boleh digunakan.",
+    "connections": "Koneksi AI Router",
+    "connectionsDescription": "Koneksi tersedia untuk profil AI Router di workspace ini.",
+    "credentialKeepExisting": "Biarkan kosong untuk mempertahankan kredensial yang ada.",
+    "credentialRequired": "Kredensial penyedia wajib diisi.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "Edit koneksi AI Router",
+    "empty": "Belum ada koneksi AI Router.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Gunakan endpoint API penyedia yang kompatibel dengan System One.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Masukkan satu ID model per baris, atau pisahkan ID model dengan koma.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "Tes koneksi AI Router gagal.",
+    "testPassed": "Tes koneksi AI Router berhasil.",
+    "toolDescription": "Buat profil yang dapat digunakan ulang untuk langkah flow AI Router.",
     "title": "AI Router",
     "contactContext": "Konteks kontak",
     "contextProviderWarning": "Nilai kolom kontak yang dipilih dikirim ke penyedia AI Router."
@@ -5302,7 +5302,7 @@
     "invalidApiKey": "Kunci API tidak valid",
     "maxMustBeGreaterThanMin": "{maxField} harus lebih besar dari atau sama dengan {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "Sebuah tindakan merujuk ke data yang sudah tidak ada. Pilih ulang di tindakan lalu simpan lagi.",
       "postCommentPostsInvalid": "Postingan yang dipilih tidak ada di ruang kerja ini atau bukan milik kotak masuk yang dipilih. Pilih ulang postingan lalu simpan lagi."
     },
     "inboundWebhook": {
@@ -5679,7 +5679,7 @@
     "manualAppSecretMissingNotice": "Tanda tangan webhook tidak diverifikasi hingga Anda menambahkan Rahasia Aplikasi Meta Anda.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "Izinkan pelanggan menelepon bisnis Anda di WhatsApp dan atur cara kerja panggilan untuk nomor ini.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5687,29 +5687,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Gagal memuat pengaturan panggilan dari Meta. Periksa koneksi nomor ini lalu coba lagi.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "Integrasi WhatsApp tidak ditemukan",
+        "notWhatsappConversation": "Percakapan ini tidak ada di WhatsApp",
+        "callNotFound": "Panggilan tidak ditemukan",
+        "callNotReady": "Panggilan belum siap dijawab — coba lagi",
+        "inAppCallingUnavailable": "Panggilan dalam aplikasi belum dikonfigurasi di server ini",
+        "noCallPermission": "Kontak belum memberikan izin panggilan",
         "permissionRequestLimitReached": "WhatsApp hanya mengizinkan 2 permintaan izin panggilan per kontak setiap 7 hari. Kontak ini telah mencapai batas tersebut — coba lagi nanti.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "Tidak dapat menghubungkan audio panggilan",
         "updateFailed": "Meta menolak perubahan pengaturan panggilan",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta menyimpan perubahan tetapi workspace ini tidak. Simpan lagi untuk menyelesaikan.",
         "bicUnavailable": "Panggilan yang dimulai bisnis tidak tersedia untuk negara ini",
         "callAlreadyInProgress": "Panggilan dengan kontak ini sudah sedang berlangsung",
         "hangupFailed": "Tidak dapat mengakhiri panggilan",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Panggilan ini sudah tidak tersedia untuk dijawab",
+        "voipCallEnded": "Panggilan berakhir sebelum sempat dijawab",
+        "voipAnswerFailed": "Tidak dapat menjawab panggilan WhatsApp",
         "voipRejectFailed": "Tidak dapat menolak panggilan WhatsApp",
         "voipHangupFailed": "Tidak dapat mengakhiri panggilan WhatsApp",
         "voipNotReservedAgent": "Anda bukan agen yang ditugaskan untuk panggilan ini",
         "voipCallAccessDenied": "Anda tidak memiliki izin untuk menangani panggilan ini",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "Terlalu banyak permintaan penyiapan panggilan. Harap tunggu sebentar lalu coba lagi.",
         "callNoLongerRinging": "Panggilan itu tidak lagi berdering",
         "transcriptionRequiresRecording": "Aktifkan perekaman panggilan sebelum mengaktifkan transkripsi.",
         "supportSessionCallingBlocked": "Panggilan tidak tersedia selama sesi dukungan platform.",
@@ -5717,19 +5717,19 @@
         "callArtifactAccessDenied": "Anda tidak memiliki izin untuk melihat panggilan ini.",
         "callHistoryAccessDenied": "Anda tidak memiliki akses ke riwayat panggilan di ruang kerja ini."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "Minta izin panggilan",
+      "permissionRequestDescription": "Minta pelanggan ini mengizinkan panggilan dari bisnis Anda di WhatsApp. Meta membatasi permintaan 1 per 24 jam dan 2 per 7 hari untuk setiap pelanggan.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "Kami ingin menelepon Anda di WhatsApp agar dapat membantu lebih cepat. Apakah Anda mengizinkan kami menelepon?",
+      "permissionRequestSent": "Permintaan izin panggilan terkirim",
+      "inAppCallingLabel": "Panggilan dalam aplikasi (beta)",
+      "inAppCallingHelper": "Arahkan panggilan WhatsApp nomor ini ke inbox agar agen dapat menjawabnya di browser.",
       "recordingLabel": "Record calls",
       "recordingHelper": "Rekam panggilan yang dijawab atau dilakukan dari kotak masuk dan tambahkan rekamannya ke percakapan.",
       "recordingInProgress": "Perekaman diminta",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "Panggilan WhatsApp masuk…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Panggilan WhatsApp masuk",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5758,18 +5758,18 @@
         "hideTranscript": "Sembunyikan transkrip"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Anda memerlukan izin untuk menelepon kontak ini. Minta izin terlebih dahulu.",
+        "permissionCheckFailed": "Kami tidak dapat memeriksa izin panggilan Anda untuk kontak ini saat ini. Silakan coba lagi sebentar lagi.",
         "businessCallingUnavailable": "WhatsApp belum mengaktifkan panggilan yang dimulai bisnis untuk nomor ini. Hal ini bergantung pada ketersediaan di negara Anda dan kelayakan akun di Meta, sehingga tidak dapat diaktifkan di sini.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Panggilan ke kontak ini sedang berlangsung.",
+        "dailyLimitReached": "Anda telah mencapai batas panggilan tersambung dengan kontak ini untuk saat ini.",
+        "ineligibleNumber": "Nomor ini tidak memenuhi syarat untuk panggilan yang dimulai bisnis.",
+        "recipientUncallable": "Kontak ini tidak dapat dipanggil di WhatsApp saat ini.",
+        "temporarilyDisabled": "Panggilan dinonaktifkan sementara untuk nomor ini karena kualitas panggilan.",
+        "rateLimited": "Terlalu banyak percobaan panggilan. Harap tunggu sebentar lalu coba lagi.",
+        "paymentIssue": "Ada masalah penagihan pada akun WhatsApp Business Anda.",
+        "callingNotEnabled": "Panggilan tidak diaktifkan untuk nomor WhatsApp ini.",
+        "callFailed": "Panggilan tidak dapat dilakukan. Silakan coba lagi.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Akses mikrofon ditolak. Izinkan akses mikrofon di pengaturan browser Anda dan coba lagi.",
@@ -5897,8 +5897,8 @@
           "noOpenHours": "Tambahkan jam untuk setidaknya satu hari."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "Terima panggilan masuk",
+      "inboundHelper": "Izinkan pelanggan menelepon masuk. Matikan untuk tetap melakukan panggilan keluar tanpa inbox berdering.",
       "page": {
         "title": "Panggilan",
         "subtitle": "Riwayat panggilan untuk ruang kerja ini",
@@ -6324,7 +6324,7 @@
       "oaId": "ID Zalo OA",
       "openId": "Open ID akun TikTok",
       "threadsUserId": "ID pengguna Threads",
-      "channelId": "LINE Channel ID"
+      "channelId": "ID Channel LINE"
     },
     "channelUserIdKinds": {
       "psid": "PSID Messenger",
@@ -6335,7 +6335,7 @@
       "threadsUsername": "Username Threads",
       "apiSourceId": "ID sumber kontak",
       "whatsappId": "ID WhatsApp (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "ID pengguna LINE"
     },
     "mappings": {
       "title": "Simpan data masuk",
@@ -6518,7 +6518,7 @@
       "setCustomField": "Atur Kolom Kustom",
       "clearCustomField": "Kosongkan Kolom Kustom",
       "startAnotherFlow": "Mulai Alur Lain",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "Mulai Langkah Eksternal",
       "notifyAdmins": "Beri Tahu Admin",
       "transferConversationToHuman": "Alihkan Percakapan ke Manusia",
       "sendMetaCapiEvent": "Kirim Peristiwa Meta CAPI",
@@ -6583,38 +6583,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "Impor dari File",
+      "automaticScan": "Pemindaian Pelanggan Otomatis"
     },
-    "title": "Automatic Customer Scan",
+    "title": "Pemindaian Pelanggan Otomatis",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "Pindai Inbox dari Waktu"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "Sistem akan memindai pelanggan yang mengirim pesan ke halaman sejak {from} hingga sekarang.",
+      "beforeChoose": "Setelah pemindaian, Anda harus menunggu 24 jam lagi sebelum dapat menggunakan fitur ini kembali."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "Belum ada pemindaian yang dijalankan untuk inbox ini. Pilih tanggal mulai dan jalankan Pemindaian Pelanggan Otomatis pertama Anda.",
+      "running": "Sistem sedang melakukan pemindaian otomatis; perkiraan selesai pada {eta}.",
+      "nextScan": "Waktu pemindaian berikutnya: {at}",
+      "finished": "Sistem menyelesaikan permintaan pemindaian pelanggan terakhir pada {at}.",
+      "total": "Total pelanggan yang dipindai: {count}",
+      "waitCooldown": "Anda harus menunggu 24 jam lagi sebelum dapat menggunakan fitur ini kembali.",
+      "failed": "Pemindaian terakhir gagal. Anda dapat mencoba lagi setelah masa tunggu berakhir.",
+      "partial": "Pemindaian terakhir selesai sebagian — beberapa percakapan tidak dapat diimpor.",
       "cancelled": "Pemindaian terakhir dibatalkan sebelum selesai."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "Waktu mulai pemindaian harus di masa lalu.",
+      "contactScanInboxNotFound": "Inbox tidak ditemukan.",
+      "contactScanChannelUnsupported": "Channel ini tidak mendukung Pemindaian Pelanggan Otomatis.",
+      "contactScanIntegrationDisconnected": "Inbox ini tidak terhubung.",
+      "contactScanCooldown": "Inbox ini baru saja dipindai. Harap tunggu sebelum memindai lagi.",
+      "contactScanAlreadyRunning": "Pemindaian sudah berjalan untuk inbox ini.",
+      "contactScanForbidden": "Anda tidak memiliki izin untuk menjalankan Pemindaian Pelanggan Otomatis."
     },
     "histories": {
       "title": "Scan History",
@@ -6634,7 +6634,7 @@
         "failed": "Failed",
         "cancelled": "Dibatalkan"
       },
-      "empty": "No scans have been run yet."
+      "empty": "Belum ada pemindaian yang dijalankan."
     },
     "cancel": {
       "button": "Batalkan pemindaian",
@@ -6949,7 +6949,7 @@
     "title": "Pengelola Jajak Pendapat",
     "description": "Jalankan sistem jajak pendapat atau pemungutan suara. Anda juga dapat menggunakannya untuk mengumpulkan pendapat pelanggan.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Menghapus polling juga menghapus kandidat dan suaranya. Tindakan ini tidak dapat dibatalkan.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6958,36 +6958,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Bagikan tautan yang membuka chat dan memulai polling.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Belum ada channel terhubung yang dapat membuka polling ini.",
+      "loadError": "Tidak dapat memuat tautan."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "Gambar wajib diisi.",
       "dateRangeInvalid": "Tanggal berakhir harus setelah tanggal mulai.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Kandidat atau Opsi",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Flow yang dikirim setelah pengguna memberikan suara",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Menghapus kandidat juga menghapus suaranya."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Suara per jenis kelamin",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Belum ada suara",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Tidak dapat memuat analitik.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7326,29 +7326,29 @@
     "liveReplyNote": "Instagram hanya mengizinkan balasan pribadi untuk komentar Live, dan hanya selama Anda live. Balasan publik, menyembunyikan, dan menyukai tidak tersedia."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Otomatisasi Komentar Threads",
+    "description": "Otomatiskan balasan komentar publik Threads untuk kontak Anda.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Belum ada otomatisasi komentar Threads.",
+    "publicOnlyNote": "Threads saat ini hanya mendukung balasan publik.",
+    "trackCommentsOn": "Lacak komentar di",
+    "publicReply": "Balasan publik ke komentar",
     "publicReplyDescription": "Send a public reply to matching Threads comments. Hingga 10 pesan teks (mendukung spintax), masing-masing diposting sebagai balasan terpisah.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Balas dengan AI Agent",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Kata kunci yang dicocokkan",
     "excludeKeywords": "Kecualikan komentar yang mengandung",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Ketik lalu tekan Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "ID postingan tertentu",
     "postIdPlaceholder": "Masukkan ID postingan berupa angka lalu tekan Enter (bukan kode di tautan)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Target & Balasan",
+      "filters": "Filter & Opsi",
       "replyTiming": "Reply Timing",
       "hideComments": "Sembunyikan Komentar"
     },
@@ -7369,32 +7369,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Setelah X detik",
+      "minutes": "Setelah X menit",
+      "hours": "Setelah X jam",
+      "randomWithin3Minutes": "Acak dalam 3 menit",
+      "randomWithin5Minutes": "Acak dalam 5 menit",
+      "randomWithin10Minutes": "Acak dalam 10 menit",
+      "randomWithin20Minutes": "Acak dalam 20 menit",
+      "randomWithin30Minutes": "Acak dalam 30 menit",
+      "randomWithin60Minutes": "Acak dalam 60 menit"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "Hanya balas kontak baru",
+      "replyOncePerUserPerPost": "Balas hanya sekali ke setiap pengguna per postingan",
+      "replyToUsersWhoCommentedOnOtherPosts": "Balas pengguna yang berkomentar di postingan lain",
+      "ignoreCommentReplies": "Jangan balas balasan komentar"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "ID postingan harus kosong saat menargetkan semua postingan.",
+      "postIdsRequired": "Pilih setidaknya satu ID postingan saat menargetkan postingan tertentu.",
+      "keywordsMustBeEmptyForAll": "Kata kunci harus kosong saat mencocokkan semua komentar.",
+      "keywordsRequired": "Masukkan setidaknya satu kata kunci untuk tipe pencocokan yang dipilih.",
+      "delayMustBePositive": "Nilai penundaan harus lebih besar dari nol.",
+      "delayMustBeZero": "Nilai penundaan harus nol untuk opsi waktu yang dipilih.",
+      "atLeastOneFieldRequired": "Setidaknya satu kolom wajib diisi.",
       "replyTextRequired": "Masukkan setidaknya satu pesan balasan.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "Masukkan setidaknya satu kata kunci untuk menyembunyikan komentar berdasarkan kata kunci.",
       "hashtagsRequired": "Tambahkan setidaknya satu hashtag."
     },
     "hideCommentsDescription": "Hanya balasan tingkat atas pada postingan Anda yang dapat disembunyikan.",
@@ -7418,30 +7418,30 @@
     "loadPostsError": "Gagal memuat postingan. Anda masih bisa memasukkan ID secara manual."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "Otomatisasi Komentar TikTok",
+    "description": "Otomatiskan balasan, suka, dan penyembunyian komentar di video TikTok Anda.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Belum ada otomatisasi komentar TikTok.",
+    "deliveryDelayNote": "TikTok mengirim event komentar dalam lima menit, jadi balasan tidak instan. Penundaan balasan yang Anda atur ditambahkan di atasnya.",
+    "trackCommentsOn": "Lacak komentar di",
+    "publicReply": "Balasan publik ke komentar",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. Hingga 10 pesan teks (mendukung spintax), masing-masing diposting sebagai balasan terpisah.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Balas dengan AI Agent",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Kata kunci yang dicocokkan",
     "excludeKeywords": "Kecualikan komentar yang mengandung",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Ketik lalu tekan Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "ID video tertentu",
+    "postIdPlaceholder": "Masukkan ID video dan tekan Enter...",
+    "hideCommentsDescription": "Komentar yang disembunyikan hanya terlihat oleh penulisnya.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Target & Balasan",
+      "filters": "Filter & Opsi",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7462,30 +7462,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Setelah X detik",
+      "minutes": "Setelah X menit",
+      "hours": "Setelah X jam",
+      "randomWithin3Minutes": "Acak dalam 3 menit",
+      "randomWithin5Minutes": "Acak dalam 5 menit",
+      "randomWithin10Minutes": "Acak dalam 10 menit",
+      "randomWithin20Minutes": "Acak dalam 20 menit",
+      "randomWithin30Minutes": "Acak dalam 30 menit",
+      "randomWithin60Minutes": "Acak dalam 60 menit"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "Hanya balas kontak baru",
+      "replyOncePerUserPerPost": "Balas hanya sekali ke setiap pengguna per video",
+      "replyToUsersWhoCommentedOnOtherPosts": "Balas pengguna yang berkomentar di video lain",
+      "ignoreCommentReplies": "Jangan balas balasan komentar",
+      "likeUserComment": "Sukai komentar pengguna"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "Sembunyikan semua komentar",
+      "hasPhoneNumber": "Sembunyikan komentar yang berisi nomor telepon",
+      "hasLink": "Sembunyikan komentar yang berisi tautan",
+      "hasKeywords": "Sembunyikan komentar yang berisi kata kunci",
+      "keywords": "Kata kunci yang disembunyikan",
+      "showCommentsAfter": "Tampilkan kembali komentar tersembunyi setelah"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7503,22 +7503,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "ID video harus kosong saat menargetkan semua video.",
+      "postIdsRequired": "Pilih setidaknya satu ID video saat menargetkan video tertentu.",
+      "keywordsMustBeEmptyForAll": "Kata kunci harus kosong saat mencocokkan semua komentar.",
+      "keywordsRequired": "Masukkan setidaknya satu kata kunci untuk tipe pencocokan yang dipilih.",
+      "delayMustBePositive": "Nilai penundaan harus lebih besar dari nol.",
+      "delayMustBeZero": "Nilai penundaan harus nol untuk opsi waktu yang dipilih.",
+      "hideKeywordsRequired": "Masukkan setidaknya satu kata kunci untuk menyembunyikan komentar berdasarkan kata kunci.",
+      "atLeastOneFieldRequired": "Setidaknya satu kolom wajib diisi.",
       "replyTextRequired": "Masukkan setidaknya satu pesan balasan.",
       "hashtagsRequired": "Tambahkan setidaknya satu hashtag."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "Balasan pribadi (Comment-to-Message)",
+    "privateReplyDescription": "Kirim pesan langsung ke pemberi komentar. TikTok hanya mengizinkan ini untuk komentar yang ditandainya sebagai berminat tinggi, sehingga tidak akan berjalan untuk setiap komentar yang cocok.",
+    "privateReplyMessage": "Pesan balasan pribadi",
+    "privateReplyHighIntentTitle": "TikTok menentukan komentar mana yang dapat dikirimi pesan",
+    "privateReplyHighIntentNotice": "Comment-to-Message harus diaktifkan pada akun TikTok yang terhubung, dan akun harus berupa Akun Bisnis yang terdaftar di Vietnam, Indonesia, atau Thailand. TikTok mengirim pesan langsung hanya untuk komentar tingkat pertama yang ditandainya sebagai berminat tinggi, dalam 48 jam, sekali per komentar, dan tidak jika pemberi komentar sudah mengirim pesan kepada Anda dalam 24 jam terakhir.",
     "postHashtags": {
       "reconnectRequired": "Akun TikTok ini belum dapat membaca keterangan video, sehingga semua komentar akan dilewati. Hubungkan ulang akun di Pengaturan → Saluran → TikTok untuk mengizinkannya.",
       "someAccountsReconnectRequired": "Beberapa akun TikTok Anda belum dapat membaca keterangan video, sehingga komentarnya akan dilewati. Hubungkan ulang di Pengaturan → Saluran → TikTok."
@@ -7641,8 +7641,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Buka halaman pemesanan",
+      "checkAvailability": "Buka halaman ketersediaan",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -7896,7 +7896,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (login Facebook)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -8035,51 +8035,51 @@
       "supportEnabledUntil": "Diaktifkan hingga {time}",
       "supportOff": "Nonaktif",
       "searchPlaceholder": "Cari berdasarkan nama, email pemilik, atau ID",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Semua workspace dapat dibuka oleh administrator platform.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Paket saat penghapusan",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Bukti pembersihan untuk workspace yang dihapus.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Penghapusan diminta pada",
+      "scheduledDeletionAt": "Penghapusan dijadwalkan pada",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Buat workspace untuk pemilik",
+      "createDescription": "Membuat workspace untuk email pemilik, dengan menambahkan email anggota yang Anda cantumkan. Email baru akan menerima kata sandi sementara melalui email.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Setiap anggota mendapatkan izin yang dipilih di bawah. Email baru menerima kata sandi sementara melalui email.",
+      "createdSummary": "Workspace dibuat untuk {ownerEmail} — {memberCount} anggota ditambahkan, {newAccountCount} akun baru dikirimi kata sandi sementara melalui email."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Kelola pengguna yang dapat mengakses konsol administrasi platform.",
+      "addTitle": "Tambah administrator platform",
+      "addDescription": "Berikan akses administrasi platform kepada pengguna tenant root.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Administrator bootstrap environment",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Belum ada administrator platform yang dikonfigurasi.",
+      "added": "Administrator platform ditambahkan.",
+      "removed": "Administrator platform dihapus.",
+      "addError": "Tidak dapat menambahkan administrator platform.",
+      "removeError": "Tidak dapat menghapus administrator platform."
     },
     "auditLogs": {
       "title": "Log audit platform",
@@ -8093,6 +8093,82 @@
       "errors": {
         "passwordRequired": "Masukkan kata sandi SMTP."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "Lisensi enterprise Anda, batas sumber dayanya, dan penggunaan saat ini.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "Penggunaan vs. batas",
+      "usageDescription": "Batas berlaku untuk seluruh deployment ini. Sumber daya berhenti di 100%; metrik penggunaan memberi peringatan di 80% dan berhenti di 110%.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "Kontak aktif bulanan",
+        "botMessages": "Pesan bot (seumur hidup)",
+        "monthlyBotMessages": "Pesan bot (bulanan)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "Periksa pembaruan lisensi",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "Penyegaran lisensi: {outcome}",
+      "pasteDescription": "Deployment offline: tempel token lisensi baru yang Anda terima. Token harus milik lisensi yang sama.",
+      "pastePlaceholder": "Tempel token lisensi",
+      "pasteButton": "Apply token",
+      "pasteStored": "Token lisensi diterapkan",
+      "pasteRejected": {
+        "invalid": "Token ini tidak valid atau sudah kedaluwarsa.",
+        "different_license": "Token ini milik lisensi yang berbeda.",
+        "not_newer": "Token ini tidak lebih baru dari yang sekarang.",
+        "no_license_key": "LICENSE_KEY belum dikonfigurasi.",
+        "not_enterprise": "Lisensi hanya berlaku untuk edisi enterprise."
+      },
+      "redeemed": "Kode lisensi berhasil ditukarkan.",
+      "redeemFailed": "Tidak dapat menukarkan kode ({reason}).",
+      "redeemedNotStored": "Kode diterapkan, tetapi kunci lisensi baru tidak tersimpan. Gunakan “Periksa pembaruan lisensi”.",
+      "refreshFailed": "Pembaruan lisensi gagal ({reason}).",
+      "refreshSuperseded": "Kunci lisensi yang lebih baru sudah digunakan.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "Belum ada paket kapasitas yang tersedia saat ini.",
+      "buyFailed": "Tidak dapat memulai checkout ({reason}).",
+      "superseded": "Lisensi ini telah diganti. Tempel kunci lisensi baru untuk mempertahankan fitur enterprise Anda."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -8247,7 +8323,7 @@
     "shownOnce": "Hanya ditampilkan sekali — salin sekarang. Kedaluwarsa pada {date}.",
     "copy": "Salin tautan",
     "done": "Selesai",
-    "viaFacebook": "{provider} (via Facebook)"
+    "viaFacebook": "{provider} (melalui Facebook)"
   },
   "connectLinkPage": {
     "landingTitle": "Hubungkan akun {provider} Anda",
@@ -8274,26 +8350,26 @@
     "scopeMissingTitle": "Izin kurang",
     "scopeMissingDescription": "Beberapa izin yang diminta tidak disetujui. Coba lagi dan setujui semuanya.",
     "tryAgain": "Coba lagi",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Workspace ini telah mencapai batas channel, sehingga akun tidak dapat dihubungkan. Silakan hubungi orang yang mengirimkan tautan ini kepada Anda.",
+    "errorDuplicated": "Akun ini sudah terhubung ke workspace.",
+    "errorUnavailable": "Tautan ini tidak dapat digunakan lagi. Silakan minta tautan baru kepada pengirimnya.",
+    "errorProviderRejected": "Penyedia tidak menerima akun ini. Silakan coba akun lain atau minta tautan baru.",
+    "errorInternal": "Terjadi kesalahan di sisi kami. Silakan coba lagi sebentar lagi."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Anda dapat menutup jendela ini. Aplikasi yang memulai koneksi ini akan segera menyelesaikan penyiapan.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Anda dapat menutup jendela ini sekarang.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Terjadi kesalahan saat menghubungkan. Silakan coba lagi dari aplikasi yang memulai ini.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Anda dapat menutup jendela ini.",
+    "expiredTitle": "Tautan ini telah kedaluwarsa.",
+    "expiredDescription": "Silakan mulai koneksi lagi dari aplikasi yang memulai ini.",
+    "invalidTitle": "Tautan ini tidak lagi valid.",
+    "invalidDescription": "Tautan koneksi ini tidak valid atau sudah digunakan."
   },
   "templatesPublicPage": {
     "invalidTitle": "Tautan ini sudah tidak tersedia lagi.",
@@ -9985,8 +10061,8 @@
       "confirmationFlowId": "Flow Konfirmasi",
       "cancellationFlowId": "Flow Pembatalan",
       "externalConnectionId": "Kalender Eksternal",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "Templat judul acara",
+      "externalEventDescriptionTemplate": "Templat deskripsi acara",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "Pengingat",
       "reminderTimingValue": "Nilai",
@@ -9994,7 +10070,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "Tambahkan detail janji temu atau variabel",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10217,8 +10293,8 @@
       "connect": "Hubungkan"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Limited Data Use (privasi AS)",
+      "description": "Batasi penggunaan data event oleh Meta untuk pengguna di negara bagian AS yang berlaku. Meta mendeteksi lokasi pengguna secara otomatis dari event ini; ChatbotX tidak mengirim data lokasi."
     },
     "actionSource": {
       "label": "Sumber tindakan",
@@ -10768,12 +10844,12 @@
         "title": "Proporsi hasil"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Dilaporkan oleh Google Ads",
+        "description": "Konversi yang dicatat Google Ads sendiri untuk hari-hari ini, di samping yang dikirim ChatbotX dan dikonfirmasi Google.",
+        "sent": "Dikonfirmasi oleh ChatbotX",
+        "reported": "Dilaporkan oleh Google",
+        "note": "Google dapat membutuhkan beberapa jam untuk memperbarui laporannya, dan penghitungan mengikuti pengaturan tindakan itu sendiri, sehingga selisih kecil adalah hal normal.",
+        "unavailable": "Pelaporan Google Ads tidak tersedia saat ini."
       }
     }
   },
@@ -11143,10 +11219,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "Biarkan AI mengambil tindakan secara otomatis saat berbicara dengan pelanggan.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "Jelaskan kapan AI harus melakukan ini...",
+    "whatShouldAIDo": "Apa yang harus dilakukan AI?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11154,17 +11230,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "Pindahkan tindakan ke atas",
+    "moveDown": "Pindahkan tindakan ke bawah",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "Instruksi pribadi yang hanya digunakan saat AI mengevaluasi aturan tindakan.",
+      "placeholder": "Tambahkan instruksi opsional untuk mencocokkan aturan tindakan...",
+      "open": "Konfigurasi prompt tindakan",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11238,7 +11314,7 @@
       "success": "Percakapan dikembalikan ke asisten AI"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "Membalas akan mengambil alih percakapan ini dari asisten AI.",
       "title": "Anda dalam mode standby (hanya mendengarkan)",
       "description": "Mitra pihak ketiga sedang menangani percakapan ini. Kotak pesan dikunci untuk menghindari balasan ganda.",
       "takeOver": "Ambil alih",
@@ -12935,7 +13011,7 @@
       "paymentProviderInUse": "Masih ada pesanan terbuka yang memerlukan akun Stripe ini. Selesaikan atau batalkan dulu."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "ID klien Connect",
       "connectClientIdHint": "Dari Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (diawali ca_). Toko menghubungkan akun Stripe mereka sendiri melalui ini.",
       "redirectUri": "Redirect URI",
       "webhookReady": "Toko dapat menghubungkan Stripe, dan pembayaran mereka dikonfirmasi secara otomatis.",
@@ -13371,9 +13447,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Aplikasi ini meminta akses ke workspace Anda.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Masuk sebagai",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "Otorisasi tidak dapat diselesaikan. Silakan coba lagi.",
@@ -13519,10 +13595,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "Penyedia sedang menghubungkan ulang akun ini. Pesan ditahan hingga selesai.",
+    "accessRemoved": "Penyedia menghapus akses ke akun ini. Hubungkan ulang untuk melanjutkan.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Channel ini tidak aktif."
   },
   "inbox": {
     "createAppointment": {
@@ -13637,9 +13713,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Workspace milik Anda akan dihapus bersama akun Anda.",
+    "resellerDescription": "Akun reseller Anda, workspace milik Anda, dan setiap sub-akun di bawah reseller Anda akan dihapus.",
+    "warningReseller": "Semua sub-akun reseller Anda dan seluruh datanya (workspace, kontak, percakapan, channel, dan lainnya) akan dihapus secara permanen. Pengguna sub-akun Anda akan kehilangan akses.",
     "workspacesTitle": "Ruang kerja yang akan dihapus",
     "moreWorkspaces": "dan {count} lainnya",
     "noWorkspaces": "Anda tidak memiliki ruang kerja.",
@@ -13649,25 +13725,25 @@
     "signedInAs": "Masuk sebagai {email}",
     "confirmationLabel": "Konfirmasi",
     "confirmationHint": "Ketik <code>DELETE</code> untuk mengonfirmasi.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Ketik DELETE persis seperti itu untuk mengonfirmasi.",
     "submit": "Delete account",
     "cancel": "Batal",
     "backToSignIn": "Kembali ke masuk",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Permintaan penghapusan diterima",
+    "receivedDescription": "Akun Anda dan workspace milik Anda dijadwalkan untuk dihapus."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Kelola profil dan pengaturan akun Anda.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Perbarui nama dan gambar profil Anda."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "Email tidak dapat diubah",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Menghapus akun Anda dan {count, plural, =0 {0 workspace} one {# workspace} other {# workspace}} yang Anda miliki.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13675,52 +13751,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Temukan kedua nilai di konsol LINE Developers: buka channel Messaging API Anda lalu masuk ke Basic settings.",
+    "webhookNotEnabled": "LINE belum mengirimkan pesan. Di LINE Official Account Manager, aktifkan \"Use webhook\" dan nonaktifkan \"Auto-reply messages\", lalu tekan Test webhook.",
+    "webhookReplaced": "URL webhook yang sebelumnya diatur pada channel LINE ini ({url}) telah diganti dengan milik ChatbotX.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "Webhook LINE berfungsi.",
+    "webhookTestFailed": "Tes webhook LINE gagal: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE tidak tersedia untuk workspace ini.",
+      "credentialsRejected": "Channel ID atau Channel secret LINE tidak valid.",
+      "webhookRejected": "LINE menolak URL webhook. Silakan coba lagi nanti atau hubungi dukungan.",
+      "providerUnavailable": "LINE sementara tidak tersedia. Silakan coba lagi sebentar lagi."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "Sinkronkan dengan AhaChat",
+    "title": "Sinkronkan dengan AhaChat",
+    "description": "Dapatkan kontak, tag, dan custom field dari AhaChat dengan cepat untuk halaman terhubung Anda yang ada di sana.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Hubungkan halaman Messenger, Instagram, Zalo, atau Telegram terlebih dahulu.",
+    "noneInAhachat": "Tidak ada halaman terhubung Anda yang ada di AhaChat.",
+    "cooldown": "Satu sinkronisasi setiap 4 jam. Berikutnya mulai {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Sinkronkan custom field",
+      "overwriteExisting": "Timpa data yang ada",
+      "hint": "Jika timpa dimatikan, hanya data yang kosong yang diisi. Tag tidak pernah dihapus dan nilai kosong tidak pernah menghapus data."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Cocokkan berdasarkan nama",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Halaman ini tidak memiliki tag.",
+      "noFields": "Halaman ini tidak memiliki custom field.",
+      "typeMismatch": "Tipe berbeda: nilai dilewati.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} dibuat · {updated} diperbarui · {skipped} dilewati · {failed} gagal",
       "skippedValues": "{count} nilai bidang kustom dilewati (tipe tidak cocok atau nilai tidak valid)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13729,9 +13805,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "Tidak ada di AhaChat",
+      "pageAmbiguous": "Cocok dengan beberapa halaman AhaChat",
+      "ahachatUnavailable": "AhaChat tidak tersedia. Coba lagi."
     },
     "status": {
       "pending": "Waiting",
@@ -13743,31 +13819,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "Inbox terputus.",
+      "sourceUnavailable": "AhaChat mengembalikan data yang tidak terduga.",
+      "sourceDisconnected": "Halaman AhaChat dihapus.",
+      "pageLimitReached": "Berhenti pada batas per halaman.",
+      "maxAttempts": "Berhenti setelah kegagalan berulang.",
+      "channelUnsupported": "Kontak channel ini tidak dapat lagi disinkronkan.",
+      "pageNotFound": "Halaman dihapus dari AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "Sinkronisasi sudah berjalan di workspace ini.",
+      "cooldown": "Anda dapat menyinkronkan sekali setiap 4 jam.",
+      "noSources": "Pilih setidaknya satu halaman.",
+      "tooManySources": "Terlalu banyak halaman dalam satu sinkronisasi.",
+      "sourceNotEligible": "Salah satu halaman tidak dapat disinkronkan.",
+      "mappingInvalid": "Beberapa pemetaan tidak valid.",
+      "forbidden": "Hanya admin workspace yang dapat menyinkronkan kontak dari AhaChat.",
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "sourceUnavailable": "AhaChat tidak dapat dijangkau. Coba lagi sebentar lagi.",
+      "notConfigured": "Sinkronisasi AhaChat belum disiapkan di server ini."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "Riwayat sinkronisasi AhaChat",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Belum ada sinkronisasi.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13778,16 +13854,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Sinkronisasi riwayat: {status}",
+      "pending": "Riwayat disinkronkan setelah impor ini",
+      "linked": "Sinkronisasi riwayat dimulai",
+      "cancelled": "Dibatalkan: halaman diputuskan",
+      "channelUnavailable": "Tidak dimulai: halaman tidak lagi terhubung",
+      "superseded": "Impor halaman ini yang lebih baru menyinkronkan riwayat",
+      "workspaceUnavailable": "Tidak dimulai: workspace tidak tersedia",
+      "expired": "Tidak dimulai: menunggu terlalu lama",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Sinkronisasi riwayat segera dimulai"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13810,18 +13886,18 @@
     "retained": "Catatan yang Anda tulis di workspace milik orang lain tetap ada, tanpa nama Anda. Catatan bahwa penghapusan telah dilakukan disimpan. Data penagihan dapat disimpan selama diwajibkan hukum."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "Gunakan data dari AhaChat?",
+    "dialogDescription": "{page} sudah ada di AhaChat. Gunakan datanya agar kontak langsung masuk dan sinkronisasi riwayat berjalan lebih cepat.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Kontak, tag, dan custom field berasal dari AhaChat; riwayat disinkronkan sendiri.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "Tidak dapat memulai impor AhaChat. Coba lagi nanti.",
+      "historyNotStarted": "Tidak dapat memulai impor atau sinkronisasi riwayat. Coba lagi nanti."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "Menggunakan data AhaChat"
     }
   },
   "conversationPages": {

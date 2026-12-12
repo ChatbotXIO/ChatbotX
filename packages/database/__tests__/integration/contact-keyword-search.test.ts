@@ -8,7 +8,7 @@
  * isolation, and the `Contact_search_trgm_idx` index being the plan the
  * emitted SQL gets.
  *
- * Needs a database migrated with `20261211060000_contact_keyword_search`
+ * Needs a database migrated with `20261211120400_contact_keyword_search`
  * (`unaccent`, `contact_search_fold`, the index). Skipped unless `DATABASE_URL`
  * points at a reachable database; run it with
  * `pnpm --filter @chatbotx.io/database exec dotenv -e ../../.env -- vitest run --dir __tests__/integration contact-keyword-search`.

@@ -384,6 +384,7 @@ export async function handleCreateWebchatMessage({
             conversationId: conversation.id,
             contactInboxId: contactInbox.id,
             messageId: newMessage.id,
+            messageCreatedAt: newMessage.createdAt,
             messageText: newMessage.text ?? undefined,
             attachmentFileTypes,
             workspaceId: conversation.workspaceId,

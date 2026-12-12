@@ -192,6 +192,7 @@ export async function processHandoffReentry(
           conversationId: conversation.id,
           contactInboxId: contactInbox.id,
           messageId: props.messageId,
+          messageCreatedAt: triggerMessage.createdAt,
           messageText: triggerMessageText,
           workspaceId: conversation.workspaceId,
         })

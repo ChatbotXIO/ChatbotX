@@ -154,9 +154,9 @@
     "remove": "הסרה",
     "restore": "שחזור",
     "loadMore": "טען עוד",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "שמירה כטיוטה",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "העברה לטיוטה",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "הצג הרצות",
@@ -280,7 +280,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "עדיין אין מידע על העיבוד."
     },
     "chunking": {
       "title": "Chunking",
@@ -296,19 +296,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "פרמטרי חלוקה למקטעים: ברירת מחדל ({chunkSize} תווים, חפיפה {overlapSize}).",
+      "configCustom": "פרמטרי חלוקה למקטעים: {chunkSize} תווים, חפיפה {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "עדיין לא נרשמה הרצת עיבוד עבור הקובץ הזה.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "נראה שהעיבוד תקוע",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "החלוקה למקטעים והכנסת ההטמעה לתור הושלמו. הקובץ ניתן לחיפוש כאשר גם סטטוס ההטמעה הושלם.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -316,100 +316,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "הקובץ גדול מדי לעיבוד.",
+        "tooManyChunks": "הקובץ יצר יותר מדי מקטעים.",
+        "fileUnreadable": "לא ניתן לקרוא את הקובץ. עבור קובצי CSV, שמרו כ-CSV UTF-8 ונסו שוב.",
+        "noExtractableContent": "לא ניתן היה לחלץ תוכן. בדקו את שורת הכותרת של הגיליון, או שייתכן שהקובץ סרוק או ריק.",
+        "noEmbeddingProvider": "לא הוגדר ספק הטמעות.",
+        "enqueueFailed": "הקובץ נשמר אך לא ניתן היה להכניס את העיבוד לתור. בצעו אינדוקס מחדש כדי לנסות שוב.",
+        "unknown": "העיבוד נכשל באופן בלתי צפוי."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "לבצע אינדוקס מחדש לקובץ זה?",
+      "confirmDescription": "הקובץ יעובד באמצעות מנגנון החלוקה הנוכחי.",
+      "downtimeWarning": "החיפוש עשוי להיות לא זמין זמנית בזמן שהקובץ עובר אינדוקס מחדש.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "העיבוד כבר מתבצע עבור קובץ זה.",
+      "rateLimited": "יותר מדי בקשות. נסו שוב בעוד רגע.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "אופן החלוקה",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "אוטומטי (לפי סוג הקובץ)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "גודל מקטע (תווים)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "גיליונות שומרים כל שורה שלמה, ולכן חפיפה אינה בשימוש.",
+      "tabularHeaderRow": "שורת כותרת (גיליונות)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "גודל מקטע מותאם אישית"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "הערכה: כ-{estimate} מקטעים (כעת {current})",
+      "reembedWarning": "שינוי הפרמטרים יטמיע מחדש את כל הקובץ (כ-{count} מקטעים) באמצעות המפתח של סביבת העבודה שלכם, והקובץ לא יהיה ניתן לחיפוש עד לסיום.",
+      "largeChunkWarning": "מקטעים גדולים יותר גורמים לכל תשובה של הסוכן לקרוא יותר טקסט ולעלות יותר טוקנים.",
+      "noChangeNote": "הפרמטרים לא השתנו: מקטעים שכבר הוטמעו נשמרים ולא יוטמעו שוב.",
+      "conflict": "הקובץ בעיבוד, ולכן הפרמטרים החדשים לא הוחלו. נסו שוב כשהעיבוד יסתיים."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "לחלק מהמקטעים אין עדיין מיקום. בצעו אינדוקס מחדש של הקובץ כדי למספר אותם."
     },
     "description": "העניקו לסוכנים שלכם גישה לקובצי PDF, למסמכים ועוד",
     "title": "ידע",
     "noEmbeddingProvider": "לא הוגדר ספק הטמעות. הטמעות של קובצי AI דורשות שילוב OpenAI או Gemini. ‏DeepSeek ו-Claude אינם תומכים במודלים של הטמעות.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "בחרו קבצים, שאלו שאלה וראו איזה מקטע עונה עליה. רק שלב האחזור מדומה; לא נוצרת תשובת AI.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "חזרה לידע",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "סינון קבצים לפי שם",
+      "selectAllReady": "בחירת כל הקבצים המוכנים",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "לקובץ זה עדיין אין מקטעים מוכנים לחיפוש.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "תשובה צפויה (אופציונלי)",
+      "expectedHelp": "הקלידו את התשובה בדיוק כפי שהיא מופיעה במסמך, כולל ניקוד. היא תושווה לכל מקטע בקבצים שנבחרו.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "זהו סימולציה של אחזור בלבד; סוכן עשוי לנסח שאלה אחרת. כל הרצה משתמשת בהטמעה אחת מהמפתח של סביבת העבודה שלכם.",
+      "rateLimited": "יותר מדי בקשות בדיקה. נסו שוב בעוד רגע.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} מקטעים תואמים",
+      "bestRank": "הדירוג הטוב ביותר {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "המקטע לא ממוספר",
+      "aiWillSee": "ה-AI יראה",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "מכיל את התשובה",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "סף ברירת המחדל של הסוכן",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "ציוני הדמיון אינם ניתנים להשוואה ישירה בין מודלי הטמעה שונים.",
+      "answerLocation": "התשובה נמצאת ב-{file} · {chunk} · דירוג {rank}",
+      "splitHint": "ייתכן שהתשובה מפוצלת בין שני מקטעים. נסו גודל מקטע או חפיפה גדולים יותר, או בדקו שהקובץ נקרא כראוי.",
+      "previousRun": "הרצה קודמת ({time}): דירוג התשובה {from} ← כעת {to}",
+      "previousRunTop": "הרצה קודמת ({time}): {changed} מתוך {total} המקטעים המובילים השתנו",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "ה-AI יראה את התשובה הצפויה.",
+        "foundButLowRank": "התשובה נמצאת במסמכים אך הדירוג שלה נמוך מדי מכדי שה-AI יראה אותה. נסו שאלה קרובה יותר, או בצעו אינדוקס מחדש עם מקטעים קטנים יותר.",
+        "notInAnyChunk": "אף מקטע בקבצים שנבחרו אינו מכיל את התשובה. ייתכן שהמסמך נקרא או חולק בצורה שגויה: צפו במקטעים או בצעו אינדוקס מחדש עם הגדרות אחרות."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "נמצאו מקטעים תואמים.",
+        "noReadyChunks": "עדיין אין מקטעים מוכנים לחיפוש. פתחו את הקובץ כדי לבדוק את סטטוס העיבוד.",
+        "allBelowThreshold": "נמצאו מקטעים אך כולם מתחת לסף. נסו סף ניסיון נמוך יותר.",
+        "noMatches": "לא נמצאו מקטעים תואמים.",
+        "agentHasNoFiles": "לסוכן זה אין קובצי ידע."
       }
     },
     "create": {
@@ -1129,7 +1129,7 @@
       "noMatch": "לא נמצאו פוסטים התואמים לחיפוש שלך."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "המתקשרים עונים בדיבור או במקלדת ומסיימים ב-#. אימייל וקישורים נשמעים לעיתים באופן שגוי."
     }
   },
   "folders": {
@@ -1959,7 +1959,7 @@
     "duplicated": {
       "generic": "חשבון זה כבר מחובר לסביבת עבודה אחרת.",
       "instagram": "חשבון Instagram זה כבר מחובר לסביבת עבודה אחרת.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "ערוץ LINE זה כבר מחובר לסביבת עבודה אחרת.",
       "messenger": "דף Facebook זה כבר מחובר לסביבת עבודה אחרת.",
       "telegram": "בוט Telegram זה כבר מחובר לסביבת עבודה אחרת.",
       "threads": "חשבון Threads זה כבר מחובר לסביבת עבודה אחרת.",
@@ -2145,7 +2145,7 @@
       "permissionRequired": "עליך להיות מנהל-על כדי לשנות את גישת התמיכה של הפלטפורמה.",
       "enabledToast": "גישת תמיכה של הפלטפורמה הופעלה.",
       "disabledToast": "גישת תמיכה של הפלטפורמה כובתה.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "גישת תמיכה של הפלטפורמה זמינה למנהלי הפלטפורמה גם ללא הגדרה זו.",
       "toggleError": "משהו השתבש. נסה שוב."
     }
   },
@@ -2514,7 +2514,7 @@
     "title": "לסנכרן אנשי קשר קיימים והיסטוריית צ'אט?",
     "descriptionWhatsapp": "כאשר האפשרות מופעלת, אנשי קשר ועד 6 חודשים של היסטוריית צ'אט ייובאו ממספר WhatsApp זה.",
     "descriptionMessenger": "כאשר האפשרות מופעלת, אנשי קשר קיימים ב-Messenger ועד 3 חודשים של היסטוריית שיחות ייובאו מדף זה.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "כאשר האפשרות מופעלת, אנשי קשר קיימים ב-Instagram והיסטוריית שיחות של עד 3 חודשים ייובאו מחשבון Instagram זה.",
     "enable": "הפעלת סנכרון",
     "decline": "ללא סנכרון",
     "billingNote": "עיבוד דפים גדולים עשוי להימשך מספר שעות.",
@@ -2534,7 +2534,7 @@
       "notEligible": "מספר זה אינו זכאי לסנכרון היסטורי.",
       "triggerFailed": "לא ניתן היה להתחיל את הסנכרון. נסו שוב מאוחר יותר.",
       "unknown": "לא ניתן היה להפעיל את הסנכרון. נסו שוב מאוחר יותר.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "לא ניתן להתחיל סנכרון היסטוריה בזמן שאנשי הקשר של הדף מיובאים; הוא יתחיל מעצמו לאחר מכן."
     }
   },
   "omnichannel": {
@@ -2581,41 +2581,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "הוספת חיבור נתב AI",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "שינוי סוג נתב ה-AI יסיר את הקריטריונים והסף שלו.",
+    "discardTypeChangeTitle": "לשנות את סוג נתב ה-AI?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "דרישת רמת ביטחון מינימלית",
+    "thresholdNoul": "דרישת הסתברות TRUE מינימלית",
+    "thresholdScore": "דרישת סף ציון",
+    "thresholds": "ביטחון וספים",
+    "addProfile": "הוספת פרופיל נתב AI",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "גם נתיבי ה-Global Router ומיפויי המטא-נתונים יימחקו.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "פרופיל זה הופך לנתב הגלובלי של סביבת העבודה ומחליף כל נתב גלובלי שנבחר קודם.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "בחרו לאן יופנו הודעות ללא התאמה.",
+    "globalRouterRouteDestinationRequired": "בחרו יעד לתוצאה זו.",
+    "globalRouterRoutes": "ניתוב תוצאות מזוהות",
+    "globalRouterUsesFallback": "משתמש ביעד ברירת המחדל",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "הקצאת שיחה למנהל"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "נדרש יעד ברירת מחדל. הוא חל רק כאשר הנתב הגלובלי שמיש אך להערכה אין תוצאה או ניתוב תקפים; חיבורים או מודלים שאינם זמינים משתמשים ב-AI/תהליך ברירת המחדל של סביבת העבודה.",
+    "globalRouterFalseMaximum": "הסתברות מקסימלית ל-FALSE",
+    "globalRouterMetadataMappings": "מיפויי מטא-נתונים אופציונליים לתוצאה",
+    "globalRouterNoulDescription": "ערכים בין המקסימום ל-FALSE למינימום ל-TRUE משתמשים בברירת המחדל. סף הפרופיל אינו משפיע על ניתוב Noul של הנתב הגלובלי.",
+    "globalRouterRuntimeUnsupported": "מודל זה לא הוסמך להרצה בנתב AI. ניתן לשמור את התצורה, אך הנתב הגלובלי יישאר לא פעיל עד להסמכה.",
+    "globalRouterTrueMinimum": "הסתברות מינימלית ל-TRUE",
+    "flowStepDescription": "בחרו פרופיל פעיל ומפו את התוצאות המוגדרות שלו לשדות מותאמים של איש הקשר.",
+    "profile": "פרופיל נתב AI",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -2625,41 +2625,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "חיבור נתב AI",
+    "connectionUnavailable": "חיבור נתב AI אינו זמין",
+    "charactersRemaining": "נותרו {count} תווים",
+    "modelUnavailable": "המודל שנבחר אינו זמין עוד. בחרו מודל אחר.",
     "editProfile": "עריכת פרופיל AI Router",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "פרופיל משלב חיבור נתב AI, מודל וחוזה שאלה מוגדר.",
+    "profiles": "פרופילי נתב AI",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "הגדירו אישור ספק ואת מודלי נתב ה-AI שהוא רשאי להשתמש בהם.",
+    "connections": "חיבורי נתב AI",
+    "connectionsDescription": "החיבורים זמינים לפרופילי נתב AI בסביבת עבודה זו.",
+    "credentialKeepExisting": "השאירו ריק כדי לשמור את האישור הקיים.",
+    "credentialRequired": "נדרש אישור ספק.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "עריכת חיבור נתב AI",
+    "empty": "עדיין אין חיבורי נתב AI.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "השתמשו בנקודת הקצה של ה-API התואם System One של הספק.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "הזינו מזהה מודל אחד בכל שורה, או הפרידו בין מזהי מודלים בפסיקים.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "בדיקת חיבור נתב AI נכשלה.",
+    "testPassed": "בדיקת חיבור נתב AI עברה בהצלחה.",
+    "toolDescription": "צרו פרופילים לשימוש חוזר עבור שלב נתב AI בתהליך.",
     "title": "AI Router",
     "contactContext": "הקשר איש הקשר",
     "contextProviderWarning": "ערכי שדות איש קשר שנבחרו נשלחים לספק AI Router."
@@ -2796,7 +2796,7 @@
     "invalidApiKey": "מפתח API לא תקין",
     "maxMustBeGreaterThanMin": "{maxField} חייב להיות גדול או שווה ל-{minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "פעולה מפנה לרשומה שכבר אינה קיימת. בחרו אותה מחדש בפעולה ושמרו שוב.",
       "postCommentPostsInvalid": "פוסט שנבחר אינו קיים בסביבת העבודה הזו או אינו שייך לתיבת הדואר הנכנס שנבחרה. בחרו את הפוסטים מחדש ושמרו שוב."
     },
     "inboundWebhook": {
@@ -3173,7 +3173,7 @@
     "manualAppSecretMissingNotice": "חתימות ה-webhook לא מאומתות עד שתוסיף את סוד אפליקציית Meta שלך.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "אפשרו ללקוחות להתקשר לעסק שלכם ב-WhatsApp ושלטו באופן פעולת השיחות עבור מספר זה.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -3181,29 +3181,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "טעינת הגדרות השיחות מ-Meta נכשלה. בדקו את החיבור של מספר זה ונסו שוב.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "אינטגרציית WhatsApp לא נמצאה",
+        "notWhatsappConversation": "שיחה זו אינה ב-WhatsApp",
+        "callNotFound": "השיחה לא נמצאה",
+        "callNotReady": "השיחה עדיין לא מוכנה למענה — נסו שוב",
+        "inAppCallingUnavailable": "שיחות בתוך האפליקציה אינן מוגדרות בשרת זה",
+        "noCallPermission": "איש הקשר לא העניק הרשאת שיחה",
         "permissionRequestLimitReached": "‏WhatsApp מאפשר רק 2 בקשות הרשאת שיחה לכל איש קשר בכל 7 ימים. איש קשר זה הגיע למגבלה — נסה שוב מאוחר יותר.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "לא ניתן היה לחבר את שמע השיחה",
         "updateFailed": "Meta דחתה את השינוי בהגדרות השיחות",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta שמרה את השינוי אך סביבת העבודה הזו לא. שמרו שוב כדי לסיים.",
         "bicUnavailable": "שיחות ביוזמת העסק אינן זמינות במדינה זו",
         "callAlreadyInProgress": "שיחה עם איש קשר זה כבר מתבצעת",
         "hangupFailed": "לא ניתן היה לסיים את השיחה",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "שיחה זו אינה זמינה עוד למענה",
+        "voipCallEnded": "השיחה הסתיימה לפני שניתן היה לענות לה",
+        "voipAnswerFailed": "לא ניתן היה לענות לשיחת ה-WhatsApp",
         "voipRejectFailed": "לא ניתן היה לדחות את שיחת הוואטסאפ",
         "voipHangupFailed": "לא ניתן היה לסיים את שיחת הוואטסאפ",
         "voipNotReservedAgent": "אינך הסוכן המשויך לשיחה זו",
         "voipCallAccessDenied": "אין לך הרשאה לטפל בשיחה זו",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "יותר מדי בקשות להגדרת שיחה. המתינו רגע ונסו שוב.",
         "callNoLongerRinging": "השיחה הזו כבר לא מצלצלת",
         "transcriptionRequiresRecording": "הפעל הקלטת שיחות לפני הפעלת התמלול.",
         "supportSessionCallingBlocked": "שיחות אינן זמינות במהלך הפעלת תמיכה של הפלטפורמה.",
@@ -3211,19 +3211,19 @@
         "callArtifactAccessDenied": "אין לך הרשאה לצפות בשיחה זו.",
         "callHistoryAccessDenied": "אין לך גישה להיסטוריית השיחות בסביבת עבודה זו."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "בקשת הרשאת שיחה",
+      "permissionRequestDescription": "בקשו מלקוח זה לאפשר שיחות מהעסק שלכם ב-WhatsApp. Meta מגבילה בקשות ל-1 ב-24 שעות ול-2 ב-7 ימים לכל לקוח.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "נשמח להתקשר אליכם ב-WhatsApp כדי לעזור לכם מהר יותר. האם אתם מאשרים לנו להתקשר אליכם?",
+      "permissionRequestSent": "בקשת הרשאת שיחה נשלחה",
+      "inAppCallingLabel": "שיחות בתוך האפליקציה (בטא)",
+      "inAppCallingHelper": "ניתוב שיחות ה-WhatsApp של מספר זה לתיבת הדואר הנכנס, כדי שנציגים יוכלו לענות להן בדפדפן.",
       "recordingLabel": "Record calls",
       "recordingHelper": "הקלט שיחות שנענו או בוצעו מתיבת הדואר הנכנס והוסף את ההקלטה לשיחה.",
       "recordingInProgress": "התבקש תיעוד",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "שיחת WhatsApp נכנסת…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "שיחת WhatsApp נכנסת",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -3252,18 +3252,18 @@
         "hideTranscript": "הסתר תמלול"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "נדרשת הרשאה כדי להתקשר לאיש קשר זה. בקשו הרשאה קודם.",
+        "permissionCheckFailed": "לא הצלחנו לבדוק כרגע את הרשאת השיחה שלכם עבור איש קשר זה. נסו שוב בעוד רגע.",
         "businessCallingUnavailable": "‏WhatsApp לא הפעילה שיחות ביוזמת העסק עבור מספר זה. הדבר תלוי בזמינות במדינה ובזכאות החשבון אצל Meta, ולכן לא ניתן להפעיל זאת כאן.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "שיחה לאיש קשר זה כבר מתבצעת.",
+        "dailyLimitReached": "הגעתם כרגע למגבלת השיחות המחוברות עם איש קשר זה.",
+        "ineligibleNumber": "מספר זה אינו זכאי לשיחות ביוזמת העסק.",
+        "recipientUncallable": "לא ניתן להתקשר לאיש קשר זה ב-WhatsApp כרגע.",
+        "temporarilyDisabled": "שיחות מושבתות זמנית עבור מספר זה עקב איכות השיחות.",
+        "rateLimited": "יותר מדי ניסיונות שיחה. המתינו רגע ונסו שוב.",
+        "paymentIssue": "יש בעיית חיוב בחשבון WhatsApp Business שלכם.",
+        "callingNotEnabled": "שיחות אינן מופעלות עבור מספר WhatsApp זה.",
+        "callFailed": "לא ניתן היה לבצע את השיחה. נסו שוב.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "הגישה למיקרופון נדחתה. אפשר גישה בהגדרות הדפדפן וניסה שוב.",
@@ -3391,8 +3391,8 @@
           "noOpenHours": "הוסף שעות ליום אחד לפחות."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "קבלת שיחות נכנסות",
+      "inboundHelper": "אפשרו ללקוחות להתקשר אליכם. כבו כדי להמשיך להתקשר החוצה בלי שתיבת הדואר הנכנס תצלצל.",
       "page": {
         "title": "שיחות",
         "subtitle": "היסטוריית שיחות עבור סביבת עבודה זו",
@@ -4012,7 +4012,7 @@
       "setCustomField": "הגדרת שדה מותאם אישית",
       "clearCustomField": "ניקוי שדה מותאם אישית",
       "startAnotherFlow": "הפעלת תהליך אחר",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "התחלת שלב חיצוני",
       "notifyAdmins": "יידוע מנהלי מערכת",
       "transferConversationToHuman": "העברת השיחה לנציג אנושי",
       "sendMetaCapiEvent": "שליחת אירוע Meta CAPI",
@@ -4077,38 +4077,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "ייבוא מקובץ",
+      "automaticScan": "סריקת לקוחות אוטומטית"
     },
-    "title": "Automatic Customer Scan",
+    "title": "סריקת לקוחות אוטומטית",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "סריקת תיבת דואר נכנס מתאריך"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "המערכת תסרוק לקוחות ששלחו הודעה לדף מ-{from} ועד עכשיו.",
+      "beforeChoose": "לאחר הסריקה, יש להמתין 24 שעות נוספות לפני שניתן להשתמש בתכונה זו שוב."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "עדיין לא בוצעה סריקה בתיבת דואר נכנס זו. בחרו תאריך התחלה והריצו את סריקת הלקוחות האוטומטית הראשונה שלכם.",
+      "running": "המערכת מבצעת סריקה אוטומטית; זמן ההשלמה המשוער הוא {eta}.",
+      "nextScan": "מועד הסריקה הבאה: {at}",
+      "finished": "המערכת השלימה את בקשת סריקת הלקוחות האחרונה ב-{at}.",
+      "total": "סך הלקוחות שנסרקו: {count}",
+      "waitCooldown": "יש להמתין 24 שעות נוספות לפני שניתן להשתמש בתכונה זו שוב.",
+      "failed": "הסריקה האחרונה נכשלה. ניתן לנסות שוב לאחר סיום זמן ההמתנה.",
+      "partial": "הסריקה האחרונה הסתיימה חלקית — לא ניתן היה לייבא חלק מהשיחות.",
       "cancelled": "הסריקה האחרונה בוטלה לפני שהסתיימה."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "זמן תחילת הסריקה חייב להיות בעבר.",
+      "contactScanInboxNotFound": "תיבת הדואר הנכנס לא נמצאה.",
+      "contactScanChannelUnsupported": "ערוץ זה אינו תומך בסריקת לקוחות אוטומטית.",
+      "contactScanIntegrationDisconnected": "תיבת דואר נכנס זו אינה מחוברת.",
+      "contactScanCooldown": "תיבת דואר נכנס זו נסרקה לאחרונה. המתינו לפני סריקה נוספת.",
+      "contactScanAlreadyRunning": "סריקה כבר מתבצעת בתיבת דואר נכנס זו.",
+      "contactScanForbidden": "אין לכם הרשאה להריץ סריקת לקוחות אוטומטית."
     },
     "histories": {
       "title": "Scan History",
@@ -4128,7 +4128,7 @@
         "failed": "Failed",
         "cancelled": "בוטל"
       },
-      "empty": "No scans have been run yet."
+      "empty": "עדיין לא בוצעו סריקות."
     },
     "cancel": {
       "button": "ביטול סריקה",
@@ -4443,7 +4443,7 @@
     "title": "מנהל סקרים",
     "description": "הפעילו מערכות סקר או הצבעה. אפשר להשתמש בהן גם כדי לאסוף את דעות הלקוחות.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "מחיקת סקר מוחקת גם את המועמדים וההצבעות שלו. לא ניתן לבטל פעולה זו.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -4452,36 +4452,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "שתפו קישור שפותח צ'אט ומתחיל את הסקר.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "אין עדיין ערוצים מחוברים שיכולים לפתוח סקר זה.",
+      "loadError": "לא ניתן היה לטעון את הקישורים."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "נדרשת תמונה.",
       "dateRangeInvalid": "תאריך הסיום חייב להיות אחרי תאריך ההתחלה.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "מועמדים או אפשרויות",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "תהליך שיישלח לאחר שהמשתמש מצביע",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "מחיקת מועמדים מוחקת גם את ההצבעות שלהם."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "הצבעות לפי מגדר",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "אין עדיין הצבעות",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "לא ניתן היה לטעון את הנתונים האנליטיים.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -4820,29 +4820,29 @@
     "liveReplyNote": "Instagram מאפשר רק תשובה פרטית לתגובה בשידור חי, ורק בזמן השידור. תשובות ציבוריות, הסתרה ולייקים אינם זמינים."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "אוטומציית תגובות ב-Threads",
+    "description": "אוטומציה של תגובות ציבוריות בשרשורי Threads עבור אנשי הקשר שלכם.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "עדיין אין אוטומציות תגובות ב-Threads.",
+    "publicOnlyNote": "Threads תומך כרגע בתגובות ציבוריות בלבד.",
+    "trackCommentsOn": "מעקב אחר תגובות ב",
+    "publicReply": "תגובה ציבורית לתגובה",
     "publicReplyDescription": "Send a public reply to matching Threads comments. עד 10 הודעות טקסט (תומך ב-spintax), כל אחת מתפרסמת כתגובה נפרדת.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "סוכן AI להשבה",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "מילות מפתח להתאמה",
     "excludeKeywords": "החרגת תגובות שמכילות",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "הקלידו ולחצו Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "מזהי פוסטים ספציפיים",
     "postIdPlaceholder": "הזינו מזהי פוסטים מספריים והקישו Enter (לא הקוד שבקישור)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "טירגוט ותגובה",
+      "filters": "מסננים ואפשרויות",
       "replyTiming": "Reply Timing",
       "hideComments": "הסתרת תגובות"
     },
@@ -4863,32 +4863,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "לאחר X שניות",
+      "minutes": "לאחר X דקות",
+      "hours": "לאחר X שעות",
+      "randomWithin3Minutes": "אקראי בתוך 3 דקות",
+      "randomWithin5Minutes": "אקראי בתוך 5 דקות",
+      "randomWithin10Minutes": "אקראי בתוך 10 דקות",
+      "randomWithin20Minutes": "אקראי בתוך 20 דקות",
+      "randomWithin30Minutes": "אקראי בתוך 30 דקות",
+      "randomWithin60Minutes": "אקראי בתוך 60 דקות"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "להשיב רק לאנשי קשר חדשים",
+      "replyOncePerUserPerPost": "להשיב רק פעם אחת לכל משתמש בכל פוסט",
+      "replyToUsersWhoCommentedOnOtherPosts": "להשיב למשתמשים שהגיבו בפוסטים אחרים",
+      "ignoreCommentReplies": "לא להשיב לתגובות על תגובות"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "מזהי פוסטים חייבים להיות ריקים בעת טירגוט כל הפוסטים.",
+      "postIdsRequired": "בחרו לפחות מזהה פוסט אחד בעת טירגוט פוסטים ספציפיים.",
+      "keywordsMustBeEmptyForAll": "מילות מפתח חייבות להיות ריקות בעת התאמת כל התגובות.",
+      "keywordsRequired": "הזינו לפחות מילת מפתח אחת עבור סוג ההתאמה שנבחר.",
+      "delayMustBePositive": "ערך ההשהיה חייב להיות גדול מאפס.",
+      "delayMustBeZero": "ערך ההשהיה חייב להיות אפס עבור אפשרות התזמון שנבחרה.",
+      "atLeastOneFieldRequired": "נדרש לפחות שדה אחד.",
       "replyTextRequired": "הזינו לפחות הודעת תגובה אחת.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "הזינו לפחות מילת מפתח אחת כדי להסתיר תגובות לפי מילת מפתח.",
       "hashtagsRequired": "הוסיפו לפחות האשטג אחד."
     },
     "hideCommentsDescription": "ניתן להסתיר רק תגובות ברמה העליונה לפוסטים שלכם.",
@@ -4912,30 +4912,30 @@
     "loadPostsError": "לא ניתן לטעון את הפוסטים. עדיין אפשר להזין מזהים ידנית."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "אוטומציית תגובות ב-TikTok",
+    "description": "אוטומציה של תגובות, לייקים והסתרה בתגובות מתחת לסרטוני TikTok שלכם.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "עדיין אין אוטומציות תגובות ב-TikTok.",
+    "deliveryDelayNote": "TikTok מוסרת אירועי תגובות תוך חמש דקות, ולכן התגובות אינן מיידיות. כל השהיית תגובה שתגדירו מתווספת לכך.",
+    "trackCommentsOn": "מעקב אחר תגובות ב",
+    "publicReply": "תגובה ציבורית לתגובה",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. עד 10 הודעות טקסט (תומך ב-spintax), כל אחת מתפרסמת כתגובה נפרדת.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "סוכן AI להשבה",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "מילות מפתח להתאמה",
     "excludeKeywords": "החרגת תגובות שמכילות",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "הקלידו ולחצו Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "מזהי סרטונים ספציפיים",
+    "postIdPlaceholder": "הזינו מזהי סרטונים ולחצו Enter...",
+    "hideCommentsDescription": "תגובות מוסתרות נשארות גלויות למחבר שלהן בלבד.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "טירגוט ותגובה",
+      "filters": "מסננים ואפשרויות",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -4956,30 +4956,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "לאחר X שניות",
+      "minutes": "לאחר X דקות",
+      "hours": "לאחר X שעות",
+      "randomWithin3Minutes": "אקראי בתוך 3 דקות",
+      "randomWithin5Minutes": "אקראי בתוך 5 דקות",
+      "randomWithin10Minutes": "אקראי בתוך 10 דקות",
+      "randomWithin20Minutes": "אקראי בתוך 20 דקות",
+      "randomWithin30Minutes": "אקראי בתוך 30 דקות",
+      "randomWithin60Minutes": "אקראי בתוך 60 דקות"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "להשיב רק לאנשי קשר חדשים",
+      "replyOncePerUserPerPost": "להשיב רק פעם אחת לכל משתמש בכל סרטון",
+      "replyToUsersWhoCommentedOnOtherPosts": "להשיב למשתמשים שהגיבו בסרטונים אחרים",
+      "ignoreCommentReplies": "לא להשיב לתגובות על תגובות",
+      "likeUserComment": "לייק לתגובת המשתמש"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "הסתרת כל תגובה",
+      "hasPhoneNumber": "הסתרת תגובות המכילות מספר טלפון",
+      "hasLink": "הסתרת תגובות המכילות קישור",
+      "hasKeywords": "הסתרת תגובות המכילות מילות מפתח",
+      "keywords": "מילות מפתח להסתרה",
+      "showCommentsAfter": "הצגה מחדש של תגובות מוסתרות לאחר"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -4997,22 +4997,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "מזהי סרטונים חייבים להיות ריקים בעת טירגוט כל הסרטונים.",
+      "postIdsRequired": "בחרו לפחות מזהה סרטון אחד בעת טירגוט סרטונים ספציפיים.",
+      "keywordsMustBeEmptyForAll": "מילות מפתח חייבות להיות ריקות בעת התאמת כל התגובות.",
+      "keywordsRequired": "הזינו לפחות מילת מפתח אחת עבור סוג ההתאמה שנבחר.",
+      "delayMustBePositive": "ערך ההשהיה חייב להיות גדול מאפס.",
+      "delayMustBeZero": "ערך ההשהיה חייב להיות אפס עבור אפשרות התזמון שנבחרה.",
+      "hideKeywordsRequired": "הזינו לפחות מילת מפתח אחת כדי להסתיר תגובות לפי מילת מפתח.",
+      "atLeastOneFieldRequired": "נדרש לפחות שדה אחד.",
       "replyTextRequired": "הזינו לפחות הודעת תגובה אחת.",
       "hashtagsRequired": "הוסיפו לפחות האשטג אחד."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "תגובה פרטית (Comment-to-Message)",
+    "privateReplyDescription": "שליחת הודעה ישירה למגיב. TikTok מאפשרת זאת רק לתגובות שהיא מסמנת ככוונה גבוהה, ולכן זה לא יופעל עבור כל תגובה תואמת.",
+    "privateReplyMessage": "הודעת תגובה פרטית",
+    "privateReplyHighIntentTitle": "TikTok מחליטה לאילו תגובות ניתן לשלוח הודעה",
+    "privateReplyHighIntentNotice": "יש להפעיל Comment-to-Message בחשבון TikTok המחובר, והחשבון חייב להיות חשבון עסקי הרשום בווייטנאם, באינדונזיה או בתאילנד. TikTok שולחת את ההודעה הישירה רק לתגובות ברמה ראשונה שהיא מסמנת ככוונה גבוהה, בתוך 48 שעות, פעם אחת לכל תגובה, ולא אם המגיב שלח לכם הודעה ב-24 השעות האחרונות.",
     "postHashtags": {
       "reconnectRequired": "חשבון TikTok זה עדיין לא יכול לקרוא תיאורי סרטונים, ולכן כל התגובות ידולגו. חברו מחדש את החשבון בהגדרות ← ערוצים ← TikTok כדי לאפשר זאת.",
       "someAccountsReconnectRequired": "חלק מחשבונות ה-TikTok שלכם עדיין לא יכולים לקרוא תיאורי סרטונים, ולכן התגובות שלהם ידולגו. חברו אותם מחדש בהגדרות ← ערוצים ← TikTok."
@@ -5135,8 +5135,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "פתיחת דף הזמנה",
+      "checkAvailability": "פתיחת דף זמינות",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -5390,7 +5390,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (התחברות דרך Facebook)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -5529,51 +5529,51 @@
       "supportEnabledUntil": "מופעל עד {time}",
       "supportOff": "כבוי",
       "searchPlaceholder": "חפש לפי שם, אימייל של הבעלים או מזהה",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "מנהלי הפלטפורמה יכולים לפתוח את כל סביבות העבודה.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "התוכנית בעת המחיקה",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "ראיות מחיקה לסביבות עבודה שנמחקו.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "בקשת המחיקה הוגשה ב",
+      "scheduledDeletionAt": "המחיקה מתוזמנת ל",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "יצירת סביבת עבודה עבור בעלים",
+      "createDescription": "יוצרת סביבת עבודה עבור האימייל של הבעלים, ומוסיפה כל אימייל של חבר שתפרטו. אימייל חדש יקבל סיסמה זמנית בדואר.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "כל חבר מקבל את ההרשאות שנבחרו למטה. אימיילים חדשים יקבלו סיסמה זמנית בדואר.",
+      "createdSummary": "סביבת עבודה נוצרה עבור {ownerEmail} — נוספו {memberCount} חברים, ו-{newAccountCount} חשבונות חדשים קיבלו סיסמה זמנית באימייל."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "ניהול משתמשים שיכולים לגשת למסוף הניהול של הפלטפורמה.",
+      "addTitle": "הוספת מנהל פלטפורמה",
+      "addDescription": "מתן גישת ניהול פלטפורמה למשתמש בדייר השורש.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "מנהל Bootstrap מהסביבה",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "לא הוגדרו מנהלי פלטפורמה.",
+      "added": "מנהל הפלטפורמה נוסף.",
+      "removed": "מנהל הפלטפורמה הוסר.",
+      "addError": "לא ניתן היה להוסיף את מנהל הפלטפורמה.",
+      "removeError": "לא ניתן היה להסיר את מנהל הפלטפורמה."
     },
     "auditLogs": {
       "title": "יומני ביקורת של הפלטפורמה",
@@ -5587,6 +5587,82 @@
       "errors": {
         "passwordRequired": "הזן את סיסמת ה-SMTP."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "רישיון הארגון שלכם, מגבלות המשאבים שלו והשימוש הנוכחי.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "שימוש מול מגבלות",
+      "usageDescription": "המגבלות חלות על כל ההתקנה הזו. משאבים נעצרים ב-100%; מדדי שימוש מתריעים ב-80% ונעצרים ב-110%.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "אנשי קשר פעילים חודשיים",
+        "botMessages": "הודעות בוט (מצטבר)",
+        "monthlyBotMessages": "הודעות בוט (חודשי)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "בדיקת עדכון רישיון",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "רענון רישיון: {outcome}",
+      "pasteDescription": "התקנות לא מקוונות: הדביקו את אסימון הרישיון החדש שקיבלתם. הוא חייב להשתייך לאותו רישיון.",
+      "pastePlaceholder": "הדביקו אסימון רישיון",
+      "pasteButton": "Apply token",
+      "pasteStored": "אסימון הרישיון הוחל",
+      "pasteRejected": {
+        "invalid": "האסימון אינו תקין או שפג תוקפו.",
+        "different_license": "אסימון זה שייך לרישיון אחר.",
+        "not_newer": "אסימון זה אינו חדש יותר מהנוכחי.",
+        "no_license_key": "LICENSE_KEY אינו מוגדר.",
+        "not_enterprise": "רישיונות חלים רק על מהדורת הארגון (enterprise)."
+      },
+      "redeemed": "קוד הרישיון מומש.",
+      "redeemFailed": "לא ניתן היה לממש את הקוד ({reason}).",
+      "redeemedNotStored": "הקוד הוחל, אך מפתח הרישיון החדש לא נשמר. השתמשו ב״בדיקת עדכון רישיון״.",
+      "refreshFailed": "רענון הרישיון נכשל ({reason}).",
+      "refreshSuperseded": "מפתח רישיון חדש יותר כבר בשימוש.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "אין כרגע חבילות קיבולת זמינות.",
+      "buyFailed": "לא ניתן היה להתחיל את התשלום ({reason}).",
+      "superseded": "הרישיון הזה הוחלף. הדביקו את מפתח הרישיון החדש כדי לשמור על יכולות ה-Enterprise."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -5768,26 +5844,26 @@
     "scopeMissingTitle": "חסרות הרשאות",
     "scopeMissingDescription": "חלק מההרשאות שהתבקשו לא אושרו. נסה שוב ואשר את כולן.",
     "tryAgain": "נסה שוב",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "לסביבת עבודה זו הגיעה מגבלת הערוצים, ולכן לא ניתן היה לחבר את החשבון. פנו לאדם ששלח לכם קישור זה.",
+    "errorDuplicated": "חשבון זה כבר מחובר לסביבת העבודה.",
+    "errorUnavailable": "לא ניתן עוד להשתמש בקישור זה. בקשו מהשולח קישור חדש.",
+    "errorProviderRejected": "הספק לא קיבל חשבון זה. נסו חשבון אחר או בקשו קישור חדש.",
+    "errorInternal": "משהו השתבש בצד שלנו. נסו שוב בעוד רגע."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "אפשר לסגור חלון זה. האפליקציה שהתחילה את החיבור תסיים את ההגדרה בקרוב.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "אפשר לסגור את החלון כעת.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "משהו השתבש בעת החיבור. נסו שוב מהאפליקציה שהתחילה זאת.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "אפשר לסגור את החלון.",
+    "expiredTitle": "תוקף הקישור פג.",
+    "expiredDescription": "התחילו את החיבור מחדש מהאפליקציה שהתחילה אותו.",
+    "invalidTitle": "קישור זה אינו תקף עוד.",
+    "invalidDescription": "קישור החיבור אינו תקין או שכבר נעשה בו שימוש."
   },
   "templatesPublicPage": {
     "invalidTitle": "קישור זה אינו זמין עוד.",
@@ -7610,14 +7686,14 @@
       "savePayloadTo": "שמירת התגובה בשדה מותאם אישית",
       "set_value": "הגדרת ערך",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "שימוש בנוסחה מותאמת אישית",
+      "set_now": "הגדרה לעכשיו",
+      "date_expression": "תאריך חופשי (עם חישוב)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "חישוב מתמטי שבו value הוא המספר הנוכחי, למשל round(value * 1.1). פונקציות: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "לדוגמה now + 2 days - 3 hours. יחידות: min, h, d, w, mo, y.",
       "append": "הוספה לסוף",
       "prepend": "הוספה להתחלה",
       "increase": "הגדלה ב-",
@@ -7634,12 +7710,12 @@
       "label": "תשובת ברירת מחדל"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "קובע באיזו תדירות תהליך ברירת המחדל לתגובה יכול להופעל עבור אותו איש קשר בערוץ.",
+      "label": "תדירות הפעלה של תגובת ברירת מחדל",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "פעם אחת לשעה",
+        "oncePerDay": "פעם אחת ל-24 שעות"
       }
     },
     "smartResponseDelaySeconds": {
@@ -8548,7 +8624,7 @@
       "label": "מזהה תצורת אפליקציה"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "מזהה תצורת Unified Login"
     },
     "instagramLoginApp": {
       "title": "אפליקציית Instagram Login (אופציונלי)",
@@ -8701,9 +8777,9 @@
         "step3": "הדביקו את פרטי הכניסה למטה כדי להתחבר."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "מאפשר לחשבון זה להשיב לתגובות בעלות כוונה גבוהה בהודעה ישירה. נדרש לאוטומציות תגובות TikTok המשתמשות בתגובה פרטית.",
+      "commentToMessageEligibility": "זמין רק לחשבונות עסקיים הרשומים בווייטנאם, באינדונזיה או בתאילנד, שבבעלות אדם מעל גיל 18, שהם עסקים רשומים או שהפעילו Messaging Ads, כאשר הרשאות ההודעות מוגדרות ל-\"Requests\".",
+      "commentToMessageUnknown": "עדיין לא נבדק מול TikTok — רעננו כדי לקרוא את ההגדרה הנוכחית.",
       "features": "תכונות",
       "featureMessaging": "הודעות",
       "featureMessagingDescription": "קבלה ושליחה של הודעות ישירות. TikTok אינה מציעה הודעות לחשבונות הרשומים באזור הכלכלי האירופי, בשווייץ או בבריטניה — כבו את האפשרות עבורם.",
@@ -8942,7 +9018,7 @@
       "label": "שם הממליץ"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "מזהה תצורת Conversions API",
       "description": "מזהה תצורת Embedded Signup המשמש לבקשת ההרשאה whatsapp_business_manage_events בעת חיבור Conversions API."
     },
     "outboundAutomatedResponse": {
@@ -9223,19 +9299,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "עדיין אין שידורים",
+      "description": "צרו את השידור הראשון שלכם כדי להגיע לאנשי הקשר.",
+      "filteredTitle": "אין שידורים תואמים",
+      "filteredDescription": "נסו סטטוס אחר או נקו את החיפוש."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "בחרו מתי לשלוח את \"{name}\"."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {מחיקת שידור} other {מחיקת שידורים}}",
+      "description": "{count, plural, one {\"{name}\" יוסר. הנתונים שלו נמחקים ברקע.} other {# שידורים יוסרו. הנתונים שלהם נמחקים ברקע.}}",
+      "partial": "{deleted} מתוך {requested} נמחקו — השאר שינו סטטוס"
     },
     "calendar": {
       "today": "Today",
@@ -9249,28 +9325,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "אין שידורים ביום זה",
+      "emptyRange": "אין שידורים בטווח זה",
+      "jumpToDate": "מעבר לתאריך"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "העברה לטיוטה",
+      "description": "התזמון של \"{name}\" יבוטל והשידור יוחזר לטיוטות.",
       "templateTitle": "ערוך לוח זמנים",
       "templateDescription": "\"{name}\" יושהה ויועבר חזרה לטיוטות כדי שתוכל לשנות את לוח הזמנים."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "ההודעות שנותרו של \"{name}\" ייעצרו בתוך כדקה. ייתכן שכמה הודעות שכבר נמסרו לערוץ עדיין יגיעו ליעדן. ניתן לחדש מאוחר יותר — רק נמענים שלא קיבלו יקבלו.",
       "templateTitle": "השהיית שידור חוזר",
       "templateDescription": "\"{name}\" מפסיק ליצור הרצות חדשות. הרצה שכבר נשלחת תמשיך. אפשר לחדש מאוחר יותר; הרצות בזמן ההשהיה ידולגו."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "\"{name}\" ימשיך להישלח לנמענים שעדיין לא קיבלו אותו.",
       "templateDescription": "\"{name}\" יחזור על עצמו שוב מהמועד המתוזמן הבא. הרצות בזמן ההשהיה דולגו.",
       "blocked": {
         "title": "נעצר כי חשבון הערוץ לא יכול לשלוח",
@@ -9438,7 +9514,7 @@
       "engine": "סיווג באמצעות",
       "engines": {
         "aiAgent": "סוכן AI",
-        "decision": "AI Router (Jev)"
+        "decision": "נתב AI (Jev)"
       },
       "decisionConnection": "חיבור AI Router",
       "decisionConnectionDescription": "מוצגים רק חיבורים פעילים. מפתח ה-API של החיבור משמש לסיווג כל תגובה.",
@@ -9985,8 +10061,8 @@
       "confirmationFlowId": "תהליך אישור",
       "cancellationFlowId": "תהליך ביטול",
       "externalConnectionId": "יומן חיצוני",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "תבנית כותרת אירוע",
+      "externalEventDescriptionTemplate": "תבנית תיאור אירוע",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "תזכורות",
       "reminderTimingValue": "ערך",
@@ -9994,7 +10070,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "הוסיפו פרטי פגישה או משתנים",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10217,8 +10293,8 @@
       "connect": "חיבור"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "שימוש מוגבל בנתונים (פרטיות בארה\"ב)",
+      "description": "הגבלת השימוש של Meta בנתוני אירועים עבור משתמשים במדינות רלוונטיות בארה\"ב. Meta מזהה אוטומטית את מיקום המשתמש מאירוע זה; ChatbotX אינו שולח נתוני מיקום."
     },
     "actionSource": {
       "label": "מקור הפעולה",
@@ -10768,12 +10844,12 @@
         "title": "התפלגות התוצאות"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "דווח על ידי Google Ads",
+        "description": "המרות ש-Google Ads עצמו רשם בימים אלה, לצד מה ש-ChatbotX שלח ו-Google אישר.",
+        "sent": "אושר על ידי ChatbotX",
+        "reported": "דווח על ידי Google",
+        "note": "Google עשוי להזדקק לשעות לעדכון הדוחות שלו, והספירות תלויות בהגדרות הפעולה עצמה, ולכן פערים קטנים הם נורמליים.",
+        "unavailable": "הדיווח של Google Ads אינו זמין כעת."
       }
     }
   },
@@ -11143,10 +11219,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "אפשרו ל-AI לבצע פעולות באופן אוטומטי תוך כדי שיחה עם לקוחות.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "תארו מתי ה-AI צריך לעשות זאת...",
+    "whatShouldAIDo": "מה ה-AI צריך לעשות?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11154,17 +11230,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "הזזת הפעולה למעלה",
+    "moveDown": "הזזת הפעולה למטה",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "הנחיות פרטיות המשמשות רק כאשר ה-AI מעריך כללי פעולה.",
+      "placeholder": "הוסיפו הנחיות אופציונליות להתאמת כללי פעולה...",
+      "open": "הגדרת הנחיית פעולה",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11238,7 +11314,7 @@
       "success": "השיחה הוחזרה לעוזר ה-AI"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "מענה במסגרת השיחה משתלט על השיחה מעוזר ה-AI.",
       "title": "אתה במצב המתנה (האזנה בלבד)",
       "description": "שותף צד שלישי מטפל בשיחה זו. תיבת ההודעות נעולה כדי למנוע תשובות כפולות.",
       "takeOver": "קח שליטה",
@@ -12935,7 +13011,7 @@
       "paymentProviderInUse": "הזמנות פתוחות עדיין צריכות את חשבון Stripe הזה. השלם או בטל אותן קודם."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "מזהה לקוח Connect",
       "connectClientIdHint": "מתוך Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (מתחיל ב-ca_). חנויות מחברות דרכו את חשבון ה-Stripe שלהן.",
       "redirectUri": "Redirect URI",
       "webhookReady": "חנויות יכולות לחבר את Stripe, והתשלומים שלהן מאושרים אוטומטית.",
@@ -13371,9 +13447,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "אפליקציה זו מבקשת גישה לסביבת העבודה שלכם.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "מחובר בתור",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "לא ניתן היה להשלים את ההרשאה. נסה שוב.",
@@ -13519,10 +13595,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "הספק מחבר מחדש את החשבון. הודעות מוחזקות עד לסיום.",
+    "accessRemoved": "הספק הסיר את הגישה לחשבון זה. התחברו מחדש כדי להמשיך.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "ערוץ זה אינו פעיל."
   },
   "inbox": {
     "createAppointment": {
@@ -13637,9 +13713,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "סביבות העבודה שבבעלותכם יימחקו יחד עם החשבון שלכם.",
+    "resellerDescription": "חשבון המפיץ שלכם, סביבות העבודה שבבעלותכם וכל חשבונות המשנה תחת המפיץ שלכם יימחקו.",
+    "warningReseller": "כל חשבונות המשנה של המפיץ שלכם וכל הנתונים שלהם (סביבות עבודה, אנשי קשר, שיחות, ערוצים ועוד) יימחקו לצמיתות. משתמשי חשבונות המשנה שלכם יאבדו גישה.",
     "workspacesTitle": "סביבות עבודה שיימחקו",
     "moreWorkspaces": "ו-{count} נוספים",
     "noWorkspaces": "אין לך בעלות על סביבות עבודה.",
@@ -13649,25 +13725,25 @@
     "signedInAs": "מחובר/ת כ־{email}",
     "confirmationLabel": "אישור",
     "confirmationHint": "הקלד/י <code>DELETE</code> כדי לאשר.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "הקלידו DELETE בדיוק כפי שמופיע כדי לאשר.",
     "submit": "Delete account",
     "cancel": "ביטול",
     "backToSignIn": "חזרה להתחברות",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "בקשת המחיקה התקבלה",
+    "receivedDescription": "החשבון שלכם וסביבות העבודה שבבעלותכם מתוזמנים למחיקה."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "ניהול הפרופיל והגדרות החשבון שלכם.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "עדכון השם ותמונת הפרופיל שלכם."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "לא ניתן לשנות את האימייל",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "מוחק את החשבון שלכם ואת {count, plural, =0 {0 סביבות העבודה} one {סביבת העבודה #} other {# סביבות העבודה}} שבבעלותכם.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13675,52 +13751,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "מצאו את שני הערכים במסוף LINE Developers: פתחו את ערוץ ה-Messaging API שלכם ועברו אל Basic settings.",
+    "webhookNotEnabled": "LINE עדיין לא מוסרת הודעות. ב-LINE Official Account Manager, הפעילו \"Use webhook\" וכבו \"Auto-reply messages\", ואז לחצו על Test webhook.",
+    "webhookReplaced": "כתובת ה-webhook שהוגדרה קודם בערוץ LINE זה ({url}) הוחלפה בכתובת של ChatbotX.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "ה-webhook של LINE פועל.",
+    "webhookTestFailed": "בדיקת ה-webhook של LINE נכשלה: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE אינה זמינה עבור סביבת עבודה זו.",
+      "credentialsRejected": "Channel ID או Channel secret של LINE אינם תקינים.",
+      "webhookRejected": "LINE דחתה את כתובת ה-webhook. נסו שוב מאוחר יותר או פנו לתמיכה.",
+      "providerUnavailable": "LINE אינה זמינה זמנית. נסו שוב בעוד רגע."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "סנכרון עם AhaChat",
+    "title": "סנכרון עם AhaChat",
+    "description": "קבלו במהירות אנשי קשר, תגיות ושדות מותאמים מ-AhaChat עבור הדפים המחוברים שלכם שנמצאים שם.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "חברו קודם דף Messenger, Instagram, Zalo או Telegram.",
+    "noneInAhachat": "אף אחד מהדפים המחוברים שלכם אינו קיים ב-AhaChat.",
+    "cooldown": "סנכרון אחד כל 4 שעות. הבא מ-{time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "סנכרון שדות מותאמים",
+      "overwriteExisting": "דריסת נתונים קיימים",
+      "hint": "כשהדריסה כבויה, רק נתונים חסרים ימולאו. תגיות לא יוסרו לעולם, וערכים ריקים לא ינקו נתונים."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "התאמה לפי שם",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "לדף זה אין תגיות.",
+      "noFields": "לדף זה אין שדות מותאמים.",
+      "typeMismatch": "הסוג שונה: ערכים ידולגו.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} נוצרו · {updated} עודכנו · {skipped} דולגו · {failed} נכשלו",
       "skippedValues": "{count} ערכי שדות מותאמים אישית דולגו (סוג לא תואם או ערך לא חוקי)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13729,9 +13805,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "לא ב-AhaChat",
+      "pageAmbiguous": "תואם לכמה דפים ב-AhaChat",
+      "ahachatUnavailable": "AhaChat אינו זמין. נסו שוב."
     },
     "status": {
       "pending": "Waiting",
@@ -13743,31 +13819,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "תיבת הדואר הנכנס נותקה.",
+      "sourceUnavailable": "AhaChat החזיר נתונים בלתי צפויים.",
+      "sourceDisconnected": "דף AhaChat הוסר.",
+      "pageLimitReached": "נעצר בגבול הדף.",
+      "maxAttempts": "נעצר לאחר כשלונות חוזרים.",
+      "channelUnsupported": "לא ניתן עוד לסנכרן אנשי קשר של ערוץ זה.",
+      "pageNotFound": "הדף הוסר מ-AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "סנכרון כבר מתבצע בסביבת עבודה זו.",
+      "cooldown": "ניתן לסנכרן פעם אחת בכל 4 שעות.",
+      "noSources": "בחרו לפחות דף אחד.",
+      "tooManySources": "יותר מדי דפים בסנכרון אחד.",
+      "sourceNotEligible": "לא ניתן לסנכרן אחד מהדפים.",
+      "mappingInvalid": "חלק מהמיפויים אינם תקינים.",
+      "forbidden": "רק מנהל סביבת עבודה יכול לסנכרן אנשי קשר מ-AhaChat.",
+      "generic": "משהו השתבש. נסו שוב.",
+      "sourceUnavailable": "לא ניתן היה להגיע ל-AhaChat. נסו שוב בעוד רגע.",
+      "notConfigured": "סנכרון AhaChat אינו מוגדר בשרת זה."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "היסטוריית סנכרון AhaChat",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "עדיין אין סנכרונות.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13778,19 +13854,19 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "סנכרון היסטוריה: {status}",
+      "pending": "היסטוריה תסונכרן לאחר ייבוא זה",
+      "linked": "סנכרון ההיסטוריה התחיל",
+      "cancelled": "בוטל: הדף נותק",
+      "channelUnavailable": "לא התחיל: הדף אינו מחובר עוד",
+      "superseded": "ייבוא חדש יותר של דף זה מסנכרן היסטוריה",
+      "workspaceUnavailable": "לא התחיל: סביבת העבודה אינה זמינה",
+      "expired": "לא התחיל: ההמתנה ארכה זמן רב מדי",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "סנכרון ההיסטוריה יתחיל בקרוב"
     },
     "source": {
-      "mapsTo": "{channel} → AhaChat: {page}"
+      "mapsTo": "{channel} ← AhaChat: {page}"
     }
   },
   "deleteAccountPage": {
@@ -13810,18 +13886,18 @@
     "retained": "הערות שכתבתם בסביבות עבודה של אחרים נשארות, ללא שמכם. נשמרת רשומה על כך שהמחיקה התרחשה. רשומות חיוב וחשבוניות עשויות להישמר כל עוד החוק מחייב."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "להשתמש בנתונים מ-AhaChat?",
+    "dialogDescription": "{page} כבר נמצא ב-AhaChat. השתמשו בנתונים שלו כדי שאנשי הקשר יגיעו מיד וסנכרון ההיסטוריה ירוץ מהר יותר.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "אנשי קשר, תגיות ושדות מותאמים מגיעים מ-AhaChat; ההיסטוריה מסונכרנת מעצמה.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "לא ניתן היה להתחיל את הייבוא מ-AhaChat. נסו שוב מאוחר יותר.",
+      "historyNotStarted": "לא ניתן היה להתחיל את הייבוא או את סנכרון ההיסטוריה. נסו שוב מאוחר יותר."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "משתמש בנתוני AhaChat"
     }
   },
   "conversationPages": {

@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   findByTenantId: vi.fn(),
   findTenantById: vi.fn(),
   findWorkspaceById: vi.fn(),
-  hasEnterpriseFeatures: vi.fn(),
+  hasLicenseFeature: vi.fn(),
   listByTenant: vi.fn(),
 }))
 
@@ -37,7 +37,7 @@ vi.mock("../src/enterprise/tenant-help-item/service", () => ({
 }))
 
 vi.mock("../src/user/entitlements", () => ({
-  hasEnterpriseFeatures: mocks.hasEnterpriseFeatures,
+  hasLicenseFeature: mocks.hasLicenseFeature,
 }))
 
 vi.mock("../src/workspace/service", () => ({
@@ -78,7 +78,7 @@ beforeEach(() => {
 
 describe("resolveTenantSettings — enterprise entitlement gating", () => {
   test("without a valid license, branding and templates fall back to defaults", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(false)
+    mocks.hasLicenseFeature.mockResolvedValue(false)
 
     const settings = await resolveTenantSettings({ workspaceId: "workspace-1" })
 
@@ -96,17 +96,19 @@ describe("resolveTenantSettings — enterprise entitlement gating", () => {
   })
 
   test("without a valid license, non-gated fields still apply", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(false)
+    mocks.hasLicenseFeature.mockResolvedValue(false)
 
     const settings = await resolveTenantSettings({ workspaceId: "workspace-1" })
 
     expect(settings.storageUrl).toBe("https://cdn.customer.com/public/")
   })
 
-  test("with a valid license, tenant branding and templates apply", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(true)
+  test("with the customBranding feature, tenant branding and templates apply", async () => {
+    mocks.hasLicenseFeature.mockResolvedValue(true)
 
     const settings = await resolveTenantSettings({ workspaceId: "workspace-1" })
+
+    expect(mocks.hasLicenseFeature).toHaveBeenCalledWith("customBranding")
 
     expect(settings.name).toBe("Reseller Inc")
     expect(settings.logoLightUrl).toBe(

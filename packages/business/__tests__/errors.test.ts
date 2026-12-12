@@ -7,6 +7,7 @@ import {
 import { describe, expect, test } from "vitest"
 import {
   ChatbotXException,
+  limitReachedFor,
   MessageTemplateUnavailableError,
   notFoundException,
   parseSendError,
@@ -259,5 +260,27 @@ describe("parseSendError", () => {
     )
 
     expect(parsed).toEqual(UNKNOWN_ERROR)
+  })
+})
+
+describe("limitReachedFor", () => {
+  const planException = () =>
+    new ChatbotXException("Workspace limit reached for this plan", "plan")
+
+  test("a deployment refusal is the license pool's exception", () => {
+    const err = limitReachedFor("deployment", "workspaces", planException)
+
+    expect(err.code).toBe("LICENSE_LIMIT_REACHED")
+    expect(err.message).toContain("workspaces")
+  })
+
+  test.each([
+    "user",
+    "pool",
+    undefined,
+  ])("a %s refusal is the plan's own exception", (level) => {
+    expect(limitReachedFor(level, "workspaces", planException).code).toBe(
+      "plan",
+    )
   })
 })

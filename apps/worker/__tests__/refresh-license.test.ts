@@ -7,8 +7,16 @@ const runExclusive = vi.fn(async ({ fn }: { fn: () => Promise<unknown> }) =>
 const lockExists = vi.fn()
 const warn = vi.fn()
 
+const notifyLicenseNotices = vi.fn(async () => undefined)
+
+const isCloud = vi.fn(() => false)
+
 vi.mock("@chatbotx.io/business", () => ({
+  isCloud,
   refreshLicense: refreshLicenseToken,
+}))
+vi.mock("@chatbotx.io/business/license/deployment", () => ({
+  notifyLicenseNotices,
 }))
 vi.mock("@chatbotx.io/redis", async (importOriginal) => {
   const actual = await importOriginal()
@@ -37,6 +45,42 @@ beforeEach(() => {
   lockExists.mockReset()
   lockExists.mockResolvedValue(false)
   warn.mockReset()
+  notifyLicenseNotices.mockClear()
+  isCloud.mockReset()
+  isCloud.mockReturnValue(false)
+})
+
+describe("refreshLicense — notices", () => {
+  test("emails the expiry, grace and refresh notices after refreshing", async () => {
+    await refreshLicense()
+
+    expect(refreshLicenseToken).toHaveBeenCalledTimes(1)
+    expect(notifyLicenseNotices).toHaveBeenCalledWith([
+      "expiring",
+      "grace",
+      "expired",
+      "refreshFailing",
+    ])
+  })
+})
+
+describe("refreshLicense — failure and edition", () => {
+  test("still sends the notices when the token refresh throws", async () => {
+    const err = new Error("vendor exploded")
+    refreshLicenseToken.mockRejectedValueOnce(err)
+
+    await expect(refreshLicense()).rejects.toBe(err)
+    expect(notifyLicenseNotices).toHaveBeenCalledTimes(1)
+  })
+
+  test("makes no vendor refresh call on cloud", async () => {
+    isCloud.mockReturnValue(true)
+
+    await refreshLicense()
+
+    expect(runExclusive).not.toHaveBeenCalled()
+    expect(refreshLicenseToken).not.toHaveBeenCalled()
+  })
 })
 
 describe("refreshLicense", () => {
@@ -67,8 +111,8 @@ describe("refreshLicense", () => {
     expect(lockExists).toHaveBeenCalledWith("schedule:refresh-license")
     expect(refreshLicenseToken).not.toHaveBeenCalled()
     expect(warn).toHaveBeenCalledWith(
-      { err },
-      "refreshLicense: skipped because another refresh still holds the lock",
+      { key: "schedule:refresh-license" },
+      "Sweep skipped: another run holds the lock",
     )
   })
 

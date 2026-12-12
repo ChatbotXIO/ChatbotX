@@ -322,7 +322,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Hələ emal məlumatı yoxdur."
     },
     "chunking": {
       "title": "Chunking",
@@ -338,19 +338,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Hissələrə bölmə parametrləri: standart ({chunkSize} simvol, üst-üstə düşmə {overlapSize}).",
+      "configCustom": "Hissələrə bölmə parametrləri: {chunkSize} simvol, üst-üstə düşmə {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Bu fayl üçün hələ heç bir emal icrası izlənməyib.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "Emal dayanmış kimi görünür",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Hissələrə bölmə və embedding növbəyə qoyulması tamamlandı. Embedding statusu da tamamlandıqda fayl axtarıla bilər.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -358,100 +358,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "Fayl emal etmək üçün çox böyükdür.",
+        "tooManyChunks": "Fayl çox sayda hissə yaratdı.",
+        "fileUnreadable": "Fayl oxuna bilmədi. CSV faylları üçün CSV UTF-8 kimi saxlayıb yenidən cəhd edin.",
+        "noExtractableContent": "Heç bir məzmun çıxarıla bilmədi. Cədvəlin başlıq sətrini yoxlayın, ya da fayl skan edilmiş və ya boş ola bilər.",
+        "noEmbeddingProvider": "Embedding provayderi konfiqurasiya edilməyib.",
+        "enqueueFailed": "Fayl saxlanıldı, lakin emal növbəyə qoyula bilmədi. Yenidən cəhd etmək üçün yenidən indeksləyin.",
+        "unknown": "Emal gözlənilmədən uğursuz oldu."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Bu fayl yenidən indekslənsin?",
+      "confirmDescription": "Fayl cari bölücü ilə emal olunacaq.",
+      "downtimeWarning": "Bu fayl yenidən indekslənərkən axtarış müvəqqəti əlçatmaz ola bilər.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Bu fayl üçün emal artıq davam edir.",
+      "rateLimited": "Həddindən çox sorğu. Bir az sonra yenidən cəhd edin.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Necə bölünsün",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Avtomatik (fayl növünə görə)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Hissə ölçüsü (simvol)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Cədvəllər hər sətri bütöv saxlayır, buna görə üst-üstə düşmə istifadə olunmur.",
+      "tabularHeaderRow": "Başlıq sətri (cədvəllər)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Fərdi hissə ölçüsü"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Təxmin: təxminən {estimate} hissə (hazırda {current})",
+      "reembedWarning": "Parametrlərin dəyişdirilməsi bütün faylı (təxminən {count} hissə) iş sahənizin açarı ilə yenidən embedding edir və bu bitənə qədər fayl axtarıla bilməz.",
+      "largeChunkWarning": "Daha böyük hissələr hər agent cavabının daha çox mətn oxumasına və daha çox token xərcləməsinə səbəb olur.",
+      "noChangeNote": "Parametrlər dəyişməyib: artıq embedding edilmiş hissələr saxlanılır və yenidən embedding edilmir.",
+      "conflict": "Bu fayl hazırda emal olunur, buna görə yeni parametrlər tətbiq edilmədi. Emal bitdikdə yenidən cəhd edin."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Bəzi hissələrin hələ mövqeyi yoxdur. Onları nömrələmək üçün faylı yenidən indeksləyin."
     },
     "description": "Agentlərinizə PDF-lərə, sənədlərə və digər mənbələrə giriş verin",
     "title": "Bilik",
     "noEmbeddingProvider": "Vektorlaşdırma provayderi konfiqurasiya edilməyib. AI fayllarının vektorlaşdırılması üçün OpenAI və ya Gemini inteqrasiyası tələb olunur. DeepSeek və Claude vektorlaşdırma modellərini dəstəkləmir.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Fayllar seçin, sual verin və hansı hissənin cavab verdiyini görün. Yalnız axtarış mərhələsi simulyasiya olunur; süni intellekt cavabı yaradılmır.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Biliklərə qayıt",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Faylları ada görə süz",
+      "selectAllReady": "Bütün hazır faylları seç",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "Bu faylın axtarış üçün hazır hissəsi hələ yoxdur.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Gözlənilən cavab (könüllü)",
+      "expectedHelp": "Cavabı sənəddə göründüyü kimi, diakritik işarələrlə birlikdə dəqiq yazın. O, seçilmiş faylların bütün hissələri ilə müqayisə olunur.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Bu yalnız axtarışı simulyasiya edir; agent sualı fərqli ifadə edə bilər. Hər icra iş sahənizin açarından bir embedding istifadə edir.",
+      "rateLimited": "Həddindən çox test sorğusu. Bir az sonra yenidən cəhd edin.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} uyğun hissə",
+      "bestRank": "ən yaxşı sıra {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "hissə nömrələnməyib",
+      "aiWillSee": "Süni intellekt görəcək",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Cavabı ehtiva edir",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Agentin standart həddi",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Oxşarlıq balları müxtəlif embedding modelləri arasında birbaşa müqayisə oluna bilməz.",
+      "answerLocation": "Cavab {file} · {chunk} · sıra {rank} yerindədir",
+      "splitHint": "Cavab iki hissə arasında bölünmüş ola bilər. Daha böyük hissə ölçüsü və ya üst-üstə düşmə sınayın, ya da faylın düzgün oxunduğunu yoxlayın.",
+      "previousRun": "Əvvəlki icra ({time}): cavab sırası {from} → indi {to}",
+      "previousRunTop": "Əvvəlki icra ({time}): ilk {total} hissədən {changed} dəyişdi",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "Süni intellekt gözlənilən cavabı görəcək.",
+        "foundButLowRank": "Cavab sənədlərdədir, lakin süni intellektin görməsi üçün sırası çox aşağıdır. Daha dəqiq sual sınayın və ya daha kiçik hissələrlə yenidən indeksləyin.",
+        "notInAnyChunk": "Seçilmiş faylların heç bir hissəsi cavabı ehtiva etmir. Sənəd yanlış oxunmuş və ya bölünmüş ola bilər: hissələrə baxın və ya başqa parametrlərlə yenidən indeksləyin."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Uyğun hissələr tapıldı.",
+        "noReadyChunks": "Axtarış üçün hazır hissə hələ yoxdur. Emal statusunu yoxlamaq üçün faylı açın.",
+        "allBelowThreshold": "Hissələr tapıldı, lakin hamısı həddin altındadır. Daha aşağı sınaq həddi sınayın.",
+        "noMatches": "Uyğun hissə tapılmadı.",
+        "agentHasNoFiles": "Bu agentin bilik faylları yoxdur."
       }
     },
     "create": {
@@ -1375,7 +1375,7 @@
     "duplicated": {
       "generic": "Bu hesab artıq başqa iş sahəsinə qoşulub.",
       "instagram": "Bu Instagram hesabı artıq başqa iş sahəsinə qoşulub.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Bu LINE kanalı artıq başqa iş sahəsinə qoşulub.",
       "messenger": "Bu Facebook səhifəsi artıq başqa iş sahəsinə qoşulub.",
       "telegram": "Bu Telegram botu artıq başqa iş sahəsinə qoşulub.",
       "threads": "Bu Threads hesabı artıq başqa iş sahəsinə qoşulub.",
@@ -1561,7 +1561,7 @@
       "permissionRequired": "Platforma dəstəyinin girişini dəyişmək üçün super administrator olmalısınız.",
       "enabledToast": "Platforma dəstəyinin girişi aktivləşdirildi.",
       "disabledToast": "Platforma dəstəyinin girişi deaktivdir.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Platforma dəstək girişi bu ayar olmadan platforma administratorları üçün əlçatandır.",
       "toggleError": "Xəta baş verdi. Yenidən cəhd edin."
     }
   },
@@ -1896,14 +1896,14 @@
       "savePayloadTo": "Cavabı fərdi sahədə yadda saxla",
       "set_value": "Dəyər təyin et",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Fərdi düsturdan istifadə et",
+      "set_now": "İndiyə təyin et",
+      "date_expression": "Sərbəst tarix (hesablama ilə)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "value cari ədəd olmaqla riyazi ifadə, məsələn, round(value * 1.1). Funksiyalar: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "məsələn, now + 2 days - 3 hours. Vahidlər: min, h, d, w, mo, y.",
       "append": "Sonuna əlavə et",
       "prepend": "Əvvəlinə əlavə et",
       "increase": "Bu qədər artır",
@@ -2542,7 +2542,7 @@
       "placeholders": {
         "instagram": "Instagram istifadəçi ID-si",
         "messenger": "Messenger PSID",
-        "line": "LINE user ID",
+        "line": "LINE istifadəçi ID-si",
         "telegram": "Telegram söhbət ID-si",
         "tiktok": "TikTok istifadəçi ID-si",
         "zalo": "Zalo istifadəçi ID-si"
@@ -2767,7 +2767,7 @@
     },
     "templateId": {
       "label": "WhatsApp şablonu",
-      "placeholder": "Select a template"
+      "placeholder": "Şablon seçin"
     },
     "messengerTemplateId": {
       "label": "Messenger şablonu"
@@ -2834,7 +2834,7 @@
       "label": "Tətbiqin konfiqurasiya ID-si"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "Vahid giriş konfiqurasiya ID-si"
     },
     "instagramLoginApp": {
       "title": "Instagram Login tətbiqi (istəyə bağlı)",
@@ -3219,7 +3219,7 @@
       "label": "Dəvət edənin adı"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "Conversions API konfiqurasiya ID-si",
       "description": "Conversions API qoşularkən whatsapp_business_manage_events icazəsini tələb etmək üçün istifadə olunan Embedded Signup konfiqurasiya ID-si."
     },
     "outboundAutomatedResponse": {
@@ -4003,12 +4003,12 @@
         "title": "Nəticələrin payı"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Google Ads tərəfindən bildirilib",
+        "description": "Bu günlər üçün Google Ads-in özünün qeydə aldığı konversiyalar, ChatbotX-in göndərdiyi və Google-un təsdiqlədiyi ilə yanaşı.",
+        "sent": "ChatbotX tərəfindən təsdiqlənib",
+        "reported": "Google tərəfindən bildirilib",
+        "note": "Google hesabatlarını yeniləmək üçün saatlarla vaxt apara bilər və say hərəkətin öz ayarlarına uyğundur, buna görə kiçik fərqlər normaldır.",
+        "unavailable": "Google Ads hesabatı hazırda əlçatan deyil."
       }
     }
   },
@@ -4576,7 +4576,7 @@
       "noMatch": "Axtarışınıza uyğun paylaşım tapılmadı."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Zəng edənlər danışaraq və ya # ilə bitən düymələrlə cavab verir. E-poçt və keçidlər tez-tez yanlış eşidilir."
     }
   },
   "folders": {
@@ -5688,7 +5688,7 @@
       "notEligible": "Bu nömrə əvvəlki məlumatların sinxronlaşdırılması üçün uyğun deyil.",
       "triggerFailed": "Sinxronlaşdırmanı başlatmaq mümkün olmadı. Daha sonra yenidən cəhd edin.",
       "unknown": "Sinxronlaşdırmanı aktivləşdirmək mümkün olmadı. Daha sonra yenidən cəhd edin.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Bu səhifənin kontaktları idxal olunarkən tarixçə sinxronizasiyası başlaya bilməz; bundan sonra öz-özünə başlayır."
     }
   },
   "messenger": {
@@ -5821,41 +5821,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "AI Router bağlantısı əlavə et",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "AI Router növünün dəyişdirilməsi onun meyarlarını və həddini ləğv edəcək.",
+    "discardTypeChangeTitle": "AI Router növü dəyişdirilsin?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Minimum əminlik tələb et",
+    "thresholdNoul": "Minimum TRUE ehtimalı tələb et",
+    "thresholdScore": "Bal həddi tələb et",
+    "thresholds": "Əminlik və hədlər",
+    "addProfile": "AI Router profili əlavə et",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Global Router marşrutları və metadata xəritələmələri də silinəcək.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Bu profil iş sahəsinin Qlobal Router-i olur və əvvəl seçilmiş Qlobal Router-i əvəz edir.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Uyğun gəlməyən mesajların hara göndəriləcəyini seçin.",
+    "globalRouterRouteDestinationRequired": "Bu nəticə üçün təyinat seçin.",
+    "globalRouterRoutes": "Tanınan nəticələri yönləndir",
+    "globalRouterUsesFallback": "Standart təyinatdan istifadə edir",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Söhbəti administratora təyin et"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "Standart təyinat tələb olunur. O, yalnız Qlobal Router istifadə oluna bildikdə, lakin qiymətləndirmənin etibarlı nəticəsi və ya marşrutu olmadıqda tətbiq edilir; əlçatmaz bağlantılar və ya modellər iş sahəsinin standart AI/Axınından istifadə edir.",
+    "globalRouterFalseMaximum": "FALSE maksimum ehtimalı",
+    "globalRouterMetadataMappings": "Könüllü nəticə metadata uyğunlaşdırmaları",
+    "globalRouterNoulDescription": "FALSE maksimumu ilə TRUE minimumu arasındakı dəyərlər ehtiyat variantdan istifadə edir. Profil həddi Qlobal Router Noul marşrutlaşdırmasına təsir etmir.",
+    "globalRouterRuntimeUnsupported": "Bu model AI Router icrası üçün sertifikatlaşdırılmayıb. Konfiqurasiyanı saxlaya bilərsiniz, lakin Qlobal Router sertifikatlaşdırılana qədər qeyri-aktiv qalır.",
+    "globalRouterTrueMinimum": "TRUE minimum ehtimalı",
+    "flowStepDescription": "Aktiv profil seçin və onun tipli nəticələrini kontaktın fərdi sahələrinə uyğunlaşdırın.",
+    "profile": "AI Router profili",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5865,41 +5865,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AI Router bağlantısı",
+    "connectionUnavailable": "AI Router bağlantısı əlçatan deyil",
+    "charactersRemaining": "{count} simvol qalıb",
+    "modelUnavailable": "Seçilmiş model artıq əlçatan deyil. Başqa model seçin.",
     "editProfile": "AI Router profilini redaktə et",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "Profil AI Router bağlantısını, modeli və tipli sual müqaviləsini birləşdirir.",
+    "profiles": "AI Router profilləri",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Provayder etimadnaməsini və onun istifadə edə biləcəyi AI Router modellərini konfiqurasiya edin.",
+    "connections": "AI Router bağlantıları",
+    "connectionsDescription": "Bağlantılar bu iş sahəsindəki AI Router profilləri üçün əlçatandır.",
+    "credentialKeepExisting": "Mövcud etimadnaməni saxlamaq üçün boş buraxın.",
+    "credentialRequired": "Provayder etimadnaməsi tələb olunur.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "AI Router bağlantısını redaktə et",
+    "empty": "Hələ AI Router bağlantısı yoxdur.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Provayderin System One ilə uyğun API endpoint-indən istifadə edin.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Hər sətirdə bir model ID-si daxil edin və ya model ID-lərini vergüllə ayırın.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "AI Router bağlantı testi uğursuz oldu.",
+    "testPassed": "AI Router bağlantı testi uğurla keçdi.",
+    "toolDescription": "AI Router axın addımı üçün təkrar istifadə edilə bilən profillər yaradın.",
     "title": "AI Router",
     "contactContext": "Kontakt konteksti",
     "contextProviderWarning": "Seçilmiş əlaqə sahəsi dəyərləri AI Router provayderinə göndərilir."
@@ -6036,7 +6036,7 @@
     "invalidApiKey": "Etibarsız API açarı",
     "maxMustBeGreaterThanMin": "{maxField} ən azı {minField} qədər olmalıdır",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "Hərəkət artıq mövcud olmayan qeydə istinad edir. Hərəkətdə onu yenidən seçin və yenidən saxlayın.",
       "postCommentPostsInvalid": "Seçilmiş yazılardan biri bu iş sahəsində yoxdur və ya seçilmiş gələn qutusuna aid deyil. Yazıları yenidən seçin və yenidən yadda saxlayın."
     },
     "inboundWebhook": {
@@ -7069,7 +7069,7 @@
       "threadsUsername": "Threads istifadəçi adı",
       "apiSourceId": "Kontakt mənbəyi id-si",
       "whatsappId": "WhatsApp ID-si (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINE istifadəçi ID-si"
     },
     "mappings": {
       "title": "Daxil olan məlumatı yadda saxla",
@@ -7252,7 +7252,7 @@
       "setCustomField": "Fərdi sahənin dəyərini təyin et",
       "clearCustomField": "Fərdi sahəni təmizlə",
       "startAnotherFlow": "Başqa axın başlat",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "Xarici addımı başlat",
       "notifyAdmins": "Administratorları xəbərdar et",
       "sendMetaCapiEvent": "Meta CAPI hadisəsi göndər",
       "transferConversationToHuman": "Söhbəti operatora ötür",
@@ -7735,7 +7735,7 @@
     "title": "Sorğu idarəetməsi",
     "description": "Sorğu və ya səsvermə sistemləri keçirin. Müştərilərin rəylərini toplamaq üçün də istifadə edə bilərsiniz.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Sorğunun silinməsi onun namizədlərini və səslərini də silir. Bu geri qaytarıla bilməz.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -7744,36 +7744,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Söhbət açan və sorğunu başladan keçid paylaşın.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Bu sorğunu aça biləcək qoşulmuş kanal hələ yoxdur.",
+      "loadError": "Keçidləri yükləmək mümkün olmadı."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "Şəkil tələb olunur.",
       "dateRangeInvalid": "Bitmə tarixi başlama tarixindən sonra olmalıdır.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Namizədlər və ya variantlar",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "İstifadəçi səs verdikdən sonra göndəriləcək axın",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Namizədlərin silinməsi onların səslərini də silir."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Cinsə görə səslər",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Hələ səs yoxdur",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Analitikanı yükləmək mümkün olmadı.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -8826,7 +8826,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (Facebook girişi)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -8965,51 +8965,51 @@
       "supportEnabledUntil": "{time} vaxtınadək aktivdir",
       "supportOff": "Deaktiv",
       "searchPlaceholder": "Ada, sahibin e-poçtuna və ya ID-yə görə axtarış",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Bütün iş sahələri platforma administratorları tərəfindən açıla bilər.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Silinmə zamanı plan",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Silinmiş iş sahələri üçün təmizləmə sübutu.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Silinmə tələb olunma vaxtı",
+      "scheduledDeletionAt": "Planlaşdırılmış silinmə vaxtı",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Sahib üçün iş sahəsi yarat",
+      "createDescription": "Sahibin e-poçtu üçün iş sahəsi yaradır və sadaladığınız üzv e-poçtlarını əlavə edir. Yeni e-poçta e-poçtla müvəqqəti parol göndərilir.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Hər üzv aşağıda seçilmiş icazələri alır. Yeni e-poçtlara e-poçtla müvəqqəti parol göndərilir.",
+      "createdSummary": "{ownerEmail} üçün iş sahəsi yaradıldı — {memberCount} üzv əlavə edildi, {newAccountCount} yeni hesaba müvəqqəti parol e-poçtla göndərildi."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Platforma idarəetmə konsoluna giriş əldə edə bilən istifadəçiləri idarə edin.",
+      "addTitle": "Platforma administratoru əlavə et",
+      "addDescription": "Kök tenant istifadəçisinə platforma idarəetməsi girişi verin.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Mühit üzrə ilkin administrator",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Heç bir platforma administratoru konfiqurasiya edilməyib.",
+      "added": "Platforma administratoru əlavə edildi.",
+      "removed": "Platforma administratoru silindi.",
+      "addError": "Platforma administratorunu əlavə etmək mümkün olmadı.",
+      "removeError": "Platforma administratorunu silmək mümkün olmadı."
     },
     "auditLogs": {
       "title": "Platforma audit jurnalları",
@@ -9023,6 +9023,82 @@
       "errors": {
         "passwordRequired": "SMTP şifrəsini daxil edin."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "Enterprise lisenziyanız, resurs limitləri və cari istifadə.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "İstifadə və limitlər",
+      "usageDescription": "Limitlər bütün bu yerləşdirməyə tətbiq olunur. Resurslar 100%-də dayanır; istifadə metrikaları 80%-də xəbərdarlıq edir və 110%-də dayanır.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "Aylıq aktiv kontaktlar",
+        "botMessages": "Bot mesajları (ümumi)",
+        "monthlyBotMessages": "Bot mesajları (aylıq)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "Lisenziya yeniləməsini yoxla",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "Lisenziya yenilənməsi: {outcome}",
+      "pasteDescription": "Oflayn yerləşdirmələr: aldığınız yeni lisenziya tokenini yapışdırın. O, eyni lisenziyaya aid olmalıdır.",
+      "pastePlaceholder": "Lisenziya tokenini yapışdırın",
+      "pasteButton": "Apply token",
+      "pasteStored": "Lisenziya tokeni tətbiq edildi",
+      "pasteRejected": {
+        "invalid": "Bu token yanlışdır və ya müddəti bitib.",
+        "different_license": "Bu token başqa lisenziyaya aiddir.",
+        "not_newer": "Bu token cariindən daha yeni deyil.",
+        "no_license_key": "LICENSE_KEY konfiqurasiya edilməyib.",
+        "not_enterprise": "Lisenziyalar yalnız enterprise buraxılışına tətbiq olunur."
+      },
+      "redeemed": "Lisenziya kodu istifadə edildi.",
+      "redeemFailed": "Kodu istifadə etmək mümkün olmadı ({reason}).",
+      "redeemedNotStored": "Kod tətbiq olundu, lakin yeni lisenziya açarı saxlanmadı. «Lisenziya yeniləməsini yoxla» düyməsindən istifadə edin.",
+      "refreshFailed": "Lisenziya yeniləməsi uğursuz oldu ({reason}).",
+      "refreshSuperseded": "Daha yeni lisenziya açarı artıq istifadədədir.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "Hazırda əlçatan tutum paketi yoxdur.",
+      "buyFailed": "Ödənişi başlatmaq mümkün olmadı ({reason}).",
+      "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -9220,26 +9296,26 @@
     "scopeMissingTitle": "İcazələr çatışmır",
     "scopeMissingDescription": "Tələb olunan bəzi icazələr təsdiqlənmədi. Yenidən cəhd edib hamısını təsdiqləyin.",
     "tryAgain": "Yenidən cəhd et",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Bu iş sahəsi kanal limitinə çatıb, buna görə hesab qoşula bilmədi. Zəhmət olmasa, bu keçidi sizə göndərən şəxslə əlaqə saxlayın.",
+    "errorDuplicated": "Bu hesab artıq iş sahəsinə qoşulub.",
+    "errorUnavailable": "Bu keçiddən artıq istifadə etmək olmaz. Zəhmət olmasa, onu göndərən şəxsdən yenisini istəyin.",
+    "errorProviderRejected": "Provayder bu hesabı qəbul etmədi. Zəhmət olmasa, başqa hesab sınayın və ya yeni keçid istəyin.",
+    "errorInternal": "Bizim tərəfdə nəsə səhv oldu. Zəhmət olmasa, bir azdan yenidən cəhd edin."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Bu pəncərəni bağlaya bilərsiniz. Bu bağlantını başladan tətbiq tezliklə quraşdırmanı tamamlayacaq.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "İndi bu pəncərəni bağlaya bilərsiniz.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Qoşulma zamanı nəsə səhv oldu. Zəhmət olmasa, bunu başladan tətbiqdən yenidən cəhd edin.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Bu pəncərəni bağlaya bilərsiniz.",
+    "expiredTitle": "Bu keçidin müddəti bitib.",
+    "expiredDescription": "Zəhmət olmasa, qoşulmanı bunu başladan tətbiqdən yenidən başladın.",
+    "invalidTitle": "Bu keçid artıq etibarlı deyil.",
+    "invalidDescription": "Bu qoşulma keçidi yanlışdır və ya artıq istifadə olunub."
   },
   "templatesPublicPage": {
     "invalidTitle": "Bu keçid artıq əlçatan deyil.",
@@ -11211,7 +11287,7 @@
     "owner": {
       "metaAi": "Meta AI",
       "partner": "Partner",
-      "partnerWithRole": "Partner · {role}",
+      "partnerWithRole": "Tərəfdaş · {role}",
       "self": "you"
     },
     "roles": {
@@ -11227,11 +11303,11 @@
     "pill": {
       "standby": "Standby ({owner})",
       "owned": "Active",
-      "tooltip": "Handled by {owner}"
+      "tooltip": "{owner} tərəfindən idarə olunur"
     },
     "release": {
       "label": "Release",
-      "tooltip": "Release this conversation so other apps can answer",
+      "tooltip": "Digər tətbiqlərin cavab verə bilməsi üçün bu söhbəti sərbəst buraxın",
       "success": "Conversation released",
       "menu": "Burax və ya ötür"
     },
@@ -11240,7 +11316,7 @@
       "title": "Tərəfdaşa ötürülsün?",
       "description": "Bu söhbəti kimin öz üzərinə götürəcəyini seçin. Söhbət geri qayıdanadək cavablarınız dayandırılır.",
       "confirm": "Pass",
-      "success": "Conversation passed to the escalation partner",
+      "success": "Söhbət eskalasiya tərəfdaşına ötürüldü",
       "targetLabel": "Təhvil ver",
       "noteLabel": "Qəbul edən tərəfdaş üçün qeyd",
       "successTargeted": "Söhbət {role} tərəfinə ötürüldü"
@@ -11254,13 +11330,13 @@
       "success": "Söhbət AI köməkçisinə qaytarıldı"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
-      "title": "You’re on standby (listening only)",
-      "description": "A third-party partner is handling this conversation. The message box is locked to avoid duplicate replies.",
+      "aiStandbyHint": "Cavab yazmaq bu söhbəti AI köməkçidən götürür.",
+      "title": "Gözləmə rejimindəsiniz (yalnız dinləmə)",
+      "description": "Üçüncü tərəf tərəfdaş bu söhbəti idarə edir. Təkrar cavabların qarşısını almaq üçün mesaj qutusu kilidlənib.",
       "takeOver": "Take over",
-      "takeOverSuccess": "You're now handling this conversation",
-      "notEscalation": "Only the escalation partner can take over. Routing is configured in Meta Business Suite.",
-      "notPrimaryReceiver": "This app must be the Page's primary receiver to take over. Set it in the Page's Handover Protocol settings.",
+      "takeOverSuccess": "İndi bu söhbəti siz idarə edirsiniz",
+      "notEscalation": "Yalnız eskalasiya tərəfdaşı götürə bilər. Marşrutlaşdırma Meta Business Suite-də konfiqurasiya olunur.",
+      "notPrimaryReceiver": "Götürmək üçün bu tətbiq Səhifənin əsas qəbuledicisi olmalıdır. Bunu Səhifənin Handover Protocol ayarlarında təyin edin.",
       "learnMore": "Learn more",
       "dismiss": "Send anyway",
       "takeOverTitle": "Bu söhbət öz üzərinizə götürülsün?",
@@ -11268,14 +11344,14 @@
       "takeOverNoteLabel": "Cari tərəfdaş üçün qeyd"
     },
     "divider": {
-      "ownerHandling": "{owner} is now handling this conversation",
-      "handedOver": "{previousOwner} handed this conversation back to you",
-      "selfHandling": "You are now handling this conversation",
-      "takenOver": "You took over this conversation",
+      "ownerHandling": "{owner} indi bu söhbəti idarə edir",
+      "handedOver": "{previousOwner} bu söhbəti sizə geri qaytardı",
+      "selfHandling": "İndi bu söhbəti siz idarə edirsiniz",
+      "takenOver": "Bu söhbəti siz götürdünüz",
       "botTookOver": "Bot took over this chat",
       "released": "Conversation released",
       "passed": "Söhbət başqa tətbiqə ötürüldü",
-      "serviceRejected": "Message not sent: {owner} is handling this conversation"
+      "serviceRejected": "Mesaj göndərilmədi: bu söhbəti {owner} idarə edir"
     },
     "context": {
       "title": "Conversation context",
@@ -11283,8 +11359,8 @@
       "historyBadge": "History",
       "customer": "Customer",
       "business": "Business",
-      "handoverNote": "Handover note: {note}",
-      "showAll": "Show all ({count})",
+      "handoverNote": "Təhvil qeydi: {note}",
+      "showAll": "Hamısını göstər ({count})",
       "showLess": "Show less"
     },
     "echo": {
@@ -11299,27 +11375,27 @@
       "currentOwner": "Current owner",
       "noOwner": "No owner",
       "roleLabel": "Your role",
-      "selfOwned": "Active handling the conversation",
-      "selfStandby": "Standby listening only",
+      "selfOwned": "Söhbəti aktiv idarə edir",
+      "selfStandby": "Gözləmə, yalnız dinləmə",
       "selfIdle": "Idle waiting",
-      "hintOwned": "Release when you're done so other apps can answer.",
-      "hintStandby": "While a partner is handling this, your messages are held so the customer doesn't get duplicate replies. Take over from the message box to reply.",
-      "hintIdle": "The next customer message decides who answers.",
+      "hintOwned": "Bitirdikdə digər tətbiqlərin cavab verə bilməsi üçün sərbəst buraxın.",
+      "hintStandby": "Tərəfdaş bunu idarə edərkən müştərinin təkrar cavab almaması üçün mesajlarınız saxlanılır. Cavab vermək üçün mesaj qutusundan götürün.",
+      "hintIdle": "Növbəti müştəri mesajı kimin cavab verəcəyini müəyyən edir.",
       "syncOwner": "Sync owner",
       "syncOwnerSuccess": "Owner synced"
     },
     "settings": {
-      "title": "Handover resume flow",
-      "description": "The automation that runs when a partner hands a conversation back.",
-      "resumeFlowLabel": "Choose a flow",
-      "resumeFlowPlaceholder": "Select a flow",
-      "info": "This flow starts automatically when control is handed back. The conversation summary and chat history are then shown to your agents in the live chat.",
+      "title": "Təhvildən sonra davam axını",
+      "description": "Tərəfdaş söhbəti geri qaytardıqda işləyən avtomatlaşdırma.",
+      "resumeFlowLabel": "Axın seçin",
+      "resumeFlowPlaceholder": "Axın seçin",
+      "info": "Bu axın nəzarət geri qaytarıldıqda avtomatik başlayır. Sonra söhbətin xülasəsi və çat tarixçəsi canlı çatda agentlərinizə göstərilir.",
       "save": "Save changes",
       "clearFlow": "Clear flow",
-      "adminOnly": "Only workspace admins can change routing",
-      "flowNotFound": "The selected flow was not found or is not active",
-      "integrationNotFound": "WhatsApp number not found",
-      "messengerIntegrationNotFound": "Messenger page not found",
+      "adminOnly": "Marşrutlaşdırmanı yalnız iş sahəsi administratorları dəyişə bilər",
+      "flowNotFound": "Seçilmiş axın tapılmadı və ya aktiv deyil",
+      "integrationNotFound": "WhatsApp nömrəsi tapılmadı",
+      "messengerIntegrationNotFound": "Messenger səhifəsi tapılmadı",
       "rolesTitle": "Bu nömrədə marşrutlaşdırma rollarınız",
       "rolesDescription": "Biznes tərəfindən Meta Business Suite-də təyin edilir.",
       "rolesNone": "Bu nömrədə sizə heç bir marşrutlaşdırma rolu təyin edilməyib.",
@@ -11332,15 +11408,15 @@
       "rolesSyncFailed": "Marşrutlaşdırma rollarını Meta-dan almaq mümkün olmadı. Yenidən cəhd edin."
     },
     "errors": {
-      "unsupported": "Conversation routing is not available on this channel",
-      "notFound": "This conversation is not on that channel",
-      "actionFailed": "Couldn't update conversation routing. Please try again."
+      "unsupported": "Söhbət marşrutlaşdırması bu kanalda əlçatan deyil",
+      "notFound": "Bu söhbət həmin kanalda deyil",
+      "actionFailed": "Söhbət marşrutlaşdırmasını yeniləmək mümkün olmadı. Zəhmət olmasa, yenidən cəhd edin."
     },
     "step": {
       "action": "Action",
-      "release": "Release the conversation",
+      "release": "Söhbəti sərbəst burax",
       "pass": "Tərəfdaşa ötür",
-      "helper": "WhatsApp only. On other channels, or when the conversation isn’t owned here, the step follows the Error path.",
+      "helper": "Yalnız WhatsApp. Digər kanallarda və ya söhbət burada idarə olunmadıqda, addım Xəta yolu ilə davam edir.",
       "targetRole": "Təhvil ver",
       "targetRoleDefault": "Eskalasiya tərəfdaşı (susmaya görə)",
       "metadata": "Təhvil qeydi",
@@ -13387,12 +13463,12 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Bu tətbiq iş sahənizə giriş tələb edir.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Daxil olmusunuz:",
     "approve": "Approve",
     "deny": "Deny",
-    "failed": "Authorization could not be completed. Please try again.",
+    "failed": "Avtorizasiyanı tamamlamaq mümkün olmadı. Zəhmət olmasa, yenidən cəhd edin.",
     "workspaceLabel": "İş sahəsi",
     "workspacePlaceholder": "İş sahəsi seçin",
     "workspaceHint": "{clientName} yalnız bu iş sahəsində işləyə bilər. Sonra dəyişmək üçün bağlantını kəsib yenidən qoşulun.",
@@ -13535,10 +13611,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "Provayder bu hesabı yenidən qoşur. Bitənə qədər mesajlar saxlanılır.",
+    "accessRemoved": "Provayder bu hesaba girişi ləğv etdi. Davam etmək üçün yenidən qoşun.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Bu kanal qeyri-aktivdir."
   },
   "inbox": {
     "createAppointment": {
@@ -13653,9 +13729,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Sahibi olduğunuz iş sahələri hesabınızla birlikdə silinəcək.",
+    "resellerDescription": "Reseller hesabınız, sahibi olduğunuz iş sahələri və reseller hesabınız altındakı bütün alt hesablar silinəcək.",
+    "warningReseller": "Reseller hesabınızın bütün alt hesabları və onların bütün məlumatları (iş sahələri, kontaktlar, söhbətlər, kanallar və s.) həmişəlik silinəcək. Alt hesab istifadəçiləriniz girişi itirəcək.",
     "workspacesTitle": "Silinəcək iş sahələri",
     "moreWorkspaces": "və daha {count}",
     "noWorkspaces": "Heç bir iş sahəsinə sahib deyilsiniz.",
@@ -13665,25 +13741,25 @@
     "signedInAs": "{email} kimi daxil olmusunuz",
     "confirmationLabel": "Təsdiq",
     "confirmationHint": "Təsdiq etmək üçün <code>DELETE</code> yazın.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Təsdiq etmək üçün DELETE sözünü dəqiq yazın.",
     "submit": "Delete account",
     "cancel": "Ləğv et",
     "backToSignIn": "Girişə qayıt",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Silinmə sorğusu qəbul edildi",
+    "receivedDescription": "Hesabınız və sahibi olduğunuz iş sahələri silinmək üçün planlaşdırılıb."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Profilinizi və hesab ayarlarınızı idarə edin.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Adınızı və profil şəklinizi yeniləyin."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "E-poçt dəyişdirilə bilməz",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Hesabınızı və sahibi olduğunuz {count, plural, =0 {0 iş sahəsini} one {# iş sahəsini} other {# iş sahəsini}} silir.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13691,52 +13767,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Hər iki dəyəri LINE Developers konsolunda tapın: Messaging API kanalınızı açın və Basic settings bölməsinə keçin.",
+    "webhookNotEnabled": "LINE hələ mesajları çatdırmır. LINE Official Account Manager-də \"Use webhook\" seçimini aktiv edin, \"Auto-reply messages\" seçimini söndürün, sonra Test webhook düyməsini basın.",
+    "webhookReplaced": "Bu LINE kanalında əvvəl təyin edilmiş webhook URL-i ({url}) ChatbotX-in URL-i ilə əvəz edildi.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "LINE webhook işləyir.",
+    "webhookTestFailed": "LINE-in webhook testi uğursuz oldu: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE bu iş sahəsi üçün əlçatan deyil.",
+      "credentialsRejected": "Yanlış LINE Channel ID və ya Channel secret.",
+      "webhookRejected": "LINE webhook URL-ni rədd etdi. Zəhmət olmasa, sonra yenidən cəhd edin və ya dəstəklə əlaqə saxlayın.",
+      "providerUnavailable": "LINE müvəqqəti əlçatan deyil. Zəhmət olmasa, bir azdan yenidən cəhd edin."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "AhaChat ilə sinxronlaşdır",
+    "title": "AhaChat ilə sinxronlaşdır",
+    "description": "AhaChat-da tapılan qoşulmuş səhifələriniz üçün kontaktları, teqləri və fərdi sahələri sürətlə əldə edin.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Əvvəlcə Messenger, Instagram, Zalo və ya Telegram səhifəsi qoşun.",
+    "noneInAhachat": "Qoşulmuş səhifələrinizin heç biri AhaChat-da mövcud deyil.",
+    "cooldown": "4 saatda bir sinxronizasiya. Növbəti: {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Fərdi sahələri sinxronlaşdır",
+      "overwriteExisting": "Mövcud məlumatların üzərinə yaz",
+      "hint": "Üzərinə yazma söndürülərsə, yalnız çatışmayan məlumatlar doldurulur. Teqlər heç vaxt silinmir və boş dəyərlər məlumatları heç vaxt təmizləmir."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Ada görə uyğunlaşdır",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Bu səhifənin teqi yoxdur.",
+      "noFields": "Bu səhifənin fərdi sahəsi yoxdur.",
+      "typeMismatch": "Tip fərqlidir: dəyərlər keçilir.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} yaradıldı · {updated} yeniləndi · {skipped} keçildi · {failed} uğursuz",
       "skippedValues": "{count} xüsusi sahə dəyəri ötürüldü (uyğunsuz tip və ya etibarsız dəyər)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13745,9 +13821,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "AhaChat-da yoxdur",
+      "pageAmbiguous": "Bir neçə AhaChat səhifəsinə uyğun gəlir",
+      "ahachatUnavailable": "AhaChat əlçatan deyil. Yenidən cəhd edin."
     },
     "status": {
       "pending": "Waiting",
@@ -13759,31 +13835,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "Gələn qutusunun bağlantısı kəsildi.",
+      "sourceUnavailable": "AhaChat gözlənilməz məlumat qaytardı.",
+      "sourceDisconnected": "AhaChat səhifəsi silindi.",
+      "pageLimitReached": "Səhifə başına limitdə dayandırıldı.",
+      "maxAttempts": "Təkrarlanan uğursuzluqlardan sonra dayandırıldı.",
+      "channelUnsupported": "Bu kanalın kontaktları artıq sinxronlaşdırıla bilməz.",
+      "pageNotFound": "Səhifə AhaChat-dan silindi."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "Bu iş sahəsində sinxronizasiya artıq davam edir.",
+      "cooldown": "4 saatda bir dəfə sinxronlaşdıra bilərsiniz.",
+      "noSources": "Ən azı bir səhifə seçin.",
+      "tooManySources": "Bir sinxronizasiyada çox səhifə var.",
+      "sourceNotEligible": "Səhifələrdən biri sinxronlaşdırıla bilməz.",
+      "mappingInvalid": "Bəzi uyğunlaşdırmalar yanlışdır.",
+      "forbidden": "Kontaktları AhaChat-dan yalnız iş sahəsi administratoru sinxronlaşdıra bilər.",
+      "generic": "Nəsə səhv oldu. Yenidən cəhd edin.",
+      "sourceUnavailable": "AhaChat-a qoşulmaq mümkün olmadı. Bir azdan yenidən cəhd edin.",
+      "notConfigured": "AhaChat sinxronizasiyası bu serverdə qurulmayıb."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "AhaChat sinxronizasiya tarixçəsi",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Hələ sinxronizasiya yoxdur.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13794,34 +13870,34 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Tarixçə sinxronizasiyası: {status}",
+      "pending": "Tarixçə bu idxaldan sonra sinxronlaşır",
+      "linked": "Tarixçə sinxronizasiyası başladı",
+      "cancelled": "Ləğv edildi: səhifənin bağlantısı kəsildi",
+      "channelUnavailable": "Başlamadı: səhifə artıq qoşulu deyil",
+      "superseded": "Bu səhifənin daha yeni idxalı tarixçəni sinxronlaşdırır",
+      "workspaceUnavailable": "Başlamadı: iş sahəsi əlçatan deyil",
+      "expired": "Başlamadı: çox gözlədi",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Tarixçə sinxronizasiyası tezliklə başlayır"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
     }
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "AhaChat məlumatlarından istifadə edilsin?",
+    "dialogDescription": "{page} artıq AhaChat-dadır. Onun məlumatlarından istifadə edin ki, kontaktlar dərhal gəlsin və tarixçə sinxronizasiyası daha sürətli işləsin.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Kontaktlar, teqlər və fərdi sahələr AhaChat-dan gəlir; tarixçə öz-özünə sinxronlaşır.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "AhaChat idxalını başlatmaq mümkün olmadı. Sonra yenidən cəhd edin.",
+      "historyNotStarted": "İdxalı və ya tarixçə sinxronizasiyasını başlatmaq mümkün olmadı. Sonra yenidən cəhd edin."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "AhaChat məlumatlarından istifadə edir"
     }
   },
   "conversationPages": {

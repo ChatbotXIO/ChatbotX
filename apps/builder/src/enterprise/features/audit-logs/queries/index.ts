@@ -1,5 +1,5 @@
 import {
-  assertEnterpriseFeatures,
+  assertLicenseFeature,
   workspaceMemberService,
 } from "@chatbotx.io/business"
 import { listAuditLogs as listAuditLogsService } from "@chatbotx.io/business/audit"
@@ -19,9 +19,9 @@ export type AuditLogAdminOption = {
 export async function listAuditLogs(
   input: ListAuditLogsRequest,
 ): Promise<PaginatedResponse<AuditLogResource>> {
-  // Defense in depth behind the (enterprise) route-group layout: the layout
-  // only blocks page rendering, not direct invocations of this query.
-  await assertEnterpriseFeatures()
+  // Defense in depth behind the page's own `auditLog` check: the page only
+  // blocks rendering, not direct invocations of this query.
+  await assertLicenseFeature("auditLog")
   await assertWorkspaceSuperAdmin(input.workspaceId)
 
   const dateRange = parseAuditLogsDateRange(input)
@@ -40,7 +40,7 @@ export async function listAuditLogs(
 export async function listAuditLogAdmins(
   workspaceId: string,
 ): Promise<AuditLogAdminOption[]> {
-  await assertEnterpriseFeatures()
+  await assertLicenseFeature("auditLog")
   await assertWorkspaceSuperAdmin(workspaceId)
 
   const members = await workspaceMemberService.listByWorkspaceId({

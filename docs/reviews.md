@@ -59,7 +59,7 @@ The chat worker runs `checkReviewChatJob` (`apps/worker/src/chat/utils/review-ch
 
 ## Release notes
 
-Apply the `20261210165820_inbox_filters_conversation_marker_indexes` migration before deploying 7d (`CREATE INDEX CONCURRENTLY`; verify `indisvalid` on `Conversation_workspaceId_lastActivityAt_id_review_idx`, `Conversation_workspaceId_contactRepliedAt_id_review_idx` and the rebuilt `Conversation_workspaceId_lastActivityAt_id_idx`).
+Apply the `20261211120100_inbox_filters_conversation_marker_indexes` migration before deploying 7d (`CREATE INDEX CONCURRENTLY`; verify `indisvalid` on `Conversation_workspaceId_lastActivityAt_id_review_idx`, `Conversation_workspaceId_contactRepliedAt_id_review_idx` and the rebuilt `Conversation_workspaceId_lastActivityAt_id_idx`).
 
 ## Operations runbook
 

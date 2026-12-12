@@ -9,7 +9,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import { simpleQueue } from "@chatbotx.io/redis"
 import { AIJobAction, aiAgentQueue } from "@chatbotx.io/worker-config"
-import { getKey } from "./constants"
+import { getKey, getRefKey, QUEUE_KEY_MIN_TTL_SECONDS } from "./constants"
 import { type KeywordMatchInput, matchesAnyKeywordRule } from "./keyword-match"
 import { logger } from "./lib/logger"
 import {
@@ -33,11 +33,20 @@ export const enqueueMessage = async (props: {
   conversationId: string
   contactInboxId: string
   messageId: string
+  /**
+   * The stored message's `createdAt`. Queued with the id so the worker reads
+   * only the chunk that holds it; omitted, the entry is the bare id and the
+   * reader scans a wide window.
+   */
+  messageCreatedAt?: Date
   messageText?: string
   attachmentFileTypes?: readonly FileType[]
   workspaceId: string
 }): Promise<boolean> => {
   const key = getKey(props)
+  const queueEntry = props.messageCreatedAt
+    ? { id: props.messageId, createdAt: props.messageCreatedAt.toISOString() }
+    : props.messageId
   let timing = resolveAutomatedResponseTiming(null)
   const matchInput: KeywordMatchInput = {
     text: props.messageText || null,
@@ -96,34 +105,34 @@ export const enqueueMessage = async (props: {
   }
 
   try {
-    await Promise.all([
-      aiAgentQueue.add(
-        AIJobAction.processAutomatedResponse,
-        {
-          type: AIJobAction.processAutomatedResponse,
-          data: {
-            conversationId: props.conversationId,
-            contactInboxId: props.contactInboxId,
-            messageId: props.messageId,
-          },
+    // The entry first, then its job: a job that runs at once must find it.
+    await simpleQueue.enqueue(
+      getRefKey(props),
+      queueEntry,
+      // Seconds. Must outlive the job's delay, its retry (5 s backoff) and
+      // queue lag; the floor covers a backlogged worker.
+      Math.max(timing.delaySeconds * 5, QUEUE_KEY_MIN_TTL_SECONDS),
+    )
+    await aiAgentQueue.add(
+      AIJobAction.processAutomatedResponse,
+      {
+        type: AIJobAction.processAutomatedResponse,
+        data: {
+          conversationId: props.conversationId,
+          contactInboxId: props.contactInboxId,
+          messageId: props.messageId,
         },
-        {
-          deduplication: {
-            id: key,
-            ttl: timing.ttlSeconds * 1000,
-            extend: true,
-            replace: true,
-          },
-          delay: timing.delaySeconds * 1000,
-          jobId: `automated-response-${props.messageId}`,
-        },
-      ),
-      simpleQueue.enqueue(
-        key,
-        props.messageId,
-        timing.ttlSeconds * 5000, // keep the key longer than process job
-      ),
-    ])
+      },
+      {
+        // One job per conversation: a later message replaces a job still
+        // waiting out its delay; one arriving while the job runs gets a job
+        // right after it (its entry stays queued). With `keepLastIfActive`
+        // BullMQ keeps the key for the job's lifetime, so no `ttl`.
+        deduplication: { id: key, replace: true, keepLastIfActive: true },
+        delay: timing.delaySeconds * 1000,
+        jobId: `automated-response-${props.messageId}`,
+      },
+    )
   } catch (error) {
     logger.error(error, "Unable to trigger automated response")
   }

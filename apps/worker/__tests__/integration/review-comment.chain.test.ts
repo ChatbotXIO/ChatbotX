@@ -54,7 +54,7 @@ import { numericId } from "./support/seed"
  * fake for `GET /{post_id}`: a review root that looked up its Post ID, or
  * fetched post details, would fail the `unexpected()` assertion.
  *
- * Needs the `Review` table (migration `20261210175747_inbox_filters_source_pair_check_and_text_reference`), so it cannot
+ * Needs the `Review` table (migration `20261211120300_inbox_filters_source_pair_check_and_text_reference`), so it cannot
  * pass on a database that has not applied it.
  */
 

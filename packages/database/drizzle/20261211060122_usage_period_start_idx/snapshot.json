@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7f411b51-e965-4363-8a27-125743a696e2",
+  "prevIds": [
+    "72f05f75-d47e-4e5b-a546-9f177da0e34a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "WorkspaceBotMessageUsage",
+        "WorkspaceBotMessageUsage_periodStart_idx"
+      ],
+      "writes": [
+        "s|idx|public.WorkspaceBotMessageUsage_periodStart_idx",
+        "n|idx|public.WorkspaceBotMessageUsage_periodStart_idx",
+        "e|idx|public.WorkspaceBotMessageUsage_periodStart_idx",
+        "n|rel|public.WorkspaceBotMessageUsage_periodStart_idx"
+      ],
+      "reads": [
+        "n|tbl|public.WorkspaceBotMessageUsage",
+        "n|sch|public",
+        "n|col|public.WorkspaceBotMessageUsage.periodStart"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "WorkspaceMac",
+        "WorkspaceMac_periodStart_idx"
+      ],
+      "writes": [
+        "s|idx|public.WorkspaceMac_periodStart_idx",
+        "n|idx|public.WorkspaceMac_periodStart_idx",
+        "e|idx|public.WorkspaceMac_periodStart_idx",
+        "n|rel|public.WorkspaceMac_periodStart_idx"
+      ],
+      "reads": [
+        "n|tbl|public.WorkspaceMac",
+        "n|sch|public",
+        "n|col|public.WorkspaceMac.periodStart"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceBotMessageUsage",
+        "name": "WorkspaceBotMessageUsage_periodStart_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "periodStart",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceMac",
+        "name": "WorkspaceMac_periodStart_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "periodStart",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

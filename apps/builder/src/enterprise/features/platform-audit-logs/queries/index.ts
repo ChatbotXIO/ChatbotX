@@ -1,5 +1,5 @@
 import {
-  assertEnterpriseFeatures,
+  assertLicenseFeature,
   workspaceService,
   workspaceSupportAccessService,
 } from "@chatbotx.io/business"
@@ -18,9 +18,9 @@ const PLATFORM_AUDIT_WORKSPACE_OPTION_LIMIT = 200
 export async function listPlatformAuditLogs(
   input: ListPlatformAuditLogsRequest,
 ): Promise<PaginatedResponse<PlatformAuditLogResource>> {
-  // Defense in depth behind the (enterprise) route-group layout: the layout
-  // only blocks page rendering, not direct invocations of this query.
-  await assertEnterpriseFeatures()
+  // Defense in depth behind the page's own `auditLog` check: the page only
+  // blocks rendering, not direct invocations of this query.
+  await assertLicenseFeature("auditLog")
   await assertPlatformSuperAdmin()
 
   const dateRange = parseAuditLogsDateRange(input)
@@ -38,7 +38,7 @@ export async function listPlatformAuditLogs(
 export async function listPlatformAuditWorkspaces(
   selectedId?: string,
 ): Promise<PlatformAuditWorkspaceOption[]> {
-  await assertEnterpriseFeatures()
+  await assertLicenseFeature("auditLog")
   await assertPlatformSuperAdmin()
 
   const { data } = await workspaceSupportAccessService.listWorkspaces({

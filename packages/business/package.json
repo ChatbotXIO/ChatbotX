@@ -55,6 +55,7 @@
     "./error-log-columns": "./src/error-log/columns.ts",
     "./facebook-marketing-message-audience": "./src/facebook-marketing-message-audience/index.ts",
     "./invitation": "./src/invitation/index.ts",
+    "./license/deployment": "./src/enterprise/license/deployment.ts",
     "./license/public-keys": "./src/enterprise/license/public-keys.ts",
     "./license/schema": "./src/enterprise/license/schema.ts",
     "./license/service": "./src/enterprise/license/service.ts",

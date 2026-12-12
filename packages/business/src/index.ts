@@ -134,7 +134,7 @@ export * from "./invitation"
 // Only the edition predicate: callers outside this package (e.g. the MCP
 // endpoint policy in `@chatbotx.io/ai`) branch on it, but `keys()` itself
 // stays private.
-export { isCloud } from "./keys"
+export { isCloud, isEnterprise } from "./keys"
 export * from "./magic-link"
 export * from "./mcp-oauth"
 export * from "./media"

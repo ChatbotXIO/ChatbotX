@@ -1316,7 +1316,7 @@
       "api": "API",
       "webchat": "Webchat",
       "botLink": "Liên kết bot",
-      "chatPlugin": "C. chat plugin",
+      "chatPlugin": "Plugin chat",
       "inboundWebhook": "Webhook đến"
     },
     "ctwaRetarget": {
@@ -1375,7 +1375,7 @@
     "duplicated": {
       "generic": "Tài khoản này đã được kết nối với một workspace khác.",
       "instagram": "Tài khoản Instagram này đã được kết nối với một workspace khác.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Kênh LINE này đã được kết nối với một không gian làm việc khác.",
       "messenger": "Trang Facebook này đã được kết nối với một workspace khác.",
       "telegram": "Bot Telegram này đã được kết nối với một workspace khác.",
       "threads": "Tài khoản Threads này đã được kết nối với một workspace khác.",
@@ -1561,7 +1561,7 @@
       "permissionRequired": "Bạn cần là quản trị viên cấp cao để thay đổi quyền truy cập hỗ trợ nền tảng.",
       "enabledToast": "Đã bật quyền truy cập hỗ trợ nền tảng.",
       "disabledToast": "Đã tắt quyền truy cập hỗ trợ nền tảng.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Quản trị viên nền tảng có thể truy cập hỗ trợ mà không cần cài đặt này.",
       "toggleError": "Đã xảy ra lỗi. Vui lòng thử lại."
     }
   },
@@ -1686,7 +1686,7 @@
     },
     "marketingFeatures": {
       "label": "Tính năng marketing",
-      "description": "A list of product features that will be visible to customers. Displayed in pricing tables."
+      "description": "Danh sách các tính năng sản phẩm hiển thị cho khách hàng. Được hiển thị trong bảng giá."
     },
     "notificationType": {
       "label": "Loại thông báo",
@@ -2847,7 +2847,7 @@
       "placeholder": "ChatbotX"
     },
     "limitContacts": {
-      "label": "Maximum of Contacts"
+      "label": "Số liên hệ tối đa"
     },
     "messageTemplate": {
       "label": "Message Template"
@@ -2893,8 +2893,8 @@
     },
     "magicLink": {
       "label": "Magic Link",
-      "nameHint": "Appended after /r/{workspaceId}/ in the public tracking URL. Use letters, numbers, underscore, and hyphen only.",
-      "urlHint": "Use double braces in the URL, e.g. https://example.com/page?utm_campaign='{{campaign}}'. Values come from the tracking link query string."
+      "nameHint": "Được thêm vào sau /r/{workspaceId}/ trong URL theo dõi công khai. Chỉ dùng chữ cái, chữ số, dấu gạch dưới và dấu gạch ngang.",
+      "urlHint": "Dùng dấu ngoặc nhọn kép trong URL, ví dụ https://example.com/page?utm_campaign='{{campaign}}'. Các giá trị lấy từ chuỗi truy vấn của liên kết theo dõi."
     },
     "appId": {
       "label": "App ID"
@@ -3479,7 +3479,7 @@
       "sequenceActions": "Hành động chăm sóc",
       "subscribeSequence": "Đăng ký chăm sóc",
       "unsubscribeSequence": "Hủy đăng ký chăm sóc",
-      "noTemplatesAvailable": "No templates available",
+      "noTemplatesAvailable": "Không có mẫu nào",
       "inboxesUnavailable": "Không thể tải kênh",
       "noFlowsAvailable": "Không có flow nào",
       "splitTraffic": "Chia lưu lượng",
@@ -3884,7 +3884,7 @@
       "noMatch": "Không có bài đăng nào khớp với tìm kiếm của bạn."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Người gọi trả lời bằng giọng nói hoặc bằng bàn phím và kết thúc bằng #. Email và liên kết thường bị nghe nhầm."
     }
   },
   "folders": {
@@ -4823,11 +4823,11 @@
     "enableFeatureDescription": "Bạn có chắc chắn muốn bật {feature}?",
     "exportedSuccess": "{feature} đã được xuất thành công",
     "syncedSuccessfully": "Đã đồng bộ thành công",
-    "createSuccess": "{feature} created successfully",
-    "deleteFailed": "Failed to delete {feature}",
-    "deleteSuccess": "{feature} deleted successfully",
+    "createSuccess": "Đã tạo {feature} thành công",
+    "deleteFailed": "Xóa {feature} thất bại",
+    "deleteSuccess": "Đã xóa {feature} thành công",
     "error": "Error",
-    "moveFolderDescription": "Move {feature} to folder",
+    "moveFolderDescription": "Chuyển {feature} vào thư mục",
     "noData": "Không có dữ liệu",
     "featureNotFound": "Không tìm thấy {feature}",
     "enableSuccess": "Đã bật {feature} thành công",
@@ -4976,7 +4976,7 @@
     "title": "Đồng bộ liên hệ và lịch sử chat hiện có?",
     "descriptionWhatsapp": "Khi bật, hệ thống sẽ nhập liên hệ và tối đa 6 tháng lịch sử chat từ số WhatsApp này.",
     "descriptionMessenger": "Khi bật, hệ thống sẽ nhập liên hệ Messenger hiện có và tối đa 3 tháng lịch sử hội thoại từ Page này.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "Khi bật, các liên hệ Instagram hiện có và lịch sử hội thoại tối đa 3 tháng sẽ được nhập từ tài khoản Instagram này.",
     "enable": "Bật đồng bộ",
     "decline": "Không đồng bộ",
     "billingNote": "Page lớn có thể mất vài giờ để hoàn tất.",
@@ -5163,7 +5163,7 @@
     "globalRouterRuntimeUnsupported": "Model này chưa được chứng nhận cho AI Router runtime. Bạn vẫn có thể lưu cấu hình, nhưng Global Router sẽ inactive cho đến khi được chứng nhận.",
     "globalRouterTrueMinimum": "Xác suất TRUE tối thiểu",
     "flowStepDescription": "Chọn profile đang bật và ánh xạ kết quả có kiểu vào custom field của contact.",
-    "profile": "AI Router profile",
+    "profile": "Hồ sơ AI Router",
     "question": "Câu hỏi",
     "result": "Kết quả",
     "resultValues": {
@@ -5229,7 +5229,7 @@
     "apiKeyKeepExisting": "Để trống để giữ API key hiện tại.",
     "autoReply": {
       "description": "Cho phép provider này được dùng cho phản hồi AI tự động.",
-      "label": "AI Auto Reply"
+      "label": "AI tự động trả lời"
     },
     "connect": {
       "description": "Kết nối các provider tương thích OpenAI cho danh sách fallback của AI Agent.",
@@ -5622,7 +5622,7 @@
           "tooltip": "Tài khoản WhatsApp Business đang ở chế độ hoạt động hay sandbox."
         },
         "marketingMessages": {
-          "label": "Marketing Messages (MM Lite)",
+          "label": "Tin nhắn tiếp thị (MM Lite)",
           "tooltip": "Trạng thái onboarding của tài khoản WhatsApp Business vào Marketing Messages Lite API.",
           "status": {
             "INELIGIBLE_ON_BEHALF_OF_WABA": "Không đủ điều kiện: mô hình OBO",
@@ -5654,13 +5654,13 @@
         "phoneNumberHealth": {
           "label": "Tình trạng số điện thoại",
           "tooltip": "Số điện thoại có thể gửi tin nhắn hay không và các vấn đề liên quan.",
-          "headline": "Phone Number - {status}"
+          "headline": "Số điện thoại - {status}"
         },
         "wabaHealth": {
           "label": "Tình trạng tài khoản WhatsApp Business",
           "tooltip": "Tài khoản WhatsApp Business có thể gửi tin nhắn hay không và các vấn đề liên quan.",
-          "headline": "WhatsApp Business Account (WABA ID: {id}) - {status}",
-          "headlineNoId": "WhatsApp Business Account - {status}"
+          "headline": "Tài khoản WhatsApp Business (WABA ID: {id}) - {status}",
+          "headlineNoId": "Tài khoản WhatsApp Business - {status}"
         }
       },
       "messagingLimitTier": {
@@ -5744,14 +5744,14 @@
         "bicUnavailable": "Tính năng gọi từ doanh nghiệp chưa hỗ trợ cho quốc gia này",
         "callAlreadyInProgress": "Đã có một cuộc gọi đến khách hàng này đang diễn ra",
         "hangupFailed": "Không thể kết thúc cuộc gọi",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Cuộc gọi này không còn khả dụng để trả lời",
+        "voipCallEnded": "Cuộc gọi đã kết thúc trước khi kịp trả lời",
+        "voipAnswerFailed": "Không thể trả lời cuộc gọi WhatsApp",
         "voipRejectFailed": "Không thể từ chối cuộc gọi WhatsApp",
         "voipHangupFailed": "Không thể kết thúc cuộc gọi WhatsApp",
         "voipNotReservedAgent": "Bạn không phải là nhân viên được phân công cho cuộc gọi này",
         "voipCallAccessDenied": "Bạn không có quyền xử lý cuộc gọi này",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "Quá nhiều yêu cầu thiết lập cuộc gọi. Vui lòng đợi giây lát rồi thử lại.",
         "callNoLongerRinging": "Cuộc gọi đó không còn đổ chuông nữa",
         "transcriptionRequiresRecording": "Hãy bật ghi âm cuộc gọi trước khi bật chép lời.",
         "supportSessionCallingBlocked": "Không thể gọi điện trong phiên hỗ trợ nền tảng.",
@@ -5771,7 +5771,7 @@
       "recordingInProgress": "Đã yêu cầu ghi âm",
       "incomingCall": "Cuộc gọi WhatsApp đến…",
       "unknownCaller": "Người gọi không xác định",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Cuộc gọi WhatsApp đến",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5800,18 +5800,18 @@
         "hideTranscript": "Ẩn bản ghi lời nói"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Bạn cần được cấp quyền để gọi cho liên hệ này. Hãy yêu cầu quyền trước.",
+        "permissionCheckFailed": "Hiện chưa thể kiểm tra quyền gọi của bạn với liên hệ này. Vui lòng thử lại sau giây lát.",
         "businessCallingUnavailable": "WhatsApp chưa bật tính năng gọi do doanh nghiệp khởi tạo cho số này. Điều này phụ thuộc vào khu vực và điều kiện tài khoản phía Meta nên không thể bật tại đây.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Một cuộc gọi tới liên hệ này đang diễn ra.",
+        "dailyLimitReached": "Bạn đã đạt giới hạn cuộc gọi được kết nối với liên hệ này trong thời điểm hiện tại.",
+        "ineligibleNumber": "Số này không đủ điều kiện nhận cuộc gọi do doanh nghiệp chủ động gọi.",
+        "recipientUncallable": "Hiện không thể gọi cho liên hệ này trên WhatsApp.",
+        "temporarilyDisabled": "Tính năng gọi tạm thời bị tắt cho số này do chất lượng cuộc gọi.",
+        "rateLimited": "Quá nhiều lần gọi. Vui lòng đợi giây lát rồi thử lại.",
+        "paymentIssue": "Tài khoản WhatsApp Business của bạn có vấn đề về thanh toán.",
+        "callingNotEnabled": "Tính năng gọi chưa được bật cho số WhatsApp này.",
+        "callFailed": "Không thể thực hiện cuộc gọi. Vui lòng thử lại.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Quyền truy cập micrô đã bị từ chối. Hãy cho phép truy cập micrô trong cài đặt trình duyệt và thử lại.",
@@ -7039,7 +7039,7 @@
     "title": "Quản lý khảo sát",
     "description": "Thực hiện hệ thống khảo sát hoặc bỏ phiếu. Bạn cũng có thể dùng để thu thập ý kiến của khách hàng.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Xóa một cuộc bình chọn cũng sẽ xóa các ứng viên và phiếu bầu của nó. Không thể hoàn tác.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -7048,36 +7048,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Chia sẻ liên kết mở cuộc trò chuyện và bắt đầu cuộc bình chọn.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Chưa có kênh nào đã kết nối có thể mở cuộc bình chọn này.",
+      "loadError": "Không thể tải các liên kết."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "Bắt buộc phải có hình ảnh.",
       "dateRangeInvalid": "Ngày kết thúc phải sau ngày bắt đầu.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Ứng viên hoặc lựa chọn",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Luồng được gửi sau khi người dùng bình chọn",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Xóa ứng viên cũng sẽ xóa các phiếu bầu của họ."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Số phiếu theo giới tính",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Chưa có phiếu bầu",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Không thể tải phân tích.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7731,8 +7731,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Mở trang đặt lịch",
+      "checkAvailability": "Mở trang kiểm tra lịch trống",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -8249,7 +8249,7 @@
   },
   "QRCode": {
     "title": "Mã QR",
-    "description": "Share this code so people open your tracking link."
+    "description": "Chia sẻ mã này để mọi người mở liên kết theo dõi của bạn."
   },
   "platformAdmin": {
     "platformCredentials": {
@@ -8273,51 +8273,51 @@
       "supportEnabledUntil": "Đã bật đến {time}",
       "supportOff": "Tắt",
       "searchPlaceholder": "Tìm kiếm theo tên, email chủ sở hữu hoặc ID",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Quản trị viên nền tảng có thể mở tất cả không gian làm việc.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Gói tại thời điểm xóa",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Bằng chứng xóa sạch của các không gian làm việc đã xóa.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Yêu cầu xóa lúc",
+      "scheduledDeletionAt": "Lên lịch xóa lúc",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Tạo không gian làm việc cho chủ sở hữu",
+      "createDescription": "Tạo không gian làm việc cho email của chủ sở hữu, đồng thời thêm các email thành viên bạn liệt kê. Email mới sẽ được gửi mật khẩu tạm thời qua thư.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Mọi thành viên đều nhận các quyền được chọn bên dưới. Email mới sẽ được gửi mật khẩu tạm thời qua thư.",
+      "createdSummary": "Đã tạo không gian làm việc cho {ownerEmail} — đã thêm {memberCount} thành viên, đã gửi mật khẩu tạm thời qua email cho {newAccountCount} tài khoản mới."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Quản lý những người dùng có thể truy cập bảng điều khiển quản trị nền tảng.",
+      "addTitle": "Thêm quản trị viên nền tảng",
+      "addDescription": "Cấp quyền quản trị nền tảng cho người dùng thuộc tenant gốc.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Quản trị viên khởi tạo từ môi trường",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Chưa cấu hình quản trị viên nền tảng nào.",
+      "added": "Đã thêm quản trị viên nền tảng.",
+      "removed": "Đã xóa quản trị viên nền tảng.",
+      "addError": "Không thể thêm quản trị viên nền tảng.",
+      "removeError": "Không thể xóa quản trị viên nền tảng."
     },
     "auditLogs": {
       "title": "Nhật ký kiểm tra nền tảng",
@@ -8331,6 +8331,82 @@
       "errors": {
         "passwordRequired": "Nhập mật khẩu SMTP."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "Giấy phép doanh nghiệp của bạn, giới hạn tài nguyên và mức sử dụng hiện tại.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "Mức sử dụng so với giới hạn",
+      "usageDescription": "Giới hạn áp dụng cho toàn bộ hệ thống triển khai này. Tài nguyên dừng ở 100%; các chỉ số sử dụng cảnh báo ở 80% và dừng ở 110%.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "Liên hệ hoạt động hàng tháng",
+        "botMessages": "Tin nhắn bot (trọn đời)",
+        "monthlyBotMessages": "Tin nhắn bot (hàng tháng)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "Kiểm tra cập nhật giấy phép",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "Làm mới giấy phép: {outcome}",
+      "pasteDescription": "Hệ thống triển khai ngoại tuyến: dán token giấy phép mới bạn đã nhận. Token phải thuộc cùng một giấy phép.",
+      "pastePlaceholder": "Dán token giấy phép",
+      "pasteButton": "Apply token",
+      "pasteStored": "Đã áp dụng token giấy phép",
+      "pasteRejected": {
+        "invalid": "Token này không hợp lệ hoặc đã hết hạn.",
+        "different_license": "Token này thuộc về một giấy phép khác.",
+        "not_newer": "Token này không mới hơn token hiện tại.",
+        "no_license_key": "LICENSE_KEY chưa được cấu hình.",
+        "not_enterprise": "Giấy phép chỉ áp dụng cho phiên bản enterprise."
+      },
+      "redeemed": "Đã đổi mã giấy phép.",
+      "redeemFailed": "Không thể đổi mã ({reason}).",
+      "redeemedNotStored": "Đã áp dụng mã, nhưng khóa giấy phép mới chưa được lưu. Hãy dùng “Kiểm tra cập nhật giấy phép”.",
+      "refreshFailed": "Làm mới giấy phép thất bại ({reason}).",
+      "refreshSuperseded": "Một khóa giấy phép mới hơn đã được sử dụng.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "Hiện không có gói dung lượng nào.",
+      "buyFailed": "Không thể bắt đầu thanh toán ({reason}).",
+      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -8528,26 +8604,26 @@
     "scopeMissingTitle": "Thiếu quyền truy cập",
     "scopeMissingDescription": "Một số quyền yêu cầu chưa được chấp thuận. Vui lòng thử lại và chấp thuận tất cả.",
     "tryAgain": "Thử lại",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Không gian làm việc này đã đạt giới hạn kênh nên không thể kết nối tài khoản. Vui lòng liên hệ người đã gửi liên kết này cho bạn.",
+    "errorDuplicated": "Tài khoản này đã được kết nối với không gian làm việc.",
+    "errorUnavailable": "Liên kết này không còn dùng được nữa. Vui lòng yêu cầu người đã gửi cho bạn một liên kết mới.",
+    "errorProviderRejected": "Nhà cung cấp không chấp nhận tài khoản này. Vui lòng thử tài khoản khác hoặc yêu cầu liên kết mới.",
+    "errorInternal": "Đã xảy ra lỗi từ phía chúng tôi. Vui lòng thử lại sau giây lát."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Bạn có thể đóng cửa sổ này. Ứng dụng đã bắt đầu kết nối sẽ sớm hoàn tất việc thiết lập.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Bây giờ bạn có thể đóng cửa sổ này.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Đã xảy ra lỗi khi kết nối. Vui lòng thử lại từ ứng dụng đã bắt đầu kết nối này.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Bạn có thể đóng cửa sổ này.",
+    "expiredTitle": "Liên kết này đã hết hạn.",
+    "expiredDescription": "Vui lòng bắt đầu lại kết nối từ ứng dụng đã bắt đầu việc này.",
+    "invalidTitle": "Liên kết này không còn hợp lệ.",
+    "invalidDescription": "Liên kết kết nối này không hợp lệ hoặc đã được sử dụng."
   },
   "templatesPublicPage": {
     "invalidTitle": "Liên kết này không còn khả dụng.",
@@ -10275,8 +10351,8 @@
       "connect": "Kết nối"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Hạn chế sử dụng dữ liệu (quyền riêng tư Hoa Kỳ)",
+      "description": "Hạn chế việc Meta sử dụng dữ liệu sự kiện của người dùng tại các bang Hoa Kỳ áp dụng. Meta tự động xác định vị trí người dùng từ sự kiện này; ChatbotX không gửi dữ liệu vị trí."
     },
     "actionSource": {
       "label": "Nguồn hành động",
@@ -13653,7 +13729,7 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
+    "description": "Các không gian làm việc bạn sở hữu sẽ bị xóa cùng với tài khoản.",
     "resellerDescription": "Tài khoản reseller, các workspace bạn sở hữu và mọi sub-account thuộc reseller của bạn sẽ bị xoá.",
     "warningReseller": "Tất cả sub-account của reseller và toàn bộ dữ liệu của họ (workspace, liên hệ, hội thoại, kênh...) sẽ bị xoá vĩnh viễn. Người dùng sub-account sẽ mất quyền truy cập.",
     "workspacesTitle": "Không gian làm việc sẽ bị xoá",
@@ -13665,25 +13741,25 @@
     "signedInAs": "Đã đăng nhập với {email}",
     "confirmationLabel": "Xác nhận",
     "confirmationHint": "Nhập <code>DELETE</code> để xác nhận.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Nhập chính xác DELETE để xác nhận.",
     "submit": "Delete account",
     "cancel": "Huỷ",
     "backToSignIn": "Quay lại đăng nhập",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Đã nhận yêu cầu xóa",
+    "receivedDescription": "Tài khoản và các không gian làm việc bạn sở hữu đã được lên lịch xóa."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Quản lý hồ sơ và cài đặt tài khoản của bạn.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Cập nhật tên và ảnh hồ sơ của bạn."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "Không thể thay đổi email",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Xóa tài khoản của bạn và {count, plural, =0 {0 không gian làm việc} one {# không gian làm việc} other {# không gian làm việc}} bạn sở hữu.",
       "resellerDescription": "Xoá tài khoản của bạn, {count, plural, =0 {0 workspace} one {# workspace} other {# workspace}} bạn sở hữu và mọi sub-account thuộc reseller của bạn cùng toàn bộ dữ liệu của họ.",
       "openSettings": "Delete account"
     }
@@ -13691,18 +13767,18 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Tìm cả hai giá trị trong LINE Developers console: mở kênh Messaging API của bạn và vào Basic settings.",
+    "webhookNotEnabled": "LINE chưa gửi tin nhắn tới. Trong LINE Official Account Manager, hãy bật \"Use webhook\" và tắt \"Auto-reply messages\", sau đó nhấn Test webhook.",
+    "webhookReplaced": "URL webhook trước đây được đặt cho kênh LINE này ({url}) đã được thay bằng URL của ChatbotX.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "Webhook LINE đang hoạt động.",
+    "webhookTestFailed": "Kiểm tra webhook của LINE thất bại: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE không khả dụng cho không gian làm việc này.",
+      "credentialsRejected": "LINE Channel ID hoặc Channel secret không hợp lệ.",
+      "webhookRejected": "LINE đã từ chối URL webhook. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.",
+      "providerUnavailable": "LINE tạm thời không khả dụng. Vui lòng thử lại sau giây lát."
     }
   },
   "contactSync": {

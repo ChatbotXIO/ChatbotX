@@ -6,7 +6,6 @@
 -- midway leaves an INVALID index that IF NOT EXISTS would skip, so the guard before each build drops it first.
 DO $$
 BEGIN
-  SET LOCAL lock_timeout = '5s';
   IF EXISTS (SELECT 1 FROM pg_index WHERE indexrelid = to_regclass('"Contact_workspaceId_tagsChangedAt_id_idx"') AND NOT indisvalid) THEN
     DROP INDEX "Contact_workspaceId_tagsChangedAt_id_idx";
   END IF;
@@ -15,7 +14,6 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "Contact_workspaceId_tagsChangedAt_id_id
 --> statement-breakpoint
 DO $$
 BEGIN
-  SET LOCAL lock_timeout = '5s';
   IF EXISTS (SELECT 1 FROM pg_index WHERE indexrelid = to_regclass('"Conversation_workspaceId_firstCustomerMessageAt_idx"') AND NOT indisvalid) THEN
     DROP INDEX "Conversation_workspaceId_firstCustomerMessageAt_idx";
   END IF;
@@ -24,7 +22,6 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "Conversation_workspaceId_firstCustomerM
 --> statement-breakpoint
 DO $$
 BEGIN
-  SET LOCAL lock_timeout = '5s';
   IF EXISTS (SELECT 1 FROM pg_index WHERE indexrelid = to_regclass('"Conversation_workspaceId_inboxStateChangedAt_idx"') AND NOT indisvalid) THEN
     DROP INDEX "Conversation_workspaceId_inboxStateChangedAt_idx";
   END IF;
@@ -46,7 +43,6 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "Conversation_workspaceId_inboxStateChan
 -- failed midway leaves an INVALID index that IF NOT EXISTS would skip, so the guard drops it first.
 DO $$
 BEGIN
-  SET LOCAL lock_timeout = '5s';
   IF EXISTS (SELECT 1 FROM pg_index WHERE indexrelid = to_regclass('"Conversation_workspaceId_lastActivityAt_id_review_idx"') AND NOT indisvalid) THEN
     DROP INDEX "Conversation_workspaceId_lastActivityAt_id_review_idx";
   END IF;
@@ -75,7 +71,6 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "Conversation_workspaceId_contactReplied
 -- first; the drop and the rename are IF EXISTS, so a re-run after any step finishes the rest.
 DO $$
 BEGIN
-  SET LOCAL lock_timeout = '5s';
   IF EXISTS (SELECT 1 FROM pg_index WHERE indexrelid = to_regclass('"Conversation_workspaceId_lastActivityAt_id_nl_idx"') AND NOT indisvalid) THEN
     DROP INDEX "Conversation_workspaceId_lastActivityAt_id_nl_idx";
   END IF;
