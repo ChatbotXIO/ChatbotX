@@ -98,22 +98,10 @@ beforeEach(() => {
 
 describe("buildBaseWhere", () => {
   describe("no filter supplied", () => {
-    test("where contains workspaceId and id.in with the given contactIds", () => {
-      // Arrange
-      const data = buildData({ contactIds: ["c-1", "c-2"], filter: undefined })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.workspaceId).toBe("ws-1")
-      expect(where.id).toEqual({ in: ["c-1", "c-2"] })
-      expect(buildContactListWhereSpy).not.toHaveBeenCalled()
-    })
-
-    test("where includes assigned-user relation scope when provided", () => {
+    test("narrows the Contacts list where (assignment scope included) to the given contactIds", () => {
       // Arrange
       const data = buildData({
+        contactIds: ["c-1", "c-2"],
         filter: undefined,
         restrictToAssignedUserId: "user-1",
       })
@@ -122,7 +110,14 @@ describe("buildBaseWhere", () => {
       const where = buildBaseWhere(data)
 
       // Assert
-      expect(where.conversation).toEqual({ assignedUserId: "user-1" })
+      expect(buildContactListWhereSpy).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        keyword: undefined,
+        contactFilter: undefined,
+        restrictToAssignedUserId: "user-1",
+        includeEmailAndPhone: true,
+      })
+      expect(where.id).toEqual({ in: ["c-1", "c-2"] })
     })
   })
 

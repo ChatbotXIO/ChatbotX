@@ -22,7 +22,7 @@ import { useConversationIdParam } from "./use-conversation-id-param"
  * issued meanwhile (a deliberate reopen) queues behind the write instead of
  * reusing the older in-flight read.
  *
- * Marking the *open* conversation unread also closes it (like Chatwoot): an
+ * Marking the *open* conversation unread also closes it: an
  * open thread is by definition read, so leaving it on screen as a bold row
  * would only invite the next interaction to read it straight back. The write
  * is registered before the close so the thread's leave path, which runs in

@@ -464,7 +464,7 @@ describe.skipIf(!databaseUrl)("contact origin", () => {
       expect(await originOf(fixture)).toEqual(["ad:5001", "adProvider:1"])
     })
 
-    test("with the kill switch off the marker moves and the origin stays", async () => {
+    test("the import clears a superseded origin even while activity recording is switched off", async () => {
       const fixture = await newContact()
       await receive(fixture, at(300), { adId: "5001" })
 
@@ -474,7 +474,7 @@ describe.skipIf(!databaseUrl)("contact origin", () => {
       ])
       delete process.env.CONTACT_ACTIVITY_WRITES_ENABLED
 
-      expect(await originOf(fixture)).toEqual(["ad:5001", "adProvider:1"])
+      expect(await originOf(fixture)).toEqual([])
     })
 
     test("a 200-row batch clears exactly the contacts whose marker moved earlier", async () => {

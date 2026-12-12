@@ -254,6 +254,10 @@ export function listConversations(
   data: ListConversationsRequest,
   access: ListConversationsAccess & { view?: "full" },
 ): Promise<ListConversationsResponse>
+export function listConversations(
+  data: ListConversationsRequest,
+  access: ListConversationsAccess,
+): Promise<ListConversationsResponse | ListConversationsCompactResponse>
 export async function listConversations(
   data: ListConversationsRequest,
   access: ListConversationsAccess,
@@ -344,26 +348,30 @@ export async function listConversations(
     nextCursor,
     prevCursor,
   }
+  // Both views share every field but the review and the contact inboxes.
+  const sharedRow = async (c: (typeof page)[number]) => {
+    const lastMessage = lastMessagesByConversationId.get(c.id)
+    return {
+      ...withRecentParticipants(c),
+      kind: conversationKindOfSource(c.sourceId),
+      contact: await resolveContact(c.contact ?? null, c.contactInboxes),
+      assignedUser: c.assignedUser ?? null,
+      assignedInboxTeam: c.assignedInboxTeam ?? null,
+      messages: lastMessage ? [lastMessage] : [],
+    }
+  }
   if (access.view === "compact") {
     return {
       data: await Promise.all(
-        page.map(async (c) => {
-          const lastMessage = lastMessagesByConversationId.get(c.id)
-          return {
-            ...withRecentParticipants(c),
-            kind: conversationKindOfSource(c.sourceId),
-            review: compactReviewOf(c, reviews),
-            contact: await resolveContact(c.contact ?? null, c.contactInboxes),
-            contactInboxes: mapCompactConversationContactInboxes(
-              c.contactInboxes,
-              c.sourceId,
-              access.includeEmailAndPhone,
-            ),
-            assignedUser: c.assignedUser ?? null,
-            assignedInboxTeam: c.assignedInboxTeam ?? null,
-            messages: lastMessage ? [lastMessage] : [],
-          }
-        }),
+        page.map(async (c) => ({
+          ...(await sharedRow(c)),
+          review: compactReviewOf(c, reviews),
+          contactInboxes: mapCompactConversationContactInboxes(
+            c.contactInboxes,
+            c.sourceId,
+            access.includeEmailAndPhone,
+          ),
+        })),
       ),
       ...pagination,
     }
@@ -371,23 +379,15 @@ export async function listConversations(
 
   return {
     data: await Promise.all(
-      page.map(async (c) => {
-        const lastMessage = lastMessagesByConversationId.get(c.id)
-        return {
-          ...withRecentParticipants(c),
-          kind: conversationKindOfSource(c.sourceId),
-          review: fullReviewOf(c, reviews),
-          contact: await resolveContact(c.contact ?? null, c.contactInboxes),
-          contactInboxes: mapConversationContactInboxes(
-            c.contactInboxes,
-            c.sourceId,
-            access.includeEmailAndPhone,
-          ),
-          assignedUser: c.assignedUser ?? null,
-          assignedInboxTeam: c.assignedInboxTeam ?? null,
-          messages: lastMessage ? [lastMessage] : [],
-        }
-      }),
+      page.map(async (c) => ({
+        ...(await sharedRow(c)),
+        review: fullReviewOf(c, reviews),
+        contactInboxes: mapConversationContactInboxes(
+          c.contactInboxes,
+          c.sourceId,
+          access.includeEmailAndPhone,
+        ),
+      })),
     ),
     ...pagination,
   }

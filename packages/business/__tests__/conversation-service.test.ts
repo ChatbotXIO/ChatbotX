@@ -440,6 +440,7 @@ describe("conversationService.bulkAdvanceActivityAndAiContextMarker", () => {
     expect(clearOrigins).toHaveBeenCalledWith({
       activityType: "originatedFrom",
       contactIds: ["c1"],
+      ignoreWritesSwitch: true,
       tx: expect.anything(),
       workspaceId: "ws-1",
     })
@@ -449,7 +450,7 @@ describe("conversationService.bulkAdvanceActivityAndAiContextMarker", () => {
     expect(sqlText).toContain('"priorFirst" IS NOT NULL')
   })
 
-  test("clears nothing when no row superseded an origin, and a failed clear never fails the batch", async () => {
+  test("clears nothing when no row superseded an origin, and a failed clear fails the batch", async () => {
     await conversationService.bulkAdvanceActivityAndAiContextMarker({
       workspaceId: "ws-1",
       rows: [
@@ -479,7 +480,7 @@ describe("conversationService.bulkAdvanceActivityAndAiContextMarker", () => {
           },
         ],
       }),
-    ).resolves.toBeUndefined()
+    ).rejects.toThrow("boom")
   })
 
   test("invalidates conversation cache tags for every affected conversation id", async () => {

@@ -59,10 +59,9 @@ describe("conversation filter URL state", () => {
   })
 
   test("writes nothing for a default or an empty filter", () => {
-    const params = toConversationFilterParams({
-      tagMatch: "all",
-      tagIds: ["1"],
-    })
+    const params = toConversationFilterParams(
+      normalizeInboxUrlFilters({ ...empty, tagMatch: "all", tagIds: ["1"] }),
+    )
     expect(params.tagMatch).toBeNull()
     // The serializer writes no parameter for it, not even the repeated keys of the website filter.
     expect(createSerializer(conversationFilterParsers)(empty)).toBe("")

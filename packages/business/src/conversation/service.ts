@@ -2823,34 +2823,23 @@ class ConversationService extends BaseService {
    * The imported or backfilled history turned out earlier than the stored first
    * message of these contacts' DMs, so what their origin recorded is no longer
    * the first message's source (the imported message carries none, like a live
-   * earlier message without touches). Best effort in a savepoint: a failure
-   * is logged and the import batch goes on, leaving the old origin in place
-   * (the state before this clear existed); nothing retries it.
+   * earlier message without touches). Strict, in the caller's transaction: the
+   * recording switch does not suppress it and a failure is not swallowed, so
+   * the marker that moved is rolled back with it and a retry redoes both.
    */
   private async clearSupersededOrigins(props: {
     contactIds: string[]
     tx: DatabaseClient
     workspaceId: string
   }): Promise<void> {
-    const { contactIds, tx, workspaceId } = props
-    if (contactIds.length === 0) {
+    if (props.contactIds.length === 0) {
       return
     }
-    try {
-      await tx.transaction((savepoint) =>
-        contactActivityService.clearActivityTypeForContacts({
-          activityType: "originatedFrom",
-          contactIds,
-          tx: savepoint,
-          workspaceId,
-        }),
-      )
-    } catch (err) {
-      logger.error(
-        { err, workspaceId },
-        "contact-activity: could not clear the superseded origins",
-      )
-    }
+    await contactActivityService.clearActivityTypeForContacts({
+      ...props,
+      activityType: "originatedFrom",
+      ignoreWritesSwitch: true,
+    })
   }
 
   /**
@@ -2952,11 +2941,8 @@ class ConversationService extends BaseService {
    * whole step (any number of workspaces) in ONE transaction under the
    * statement timeout: only the rows whose stored marker is NULL or later are
    * locked and written (ascending id), and the origins superseded by a marker
-   * that moved strictly earlier are cleared in the same transaction, STRICTLY:
-   * a failure of the clear (or the recording switch being off) neither
-   * suppresses it nor is swallowed, so the marker is rolled back with it and a
-   * retry redoes both (unlike the best-effort clear of the history imports,
-   * `clearSupersededOrigins`). After the commit it invalidates the cache of
+   * that moved strictly earlier are cleared in the same transaction
+   * (`clearSupersededOrigins`). After the commit it invalidates the cache of
    * EVERY row given, not only the changed ones: the write is idempotent, so a
    * retry after a failed invalidation (which then finds nothing to change)
    * still repairs it. Returns the number of rows changed.
@@ -2983,10 +2969,8 @@ class ConversationService extends BaseService {
         (row) => row.workspaceId,
       )
       for (const [workspaceId, changedRows] of superseded) {
-        await contactActivityService.clearActivityTypeForContacts({
-          activityType: "originatedFrom",
+        await this.clearSupersededOrigins({
           contactIds: changedRows.map((row) => row.contactId),
-          ignoreWritesSwitch: true,
           tx,
           workspaceId,
         })

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import {
   createInboxMembershipRefresher,
   MEMBERSHIP_COALESCE_MS,
+  MEMBERSHIP_INTERVAL_MAX_ROWS,
   MEMBERSHIP_MIN_REQUEST_SPACING_MS,
   MEMBERSHIP_RETRY_DELAY_MS,
   type MembershipRow,
@@ -111,6 +112,67 @@ describe("inbox membership refresher", () => {
     refresher.recheckLoaded()
     await vi.advanceTimersByTimeAsync(MEMBERSHIP_COALESCE_MS)
     expect(fetchMembership).toHaveBeenCalledWith(["1", "2", "3"])
+  })
+
+  test("each interval pass starts after the last one, so rows past the cap are reached", async () => {
+    const ids = Array.from(
+      { length: MEMBERSHIP_INTERVAL_MAX_ROWS + 10 },
+      (_, index) => String(index),
+    )
+    const { fetchMembership, refresher } = setup({
+      isLoaded: () => true,
+      loadedIds: () => ids,
+    })
+    const asked = async () => {
+      fetchMembership.mockClear()
+      refresher.recheckLoaded()
+      await vi.advanceTimersByTimeAsync(MEMBERSHIP_MIN_REQUEST_SPACING_MS * 5)
+      return fetchMembership.mock.calls.flatMap(([batch]) => batch)
+    }
+    expect(await asked()).toEqual(ids.slice(0, MEMBERSHIP_INTERVAL_MAX_ROWS))
+    expect(await asked()).toEqual(ids.slice(MEMBERSHIP_INTERVAL_MAX_ROWS))
+    expect(await asked()).toEqual(ids.slice(0, MEMBERSHIP_INTERVAL_MAX_ROWS))
+  })
+
+  test("a row that moves to the top between passes is still reached in the same cycle", async () => {
+    let ids = Array.from(
+      { length: MEMBERSHIP_INTERVAL_MAX_ROWS + 10 },
+      (_, index) => String(index),
+    )
+    const { fetchMembership, refresher } = setup({
+      isLoaded: () => true,
+      loadedIds: () => ids,
+    })
+    const asked = async () => {
+      fetchMembership.mockClear()
+      refresher.recheckLoaded()
+      await vi.advanceTimersByTimeAsync(MEMBERSHIP_MIN_REQUEST_SPACING_MS * 5)
+      return fetchMembership.mock.calls.flatMap(([batch]) => batch)
+    }
+    await asked()
+    const moved = ids.at(-1) as string
+    ids = [moved, ...ids.slice(0, -1)]
+    expect(await asked()).toContain(moved)
+  })
+
+  test("a new list starts a new cycle, so rows checked for the old list are checked again", async () => {
+    const ids = Array.from(
+      { length: MEMBERSHIP_INTERVAL_MAX_ROWS + 10 },
+      (_, index) => String(index),
+    )
+    const { changeList, fetchMembership, refresher } = setup({
+      isLoaded: () => true,
+      loadedIds: () => ids,
+    })
+    refresher.recheckLoaded()
+    await vi.advanceTimersByTimeAsync(MEMBERSHIP_MIN_REQUEST_SPACING_MS * 5)
+    changeList()
+    fetchMembership.mockClear()
+    refresher.recheckLoaded()
+    await vi.advanceTimersByTimeAsync(MEMBERSHIP_MIN_REQUEST_SPACING_MS * 5)
+    expect(fetchMembership.mock.calls.flatMap(([batch]) => batch)).toEqual(
+      ids.slice(0, MEMBERSHIP_INTERVAL_MAX_ROWS),
+    )
   })
 
   test("a failed batch is retried later and given up after three tries", async () => {

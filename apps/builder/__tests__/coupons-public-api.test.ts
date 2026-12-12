@@ -73,7 +73,6 @@ const couponService = {
   getExportFile: vi.fn(),
 }
 const contactService = {
-  findByIdOrFail: vi.fn(),
   resolveIdByIdentifier: vi.fn(),
 }
 
@@ -144,7 +143,7 @@ describe("POST /v1/coupon-topics/{id}/issue", () => {
   const procedure = findProcedure("POST", "/v1/coupon-topics/{id}/issue")
 
   test("returns the coupon on success", async () => {
-    contactService.findByIdOrFail.mockResolvedValueOnce({ id: "contact-1" })
+    contactService.resolveIdByIdentifier.mockResolvedValueOnce("contact-1")
     couponService.issueCoupon.mockResolvedValueOnce({
       ok: true,
       reason: "issued",
@@ -168,7 +167,7 @@ describe("POST /v1/coupon-topics/{id}/issue", () => {
   // The coupon row is workspace-scoped but `issuedContactId` is written
   // unchecked, so a contact from another workspace must never reach it.
   test("404s before issuing when the contact belongs to another workspace", async () => {
-    contactService.findByIdOrFail.mockRejectedValueOnce(
+    contactService.resolveIdByIdentifier.mockRejectedValueOnce(
       new Error("Contact not found"),
     )
 
@@ -179,9 +178,9 @@ describe("POST /v1/coupon-topics/{id}/issue", () => {
       }),
     ).rejects.toThrow("Contact not found")
 
-    expect(contactService.findByIdOrFail).toHaveBeenCalledWith({
+    expect(contactService.resolveIdByIdentifier).toHaveBeenCalledWith({
+      identifier: "id:foreign-contact",
       workspaceId: "workspace-1",
-      id: "foreign-contact",
     })
     expect(couponService.issueCoupon).not.toHaveBeenCalled()
   })
@@ -209,7 +208,7 @@ describe("POST /v1/coupon-topics/{id}/mark-used", () => {
   const procedure = findProcedure("POST", "/v1/coupon-topics/{id}/mark-used")
 
   test("throws couponNotIssued when the contact has no issued coupon", async () => {
-    contactService.findByIdOrFail.mockResolvedValueOnce({ id: "contact-1" })
+    contactService.resolveIdByIdentifier.mockResolvedValueOnce("contact-1")
     couponService.markCouponUsed.mockResolvedValueOnce({
       ok: false,
       reason: "noIssuedCoupon",
@@ -228,7 +227,7 @@ describe("POST /v1/coupon-topics/{id}/mark-used", () => {
   })
 
   test("returns the coupon once marked used", async () => {
-    contactService.findByIdOrFail.mockResolvedValueOnce({ id: "contact-1" })
+    contactService.resolveIdByIdentifier.mockResolvedValueOnce("contact-1")
     couponService.markCouponUsed.mockResolvedValueOnce({
       ok: true,
       reason: "markedUsed",
@@ -250,7 +249,7 @@ describe("POST /v1/coupon-topics/{id}/mark-used", () => {
   })
 
   test("404s before marking used when the contact belongs to another workspace", async () => {
-    contactService.findByIdOrFail.mockRejectedValueOnce(
+    contactService.resolveIdByIdentifier.mockRejectedValueOnce(
       new Error("Contact not found"),
     )
 

@@ -226,16 +226,9 @@ export const conversationsPublicRouter = {
       }
       // Email and phone are already masked by `listConversations` with the
       // same `includeEmailAndPhone` permission.
-      if (view === "compact") {
-        return await listConversations(
-          { ...request, workspaceId: context.workspace.id },
-          { ...listAccess, view },
-        )
-      }
-
       return await listConversations(
         { ...request, workspaceId: context.workspace.id },
-        listAccess,
+        { ...listAccess, view },
       )
     }),
 

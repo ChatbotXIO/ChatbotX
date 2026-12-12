@@ -47,20 +47,12 @@ const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("broadcasts")
 
 // A workspace-token caller is a workspace-level credential mintable only by
 // a superAdmin, so `callerCanViewEmailAndPhone(context)` is true for it. A
-// member principal (mobile JWT) is held to its own `emailAndPhone` permission
-// on every create/edit/resend/duplicate route, like the builder UI.
-//
-// That flag governs *the write-side restricted-condition refusal only*
-// (`usesRestrictedFields` → BroadcastRestrictedFilterException,
-// applied in `create`/`updateDraft`/`resend`/`cloneBroadcast`). Reads are unaffected by it: `get`/
-// `list`, and in particular `getAudience` below, already return full
-// contact PII (email, phone, gender) for any `broadcasts`-scoped token —
-// including a
-// `read_only` one — because a superAdmin who can mint the token already has
-// that PII in the builder UI. There is no field-level read gate to apply
-// here without diverging from the private route this public route mirrors
-// (invariant #9); see the "Broadcasts scope" table in
-// `docs/developer/workspace-api-tokens.md` for the caller-facing writeup.
+// member principal (mobile JWT) is held to its own `emailAndPhone` permission,
+// like the builder UI: the create/edit/resend/duplicate routes refuse a
+// restricted audience condition (`usesRestrictedFields` →
+// BroadcastRestrictedFilterException), `previewAudience` drops such conditions
+// (as the builder's preview does), and `getAudience` masks the recipients'
+// email and phone.
 
 export const broadcastsPublicRouter = {
   ...broadcastsRecurrencePublicRouter,
@@ -168,6 +160,7 @@ export const broadcastsPublicRouter = {
           workspaceId: context.workspace.id,
           page: input.page,
           perPage: input.perPage,
+          includeEmailAndPhone: callerCanViewEmailAndPhone(context),
         }),
     ),
 
@@ -191,6 +184,9 @@ export const broadcastsPublicRouter = {
         integrationWhatsappId: input.integrationWhatsappId,
         integrationMessengerId: input.integrationMessengerId,
         contactFilter: input.contactFilter,
+        // As in the builder's preview: a member without email/phone has those
+        // conditions dropped, so the count cannot confirm a guessed value.
+        canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
         subaction: input.subaction,
         audienceRange: resolveBroadcastAudienceRange(input),
       }

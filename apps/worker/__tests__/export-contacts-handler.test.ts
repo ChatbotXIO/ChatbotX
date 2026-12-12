@@ -515,10 +515,7 @@ describe("loopableExportContacts", () => {
     )
 
     const where = findManyContacts.mock.calls[0][0] as { where: unknown }
-    expect(where.where).toMatchObject({
-      workspaceId: "ws-1",
-      id: { in: ["7", "8"] },
-    })
+    expect(where.where).toMatchObject({ id: { in: ["7", "8"] } })
   })
 
   test("applies keyword and contactFilter when a filter is supplied", async () => {

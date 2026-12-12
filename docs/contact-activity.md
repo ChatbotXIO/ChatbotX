@@ -268,30 +268,26 @@ activity type that is replaced as a set instead of appended to.
   savepoint: a failure is logged and the message is kept. The kill switch
   `CONTACT_ACTIVITY_WRITES_ENABLED` turns the whole path into a no-op (no
   locked read, no delete, no insert).
-- **Imported history (best effort).** The coexist and Zalo history imports
-  write the marker in bulk (`conversationService.bulkAdvanceActivityAndAiContextMarker`).
-  The statement that moves the marker returns the contacts whose DM
-  (`sourceId IS NULL`) had a non-NULL marker that moved strictly earlier
-  (`originSupersededSql`, one rule), and their origin is deleted in the same
-  transaction with one statement (`clearActivityTypeForContacts`, same guards as
-  the replace: kill switch, workspace fence) through `clearSupersededOrigins`:
-  a savepoint, a failure is logged, the import batch is kept, and the old
-  origin stays (stale, not retried). Imported messages carry no source, so, like
-  a live earlier message without touches, they leave the contact without an
-  origin. A prior NULL or a later or equal time clears nothing; a comment or
-  email conversation never does.
-- **Backfill (strict).** The `firstCustomerMessageAt` backfill
-  (`conversationService.setFirstCustomerMessageIfEarlier`) applies the same
-  rule, but clears directly with `ignoreWritesSwitch: true`: the recording
-  kill switch does not suppress it and a failure is not swallowed, so the marker
-  move and the clear roll back together and the job retries. This covers a live
-  message that wrote the marker and the origin on a conversation whose true
-  first message is older: the backfill lowers the marker and the wrong origin
-  goes with it; a conversation whose live marker was already the earliest keeps
-  its origin. A step writes all its workspaces in one transaction, so the clear
-  is atomic with the marker move. Until the backfill reaches an old
-  conversation with a NULL marker, its first live message still merges its
-  touches into the origin (the state before the backfill).
+- **Imported history and backfill (strict).** The coexist and Zalo history
+  imports (`conversationService.bulkAdvanceActivityAndAiContextMarker`) and the
+  `firstCustomerMessageAt` backfill (`conversationService.setFirstCustomerMessageIfEarlier`)
+  write the marker in bulk. The statement that moves the marker returns the
+  contacts whose DM (`sourceId IS NULL`) had a non-NULL marker that moved
+  strictly earlier (`originSupersededSql`, one rule), and their origin is
+  deleted in the same transaction with one statement per workspace
+  (`clearSupersededOrigins` → `clearActivityTypeForContacts` with
+  `ignoreWritesSwitch: true`): the recording kill switch does not suppress it
+  and a failure is not swallowed, so the marker move and the clear roll back
+  together and the job retries both. Imported messages carry no source, so,
+  like a live earlier message without touches, they leave the contact without
+  an origin. A prior NULL or a later or equal time clears nothing; a comment or
+  email conversation never does. This also covers a live message that wrote
+  the marker and the origin on a conversation whose true first message is
+  older: the backfill lowers the marker and the wrong origin goes with it; a
+  conversation whose live marker was already the earliest keeps its origin.
+  Until the backfill reaches an old conversation with a NULL marker, its first
+  live message still merges its touches into the origin (the state before the
+  backfill).
 - **Not covered.** An ad touch recorded by a profile lookup without a message
   (Google click read from Zalo) is not an origin. If the touch log of the
   message failed (logged), the ad part of that origin is missing and is not

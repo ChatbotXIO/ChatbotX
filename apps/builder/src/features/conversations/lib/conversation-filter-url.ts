@@ -522,8 +522,6 @@ export const toConversationFilterParams = (
     ...Object.fromEntries(
       PARAMETER_FIELDS.map((field) => [field, filters[field] ?? null]),
     ),
-    // `all` is the default; only `any` is written.
-    tagMatch: filters.tagMatch === "any" ? "any" : null,
     // Repeated keys: an empty array clears them.
     websiteUrls: filters.websiteUrls ?? [],
     websiteParams: filters.websiteParams ?? [],

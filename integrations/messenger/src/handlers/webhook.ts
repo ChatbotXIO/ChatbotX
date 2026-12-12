@@ -343,8 +343,7 @@ const handleWebhookEvent = async (
         }
       }
 
-      // Reviews and the comments under them. Always routed: whether a workspace
-      // takes them is decided by the worker when the job runs (the switch).
+      // Reviews and the comments under them, always routed to the worker.
       const ratingsChanges =
         entry.changes?.filter(
           (c: { field: string }) => c.field === "ratings",

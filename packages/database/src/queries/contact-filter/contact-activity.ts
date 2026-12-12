@@ -137,8 +137,10 @@ const groupByActivityType = (
  * The one reader of the activity store: a contact's activity of one or more
  * fields, narrowed to references, as an `EXISTS` expression. Fails closed
  * (`FALSE`) when the read-side kill switch is off or nothing can match: no
- * clause, or, for `all`, a clause without references. With `any` a clause
- * without references is left out, as a `FALSE` alternative would be. The
+ * clause, or, for `all`, a clause with an empty references list. With `any`
+ * a clause with an empty references list is left out, as a `FALSE`
+ * alternative would be. A clause with no `references` at all matches any
+ * activity of its type. The
  * subquery carries a parameterized `workspaceId =`, so Postgres prunes to the
  * workspace's single partition, and the contact lookup runs on the primary
  * key; the reverse reference index serves it when the planner starts from the

@@ -13,7 +13,11 @@ export const MEMBERSHIP_RETRY_DELAY_MS = 5000
 /** A batch that keeps failing is given up after this many tries. */
 export const MEMBERSHIP_MAX_ATTEMPTS = 3
 
-/** Most rows one interval pass re-checks (four requests at the batch size). */
+/**
+ * Most rows one interval pass re-checks (four requests at the batch size).
+ * A pass takes loaded rows the current cycle has not checked yet, so every
+ * loaded row is reached however the list moves between passes.
+ */
 export const MEMBERSHIP_INTERVAL_MAX_ROWS = 200
 
 export type MembershipRow =
@@ -54,7 +58,7 @@ export type InboxMembershipRefresher = {
   dispose: () => void
   /** Records conversations an event touched; only loaded ones are kept. */
   notify: (conversationIds: readonly string[]) => void
-  /** Re-checks the loaded rows (bounded), for filters no event can follow. */
+  /** Re-checks the next `MEMBERSHIP_INTERVAL_MAX_ROWS` loaded rows, for filters no event can follow. */
   recheckLoaded: () => void
 }
 
@@ -85,6 +89,8 @@ export const createInboxMembershipRefresher = (
   let isDisposed = false
   let isInFlight = false
   let lastRequestAt = Number.NEGATIVE_INFINITY
+  const checkedThisCycle = new Set<string>()
+  let cycleListIdentity: unknown
   let coalesceTimer: ReturnType<typeof setTimeout> | null = null
   const retryTimers = new Set<ReturnType<typeof setTimeout>>()
 
@@ -226,9 +232,23 @@ export const createInboxMembershipRefresher = (
       if (isDisposed) {
         return
       }
-      for (const conversationId of options
-        .loadedIds()
-        .slice(0, MEMBERSHIP_INTERVAL_MAX_ROWS)) {
+      // A new list (filters changed or reloaded) starts a new cycle: what was
+      // asked for the old one was answered for a list no longer shown.
+      if (options.listIdentity() !== cycleListIdentity) {
+        cycleListIdentity = options.listIdentity()
+        checkedThisCycle.clear()
+      }
+      const loadedIds = options.loadedIds()
+      let unchecked = loadedIds.filter((id) => !checkedThisCycle.has(id))
+      if (unchecked.length === 0) {
+        checkedThisCycle.clear()
+        unchecked = [...loadedIds]
+      }
+      for (const conversationId of unchecked.slice(
+        0,
+        MEMBERSHIP_INTERVAL_MAX_ROWS,
+      )) {
+        checkedThisCycle.add(conversationId)
         pending.add(conversationId)
       }
       schedule()

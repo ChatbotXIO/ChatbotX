@@ -12,12 +12,6 @@ vi.mock("@chatbotx.io/integration-messenger/apis/page", () => ({
   subscribePageToAppWebhook: vi.fn(),
   getPageSubscribedFields: vi.fn(),
   PAGE_SUBSCRIBE_SCOPES: ["messages", "standby", "messaging_handovers"],
-  LEAD_ADS_PAGE_SUBSCRIBE_FIELDS: [
-    "messages",
-    "standby",
-    "messaging_handovers",
-    "leadgen",
-  ],
   ROUTING_PAGE_SUBSCRIBE_FIELDS: ["messaging_handovers", "standby"],
   RATINGS_PAGE_SUBSCRIBE_FIELD: "ratings",
 }))
@@ -155,22 +149,16 @@ describe("resubscribeMessengerWebhookFields", () => {
     )
   })
 
-  it("falls back to the leadgen-inclusive scope and logs err when the read fails", async () => {
+  it("fails the Page without writing when its current fields cannot be read", async () => {
     const boom = new Error("graph down")
     getSubscribedFields.mockRejectedValue(boom)
 
     await expect(run([row(1)]).result).resolves.toMatchObject({
-      subscribed: 1,
-      failed: 0,
+      subscribed: 0,
+      failed: 1,
     })
 
-    expect(subscribe).toHaveBeenCalledWith(
-      expect.objectContaining({
-        subscribedFields: "messages,standby,messaging_handovers,leadgen",
-        includeMarketingMessages: false,
-        includeRatings: true,
-      }),
-    )
+    expect(subscribe).not.toHaveBeenCalled()
     expect(mocks.loggerError).toHaveBeenCalledWith(
       expect.objectContaining({ err: boom, pageId: "page-1" }),
       expect.any(String),

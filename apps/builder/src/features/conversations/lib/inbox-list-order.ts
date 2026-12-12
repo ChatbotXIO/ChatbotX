@@ -11,16 +11,21 @@ const toMillis = (value: Date | string | null): number | null =>
   value === null ? null : new Date(value).getTime()
 
 /** Ids are bigints as strings: a longer one is larger, equal lengths compare as text. */
-const compareIds = (left: string, right: string): number =>
-  left.length === right.length
-    ? left.localeCompare(right)
-    : left.length - right.length
+const compareIds = (left: string, right: string): number => {
+  if (left.length !== right.length) {
+    return left.length - right.length
+  }
+  if (left === right) {
+    return 0
+  }
+  return left < right ? -1 : 1
+}
 
 /**
  * One comparator per list order, matching `inboxListOrderStrategies` on the
- * server: `recentActivity` = newest activity first with rows that never had
- * any last, `waitingLongest` = the customer whose latest message has waited longest first. Both end on
- * `id`, so equal keys sort the same everywhere.
+ * server: `recentActivity` = newest activity first, rows without activity
+ * last; `waitingLongest` = the customer whose latest message has waited
+ * longest first. Both end on `id`, so equal keys sort the same everywhere.
  */
 const comparators: Record<
   InboxListOrder,
