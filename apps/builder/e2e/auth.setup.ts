@@ -6,11 +6,14 @@ import {
   readFixtureState,
 } from "./fixtures/environment"
 
+const COLD_START_MS = 180_000
+
 // Signs in once through the real email/password form and keeps the session for
 // the specs (https://playwright.dev/docs/auth#basic-shared-account-in-all-tests).
 setup("sign in as the E2E user", async ({ page }) => {
-  // The first sign-in compiles the sign-in and inbox pages on a cold dev server.
-  setup.setTimeout(180_000)
+  // The first sign-in compiles the sign-in and inbox pages and the API route
+  // on a cold dev server, so every wait here gets the whole budget.
+  setup.setTimeout(COLD_START_MS)
   const { userPassword, workspaceId } = readFixtureState()
 
   await page.goto("/auth/sign-in")
@@ -28,7 +31,9 @@ setup("sign in as the E2E user", async ({ page }) => {
     (response) => response.url().includes("/rpc/") && response.ok(),
   )
   await page.goto(inboxPath(workspaceId))
-  await expect(page.getByRole("group", { name: "Quick filters" })).toBeVisible()
+  await expect(page.getByRole("group", { name: "Quick filters" })).toBeVisible({
+    timeout: COLD_START_MS,
+  })
   await apiCompiled
 
   await page.context().storageState({ path: AUTH_FILE })
