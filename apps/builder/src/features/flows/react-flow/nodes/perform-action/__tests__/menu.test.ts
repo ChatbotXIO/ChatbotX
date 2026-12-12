@@ -166,3 +166,26 @@ describe("ad-event steps follow the node's channel", () => {
     }
   })
 })
+
+describe("perform action SMS group", () => {
+  const smsGroup = (channel?: string) =>
+    performActionMenus(t, channel).find(
+      (item) => item.label === "flows.actions.sms",
+    )
+
+  test.each([
+    "messenger",
+    "voice",
+  ])("%s actions include the SMS group", (channel) => {
+    expect(smsGroup(channel)?.children).toEqual([
+      expect.objectContaining({
+        label: "flows.actions.optInSms",
+        stepType: stepTypes.enum.optInSms,
+      }),
+      expect.objectContaining({
+        label: "flows.actions.optOutSms",
+        stepType: stepTypes.enum.optOutSms,
+      }),
+    ])
+  })
+})

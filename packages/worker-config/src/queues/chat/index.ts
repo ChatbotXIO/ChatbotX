@@ -142,8 +142,18 @@ export type ChatJobSendFlowStep = {
     sentByUserId?: string
     /** See {@link CommentAnchor}. */
     commentAnchor?: CommentAnchor
+    /**
+     * Set by the flow runner for a Send Text in an SMS node whose run is on
+     * another channel and whose contact has no SMS contact inbox: the text is
+     * texted to `to` from the SMS inbox `inboxId`, while the message is stored
+     * on the run's own contact inbox (marked `deliveryChannel: "sms"`).
+     */
+    smsDirect?: SmsDirectDelivery
   }
 }
+
+/** See `ChatJobSendFlowStep["data"]["smsDirect"]`. */
+export type SmsDirectDelivery = { inboxId: string; to: string }
 
 export type ChatJobSendChatMessage = {
   type: typeof ChatJobAction.sendChatMessage

@@ -397,6 +397,11 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
     schemaKind: "text",
     optionSource: "none",
   },
+  {
+    field: contactFilterFields.enum.optedInForSms,
+    schemaKind: "boolean",
+    optionSource: "none",
+  },
   // --- Broadcast (WhatsApp) ---
   {
     field: contactFilterFields.enum.broadcastSent,

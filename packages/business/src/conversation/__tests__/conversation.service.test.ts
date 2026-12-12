@@ -98,6 +98,12 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   inboxModel: {},
 }))
 
+// The workspace-lifecycle chain reaches the SMS service, which pulls in the
+// connection store bindings (they need the real schema).
+vi.mock("../../integration-sms/service", () => ({
+  integrationSmsService: {},
+}))
+
 vi.mock("@chatbotx.io/redis", () => ({
   // Identity passthrough: just calls the loader, so `findByOrFail`/`findBy`
   // hit `conversationFindFirst` directly without exercising real caching.

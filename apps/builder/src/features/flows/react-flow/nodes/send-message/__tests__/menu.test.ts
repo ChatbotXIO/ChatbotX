@@ -404,3 +404,25 @@ describe("voice menu extras", () => {
     ).toBe(false)
   })
 })
+
+describe("sendMessageEditorMenus sms", () => {
+  it("sms send-message menu offers sendText, getUserData, actions", () => {
+    const labels = sendMessageEditorMenus(
+      t,
+      buildMenuData(channelTypes.enum.sms),
+    ).map((item) => item.label)
+    expect(labels).toEqual([
+      "flows.actions.sendText",
+      "flows.actions.getUserData",
+      "flows.actions.actions",
+    ])
+  })
+
+  it("sms getUserData starts with an empty Skip label", () => {
+    const item = sendMessageEditorMenus(
+      t,
+      buildMenuData(channelTypes.enum.sms),
+    ).find((i) => i.label === "flows.actions.getUserData")
+    expect(item?.props).toEqual({ skipButtonLabel: "" })
+  })
+})

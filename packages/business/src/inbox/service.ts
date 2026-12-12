@@ -40,6 +40,7 @@ import {
   limitReachedFor,
   notFoundException,
 } from "../errors"
+import { projectIntegrationSms } from "../integration-sms/resource"
 import { projectIntegrationSmtp } from "../integration-smtp/resource"
 import { logger } from "../logger"
 import { quotaEnforcementService } from "../quota-enforcement/service"
@@ -92,6 +93,17 @@ class InboxService extends BaseService {
     integrationSmtp: true,
     integrationTiktok: true,
     integrationVoice: true,
+    integrationSms: true,
+  }
+
+  /**
+   * `withIntegrations` plus the SMS number's Messaging Service row, which holds
+   * the encrypted Twilio Auth Token. Only workspace teardown needs it; the
+   * result must never reach a client (use `withIntegrations` + `projectIntegrationSms`).
+   */
+  static readonly withIntegrationsAndSmsService = {
+    ...InboxService.withIntegrations,
+    integrationSms: { with: { service: true } },
   }
 
   /**
@@ -128,7 +140,10 @@ class InboxService extends BaseService {
     const limit = input.perPage ?? 10
     const pageCount = Math.ceil(totalRows / limit)
 
-    return { data: projectIntegrationSmtp(data), pageCount }
+    return {
+      data: projectIntegrationSms(projectIntegrationSmtp(data)),
+      pageCount,
+    }
   }
 
   /**
@@ -147,7 +162,7 @@ class InboxService extends BaseService {
       with: InboxService.integrationsWith(input.includes),
     })
 
-    return { data: projectIntegrationSmtp(data) }
+    return { data: projectIntegrationSms(projectIntegrationSmtp(data)) }
   }
 
   /**
@@ -176,7 +191,7 @@ class InboxService extends BaseService {
       where: {
         workspaceId,
       },
-      with: InboxService.withIntegrations,
+      with: InboxService.withIntegrationsAndSmsService,
     })
   }
 

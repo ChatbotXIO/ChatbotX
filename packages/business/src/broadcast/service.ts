@@ -3992,6 +3992,7 @@ class BroadcastService extends BaseService {
       with: {
         conversation: true,
         contactInbox: true,
+        contact: { columns: { smsOptIn: true } },
       },
       orderBy: { contactInboxId: "asc" },
       limit: input.limit,
@@ -4041,4 +4042,6 @@ export type BroadcastRecipientForSend = Awaited<
 >[number] & {
   conversation?: ConversationModel | null
   contactInbox?: ContactInboxRow | null
+  /** Consent only: the SMS dispatch rule reads it. */
+  contact?: { smsOptIn: boolean } | null
 }

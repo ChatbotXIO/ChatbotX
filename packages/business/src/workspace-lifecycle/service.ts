@@ -26,6 +26,7 @@ import {
   integrationInstagramModel,
   integrationLineModel,
   integrationMessengerModel,
+  integrationSmsModel,
   integrationSmtpModel,
   integrationTelegramModel,
   integrationThreadsModel,
@@ -76,6 +77,7 @@ import { integrationOpenAIService } from "../integration-openai/service"
 import { integrationOpenRouterService } from "../integration-openrouter/service"
 import { integrationSeedanceService } from "../integration-seedance/service"
 import { integrationSendGridService } from "../integration-sendgrid/service"
+import { integrationSmsService } from "../integration-sms/service"
 import { purgeLeaderboardDataForWorkspace } from "../leaderboard/purge"
 import { logger } from "../logger"
 import { shopifyIntegrationService } from "../shopify/integration.service"
@@ -169,6 +171,18 @@ class WorkspaceLifecycleService extends BaseService {
         pendingReleases,
       })
       disconnected += 1
+    }
+
+    // Every number row is gone by now: drop the Messaging Services they leave
+    // empty (Twilio call + row delete). Only when no caller transaction is
+    // open: the Twilio delete must never run inside one, and the emptiness
+    // check must see committed state. A caller that passes its own `tx` calls
+    // `integrationSmsService.deleteEmptyServices` after that tx commits.
+    // Best effort, never throws.
+    if (!props.tx && (props.teardownLevel ?? "disconnect") === "disconnect") {
+      await integrationSmsService.deleteEmptyServices({
+        workspaceId: props.workspaceId,
+      })
     }
 
     return { disconnected, pendingReleases }
@@ -854,6 +868,19 @@ class WorkspaceLifecycleService extends BaseService {
         await finish(removeIntegrationRow ? integrations?.voice : undefined)
         return
       }
+      case channelTypes.enum.sms: {
+        if (removeIntegrationRow && inbox.integrationSms) {
+          await tx
+            .delete(integrationSmsModel)
+            .where(eq(integrationSmsModel.id, inbox.integrationSms.id))
+        }
+        // The integration's `disconnect` takes the number out of its Messaging
+        // Service pool (best effort, see `inboxToAuth`). A pause keeps the
+        // number in the pool: the inbox survives and sends are refused while
+        // the workspace is frozen.
+        await finish(removeIntegrationRow ? integrations?.sms : undefined)
+        return
+      }
       case channelTypes.enum.instagram: {
         if (removeIntegrationRow && inbox.integrationInstagram) {
           // Both Instagram variants run coexist history, including the
@@ -969,6 +996,20 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
               provider: row.provider,
               providerNumberId: row.providerNumberId,
               previousVoiceConfig: row.previousVoiceConfig,
+            },
+          }
+        : null
+    }
+    case channelTypes.enum.sms: {
+      const row = inbox.integrationSms
+      // The SMS integration's `disconnect` removes the number from its
+      // Messaging Service pool with the service's credentials plus this pair.
+      return row?.service
+        ? {
+            ...row.service.auth,
+            smsNumber: {
+              messagingServiceSid: row.service.messagingServiceSid,
+              providerNumberId: row.providerNumberId,
             },
           }
         : null

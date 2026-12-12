@@ -4,11 +4,7 @@ import {
   workspaceService,
 } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
-import {
-  ChatbotXException,
-  connectionProviderUnavailableException,
-  notFoundException,
-} from "@chatbotx.io/business/errors"
+import { notFoundException } from "@chatbotx.io/business/errors"
 import type { TwilioPreviousVoiceConfig } from "@chatbotx.io/database/schema"
 import type {
   IntegrationVoiceModel,
@@ -19,8 +15,6 @@ import {
   listTwilioIncomingNumbers,
   restoreTwilioNumber,
   restoreVoiceNumber,
-  TwilioApiError,
-  TwilioAuthError,
   type TwilioCreds,
   type TwilioIncomingNumber,
   voiceTwilioUrl,
@@ -29,14 +23,13 @@ import {
 import { resolveConnectOwnerIdForCaller } from "@/features/channel-connect/lib/resolve-connect-owner-for-caller"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { logger } from "@/lib/log"
+import { toTypedTwilioError } from "@/lib/twilio/typed-error"
 import type {
   TwilioNumberConnectResult,
   TwilioNumberResource,
   VoiceChannelResource,
 } from "../schema/resource"
 import { voiceWebhookBaseUrlForConnect } from "./webhook-base-url"
-
-export const TWILIO_AUTH_FAILED = "TWILIO_AUTH_FAILED"
 
 type FailureReason = NonNullable<TwilioNumberConnectResult["reason"]>
 
@@ -66,39 +59,6 @@ const unconnectableReason = (
     return "trunkAttached"
   }
   return null
-}
-
-const HTTP_SERVER_ERROR_MIN = 500
-const HTTP_TOO_MANY_REQUESTS = 429
-
-const twilioAuthFailedException = () =>
-  new ChatbotXException(
-    "Twilio rejected the Account SID or Auth Token.",
-    TWILIO_AUTH_FAILED,
-    422,
-  )
-
-/** Twilio failures become typed errors; the Auth Token never reaches a message or log. */
-const toTypedTwilioError = (error: unknown): unknown => {
-  if (error instanceof ChatbotXException) {
-    return error
-  }
-  if (error instanceof TwilioAuthError) {
-    return twilioAuthFailedException()
-  }
-  if (
-    error instanceof TypeError ||
-    (error instanceof TwilioApiError &&
-      (error.status === HTTP_TOO_MANY_REQUESTS ||
-        error.status >= HTTP_SERVER_ERROR_MIN))
-  ) {
-    logger.warn({ err: error }, "Twilio unavailable while connecting voice")
-    return connectionProviderUnavailableException(502)
-  }
-  if (error instanceof TwilioApiError) {
-    return new ChatbotXException(`Twilio error: ${error.message}`)
-  }
-  return error
 }
 
 /** Lists the account's numbers; doubles as the credential check. */

@@ -31,8 +31,13 @@ const resetContactForResume = vi.fn()
 const applyWhatsappFlowResponseSideEffects = vi.fn(async () => undefined)
 
 const recordContactActivity = vi.fn(async (..._args: unknown[]) => true)
+const resolveSmsDeliveryTarget = vi.fn(
+  async (..._args: unknown[]) => undefined as unknown,
+)
 
 vi.mock("@chatbotx.io/business", () => ({
+  resolveSmsDeliveryTarget: (...args: unknown[]) =>
+    resolveSmsDeliveryTarget(...args),
   contactActivityService: {
     record: (...args: unknown[]) => recordContactActivity(...args),
   },
@@ -1336,6 +1341,132 @@ describe("runStepsAndQuickReplies — typing step holds the flow", () => {
     ]
     expect(job.data.nodeId).toBe("node-9")
     expect(opts.delay).toBe(HOLD_MS)
+  })
+})
+
+describe("runStepsAndQuickReplies — SMS node in a non-SMS run", () => {
+  const smsNode = (steps: BaseStepSchema[]) => ({
+    beforeStep: {
+      id: "choose-1",
+      stepType: "chooseChannel",
+      channel: "sms",
+    } as unknown as BaseStepSchema,
+    steps,
+  })
+  const sendText = {
+    id: "s1",
+    stepType: "sendText",
+    text: "Hello over SMS",
+  } as unknown as BaseStepSchema
+  const sentJobs = () =>
+    (
+      chatQueueAdd.mock.calls as unknown as [
+        string,
+        {
+          data: {
+            contactInboxId: string
+            smsDirect?: { inboxId: string; to: string }
+          }
+        },
+      ][]
+    ).map(([, job]) => job.data)
+
+  beforeEach(() => {
+    chatQueueAdd.mockClear()
+    integrationQueueAdd.mockClear()
+    resolveSmsDeliveryTarget.mockReset()
+  })
+
+  test("sends through the contact's own SMS contact inbox when it has one", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue({
+      kind: "contactInbox",
+      contactInbox: { id: "ci-sms", contactId: "contact-1", channel: "sms" },
+    })
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([sendText]),
+    })
+
+    expect(resolveSmsDeliveryTarget).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      contactId: "contact-1",
+    })
+    expect(sentJobs()).toEqual([
+      expect.objectContaining({ contactInboxId: "ci-sms" }),
+    ])
+    expect(sentJobs()[0]?.smsDirect).toBeUndefined()
+  })
+
+  test("texts the phone directly and keeps the run's contact inbox", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue({
+      kind: "direct",
+      inboxId: "inbox-sms",
+      to: "+18777804236",
+    })
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([sendText]),
+    })
+
+    expect(sentJobs()).toEqual([
+      expect.objectContaining({
+        contactInboxId: "ci-1",
+        smsDirect: { inboxId: "inbox-sms", to: "+18777804236" },
+      }),
+    ])
+  })
+
+  test("skips a non-text step that would have to go direct", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue({
+      kind: "direct",
+      inboxId: "inbox-sms",
+      to: "+18777804236",
+    })
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([
+        {
+          id: "s2",
+          stepType: "sendImage",
+          url: "x",
+        } as unknown as BaseStepSchema,
+      ]),
+    })
+
+    expect(chatQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("skips the step instead of sending it on the run's channel", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue(undefined)
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([sendText]),
+    })
+
+    expect(chatQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("an omnichannel node keeps the run's contact inbox", async () => {
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: {
+        beforeStep: {
+          id: "choose-1",
+          stepType: "chooseChannel",
+          channel: "omnichannel",
+        } as unknown as BaseStepSchema,
+        steps: [sendText],
+      },
+    })
+
+    expect(resolveSmsDeliveryTarget).not.toHaveBeenCalled()
+    expect(sentJobs()).toEqual([
+      expect.objectContaining({ contactInboxId: "ci-1" }),
+    ])
   })
 })
 

@@ -233,6 +233,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   unread: BOOLEAN_OPERATORS,
   emailWasVerified: NON_NULLABLE_BOOLEAN_OPERATORS,
   optedInForEmail: NON_NULLABLE_BOOLEAN_OPERATORS,
+  optedInForSms: NON_NULLABLE_BOOLEAN_OPERATORS,
   fromCtwaAd: BOOLEAN_OPERATORS,
   fromGoogleAd: BOOLEAN_OPERATORS,
   fromTiktokAd: BOOLEAN_OPERATORS,

@@ -6,6 +6,7 @@ import { instagramFlowPolicy } from "./instagram"
 import { lineFlowPolicy } from "./line"
 import { messengerFlowPolicy } from "./messenger"
 import { omnichannelFlowPolicy } from "./omnichannel"
+import { smsFlowPolicy } from "./sms"
 import { smtpFlowPolicy } from "./smtp"
 import { telegramFlowPolicy } from "./telegram"
 import { threadsFlowPolicy } from "./threads"
@@ -22,6 +23,7 @@ export const CHANNEL_FLOW_POLICIES: ChannelFlowPolicyMap = {
   [channelTypes.enum.line]: lineFlowPolicy,
   [channelTypes.enum.messenger]: messengerFlowPolicy,
   [channelTypes.enum.omnichannel]: omnichannelFlowPolicy,
+  [channelTypes.enum.sms]: smsFlowPolicy,
   [channelTypes.enum.smtp]: smtpFlowPolicy,
   [channelTypes.enum.telegram]: telegramFlowPolicy,
   [channelTypes.enum.threads]: threadsFlowPolicy,

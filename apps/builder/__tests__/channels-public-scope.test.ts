@@ -133,6 +133,9 @@ const tiktokCallCount = workspaceTokenAuthAPIForScope.mock.calls.length
 await import("@/features/bot-simulator/api/public")
 const botSimulatorCallCount = workspaceTokenAuthAPIForScope.mock.calls.length
 
+await import("@/features/integration-sms/api/public")
+const smsCallCount = workspaceTokenAuthAPIForScope.mock.calls.length
+
 const allScopeCalls = workspaceTokenAuthAPIForScope.mock.calls.map(
   (call) => call[0],
 )
@@ -196,5 +199,11 @@ describe("channels public router scope wiring", () => {
     expect(allScopeCalls.slice(tiktokCallCount, botSimulatorCallCount)).toEqual(
       ["channels"],
     )
+  })
+
+  test("integration-sms/api/public.ts registers under the 'channels' scope", () => {
+    expect(allScopeCalls.slice(botSimulatorCallCount, smsCallCount)).toEqual([
+      "channels",
+    ])
   })
 })

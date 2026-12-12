@@ -1246,7 +1246,6 @@
       "customFields": "Benutzerdefinierte Felder",
       "botFields": "Bot-Felder",
       "email": "E-Mail",
-      "sms": "SMS",
       "ctwaAds": "Anzeigen",
       "pipeline": "Pipelines"
     },
@@ -3089,7 +3088,10 @@
     "tiktokPublishing": {
       "label": "TikTok-Veröffentlichung"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-Einwilligung"
+    }
   },
   "flows": {
     "export": {
@@ -3194,6 +3196,10 @@
       "openWebsite": "Website öffnen",
       "optInEmail": "E-Mail-Einwilligung erteilen",
       "optOutEmail": "E-Mail-Einwilligung widerrufen",
+      "sms": "SMS",
+      "optInSms": "SMS-Einwilligung setzen",
+      "optOutSms": "SMS-Widerruf setzen",
+      "optInSmsHint": "SMS werden nur an Kontakte gesendet, die über diesen Schritt eingewilligt haben. Platziere ihn an erster Stelle in einer Default Reply, die neuen Absendern antwortet.",
       "performAction": "Aktion ausführen",
       "removeContactTag": "Kontakt-Tag entfernen",
       "setMessengerUserPersistentMenu": "Persistentes Benutzermenü festlegen",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Wählen Sie \"AudioCodes Bot API\" und den HTTP-Modus.",
       "liveHubStep3": "Fügen Sie die Bot-URL und das Sicherheitstoken von oben ein.",
       "liveHubStep4": "Leiten Sie Ihre Nummern an diesen Bot. DTMF benötigt keine Einstellung."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Gib die Account SID und den Auth Token aus deiner Twilio Console ein und wähle dann die zu verbindenden Nummern. Jede Nummer wird ein eigener SMS-Posteingang.",
+      "loadNumbers": "Nummern laden",
+      "numbersLabel": "Telefonnummern",
+      "noNumbers": "Auf diesem Twilio-Konto wurden keine Telefonnummern gefunden.",
+      "alreadyConnected": "Bereits verbunden",
+      "notSmsCapable": "Diese Nummer kann keine SMS senden oder empfangen.",
+      "inUseWarning": "Nachrichten an diese Nummer gehen derzeit an {url}. Nach dem Verbinden kommen sie hier an; beim Trennen gehen sie wieder dorthin.",
+      "consentNote": "An einen Kontakt wird nichts gesendet, bis ein Flow ihn mit SMS-Einwilligung setzen einwilligt.",
+      "authFailed": "Twilio hat die Account SID oder den Auth Token abgelehnt.",
+      "connectInProgress": "Für dieses Twilio-Konto läuft bereits eine andere Verbindung. Versuche es gleich noch einmal.",
+      "channelHidden": "SMS ist für diesen Workspace nicht verfügbar.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Fertig",
+      "status": {
+        "connected": "Verbunden",
+        "duplicated": "Bereits verbunden",
+        "failed": "Fehlgeschlagen"
+      },
+      "reason": {
+        "notFound": "Nummer auf diesem Twilio-Konto nicht gefunden.",
+        "notSmsCapable": "Diese Nummer kann keine SMS senden oder empfangen.",
+        "inOtherService": "Bereits in einem anderen Twilio Messaging Service. Entferne sie dort zuerst.",
+        "duplicated": "Bereits in diesem oder einem anderen Workspace verbunden.",
+        "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "Kam über TikTok-Anzeige:",
       "adId": "Anzeigen-ID: {adId}",
       "watchVideo": "Video ansehen"
-    }
+    },
+    "smsOptInRequired": "Dieser Kontakt hat nicht in SMS eingewilligt. Hole die Einwilligung mit dem Flow-Schritt „SMS-Einwilligung setzen“ ein.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Per SMS gesendet",
+    "receivedViaSms": "Per SMS empfangen"
   },
   "instagram": {
     "description": "Mit dieser Integration können Sie Instagram-Bots erstellen.",

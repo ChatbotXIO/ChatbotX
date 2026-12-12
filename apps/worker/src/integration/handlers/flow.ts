@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto"
 import { automatedResponseService } from "@chatbotx.io/automated-response"
-import { broadcastService, contactActivityService } from "@chatbotx.io/business"
+import {
+  broadcastService,
+  contactActivityService,
+  resolveSmsDeliveryTarget,
+} from "@chatbotx.io/business"
 import { and, db, eq } from "@chatbotx.io/database/client"
+import { channelTypes } from "@chatbotx.io/database/partials"
 import { createMessageRepository } from "@chatbotx.io/database/repositories"
 import { contactsOnBroadcastsModel } from "@chatbotx.io/database/schema"
 import type {
@@ -46,6 +51,7 @@ import {
   type IntegrationJobSendFlowQuickReply,
   integrationQueue,
   type NodeVisits,
+  type SmsDirectDelivery,
 } from "@chatbotx.io/worker-config"
 import {
   detectConversationAndContactInbox,
@@ -478,6 +484,77 @@ export async function runStepsAndQuickReplies(
   return result
 }
 
+/**
+ * How a node's step is delivered. A node authored for SMS (`chooseChannel` =
+ * `sms`) texts the contact even when the run is on another channel (a
+ * Messenger flow); every other node uses the run's own contact inbox.
+ *
+ * - The contact has its own SMS contact inbox: the step runs on it, like any
+ *   SMS conversation.
+ * - Otherwise the step stays on the run's contact inbox and carries
+ *   `smsDirect`: the text goes to the contact's phone number from the
+ *   workspace SMS number, and no SMS contact inbox is created. Replies to such
+ *   a text do not reach this run, so only Send Text is delivered this way.
+ *
+ * `null` means the step is skipped (no phone, no connected SMS number, or a
+ * step that cannot go direct); it is never sent on the run's channel. Only
+ * message steps move: actions and the node's continuation stay on the run's
+ * contact inbox.
+ */
+async function resolveStepDelivery(
+  props: ExecuteStepsAndQuickRepliesProps,
+  step: BaseStepSchema,
+): Promise<{
+  contactInbox: ContactInboxModel
+  smsDirect?: SmsDirectDelivery
+} | null> {
+  const beforeStep = props.details.beforeStep
+  const nodeChannel =
+    beforeStep?.stepType === stepTypes.enum.chooseChannel &&
+    "channel" in beforeStep
+      ? beforeStep.channel
+      : undefined
+  if (
+    nodeChannel !== channelTypes.enum.sms ||
+    props.contactInbox.channel === channelTypes.enum.sms ||
+    !MESSAGE_PRODUCING_STEP_TYPES.has(step.stepType)
+  ) {
+    return { contactInbox: props.contactInbox }
+  }
+  const logContext = {
+    conversationId: props.conversation.id,
+    flowId: props.flowVersion.flowId,
+    nodeId: props.targetNodeId,
+    stepId: step.id,
+    stepType: step.stepType,
+  }
+  const target = await resolveSmsDeliveryTarget({
+    workspaceId: props.conversation.workspaceId,
+    contactId: props.conversation.contactId,
+  })
+  if (!target) {
+    logger.warn(
+      logContext,
+      "SMS node has no phone number or SMS number to send through; skipping the step",
+    )
+    return null
+  }
+  if (target.kind === "contactInbox") {
+    return { contactInbox: target.contactInbox }
+  }
+  if (step.stepType !== stepTypes.enum.sendText) {
+    logger.warn(
+      logContext,
+      "Only Send Text can be texted to a contact without an SMS conversation; skipping the step",
+    )
+    return null
+  }
+  return {
+    contactInbox: props.contactInbox,
+    smsDirect: { inboxId: target.inboxId, to: target.to },
+  }
+}
+
 async function runNodeSteps(
   props: ExecuteStepsAndQuickRepliesProps,
   chain: ContinuationChain,
@@ -632,23 +709,30 @@ async function runNodeSteps(
     const isContinuingBranchStep = CONTINUES_AFTER_BRANCH_STEP_TYPES.has(
       currentStep.stepType,
     )
-    const result = await executeMultipleSteps(
-      {
-        ...props,
-        nodeVisits,
-        commentAnchor: remainingAnchor,
-        quickReplies:
-          quickReplyCarrier?.id === currentStep.id ? quickReplies : undefined,
-        steps: [currentStep],
-        precedesStepQuestion: details.steps
-          .slice(startIdx + 1)
-          .some((s) => s.stepType === stepTypes.enum.getUserData),
-      },
-      isContinuingBranchStep
-        ? { shouldDeferContinuingBranch: true }
-        : // A branch that ends this node's run carries the pending continuation.
-          { thenSendFlow: props.thenSendFlow },
-    )
+    const delivery = await resolveStepDelivery(props, currentStep)
+    const result = delivery
+      ? await executeMultipleSteps(
+          {
+            ...props,
+            contactInbox: delivery.contactInbox,
+            ...(delivery.smsDirect ? { smsDirect: delivery.smsDirect } : {}),
+            nodeVisits,
+            commentAnchor: remainingAnchor,
+            quickReplies:
+              quickReplyCarrier?.id === currentStep.id
+                ? quickReplies
+                : undefined,
+            steps: [currentStep],
+            precedesStepQuestion: details.steps
+              .slice(startIdx + 1)
+              .some((s) => s.stepType === stepTypes.enum.getUserData),
+          },
+          isContinuingBranchStep
+            ? { shouldDeferContinuingBranch: true }
+            : // A branch that ends this node's run carries the pending continuation.
+              { thenSendFlow: props.thenSendFlow },
+        )
+      : undefined
     remainingAnchor = result?.commentAnchor
     branchTargetNodeId = result?.branchTargetNodeId ?? branchTargetNodeId
     if (result?.delayNextMs) {

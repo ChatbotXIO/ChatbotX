@@ -6,6 +6,7 @@ import type {
   ChannelSendErrorReconciler,
 } from "./channel-send-error-types"
 import { reconcileMessengerThreadControlRejection } from "./messenger-thread-control-rejection"
+import { reconcileSmsCarrierOptOut } from "./sms-carrier-opt-out"
 import { reconcileCallPermissionAlreadyGranted } from "./whatsapp-call-permission-grant"
 import { reconcileThreadControlRejection } from "./whatsapp-thread-control-rejection"
 
@@ -17,6 +18,7 @@ const channelSendErrorReconcilers: Partial<
     reconcileThreadControlRejection,
   ],
   [channelTypes.enum.messenger]: [reconcileMessengerThreadControlRejection],
+  [channelTypes.enum.sms]: [reconcileSmsCarrierOptOut],
 }
 
 // Channel-agnostic: reads only the neutral `ChannelError.reason`, so a new

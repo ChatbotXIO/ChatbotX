@@ -64,6 +64,10 @@ export const allInboxConfigs = {
     label: "Voice",
     value: "voice",
   },
+  sms: {
+    label: "SMS",
+    value: "sms",
+  },
 } as const
 
 export const useInboxes = (

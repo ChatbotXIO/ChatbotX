@@ -135,7 +135,6 @@ export type ContactFilterFieldGroup =
   | "instagram"
   | "analytics"
   | "facebookInstagramComment"
-  | "sms"
   | "broadcastWhatsapp"
   | "email"
   | "systemTime"
@@ -435,14 +434,21 @@ const CHANNEL_BASE_GROUP_FIELDS: ChannelGroupFields = {
     "verifiedAccountOnInstagram",
     "followerCountOnInstagram",
   ],
+  // The SMS group predates the SMS channel; `sms` is now also a channel type, so
+  // its fields are declared with the channel groups.
+  sms: ["phone", "phoneWasVerified", "optedInForSms"],
 }
 
+// `sms` is listed last among the channel groups so it does not displace the existing order.
 const channelGroupOrder = (): ChannelType[] => [
   ...new Set([
-    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]),
+    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]).filter(
+      (channel) => channel !== "sms",
+    ),
     ...contactIdentifierFilterFields.options.map(
       (field) => CONTACT_IDENTIFIER_FILTERS[field].channel,
     ),
+    "sms" as const,
   ]),
 ]
 
@@ -505,7 +511,6 @@ const BASE_GROUP_FIELDS = {
     "lastTotalTaggedUsers",
     "lastTotalNewTaggedUsers",
   ],
-  sms: ["phone", "phoneWasVerified", "optedInForSms"],
   broadcastWhatsapp: [
     "broadcastSent",
     "broadcastDelivered",

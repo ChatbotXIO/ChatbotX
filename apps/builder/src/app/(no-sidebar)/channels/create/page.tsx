@@ -11,6 +11,7 @@ import InboxSelectCard from "@/features/inboxes/components/inbox-select-card"
 import { CreateApiForm } from "@/features/integration-api/components/create-api-form"
 import { InstagramLoginSelect } from "@/features/integration-instagram/components/instagram-login-select"
 import { LineConnect } from "@/features/integration-line/components/line-connect"
+import { SmsConnect } from "@/features/integration-sms/components/sms-connect"
 import { TelegramConnect } from "@/features/integration-telegram/components/telegram-connect"
 import { generateThreadsRedirectUri } from "@/features/integration-threads/libs/oauth"
 import { generateTiktokRedirectUri } from "@/features/integration-tiktok/libs/tiktok"
@@ -120,6 +121,11 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   // so it is offered only once a workspace exists.
   if (selectedChannel === "voice" && isVisible("voice") && workspaceId) {
     return <VoiceConnect autoOpen={true} workspaceId={workspaceId} />
+  }
+
+  // SMS connects numbers into an existing workspace, like Voice.
+  if (selectedChannel === "sms" && isVisible("sms") && workspaceId) {
+    return <SmsConnect autoOpen={true} workspaceId={workspaceId} />
   }
 
   if (selectedChannel === "webchat" && isVisible("webchat")) {
@@ -288,11 +294,14 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
       errorMessageKey={errorMessageKey}
       offeredChannels={
         // Without a workspace there is nowhere to scan a Zalo account into,
-        // and Voice connects numbers into an existing workspace.
+        // and Voice and SMS connect numbers into an existing workspace.
         workspaceId
           ? visibleChannels
           : visibleChannels.filter(
-              (channel) => channel !== "zaloPersonal" && channel !== "voice",
+              (channel) =>
+                channel !== "zaloPersonal" &&
+                channel !== "voice" &&
+                channel !== "sms",
             )
       }
     />

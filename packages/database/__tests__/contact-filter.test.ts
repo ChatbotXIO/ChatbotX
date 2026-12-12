@@ -2035,6 +2035,7 @@ describe("applyContactFilter — boolean columns", () => {
   test.each([
     ["emailWasVerified", "emailVerified"],
     ["optedInForEmail", "emailOptIn"],
+    ["optedInForSms", "smsOptIn"],
   ])("maps %s eq true/false + isEmpty to %s", (field, column) => {
     expect(firstAnd(field, operatorTypes.enum.eq, "true")).toEqual({
       [column]: true,

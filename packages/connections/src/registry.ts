@@ -36,6 +36,7 @@ import { integration as integrationMailerLite } from "@chatbotx.io/integration-m
 import { integration as integrationMessenger } from "@chatbotx.io/integration-messenger"
 import { integration as integrationMoosend } from "@chatbotx.io/integration-moosend"
 import { integration as integrationSendGrid } from "@chatbotx.io/integration-sendgrid"
+import { integration as integrationSms } from "@chatbotx.io/integration-sms"
 import { integration as integrationSmtp } from "@chatbotx.io/integration-smtp"
 import { integration as integrationTelegram } from "@chatbotx.io/integration-telegram"
 import { integration as integrationThreads } from "@chatbotx.io/integration-threads"
@@ -210,6 +211,7 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
   ),
   seedance: fromCredentialProvider(seedanceConnectionProvider, "seedance"),
   sendGrid: fromIntegration(integrationSendGrid, "sendGrid"),
+  sms: fromIntegration(integrationSms, "sms"),
   smtp: fromIntegration(integrationSmtp, "smtp"),
   line: fromIntegration(integrationLine, "line"),
   telegram: fromIntegration(integrationTelegram, "telegram"),

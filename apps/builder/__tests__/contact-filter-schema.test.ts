@@ -208,7 +208,11 @@ describe("staticFieldFilter", () => {
   })
 
   test("rejects empty operators for non-nullable boolean fields", () => {
-    for (const field of ["emailWasVerified", "optedInForEmail"] as const) {
+    for (const field of [
+      "emailWasVerified",
+      "optedInForEmail",
+      "optedInForSms",
+    ] as const) {
       expect(
         staticFieldFilter(field).safeParse({
           field,

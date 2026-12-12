@@ -372,7 +372,11 @@ describe("listPendingRecipients", () => {
         sent: false,
         failedAt: { isNull: true },
       },
-      with: { conversation: true, contactInbox: true },
+      with: {
+        conversation: true,
+        contactInbox: true,
+        contact: { columns: { smsOptIn: true } },
+      },
       orderBy: { contactInboxId: "asc" },
       limit: 500,
     })

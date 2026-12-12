@@ -1246,7 +1246,6 @@
       "customFields": "الحقول المخصصة",
       "botFields": "حقول البوت",
       "email": "البريد الإلكتروني",
-      "sms": "الرسائل النصية",
       "ctwaAds": "الإعلانات",
       "pipeline": "خطوط سير العمل"
     },
@@ -1492,6 +1491,36 @@
       "liveHubStep2": "اختر \"AudioCodes Bot API\" ثم وضع HTTP.",
       "liveHubStep3": "الصق عنوان URL للبوت ورمز الأمان من الأعلى.",
       "liveHubStep4": "وجّه أرقامك إلى هذا البوت. لا يحتاج DTMF إلى أي إعداد."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "أدخل Account SID وAuth Token من Twilio Console، ثم اختر الأرقام المراد ربطها. يصبح كل رقم صندوق وارد SMS مستقلاً.",
+      "loadNumbers": "تحميل الأرقام",
+      "numbersLabel": "أرقام الهاتف",
+      "noNumbers": "لم يتم العثور على أرقام هاتف في حساب Twilio هذا.",
+      "alreadyConnected": "مرتبط بالفعل",
+      "notSmsCapable": "لا يمكن لهذا الرقم إرسال رسائل SMS أو استقبالها.",
+      "inUseWarning": "تصل الرسائل إلى هذا الرقم حاليًا إلى {url}. بعد الربط ستصل إلى هنا بدلًا من ذلك، وعند قطع الربط تعود إلى هناك.",
+      "consentNote": "لن يُرسل أي شيء إلى جهة اتصال حتى يشترك بها تدفق عبر «تعيين الاشتراك في SMS».",
+      "authFailed": "رفض Twilio قيمة Account SID أو Auth Token.",
+      "connectInProgress": "هناك عملية ربط أخرى لحساب Twilio هذا قيد التنفيذ. حاول مرة أخرى بعد قليل.",
+      "channelHidden": "SMS غير متاح لمساحة العمل هذه.",
+      "phoneNumber": "رقم الهاتف",
+      "done": "تم",
+      "status": {
+        "connected": "مرتبط",
+        "duplicated": "مرتبط بالفعل",
+        "failed": "فشل"
+      },
+      "reason": {
+        "notFound": "لم يتم العثور على الرقم في حساب Twilio هذا.",
+        "notSmsCapable": "لا يمكن لهذا الرقم إرسال رسائل SMS أو استقبالها.",
+        "inOtherService": "الرقم موجود بالفعل في خدمة Twilio Messaging أخرى. أزله منها أولاً.",
+        "duplicated": "مرتبط بالفعل في مساحة العمل هذه أو في مساحة أخرى.",
+        "unknown": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+      }
     }
   },
   "workspace": {
@@ -3302,7 +3331,10 @@
     "tiktokPublishing": {
       "label": "النشر على TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "الاشتراك في SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3407,6 +3439,10 @@
       "openWebsite": "فتح الموقع الإلكتروني",
       "optInEmail": "تفعيل اشتراك البريد الإلكتروني",
       "optOutEmail": "إلغاء اشتراك البريد الإلكتروني",
+      "sms": "SMS",
+      "optInSms": "تعيين الاشتراك في SMS",
+      "optOutSms": "تعيين إلغاء الاشتراك في SMS",
+      "optInSmsHint": "لا تُرسل الرسائل النصية SMS إلا إلى جهات الاتصال التي اشتركت عبر هذه الخطوة. ضعها أولاً في الرد الافتراضي الذي يجيب المرسلين الجدد.",
       "performAction": "تنفيذ إجراء",
       "removeContactTag": "إزالة وسم جهة الاتصال",
       "setMessengerUserPersistentMenu": "تعيين القائمة الدائمة للمستخدم",
@@ -5137,7 +5173,11 @@
       "cameFrom": "جاء من إعلان TikTok:",
       "adId": "معرّف الإعلان: {adId}",
       "watchVideo": "مشاهدة الفيديو"
-    }
+    },
+    "smsOptInRequired": "لم تشترك جهة الاتصال هذه في SMS. اشترك بها عبر خطوة التدفق «تعيين الاشتراك في SMS».",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "أُرسلت عبر SMS",
+    "receivedViaSms": "وردت عبر SMS"
   },
   "instagram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Instagram.",

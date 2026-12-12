@@ -326,6 +326,7 @@ describe("POST /v1/contacts/{identifier}/auto-replies", () => {
   test("declares the voice refusal (an API auto-reply into a call)", () => {
     expect(procedure.errors).toMatchObject({
       VOICE_SEND_NOT_SUPPORTED: { status: 422 },
+      SMS_OPT_IN_REQUIRED: { status: 422 },
     })
   })
 
@@ -393,6 +394,7 @@ describe("POST /v1/contacts/{identifier}/flows", () => {
   test("declares the voice refusal (a manual flow send into a call)", () => {
     expect(procedure.errors).toMatchObject({
       VOICE_SEND_NOT_SUPPORTED: { status: 422 },
+      SMS_OPT_IN_REQUIRED: { status: 422 },
     })
   })
 

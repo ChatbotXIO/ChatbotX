@@ -90,6 +90,7 @@ const deleteContact = vi.fn()
 
 const updateContactFields = vi.fn()
 
+const setSmsOptIn = vi.fn()
 const blockAndRecord = vi.fn()
 const unblockAndRecord = vi.fn()
 const upsertByIdentifier = vi.fn()
@@ -147,6 +148,7 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => {
       createWithInbox: createContact,
       deleteAndRecord: deleteContact,
       updateFieldsAndCustomFields: updateContactFields,
+      setSmsOptIn,
       blockAndRecord,
       unblockAndRecord,
       upsertByIdentifier,
@@ -519,6 +521,105 @@ describe("a member without the email and phone permission on /v1/contacts/{ident
     expect(updateContactFields.mock.calls.at(-1)?.[0]).toMatchObject({
       canViewEmailAndPhone: false,
     })
+  })
+})
+
+describe("PATCH /v1/contacts/{identifier} smsOptIn", () => {
+  const procedure = findProcedure("PATCH", "/v1/contacts/{identifier}")
+
+  test('contacts.update { smsOptIn: "true" } opts in with the publicApi source and the token actor, and never reaches the field writer', async () => {
+    resolveContactId.mockResolvedValueOnce("contact-1")
+    setSmsOptIn.mockResolvedValueOnce({ previous: false, current: true })
+
+    await procedure.handler?.({
+      context: {
+        workspace: { id: "workspace-1" },
+        apiToken: { id: "token-9" },
+      },
+      input: { identifier: "id:contact-1", smsOptIn: "true" },
+    })
+
+    expect(setSmsOptIn).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      id: "contact-1",
+      value: true,
+      source: "publicApi",
+      actor: { apiTokenId: "token-9" },
+    })
+    expect(updateContactFields).not.toHaveBeenCalled()
+  })
+
+  test("smsOptIn is pulled out of the fields while other fields still update", async () => {
+    resolveContactId.mockResolvedValueOnce("contact-1")
+    setSmsOptIn.mockResolvedValueOnce({ previous: true, current: false })
+
+    await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: {
+        identifier: "id:contact-1",
+        smsOptIn: "false",
+        firstName: "Ada",
+      },
+    })
+
+    expect(setSmsOptIn).toHaveBeenCalledWith(
+      expect.objectContaining({ value: false, source: "publicApi" }),
+    )
+    expect(updateContactFields).toHaveBeenCalledWith(
+      {
+        workspaceId: "workspace-1",
+        id: "contact-1",
+        canViewEmailAndPhone: true,
+      },
+      { firstName: "Ada" },
+      "operatorEntered",
+    )
+  })
+
+  test('contacts.update { smsOptIn: "yes" } is a validation error', async () => {
+    const { updateContactPublicRequest } = await import(
+      "@/features/contacts/schema/public/crud"
+    )
+    expect(
+      updateContactPublicRequest.safeParse({ smsOptIn: "yes" }).success,
+    ).toBe(false)
+    expect(updateContactPublicRequest.safeParse({ smsOptIn: "" }).success).toBe(
+      false,
+    )
+    expect(
+      updateContactPublicRequest.safeParse({ smsOptIn: "true" }).success,
+    ).toBe(true)
+    expect(
+      updateContactPublicRequest.safeParse({ smsOptIn: "false", a: "b" })
+        .success,
+    ).toBe(true)
+    expect(
+      updateContactPublicRequest.safeParse({ firstName: "x" }).success,
+    ).toBe(true)
+  })
+
+  test("contacts.get output schema carries smsOptIn", async () => {
+    const { contactResource } = await import(
+      "@/features/contacts/schema/resource"
+    )
+    expect(Object.keys(contactResource.shape)).toContain("smsOptIn")
+  })
+
+  test("a contact import smsOptIn column is not mapped, so imported contacts stay opted out", async () => {
+    const { buildContactImportMeta, importContactsRequest } = await import(
+      "@/features/contacts/schema/contact-import"
+    )
+    const parsed = importContactsRequest.parse({
+      fileId: "1",
+      channel: "whatsapp",
+      inboxId: "2",
+      phoneNumber: "phone",
+      smsOptIn: "sms",
+    })
+    expect(JSON.stringify(parsed)).not.toContain("smsOptIn")
+    expect(JSON.stringify(buildContactImportMeta(parsed))).not.toContain(
+      "smsOptIn",
+    )
   })
 })
 

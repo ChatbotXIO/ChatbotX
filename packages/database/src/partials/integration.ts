@@ -31,6 +31,7 @@ export const integrationTypes = z.enum([
   "outlookCalendar",
   "seedance",
   "sendGrid",
+  "sms",
   "smtp",
   "telegram",
   "voice",

@@ -31,6 +31,9 @@ export const sendTextValidator = {
   [channelTypes.enum.messenger]: sendTextStepSchema.superRefine(
     refineSendTextLengthForChannel(channelTypes.enum.messenger),
   ),
+  [channelTypes.enum.sms]: sendTextStepSchema.superRefine(
+    refineSendTextLengthForChannel(channelTypes.enum.sms),
+  ),
   [channelTypes.enum.smtp]: sendTextStepSchema.superRefine(
     refineSendTextLengthForChannel(channelTypes.enum.smtp),
   ),

@@ -30,6 +30,7 @@ export const channelTypes = z.enum([
   "line",
   "api",
   "voice",
+  "sms",
 ])
 
 export type ChannelType = z.infer<typeof channelTypes>
@@ -211,6 +212,13 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     manageable: true,
     requiresCredential: false,
     order: 12,
+    callable: false,
+  },
+  sms: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 12.5,
     callable: false,
   },
   // Not a real connectable channel — the fallback icon/label for unknown

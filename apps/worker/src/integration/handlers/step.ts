@@ -44,7 +44,9 @@ import {
   deleteContact,
   markEmailVerified,
   optInEmail,
+  optInSms,
   optOutEmail,
+  optOutSms,
   removeContactSequence,
   removeContactTag,
   setContactCustomField,
@@ -193,6 +195,7 @@ export async function sendFlowMessage(
     appointmentId,
     ...(statusBranches.length > 0 && { statusBranches }),
     ...(precedesStepQuestion ? { precedesStepQuestion: true } : {}),
+    ...(props.smsDirect ? { smsDirect: props.smsDirect } : {}),
   })
 }
 
@@ -547,6 +550,8 @@ export const flowStepHandlers: Record<
     runViaHeavyWorker(HeavyJobAction.aiTextToSpeech, toHeavyStepProps(props)),
   [stepTypes.enum.optInEmail]: optInEmail,
   [stepTypes.enum.optOutEmail]: optOutEmail,
+  [stepTypes.enum.optInSms]: optInSms,
+  [stepTypes.enum.optOutSms]: optOutSms,
   [stepTypes.enum.performAction]: undefined,
   [stepTypes.enum.removeContactTag]: removeContactTag,
   [stepTypes.enum.sendAudio]: sendFlowMessage,

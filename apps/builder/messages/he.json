@@ -668,6 +668,10 @@
       "openWebsite": "פתיחת אתר",
       "optInEmail": "הסכמה לקבלת דוא\"ל",
       "optOutEmail": "ביטול הסכמה לקבלת דוא\"ל",
+      "sms": "SMS",
+      "optInSms": "הגדרת הסכמה ל-SMS",
+      "optOutSms": "הגדרת ביטול הסכמה ל-SMS",
+      "optInSmsHint": "SMS נשלח רק לאנשי קשר שנתנו הסכמה באמצעות שלב זה. הציבו אותו ראשון ב-Default Reply שעונה לשולחי הודעות חדשים.",
       "performAction": "ביצוע פעולה",
       "removeContactTag": "הסרת תגית מאיש קשר",
       "setMessengerUserPersistentMenu": "הגדרת תפריט משתמש קבוע",
@@ -2293,6 +2297,36 @@
       "liveHubStep2": "בחרו \"AudioCodes Bot API\" ואת מצב HTTP.",
       "liveHubStep3": "הדביקו את כתובת ה-URL של הבוט ואת אסימון האבטחה שלמעלה.",
       "liveHubStep4": "נתבו את המספרים שלכם לבוט הזה. DTMF אינו דורש הגדרה."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "הזינו את Account SID ו-Auth Token מ-Twilio Console ובחרו את המספרים לחיבור. כל מספר הופך לתיבת SMS נפרדת.",
+      "loadNumbers": "טעינת מספרים",
+      "numbersLabel": "מספרי טלפון",
+      "noNumbers": "לא נמצאו מספרי טלפון בחשבון Twilio זה.",
+      "alreadyConnected": "כבר מחובר",
+      "notSmsCapable": "מספר זה אינו יכול לשלוח או לקבל SMS.",
+      "inUseWarning": "הודעות למספר הזה מגיעות כרגע אל {url}. לאחר החיבור הן יגיעו לכאן; ניתוק יחזיר אותן לשם.",
+      "consentNote": "שום דבר לא נשלח לאיש קשר עד שפלואו יקבל את הסכמתו באמצעות הגדרת הסכמה ל-SMS.",
+      "authFailed": "Twilio דחה את ה-Account SID או ה-Auth Token.",
+      "connectInProgress": "חיבור אחר לחשבון Twilio זה מתבצע כעת. נסו שוב בעוד רגע.",
+      "channelHidden": "SMS אינו זמין לסביבת עבודה זו.",
+      "phoneNumber": "מספר טלפון",
+      "done": "סיום",
+      "status": {
+        "connected": "מחובר",
+        "duplicated": "כבר מחובר",
+        "failed": "נכשל"
+      },
+      "reason": {
+        "notFound": "המספר לא נמצא בחשבון Twilio זה.",
+        "notSmsCapable": "מספר זה אינו יכול לשלוח או לקבל SMS.",
+        "inOtherService": "כבר נמצא בשירות Twilio Messaging אחר. הסירו אותו משם תחילה.",
+        "duplicated": "כבר מחובר בסביבת עבודה זו או באחרת.",
+        "unknown": "משהו השתבש. נסו שוב."
+      }
     }
   },
   "workspace": {
@@ -2611,7 +2645,11 @@
       "cameFrom": "הגיע ממודעת TikTok:",
       "adId": "מזהה מודעה: {adId}",
       "watchVideo": "צפייה בסרטון"
-    }
+    },
+    "smsOptInRequired": "איש קשר זה לא הסכים לקבל SMS. קבלו את הסכמתו באמצעות שלב הפלואו הגדרת הסכמה ל-SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "נשלח ב-SMS",
+    "receivedViaSms": "התקבל ב-SMS"
   },
   "instagram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Instagram.",
@@ -9506,7 +9544,10 @@
     "tiktokPublishing": {
       "label": "פרסום ב-TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "הסכמה ל-SMS"
+    }
   },
   "billing": {
     "title": "חיוב",
@@ -10171,7 +10212,6 @@
       "customFields": "שדות מותאמים אישית",
       "botFields": "שדות בוט",
       "email": "דוא\"ל",
-      "sms": "SMS",
       "ctwaAds": "מודעות",
       "pipeline": "פייפליינים"
     },

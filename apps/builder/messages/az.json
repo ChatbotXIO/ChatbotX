@@ -1288,7 +1288,6 @@
       "customFields": "Fərdi sahələr",
       "botFields": "Bot sahələri",
       "email": "E-poçt",
-      "sms": "SMS",
       "ctwaAds": "Reklamlar",
       "pipeline": "Satış xətləri"
     },
@@ -1534,6 +1533,36 @@
       "liveHubStep2": "\"AudioCodes Bot API\" və HTTP rejimini seçin.",
       "liveHubStep3": "Yuxarıdakı Bot URL-ni və Təhlükəsizlik tokenini yapışdırın.",
       "liveHubStep4": "Nömrələrinizi bu bota yönləndirin. DTMF üçün heç bir ayar lazım deyil."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console-dan Account SID və Auth Token daxil edin, sonra qoşulacaq nömrələri seçin. Hər nömrə ayrıca SMS gələn qutusu olur.",
+      "loadNumbers": "Nömrələri yüklə",
+      "numbersLabel": "Telefon nömrələri",
+      "noNumbers": "Bu Twilio hesabında telefon nömrəsi tapılmadı.",
+      "alreadyConnected": "Artıq qoşulub",
+      "notSmsCapable": "Bu nömrə SMS göndərə və ala bilmir.",
+      "inUseWarning": "Bu nömrəyə gələn mesajlar hazırda {url} ünvanına gedir. Qoşulduqdan sonra buraya gələcək; bağlantını kəsdikdə geri qayıdacaq.",
+      "consentNote": "Axın kontaktı SMS razılığını təyin et ilə razılaşdırmayana qədər ona heç nə göndərilmir.",
+      "authFailed": "Twilio Account SID və ya Auth Token-i rədd etdi.",
+      "connectInProgress": "Bu Twilio hesabı üçün başqa qoşulma davam edir. Bir azdan yenidən cəhd edin.",
+      "channelHidden": "SMS bu iş sahəsi üçün əlçatan deyil.",
+      "phoneNumber": "Telefon nömrəsi",
+      "done": "Hazırdır",
+      "status": {
+        "connected": "Qoşuldu",
+        "duplicated": "Artıq qoşulub",
+        "failed": "Uğursuz oldu"
+      },
+      "reason": {
+        "notFound": "Nömrə bu Twilio hesabında tapılmadı.",
+        "notSmsCapable": "Bu nömrə SMS göndərə və ala bilmir.",
+        "inOtherService": "Artıq başqa Twilio Messaging Service-dədir. Əvvəlcə oradan çıxarın.",
+        "duplicated": "Artıq bu və ya başqa iş sahəsində qoşulub.",
+        "unknown": "Xəta baş verdi. Yenidən cəhd edin."
+      }
     }
   },
   "workspace": {
@@ -3344,7 +3373,10 @@
     "tiktokPublishing": {
       "label": "TikTok paylaşımı"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS razılığı"
+    }
   },
   "metaConversions": {
     "flowStep": {
@@ -4148,6 +4180,10 @@
       "openWebsite": "Veb saytı aç",
       "optInEmail": "E-poçta razılıq ver",
       "optOutEmail": "E-poçta razılığı geri götür",
+      "sms": "SMS",
+      "optInSms": "SMS razılığını təyin et",
+      "optOutSms": "SMS razılığının ləğvini təyin et",
+      "optInSmsHint": "SMS yalnız bu addımla razılıq verən kontaktlara göndərilir. Yeni mesaj yazanlara cavab verən Default Reply-də onu birinci yerə qoyun.",
       "performAction": "Əməliyyatı yerinə yetir",
       "removeContactTag": "Kontaktdan etiketi çıxar",
       "setMessengerUserPersistentMenu": "İstifadəçinin daimi menyusunu təyin et",
@@ -5875,7 +5911,11 @@
       "cameFrom": "TikTok reklamından gəlib:",
       "adId": "Reklam ID: {adId}",
       "watchVideo": "Videoya bax"
-    }
+    },
+    "smsOptInRequired": "Bu kontakt SMS-ə razılıq verməyib. Onu SMS razılığını təyin et axın addımı ilə razılaşdırın.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "SMS ilə göndərildi",
+    "receivedViaSms": "SMS ilə alındı"
   },
   "instagram": {
     "description": "Bu inteqrasiya Instagram botları yaratmağa imkan verir.",

@@ -915,3 +915,31 @@ export class VoiceSendNotSupportedError extends ChatbotXException {
     )
   }
 }
+
+/**
+ * A manual (Inbox) or API send to an SMS contact who has not opted in
+ * (`Contact.smsOptIn`). Bot sends are gated by the worker instead.
+ */
+/**
+ * Manual sends (Inbox, API) are refused before anything is queued, a "send
+ * flow" included, so the fix it names is an automation, never a manual send.
+ */
+export const SMS_OPT_IN_REQUIRED_MESSAGE =
+  "This contact has not opted in to SMS. Messages and flows can't be sent to them from the Inbox or the API until an automation opts them in, such as a flow with the Set SMS Opt-In step triggered by their own text or run on another channel."
+
+export class SmsOptInRequiredError extends ChatbotXException {
+  constructor() {
+    super(SMS_OPT_IN_REQUIRED_MESSAGE, "SMS_OPT_IN_REQUIRED", 422)
+  }
+}
+
+/** A manual or API send with an attachment into an SMS conversation: SMS carries text only. */
+export class SmsAttachmentsNotSupportedError extends ChatbotXException {
+  constructor() {
+    super(
+      "SMS can only send text. Remove the attachment and send the text alone.",
+      "SMS_ATTACHMENTS_NOT_SUPPORTED",
+      422,
+    )
+  }
+}

@@ -78,6 +78,8 @@ export const stepExecutionKinds = {
   markEmailVerified: "worker",
   optInEmail: "worker",
   optOutEmail: "worker",
+  optInSms: "worker",
+  optOutSms: "worker",
   getDataFromJson: "worker",
   formatDate: "worker",
   generateCode: "worker",

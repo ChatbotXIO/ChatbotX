@@ -45,7 +45,9 @@ import { markConversationAsUnreadStepSchema } from "./steps/mark-conversation-as
 import { markEmailVerifiedStepSchema } from "./steps/mark-email-verified"
 import { moosendCreateContactSchema } from "./steps/moosend-create-contact"
 import { optInEmailStepSchema } from "./steps/opt-in-email"
+import { optInSmsStepSchema } from "./steps/opt-in-sms"
 import { optOutEmailStepSchema } from "./steps/opt-out-email"
+import { optOutSmsStepSchema } from "./steps/opt-out-sms"
 import { pipelineStepSchema } from "./steps/pipeline"
 import { questionnairesStepSchema } from "./steps/questionnaires"
 import { removeContactTagStepSchema } from "./steps/remove-contact-tag"
@@ -138,6 +140,8 @@ const emailSteps = [
   markEmailVerifiedStepSchema,
   optInEmailStepSchema,
   optOutEmailStepSchema,
+  optInSmsStepSchema,
+  optOutSmsStepSchema,
   activeCampaignSyncContactSchema,
   getResponseAddContactSchema,
   mailchimpAddMemberSchema,

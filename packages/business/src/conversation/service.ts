@@ -1182,6 +1182,8 @@ class ConversationService extends BaseService {
         contactInboxes: {
           columns: contactInboxOperationalColumns,
           with: { inbox: true },
+          // The first identity is the conversation's channel (`contactInboxes[0]`).
+          orderBy: { id: "asc" },
         },
         messages: true,
         assignedUser: { columns: userColumnsWithoutSecrets },

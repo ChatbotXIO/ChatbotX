@@ -1,4 +1,8 @@
-import { buildContext, conversationService } from "@chatbotx.io/business"
+import {
+  buildContext,
+  contactService,
+  conversationService,
+} from "@chatbotx.io/business"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import {
   contactInboxRepository,
@@ -13,6 +17,7 @@ import {
   UPDATE_STATUS_PAYLOAD_TYPE,
   WA_TEMPLATE_STATUS_BUTTON_LABELS,
 } from "@chatbotx.io/flow-config"
+import { isSmsCarrierOptOutCode } from "@chatbotx.io/integration-sms/consent"
 import {
   resolveSourceScopedIdentityMatch,
   SdkException,
@@ -23,6 +28,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { settleFailedOutgoingMessage } from "../../chat/handlers/send-message"
+import { findSmsDirectMessage } from "../../chat/utils/sms-direct"
 import { jobScheduledAt } from "../../lib/job-scheduled-at"
 import { logger } from "../../lib/logger"
 import {
@@ -31,6 +37,11 @@ import {
 } from "../../services/integrations"
 import { normalizeEpochTimestamp } from "../utils/message"
 import { runFlowPostback } from "./flow"
+
+const isCarrierOptOutError = (error: unknown): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  isSmsCarrierOptOutCode(Reflect.get(error, "code"))
 
 type StatusContactInboxWhere = { inboxId: string } & (
   | { sourceId: string }
@@ -62,6 +73,14 @@ const resolveStatusContactInbox = async (
     (where) => findStatusContactInbox({ inboxId, ...where }),
   )
   return match?.row
+}
+
+/** A direct SMS's contact inbox, scoped to the status's workspace. */
+const findStatusContactInboxById = async (id: string, workspaceId: string) => {
+  const row = await contactInboxRepository.findWithConversationAndContact({
+    where: { id },
+  })
+  return row?.contact.workspaceId === workspaceId ? row : undefined
 }
 
 export const handleMessageStatus = async (
@@ -107,10 +126,19 @@ export const handleMessageStatus = async (
   const eventStatus = String(payload.status).toLowerCase()
 
   try {
-    const contactInbox = await resolveStatusContactInbox(
-      inbox.id,
-      contact.sourceId,
-    )
+    // A flow's direct SMS (no SMS contact inbox for the recipient) is found
+    // by its Twilio SID; every other status by the recipient identity.
+    const smsDirect =
+      inbox.channel === "sms" && payload.messageId
+        ? await findSmsDirectMessage(String(payload.messageId))
+        : null
+    const contactInbox =
+      smsDirect && smsDirect.workspaceId === inbox.workspaceId
+        ? await findStatusContactInboxById(
+            smsDirect.contactInboxId,
+            inbox.workspaceId,
+          )
+        : await resolveStatusContactInbox(inbox.id, contact.sourceId)
 
     if (!contactInbox?.conversation) {
       throw new SdkException("Unable to find conversation")
@@ -188,6 +216,17 @@ export const handleMessageStatus = async (
     }
 
     if (eventStatus === "failed") {
+      // The carrier says the recipient opted out: mirror it on the contact so
+      // later sends are refused up front. Before the event, so a failed write
+      // retries the whole job without having emitted twice. Only ever `false`.
+      if (inbox.channel === "sms" && isCarrierOptOutError(payload.error)) {
+        await contactService.recordSmsOptOut({
+          workspaceId: inbox.workspaceId,
+          contactId: contactInbox.contactId,
+          phoneNumber: contact.sourceId,
+          source: "carrierOptOut",
+        })
+      }
       eventLog.errorData = payload.error ?? {}
       await emit(messageEventTypeSchema.enum["message:failed"], {
         ...eventLog,

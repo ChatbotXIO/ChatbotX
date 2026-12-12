@@ -107,6 +107,7 @@ export const MESSAGING_WINDOW_POLICY: Record<
   threads: null,
   line: null,
   voice: null,
+  sms: null,
 }
 
 /** `directConversation()`: a chat thread, not a comment thread (email counts as chat). */

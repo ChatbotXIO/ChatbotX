@@ -137,6 +137,7 @@ import { integrationOpenrouterRelations } from "./integration-openrouter"
 import { integrationOutlookCalendarRelations } from "./integration-outlook-calendar"
 import { integrationSeedanceRelations } from "./integration-seedance"
 import { integrationSendGridRelations } from "./integration-sendgrid"
+import { integrationSmsRelations } from "./integration-sms"
 import { integrationSmtpRelations } from "./integration-smtp"
 import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
@@ -422,6 +423,7 @@ export const relations = {
   ...savedReplyRelations,
   ...savedReplyImageRelations,
   ...integrationTelegramRelations,
+  ...integrationSmsRelations,
   ...integrationVoiceRelations,
   ...voiceAudioCodesEndpointRelations,
   ...integrationTiktokRelations,

@@ -118,6 +118,14 @@ const isPrivateReplyAttributes = (contentAttributes: unknown): boolean =>
 export const SENT_FROM_INBOX_KEY = "sentFromInbox"
 
 /**
+ * `contentAttributes` key naming the channel a message was actually delivered
+ * on when it differs from its contact inbox's channel: a flow's SMS node texts
+ * a contact's phone number from a Messenger conversation, and the message is
+ * stored on the Messenger contact inbox with `deliveryChannel: "sms"`.
+ */
+export const DELIVERY_CHANNEL_KEY = "deliveryChannel"
+
+/**
  * `contentAttributes` key naming the workspace member who started a bot-typed
  * outgoing row (a flow step or template a member sent from the Inbox or with a
  * member token). `senderType`/`senderId` stay untouched so bot quota and

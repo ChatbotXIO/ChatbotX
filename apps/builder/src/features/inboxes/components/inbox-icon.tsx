@@ -24,6 +24,7 @@ import {
   GlobeIcon,
   type LucideIcon,
   MailIcon,
+  MessageSquareTextIcon,
   PhoneIcon,
   WebhookIcon,
 } from "lucide-react"
@@ -123,6 +124,10 @@ export const INBOX_ICON_CONFIG: Record<ChannelType, InboxIconConfig> = {
   voice: {
     Icon: PhoneIcon,
     defaultLabelKey: "fields.voice.label",
+  },
+  sms: {
+    Icon: MessageSquareTextIcon,
+    defaultLabelKey: "fields.sms.label",
   },
   omnichannel: {
     Icon: GlobeIcon,

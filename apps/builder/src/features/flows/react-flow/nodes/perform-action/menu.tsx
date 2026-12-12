@@ -37,6 +37,8 @@ import {
   MessageCircleMoreIcon,
   MessageCirclePlusIcon,
   MessageCircleXIcon,
+  MessageSquareOffIcon,
+  MessageSquareTextIcon,
   MessagesSquareIcon,
   OctagonXIcon,
   PackageOpenIcon,
@@ -580,6 +582,23 @@ const allActionMenus = (t: TranslationFn): MenuItem[] => [
     ],
   },
   {
+    label: t("flows.actions.sms"),
+    icon: MessageSquareTextIcon,
+    stepType: null,
+    children: [
+      {
+        label: t("flows.actions.optInSms"),
+        icon: MessageSquareTextIcon,
+        stepType: stepTypes.enum.optInSms,
+      },
+      {
+        label: t("flows.actions.optOutSms"),
+        icon: MessageSquareOffIcon,
+        stepType: stepTypes.enum.optOutSms,
+      },
+    ],
+  },
+  {
     label: t("fields.googleSheets.label"),
     icon: SheetIcon,
     stepType: null,
@@ -781,6 +800,7 @@ const VOICE_ACTION_GROUP_LABEL_KEYS = [
   "flows.actions.contactActions",
   "flows.actions.sequenceActions",
   "flows.actions.emailActions",
+  "flows.actions.sms",
   "fields.googleSheets.label",
   "flows.actions.flowActions",
   "flows.actions.tools",

@@ -26,6 +26,12 @@ const CHANNEL_CONNECT_DESCRIPTORS = {
     duplicateConstraint: WHATSAPP_PHONE_NUMBER_UNIQUE_CONSTRAINT,
     auditNoun: "WhatsApp",
   },
+  // The `IntegrationSms` table lands with the SMS schema; its unique index on
+  // `phoneNumber` is named for this constraint.
+  sms: {
+    duplicateConstraint: "IntegrationSms_phoneNumber_key",
+    auditNoun: "SMS number",
+  },
 } as const satisfies Partial<
   Record<ChannelType, { duplicateConstraint: string; auditNoun: string }>
 >

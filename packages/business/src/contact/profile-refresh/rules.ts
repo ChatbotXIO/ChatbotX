@@ -51,6 +51,7 @@ export const contactProfileNameCapabilities = {
   smtp: { inbound: null, onDemand: false },
   omnichannel: { inbound: null, onDemand: false },
   voice: { inbound: null, onDemand: false }, // the caller is a phone number; no profile API
+  sms: { inbound: null, onDemand: false }, // the texter is a phone number; no profile API
 } as const satisfies Record<ChannelType, ContactProfileNameCapability>
 
 export type OnDemandProfileChannel = {

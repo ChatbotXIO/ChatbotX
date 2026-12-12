@@ -65,6 +65,7 @@ describe("templateChannelsSchema", () => {
       "smtp",
       "api",
       "voice",
+      "sms",
     ])
   })
 })
