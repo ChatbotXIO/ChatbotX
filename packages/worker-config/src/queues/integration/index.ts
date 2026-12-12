@@ -1184,6 +1184,19 @@ export type IntegrationJobProcessCommentAutomation = {
      */
     moderationChecked?: boolean
     /**
+     * Set on the run AI moderation resumes when the original run was a full
+     * one (not a replay of one automation). If `onlyAutomationId` is a
+     * specific-post or hashtag automation and still declines the comment, the
+     * automations ranked after it run next — the original run stopped at it
+     * while it waited for the AI.
+     */
+    continueAfterDecline?: boolean
+    /**
+     * Run only the automations ranked after this one (post-target order). Set
+     * by the `continueAfterDecline` follow-up run.
+     */
+    startAfterAutomationId?: string
+    /**
      * The post's own settings already hide this comment, so the automation's
      * hide rules must not run: they would hide it a second time and, with
      * `showCommentsAfter`, later unhide a comment the post wants hidden. The
