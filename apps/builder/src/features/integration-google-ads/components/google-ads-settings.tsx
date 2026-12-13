@@ -1,6 +1,5 @@
 "use client"
 
-import type { GoogleAdsOrderPurchaseView } from "@chatbotx.io/business"
 import type { ConnectErrorQueryCode } from "@chatbotx.io/utils/connection"
 import type { GoogleAdsSettingsView } from "../lib/to-settings-view"
 import type { GoogleAdsConsentView } from "../schema/integration"
@@ -10,7 +9,7 @@ import { ConnectionRow } from "./connection-row"
 import { ConsentSection } from "./consent-section"
 import { ConversionActionsSection } from "./conversion-actions-section"
 import { EventsHistorySection } from "./events-history-section"
-import { OrderPurchaseSection } from "./order-purchase-section"
+import { OrderReportingLink } from "./order-reporting-link"
 
 type GoogleAdsSettingsProps = {
   workspaceId: string
@@ -19,8 +18,6 @@ type GoogleAdsSettingsProps = {
   setup: GoogleAdsSettingsView | null
   /** Stored conversion data consent; loaded even when nothing is connected. */
   consent: GoogleAdsConsentView
-  /** Inbox order reporting: the chosen conversion action and the ones it may use. */
-  orderPurchase?: GoogleAdsOrderPurchaseView
   /** The workspace's in-flight connect session, resumed after the OAuth round-trip. */
   initialSession: { id: string; status: string } | null
   /** Why the connect attempt that just returned did not finish (`?connect_error=`), already validated. */
@@ -32,7 +29,6 @@ export const GoogleAdsSettings = ({
   isConfigured,
   setup,
   consent,
-  orderPurchase,
   initialSession,
   connectError = null,
 }: GoogleAdsSettingsProps) => {
@@ -58,12 +54,7 @@ export const GoogleAdsSettings = ({
       {setup ? (
         <ConversionActionsSection setup={setup} workspaceId={workspaceId} />
       ) : null}
-      {setup && orderPurchase ? (
-        <OrderPurchaseSection
-          orderPurchase={orderPurchase}
-          workspaceId={workspaceId}
-        />
-      ) : null}
+      {setup ? <OrderReportingLink workspaceId={workspaceId} /> : null}
       <ConsentSection
         consent={consent}
         uploadMethod={setup?.uploadMethod ?? null}

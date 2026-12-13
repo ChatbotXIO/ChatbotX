@@ -8,7 +8,7 @@ const TRACK_URL = `${BUSINESS_API_URL}event/track/`
 const OK_CODE = 0
 
 /** TikTok's rate-limit and server-busy codes: worth sending again later. */
-const RETRYABLE_CODES = new Set([40_100, 50_000, 50_002])
+const RETRYABLE_CODES = new Set([40_016, 40_100, 50_000, 50_002])
 
 const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504])
 

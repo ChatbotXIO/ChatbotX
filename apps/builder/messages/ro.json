@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Comenzi din Inbox",
-      "description": "Raportează către Google Ads comenzile confirmate și plătite create în Inbox, o dată pe comandă. Sunt raportați doar clienții veniți dintr-o reclamă Google.",
-      "accountNotReady": "Conectează mai întâi un cont Google Ads.",
-      "enabled": "Raportează comenzile din Inbox",
-      "conversionAction": "Acțiune de conversie",
-      "conversionActionPlaceholder": "Alege o acțiune de conversie",
-      "hint": "Totalul și moneda comenzii sunt trimise ca valoare a conversiei.",
-      "save": "Salvează",
-      "saved": "Setările comenzilor au fost salvate",
-      "saveFailed": "Nu s-au putut salva setările comenzilor"
+      "description": "Raportarea comenzilor confirmate și plătite din Inbox către Google Ads se activează împreună cu celelalte platforme în setările magazinului.",
+      "openAdSignals": "Deschide Raportează comenzile către reclame"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Plăți",
       "shipping": "Livrare",
       "checkout": "Finalizare comandă",
+      "adSignals": "Raportează comenzile către reclame",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Mesaje pentru comenzi"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Alege ce îl completează",
       "fixedText": "Text fix",
       "remove": "Elimină șablonul",
-      "save": "Salvează",
-      "saved": "Mesajele pentru comenzi au fost salvate",
-      "saveFailed": "Nu s-au putut salva mesajele pentru comenzi",
       "fields": {
         "orderNumber": "Număr comandă",
         "customerName": "Numele clientului",
@@ -12614,6 +12604,35 @@
         "promotion": "Eticheta 3 – Promoție"
       },
       "znsTagHoursWarning": "Zalo trimite șabloanele cu eticheta 2 și 3 doar între 7:00 și 22:00. O comandă confirmată în afara acestui interval primește în schimb textul de confirmare. Alege un șablon cu eticheta 1 – Tranzacție."
+    },
+    "adSignals": {
+      "description": "Alege ce platforme de reclame află despre o comandă confirmată și plătită creată în Inbox. Fiecare comandă este raportată o singură dată pe platformă.",
+      "connected": "Conectat",
+      "notConnected": "Neconectat",
+      "eventsHint": "Evenimentele trimise, erorile și reîncercările sunt în",
+      "eventsLink": "Conversii → Evenimente",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Trimite un Purchase în setul de date al canalului comenzii (Messenger, Instagram sau WhatsApp). Comenzile din alte canale nu sunt trimise.",
+        "destinations": "{count, plural, one {# destinație conectată} other {# destinații conectate}}",
+        "connect": "Conectează un set de date în Conversii → Destinații"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Trimite totalul comenzii către acțiunea de conversie aleasă. Sunt raportați doar clienții veniți dintr-o reclamă Google.",
+        "conversionAction": "Acțiune de conversie",
+        "conversionActionPlaceholder": "Alege o acțiune de conversie",
+        "hint": "Totalul și moneda comenzii sunt trimise ca valoare a conversiei.",
+        "connect": "Conectează Google Ads în Setări → Integrări"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Trimite un Purchase către pixelul TikTok. TikTok recunoaște cumpărătorii după telefon sau e-mail.",
+        "sendAllOrders": "Raportează și comenzile din alte canale",
+        "connect": "Conectează TikTok Events în Setări → Integrări",
+        "reconnectNeeded": "Reconectare necesară",
+        "testMode": "Mod de test"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Raportează comenzile confirmate și plătite din Inbox către un pixel TikTok ca evenimente Purchase, pentru ca reclamele TikTok să optimizeze pentru cumpărători.",
-    "connected": "Conectat",
-    "notConnected": "Neconectat",
+    "description": "Conectează un pixel TikTok ca să raportezi comenzile confirmate și plătite ca Purchase, iar reclamele TikTok să se optimizeze pentru cumpărători.",
     "pixelCode": "Cod pixel",
     "accessToken": "Token de acces",
     "accessTokenSaved": "Salvat — lipește unul nou pentru a-l înlocui",
     "accessTokenHint": "Events Manager → pixelul tău → Setări → Events API → Generează token de acces.",
     "testEventCode": "Cod eveniment de test",
     "testEventCodeHint": "Events Manager → Evenimente de test. Cât timp este setat, fiecare eveniment e trimis ca test; golește-l pentru evenimente reale.",
-    "sendAllOrders": "Raportează și comenzile din alte canale",
     "matchingNote": "TikTok recunoaște cumpărătorii după telefonul și e-mailul criptate, nu după clicul pe reclamă. Comenzile fără telefon sau e-mail nu sunt trimise.",
     "connect": "Conectează",
     "save": "Salvează",
@@ -16018,6 +16034,17 @@
       "sent": "Trimis",
       "failed": "Eșuat",
       "skipped": "Omis"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Conectat",
+      "notConnected": "Neconectat",
+      "testMode": "Mod de test",
+      "reconnectNeeded": "Reconectare necesară"
+    },
+    "reconnectTitle": "TikTok a refuzat tokenul de acces",
+    "reconnectDescription": "Tokenul a fost revocat sau nu mai are acces la acest pixel, așa că nu se trimit evenimente. Generează un token nou în Events Manager și lipește-l mai jos.",
+    "tokenUnverified": "Salvat, dar TikTok nu a putut fi contactat pentru verificarea tokenului. Trimite un eveniment de test ca să fii sigur.",
+    "ordersHint": "Activează sau dezactivează raportarea comenzilor în setările magazinului:",
+    "openAdSignals": "Deschide Raportează comenzile către reclame"
   }
 }

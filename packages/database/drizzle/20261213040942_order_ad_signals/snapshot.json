@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "23fb77e4-3ddb-49bf-bbd7-e8137fd76b7f",
+  "prevIds": [
+    "f0e99ff8-cc15-4d7b-b18e-9183ed575c03"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EcommerceSettings",
+        "adSignals"
+      ],
+      "writes": [
+        "s|col|public.EcommerceSettings.adSignals",
+        "n|col|public.EcommerceSettings.adSignals",
+        "e|col|public.EcommerceSettings.adSignals"
+      ],
+      "reads": [
+        "n|tbl|public.EcommerceSettings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "TiktokEventsConnection",
+        "orderPurchaseEnabled"
+      ],
+      "writes": [
+        "s|col|public.TiktokEventsConnection.orderPurchaseEnabled",
+        "n|col|public.TiktokEventsConnection.orderPurchaseEnabled",
+        "e|col|public.TiktokEventsConnection.orderPurchaseEnabled"
+      ],
+      "reads": [
+        "n|tbl|public.TiktokEventsConnection",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EcommerceSettings",
+        "name": "adSignals",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"meta\":true}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TiktokEventsConnection",
+        "name": "orderPurchaseEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

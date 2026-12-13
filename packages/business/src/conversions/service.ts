@@ -621,6 +621,17 @@ class ConversionsService {
     }
   }
 
+  /** How many Meta destinations (datasets on a channel) hold a connection. */
+  async countConnectedMetaDestinations(
+    workspaceId: string,
+    now = new Date(),
+  ): Promise<number> {
+    const rows = await conversionDestinationRepository.countByClassification(
+      await buildDestinationFactsInput(workspaceId, now),
+    )
+    return rows.reduce((sum, row) => sum + row.connected, 0)
+  }
+
   /**
    * Destinations per classification, mutually exclusive: the status strip and the
    * filter chip counts, plus how many hold a connection (Google Ads, when it is

@@ -330,6 +330,8 @@ export const possibleErrorsOnMutatingResource = {
 /** Zalo ZNS templates: an OA Zalo refuses ZNS for answers `permission: "denied"`. */
 export const possibleErrorsOnListingZnsTemplates = {
   ...possibleErrorsOnListingResource,
+  // An id that is not a Zalo channel of the workspace.
+  notFound,
 } satisfies ErrorMap
 
 /** Order confirmation templates: a bad entry is a 422 naming it. */

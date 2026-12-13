@@ -3990,15 +3990,8 @@
     },
     "orderPurchase": {
       "title": "Inbox sifarişləri",
-      "description": "Inbox-da yaradılmış təsdiqlənmiş və ödənilmiş sifarişləri Google Ads-ə hər sifariş üçün bir dəfə bildirin. Yalnız Google reklamından gələn müştərilər bildirilir.",
-      "accountNotReady": "Əvvəlcə Google Ads hesabını qoşun.",
-      "enabled": "Inbox sifarişlərini bildir",
-      "conversionAction": "Konversiya hərəkəti",
-      "conversionActionPlaceholder": "Konversiya hərəkəti seçin",
-      "hint": "Sifarişin cəmi və valyutası konversiya dəyəri kimi göndərilir.",
-      "save": "Yadda saxla",
-      "saved": "Sifariş parametrləri yadda saxlanıldı",
-      "saveFailed": "Sifariş parametrlərini yadda saxlamaq mümkün olmadı"
+      "description": "Təsdiqlənmiş və ödənilmiş Inbox sifarişlərinin Google Ads-ə bildirilməsi digər reklam platformaları ilə birlikdə mağaza parametrlərində aktivləşdirilir.",
+      "openAdSignals": "Sifarişləri reklama bildir bölməsini aç"
     }
   },
   "flows": {
@@ -12263,9 +12256,9 @@
       "payments": "Ödənişlər",
       "shipping": "Çatdırılma",
       "checkout": "Ödəniş səhifəsi",
+      "adSignals": "Sifarişləri reklama bildir",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Sifariş mesajları"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12605,9 +12598,6 @@
       "fieldPlaceholder": "Nə ilə doldurulacağını seçin",
       "fixedText": "Sabit mətn",
       "remove": "Şablonu sil",
-      "save": "Yadda saxla",
-      "saved": "Sifariş mesajları yadda saxlanıldı",
-      "saveFailed": "Sifariş mesajlarını yadda saxlamaq mümkün olmadı",
       "fields": {
         "orderNumber": "Sifariş nömrəsi",
         "customerName": "Müştərinin adı",
@@ -12630,6 +12620,35 @@
         "promotion": "Teq 3 – Təşviqat"
       },
       "znsTagHoursWarning": "Zalo Teq 2 və Teq 3 şablonlarını yalnız 7:00-dan 22:00-a qədər göndərir. Bu saatlardan kənar təsdiqlənən sifariş əvəzinə təsdiq mətnini alır. Teq 1 – Əməliyyat şablonu seçin."
+    },
+    "adSignals": {
+      "description": "Inbox-da yaradılmış, təsdiqlənmiş və ödənilmiş sifariş barədə hansı reklam platformalarının bilməli olduğunu seçin. Hər sifariş hər platformaya bir dəfə bildirilir.",
+      "connected": "Qoşulub",
+      "notConnected": "Qoşulmayıb",
+      "eventsHint": "Göndərilmiş hadisələr, xətalar və təkrar cəhdlər burada:",
+      "eventsLink": "Konversiyalar → Hadisələr",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sifarişin kanalının datasetinə Purchase göndərir (Messenger, Instagram və ya WhatsApp). Digər kanalların sifarişləri göndərilmir.",
+        "destinations": "{count, plural, one {# təyinat qoşulub} other {# təyinat qoşulub}}",
+        "connect": "Konversiyalar → Təyinatlar bölməsində dataset qoşun"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sifarişin cəmini seçilmiş konversiya əməliyyatına göndərir. Yalnız Google reklamından gələn müştərilər bildirilir.",
+        "conversionAction": "Konversiya əməliyyatı",
+        "conversionActionPlaceholder": "Konversiya əməliyyatı seçin",
+        "hint": "Sifarişin cəmi və valyutası konversiya dəyəri kimi göndərilir.",
+        "connect": "Google Ads-i Parametrlər → İnteqrasiyalar bölməsində qoşun"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "TikTok pikselinə Purchase göndərir. TikTok alıcıları telefon nömrəsi və ya e-poçt ilə uyğunlaşdırır.",
+        "sendAllOrders": "Digər kanalların sifarişlərini də bildir",
+        "connect": "TikTok Events-i Parametrlər → İnteqrasiyalar bölməsində qoşun",
+        "reconnectNeeded": "Yenidən qoşulmaq lazımdır",
+        "testMode": "Test rejimi"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Inbox-da təsdiqlənmiş və ödənilmiş sifarişləri TikTok pikselinə Purchase hadisəsi kimi göndərin ki, TikTok reklamları alıcılar üçün optimallaşsın.",
-    "connected": "Qoşulub",
-    "notConnected": "Qoşulmayıb",
+    "description": "Təsdiqlənmiş və ödənilmiş sifarişləri Purchase hadisəsi kimi bildirmək üçün TikTok pikselini qoşun ki, TikTok reklamları alıcılara görə optimallaşsın.",
     "pixelCode": "Piksel kodu",
     "accessToken": "Giriş tokeni",
     "accessTokenSaved": "Saxlanılıb — əvəz etmək üçün yenisini yapışdırın",
     "accessTokenHint": "Events Manager → pikseliniz → Ayarlar → Events API → Giriş tokeni yaradın.",
     "testEventCode": "Test hadisə kodu",
     "testEventCodeHint": "Events Manager → Test hadisələri. Təyin olunduqda hər hadisə test kimi göndərilir; real hadisələr üçün silin.",
-    "sendAllOrders": "Digər kanallardan olan sifarişləri də göndər",
     "matchingNote": "TikTok alıcıları reklam klikinə görə deyil, şifrələnmiş telefon və e-poçta görə tanıyır. Telefon və ya e-poçtu olmayan sifarişlər göndərilmir.",
     "connect": "Qoş",
     "save": "Saxla",
@@ -16018,6 +16034,17 @@
       "sent": "Göndərildi",
       "failed": "Uğursuz",
       "skipped": "Ötürüldü"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Qoşulub",
+      "notConnected": "Qoşulmayıb",
+      "testMode": "Test rejimi",
+      "reconnectNeeded": "Yenidən qoşulmaq lazımdır"
+    },
+    "reconnectTitle": "TikTok giriş tokenini rədd etdi",
+    "reconnectDescription": "Token ləğv edilib və ya artıq bu pikselə girişi yoxdur, buna görə hadisələr göndərilmir. Events Manager-də yeni token yaradın və aşağıya yapışdırın.",
+    "tokenUnverified": "Yadda saxlanıldı, lakin tokeni yoxlamaq üçün TikTok-a qoşulmaq mümkün olmadı. İşlədiyinə əmin olmaq üçün test hadisəsi göndərin.",
+    "ordersHint": "Sifarişlərin bildirilməsini mağaza parametrlərində yandırın və ya söndürün:",
+    "openAdSignals": "Sifarişləri reklama bildir bölməsini aç"
   }
 }

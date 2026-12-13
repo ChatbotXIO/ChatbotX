@@ -656,13 +656,33 @@ export const orderMessageTemplatesSchema = z.object({
       (entries) => Object.keys(entries).length <= MAX_ORDER_MESSAGE_TEMPLATES,
       { message: "Too many WhatsApp numbers" },
     )
-    .optional(),
+    .optional()
+    .describe(
+      "Per WhatsApp inbox id: an approved template of that number and what fills each variable.",
+    ),
   zaloZns: z
     .record(inboxIdKey, orderMessageTemplateSchema)
     .refine(
       (entries) => Object.keys(entries).length <= MAX_ORDER_MESSAGE_TEMPLATES,
       { message: "Too many Zalo Official Accounts" },
     )
-    .optional(),
+    .optional()
+    .describe(
+      "Per Zalo inbox id: an approved ZNS template of that Official Account and what fills each parameter.",
+    ),
 })
 export type OrderMessageTemplates = z.infer<typeof orderMessageTemplatesSchema>
+
+/**
+ * Which ad platforms hear of a member's confirmed, paid Inbox order, for the
+ * platforms whose switch lives with the store (Meta). Google Ads keeps its
+ * switch in its settings document, TikTok on its connection.
+ */
+export const orderAdSignalsSchema = z.object({
+  /** The Meta `Purchase` (Conversions API for Business Messaging). */
+  meta: z.boolean(),
+})
+export type OrderAdSignals = z.infer<typeof orderAdSignalsSchema>
+
+/** Existing stores keep reporting to Meta, as before the switch existed. */
+export const ORDER_AD_SIGNALS_DEFAULTS: OrderAdSignals = { meta: true }

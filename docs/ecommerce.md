@@ -157,10 +157,30 @@ conversation).
   order), `sendOrderPurchaseSignal` sends one `Purchase` with the order's value
   through `sendManualEvent` (see `docs/ads-conversion-tracking.md`, "Manual
   signals"). Best effort: a channel without a dataset is logged as skipped.
+  Skipped as `disabled` while the store turned Meta off
+  (`EcommerceSettings.adSignals.meta`, default on).
+- **Report orders to ads.** Store settings → **Report orders to ads**
+  (`adSignals` section) holds the three switches side by side: Meta
+  (`EcommerceSettings.adSignals`, jsonb `{ meta }`, database default
+  `{"meta":true}`), Google Ads (`GoogleAdsSettings.settings.orderPurchase`, with
+  its conversion action) and TikTok (`TiktokEventsConnection.orderPurchaseEnabled`,
+  default on, and `sendAllOrders`). Each switch stays where its platform keeps
+  its settings; `getOrderAdSignals` / `updateOrderAdSignals`
+  (`packages/business/src/order/ad-signals.ts`) read and write them together,
+  checking Google's action and TikTok's connection before saving anything. A
+  platform that is not connected cannot be turned on and links to where it is
+  connected (Conversions → Destinations for Meta, Settings → Integrations for
+  Google Ads and TikTok). Public API `ecommerceSettings.getAdSignals` /
+  `updateAdSignals` (`ads` scope, like `googleAds.*` and `tiktokEvents.*`); the
+  older `googleAds.updateOrderSettings` and `tiktokEvents.update` still work.
+  `adSignals` is the installer's own in Templates (`drop`).
 - **Confirmation templates.** A member's order can be confirmed with a template
   chosen per channel inbox instead of the text (`EcommerceSettings.orderMessageTemplates`,
-  `{ whatsapp?, zaloZns? }` keyed by inbox id; store settings → **Order
-  messages**, or `ecommerceSettings.updateOrderMessageTemplates`). Each template
+  `{ whatsapp?, zaloZns? }` keyed by inbox id; store settings → **Checkout** →
+  order confirmation, shown under the built-in confirmation and saved with the
+  checkout group (the templates first, so a refused template saves nothing), or
+  `ecommerceSettings.updateOrderMessageTemplates`). The old **Order messages**
+  address redirects to Checkout. Each template
   variable takes an order `field` (`orderMessageFields`: order number, customer
   name and phone, total, item count, items, payment method and status, delivery
   address, order date, formatted as the confirmation text formats them) or a
@@ -192,10 +212,11 @@ conversation).
   The column is the installer's own in Templates (`drop`).
 - **Conversion to Google Ads.** At the same moment `sendOrderSignals` reports
   the order to the Google Ads conversion action the workspace chose
-  (`googleAds.updateOrderSettings`, off by default), only for customers who came
+  (Report orders to ads, or `googleAds.updateOrderSettings`; off by default), only for customers who came
   from a Google ad. See `docs/google-ads-conversion-tracking.md`, "Producers".
 - **Purchase to TikTok.** Also at that moment, while the workspace has
-  connected a pixel (`tiktokEvents.connect`), the order goes to TikTok's Events API as a
+  connected a pixel (`tiktokEvents.connect`) and kept TikTok on in Report orders
+  to ads, the order goes to TikTok's Events API as a
   `Purchase`. See `docs/ads-conversion-tracking.md`, "TikTok Events API".
   `orders.markPaid` answers all three outcomes (`purchase`, `googleAds`,
   `tiktok`).
@@ -669,6 +690,7 @@ that method is the one place a plan check goes.
 | `productVendors.list` / `create` / `update` / `delete` | `/v1/product-vendors[/{id}]` (`list` takes `name`, `page`, `perPage`, all vendors when omitted; `update` is `PATCH`) |
 | `ecommerceSettings.get` / `update` | `GET` / `PATCH /v1/ecommerce/settings` |
 | `ecommerceSettings.getOrderMessageTemplates` / `updateOrderMessageTemplates` | `GET` / `PUT /v1/ecommerce/order-message-templates` |
+| `ecommerceSettings.getAdSignals` / `updateAdSignals` | `GET` / `PATCH /v1/ecommerce/ad-signals` (`ads` scope): which ad platforms a paid Inbox order is reported to — `meta`, `googleAds`, `tiktok`; send only the platforms to change |
 | `zaloChannels.listZnsTemplates` / `getZnsTemplate` | `GET /v1/zalo-channels/{id}/zns-templates[/{templateId}]` |
 | `webshop.getLink` | `GET /v1/webshop/link` (`contact`, `page=cart\|categories`, `productId`, `vendorId`, `categoryId`): `url` signed for the contact (a preview without one) and `buttonUrl` with `{{shop_token}}` for bot buttons |
 | `ecommerceAnalytics.get` | `GET /v1/ecommerce/analytics` (`from`, `to`, days of the workspace timezone; today by default) |

@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Gelen Kutusu siparişleri",
-      "description": "Gelen Kutusu'nda oluşturulan onaylanmış ve ödenmiş siparişleri her sipariş için bir kez Google Ads'e bildirin. Yalnızca Google reklamından gelen müşteriler bildirilir.",
-      "accountNotReady": "Önce bir Google Ads hesabı bağlayın.",
-      "enabled": "Gelen Kutusu siparişlerini bildir",
-      "conversionAction": "Dönüşüm işlemi",
-      "conversionActionPlaceholder": "Dönüşüm işlemi seçin",
-      "hint": "Siparişin toplamı ve para birimi dönüşüm değeri olarak gönderilir.",
-      "save": "Kaydet",
-      "saved": "Sipariş ayarları kaydedildi",
-      "saveFailed": "Sipariş ayarları kaydedilemedi"
+      "description": "Onaylanmış ve ödenmiş gelen kutusu siparişlerinin Google Ads'e bildirilmesi, diğer reklam platformlarıyla birlikte mağaza ayarlarından açılır.",
+      "openAdSignals": "Siparişleri reklamlara bildir'i aç"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Ödemeler",
       "shipping": "Gönderim",
       "checkout": "Ödeme sayfası",
+      "adSignals": "Siparişleri reklamlara bildir",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Sipariş mesajları"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Neyle doldurulacağını seçin",
       "fixedText": "Sabit metin",
       "remove": "Şablonu kaldır",
-      "save": "Kaydet",
-      "saved": "Sipariş mesajları kaydedildi",
-      "saveFailed": "Sipariş mesajları kaydedilemedi",
       "fields": {
         "orderNumber": "Sipariş numarası",
         "customerName": "Müşteri adı",
@@ -12614,6 +12604,35 @@
         "promotion": "Etiket 3 – Promosyon"
       },
       "znsTagHoursWarning": "Zalo, Etiket 2 ve Etiket 3 şablonlarını yalnızca 7:00 ile 22:00 arasında gönderir. Bu saatler dışında onaylanan bir sipariş bunun yerine onay metnini alır. Etiket 1 – İşlem şablonu seçin."
+    },
+    "adSignals": {
+      "description": "Gelen kutusunda oluşturulan, onaylanmış ve ödenmiş bir siparişin hangi reklam platformlarına bildirileceğini seçin. Her sipariş her platforma bir kez bildirilir.",
+      "connected": "Bağlı",
+      "notConnected": "Bağlı değil",
+      "eventsHint": "Gönderilen olaylar, hatalar ve yeniden denemeler şurada:",
+      "eventsLink": "Dönüşümler → Olaylar",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Siparişin kanalının veri kümesine Purchase gönderir (Messenger, Instagram veya WhatsApp). Diğer kanallardaki siparişler gönderilmez.",
+        "destinations": "{count, plural, one {# hedef bağlı} other {# hedef bağlı}}",
+        "connect": "Dönüşümler → Hedefler bölümünde bir veri kümesi bağlayın"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Siparişin toplamını seçilen dönüşüm işlemine gönderir. Yalnızca Google reklamından gelen müşteriler bildirilir.",
+        "conversionAction": "Dönüşüm işlemi",
+        "conversionActionPlaceholder": "Bir dönüşüm işlemi seçin",
+        "hint": "Siparişin toplamı ve para birimi dönüşüm değeri olarak gönderilir.",
+        "connect": "Google Ads'i Ayarlar → Entegrasyonlar bölümünde bağlayın"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "TikTok pikselinize Purchase gönderir. TikTok alıcıları telefon numarası veya e-posta ile eşleştirir.",
+        "sendAllOrders": "Diğer kanallardaki siparişleri de bildir",
+        "connect": "TikTok Events'i Ayarlar → Entegrasyonlar bölümünde bağlayın",
+        "reconnectNeeded": "Yeniden bağlanmalı",
+        "testMode": "Test modu"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Gelen Kutusu'ndaki onaylanmış, ödenmiş siparişleri TikTok pikseline Purchase olayı olarak bildirin; TikTok reklamları alıcılara göre optimize olsun.",
-    "connected": "Bağlı",
-    "notConnected": "Bağlı değil",
+    "description": "Onaylanmış ve ödenmiş siparişleri Purchase olarak bildirmek ve TikTok reklamlarını alıcılara göre optimize etmek için bir TikTok pikseli bağlayın.",
     "pixelCode": "Piksel kodu",
     "accessToken": "Erişim belirteci",
     "accessTokenSaved": "Kaydedildi — değiştirmek için yenisini yapıştırın",
     "accessTokenHint": "Events Manager → pikseliniz → Ayarlar → Events API → Erişim belirteci oluştur.",
     "testEventCode": "Test olay kodu",
     "testEventCodeHint": "Events Manager → Test olayları. Ayarlıyken her olay test olarak gönderilir; gerçek olaylar için temizleyin.",
-    "sendAllOrders": "Diğer kanallardaki siparişleri de bildir",
     "matchingNote": "TikTok alıcıları reklam tıklamasıyla değil, karma telefon ve e-postayla eşleştirir. Telefonu veya e-postası olmayan siparişler gönderilmez.",
     "connect": "Bağlan",
     "save": "Kaydet",
@@ -16018,6 +16034,17 @@
       "sent": "Gönderildi",
       "failed": "Başarısız",
       "skipped": "Atlandı"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Bağlı",
+      "notConnected": "Bağlı değil",
+      "testMode": "Test modu",
+      "reconnectNeeded": "Yeniden bağlanmalı"
+    },
+    "reconnectTitle": "TikTok erişim belirtecini reddetti",
+    "reconnectDescription": "Belirteç iptal edildi veya artık bu piksele erişimi yok, bu yüzden olay gönderilmiyor. Events Manager'da yeni bir belirteç oluşturup aşağıya yapıştırın.",
+    "tokenUnverified": "Kaydedildi, ancak belirteci kontrol etmek için TikTok'a ulaşılamadı. Çalıştığından emin olmak için bir test olayı gönderin.",
+    "ordersHint": "Sipariş bildirimini mağaza ayarlarından açın veya kapatın:",
+    "openAdSignals": "Siparişleri reklamlara bildir'i aç"
   }
 }

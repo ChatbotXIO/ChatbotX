@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Inbox-tilaukset",
-      "description": "Raportoi Inboxissa luodut vahvistetut, maksetut tilaukset Google Adsiin kerran tilausta kohden. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
-      "accountNotReady": "Yhdistä ensin Google Ads -tili.",
-      "enabled": "Raportoi Inbox-tilaukset",
-      "conversionAction": "Konversiotoiminto",
-      "conversionActionPlaceholder": "Valitse konversiotoiminto",
-      "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona.",
-      "save": "Tallenna",
-      "saved": "Tilausasetukset tallennettu",
-      "saveFailed": "Tilausasetuksia ei voitu tallentaa"
+      "description": "Vahvistettujen ja maksettujen saapuneet-tilausten raportointi Google Adsiin otetaan käyttöön muiden mainosalustojen kanssa kaupan asetuksissa.",
+      "openAdSignals": "Avaa Raportoi tilaukset mainoksiin"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Maksut",
       "shipping": "Toimitus",
       "checkout": "Kassa",
+      "adSignals": "Raportoi tilaukset mainoksiin",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Tilausviestit"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Valitse, mikä sen täyttää",
       "fixedText": "Kiinteä teksti",
       "remove": "Poista malli",
-      "save": "Tallenna",
-      "saved": "Tilausviestit tallennettu",
-      "saveFailed": "Tilausviestejä ei voitu tallentaa",
       "fields": {
         "orderNumber": "Tilausnumero",
         "customerName": "Asiakkaan nimi",
@@ -12614,6 +12604,35 @@
         "promotion": "Tagi 3 – Markkinointi"
       },
       "znsTagHoursWarning": "Zalo lähettää tagin 2 ja tagin 3 pohjat vain klo 7.00–22.00. Näiden aikojen ulkopuolella vahvistettu tilaus saa sen sijaan vahvistustekstin. Valitse tagin 1 – Tapahtuma pohja."
+    },
+    "adSignals": {
+      "description": "Valitse, mille mainosalustoille saapuneissa luotu vahvistettu ja maksettu tilaus raportoidaan. Jokainen tilaus raportoidaan kerran alustaa kohden.",
+      "connected": "Yhdistetty",
+      "notConnected": "Ei yhdistetty",
+      "eventsHint": "Lähetetyt tapahtumat, virheet ja uudelleenyritykset löytyvät kohdasta",
+      "eventsLink": "Konversiot → Tapahtumat",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Lähettää Purchase-tapahtuman tilauksen kanavan datasettiin (Messenger, Instagram tai WhatsApp). Muiden kanavien tilauksia ei lähetetä.",
+        "destinations": "{count, plural, one {# kohde yhdistetty} other {# kohdetta yhdistetty}}",
+        "connect": "Yhdistä datasetti kohdassa Konversiot → Kohteet"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Lähettää tilauksen summan valittuun konversiotoimintoon. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
+        "conversionAction": "Konversiotoiminto",
+        "conversionActionPlaceholder": "Valitse konversiotoiminto",
+        "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona.",
+        "connect": "Yhdistä Google Ads kohdassa Asetukset → Integraatiot"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Lähettää Purchase-tapahtuman TikTok-pikseliisi. TikTok tunnistaa ostajat puhelinnumeron tai sähköpostin perusteella.",
+        "sendAllOrders": "Raportoi myös muiden kanavien tilaukset",
+        "connect": "Yhdistä TikTok Events kohdassa Asetukset → Integraatiot",
+        "reconnectNeeded": "Yhdistä uudelleen",
+        "testMode": "Testitila"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Raportoi Inboxin vahvistetut, maksetut tilaukset TikTok-pikselille Purchase-tapahtumina, jotta TikTok-mainokset optimoituvat ostajille.",
-    "connected": "Yhdistetty",
-    "notConnected": "Ei yhdistetty",
+    "description": "Yhdistä TikTok-pikseli, jotta vahvistetut ja maksetut tilaukset voidaan raportoida Purchase-tapahtumina ja TikTok-mainokset optimoivat ostajille.",
     "pixelCode": "Pikselin koodi",
     "accessToken": "Käyttöoikeustunnus",
     "accessTokenSaved": "Tallennettu — liitä uusi korvataksesi sen",
     "accessTokenHint": "Events Manager → pikselisi → Asetukset → Events API → Luo käyttöoikeustunnus.",
     "testEventCode": "Testitapahtuman koodi",
     "testEventCodeHint": "Events Manager → Testitapahtumat. Kun asetettu, kaikki tapahtumat lähetetään testeinä; tyhjennä lähettääksesi oikeita.",
-    "sendAllOrders": "Raportoi myös muiden kanavien tilaukset",
     "matchingNote": "TikTok tunnistaa ostajat hajautetun puhelinnumeron ja sähköpostin perusteella, ei mainosklikkauksen. Tilauksia ilman puhelinta tai sähköpostia ei lähetetä.",
     "connect": "Yhdistä",
     "save": "Tallenna",
@@ -16018,6 +16034,17 @@
       "sent": "Lähetetty",
       "failed": "Epäonnistui",
       "skipped": "Ohitettu"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Yhdistetty",
+      "notConnected": "Ei yhdistetty",
+      "testMode": "Testitila",
+      "reconnectNeeded": "Yhdistä uudelleen"
+    },
+    "reconnectTitle": "TikTok hylkäsi käyttötunnuksen",
+    "reconnectDescription": "Tunnus on peruttu tai sillä ei ole enää pääsyä tähän pikseliin, joten tapahtumia ei lähetetä. Luo uusi tunnus Events Managerissa ja liitä se alle.",
+    "tokenUnverified": "Tallennettu, mutta TikTokiin ei saatu yhteyttä tunnuksen tarkistamiseksi. Lähetä testitapahtuma varmistaaksesi toiminnan.",
+    "ordersHint": "Ota tilausten raportointi käyttöön tai pois kaupan asetuksissa:",
+    "openAdSignals": "Avaa Raportoi tilaukset mainoksiin"
   }
 }

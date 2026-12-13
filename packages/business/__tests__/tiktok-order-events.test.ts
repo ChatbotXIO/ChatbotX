@@ -87,6 +87,7 @@ const connection = {
   accessToken: { blob: "x" },
   testEventCode: null,
   sendAllOrders: false,
+  orderPurchaseEnabled: true,
 }
 
 const line = {
@@ -193,6 +194,18 @@ describe("sendOrderTiktokPurchase", () => {
     })
     expect(mocks.insertEvent).not.toHaveBeenCalled()
     expect(mocks.enqueue).not.toHaveBeenCalled()
+  })
+
+  test("skips while order reports are turned off", async () => {
+    mocks.findConnection.mockResolvedValue({
+      ...connection,
+      orderPurchaseEnabled: false,
+    })
+    expect(await sendOrderTiktokPurchase(order)).toEqual({
+      status: "skipped",
+      reason: "disabled",
+    })
+    expect(mocks.insertEvent).not.toHaveBeenCalled()
   })
 
   test.each([

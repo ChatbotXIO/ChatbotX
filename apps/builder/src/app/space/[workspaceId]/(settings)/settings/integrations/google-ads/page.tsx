@@ -15,7 +15,7 @@ export default async function SettingIntegrationGoogleAdsPage(props: {
   }
 
   const searchParams = await props.searchParams
-  const { setup, isConfigured, session, consent, orderPurchase } =
+  const { setup, isConfigured, session, consent } =
     await loadGoogleAdsSettingsPage({ workspaceId, searchParams })
 
   return (
@@ -26,7 +26,6 @@ export default async function SettingIntegrationGoogleAdsPage(props: {
       consent={consent}
       initialSession={session}
       isConfigured={isConfigured}
-      orderPurchase={orderPurchase}
       setup={setup}
       workspaceId={workspaceId}
     />

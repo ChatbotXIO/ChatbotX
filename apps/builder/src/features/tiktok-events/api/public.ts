@@ -28,7 +28,7 @@ export const tiktokEventsPublicRouter = {
     .route({
       method: "GET",
       path: "/v1/tiktok-events/connection",
-      summary: "Get the TikTok Events connection",
+      summary: "Get TikTok Events connection",
       description:
         "The pixel confirmed, paid Inbox orders are reported to, the test event code and whether orders from other channels are reported. The access token is never returned.",
       tags: TAGS,
@@ -63,7 +63,7 @@ export const tiktokEventsPublicRouter = {
     .route({
       method: "PATCH",
       path: "/v1/tiktok-events/connection",
-      summary: "Update the TikTok Events connection",
+      summary: "Update TikTok Events connection",
       description:
         "Sets or clears the test event code and turns reporting of orders from other channels on or off.",
       tags: TAGS,
@@ -97,7 +97,7 @@ export const tiktokEventsPublicRouter = {
     .route({
       method: "POST",
       path: "/v1/tiktok-events/test-event",
-      summary: "Send a TikTok test event",
+      summary: "Send TikTok test event",
       description: `Sends one test \`Purchase\` (value 1 USD) with a test event code, to see it in Events Manager → Test events. Answers TikTok's refusal (\`ok: false\` with its code and message) when the pixel or token is wrong.`,
       tags: TAGS,
     })

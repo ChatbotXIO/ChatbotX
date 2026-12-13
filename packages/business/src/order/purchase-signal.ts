@@ -1,5 +1,6 @@
 import type { OrderModel } from "@chatbotx.io/database/types"
 import { contactInboxService } from "../contact-inbox/service"
+import { ecommerceSettingsService } from "../ecommerce-settings/service"
 import { ChatbotXException } from "../errors"
 import {
   type OrderGoogleAdsSignal,
@@ -51,7 +52,8 @@ export type OrderPurchaseSignal =
  * and the one-event-per-order ledger (`orderEventDedup`) keeps an Auto send rule
  * and this send from both reaching Meta. A channel without a dataset, a lost
  * connection or any other refusal is logged and answered `skipped`, never thrown:
- * the order itself already changed.
+ * the order itself already changed. Skipped as `disabled` when the store turned
+ * Meta off in its ad signals (`ecommerceSettings.updateAdSignals`).
  */
 export const sendOrderPurchaseSignal = async (
   order: OrderModel,
@@ -60,6 +62,12 @@ export const sendOrderPurchaseSignal = async (
     return { status: "skipped", reason: "notDue" }
   }
   try {
+    const adSignals = await ecommerceSettingsService.getAdSignals(
+      order.workspaceId,
+    )
+    if (!adSignals.meta) {
+      return { status: "skipped", reason: "disabled" }
+    }
     const [workspace, contactInbox] = await Promise.all([
       workspaceService.findById({ id: order.workspaceId }),
       contactInboxService.findByIdForWorkspace({

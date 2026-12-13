@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Inbox-Bestellungen",
-      "description": "Bestätigte, bezahlte Bestellungen aus der Inbox einmal pro Bestellung an Google Ads melden. Nur Kunden, die über eine Google-Anzeige kamen, werden gemeldet.",
-      "accountNotReady": "Verbinde zuerst ein Google-Ads-Konto.",
-      "enabled": "Inbox-Bestellungen melden",
-      "conversionAction": "Conversion-Aktion",
-      "conversionActionPlaceholder": "Conversion-Aktion wählen",
-      "hint": "Gesamtbetrag und Währung der Bestellung werden als Conversion-Wert gesendet.",
-      "save": "Speichern",
-      "saved": "Bestelleinstellungen gespeichert",
-      "saveFailed": "Bestelleinstellungen konnten nicht gespeichert werden"
+      "description": "Das Melden bestätigter, bezahlter Posteingang-Bestellungen an Google Ads wird zusammen mit den anderen Werbeplattformen in den Shop-Einstellungen aktiviert.",
+      "openAdSignals": "Bestellungen an Werbung melden öffnen"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Zahlungen",
       "shipping": "Versand",
       "checkout": "Kasse",
+      "adSignals": "Bestellungen an Werbung melden",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Bestellnachrichten"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Wählen, womit sie gefüllt wird",
       "fixedText": "Fester Text",
       "remove": "Vorlage entfernen",
-      "save": "Speichern",
-      "saved": "Bestellnachrichten gespeichert",
-      "saveFailed": "Bestellnachrichten konnten nicht gespeichert werden",
       "fields": {
         "orderNumber": "Bestellnummer",
         "customerName": "Kundenname",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Werbung"
       },
       "znsTagHoursWarning": "Zalo sendet Vorlagen mit Tag 2 und Tag 3 nur von 7:00 bis 22:00 Uhr. Eine außerhalb dieser Zeit bestätigte Bestellung erhält stattdessen den Bestätigungstext. Wähle eine Vorlage mit Tag 1 – Transaktion."
+    },
+    "adSignals": {
+      "description": "Wähle, welche Werbeplattformen von einer bestätigten, bezahlten Bestellung aus dem Posteingang erfahren. Jede Bestellung wird pro Plattform einmal gemeldet.",
+      "connected": "Verbunden",
+      "notConnected": "Nicht verbunden",
+      "eventsHint": "Gesendete Ereignisse, Fehler und Wiederholungen findest du unter",
+      "eventsLink": "Conversions → Ereignisse",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sendet ein Purchase an das Dataset des Bestellkanals (Messenger, Instagram oder WhatsApp). Bestellungen aus anderen Kanälen werden nicht gesendet.",
+        "destinations": "{count, plural, one {# Ziel verbunden} other {# Ziele verbunden}}",
+        "connect": "Verbinde ein Dataset unter Conversions → Ziele"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sendet die Bestellsumme an die gewählte Conversion-Aktion. Nur Kunden, die über eine Google-Anzeige kamen, werden gemeldet.",
+        "conversionAction": "Conversion-Aktion",
+        "conversionActionPlaceholder": "Conversion-Aktion wählen",
+        "hint": "Bestellsumme und Währung werden als Conversion-Wert gesendet.",
+        "connect": "Verbinde Google Ads unter Einstellungen → Integrationen"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Sendet ein Purchase an dein TikTok-Pixel. TikTok ordnet Käufer über Telefonnummer oder E-Mail zu.",
+        "sendAllOrders": "Auch Bestellungen aus anderen Kanälen melden",
+        "connect": "Verbinde TikTok Events unter Einstellungen → Integrationen",
+        "reconnectNeeded": "Neu verbinden nötig",
+        "testMode": "Testmodus"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Melde bestätigte, bezahlte Inbox-Bestellungen als Purchase-Events an ein TikTok-Pixel, damit TikTok-Anzeigen auf Käufer optimieren.",
-    "connected": "Verbunden",
-    "notConnected": "Nicht verbunden",
+    "description": "Verbinde ein TikTok-Pixel, damit bestätigte, bezahlte Bestellungen als Purchase gemeldet werden und TikTok-Anzeigen auf Käufer optimieren.",
     "pixelCode": "Pixel-Code",
     "accessToken": "Zugriffstoken",
     "accessTokenSaved": "Gespeichert — füge ein neues ein, um es zu ersetzen",
     "accessTokenHint": "Events Manager → dein Pixel → Einstellungen → Events API → Zugriffstoken generieren.",
     "testEventCode": "Test-Event-Code",
     "testEventCodeHint": "Events Manager → Test-Events. Solange gesetzt, wird jedes Event als Test gesendet; leeren, um echte Events zu senden.",
-    "sendAllOrders": "Auch Bestellungen aus anderen Kanälen melden",
     "matchingNote": "TikTok ordnet Käufer über gehashte Telefonnummer und E-Mail zu, nicht über Anzeigenklicks. Bestellungen ohne Telefon oder E-Mail werden nicht gesendet.",
     "connect": "Verbinden",
     "save": "Speichern",
@@ -16018,6 +16034,17 @@
       "sent": "Gesendet",
       "failed": "Fehlgeschlagen",
       "skipped": "Übersprungen"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Verbunden",
+      "notConnected": "Nicht verbunden",
+      "testMode": "Testmodus",
+      "reconnectNeeded": "Neu verbinden nötig"
+    },
+    "reconnectTitle": "TikTok hat den Zugriffstoken abgelehnt",
+    "reconnectDescription": "Der Token wurde widerrufen oder hat keinen Zugriff mehr auf dieses Pixel, daher werden keine Ereignisse gesendet. Erstelle im Events Manager einen neuen Token und füge ihn unten ein.",
+    "tokenUnverified": "Gespeichert, aber TikTok war nicht erreichbar, um den Token zu prüfen. Sende ein Testereignis, um sicherzugehen.",
+    "ordersHint": "Bestellmeldungen schaltest du in den Shop-Einstellungen ein oder aus:",
+    "openAdSignals": "Bestellungen an Werbung melden öffnen"
   }
 }

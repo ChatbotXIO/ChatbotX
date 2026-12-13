@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "收件匣訂單",
-      "description": "將收件匣中建立的已確認且已付款訂單回報給 Google Ads，每筆訂單一次。僅回報來自 Google 廣告的客戶。",
-      "accountNotReady": "請先連結 Google Ads 帳戶。",
-      "enabled": "回報收件匣訂單",
-      "conversionAction": "轉換動作",
-      "conversionActionPlaceholder": "選擇轉換動作",
-      "hint": "訂單總額和幣別將作為轉換價值傳送。",
-      "save": "儲存",
-      "saved": "訂單設定已儲存",
-      "saveFailed": "無法儲存訂單設定"
+      "description": "將收件匣中已確認且已付款的訂單回報給 Google Ads,需在商店設定中與其他廣告平台一起開啟。",
+      "openAdSignals": "開啟 向廣告回報訂單"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "付款",
       "shipping": "配送",
       "checkout": "結帳",
+      "adSignals": "向廣告回報訂單",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "訂單訊息"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "選擇填入的內容",
       "fixedText": "固定文字",
       "remove": "移除範本",
-      "save": "儲存",
-      "saved": "訂單訊息已儲存",
-      "saveFailed": "無法儲存訂單訊息",
       "fields": {
         "orderNumber": "訂單編號",
         "customerName": "客戶姓名",
@@ -12614,6 +12604,35 @@
         "promotion": "標籤 3 – 促銷"
       },
       "znsTagHoursWarning": "Zalo 僅在 7:00 至 22:00 傳送標籤 2 和標籤 3 的範本。在此時間以外確認的訂單將改為收到確認文字。請選擇標籤 1 – 交易的範本。"
+    },
+    "adSignals": {
+      "description": "選擇在收件匣中建立、已確認且已付款的訂單要回報給哪些廣告平台。每筆訂單在每個平台只回報一次。",
+      "connected": "已連線",
+      "notConnected": "未連線",
+      "eventsHint": "已傳送的事件、錯誤與重試位於",
+      "eventsLink": "轉換 → 事件",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "向訂單所在管道(Messenger、Instagram 或 WhatsApp)的資料集傳送 Purchase。其他管道的訂單不會傳送。",
+        "destinations": "{count, plural, one {已連線 # 個目標} other {已連線 # 個目標}}",
+        "connect": "在 轉換 → 目標 中連接資料集"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "將訂單總額傳送到所選的轉換動作。只回報來自 Google 廣告的客戶。",
+        "conversionAction": "轉換動作",
+        "conversionActionPlaceholder": "選擇轉換動作",
+        "hint": "訂單總額與幣別會作為轉換價值傳送。",
+        "connect": "在 設定 → 整合 中連接 Google Ads"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "向你的 TikTok 像素傳送 Purchase。TikTok 透過電話號碼或電子郵件比對買家。",
+        "sendAllOrders": "同時回報其他管道的訂單",
+        "connect": "在 設定 → 整合 中連接 TikTok Events",
+        "reconnectNeeded": "需要重新連線",
+        "testMode": "測試模式"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "將收件匣中已確認且已付款的訂單作為 Purchase 事件回傳到 TikTok 像素，讓 TikTok 廣告針對購買者最佳化。",
-    "connected": "已連結",
-    "notConnected": "未連結",
+    "description": "連接 TikTok 像素,即可將已確認且已付款的訂單回報為 Purchase 事件,讓 TikTok 廣告針對買家最佳化。",
     "pixelCode": "像素代碼",
     "accessToken": "存取權杖",
     "accessTokenSaved": "已儲存 — 貼上新權杖即可取代",
     "accessTokenHint": "Events Manager → 你的像素 → 設定 → Events API → 產生存取權杖。",
     "testEventCode": "測試事件代碼",
     "testEventCodeHint": "Events Manager → 測試事件。設定後所有事件都以測試事件傳送；清除後傳送真實事件。",
-    "sendAllOrders": "同時回傳其他管道的訂單",
     "matchingNote": "TikTok 以雜湊後的電話和電子郵件比對購買者，而非廣告點擊。沒有電話或電子郵件的訂單不會傳送。",
     "connect": "連結",
     "save": "儲存",
@@ -16018,6 +16034,17 @@
       "sent": "已傳送",
       "failed": "失敗",
       "skipped": "已略過"
-    }
+    },
+    "connectionStatus": {
+      "connected": "已連線",
+      "notConnected": "未連線",
+      "testMode": "測試模式",
+      "reconnectNeeded": "需要重新連線"
+    },
+    "reconnectTitle": "TikTok 拒絕了存取權杖",
+    "reconnectDescription": "權杖已被撤銷或不再能存取此像素,因此不會傳送任何事件。請在 Events Manager 中產生新權杖並貼到下方。",
+    "tokenUnverified": "已儲存,但無法連線 TikTok 檢查權杖。請傳送測試事件確認可以使用。",
+    "ordersHint": "在商店設定中開啟或關閉訂單回報:",
+    "openAdSignals": "開啟 向廣告回報訂單"
   }
 }

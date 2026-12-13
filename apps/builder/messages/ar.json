@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "طلبات صندوق الوارد",
-      "description": "أبلغ Google Ads بالطلبات المؤكدة والمدفوعة المنشأة في صندوق الوارد، مرة واحدة لكل طلب. يتم الإبلاغ فقط عن العملاء القادمين من إعلان Google.",
-      "accountNotReady": "اربط حساب Google Ads أولاً.",
-      "enabled": "الإبلاغ عن طلبات صندوق الوارد",
-      "conversionAction": "إجراء التحويل",
-      "conversionActionPlaceholder": "اختر إجراء تحويل",
-      "hint": "يتم إرسال إجمالي الطلب وعملته كقيمة للتحويل.",
-      "save": "حفظ",
-      "saved": "تم حفظ إعدادات الطلبات",
-      "saveFailed": "تعذر حفظ إعدادات الطلبات"
+      "description": "يُفعَّل إبلاغ Google Ads بطلبات صندوق الوارد المؤكدة والمدفوعة مع منصات الإعلانات الأخرى في إعدادات المتجر.",
+      "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "المدفوعات",
       "shipping": "الشحن",
       "checkout": "إتمام الشراء",
+      "adSignals": "إبلاغ الإعلانات بالطلبات",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "رسائل الطلبات"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "اختر ما يملؤه",
       "fixedText": "نص ثابت",
       "remove": "إزالة القالب",
-      "save": "حفظ",
-      "saved": "تم حفظ رسائل الطلبات",
-      "saveFailed": "تعذر حفظ رسائل الطلبات",
       "fields": {
         "orderNumber": "رقم الطلب",
         "customerName": "اسم العميل",
@@ -12614,6 +12604,35 @@
         "promotion": "الوسم 3 – ترويج"
       },
       "znsTagHoursWarning": "ترسل Zalo قوالب الوسمين 2 و3 من 7:00 إلى 22:00 فقط. الطلب المؤكَّد خارج هذه الساعات يتلقى نص التأكيد بدلاً منها. اختر قالباً بالوسم 1 – معاملة."
+    },
+    "adSignals": {
+      "description": "اختر منصات الإعلانات التي تُبلَّغ بالطلب المؤكد والمدفوع الذي أُنشئ في صندوق الوارد. يُبلَّغ عن كل طلب مرة واحدة لكل منصة.",
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "eventsHint": "الأحداث المرسلة والأخطاء وإعادة المحاولة موجودة في",
+      "eventsLink": "التحويلات ← الأحداث",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "يرسل حدث Purchase إلى مجموعة بيانات قناة الطلب (Messenger أو Instagram أو WhatsApp). لا تُرسل طلبات القنوات الأخرى.",
+        "destinations": "{count, plural, one {# وجهة متصلة} other {# وجهة متصلة}}",
+        "connect": "اربط مجموعة بيانات في التحويلات ← الوجهات"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "يرسل إجمالي الطلب إلى إجراء التحويل المختار. يُبلَّغ فقط عن العملاء القادمين من إعلان Google.",
+        "conversionAction": "إجراء التحويل",
+        "conversionActionPlaceholder": "اختر إجراء تحويل",
+        "hint": "يُرسل إجمالي الطلب وعملته كقيمة للتحويل.",
+        "connect": "اربط Google Ads في الإعدادات ← التكاملات"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "يرسل حدث Purchase إلى بكسل TikTok. يطابق TikTok المشترين برقم الهاتف أو البريد الإلكتروني.",
+        "sendAllOrders": "الإبلاغ أيضًا عن طلبات القنوات الأخرى",
+        "connect": "اربط TikTok Events في الإعدادات ← التكاملات",
+        "reconnectNeeded": "يلزم إعادة الاتصال",
+        "testMode": "وضع الاختبار"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "أحداث TikTok",
-    "description": "أرسل الطلبات المؤكدة والمدفوعة من صندوق الوارد إلى بكسل TikTok كأحداث Purchase، لتحسين إعلانات TikTok للمشترين.",
-    "connected": "متصل",
-    "notConnected": "غير متصل",
+    "description": "اربط بكسل TikTok للإبلاغ عن الطلبات المؤكدة والمدفوعة كأحداث Purchase حتى تُحسِّن إعلانات TikTok للمشترين.",
     "pixelCode": "رمز البكسل",
     "accessToken": "رمز الوصول",
     "accessTokenSaved": "محفوظ — الصق رمزًا جديدًا لاستبداله",
     "accessTokenHint": "Events Manager ← البكسل ← الإعدادات ← Events API ← إنشاء رمز وصول.",
     "testEventCode": "رمز الحدث التجريبي",
     "testEventCodeHint": "Events Manager ← الأحداث التجريبية. أثناء تعيينه تُرسل كل الأحداث كأحداث تجريبية؛ امسحه لإرسال أحداث حقيقية.",
-    "sendAllOrders": "أرسل أيضًا الطلبات من القنوات الأخرى",
     "matchingNote": "تطابق TikTok المشترين برقم الهاتف والبريد الإلكتروني المشفّرين، لا بالنقر على الإعلان. لا تُرسل الطلبات بدون هاتف أو بريد.",
     "connect": "اتصال",
     "save": "حفظ",
@@ -16018,6 +16034,17 @@
       "sent": "تم الإرسال",
       "failed": "فشل",
       "skipped": "تم التخطي"
-    }
+    },
+    "connectionStatus": {
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "testMode": "وضع الاختبار",
+      "reconnectNeeded": "يلزم إعادة الاتصال"
+    },
+    "reconnectTitle": "رفض TikTok رمز الوصول",
+    "reconnectDescription": "أُلغي الرمز أو لم يعد لديه وصول إلى هذا البكسل، لذلك لا تُرسل أي أحداث. أنشئ رمزًا جديدًا في Events Manager والصقه أدناه.",
+    "tokenUnverified": "تم الحفظ، لكن تعذر الوصول إلى TikTok للتحقق من الرمز. أرسل حدثًا تجريبيًا للتأكد من أنه يعمل.",
+    "ordersHint": "فعّل أو أوقف الإبلاغ عن الطلبات في إعدادات المتجر:",
+    "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
   }
 }

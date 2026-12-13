@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Pedidos del Inbox",
-      "description": "Informa a Google Ads de los pedidos confirmados y pagados creados en el Inbox, una vez por pedido. Solo se informan los clientes que llegaron desde un anuncio de Google.",
-      "accountNotReady": "Conecta primero una cuenta de Google Ads.",
-      "enabled": "Informar pedidos del Inbox",
-      "conversionAction": "Acción de conversión",
-      "conversionActionPlaceholder": "Elige una acción de conversión",
-      "hint": "El total y la moneda del pedido se envían como valor de la conversión.",
-      "save": "Guardar",
-      "saved": "Ajustes de pedidos guardados",
-      "saveFailed": "No se pudieron guardar los ajustes de pedidos"
+      "description": "El envío de pedidos confirmados y pagados de la bandeja de entrada a Google Ads se activa junto con las demás plataformas en la configuración de la tienda.",
+      "openAdSignals": "Abrir Informar pedidos a anuncios"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Pagos",
       "shipping": "Envío",
       "checkout": "Pago",
+      "adSignals": "Informar pedidos a anuncios",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Mensajes de pedidos"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Elige con qué se rellena",
       "fixedText": "Texto fijo",
       "remove": "Quitar plantilla",
-      "save": "Guardar",
-      "saved": "Mensajes de pedidos guardados",
-      "saveFailed": "No se pudieron guardar los mensajes de pedidos",
       "fields": {
         "orderNumber": "Número de pedido",
         "customerName": "Nombre del cliente",
@@ -12614,6 +12604,35 @@
         "promotion": "Etiqueta 3 – Promoción"
       },
       "znsTagHoursWarning": "Zalo solo envía plantillas de etiqueta 2 y 3 de 7:00 a 22:00. Un pedido confirmado fuera de ese horario recibe el texto de confirmación. Elige una plantilla de etiqueta 1 – Transacción."
+    },
+    "adSignals": {
+      "description": "Elige qué plataformas de anuncios reciben un pedido confirmado y pagado creado en la bandeja de entrada. Cada pedido se informa una vez por plataforma.",
+      "connected": "Conectado",
+      "notConnected": "No conectado",
+      "eventsHint": "Los eventos enviados, errores y reintentos están en",
+      "eventsLink": "Conversiones → Eventos",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Envía un Purchase al conjunto de datos del canal del pedido (Messenger, Instagram o WhatsApp). Los pedidos de otros canales no se envían.",
+        "destinations": "{count, plural, one {# destino conectado} other {# destinos conectados}}",
+        "connect": "Conecta un conjunto de datos en Conversiones → Destinos"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Envía el total del pedido a la acción de conversión elegida. Solo se informan los clientes que llegaron desde un anuncio de Google.",
+        "conversionAction": "Acción de conversión",
+        "conversionActionPlaceholder": "Elige una acción de conversión",
+        "hint": "El total y la moneda del pedido se envían como valor de conversión.",
+        "connect": "Conecta Google Ads en Configuración → Integraciones"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Envía un Purchase a tu píxel de TikTok. TikTok identifica a los compradores por teléfono o correo electrónico.",
+        "sendAllOrders": "Informar también pedidos de otros canales",
+        "connect": "Conecta TikTok Events en Configuración → Integraciones",
+        "reconnectNeeded": "Hay que reconectar",
+        "testMode": "Modo de prueba"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Envía los pedidos confirmados y pagados del Inbox a un píxel de TikTok como eventos Purchase, para que los anuncios de TikTok optimicen hacia compradores.",
-    "connected": "Conectado",
-    "notConnected": "No conectado",
+    "description": "Conecta un píxel de TikTok para informar pedidos confirmados y pagados como Purchase y que los anuncios de TikTok optimicen para compradores.",
     "pixelCode": "Código del píxel",
     "accessToken": "Token de acceso",
     "accessTokenSaved": "Guardado — pega uno nuevo para reemplazarlo",
     "accessTokenHint": "Events Manager → tu píxel → Configuración → Events API → Generar token de acceso.",
     "testEventCode": "Código de evento de prueba",
     "testEventCodeHint": "Events Manager → Eventos de prueba. Mientras esté definido, todo evento se envía como prueba; bórralo para enviar eventos reales.",
-    "sendAllOrders": "Enviar también pedidos de otros canales",
     "matchingNote": "TikTok identifica a los compradores por su teléfono y email cifrados, no por el clic en el anuncio. Los pedidos sin teléfono ni email no se envían.",
     "connect": "Conectar",
     "save": "Guardar",
@@ -16018,6 +16034,17 @@
       "sent": "Enviado",
       "failed": "Fallido",
       "skipped": "Omitido"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Conectado",
+      "notConnected": "No conectado",
+      "testMode": "Modo de prueba",
+      "reconnectNeeded": "Hay que reconectar"
+    },
+    "reconnectTitle": "TikTok rechazó el token de acceso",
+    "reconnectDescription": "El token se revocó o ya no tiene acceso a este píxel, así que no se envían eventos. Genera un token nuevo en Events Manager y pégalo abajo.",
+    "tokenUnverified": "Guardado, pero no se pudo contactar con TikTok para comprobar el token. Envía un evento de prueba para asegurarte.",
+    "ordersHint": "Activa o desactiva el envío de pedidos en la configuración de la tienda:",
+    "openAdSignals": "Abrir Informar pedidos a anuncios"
   }
 }

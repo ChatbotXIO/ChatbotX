@@ -17,6 +17,7 @@ import {
   type CurrencyPosition,
   checkoutModes,
   currencyPositions,
+  type OrderAdSignals,
   type OrderConfirmationMode,
   type OrderMessageTemplates,
   orderConfirmationModes,
@@ -142,6 +143,14 @@ export const ecommerceSettingsModel = pgTable(
       .$type<OrderMessageTemplates>()
       .notNull()
       .default(sql`'{}'::jsonb`),
+    /**
+     * Which ad platforms a member's paid order is reported to, for those whose
+     * switch is the store's (Meta). See `orderAdSignalsSchema`.
+     */
+    adSignals: jsonb()
+      .$type<OrderAdSignals>()
+      .notNull()
+      .default(sql`'{"meta":true}'::jsonb`),
     requireName: boolean().notNull(),
     requireEmail: boolean().notNull(),
     requirePhone: boolean().notNull(),

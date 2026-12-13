@@ -1,6 +1,7 @@
 import {
   ecommerceOpenHoursService,
   flowService,
+  getOrderAdSignals,
   getOrderMessageTemplates,
   inboxService,
   paymentProviderService,
@@ -8,16 +9,17 @@ import {
   wooCommerceIntegrationService,
 } from "@chatbotx.io/business"
 import { notFound, redirect } from "next/navigation"
+import { AdSignalsSettingsForm } from "@/features/ecommerce-settings/components/ad-signals-settings-form"
 import { CheckoutSettingsForm } from "@/features/ecommerce-settings/components/checkout-settings-form"
 import { EcommerceSettingsSidebar } from "@/features/ecommerce-settings/components/ecommerce-settings-sidebar"
 import { GeneralSettingsForm } from "@/features/ecommerce-settings/components/general-settings-form"
-import { OrderMessageTemplatesForm } from "@/features/ecommerce-settings/components/order-messages/order-message-templates-form"
 import { PaymentSettingsForm } from "@/features/ecommerce-settings/components/payment-settings-form"
 import { ShippingSettingsForm } from "@/features/ecommerce-settings/components/shipping-settings-form"
 import { getEcommerceSettings } from "@/features/ecommerce-settings/lib/get-ecommerce-settings"
 import {
   ecommerceSettingsSections,
   externalStoreHiddenSections,
+  movedEcommerceSettingsSections,
 } from "@/features/ecommerce-settings/lib/sections"
 import { ShopifySettingsForm } from "@/features/shopify/components/shopify-settings-form"
 import { WooCommerceSettingsForm } from "@/features/woocommerce/components/woocommerce-settings-form"
@@ -29,6 +31,10 @@ export default async function EcommerceSettingsSectionPage({
   params: Promise<{ workspaceId: string; section: string }>
 }) {
   const { workspaceId, section: rawSection } = await params
+  const movedTo = movedEcommerceSettingsSections[rawSection]
+  if (movedTo) {
+    redirect(`/space/${workspaceId}/ecommerce-settings/${movedTo}`)
+  }
   const { data: section } = ecommerceSettingsSections.safeParse(rawSection)
   if (!section) {
     notFound()
@@ -87,26 +93,24 @@ export default async function EcommerceSettingsSectionPage({
             flowOptions={
               await flowService.listPublishedOptions({ workspaceId })
             }
+            orderMessages={{
+              templates: await getOrderMessageTemplates(workspaceId),
+              whatsappInboxes: await inboxService.listChannelOptionsByWorkspace(
+                { workspaceId, channel: "whatsapp" },
+              ),
+              zaloInboxes: await inboxService.listChannelOptionsByWorkspace({
+                workspaceId,
+                channel: "zalo",
+              }),
+            }}
             settings={settings}
             workspaceId={workspaceId}
           />
         ) : null}
-        {section === "orderMessages" ? (
-          <OrderMessageTemplatesForm
-            templates={await getOrderMessageTemplates(workspaceId)}
-            whatsappInboxes={
-              await inboxService.listChannelOptionsByWorkspace({
-                workspaceId,
-                channel: "whatsapp",
-              })
-            }
+        {section === "adSignals" ? (
+          <AdSignalsSettingsForm
+            adSignals={await getOrderAdSignals(workspaceId)}
             workspaceId={workspaceId}
-            zaloInboxes={
-              await inboxService.listChannelOptionsByWorkspace({
-                workspaceId,
-                channel: "zalo",
-              })
-            }
           />
         ) : null}
         {section === "shopify" ? (

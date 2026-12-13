@@ -108,7 +108,8 @@ const isTiktokOrder = async (order: OrderModel): Promise<boolean> => {
 
 /**
  * Reports a member's confirmed, paid order to the workspace's TikTok pixel as
- * a `Purchase`: only while the workspace is connected, for an order from a TikTok conversation (or any order with
+ * a `Purchase`: only while the workspace is connected with order reports on
+ * (`orderPurchaseEnabled`), for an order from a TikTok conversation (or any order with
  * "send all orders" on) whose buyer has a phone or email TikTok can match.
  *
  * Records the event `pending` and queues its send; once per order (the
@@ -124,6 +125,9 @@ export const sendOrderTiktokPurchase = async (
     )
     if (!connection) {
       return { status: "skipped", reason: "notConnected" }
+    }
+    if (!connection.orderPurchaseEnabled) {
+      return { status: "skipped", reason: "disabled" }
     }
     if (!(connection.sendAllOrders || (await isTiktokOrder(order)))) {
       return { status: "skipped", reason: "notTiktokOrder" }

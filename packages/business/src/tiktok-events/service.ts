@@ -70,6 +70,8 @@ export type TiktokEventsConnectionView = {
   pixelCode: string | null
   testEventCode: string | null
   sendAllOrders: boolean
+  /** Whether paid Inbox orders are reported as a `Purchase`. */
+  orderPurchaseEnabled: boolean
   connectedAt: Date | null
   tokenRefusedAt: Date | null
   /** `false` when TikTok could not be reached to check the token at connect. */
@@ -84,6 +86,7 @@ const viewOf = (
   pixelCode: connection?.pixelCode ?? null,
   testEventCode: connection?.testEventCode ?? null,
   sendAllOrders: connection?.sendAllOrders ?? false,
+  orderPurchaseEnabled: connection?.orderPurchaseEnabled ?? true,
   connectedAt: connection?.createdAt ?? null,
   tokenRefusedAt: connection?.tokenRefusedAt ?? null,
 })
@@ -218,6 +221,7 @@ export const tiktokEventsService = {
     workspaceId: string
     testEventCode?: string | null
     sendAllOrders?: boolean
+    orderPurchaseEnabled?: boolean
   }): Promise<TiktokEventsConnectionView> {
     checkTestEventCode(input.testEventCode)
     const connection = await tiktokEventsRepository.updateConnection(
@@ -229,6 +233,9 @@ export const tiktokEventsService = {
         ...(input.sendAllOrders === undefined
           ? {}
           : { sendAllOrders: input.sendAllOrders }),
+        ...(input.orderPurchaseEnabled === undefined
+          ? {}
+          : { orderPurchaseEnabled: input.orderPurchaseEnabled }),
       },
     )
     if (!connection) {

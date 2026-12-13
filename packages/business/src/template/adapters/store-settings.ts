@@ -78,6 +78,8 @@ export const STORE_SETTINGS_COLUMNS = {
   orderConfirmationFlowId: "reference",
   // The installer's own: it names their channel inboxes and approved templates.
   orderMessageTemplates: "drop",
+  // The installer's own: it follows the ad accounts they connected.
+  adSignals: "drop",
   requireName: "copy",
   requireEmail: "copy",
   requirePhone: "copy",

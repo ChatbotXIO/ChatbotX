@@ -1,3 +1,9 @@
+export {
+  getOrderAdSignals,
+  type OrderAdSignalsPatch,
+  type OrderAdSignalsView,
+  updateOrderAdSignals,
+} from "./ad-signals"
 export * from "./errors"
 export {
   enqueueWhatsappTemplateToConversation,

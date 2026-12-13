@@ -25,7 +25,10 @@ export type UpsertTiktokEventsConnectionInput = {
 export type TiktokEventsConnectionPatch = Partial<
   Pick<
     TiktokEventsConnectionModel,
-    "testEventCode" | "sendAllOrders" | "tokenRefusedAt"
+    | "testEventCode"
+    | "sendAllOrders"
+    | "orderPurchaseEnabled"
+    | "tokenRefusedAt"
   >
 >
 

@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Inbox-bestellingen",
-      "description": "Meld bevestigde, betaalde bestellingen uit de Inbox aan Google Ads, eenmaal per bestelling. Alleen klanten die via een Google-advertentie kwamen worden gemeld.",
-      "accountNotReady": "Koppel eerst een Google Ads-account.",
-      "enabled": "Inbox-bestellingen melden",
-      "conversionAction": "Conversieactie",
-      "conversionActionPlaceholder": "Kies een conversieactie",
-      "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden.",
-      "save": "Opslaan",
-      "saved": "Bestelinstellingen opgeslagen",
-      "saveFailed": "Bestelinstellingen konden niet worden opgeslagen"
+      "description": "Het melden van bevestigde, betaalde inbox-bestellingen aan Google Ads zet je samen met de andere advertentieplatforms aan in de winkelinstellingen.",
+      "openAdSignals": "Bestellingen melden aan advertenties openen"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Betalingen",
       "shipping": "Verzending",
       "checkout": "Afrekenen",
+      "adSignals": "Bestellingen melden aan advertenties",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Bestelberichten"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Kies waarmee hij wordt gevuld",
       "fixedText": "Vaste tekst",
       "remove": "Sjabloon verwijderen",
-      "save": "Opslaan",
-      "saved": "Bestelberichten opgeslagen",
-      "saveFailed": "Bestelberichten konden niet worden opgeslagen",
       "fields": {
         "orderNumber": "Bestelnummer",
         "customerName": "Naam klant",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Promotie"
       },
       "znsTagHoursWarning": "Zalo verstuurt sjablonen met tag 2 en tag 3 alleen van 7:00 tot 22:00. Een bestelling die buiten deze uren wordt bevestigd, krijgt in plaats daarvan de bevestigingstekst. Kies een sjabloon met tag 1 – Transactie."
+    },
+    "adSignals": {
+      "description": "Kies welke advertentieplatforms een bevestigde, betaalde bestelling uit de inbox te horen krijgen. Elke bestelling wordt één keer per platform gemeld.",
+      "connected": "Verbonden",
+      "notConnected": "Niet verbonden",
+      "eventsHint": "Verzonden gebeurtenissen, fouten en nieuwe pogingen staan in",
+      "eventsLink": "Conversies → Gebeurtenissen",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Stuurt een Purchase naar de dataset van het kanaal van de bestelling (Messenger, Instagram of WhatsApp). Bestellingen uit andere kanalen worden niet verzonden.",
+        "destinations": "{count, plural, one {# bestemming verbonden} other {# bestemmingen verbonden}}",
+        "connect": "Verbind een dataset in Conversies → Bestemmingen"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Stuurt het totaal van de bestelling naar de gekozen conversieactie. Alleen klanten die via een Google-advertentie kwamen, worden gemeld.",
+        "conversionAction": "Conversieactie",
+        "conversionActionPlaceholder": "Kies een conversieactie",
+        "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden.",
+        "connect": "Verbind Google Ads in Instellingen → Integraties"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Stuurt een Purchase naar je TikTok-pixel. TikTok herkent kopers aan telefoonnummer of e-mail.",
+        "sendAllOrders": "Ook bestellingen uit andere kanalen melden",
+        "connect": "Verbind TikTok Events in Instellingen → Integraties",
+        "reconnectNeeded": "Opnieuw verbinden nodig",
+        "testMode": "Testmodus"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Meld bevestigde, betaalde Inbox-bestellingen als Purchase-events aan een TikTok-pixel, zodat TikTok-advertenties optimaliseren op kopers.",
-    "connected": "Gekoppeld",
-    "notConnected": "Niet gekoppeld",
+    "description": "Verbind een TikTok-pixel zodat bevestigde, betaalde bestellingen als Purchase worden gemeld en TikTok-advertenties op kopers optimaliseren.",
     "pixelCode": "Pixelcode",
     "accessToken": "Toegangstoken",
     "accessTokenSaved": "Opgeslagen — plak een nieuwe om te vervangen",
     "accessTokenHint": "Events Manager → je pixel → Instellingen → Events API → Toegangstoken genereren.",
     "testEventCode": "Testeventcode",
     "testEventCodeHint": "Events Manager → Testevents. Zolang ingesteld wordt elk event als test verzonden; maak leeg om echte events te sturen.",
-    "sendAllOrders": "Meld ook bestellingen uit andere kanalen",
     "matchingNote": "TikTok herkent kopers aan gehasht telefoonnummer en e-mail, niet aan een advertentieklik. Bestellingen zonder telefoon of e-mail worden niet verzonden.",
     "connect": "Koppelen",
     "save": "Opslaan",
@@ -16018,6 +16034,17 @@
       "sent": "Verzonden",
       "failed": "Mislukt",
       "skipped": "Overgeslagen"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Verbonden",
+      "notConnected": "Niet verbonden",
+      "testMode": "Testmodus",
+      "reconnectNeeded": "Opnieuw verbinden nodig"
+    },
+    "reconnectTitle": "TikTok heeft het toegangstoken geweigerd",
+    "reconnectDescription": "Het token is ingetrokken of heeft geen toegang meer tot deze pixel, dus er worden geen gebeurtenissen verzonden. Maak een nieuw token aan in Events Manager en plak het hieronder.",
+    "tokenUnverified": "Opgeslagen, maar TikTok was niet bereikbaar om het token te controleren. Stuur een testgebeurtenis om zeker te zijn.",
+    "ordersHint": "Zet het melden van bestellingen aan of uit in de winkelinstellingen:",
+    "openAdSignals": "Bestellingen melden aan advertenties openen"
   }
 }

@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Encomendas do Inbox",
-      "description": "Comunique ao Google Ads as encomendas confirmadas e pagas criadas no Inbox, uma vez por encomenda. Só são comunicados clientes que vieram de um anúncio do Google.",
-      "accountNotReady": "Ligue primeiro uma conta do Google Ads.",
-      "enabled": "Comunicar encomendas do Inbox",
-      "conversionAction": "Ação de conversão",
-      "conversionActionPlaceholder": "Escolha uma ação de conversão",
-      "hint": "O total e a moeda da encomenda são enviados como valor da conversão.",
-      "save": "Guardar",
-      "saved": "Definições de encomendas guardadas",
-      "saveFailed": "Não foi possível guardar as definições de encomendas"
+      "description": "A comunicação de encomendas confirmadas e pagas da Caixa de entrada ao Google Ads é ativada com as outras plataformas nas definições da loja.",
+      "openAdSignals": "Abrir Comunicar encomendas aos anúncios"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Pagamentos",
       "shipping": "Envio",
       "checkout": "Checkout",
+      "adSignals": "Comunicar encomendas aos anúncios",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Mensagens de encomenda"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Escolha o que o preenche",
       "fixedText": "Texto fixo",
       "remove": "Remover modelo",
-      "save": "Guardar",
-      "saved": "Mensagens de encomenda guardadas",
-      "saveFailed": "Não foi possível guardar as mensagens de encomenda",
       "fields": {
         "orderNumber": "Número da encomenda",
         "customerName": "Nome do cliente",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Promoção"
       },
       "znsTagHoursWarning": "O Zalo só envia modelos de Tag 2 e Tag 3 das 7h às 22h. Uma encomenda confirmada fora deste horário recebe o texto de confirmação em vez disso. Escolha um modelo de Tag 1 – Transação."
+    },
+    "adSignals": {
+      "description": "Escolha que plataformas de anúncios recebem uma encomenda confirmada e paga criada na Caixa de entrada. Cada encomenda é comunicada uma vez por plataforma.",
+      "connected": "Ligado",
+      "notConnected": "Não ligado",
+      "eventsHint": "Eventos enviados, erros e novas tentativas estão em",
+      "eventsLink": "Conversões → Eventos",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Envia um Purchase ao conjunto de dados do canal da encomenda (Messenger, Instagram ou WhatsApp). Encomendas de outros canais não são enviadas.",
+        "destinations": "{count, plural, one {# destino ligado} other {# destinos ligados}}",
+        "connect": "Ligue um conjunto de dados em Conversões → Destinos"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Envia o total da encomenda para a ação de conversão escolhida. Só são comunicados clientes que vieram de um anúncio do Google.",
+        "conversionAction": "Ação de conversão",
+        "conversionActionPlaceholder": "Escolha uma ação de conversão",
+        "hint": "O total e a moeda da encomenda são enviados como valor da conversão.",
+        "connect": "Ligue o Google Ads em Definições → Integrações"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Envia um Purchase ao seu pixel do TikTok. O TikTok identifica compradores pelo telefone ou e-mail.",
+        "sendAllOrders": "Comunicar também encomendas de outros canais",
+        "connect": "Ligue o TikTok Events em Definições → Integrações",
+        "reconnectNeeded": "É necessário voltar a ligar",
+        "testMode": "Modo de teste"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Envie encomendas do Inbox confirmadas e pagas para um pixel do TikTok como eventos Purchase, para que os anúncios do TikTok otimizem para compradores.",
-    "connected": "Ligado",
-    "notConnected": "Não ligado",
+    "description": "Ligue um pixel do TikTok para comunicar encomendas confirmadas e pagas como Purchase e otimizar os anúncios do TikTok para compradores.",
     "pixelCode": "Código do pixel",
     "accessToken": "Token de acesso",
     "accessTokenSaved": "Guardado — cole um novo para o substituir",
     "accessTokenHint": "Events Manager → o seu pixel → Definições → Events API → Gerar token de acesso.",
     "testEventCode": "Código de evento de teste",
     "testEventCodeHint": "Events Manager → Eventos de teste. Enquanto definido, todos os eventos são enviados como teste; limpe-o para enviar eventos reais.",
-    "sendAllOrders": "Enviar também encomendas de outros canais",
     "matchingNote": "O TikTok identifica compradores pelo telefone e e-mail com hash, não pelo clique no anúncio. Encomendas sem telefone ou e-mail não são enviadas.",
     "connect": "Ligar",
     "save": "Guardar",
@@ -16018,6 +16034,17 @@
       "sent": "Enviado",
       "failed": "Falhou",
       "skipped": "Ignorado"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Ligado",
+      "notConnected": "Não ligado",
+      "testMode": "Modo de teste",
+      "reconnectNeeded": "É necessário voltar a ligar"
+    },
+    "reconnectTitle": "O TikTok recusou o token de acesso",
+    "reconnectDescription": "O token foi revogado ou já não tem acesso a este pixel, pelo que nenhum evento é enviado. Gere um novo token no Events Manager e cole-o abaixo.",
+    "tokenUnverified": "Guardado, mas não foi possível contactar o TikTok para verificar o token. Envie um evento de teste para confirmar.",
+    "ordersHint": "Ative ou desative a comunicação de encomendas nas definições da loja:",
+    "openAdSignals": "Abrir Comunicar encomendas aos anúncios"
   }
 }

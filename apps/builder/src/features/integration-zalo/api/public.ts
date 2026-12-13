@@ -108,7 +108,7 @@ export const zaloChannelsPublicRouter = {
     .route({
       method: "GET",
       path: "/v1/zalo-channels/{id}/zns-templates/{templateId}",
-      summary: "Get a Zalo ZNS template",
+      summary: "Get Zalo ZNS template",
       description:
         "One ZNS template with its parameters (name, type, required, max length): the keys to map in `ecommerceSettings.updateOrderMessageTemplates` (`zaloZns.<inboxId>.params`). Get `templateId` from `zaloChannels.listZnsTemplates`. `tag` is Zalo's template tag: since 15/10/2026 Zalo sends `customerCare` (Tag 2) and `promotion` (Tag 3) templates only from 7:00 to 22:00, so prefer a `transaction` (Tag 1) template for order confirmations.",
       tags: ["Channels"],

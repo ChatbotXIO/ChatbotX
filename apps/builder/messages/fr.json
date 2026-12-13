@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Commandes de l'Inbox",
-      "description": "Signaler à Google Ads les commandes confirmées et payées créées dans l'Inbox, une fois par commande. Seuls les clients venus d'une annonce Google sont signalés.",
-      "accountNotReady": "Connectez d'abord un compte Google Ads.",
-      "enabled": "Signaler les commandes de l'Inbox",
-      "conversionAction": "Action de conversion",
-      "conversionActionPlaceholder": "Choisir une action de conversion",
-      "hint": "Le total et la devise de la commande sont envoyés comme valeur de conversion.",
-      "save": "Enregistrer",
-      "saved": "Paramètres des commandes enregistrés",
-      "saveFailed": "Impossible d'enregistrer les paramètres des commandes"
+      "description": "Le signalement des commandes confirmées et payées de la boîte de réception à Google Ads s'active avec les autres plateformes dans les paramètres de la boutique.",
+      "openAdSignals": "Ouvrir Signaler les commandes aux annonces"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Paiements",
       "shipping": "Livraison",
       "checkout": "Paiement",
+      "adSignals": "Signaler les commandes aux annonces",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Messages de commande"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Choisir ce qui le remplit",
       "fixedText": "Texte fixe",
       "remove": "Retirer le modèle",
-      "save": "Enregistrer",
-      "saved": "Messages de commande enregistrés",
-      "saveFailed": "Impossible d'enregistrer les messages de commande",
       "fields": {
         "orderNumber": "Numéro de commande",
         "customerName": "Nom du client",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Promotion"
       },
       "znsTagHoursWarning": "Zalo n'envoie les modèles Tag 2 et Tag 3 que de 7 h à 22 h. Une commande confirmée en dehors de ces heures reçoit le texte de confirmation à la place. Choisissez un modèle Tag 1 – Transaction."
+    },
+    "adSignals": {
+      "description": "Choisissez les plateformes publicitaires informées d'une commande confirmée et payée créée dans la boîte de réception. Chaque commande est signalée une fois par plateforme.",
+      "connected": "Connecté",
+      "notConnected": "Non connecté",
+      "eventsHint": "Les événements envoyés, erreurs et nouvelles tentatives sont dans",
+      "eventsLink": "Conversions → Événements",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Envoie un Purchase au jeu de données du canal de la commande (Messenger, Instagram ou WhatsApp). Les commandes des autres canaux ne sont pas envoyées.",
+        "destinations": "{count, plural, one {# destination connectée} other {# destinations connectées}}",
+        "connect": "Connectez un jeu de données dans Conversions → Destinations"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Envoie le total de la commande à l'action de conversion choisie. Seuls les clients venus d'une annonce Google sont signalés.",
+        "conversionAction": "Action de conversion",
+        "conversionActionPlaceholder": "Choisissez une action de conversion",
+        "hint": "Le total et la devise de la commande sont envoyés comme valeur de conversion.",
+        "connect": "Connectez Google Ads dans Paramètres → Intégrations"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Envoie un Purchase à votre pixel TikTok. TikTok identifie les acheteurs par leur téléphone ou e-mail.",
+        "sendAllOrders": "Signaler aussi les commandes des autres canaux",
+        "connect": "Connectez TikTok Events dans Paramètres → Intégrations",
+        "reconnectNeeded": "Reconnexion requise",
+        "testMode": "Mode test"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Envoyez les commandes confirmées et payées de l'Inbox à un pixel TikTok sous forme d'événements Purchase, pour que les publicités TikTok ciblent les acheteurs.",
-    "connected": "Connecté",
-    "notConnected": "Non connecté",
+    "description": "Connectez un pixel TikTok pour signaler les commandes confirmées et payées comme Purchase et permettre aux annonces TikTok d'optimiser pour les acheteurs.",
     "pixelCode": "Code du pixel",
     "accessToken": "Jeton d'accès",
     "accessTokenSaved": "Enregistré — collez-en un nouveau pour le remplacer",
     "accessTokenHint": "Events Manager → votre pixel → Paramètres → Events API → Générer un jeton d'accès.",
     "testEventCode": "Code d'événement de test",
     "testEventCodeHint": "Events Manager → Événements de test. Tant qu'il est défini, chaque événement est envoyé en test ; videz-le pour envoyer de vrais événements.",
-    "sendAllOrders": "Envoyer aussi les commandes des autres canaux",
     "matchingNote": "TikTok reconnaît les acheteurs grâce à leur téléphone et e-mail hachés, pas au clic publicitaire. Les commandes sans téléphone ni e-mail ne sont pas envoyées.",
     "connect": "Connecter",
     "save": "Enregistrer",
@@ -16018,6 +16034,17 @@
       "sent": "Envoyé",
       "failed": "Échec",
       "skipped": "Ignoré"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Connecté",
+      "notConnected": "Non connecté",
+      "testMode": "Mode test",
+      "reconnectNeeded": "Reconnexion requise"
+    },
+    "reconnectTitle": "TikTok a refusé le jeton d'accès",
+    "reconnectDescription": "Le jeton a été révoqué ou n'a plus accès à ce pixel : aucun événement n'est envoyé. Générez un nouveau jeton dans Events Manager et collez-le ci-dessous.",
+    "tokenUnverified": "Enregistré, mais TikTok était injoignable pour vérifier le jeton. Envoyez un événement test pour vous en assurer.",
+    "ordersHint": "Activez ou désactivez le signalement des commandes dans les paramètres de la boutique :",
+    "openAdSignals": "Ouvrir Signaler les commandes aux annonces"
   }
 }

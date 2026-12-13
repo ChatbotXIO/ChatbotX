@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "受信トレイの注文",
-      "description": "受信トレイで作成された確定済み・支払済みの注文を、注文ごとに 1 回 Google 広告に報告します。Google 広告から来た顧客のみ報告されます。",
-      "accountNotReady": "まず Google 広告アカウントを接続してください。",
-      "enabled": "受信トレイの注文を報告",
-      "conversionAction": "コンバージョン アクション",
-      "conversionActionPlaceholder": "コンバージョン アクションを選択",
-      "hint": "注文の合計と通貨がコンバージョン値として送信されます。",
-      "save": "保存",
-      "saved": "注文設定を保存しました",
-      "saveFailed": "注文設定を保存できませんでした"
+      "description": "確定・支払い済みの受信トレイ注文を Google 広告に報告する設定は、ストア設定で他の広告プラットフォームと一緒にオンにします。",
+      "openAdSignals": "注文を広告に報告を開く"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "支払い",
       "shipping": "配送",
       "checkout": "チェックアウト",
+      "adSignals": "注文を広告に報告",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "注文メッセージ"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "入れる内容を選択",
       "fixedText": "固定テキスト",
       "remove": "テンプレートを外す",
-      "save": "保存",
-      "saved": "注文メッセージを保存しました",
-      "saveFailed": "注文メッセージを保存できませんでした",
       "fields": {
         "orderNumber": "注文番号",
         "customerName": "顧客名",
@@ -12614,6 +12604,35 @@
         "promotion": "タグ3 – プロモーション"
       },
       "znsTagHoursWarning": "Zalo はタグ2とタグ3のテンプレートを7:00〜22:00の間だけ送信します。この時間外に確定した注文には、代わりに確認テキストが届きます。タグ1 – 取引のテンプレートを選んでください。"
+    },
+    "adSignals": {
+      "description": "受信トレイで作成され、確定・支払い済みになった注文をどの広告プラットフォームに報告するか選びます。注文はプラットフォームごとに1回だけ報告されます。",
+      "connected": "接続済み",
+      "notConnected": "未接続",
+      "eventsHint": "送信済みイベント、エラー、再試行は次の場所にあります:",
+      "eventsLink": "コンバージョン → イベント",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "注文のチャネル(Messenger、Instagram、WhatsApp)のデータセットにPurchaseを送信します。他のチャネルの注文は送信されません。",
+        "destinations": "{count, plural, one {#件の送信先が接続済み} other {#件の送信先が接続済み}}",
+        "connect": "コンバージョン → 送信先でデータセットを接続"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "注文の合計を選択したコンバージョンアクションに送信します。Google広告から来た顧客のみ報告されます。",
+        "conversionAction": "コンバージョンアクション",
+        "conversionActionPlaceholder": "コンバージョンアクションを選択",
+        "hint": "注文の合計と通貨がコンバージョン値として送信されます。",
+        "connect": "設定 → 連携 で Google 広告を接続"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "TikTokピクセルにPurchaseを送信します。TikTokは電話番号またはメールで購入者を照合します。",
+        "sendAllOrders": "他のチャネルの注文も報告する",
+        "connect": "設定 → 連携 で TikTok Events を接続",
+        "reconnectNeeded": "再接続が必要",
+        "testMode": "テストモード"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "受信トレイで確認・支払い済みの注文を Purchase イベントとして TikTok ピクセルに送信し、TikTok 広告を購入者向けに最適化します。",
-    "connected": "接続済み",
-    "notConnected": "未接続",
+    "description": "TikTokピクセルを接続すると、確定・支払い済みの注文をPurchaseとして報告でき、TikTok広告が購入者向けに最適化されます。",
     "pixelCode": "ピクセルコード",
     "accessToken": "アクセストークン",
     "accessTokenSaved": "保存済み — 置き換えるには新しいものを貼り付けます",
     "accessTokenHint": "Events Manager → ピクセル → 設定 → Events API → アクセストークンを生成。",
     "testEventCode": "テストイベントコード",
     "testEventCodeHint": "Events Manager → テストイベント。設定中はすべてのイベントがテストとして送信されます。実際のイベントを送るには消去してください。",
-    "sendAllOrders": "他のチャネルの注文も送信",
     "matchingNote": "TikTok は広告クリックではなく、ハッシュ化した電話番号とメールで購入者を照合します。電話もメールもない注文は送信されません。",
     "connect": "接続",
     "save": "保存",
@@ -16018,6 +16034,17 @@
       "sent": "送信済み",
       "failed": "失敗",
       "skipped": "スキップ"
-    }
+    },
+    "connectionStatus": {
+      "connected": "接続済み",
+      "notConnected": "未接続",
+      "testMode": "テストモード",
+      "reconnectNeeded": "再接続が必要"
+    },
+    "reconnectTitle": "TikTokがアクセストークンを拒否しました",
+    "reconnectDescription": "トークンが取り消されたか、このピクセルへのアクセス権がなくなったため、イベントは送信されません。Events Managerで新しいトークンを作成し、下に貼り付けてください。",
+    "tokenUnverified": "保存しましたが、TikTokに接続できずトークンを確認できませんでした。テストイベントを送信して確認してください。",
+    "ordersHint": "注文の報告はストア設定でオン・オフします:",
+    "openAdSignals": "注文を広告に報告を開く"
   }
 }

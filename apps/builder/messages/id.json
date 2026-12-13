@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Pesanan Inbox",
-      "description": "Laporkan pesanan yang dikonfirmasi dan dibayar dari Inbox ke Google Ads, sekali per pesanan. Hanya pelanggan yang datang dari iklan Google yang dilaporkan.",
-      "accountNotReady": "Hubungkan akun Google Ads terlebih dahulu.",
-      "enabled": "Laporkan pesanan Inbox",
-      "conversionAction": "Tindakan konversi",
-      "conversionActionPlaceholder": "Pilih tindakan konversi",
-      "hint": "Total dan mata uang pesanan dikirim sebagai nilai konversi.",
-      "save": "Simpan",
-      "saved": "Pengaturan pesanan tersimpan",
-      "saveFailed": "Gagal menyimpan pengaturan pesanan"
+      "description": "Pelaporan pesanan Inbox yang terkonfirmasi dan lunas ke Google Ads diaktifkan bersama platform iklan lain di pengaturan toko.",
+      "openAdSignals": "Buka Laporkan pesanan ke iklan"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Pembayaran",
       "shipping": "Pengiriman",
       "checkout": "Checkout",
+      "adSignals": "Laporkan pesanan ke iklan",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Pesan pesanan"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Pilih isinya",
       "fixedText": "Teks tetap",
       "remove": "Hapus template",
-      "save": "Simpan",
-      "saved": "Pesan pesanan tersimpan",
-      "saveFailed": "Gagal menyimpan pesan pesanan",
       "fields": {
         "orderNumber": "Nomor pesanan",
         "customerName": "Nama pelanggan",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Promosi"
       },
       "znsTagHoursWarning": "Zalo hanya mengirim template Tag 2 dan Tag 3 dari pukul 7.00 sampai 22.00. Pesanan yang dikonfirmasi di luar jam ini menerima teks konfirmasi sebagai gantinya. Pilih template Tag 1 – Transaksi."
+    },
+    "adSignals": {
+      "description": "Pilih platform iklan mana yang diberi tahu tentang pesanan terkonfirmasi dan lunas yang dibuat di Inbox. Setiap pesanan dilaporkan sekali per platform.",
+      "connected": "Terhubung",
+      "notConnected": "Belum terhubung",
+      "eventsHint": "Peristiwa terkirim, error, dan percobaan ulang ada di",
+      "eventsLink": "Konversi → Peristiwa",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Mengirim Purchase ke dataset channel pesanan (Messenger, Instagram, atau WhatsApp). Pesanan dari channel lain tidak dikirim.",
+        "destinations": "{count, plural, one {# tujuan terhubung} other {# tujuan terhubung}}",
+        "connect": "Hubungkan dataset di Konversi → Tujuan"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Mengirim total pesanan ke tindakan konversi yang dipilih. Hanya pelanggan yang datang dari iklan Google yang dilaporkan.",
+        "conversionAction": "Tindakan konversi",
+        "conversionActionPlaceholder": "Pilih tindakan konversi",
+        "hint": "Total dan mata uang pesanan dikirim sebagai nilai konversi.",
+        "connect": "Hubungkan Google Ads di Pengaturan → Integrasi"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Mengirim Purchase ke piksel TikTok Anda. TikTok mencocokkan pembeli lewat nomor telepon atau email.",
+        "sendAllOrders": "Laporkan juga pesanan dari channel lain",
+        "connect": "Hubungkan TikTok Events di Pengaturan → Integrasi",
+        "reconnectNeeded": "Perlu dihubungkan ulang",
+        "testMode": "Mode uji"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Laporkan pesanan Inbox yang sudah dikonfirmasi dan dibayar ke pixel TikTok sebagai event Purchase, agar iklan TikTok mengoptimalkan pembeli.",
-    "connected": "Terhubung",
-    "notConnected": "Belum terhubung",
+    "description": "Hubungkan piksel TikTok agar pesanan terkonfirmasi dan lunas dilaporkan sebagai Purchase dan iklan TikTok dioptimalkan untuk pembeli.",
     "pixelCode": "Kode pixel",
     "accessToken": "Token akses",
     "accessTokenSaved": "Tersimpan — tempel yang baru untuk menggantinya",
     "accessTokenHint": "Events Manager → pixel Anda → Pengaturan → Events API → Buat token akses.",
     "testEventCode": "Kode event uji",
     "testEventCodeHint": "Events Manager → Event uji. Selama diisi, setiap event dikirim sebagai uji; kosongkan untuk mengirim event sungguhan.",
-    "sendAllOrders": "Laporkan juga pesanan dari kanal lain",
     "matchingNote": "TikTok mencocokkan pembeli lewat nomor telepon dan email yang di-hash, bukan klik iklan. Pesanan tanpa telepon atau email tidak dikirim.",
     "connect": "Hubungkan",
     "save": "Simpan",
@@ -16018,6 +16034,17 @@
       "sent": "Terkirim",
       "failed": "Gagal",
       "skipped": "Dilewati"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Terhubung",
+      "notConnected": "Belum terhubung",
+      "testMode": "Mode uji",
+      "reconnectNeeded": "Perlu dihubungkan ulang"
+    },
+    "reconnectTitle": "TikTok menolak token akses",
+    "reconnectDescription": "Token dicabut atau tidak lagi punya akses ke piksel ini, jadi tidak ada peristiwa yang dikirim. Buat token baru di Events Manager lalu tempel di bawah.",
+    "tokenUnverified": "Tersimpan, tetapi TikTok tidak dapat dihubungi untuk memeriksa token. Kirim peristiwa uji untuk memastikan.",
+    "ordersHint": "Aktifkan atau nonaktifkan pelaporan pesanan di pengaturan toko:",
+    "openAdSignals": "Buka Laporkan pesanan ke iklan"
   }
 }

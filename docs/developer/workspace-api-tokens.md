@@ -876,7 +876,10 @@ the Inbox order setting (`googleAds.getOrderSettings`,
 `apps/builder/src/features/integration-google-ads/api/public.ts`), and the
 **TikTok Events** operations (`tiktokEvents.*`: connection get/connect/update/
 disconnect, `sendTestEvent`, `listEvents`; see
-`docs/ads-conversion-tracking.md`). They are
+`docs/ads-conversion-tracking.md`), and the store's **order ad signals**
+(`ecommerceSettings.getAdSignals` / `updateAdSignals`, on the
+`ecommerceSettings` router but scope `ads`: they decide what reaches the ad
+platforms). They are
 GETs, so `read_only` tokens work, and they are hidden MCP tools (reachable
 through `search_tools`/`call_tool`). Other writes (recording a conversion, retry,
 connect, consent) stay UI-only. Two call-outs, following the questionnaires and

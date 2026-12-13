@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Inbox-ordrar",
-      "description": "Rapportera bekräftade, betalda ordrar skapade i Inbox till Google Ads, en gång per order. Endast kunder som kom från en Google-annons rapporteras.",
-      "accountNotReady": "Anslut ett Google Ads-konto först.",
-      "enabled": "Rapportera Inbox-ordrar",
-      "conversionAction": "Konverteringsåtgärd",
-      "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
-      "hint": "Orderns totalsumma och valuta skickas som konverteringsvärde.",
-      "save": "Spara",
-      "saved": "Orderinställningar sparade",
-      "saveFailed": "Kunde inte spara orderinställningarna"
+      "description": "Rapportering av bekräftade, betalda inkorgsordrar till Google Ads slås på tillsammans med de andra annonsplattformarna i butiksinställningarna.",
+      "openAdSignals": "Öppna Rapportera ordrar till annonser"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Betalningar",
       "shipping": "Frakt",
       "checkout": "Kassa",
+      "adSignals": "Rapportera ordrar till annonser",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Ordermeddelanden"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Välj vad som fyller den",
       "fixedText": "Fast text",
       "remove": "Ta bort mall",
-      "save": "Spara",
-      "saved": "Ordermeddelanden sparade",
-      "saveFailed": "Kunde inte spara ordermeddelandena",
       "fields": {
         "orderNumber": "Ordernummer",
         "customerName": "Kundens namn",
@@ -12614,6 +12604,35 @@
         "promotion": "Tagg 3 – Kampanj"
       },
       "znsTagHoursWarning": "Zalo skickar mallar med tagg 2 och tagg 3 bara mellan 7.00 och 22.00. En order som bekräftas utanför dessa tider får bekräftelsetexten i stället. Välj en mall med tagg 1 – Transaktion."
+    },
+    "adSignals": {
+      "description": "Välj vilka annonsplattformar som får veta om en bekräftad, betald order som skapats i inkorgen. Varje order rapporteras en gång per plattform.",
+      "connected": "Ansluten",
+      "notConnected": "Inte ansluten",
+      "eventsHint": "Skickade händelser, fel och nya försök finns i",
+      "eventsLink": "Konverteringar → Händelser",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Skickar ett Purchase till datasetet för orderns kanal (Messenger, Instagram eller WhatsApp). Ordrar från andra kanaler skickas inte.",
+        "destinations": "{count, plural, one {# destination ansluten} other {# destinationer anslutna}}",
+        "connect": "Anslut ett dataset under Konverteringar → Destinationer"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Skickar orderns summa till den valda konverteringsåtgärden. Endast kunder som kom från en Google-annons rapporteras.",
+        "conversionAction": "Konverteringsåtgärd",
+        "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
+        "hint": "Orderns summa och valuta skickas som konverteringsvärde.",
+        "connect": "Anslut Google Ads under Inställningar → Integrationer"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Skickar ett Purchase till din TikTok-pixel. TikTok matchar köpare via telefonnummer eller e-post.",
+        "sendAllOrders": "Rapportera även ordrar från andra kanaler",
+        "connect": "Anslut TikTok Events under Inställningar → Integrationer",
+        "reconnectNeeded": "Måste anslutas igen",
+        "testMode": "Testläge"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Rapportera bekräftade, betalda ordrar från Inbox till en TikTok-pixel som Purchase-händelser, så att TikTok-annonser optimerar mot köpare.",
-    "connected": "Ansluten",
-    "notConnected": "Inte ansluten",
+    "description": "Anslut en TikTok-pixel så att bekräftade, betalda ordrar kan rapporteras som Purchase och TikTok-annonser kan optimera för köpare.",
     "pixelCode": "Pixelkod",
     "accessToken": "Åtkomsttoken",
     "accessTokenSaved": "Sparad — klistra in en ny för att ersätta den",
     "accessTokenHint": "Events Manager → din pixel → Inställningar → Events API → Generera åtkomsttoken.",
     "testEventCode": "Testhändelsekod",
     "testEventCodeHint": "Events Manager → Testhändelser. Medan den är satt skickas varje händelse som test; töm den för att skicka riktiga händelser.",
-    "sendAllOrders": "Rapportera även ordrar från andra kanaler",
     "matchingNote": "TikTok matchar köpare via hashat telefonnummer och e-post, inte via annonsklick. Ordrar utan telefon eller e-post skickas inte.",
     "connect": "Anslut",
     "save": "Spara",
@@ -16018,6 +16034,17 @@
       "sent": "Skickad",
       "failed": "Misslyckad",
       "skipped": "Hoppades över"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Ansluten",
+      "notConnected": "Inte ansluten",
+      "testMode": "Testläge",
+      "reconnectNeeded": "Måste anslutas igen"
+    },
+    "reconnectTitle": "TikTok nekade åtkomsttoken",
+    "reconnectDescription": "Token har återkallats eller har inte längre åtkomst till pixeln, så inga händelser skickas. Skapa ett nytt token i Events Manager och klistra in det nedan.",
+    "tokenUnverified": "Sparat, men TikTok kunde inte nås för att kontrollera token. Skicka en testhändelse för att vara säker.",
+    "ordersHint": "Slå på eller av orderrapportering i butiksinställningarna:",
+    "openAdSignals": "Öppna Rapportera ordrar till annonser"
   }
 }

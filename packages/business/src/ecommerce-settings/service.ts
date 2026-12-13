@@ -13,6 +13,7 @@ import {
   ecommerceSettingsSchema,
   isExternalStoreSource,
   isOnlinePaymentMethod,
+  type OrderAdSignals,
   type OrderMessageTemplates,
   type StoreSource,
 } from "@chatbotx.io/database/partials"
@@ -459,6 +460,24 @@ class EcommerceSettingsService extends BaseService {
     await ecommerceSettingsRepository.setOrderMessageTemplates({
       workspaceId,
       templates,
+      defaults: toValues(ECOMMERCE_SETTINGS_DEFAULTS),
+    })
+    await this.invalidate(workspaceId)
+  }
+
+  /** Which ad platforms whose switch is the store's hear of a paid order. */
+  async getAdSignals(workspaceId: string): Promise<OrderAdSignals> {
+    return await ecommerceSettingsRepository.findAdSignals(workspaceId)
+  }
+
+  /** Saves the store's ad-signal switches. */
+  async setAdSignals(
+    workspaceId: string,
+    adSignals: OrderAdSignals,
+  ): Promise<void> {
+    await ecommerceSettingsRepository.setAdSignals({
+      workspaceId,
+      adSignals,
       defaults: toValues(ECOMMERCE_SETTINGS_DEFAULTS),
     })
     await this.invalidate(workspaceId)

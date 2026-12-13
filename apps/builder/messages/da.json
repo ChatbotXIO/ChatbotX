@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Inbox-ordrer",
-      "description": "Rapportér bekræftede, betalte ordrer oprettet i Inbox til Google Ads, én gang pr. ordre. Kun kunder, der kom fra en Google-annonce, rapporteres.",
-      "accountNotReady": "Forbind først en Google Ads-konto.",
-      "enabled": "Rapportér Inbox-ordrer",
-      "conversionAction": "Konverteringshandling",
-      "conversionActionPlaceholder": "Vælg en konverteringshandling",
-      "hint": "Ordrens total og valuta sendes som konverteringsværdi.",
-      "save": "Gem",
-      "saved": "Ordreindstillinger gemt",
-      "saveFailed": "Kunne ikke gemme ordreindstillingerne"
+      "description": "Rapportering af bekræftede, betalte indbakke-ordrer til Google Ads slås til sammen med de andre annonceplatforme i butiksindstillingerne.",
+      "openAdSignals": "Åbn Rapportér ordrer til annoncer"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Betalinger",
       "shipping": "Levering",
       "checkout": "Kasse",
+      "adSignals": "Rapportér ordrer til annoncer",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Ordrebeskeder"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Vælg hvad der udfylder den",
       "fixedText": "Fast tekst",
       "remove": "Fjern skabelon",
-      "save": "Gem",
-      "saved": "Ordrebeskeder gemt",
-      "saveFailed": "Kunne ikke gemme ordrebeskederne",
       "fields": {
         "orderNumber": "Ordrenummer",
         "customerName": "Kundens navn",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Kampagne"
       },
       "znsTagHoursWarning": "Zalo sender kun skabeloner med Tag 2 og Tag 3 fra kl. 7:00 til 22:00. En ordre, der bekræftes uden for dette tidsrum, får bekræftelsesteksten i stedet. Vælg en skabelon med Tag 1 – Transaktion."
+    },
+    "adSignals": {
+      "description": "Vælg hvilke annonceplatforme der får besked om en bekræftet, betalt ordre oprettet i indbakken. Hver ordre rapporteres én gang pr. platform.",
+      "connected": "Forbundet",
+      "notConnected": "Ikke forbundet",
+      "eventsHint": "Sendte hændelser, fejl og genforsøg findes i",
+      "eventsLink": "Konverteringer → Hændelser",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sender et Purchase til datasættet for ordrens kanal (Messenger, Instagram eller WhatsApp). Ordrer fra andre kanaler sendes ikke.",
+        "destinations": "{count, plural, one {# destination forbundet} other {# destinationer forbundet}}",
+        "connect": "Forbind et datasæt under Konverteringer → Destinationer"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sender ordrens total til den valgte konverteringshandling. Kun kunder, der kom fra en Google-annonce, rapporteres.",
+        "conversionAction": "Konverteringshandling",
+        "conversionActionPlaceholder": "Vælg en konverteringshandling",
+        "hint": "Ordrens total og valuta sendes som konverteringsværdi.",
+        "connect": "Forbind Google Ads under Indstillinger → Integrationer"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Sender et Purchase til din TikTok-pixel. TikTok matcher købere via telefonnummer eller e-mail.",
+        "sendAllOrders": "Rapportér også ordrer fra andre kanaler",
+        "connect": "Forbind TikTok Events under Indstillinger → Integrationer",
+        "reconnectNeeded": "Skal forbindes igen",
+        "testMode": "Testtilstand"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Rapportér bekræftede, betalte ordrer fra Inbox til en TikTok-pixel som Purchase-hændelser, så TikTok-annoncer kan optimere efter købere.",
-    "connected": "Forbundet",
-    "notConnected": "Ikke forbundet",
+    "description": "Forbind en TikTok-pixel, så bekræftede, betalte ordrer kan rapporteres som Purchase, og TikTok-annoncer kan optimere til købere.",
     "pixelCode": "Pixelkode",
     "accessToken": "Adgangstoken",
     "accessTokenSaved": "Gemt — indsæt et nyt for at erstatte det",
     "accessTokenHint": "Events Manager → din pixel → Indstillinger → Events API → Generér adgangstoken.",
     "testEventCode": "Testhændelseskode",
     "testEventCodeHint": "Events Manager → Testhændelser. Mens den er sat, sendes alle hændelser som test; ryd den for at sende rigtige hændelser.",
-    "sendAllOrders": "Rapportér også ordrer fra andre kanaler",
     "matchingNote": "TikTok matcher købere via hashet telefonnummer og e-mail, ikke via annonceklik. Ordrer uden telefon eller e-mail sendes ikke.",
     "connect": "Forbind",
     "save": "Gem",
@@ -16018,6 +16034,17 @@
       "sent": "Sendt",
       "failed": "Mislykket",
       "skipped": "Sprunget over"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Forbundet",
+      "notConnected": "Ikke forbundet",
+      "testMode": "Testtilstand",
+      "reconnectNeeded": "Skal forbindes igen"
+    },
+    "reconnectTitle": "TikTok afviste adgangstokenet",
+    "reconnectDescription": "Tokenet er tilbagekaldt eller har ikke længere adgang til denne pixel, så der sendes ingen hændelser. Generér et nyt token i Events Manager, og indsæt det nedenfor.",
+    "tokenUnverified": "Gemt, men TikTok kunne ikke nås for at tjekke tokenet. Send en testhændelse for at sikre, at det virker.",
+    "ordersHint": "Slå ordrerapportering til eller fra i butiksindstillingerne:",
+    "openAdSignals": "Åbn Rapportér ordrer til annoncer"
   }
 }

@@ -4,7 +4,6 @@ import type {
   OrderMessageTemplate,
   OrderMessageTemplates,
 } from "@chatbotx.io/database/partials"
-import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
   CardContent,
@@ -12,17 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@chatbotx.io/ui/components/ui/card"
-import { Loader2Icon } from "lucide-react"
-import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useAction } from "next-safe-action/hooks"
-import { useState } from "react"
-import { toast } from "sonner"
-import { updateOrderMessageTemplatesAction } from "../../actions/update-order-message-templates.action"
 import { WhatsappInboxTemplate } from "./whatsapp-order-templates"
 import { ZaloInboxTemplate } from "./zalo-zns-order-templates"
 
-type InboxOption = { id: string; name: string }
+export type InboxOption = { id: string; name: string }
 
 type Channel = keyof OrderMessageTemplates
 
@@ -42,41 +35,32 @@ const withEntry = (
 }
 
 /**
- * The templates a member's order is confirmed with, per channel inbox. An
- * inbox left empty gets the confirmation text, as before.
+ * The templates a member's order is confirmed with, per channel inbox: part
+ * of the checkout's order confirmation (saved with it). An inbox left empty
+ * gets the confirmation text, as before.
  */
-export function OrderMessageTemplatesForm({
+export function OrderMessageTemplatesFields({
   workspaceId,
-  templates,
+  value,
+  onChange,
   whatsappInboxes,
   zaloInboxes,
 }: {
   workspaceId: string
-  templates: OrderMessageTemplates
+  value: OrderMessageTemplates
+  onChange: (
+    update: (current: OrderMessageTemplates) => OrderMessageTemplates,
+  ) => void
   whatsappInboxes: InboxOption[]
   /** Shown when the workspace has a Zalo OA; Zalo itself says which may send ZNS. */
   zaloInboxes: InboxOption[]
 }) {
   const t = useTranslations("ecommerceSettings.orderMessages")
-  const router = useRouter()
-  const [value, setValue] = useState<OrderMessageTemplates>(templates)
-  const save = useAction(
-    updateOrderMessageTemplatesAction.bind(null, workspaceId),
-    {
-      onSuccess: () => {
-        toast.success(t("saved"))
-        router.refresh()
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? t("saveFailed"))
-      },
-    },
-  )
 
   const setEntry =
     (channel: Channel, inboxId: string) =>
     (entry: OrderMessageTemplate | undefined) =>
-      setValue((current) => ({
+      onChange((current) => ({
         ...current,
         [channel]: withEntry(current[channel], inboxId, entry),
       }))
@@ -124,18 +108,6 @@ export function OrderMessageTemplatesForm({
           </CardContent>
         </Card>
       ) : null}
-      <div className="sticky bottom-0 flex justify-end bg-background/80 py-3 backdrop-blur">
-        <Button
-          disabled={save.isPending}
-          onClick={() => save.execute(value)}
-          type="button"
-        >
-          {save.isPending ? (
-            <Loader2Icon className="size-4 animate-spin" />
-          ) : null}
-          {t("save")}
-        </Button>
-      </div>
     </div>
   )
 }

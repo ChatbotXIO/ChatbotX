@@ -542,9 +542,15 @@ pastes.
   retried. A new token (`connect`) or a send TikTok accepts clears it.
   `status` is `notConnected`, `connected`, `testMode` (a test event code is
   set) or `reconnectNeeded`.
+- **Settings page.** Settings → Integrations → TikTok Events holds the
+  connection only: status badge, pixel code, token (a refusal is shown under
+  the field), test event code, a red alert while `reconnectNeeded`. Whether
+  orders are reported is switched in the store settings → Report orders to ads
+  (`orderPurchaseEnabled`, `sendAllOrders`; `ecommerceSettings.updateAdSignals`).
 - **What is sent.** When `sendOrderSignals` runs (a manual order confirmed and
-  paid), `sendOrderTiktokPurchase` reports the order if it came from a TikTok
-  conversation, or any order when `sendAllOrders` is on. The event is a web
+  paid), `sendOrderTiktokPurchase` reports the order while
+  `orderPurchaseEnabled` is on (else `skipped` / `disabled`), if it came from a
+  TikTok conversation, or any order when `sendAllOrders` is on. The event is a web
   event (`event_source: web`, the pixel code) named `Purchase`, with the
   order's total, currency, number and lines, and the buyer as SHA-256 of the
   E.164 phone (with `+`, the workspace's target country for local numbers),

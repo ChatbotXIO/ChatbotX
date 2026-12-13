@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "הזמנות מתיבת הדואר",
-      "description": "דיווח ל-Google Ads על הזמנות מאושרות ומשולמות שנוצרו בתיבת הדואר, פעם אחת לכל הזמנה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
-      "accountNotReady": "חבר קודם חשבון Google Ads.",
-      "enabled": "דיווח על הזמנות מתיבת הדואר",
-      "conversionAction": "פעולת המרה",
-      "conversionActionPlaceholder": "בחר פעולת המרה",
-      "hint": "הסכום והמטבע של ההזמנה נשלחים כערך ההמרה.",
-      "save": "שמור",
-      "saved": "הגדרות ההזמנות נשמרו",
-      "saveFailed": "לא ניתן לשמור את הגדרות ההזמנות"
+      "description": "דיווח על הזמנות מאושרות ששולמו מתיבת הדואר הנכנס ל-Google Ads מופעל יחד עם שאר פלטפורמות הפרסום בהגדרות החנות.",
+      "openAdSignals": "פתחו דיווח הזמנות לפרסום"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "תשלומים",
       "shipping": "משלוח",
       "checkout": "תשלום",
+      "adSignals": "דיווח הזמנות לפרסום",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "הודעות הזמנה"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "בחר מה ימלא אותה",
       "fixedText": "טקסט קבוע",
       "remove": "הסר תבנית",
-      "save": "שמור",
-      "saved": "הודעות ההזמנה נשמרו",
-      "saveFailed": "לא ניתן לשמור את הודעות ההזמנה",
       "fields": {
         "orderNumber": "מספר הזמנה",
         "customerName": "שם הלקוח",
@@ -12614,6 +12604,35 @@
         "promotion": "תג 3 – קידום"
       },
       "znsTagHoursWarning": "Zalo שולחת תבניות עם תג 2 ותג 3 רק בין 7:00 ל-22:00. הזמנה שאושרה מחוץ לשעות אלה תקבל במקום זאת את טקסט האישור. בחרו תבנית עם תג 1 – עסקה."
+    },
+    "adSignals": {
+      "description": "בחרו אילו פלטפורמות פרסום יקבלו דיווח על הזמנה מאושרת ששולמה ונוצרה בתיבת הדואר הנכנס. כל הזמנה מדווחת פעם אחת לכל פלטפורמה.",
+      "connected": "מחובר",
+      "notConnected": "לא מחובר",
+      "eventsHint": "אירועים שנשלחו, שגיאות וניסיונות חוזרים נמצאים ב",
+      "eventsLink": "המרות ← אירועים",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "שולח Purchase למערך הנתונים של ערוץ ההזמנה (Messenger, Instagram או WhatsApp). הזמנות מערוצים אחרים לא נשלחות.",
+        "destinations": "{count, plural, one {# יעד מחובר} other {# יעדים מחוברים}}",
+        "connect": "חברו מערך נתונים בהמרות ← יעדים"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "שולח את סכום ההזמנה לפעולת ההמרה שנבחרה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
+        "conversionAction": "פעולת המרה",
+        "conversionActionPlaceholder": "בחרו פעולת המרה",
+        "hint": "סכום ההזמנה והמטבע נשלחים כערך ההמרה.",
+        "connect": "חברו את Google Ads בהגדרות ← אינטגרציות"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "שולח Purchase לפיקסל TikTok שלכם. TikTok מזהה קונים לפי טלפון או אימייל.",
+        "sendAllOrders": "דווחו גם על הזמנות מערוצים אחרים",
+        "connect": "חברו את TikTok Events בהגדרות ← אינטגרציות",
+        "reconnectNeeded": "נדרש חיבור מחדש",
+        "testMode": "מצב בדיקה"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "דווח על הזמנות מאושרות ששולמו מתיבת הדואר לפיקסל של TikTok כאירועי Purchase, כדי שמודעות TikTok יתמקדו בקונים.",
-    "connected": "מחובר",
-    "notConnected": "לא מחובר",
+    "description": "חברו פיקסל TikTok כדי לדווח על הזמנות מאושרות ששולמו כאירועי Purchase, כך שמודעות TikTok יבצעו אופטימיזציה לקונים.",
     "pixelCode": "קוד פיקסל",
     "accessToken": "אסימון גישה",
     "accessTokenSaved": "נשמר — הדבק חדש כדי להחליף",
     "accessTokenHint": "Events Manager ← הפיקסל שלך ← הגדרות ← Events API ← יצירת אסימון גישה.",
     "testEventCode": "קוד אירוע בדיקה",
     "testEventCodeHint": "Events Manager ← אירועי בדיקה. כשהוא מוגדר, כל אירוע נשלח כבדיקה; נקה אותו כדי לשלוח אירועים אמיתיים.",
-    "sendAllOrders": "דווח גם על הזמנות מערוצים אחרים",
     "matchingNote": "TikTok מזהה קונים לפי טלפון ואימייל מוצפנים, לא לפי לחיצה על מודעה. הזמנות ללא טלפון או אימייל לא נשלחות.",
     "connect": "התחבר",
     "save": "שמור",
@@ -16018,6 +16034,17 @@
       "sent": "נשלח",
       "failed": "נכשל",
       "skipped": "דולג"
-    }
+    },
+    "connectionStatus": {
+      "connected": "מחובר",
+      "notConnected": "לא מחובר",
+      "testMode": "מצב בדיקה",
+      "reconnectNeeded": "נדרש חיבור מחדש"
+    },
+    "reconnectTitle": "TikTok דחה את אסימון הגישה",
+    "reconnectDescription": "האסימון בוטל או שאין לו עוד גישה לפיקסל הזה, ולכן לא נשלחים אירועים. צרו אסימון חדש ב-Events Manager והדביקו אותו למטה.",
+    "tokenUnverified": "נשמר, אך לא ניתן היה להתחבר ל-TikTok כדי לבדוק את האסימון. שלחו אירוע בדיקה כדי לוודא שהוא עובד.",
+    "ordersHint": "הפעילו או כבו דיווח הזמנות בהגדרות החנות:",
+    "openAdSignals": "פתחו דיווח הזמנות לפרסום"
   }
 }

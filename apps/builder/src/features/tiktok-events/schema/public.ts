@@ -10,6 +10,13 @@ const testEventCode = z
     "Events Manager → Test events code. While set, every event is sent as a test event; `null` or empty clears it.",
   )
 
+const sendAllOrders = z
+  .boolean()
+  .optional()
+  .describe(
+    "Report every confirmed, paid Inbox order whose buyer has a phone or email, not only orders from a TikTok conversation.",
+  )
+
 export const tiktokEventsConnectionResponse = z.object({
   connected: z.boolean(),
   status: z
@@ -23,6 +30,11 @@ export const tiktokEventsConnectionResponse = z.object({
     .boolean()
     .describe(
       "Off: only orders from a TikTok conversation are reported. On: every confirmed, paid Inbox order whose buyer has a phone or email.",
+    ),
+  orderPurchaseEnabled: z
+    .boolean()
+    .describe(
+      "Whether confirmed, paid Inbox orders are reported as a `Purchase` (also set with `ecommerceSettings.updateAdSignals`).",
     ),
   connectedAt: z.date().nullable(),
   tokenRefusedAt: z
@@ -57,12 +69,16 @@ export const connectTiktokEventsRequest = z.object({
       "The access token generated in the pixel's settings (Events API).",
     ),
   testEventCode,
-  sendAllOrders: z.boolean().optional(),
+  sendAllOrders,
 })
 
 export const updateTiktokEventsRequest = z.object({
   testEventCode,
-  sendAllOrders: z.boolean().optional(),
+  sendAllOrders,
+  orderPurchaseEnabled: z
+    .boolean()
+    .optional()
+    .describe("Turns reporting of confirmed, paid Inbox orders on or off."),
 })
 
 export const sendTiktokTestEventRequest = z.object({
@@ -82,8 +98,18 @@ export const disconnectTiktokEventsResponse = z.object({
 })
 
 export const listTiktokEventsRequest = z.object({
-  limit: z.coerce.number().int().min(1).max(100).optional(),
-  cursor: z.string().max(80).optional(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .optional()
+    .describe("Events per page, 1–100."),
+  cursor: z
+    .string()
+    .max(80)
+    .optional()
+    .describe("`nextCursor` of the previous page."),
 })
 
 export const tiktokEventResource = z.object({

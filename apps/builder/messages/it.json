@@ -10795,15 +10795,8 @@
     },
     "orderPurchase": {
       "title": "Ordini dall'Inbox",
-      "description": "Segnala a Google Ads gli ordini confermati e pagati creati nell'Inbox, una volta per ordine. Vengono segnalati solo i clienti arrivati da un annuncio Google.",
-      "accountNotReady": "Collega prima un account Google Ads.",
-      "enabled": "Segnala ordini dall'Inbox",
-      "conversionAction": "Azione di conversione",
-      "conversionActionPlaceholder": "Scegli un'azione di conversione",
-      "hint": "Il totale e la valuta dell'ordine vengono inviati come valore della conversione.",
-      "save": "Salva",
-      "saved": "Impostazioni ordini salvate",
-      "saveFailed": "Impossibile salvare le impostazioni ordini"
+      "description": "La segnalazione a Google Ads degli ordini confermati e pagati della Posta in arrivo si attiva con le altre piattaforme nelle impostazioni del negozio.",
+      "openAdSignals": "Apri Segnala ordini agli annunci"
     }
   },
   "minigames": {
@@ -12247,9 +12240,9 @@
       "payments": "Pagamenti",
       "shipping": "Spedizione",
       "checkout": "Checkout",
+      "adSignals": "Segnala ordini agli annunci",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "Messaggi degli ordini"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "Scegli cosa lo riempie",
       "fixedText": "Testo fisso",
       "remove": "Rimuovi modello",
-      "save": "Salva",
-      "saved": "Messaggi degli ordini salvati",
-      "saveFailed": "Impossibile salvare i messaggi degli ordini",
       "fields": {
         "orderNumber": "Numero d'ordine",
         "customerName": "Nome del cliente",
@@ -12614,6 +12604,35 @@
         "promotion": "Tag 3 – Promozione"
       },
       "znsTagHoursWarning": "Zalo invia i modelli Tag 2 e Tag 3 solo dalle 7:00 alle 22:00. Un ordine confermato fuori da questi orari riceve invece il testo di conferma. Scegli un modello Tag 1 – Transazione."
+    },
+    "adSignals": {
+      "description": "Scegli quali piattaforme pubblicitarie ricevono un ordine confermato e pagato creato nella Posta in arrivo. Ogni ordine viene segnalato una volta per piattaforma.",
+      "connected": "Connesso",
+      "notConnected": "Non connesso",
+      "eventsHint": "Eventi inviati, errori e nuovi tentativi sono in",
+      "eventsLink": "Conversioni → Eventi",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Invia un Purchase al dataset del canale dell'ordine (Messenger, Instagram o WhatsApp). Gli ordini di altri canali non vengono inviati.",
+        "destinations": "{count, plural, one {# destinazione connessa} other {# destinazioni connesse}}",
+        "connect": "Collega un dataset in Conversioni → Destinazioni"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Invia il totale dell'ordine all'azione di conversione scelta. Vengono segnalati solo i clienti arrivati da un annuncio Google.",
+        "conversionAction": "Azione di conversione",
+        "conversionActionPlaceholder": "Scegli un'azione di conversione",
+        "hint": "Totale e valuta dell'ordine vengono inviati come valore di conversione.",
+        "connect": "Collega Google Ads in Impostazioni → Integrazioni"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Invia un Purchase al tuo pixel TikTok. TikTok riconosce gli acquirenti da telefono o email.",
+        "sendAllOrders": "Segnala anche gli ordini di altri canali",
+        "connect": "Collega TikTok Events in Impostazioni → Integrazioni",
+        "reconnectNeeded": "Riconnessione necessaria",
+        "testMode": "Modalità test"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "Invia gli ordini confermati e pagati dell'Inbox a un pixel TikTok come eventi Purchase, così gli annunci TikTok ottimizzano verso gli acquirenti.",
-    "connected": "Connesso",
-    "notConnected": "Non connesso",
+    "description": "Collega un pixel TikTok per segnalare gli ordini confermati e pagati come Purchase e far ottimizzare gli annunci TikTok per gli acquirenti.",
     "pixelCode": "Codice pixel",
     "accessToken": "Token di accesso",
     "accessTokenSaved": "Salvato — incollane uno nuovo per sostituirlo",
     "accessTokenHint": "Events Manager → il tuo pixel → Impostazioni → Events API → Genera token di accesso.",
     "testEventCode": "Codice evento di test",
     "testEventCodeHint": "Events Manager → Eventi di test. Finché è impostato, ogni evento è inviato come test; cancellalo per inviare eventi reali.",
-    "sendAllOrders": "Invia anche gli ordini da altri canali",
     "matchingNote": "TikTok riconosce gli acquirenti dal telefono e dall'email con hash, non dal clic sull'annuncio. Gli ordini senza telefono né email non vengono inviati.",
     "connect": "Connetti",
     "save": "Salva",
@@ -16018,6 +16034,17 @@
       "sent": "Inviato",
       "failed": "Non riuscito",
       "skipped": "Saltato"
-    }
+    },
+    "connectionStatus": {
+      "connected": "Connesso",
+      "notConnected": "Non connesso",
+      "testMode": "Modalità test",
+      "reconnectNeeded": "Riconnessione necessaria"
+    },
+    "reconnectTitle": "TikTok ha rifiutato il token di accesso",
+    "reconnectDescription": "Il token è stato revocato o non ha più accesso a questo pixel, quindi non vengono inviati eventi. Genera un nuovo token in Events Manager e incollalo qui sotto.",
+    "tokenUnverified": "Salvato, ma non è stato possibile contattare TikTok per verificare il token. Invia un evento di prova per sicurezza.",
+    "ordersHint": "Attiva o disattiva la segnalazione degli ordini nelle impostazioni del negozio:",
+    "openAdSignals": "Apri Segnala ordini agli annunci"
   }
 }

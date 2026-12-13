@@ -1176,9 +1176,9 @@ chatbotx google-ads order-settings update --enabled true --conversionActionId <i
 `connection create` asks TikTok to accept the token first (422 `tiktokPermissionDenied` otherwise).
 
 ```bash
-chatbotx tiktok-events connection get                 # Pixel, test event code, sendAllOrders (never the token)
+chatbotx tiktok-events connection get                 # Pixel, status, test event code, order switches (never the token)
 chatbotx tiktok-events connection create --pixelCode <code> --accessToken <token>  # Connect [--testEventCode --sendAllOrders]
-chatbotx tiktok-events connection update              # [--testEventCode <code|null> --sendAllOrders <bool>]
+chatbotx tiktok-events connection update              # [--testEventCode <code|null> --sendAllOrders <bool> --orderPurchaseEnabled <bool>]
 chatbotx tiktok-events connection delete              # Disconnect (history stays)
 chatbotx tiktok-events test-event                     # Send a test Purchase [--testEventCode]
 chatbotx tiktok-events events                         # Sent events, newest first [--limit --cursor]
@@ -1661,6 +1661,8 @@ chatbotx ecommerce settings get                         # Store settings (genera
 chatbotx ecommerce settings update                      # [--general <json> --payments <json> --shipping <json> --checkout <json>] partial per group
 chatbotx ecommerce order-message-templates get          # Templates Inbox orders are confirmed with, per inbox (WhatsApp, Zalo ZNS)
 chatbotx ecommerce order-message-templates update       # [--whatsapp <json> --zaloZns <json>] replaces them; {} = the confirmation text
+chatbotx ecommerce ad-signals get                       # Which ad platforms paid Inbox orders are reported to (Meta, Google Ads, TikTok)
+chatbotx ecommerce ad-signals update                    # [--meta <json> --googleAds <json> --tiktok <json>] only the platforms given
 chatbotx ecommerce analytics                            # Sales dashboard [--from YYYY-MM-DD --to YYYY-MM-DD], workspace timezone; today by default
 ```
 

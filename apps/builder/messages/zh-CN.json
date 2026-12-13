@@ -10498,15 +10498,8 @@
     },
     "orderPurchase": {
       "title": "收件箱订单",
-      "description": "将收件箱中创建的已确认且已付款订单报告给 Google Ads，每个订单一次。仅报告来自 Google 广告的客户。",
-      "accountNotReady": "请先连接 Google Ads 账户。",
-      "enabled": "报告收件箱订单",
-      "conversionAction": "转化操作",
-      "conversionActionPlaceholder": "选择转化操作",
-      "hint": "订单总额和币种将作为转化价值发送。",
-      "save": "保存",
-      "saved": "订单设置已保存",
-      "saveFailed": "无法保存订单设置"
+      "description": "将收件箱中已确认且已付款的订单报告给 Google Ads,需在商店设置中与其他广告平台一起开启。",
+      "openAdSignals": "打开 向广告报告订单"
     }
   },
   "appointments": {
@@ -12247,9 +12240,9 @@
       "payments": "支付",
       "shipping": "配送",
       "checkout": "结账",
+      "adSignals": "向广告报告订单",
       "shopify": "Shopify",
-      "woocommerce": "WooCommerce",
-      "orderMessages": "订单消息"
+      "woocommerce": "WooCommerce"
     },
     "general": {
       "orderingAvailable": {
@@ -12589,9 +12582,6 @@
       "fieldPlaceholder": "选择填入的内容",
       "fixedText": "固定文本",
       "remove": "移除模板",
-      "save": "保存",
-      "saved": "订单消息已保存",
-      "saveFailed": "无法保存订单消息",
       "fields": {
         "orderNumber": "订单号",
         "customerName": "客户姓名",
@@ -12614,6 +12604,35 @@
         "promotion": "标签 3 – 促销"
       },
       "znsTagHoursWarning": "Zalo 仅在 7:00 至 22:00 发送标签 2 和标签 3 的模板。在此时间以外确认的订单将改为收到确认文字。请选择标签 1 – 交易的模板。"
+    },
+    "adSignals": {
+      "description": "选择在收件箱中创建、已确认且已付款的订单要报告给哪些广告平台。每个订单在每个平台只报告一次。",
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "eventsHint": "已发送的事件、错误和重试位于",
+      "eventsLink": "转化 → 事件",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "向订单所在渠道(Messenger、Instagram 或 WhatsApp)的数据集发送 Purchase。其他渠道的订单不会发送。",
+        "destinations": "{count, plural, one {已连接 # 个目标} other {已连接 # 个目标}}",
+        "connect": "在 转化 → 目标 中连接数据集"
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "将订单总额发送到所选的转化操作。只报告来自 Google 广告的客户。",
+        "conversionAction": "转化操作",
+        "conversionActionPlaceholder": "选择转化操作",
+        "hint": "订单总额和币种作为转化价值发送。",
+        "connect": "在 设置 → 集成 中连接 Google Ads"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "向你的 TikTok 像素发送 Purchase。TikTok 通过电话号码或邮箱匹配买家。",
+        "sendAllOrders": "同时报告其他渠道的订单",
+        "connect": "在 设置 → 集成 中连接 TikTok Events",
+        "reconnectNeeded": "需要重新连接",
+        "testMode": "测试模式"
+      }
     }
   },
   "openHours": {
@@ -15984,16 +16003,13 @@
   },
   "tiktokEvents": {
     "title": "TikTok Events",
-    "description": "将收件箱中已确认并已付款的订单作为 Purchase 事件上报到 TikTok 像素，让 TikTok 广告针对购买者优化。",
-    "connected": "已连接",
-    "notConnected": "未连接",
+    "description": "连接 TikTok 像素,即可将已确认且已付款的订单报告为 Purchase 事件,让 TikTok 广告针对买家优化。",
     "pixelCode": "像素代码",
     "accessToken": "访问令牌",
     "accessTokenSaved": "已保存 — 粘贴新令牌即可替换",
     "accessTokenHint": "Events Manager → 你的像素 → 设置 → Events API → 生成访问令牌。",
     "testEventCode": "测试事件代码",
     "testEventCodeHint": "Events Manager → 测试事件。设置后所有事件都作为测试事件发送；清空后发送真实事件。",
-    "sendAllOrders": "同时上报其他渠道的订单",
     "matchingNote": "TikTok 通过哈希后的电话和邮箱匹配购买者，而不是广告点击。没有电话或邮箱的订单不会上报。",
     "connect": "连接",
     "save": "保存",
@@ -16018,6 +16034,17 @@
       "sent": "已发送",
       "failed": "失败",
       "skipped": "已跳过"
-    }
+    },
+    "connectionStatus": {
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "testMode": "测试模式",
+      "reconnectNeeded": "需要重新连接"
+    },
+    "reconnectTitle": "TikTok 拒绝了访问令牌",
+    "reconnectDescription": "令牌已被撤销或不再有权访问此像素,因此不会发送任何事件。请在 Events Manager 中生成新令牌并粘贴到下方。",
+    "tokenUnverified": "已保存,但无法连接 TikTok 来检查令牌。请发送测试事件确认它可以使用。",
+    "ordersHint": "在商店设置中开启或关闭订单报告:",
+    "openAdSignals": "打开 向广告报告订单"
   }
 }

@@ -48,6 +48,8 @@ export const tiktokEventsConnectionModel = pgTable(
     accessToken: jsonb().$type<EncryptedData>().notNull(),
     // Events Manager → Test events: while set, every event is a test event.
     testEventCode: text(),
+    // Off: paid Inbox orders are not reported (flow and trigger events still are).
+    orderPurchaseEnabled: boolean().notNull().default(true),
     // Off: only orders from a TikTok conversation are reported.
     sendAllOrders: boolean().notNull().default(false),
     // When TikTok last refused the token (revoked or no access to the pixel):

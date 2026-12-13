@@ -6,11 +6,13 @@ import {
   ne,
   sql,
 } from "@chatbotx.io/database/client"
-import type {
-  CurrencyPosition,
-  ExternalStoreSource,
-  OrderMessageTemplates,
-  StoreSource,
+import {
+  type CurrencyPosition,
+  type ExternalStoreSource,
+  ORDER_AD_SIGNALS_DEFAULTS,
+  type OrderAdSignals,
+  type OrderMessageTemplates,
+  type StoreSource,
 } from "@chatbotx.io/database/partials"
 import {
   ecommerceOrderCounterModel,
@@ -99,6 +101,44 @@ export const ecommerceSettingsRepository = {
       .onConflictDoUpdate({
         target: ecommerceSettingsModel.workspaceId,
         set: { orderMessageTemplates: input.templates },
+      })
+  },
+
+  /** Which ad platforms hear of a paid order; the defaults without a settings row. */
+  async findAdSignals(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ): Promise<OrderAdSignals> {
+    const row = await tx.query.ecommerceSettingsModel.findFirst({
+      where: { workspaceId },
+      columns: { adSignals: true },
+    })
+    return { ...ORDER_AD_SIGNALS_DEFAULTS, ...row?.adSignals }
+  },
+
+  /**
+   * Saves only the ad signals. A workspace with no settings row gets one from
+   * `defaults` (the default settings) with them.
+   */
+  async setAdSignals(
+    input: {
+      workspaceId: string
+      adSignals: OrderAdSignals
+      defaults: EcommerceSettingsValues
+    },
+    tx: DatabaseClient = db,
+  ) {
+    await tx
+      .insert(ecommerceSettingsModel)
+      .values({
+        id: createId(),
+        workspaceId: input.workspaceId,
+        ...input.defaults,
+        adSignals: input.adSignals,
+      })
+      .onConflictDoUpdate({
+        target: ecommerceSettingsModel.workspaceId,
+        set: { adSignals: input.adSignals, updatedAt: new Date() },
       })
   },
 

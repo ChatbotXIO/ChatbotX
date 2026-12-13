@@ -529,7 +529,9 @@ Three producers call `googleAdsConversionService.record`:
    `sendOrderGoogleAdsConversion`). Called by `sendOrderSignals` when an order
    created in the Inbox is confirmed **and** paid (`isOrderPurchaseDue`, the
    same moment as the Meta Purchase). Off until the workspace turns it on and
-   picks an action (`GoogleAdsSettings.settings.orderPurchase`
+   picks an action in the store settings → Report orders to ads (the Google
+   Ads settings page only links there; `ecommerceSettings.updateAdSignals` or
+   `googleAds.updateOrderSettings`) (`GoogleAdsSettings.settings.orderPurchase`
    `{ enabled, conversionActionId }`, an optional key of the v1 document;
    `updateConsent` keeps it). It sends the order's `total` and `currency`,
    `dedupMode: "id"` with the order id (one conversion per order and action),
@@ -1147,7 +1149,7 @@ the parity manifest).
 | `googleAds.getStats` | `GET /v1/google-ads/stats` | `google-ads stats` | `from` and `to` (`YYYY-MM-DD`, required), `tz`, `channel`, `conversionActionId`; returns `googleAdsStatsResponse` (`stats-schema.ts`, shared with the dashboard). |
 | `googleAds.listEvents` | `GET /v1/google-ads/events` | `google-ads events` | `page`, `perPage` (1–50, 51 is a 422), `status`, `channel`, `conversionActionId`, `since`, `until`; returns `{ data, pageCount }`. |
 | `googleAds.getOrderSettings` | `GET /v1/google-ads/order-settings` | `google-ads order-settings get` | `{ enabled, conversionActionId, conversionActions[], suggestedConversionActionId, accountReady }`: the Inbox order setting and the actions it may use (enabled, not externally attributed); the suggestion is the first `PURCHASE` action and is never sent to on its own. |
-| `googleAds.updateOrderSettings` | `PATCH /v1/google-ads/order-settings` | `google-ads order-settings update` | `{ enabled, conversionActionId }`. Turning it on with an action that cannot receive conversions is a 422 `validation`. The builder's `updateGoogleAdsOrderSettingsAction` (workspace super admin, no support session) calls the same `updateGoogleAdsOrderPurchase`. |
+| `googleAds.updateOrderSettings` | `PATCH /v1/google-ads/order-settings` | `google-ads order-settings update` | `{ enabled, conversionActionId }`. Turning it on with an action that cannot receive conversions is a 422 `validation`. The builder's `updateOrderAdSignalsAction` (Report orders to ads; workspace super admin, no support session, when it changes Google Ads) calls the same `updateGoogleAdsOrderPurchase` through `updateOrderAdSignals`. |
 | `googleAds.getConnection` | `GET /v1/google-ads/connection` | `google-ads connection` | The credential-free `googleAdsIntegrationResource`: status, upload method, consent view and the synced conversion actions (use an action `id` as `conversionActionId`). Not connected returns `connected: false` and no actions. |
 
 - No request takes a `workspaceId` and no response returns one.

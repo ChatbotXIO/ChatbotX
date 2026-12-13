@@ -178,11 +178,13 @@ const operations = [
 ] as const
 
 describe("googleAdsPublicRouter shape", () => {
-  test("exposes exactly the three read operations", () => {
+  test("exposes the read operations and the order settings", () => {
     expect(Object.keys(googleAdsPublicRouter).sort()).toEqual([
       "getConnection",
+      "getOrderSettings",
       "getStats",
       "listEvents",
+      "updateOrderSettings",
     ])
   })
 })

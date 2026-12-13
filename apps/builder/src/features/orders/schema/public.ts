@@ -426,8 +426,19 @@ export const markOrderPaidPublicResponse = z.object({
 })
 
 export const updateOrderDetailsPublicRequest = orderIdRequest.extend({
-  customerName: z.string().trim().max(255).nullish(),
-  customerEmail: z.string().trim().email().max(255).nullish(),
+  customerName: z
+    .string()
+    .trim()
+    .max(255)
+    .nullish()
+    .describe("Customer name on the order; `null` clears it."),
+  customerEmail: z
+    .string()
+    .trim()
+    .email()
+    .max(255)
+    .nullish()
+    .describe("Customer email on the order; `null` clears it."),
   customerPhone: z
     .string()
     .trim()
@@ -437,5 +448,10 @@ export const updateOrderDetailsPublicRequest = orderIdRequest.extend({
   shippingAddress: orderShippingAddressSchema
     .nullish()
     .describe("Where to deliver; ignored for store pickup."),
-  note: z.string().trim().max(2000).nullish(),
+  note: z
+    .string()
+    .trim()
+    .max(2000)
+    .nullish()
+    .describe("Note shown on the order; `null` clears it."),
 })

@@ -2,6 +2,11 @@
 
 import type { TiktokEventsConnectionView } from "@chatbotx.io/business"
 import type { TiktokConversionEventModel } from "@chatbotx.io/database/types"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@chatbotx.io/ui/components/ui/alert"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -13,7 +18,6 @@ import {
 } from "@chatbotx.io/ui/components/ui/card"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
-import { Switch } from "@chatbotx.io/ui/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -22,7 +26,8 @@ import {
   TableHeader,
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
-import { Loader2Icon } from "lucide-react"
+import { Loader2Icon, TriangleAlertIcon } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
@@ -41,6 +46,13 @@ type TiktokEventsSettingsProps = {
   events: TiktokConversionEventModel[]
 }
 
+const CONNECTION_BADGE_VARIANT = {
+  connected: "default",
+  testMode: "secondary",
+  reconnectNeeded: "destructive",
+  notConnected: "outline",
+} as const
+
 const STATUS_VARIANT = {
   pending: "secondary",
   sent: "default",
@@ -48,7 +60,10 @@ const STATUS_VARIANT = {
   skipped: "outline",
 } as const
 
-/** TikTok Events: the pixel paid Inbox orders are reported to, and their history. */
+/**
+ * TikTok Events: the pixel and token only. Whether paid Inbox orders are
+ * reported is switched in the store settings (Report orders to ads).
+ */
 export function TiktokEventsSettings({
   workspaceId,
   connection,
@@ -62,11 +77,13 @@ export function TiktokEventsSettings({
   const [testEventCode, setTestEventCode] = useState(
     connection.testEventCode ?? "",
   )
-  const [sendAllOrders, setSendAllOrders] = useState(connection.sendAllOrders)
+  /** Why TikTok refused the token, shown under the field. */
+  const [tokenError, setTokenError] = useState<string | null>(null)
 
   const onSaved = () => {
     toast.success(t("saved"))
     setAccessToken("")
+    setTokenError(null)
     router.refresh()
   }
   const onError = ({ error }: { error: { serverError?: string } }) => {
@@ -74,8 +91,15 @@ export function TiktokEventsSettings({
   }
 
   const connect = useAction(connectTiktokEventsAction.bind(null, workspaceId), {
-    onSuccess: onSaved,
-    onError,
+    onSuccess: ({ data }) => {
+      onSaved()
+      if (data?.tokenVerified === false) {
+        toast.warning(t("tokenUnverified"))
+      }
+    },
+    onError: ({ error }) => {
+      setTokenError(error.serverError ?? t("saveFailed"))
+    },
   })
   const update = useAction(updateTiktokEventsAction.bind(null, workspaceId), {
     onSuccess: onSaved,
@@ -121,23 +145,29 @@ export function TiktokEventsSettings({
         pixelCode,
         accessToken,
         testEventCode: testEventCode || null,
-        sendAllOrders,
       })
       return
     }
-    update.execute({ testEventCode: testEventCode || null, sendAllOrders })
+    update.execute({ testEventCode: testEventCode || null })
   }
 
   const needsToken = !connection.connected || pixelCode !== connection.pixelCode
 
   return (
     <div className="flex flex-col gap-4">
+      {connection.status === "reconnectNeeded" ? (
+        <Alert variant="destructive">
+          <TriangleAlertIcon />
+          <AlertTitle>{t("reconnectTitle")}</AlertTitle>
+          <AlertDescription>{t("reconnectDescription")}</AlertDescription>
+        </Alert>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {t("title")}
-            <Badge variant={connection.connected ? "default" : "outline"}>
-              {connection.connected ? t("connected") : t("notConnected")}
+            <Badge variant={CONNECTION_BADGE_VARIANT[connection.status]}>
+              {t(`connectionStatus.${connection.status}`)}
             </Badge>
           </CardTitle>
           <CardDescription>{t("description")}</CardDescription>
@@ -157,16 +187,31 @@ export function TiktokEventsSettings({
           <div className="flex flex-col gap-2">
             <Label htmlFor="tiktok-access-token">{t("accessToken")}</Label>
             <Input
+              aria-describedby={
+                tokenError ? "tiktok-access-token-error" : undefined
+              }
+              aria-invalid={tokenError ? true : undefined}
               autoComplete="off"
               className="max-w-md"
               id="tiktok-access-token"
-              onChange={(event) => setAccessToken(event.target.value)}
+              onChange={(event) => {
+                setAccessToken(event.target.value)
+                setTokenError(null)
+              }}
               placeholder={
                 connection.connected ? t("accessTokenSaved") : undefined
               }
               type="password"
               value={accessToken}
             />
+            {tokenError ? (
+              <p
+                className="text-destructive text-sm"
+                id="tiktok-access-token-error"
+              >
+                {tokenError}
+              </p>
+            ) : null}
             <p className="text-muted-foreground text-xs">
               {t("accessTokenHint")}
             </p>
@@ -184,17 +229,16 @@ export function TiktokEventsSettings({
               {t("testEventCodeHint")}
             </p>
           </div>
-          <div className="flex max-w-md items-center justify-between gap-4">
-            <Label className="font-normal" htmlFor="tiktok-send-all-orders">
-              {t("sendAllOrders")}
-            </Label>
-            <Switch
-              checked={sendAllOrders}
-              id="tiktok-send-all-orders"
-              onCheckedChange={(value) => setSendAllOrders(value === true)}
-            />
-          </div>
           <p className="text-muted-foreground text-xs">{t("matchingNote")}</p>
+          <p className="text-muted-foreground text-sm">
+            {t("ordersHint")}{" "}
+            <Link
+              className="text-primary underline"
+              href={`/space/${workspaceId}/ecommerce-settings/adSignals`}
+            >
+              {t("openAdSignals")}
+            </Link>
+          </p>
           <div className="flex flex-wrap gap-2">
             <Button
               disabled={

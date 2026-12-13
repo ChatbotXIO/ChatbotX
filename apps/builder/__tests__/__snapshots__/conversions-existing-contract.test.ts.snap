@@ -1615,6 +1615,26 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
       ],
     },
   },
+  "googleAds.getOrderSettings GET /v1/google-ads/order-settings": {
+    "cli": "google-ads:order-settings:get",
+    "errors": [
+      "businessError:400",
+    ],
+    "parameters": [],
+    "request": [],
+    "responses": {
+      "200": [
+        "accountReady*",
+        "conversionActionId*",
+        "conversionActions*",
+        "conversionActions[].category*",
+        "conversionActions[].id*",
+        "conversionActions[].name*",
+        "enabled*",
+        "suggestedConversionActionId*",
+      ],
+    },
+  },
   "googleAds.getStats GET /v1/google-ads/stats": {
     "cli": "google-ads:stats",
     "errors": [
@@ -1754,6 +1774,30 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
         "data[].uploadMethod*",
         "data[].value*",
         "pageCount*",
+      ],
+    },
+  },
+  "googleAds.updateOrderSettings PATCH /v1/google-ads/order-settings": {
+    "cli": "google-ads:order-settings:update",
+    "errors": [
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [],
+    "request": [
+      "conversionActionId*",
+      "enabled*",
+    ],
+    "responses": {
+      "200": [
+        "accountReady*",
+        "conversionActionId*",
+        "conversionActions*",
+        "conversionActions[].category*",
+        "conversionActions[].id*",
+        "conversionActions[].name*",
+        "enabled*",
+        "suggestedConversionActionId*",
       ],
     },
   },
