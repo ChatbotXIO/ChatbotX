@@ -1,19 +1,23 @@
+import { ORPCError } from "@orpc/client"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   mockFindConversationAuthenticatedAPI,
   mockListConversationsByPOSTAuthenticatedAPI,
   mockListMessagesAuthenticatedAPI,
+  mockGetPostDetailsAuthenticatedAPI,
 } = vi.hoisted(() => ({
   mockFindConversationAuthenticatedAPI: vi.fn(),
   mockListConversationsByPOSTAuthenticatedAPI: vi.fn(),
   mockListMessagesAuthenticatedAPI: vi.fn(),
+  mockGetPostDetailsAuthenticatedAPI: vi.fn(),
 }))
 
 vi.mock("@/lib/orpc/orpc", () => ({
   client: {
     conversationsAPI: {
       findConversationAuthenticatedAPI: mockFindConversationAuthenticatedAPI,
+      getPostDetailsAuthenticatedAPI: mockGetPostDetailsAuthenticatedAPI,
       listConversationsByPOSTAuthenticatedAPI:
         mockListConversationsByPOSTAuthenticatedAPI,
     },
@@ -28,9 +32,12 @@ vi.mock("@/lib/log", () => ({
   logger: { warn: loggerWarnMock, error: vi.fn(), info: vi.fn() },
 }))
 
-const { createChatStore } = await import(
-  "../src/features/chat/store/chat-store"
-)
+const {
+  createChatStore,
+  selectHasNextConversationPage,
+  selectListedConversationCount,
+  selectVisibleConversations,
+} = await import("../src/features/chat/store/chat-store")
 
 type TestConversation = {
   id: string
@@ -165,6 +172,97 @@ describe("chat store conversation updates", () => {
     expect(store.getState().conversations).toEqual([deepLinked, existing])
     expect(store.getState().activeConversationId).toBe("conv-deep-link")
     expect(store.getState().isBootstrappingUrlConversation).toBe(false)
+  })
+
+  describe("a conversation fetched because the list does not hold it", () => {
+    const stamp = new Date("2026-01-01T00:00:00Z")
+    const fetched = makeConversation("conv-direct", stamp)
+    const filteredStore = (filters: Record<string, unknown>) => {
+      const store = createChatStore()
+      store.setState({
+        isFirstLoadConversation: false,
+        filters: filters as never,
+        conversations: [makeConversation("conv-comment", stamp)] as never,
+      })
+      mockFindConversationAuthenticatedAPI.mockResolvedValue({ data: fetched })
+      return store
+    }
+
+    test("is kept, not counted and dropped once another is opened, when the URL opens it under a filter", async () => {
+      const store = filteredStore({ kind: "comment" })
+      setConversationUrl("conv-direct")
+
+      await store.getState().initActiveConversationFromUrl("ws-1")
+
+      expect(store.getState().retainedConversationId).toBe("conv-direct")
+      expect(store.getState().isRetainedConversationCarried).toBe(true)
+      expect(selectListedConversationCount(store.getState())).toBe(1)
+      // The thread still finds it; the list does not render it.
+      expect(store.getState().conversations.map(({ id }) => id)).toContain(
+        "conv-direct",
+      )
+      expect(
+        selectVisibleConversations(
+          store.getState().conversations,
+          store.getState(),
+        ).map(({ id }) => id),
+      ).toEqual(["conv-comment"])
+
+      store.getState().setActiveConversationId("conv-comment")
+
+      expect(store.getState().conversations.map(({ id }) => id)).toEqual([
+        "conv-comment",
+      ])
+    })
+
+    test("is kept when openConversation opens one outside the filters", async () => {
+      const store = filteredStore({ tagIds: ["7"] })
+
+      await store.getState().openConversation("ws-1", "conv-direct")
+
+      expect(store.getState().retainedConversationId).toBe("conv-direct")
+      expect(store.getState().isRetainedConversationCarried).toBe(true)
+    })
+
+    test("returns as a normal row when the list holds it by the time the lookup finishes", async () => {
+      const store = filteredStore({ kind: "comment" })
+      mockFindConversationAuthenticatedAPI.mockImplementation(() => {
+        // The list was reloaded meanwhile and now holds the conversation.
+        store.setState({
+          conversations: [
+            makeConversation("conv-comment", stamp),
+            fetched,
+          ] as never,
+        })
+        return Promise.resolve({ data: fetched })
+      })
+
+      await store.getState().openConversation("ws-1", "conv-direct")
+
+      expect(store.getState().retainedConversationId).toBeNull()
+      expect(store.getState().isRetainedConversationCarried).toBe(false)
+      expect(
+        selectVisibleConversations(
+          store.getState().conversations,
+          store.getState(),
+        ).map(({ id }) => id),
+      ).toContain("conv-direct")
+    })
+
+    test("is a normal row of an unfiltered list", async () => {
+      const store = filteredStore({})
+
+      await store.getState().openConversation("ws-1", "conv-direct")
+
+      expect(store.getState().retainedConversationId).toBeNull()
+      expect(selectListedConversationCount(store.getState())).toBe(2)
+      expect(
+        selectVisibleConversations(
+          store.getState().conversations,
+          store.getState(),
+        ),
+      ).toHaveLength(2)
+    })
   })
 
   test("initActiveConversationFromUrl leaves selection empty when the URL conversation cannot be loaded", async () => {
@@ -366,7 +464,8 @@ describe("chat store conversation updates", () => {
       ...existing,
       messages: [{ id: "fresh-message" }],
     }
-    const next = makeConversation("conv-2", new Date("2026-01-01T01:00:00Z"))
+    // Older than the loaded row: a deeper page sorts after it.
+    const next = makeConversation("conv-2", new Date("2025-12-31T23:00:00Z"))
     store.setState({
       conversations: [existing] as never,
       nextCursorConversation: "cursor-1",
@@ -496,15 +595,14 @@ describe("chat store conversation updates", () => {
       new Date("2026-01-01T01:00:00Z"),
     )
     setConversationUrl("conv-deep-link")
-    mockListConversationsByPOSTAuthenticatedAPI.mockRejectedValue(
+    mockListConversationsByPOSTAuthenticatedAPI.mockRejectedValueOnce(
       new Error("list failed"),
     )
     mockFindConversationAuthenticatedAPI.mockResolvedValue({ data: deepLinked })
 
-    const loadPromise = store
-      .getState()
-      .loadMoreConversations("ws-1")
-      .catch(() => undefined)
+    const loadPromise = expect(
+      store.getState().loadMoreConversations("ws-1"),
+    ).rejects.toThrow("list failed")
     const bootstrapPromise = store
       .getState()
       .initActiveConversationFromUrl("ws-1")
@@ -553,6 +651,336 @@ describe("chat store conversation updates", () => {
     ])
   })
 
+  describe("conversation list requests across a filter change", () => {
+    type Page = { data: TestConversation[]; nextCursor: string | null }
+    const deferPages = (count: number) => {
+      const pages = Array.from({ length: count }, () =>
+        Promise.withResolvers<Page>(),
+      )
+      for (const page of pages) {
+        mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+          () => page.promise,
+        )
+      }
+      return pages
+    }
+    const stamp = new Date("2026-01-01T00:00:00Z")
+
+    test("a first page that answers after a filter change never commits", async () => {
+      const store = createChatStore()
+      const [stale, fresh] = deferPages(2)
+
+      const staleLoad = store.getState().loadMoreConversations("ws-1")
+      store.getState().setFilters({ channel: "whatsapp" })
+      const freshLoad = store.getState().loadMoreConversations("ws-1")
+      stale.resolve({
+        data: [makeConversation("conv-stale", stamp)],
+        nextCursor: "stale-cursor",
+      })
+      fresh.resolve({
+        data: [makeConversation("conv-fresh", stamp)],
+        nextCursor: null,
+      })
+      await Promise.all([staleLoad, freshLoad])
+
+      expect(store.getState().conversations.map((c) => c.id)).toEqual([
+        "conv-fresh",
+      ])
+      expect(store.getState().nextCursorConversation).toBeNull()
+      expect(store.getState().isLoadingConversation).toBe(false)
+    })
+
+    test("a filter change aborts the in-flight request and releases the loading flags", async () => {
+      const store = createChatStore()
+      let signal: AbortSignal | undefined
+      mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+        (_input: unknown, options: { signal: AbortSignal }) => {
+          signal = options.signal
+          return new Promise((_resolve, reject) => {
+            options.signal.addEventListener("abort", () =>
+              reject(new DOMException("aborted", "AbortError")),
+            )
+          })
+        },
+      )
+
+      const load = store.getState().loadMoreConversations("ws-1")
+      expect(store.getState().isLoadingConversation).toBe(true)
+      store.getState().setFilters({ channel: "whatsapp" })
+
+      await expect(load).resolves.toBeUndefined()
+      expect(signal?.aborted).toBe(true)
+      expect(store.getState().isLoadingConversation).toBe(false)
+      expect(store.getState().isFirstLoadConversation).toBe(true)
+    })
+
+    test("setFilters swaps the filters and empties the list in one update", () => {
+      const store = createChatStore()
+      store.setState({
+        isFirstLoadConversation: false,
+        conversations: [makeConversation("conv-1", stamp)] as never,
+        nextCursorConversation: "cursor-1",
+      })
+      const snapshots: {
+        filters: unknown
+        rows: number
+        cursor: string | null
+      }[] = []
+      store.subscribe((state) =>
+        snapshots.push({
+          filters: state.filters,
+          rows: state.conversations.length,
+          cursor: state.nextCursorConversation,
+        }),
+      )
+
+      store.getState().setFilters({ channel: "whatsapp" })
+
+      expect(snapshots).toEqual([
+        { filters: { channel: "whatsapp" }, rows: 0, cursor: null },
+      ])
+    })
+
+    test("a load-more started before a filter change cannot append to the new list", async () => {
+      const store = createChatStore()
+      store.setState({
+        isFirstLoadConversation: false,
+        conversations: [makeConversation("conv-1", stamp)] as never,
+        nextCursorConversation: "cursor-1",
+      })
+      const [staleMore, fresh] = deferPages(2)
+
+      const staleLoad = store.getState().loadMoreConversations("ws-1")
+      store.getState().setFilters({ channel: "whatsapp" })
+      const freshLoad = store.getState().loadMoreConversations("ws-1")
+      fresh.resolve({
+        data: [makeConversation("conv-fresh", stamp)],
+        nextCursor: null,
+      })
+      await freshLoad
+      staleMore.resolve({
+        data: [makeConversation("conv-old-page-2", stamp)],
+        nextCursor: "old-cursor-2",
+      })
+      await staleLoad
+
+      expect(
+        mockListConversationsByPOSTAuthenticatedAPI.mock.calls.map(
+          ([input]) => input.cursor,
+        ),
+      ).toEqual(["cursor-1", ""])
+      expect(store.getState().conversations.map((c) => c.id)).toEqual([
+        "conv-fresh",
+      ])
+      expect(store.getState().nextCursorConversation).toBeNull()
+    })
+
+    test("resetState aborts an in-flight load-more and its response does not commit", async () => {
+      const store = createChatStore()
+      const [stale] = deferPages(1)
+
+      const load = store.getState().loadMoreConversations("ws-1")
+      store.getState().resetState()
+      stale.resolve({
+        data: [makeConversation("conv-stale", stamp)],
+        nextCursor: "stale-cursor",
+      })
+      await load
+
+      expect(store.getState().conversations).toEqual([])
+      expect(store.getState().nextCursorConversation).toBeNull()
+      expect(store.getState().isLoadingConversation).toBe(false)
+    })
+
+    test("the 30 s timeout rejects and releases the loading flags", async () => {
+      vi.useFakeTimers()
+      try {
+        const store = createChatStore()
+        mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+          (_input: unknown, options: { signal: AbortSignal }) =>
+            new Promise((_resolve, reject) => {
+              options.signal.addEventListener("abort", () =>
+                reject(new DOMException("timed out", "AbortError")),
+              )
+            }),
+        )
+
+        const load = store.getState().loadMoreConversations("ws-1")
+        const rejection = expect(load).rejects.toThrow("timed out")
+        await vi.advanceTimersByTimeAsync(30_000)
+        await rejection
+
+        expect(store.getState().isLoadingConversation).toBe(false)
+        expect(store.getState().isFirstLoadConversation).toBe(false)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    test("the timeout timer is cleared once the request completes", async () => {
+      vi.useFakeTimers()
+      try {
+        const store = createChatStore()
+        mockConversationPage([makeConversation("conv-1", stamp)])
+
+        await store.getState().loadMoreConversations("ws-1")
+
+        expect(vi.getTimerCount()).toBe(0)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    describe("the failure of a list page", () => {
+      test("a real failure is stored as a serialisable shape in the update that releases the loading flag", async () => {
+        const store = createChatStore()
+        mockListConversationsByPOSTAuthenticatedAPI.mockRejectedValueOnce(
+          new ORPCError("BAD_REQUEST", {
+            status: 422,
+            message: "tagIds: unknown tag ids",
+          }),
+        )
+        const snapshots: { loading: boolean; failure: unknown }[] = []
+        store.subscribe((state) =>
+          snapshots.push({
+            loading: state.isLoadingConversation,
+            failure: state.conversationListFailure,
+          }),
+        )
+
+        await expect(
+          store.getState().loadMoreConversations("ws-1"),
+        ).rejects.toBeInstanceOf(ORPCError)
+
+        const failure = {
+          isRetryable: false,
+          filterLabelKey: "inboxFilters.filterBy.tagsInclude",
+        }
+        expect(store.getState().conversationListFailure).toEqual(failure)
+        // No update shows the flag released without the failure.
+        expect(snapshots).toEqual([
+          { loading: true, failure: null },
+          { loading: false, failure },
+        ])
+      })
+
+      test("a request a reset superseded does not set it", async () => {
+        const store = createChatStore()
+        mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+          (_input: unknown, options: { signal: AbortSignal }) =>
+            new Promise((_resolve, reject) => {
+              options.signal.addEventListener("abort", () =>
+                reject(new DOMException("aborted", "AbortError")),
+              )
+            }),
+        )
+
+        const load = store.getState().loadMoreConversations("ws-1")
+        store.getState().setFilters({ channel: "whatsapp" })
+
+        await expect(load).resolves.toBeUndefined()
+        expect(store.getState().conversationListFailure).toBeNull()
+      })
+
+      test("every reset clears it", async () => {
+        const store = createChatStore()
+        const fail = async () => {
+          mockListConversationsByPOSTAuthenticatedAPI.mockRejectedValueOnce(
+            new Error("boom"),
+          )
+          await store
+            .getState()
+            .loadMoreConversations("ws-1")
+            .catch(() => undefined)
+          expect(store.getState().conversationListFailure).not.toBeNull()
+        }
+
+        await fail()
+        store.getState().resetState()
+        expect(store.getState().conversationListFailure).toBeNull()
+
+        await fail()
+        store.getState().setFilters({ channel: "whatsapp" })
+        expect(store.getState().conversationListFailure).toBeNull()
+      })
+
+      test("a later success clears it", async () => {
+        const store = createChatStore()
+        store.setState({
+          isFirstLoadConversation: false,
+          nextCursorConversation: "cursor-1",
+        })
+        mockListConversationsByPOSTAuthenticatedAPI.mockRejectedValueOnce(
+          new Error("boom"),
+        )
+        await store
+          .getState()
+          .loadMoreConversations("ws-1")
+          .catch(() => undefined)
+        expect(store.getState().conversationListFailure).toEqual({
+          isRetryable: true,
+          filterLabelKey: null,
+        })
+
+        mockConversationPage([makeConversation("conv-1", stamp)], "cursor-2")
+        const retry = store.getState().loadMoreConversations("ws-1")
+        expect(store.getState().conversationListFailure).toBeNull()
+        await retry
+
+        expect(store.getState().conversationListFailure).toBeNull()
+        expect(store.getState().nextCursorConversation).toBe("cursor-2")
+      })
+    })
+
+    test("a head refresh started before resetState cannot commit into the reset list", async () => {
+      const store = createChatStore()
+      const head = Promise.withResolvers<Page>()
+      mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+        () => head.promise,
+      )
+
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+      store.getState().resetState()
+      head.resolve({
+        data: [makeConversation("conv-head", stamp)],
+        nextCursor: null,
+      })
+      await head.promise
+      await Promise.resolve()
+
+      expect(store.getState().conversations).toEqual([])
+    })
+
+    test("a filter change aborts the in-flight head refresh and lets a new one start", async () => {
+      const store = createChatStore()
+      let signal: AbortSignal | undefined
+      mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+        (_input: unknown, options: { signal: AbortSignal }) => {
+          signal = options.signal
+          return new Promise(() => undefined)
+        },
+      )
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+      store.getState().setFilters({ channel: "whatsapp" })
+      expect(signal?.aborted).toBe(true)
+
+      mockConversationPage([makeConversation("conv-new", stamp)])
+      vi.useFakeTimers()
+      try {
+        vi.setSystemTime(Date.now() + 60_000)
+        store.getState().scheduleConversationHeadRefresh("ws-1")
+      } finally {
+        vi.useRealTimers()
+      }
+
+      await vi.waitFor(() =>
+        expect(store.getState().conversations.map((c) => c.id)).toEqual([
+          "conv-new",
+        ]),
+      )
+    })
+  })
+
   test("handleNewMessages moves an existing conversation to the top and refreshes lastActivityAt", async () => {
     const store = createChatStore()
     const oldFirst = makeConversation(
@@ -572,6 +1000,44 @@ describe("chat store conversation updates", () => {
     expect(conversations[0].messages).toEqual([message])
     expect(conversations[0].lastActivityAt).toBe(message.createdAt)
     expect(conversations[1]).toBe(oldFirst)
+  })
+
+  test("handleNewMessages reopens an archived conversation only for a contact message newer than the archive", async () => {
+    const store = createChatStore()
+    const archivedAt = new Date("2026-01-02T00:00:00Z")
+    const archived = {
+      ...makeConversation("conv-1", new Date("2026-01-01T00:00:00Z")),
+      archivedAt,
+    }
+    store.setState({
+      conversations: [archived] as never,
+      activeConversationId: "conv-1",
+    })
+
+    await store
+      .getState()
+      .handleNewMessages([
+        makeOutgoingMessage(
+          "conv-1",
+          new Date("2026-01-03T00:00:00Z"),
+          "user",
+        ) as never,
+        makeMessage("conv-1", new Date("2026-01-01T12:00:00Z")) as never,
+      ])
+    expect(store.getState().conversations[0].archivedAt).toEqual(archivedAt)
+
+    await store
+      .getState()
+      .handleNewMessages([
+        makeMessage(
+          "conv-1",
+          new Date("2026-01-04T00:00:00Z"),
+          "msg-new",
+        ) as never,
+      ])
+    const [row] = store.getState().conversations
+    expect(row.archivedAt).toBeNull()
+    expect(store.getState().activeConversationId).toBe("conv-1")
   })
 
   test("handleNewMessages refreshes the filtered head and inserts only new conversation ids", async () => {
@@ -2662,3 +3128,1770 @@ describe("applyConversationParticipantReply", () => {
     expect(idsOf(store, 1)).toEqual(["5"])
   })
 })
+
+describe("applyMembership (filtered list kept in step with events)", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const member = (id: string, seconds: number | null) => ({
+    id,
+    lastActivityAt: seconds === null ? null : at(seconds),
+    contactRepliedAt: null,
+  })
+  const seeded = () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      conversations: [
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+        makeConversation("10", at(10)),
+      ] as never,
+    })
+    return store
+  }
+  const ids = (store: ReturnType<typeof seeded>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  test("a checked row that is no longer a member leaves the list", () => {
+    const store = seeded()
+    store.getState().applyMembership(["20", "10"], [member("10", 10)])
+    expect(ids(store)).toEqual(["30", "10"])
+  })
+
+  test("removing every loaded row keeps the next cursor, so the next page stays reachable", () => {
+    const store = seeded()
+    store.setState({ nextCursorConversation: "cursor-1" })
+
+    store.getState().applyMembership(["30", "20", "10"], [])
+
+    expect(ids(store)).toEqual([])
+    expect(selectListedConversationCount(store.getState())).toBe(0)
+    expect(store.getState().nextCursorConversation).toBe("cursor-1")
+    expect(selectHasNextConversationPage(store.getState())).toBe(true)
+  })
+
+  test("rows that were not asked about are never removed", () => {
+    const store = seeded()
+    store.getState().applyMembership(["20"], [])
+    expect(ids(store)).toEqual(["30", "10"])
+  })
+
+  test("the open conversation stays when it stops matching, until another is opened", () => {
+    const store = seeded()
+    store.setState({ activeConversationId: "20" })
+    store.getState().applyMembership(["20"], [])
+    expect(ids(store)).toEqual(["30", "20", "10"])
+    expect(store.getState().retainedConversationId).toBe("20")
+    expect(selectListedConversationCount(store.getState())).toBe(2)
+
+    store.getState().setActiveConversationId("30")
+
+    expect(ids(store)).toEqual(["30", "10"])
+  })
+
+  const visibleIds = (store: ReturnType<typeof seeded>) =>
+    selectVisibleConversations(
+      store.getState().conversations,
+      store.getState(),
+    ).map((conversation) => conversation.id)
+
+  describe("the open conversation a filter change carries into the new list", () => {
+    test("is carried, kept for the thread and not a rendered row", () => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+
+      store.getState().setFilters({ tagIds: ["7"] })
+
+      expect(store.getState().retainedConversationId).toBe("20")
+      expect(store.getState().isRetainedConversationCarried).toBe(true)
+      expect(ids(store)).toEqual(["20"])
+      expect(visibleIds(store)).toEqual([])
+      expect(selectListedConversationCount(store.getState())).toBe(0)
+    })
+
+    test("takes its sorted place as a normal row once a page lists it", async () => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+      store.getState().setFilters({ tagIds: ["7"] })
+      mockConversationPage([
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+        makeConversation("10", at(10)),
+      ] as TestConversation[])
+
+      await store.getState().loadMoreConversations("ws-1")
+
+      expect(store.getState().retainedConversationId).toBeNull()
+      expect(store.getState().isRetainedConversationCarried).toBe(false)
+      expect(visibleIds(store)).toEqual(["30", "20", "10"])
+    })
+
+    test("takes its place when a membership answer lists it", () => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+      store.getState().setFilters({ tagIds: ["7"] })
+
+      store.getState().applyMembership(["20"], [member("20", 20)])
+
+      expect(store.getState().isRetainedConversationCarried).toBe(false)
+      expect(visibleIds(store)).toEqual(["20"])
+    })
+
+    test("stays carried when a membership answer does not list it", () => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+      store.getState().setFilters({ tagIds: ["7"] })
+
+      store.getState().applyMembership(["20"], [])
+
+      expect(store.getState().isRetainedConversationCarried).toBe(true)
+      expect(visibleIds(store)).toEqual([])
+    })
+  })
+
+  describe("a filter change that no longer narrows the list", () => {
+    test.each([
+      ["no filter at all", {}],
+      ["a sort order only", { order: "waitingLongest" }],
+    ])("shows the open conversation on top again (%s)", (_name, filters) => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+      store.getState().setFilters({ tagIds: ["7"] })
+      expect(visibleIds(store)).toEqual([])
+
+      store.getState().setFilters(filters as never)
+
+      expect(store.getState().retainedConversationId).toBeNull()
+      expect(store.getState().isRetainedConversationCarried).toBe(false)
+      expect(visibleIds(store)).toEqual(["20"])
+      expect(selectListedConversationCount(store.getState())).toBe(1)
+    })
+
+    test("a narrowing filter hides it", () => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+
+      store.getState().setFilters({ tagIds: ["7"] })
+
+      expect(visibleIds(store)).toEqual([])
+    })
+  })
+
+  test("a first page that lists the row kept on an unfiltered list leaves exactly one copy, on top", async () => {
+    const store = seeded()
+    store.setState({ activeConversationId: "20" })
+    store.getState().setFilters({})
+    mockConversationPage([
+      makeConversation("30", at(30)),
+      makeConversation("20", at(20)),
+      makeConversation("10", at(10)),
+    ] as TestConversation[])
+
+    await store.getState().loadMoreConversations("ws-1")
+
+    expect(ids(store)).toEqual(["20", "30", "10"])
+  })
+
+  describe("a head refresh or the tail re-read that lists the carried row", () => {
+    const carried = () => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+      store.getState().setFilters({ tagIds: ["7"] })
+      return store
+    }
+
+    test("a page returned by scrolling releases it into its sorted place", async () => {
+      const store = carried()
+      store.setState({ nextCursorConversation: "c1" })
+      mockConversationPage([
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+      ] as TestConversation[])
+
+      await store.getState().loadMoreConversations("ws-1")
+
+      expect(store.getState().isRetainedConversationCarried).toBe(false)
+      expect(visibleIds(store)).toEqual(["30", "20"])
+    })
+
+    test("a head refresh releases it into its sorted place", async () => {
+      vi.useFakeTimers()
+      try {
+        const store = carried()
+        mockConversationPage([
+          makeConversation("30", at(30)),
+          makeConversation("20", at(20)),
+        ] as TestConversation[])
+
+        store.getState().scheduleConversationHeadRefresh("ws-1")
+        await vi.advanceTimersByTimeAsync(10_000)
+
+        expect(store.getState().retainedConversationId).toBeNull()
+        expect(store.getState().isRetainedConversationCarried).toBe(false)
+        expect(visibleIds(store)).toEqual(["30", "20"])
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+  })
+
+  describe("mark as unread on the open conversation", () => {
+    test.each([
+      ["a message-reactive filter", { tags: ["unread"] }],
+      ["a filter that never re-checks", { kind: "comment" }],
+    ])("never hands a carried row back to the list (%s)", (_name, filters) => {
+      const store = seeded()
+      store.setState({ activeConversationId: "20" })
+      store.getState().setFilters(filters as never)
+
+      store.getState().markManuallyUnread("20")
+
+      expect(store.getState().retainedConversationId).toBe("20")
+      expect(store.getState().isRetainedConversationCarried).toBe(true)
+      expect(visibleIds(store)).toEqual([])
+      expect(selectListedConversationCount(store.getState())).toBe(0)
+
+      store.getState().setActiveConversationId(null)
+
+      expect(ids(store)).toEqual([])
+    })
+  })
+
+  test("deleting the open carried conversation clears the retained id and flag", () => {
+    const store = seeded()
+    store.setState({ activeConversationId: "20" })
+    store.getState().setFilters({ tagIds: ["7"] })
+
+    store.getState().deleteConversation("20")
+
+    expect(store.getState().retainedConversationId).toBeNull()
+    expect(store.getState().isRetainedConversationCarried).toBe(false)
+    expect(store.getState().activeConversationId).toBeNull()
+  })
+
+  test("a listed row that stops matching once opened is not carried: it stays in place", () => {
+    const store = seeded()
+    store.setState({ activeConversationId: "20" })
+
+    store.getState().applyMembership(["20"], [])
+
+    expect(store.getState().isRetainedConversationCarried).toBe(false)
+    expect(visibleIds(store)).toEqual(["30", "20", "10"])
+  })
+
+  test("opening another conversation clears the carried flag with the row", () => {
+    const store = seeded()
+    store.setState({
+      activeConversationId: "20",
+      retainedConversationId: "20",
+      isRetainedConversationCarried: true,
+    })
+
+    store.getState().setActiveConversationId("30")
+
+    expect(store.getState().isRetainedConversationCarried).toBe(false)
+    expect(ids(store)).toEqual(["30", "10"])
+  })
+
+  describe("a head or page response that started before a removal", () => {
+    type Page = {
+      data: ReturnType<typeof makeConversation>[]
+      nextCursor: null
+    }
+    const tagged = () => {
+      const store = seeded()
+      store.setState({ filters: { tagIds: ["7"] } })
+      return store
+    }
+
+    test("a head refresh orders a newly matching row by activity, not in front", async () => {
+      const store = createChatStore()
+      store.setState({
+        isFirstLoadConversation: false,
+        filters: { tagIds: ["7"] },
+        conversations: [
+          makeConversation("30", at(30)),
+          makeConversation("10", at(10)),
+        ] as never,
+      })
+      mockConversationPage([
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+        makeConversation("10", at(10)),
+      ])
+
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+
+      await vi.waitFor(() => expect(ids(store)).toEqual(["30", "20", "10"]))
+    })
+
+    test("a head refresh leaves the order of the loaded rows alone and only places the new row", async () => {
+      const store = createChatStore()
+      // Unfiltered: the open conversation (older than the page) is shown on top.
+      store.setState({
+        isFirstLoadConversation: false,
+        activeConversationId: "5",
+        conversations: [
+          makeConversation("5", at(5)),
+          makeConversation("30", at(30)),
+          makeConversation("10", at(10)),
+        ] as never,
+      })
+      mockConversationPage([
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+        makeConversation("10", at(10)),
+      ])
+
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+
+      await vi.waitFor(() =>
+        expect(ids(store)).toEqual(["5", "30", "20", "10"]),
+      )
+    })
+
+    test("a head refresh keeps a row that was surfaced on top where it is", async () => {
+      const store = createChatStore()
+      store.setState({
+        isFirstLoadConversation: false,
+        conversations: [
+          makeConversation("10", at(10)),
+          makeConversation("30", at(30)),
+        ] as never,
+      })
+      mockConversationPage([
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+      ])
+
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+
+      await vi.waitFor(() => expect(ids(store)).toEqual(["10", "30", "20"]))
+    })
+
+    test("cannot put back a row the membership re-check removed", async () => {
+      const store = tagged()
+      const head = Promise.withResolvers<Page>()
+      mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+        () => head.promise,
+      )
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+
+      store.getState().applyMembership(["20"], [])
+      head.resolve({
+        data: [
+          makeConversation("30", at(30)),
+          makeConversation("20", at(20)),
+          makeConversation("10", at(10)),
+        ],
+        nextCursor: null,
+      })
+      await head.promise
+      await Promise.resolve()
+
+      expect(ids(store)).toEqual(["30", "10"])
+    })
+
+    describe("when the row the answer excludes is the open one", () => {
+      const openAndHeadPending = () => {
+        const store = tagged()
+        store.setState({ activeConversationId: "20" })
+        const head = Promise.withResolvers<Page>()
+        mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+          () => head.promise,
+        )
+        store.getState().scheduleConversationHeadRefresh("ws-1")
+        store.getState().applyMembership(["20"], [])
+        return { store, head }
+      }
+      const staleHead = (): Page => ({
+        data: [
+          makeConversation("30", at(30)),
+          makeConversation("20", at(20)),
+          makeConversation("10", at(10)),
+        ],
+        nextCursor: null,
+      })
+
+      test("an older response does not turn the kept row back into a result", async () => {
+        const { store, head } = openAndHeadPending()
+
+        head.resolve(staleHead())
+        await head.promise
+        await Promise.resolve()
+
+        expect(store.getState().retainedConversationId).toBe("20")
+        expect(selectListedConversationCount(store.getState())).toBe(2)
+      })
+
+      test("an older response cannot bring the row back after another one was opened", async () => {
+        const { store, head } = openAndHeadPending()
+        store.getState().setActiveConversationId("30")
+        expect(ids(store)).toEqual(["30", "10"])
+
+        head.resolve(staleHead())
+        await head.promise
+        await Promise.resolve()
+
+        expect(ids(store)).toEqual(["30", "10"])
+      })
+    })
+
+    test("a page response cannot append a removed row either, and a later request can list it again", async () => {
+      const store = tagged()
+      store.setState({ nextCursorConversation: "cursor-1" })
+      const page = Promise.withResolvers<Page>()
+      mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+        () => page.promise,
+      )
+      const load = store.getState().loadMoreConversations("ws-1")
+
+      store.getState().applyMembership(["20"], [])
+      page.resolve({
+        data: [makeConversation("20", at(20)), makeConversation("5", at(5))],
+        nextCursor: null,
+      })
+      await load
+
+      expect(ids(store)).toEqual(["30", "10", "5"])
+
+      mockConversationPage([makeConversation("20", at(20))])
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+
+      await vi.waitFor(() =>
+        expect(ids(store)).toEqual(["30", "20", "10", "5"]),
+      )
+    })
+  })
+
+  test("a kept conversation the answer lists again is a match and stays after another is opened", () => {
+    const store = seeded()
+    store.setState({
+      activeConversationId: "20",
+      retainedConversationId: "20",
+    })
+
+    store.getState().applyMembership(["20"], [member("20", 20)])
+    store.getState().setActiveConversationId("30")
+
+    expect(store.getState().retainedConversationId).toBeNull()
+    expect(ids(store)).toEqual(["30", "20", "10"])
+    expect(selectListedConversationCount(store.getState())).toBe(3)
+  })
+
+  test("marking the kept conversation unread hands its row back to the list, which re-checks it", () => {
+    const store = seeded()
+    store.setState({
+      activeConversationId: "20",
+      retainedConversationId: "20",
+      filters: { tags: ["unread"] },
+    })
+
+    store.getState().markManuallyUnread("20")
+    store.getState().setActiveConversationId(null)
+
+    expect(store.getState().retainedConversationId).toBeNull()
+    expect(ids(store)).toEqual(["30", "20", "10"])
+
+    store.getState().applyMembership(["20"], [])
+
+    expect(ids(store)).toEqual(["30", "10"])
+  })
+
+  test("marking the kept conversation unread keeps it flagged under filters that never re-check, so closing drops it", () => {
+    const store = seeded()
+    store.setState({
+      activeConversationId: "20",
+      retainedConversationId: "20",
+      filters: { kind: "comment" },
+    })
+
+    store.getState().markManuallyUnread("20")
+    store.getState().setActiveConversationId(null)
+
+    expect(ids(store)).toEqual(["30", "10"])
+  })
+
+  test("a kept row that a member answer lists again is re-sorted, not left pinned", () => {
+    const store = seeded()
+    store.setState({
+      activeConversationId: "30",
+      retainedConversationId: "10",
+      conversations: [
+        makeConversation("10", at(10)),
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+      ] as never,
+    })
+
+    store.getState().applyMembership(["10"], [member("10", 10)])
+
+    expect(ids(store)).toEqual(["30", "20", "10"])
+  })
+
+  test("a row whose sort key moved is re-sorted by the list's order", () => {
+    const store = seeded()
+    store.getState().applyMembership(["10"], [member("10", 40)])
+    expect(ids(store)).toEqual(["10", "30", "20"])
+  })
+
+  test("waiting-longest order sorts the oldest unanswered message first", () => {
+    const store = seeded()
+    store.setState({ filters: { order: "waitingLongest" } })
+    store.getState().applyMembership(
+      ["30", "20", "10"],
+      [
+        { ...member("30", 30), contactRepliedAt: at(5) },
+        { ...member("20", 20), contactRepliedAt: at(1) },
+        { ...member("10", 10), contactRepliedAt: at(9) },
+      ],
+    )
+    expect(ids(store)).toEqual(["20", "30", "10"])
+  })
+
+  test("an answer that changes nothing leaves the state untouched", () => {
+    const store = seeded()
+    const before = store.getState().conversations
+    store
+      .getState()
+      .applyMembership(
+        ["30", "20", "10"],
+        [member("30", 30), member("20", 20), member("10", 10)],
+      )
+    expect(store.getState().conversations).toBe(before)
+  })
+})
+
+describe("chat store lists in another order than recent activity", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const waiting = (id: string, repliedSeconds: number) =>
+    ({
+      ...makeConversation(id, at(repliedSeconds)),
+      contactRepliedAt: at(repliedSeconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+  const waitingLongestStore = (rows: ReturnType<typeof waiting>[]) => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      conversations: rows as never,
+      filters: { replyState: "unreplied", order: "waitingLongest" },
+    })
+    return store
+  }
+
+  test("a customer who writes again goes where waiting longest sorts them, not on top", () => {
+    const store = waitingLongestStore([
+      waiting("10", 10),
+      waiting("20", 20),
+      waiting("30", 30),
+    ])
+
+    store.getState().handleNewMessages([makeMessage("10", at(40)) as never])
+
+    expect(idsOf(store)).toEqual(["20", "30", "10"])
+  })
+
+  test("the same message still puts the row on top under recent activity", () => {
+    const store = createChatStore()
+    store.setState({
+      conversations: [waiting("10", 10), waiting("20", 20)] as never,
+    })
+
+    store.getState().handleNewMessages([makeMessage("20", at(40)) as never])
+
+    expect(idsOf(store)).toEqual(["20", "10"])
+  })
+
+  test("a head refresh merges new rows by the order, not in front", async () => {
+    const store = waitingLongestStore([waiting("10", 10), waiting("30", 30)])
+    mockConversationPage([waiting("20", 20)])
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() => expect(idsOf(store)).toEqual(["10", "20", "30"]))
+  })
+
+  test("a membership answer never moves a key backwards", () => {
+    const store = waitingLongestStore([waiting("10", 10), waiting("20", 20)])
+
+    store
+      .getState()
+      .applyMembership(
+        ["20"],
+        [{ id: "20", lastActivityAt: at(5), contactRepliedAt: at(5) }],
+      )
+
+    expect(idsOf(store)).toEqual(["10", "20"])
+    expect(store.getState().conversations[1]).toMatchObject({
+      contactRepliedAt: at(20),
+    })
+  })
+})
+
+describe("chat store list scrolled to its end under a membership filter", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const row = (id: string, repliedSeconds: number) =>
+    ({
+      ...makeConversation(id, at(repliedSeconds)),
+      contactRepliedAt: at(repliedSeconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  /** A two-page list loaded to its end: the first page is read by the seed, the second by scrolling. */
+  const loadedToTheEnd = async (
+    filters: Record<string, unknown>,
+    pages: { first: ReturnType<typeof row>[]; last: ReturnType<typeof row>[] },
+  ) => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: filters as never,
+      conversations: pages.first as never,
+      nextCursorConversation: "cursor-1",
+    })
+    mockConversationPage(pages.last as never)
+    await store.getState().loadMoreConversations("ws-1")
+    expect(store.getState().nextCursorConversation).toBeNull()
+    return store
+  }
+  /** The server answers the first page (no cursor) and the last page (the cursor the scroll used) separately. */
+  const serverReturns = (
+    first: ReturnType<typeof row>[],
+    last: ReturnType<typeof row>[],
+    lastNextCursor: string | null = null,
+  ) => {
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementation(
+      ({ cursor }: { cursor: string }) =>
+        Promise.resolve(
+          cursor === ""
+            ? { data: first, nextCursor: "cursor-1" }
+            : { data: last, nextCursor: lastNextCursor },
+        ),
+    )
+  }
+
+  test("a customer who starts waiting sorts last and still appears (waiting longest)", async () => {
+    const store = await loadedToTheEnd(
+      { replyState: "unreplied", order: "waitingLongest" },
+      { first: [row("1", 1), row("2", 2)], last: [row("3", 3)] },
+    )
+    serverReturns([row("1", 1), row("2", 2)], [row("3", 3), row("9", 9)])
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() => expect(idsOf(store)).toEqual(["1", "2", "3", "9"]))
+    expect(store.getState().nextCursorConversation).toBeNull()
+  })
+
+  test("an older conversation that starts to match appears at the end (recent activity)", async () => {
+    const store = await loadedToTheEnd(
+      { tagIds: ["7"] },
+      { first: [row("30", 30), row("20", 20)], last: [row("10", 10)] },
+    )
+    serverReturns([row("30", 30), row("20", 20)], [row("10", 10), row("5", 5)])
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() =>
+      expect(idsOf(store)).toEqual(["30", "20", "10", "5"]),
+    )
+  })
+
+  test("a tail that spills onto another page makes the list scrollable again", async () => {
+    const store = await loadedToTheEnd(
+      { tagIds: ["7"] },
+      { first: [row("30", 30)], last: [row("10", 10)] },
+    )
+    serverReturns([row("30", 30)], [row("10", 10), row("5", 5)], "cursor-2")
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() =>
+      expect(store.getState().nextCursorConversation).toBe("cursor-2"),
+    )
+    expect(idsOf(store)).toEqual(["30", "10", "5"])
+  })
+
+  test("the tail re-read releases a carried row it lists and places it by order", async () => {
+    const store = await loadedToTheEnd(
+      { tagIds: ["7"] },
+      { first: [row("30", 30)], last: [row("10", 10)] },
+    )
+    // The open conversation was carried in by a filter change.
+    store.setState({
+      activeConversationId: "5",
+      retainedConversationId: "5",
+      isRetainedConversationCarried: true,
+      conversations: [row("5", 5), ...store.getState().conversations] as never,
+    })
+    serverReturns([row("30", 30)], [row("10", 10), row("5", 5)])
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() =>
+      expect(store.getState().retainedConversationId).toBeNull(),
+    )
+    expect(store.getState().isRetainedConversationCarried).toBe(false)
+    expect(idsOf(store)).toEqual(["30", "10", "5"])
+  })
+
+  test("a list without a membership filter never asks for the tail", async () => {
+    const store = await loadedToTheEnd(
+      {},
+      { first: [row("30", 30)], last: [row("10", 10)] },
+    )
+    mockListConversationsByPOSTAuthenticatedAPI.mockClear()
+    serverReturns([row("30", 30)], [row("10", 10)])
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() =>
+      expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalledTimes(
+        1,
+      ),
+    )
+    await Promise.resolve()
+    expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalledTimes(1)
+  })
+
+  test("a filter change cancels a tail request that is still on its way", async () => {
+    const store = await loadedToTheEnd(
+      { tagIds: ["7"] },
+      { first: [row("30", 30)], last: [row("10", 10)] },
+    )
+    const tail = Promise.withResolvers<{
+      data: ReturnType<typeof row>[]
+      nextCursor: null
+    }>()
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementation(
+      ({ cursor }: { cursor: string }) =>
+        cursor === ""
+          ? Promise.resolve({ data: [row("30", 30)], nextCursor: "cursor-1" })
+          : tail.promise,
+    )
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+    await vi.waitFor(() =>
+      expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalledTimes(
+        3,
+      ),
+    )
+
+    store.getState().setFilters({ tagIds: ["8"] })
+    tail.resolve({ data: [row("5", 5)], nextCursor: null })
+    await tail.promise
+    await Promise.resolve()
+
+    expect(idsOf(store)).toEqual([])
+  })
+})
+
+describe("chat store filter change with a conversation open", () => {
+  const stamp = new Date("2026-01-01T00:00:00Z")
+  const openStore = () => {
+    const store = createChatStore()
+    const thread = [makeMessage("open", stamp)]
+    store.setState({
+      isFirstLoadConversation: false,
+      conversations: [
+        makeConversation("other", stamp),
+        makeConversation("open", stamp),
+      ] as never,
+      nextCursorConversation: "cursor-1",
+      activeConversationId: "open",
+      messages: thread as never,
+      messagesConversationId: "open",
+      seededContact: { id: "contact-open" } as never,
+    })
+    return { store, thread }
+  }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  test("keeps the open conversation, its row and its thread, and resets the rest", () => {
+    const { store, thread } = openStore()
+
+    store.getState().setFilters({ tags: ["unread"] })
+
+    expect(idsOf(store)).toEqual(["open"])
+    expect(store.getState()).toMatchObject({
+      activeConversationId: "open",
+      messages: thread,
+      messagesConversationId: "open",
+      seededContact: { id: "contact-open" },
+      nextCursorConversation: null,
+      isFirstLoadConversation: true,
+      filters: { tags: ["unread"] },
+    })
+  })
+
+  test("the open conversation is not duplicated when the new first page contains it", async () => {
+    const { store } = openStore()
+    store.getState().setFilters({ tags: ["unread"] })
+    mockConversationPage([
+      makeConversation("fresh", stamp),
+      makeConversation("open", stamp),
+    ])
+
+    await store.getState().loadMoreConversations("ws-1")
+
+    // The server's copy takes its sorted position; the pinned copy is gone.
+    expect(idsOf(store)).toEqual(["fresh", "open"])
+    expect(store.getState().retainedConversationId).toBeNull()
+  })
+
+  test("a head refresh that contains the open conversation also unpins it", async () => {
+    const { store } = openStore()
+    store.getState().setFilters({ tags: ["unread"] })
+    mockConversationPage([
+      makeConversation("fresh", stamp),
+      makeConversation("open", stamp),
+    ])
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+
+    await vi.waitFor(() => expect(idsOf(store)).toEqual(["fresh", "open"]))
+    expect(store.getState().retainedConversationId).toBeNull()
+  })
+
+  test("the kept row is not counted as a listed row", async () => {
+    const { store } = openStore()
+    store.getState().setFilters({ tags: ["unread"] })
+
+    expect(selectListedConversationCount(store.getState())).toBe(0)
+
+    mockConversationPage([makeConversation("fresh", stamp)])
+    await store.getState().loadMoreConversations("ws-1")
+
+    expect(selectListedConversationCount(store.getState())).toBe(1)
+  })
+
+  test("a kept row that does not match goes once another conversation is opened", async () => {
+    const { store } = openStore()
+    store.getState().setFilters({ tags: ["unread"] })
+    mockConversationPage([makeConversation("fresh", stamp)])
+    await store.getState().loadMoreConversations("ws-1")
+    expect(idsOf(store)).toEqual(["open", "fresh"])
+
+    store.getState().setActiveConversationId("fresh")
+
+    expect(idsOf(store)).toEqual(["fresh"])
+  })
+
+  test("a kept row that the new list contains stays after another conversation is opened", async () => {
+    const { store } = openStore()
+    store.getState().setFilters({ tags: ["unread"] })
+    mockConversationPage([
+      makeConversation("fresh", stamp),
+      makeConversation("open", stamp),
+    ])
+    await store.getState().loadMoreConversations("ws-1")
+
+    store.getState().setActiveConversationId("fresh")
+
+    expect(idsOf(store)).toEqual(["fresh", "open"])
+  })
+
+  test("a filter change that answers late still never commits into the new list", async () => {
+    const { store } = openStore()
+    const stale = Promise.withResolvers<{
+      data: TestConversation[]
+      nextCursor: string | null
+    }>()
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementationOnce(
+      () => stale.promise,
+    )
+    const load = store.getState().loadMoreConversations("ws-1")
+
+    store.getState().setFilters({ tags: ["unread"] })
+    stale.resolve({
+      data: [makeConversation("stale", stamp)],
+      nextCursor: null,
+    })
+    await load
+
+    expect(idsOf(store)).toEqual(["open"])
+  })
+})
+
+describe("chat store: a conversation lookup that finishes after the list changed", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  const startOpening = () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { tagIds: ["7"] },
+      conversations: [makeConversation("a", at(10))] as never,
+    })
+    const lookup = Promise.withResolvers<{ data: TestConversation }>()
+    mockFindConversationAuthenticatedAPI.mockImplementationOnce(
+      () => lookup.promise,
+    )
+    const opened = store.getState().openConversation("ws-1", "x")
+    return { store, lookup, opened }
+  }
+
+  test("a row the new list lists is selected as that row, not kept as a retained copy", async () => {
+    const { store, lookup, opened } = startOpening()
+    store.getState().setFilters({ tagIds: ["8"] })
+    mockConversationPage([
+      makeConversation("x", at(30)),
+      makeConversation("b", at(20)),
+    ])
+    await store.getState().loadMoreConversations("ws-1")
+
+    lookup.resolve({ data: makeConversation("x", at(5)) })
+    await opened
+
+    expect(idsOf(store).filter((id) => id === "x")).toHaveLength(1)
+    expect(store.getState()).toMatchObject({
+      activeConversationId: "x",
+      retainedConversationId: null,
+    })
+    expect(selectListedConversationCount(store.getState())).toBe(2)
+    // The server's copy of the list is the one shown, not the lookup's older one.
+    expect(store.getState().conversations[0].lastActivityAt).toEqual(at(30))
+
+    store.getState().setActiveConversationId("b")
+    expect(idsOf(store)).toContain("x")
+  })
+
+  test("a row the new list does not list is kept under the new filters, as any opened conversation is", async () => {
+    const { store, lookup, opened } = startOpening()
+    store.getState().setFilters({ tagIds: ["8"] })
+    mockConversationPage([makeConversation("b", at(20))])
+    await store.getState().loadMoreConversations("ws-1")
+
+    lookup.resolve({ data: makeConversation("x", at(5)) })
+    await opened
+
+    expect(store.getState().retainedConversationId).toBe("x")
+    expect(selectListedConversationCount(store.getState())).toBe(1)
+  })
+})
+
+describe("chat store: a surfaced conversation whose lookup finishes late", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+  const startBubbling = () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { tagIds: ["7"] },
+      conversations: [makeConversation("a", at(10))] as never,
+    })
+    const lookup = Promise.withResolvers<{ data: TestConversation }>()
+    mockFindConversationAuthenticatedAPI.mockImplementationOnce(
+      () => lookup.promise,
+    )
+    const bubbled = store.getState().bubbleConversationToTop("ws-1", "x")
+    return { store, lookup, bubbled }
+  }
+
+  test("is not put into a list that was reset meanwhile", async () => {
+    const { store, lookup, bubbled } = startBubbling()
+    store.getState().resetState()
+
+    lookup.resolve({ data: makeConversation("x", at(5)) })
+    await bubbled
+
+    expect(idsOf(store)).toEqual([])
+  })
+
+  test("shows the list's own copy when the list now holds it", async () => {
+    const { store, lookup, bubbled } = startBubbling()
+    store.setState({
+      conversations: [
+        makeConversation("a", at(10)),
+        makeConversation("x", at(30)),
+      ] as never,
+    })
+
+    lookup.resolve({ data: makeConversation("x", at(5)) })
+    await bubbled
+
+    expect(idsOf(store)).toEqual(["x", "a"])
+    expect(store.getState().conversations[0].lastActivityAt).toEqual(at(30))
+  })
+})
+
+describe("chat store: a reset invalidates what was asked before it", () => {
+  test("a reset with the same filters gives the list a new filters object, equal in content", () => {
+    const store = createChatStore()
+    store.setState({ filters: { resolution: "closed" } })
+    const before = store.getState().filters
+
+    store.getState().resetState()
+
+    expect(store.getState().filters).toEqual(before)
+    expect(store.getState().filters).not.toBe(before)
+  })
+
+  test("setFilters with the object already in force still starts a new list identity", () => {
+    const store = createChatStore()
+    const filters = { tagIds: ["7"] }
+    store.getState().setFilters(filters)
+    const first = store.getState().filters
+
+    store.getState().setFilters(filters)
+
+    expect(store.getState().filters).not.toBe(first)
+  })
+})
+
+describe("chat store: a list of exactly one page gains its next page", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const row = (id: string, seconds: number) =>
+    ({
+      ...makeConversation(id, at(seconds)),
+      contactRepliedAt: at(seconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  const cases = [
+    {
+      name: "waiting longest",
+      filters: { replyState: "unreplied", order: "waitingLongest" },
+      tailSeconds: 9,
+    },
+    // The last page holds the oldest activity.
+    { name: "recent activity", filters: { tagIds: ["7"] }, tailSeconds: 0 },
+  ] as const
+  const starts = ["seeded by the server", "loaded by the browser"] as const
+
+  test.each(
+    cases.flatMap((order) => starts.map((start) => [order, start] as const)),
+  )("%o, first page %s: the head's next cursor is adopted", async (order, start) => {
+    const store = createChatStore()
+    const page = [row("1", 1), row("2", 2)]
+    if (start === "seeded by the server") {
+      store.setState({
+        isFirstLoadConversation: false,
+        filters: order.filters as never,
+        conversations: page as never,
+        nextCursorConversation: null,
+      })
+    } else {
+      store.setState({ filters: order.filters as never })
+      mockConversationPage(page as never)
+      await store.getState().loadMoreConversations("ws-1")
+    }
+    expect(store.getState().nextCursorConversation).toBeNull()
+    mockListConversationsByPOSTAuthenticatedAPI.mockReset()
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementation(
+      ({ cursor }: { cursor: string }) =>
+        Promise.resolve(
+          cursor === ""
+            ? { data: page, nextCursor: "cursor-1" }
+            : { data: [row("9", order.tailSeconds)], nextCursor: null },
+        ),
+    )
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+    await vi.waitFor(() =>
+      expect(store.getState().nextCursorConversation).toBe("cursor-1"),
+    )
+    await store.getState().loadMoreConversations("ws-1")
+
+    expect(idsOf(store)).toEqual(["1", "2", "9"])
+    expect(store.getState().nextCursorConversation).toBeNull()
+  })
+
+  test("a head's next cursor never replaces the cursor of a deeper page", async () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { tagIds: ["7"] },
+      conversations: [row("2", 2), row("1", 1)] as never,
+      nextCursorConversation: "cursor-1",
+    })
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementation(
+      ({ cursor }: { cursor: string }) =>
+        Promise.resolve(
+          cursor === "cursor-1"
+            ? { data: [row("0", 0)], nextCursor: null }
+            : { data: [row("2", 2), row("1", 1)], nextCursor: "cursor-1" },
+        ),
+    )
+    await store.getState().loadMoreConversations("ws-1")
+    expect(store.getState().nextCursorConversation).toBeNull()
+    mockListConversationsByPOSTAuthenticatedAPI.mockClear()
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+    await vi.waitFor(() =>
+      expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalledTimes(
+        2,
+      ),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(store.getState().nextCursorConversation).toBeNull()
+    expect(
+      mockListConversationsByPOSTAuthenticatedAPI.mock.calls[1][0],
+    ).toMatchObject({ cursor: "cursor-1" })
+  })
+
+  describe("a head refresh after a failed first page", () => {
+    const failFirstPage = async (
+      store: ReturnType<typeof createChatStore>,
+      filters: Record<string, unknown>,
+    ) => {
+      store.setState({ filters: filters as never })
+      mockListConversationsByPOSTAuthenticatedAPI.mockReset()
+      mockListConversationsByPOSTAuthenticatedAPI.mockRejectedValueOnce(
+        new Error("boom"),
+      )
+      await store
+        .getState()
+        .loadMoreConversations("ws-1")
+        .catch(() => undefined)
+      expect(store.getState().conversationListFailure).not.toBeNull()
+      expect(store.getState().nextCursorConversation).toBeNull()
+    }
+    const refreshHead = async (
+      store: ReturnType<typeof createChatStore>,
+      page: { data: TestConversation[]; nextCursor: string | null },
+    ) => {
+      mockListConversationsByPOSTAuthenticatedAPI.mockReset()
+      mockListConversationsByPOSTAuthenticatedAPI.mockResolvedValue(page)
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+      await vi.waitFor(() =>
+        expect(store.getState().conversations.length).toBeGreaterThan(0),
+      )
+    }
+
+    test("a head that adopts a next cursor clears the failure", async () => {
+      const store = createChatStore()
+      await failFirstPage(store, { tagIds: ["7"] })
+
+      await refreshHead(store, { data: [row("1", 1)], nextCursor: "cursor-1" })
+
+      expect(store.getState().nextCursorConversation).toBe("cursor-1")
+      expect(store.getState().conversationListFailure).toBeNull()
+    })
+
+    test("a head that is the whole list clears the failure", async () => {
+      const store = createChatStore()
+      await failFirstPage(store, { tagIds: ["7"] })
+
+      await refreshHead(store, { data: [row("1", 1)], nextCursor: null })
+
+      expect(store.getState().conversationListFailure).toBeNull()
+    })
+
+    test("a head that is the whole list and empty clears the failure", async () => {
+      const store = createChatStore()
+      await failFirstPage(store, { tagIds: ["7"] })
+      mockListConversationsByPOSTAuthenticatedAPI.mockReset()
+      mockListConversationsByPOSTAuthenticatedAPI.mockResolvedValue({
+        data: [],
+        nextCursor: null,
+      })
+
+      store.getState().scheduleConversationHeadRefresh("ws-1")
+      await vi.waitFor(() =>
+        expect(store.getState().conversationListFailure).toBeNull(),
+      )
+    })
+
+    test("a head whose cursor is not adopted (no membership filter) keeps the failure", async () => {
+      const store = createChatStore()
+      await failFirstPage(store, {})
+
+      await refreshHead(store, { data: [row("1", 1)], nextCursor: "cursor-1" })
+
+      expect(store.getState().nextCursorConversation).toBeNull()
+      expect(store.getState().conversationListFailure).not.toBeNull()
+    })
+  })
+
+  test("a list without a membership filter keeps its end", async () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      conversations: [row("1", 1)] as never,
+      nextCursorConversation: null,
+    })
+    mockConversationPage([row("1", 1)] as never, "cursor-1")
+
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+    await vi.waitFor(() =>
+      expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalled(),
+    )
+    await Promise.resolve()
+
+    expect(store.getState().nextCursorConversation).toBeNull()
+  })
+})
+
+describe("chat store: only a row whose own sort key changed is re-placed", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const waiting = (id: string, repliedSeconds: number) =>
+    ({
+      ...makeConversation(id, at(repliedSeconds)),
+      contactRepliedAt: at(repliedSeconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+  /** The open row P is pinned above rows whose keys sort before its own. */
+  const pinnedStore = () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { replyState: "unreplied", order: "waitingLongest" },
+      activeConversationId: "P",
+      retainedConversationId: "P",
+      conversations: [
+        waiting("P", 50),
+        waiting("A", 10),
+        waiting("B", 20),
+        waiting("C", 30),
+      ] as never,
+    })
+    return store
+  }
+
+  test("a message for another row leaves the pinned row where it is and places the moved row by order", () => {
+    const store = pinnedStore()
+
+    store.getState().handleNewMessages([makeMessage("A", at(40)) as never])
+
+    expect(idsOf(store)).toEqual(["P", "B", "C", "A"])
+  })
+
+  test("a message that does not move the row's key re-sorts nothing", () => {
+    const store = pinnedStore()
+
+    store.getState().updateConversationViaMessage({
+      ...makeMessage("B", at(41)),
+      messageType: "outgoing",
+    } as never)
+
+    expect(idsOf(store)).toEqual(["P", "A", "B", "C"])
+  })
+
+  test("a membership answer that moves another row's key leaves the pinned row where it is", () => {
+    const store = pinnedStore()
+
+    store
+      .getState()
+      .applyMembership(
+        ["B"],
+        [{ id: "B", lastActivityAt: at(45), contactRepliedAt: at(45) }],
+      )
+
+    expect(idsOf(store)).toEqual(["P", "A", "C", "B"])
+  })
+})
+
+describe("chat store: list requests that overlap a membership check", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const row = (id: string, seconds: number) =>
+    ({
+      ...makeConversation(id, at(seconds)),
+      contactRepliedAt: at(seconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+  type Page = { data: ReturnType<typeof row>[]; nextCursor: string | null }
+
+  /** Two pages loaded to the end; the head answer is held until `head.resolve`. */
+  const scrolledToTheEnd = async () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { tagIds: ["7"] },
+      conversations: [row("30", 30)] as never,
+      nextCursorConversation: "cursor-1",
+    })
+    mockConversationPage([row("10", 10)] as never)
+    await store.getState().loadMoreConversations("ws-1")
+    mockListConversationsByPOSTAuthenticatedAPI.mockReset()
+    return store
+  }
+  const holdHead = (tail: Page) => {
+    const head = Promise.withResolvers<Page>()
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementation(
+      ({ cursor }: { cursor: string }) =>
+        cursor === "" ? head.promise : Promise.resolve(tail),
+    )
+    return head
+  }
+  const firstPage: Page = { data: [row("30", 30)], nextCursor: "cursor-1" }
+
+  test("a check answered before the tail was sent cannot hide what the tail lists", async () => {
+    const store = await scrolledToTheEnd()
+    const head = holdHead({
+      data: [row("10", 10), row("5", 5)],
+      nextCursor: null,
+    })
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+    await vi.waitFor(() =>
+      expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalled(),
+    )
+    const sentAt = store.getState().beginMembershipCheck()
+    store.getState().applyMembership(["5"], [], sentAt)
+    store.getState().endMembershipCheck(sentAt)
+
+    head.resolve(firstPage)
+
+    await vi.waitFor(() => expect(idsOf(store)).toContain("5"))
+  })
+
+  test("a check answered after the tail listed a row cannot remove it", async () => {
+    const store = await scrolledToTheEnd()
+    const head = holdHead({
+      data: [row("10", 10), row("5", 5)],
+      nextCursor: null,
+    })
+    store.getState().scheduleConversationHeadRefresh("ws-1")
+    await vi.waitFor(() =>
+      expect(mockListConversationsByPOSTAuthenticatedAPI).toHaveBeenCalled(),
+    )
+    const sentAt = store.getState().beginMembershipCheck()
+
+    head.resolve(firstPage)
+    await vi.waitFor(() => expect(idsOf(store)).toContain("5"))
+    store.getState().applyMembership(["5"], [], sentAt)
+    store.getState().endMembershipCheck(sentAt)
+
+    expect(idsOf(store)).toContain("5")
+  })
+})
+
+describe("chat store: a page that answers after the list moved on", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const waiting = (id: string, seconds: number) =>
+    ({
+      ...makeConversation(id, at(seconds)),
+      contactRepliedAt: at(seconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  test("rows of the page go where the order puts them, not after rows that advanced", async () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { replyState: "unreplied", order: "waitingLongest" },
+      conversations: [waiting("A", 10), waiting("B", 20)] as never,
+      nextCursorConversation: "cursor-1",
+    })
+    const page = Promise.withResolvers<{
+      data: ReturnType<typeof waiting>[]
+      nextCursor: null
+    }>()
+    mockListConversationsByPOSTAuthenticatedAPI.mockImplementation(
+      () => page.promise,
+    )
+    const loading = store.getState().loadMoreConversations("ws-1")
+    store.getState().handleNewMessages([makeMessage("A", at(50)) as never])
+    expect(idsOf(store)).toEqual(["B", "A"])
+
+    page.resolve({
+      data: [waiting("C", 30), waiting("D", 40)],
+      nextCursor: null,
+    })
+    await loading
+
+    expect(idsOf(store)).toEqual(["B", "C", "D", "A"])
+  })
+
+  test("the open row pinned on top stays on top when an older page arrives", async () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      activeConversationId: "P",
+      conversations: [
+        makeConversation("P", at(5)),
+        makeConversation("30", at(30)),
+        makeConversation("20", at(20)),
+      ] as never,
+      nextCursorConversation: "cursor-1",
+    })
+    mockConversationPage([makeConversation("10", at(10))] as never)
+
+    await store.getState().loadMoreConversations("ws-1")
+
+    expect(idsOf(store)).toEqual(["P", "30", "20", "10"])
+  })
+})
+
+describe("chat store: a membership answer re-places only a row whose key changed", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const waiting = (id: string, repliedSeconds: number) =>
+    ({
+      ...makeConversation(id, at(repliedSeconds)),
+      contactRepliedAt: at(repliedSeconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+
+  test("a newer activity time alone leaves a surfaced row on top under waitingLongest", () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { replyState: "unreplied", order: "waitingLongest" },
+      conversations: [waiting("P", 30), waiting("B", 20)] as never,
+    })
+
+    store
+      .getState()
+      .applyMembership(
+        ["P"],
+        [{ id: "P", lastActivityAt: at(40), contactRepliedAt: at(30) }],
+      )
+
+    expect(
+      store.getState().conversations.map((conversation) => conversation.id),
+    ).toEqual(["P", "B"])
+    expect(store.getState().conversations[0].lastActivityAt).toEqual(at(40))
+  })
+})
+
+describe("chat store: contactRepliedAt only moves forward on an incoming message", () => {
+  const at = (seconds: number) => new Date(2026, 11, 10, 12, 0, seconds)
+  const waiting = (id: string, repliedSeconds: number) =>
+    ({
+      ...makeConversation(id, at(repliedSeconds)),
+      contactRepliedAt: at(repliedSeconds),
+    }) as TestConversation & { contactRepliedAt: Date }
+  const waitingStore = () => {
+    const store = createChatStore()
+    store.setState({
+      isFirstLoadConversation: false,
+      filters: { replyState: "unreplied", order: "waitingLongest" },
+      conversations: [
+        waiting("B", 20),
+        waiting("A", 30),
+        waiting("C", 35),
+      ] as never,
+    })
+    return store
+  }
+  const idsOf = (store: ReturnType<typeof createChatStore>) =>
+    store.getState().conversations.map((conversation) => conversation.id)
+
+  test("a delayed older message does not move the row", () => {
+    const store = waitingStore()
+
+    store.getState().handleNewMessages([makeMessage("A", at(10)) as never])
+
+    expect(idsOf(store)).toEqual(["B", "A", "C"])
+    expect(store.getState().conversations[1].contactRepliedAt).toEqual(at(30))
+  })
+
+  test("a newer message moves the row", () => {
+    const store = waitingStore()
+
+    store.getState().handleNewMessages([makeMessage("A", at(50)) as never])
+
+    expect(idsOf(store)).toEqual(["B", "C", "A"])
+  })
+
+  test("a reply by the business leaves the waiting key alone", () => {
+    const store = waitingStore()
+
+    store
+      .getState()
+      .handleNewMessages([makeOutgoingMessage("A", at(60), "user") as never])
+
+    expect(idsOf(store)).toEqual(["B", "A", "C"])
+    expect(store.getState().conversations[1].contactRepliedAt).toEqual(at(30))
+  })
+})
+
+describe("loadActivePost across conversation changes", () => {
+  type Post = { id: string }
+  const commentThread = (id: string) => ({
+    ...makeConversation(id, new Date("2026-01-01T00:00:00Z")),
+    sourceId: `post-of-${id}`,
+    contactInboxes: [{ inboxId: "inbox-1", channel: "messenger" }],
+  })
+  const directChat = {
+    ...makeConversation("direct", new Date("2026-01-01T00:00:00Z")),
+    sourceId: null,
+    contactInboxes: [{ inboxId: "inbox-1", channel: "messenger" }],
+  }
+  const deferredPost = () => {
+    let resolve: (post: Post) => void = () => undefined
+    const promise = new Promise<Post>((r) => {
+      resolve = r
+    })
+    return { promise, resolve }
+  }
+  const storeOf = () =>
+    createChatStore({
+      conversations: [
+        commentThread("A"),
+        commentThread("B"),
+        directChat,
+      ] as never,
+      activeConversationId: "A",
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("never looks up a post for a review thread", async () => {
+    const store = createChatStore({
+      conversations: [
+        {
+          ...commentThread("R"),
+          sourceId: "review:11640681410281472",
+        },
+      ] as never,
+      activeConversationId: "R",
+    })
+
+    await store.getState().loadActivePost("ws-1")
+
+    expect(mockGetPostDetailsAuthenticatedAPI).not.toHaveBeenCalled()
+    expect(store.getState().activePost).toBeNull()
+  })
+
+  test("drops the previous thread's post while the next one loads", async () => {
+    const store = storeOf()
+    mockGetPostDetailsAuthenticatedAPI.mockResolvedValueOnce({ id: "post-A" })
+    await store.getState().loadActivePost("ws-1")
+    expect(store.getState().activePost).toEqual({ id: "post-A" })
+
+    const pendingB = deferredPost()
+    mockGetPostDetailsAuthenticatedAPI.mockReturnValueOnce(pendingB.promise)
+    store.setState({ activeConversationId: "B" })
+    const loading = store.getState().loadActivePost("ws-1")
+    expect(store.getState().activePost).toBeNull()
+
+    pendingB.resolve({ id: "post-B" })
+    await loading
+    expect(store.getState().activePost).toEqual({ id: "post-B" })
+  })
+
+  test("a slow answer for the previous thread never replaces the current post", async () => {
+    const store = storeOf()
+    const slowA = deferredPost()
+    mockGetPostDetailsAuthenticatedAPI.mockReturnValueOnce(slowA.promise)
+    const loadingA = store.getState().loadActivePost("ws-1")
+
+    store.setState({ activeConversationId: "B" })
+    mockGetPostDetailsAuthenticatedAPI.mockResolvedValueOnce({ id: "post-B" })
+    await store.getState().loadActivePost("ws-1")
+    slowA.resolve({ id: "post-A" })
+    await loadingA
+
+    expect(store.getState().activePost).toEqual({ id: "post-B" })
+  })
+
+  test("a late error of an earlier request for the same thread keeps its loaded post", async () => {
+    const store = storeOf()
+    let rejectA1: (error: Error) => void = () => undefined
+    mockGetPostDetailsAuthenticatedAPI.mockReturnValueOnce(
+      new Promise<Post>((_resolve, reject) => {
+        rejectA1 = reject
+      }),
+    )
+    const firstA = store.getState().loadActivePost("ws-1")
+
+    store.setState({ activeConversationId: "B" })
+    mockGetPostDetailsAuthenticatedAPI.mockResolvedValueOnce({ id: "post-B" })
+    await store.getState().loadActivePost("ws-1")
+
+    store.setState({ activeConversationId: "A" })
+    mockGetPostDetailsAuthenticatedAPI.mockResolvedValueOnce({ id: "post-A" })
+    await store.getState().loadActivePost("ws-1")
+    expect(store.getState().activePost).toEqual({ id: "post-A" })
+
+    rejectA1(new Error("provider down"))
+    await firstA
+    expect(store.getState().activePost).toEqual({ id: "post-A" })
+  })
+
+  test("an answer that arrives after switching to a direct chat is dropped", async () => {
+    const store = storeOf()
+    const slowA = deferredPost()
+    mockGetPostDetailsAuthenticatedAPI.mockReturnValueOnce(slowA.promise)
+    const loadingA = store.getState().loadActivePost("ws-1")
+
+    store.setState({ activeConversationId: "direct" })
+    await store.getState().loadActivePost("ws-1")
+    slowA.resolve({ id: "post-A" })
+    await loadingA
+
+    expect(store.getState().activePost).toBeNull()
+  })
+})
+
+describe("chat store: reopening an already loaded review conversation", () => {
+  const reviewRow = (id: string, deletedAt: Date | null = null) => ({
+    ...makeConversation(id, new Date("2026-01-01T00:00:00Z")),
+    sourceId: `review:${id}`,
+    review: { id, deletedAt, inboxConnected: true },
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setConversationUrl(null)
+  })
+
+  test("a review removed while its thread was not open shows as removed once it is selected again", async () => {
+    const store = createChatStore()
+    store.setState({ conversations: [reviewRow("rev-1")] as never })
+    const removedAt = new Date("2026-01-02T00:00:00Z")
+    mockFindConversationAuthenticatedAPI.mockResolvedValue({
+      data: reviewRow("rev-1", removedAt),
+    })
+
+    store.getState().setActiveConversationId("rev-1")
+    await store.getState().refreshLoadedReview("ws-1", "rev-1")
+
+    expect(mockFindConversationAuthenticatedAPI).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "rev-1",
+    })
+    expect(
+      (store.getState().conversations[0] as unknown as TestReviewRow).review
+        .deletedAt,
+    ).toEqual(removedAt)
+  })
+
+  test("a conversation that is not a review is not read again", async () => {
+    const store = createChatStore()
+    store.setState({
+      conversations: [
+        makeConversation("conv-1", new Date("2026-01-01T00:00:00Z")),
+      ] as never,
+    })
+
+    store.getState().setActiveConversationId("conv-1")
+    await store.getState().refreshLoadedReview("ws-1", "conv-1")
+
+    expect(mockFindConversationAuthenticatedAPI).not.toHaveBeenCalled()
+  })
+
+  test("an answer that arrives after another conversation was opened is dropped", async () => {
+    const store = createChatStore()
+    store.setState({
+      conversations: [
+        reviewRow("rev-1"),
+        makeConversation("conv-2", new Date("2026-01-01T00:00:00Z")),
+      ] as never,
+    })
+    let answer: (value: unknown) => void = () => undefined
+    mockFindConversationAuthenticatedAPI.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+
+    store.getState().setActiveConversationId("rev-1")
+    const pending = store.getState().refreshLoadedReview("ws-1", "rev-1")
+    store.getState().setActiveConversationId("conv-2")
+    answer({ data: reviewRow("rev-1", new Date("2026-01-02T00:00:00Z")) })
+    await pending
+
+    expect(
+      (store.getState().conversations[0] as unknown as TestReviewRow).review
+        .deletedAt,
+    ).toBeNull()
+  })
+
+  test("a selection read and a realtime read of one review never overwrite each other out of order", async () => {
+    const store = createChatStore()
+    store.setState({ conversations: [reviewRow("rev-1")] as never })
+    const answers: ((value: unknown) => void)[] = []
+    mockFindConversationAuthenticatedAPI.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answers.push(resolve)
+        }),
+    )
+
+    store.getState().setActiveConversationId("rev-1")
+    // selection read starts, then a realtime event (the review was removed)
+    const selection = store.getState().refreshLoadedReview("ws-1", "rev-1")
+    const realtime = store.getState().refreshLoadedReview("ws-1", "rev-1")
+    expect(answers).toHaveLength(1)
+
+    answers[0]?.({ data: reviewRow("rev-1", null) })
+    await vi.waitFor(() => expect(answers).toHaveLength(2))
+    const removedAt = new Date("2026-01-03T00:00:00Z")
+    answers[1]?.({ data: reviewRow("rev-1", removedAt) })
+    await Promise.all([selection, realtime])
+
+    expect(mockFindConversationAuthenticatedAPI).toHaveBeenCalledTimes(2)
+    expect(
+      (store.getState().conversations[0] as unknown as TestReviewRow).review
+        .deletedAt,
+    ).toEqual(removedAt)
+  })
+
+  test("a new store (the inbox opened again) does not join a read of the previous store", async () => {
+    const answers: ((value: unknown) => void)[] = []
+    mockFindConversationAuthenticatedAPI.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answers.push(resolve)
+        }),
+    )
+    const first = createChatStore()
+    first.setState({ conversations: [reviewRow("rev-1")] as never })
+    first.getState().setActiveConversationId("rev-1")
+    const firstRead = first.getState().refreshLoadedReview("ws-1", "rev-1")
+
+    const second = createChatStore()
+    second.setState({ conversations: [reviewRow("rev-1")] as never })
+    second.getState().setActiveConversationId("rev-1")
+    const secondRead = second.getState().refreshLoadedReview("ws-1", "rev-1")
+
+    expect(answers).toHaveLength(2)
+    const removedAt = new Date("2026-01-03T00:00:00Z")
+    for (const answer of answers) {
+      answer({ data: reviewRow("rev-1", removedAt) })
+    }
+    await Promise.all([firstRead, secondRead])
+
+    expect(
+      (second.getState().conversations[0] as unknown as TestReviewRow).review
+        .deletedAt,
+    ).toEqual(removedAt)
+  })
+
+  test("requests that arrive during a read are served by one more read, not one each", async () => {
+    const store = createChatStore()
+    store.setState({ conversations: [reviewRow("rev-1")] as never })
+    mockFindConversationAuthenticatedAPI.mockResolvedValue({
+      data: reviewRow("rev-1"),
+    })
+
+    store.getState().setActiveConversationId("rev-1")
+    await Promise.all([
+      store.getState().refreshLoadedReview("ws-1", "rev-1"),
+      store.getState().refreshLoadedReview("ws-1", "rev-1"),
+      store.getState().refreshLoadedReview("ws-1", "rev-1"),
+    ])
+
+    expect(mockFindConversationAuthenticatedAPI).toHaveBeenCalledTimes(2)
+  })
+
+  test("a failed read keeps the loaded copy", async () => {
+    const store = createChatStore()
+    store.setState({ conversations: [reviewRow("rev-1")] as never })
+    mockFindConversationAuthenticatedAPI.mockRejectedValue(new Error("down"))
+
+    store.getState().setActiveConversationId("rev-1")
+    await store.getState().refreshLoadedReview("ws-1", "rev-1")
+
+    expect(
+      (store.getState().conversations[0] as unknown as TestReviewRow).review
+        .deletedAt,
+    ).toBeNull()
+    expect(loggerWarnMock).toHaveBeenCalled()
+  })
+})
+
+type TestReviewRow = { review: { deletedAt: Date | null } }

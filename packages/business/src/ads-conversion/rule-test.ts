@@ -45,7 +45,10 @@ function ruleTestSample(rule: AdsConversionRuleModel) {
  */
 export async function testAdsConversionRule(
   input: TestAdsConversionRuleInput,
-  options: { assertContactAccess?: (contactId: string) => Promise<void> } = {},
+  options: {
+    assertContactAccess?: (contactId: string) => Promise<void>
+    canMatchByEmailOrPhone?: boolean
+  } = {},
 ): Promise<{ contactId: string | null }> {
   const parsed = testAdsConversionRuleInput.parse(input)
   const rule = await adsConversionService.findOrFail({
@@ -72,6 +75,7 @@ export async function testAdsConversionRule(
     testEventCode: parsed.testEventCode,
     contact: parsed.contact,
     assertContactAccess: options.assertContactAccess,
+    canMatchByEmailOrPhone: options.canMatchByEmailOrPhone,
     sample: ruleTestSample(rule),
     provisionDataset: capiDatasetProvisioner(channel),
     send: sendConversionEvent,

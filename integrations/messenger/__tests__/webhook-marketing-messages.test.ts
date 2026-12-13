@@ -156,22 +156,28 @@ describe("page subscription", () => {
     }
   })
 
-  it("sends base plus marketing fields on the success path", async () => {
+  it("sends base plus marketing and ratings fields on the success path", async () => {
     const bodies = capture(false)
     await subscribePageToAppWebhook({ pageId: "p", accessToken: "t" })
     expect(bodies).toHaveLength(1)
     expect(bodies[0]).toEqual(
-      expect.arrayContaining([...PAGE_SUBSCRIBE_SCOPES, ...MM]),
+      expect.arrayContaining([...PAGE_SUBSCRIBE_SCOPES, ...MM, "ratings"]),
     )
   })
 
-  it("connect still succeeds when the marketing-inclusive subscribe is rejected", async () => {
+  it("connect still succeeds when the optional-field subscribe is rejected", async () => {
     const bodies = capture(true)
-    await expect(
-      subscribePageToAppWebhook({ pageId: "p", accessToken: "t" }),
-    ).resolves.toBeUndefined()
+    const accepted = await subscribePageToAppWebhook({
+      pageId: "p",
+      accessToken: "t",
+    })
+    // base + marketing + ratings is refused, then base + marketing is accepted.
     expect(bodies).toHaveLength(2)
-    expect(bodies[1]).toEqual([...PAGE_SUBSCRIBE_SCOPES])
+    expect(accepted.split(",")).toEqual(bodies[1])
+    expect(bodies[1]).toEqual(
+      expect.arrayContaining([...PAGE_SUBSCRIBE_SCOPES, ...MM]),
+    )
+    expect(bodies[1]).not.toContain("ratings")
   })
 
   it("explicit fields without the flag are sent untouched (teardown)", async () => {

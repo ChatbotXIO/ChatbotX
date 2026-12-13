@@ -158,13 +158,23 @@ describe("toAdClickActivityEntries", () => {
   const touchesOf = (referral: Parameters<typeof toAdTouches>[0]) =>
     toAdTouches(referral, occurrence)
 
-  test("marks the contact as having clicked each numeric ad", () => {
+  const platformEntry = (referenceId: string) => ({
+    activityType: "adClicked",
+    contactId: "contact-1",
+    occurredAt: occurrence.occurredAt,
+    parentReferenceId: "0",
+    referenceId,
+    referenceType: "adProvider",
+  })
+
+  test("records the platform of every touch and each numeric ad (a message with a Meta ad and a Google click)", () => {
     expect(
       toAdClickActivityEntries(
         touchesOf({ adId: "120", source: "ADS", gclid: "gclid-1234567890" }),
         "contact-1",
       ),
     ).toEqual([
+      platformEntry("1"),
       {
         activityType: "adClicked",
         contactId: "contact-1",
@@ -172,25 +182,29 @@ describe("toAdClickActivityEntries", () => {
         referenceId: "120",
         referenceType: "ad",
       },
+      platformEntry("2"),
     ])
   })
 
-  test("uses the Google ad id of a Google click", () => {
+  test("uses the Google ad id and the Google platform of a Google click", () => {
     const entries = toAdClickActivityEntries(
       touchesOf({ gclid: "gclid-1234567890", googleAdId: "789" }),
       "contact-1",
     )
 
-    expect(entries.map((entry) => entry.referenceId)).toEqual(["789"])
+    expect(entries).toEqual([
+      platformEntry("2"),
+      expect.objectContaining({ referenceId: "789", referenceType: "ad" }),
+    ])
   })
 
-  test("skips a touch with no ad id (a Zalo Google click)", () => {
+  test("records the platform only for a touch with no ad id (a Zalo Google click)", () => {
     expect(
       toAdClickActivityEntries(
         touchesOf({ gclid: "gclid-1234567890" }),
         "contact-1",
       ),
-    ).toEqual([])
+    ).toEqual([platformEntry("2")])
   })
 
   test.each([
@@ -198,9 +212,9 @@ describe("toAdClickActivityEntries", () => {
     "0",
     "12.5",
     "-3",
-  ])("skips the non-numeric ad id %s, which cannot be an activity reference", (adId) => {
+  ])("records the platform only for the non-numeric ad id %s", (adId) => {
     expect(
       toAdClickActivityEntries(touchesOf({ adId, source: "ADS" }), "contact-1"),
-    ).toEqual([])
+    ).toEqual([platformEntry("1")])
   })
 })

@@ -42,9 +42,12 @@ export const ContactInboxPanel = ({
   workspaceId,
   activeConversationId,
   canOpenBroadcasts = false,
+  canViewEmailAndPhone,
 }: {
   workspaceId: string
   activeConversationId: string | null
+  /** Without it the panel shows no email or phone row, so a hidden value cannot be overwritten. */
+  canViewEmailAndPhone: boolean
   /** Whether the member may open the Broadcasts section: a broadcast's name links there only then. */
   canOpenBroadcasts?: boolean
 }) => {
@@ -264,6 +267,7 @@ export const ContactInboxPanel = ({
     <div className="flex w-full flex-col gap-2">
       <ContactDetail
         activeConversationId={activeConversationId}
+        canViewEmailAndPhone={canViewEmailAndPhone}
         contact={contactData}
         onCustomFieldsReset={() =>
           setContactData((previousContact) =>

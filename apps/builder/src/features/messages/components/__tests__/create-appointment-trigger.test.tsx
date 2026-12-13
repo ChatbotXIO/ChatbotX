@@ -46,9 +46,12 @@ vi.mock("next-safe-action/hooks", () => ({
   },
 }))
 
-vi.mock("@/features/conversations/actions/disable-bot.action", () => ({
-  disableBotAction: { bind: () => ({}) },
-}))
+vi.mock(
+  "@/features/conversations/actions/disable-bot-after-member-reply.action",
+  () => ({
+    disableBotAfterMemberReplyAction: { bind: () => ({}) },
+  }),
+)
 vi.mock(
   "@/features/appointment-management/actions/create-inbox-booking-link.action",
   () => ({ createInboxBookingLinkAction: { bind: () => ({}) } }),

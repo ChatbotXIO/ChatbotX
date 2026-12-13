@@ -18,6 +18,7 @@ import {
   profileSnapshotChannels,
 } from "@chatbotx.io/database/partials"
 import { newestGoogleClickReferralMerge } from "@chatbotx.io/database/queries/google-click"
+import { keptWhileActiveSql } from "@chatbotx.io/database/queries/thread-control"
 import {
   type ContactInboxIdentityFields,
   type ContactInboxIdentityGuard,
@@ -54,6 +55,7 @@ import type {
 import { GOOGLE_CLICK_REFERRAL_KEYS } from "@chatbotx.io/utils/google-click"
 import { BaseService } from "../base.service"
 import { PROFILE_NAME_BLANK_CHARACTERS } from "../contact/profile-refresh/rules"
+import type { ContactActivityEntry } from "../contact-activity/service"
 import type { ReferralOccurrence } from "../contact-referral-event/ad-touch"
 import { contactReferralEventService } from "../contact-referral-event/service"
 import { logger } from "../logger"
@@ -375,6 +377,12 @@ type UpdateTrackingProps = {
   data: ContactInboxTrackingData
   /** Logs `data.referral` as an ad touch; without it only the snapshot moves. */
   referralOccurrence?: ReferralOccurrence
+  /**
+   * Receives the "Clicked ad" activity the logged touches recorded (empty when
+   * the touch log failed), for a caller that derives more from the same
+   * touches.
+   */
+  onAdActivity?: (entries: ContactActivityEntry[]) => void
 }
 
 class ContactInboxService extends BaseService {
@@ -1097,9 +1105,9 @@ class ContactInboxService extends BaseService {
   private async recordAdTouchesContained(
     input: Parameters<typeof contactReferralEventService.recordAdTouches>[0],
     tx: DatabaseClient,
-  ): Promise<void> {
+  ): Promise<ContactActivityEntry[]> {
     try {
-      await tx.transaction((savepoint) =>
+      return await tx.transaction((savepoint) =>
         contactReferralEventService.recordAdTouches(input, savepoint),
       )
     } catch (error) {
@@ -1111,6 +1119,7 @@ class ContactInboxService extends BaseService {
         },
         "updateTracking: could not record the ad touch",
       )
+      return []
     }
   }
 
@@ -1185,6 +1194,13 @@ class ContactInboxService extends BaseService {
       const isLatestIncomingMessage = sql`${contactInboxModel.lastIncomingMessageAt} IS NULL OR ${explicitLastIncomingMessageAt} >= ${contactInboxModel.lastIncomingMessageAt}`
       Object.assign(updateData, {
         lastIncomingMessageAt: sql`GREATEST(${contactInboxModel.lastIncomingMessageAt}, ${explicitLastIncomingMessageAt})`,
+        // Activity on a thread that had gone idle starts a new episode: the
+        // exit marker of the old one must not revive with it. Owner evidence is
+        // left as it is; its freshness is a read-side rule.
+        threadAiExitReason: keptWhileActiveSql(
+          contactInboxModel,
+          contactInboxModel.threadAiExitReason,
+        ),
       })
       if (Object.hasOwn(data, "lastUserInput")) {
         Object.assign(updateData, {
@@ -1248,11 +1264,11 @@ class ContactInboxService extends BaseService {
         referral,
         occurrence: referralOccurrence,
       }
-      if (touchLog === "atomic") {
-        await contactReferralEventService.recordAdTouches(touches, tx)
-      } else {
-        await this.recordAdTouchesContained(touches, tx)
-      }
+      const adActivity =
+        touchLog === "atomic"
+          ? await contactReferralEventService.recordAdTouches(touches, tx)
+          : await this.recordAdTouchesContained(touches, tx)
+      props.onAdActivity?.(adActivity)
     }
 
     return this.createTrackingInvalidation(contactId)
@@ -1399,6 +1415,13 @@ class ContactInboxService extends BaseService {
       )`,
     )
 
+    // The thread's episode clock, read from the row being updated.
+    const episode = {
+      lastIncomingMessageAt: sql`t."lastIncomingMessageAt"`,
+      threadControlUpdatedAt: sql`t."threadControlUpdatedAt"`,
+      threadOwnerExpiresAt: sql`t."threadOwnerExpiresAt"`,
+    }
+
     // Postgres GREATEST/LEAST ignore NULL operands, so each column keeps its
     // existing value when the incoming one is NULL and vice versa. The same
     // rule makes `createdAt` a no-op for every caller that leaves it unset.
@@ -1407,6 +1430,7 @@ class ContactInboxService extends BaseService {
       SET
         "firstInteractionAt" = LEAST(t."firstInteractionAt", u.first_ts),
         "lastMessageAt" = GREATEST(t."lastMessageAt", u.message_ts),
+        "threadAiExitReason" = ${keptWhileActiveSql(episode, sql`t."threadAiExitReason"`)},
         "lastIncomingMessageAt" = GREATEST(t."lastIncomingMessageAt", u.incoming_ts),
         "createdAt" = LEAST(t."createdAt", u.created_ts)
       FROM (VALUES ${sql.join(valueRows, sql`, `)})

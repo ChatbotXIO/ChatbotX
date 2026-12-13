@@ -1,3 +1,4 @@
+import { solidTagBadgeStyle } from "@chatbotx.io/utils/color"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
@@ -175,6 +176,14 @@ describe("ConversationItem", () => {
       container.querySelector(`[aria-label="whatsapp.calls.reject"]`),
     ).toBeNull()
   })
+  test("a followed row marks the avatar with the orange flag on an opaque backing", async () => {
+    await render(makeConversation({ followed: true }))
+    const flag = container.querySelector("svg.lucide-flag")
+    expect(flag?.getAttribute("class")).toContain("text-orange-600")
+    // Measured against the page surface, not the avatar under it.
+    expect(flag?.parentElement?.className).toContain("bg-background")
+  })
+
   test("shows an avatar for each member who replied, named in its label", async () => {
     await render(
       makeConversation({
@@ -238,22 +247,30 @@ describe("ConversationItem", () => {
       expect(container.textContent).toContain("more:9")
     })
 
-    test("a colored tag is a pastel pill tinted from its color; an uncolored one is neutral gray", async () => {
-      await render(withTags(["dark"], 1, "#000000"))
-      const darkChip = container.querySelector<HTMLElement>('[title="dark"]')
-      expect(darkChip?.style.backgroundColor).toBe("rgb(217, 217, 217)")
-      expect(darkChip?.style.color).toBe("rgb(0, 0, 0)")
-
-      await render(withTags(["light"], 1, "#FACC15"))
-      const lightChip = container.querySelector<HTMLElement>('[title="light"]')
-      expect(lightChip?.style.backgroundColor).toBe("rgb(254, 247, 220)")
-      // Darkened until readable on that background, not the raw yellow.
-      expect(lightChip?.style.color).not.toBe("rgb(250, 204, 21)")
-
-      await render(withTags(["plain"], 1, null))
-      const plainChip = container.querySelector<HTMLElement>('[title="plain"]')
-      expect(plainChip?.style.backgroundColor).toBe("rgb(243, 244, 246)")
-      expect(plainChip?.style.color).toBe("rgb(55, 65, 81)")
+    test("a tag chip is painted like the composer's applied tag cell (one shared rule)", async () => {
+      // The rule itself (contrast, near-white outline) is tested in @chatbotx.io/utils.
+      const expected = (color: string | null) => {
+        const probe = document.createElement("span")
+        Object.assign(probe.style, solidTagBadgeStyle(color))
+        return {
+          backgroundColor: probe.style.backgroundColor,
+          color: probe.style.color,
+        }
+      }
+      for (const [name, color] of [
+        ["dark", "#000000"],
+        ["light", "#FACC15"],
+        ["plain", null],
+      ] as const) {
+        await render(withTags([name], 1, color))
+        const chip = container.querySelector<HTMLElement>(`[title="${name}"]`)
+        expect({
+          backgroundColor: chip?.style.backgroundColor,
+          color: chip?.style.color,
+        }).toEqual(expected(color))
+      }
+      // A colored chip is the tag's own color, not a pastel tint of it.
+      expect(expected("#000000").backgroundColor).toBe("rgb(0, 0, 0)")
     })
 
     test("tags share the ad pill's shape and sit after it on the bottom badge line", async () => {

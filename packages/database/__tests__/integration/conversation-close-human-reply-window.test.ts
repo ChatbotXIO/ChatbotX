@@ -14,6 +14,7 @@ import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { relations } from "../../src/relations"
+import { buildInboxListWhere } from "../../src/repositories/conversation/inbox-list"
 import {
   assignTargetIfUnassigned,
   assignUserIfUnassigned,
@@ -65,6 +66,8 @@ describe.skipIf(!databaseUrl)(
         where: { id },
         columns: {
           adminRepliedAt: true,
+          agentLastReadAt: true,
+          lastActivityAt: true,
           awaitingHumanReplySince: true,
           awaitingHumanReplyClosedAt: true,
           assignedUserId: true,
@@ -175,6 +178,130 @@ describe.skipIf(!databaseUrl)(
       expect((await read(id))?.awaitingHumanReplyClosedAt?.getTime()).toBe(
         at(900).getTime(),
       )
+    })
+
+    test("a delayed reply never moves the reply, read and activity marks backwards", async () => {
+      const id = await newConversation({
+        adminRepliedAt: at(600),
+        agentLastReadAt: at(600),
+        lastActivityAt: at(600),
+      })
+
+      await closeHumanReplyWindow(
+        { workspaceId, conversationId: id, repliedAt: at(300) },
+        dbA,
+      )
+
+      const stale = await read(id)
+      expect(stale?.adminRepliedAt?.getTime()).toBe(at(600).getTime())
+      expect(stale?.agentLastReadAt?.getTime()).toBe(at(600).getTime())
+      expect(stale?.lastActivityAt?.getTime()).toBe(at(600).getTime())
+
+      await closeHumanReplyWindow(
+        { workspaceId, conversationId: id, repliedAt: at(900) },
+        dbA,
+      )
+
+      const fresh = await read(id)
+      expect(fresh?.adminRepliedAt?.getTime()).toBe(at(900).getTime())
+      expect(fresh?.agentLastReadAt?.getTime()).toBe(at(900).getTime())
+      expect(fresh?.lastActivityAt?.getTime()).toBe(at(900).getTime())
+    })
+
+    test("replies applied out of order leave the newest timestamp on every mark", async () => {
+      const id = await newConversation()
+
+      for (const offset of [500, 100, 800, 300]) {
+        await closeHumanReplyWindow(
+          { workspaceId, conversationId: id, repliedAt: at(offset) },
+          dbA,
+        )
+      }
+
+      const row = await read(id)
+      expect(row?.adminRepliedAt?.getTime()).toBe(at(800).getTime())
+      expect(row?.agentLastReadAt?.getTime()).toBe(at(800).getTime())
+      expect(row?.lastActivityAt?.getTime()).toBe(at(800).getTime())
+    })
+
+    describe("unreplied inbox filter (tags: noAdminReply)", () => {
+      // Matches exactly the conversations among `ids` the unreplied filter returns.
+      const matchingUnreplied = async (ids: string[]): Promise<string[]> => {
+        const where = buildInboxListWhere(
+          workspaceId,
+          { tags: ["noAdminReply"] },
+          null,
+          { includeEmailAndPhone: true },
+        )
+        const rows = await dbA.query.conversationModel.findMany({
+          where: { AND: [where, { id: { in: ids } }] },
+          columns: { id: true },
+        })
+        return rows.map((row) => row.id)
+      }
+
+      test("matches a conversation a human never replied to and rejects the replied and silent ones", async () => {
+        const neverReplied = await newConversation({
+          contactRepliedAt: at(100),
+          adminRepliedAt: null,
+        })
+        const contactWroteAfterReply = await newConversation({
+          contactRepliedAt: at(300),
+          adminRepliedAt: at(200),
+        })
+        const answered = await newConversation({
+          contactRepliedAt: at(100),
+          adminRepliedAt: at(200),
+        })
+        const answeredAtSameInstant = await newConversation({
+          contactRepliedAt: at(100),
+          adminRepliedAt: at(100),
+        })
+        const contactNeverWrote = await newConversation({
+          contactRepliedAt: null,
+          adminRepliedAt: null,
+        })
+        const humanOnly = await newConversation({
+          contactRepliedAt: null,
+          adminRepliedAt: at(100),
+        })
+
+        const matched = await matchingUnreplied([
+          neverReplied,
+          contactWroteAfterReply,
+          answered,
+          answeredAtSameInstant,
+          contactNeverWrote,
+          humanOnly,
+        ])
+
+        expect(matched.sort()).toEqual(
+          [neverReplied, contactWroteAfterReply].sort(),
+        )
+      })
+
+      test("a reply recorded by closeHumanReplyWindow takes the conversation out of the filter", async () => {
+        const id = await newConversation({ contactRepliedAt: at(100) })
+        expect(await matchingUnreplied([id])).toEqual([id])
+
+        await closeHumanReplyWindow(
+          { workspaceId, conversationId: id, repliedAt: at(200) },
+          dbA,
+        )
+
+        expect(await matchingUnreplied([id])).toEqual([])
+      })
+
+      test("a delayed reply older than the contact message leaves the conversation unreplied", async () => {
+        const id = await newConversation({ contactRepliedAt: at(500) })
+
+        await closeHumanReplyWindow(
+          { workspaceId, conversationId: id, repliedAt: at(200) },
+          dbA,
+        )
+
+        expect(await matchingUnreplied([id])).toEqual([id])
+      })
     })
 
     test("two concurrent replies on two connections: exactly one claims the window", async () => {

@@ -48,6 +48,11 @@ export const editMessage = async (props: {
   if (!message || message.conversationId !== conversationId) {
     throw new ChatbotXException("Comment not found")
   }
+  await messageService.assertModeratable({
+    conversation,
+    message,
+    operation: "edit",
+  })
 
   if (message.messageType !== "outgoing" || message.type !== "comment") {
     throw new ChatbotXException("Message is not an editable comment")

@@ -458,9 +458,13 @@ vi.mock("@chatbotx.io/business", () => ({
   conversationService: {
     findOrCreate: mockConversationFindOrCreate,
     ensureActive: vi.fn().mockResolvedValue(true),
-    recordInboundActivity: vi
-      .fn()
-      .mockResolvedValue({ cacheTags: ["contacts:contact-1:contact-inboxes"] }),
+    reopenOnContactMessage: vi.fn().mockResolvedValue(undefined),
+    recordInboundActivity: vi.fn().mockResolvedValue({
+      trackingInvalidation: {
+        cacheTags: ["contacts:contact-1:contact-inboxes"],
+      },
+      archivedAt: null,
+    }),
   },
   workspaceService: {
     find: vi.fn(),

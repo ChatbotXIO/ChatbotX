@@ -1,6 +1,13 @@
-import { isPositiveBigint } from "@chatbotx.io/database/partials"
+import {
+  CONTACT_ACTIVITY_FILTERS,
+  type ContactActivityReference,
+  isPositiveBigint,
+} from "@chatbotx.io/database/partials"
 import type { ContactReferralEventCreateValues } from "@chatbotx.io/database/repositories"
-import type { ContactInboxReferral } from "@chatbotx.io/database/schema"
+import type {
+  ContactInboxReferral,
+  ContactReferralEventProvider,
+} from "@chatbotx.io/database/schema"
 import { readGoogleClick } from "@chatbotx.io/utils/google-click"
 import { resolveAdReferral } from "../ads-conversion/channel-fields"
 import type { ContactActivityEntry } from "../contact-activity/service"
@@ -120,25 +127,49 @@ export const toAdTouches = (
   })
 }
 
+// Typed by the provider enum, so a provider added to it without a line in the
+// registry's provider table fails to compile here instead of recording nothing.
+// Read inside the function: tests across the monorepo mock the partials module
+// partially, so nothing here may dereference it at module load.
+const adProviderReference = (
+  provider: ContactReferralEventProvider,
+): ContactActivityReference => {
+  const references: Record<
+    ContactReferralEventProvider,
+    ContactActivityReference
+  > = CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences
+  return references[provider]
+}
+
 /**
- * The "Clicked ad" activity of each touch that names an ad. A touch without an
- * ad id (a Zalo Google click), or with a non-numeric one, has no filterable
- * reference and is recorded in the event log only.
+ * The "Clicked ad" activities of each touch: the ad platform (every touch
+ * names one) and, when the touch carries a numeric ad id, the ad itself. A
+ * touch without an ad id (a Zalo Google click), or with a non-numeric one, is
+ * recorded by platform only.
  */
 export const toAdClickActivityEntries = (
   touches: readonly AdTouchValues[],
   contactId: string,
 ): ContactActivityEntry[] =>
-  touches.flatMap(({ adId, occurredAt }) =>
-    adId && isPositiveBigint(adId)
-      ? [
-          {
-            activityType: "adClicked" as const,
-            contactId,
-            occurredAt,
-            referenceId: adId,
-            referenceType: "ad" as const,
-          },
-        ]
-      : [],
-  )
+  touches.flatMap(({ adId, occurredAt, provider }) => {
+    const entries: ContactActivityEntry[] = []
+    if (provider) {
+      entries.push({
+        activityType: "adClicked",
+        contactId,
+        occurredAt,
+        ...adProviderReference(provider),
+        referenceType: "adProvider",
+      })
+    }
+    if (adId && isPositiveBigint(adId)) {
+      entries.push({
+        activityType: "adClicked",
+        contactId,
+        occurredAt,
+        referenceId: adId,
+        referenceType: "ad",
+      })
+    }
+    return entries
+  })

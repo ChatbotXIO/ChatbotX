@@ -8,6 +8,8 @@ import {
   CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   CONTACT_ACTIVITY_TRACKING_STARTED_AT,
+  type ContactActivityFilterConfig,
+  contactActivityTextReferenceTypes,
   getContactActivityTrackingStartedAt,
   isContactActivityFilterField,
 } from "@chatbotx.io/database/partials"
@@ -36,18 +38,26 @@ const TRACKED_FIELDS: ReadonlySet<string> = new Set(
 )
 
 /** Where an activity-backed field's values come from, and how far back they go. */
-const valueSourceForField = (
+export const valueSourceForField = (
   field: string,
 ): ContactFilterFieldPublicResource["valueSource"] => {
   if (!TRACKED_FIELDS.has(field)) {
     return
   }
   if (isContactActivityFilterField(field)) {
-    const config = CONTACT_ACTIVITY_FILTERS[field]
+    const config: ContactActivityFilterConfig = CONTACT_ACTIVITY_FILTERS[field]
+    // A text reference type is listed by one operation for both types, which
+    // needs to be told which one.
+    const textReferenceType = contactActivityTextReferenceTypes.safeParse(
+      config.referenceType,
+    )
     return {
       operation: config.valueSourceOperation,
+      operationInput: textReferenceType.success
+        ? { referenceType: textReferenceType.data }
+        : undefined,
       scope: config.valueSourceScope,
-      fixedValues: [...config.fixedValues],
+      fixedValues: Object.keys(config.fixedReferences),
       valueFormat: config.valueFormat,
       trackingStartedAt: getContactActivityTrackingStartedAt(field),
     }

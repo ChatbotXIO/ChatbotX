@@ -22,6 +22,12 @@ node_modules
 coverage
 .vitest-cache
 
+# Playwright (apps/builder): session and fixture ids, reports, traces
+apps/builder/playwright/.auth/
+test-results/
+playwright-report/
+blob-report/
+
 # Turbo
 .turbo
 

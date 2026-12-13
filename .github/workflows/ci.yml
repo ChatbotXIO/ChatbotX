@@ -259,3 +259,91 @@ jobs:
     steps:
       - name: Require every shard to pass
         run: test "${{ needs.test-shard.result }}" = "success"
+
+  # Browser end-to-end tests of the inbox filters (Playwright, Chromium only;
+  # Firefox and WebKit run before a release). Runs against a throwaway stack:
+  # Docker Compose infrastructure, migrations, and builder, worker and realtime
+  # started from source. The inbound API messages are queued to the worker
+  # (`integration-api/api/public.ts`), so it must be up before the fixtures run.
+  # Not part of the required "Tests"/"Types" aggregates above, and pull
+  # requests only: release.yml calls this workflow and publishes only when it
+  # did not fail, so a flaky browser run must not block a release.
+  #
+  # Screenshot tests are reported as skipped unless
+  # `apps/builder/e2e/__screenshots__/linux` exists;
+  # docs/inbox-filters-testing.md says how to generate it.
+  e2e:
+    name: E2E (Chromium)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      E2E_BASE_URL: http://localhost:3123
+      # Auth only trusts the origin the builder is configured with.
+      BETTER_AUTH_URL: http://localhost:3123
+      NEXT_PUBLIC_BUILDER_URL: http://localhost:3123
+      NEXT_PUBLIC_BROKER_URL: http://localhost:3123
+      NEXT_PUBLIC_EDITION: community
+      FORCE_PUBLIC_HTTPS: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter builder exec playwright install --with-deps chromium
+
+      - name: Create the environment file
+        run: |
+          cp .env.example .env
+
+      - name: Start PostgreSQL and Redis
+        run: docker compose up -d --wait postgres redis
+
+      - name: Apply the migrations to the throwaway database
+        run: pnpm --filter @chatbotx.io/database db:migrate
+
+      - name: Start builder, worker and realtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e-logs"
+          nohup pnpm --filter builder dev > "$RUNNER_TEMP/e2e-logs/builder.log" 2>&1 &
+          nohup pnpm --filter worker dev > "$RUNNER_TEMP/e2e-logs/worker.log" 2>&1 &
+          nohup pnpm --filter realtime dev > "$RUNNER_TEMP/e2e-logs/realtime.log" 2>&1 &
+
+      - name: Wait for builder and realtime
+        run: |
+          curl --fail --silent --retry 90 --retry-delay 5 --retry-connrefused --retry-all-errors "$E2E_BASE_URL/api/health" > /dev/null
+          curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused --retry-all-errors "http://localhost:1999/health" > /dev/null
+
+      - name: Create the E2E fixtures
+        run: pnpm --filter builder e2e:setup
+
+      - name: Run the Playwright suite
+        run: pnpm --filter builder test:e2e
+
+      - name: Remove the E2E fixtures
+        if: always()
+        run: pnpm --filter builder e2e:teardown
+
+      - name: Upload the report, screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-e2e
+          path: |
+            apps/builder/playwright-report/
+            apps/builder/test-results/
+            ${{ runner.temp }}/e2e-logs/
+          retention-days: 7

@@ -16,11 +16,20 @@ import {
   messageTranslationRepository,
   type OutgoingBotMessage,
 } from "@chatbotx.io/database/repositories"
-import type { MessageModel } from "@chatbotx.io/database/types"
+import type {
+  ConversationModel,
+  MessageModel,
+} from "@chatbotx.io/database/types"
 import { withCache } from "@chatbotx.io/redis"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { BaseService } from "../base.service"
-import { ChatbotXException } from "../errors"
+import {
+  ChatbotXException,
+  reviewMessageNotModeratableException,
+} from "../errors"
 import { logger } from "../logger"
+import { reviewModerationDecision } from "../review/moderation-policy"
+import { reviewService } from "../review/service"
 import { inboxTranslationSettingsService } from "../translation/settings-service"
 import { assertManualSendWindowOpen } from "./assert-manual-send-window-open"
 import { createOutgoing } from "./create-outgoing"
@@ -124,6 +133,43 @@ class MessageService extends BaseService {
       workspaceId,
     })
     return messages[0]
+  }
+
+  /**
+   * The comment moderation entry points refuse what the provider owns in a
+   * review conversation. The review message itself (the incoming comment whose
+   * `sourceId` is the review's key) can be neither edited, deleted, liked nor
+   * hidden; what people wrote under the review can be deleted, liked and hidden
+   * but not edited; our own replies can be edited and deleted but not liked or
+   * hidden. The worker's last line (`checkReviewChatJob`) refuses the same.
+   */
+  async assertModeratable(props: {
+    conversation: Pick<ConversationModel, "sourceId" | "workspaceId">
+    message: Pick<MessageModel, "messageType" | "sourceId">
+    operation: "delete" | "edit" | "changeState"
+  }): Promise<void> {
+    const { conversation, message, operation } = props
+    if (conversationKindOfSource(conversation.sourceId) !== "review") {
+      return
+    }
+    const decision = reviewModerationDecision({
+      operation,
+      messageType: message.messageType,
+    })
+    if (decision.outcome === "allow") {
+      return
+    }
+    if (decision.outcome === "refuse") {
+      throw reviewMessageNotModeratableException()
+    }
+    const review = await reviewService.findForConversationSource({
+      workspaceId: conversation.workspaceId,
+      sourceId: conversation.sourceId,
+    })
+    // A missing review cannot tell its message from a comment: refuse.
+    if (!review || message.sourceId === review.providerReviewKey) {
+      throw reviewMessageNotModeratableException()
+    }
   }
 
   async findById(props: {

@@ -1,5 +1,6 @@
 import type { ContactEventData } from "@chatbotx.io/analytics/schemas"
 import type { ChannelType } from "@chatbotx.io/database/partials"
+import { maskContactInboxIdentifier } from "../contact/utils"
 import type { ContactInboxWithAnalytics } from "./service"
 
 // Shared row-shape across every "stats contacts" route that pairs a
@@ -28,6 +29,7 @@ export function mapStatsContactRow(
   contactInboxId: string,
   eventData: ContactEventData | undefined,
   contactInbox: ContactInboxWithAnalytics | undefined,
+  canViewEmailAndPhone: boolean,
 ): StatsContactRow | null {
   if (!(eventData && contactInbox)) {
     return null
@@ -38,7 +40,15 @@ export function mapStatsContactRow(
     firstName: contactInbox.contact.firstName ?? null,
     lastName: contactInbox.contact.lastName ?? null,
     fullName: contactInbox.contact.fullName ?? null,
-    sourceId: contactInbox.sourceId,
+    // The id of a WhatsApp/voice/smtp contact inbox IS a phone number or an
+    // email address; hidden from a caller who may not see email and phone.
+    sourceId:
+      canViewEmailAndPhone || !contactInbox.sourceId
+        ? contactInbox.sourceId
+        : maskContactInboxIdentifier({
+            channel: contactInbox.channel,
+            sourceId: contactInbox.sourceId,
+          }).sourceId,
     avatar: contactInbox.contact.avatar ?? null,
     channel: contactInbox.channel as ChannelType,
     errorContent: eventData.errorContent ?? null,

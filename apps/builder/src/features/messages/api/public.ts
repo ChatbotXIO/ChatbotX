@@ -37,10 +37,13 @@ import {
   possibleErrorsOnCreatingResource,
   possibleErrorsOnDeletingResource,
   possibleErrorsOnFindingResource,
+  possibleErrorsOnModeratingReviewMessage,
   possibleErrorsOnMutatingResource,
   possibleErrorsOnResendingMessage,
+  possibleErrorsOnReviewReply,
   possibleErrorsOnTranslatedSend,
   productMessageUnresolvable,
+  reviewActionNotSupported,
   voiceSendNotSupported,
 } from "@/lib/orpc/orpc-error-helper"
 import {
@@ -95,7 +98,10 @@ export const messagesPublicRouter = {
     })
     .input(requestCallPermissionPublicRequest)
     .output(z.object({ queued: z.literal(true) }))
-    .errors(possibleErrorsOnMutatingResource)
+    .errors({
+      ...possibleErrorsOnMutatingResource,
+      reviewActionNotSupported,
+    })
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
       await assertConversationAccessForCaller(context, input.conversationId)
@@ -127,7 +133,10 @@ export const messagesPublicRouter = {
     })
     .input(sendWhatsappTemplatePublicRequest)
     .output(z.object({ queued: z.literal(true) }))
-    .errors(possibleErrorsOnMutatingResource)
+    .errors({
+      ...possibleErrorsOnMutatingResource,
+      reviewActionNotSupported,
+    })
     .handler(async ({ context, input }) => {
       const { conversationId, templateParams, ...request } = input
       await assertConversationAccessForCaller(context, conversationId)
@@ -264,6 +273,7 @@ export const messagesPublicRouter = {
       [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
       [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
       VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
+      ...possibleErrorsOnReviewReply,
       EMAIL_REPLY_PARENT_NOT_FOUND: emailReplyParentNotFound,
       ...possibleErrorsOnTranslatedSend,
       ...possibleErrorsOnClosedMessagingWindow,
@@ -309,12 +319,15 @@ export const messagesPublicRouter = {
       path: "/v1/conversations/{conversationId}/messages/{messageId}",
       summary: "Edit comment message",
       description:
-        "Edits the text of a comment-origin message (e.g. a Facebook/Instagram comment reply). Not usable for chat messages.",
+        "Edits the text of a comment-origin message (e.g. a Facebook/Instagram comment reply). Not usable for chat messages. In a review conversation an incoming message answers 422 `reviewMessageNotModeratable`; our own replies can be edited.",
       tags: ["Messages"],
     })
     .input(editMessageRequest.omit({ messageId: true }).and(messageIdPathParam))
     .output(editMessagePublicResponse)
-    .errors(possibleErrorsOnMutatingResource)
+    .errors({
+      ...possibleErrorsOnMutatingResource,
+      ...possibleErrorsOnModeratingReviewMessage,
+    })
     .handler(async ({ context, input }) => {
       await assertConversationAccessForCaller(context, input.conversationId)
       return editMessage({
@@ -330,12 +343,15 @@ export const messagesPublicRouter = {
       path: "/v1/conversations/{conversationId}/messages/{messageId}",
       summary: "Delete comment message",
       description:
-        "Permanently deletes a comment-origin message. Use `messages.list` to find its `messageId`/`createdAt` first.",
+        "Permanently deletes a comment-origin message. Use `messages.list` to find its `messageId`/`createdAt` first. In a review conversation the review message itself answers 422 `reviewMessageNotModeratable`; comments under it and our own replies can be deleted.",
       successStatus: 204,
       tags: ["Messages"],
     })
     .input(messageIdWithCreatedAtParam)
-    .errors(possibleErrorsOnDeletingResource)
+    .errors({
+      ...possibleErrorsOnDeletingResource,
+      ...possibleErrorsOnModeratingReviewMessage,
+    })
     .handler(async ({ context, input }) => {
       await assertConversationAccessForCaller(context, input.conversationId)
       await deleteMessage({
@@ -375,7 +391,7 @@ export const messagesPublicRouter = {
       path: "/v1/conversations/{conversationId}/messages/{messageId}/attributes",
       summary: "Change message liked/hidden attributes",
       description:
-        "Toggles whether a comment-origin message is liked and/or hidden. Use `messages.list` to find its `messageId` first.",
+        "Toggles whether a comment-origin message is liked and/or hidden. Use `messages.list` to find its `messageId` first. In a review conversation only a comment under the review can be liked or hidden; the review message itself and our own replies answer 422 `reviewMessageNotModeratable`.",
       tags: ["Messages"],
     })
     .input(
@@ -384,7 +400,10 @@ export const messagesPublicRouter = {
         .and(messageIdPathParam),
     )
     .output(changeMessageAttributesPublicResponse)
-    .errors(possibleErrorsOnMutatingResource)
+    .errors({
+      ...possibleErrorsOnMutatingResource,
+      ...possibleErrorsOnModeratingReviewMessage,
+    })
     .handler(async ({ context, input }) => {
       await assertConversationAccessForCaller(context, input.conversationId)
       return changeMessageAttributes({

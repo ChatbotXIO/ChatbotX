@@ -88,6 +88,45 @@ describe("starting an import from a request", () => {
   })
 })
 
+describe("matching contacts by email or phone", () => {
+  test("a request that turns it off stores it in the import's settings", async () => {
+    mocks.startConversionEventImport.mockResolvedValue({ importId: "57" })
+
+    await startConversionEventImportFromRequest({
+      workspaceId: "1",
+      userId: "u1",
+      request: { fileId: "9", matchContactsByEmailOrPhone: false },
+    })
+
+    expect(mocks.startConversionEventImport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        meta: expect.objectContaining({ matchContactsByEmailOrPhone: false }),
+      }),
+    )
+  })
+
+  test("a request that turns it off reaches the sample row's settings", async () => {
+    mocks.sendSampleRow.mockResolvedValue({ rowNumber: 2, sent: true })
+
+    await sendConversionImportSampleRowFromRequest({
+      workspaceId: "1",
+      request: {
+        fileId: "9",
+        testEventCode: "TEST123",
+        matchContactsByEmailOrPhone: false,
+      },
+    })
+
+    expect(mocks.sendSampleRow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({
+          matchContactsByEmailOrPhone: false,
+        }),
+      }),
+    )
+  })
+})
+
 describe("testing a sample row from a request", () => {
   test("posts the row with the import's own settings, resolved like a real import's", async () => {
     mocks.sendSampleRow.mockResolvedValue({ rowNumber: 2, sent: true })

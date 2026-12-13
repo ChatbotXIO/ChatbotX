@@ -23,6 +23,12 @@ const mocks = vi.hoisted(() => ({
   findFirst: vi.fn(),
   findMany: vi.fn(),
   createId: vi.fn(),
+  transaction: vi.fn(),
+  markContactTagsChanged: vi.fn(),
+}))
+
+vi.mock("../src/repositories/contact/tags-changed", () => ({
+  markContactTagsChanged: mocks.markContactTagsChanged,
 }))
 
 vi.mock("@chatbotx.io/utils", () => ({
@@ -35,6 +41,8 @@ vi.mock("../src/client", () => ({
   inArray: mocks.inArray,
   sql: mocks.sql,
   db: {
+    // `tx.transaction(fn)` runs `fn` on the same fake client.
+    transaction: (run: (client: unknown) => unknown) => mocks.transaction(run),
     insert: mocks.insert,
     update: mocks.update,
     delete: mocks.deleteFn,
@@ -85,6 +93,9 @@ function insertChain(finalResult: unknown[] = []) {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.createId.mockReset()
+  mocks.transaction.mockImplementation((run: (client: unknown) => unknown) =>
+    run({ insert: mocks.insert, delete: mocks.deleteFn }),
+  )
   let callCount = 0
   mocks.createId.mockImplementation(() => `generated-id-${++callCount}`)
 })
@@ -312,6 +323,10 @@ describe("changed contact-tag links", () => {
     upsertWith([{ contactId: "c-1" }])
 
     expect(await tagChannelRepository.upsertLabelMapping(labelInput)).toBe(true)
+    expect(mocks.markContactTagsChanged).toHaveBeenCalledWith(
+      ["c-1"],
+      expect.anything(),
+    )
   })
 
   test("upsertLabelMapping reports no change when the contact already had the tag", async () => {
@@ -319,6 +334,10 @@ describe("changed contact-tag links", () => {
 
     expect(await tagChannelRepository.upsertLabelMapping(labelInput)).toBe(
       false,
+    )
+    expect(mocks.markContactTagsChanged).toHaveBeenCalledWith(
+      [],
+      expect.anything(),
     )
   })
 
@@ -343,6 +362,10 @@ describe("changed contact-tag links", () => {
         contactIds: ["c-1", "c-2"],
       }),
     ).toEqual(["c-2"])
+    expect(mocks.markContactTagsChanged).toHaveBeenCalledWith(
+      ["c-2"],
+      expect.anything(),
+    )
   })
 
   test("deleteContactTagsForContacts resolves no contact for an empty id list", async () => {

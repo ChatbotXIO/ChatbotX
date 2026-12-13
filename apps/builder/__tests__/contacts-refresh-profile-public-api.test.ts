@@ -54,6 +54,12 @@ vi.mock("@chatbotx.io/business", () => ({
   contactService: { resolveIdByIdentifier: resolveContactId },
 }))
 
+vi.mock("@/lib/public-api/member-scope", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/public-api/member-scope")>()),
+  contactIdFor: (context: { workspace: { id: string } }, identifier: string) =>
+    resolveContactId({ identifier, workspaceId: context.workspace.id }),
+}))
+
 vi.mock("@/features/contacts/lib/refresh-contact-profile", () => ({
   refreshContactProfile,
 }))
@@ -99,6 +105,29 @@ describe("POST /v1/contacts/{identifier}/refresh-profile", () => {
       workspaceId: "workspace-1",
       contactId: "contact-1",
       contactInboxId: "ci-1",
+      canViewEmailAndPhone: true,
     })
+  })
+
+  test("tells the refresh to mask email/phone for a member without emailAndPhone", async () => {
+    refreshContactProfile.mockResolvedValue({ status: "unavailable" })
+    const call = (permissions: Record<string, boolean>) =>
+      procedure.handler?.({
+        context: {
+          workspace: { id: "workspace-1" },
+          member: { permissions },
+        },
+        input: { identifier: "id:123", contactInboxId: "ci-1" },
+      })
+
+    await call({ contacts: true })
+    expect(refreshContactProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({ canViewEmailAndPhone: false }),
+    )
+
+    await call({ contacts: true, emailAndPhone: true })
+    expect(refreshContactProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({ canViewEmailAndPhone: true }),
+    )
   })
 })

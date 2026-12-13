@@ -10,6 +10,7 @@ vi.mock("@/hooks/routing", () => ({
 }))
 
 const {
+  notifyConversationsMock,
   invalidateQueriesMock,
   setQueryDataMock,
   fetchQueryMock,
@@ -27,6 +28,7 @@ const {
     pages: [],
   }
   return {
+    notifyConversationsMock: vi.fn(),
     invalidateQueriesMock: invalidate,
     setQueryDataMock: setQueryData,
     fetchQueryMock: fetchQuery,
@@ -55,6 +57,12 @@ const {
     },
   }
 })
+vi.mock("@/features/chat/use-inbox-membership-sync", () => ({
+  useInboxMembershipSync: () => ({
+    notifyConversations: notifyConversationsMock,
+    notifyContactTags: vi.fn(),
+  }),
+}))
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useQueryClient: () => queryClientMock,
@@ -94,6 +102,7 @@ const chatStoreState = {
 }
 const wholeStoreSelectionMock = vi.fn()
 const clientMock = vi.hoisted(() => ({
+  findConversationAuthenticatedAPI: vi.fn(),
   listContactTagPreviewsAuthenticatedAPI: vi.fn(),
   privateListAppliedTagIdsAPI: vi.fn(),
 }))
@@ -102,10 +111,15 @@ const clientMock = vi.hoisted(() => ({
 vi.mock("@/lib/orpc/orpc", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/orpc/orpc")>()
   const conversationsAPI = new Proxy(actual.client.conversationsAPI, {
-    get: (target, property, receiver) =>
-      property === "listContactTagPreviewsAuthenticatedAPI"
-        ? clientMock.listContactTagPreviewsAuthenticatedAPI
-        : Reflect.get(target, property, receiver),
+    get: (target, property, receiver) => {
+      if (property === "listContactTagPreviewsAuthenticatedAPI") {
+        return clientMock.listContactTagPreviewsAuthenticatedAPI
+      }
+      if (property === "findConversationAuthenticatedAPI") {
+        return clientMock.findConversationAuthenticatedAPI
+      }
+      return Reflect.get(target, property, receiver)
+    },
   })
   const tagsAPI = new Proxy(actual.client.tagsAPI, {
     get: (target, property, receiver) =>
@@ -1145,7 +1159,7 @@ describe("ChatRealtime — chat event parity", () => {
     )
   })
 
-  test("conversationUpdated ignores a null agent read timestamp", async () => {
+  test("conversationUpdated with a null agent read timestamp re-checks membership without patching read state", async () => {
     await render()
     act(() =>
       emit("conversationUpdated", {
@@ -1155,6 +1169,19 @@ describe("ChatRealtime — chat event parity", () => {
     )
 
     expect(chatStoreState.applyAgentLastReadAt).not.toHaveBeenCalled()
+    expect(notifyConversationsMock).toHaveBeenCalledWith(["conv-1"], "message")
+  })
+
+  test("conversationUpdated without an agent read timestamp does not re-check membership", async () => {
+    await render()
+    act(() =>
+      emit("conversationUpdated", {
+        conversationIds: ["conv-1"],
+        changes: { followed: true },
+      }),
+    )
+
+    expect(notifyConversationsMock).not.toHaveBeenCalled()
   })
 
   test("contactInboxThreadControlUpdated patches the contact inbox of its conversation", async () => {
@@ -1180,6 +1207,21 @@ describe("ChatRealtime — chat event parity", () => {
     )
   })
 
+  test("contactInboxThreadControlUpdated signals the membership refresher, for the provider AI filter", async () => {
+    await render()
+    act(() =>
+      emit("contactInboxThreadControlUpdated", {
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+        threadControlState: "owned",
+        threadOwnerRole: null,
+        threadControlUpdatedAt: "2026-09-29T10:00:00.000Z",
+      }),
+    )
+
+    expect(notifyConversationsMock).toHaveBeenCalledWith(["conv-1"], "routing")
+  })
+
   test("conversationUpdated ignores a malformed agent read timestamp", async () => {
     await render()
     act(() =>
@@ -1190,6 +1232,117 @@ describe("ChatRealtime — chat event parity", () => {
     )
 
     expect(chatStoreState.applyAgentLastReadAt).not.toHaveBeenCalled()
+  })
+})
+
+describe("ChatRealtime — the open review thread's header follows its messages", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  const REVIEW_CONVERSATION = "conv-review"
+  const refreshLoadedReview = vi.fn()
+  const state = {
+    activeConversationId: REVIEW_CONVERSATION as string | null,
+    conversations: [
+      { id: REVIEW_CONVERSATION, sourceId: "review:review-1" },
+      { id: "conv-comment", sourceId: "post-9" },
+      { id: "conv-direct", sourceId: null },
+    ],
+    refreshLoadedReview,
+  }
+
+  beforeEach(() => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    vi.clearAllMocks()
+    state.activeConversationId = REVIEW_CONVERSATION
+    fetchQueryMock.mockResolvedValue({ data: [] })
+    fetchInfiniteQueryMock.mockResolvedValue({
+      pageParams: [undefined],
+      pages: [{ data: [], nextCursor: null }],
+    })
+    membersState.data = []
+    chatStoreState.findLoadedMessage.mockReturnValue(undefined)
+    container = document.createElement("div")
+    document.body.appendChild(container)
+    root = createRoot(container)
+    act(() => {
+      root.render(
+        <ChatStoreContext.Provider value={{ getState: () => state } as never}>
+          <ChatRealtime />
+        </ChatStoreContext.Provider>,
+      )
+    })
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    container.remove()
+    capturedHandlers = null
+  })
+
+  const loadedMessage = (conversationId: string) => ({
+    id: "message-1",
+    conversationId,
+  })
+
+  const expectRefreshed = () =>
+    expect(refreshLoadedReview).toHaveBeenCalledWith(
+      "workspace-1",
+      REVIEW_CONVERSATION,
+    )
+
+  test("a new message of the open thread asks the store to refresh its review", async () => {
+    await act(() => {
+      emit("messageCreated", loadedMessage(REVIEW_CONVERSATION))
+    })
+
+    expectRefreshed()
+  })
+
+  test("an edit of a message of the open thread does the same", async () => {
+    chatStoreState.findLoadedMessage.mockReturnValue(
+      loadedMessage(REVIEW_CONVERSATION),
+    )
+
+    await act(() => {
+      emit("messageUpdated", { messageId: "message-1", newText: "edited" })
+    })
+
+    expectRefreshed()
+  })
+
+  test("so does a removal of messages of that thread", async () => {
+    chatStoreState.findLoadedMessage.mockReturnValue(
+      loadedMessage(REVIEW_CONVERSATION),
+    )
+
+    await act(() => {
+      emit("messageDeleted", { messageIds: ["message-1", "message-2"] })
+    })
+
+    expectRefreshed()
+    expect(chatStoreState.markMessagesDeleted).toHaveBeenCalledWith([
+      "message-1",
+      "message-2",
+    ])
+  })
+
+  test("a thread that is not the open one costs no refresh", async () => {
+    state.activeConversationId = "conv-comment"
+
+    await act(() => {
+      emit("messageCreated", loadedMessage(REVIEW_CONVERSATION))
+    })
+
+    expect(refreshLoadedReview).not.toHaveBeenCalled()
+  })
+
+  test("a message that is not loaded cannot name a thread, so an edit of it costs no refresh", async () => {
+    await act(() => {
+      emit("messageUpdated", { messageId: "not-loaded", newText: "x" })
+    })
+
+    expect(refreshLoadedReview).not.toHaveBeenCalled()
   })
 })
 

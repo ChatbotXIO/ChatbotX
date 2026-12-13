@@ -1,13 +1,14 @@
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import {
+  type AnyColumn,
   and,
   type DatabaseClient,
   db,
   desc,
   eq,
-  exists,
   isNull,
   or,
+  type SQL,
   sql,
 } from "../../client"
 import {
@@ -99,6 +100,26 @@ const withPostIds = <Row extends { postExternalId: string | null }>(
       : [{ ...row, postExternalId: row.postExternalId }],
   )
 
+/** The conversation columns a post-thread match reads; the caller's table alias decides which. */
+export type PostThreadColumns = { contactId: AnyColumn; sourceId: AnyColumn }
+
+/**
+ * The conversation is a comment thread under `post`: its `sourceId` is the
+ * post's external id AND its contact has a `ContactInbox` in the post's inbox.
+ * The inbox check is a semi-join (`EXISTS`), so a contact with several rows in
+ * the inbox, or a post id shared by two inboxes, still counts once. Shared by
+ * the comment reader and the inbox list so the two cannot drift.
+ */
+export const postThreadMatchesSql = (
+  post: PostThreadKey,
+  columns: PostThreadColumns,
+): SQL<boolean> =>
+  sql<boolean>`(${columns.sourceId} = ${post.externalPostId} AND EXISTS (
+    SELECT 1 FROM ${contactInboxModel}
+    WHERE ${contactInboxModel.contactId} = ${columns.contactId}
+      AND ${contactInboxModel.inboxId} = ${post.inboxId}
+  ))`
+
 export const postCommentRepository = {
   /**
    * The conversations holding the comments of the given posts: every
@@ -133,20 +154,10 @@ export const postCommentRepository = {
     const maxThreads = input.maxThreads ?? MAX_COMMENT_THREADS_PER_READ
     const postMatches = or(
       ...input.posts.map((post) =>
-        and(
-          eq(conversationModel.sourceId, post.externalPostId),
-          exists(
-            tx
-              .select({ one: sql`1` })
-              .from(contactInboxModel)
-              .where(
-                and(
-                  eq(contactInboxModel.contactId, conversationModel.contactId),
-                  eq(contactInboxModel.inboxId, post.inboxId),
-                ),
-              ),
-          ),
-        ),
+        postThreadMatchesSql(post, {
+          contactId: conversationModel.contactId,
+          sourceId: conversationModel.sourceId,
+        }),
       ),
     )
     const where = and(

@@ -1,7 +1,9 @@
 import {
-  ChannelError,
   ChannelErrorCategory,
   type CommentHandlers,
+  isGraphApiRejection,
+  rejectedBeforeSend,
+  toDeliveryError,
 } from "@chatbotx.io/sdk"
 import { sendPrivateReplyMessage } from "../../apis/comment"
 import { mapToChannelError } from "../../lib/error-mapper"
@@ -18,7 +20,7 @@ export const sendPrivateReply: CommentHandlers<MessengerAuthValue>["sendPrivateR
 
     const replyToCommentId = message.contentAttributes?.replyToCommentId
     if (typeof replyToCommentId !== "string") {
-      throw new ChannelError(
+      throw rejectedBeforeSend(
         "Cannot send private reply: replyToCommentId is missing. The outgoing message must be linked to a parent comment.",
         ChannelErrorCategory.PAYLOAD_INVALID,
       )
@@ -53,6 +55,13 @@ export const sendPrivateReply: CommentHandlers<MessengerAuthValue>["sendPrivateR
       return { messageIds, sentCount }
     } catch (error) {
       logger.error(error, "An error occurred while sending the private reply")
-      throw mapToChannelError(error)
+      // `sentCount` is the local tally the caller never sees on a throw, so it
+      // rides on the error: the worker undoes its pre-send marker only when
+      // nothing was accepted.
+      const channelError = mapToChannelError(error)
+      throw toDeliveryError(channelError, {
+        acceptedCount: sentCount,
+        providerRejected: isGraphApiRejection(channelError),
+      })
     }
   }

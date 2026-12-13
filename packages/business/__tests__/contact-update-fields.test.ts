@@ -279,6 +279,56 @@ describe("contactService.updateFieldsAndCustomFields — custom-field event orde
     )
   })
 
+  describe("a member without the emailAndPhone permission", () => {
+    const asRestrictedMember = (input: Record<string, string>) =>
+      updateFieldsAndCustomFields(
+        { ...CTX, canViewEmailAndPhone: false },
+        input,
+        "operatorEntered",
+      )
+
+    beforeEach(() => {
+      mocks.findByIdOrFail.mockResolvedValue({
+        id: "contact-1",
+        firstName: "Ada",
+        phoneNumber: "84901234567",
+        email: "ada@example.com",
+      })
+    })
+
+    test("is rejected when changing the email", async () => {
+      await expect(
+        asRestrictedMember({ email: "new@example.com" }),
+      ).rejects.toMatchObject({ code: "emailAndPhoneForbidden" })
+      expect(mocks.contactUpdate).not.toHaveBeenCalled()
+    })
+
+    test("is rejected when clearing the phone", async () => {
+      await expect(
+        asRestrictedMember({ phoneNumber: "" }),
+      ).rejects.toMatchObject({ code: "emailAndPhoneForbidden" })
+      expect(mocks.contactUpdate).not.toHaveBeenCalled()
+    })
+
+    test("is refused even for the unchanged email and phone, so a guess is never confirmed", async () => {
+      await expect(
+        asRestrictedMember({
+          firstName: "Grace",
+          email: "ada@example.com",
+          phoneNumber: "84901234567",
+        }),
+      ).rejects.toMatchObject({ code: "emailAndPhoneForbidden" })
+
+      expect(mocks.contactUpdate).not.toHaveBeenCalled()
+    })
+
+    test("a caller that is not member-scoped may change the email", async () => {
+      await updateAsOperator({ email: "new@example.com" })
+
+      expect(mocks.contactUpdate).toHaveBeenCalledOnce()
+    })
+  })
+
   test("updates language and audits when the contact inbox language changed", async () => {
     mocks.findContactInboxByUncached.mockResolvedValue({
       id: "contact-inbox-1",
@@ -350,5 +400,50 @@ describe("contactService.updateFieldsAndCustomFields — custom-field event orde
       },
       txHandle,
     )
+  })
+
+  describe("an explicit blank phone", () => {
+    const stored = (phoneNumber: string | null, clearedAt: Date | null) =>
+      mocks.findByIdOrFail.mockResolvedValue({
+        id: "contact-1",
+        firstName: null,
+        phoneNumber,
+        email: null,
+        phoneNumberClearedAt: clearedAt,
+      })
+
+    test("reaches the write core even when the phone is already empty, so the clear is recorded", async () => {
+      stored("", null)
+
+      await updateAsOperator({ phoneNumber: "" })
+
+      expect(mocks.contactUpdate).toHaveBeenCalledWith(
+        CTX,
+        { phoneNumber: "" },
+        "operatorEntered",
+        txHandle,
+        expect.any(Function),
+      )
+    })
+
+    test("is not repeated once the clear is recorded", async () => {
+      stored("", new Date())
+
+      await updateAsOperator({ phoneNumber: "" })
+
+      expect(mocks.contactUpdate).not.toHaveBeenCalled()
+    })
+
+    test("is not treated as a clear for a customer-provided write", async () => {
+      stored("", null)
+
+      await updateFieldsAndCustomFields(
+        CTX,
+        { phoneNumber: "" },
+        "customerProvided",
+      )
+
+      expect(mocks.contactUpdate).not.toHaveBeenCalled()
+    })
   })
 })

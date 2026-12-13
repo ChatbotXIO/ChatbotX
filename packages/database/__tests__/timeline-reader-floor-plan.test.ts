@@ -1,11 +1,11 @@
 import { PgDialect } from "drizzle-orm/pg-core"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import { getSafeSinceTime } from "../src/repositories"
 import {
   CONVERSATION_FLOOR_VERSION,
   conversationFloorMarkerValue,
+  planBatchConversationFloors,
   planConversationFloors,
-  readConversationFloorState,
 } from "../src/sharding/message/repository/timeline-reader/conversation-floor-plan"
 
 interface FakeClient {
@@ -15,6 +15,7 @@ interface FakeClient {
       conversationId: string | null
       oldestMessageAt: string | null
       verified: boolean
+      workspaceId: string | null
     }[]
   }>
 }
@@ -40,12 +41,14 @@ const shardOf = (
                   conversationId: null,
                   oldestMessageAt: null,
                   verified: state.verified,
+                  workspaceId: null,
                 },
               ]
             : floors.map(([conversationId, at]) => ({
                 conversationId,
                 oldestMessageAt: at,
                 verified: state.verified,
+                workspaceId: "ws",
               })),
       })
     },
@@ -202,20 +205,100 @@ describe("floor trust marker", () => {
         statements.push(new PgDialect().sqlToQuery(query))
         return Promise.resolve({
           rows: [
-            { conversationId: null, oldestMessageAt: null, verified: true },
+            {
+              conversationId: null,
+              oldestMessageAt: null,
+              verified: true,
+              workspaceId: null,
+            },
           ],
         })
       },
     }
-    const state = await readConversationFloorState(client as never, {
-      conversationIds: ["c1"],
-      workspaceId: "ws",
+    const planned = await planBatchConversationFloors({
+      readable: [{ client: client as never, shard: { id: "a" } as never }],
+      workspaces: [{ conversationIds: ["c1"], workspaceId: "ws" }],
     })
-    expect(state.verified).toBe(true)
+    // Trusted floors and no floor row: nothing to scan on this database.
+    expect(planned.scans).toEqual([])
     expect(statements).toHaveLength(1)
     const [statement] = statements
     expect(statement?.sql).toContain("t.xmin::text")
     expect(statement?.sql).toContain("tgenabled = 'O'")
     expect(statement?.params).toContain(`${CONVERSATION_FLOOR_VERSION}:`)
+  })
+})
+
+describe("planBatchConversationFloors", () => {
+  type BatchRow = {
+    conversationId: string | null
+    oldestMessageAt: string | null
+    verified: boolean
+    workspaceId: string | null
+  }
+  const batchShard = (id: string, rows: BatchRow[], fail?: Error) => {
+    const execute = vi.fn(() =>
+      fail ? Promise.reject(fail) : Promise.resolve({ rows }),
+    )
+    return { client: { execute } as never, execute, shard: { id } as never }
+  }
+  const none = (verified: boolean): BatchRow => ({
+    conversationId: null,
+    oldestMessageAt: null,
+    verified,
+    workspaceId: null,
+  })
+  const workspaces = [
+    { conversationIds: ["c1", "c2"], workspaceId: "w1" },
+    { conversationIds: ["c1"], workspaceId: "w2" },
+  ]
+
+  test("reads each database once for every workspace and splits the floors per workspace", async () => {
+    const verified = batchShard("v", [
+      {
+        conversationId: "c1",
+        oldestMessageAt: "2026-01-01T00:00:00.000000Z",
+        verified: true,
+        workspaceId: "w1",
+      },
+    ])
+    const unverified = batchShard("u", [none(false)])
+
+    const result = await planBatchConversationFloors({
+      readable: [verified, unverified],
+      workspaces,
+    })
+
+    expect(verified.execute).toHaveBeenCalledOnce()
+    expect(unverified.execute).toHaveBeenCalledOnce()
+    expect(result.unavailable).toEqual([])
+    // Verified: only w1's c1 has a floor (w1/c2 and w2/c1 hold nothing there).
+    // Unverified: every conversation of every workspace may be anywhere.
+    expect(
+      result.scans.map(({ floors, scan, workspaceId }) => [
+        scan.shard,
+        workspaceId,
+        scan.conversationIds,
+        floors === null,
+        scan.lowerLimit === null,
+      ]),
+    ).toEqual([
+      [verified.shard, "w1", ["c1"], false, false],
+      [unverified.shard, "w1", ["c1", "c2"], true, true],
+      [unverified.shard, "w2", ["c1"], true, true],
+    ])
+  })
+
+  test("a database whose floors cannot be read is unavailable, the others are still planned", async () => {
+    const broken = batchShard("b", [], new Error("57014 canceled"))
+    const fine = batchShard("f", [none(false)])
+
+    const result = await planBatchConversationFloors({
+      readable: [broken, fine],
+      workspaces,
+    })
+
+    expect(result.unavailable.map(({ shard }) => shard)).toEqual([broken.shard])
+    expect(result.scans.length).toBe(2)
   })
 })

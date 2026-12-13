@@ -48,7 +48,7 @@ export function AddItemDetailsForm({
 }: AddItemDetailsFormProps) {
   const t = useTranslations("pipelines")
   const { visibleFeatures, statusLabels } = pipeline.settings
-  const assigneeOptions = useContactAssigneeMultiSelectOptions({
+  const { groups: assigneeOptions } = useContactAssigneeMultiSelectOptions({
     groupLabels: {
       agents: t("item.assigneesMembers"),
       teams: t("item.assigneesTeams"),

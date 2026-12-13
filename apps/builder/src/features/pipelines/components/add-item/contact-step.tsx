@@ -17,10 +17,12 @@ export type PickedContact = {
 /** Step 1: find the contact the new item belongs to (or create one). */
 export function ContactStep({
   workspaceId,
+  canViewEmailAndPhone,
   open,
   onPick,
 }: {
   workspaceId: string
+  canViewEmailAndPhone: boolean
   open: boolean
   onPick: (contact: PickedContact) => void
 }) {
@@ -32,6 +34,7 @@ export function ContactStep({
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium">{t("add.contact")}</span>
         <CreateContactDialog
+          canViewEmailAndPhone={canViewEmailAndPhone}
           onCreated={(created) =>
             onPick({
               id: created.id,

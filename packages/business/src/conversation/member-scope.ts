@@ -1,4 +1,6 @@
+import { inArray, type SQL, sql } from "@chatbotx.io/database/client"
 import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
+import { conversationModel } from "@chatbotx.io/database/schema"
 import type { ConversationModel } from "@chatbotx.io/database/types"
 import { inboxTeamService } from "../enterprise/inbox-team/service"
 import { notFoundException } from "../errors"
@@ -71,4 +73,25 @@ const where = (
   }
 }
 
-export const conversationMemberScope = { allows, resolve, where }
+/**
+ * The same rule as `where`, as a SQL condition on `Conversation` for
+ * repositories that build raw SQL (the reviews list). `undefined` = no
+ * restriction; `none` matches nothing.
+ */
+const sqlWhere = (
+  scope: ConversationMemberScope | undefined,
+): SQL | undefined => {
+  if (!scope || scope.chatScope === "all") {
+    return
+  }
+  if (scope.chatScope === "none") {
+    return sql`false`
+  }
+  return sql`(${conversationModel.assignedUserId} = ${scope.userId}${
+    scope.teamIds.length > 0
+      ? sql` OR ${inArray(conversationModel.assignedInboxTeamId, scope.teamIds)}`
+      : sql``
+  })`
+}
+
+export const conversationMemberScope = { allows, resolve, sqlWhere, where }

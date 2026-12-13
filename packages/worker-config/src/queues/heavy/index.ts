@@ -240,6 +240,8 @@ const heavyFlowContinuationSchema = z
         commentId: z.string().min(1),
         replyChannel: z.enum(["public", "private"]),
         automationId: z.string().min(1).optional(),
+        sourceCommentConversationId: z.string().min(1).optional(),
+        channelPostId: z.string().min(1).optional(),
         spent: z.boolean().optional(),
       })
       .optional(),

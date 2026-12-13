@@ -40,6 +40,19 @@ vi.mock("@/lib/safe-action", () => ({
   },
 }))
 
+vi.mock("../src/features/contacts/permissions", () => ({
+  canViewContactEmailAndPhone: (permissions: { emailAndPhone?: boolean }) =>
+    permissions.emailAndPhone === true,
+}))
+
+vi.mock("@/lib/auth/permission-required-exception", () => ({
+  permissionRequiredException: async () =>
+    new FakeChatbotXException(
+      "You don't have permission to do this.",
+      "permissionRequired",
+    ),
+}))
+
 vi.mock("../src/features/contacts/schema/action", () => ({
   createContactRequest: {},
 }))
@@ -50,6 +63,8 @@ const { createContactAction: createContactActionUntyped } = await import(
 const createContactAction = createContactActionUntyped as unknown as (
   props: unknown,
 ) => Promise<unknown>
+
+const ctx = { workspaceMemberPermissions: { emailAndPhone: true } }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -66,11 +81,13 @@ describe("createContactAction", () => {
     await createContactAction({
       bindArgsParsedInputs: ["ws-1"],
       parsedInput: { email: "ada@example.com", channel: "webchat" },
+      ctx,
     } as never)
 
     expect(mockCreateWithInbox).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       input: { email: "ada@example.com", channel: "webchat" },
+      canViewEmailAndPhone: true,
     })
   })
 
@@ -87,6 +104,7 @@ describe("createContactAction", () => {
       createContactAction({
         bindArgsParsedInputs: ["ws-1"],
         parsedInput: { email: "", channel: "whatsapp" },
+        ctx,
       } as never),
     ).rejects.toThrow("Please include the country code (e.g. +84)")
 
@@ -105,9 +123,41 @@ describe("createContactAction", () => {
       createContactAction({
         bindArgsParsedInputs: ["ws-1"],
         parsedInput: { email: "ada@example.com", channel: "webchat" },
+        ctx,
       } as never),
     ).rejects.toThrow("boom")
 
     expect(mockReturnValidationErrors).not.toHaveBeenCalled()
+  })
+
+  test("passes canViewEmailAndPhone false for a member without the permission", async () => {
+    mockCreateWithInbox.mockResolvedValue({ contact: { id: "contact-1" } })
+
+    await createContactAction({
+      bindArgsParsedInputs: ["ws-1"],
+      parsedInput: { email: "", channel: "webchat" },
+      ctx: { workspaceMemberPermissions: { emailAndPhone: false } },
+    } as never)
+
+    expect(mockCreateWithInbox).toHaveBeenCalledWith(
+      expect.objectContaining({ canViewEmailAndPhone: false }),
+    )
+  })
+
+  test("shows the translated permission error instead of the service's English message", async () => {
+    mockCreateWithInbox.mockRejectedValue(
+      new FakeChatbotXException(
+        "You do not have permission to edit contact emails and phone numbers.",
+        "emailAndPhoneForbidden",
+      ),
+    )
+
+    await expect(
+      createContactAction({
+        bindArgsParsedInputs: ["ws-1"],
+        parsedInput: { email: "a@example.com", channel: "webchat" },
+        ctx: { workspaceMemberPermissions: { emailAndPhone: false } },
+      } as never),
+    ).rejects.toMatchObject({ code: "permissionRequired" })
   })
 })

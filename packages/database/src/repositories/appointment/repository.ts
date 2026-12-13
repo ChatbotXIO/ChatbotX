@@ -7,10 +7,8 @@ import {
   desc,
   eq,
   gt,
-  ilike,
   isNull,
   lte,
-  or,
   sql,
 } from "@chatbotx.io/database/client"
 import {
@@ -18,11 +16,12 @@ import {
   appointmentModel,
   contactModel,
 } from "@chatbotx.io/database/schema"
-import {
-  getPaginationWithDefaults,
-  likeContains,
-} from "@chatbotx.io/database/utils"
+import { getPaginationWithDefaults } from "@chatbotx.io/database/utils"
 import { createId } from "@chatbotx.io/utils"
+import {
+  contactNamesMatch,
+  contactSearchWords,
+} from "../../contact-search-expressions"
 
 export type AppointmentListTab = "next" | "past"
 
@@ -62,10 +61,10 @@ const appointmentWhere = (input: AppointmentListInput, now = new Date()) =>
       ? lte(appointmentModel.startAt, now)
       : gt(appointmentModel.startAt, now),
     input.search
-      ? or(
-          ilike(contactModel.fullName, likeContains(input.search)),
-          ilike(contactModel.firstName, likeContains(input.search)),
-          ilike(contactModel.lastName, likeContains(input.search)),
+      ? contactNamesMatch(
+          contactModel.firstName,
+          contactModel.lastName,
+          contactSearchWords(input.search),
         )
       : undefined,
   )

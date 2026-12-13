@@ -1,5 +1,5 @@
 import { type SQL, sql } from "drizzle-orm"
-import { operatorTypes } from "../../partials"
+import { operatorTypes, orderStatuses } from "../../partials"
 import {
   cartModel,
   ecommerceSettingsModel,
@@ -8,7 +8,7 @@ import {
   productModel,
   productVariantModel,
 } from "../../schema"
-import { existsWhere } from "./exists"
+import { buildPresenceSetWhere, enumFilterValues, existsWhere } from "./exists"
 import {
   buildDatetimeAggregateComparison,
   buildNumberAggregateComparison,
@@ -102,6 +102,34 @@ export function buildLastPurchaseWhere(
         timezone,
       ) ?? sql`FALSE`,
   }
+}
+
+/** The contact's orders in its workspace, every status (cancelled included). */
+const contactOrders = (table: RawTable, predicate?: SQL): SQL =>
+  sql`SELECT 1 FROM ${orderModel}
+    WHERE ${orderModel.contactId} = ${table.id}
+      AND ${orderModel.workspaceId} = ${table.workspaceId}${predicate ? sql` AND ${predicate}` : sql``}`
+
+/**
+ * The contact has an order in one of the statuses (`in`), none in them
+ * (`notIn`, a contact who never ordered included), or no order at all
+ * (`isEmpty`). Unlike the purchase counts, cancelled orders are counted: the
+ * status is what is asked.
+ */
+export function buildOrderStatusWhere(
+  operator: string,
+  value: unknown,
+): ContactWhere {
+  return buildPresenceSetWhere({
+    operator,
+    values: enumFilterValues(orderStatuses, value),
+    rows: contactOrders,
+    matching: (statuses) =>
+      sql`${orderModel.status}::text IN (${sql.join(
+        statuses.map((status) => sql`${status}`),
+        sql`, `,
+      )})`,
+  })
 }
 
 const cartItems = (table: RawTable, predicate?: SQL): SQL => sql`SELECT 1

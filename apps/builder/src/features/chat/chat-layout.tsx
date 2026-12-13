@@ -18,6 +18,10 @@ import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { SendQueueRunner } from "@/features/messages/components/send-queue-runner"
+import {
+  CanFilterByContactInfoProvider,
+  HasStoreProvider,
+} from "../conversations/hooks/use-conversation-filter-url"
 import { useConversationIdParam } from "../conversations/hooks/use-conversation-id-param"
 import type { ConversationResource } from "../conversations/schema/resource"
 import { useCallPlaybackStore } from "../messages/store/call-playback-store"
@@ -34,6 +38,8 @@ type ChatLayoutProps = {
   canViewEmailAndPhone?: boolean
   /** Whether the member may open the Broadcasts section, so a contact's broadcast names can link there. */
   canOpenBroadcasts?: boolean
+  /** Whether the workspace sells anything; the order filters are offered only then. */
+  hasStore?: boolean
   workspaceId: string
   layout?: [number, number, number]
 }
@@ -43,6 +49,7 @@ export const ChatLayout = (props: ChatLayoutProps) => {
   const {
     canViewEmailAndPhone = true,
     canOpenBroadcasts = false,
+    hasStore = false,
     workspaceId,
     layout = [25, 50, 25],
   } = props
@@ -125,14 +132,15 @@ export const ChatLayout = (props: ChatLayoutProps) => {
   }
 
   return (
-    <>
-      {/*
+    <CanFilterByContactInfoProvider value={canViewEmailAndPhone}>
+      <HasStoreProvider value={hasStore}>
+        {/*
         Kept outside the panes: on mobile the message pane unmounts whenever the
         user goes back to the list, and the realtime socket must not go with it.
       */}
-      <ChatRealtime />
-      <SendQueueRunner />
-      {/*
+        <ChatRealtime />
+        <SendQueueRunner />
+        {/*
         The VoIP provider (single `useWhatsappVoipCall` peer/hook instance),
         the call panel and `WhatsappCallInfoSheet` now
         mount once at the workspace layout level, gated by
@@ -142,107 +150,115 @@ export const ChatLayout = (props: ChatLayoutProps) => {
         buttons) still reaches the same context because this pane tree is
         rendered inside that shell's `{children}`.
       */}
-      {isMobile === undefined && (
-        <div className="flex min-h-0 flex-1 items-center justify-center">
-          <Loader2Icon className="animate-spin" />
-        </div>
-      )}
-      {isMobile === true && (
-        // Fills the height `FullBleed` derives from the shell rather than
-        // naming a viewport unit of its own — see the desktop group below.
-        <div className="flex min-h-0 flex-1 flex-col">
-          {activeConversationId ? (
-            <MessageThreadPane
-              {...paneState}
-              onBack={() => {
-                conversationIdParam.clear()
-                setActiveConversationId(null)
-              }}
-              onOpenContact={() =>
-                setContactSheetConversationId(activeConversationId ?? null)
-              }
-              workspaceId={workspaceId}
-            />
-          ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
-              <ConversationListPane
-                canViewEmailAndPhone={canViewEmailAndPhone}
+        {isMobile === undefined && (
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <Loader2Icon className="animate-spin" />
+          </div>
+        )}
+        {isMobile === true && (
+          // Fills the height `FullBleed` derives from the shell rather than
+          // naming a viewport unit of its own — see the desktop group below.
+          <div className="flex min-h-0 flex-1 flex-col">
+            {activeConversationId ? (
+              <MessageThreadPane
+                {...paneState}
+                onBack={() => {
+                  conversationIdParam.clear()
+                  setActiveConversationId(null)
+                }}
+                onOpenContact={() =>
+                  setContactSheetConversationId(activeConversationId ?? null)
+                }
                 workspaceId={workspaceId}
               />
-            </div>
-          )}
+            ) : (
+              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <ConversationListPane
+                  canViewEmailAndPhone={canViewEmailAndPhone}
+                  hasStore={hasStore}
+                  workspaceId={workspaceId}
+                />
+              </div>
+            )}
 
-          <Sheet
-            onOpenChange={(open) =>
-              setContactSheetConversationId(
-                open ? (activeConversationId ?? null) : null,
-              )
-            }
-            open={isContactSheetOpen}
-          >
-            <SheetContent
-              className="w-[85vw] overflow-y-auto px-4 py-3 sm:max-w-sm"
-              side="right"
+            <Sheet
+              onOpenChange={(open) =>
+                setContactSheetConversationId(
+                  open ? (activeConversationId ?? null) : null,
+                )
+              }
+              open={isContactSheetOpen}
             >
-              <SheetHeader className="sr-only">
-                <SheetTitle>{t("fields.contact.label")}</SheetTitle>
-                <SheetDescription>
-                  {t("messages.selectConversationContactDescription")}
-                </SheetDescription>
-              </SheetHeader>
+              <SheetContent
+                className="w-[85vw] overflow-y-auto px-4 py-3 sm:max-w-sm"
+                side="right"
+              >
+                <SheetHeader className="sr-only">
+                  <SheetTitle>{t("fields.contact.label")}</SheetTitle>
+                  <SheetDescription>
+                    {t("messages.selectConversationContactDescription")}
+                  </SheetDescription>
+                </SheetHeader>
+                <ContactDetailPane
+                  {...paneState}
+                  canOpenBroadcasts={canOpenBroadcasts}
+                  canViewEmailAndPhone={canViewEmailAndPhone}
+                  workspaceId={workspaceId}
+                />
+              </SheetContent>
+            </Sheet>
+          </div>
+        )}
+        {isMobile === false && (
+          // Height comes from `flex-1`, never a `height` class: `PanelGroup`
+          // hard-codes an inline `height: 100%`, which beats any stylesheet rule,
+          // so `h-[100dvh]`/`h-full` here are silently dead and the group
+          // collapses to its panes' content height — a short inbox with dead
+          // space under it on a tall viewport.
+          <ResizablePanelGroup className="min-h-0 flex-1 items-stretch">
+            {/* CONVERSATION LIST */}
+            <ResizablePanel
+              className="p-3"
+              defaultSize={`${layout[0] ?? 25}%`}
+              maxSize={"30%"}
+              minSize={"20%"}
+            >
+              <ConversationListPane
+                canViewEmailAndPhone={canViewEmailAndPhone}
+                hasStore={hasStore}
+                workspaceId={workspaceId}
+              />
+            </ResizablePanel>
+
+            <ResizableHandle withHandle />
+
+            {/* MESSAGE LIST */}
+            <ResizablePanel
+              className="pt-3"
+              defaultSize={`${layout[1] ?? 50}%`}
+            >
+              <MessageThreadPane {...paneState} workspaceId={workspaceId} />
+            </ResizablePanel>
+
+            <ResizableHandle withHandle />
+
+            {/* CONTACT DETAIL */}
+            <ResizablePanel
+              className="overflow-y-auto! h-full min-h-0 px-4 py-3"
+              defaultSize={`${layout[2] ?? 25}%`}
+              maxSize={"30%"}
+              minSize={"20%"}
+            >
               <ContactDetailPane
                 {...paneState}
                 canOpenBroadcasts={canOpenBroadcasts}
+                canViewEmailAndPhone={canViewEmailAndPhone}
                 workspaceId={workspaceId}
               />
-            </SheetContent>
-          </Sheet>
-        </div>
-      )}
-      {isMobile === false && (
-        // Height comes from `flex-1`, never a `height` class: `PanelGroup`
-        // hard-codes an inline `height: 100%`, which beats any stylesheet rule,
-        // so `h-[100dvh]`/`h-full` here are silently dead and the group
-        // collapses to its panes' content height — a short inbox with dead
-        // space under it on a tall viewport.
-        <ResizablePanelGroup className="min-h-0 flex-1 items-stretch">
-          {/* CONVERSATION LIST */}
-          <ResizablePanel
-            className="p-3"
-            defaultSize={`${layout[0] ?? 25}%`}
-            maxSize={"30%"}
-            minSize={"20%"}
-          >
-            <ConversationListPane
-              canViewEmailAndPhone={canViewEmailAndPhone}
-              workspaceId={workspaceId}
-            />
-          </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          {/* MESSAGE LIST */}
-          <ResizablePanel className="pt-3" defaultSize={`${layout[1] ?? 50}%`}>
-            <MessageThreadPane {...paneState} workspaceId={workspaceId} />
-          </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          {/* CONTACT DETAIL */}
-          <ResizablePanel
-            className="overflow-y-auto! h-full min-h-0 px-4 py-3"
-            defaultSize={`${layout[2] ?? 25}%`}
-            maxSize={"30%"}
-            minSize={"20%"}
-          >
-            <ContactDetailPane
-              {...paneState}
-              canOpenBroadcasts={canOpenBroadcasts}
-              workspaceId={workspaceId}
-            />
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      )}
-    </>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        )}
+      </HasStoreProvider>
+    </CanFilterByContactInfoProvider>
   )
 }

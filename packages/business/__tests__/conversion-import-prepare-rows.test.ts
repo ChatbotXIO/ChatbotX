@@ -97,6 +97,59 @@ describe("prepareConversionImportRows", () => {
     })
   })
 
+  test("with matching by email or phone off, no contact is looked up by the file's emails or phones", async () => {
+    await prepareConversionImportRows(
+      {
+        ...context,
+        settings: { ...context.settings, matchContactsByEmailOrPhone: false },
+      },
+      rows(3),
+    )
+
+    expect(mocks.listByIdentities).toHaveBeenCalledWith(
+      expect.objectContaining({ emails: [], phoneNumbers: [] }),
+    )
+  })
+
+  test("with matching by email or phone off, a WhatsApp destination looks up no chat by the file's ids (they are phone numbers)", async () => {
+    await prepareConversionImportRows(
+      {
+        ...context,
+        destination: { ...context.destination, channel: "whatsapp" },
+        settings: { ...context.settings, matchContactsByEmailOrPhone: false },
+      },
+      rows(3),
+    )
+
+    expect(mocks.listForDestinationBySourceIds).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceIds: [] }),
+    )
+  })
+
+  test("with matching by email or phone off, a Messenger destination still matches chats by PSID", async () => {
+    await prepareConversionImportRows(
+      {
+        ...context,
+        settings: { ...context.settings, matchContactsByEmailOrPhone: false },
+      },
+      rows(2),
+    )
+
+    expect(mocks.listForDestinationBySourceIds).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceIds: ["psid-0", "psid-1"] }),
+    )
+  })
+
+  test("by default the file's emails are looked up among the contacts", async () => {
+    await prepareConversionImportRows(context, rows(2))
+
+    expect(mocks.listByIdentities).toHaveBeenCalledWith(
+      expect.objectContaining({
+        emails: expect.arrayContaining(["buyer0@example.com"]),
+      }),
+    )
+  })
+
   test("the results follow the order of the rows, one refusal never hides the next", async () => {
     const [first, second] = await prepareConversionImportRows(context, [
       { rowNumber: 2, eventName: "purchase" },

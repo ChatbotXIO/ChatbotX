@@ -5,7 +5,10 @@ import {
   eq,
   inArray,
 } from "@chatbotx.io/database/client"
-import { inboxTeamMemberRepository } from "@chatbotx.io/database/repositories"
+import {
+  inboxTeamMemberRepository,
+  unassignInboxTeams,
+} from "@chatbotx.io/database/repositories"
 import { userColumnsWithoutSecrets } from "@chatbotx.io/database/repositories/user-columns"
 import {
   inboxTeamMemberModel,
@@ -215,10 +218,22 @@ class InboxTeamService extends BaseService {
   async delete(props: { workspaceId: string; ids: string[] }): Promise<void> {
     const { workspaceId, ids } = props
     const { memberUserIds, teams } = await db.transaction(async (tx) => {
-      const teams = await tx.query.inboxTeamModel.findMany({
-        where: { workspaceId, id: { in: ids } },
-        columns: { id: true },
-      })
+      // Locked until commit: a concurrent assignment to one of these teams
+      // takes a KEY SHARE lock on the team row for its foreign key check, so it
+      // waits and then fails once the team is gone, instead of landing between
+      // the unassign below and the delete (where `ON DELETE SET NULL` would
+      // clear it without a stamp).
+      const teams = await tx
+        .select({ id: inboxTeamModel.id })
+        .from(inboxTeamModel)
+        .where(
+          and(
+            eq(inboxTeamModel.workspaceId, workspaceId),
+            inArray(inboxTeamModel.id, ids),
+          ),
+        )
+        .orderBy(inboxTeamModel.id)
+        .for("update")
       if (teams.length === 0) {
         throw notFoundException("Inbox team not found")
       }
@@ -228,6 +243,12 @@ class InboxTeamService extends BaseService {
           inboxTeamIds: teams.map((team) => team.id),
           tx,
         })
+      // Unassign explicitly, stamping `inboxStateChangedAt`: the foreign key's
+      // `ON DELETE SET NULL` would clear the team without a stamp.
+      await unassignInboxTeams(
+        { workspaceId, inboxTeamIds: teams.map((team) => team.id) },
+        tx,
+      )
       await tx
         .delete(inboxTeamModel)
         .where(

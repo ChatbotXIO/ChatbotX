@@ -1,13 +1,13 @@
 import { getChannelFlowPolicy, stepSupport } from "@chatbotx.io/flow-config"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { channelTypes } from "@chatbotx.io/utils/channel"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { WorkflowIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactElement, ReactNode } from "react"
 import { SelectFlowDialog } from "@/features/flows/components/select-flow-dialog"
 import SavedReplyManage from "@/features/saved-replies/saved-reply-manage"
 import type { SavedReplyResource } from "@/features/saved-replies/schema/resource"
-import { useChatStore } from "../../chat/store/chat-store-provider"
 import { CreateAppointmentDialogTrigger } from "./create-appointment-trigger"
 import EmojiPicker from "./emoji-picker"
 import { SendChannelPostDialogTrigger } from "./send-channel-post-trigger"
@@ -19,7 +19,9 @@ type InputMenuProps = {
   onSelectSavedReply: (savedReply: SavedReplyResource) => void
   /** The inbox the composer sends through; decides which tools it offers. */
   contactInbox?: { channel: string; inboxId: string }
-  /** The Meta CAPI signal button, built by the composer; hidden while a post is selected. */
+  /** The conversation's `sourceId`: a comment or review thread gets none of the direct-chat tools below, and a review thread no saved replies. */
+  sourceId?: string | null
+  /** The Meta CAPI signal button, built by the composer; hidden on a comment thread. */
   manualCapiSignal?: ReactNode
   bypassThreadControlLock?: boolean
 }
@@ -60,10 +62,16 @@ export const InputMenu = ({
   setContent,
   onSelectSavedReply,
   contactInbox,
+  sourceId,
   manualCapiSignal,
   bypassThreadControlLock,
 }: InputMenuProps) => {
-  const activePost = useChatStore((state) => state.activePost)
+  // From the conversation's kind, not from the post fetch: the post can be
+  // loading or fail to load and the thread is still a comment thread. A review
+  // thread is a public thread too: a flow, a product, a post or a booking link
+  // cannot be sent into it.
+  const kind = conversationKindOfSource(sourceId)
+  const isPublicThread = kind !== "direct"
   const channel = channelTypes.safeParse(contactInbox?.channel)
   // The channel's own policy says whether it has product messages, so a new
   // channel gets the button by declaring them, not by being named here.
@@ -86,35 +94,38 @@ export const InputMenu = ({
 
   return (
     <>
-      {!activePost && (
+      {!isPublicThread && (
         <SendFlowDialogTrigger>
           <Button type="button" variant="ghost">
             <WorkflowIcon size={20} />
           </Button>
         </SendFlowDialogTrigger>
       )}
-      {!activePost && manualCapiSignal}
-      {!activePost && canSendProducts && channel.success && contactInbox && (
-        <SendProductsDialogTrigger
-          bypassThreadControlLock={bypassThreadControlLock}
-          channel={channel.data}
-          inboxId={contactInbox.inboxId}
-        />
-      )}
-      {!activePost && canSendChannelPost && contactInbox && (
+      {!isPublicThread && manualCapiSignal}
+      {!isPublicThread &&
+        canSendProducts &&
+        channel.success &&
+        contactInbox && (
+          <SendProductsDialogTrigger
+            bypassThreadControlLock={bypassThreadControlLock}
+            channel={channel.data}
+            inboxId={contactInbox.inboxId}
+          />
+        )}
+      {!isPublicThread && canSendChannelPost && contactInbox && (
         <SendChannelPostDialogTrigger
           bypassThreadControlLock={bypassThreadControlLock}
           inboxId={contactInbox.inboxId}
         />
       )}
-      {!activePost && canSendBookingLink && contactInbox && (
+      {!isPublicThread && canSendBookingLink && contactInbox && (
         <CreateAppointmentDialogTrigger
           bypassThreadControlLock={bypassThreadControlLock}
           inboxId={contactInbox.inboxId}
         />
       )}
       <EmojiPicker onSelectEmoji={(emoji) => setContent(emoji, true)} />
-      <SavedReplyManage onSelect={onSelectSavedReply} />
+      {kind !== "review" && <SavedReplyManage onSelect={onSelectSavedReply} />}
     </>
   )
 }

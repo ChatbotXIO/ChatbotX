@@ -179,6 +179,44 @@ describe("heavyJobDataSchema", () => {
     ).toMatchObject({ sendFrom: "inbox", sentByUserId: "user-1" })
   })
 
+  test("keeps every comment anchor field on a durable continuation, and accepts one queued without the comment conversation", () => {
+    const parseAnchor = (commentAnchor: Record<string, unknown>) => {
+      const parsed = heavyJobDataSchema.parse({
+        type: HeavyJobAction.aiGenerateImage,
+        data: {
+          ...stepBaseData,
+          outcomeKey: "heavy-step-outcome-1",
+          continuation: {
+            flowExecutionKey: "flow-execution-1",
+            flowId: "flow-1",
+            commentAnchor,
+          },
+          step: aiGenerateImageDefaultFn({
+            id: "2",
+            prompt: "A quiet workspace",
+            outputFieldId: "custom-field-output",
+          }),
+        },
+      })
+      return "continuation" in parsed.data
+        ? parsed.data.continuation?.commentAnchor
+        : undefined
+    }
+
+    const full = {
+      commentId: "comment-1",
+      replyChannel: "private",
+      automationId: "automation-1",
+      sourceCommentConversationId: "conversation-1",
+      channelPostId: "post-1",
+      spent: true,
+    }
+    expect(parseAnchor(full)).toEqual(full)
+    expect(
+      parseAnchor({ commentId: "comment-1", replyChannel: "private" }),
+    ).toEqual({ commentId: "comment-1", replyChannel: "private" })
+  })
+
   test("validates full openai-compatible provider config for image analysis", () => {
     expect(
       heavyJobDataSchema.parse({

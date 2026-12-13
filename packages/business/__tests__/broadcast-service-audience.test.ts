@@ -53,6 +53,7 @@ describe("broadcastService.listAudience deletedAt gate", () => {
       workspaceId: "ws-1",
       page: 1,
       perPage: 10,
+      includeEmailAndPhone: true,
     })
 
     expect(mockFindByIdOrName).toHaveBeenCalledWith({
@@ -71,6 +72,7 @@ describe("broadcastService.listAudience deletedAt gate", () => {
         workspaceId: "ws-1",
         page: 1,
         perPage: 10,
+        includeEmailAndPhone: true,
       }),
     ).rejects.toThrow("Broadcast not found")
 
@@ -87,12 +89,62 @@ describe("broadcastService.listAudience deletedAt gate", () => {
         workspaceId: "ws-foreign",
         page: 1,
         perPage: 10,
+        includeEmailAndPhone: true,
       }),
     ).rejects.toThrow("Broadcast not found")
 
     expect(mockFindByIdOrName).toHaveBeenCalledWith({
       idOrName: "b-1",
       workspaceId: "ws-foreign",
+    })
+  })
+})
+
+describe("broadcastService.listAudience email and phone", () => {
+  const recipient = {
+    contactId: "c-1",
+    sent: true,
+    contact: {
+      id: "c-1",
+      firstName: "An",
+      lastName: "Le",
+      fullName: "An Le",
+      email: "an@example.com",
+      phoneNumber: "+84900000000",
+      avatar: null,
+      gender: null,
+    },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindByIdOrName.mockResolvedValue({ id: "b-1" })
+    mockListAudience.mockResolvedValue([recipient])
+    mockCountAudience.mockResolvedValue(1)
+  })
+
+  test("masks them for a caller without the email and phone permission", async () => {
+    const { data } = await broadcastService.listAudience({
+      idOrName: "b-1",
+      workspaceId: "ws-1",
+      includeEmailAndPhone: false,
+    })
+    expect(data[0]?.contact).toMatchObject({
+      fullName: "An Le",
+      email: null,
+      phoneNumber: null,
+    })
+  })
+
+  test("returns them to a caller with the permission", async () => {
+    const { data } = await broadcastService.listAudience({
+      idOrName: "b-1",
+      workspaceId: "ws-1",
+      includeEmailAndPhone: true,
+    })
+    expect(data[0]?.contact).toMatchObject({
+      email: "an@example.com",
+      phoneNumber: "+84900000000",
     })
   })
 })

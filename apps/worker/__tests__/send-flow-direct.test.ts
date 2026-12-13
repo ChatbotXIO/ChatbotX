@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   listByContactId: vi.fn(),
-  findBy: vi.fn(),
+  findAnyNonReviewByContact: vi.fn(),
   findOrCreate: vi.fn(),
   resolveOutreachConversation: vi.fn(),
   runFlowNode: vi.fn(),
@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/business", () => ({
   contactInboxService: { listByContactId: mocks.listByContactId },
   conversationService: {
-    findBy: mocks.findBy,
+    findAnyNonReviewByContact: mocks.findAnyNonReviewByContact,
     findOrCreate: mocks.findOrCreate,
     resolveOutreachConversation: mocks.resolveOutreachConversation,
   },
@@ -36,7 +36,7 @@ describe("sendFlowDirect", () => {
     mocks.listByContactId.mockResolvedValue([
       { id: "ci1", channel: "messenger" },
     ])
-    mocks.findBy.mockResolvedValue(null)
+    mocks.findAnyNonReviewByContact.mockResolvedValue(null)
 
     await expect(sendFlowDirect(params)).rejects.toThrow(
       "Conversation not found for contact c1",
@@ -51,7 +51,7 @@ describe("sendFlowDirect", () => {
     mocks.listByContactId.mockResolvedValue([
       { id: "ci1", channel: "messenger" },
     ])
-    mocks.findBy.mockResolvedValue(conversation)
+    mocks.findAnyNonReviewByContact.mockResolvedValue(conversation)
 
     await sendFlowDirect(params)
 
@@ -69,7 +69,7 @@ describe("sendFlowDirect", () => {
 
     await sendFlowDirect({ ...params, flowExecutionKey: "k" })
 
-    expect(mocks.findBy).not.toHaveBeenCalled()
+    expect(mocks.findAnyNonReviewByContact).not.toHaveBeenCalled()
     expect(mocks.resolveOutreachConversation).toHaveBeenCalledWith(
       expect.objectContaining({ seed: "k:f1:ci1" }),
     )
@@ -86,7 +86,7 @@ describe("sendFlowDirect", () => {
       { id: "ci1", channel: "messenger" },
       { id: "ci2", channel: "smtp" },
     ])
-    mocks.findBy.mockResolvedValue(dm)
+    mocks.findAnyNonReviewByContact.mockResolvedValue(dm)
     mocks.resolveOutreachConversation.mockResolvedValue(thread)
 
     await sendFlowDirect(params)

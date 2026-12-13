@@ -19,17 +19,16 @@ import { contactFilterCriteriaSchema } from "@/features/contact-filter"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
   possibleErrorsOnFindingResource,
-  possibleErrorsOnListingResource,
   possibleErrorsOnListingWithCursor,
+  possibleErrorsOnMarkingOrder,
   possibleErrorsOnMutatingResource,
   possibleErrorsOnSyncingMessages,
   possibleErrorsOnThreadControl,
 } from "@/lib/orpc/orpc-error-helper"
-import { cursorPaginationRequest } from "@/lib/pagination"
 import {
   assertConversationAccessForCaller,
+  callerCanViewEmailAndPhone,
   conversationScopeForCaller,
-  maskContactForCaller,
 } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { mapThreadControlError } from "../lib/thread-control-errors"
@@ -38,21 +37,32 @@ import {
   listConversations,
 } from "../queries/list-conversations.query"
 import { listConversationParticipants } from "../queries/list-participants.query"
+import { listWebsiteSources } from "../queries/list-website-sources.query"
 import {
   assignConversationPublicRequest,
   conversationIdPathParam,
   getConversationPublicResponse,
   listConversationParticipantsRequest,
+  orderMarkResponse,
   syncConversationMessagesPublicRequest,
   syncConversationMessagesPublicResponse,
   threadControlPublicRequest,
   threadControlPublicResponse,
 } from "../schema/public"
 import {
+  conversationCursorPaging,
+  inboxFilterShape,
+  refineInboxFilters,
+} from "../schema/query"
+import {
   listConversationParticipantsResponse,
   listConversationsCompactResponse,
   listConversationsResponse,
 } from "../schema/resource"
+import {
+  listWebsiteSourcesRequest,
+  listWebsiteSourcesResponse,
+} from "../schema/website-sources"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("inbox")
 
@@ -64,82 +74,122 @@ const THREAD_CONTROL_ERROR_COPY = {
     "The channel could not apply the thread-control action.",
 } as const
 
+/**
+ * The parsed value of a JSON text, also when the text is still URL-encoded
+ * (a client that encodes twice). `undefined` when it is neither: JSON never
+ * parses to `undefined`. The text is tried as-is first, because oRPC has
+ * already URL-decoded the query and a literal `%` in a value (`"50%"`) would
+ * make a second decode throw.
+ */
+const parseJsonText = (text: string): unknown => {
+  try {
+    return JSON.parse(text)
+  } catch {
+    try {
+      return JSON.parse(decodeURIComponent(text))
+    } catch {
+      return
+    }
+  }
+}
+
+const isJsonContainer = (value: unknown): boolean =>
+  typeof value === "object" && value !== null
+
+/**
+ * A filter sent as a query parameter, in any of these forms:
+ * - a JSON-encoded string (`tags=["unread"]`);
+ * - an already-decoded array or object (`tags[0]=unread`, the bracket form the
+ *   MCP server sends);
+ * - an array holding one JSON-encoded string (`tags[0]=["unread"]`, what the
+ *   CLI sends for `--tags '["unread"]'`).
+ * A string that is not valid JSON falls through to the schema as-is and fails
+ * there, so a malformed filter is a validation error (422), never a filter
+ * silently dropped.
+ */
 function jsonQueryParam<T>(schema: z.ZodType<T>) {
   return z.preprocess((val) => {
     if (val === undefined || val === null || val === "") {
       return
     }
-    try {
-      return JSON.parse(decodeURIComponent(String(val)))
-    } catch {
-      return
+    if (typeof val === "string") {
+      const parsed = parseJsonText(val)
+      return parsed === undefined ? val : parsed
     }
+    if (Array.isArray(val) && val.length === 1 && typeof val[0] === "string") {
+      const parsed = parseJsonText(val[0])
+      return isJsonContainer(parsed) ? parsed : val
+    }
+    return val
   }, schema)
 }
 
-const listConversationsQueryRequest = z.object({
-  botCategory: conversationBotCategories
-    .optional()
-    .describe("Restrict to conversations in this bot lifecycle category."),
-  assignedId: z
-    .string()
-    .nullable()
-    .optional()
-    .describe(
-      "Restrict to conversations assigned to this user/inbox-team id (`u_<id>`/`t_<id>`), or null for unassigned.",
-    ),
-  channel: channelTypes
-    .optional()
-    .describe("Restrict to conversations on this channel."),
-  status: jsonQueryParam(
-    z
-      .array(conversationStatuses)
+const listConversationsQueryRequest = z
+  .object({
+    botCategory: conversationBotCategories
+      .optional()
+      .describe("Restrict to conversations in this bot lifecycle category."),
+    assignedId: z
+      .string()
+      .nullable()
       .optional()
       .describe(
-        "Restrict to conversations in one of these statuses. Sent as a JSON-encoded array.",
+        "Restrict to conversations assigned to this user/inbox-team id (`u_<id>`/`t_<id>`), or null for unassigned. For several assignees use `assignedIds`; the two cannot be combined.",
       ),
-  ),
-  keyword: z
-    .string()
-    .max(200)
-    .optional()
-    .describe(
-      "Case-insensitive match against the conversation's contact name, email, or phone. A multi-word keyword matches when every word appears in the contact's first or last name, in any order (max 6 words).",
+    channel: channelTypes
+      .optional()
+      .describe("Restrict to conversations on this channel."),
+    status: jsonQueryParam(
+      z
+        .array(conversationStatuses)
+        .optional()
+        .describe(
+          "Deprecated: accepted and ignored. Pass the statuses in `tags` instead.",
+        ),
     ),
-  botEnabled: z
-    .preprocess((val) => {
-      if (val === "true") {
-        return true
-      }
-      if (val === "false") {
-        return false
-      }
-      return val
-    }, z.boolean().nullish())
-    .describe("Restrict to conversations with the bot enabled or disabled."),
-  tags: jsonQueryParam(
-    z
-      .array(conversationStatuses)
+    keyword: z
+      .string()
+      .max(200)
       .optional()
       .describe(
-        "Restrict to conversations matching these system tags (all of them). Sent as a JSON-encoded array. `slaBreaching` = an open response-SLA window within its breaching threshold, `slaBreached` = an open window past its deadline; they are mutually exclusive and need a response SLA policy (`responseSla.get`).",
+        "Case-insensitive match against the conversation's contact name, email, or phone. A multi-word keyword matches when every word appears in the contact's first or last name, in any order (max 6 words).",
       ),
-  ),
-  contactFilter: jsonQueryParam(
-    contactFilterCriteriaSchema
-      .optional()
-      .describe(
-        "Structured filter for advanced matching on the conversation's contact. Sent as a JSON-encoded object. See `contacts.listFilterFields` for the field/operator reference.",
-      ),
-  ),
-  view: z
-    .enum(["full", "compact"])
-    .default("full")
-    .describe(
-      "Response detail level. `compact` omits ad attribution and thread-control metadata from contact inboxes.",
+    botEnabled: z
+      .preprocess((val) => {
+        if (val === "true") {
+          return true
+        }
+        if (val === "false") {
+          return false
+        }
+        return val
+      }, z.boolean().nullish())
+      .describe("Restrict to conversations with the bot enabled or disabled."),
+    tags: jsonQueryParam(
+      z
+        .array(conversationStatuses)
+        .optional()
+        .describe(
+          "Restrict to conversations in these statuses (all of them), not contact tags (use `tagIds` for those). Sent as a JSON-encoded array. `noAdminReply` is the same as `replyState=unreplied` and `archived` the same as `resolution=closed`; prefer those. `slaBreaching` = an open response-SLA window within its breaching threshold, `slaBreached` = an open window past its deadline; they are mutually exclusive and need a response SLA policy (`responseSla.get`).",
+        ),
     ),
-  ...cursorPaginationRequest.shape,
-})
+    contactFilter: jsonQueryParam(
+      contactFilterCriteriaSchema
+        .optional()
+        .describe(
+          "Structured filter for advanced matching on the conversation's contact. Sent as a JSON-encoded object. See `contacts.listFilterFields` for the field/operator reference.",
+        ),
+    ),
+    view: z
+      .enum(["full", "compact"])
+      .default("full")
+      .describe(
+        "Response detail level. `compact` omits ad attribution and thread-control metadata from contact inboxes.",
+      ),
+    ...inboxFilterShape,
+    ...conversationCursorPaging,
+  })
+  .superRefine(refineInboxFilters)
 
 export const conversationsPublicRouter = {
   list: workspaceTokenAuthAPI
@@ -148,7 +198,7 @@ export const conversationsPublicRouter = {
       path: "/v1/conversations",
       summary: "List conversations",
       description:
-        'Use this to find conversations by status, channel, assignee, tags, or contact filter before inspecting one with `conversations.get`. Returns cursor-paginated workspace conversations. The array and object filters (`status`, `tags`, `contactFilter`) are query parameters whose value is a JSON-encoded string, for example `status=["open"]`; `contactFilter` is the JSON of the criteria object from `contacts.listFilterFields`; bracket (deepObject) notation such as `status[0]=open` is not understood and the filter is ignored.',
+        "Use this to find conversations by channel, assignee, tags, orders, source post or contact filter before inspecting one with `conversations.get`. Returns cursor-paginated workspace conversations, open ones (not archived) by default. Filters combine with AND. Useful combinations: `kind=comment` (post comment threads) or `kind=direct` (chats and email); `replyState=unreplied` with `order=waitingLongest` for who has waited longest; `resolution=closed` for archived conversations; `tagIds` with `tagMatch` and `excludeTagIds` or `untagged` for tags; `assignedIds` for users, teams or `unassigned`; `hasOrder`, `orderStatuses` and `excludeOrderStatuses` for linked orders; `postIds` and `excludePostIds` for the comments of posts; `hasPhone` and `hasEmail` for conversations whose contact has (or lacks) a phone number or an email in its profile; `orderMarked`, `privateReplyStatus` and `postLiveState` for comment threads; `aiState` for direct conversations (`handling`, `paused`, `turnedOff`, `handedOver`); `providerAiState` (`handling`, `turnedOff`, `handedOver`) for direct conversations by the channel provider's business AI routing on WhatsApp and Messenger (independent of the local bot, so it combines with `aiState`, `botCategory` and `botEnabled`); `dateField` (`created` = first customer message, `updated` = activity, archive / assignment or tag change) with `from` and `to`, optionally narrowed to a window of the day with `hourFrom`, `hourTo` and `timezone`. `adIds` or `adProviders` (with `adMatch` and `adRelation`), `websiteUrls` and `websiteParams` (with `websiteMatch` and `websiteRelation`), and `postSourceMode=privateReplyDm` with `postIds` select the direct conversations of customers who came from an ad, a web page or a post; they never match a comment or email thread, and only cover what was recorded since the matching tracking began. Conversations whose livestream state was never recorded match neither side of `postLiveState`. `hasPhone` and `hasEmail` read the contact's current profile, so they have no unknown state and change as the contact's phone or email is set or cleared. Id filters name the operation that lists them (`tags.list`, `channelPostManagement.list`, `workspaceMembers.list`, `inboxTeams.list`); an id that is not in this workspace is rejected with a validation error. `adIds`, `websiteUrls` and `websiteParams` are values (from `ads.listReferralAds` and `conversations.listWebsiteSources`), not ids: one nobody came from matches nothing, without an error. Array filters are query parameters in bracket form, for example `tagIds[0]=123&tagIds[1]=456`. The legacy filters `tags` and `contactFilter` are JSON-encoded, for example `tags=[\"unread\"]`; `tags` also accepts `tags[0]=unread`. `contactFilter` is the JSON of the criteria object from `contacts.listFilterFields`. A value that is not valid JSON, or does not match the filter's shape, is rejected with a validation error instead of being ignored. `status` and `sort` are deprecated: they are accepted and ignored. The list is a live view: conversations can move between pages while you page, so a conversation may be missed or repeated. A `cursor` that cannot be decoded, or that was issued for a different `order`, is rejected with `invalidCursor`.",
       tags: ["Conversations"],
       spec: mcpSpec({
         destructiveHint: false,
@@ -162,56 +212,24 @@ export const conversationsPublicRouter = {
     .output(
       z.union([listConversationsResponse, listConversationsCompactResponse]),
     )
-    .errors(possibleErrorsOnListingResource)
+    .errors(possibleErrorsOnListingWithCursor)
     .handler(async ({ context, input }) => {
       // Mobile (member) callers: restricted to their chat scope, email/phone
       // masked without the permission. Workspace tokens stay workspace-level.
       const access = await conversationScopeForCaller(context)
       const { view, ...request } = input
       const listAccess = {
-        includeEmailAndPhone:
-          !context.member ||
-          context.member.permissions.emailAndPhone === true ||
-          context.member.permissions.superAdmin === true,
+        includeEmailAndPhone: callerCanViewEmailAndPhone(context),
         scopeWhere: conversationMemberScope.where(access),
         // No client-side storage resolver on API callers: return full URLs.
         publicUrls: true,
       }
-      if (view === "compact") {
-        const result = await listConversations(
-          {
-            ...request,
-            workspaceId: context.workspace.id,
-          },
-          { ...listAccess, view },
-        )
-        return {
-          ...result,
-          data: result.data.map((conversation) => ({
-            ...conversation,
-            contact: conversation.contact
-              ? maskContactForCaller(context, conversation.contact)
-              : conversation.contact,
-          })),
-        }
-      }
-
-      const result = await listConversations(
-        {
-          ...request,
-          workspaceId: context.workspace.id,
-        },
-        listAccess,
+      // Email and phone are already masked by `listConversations` with the
+      // same `includeEmailAndPhone` permission.
+      return await listConversations(
+        { ...request, workspaceId: context.workspace.id },
+        { ...listAccess, view },
       )
-      return {
-        ...result,
-        data: result.data.map((conversation) => ({
-          ...conversation,
-          contact: conversation.contact
-            ? maskContactForCaller(context, conversation.contact)
-            : conversation.contact,
-        })),
-      }
     }),
 
   get: workspaceTokenAuthAPI
@@ -235,23 +253,37 @@ export const conversationsPublicRouter = {
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) => {
       await assertConversationAccessForCaller(context, input.id)
-      const result = await findConversation(
+      return await findConversation(
         {
           id: input.id,
           workspaceId: context.workspace.id,
         },
-        { publicUrls: true },
-      )
-      return {
-        ...result,
-        data: {
-          ...result.data,
-          contact: result.data.contact
-            ? maskContactForCaller(context, result.data.contact)
-            : result.data.contact,
+        {
+          publicUrls: true,
+          includeEmailAndPhone: callerCanViewEmailAndPhone(context),
         },
-      }
+      )
     }),
+
+  listWebsiteSources: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/conversations/website-sources",
+      summary: "List website pages and campaign parameters",
+      description:
+        "Lists the pages (`referenceType=webPage`, `https://host/path`) or campaign parameters (`referenceType=webParam`, `utm_source=value`) the workspace's website visitors came through, oldest recorded first, so you can pick values for the `websiteUrls` and `websiteParams` filters of `conversations.list` (their `id` is the value of the website contact filter conditions). Only what was recorded after website tracking started is listed, and a workspace keeps at most 5000 values. `search` matches the start of the value: the scheme is optional and the case of scheme and host does not matter, the path is exact. Page through with `cursor`.",
+      tags: ["Conversations"],
+    })
+    .input(listWebsiteSourcesRequest)
+    .output(listWebsiteSourcesResponse)
+    .errors(possibleErrorsOnListingWithCursor)
+    .handler(
+      async ({ context, input }) =>
+        await listWebsiteSources({
+          ...input,
+          workspaceId: context.workspace.id,
+        }),
+    ),
 
   listParticipants: workspaceTokenAuthAPI
     .route({
@@ -329,7 +361,7 @@ export const conversationsPublicRouter = {
       path: "/v1/conversations/{id}/archive",
       summary: "Archive conversation",
       description:
-        "Archives the conversation, removing it from the default inbox view. Use `conversations.list` with the appropriate filter to find archived conversations again.",
+        "Archives the conversation (the inbox calls it completing the task), removing it from the default inbox view. A new message from the contact brings it back by itself, on every channel, including a conversation archived by a flow, a trigger or an AI action. Use `conversations.list` with `resolution=closed` (or `all`) to find archived conversations again.",
       tags: ["Conversations"],
     })
     .input(conversationIdPathParam)
@@ -357,7 +389,7 @@ export const conversationsPublicRouter = {
       path: "/v1/conversations/{id}/unarchive",
       summary: "Unarchive conversation",
       description:
-        "Reverses `conversations.archive`, restoring the conversation to the default inbox view.",
+        "Reverses `conversations.archive`, restoring the conversation to the default inbox view. A new message from the contact does the same by itself. Reopening a conversation that is not archived succeeds and changes nothing.",
       tags: ["Conversations"],
     })
     .input(conversationIdPathParam)
@@ -377,6 +409,54 @@ export const conversationsPublicRouter = {
         },
       })
       return { success: true as const }
+    }),
+
+  markOrder: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/conversations/{id}/mark-order",
+      summary: "Mark comment conversation as order created",
+      description:
+        "Marks a comment conversation (a post comment thread) as an order created, so it can be found with `conversations.list` `orderMarked=true` and left out with `orderMarked=false`. Marking an already marked conversation succeeds and changes nothing. Returns `orderMarkedAt`, the moment it was marked. Comment conversations only: any other conversation answers 422 `orderMarkNotSupported`. Use `conversations.unmarkOrder` to reverse.",
+      tags: ["Conversations"],
+    })
+    .input(conversationIdPathParam)
+    .output(orderMarkResponse)
+    .errors(possibleErrorsOnMarkingOrder)
+    .handler(async ({ context, input }) => {
+      const conversation = await assertConversationAccessForCaller(
+        context,
+        input.id,
+      )
+      return await conversationService.applyOrderMark({
+        workspaceId: context.workspace.id,
+        conversation,
+        marked: true,
+      })
+    }),
+
+  unmarkOrder: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/conversations/{id}/unmark-order",
+      summary: "Unmark comment conversation as order created",
+      description:
+        "Reverses `conversations.markOrder`. Unmarking a conversation that is not marked succeeds and changes nothing. Returns `orderMarkedAt: null`. Comment conversations only: any other conversation answers 422 `orderMarkNotSupported`.",
+      tags: ["Conversations"],
+    })
+    .input(conversationIdPathParam)
+    .output(orderMarkResponse)
+    .errors(possibleErrorsOnMarkingOrder)
+    .handler(async ({ context, input }) => {
+      const conversation = await assertConversationAccessForCaller(
+        context,
+        input.id,
+      )
+      return await conversationService.applyOrderMark({
+        workspaceId: context.workspace.id,
+        conversation,
+        marked: false,
+      })
     }),
 
   read: workspaceTokenAuthAPI
@@ -532,6 +612,7 @@ export const conversationsPublicRouter = {
         workspaceId,
         ids: [input.id],
         botEnabled: false,
+        botPauseReason: "manual",
         userId: context.member?.userId,
         triggerContext: {
           triggerSource: "api",

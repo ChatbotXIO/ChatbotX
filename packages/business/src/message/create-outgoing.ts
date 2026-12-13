@@ -31,6 +31,7 @@ import {
 import type { MessageButtonTemplate } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { channelTypes } from "@chatbotx.io/utils/channel"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import {
   checkInboxImages,
   type InboxReplyKind,
@@ -52,6 +53,9 @@ import {
   ChatbotXException,
   ImagesNotSupportedOnChannelError,
   notFoundException,
+  reviewActionNotSupportedException,
+  reviewReplyTargetInvalidException,
+  reviewReplyTargetRequiredException,
   VoiceSendNotSupportedError,
   validationException,
 } from "../errors"
@@ -62,6 +66,7 @@ import {
 } from "../platform/realtime-broadcast"
 import { resolveTenantSettings } from "../platform/settings"
 import { productMessageService } from "../product-message/service"
+import { reviewService } from "../review/service"
 import { getPublicFileUrl } from "../utils"
 import { recordAgentReply } from "../working-hours/agent-reply-metric"
 
@@ -212,6 +217,29 @@ const countImages = (
 }
 
 /**
+ * A review reply carries at most one image: more than one attachment, or one
+ * that is not an image, is refused (Messenger takes only the first attachment
+ * of a comment reply and a review comment has no other kind).
+ */
+const assertReviewReplyAttachments = (
+  input: CreateOutgoingInput,
+  mediaLibraryFiles: CopyableMediaLibraryFile[],
+): void => {
+  const mimeTypes = hasDeviceFiles(input)
+    ? (("files" in input && input.files) || []).map((file) => file.type)
+    : mediaLibraryFiles.map((file) => file.mimeType)
+  if (
+    mimeTypes.length > 1 ||
+    !mimeTypes.every((mimeType) => isImageMimeType(mimeType))
+  ) {
+    throw validationException(
+      "attachments",
+      "A review reply can carry one image only",
+    )
+  }
+}
+
+/**
  * Refuses images where the channel can't deliver them (Threads, Instagram
  * and TikTok comment replies) or more than it can carry (one on a Messenger
  * comment reply), instead of letting the send handler drop them silently.
@@ -336,6 +364,83 @@ const withReplyTargetCreatedAt = (
       }
     : contentAttributes
 
+/**
+ * A review thread takes one thing from here: a public reply to one of its own
+ * live comments. Everything else (a flow, products, a post, a private reply,
+ * buttons, caller attributes, a message with no target that would go out as a
+ * DM) is refused before any row exists, and so is a reply the review cannot
+ * take (removed, inbox disconnected or another inbox, `assertReplyable`).
+ */
+const assertReviewReply = async (props: {
+  conversation: ConversationModel
+  contactInbox: ContactInboxModel
+  input: CreateOutgoingInput
+}): Promise<void> => {
+  const { conversation, contactInbox, input } = props
+  if (
+    "flowId" in input ||
+    "products" in input ||
+    "channelPost" in input ||
+    input.isPrivateReply ||
+    input.quickReplies ||
+    input.contentAttributes
+  ) {
+    throw reviewActionNotSupportedException()
+  }
+  if (!(input.replyToMessageId && input.replyToMessageCreatedAt)) {
+    throw reviewReplyTargetRequiredException()
+  }
+  const parent = await (await createMessageRepository()).findById({
+    id: input.replyToMessageId,
+    createdAt: input.replyToMessageCreatedAt,
+    workspaceId: conversation.workspaceId,
+  })
+  if (
+    !parent ||
+    parent.conversationId !== conversation.id ||
+    parent.type !== "comment" ||
+    parent.deletedAt
+  ) {
+    throw reviewReplyTargetInvalidException()
+  }
+  await reviewService.assertReplyable({
+    workspaceId: conversation.workspaceId,
+    sourceId: conversation.sourceId,
+    contactInbox,
+  })
+}
+
+/** A private reply names a comment of another conversation; a comment of a review thread is not offered one. */
+const assertPrivateReplyParentIsNotReview = async (props: {
+  conversation: ConversationModel
+  input: CreateOutgoingInput
+}): Promise<void> => {
+  const { conversation, input } = props
+  if (
+    !(
+      input.isPrivateReply &&
+      input.replyToMessageId &&
+      input.replyToMessageCreatedAt
+    )
+  ) {
+    return
+  }
+  const parent = await (await createMessageRepository()).findById({
+    id: input.replyToMessageId,
+    createdAt: input.replyToMessageCreatedAt,
+    workspaceId: conversation.workspaceId,
+  })
+  if (!parent) {
+    return
+  }
+  const parentConversation = await conversationService.findBy({
+    where: { id: parent.conversationId, workspaceId: conversation.workspaceId },
+  })
+  reviewService.assertDirectMessageAllowed({
+    sourceId: parentConversation?.sourceId,
+  })
+}
+
 export const createOutgoing = async (props: {
   conversation: ConversationModel
   contactInbox: ContactInboxModel
@@ -365,6 +470,21 @@ export const createOutgoing = async (props: {
   // never blocked. Refused before any row exists or any flow is enqueued.
   if (contactInbox.channel === "voice" && isManualSend(sendFrom)) {
     throw new VoiceSendNotSupportedError()
+  }
+
+  const isReviewThread =
+    conversationKindOfSource(conversation.sourceId) === "review"
+  if (isReviewThread) {
+    await assertReviewReply({
+      conversation,
+      contactInbox,
+      input: parsedInput,
+    })
+  } else {
+    await assertPrivateReplyParentIsNotReview({
+      conversation,
+      input: parsedInput,
+    })
   }
 
   if ("flowId" in parsedInput) {
@@ -469,6 +589,9 @@ export const createOutgoing = async (props: {
   const mediaLibraryFiles = hasDeviceFiles(parsedInput)
     ? []
     : await resolveMediaLibraryFiles(conversation.workspaceId, parsedInput)
+  if (isReviewThread) {
+    assertReviewReplyAttachments(parsedInput, mediaLibraryFiles)
+  }
   assertChannelAcceptsImages({
     channel: contactInbox.channel,
     kind: resolveInboxReplyKind({
@@ -645,7 +768,11 @@ export const createOutgoing = async (props: {
           : []),
       ),
     },
-    ...(user && messageInput.text && !productMessage && !channelPostShare
+    ...(user &&
+    messageInput.text &&
+    !productMessage &&
+    !channelPostShare &&
+    !isReviewThread
       ? [
           {
             jobType: ChatJobAction.checkOutboundAutomatedResponse,

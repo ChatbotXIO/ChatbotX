@@ -497,10 +497,11 @@ describe("provenance and recovery through threadControlService", () => {
       })
     }
 
-    test("a role the delivery names is observed (metaEvent)", async () => {
+    test("a role the delivery names is observed (metaEvent), never inherited", async () => {
       await deliver({ ownerRole: "ai_agent" })
       expect(mocks.applyThreadControlTransition).toHaveBeenCalledWith(
         expect.objectContaining({
+          inheritStandbyOwner: false,
           ownerRoleProvenance: { source: "metaEvent", observedAt: NOW },
         }),
       )
@@ -546,7 +547,7 @@ describe("provenance and recovery through threadControlService", () => {
       expect(mocks.applyThreadControlTransition).not.toHaveBeenCalled()
     })
 
-    test("an idle thread that was standby carries its label with the stored provenance when re-recorded", async () => {
+    test("an idle thread that was standby keeps its label but not its provenance when re-recorded (old evidence is no evidence of the new episode)", async () => {
       await deliver({
         stored: {
           threadControlState: "standby",
@@ -561,11 +562,27 @@ describe("provenance and recovery through threadControlService", () => {
       expect(mocks.applyThreadControlTransition).toHaveBeenCalledWith(
         expect.objectContaining({
           ownerRole: "customer_service",
-          ownerRoleProvenance: {
-            source: "ourAction",
-            observedAt: ago(2 * HOUR),
-          },
+          // Inherited from the CURRENT row by the UPDATE, never from this snapshot.
+          inheritStandbyOwner: true,
+          ownerRoleProvenance: null,
         }),
+      )
+    })
+
+    test("an expired confirmed AI owner followed by an unnamed delivery whose lookup fails is not confirmed AI ownership of the new episode", async () => {
+      await deliver({
+        stored: {
+          threadControlState: "standby",
+          threadOwnerRole: "ai_agent",
+          threadOwnerRoleSource: "metaEvent",
+          threadOwnerRoleObservedAt: ago(30 * HOUR),
+          threadControlUpdatedAt: ago(30 * HOUR),
+          threadControlLastEvent: "standbyReceived",
+          lastIncomingMessageAt: ago(30 * HOUR),
+        },
+      })
+      expect(mocks.applyThreadControlTransition).toHaveBeenCalledWith(
+        expect.objectContaining({ ownerRoleProvenance: null }),
       )
     })
   })
