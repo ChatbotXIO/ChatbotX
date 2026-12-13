@@ -152,6 +152,59 @@ describe("toAdTouches", () => {
 
     expect(touches.map((touch) => touch.provider)).toEqual(["meta", "google"])
   })
+
+  test("records a TikTok ad click by ad id and the click time, never as a Meta touch", () => {
+    const tiktokOccurrence = {
+      occurredAt: new Date("2026-12-13T08:00:01.000Z"),
+      eventKey: "1765612801000",
+    }
+    const touches = toAdTouches(
+      {
+        source: "TIKTOK_ADS",
+        adId: "1784597710532626",
+        adTitle: "Winter sale",
+        adBody: null,
+        sourceUrl: "https://www.tiktok.com/player/v1/123",
+        sourcePlatform: "tiktok",
+        advertiserId: "7293416730083393537",
+      },
+      tiktokOccurrence,
+    )
+
+    expect(touches).toHaveLength(1)
+    expect(touches[0]).toMatchObject({
+      provider: "tiktok",
+      adId: "1784597710532626",
+      clickIdType: null,
+      clickId: null,
+      source: "TIKTOK_ADS",
+      sourceUrl: "https://www.tiktok.com/player/v1/123",
+      occurredAt: tiktokOccurrence.occurredAt,
+      metadata: {
+        adTitle: "Winter sale",
+        adBody: null,
+        sourcePlatform: "tiktok",
+        advertiserId: "7293416730083393537",
+      },
+      dedupKey: "ad:1784597710532626:1765612801000",
+    })
+  })
+
+  test("skips a TikTok referral with no ad id, a TikTok.me link, or no carrying event", () => {
+    expect(toAdTouches({ source: "TIKTOK_ADS" }, occurrence)).toEqual([])
+    expect(toAdTouches({ source: "TIKTOK_ADS", adId: "" }, occurrence)).toEqual(
+      [],
+    )
+    expect(
+      toAdTouches({ source: "TIKTOK_SHORTLINK", ref: "promo" }, occurrence),
+    ).toEqual([])
+    expect(
+      toAdTouches(
+        { source: "TIKTOK_ADS", adId: "123" },
+        { occurredAt: occurrence.occurredAt },
+      ),
+    ).toEqual([])
+  })
 })
 
 describe("toAdClickActivityEntries", () => {

@@ -28,14 +28,44 @@ touch, so a contact who clicked ad 1 and, days later, ad 2 keeps both.
 
 | Concept | Where | Notes |
 |---------|-------|-------|
-| Writer | `contactReferralEventService.recordAdTouches` (`packages/business/src/contact-referral-event/`) | Called from `contactInboxService.updateTracking` whenever a referral is persisted. Every channel that persists a referral (WhatsApp, Messenger, Instagram, Zalo's Google click) is covered by that one hook. The log is secondary: inside a caller's transaction (the inbound message path) the write runs in a savepoint and a failure is logged without failing the message, because a retry would find the message stored and skip its automation. The Zalo profile lookup uses `contactInboxService.updateTrackingAtomic`: its snapshot and the touch commit together, so a failed touch leaves the snapshot unchanged and a later lookup retries (a click already in the snapshot is not offered again). |
-| Dedup | `dedupKey`, unique per `(workspaceId, contactInboxId, dedupKey)` | A click id when the touch has one (`ctwa:`, `gclid:`, `gbraid:`), otherwise `ad:<adId>:<message id or provider timestamp>`, so a webhook retry is a no-op but a second click of the same ad is a new touch. A Zalo profile lookup returns the same gclid on every read, so its click id alone is the key. |
-| What counts | `toAdTouches` (`ad-touch.ts`) | The same paid-ad test as attribution (`resolveAdReferral`: `ctwaClid`, or `adId` with `source: "ADS"`) plus a Google click. An organic referral (ig.me shortlink, ref link) is skipped. A touch can have no `adId` (a Zalo Google click); it is kept, never given an invented id. |
-| Time | `occurredAt` | The carrying message's time (or the webhook's own timestamp for a referral-only delivery). For a Google click that is when the message arrived, not when the user clicked. |
+| Writer | `contactReferralEventService.recordAdTouches` (`packages/business/src/contact-referral-event/`) | Called from `contactInboxService.updateTracking` whenever a referral is persisted. Every channel that persists a referral (WhatsApp, Messenger, Instagram, Zalo's Google click, TikTok's Click-to-Message ad) is covered by that one hook. The log is secondary: inside a caller's transaction (the inbound message path) the write runs in a savepoint and a failure is logged without failing the message, because a retry would find the message stored and skip its automation. The Zalo profile lookup uses `contactInboxService.updateTrackingAtomic`: its snapshot and the touch commit together, so a failed touch leaves the snapshot unchanged and a later lookup retries (a click already in the snapshot is not offered again). |
+| Dedup | `dedupKey`, unique per `(workspaceId, contactInboxId, dedupKey)` | A click id when the touch has one (`ctwa:`, `gclid:`, `gbraid:`), otherwise `ad:<adId>:<message id or provider timestamp>`, so a webhook retry is a no-op but a second click of the same ad is a new touch. A TikTok touch is keyed on the click time rounded down to the second (the webhook reports milliseconds, the conversation list seconds), so both report one click as one touch. A Zalo profile lookup returns the same gclid on every read, so its click id alone is the key. |
+| What counts | `toAdTouches` (`ad-touch.ts`) | The same paid-ad test as attribution (`resolveAdReferral`: `ctwaClid`, or `adId` with `source: "ADS"`) plus a Google click, plus a TikTok ad click (`isTiktokAdReferral`: `source: "TIKTOK_ADS"` with an `adId`, provider `tiktok`). An organic referral (ig.me shortlink, ref link, TikTok.me link) is skipped. A touch can have no `adId` (a Zalo Google click); it is kept, never given an invented id. |
+| Time | `occurredAt` | The carrying message's time (or the webhook's own timestamp for a referral-only delivery). For a Google click that is when the message arrived, not when the user clicked. For a TikTok ad it is when the user clicked, to the second. |
 | Conversion link | `AdsConversionEvent.referralEventId`, `GoogleAdsConversionEvent.referralEventId` | Names the touch a conversion is credited to: the touch of the click it carries, or, for a Messenger/Instagram ad with no click id, the latest touch of that same ad. Attribution itself is unchanged; the `adId`/`ctwaClid`/click-id snapshots stay authoritative, and a contact whose ad predates the log has a null link. |
 | Reads | `contacts.listAdReferrals`, `ads.referralStats`, `ads.listReferralAds`, the `{{ad_ids}}` / `{{ad_id}}` system fields, the "Clicked ad" filter | See below. |
 
 There is no backfill: history starts when the writer ships.
+
+### TikTok Click-to-Message ads
+
+TikTok sends `im_referral_msg` (on the `DIRECT_MESSAGE` webhook subscription the
+channel already has) when a user enters the DM from a Click-to-Message ad or a
+TikTok.me link, usually before writing anything
+([docs](https://business-api.tiktok.com/portal/docs?id=1832190670631937)).
+
+- **Path.** `handleReferralEvent` (`integrations/tiktok/src/handlers/webhook.ts`)
+  queues it as an `incomingMessage`; `receiveMessage` returns a referral-only
+  delivery (`toTiktokReferralDelivery`, `handlers/message/referral.ts`): no
+  message, the customer (`from_user.id`, the same id as on `im_receive_msg`), the
+  referral and the click time. The worker then follows the Messenger
+  `messaging_referrals` path: a new contact is opened (labelled `ads`, or
+  `botLink` for a TikTok.me link), the referral is merged into
+  `ContactInbox.referral` and the touch is logged.
+- **Stored referral.** An ad: `source: "TIKTOK_ADS"`, `adId`, `adTitle` (the ad
+  name), `sourceUrl` (the post's `embed_url`), `sourcePlatform: "tiktok"`,
+  `advertiserId`. A TikTok.me link: `source: "TIKTOK_SHORTLINK"` and its `ref`.
+  An unknown source or an ad without an id is dropped at the webhook. Ad ids are
+  quoted before `JSON.parse` in case TikTok sends them as numbers.
+- **Never a Meta ad.** `TIKTOK_ADS` is deliberately not in
+  `PAID_AD_REFERRAL_SOURCE`, so `resolveAdReferral`, the `fromCtwaAd` filter,
+  CTWA retarget audiences, the Meta Ads dashboard and CAPI attribution ignore it.
+  The channel-agnostic readers of the touch log pick it up: the contact's Ads
+  history (`contacts.listAdReferrals`), `ads.referralStats`, `ads.listReferralAds`,
+  the "Clicked ad" filter and `{{ad_id}}` / `{{ad_ids}}`.
+- **Not yet.** TikTok's events for this ad type ("Messaging Events API") are a
+  partner beta with no public spec, so nothing is reported back to TikTok from a
+  touch; orders still go through the Events API below.
 
 - **Contact profile**: `contacts.listAdReferrals` (`GET /v1/contacts/{identifier}/ad-referrals`,
   scope `contacts`) lists a contact's touches newest first, cursor-paginated, and never

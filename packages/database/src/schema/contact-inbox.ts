@@ -41,6 +41,8 @@ export type ContactInboxReferral = {
   adBody?: string | null
   sourceUrl?: string | null
   sourcePlatform?: string | null
+  // TikTok Click-to-Message: the ad account the clicked ad belongs to.
+  advertiserId?: string | null
   ctwaClid?: string | null
   postId?: string | null
   photoUrl?: string | null

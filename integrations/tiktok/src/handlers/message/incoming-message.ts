@@ -10,10 +10,13 @@ import { TiktokException } from "../../exception"
 import { logger } from "../../lib/logger"
 import type { TiktokAuthValue, TiktokDmMessageContent } from "../../schema"
 import {
+  parseTiktokReferralContent,
   TIKTOK_ECHO_EVENT,
+  TIKTOK_REFERRAL_EVENT,
   tiktokDmMessageContentSchema,
   tiktokWebhookEventSchema,
 } from "../../schema"
+import { toTiktokReferral, toTiktokReferralDelivery } from "./referral"
 
 /**
  * A shared post, rendered as its link.
@@ -61,6 +64,19 @@ export const receiveMessage: MessageHandlers<TiktokAuthValue>["receiveMessage"] 
   // biome-ignore lint/suspicious/useAwait: MessageHandlers interface requires async
   async ({ ctx: _ctx, data }) => {
     const event = tiktokWebhookEventSchema.parse(data.payload)
+
+    // A user entered the DM from an ad or a TikTok.me link: a referral-only
+    // delivery. The webhook only queues one it could read (see
+    // `handleReferralEvent`), so a failure here is a payload that changed
+    // between the two reads, never a normal outcome.
+    if (event.event === TIKTOK_REFERRAL_EVENT) {
+      const content = parseTiktokReferralContent(event.content)
+      const referral = content ? toTiktokReferral(content.referral) : null
+      if (!(content && referral)) {
+        throw new TiktokException("Unrecognized referral content format")
+      }
+      return toTiktokReferralDelivery(event, content, referral)
+    }
 
     let contentData: unknown
     try {

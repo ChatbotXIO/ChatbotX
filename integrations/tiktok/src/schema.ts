@@ -323,6 +323,95 @@ export const parseTiktokHighIntentCommentContent = (
   return result.success ? result.data : undefined
 }
 
+// ─── Referral webhook (`im_referral_msg`) ─────────────────────────────────────
+
+/**
+ * A user entered the DM from a referral source: a Click-to-Message ad, or a
+ * TikTok.me link. Sent when the user opens the conversation, even when they
+ * never write, and on the `DIRECT_MESSAGE` subscription like the messages.
+ * https://business-api.tiktok.com/portal/docs?id=1832190670631937
+ */
+export const TIKTOK_REFERRAL_EVENT = "im_referral_msg"
+
+/** The `referral.source` values TikTok documents for `im_referral_msg`. */
+export const TIKTOK_REFERRAL_AD_SOURCE = "ad"
+export const TIKTOK_REFERRAL_SHORT_LINK_SOURCE = "short_link"
+
+const optionalText = z.string().nullish().catch(undefined)
+
+/**
+ * `referral.ad`. Every field is optional and tolerant (`.catch`): a shape we
+ * did not anticipate must cost one field, never the touch. `timestamp` is the
+ * click time in milliseconds here (the conversation list reports seconds).
+ */
+const tiktokReferralAdSchema = z.object({
+  advertiser_id: optionalText,
+  ad_id: optionalText,
+  timestamp: z.number().nullish().catch(undefined),
+  ad_name: optionalText,
+  embed_url: optionalText,
+  message_material_id: optionalText,
+})
+
+const tiktokReferralShortLinkSchema = z.object({
+  ref: optionalText,
+  prefilled_message: optionalText,
+  prefilled_message_audit_status: optionalText,
+})
+
+export const tiktokReferralContentSchema = z.object({
+  from: z.string().optional(),
+  from_user: z.object({
+    id: z.string(),
+    role: z.string().optional(),
+  }),
+  to: z.string().optional(),
+  to_user: z
+    .object({
+      id: z.string(),
+      role: z.string().optional(),
+    })
+    .optional(),
+  conversation_id: z.string(),
+  unique_identifier: z.string().optional(),
+  /** When the user entered the conversation, in milliseconds. */
+  timestamp: z.number().optional(),
+  is_follower: z.boolean().optional().catch(undefined),
+  referral: z.object({
+    source: z.string(),
+    ad: tiktokReferralAdSchema.optional().catch(undefined),
+    short_link: tiktokReferralShortLinkSchema.optional().catch(undefined),
+  }),
+})
+export type TiktokReferralContent = z.infer<typeof tiktokReferralContentSchema>
+
+/**
+ * The ad ids are documented as strings, but this channel has already met
+ * snowflakes sent as JSON numbers (`comment.update`), which `JSON.parse` would
+ * round into an ad that does not exist. They are quoted defensively.
+ *
+ * Returns `undefined` rather than throwing, like the comment parsers.
+ */
+export const parseTiktokReferralContent = (
+  content: string,
+): TiktokReferralContent | undefined => {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(
+      quoteSnowflakeIds(content, [
+        "ad_id",
+        "advertiser_id",
+        "message_material_id",
+      ]),
+    )
+  } catch {
+    return
+  }
+
+  const result = tiktokReferralContentSchema.safeParse(parsed)
+  return result.success ? result.data : undefined
+}
+
 // ─── API response schemas ─────────────────────────────────────────────────────
 
 // business-api.tiktok.com wraps every response as { code, message, data },
