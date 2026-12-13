@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f82baff5-85fe-44ef-8e8e-3206f3956d7e",
+  "prevIds": [
+    "41b8deb1-11dd-496d-9143-a362d3a03818"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EcommerceSettings",
+        "orderMessageTemplates"
+      ],
+      "writes": [
+        "s|col|public.EcommerceSettings.orderMessageTemplates",
+        "n|col|public.EcommerceSettings.orderMessageTemplates",
+        "e|col|public.EcommerceSettings.orderMessageTemplates"
+      ],
+      "reads": [
+        "n|tbl|public.EcommerceSettings",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EcommerceSettings",
+        "name": "orderMessageTemplates",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

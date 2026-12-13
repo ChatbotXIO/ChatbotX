@@ -2,9 +2,9 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "23fb77e4-3ddb-49bf-bbd7-e8137fd76b7f",
+  "id": "baad8201-3b4c-433d-9667-8e79d848bf68",
   "prevIds": [
-    "f0e99ff8-cc15-4d7b-b18e-9183ed575c03"
+    "6b67633c-6057-4a84-ac11-eab69b58650a"
   ],
   "footprints": [
     {
@@ -42,6 +42,42 @@
         "n|tbl|public.TiktokEventsConnection",
         "n|sch|public"
       ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "TiktokEventsConnection",
+        "tokenRefusedAt"
+      ],
+      "writes": [
+        "s|col|public.TiktokEventsConnection.tokenRefusedAt",
+        "n|col|public.TiktokEventsConnection.tokenRefusedAt",
+        "e|col|public.TiktokEventsConnection.tokenRefusedAt"
+      ],
+      "reads": [
+        "n|tbl|public.TiktokEventsConnection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Tenant",
+        "platformFeatures"
+      ],
+      "writes": [
+        "s|col|public.Tenant.platformFeatures",
+        "n|col|public.Tenant.platformFeatures",
+        "e|col|public.Tenant.platformFeatures"
+      ],
+      "reads": [
+        "n|tbl|public.Tenant",
+        "n|sch|public"
+      ]
     }
   ],
   "deltas": [
@@ -76,6 +112,26 @@
         "identity": null,
         "entityType": "columns"
       }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TiktokEventsConnection",
+        "name": "tokenRefusedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Tenant\",\"platformFeatures\"]"
     }
   ]
 }
