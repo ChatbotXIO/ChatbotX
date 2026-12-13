@@ -17,6 +17,7 @@ import {
 } from "@chatbotx.io/ui/components/ui/select"
 import { Loader2Icon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 
 /** A template the inbox may use, with the variables it has. */
 export type TemplateChoice = {
@@ -61,6 +62,12 @@ type InboxTemplateEditorProps = {
   isLoading: boolean
   value: OrderMessageTemplate | undefined
   onChange: (value: OrderMessageTemplate | undefined) => void
+  /** Locks the template picker (the channel refuses this inbox). */
+  disabled?: boolean
+  /** Shown next to the inbox name (a status of the inbox). */
+  badge?: ReactNode
+  /** Shown under the template picker (why it is locked, a warning). */
+  notice?: ReactNode
 }
 
 /** One channel inbox: its template and what fills each of the template's variables. */
@@ -70,6 +77,9 @@ export function InboxTemplateEditor({
   isLoading,
   value,
   onChange,
+  disabled = false,
+  badge,
+  notice,
 }: InboxTemplateEditorProps) {
   const t = useTranslations("ecommerceSettings.orderMessages")
   const tFields = useTranslations("ecommerceSettings.orderMessages.fields")
@@ -95,8 +105,11 @@ export function InboxTemplateEditor({
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate font-medium text-sm">{inboxName}</p>
-        {value ? (
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="min-w-0 truncate font-medium text-sm">{inboxName}</p>
+          {badge}
+        </div>
+        {value && !disabled ? (
           <Button
             aria-label={t("remove")}
             onClick={() => onChange(undefined)}
@@ -124,7 +137,7 @@ export function InboxTemplateEditor({
         <SelectTrigger
           aria-label={t("template")}
           className="w-full"
-          disabled={isLoading || choices.length === 0}
+          disabled={disabled || isLoading || choices.length === 0}
         >
           {isLoading ? <Loader2Icon className="size-4 animate-spin" /> : null}
           <SelectValue
@@ -143,10 +156,11 @@ export function InboxTemplateEditor({
           ))}
         </SelectContent>
       </Select>
-      {value && !selected && !isLoading ? (
+      {notice}
+      {value && !selected && !isLoading && !disabled ? (
         <p className="text-destructive text-xs">{t("templateMissing")}</p>
       ) : null}
-      {value && selected
+      {value && selected && !disabled
         ? selected.parameters.map((parameter) => {
             const param = value.params[parameter.key]
             const isText = param !== undefined && "text" in param

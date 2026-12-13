@@ -12,6 +12,17 @@ const RETRYABLE_CODES = new Set([40_100, 50_000, 50_002])
 
 const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504])
 
+/**
+ * TikTok's answers for a token it will not take for the pixel: no permission
+ * (40001), expired (40102), missing (40104) or invalid (40105). A new token is
+ * the only fix, so these are never retried.
+ */
+const TOKEN_REFUSED_CODES = new Set([40_001, 40_102, 40_104, 40_105])
+
+/** True when TikTok refused the access token itself, not the event. */
+export const isTiktokTokenRefused = (code: number | null): boolean =>
+  code !== null && TOKEN_REFUSED_CODES.has(code)
+
 export type TiktokTrackEventsInput = {
   accessToken: string
   pixelCode: string
@@ -79,4 +90,33 @@ export const trackTiktokEvents = async (
       message: error instanceof Error ? error.message : "Network error",
     }
   }
+}
+
+export type TiktokTokenCheck =
+  | { status: "valid" }
+  | { status: "refused"; code: number | null; message: string }
+  | { status: "unverified"; message: string }
+
+/**
+ * Asks TikTok whether the token may send events to the pixel, with an empty
+ * batch so no event is recorded. A token refusal (`isTiktokTokenRefused`) is
+ * `refused`; a network error or a busy TikTok is `unverified`; any other
+ * answer got past TikTok's token check (only the empty batch was turned away),
+ * so it is `valid`.
+ */
+export const checkTiktokEventsToken = async (input: {
+  accessToken: string
+  pixelCode: string
+}): Promise<TiktokTokenCheck> => {
+  const result = await trackTiktokEvents({ ...input, events: [] })
+  if (result.ok) {
+    return { status: "valid" }
+  }
+  if (isTiktokTokenRefused(result.code)) {
+    return { status: "refused", code: result.code, message: result.message }
+  }
+  if (result.retryable) {
+    return { status: "unverified", message: result.message }
+  }
+  return { status: "valid" }
 }

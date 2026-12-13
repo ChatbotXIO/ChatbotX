@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "تأكيد الطلب عبر Zalo ZNS",
       "zaloDescription": "أكّد الطلبات المنشأة في صندوق الوارد على حساب Zalo الرسمي بقالب ZNS معتمد يُرسل إلى رقم هاتف الطلب. تفرض Zalo رسومًا على كل رسالة. عندما ترفض Zalo رسالة، يتلقى العميل نص التأكيد.",
-      "noZaloInboxes": "لا يوجد حساب Zalo رسمي متصل."
+      "znsNoPermission": "لا يوجد إذن ZNS",
+      "znsPermissionDenied": "لم تمنح Zalo هذا الحساب الرسمي إذن إرسال ZNS. سجّل الحساب في ZNS من خلال ZBS Account في Zalo، ثم أعد تحميل هذه الصفحة.",
+      "znsTag": {
+        "transaction": "الوسم 1 – معاملة",
+        "customerCare": "الوسم 2 – خدمة العملاء",
+        "promotion": "الوسم 3 – ترويج"
+      },
+      "znsTagHoursWarning": "ترسل Zalo قوالب الوسمين 2 و3 من 7:00 إلى 22:00 فقط. الطلب المؤكَّد خارج هذه الساعات يتلقى نص التأكيد بدلاً منها. اختر قالباً بالوسم 1 – معاملة."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: {styles} فقط",
       "none": "{channel} يعرض الرموز كما كُتبت"
-    }
-  },
-  "platformFeatures": {
-    "title": "مفاتيح الميزات",
-    "description": "فعّل الميزات التي تحتاج إلى موافقة مزود لكل مساحات العمل. معطلة افتراضيًا.",
-    "saved": "تم الحفظ",
-    "saveFailed": "تعذر الحفظ",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "أحداث طلبات TikTok",
-        "description": "إرسال طلبات صندوق الوارد المؤكدة والمدفوعة إلى TikTok كأحداث Purchase.",
-        "requirement": "يتطلب وصول TikTok Events API لإعلانات المراسلة (موافقة شريك TikTok)."
-      },
-      "zaloZnsOrders": {
-        "title": "تأكيد الطلبات عبر Zalo ZNS",
-        "description": "تأكيد طلبات صندوق الوارد على Zalo بقالب ZNS معتمد.",
-        "requirement": "يتطلب إذن ZNS لتطبيق Zalo. تفرض Zalo رسومًا على كل رسالة."
-      }
     }
   },
   "tiktokEvents": {

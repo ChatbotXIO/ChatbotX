@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Bestellbestätigung per Zalo ZNS",
       "zaloDescription": "Bestätige Bestellungen aus der Inbox auf einem offiziellen Zalo-Konto mit einer freigegebenen ZNS-Vorlage, gesendet an die Telefonnummer der Bestellung. Zalo berechnet jede Nachricht. Lehnt Zalo eine ab, erhält der Kunde den Bestätigungstext.",
-      "noZaloInboxes": "Kein offizielles Zalo-Konto verbunden."
+      "znsNoPermission": "Keine ZNS-Berechtigung",
+      "znsPermissionDenied": "Zalo hat diesem Official Account keine Berechtigung zum Senden von ZNS erteilt. Registriere das Konto im ZBS Account von Zalo für ZNS und lade diese Seite dann neu.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaktion",
+        "customerCare": "Tag 2 – Kundenbetreuung",
+        "promotion": "Tag 3 – Werbung"
+      },
+      "znsTagHoursWarning": "Zalo sendet Vorlagen mit Tag 2 und Tag 3 nur von 7:00 bis 22:00 Uhr. Eine außerhalb dieser Zeit bestätigte Bestellung erhält stattdessen den Bestätigungstext. Wähle eine Vorlage mit Tag 1 – Transaktion."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: nur {styles}",
       "none": "{channel} zeigt die Symbole wie eingegeben"
-    }
-  },
-  "platformFeatures": {
-    "title": "Funktionsschalter",
-    "description": "Funktionen, die die Freigabe eines Anbieters brauchen, für alle Workspaces einschalten. Standardmäßig aus.",
-    "saved": "Gespeichert",
-    "saveFailed": "Speichern fehlgeschlagen",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok-Bestellereignisse",
-        "description": "Bestätigte, bezahlte Inbox-Bestellungen als Purchase-Ereignisse an TikTok senden.",
-        "requirement": "Erfordert TikTok-Events-API-Zugang für Messaging-Anzeigen (TikTok-Partnerfreigabe)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo-ZNS-Bestellbestätigungen",
-        "description": "Inbox-Bestellungen auf Zalo mit einer freigegebenen ZNS-Vorlage bestätigen.",
-        "requirement": "Erfordert die ZNS-Berechtigung für die Zalo-App. Zalo berechnet jede Nachricht."
-      }
     }
   },
   "tiktokEvents": {

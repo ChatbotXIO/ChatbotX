@@ -1,3 +1,4 @@
+ALTER TYPE "googleAdsEventSource" ADD VALUE 'order';--> statement-breakpoint
 CREATE TABLE "TiktokConversionEvent" (
 	"id" bigint PRIMARY KEY,
 	"createdAt" timestamp(6) with time zone DEFAULT now() NOT NULL,
@@ -27,9 +28,11 @@ CREATE TABLE "TiktokEventsConnection" (
 	"accessToken" jsonb NOT NULL,
 	"testEventCode" text,
 	"sendAllOrders" boolean DEFAULT false NOT NULL,
+	"tokenRefusedAt" timestamp(6) with time zone,
 	"connectedById" bigint
 );
 --> statement-breakpoint
+ALTER TABLE "EcommerceSettings" ADD COLUMN "orderMessageTemplates" jsonb DEFAULT '{}' NOT NULL;--> statement-breakpoint
 CREATE UNIQUE INDEX "TiktokConversionEvent_workspaceId_eventId_key" ON "TiktokConversionEvent" ("workspaceId","eventId");--> statement-breakpoint
 CREATE INDEX "TiktokConversionEvent_workspaceId_createdAt_id_idx" ON "TiktokConversionEvent" ("workspaceId","createdAt" DESC NULLS LAST,"id" DESC NULLS LAST);--> statement-breakpoint
 CREATE INDEX "TiktokConversionEvent_orderId_idx" ON "TiktokConversionEvent" ("orderId") WHERE "orderId" IS NOT NULL;--> statement-breakpoint

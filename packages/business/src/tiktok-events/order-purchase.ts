@@ -20,7 +20,6 @@ import {
   validCapiPhoneE164,
 } from "../meta-conversions/identifier-validity"
 import { workspaceService } from "../workspace/service"
-import { isTiktokEventsEnabled } from "./service"
 
 /** TikTok's standard event name for a completed sale. */
 export const TIKTOK_PURCHASE_EVENT = "Purchase"
@@ -109,8 +108,7 @@ const isTiktokOrder = async (order: OrderModel): Promise<boolean> => {
 
 /**
  * Reports a member's confirmed, paid order to the workspace's TikTok pixel as
- * a `Purchase`: only while the platform switch is on and the workspace is
- * connected, for an order from a TikTok conversation (or any order with
+ * a `Purchase`: only while the workspace is connected, for an order from a TikTok conversation (or any order with
  * "send all orders" on) whose buyer has a phone or email TikTok can match.
  *
  * Records the event `pending` and queues its send; once per order (the
@@ -121,9 +119,6 @@ export const sendOrderTiktokPurchase = async (
   order: OrderModel,
 ): Promise<OrderTiktokSignal> => {
   try {
-    if (!(await isTiktokEventsEnabled())) {
-      return { status: "skipped", reason: "featureDisabled" }
-    }
     const connection = await tiktokEventsRepository.findConnection(
       order.workspaceId,
     )

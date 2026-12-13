@@ -12622,7 +12622,14 @@
       },
       "zaloTitle": "Zalo ZNS order confirmation",
       "zaloDescription": "Confirm orders created in the Inbox on a Zalo Official Account with an approved ZNS template, sent to the order's phone number. Zalo charges every message. When Zalo refuses one, the customer gets the confirmation text.",
-      "noZaloInboxes": "No Zalo Official Account is connected."
+      "znsNoPermission": "No ZNS permission",
+      "znsPermissionDenied": "Zalo has not granted this Official Account permission to send ZNS. Register the account for ZNS in Zalo's ZBS Account, then reload this page.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaction",
+        "customerCare": "Tag 2 – Customer care",
+        "promotion": "Tag 3 – Promotion"
+      },
+      "znsTagHoursWarning": "Zalo sends Tag 2 and Tag 3 templates only from 7:00 to 22:00. An order confirmed outside these hours gets the confirmation text instead. Choose a Tag 1 – Transaction template."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: {styles} only",
       "none": "{channel} shows symbols as typed"
-    }
-  },
-  "platformFeatures": {
-    "title": "Feature switches",
-    "description": "Turn on features that need a provider's approval, for every workspace. Off by default.",
-    "saved": "Saved",
-    "saveFailed": "Could not save",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok order events",
-        "description": "Send confirmed, paid Inbox orders to TikTok as Purchase events.",
-        "requirement": "Needs TikTok Events API access for messaging ads (TikTok partner approval)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS order confirmations",
-        "description": "Confirm Inbox orders on Zalo with an approved ZNS template.",
-        "requirement": "Needs ZNS permission for the Zalo app. Zalo charges for every message."
-      }
     }
   },
   "tiktokEvents": {

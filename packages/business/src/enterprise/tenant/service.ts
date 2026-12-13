@@ -2,9 +2,6 @@ import { db, eq } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   CREATABLE_CHANNELS,
-  type PlatformFeatureFlags,
-  type PlatformFeatureKey,
-  type PlatformFeatures,
   ROOT_TENANT_ID,
 } from "@chatbotx.io/database/partials"
 import {
@@ -22,12 +19,6 @@ import { userQuotaService } from "../../user-quota/service"
 import { workspaceLifecycleService } from "../../workspace-lifecycle/service"
 import { customDomainCacheTags } from "../custom-domain/service"
 import { tenantHelpCacheTag } from "../tenant-help-item/service"
-import {
-  findTenantByIdCached,
-  getPlatformFeatureFlags,
-  isPlatformFeatureEnabled,
-  tenantIdCacheTag,
-} from "./platform-features"
 
 type TenantStatus = "active" | "suspended"
 
@@ -38,7 +29,6 @@ type TenantBrandingData = {
   faviconPath?: string | null
   forgotPasswordEmailTemplate?: EmailTemplate | null
   hiddenChannels?: ChannelType[] | null
-  platformFeatures?: PlatformFeatures
   logoDarkPath?: string | null
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
@@ -54,7 +44,7 @@ type TenantBrandingData = {
 const ownerCacheTag = (ownerId: string) => `tenant:owner:${ownerId}`
 
 /** Tag shared by `findById`'s cache entry and every write that must bust it. */
-const idCacheTag = tenantIdCacheTag
+const idCacheTag = (tenantId: string) => `tenant:${tenantId}`
 
 const statusCacheTags = (tenantId: string, ownerId: string): string[] => [
   idCacheTag(tenantId),
@@ -82,24 +72,14 @@ async function bustTenantCaches(
  */
 export const tenantService = {
   findById(tenantId: string) {
-    return findTenantByIdCached(tenantId)
-  },
-
-  /**
-   * The platform switches (root tenant), every one resolved to a boolean.
-   * Cached with the root tenant row; `updatePlatformFeatures` busts it.
-   */
-  getPlatformFeatureFlags(): Promise<PlatformFeatureFlags> {
-    return getPlatformFeatureFlags()
-  },
-
-  isPlatformFeatureEnabled(key: PlatformFeatureKey): Promise<boolean> {
-    return isPlatformFeatureEnabled(key)
-  },
-
-  /** Super-admin write: replaces the root tenant's platform switches. */
-  async updatePlatformFeatures(features: PlatformFeatures): Promise<void> {
-    await this.upsertById(ROOT_TENANT_ID, { platformFeatures: features })
+    return withCache(
+      idCacheTag(tenantId),
+      () =>
+        db.query.tenantModel.findFirst({
+          where: { id: tenantId },
+        }),
+      { tags: [idCacheTag(tenantId)] },
+    )
   },
 
   /**

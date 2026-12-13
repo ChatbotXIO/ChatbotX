@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Confirmare comandă prin Zalo ZNS",
       "zaloDescription": "Confirmă comenzile create în Inbox pe un cont oficial Zalo cu un șablon ZNS aprobat, trimis la numărul de telefon al comenzii. Zalo taxează fiecare mesaj. Când Zalo refuză unul, clientul primește textul de confirmare.",
-      "noZaloInboxes": "Niciun cont oficial Zalo conectat."
+      "znsNoPermission": "Fără permisiune ZNS",
+      "znsPermissionDenied": "Zalo nu a acordat acestui cont oficial permisiunea de a trimite ZNS. Înregistrează contul pentru ZNS în ZBS Account din Zalo, apoi reîncarcă pagina.",
+      "znsTag": {
+        "transaction": "Eticheta 1 – Tranzacție",
+        "customerCare": "Eticheta 2 – Asistență clienți",
+        "promotion": "Eticheta 3 – Promoție"
+      },
+      "znsTagHoursWarning": "Zalo trimite șabloanele cu eticheta 2 și 3 doar între 7:00 și 22:00. O comandă confirmată în afara acestui interval primește în schimb textul de confirmare. Alege un șablon cu eticheta 1 – Tranzacție."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: doar {styles}",
       "none": "{channel} afișează simbolurile ca atare"
-    }
-  },
-  "platformFeatures": {
-    "title": "Comutatoare de funcții",
-    "description": "Activează funcțiile care necesită aprobarea unui furnizor, pentru toate spațiile de lucru. Dezactivate implicit.",
-    "saved": "Salvat",
-    "saveFailed": "Nu s-a putut salva",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "Evenimente de comandă TikTok",
-        "description": "Trimite către TikTok comenzile confirmate și plătite din Inbox ca evenimente Purchase.",
-        "requirement": "Necesită acces la TikTok Events API pentru reclamele de mesagerie (aprobare de partener TikTok)."
-      },
-      "zaloZnsOrders": {
-        "title": "Confirmări de comandă Zalo ZNS",
-        "description": "Confirmă comenzile din Inbox pe Zalo cu un șablon ZNS aprobat.",
-        "requirement": "Necesită permisiunea ZNS pentru aplicația Zalo. Zalo taxează fiecare mesaj."
-      }
     }
   },
   "tiktokEvents": {

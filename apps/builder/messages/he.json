@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "אישור הזמנה ב-Zalo ZNS",
       "zaloDescription": "אשר הזמנות שנוצרו בתיבת הדואר בחשבון Zalo רשמי עם תבנית ZNS מאושרת, שנשלחת למספר הטלפון של ההזמנה. Zalo גובה תשלום על כל הודעה. כש-Zalo דוחה הודעה, הלקוח מקבל את טקסט האישור.",
-      "noZaloInboxes": "אין חשבון Zalo רשמי מחובר."
+      "znsNoPermission": "אין הרשאת ZNS",
+      "znsPermissionDenied": "Zalo לא העניקה לחשבון הרשמי הזה הרשאה לשלוח ZNS. רשמו את החשבון ל-ZNS ב-ZBS Account של Zalo, ואז טענו מחדש את הדף.",
+      "znsTag": {
+        "transaction": "תג 1 – עסקה",
+        "customerCare": "תג 2 – שירות לקוחות",
+        "promotion": "תג 3 – קידום"
+      },
+      "znsTagHoursWarning": "Zalo שולחת תבניות עם תג 2 ותג 3 רק בין 7:00 ל-22:00. הזמנה שאושרה מחוץ לשעות אלה תקבל במקום זאת את טקסט האישור. בחרו תבנית עם תג 1 – עסקה."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: {styles} בלבד",
       "none": "{channel} מציג את הסמלים כפי שהוקלדו"
-    }
-  },
-  "platformFeatures": {
-    "title": "מתגי תכונות",
-    "description": "הפעל תכונות שדורשות אישור של ספק, לכל סביבות העבודה. כבויות כברירת מחדל.",
-    "saved": "נשמר",
-    "saveFailed": "השמירה נכשלה",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "אירועי הזמנות TikTok",
-        "description": "שליחת הזמנות מאושרות ומשולמות מתיבת הדואר ל-TikTok כאירועי Purchase.",
-        "requirement": "נדרשת גישה ל-TikTok Events API עבור מודעות הודעות (אישור שותף TikTok)."
-      },
-      "zaloZnsOrders": {
-        "title": "אישורי הזמנה ב-Zalo ZNS",
-        "description": "אישור הזמנות מתיבת הדואר ב-Zalo עם תבנית ZNS מאושרת.",
-        "requirement": "נדרשת הרשאת ZNS לאפליקציית Zalo. Zalo גובה תשלום על כל הודעה."
-      }
     }
   },
   "tiktokEvents": {

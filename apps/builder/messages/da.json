@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Ordrebekræftelse via Zalo ZNS",
       "zaloDescription": "Bekræft ordrer oprettet i Inbox på en officiel Zalo-konto med en godkendt ZNS-skabelon, sendt til ordrens telefonnummer. Zalo tager betaling for hver besked. Når Zalo afviser en, får kunden bekræftelsesteksten.",
-      "noZaloInboxes": "Ingen officiel Zalo-konto er forbundet."
+      "znsNoPermission": "Ingen ZNS-tilladelse",
+      "znsPermissionDenied": "Zalo har ikke givet denne officielle konto tilladelse til at sende ZNS. Tilmeld kontoen til ZNS i Zalos ZBS Account, og genindlæs derefter siden.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaktion",
+        "customerCare": "Tag 2 – Kundepleje",
+        "promotion": "Tag 3 – Kampagne"
+      },
+      "znsTagHoursWarning": "Zalo sender kun skabeloner med Tag 2 og Tag 3 fra kl. 7:00 til 22:00. En ordre, der bekræftes uden for dette tidsrum, får bekræftelsesteksten i stedet. Vælg en skabelon med Tag 1 – Transaktion."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: kun {styles}",
       "none": "{channel} viser symbolerne som skrevet"
-    }
-  },
-  "platformFeatures": {
-    "title": "Funktionskontakter",
-    "description": "Slå funktioner til, der kræver en udbyders godkendelse, for alle arbejdsområder. Slået fra som standard.",
-    "saved": "Gemt",
-    "saveFailed": "Kunne ikke gemme",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok-ordrehændelser",
-        "description": "Send bekræftede, betalte Inbox-ordrer til TikTok som Purchase-hændelser.",
-        "requirement": "Kræver adgang til TikTok Events API for beskedannoncer (TikTok-partnergodkendelse)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS-ordrebekræftelser",
-        "description": "Bekræft Inbox-ordrer på Zalo med en godkendt ZNS-skabelon.",
-        "requirement": "Kræver ZNS-tilladelse til Zalo-appen. Zalo tager betaling for hver besked."
-      }
     }
   },
   "tiktokEvents": {

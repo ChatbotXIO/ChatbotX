@@ -23,7 +23,10 @@ export type UpsertTiktokEventsConnectionInput = {
 }
 
 export type TiktokEventsConnectionPatch = Partial<
-  Pick<TiktokEventsConnectionModel, "testEventCode" | "sendAllOrders">
+  Pick<
+    TiktokEventsConnectionModel,
+    "testEventCode" | "sendAllOrders" | "tokenRefusedAt"
+  >
 >
 
 export type InsertTiktokConversionEventInput = {
@@ -71,6 +74,8 @@ export const tiktokEventsRepository = {
           testEventCode: input.testEventCode,
           sendAllOrders: input.sendAllOrders,
           connectedById: input.connectedById,
+          // A new token starts trusted again.
+          tokenRefusedAt: null,
         },
       })
       .returning()

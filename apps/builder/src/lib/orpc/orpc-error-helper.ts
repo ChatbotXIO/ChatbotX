@@ -327,34 +327,29 @@ export const possibleErrorsOnMutatingResource = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
-/** A feature awaiting a provider's approval is switched off for the platform. */
-const featureDisabled = {
-  message: "This feature is not enabled on this platform",
-  status: 403,
-}
-
-/** Zalo ZNS templates: the platform's ZNS switch must be on. */
+/** Zalo ZNS templates: an OA Zalo refuses ZNS for answers `permission: "denied"`. */
 export const possibleErrorsOnListingZnsTemplates = {
   ...possibleErrorsOnListingResource,
-  featureDisabled,
 } satisfies ErrorMap
 
-/** Order confirmation templates: a Zalo entry needs the platform's ZNS switch. */
+/** Order confirmation templates: a bad entry is a 422 naming it. */
 export const possibleErrorsOnSettingOrderMessageTemplates = {
   ...possibleErrorsOnMutatingResource,
-  featureDisabled,
 } satisfies ErrorMap
 
-/** TikTok Events reads: the platform's `tiktokOrderEvents` switch must be on. */
+/** TikTok Events reads. */
 export const possibleErrorsOnReadingTiktokEvents = {
   ...possibleErrorsOnListingResource,
-  featureDisabled,
 } satisfies ErrorMap
 
-/** TikTok Events writes: the platform's `tiktokOrderEvents` switch must be on. */
+/** TikTok Events writes: TikTok must accept the token for the pixel. */
 export const possibleErrorsOnMutatingTiktokEvents = {
   ...possibleErrorsOnMutatingResource,
-  featureDisabled,
+  tiktokPermissionDenied: {
+    message:
+      "TikTok refused the access token for this pixel; generate a new one in Events Manager",
+    status: 422,
+  },
 } satisfies ErrorMap
 
 /** `conversations.syncMessages`: a second sync of the same inbox is refused while one runs. */

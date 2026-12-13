@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Zalo ZNS での注文確認",
       "zaloDescription": "受信トレイで作成した注文を、Zalo 公式アカウントの承認済み ZNS テンプレートで、注文の電話番号宛てに確認します。Zalo はメッセージごとに課金します。Zalo が拒否した場合、顧客には確認テキストが送られます。",
-      "noZaloInboxes": "接続された Zalo 公式アカウントがありません。"
+      "znsNoPermission": "ZNSの権限がありません",
+      "znsPermissionDenied": "Zalo はこの公式アカウントに ZNS の送信を許可していません。Zalo の ZBS Account でアカウントを ZNS に登録してから、このページを再読み込みしてください。",
+      "znsTag": {
+        "transaction": "タグ1 – 取引",
+        "customerCare": "タグ2 – カスタマーケア",
+        "promotion": "タグ3 – プロモーション"
+      },
+      "znsTagHoursWarning": "Zalo はタグ2とタグ3のテンプレートを7:00〜22:00の間だけ送信します。この時間外に確定した注文には、代わりに確認テキストが届きます。タグ1 – 取引のテンプレートを選んでください。"
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: {styles} のみ",
       "none": "{channel} では記号がそのまま表示されます"
-    }
-  },
-  "platformFeatures": {
-    "title": "機能スイッチ",
-    "description": "プロバイダーの承認が必要な機能を、すべてのワークスペースで有効にします。既定ではオフです。",
-    "saved": "保存しました",
-    "saveFailed": "保存できませんでした",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok 注文イベント",
-        "description": "確定済みで支払済みの受信トレイの注文を Purchase イベントとして TikTok に送信します。",
-        "requirement": "メッセージ広告向けの TikTok Events API へのアクセスが必要です（TikTok パートナー承認）。"
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS 注文確認",
-        "description": "承認済みの ZNS テンプレートで Zalo 上の受信トレイの注文を確認します。",
-        "requirement": "Zalo アプリの ZNS 権限が必要です。Zalo はメッセージごとに課金します。"
-      }
     }
   },
   "tiktokEvents": {

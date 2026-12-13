@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "透過 Zalo ZNS 確認訂單",
       "zaloDescription": "在 Zalo 官方帳號上使用已核准的 ZNS 範本確認收件匣中建立的訂單，傳送到訂單的電話號碼。Zalo 依每則訊息收費。Zalo 拒絕傳送時，客戶會收到確認文字。",
-      "noZaloInboxes": "尚未連結 Zalo 官方帳號。"
+      "znsNoPermission": "沒有 ZNS 權限",
+      "znsPermissionDenied": "Zalo 尚未授予此官方帳號傳送 ZNS 的權限。請在 Zalo 的 ZBS Account 中為該帳號開通 ZNS，然後重新載入此頁面。",
+      "znsTag": {
+        "transaction": "標籤 1 – 交易",
+        "customerCare": "標籤 2 – 客戶關懷",
+        "promotion": "標籤 3 – 促銷"
+      },
+      "znsTagHoursWarning": "Zalo 僅在 7:00 至 22:00 傳送標籤 2 和標籤 3 的範本。在此時間以外確認的訂單將改為收到確認文字。請選擇標籤 1 – 交易的範本。"
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}：僅 {styles}",
       "none": "{channel} 會依原樣顯示符號"
-    }
-  },
-  "platformFeatures": {
-    "title": "功能開關",
-    "description": "為所有工作區開啟需要服務商核准的功能。預設關閉。",
-    "saved": "已儲存",
-    "saveFailed": "無法儲存",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok 訂單事件",
-        "description": "將收件匣中已確認且已付款的訂單作為 Purchase 事件傳送到 TikTok。",
-        "requirement": "需要用於訊息廣告的 TikTok Events API 權限（TikTok 合作夥伴審核）。"
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS 訂單確認",
-        "description": "使用已核准的 ZNS 範本在 Zalo 上確認收件匣訂單。",
-        "requirement": "需要 Zalo 應用程式的 ZNS 權限。Zalo 依每則訊息收費。"
-      }
     }
   },
   "tiktokEvents": {

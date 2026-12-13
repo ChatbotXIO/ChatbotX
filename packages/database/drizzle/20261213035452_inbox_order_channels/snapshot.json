@@ -2,11 +2,25 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "6b67633c-6057-4a84-ac11-eab69b58650a",
+  "id": "f0e99ff8-cc15-4d7b-b18e-9183ed575c03",
   "prevIds": [
-    "f82baff5-85fe-44ef-8e8e-3206f3956d7e"
+    "d932fda4-d1d7-4f75-8d69-12e057996f60"
   ],
   "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "googleAdsEventSource"
+      ],
+      "writes": [
+        "s|enum|public.googleAdsEventSource"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "create_table",
       "statementTarget": [
@@ -42,6 +56,24 @@
         "n|rel|public.TiktokEventsConnection_pkey"
       ],
       "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EcommerceSettings",
+        "orderMessageTemplates"
+      ],
+      "writes": [
+        "s|col|public.EcommerceSettings.orderMessageTemplates",
+        "n|col|public.EcommerceSettings.orderMessageTemplates",
+        "e|col|public.EcommerceSettings.orderMessageTemplates"
+      ],
+      "reads": [
+        "n|tbl|public.EcommerceSettings",
         "n|sch|public"
       ]
     },
@@ -301,6 +333,22 @@
         "name": "TiktokEventsConnection",
         "isRlsEnabled": false,
         "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EcommerceSettings",
+        "name": "orderMessageTemplates",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
       }
     },
     {
@@ -692,6 +740,22 @@
       "row": {
         "schema": "public",
         "table": "TiktokEventsConnection",
+        "name": "tokenRefusedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TiktokEventsConnection",
         "name": "connectedById",
         "type": "bigint",
         "typeSchema": null,
@@ -996,6 +1060,17 @@
         "name": "TiktokConversionEvent_status_check",
         "value": "\"status\" IN ('pending', 'sent', 'failed', 'skipped')",
         "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"googleAdsEventSource\"]",
+      "set": {
+        "values": [
+          "flowStep",
+          "triggerAction",
+          "order"
+        ]
       }
     }
   ]

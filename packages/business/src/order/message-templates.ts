@@ -88,9 +88,8 @@ export const getOrderMessageTemplates = (
  * approved template of that inbox's number, and its variables the template's
  * own keys (`whatsappTemplates.get` lists them); each Zalo entry an approved
  * ZNS template of that Official Account with its parameter names
- * (`zaloChannels.getZnsTemplate`), while the platform's ZNS switch is on.
- * Anything else is a 422 naming the entry (403 `featureDisabled` for ZNS
- * when the switch is off).
+ * (`zaloChannels.getZnsTemplate`) that Zalo lets send ZNS. Anything else is a
+ * 422 naming the entry.
  */
 export const updateOrderMessageTemplates = async (
   workspaceId: string,

@@ -65,13 +65,19 @@ export const zaloChannelsPublicRouter = {
       path: "/v1/zalo-channels/{id}/zns-templates",
       summary: "List Zalo ZNS templates",
       description:
-        "The Official Account's approved ZNS (Zalo Notification Service) templates, read from Zalo. Use a `templateId` with the returned `inboxId` in `ecommerceSettings.updateOrderMessageTemplates` (`zaloZns`) and read its parameters with `zaloChannels.getZnsTemplate`. Needs the platform's ZNS switch (403 `featureDisabled`).",
+        'The Official Account\'s approved ZNS (Zalo Notification Service) templates, read from Zalo. Use a `templateId` with the returned `inboxId` in `ecommerceSettings.updateOrderMessageTemplates` (`zaloZns`) and read its parameters with `zaloChannels.getZnsTemplate`. When Zalo has not granted the OA permission to send ZNS (not registered for ZNS, no ZBS account, blocked) the answer is `permission: "denied"` with a `reason` and no templates.',
       tags: ["Channels"],
     })
     .input(znsChannelRequest)
     .output(
       z.object({
         inboxId: z.string(),
+        permission: z
+          .enum(["granted", "denied"])
+          .describe(
+            "`denied`: Zalo refuses ZNS for this Official Account; `data` is empty.",
+          ),
+        reason: z.string().optional(),
         data: z.array(
           z.object({
             templateId: z.string(),
@@ -84,11 +90,18 @@ export const zaloChannelsPublicRouter = {
     .errors(possibleErrorsOnListingZnsTemplates)
     .handler(async ({ context, input }) => {
       const inboxId = await zaloInboxIdOf(context.workspace.id, input.id)
-      const data = await listZnsTemplatesForInbox({
+      const list = await listZnsTemplatesForInbox({
         workspaceId: context.workspace.id,
         inboxId,
       })
-      return { inboxId, data }
+      return list.permission === "granted"
+        ? { inboxId, permission: list.permission, data: list.templates }
+        : {
+            inboxId,
+            permission: list.permission,
+            reason: list.reason,
+            data: [],
+          }
     }),
 
   getZnsTemplate: workspaceTokenAuthAPI
@@ -97,7 +110,7 @@ export const zaloChannelsPublicRouter = {
       path: "/v1/zalo-channels/{id}/zns-templates/{templateId}",
       summary: "Get a Zalo ZNS template",
       description:
-        "One ZNS template with its parameters (name, type, required, max length): the keys to map in `ecommerceSettings.updateOrderMessageTemplates` (`zaloZns.<inboxId>.params`). Get `templateId` from `zaloChannels.listZnsTemplates`. Needs the platform's ZNS switch (403 `featureDisabled`).",
+        "One ZNS template with its parameters (name, type, required, max length): the keys to map in `ecommerceSettings.updateOrderMessageTemplates` (`zaloZns.<inboxId>.params`). Get `templateId` from `zaloChannels.listZnsTemplates`. `tag` is Zalo's template tag: since 15/10/2026 Zalo sends `customerCare` (Tag 2) and `promotion` (Tag 3) templates only from 7:00 to 22:00, so prefer a `transaction` (Tag 1) template for order confirmations.",
       tags: ["Channels"],
     })
     .input(
@@ -110,6 +123,7 @@ export const zaloChannelsPublicRouter = {
         templateId: z.string(),
         name: z.string(),
         status: z.string(),
+        tag: z.enum(["transaction", "customerCare", "promotion"]).nullable(),
         parameters: z.array(
           z.object({
             name: z.string(),

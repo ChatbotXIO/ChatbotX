@@ -12,6 +12,11 @@ const testEventCode = z
 
 export const tiktokEventsConnectionResponse = z.object({
   connected: z.boolean(),
+  status: z
+    .enum(["notConnected", "connected", "testMode", "reconnectNeeded"])
+    .describe(
+      "`testMode`: a test event code is set, events go to Test events only. `reconnectNeeded`: TikTok refused the token (revoked, or no access to the pixel); nothing is sent until `tiktokEvents.connect` saves a new one.",
+    ),
   pixelCode: z.string().nullable(),
   testEventCode: z.string().nullable(),
   sendAllOrders: z
@@ -20,6 +25,18 @@ export const tiktokEventsConnectionResponse = z.object({
       "Off: only orders from a TikTok conversation are reported. On: every confirmed, paid Inbox order whose buyer has a phone or email.",
     ),
   connectedAt: z.date().nullable(),
+  tokenRefusedAt: z
+    .date()
+    .nullable()
+    .describe(
+      "When TikTok last refused the token; `null` once it accepts one.",
+    ),
+  tokenVerified: z
+    .boolean()
+    .optional()
+    .describe(
+      "`tiktokEvents.connect` only: `false` when TikTok could not be reached to check the token (it was saved anyway).",
+    ),
 })
 
 export const connectTiktokEventsRequest = z.object({

@@ -416,7 +416,7 @@ export const markOrderPaidPublicResponse = z.object({
         reason: z
           .string()
           .describe(
-            "Why nothing was sent: `notDue`, `featureDisabled`, `notConnected` (see `tiktokEvents.connect`), `notTiktokOrder`, `noCustomerIdentity` (no phone or email TikTok can match), or `error`.",
+            "Why nothing was sent: `notDue`, `notConnected` (see `tiktokEvents.connect`), `notTiktokOrder`, `noCustomerIdentity` (no phone or email TikTok can match), or `error`.",
           ),
       }),
     ])

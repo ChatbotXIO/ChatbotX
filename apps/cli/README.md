@@ -1173,7 +1173,7 @@ chatbotx google-ads order-settings update --enabled true --conversionActionId <i
 
 ### `tiktok-events`
 
-Needs the platform switch `tiktokOrderEvents` (otherwise `featureDisabled`).
+`connection create` asks TikTok to accept the token first (422 `tiktokPermissionDenied` otherwise).
 
 ```bash
 chatbotx tiktok-events connection get                 # Pixel, test event code, sendAllOrders (never the token)
@@ -1890,7 +1890,7 @@ chatbotx webchats delete <id>
 ```bash
 chatbotx zalo-channels list|get <id>
 chatbotx zalo-channels tag-sync update <id> --enabled <enabled>
-chatbotx zalo-channels zns-templates list <id>              # Approved ZNS templates of the OA (platform switch zaloZnsOrders)
+chatbotx zalo-channels zns-templates list <id>              # Approved ZNS templates of the OA (permission: denied when Zalo refuses ZNS for it)
 chatbotx zalo-channels zns-template get <id> <templateId>   # One ZNS template with its variables
 ```
 

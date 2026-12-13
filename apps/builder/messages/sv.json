@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Orderbekräftelse via Zalo ZNS",
       "zaloDescription": "Bekräfta ordrar skapade i Inbox på ett officiellt Zalo-konto med en godkänd ZNS-mall, skickad till orderns telefonnummer. Zalo tar betalt för varje meddelande. När Zalo avvisar ett får kunden bekräftelsetexten.",
-      "noZaloInboxes": "Inget officiellt Zalo-konto är anslutet."
+      "znsNoPermission": "Ingen ZNS-behörighet",
+      "znsPermissionDenied": "Zalo har inte gett det här officiella kontot behörighet att skicka ZNS. Registrera kontot för ZNS i Zalos ZBS Account och ladda sedan om sidan.",
+      "znsTag": {
+        "transaction": "Tagg 1 – Transaktion",
+        "customerCare": "Tagg 2 – Kundvård",
+        "promotion": "Tagg 3 – Kampanj"
+      },
+      "znsTagHoursWarning": "Zalo skickar mallar med tagg 2 och tagg 3 bara mellan 7.00 och 22.00. En order som bekräftas utanför dessa tider får bekräftelsetexten i stället. Välj en mall med tagg 1 – Transaktion."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: endast {styles}",
       "none": "{channel} visar symbolerna som de skrivs"
-    }
-  },
-  "platformFeatures": {
-    "title": "Funktionsbrytare",
-    "description": "Slå på funktioner som kräver en leverantörs godkännande, för alla arbetsytor. Avstängda som standard.",
-    "saved": "Sparat",
-    "saveFailed": "Kunde inte spara",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok-orderhändelser",
-        "description": "Skicka bekräftade, betalda Inbox-ordrar till TikTok som Purchase-händelser.",
-        "requirement": "Kräver åtkomst till TikTok Events API för meddelandeannonser (TikTok-partnergodkännande)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS-orderbekräftelser",
-        "description": "Bekräfta Inbox-ordrar på Zalo med en godkänd ZNS-mall.",
-        "requirement": "Kräver ZNS-behörighet för Zalo-appen. Zalo tar betalt för varje meddelande."
-      }
     }
   },
   "tiktokEvents": {

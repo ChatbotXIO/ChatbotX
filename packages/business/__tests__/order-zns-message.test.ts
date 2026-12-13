@@ -1,29 +1,34 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  isEnabled: vi.fn(),
   findIntegration: vi.fn(),
   getZnsTemplate: vi.fn(),
   listZnsTemplates: vi.fn(),
 }))
 
-vi.mock("../src/enterprise/tenant/platform-features", () => ({
-  isPlatformFeatureEnabled: mocks.isEnabled,
-}))
 vi.mock("../src/integration-zalo/service", () => ({
   zaloIntegrationService: { findByInboxIdForWorkspace: mocks.findIntegration },
 }))
 vi.mock("@chatbotx.io/integration-zalo/zns", () => ({
   getZnsTemplate: mocks.getZnsTemplate,
   listZnsTemplates: mocks.listZnsTemplates,
+  isZnsPermissionDeniedError: (error: { code?: number }) =>
+    error?.code === -136,
 }))
 
 import type { OrderModel } from "@chatbotx.io/database/types"
 import {
   assertZnsEntry,
   buildZnsOrderAttributes,
+  getZnsTemplateForInbox,
+  listZnsTemplatesForInbox,
   toZnsPhone,
 } from "../src/order/zns-order-message"
+
+/** What Zalo answers for an OA without the ZNS permission (no ZBS account). */
+const permissionDenied = Object.assign(new Error("ZBS Account required"), {
+  code: -136,
+})
 
 const template = {
   templateId: 12_345,
@@ -73,7 +78,6 @@ const templates = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.isEnabled.mockResolvedValue(true)
   mocks.findIntegration.mockResolvedValue({ auth: { accessToken: "t" } })
   mocks.getZnsTemplate.mockResolvedValue(template)
 })
@@ -108,8 +112,8 @@ describe("buildZnsOrderAttributes", () => {
     })
   })
 
-  test("is null when the platform switch is off", async () => {
-    mocks.isEnabled.mockResolvedValue(false)
+  test("is null when Zalo refuses ZNS for the OA", async () => {
+    mocks.getZnsTemplate.mockRejectedValue(permissionDenied)
     expect(
       await buildZnsOrderAttributes({ order, templates, values }),
     ).toBeNull()
@@ -144,11 +148,11 @@ describe("assertZnsEntry", () => {
     ).resolves.toBeUndefined()
   })
 
-  test("refuses when the platform switch is off", async () => {
-    mocks.isEnabled.mockResolvedValue(false)
+  test("refuses an OA Zalo does not let send ZNS", async () => {
+    mocks.getZnsTemplate.mockRejectedValue(permissionDenied)
     await expect(
       assertZnsEntry("ws-1", "inbox-1", templates.zaloZns["inbox-1"]),
-    ).rejects.toMatchObject({ code: "featureDisabled" })
+    ).rejects.toThrow("permission to send ZNS")
   })
 
   test("refuses a template that is not approved", async () => {
@@ -165,5 +169,59 @@ describe("assertZnsEntry", () => {
         params: { other: { text: "x" }, order_code: { text: "y" } },
       }),
     ).rejects.toThrow("unknown: other; missing: customer_name")
+  })
+})
+
+describe("listZnsTemplatesForInbox", () => {
+  test("lists the approved templates of an OA with the permission", async () => {
+    mocks.listZnsTemplates.mockResolvedValue([
+      { templateId: 12_345, templateName: "Order confirmed", status: "ENABLE" },
+    ])
+    expect(
+      await listZnsTemplatesForInbox({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+      }),
+    ).toEqual({
+      permission: "granted",
+      templates: [
+        { templateId: "12345", name: "Order confirmed", status: "ENABLE" },
+      ],
+    })
+  })
+
+  test("answers denied instead of failing for an OA without the permission", async () => {
+    mocks.listZnsTemplates.mockRejectedValue(permissionDenied)
+    expect(
+      await listZnsTemplatesForInbox({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+      }),
+    ).toMatchObject({ permission: "denied" })
+  })
+
+  test("still fails on any other Zalo error", async () => {
+    mocks.listZnsTemplates.mockRejectedValue(new Error("boom"))
+    await expect(
+      listZnsTemplatesForInbox({ workspaceId: "ws-1", inboxId: "inbox-1" }),
+    ).rejects.toThrow("boom")
+  })
+})
+
+describe("getZnsTemplateForInbox", () => {
+  test.each([
+    ["TRANSACTION", "transaction"],
+    ["CUSTOMER_CARE", "customerCare"],
+    ["PROMOTION", "promotion"],
+    [undefined, null],
+  ])("reads Zalo's tag %s as %s", async (templateTag, tag) => {
+    mocks.getZnsTemplate.mockResolvedValue({ ...template, templateTag })
+    expect(
+      await getZnsTemplateForInbox({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        templateId: "12345",
+      }),
+    ).toMatchObject({ tag })
   })
 })

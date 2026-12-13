@@ -1,4 +1,3 @@
-import type { PlatformFeatureKey } from "@chatbotx.io/database/partials"
 import {
   SiFacebook,
   SiGoogleads,
@@ -31,8 +30,6 @@ export type IntegrationSettingsEntry = {
   /** `next-intl` message key for the row title (must already exist). */
   titleKey: string
   icon: ComponentType<{ size?: number | string }>
-  /** Listed only while this platform switch (`/admin/platform-features`) is on. */
-  platformFeature?: PlatformFeatureKey
 }
 
 export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] =
@@ -66,7 +63,6 @@ export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] 
       slug: "tiktok-events",
       titleKey: "tiktokEvents.title",
       icon: SiTiktok,
-      platformFeature: "tiktokOrderEvents",
     },
     { slug: "make", titleKey: "make.title", icon: SiMake },
     { slug: "stripe", titleKey: "stripe.title", icon: SiStripe },

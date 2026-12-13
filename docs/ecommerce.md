@@ -169,9 +169,16 @@ conversation).
   24-hour window. The mapping is checked on save (`resolveTemplateParams` with
   sample values: unknown or missing keys are a 422) and again at send; a
   template that no longer matches, or any send error, falls back to the text.
-  **Zalo ZNS:** only while the platform switch `zaloZnsOrders` is on
-  (`/admin/platform-features`, off by default; otherwise `featureDisabled`,
-  403). The confirmation message carries `contentAttributes.znsTemplate`
+  **Zalo ZNS:** offered for every Zalo Official Account of the workspace;
+  Zalo itself decides which may send it. `zaloChannels.listZnsTemplates`
+  answers `permission: "denied"` (and the settings lock that OA's picker) when
+  Zalo refuses ZNS for the OA (`isZnsPermissionDeniedError`: codes -117, -120,
+  -1202, -135, -1351, -136, -138, -1381, -145), and saving a template for such
+  an OA is a 422. `getZnsTemplate` returns the template's Zalo `tag`
+  (`transaction`, `customerCare`, `promotion`): since 15/10/2026 Zalo sends Tag
+  2 and Tag 3 only from 7:00 to 22:00, so the settings warn on a non-Tag-1
+  template (outside those hours Zalo refuses it and the text goes out). The
+  confirmation message carries `contentAttributes.znsTemplate`
   (`buildZnsOrderAttributes`): the Zalo channel sends the approved ZNS template
   to the order's phone (a Vietnamese mobile, written `84…`; `trackingId` = the
   order id) and, when Zalo refuses it, sends the text as a normal OA message.
@@ -187,9 +194,8 @@ conversation).
   the order to the Google Ads conversion action the workspace chose
   (`googleAds.updateOrderSettings`, off by default), only for customers who came
   from a Google ad. See `docs/google-ads-conversion-tracking.md`, "Producers".
-- **Purchase to TikTok.** Also at that moment, while the platform switch
-  `tiktokOrderEvents` is on and the workspace has connected a pixel
-  (`tiktokEvents.connect`), the order goes to TikTok's Events API as a
+- **Purchase to TikTok.** Also at that moment, while the workspace has
+  connected a pixel (`tiktokEvents.connect`), the order goes to TikTok's Events API as a
   `Purchase`. See `docs/ads-conversion-tracking.md`, "TikTok Events API".
   `orders.markPaid` answers all three outcomes (`purchase`, `googleAds`,
   `tiktok`).

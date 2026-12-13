@@ -7,9 +7,12 @@ import type {
   TiktokEventsConnectionModel,
 } from "@chatbotx.io/database/types"
 import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
-import { trackTiktokEvents } from "@chatbotx.io/integration-tiktok/apis/events"
+import {
+  checkTiktokEventsToken,
+  isTiktokTokenRefused,
+  trackTiktokEvents,
+} from "@chatbotx.io/integration-tiktok/apis/events"
 import { z } from "zod"
-import { isPlatformFeatureEnabled } from "../enterprise/tenant/platform-features"
 import {
   ChatbotXException,
   notFoundException,
@@ -24,40 +27,65 @@ const NUMERIC_ID = /^\d+$/
 
 const accessTokenEnvelope = z.object({ accessToken: z.string().min(1) })
 
-/** The TikTok Events switch is off for the platform (`/admin/platform-features`). */
-export const tiktokEventsDisabledException = () =>
+/** TikTok will not take the token for the pixel: nothing is saved. */
+export const tiktokPermissionDeniedException = (message: string) =>
   new ChatbotXException(
-    "TikTok Events is not enabled on this platform.",
-    "featureDisabled",
-    403,
+    `TikTok refused the access token for this pixel: ${message}`,
+    "tiktokPermissionDenied",
+    422,
   )
 
-export const isTiktokEventsEnabled = () =>
-  isPlatformFeatureEnabled("tiktokOrderEvents")
+export const tiktokConnectionStatusValues = [
+  "notConnected",
+  "connected",
+  "testMode",
+  "reconnectNeeded",
+] as const
+export type TiktokConnectionStatus =
+  (typeof tiktokConnectionStatusValues)[number]
 
-export const assertTiktokEventsEnabled = async () => {
-  if (!(await isTiktokEventsEnabled())) {
-    throw tiktokEventsDisabledException()
+/**
+ * One state for the badge, the Destinations row and the API: a refused token
+ * wins over test mode, because nothing reaches TikTok until it is replaced.
+ */
+export const tiktokConnectionStatusOf = (
+  connection: Pick<
+    TiktokEventsConnectionModel,
+    "testEventCode" | "tokenRefusedAt"
+  > | null,
+): TiktokConnectionStatus => {
+  if (!connection) {
+    return "notConnected"
   }
+  if (connection.tokenRefusedAt) {
+    return "reconnectNeeded"
+  }
+  return connection.testEventCode ? "testMode" : "connected"
 }
 
 /** What a member and the API see of the connection: never the token. */
 export type TiktokEventsConnectionView = {
   connected: boolean
+  status: TiktokConnectionStatus
   pixelCode: string | null
   testEventCode: string | null
   sendAllOrders: boolean
   connectedAt: Date | null
+  tokenRefusedAt: Date | null
+  /** `false` when TikTok could not be reached to check the token at connect. */
+  tokenVerified?: boolean
 }
 
 const viewOf = (
   connection: TiktokEventsConnectionModel | null,
 ): TiktokEventsConnectionView => ({
   connected: Boolean(connection),
+  status: tiktokConnectionStatusOf(connection),
   pixelCode: connection?.pixelCode ?? null,
   testEventCode: connection?.testEventCode ?? null,
   sendAllOrders: connection?.sendAllOrders ?? false,
   connectedAt: connection?.createdAt ?? null,
+  tokenRefusedAt: connection?.tokenRefusedAt ?? null,
 })
 
 const checkTestEventCode = (code: string | null | undefined) => {
@@ -79,6 +107,32 @@ export const tiktokAccessTokenOf = async (
       accessTokenEnvelope,
     )
   ).accessToken
+
+/**
+ * Keeps `tokenRefusedAt` in step with TikTok's last answer for the token:
+ * set on a token refusal, cleared when TikTok accepts a send again.
+ */
+export const recordTiktokTokenAnswer = async (
+  connection: Pick<
+    TiktokEventsConnectionModel,
+    "workspaceId" | "tokenRefusedAt"
+  >,
+  answer: { ok: boolean; code: number | null },
+): Promise<void> => {
+  if (!answer.ok && isTiktokTokenRefused(answer.code)) {
+    if (!connection.tokenRefusedAt) {
+      await tiktokEventsRepository.updateConnection(connection.workspaceId, {
+        tokenRefusedAt: new Date(),
+      })
+    }
+    return
+  }
+  if (answer.ok && connection.tokenRefusedAt) {
+    await tiktokEventsRepository.updateConnection(connection.workspaceId, {
+      tokenRefusedAt: null,
+    })
+  }
+}
 
 export type TiktokTestEventResult =
   | { ok: true }
@@ -108,16 +162,20 @@ const decodeCursor = (
 
 /**
  * The workspace's TikTok Events API connection (pixel + Events Manager access
- * token) and its event history. Every operation needs the platform switch
- * `tiktokOrderEvents`.
+ * token) and its event history. Any workspace may connect: TikTok itself
+ * decides, and `connect` asks it before saving.
  */
 export const tiktokEventsService = {
   async getConnection(workspaceId: string) {
-    await assertTiktokEventsEnabled()
     return viewOf(await tiktokEventsRepository.findConnection(workspaceId))
   },
 
-  /** Saves the pixel and token (replacing any earlier connection). */
+  /**
+   * Saves the pixel and token (replacing any earlier connection) after asking
+   * TikTok whether the token may send to the pixel: a refusal is
+   * `tiktokPermissionDenied` and nothing is saved; when TikTok cannot be
+   * reached the connection is saved with `tokenVerified: false`.
+   */
   async connect(input: {
     workspaceId: string
     pixelCode: string
@@ -126,7 +184,6 @@ export const tiktokEventsService = {
     sendAllOrders?: boolean
     userId?: string | null
   }): Promise<TiktokEventsConnectionView> {
-    await assertTiktokEventsEnabled()
     const pixelCode = input.pixelCode.trim().toUpperCase()
     if (!PIXEL_CODE.test(pixelCode)) {
       throw validationException(
@@ -142,6 +199,10 @@ export const tiktokEventsService = {
       )
     }
     checkTestEventCode(input.testEventCode)
+    const check = await checkTiktokEventsToken({ accessToken, pixelCode })
+    if (check.status === "refused") {
+      throw tiktokPermissionDeniedException(check.message)
+    }
     const connection = await tiktokEventsRepository.upsertConnection({
       workspaceId: input.workspaceId,
       pixelCode,
@@ -150,7 +211,7 @@ export const tiktokEventsService = {
       sendAllOrders: input.sendAllOrders ?? false,
       connectedById: input.userId ?? null,
     })
-    return viewOf(connection)
+    return { ...viewOf(connection), tokenVerified: check.status === "valid" }
   },
 
   async update(input: {
@@ -158,7 +219,6 @@ export const tiktokEventsService = {
     testEventCode?: string | null
     sendAllOrders?: boolean
   }): Promise<TiktokEventsConnectionView> {
-    await assertTiktokEventsEnabled()
     checkTestEventCode(input.testEventCode)
     const connection = await tiktokEventsRepository.updateConnection(
       input.workspaceId,
@@ -179,7 +239,6 @@ export const tiktokEventsService = {
 
   /** Removes the connection; the event history stays. */
   async disconnect(workspaceId: string): Promise<{ disconnected: boolean }> {
-    await assertTiktokEventsEnabled()
     return {
       disconnected: await tiktokEventsRepository.deleteConnection(workspaceId),
     }
@@ -194,7 +253,6 @@ export const tiktokEventsService = {
     workspaceId: string
     testEventCode?: string | null
   }): Promise<TiktokTestEventResult> {
-    await assertTiktokEventsEnabled()
     const connection = await tiktokEventsRepository.findConnection(
       input.workspaceId,
     )
@@ -223,6 +281,10 @@ export const tiktokEventsService = {
         },
       ],
     })
+    await recordTiktokTokenAnswer(connection, {
+      ok: result.ok,
+      code: result.ok ? null : result.code,
+    })
     return result.ok
       ? { ok: true }
       : { ok: false, code: result.code, message: result.message }
@@ -234,7 +296,6 @@ export const tiktokEventsService = {
     limit?: number
     cursor?: string
   }): Promise<ListTiktokEventsResult> {
-    await assertTiktokEventsEnabled()
     const limit = Math.min(Math.max(input.limit ?? 20, 1), EVENTS_MAX_PER_PAGE)
     const rows = await tiktokEventsRepository.listEvents({
       workspaceId: input.workspaceId,

@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Confirmação de pedido pelo Zalo ZNS",
       "zaloDescription": "Confirme pedidos criados no Inbox em uma conta oficial do Zalo com um modelo ZNS aprovado, enviado ao telefone do pedido. O Zalo cobra por mensagem. Quando o Zalo recusa uma, o cliente recebe o texto de confirmação.",
-      "noZaloInboxes": "Nenhuma conta oficial do Zalo conectada."
+      "znsNoPermission": "Sem permissão de ZNS",
+      "znsPermissionDenied": "O Zalo não deu permissão a esta conta oficial para enviar ZNS. Cadastre a conta no ZNS pelo ZBS Account do Zalo e recarregue esta página.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transação",
+        "customerCare": "Tag 2 – Atendimento ao cliente",
+        "promotion": "Tag 3 – Promoção"
+      },
+      "znsTagHoursWarning": "O Zalo só envia modelos de Tag 2 e Tag 3 das 7h às 22h. Um pedido confirmado fora desse horário recebe o texto de confirmação no lugar. Escolha um modelo de Tag 1 – Transação."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: somente {styles}",
       "none": "{channel} mostra os símbolos como digitados"
-    }
-  },
-  "platformFeatures": {
-    "title": "Chaves de recursos",
-    "description": "Ative recursos que precisam da aprovação de um provedor, para todos os workspaces. Desativados por padrão.",
-    "saved": "Salvo",
-    "saveFailed": "Não foi possível salvar",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "Eventos de pedido do TikTok",
-        "description": "Envie ao TikTok os pedidos confirmados e pagos do Inbox como eventos Purchase.",
-        "requirement": "Requer acesso à TikTok Events API para anúncios de mensagem (aprovação de parceiro do TikTok)."
-      },
-      "zaloZnsOrders": {
-        "title": "Confirmações de pedido pelo Zalo ZNS",
-        "description": "Confirme pedidos do Inbox no Zalo com um modelo ZNS aprovado.",
-        "requirement": "Requer permissão ZNS para o app do Zalo. O Zalo cobra por mensagem."
-      }
     }
   },
   "tiktokEvents": {

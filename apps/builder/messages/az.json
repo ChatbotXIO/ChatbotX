@@ -12622,7 +12622,14 @@
       },
       "zaloTitle": "Zalo ZNS ilə sifariş təsdiqi",
       "zaloDescription": "Inbox-da yaradılmış sifarişləri Zalo rəsmi hesabında təsdiqlənmiş ZNS şablonu ilə sifarişin telefon nömrəsinə göndərərək təsdiqləyin. Zalo hər mesaj üçün ödəniş alır. Zalo rədd etdikdə müştəri təsdiq mətnini alır.",
-      "noZaloInboxes": "Heç bir Zalo rəsmi hesabı qoşulmayıb."
+      "znsNoPermission": "ZNS icazəsi yoxdur",
+      "znsPermissionDenied": "Zalo bu Rəsmi Hesaba ZNS göndərmək icazəsi verməyib. Hesabı Zalo-nun ZBS Account səhifəsində ZNS üçün qeydiyyatdan keçirin, sonra bu səhifəni yeniləyin.",
+      "znsTag": {
+        "transaction": "Teq 1 – Əməliyyat",
+        "customerCare": "Teq 2 – Müştəri qayğısı",
+        "promotion": "Teq 3 – Təşviqat"
+      },
+      "znsTagHoursWarning": "Zalo Teq 2 və Teq 3 şablonlarını yalnız 7:00-dan 22:00-a qədər göndərir. Bu saatlardan kənar təsdiqlənən sifariş əvəzinə təsdiq mətnini alır. Teq 1 – Əməliyyat şablonu seçin."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: yalnız {styles}",
       "none": "{channel} simvolları yazıldığı kimi göstərir"
-    }
-  },
-  "platformFeatures": {
-    "title": "Funksiya açarları",
-    "description": "Provayder təsdiqi tələb edən funksiyaları bütün iş sahələri üçün açın. Defolt olaraq bağlıdır.",
-    "saved": "Yadda saxlanıldı",
-    "saveFailed": "Yadda saxlamaq mümkün olmadı",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok sifariş hadisələri",
-        "description": "Təsdiqlənmiş və ödənilmiş Inbox sifarişlərini TikTok-a Purchase hadisəsi kimi göndərin.",
-        "requirement": "Mesajlaşma reklamları üçün TikTok Events API girişi tələb olunur (TikTok tərəfdaş təsdiqi)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS sifariş təsdiqləri",
-        "description": "Inbox sifarişlərini Zalo-da təsdiqlənmiş ZNS şablonu ilə təsdiqləyin.",
-        "requirement": "Zalo tətbiqi üçün ZNS icazəsi tələb olunur. Zalo hər mesaj üçün ödəniş alır."
-      }
     }
   },
   "tiktokEvents": {

@@ -18,8 +18,6 @@ import {
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
 
 const TAGS = ["TikTok Events"]
-const SWITCH_NOTE =
-  "Needs the platform switch `tiktokOrderEvents` (otherwise `featureDisabled`, 403)."
 
 /**
  * TikTok Events API: confirmed, paid Inbox orders reported to a TikTok pixel
@@ -31,7 +29,8 @@ export const tiktokEventsPublicRouter = {
       method: "GET",
       path: "/v1/tiktok-events/connection",
       summary: "Get the TikTok Events connection",
-      description: `The pixel confirmed, paid Inbox orders are reported to, the test event code and whether orders from other channels are reported. The access token is never returned. ${SWITCH_NOTE}`,
+      description:
+        "The pixel confirmed, paid Inbox orders are reported to, the test event code and whether orders from other channels are reported. The access token is never returned.",
       tags: TAGS,
     })
     .output(tiktokEventsConnectionResponse)
@@ -45,7 +44,8 @@ export const tiktokEventsPublicRouter = {
       method: "POST",
       path: "/v1/tiktok-events/connection",
       summary: "Connect TikTok Events",
-      description: `Saves the pixel code and Events Manager access token (replacing an earlier connection). From then on every confirmed, paid Inbox order from a TikTok conversation (or every order with \`sendAllOrders\`) whose buyer has a phone or email is sent once as a \`Purchase\`. Check it with \`tiktokEvents.sendTestEvent\`. ${SWITCH_NOTE}`,
+      description:
+        "Asks TikTok whether the access token may send events to the pixel, then saves both (replacing an earlier connection). A token TikTok refuses is 422 `tiktokPermissionDenied` and nothing is saved; when TikTok cannot be reached the connection is saved with `tokenVerified: false`. From then on every confirmed, paid Inbox order from a TikTok conversation (or every order with `sendAllOrders`) whose buyer has a phone or email is sent once as a `Purchase`. Check it with `tiktokEvents.sendTestEvent`.",
       tags: TAGS,
     })
     .input(connectTiktokEventsRequest)
@@ -64,7 +64,8 @@ export const tiktokEventsPublicRouter = {
       method: "PATCH",
       path: "/v1/tiktok-events/connection",
       summary: "Update the TikTok Events connection",
-      description: `Sets or clears the test event code and turns reporting of orders from other channels on or off. ${SWITCH_NOTE}`,
+      description:
+        "Sets or clears the test event code and turns reporting of orders from other channels on or off.",
       tags: TAGS,
     })
     .input(updateTiktokEventsRequest)
@@ -82,7 +83,8 @@ export const tiktokEventsPublicRouter = {
       method: "DELETE",
       path: "/v1/tiktok-events/connection",
       summary: "Disconnect TikTok Events",
-      description: `Removes the pixel and token. Events not sent yet are skipped; the history stays. ${SWITCH_NOTE}`,
+      description:
+        "Removes the pixel and token. Events not sent yet are skipped; the history stays.",
       tags: TAGS,
     })
     .output(disconnectTiktokEventsResponse)
@@ -96,7 +98,7 @@ export const tiktokEventsPublicRouter = {
       method: "POST",
       path: "/v1/tiktok-events/test-event",
       summary: "Send a TikTok test event",
-      description: `Sends one test \`Purchase\` (value 1 USD) with a test event code, to see it in Events Manager → Test events. Answers TikTok's refusal (\`ok: false\` with its code and message) when the pixel or token is wrong. ${SWITCH_NOTE}`,
+      description: `Sends one test \`Purchase\` (value 1 USD) with a test event code, to see it in Events Manager → Test events. Answers TikTok's refusal (\`ok: false\` with its code and message) when the pixel or token is wrong.`,
       tags: TAGS,
     })
     .input(sendTiktokTestEventRequest)
@@ -114,7 +116,7 @@ export const tiktokEventsPublicRouter = {
       method: "GET",
       path: "/v1/tiktok-events/events",
       summary: "List TikTok events",
-      description: `The events sent to TikTok, newest first, with their status (\`pending\`, \`sent\`, \`failed\`, \`skipped\`) and TikTok's error. Page with \`nextCursor\`. ${SWITCH_NOTE}`,
+      description: `The events sent to TikTok, newest first, with their status (\`pending\`, \`sent\`, \`failed\`, \`skipped\`) and TikTok's error. Page with \`nextCursor\`.`,
       tags: TAGS,
     })
     .input(listTiktokEventsRequest)

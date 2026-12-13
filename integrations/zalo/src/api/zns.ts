@@ -3,6 +3,8 @@ import { handleZaloError } from "../lib/exception"
 import { ZaloHttpClient } from "../lib/http-client"
 import type { ZaloAuthValue } from "../schema/definition"
 
+export { isZnsPermissionDeniedError } from "../lib/error-mapper"
+
 /** Zalo lists at most this many templates per page. */
 const ZNS_TEMPLATE_PAGE_SIZE = 100
 
@@ -41,6 +43,11 @@ export type ZnsTemplateInfo = {
   status: string
   listParams: ZnsTemplateParam[]
   previewUrl?: string
+  /**
+   * Zalo's tag: `TRANSACTION` (Tag 1), `CUSTOMER_CARE` (Tag 2) or
+   * `PROMOTION` (Tag 3). Since 15/10/2026 Tag 2 and 3 only send 7h–22h.
+   */
+  templateTag?: string
 }
 
 /** The OA's approved ZNS templates (one page of up to 100). */

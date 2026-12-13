@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Bestelbevestiging via Zalo ZNS",
       "zaloDescription": "Bevestig bestellingen uit de Inbox op een officieel Zalo-account met een goedgekeurde ZNS-sjabloon, verzonden naar het telefoonnummer van de bestelling. Zalo rekent per bericht. Als Zalo er een weigert, krijgt de klant de bevestigingstekst.",
-      "noZaloInboxes": "Er is geen officieel Zalo-account gekoppeld."
+      "znsNoPermission": "Geen ZNS-toestemming",
+      "znsPermissionDenied": "Zalo heeft dit officiële account geen toestemming gegeven om ZNS te versturen. Registreer het account voor ZNS in het ZBS Account van Zalo en laad deze pagina daarna opnieuw.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transactie",
+        "customerCare": "Tag 2 – Klantenzorg",
+        "promotion": "Tag 3 – Promotie"
+      },
+      "znsTagHoursWarning": "Zalo verstuurt sjablonen met tag 2 en tag 3 alleen van 7:00 tot 22:00. Een bestelling die buiten deze uren wordt bevestigd, krijgt in plaats daarvan de bevestigingstekst. Kies een sjabloon met tag 1 – Transactie."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: alleen {styles}",
       "none": "{channel} toont de symbolen zoals getypt"
-    }
-  },
-  "platformFeatures": {
-    "title": "Functieschakelaars",
-    "description": "Zet functies aan die goedkeuring van een provider nodig hebben, voor alle workspaces. Standaard uit.",
-    "saved": "Opgeslagen",
-    "saveFailed": "Opslaan mislukt",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTok-bestelgebeurtenissen",
-        "description": "Stuur bevestigde, betaalde Inbox-bestellingen als Purchase-gebeurtenissen naar TikTok.",
-        "requirement": "Vereist toegang tot de TikTok Events API voor berichtadvertenties (TikTok-partnergoedkeuring)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS-bestelbevestigingen",
-        "description": "Bevestig Inbox-bestellingen op Zalo met een goedgekeurde ZNS-sjabloon.",
-        "requirement": "Vereist ZNS-toestemming voor de Zalo-app. Zalo rekent per bericht."
-      }
     }
   },
   "tiktokEvents": {

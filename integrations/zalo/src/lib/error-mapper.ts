@@ -189,6 +189,18 @@ export function isRevokedTokenError(error: unknown): boolean {
   return code === -124
 }
 
+/**
+ * Zalo refuses ZNS for the Official Account itself (not registered for ZNS,
+ * no ZBS account, blocked, template type not allowed): retrying or another
+ * template will not help until the OA gets the permission.
+ */
+export function isZnsPermissionDeniedError(error: unknown): boolean {
+  const code =
+    error instanceof ZaloException ? error.code : parseOriginError(error).code
+  const numCode = typeof code === "number" ? code : Number(code)
+  return Number.isFinite(numCode) && PERMISSION_DENIED_CODES.has(numCode)
+}
+
 export function mapToChannelError(rawError: unknown): ChannelError {
   if (rawError instanceof ChannelError) {
     return rawError

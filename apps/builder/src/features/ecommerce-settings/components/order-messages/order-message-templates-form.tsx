@@ -50,14 +50,12 @@ export function OrderMessageTemplatesForm({
   templates,
   whatsappInboxes,
   zaloInboxes,
-  znsEnabled,
 }: {
   workspaceId: string
   templates: OrderMessageTemplates
   whatsappInboxes: InboxOption[]
+  /** Shown when the workspace has a Zalo OA; Zalo itself says which may send ZNS. */
   zaloInboxes: InboxOption[]
-  /** The platform's ZNS switch (`/admin/platform-features`). */
-  znsEnabled: boolean
 }) {
   const t = useTranslations("ecommerceSettings.orderMessages")
   const router = useRouter()
@@ -107,18 +105,13 @@ export function OrderMessageTemplatesForm({
           ))}
         </CardContent>
       </Card>
-      {znsEnabled ? (
+      {zaloInboxes.length > 0 ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("zaloTitle")}</CardTitle>
             <CardDescription>{t("zaloDescription")}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            {zaloInboxes.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {t("noZaloInboxes")}
-              </p>
-            ) : null}
             {zaloInboxes.map((inbox) => (
               <ZaloInboxTemplate
                 inbox={inbox}

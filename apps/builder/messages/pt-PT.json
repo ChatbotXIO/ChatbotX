@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Confirmação de encomenda pelo Zalo ZNS",
       "zaloDescription": "Confirme encomendas criadas no Inbox numa conta oficial do Zalo com um modelo ZNS aprovado, enviado para o telefone da encomenda. O Zalo cobra cada mensagem. Quando o Zalo recusa uma, o cliente recebe o texto de confirmação.",
-      "noZaloInboxes": "Nenhuma conta oficial do Zalo ligada."
+      "znsNoPermission": "Sem permissão de ZNS",
+      "znsPermissionDenied": "O Zalo não deu permissão a esta conta oficial para enviar ZNS. Registe a conta no ZNS através do ZBS Account do Zalo e recarregue esta página.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transação",
+        "customerCare": "Tag 2 – Apoio ao cliente",
+        "promotion": "Tag 3 – Promoção"
+      },
+      "znsTagHoursWarning": "O Zalo só envia modelos de Tag 2 e Tag 3 das 7h às 22h. Uma encomenda confirmada fora deste horário recebe o texto de confirmação em vez disso. Escolha um modelo de Tag 1 – Transação."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: apenas {styles}",
       "none": "{channel} mostra os símbolos tal como escritos"
-    }
-  },
-  "platformFeatures": {
-    "title": "Interruptores de funcionalidades",
-    "description": "Ative funcionalidades que precisam da aprovação de um fornecedor, para todos os workspaces. Desativadas por predefinição.",
-    "saved": "Guardado",
-    "saveFailed": "Não foi possível guardar",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "Eventos de encomenda do TikTok",
-        "description": "Envie ao TikTok as encomendas confirmadas e pagas do Inbox como eventos Purchase.",
-        "requirement": "Requer acesso à TikTok Events API para anúncios de mensagens (aprovação de parceiro do TikTok)."
-      },
-      "zaloZnsOrders": {
-        "title": "Confirmações de encomenda pelo Zalo ZNS",
-        "description": "Confirme encomendas do Inbox no Zalo com um modelo ZNS aprovado.",
-        "requirement": "Requer permissão ZNS para a app do Zalo. O Zalo cobra cada mensagem."
-      }
     }
   },
   "tiktokEvents": {

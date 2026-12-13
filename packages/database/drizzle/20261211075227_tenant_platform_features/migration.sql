@@ -1,1 +1,0 @@
-ALTER TABLE "Tenant" ADD COLUMN "platformFeatures" jsonb DEFAULT '{}' NOT NULL;

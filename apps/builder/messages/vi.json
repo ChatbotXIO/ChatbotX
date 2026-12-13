@@ -12622,7 +12622,14 @@
       },
       "zaloTitle": "Xác nhận đơn qua Zalo ZNS",
       "zaloDescription": "Xác nhận đơn tạo trong Inbox trên Zalo OA bằng mẫu ZNS đã duyệt, gửi tới số điện thoại của đơn. Zalo tính phí từng tin. Khi Zalo từ chối, khách sẽ nhận tin chữ xác nhận.",
-      "noZaloInboxes": "Chưa kết nối Zalo OA nào."
+      "znsNoPermission": "Chưa có quyền ZNS",
+      "znsPermissionDenied": "OA này chưa được Zalo cấp quyền gửi ZNS. Đăng ký ZNS cho OA trên trang ZBS Account của Zalo, rồi tải lại trang này.",
+      "znsTag": {
+        "transaction": "Tag 1 – Giao dịch",
+        "customerCare": "Tag 2 – Chăm sóc khách hàng",
+        "promotion": "Tag 3 – Hậu mãi"
+      },
+      "znsTagHoursWarning": "Zalo chỉ gửi mẫu Tag 2 và Tag 3 từ 7h đến 22h. Đơn xác nhận ngoài giờ này sẽ nhận tin chữ thay. Nên chọn mẫu Tag 1 – Giao dịch."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: chỉ {styles}",
       "none": "{channel} hiển thị ký hiệu như đã nhập"
-    }
-  },
-  "platformFeatures": {
-    "title": "Công tắc tính năng",
-    "description": "Bật các tính năng cần đối tác cấp quyền, cho mọi workspace. Mặc định tắt.",
-    "saved": "Đã lưu",
-    "saveFailed": "Không lưu được",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "Gửi đơn hàng lên TikTok",
-        "description": "Gửi đơn đã xác nhận và đã trả trong Inbox lên TikTok dưới dạng sự kiện Purchase.",
-        "requirement": "Cần quyền TikTok Events API cho quảng cáo nhắn tin (TikTok duyệt đối tác)."
-      },
-      "zaloZnsOrders": {
-        "title": "Xác nhận đơn qua Zalo ZNS",
-        "description": "Gửi tin xác nhận đơn trên Zalo bằng mẫu ZNS đã duyệt.",
-        "requirement": "Cần quyền ZNS cho app Zalo. Zalo tính phí từng tin."
-      }
     }
   },
   "tiktokEvents": {

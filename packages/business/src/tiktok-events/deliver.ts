@@ -1,7 +1,7 @@
 import { tiktokEventsRepository } from "@chatbotx.io/database/repositories"
 import { trackTiktokEvents } from "@chatbotx.io/integration-tiktok/apis/events"
 import { logger } from "../logger"
-import { isTiktokEventsEnabled, tiktokAccessTokenOf } from "./service"
+import { recordTiktokTokenAnswer, tiktokAccessTokenOf } from "./service"
 
 /** Thrown to let the queue send the event again later (rate limit, TikTok down). */
 export class TiktokEventRetryableError extends Error {
@@ -13,8 +13,10 @@ export class TiktokEventRetryableError extends Error {
 
 /**
  * Sends one recorded event to the workspace's pixel and records the outcome:
- * `sent`, `skipped` (switch off or connection removed since), or `failed`
- * (TikTok refused it, or the last retry failed). A retryable failure before the
+ * `sent`, `skipped` (connection removed since), or `failed` (TikTok refused
+ * it, or the last retry failed). A refused token is never retried: the
+ * connection is marked `tokenRefusedAt` ("Reconnect needed") until a member
+ * pastes a new token. A retryable failure before the
  * last attempt throws `TiktokEventRetryableError` so the job is retried. A row
  * already `sent` or `skipped` is left alone, so a replayed job sends nothing.
  */
@@ -28,14 +30,6 @@ export const deliverTiktokConversionEvent = async (
   }
   const row = await tiktokEventsRepository.findEvent(ref)
   if (!row || row.status === "sent" || row.status === "skipped") {
-    return
-  }
-  if (!(await isTiktokEventsEnabled())) {
-    await tiktokEventsRepository.setEventStatus({
-      ...ref,
-      status: "skipped",
-      error: "featureDisabled",
-    })
     return
   }
   const connection = await tiktokEventsRepository.findConnection(
@@ -54,6 +48,10 @@ export const deliverTiktokConversionEvent = async (
     pixelCode: connection.pixelCode,
     testEventCode: connection.testEventCode,
     events: [row.payload],
+  })
+  await recordTiktokTokenAnswer(connection, {
+    ok: result.ok,
+    code: result.ok ? null : result.code,
   })
   if (result.ok) {
     await tiktokEventsRepository.setEventStatus({

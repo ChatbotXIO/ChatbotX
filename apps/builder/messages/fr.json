@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Confirmation de commande par Zalo ZNS",
       "zaloDescription": "Confirmez les commandes créées dans l'Inbox sur un compte officiel Zalo avec un modèle ZNS approuvé, envoyé au numéro de téléphone de la commande. Zalo facture chaque message. Si Zalo en refuse un, le client reçoit le texte de confirmation.",
-      "noZaloInboxes": "Aucun compte officiel Zalo n'est connecté."
+      "znsNoPermission": "Pas d'autorisation ZNS",
+      "znsPermissionDenied": "Zalo n'a pas autorisé ce compte officiel à envoyer des ZNS. Inscrivez le compte à ZNS dans le ZBS Account de Zalo, puis rechargez cette page.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaction",
+        "customerCare": "Tag 2 – Service client",
+        "promotion": "Tag 3 – Promotion"
+      },
+      "znsTagHoursWarning": "Zalo n'envoie les modèles Tag 2 et Tag 3 que de 7 h à 22 h. Une commande confirmée en dehors de ces heures reçoit le texte de confirmation à la place. Choisissez un modèle Tag 1 – Transaction."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel} : {styles} uniquement",
       "none": "{channel} affiche les symboles tels quels"
-    }
-  },
-  "platformFeatures": {
-    "title": "Interrupteurs de fonctionnalités",
-    "description": "Activez les fonctionnalités qui nécessitent l'approbation d'un fournisseur, pour tous les espaces de travail. Désactivées par défaut.",
-    "saved": "Enregistré",
-    "saveFailed": "Impossible d'enregistrer",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "Événements de commande TikTok",
-        "description": "Envoyer à TikTok les commandes confirmées et payées de l'Inbox comme événements Purchase.",
-        "requirement": "Nécessite l'accès à TikTok Events API pour les publicités de messagerie (approbation partenaire TikTok)."
-      },
-      "zaloZnsOrders": {
-        "title": "Confirmations de commande Zalo ZNS",
-        "description": "Confirmer les commandes de l'Inbox sur Zalo avec un modèle ZNS approuvé.",
-        "requirement": "Nécessite l'autorisation ZNS pour l'application Zalo. Zalo facture chaque message."
-      }
     }
   },
   "tiktokEvents": {

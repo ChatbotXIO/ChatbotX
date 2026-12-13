@@ -7,12 +7,12 @@ import type { OrderModel } from "@chatbotx.io/database/types"
 import type { ZaloAuthValue } from "@chatbotx.io/integration-zalo"
 import {
   getZnsTemplate,
+  isZnsPermissionDeniedError,
   listZnsTemplates,
   type ZnsTemplateInfo,
   type ZnsTemplateParam,
 } from "@chatbotx.io/integration-zalo/zns"
-import { isPlatformFeatureEnabled } from "../enterprise/tenant/platform-features"
-import { ChatbotXException, validationException } from "../errors"
+import { validationException } from "../errors"
 import { zaloIntegrationService } from "../integration-zalo/service"
 import { logger } from "../logger"
 
@@ -26,19 +26,20 @@ const NUMBER_PARAM_TYPES = new Set(["NUMBER", "CURRENCY"])
 const VIETNAM_CODE = "84"
 const VIETNAMESE_MOBILE = /^84[35789]\d{8}$/
 
-/** The ZNS switch is off for the platform (`/admin/platform-features`). */
-export const znsDisabledException = () =>
-  new ChatbotXException(
-    "Zalo ZNS is not enabled on this platform.",
-    "featureDisabled",
-    403,
-  )
+/** What Zalo says when an Official Account may not send ZNS. */
+const ZNS_PERMISSION_DENIED_MESSAGE =
+  "Zalo has not granted this Official Account permission to send ZNS."
 
-const assertZnsEnabled = async () => {
-  if (!(await isPlatformFeatureEnabled("zaloZnsOrders"))) {
-    throw znsDisabledException()
-  }
-}
+/** Zalo's template tags, as the API and the builder name them. */
+const ZNS_TAGS = {
+  TRANSACTION: "transaction",
+  CUSTOMER_CARE: "customerCare",
+  PROMOTION: "promotion",
+} as const
+export type ZnsTemplateTag = (typeof ZNS_TAGS)[keyof typeof ZNS_TAGS]
+
+const tagOf = (template: ZnsTemplateInfo): ZnsTemplateTag | null =>
+  ZNS_TAGS[template.templateTag as keyof typeof ZNS_TAGS] ?? null
 
 /** `0912 345 678` / `+84 912…` → `84912345678`; `null` for a non-Vietnamese number. */
 export const toZnsPhone = (phone: string | null | undefined): string | null => {
@@ -62,19 +63,39 @@ const zaloAuthOf = async (
   return integration.auth as ZaloAuthValue
 }
 
-/** The OA's approved ZNS templates (the platform switch must be on). */
+export type ZnsTemplateList =
+  | {
+      permission: "granted"
+      templates: { templateId: string; name: string; status: string }[]
+    }
+  | { permission: "denied"; reason: string }
+
+/**
+ * The OA's approved ZNS templates. When Zalo refuses ZNS for the OA itself
+ * (`isZnsPermissionDeniedError`) the answer says so instead of failing, so the
+ * builder can tell the member which OA lacks the permission.
+ */
 export const listZnsTemplatesForInbox = async (input: {
   workspaceId: string
   inboxId: string
-}) => {
-  await assertZnsEnabled()
+}): Promise<ZnsTemplateList> => {
   const auth = await zaloAuthOf(input.workspaceId, input.inboxId)
-  const templates = await listZnsTemplates(auth)
-  return templates.map((template) => ({
-    templateId: String(template.templateId),
-    name: template.templateName,
-    status: template.status,
-  }))
+  try {
+    const templates = await listZnsTemplates(auth)
+    return {
+      permission: "granted",
+      templates: templates.map((template) => ({
+        templateId: String(template.templateId),
+        name: template.templateName,
+        status: template.status,
+      })),
+    }
+  } catch (err) {
+    if (isZnsPermissionDeniedError(err)) {
+      return { permission: "denied", reason: ZNS_PERMISSION_DENIED_MESSAGE }
+    }
+    throw err
+  }
 }
 
 /** One ZNS template with the parameters it takes. */
@@ -83,7 +104,6 @@ export const getZnsTemplateForInbox = async (input: {
   inboxId: string
   templateId: string
 }) => {
-  await assertZnsEnabled()
   const auth = await zaloAuthOf(input.workspaceId, input.inboxId)
   const template = await getZnsTemplate(auth, input.templateId)
   return toTemplateView(template)
@@ -93,6 +113,7 @@ const toTemplateView = (template: ZnsTemplateInfo) => ({
   templateId: String(template.templateId),
   name: template.templateName,
   status: template.status,
+  tag: tagOf(template),
   parameters: template.listParams.map((param) => ({
     name: param.name,
     type: param.type,
@@ -102,19 +123,24 @@ const toTemplateView = (template: ZnsTemplateInfo) => ({
 })
 
 /**
- * Checks one Zalo entry of the order confirmation templates: the switch is on,
- * the inbox is a Zalo OA of the workspace, the template is approved, every
- * variable is one of the template's and every required one is filled.
+ * Checks one Zalo entry of the order confirmation templates: the inbox is a
+ * Zalo OA of the workspace that Zalo lets send ZNS, the template is approved,
+ * every variable is one of the template's and every required one is filled.
  */
 export const assertZnsEntry = async (
   workspaceId: string,
   inboxId: string,
   entry: OrderMessageTemplate,
 ): Promise<void> => {
-  await assertZnsEnabled()
   const field = `zaloZns.${inboxId}`
   const auth = await zaloAuthOf(workspaceId, inboxId)
-  const template = await getZnsTemplate(auth, entry.templateId).catch(() => {
+  const template = await getZnsTemplate(auth, entry.templateId).catch((err) => {
+    if (isZnsPermissionDeniedError(err)) {
+      throw validationException(
+        `${field}.templateId`,
+        ZNS_PERMISSION_DENIED_MESSAGE,
+      )
+    }
     throw validationException(
       `${field}.templateId`,
       "This ZNS template does not belong to the Official Account.",
@@ -178,7 +204,7 @@ const formatParam = (
  * `contentAttributes.znsTemplate` for a member's order confirmed on a Zalo OA
  * with a ZNS template: the Zalo channel sends it to the order's phone and,
  * when Zalo refuses it, sends the message text instead. `null` (send the text
- * only) when the switch is off, the inbox has no template, the phone is not a
+ * only) when the inbox has no template, the phone is not a
  * Vietnamese mobile number or the template can no longer be read. One per
  * order: the move to `accepted` is a guarded update that happens once.
  */
@@ -197,7 +223,6 @@ export const buildZnsOrderAttributes = async (input: {
     return null
   }
   try {
-    await assertZnsEnabled()
     const auth = await zaloAuthOf(order.workspaceId, order.inboxId)
     const template = await getZnsTemplate(auth, entry.templateId)
     const params = new Map(

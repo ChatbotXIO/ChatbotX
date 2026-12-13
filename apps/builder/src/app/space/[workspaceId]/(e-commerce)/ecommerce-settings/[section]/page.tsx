@@ -5,7 +5,6 @@ import {
   inboxService,
   paymentProviderService,
   shopifyIntegrationService,
-  tenantService,
   wooCommerceIntegrationService,
 } from "@chatbotx.io/business"
 import { notFound, redirect } from "next/navigation"
@@ -107,9 +106,6 @@ export default async function EcommerceSettingsSectionPage({
                 workspaceId,
                 channel: "zalo",
               })
-            }
-            znsEnabled={
-              await tenantService.isPlatformFeatureEnabled("zaloZnsOrders")
             }
           />
         ) : null}

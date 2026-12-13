@@ -12606,7 +12606,14 @@
       },
       "zaloTitle": "Tilausvahvistus Zalo ZNS:llä",
       "zaloDescription": "Vahvista Inboxissa luodut tilaukset Zalon virallisella tilillä hyväksytyllä ZNS-mallilla, joka lähetetään tilauksen puhelinnumeroon. Zalo veloittaa jokaisesta viestistä. Kun Zalo hylkää viestin, asiakas saa vahvistustekstin.",
-      "noZaloInboxes": "Zalon virallista tiliä ei ole yhdistetty."
+      "znsNoPermission": "Ei ZNS-oikeutta",
+      "znsPermissionDenied": "Zalo ei ole antanut tälle viralliselle tilille oikeutta lähettää ZNS-viestejä. Rekisteröi tili ZNS:ään Zalon ZBS Accountissa ja lataa sivu sitten uudelleen.",
+      "znsTag": {
+        "transaction": "Tagi 1 – Tapahtuma",
+        "customerCare": "Tagi 2 – Asiakaspalvelu",
+        "promotion": "Tagi 3 – Markkinointi"
+      },
+      "znsTagHoursWarning": "Zalo lähettää tagin 2 ja tagin 3 pohjat vain klo 7.00–22.00. Näiden aikojen ulkopuolella vahvistettu tilaus saa sen sijaan vahvistustekstin. Valitse tagin 1 – Tapahtuma pohja."
     }
   },
   "openHours": {
@@ -15973,24 +15980,6 @@
     "notes": {
       "some": "{channel}: vain {styles}",
       "none": "{channel} näyttää merkit sellaisinaan"
-    }
-  },
-  "platformFeatures": {
-    "title": "Ominaisuuskytkimet",
-    "description": "Ota käyttöön palveluntarjoajan hyväksyntää vaativat ominaisuudet kaikille työtiloille. Oletuksena pois.",
-    "saved": "Tallennettu",
-    "saveFailed": "Tallennus epäonnistui",
-    "items": {
-      "tiktokOrderEvents": {
-        "title": "TikTokin tilaustapahtumat",
-        "description": "Lähetä vahvistetut, maksetut Inbox-tilaukset TikTokiin Purchase-tapahtumina.",
-        "requirement": "Vaatii TikTok Events API -pääsyn viestimainoksiin (TikTokin kumppanihyväksyntä)."
-      },
-      "zaloZnsOrders": {
-        "title": "Zalo ZNS -tilausvahvistukset",
-        "description": "Vahvista Inbox-tilaukset Zalossa hyväksytyllä ZNS-mallilla.",
-        "requirement": "Vaatii ZNS-oikeuden Zalo-sovellukselle. Zalo veloittaa jokaisesta viestistä."
-      }
     }
   },
   "tiktokEvents": {

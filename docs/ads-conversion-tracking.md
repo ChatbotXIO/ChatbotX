@@ -519,10 +519,8 @@ reachable through `search_tools` / `call_tool`):
 
 ## TikTok Events API (Inbox orders)
 
-Behind the platform switch `tiktokOrderEvents` (`/admin/platform-features`,
-off by default, because the partner permission for TikTok messaging events is
-not granted yet). With the switch off every `tiktokEvents.*` call is a 403
-`featureDisabled` and the settings row is hidden.
+Open to every workspace: TikTok itself decides through the token a member
+pastes.
 
 - **Connection.** Settings → Integrations → TikTok Events: a member pastes the
   pixel code and an access token generated in Events Manager (the TikTok
@@ -532,6 +530,18 @@ not granted yet). With the switch off every `tiktokEvents.*` call is a 403
   covered by `rotate:encryption-key`). An optional test event code sends every
   event as a test event; `tiktokEvents.sendTestEvent` sends one test
   `Purchase` to check the pixel and token.
+- **Token check.** `tiktokEvents.connect` first sends an empty batch with the
+  token (`checkTiktokEventsToken`, so no event is recorded). A token refusal
+  (`isTiktokTokenRefused`: 40001, 40102, 40104, 40105) is 422
+  `tiktokPermissionDenied` and nothing is saved; a network error or a busy
+  TikTok saves the connection with `tokenVerified: false`. These codes come
+  from TikTok's error list and are worth confirming against a live pixel.
+- **Reconnect needed.** Whenever a send (an order event or a test event) gets a
+  token refusal, `TiktokEventsConnection.tokenRefusedAt` is set and the
+  connection `status` is `reconnectNeeded`; the event ends `failed` and is not
+  retried. A new token (`connect`) or a send TikTok accepts clears it.
+  `status` is `notConnected`, `connected`, `testMode` (a test event code is
+  set) or `reconnectNeeded`.
 - **What is sent.** When `sendOrderSignals` runs (a manual order confirmed and
   paid), `sendOrderTiktokPurchase` reports the order if it came from a TikTok
   conversation, or any order when `sendAllOrders` is on. The event is a web
@@ -550,7 +560,7 @@ not granted yet). With the switch off every `tiktokEvents.*` call is a 403
   `sendTiktokConversionEvent` (5 attempts, exponential backoff from 30 s)
   sends it. Rate limits, TikTok server errors and network failures are retried;
   another refusal, or the last attempt, ends `failed` with TikTok's code and
-  message; a switch turned off or a removed connection ends `skipped`. A `sent`
+  message; a removed connection ends `skipped`. A `sent`
   row is never sent again.
 - **History.** `tiktokEvents.listEvents` (newest first, cursor paging) and the
   settings page. Rows are drained with the workspace (`HEAVY_WORKSPACE_TABLES`);

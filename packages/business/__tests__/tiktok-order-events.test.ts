@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  isEnabled: vi.fn(),
   findConnection: vi.fn(),
+  updateConnection: vi.fn(),
+  upsertConnection: vi.fn(),
+  checkToken: vi.fn(),
   findEventByEventId: vi.fn(),
   insertEvent: vi.fn(),
   findEvent: vi.fn(),
@@ -15,12 +17,11 @@ const mocks = vi.hoisted(() => ({
   decrypt: vi.fn(),
 }))
 
-vi.mock("../src/enterprise/tenant/platform-features", () => ({
-  isPlatformFeatureEnabled: mocks.isEnabled,
-}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   tiktokEventsRepository: {
     findConnection: mocks.findConnection,
+    updateConnection: mocks.updateConnection,
+    upsertConnection: mocks.upsertConnection,
     findEventByEventId: mocks.findEventByEventId,
     insertEvent: mocks.insertEvent,
     findEvent: mocks.findEvent,
@@ -38,12 +39,21 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   },
   enqueueIntegrationJob: mocks.enqueue,
 }))
-vi.mock("@chatbotx.io/integration-tiktok/apis/events", () => ({
+vi.mock("@chatbotx.io/integration-tiktok/apis/events", async (original) => ({
+  isTiktokTokenRefused: (
+    await original<
+      typeof import("@chatbotx.io/integration-tiktok/apis/events")
+    >()
+  ).isTiktokTokenRefused,
   trackTiktokEvents: mocks.track,
+  checkTiktokEventsToken: mocks.checkToken,
 }))
 vi.mock("@chatbotx.io/encryption", () => ({
   encryptedDataSchema: { parse: (value: unknown) => value },
-  encryptUtils: { decryptObject: mocks.decrypt },
+  encryptUtils: {
+    decryptObject: mocks.decrypt,
+    encryptObject: async (value: unknown) => ({ sealed: value }),
+  },
 }))
 
 import type { OrderModel } from "@chatbotx.io/database/types"
@@ -55,6 +65,7 @@ import {
   sendOrderTiktokPurchase,
   tiktokSendJobId,
 } from "../src/tiktok-events/order-purchase"
+import { tiktokEventsService } from "../src/tiktok-events/service"
 
 const order = {
   id: "101",
@@ -70,6 +81,8 @@ const order = {
 } as unknown as OrderModel
 
 const connection = {
+  workspaceId: "ws-1",
+  tokenRefusedAt: null as Date | null,
   pixelCode: "C4ABCDEF12345",
   accessToken: { blob: "x" },
   testEventCode: null,
@@ -87,7 +100,6 @@ const line = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.isEnabled.mockResolvedValue(true)
   mocks.findConnection.mockResolvedValue(connection)
   mocks.findEventByEventId.mockResolvedValue(null)
   mocks.findInbox.mockResolvedValue({ workspaceId: "ws-1", channel: "tiktok" })
@@ -184,7 +196,6 @@ describe("sendOrderTiktokPurchase", () => {
   })
 
   test.each([
-    ["featureDisabled", () => mocks.isEnabled.mockResolvedValue(false)],
     ["notConnected", () => mocks.findConnection.mockResolvedValue(null)],
     [
       "notTiktokOrder",
@@ -271,7 +282,7 @@ describe("deliverTiktokConversionEvent", () => {
     ).rejects.toThrow("busy")
   })
 
-  test("fails a refusal on the last attempt", async () => {
+  test("fails a refused token at once and marks the connection", async () => {
     mocks.findEvent.mockResolvedValue(pendingRow)
     mocks.track.mockResolvedValue({
       ok: false,
@@ -286,6 +297,40 @@ describe("deliverTiktokConversionEvent", () => {
     expect(mocks.setEventStatus).toHaveBeenCalledWith(
       expect.objectContaining({ status: "failed", error: "40001: bad token" }),
     )
+    expect(mocks.updateConnection).toHaveBeenCalledWith("ws-1", {
+      tokenRefusedAt: expect.any(Date),
+    })
+  })
+
+  test("clears a refused token once TikTok accepts a send", async () => {
+    mocks.findEvent.mockResolvedValue(pendingRow)
+    mocks.findConnection.mockResolvedValue({
+      ...connection,
+      tokenRefusedAt: new Date("2026-12-12T00:00:00Z"),
+    })
+    mocks.track.mockResolvedValue({ ok: true, requestId: "r" })
+    await deliverTiktokConversionEvent(input, {
+      attempt: 1,
+      isFinalAttempt: false,
+    })
+    expect(mocks.updateConnection).toHaveBeenCalledWith("ws-1", {
+      tokenRefusedAt: null,
+    })
+  })
+
+  test("does not mark the connection for an event TikTok refused", async () => {
+    mocks.findEvent.mockResolvedValue(pendingRow)
+    mocks.track.mockResolvedValue({
+      ok: false,
+      retryable: false,
+      code: 40_002,
+      message: "bad field",
+    })
+    await deliverTiktokConversionEvent(input, {
+      attempt: 1,
+      isFinalAttempt: false,
+    })
+    expect(mocks.updateConnection).not.toHaveBeenCalled()
   })
 
   test("skips when the connection was removed", async () => {
@@ -299,5 +344,56 @@ describe("deliverTiktokConversionEvent", () => {
       expect.objectContaining({ status: "skipped", error: "notConnected" }),
     )
     expect(mocks.track).not.toHaveBeenCalled()
+  })
+})
+
+describe("tiktokEventsService.connect", () => {
+  const input = {
+    workspaceId: "ws-1",
+    pixelCode: "c4abcdef12345",
+    accessToken: "a-token-long-enough-for-tiktok",
+  }
+
+  beforeEach(() => {
+    mocks.upsertConnection.mockResolvedValue({
+      ...connection,
+      createdAt: new Date("2026-12-13T00:00:00Z"),
+    })
+  })
+
+  test("refuses a token TikTok will not take and saves nothing", async () => {
+    mocks.checkToken.mockResolvedValue({
+      status: "refused",
+      code: 40_105,
+      message: "invalid token",
+    })
+    await expect(tiktokEventsService.connect(input)).rejects.toMatchObject({
+      code: "tiktokPermissionDenied",
+    })
+    expect(mocks.upsertConnection).not.toHaveBeenCalled()
+  })
+
+  test("saves a checked token", async () => {
+    mocks.checkToken.mockResolvedValue({ status: "valid" })
+    const view = await tiktokEventsService.connect(input)
+    expect(mocks.checkToken).toHaveBeenCalledWith({
+      accessToken: input.accessToken,
+      pixelCode: "C4ABCDEF12345",
+    })
+    expect(view).toMatchObject({
+      connected: true,
+      status: "connected",
+      tokenVerified: true,
+    })
+  })
+
+  test("saves the token when TikTok cannot be reached", async () => {
+    mocks.checkToken.mockResolvedValue({
+      status: "unverified",
+      message: "timeout",
+    })
+    expect(await tiktokEventsService.connect(input)).toMatchObject({
+      tokenVerified: false,
+    })
   })
 })

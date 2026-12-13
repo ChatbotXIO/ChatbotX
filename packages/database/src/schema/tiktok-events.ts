@@ -30,8 +30,7 @@ import { workspaceModel } from "./workspace"
 /**
  * A workspace's TikTok Events API connection: the pixel its sales are reported
  * to and the Events Manager access token, pasted by a member. One row per
- * workspace; only used while the platform switch `tiktokOrderEvents` is on.
- * Separate from `IntegrationTiktok` because a messaging login token cannot call
+ * workspace. Separate from `IntegrationTiktok` because a messaging login token cannot call
  * the Events API.
  */
 export const tiktokEventsConnectionModel = pgTable(
@@ -51,6 +50,10 @@ export const tiktokEventsConnectionModel = pgTable(
     testEventCode: text(),
     // Off: only orders from a TikTok conversation are reported.
     sendAllOrders: boolean().notNull().default(false),
+    // When TikTok last refused the token (revoked or no access to the pixel):
+    // the connection needs a new token. Cleared by a new token or a send TikTok
+    // accepts.
+    tokenRefusedAt: timestamp(timestampConfig),
     connectedById: bigintAsString().references(() => userModel.id, {
       onDelete: "set null",
       onUpdate: "cascade",
