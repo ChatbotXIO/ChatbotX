@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Licenskoder er ikke tilgængelige lige nu. Kontakt support.",
           "rate_limited": "For mange forsøg. Prøv igen om en time.",
           "below_minimum_tier": "En første licens kræver mindst {minimum} koder; du har tilføjet {have}. Tilføj flere koder.",
-          "license_revoked": "Denne licens er blevet tilbagekaldt. Kontakt support."
+          "license_revoked": "Denne licens er blevet tilbagekaldt. Kontakt support.",
+          "max_tier_reached": "Der er flere koder, end det højeste licensniveau kan bruge. Fjern de overskydende koder, og prøv igen."
         },
         "addCode": "Tilføj kode",
         "removeCode": "Fjern kode",

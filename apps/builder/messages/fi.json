@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Lisenssikoodit eivät ole juuri nyt käytettävissä. Ota yhteyttä tukeen.",
           "rate_limited": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
           "below_minimum_tier": "Ensimmäinen lisenssi vaatii vähintään {minimum} koodia; olet lisännyt {have}. Lisää koodeja.",
-          "license_revoked": "Tämä lisenssi on peruutettu. Ota yhteyttä tukeen."
+          "license_revoked": "Tämä lisenssi on peruutettu. Ota yhteyttä tukeen.",
+          "max_tier_reached": "Koodeja on enemmän kuin korkein lisenssitaso ottaa vastaan. Poista ylimääräiset koodit ja yritä uudelleen."
         },
         "addCode": "Lisää koodi",
         "removeCode": "Poista koodi",

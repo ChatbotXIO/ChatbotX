@@ -6811,7 +6811,8 @@
           "no_tier_configured": "许可证兑换码暂时不可用,请联系支持团队。",
           "rate_limited": "尝试次数过多,请一小时后再试。",
           "below_minimum_tier": "首个许可证至少需要 {minimum} 个代码；您已添加 {have} 个。请添加更多代码。",
-          "license_revoked": "此许可证已被撤销。请联系支持。"
+          "license_revoked": "此许可证已被撤销。请联系支持。",
+          "max_tier_reached": "兑换码数量超过了最高许可证等级可接受的数量。请移除多余的兑换码后重试。"
         },
         "addCode": "添加代码",
         "removeCode": "移除代码",

@@ -9116,7 +9116,8 @@
           "no_tier_configured": "License codes are not available right now. Contact support.",
           "below_minimum_tier": "A first license needs at least {minimum} codes; you added {have}. Add more codes.",
           "rate_limited": "Too many attempts. Try again in an hour.",
-          "license_revoked": "This license has been revoked. Contact support."
+          "license_revoked": "This license has been revoked. Contact support.",
+          "max_tier_reached": "That is more codes than the highest license tier takes. Remove the extra codes and try again."
         },
         "notStored": "The codes were used, but the license could not be saved ({reason}). Contact support with license {licenseId}."
       },

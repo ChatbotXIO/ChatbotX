@@ -8255,7 +8255,8 @@
           "no_tier_configured": "Codurile de licență nu sunt disponibile momentan. Contactează asistența.",
           "rate_limited": "Prea multe încercări. Încearcă din nou peste o oră.",
           "below_minimum_tier": "O primă licență necesită cel puțin {minimum} coduri; ai adăugat {have}. Adaugă mai multe coduri.",
-          "license_revoked": "Această licență a fost revocată. Contactează asistența."
+          "license_revoked": "Această licență a fost revocată. Contactează asistența.",
+          "max_tier_reached": "Sunt mai multe coduri decât acceptă cel mai înalt nivel de licență. Eliminați codurile în plus și încercați din nou."
         },
         "addCode": "Adaugă cod",
         "removeCode": "Elimină codul",

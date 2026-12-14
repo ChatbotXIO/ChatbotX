@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Los códigos de licencia no están disponibles ahora. Contacta con soporte.",
           "rate_limited": "Demasiados intentos. Vuelve a intentarlo en una hora.",
           "below_minimum_tier": "Una primera licencia necesita al menos {minimum} códigos; has añadido {have}. Añade más códigos.",
-          "license_revoked": "Esta licencia ha sido revocada. Contacta con soporte."
+          "license_revoked": "Esta licencia ha sido revocada. Contacta con soporte.",
+          "max_tier_reached": "Hay más códigos de los que admite el nivel de licencia más alto. Quita los códigos sobrantes e inténtalo de nuevo."
         },
         "addCode": "Añadir código",
         "removeCode": "Quitar código",

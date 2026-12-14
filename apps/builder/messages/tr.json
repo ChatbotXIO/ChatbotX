@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Lisans kodları şu anda kullanılamıyor. Destek ekibiyle iletişime geçin.",
           "rate_limited": "Çok fazla deneme. Bir saat sonra tekrar deneyin.",
           "below_minimum_tier": "İlk lisans için en az {minimum} kod gerekir; {have} kod eklediniz. Daha fazla kod ekleyin.",
-          "license_revoked": "Bu lisans iptal edildi. Destek ekibine başvurun."
+          "license_revoked": "Bu lisans iptal edildi. Destek ekibine başvurun.",
+          "max_tier_reached": "Kod sayısı en yüksek lisans seviyesinin kabul ettiğinden fazla. Fazla kodları kaldırıp tekrar deneyin."
         },
         "addCode": "Kod ekle",
         "removeCode": "Kodu kaldır",

@@ -8227,7 +8227,8 @@
           "no_tier_configured": "授權兌換碼目前無法使用,請聯絡支援團隊。",
           "rate_limited": "嘗試次數過多,請一小時後再試。",
           "below_minimum_tier": "首份授權至少需要 {minimum} 個代碼；您已新增 {have} 個。請新增更多代碼。",
-          "license_revoked": "此授權已被撤銷。請聯絡支援。"
+          "license_revoked": "此授權已被撤銷。請聯絡支援。",
+          "max_tier_reached": "兌換碼數量超過最高授權等級可接受的數量。請移除多餘的兌換碼後再試一次。"
         },
         "addCode": "新增代碼",
         "removeCode": "移除代碼",

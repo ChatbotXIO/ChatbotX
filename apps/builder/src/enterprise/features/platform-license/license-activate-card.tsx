@@ -35,6 +35,7 @@ const ACTIVATION_ERRORS = [
   "not_a_tier_code",
   "no_tier_configured",
   "below_minimum_tier",
+  "max_tier_reached",
   "license_revoked",
   "rate_limited",
 ] as const

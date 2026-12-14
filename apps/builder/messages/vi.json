@@ -8419,7 +8419,8 @@
           "no_tier_configured": "Hiện chưa thể dùng mã giấy phép. Vui lòng liên hệ hỗ trợ.",
           "rate_limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một giờ.",
           "below_minimum_tier": "Giấy phép đầu tiên cần ít nhất {minimum} mã; bạn đã thêm {have}. Hãy thêm mã.",
-          "license_revoked": "Giấy phép này đã bị thu hồi. Hãy liên hệ hỗ trợ."
+          "license_revoked": "Giấy phép này đã bị thu hồi. Hãy liên hệ hỗ trợ.",
+          "max_tier_reached": "Số mã nhiều hơn mức mà bậc giấy phép cao nhất nhận. Hãy bỏ các mã thừa rồi thử lại."
         },
         "addCode": "Thêm mã",
         "removeCode": "Xóa mã",

@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Licentiecodes zijn nu niet beschikbaar. Neem contact op met support.",
           "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw.",
           "below_minimum_tier": "Een eerste licentie heeft minstens {minimum} codes nodig; u hebt er {have} toegevoegd. Voeg meer codes toe.",
-          "license_revoked": "Deze licentie is ingetrokken. Neem contact op met support."
+          "license_revoked": "Deze licentie is ingetrokken. Neem contact op met support.",
+          "max_tier_reached": "Dit zijn meer codes dan het hoogste licentieniveau aankan. Verwijder de overtollige codes en probeer het opnieuw."
         },
         "addCode": "Code toevoegen",
         "removeCode": "Code verwijderen",

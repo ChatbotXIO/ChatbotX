@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Lizenzcodes sind derzeit nicht verfügbar. Wenden Sie sich an den Support.",
           "rate_limited": "Zu viele Versuche. Versuchen Sie es in einer Stunde erneut.",
           "below_minimum_tier": "Eine erste Lizenz benötigt mindestens {minimum} Codes; Sie haben {have} hinzugefügt. Fügen Sie weitere Codes hinzu.",
-          "license_revoked": "Diese Lizenz wurde widerrufen. Wenden Sie sich an den Support."
+          "license_revoked": "Diese Lizenz wurde widerrufen. Wenden Sie sich an den Support.",
+          "max_tier_reached": "Das sind mehr Codes, als die höchste Lizenzstufe aufnehmen kann. Entfernen Sie die überzähligen Codes und versuchen Sie es erneut."
         },
         "addCode": "Code hinzufügen",
         "removeCode": "Code entfernen",

@@ -8181,7 +8181,8 @@
           "no_tier_configured": "Kode lisensi sedang tidak tersedia. Hubungi dukungan.",
           "rate_limited": "Terlalu banyak percobaan. Coba lagi dalam satu jam.",
           "below_minimum_tier": "Lisensi pertama membutuhkan minimal {minimum} kode; Anda menambahkan {have}. Tambahkan lebih banyak kode.",
-          "license_revoked": "Lisensi ini telah dicabut. Hubungi dukungan."
+          "license_revoked": "Lisensi ini telah dicabut. Hubungi dukungan.",
+          "max_tier_reached": "Jumlah kode melebihi yang diterima tingkat lisensi tertinggi. Hapus kode yang berlebih lalu coba lagi."
         },
         "addCode": "Tambah kode",
         "removeCode": "Hapus kode",

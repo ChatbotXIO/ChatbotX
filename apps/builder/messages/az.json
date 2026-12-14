@@ -9111,7 +9111,8 @@
           "no_tier_configured": "Lisenziya kodları hazırda əlçatan deyil. Dəstək xidməti ilə əlaqə saxlayın.",
           "rate_limited": "Həddən artıq cəhd. Bir saatdan sonra yenidən yoxlayın.",
           "below_minimum_tier": "İlk lisenziya üçün ən azı {minimum} kod lazımdır; siz {have} əlavə etmisiniz. Daha çox kod əlavə edin.",
-          "license_revoked": "Bu lisenziya ləğv edilib. Dəstəklə əlaqə saxlayın."
+          "license_revoked": "Bu lisenziya ləğv edilib. Dəstəklə əlaqə saxlayın.",
+          "max_tier_reached": "Kodların sayı ən yüksək lisenziya səviyyəsinin qəbul etdiyindən çoxdur. Artıq kodları silin və yenidən cəhd edin."
         },
         "addCode": "Kod əlavə et",
         "removeCode": "Kodu sil",
