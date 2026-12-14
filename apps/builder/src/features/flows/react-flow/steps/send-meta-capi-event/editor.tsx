@@ -3,6 +3,7 @@
 import { MegaphoneIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { MetaCapiEventDialog } from "@/features/meta-conversions/components/meta-capi-event-dialog"
+import { AdEventChannelEditorNotice } from "../ad-event-channel-notice"
 import { BaseStepEditor } from "../base/editor"
 
 type SendMetaCapiEventEditorProps = {
@@ -19,7 +20,10 @@ export const SendMetaCapiEventEditor = ({
       icon={MegaphoneIcon}
       title={t("flows.actions.sendMetaCapiEvent")}
     >
-      <MetaCapiEventDialog parentName={parentName} />
+      <div>
+        <AdEventChannelEditorNotice stepType="sendMetaCapiEvent" />
+        <MetaCapiEventDialog parentName={parentName} />
+      </div>
     </BaseStepEditor>
   )
 }

@@ -4560,6 +4560,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "This channel is not supported. The step will be skipped.",
+      "partial": "Only runs for {channels} contacts. Contacts on other channels are skipped."
     }
   },
   "folders": {

@@ -3,6 +3,7 @@
 import { MegaphoneIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { GoogleAdsConversionFields } from "@/features/integration-google-ads/components/google-ads-conversion-fields"
+import { AdEventChannelEditorNotice } from "../ad-event-channel-notice"
 import { BaseStepEditor } from "../base/editor"
 
 type SendGoogleAdsConversionEditorProps = {
@@ -19,7 +20,10 @@ export const SendGoogleAdsConversionEditor = ({
       icon={MegaphoneIcon}
       title={t("flows.actions.sendGoogleAdsConversion")}
     >
-      <GoogleAdsConversionFields parentName={parentName} />
+      <div>
+        <AdEventChannelEditorNotice stepType="sendGoogleAdsConversion" />
+        <GoogleAdsConversionFields parentName={parentName} />
+      </div>
     </BaseStepEditor>
   )
 }

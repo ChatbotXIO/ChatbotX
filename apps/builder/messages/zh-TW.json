@@ -4117,6 +4117,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "此頻道不支援這個步驟，該步驟將被略過。",
+      "partial": "僅對 {channels} 聯絡人執行。其他頻道的聯絡人會被略過。"
     }
   },
   "folders": {

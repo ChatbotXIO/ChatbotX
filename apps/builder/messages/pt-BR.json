@@ -3614,6 +3614,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Este canal não é compatível. A etapa será ignorada.",
+      "partial": "Só funciona para contatos de {channels}. Contatos de outros canais são ignorados."
     }
   },
   "folders": {

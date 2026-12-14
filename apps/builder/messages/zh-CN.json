@@ -4820,6 +4820,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "此渠道不支持该步骤，该步骤将被跳过。",
+      "partial": "仅对 {channels} 联系人运行。其他渠道的联系人会被跳过。"
     }
   },
   "folders": {

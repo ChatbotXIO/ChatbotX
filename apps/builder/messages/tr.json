@@ -3821,6 +3821,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Bu kanal desteklenmiyor. Adım atlanacak.",
+      "partial": "Yalnızca {channels} kişileri için çalışır. Diğer kanallardaki kişiler atlanır."
     }
   },
   "folders": {

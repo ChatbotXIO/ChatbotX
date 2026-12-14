@@ -3821,6 +3821,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "هذه القناة غير مدعومة. سيتم تخطي الخطوة.",
+      "partial": "تعمل فقط لجهات اتصال {channels}. يتم تخطي جهات الاتصال على القنوات الأخرى."
     }
   },
   "folders": {

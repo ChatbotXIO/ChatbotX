@@ -3614,6 +3614,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Saluran ini tidak didukung. Langkah akan dilewati.",
+      "partial": "Hanya berjalan untuk kontak {channels}. Kontak di saluran lain dilewati."
     }
   },
   "folders": {

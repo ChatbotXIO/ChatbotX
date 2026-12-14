@@ -564,6 +564,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Acest canal nu este acceptat. Pasul va fi omis.",
+      "partial": "Rulează doar pentru contactele {channels}. Contactele de pe alte canale sunt omise."
     }
   },
   "folders": {

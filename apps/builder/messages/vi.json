@@ -3863,6 +3863,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Kênh này không hỗ trợ bước này, bước sẽ được bỏ qua.",
+      "partial": "Chỉ chạy với khách {channels}. Khách ở kênh khác sẽ được bỏ qua."
     }
   },
   "folders": {

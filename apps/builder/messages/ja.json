@@ -3614,6 +3614,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "このチャネルには対応していません。このステップはスキップされます。",
+      "partial": "{channels} の連絡先でのみ実行されます。他のチャネルの連絡先はスキップされます。"
     }
   },
   "folders": {

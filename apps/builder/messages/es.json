@@ -3821,6 +3821,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Este canal no es compatible. El paso se omitirá.",
+      "partial": "Solo se ejecuta para contactos de {channels}. Los contactos de otros canales se omiten."
     }
   },
   "folders": {

@@ -1131,6 +1131,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "הערוץ הזה אינו נתמך. השלב ידולג.",
+      "partial": "פועל רק עבור אנשי קשר ב-{channels}. אנשי קשר בערוצים אחרים ידולגו."
     }
   },
   "folders": {

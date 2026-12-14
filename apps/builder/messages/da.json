@@ -3614,6 +3614,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Denne kanal understøttes ikke. Trinnet springes over.",
+      "partial": "Kører kun for {channels}-kontakter. Kontakter på andre kanaler springes over."
     }
   },
   "folders": {

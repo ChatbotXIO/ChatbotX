@@ -4820,6 +4820,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Den här kanalen stöds inte. Steget hoppas över.",
+      "partial": "Körs bara för {channels}-kontakter. Kontakter i andra kanaler hoppas över."
     }
   },
   "folders": {

@@ -3614,6 +3614,10 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "Tätä kanavaa ei tueta. Vaihe ohitetaan.",
+      "partial": "Toimii vain {channels}-yhteystiedoille. Muiden kanavien yhteystiedot ohitetaan."
     }
   },
   "folders": {
