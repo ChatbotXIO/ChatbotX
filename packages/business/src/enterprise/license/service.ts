@@ -52,6 +52,8 @@ export interface LicenseStatus {
   licenseId: string | null
   limitPolicies: LicenseLimitPolicies | null
   limits: LicenseLimits | null
+  /** The plan (license tier) name, when the token carries it. */
+  planName: string | null
   state: LicenseState
   tier: LicensePayload["tier"] | null
 }
@@ -93,6 +95,7 @@ const missingStatus = (): LicenseStatus => ({
   licenseId: null,
   customerName: null,
   tier: null,
+  planName: null,
   features: [],
   limits: null,
   limitPolicies: null,
@@ -114,6 +117,7 @@ const invalidStatus = (
   licenseId: null,
   customerName: null,
   tier: null,
+  planName: null,
   features: [],
   limits: null,
   limitPolicies: null,
@@ -159,6 +163,7 @@ const statusFromPayload = ({
     licenseId: parsed.licenseId,
     customerName: parsed.customerName,
     tier: parsed.tier,
+    planName: parsed.planName ?? null,
     features: parsed.features,
     limits: parsed.limits,
     limitPolicies: parsed.limitPolicies ?? null,

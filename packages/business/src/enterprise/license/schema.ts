@@ -87,6 +87,8 @@ export const licensePayloadSchema = z.object({
   nbf: z.number().int().positive().optional(),
   customerName: z.string().min(1),
   tier: z.enum(["enterprise", "cloud"]),
+  /** Name of the plan (license tier) the license sits on; absent on older tokens. */
+  planName: z.string().min(1).optional().catch(undefined),
   features: tolerantFeatures,
   limits: licenseLimitsSchema,
   licenseId: z.string().min(1),

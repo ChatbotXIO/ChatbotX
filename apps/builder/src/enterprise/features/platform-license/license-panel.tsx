@@ -1,7 +1,6 @@
 "use client"
 
 import type { LicenseOverview } from "@chatbotx.io/business/license/deployment"
-import type { LicensePack } from "@chatbotx.io/business/license/schema"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -24,10 +23,8 @@ import {
   activateLicenseWithCodeAction,
   checkLicenseUpdateAction,
   exportLicenseUsageAction,
-  listLicensePacksAction,
   pasteLicenseTokenAction,
   redeemLicenseCodeAction,
-  startLicenseTopUpAction,
 } from "./license-actions.action"
 
 const HEALTH_VARIANT = {
@@ -253,16 +250,8 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
   const format = useFormatter()
   const formatDate = (iso: string | null) =>
     iso ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : "—"
-  const formatPrice = (cents: number, currency: string | null) =>
-    currency
-      ? format.number(cents / 100, { style: "currency", currency })
-      : format.number(cents / 100, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })
   const [token, setToken] = useState("")
   const [code, setCode] = useState("")
-  const [packs, setPacks] = useState<LicensePack[]>([])
   const { license, limits, lastRefresh, installationId, online } = overview
   // No readable license (never activated / unreadable): nothing is licensed
   // yet, so show 0 / 0 instead of a misleading "Unlimited".
@@ -333,45 +322,6 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
     },
   )
 
-  const { execute: loadPacks, isPending: isLoadingPacks } = useAction(
-    listLicensePacksAction,
-    {
-      onSuccess: ({ data }) => {
-        if (data?.status === "ok") {
-          setPacks(data.data.packs)
-          if (data.data.packs.length === 0) {
-            toast.info(t("platformAdmin.license.noPacks"))
-          }
-          return
-        }
-        toast.error(
-          t("platformAdmin.license.buyFailed", {
-            reason: failureReason(data),
-          }),
-        )
-      },
-      onError: showServerError,
-    },
-  )
-
-  const { execute: buyPack, isPending: isBuying } = useAction(
-    startLicenseTopUpAction,
-    {
-      onSuccess: ({ data }) => {
-        if (data?.status === "ok") {
-          window.location.assign(data.data.url)
-          return
-        }
-        toast.error(
-          t("platformAdmin.license.buyFailed", {
-            reason: failureReason(data),
-          }),
-        )
-      },
-      onError: showServerError,
-    },
-  )
-
   const { execute: exportUsage, isPending: isExporting } = useAction(
     exportLicenseUsageAction,
     {
@@ -395,7 +345,10 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
       <Card>
         <CardHeader>
           <CardTitle>{t("platformAdmin.license.statusTitle")}</CardTitle>
-          <CardDescription>{license.customerName ?? "—"}</CardDescription>
+          <CardDescription>
+            {license.planName ?? license.tier ?? "—"}
+            {license.customerName ? ` · ${license.customerName}` : ""}
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-2 text-sm sm:grid-cols-2">
           <div>
@@ -515,61 +468,31 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
                     {isRedeeming && <Loader2Icon className="animate-spin" />}
                     {t("platformAdmin.license.redeemButton")}
                   </Button>
-                  <Button
-                    disabled={isLoadingPacks}
-                    onClick={() => loadPacks()}
-                    variant="outline"
-                  >
-                    {isLoadingPacks && <Loader2Icon className="animate-spin" />}
-                    {t("platformAdmin.license.buyMore")}
-                  </Button>
                 </div>
-                {packs.length > 0 && (
-                  <ul className="space-y-1 text-sm">
-                    {packs.map((pack) => (
-                      <li className="flex items-center gap-2" key={pack.id}>
-                        <span>
-                          {pack.name}
-                          {pack.unitAmountCents !== null &&
-                            ` — ${formatPrice(pack.unitAmountCents, pack.currency)}`}
-                        </span>
-                        <Button
-                          disabled={isBuying}
-                          onClick={() =>
-                            buyPack({
-                              packId: pack.id,
-                              returnUrl: window.location.href,
-                            })
-                          }
-                          size="sm"
-                        >
-                          {t("platformAdmin.license.buyPack")}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             )}
 
-            <div className="space-y-2">
-              <p className="text-muted-foreground text-sm">
-                {t("platformAdmin.license.pasteDescription")}
-              </p>
-              <Textarea
-                onChange={(event) => setToken(event.target.value)}
-                placeholder={t("platformAdmin.license.pastePlaceholder")}
-                rows={4}
-                value={token}
-              />
-              <Button
-                disabled={isPasting || token.trim().length === 0}
-                onClick={() => paste({ token })}
-              >
-                {isPasting && <Loader2Icon className="animate-spin" />}
-                {t("platformAdmin.license.pasteButton")}
-              </Button>
-            </div>
+            {/* Online deployments receive new tokens by refresh. */}
+            {!online && (
+              <div className="space-y-2">
+                <p className="text-muted-foreground text-sm">
+                  {t("platformAdmin.license.pasteDescription")}
+                </p>
+                <Textarea
+                  onChange={(event) => setToken(event.target.value)}
+                  placeholder={t("platformAdmin.license.pastePlaceholder")}
+                  rows={4}
+                  value={token}
+                />
+                <Button
+                  disabled={isPasting || token.trim().length === 0}
+                  onClick={() => paste({ token })}
+                >
+                  {isPasting && <Loader2Icon className="animate-spin" />}
+                  {t("platformAdmin.license.pasteButton")}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
