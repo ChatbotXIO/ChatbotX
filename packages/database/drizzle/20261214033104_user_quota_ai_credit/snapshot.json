@@ -2,11 +2,9 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "babdc014-073b-4e5c-b97e-613c04f67e09",
+  "id": "0fa243e4-bcd2-4d61-9c80-11ce37a1d87b",
   "prevIds": [
-    "b8f79ec4-0a64-494e-9c36-17cf481d9b47",
-    "854edf2c-af33-4fe4-9076-d0017220a4e3",
-    "6ba68939-7486-4c95-99e5-0eb69bf1fb67"
+    "6506661d-9edd-4b4e-9c95-ce1c0c5a1f4e"
   ],
   "footprints": [
     {
@@ -15,12 +13,12 @@
         "column",
         "public",
         "UserQuota",
-        "aiCreditLimitMicros"
+        "aiCreditLimitMillis"
       ],
       "writes": [
-        "s|col|public.UserQuota.aiCreditLimitMicros",
-        "n|col|public.UserQuota.aiCreditLimitMicros",
-        "e|col|public.UserQuota.aiCreditLimitMicros"
+        "s|col|public.UserQuota.aiCreditLimitMillis",
+        "n|col|public.UserQuota.aiCreditLimitMillis",
+        "e|col|public.UserQuota.aiCreditLimitMillis"
       ],
       "reads": [
         "n|tbl|public.UserQuota",
@@ -33,12 +31,12 @@
         "column",
         "public",
         "UserQuota",
-        "aiCreditUsedMicros"
+        "aiCreditUsedMillis"
       ],
       "writes": [
-        "s|col|public.UserQuota.aiCreditUsedMicros",
-        "n|col|public.UserQuota.aiCreditUsedMicros",
-        "e|col|public.UserQuota.aiCreditUsedMicros"
+        "s|col|public.UserQuota.aiCreditUsedMillis",
+        "n|col|public.UserQuota.aiCreditUsedMillis",
+        "e|col|public.UserQuota.aiCreditUsedMillis"
       ],
       "reads": [
         "n|tbl|public.UserQuota",
@@ -52,7 +50,7 @@
       "row": {
         "schema": "public",
         "table": "UserQuota",
-        "name": "aiCreditLimitMicros",
+        "name": "aiCreditLimitMillis",
         "type": "bigint",
         "typeSchema": null,
         "notNull": true,
@@ -68,7 +66,7 @@
       "row": {
         "schema": "public",
         "table": "UserQuota",
-        "name": "aiCreditUsedMicros",
+        "name": "aiCreditUsedMillis",
         "type": "bigint",
         "typeSchema": null,
         "notNull": true,

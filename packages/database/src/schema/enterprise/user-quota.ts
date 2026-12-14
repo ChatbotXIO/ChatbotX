@@ -56,14 +56,16 @@ export const userQuotaModel = pgTable(
     // directly, it only reads the already-inflated `botMessagesLimit`. Purely
     // auditable/display state, not a second source of truth.
     botMessagesTopUpGranted: integer().notNull().default(0),
-    // Prepaid platform AI credit pool, in integer USD micros (1 USD = 1,000,000).
-    // 0 means "no credit" (never null: null means unlimited elsewhere here).
+    // Prepaid platform AI credit pool, in integer milli-credits (1 credit =
+    // 1,000). Credits are the selling unit; the real USD cost is audited
+    // separately. 0 means "no credit" (never null).
     // Writer: enterprise `publishEntitlements` ONLY (sum of active `aiCredit`
-    // top-up grants x 10,000). OSS must never write this column.
-    aiCreditLimitMicros: bigint({ mode: "number" }).notNull().default(0),
-    // Purchased AI credit consumed, in USD micros. Writer: OSS only (atomic
-    // increment by managed-key usage); enterprise never writes this column.
-    aiCreditUsedMicros: bigint({ mode: "number" }).notNull().default(0),
+    // grants, converted to milli-credits). OSS must never write this column.
+    aiCreditLimitMillis: bigint({ mode: "number" }).notNull().default(0),
+    // AI credit consumed, in milli-credits. Writer: OSS only (atomic increment
+    // of the managed-key usage cost converted to milli-credits at the rate
+    // enterprise publishes); enterprise never writes this column.
+    aiCreditUsedMillis: bigint({ mode: "number" }).notNull().default(0),
     whiteLabel: boolean().notNull().default(false),
     ssoSaml: boolean().notNull().default(false),
     saasMode: boolean().notNull().default(false),
