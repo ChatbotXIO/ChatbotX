@@ -137,6 +137,11 @@ export function LicenseStatusCard({ overview }: { overview: LicenseOverview }) {
             </span>
           </Row>
         </dl>
+        {license.state === "invalid" && (
+          <p className="mt-4 text-destructive text-sm">
+            {t("platformAdmin.license.setLicenseKey")}
+          </p>
+        )}
         {lastRefresh?.outcome === "failed:superseded" && (
           <p className="mt-4 text-destructive text-sm">
             {t("platformAdmin.license.superseded")}

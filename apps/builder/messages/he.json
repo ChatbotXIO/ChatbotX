@@ -5631,7 +5631,6 @@
       "checkUpdate": "בדיקת עדכון רישיון",
       "exportUsage": "Export usage",
       "refreshOutcome": "רענון רישיון: {outcome}",
-      "pasteDescription": "התקנות לא מקוונות: הדביקו את אסימון הרישיון החדש שקיבלתם. הוא חייב להשתייך לאותו רישיון.",
       "pastePlaceholder": "הדביקו אסימון רישיון",
       "pasteButton": "Apply token",
       "pasteStored": "אסימון הרישיון הוחל",
@@ -5645,8 +5644,6 @@
       "redeemed": "קוד הרישיון מומש.",
       "redeemFailed": "לא ניתן היה לממש את הקוד ({reason}).",
       "redeemedNotStored": "הקוד הוחל, אך מפתח הרישיון החדש לא נשמר. השתמשו ב״בדיקת עדכון רישיון״.",
-      "refreshFailed": "רענון הרישיון נכשל ({reason}).",
-      "refreshSuperseded": "מפתח רישיון חדש יותר כבר בשימוש.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -5663,7 +5660,6 @@
         "failed": "ההפעלה נכשלה ({reason}).",
         "errors": {
           "already_activated": "להתקנה הזו כבר יש רישיון.",
-          "invalid_token": "שרת הרישיונות החזיר רישיון שההתקנה הזו אינה יכולה להשתמש בו.",
           "not_enterprise": "רישיונות חלים רק על מהדורת Enterprise.",
           "not_found": "הקוד הזה אינו קיים.",
           "void": "הקוד הזה אינו תקף עוד.",
@@ -5671,13 +5667,15 @@
           "not_a_tier_code": "הקוד הזה מוסיף קיבולת לרישיון קיים. הפעילו תחילה באמצעות קוד רישיון.",
           "no_tier_configured": "קודי רישיון אינם זמינים כרגע. פנו לתמיכה.",
           "rate_limited": "יותר מדי ניסיונות. נסו שוב בעוד שעה.",
-          "below_minimum_tier": "רישיון ראשון דורש לפחות {minimum} קודים; הוספתם {have}. הוסיפו עוד קודים."
+          "below_minimum_tier": "רישיון ראשון דורש לפחות {minimum} קודים; הוספתם {have}. הוסיפו עוד קודים.",
+          "license_revoked": "הרישיון הזה בוטל. פנו לתמיכה."
         },
         "addCode": "הוספת קוד",
         "removeCode": "הסרת קוד",
         "duplicateCode": "הקוד הזה כבר ברשימה.",
         "codesAdded": "{count, plural, one {# קוד מוכן} other {# קודים מוכנים}}",
-        "progress": "{count}/{minimum} קודים"
+        "progress": "{count}/{minimum} קודים",
+        "notStored": "הקודים נוצלו, אך לא ניתן היה לשמור את הרישיון ({reason}). פנו לתמיכה וציינו את הרישיון {licenseId}."
       },
       "daysRemaining": "ימים שנותרו: {count}",
       "lifetime": "לצמיתות",
@@ -5722,8 +5720,13 @@
         "export": {
           "title": "ייצוא שימוש",
           "description": "הורדת נתוני השימוש של התקנה זו כקובץ JSON."
+        },
+        "buy": {
+          "title": "קנייה נוספת",
+          "description": "הוסיפו קיבולת לרישיון בחבילה חד-פעמית או מתחדשת."
         }
-      }
+      },
+      "setLicenseKey": "לא ניתן לאמת את הרישיון הזה. הגדירו את LICENSE_KEY למפתח הרישיון מהספק והפעילו מחדש."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

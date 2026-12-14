@@ -1,6 +1,6 @@
 import type { LicenseOverview } from "@chatbotx.io/business/license/deployment"
 
-export type LicenseViewState = LicenseOverview["license"]["state"]
+type LicenseViewState = LicenseOverview["license"]["state"]
 type LimitRow = LicenseOverview["limits"][number]
 
 type BadgeVariant = "secondary" | "outline" | "destructive"
@@ -97,7 +97,6 @@ export const refreshOutcomeLabelKey = (
 export type UsageTone = "ok" | "warn" | "blocked"
 
 export interface UsageView {
-  label: UsageTone
   /** Rounded 0–100 (capped). */
   percent: number
   tone: UsageTone
@@ -120,7 +119,7 @@ export const usageView = (
   } else {
     percent = Math.min(100, Math.round((row.used / row.limit) * 100))
   }
-  return { percent, tone: row.health, label: row.health }
+  return { percent, tone: row.health }
 }
 
 /** Contract line: lifetime, or the days that remain (R2). */

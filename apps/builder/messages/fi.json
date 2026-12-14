@@ -8144,7 +8144,6 @@
       "checkUpdate": "Tarkista lisenssipäivitys",
       "exportUsage": "Export usage",
       "refreshOutcome": "Lisenssin päivitys: {outcome}",
-      "pasteDescription": "Offline-käyttöönotot: liitä saamasi uusi lisenssitunnus. Sen on kuuluttava samalle lisenssille.",
       "pastePlaceholder": "Liitä lisenssitunnus",
       "pasteButton": "Apply token",
       "pasteStored": "Lisenssitunnus otettu käyttöön",
@@ -8158,8 +8157,6 @@
       "redeemed": "Lisenssikoodi lunastettu.",
       "redeemFailed": "Koodin lunastaminen epäonnistui ({reason}).",
       "redeemedNotStored": "Koodi otettiin käyttöön, mutta uutta lisenssiavainta ei tallennettu. Käytä toimintoa “Tarkista lisenssipäivitys”.",
-      "refreshFailed": "Lisenssin päivitys epäonnistui ({reason}).",
-      "refreshSuperseded": "Uudempi lisenssiavain on jo käytössä.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -8176,7 +8173,6 @@
         "failed": "Aktivointi epäonnistui ({reason}).",
         "errors": {
           "already_activated": "Tällä asennuksella on jo lisenssi.",
-          "invalid_token": "Lisenssipalvelin palautti lisenssin, jota tämä asennus ei voi käyttää.",
           "not_enterprise": "Lisenssit koskevat vain enterprise-versiota.",
           "not_found": "Tätä koodia ei ole olemassa.",
           "void": "Tämä koodi ei ole enää voimassa.",
@@ -8184,13 +8180,15 @@
           "not_a_tier_code": "Tämä koodi lisää kapasiteettia olemassa olevaan lisenssiin. Aktivoi ensin lisenssikoodilla.",
           "no_tier_configured": "Lisenssikoodit eivät ole juuri nyt käytettävissä. Ota yhteyttä tukeen.",
           "rate_limited": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
-          "below_minimum_tier": "Ensimmäinen lisenssi vaatii vähintään {minimum} koodia; olet lisännyt {have}. Lisää koodeja."
+          "below_minimum_tier": "Ensimmäinen lisenssi vaatii vähintään {minimum} koodia; olet lisännyt {have}. Lisää koodeja.",
+          "license_revoked": "Tämä lisenssi on peruutettu. Ota yhteyttä tukeen."
         },
         "addCode": "Lisää koodi",
         "removeCode": "Poista koodi",
         "duplicateCode": "Tämä koodi on jo luettelossa.",
         "codesAdded": "{count, plural, one {# koodi valmiina} other {# koodia valmiina}}",
-        "progress": "{count}/{minimum} koodia"
+        "progress": "{count}/{minimum} koodia",
+        "notStored": "Koodit käytettiin, mutta lisenssiä ei voitu tallentaa ({reason}). Ota yhteyttä tukeen ja mainitse lisenssi {licenseId}."
       },
       "daysRemaining": "Päiviä jäljellä: {count}",
       "lifetime": "Elinikäinen",
@@ -8235,8 +8233,13 @@
         "export": {
           "title": "Vie käyttö",
           "description": "Lataa tämän asennuksen käyttö JSON-tiedostona."
+        },
+        "buy": {
+          "title": "Osta lisää",
+          "description": "Lisää lisenssiin kapasiteettia kertaluonteisella tai toistuvalla paketilla."
         }
-      }
+      },
+      "setLicenseKey": "Tätä lisenssiä ei voida vahvistaa. Aseta LICENSE_KEY-muuttujaan toimittajan antama lisenssiavain ja käynnistä uudelleen."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

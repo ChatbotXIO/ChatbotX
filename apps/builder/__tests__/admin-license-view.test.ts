@@ -71,7 +71,6 @@ describe("usageView", () => {
     expect(usageView({ health, used, limit }, false)).toEqual({
       percent,
       tone: health,
-      label: health,
     })
   })
 

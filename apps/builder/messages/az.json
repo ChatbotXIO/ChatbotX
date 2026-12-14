@@ -9074,7 +9074,6 @@
       "checkUpdate": "Lisenziya yeniləməsini yoxla",
       "exportUsage": "Export usage",
       "refreshOutcome": "Lisenziya yenilənməsi: {outcome}",
-      "pasteDescription": "Oflayn yerləşdirmələr: aldığınız yeni lisenziya tokenini yapışdırın. O, eyni lisenziyaya aid olmalıdır.",
       "pastePlaceholder": "Lisenziya tokenini yapışdırın",
       "pasteButton": "Apply token",
       "pasteStored": "Lisenziya tokeni tətbiq edildi",
@@ -9088,8 +9087,6 @@
       "redeemed": "Lisenziya kodu istifadə edildi.",
       "redeemFailed": "Kodu istifadə etmək mümkün olmadı ({reason}).",
       "redeemedNotStored": "Kod tətbiq olundu, lakin yeni lisenziya açarı saxlanmadı. «Lisenziya yeniləməsini yoxla» düyməsindən istifadə edin.",
-      "refreshFailed": "Lisenziya yeniləməsi uğursuz oldu ({reason}).",
-      "refreshSuperseded": "Daha yeni lisenziya açarı artıq istifadədədir.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -9106,7 +9103,6 @@
         "failed": "Aktivləşdirmək mümkün olmadı ({reason}).",
         "errors": {
           "already_activated": "Bu sistemin artıq lisenziyası var.",
-          "invalid_token": "Lisenziya serveri bu sistemin istifadə edə bilməyəcəyi lisenziya qaytardı.",
           "not_enterprise": "Lisenziyalar yalnız enterprise buraxılışına aiddir.",
           "not_found": "Belə bir kod yoxdur.",
           "void": "Bu kod artıq etibarlı deyil.",
@@ -9114,13 +9110,15 @@
           "not_a_tier_code": "Bu kod mövcud lisenziyaya tutum əlavə edir. Əvvəlcə lisenziya kodu ilə aktivləşdirin.",
           "no_tier_configured": "Lisenziya kodları hazırda əlçatan deyil. Dəstək xidməti ilə əlaqə saxlayın.",
           "rate_limited": "Həddən artıq cəhd. Bir saatdan sonra yenidən yoxlayın.",
-          "below_minimum_tier": "İlk lisenziya üçün ən azı {minimum} kod lazımdır; siz {have} əlavə etmisiniz. Daha çox kod əlavə edin."
+          "below_minimum_tier": "İlk lisenziya üçün ən azı {minimum} kod lazımdır; siz {have} əlavə etmisiniz. Daha çox kod əlavə edin.",
+          "license_revoked": "Bu lisenziya ləğv edilib. Dəstəklə əlaqə saxlayın."
         },
         "addCode": "Kod əlavə et",
         "removeCode": "Kodu sil",
         "duplicateCode": "Bu kod artıq siyahıdadır.",
         "codesAdded": "{count, plural, one {# kod hazırdır} other {# kod hazırdır}}",
-        "progress": "{count}/{minimum} kod"
+        "progress": "{count}/{minimum} kod",
+        "notStored": "Kodlar istifadə edildi, lakin lisenziya saxlanıla bilmədi ({reason}). {licenseId} lisenziyasını göstərərək dəstəklə əlaqə saxlayın."
       },
       "daysRemaining": "Qalan gün: {count}",
       "lifetime": "Ömürlük",
@@ -9165,8 +9163,13 @@
         "export": {
           "title": "İstifadəni ixrac et",
           "description": "Bu quraşdırmanın istifadəsini JSON faylı kimi yükləyin."
+        },
+        "buy": {
+          "title": "Daha çox alın",
+          "description": "Birdəfəlik və ya təkrarlanan paketlə lisenziyanıza tutum əlavə edin."
         }
-      }
+      },
+      "setLicenseKey": "Bu lisenziyanı yoxlamaq mümkün deyil. LICENSE_KEY dəyərinə təchizatçının verdiyi lisenziya açarını yazın və yenidən başladın."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

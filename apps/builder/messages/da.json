@@ -8144,7 +8144,6 @@
       "checkUpdate": "Søg efter licensopdatering",
       "exportUsage": "Export usage",
       "refreshOutcome": "Licensopdatering: {outcome}",
-      "pasteDescription": "Offline-installationer: indsæt det nye licenstoken, du har modtaget. Det skal tilhøre den samme licens.",
       "pastePlaceholder": "Indsæt licenstoken",
       "pasteButton": "Apply token",
       "pasteStored": "Licenstoken anvendt",
@@ -8158,8 +8157,6 @@
       "redeemed": "Licenskode indløst.",
       "redeemFailed": "Koden kunne ikke indløses ({reason}).",
       "redeemedNotStored": "Koden er anvendt, men den nye licensnøgle blev ikke gemt. Brug “Søg efter licensopdatering”.",
-      "refreshFailed": "Licensopdateringen mislykkedes ({reason}).",
-      "refreshSuperseded": "En nyere licensnøgle er allerede i brug.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -8176,7 +8173,6 @@
         "failed": "Kunne ikke aktivere ({reason}).",
         "errors": {
           "already_activated": "Denne installation har allerede en licens.",
-          "invalid_token": "Licensserveren returnerede en licens, som denne installation ikke kan bruge.",
           "not_enterprise": "Licenser gælder kun for enterprise-udgaven.",
           "not_found": "Denne kode findes ikke.",
           "void": "Denne kode er ikke længere gyldig.",
@@ -8184,13 +8180,15 @@
           "not_a_tier_code": "Denne kode tilføjer kapacitet til en eksisterende licens. Aktivér med en licenskode først.",
           "no_tier_configured": "Licenskoder er ikke tilgængelige lige nu. Kontakt support.",
           "rate_limited": "For mange forsøg. Prøv igen om en time.",
-          "below_minimum_tier": "En første licens kræver mindst {minimum} koder; du har tilføjet {have}. Tilføj flere koder."
+          "below_minimum_tier": "En første licens kræver mindst {minimum} koder; du har tilføjet {have}. Tilføj flere koder.",
+          "license_revoked": "Denne licens er blevet tilbagekaldt. Kontakt support."
         },
         "addCode": "Tilføj kode",
         "removeCode": "Fjern kode",
         "duplicateCode": "Denne kode er allerede på listen.",
         "codesAdded": "{count, plural, one {# kode klar} other {# koder klar}}",
-        "progress": "{count}/{minimum} koder"
+        "progress": "{count}/{minimum} koder",
+        "notStored": "Koderne blev brugt, men licensen kunne ikke gemmes ({reason}). Kontakt support og oplys licens {licenseId}."
       },
       "daysRemaining": "Dage tilbage: {count}",
       "lifetime": "Livsvarig",
@@ -8235,8 +8233,13 @@
         "export": {
           "title": "Eksportér forbrug",
           "description": "Download denne installations forbrug som en JSON-fil."
+        },
+        "buy": {
+          "title": "Køb mere",
+          "description": "Tilføj kapacitet til din licens med en engangs- eller løbende pakke."
         }
-      }
+      },
+      "setLicenseKey": "Denne licens kan ikke verificeres. Sæt LICENSE_KEY til licensnøglen fra din leverandør, og genstart."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

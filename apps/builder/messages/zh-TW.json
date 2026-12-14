@@ -8190,7 +8190,6 @@
       "checkUpdate": "檢查授權更新",
       "exportUsage": "Export usage",
       "refreshOutcome": "授權更新：{outcome}",
-      "pasteDescription": "離線部署：請貼上您收到的新授權權杖。它必須屬於同一份授權。",
       "pastePlaceholder": "貼上授權權杖",
       "pasteButton": "Apply token",
       "pasteStored": "已套用授權權杖",
@@ -8204,8 +8203,6 @@
       "redeemed": "授權碼已兌換。",
       "redeemFailed": "無法兌換代碼（{reason}）。",
       "redeemedNotStored": "代碼已套用，但新的授權金鑰未儲存。請使用「檢查授權更新」。",
-      "refreshFailed": "授權重新整理失敗（{reason}）。",
-      "refreshSuperseded": "已在使用較新的授權金鑰。",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -8222,7 +8219,6 @@
         "failed": "無法啟用({reason})。",
         "errors": {
           "already_activated": "此部署已擁有授權。",
-          "invalid_token": "授權伺服器回傳了此部署無法使用的授權。",
           "not_enterprise": "授權僅適用於企業版。",
           "not_found": "此兌換碼不存在。",
           "void": "此兌換碼已失效。",
@@ -8230,13 +8226,15 @@
           "not_a_tier_code": "此兌換碼用於為現有授權擴充容量。請先使用授權兌換碼啟用。",
           "no_tier_configured": "授權兌換碼目前無法使用,請聯絡支援團隊。",
           "rate_limited": "嘗試次數過多,請一小時後再試。",
-          "below_minimum_tier": "首份授權至少需要 {minimum} 個代碼；您已新增 {have} 個。請新增更多代碼。"
+          "below_minimum_tier": "首份授權至少需要 {minimum} 個代碼；您已新增 {have} 個。請新增更多代碼。",
+          "license_revoked": "此授權已被撤銷。請聯絡支援。"
         },
         "addCode": "新增代碼",
         "removeCode": "移除代碼",
         "duplicateCode": "此代碼已在清單中。",
         "codesAdded": "{count, plural, one {已備妥 # 個代碼} other {已備妥 # 個代碼}}",
-        "progress": "{count}/{minimum} 個代碼"
+        "progress": "{count}/{minimum} 個代碼",
+        "notStored": "兌換碼已使用，但授權儲存失敗（{reason}）。請聯絡支援並提供授權 {licenseId}。"
       },
       "daysRemaining": "剩餘天數：{count}",
       "lifetime": "永久",
@@ -8281,8 +8279,13 @@
         "export": {
           "title": "匯出用量",
           "description": "將此部署的用量下載為 JSON 檔案。"
+        },
+        "buy": {
+          "title": "購買更多",
+          "description": "透過一次性或訂閱擴充包為您的授權增加容量。"
         }
-      }
+      },
+      "setLicenseKey": "無法驗證此授權。請將 LICENSE_KEY 設為供應商提供的授權金鑰並重新啟動。"
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

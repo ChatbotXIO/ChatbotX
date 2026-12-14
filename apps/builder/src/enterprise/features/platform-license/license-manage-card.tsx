@@ -1,5 +1,6 @@
 "use client"
 
+import type { LicensePack } from "@chatbotx.io/business/license/schema"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
@@ -12,7 +13,7 @@ import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { Separator } from "@chatbotx.io/ui/components/ui/separator"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { Loader2Icon } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { Fragment, useId, useState } from "react"
 import { toast } from "sonner"
@@ -20,8 +21,10 @@ import { failureReason, showServerError } from "./license-action-helpers"
 import {
   checkLicenseUpdateAction,
   exportLicenseUsageAction,
+  listLicensePacksAction,
   pasteLicenseTokenAction,
   redeemLicenseCodeAction,
+  startLicenseTopUpAction,
 } from "./license-actions.action"
 import { useRefreshOutcomeText } from "./use-refresh-outcome-text"
 
@@ -51,24 +54,24 @@ export function LicenseManageCard({ online }: { online: boolean }) {
   const redeemId = useId()
   const [token, setToken] = useState("")
   const [code, setCode] = useState("")
+  const [packs, setPacks] = useState<LicensePack[]>([])
+  const format = useFormatter()
 
   const { execute: check, isPending: isChecking } = useAction(
     checkLicenseUpdateAction,
     {
       onSuccess: ({ data }) => {
-        const outcome =
-          data?.status === "failed"
-            ? `failed:${data.reason}`
-            : (data?.status ?? "unknown")
-        const text =
-          data?.status === "skipped"
-            ? refreshText(`skipped:${data.reason}`)
-            : refreshText(outcome)
         if (data?.status === "failed") {
-          toast.error(text)
+          toast.error(refreshText(`failed:${data.reason}`))
           return
         }
-        toast.success(text)
+        toast.success(
+          refreshText(
+            data?.status === "skipped"
+              ? `skipped:${data.reason}`
+              : (data?.status ?? "unknown"),
+          ),
+        )
       },
       onError: showServerError,
     },
@@ -114,6 +117,53 @@ export function LicenseManageCard({ online }: { online: boolean }) {
       onError: showServerError,
     },
   )
+
+  const { execute: loadPacks, isPending: isLoadingPacks } = useAction(
+    listLicensePacksAction,
+    {
+      onSuccess: ({ data }) => {
+        if (data?.status === "ok") {
+          setPacks(data.data.packs)
+          if (data.data.packs.length === 0) {
+            toast.info(t("platformAdmin.license.noPacks"))
+          }
+          return
+        }
+        toast.error(
+          t("platformAdmin.license.buyFailed", {
+            reason: failureReason(data),
+          }),
+        )
+      },
+      onError: showServerError,
+    },
+  )
+
+  const { execute: buyPack, isPending: isBuying } = useAction(
+    startLicenseTopUpAction,
+    {
+      onSuccess: ({ data }) => {
+        if (data?.status === "ok") {
+          window.location.assign(data.data.url)
+          return
+        }
+        toast.error(
+          t("platformAdmin.license.buyFailed", {
+            reason: failureReason(data),
+          }),
+        )
+      },
+      onError: showServerError,
+    },
+  )
+
+  const formatPrice = (cents: number, currency: string | null) =>
+    currency
+      ? format.number(cents / 100, { style: "currency", currency })
+      : format.number(cents / 100, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
 
   const { execute: exportUsage, isPending: isExporting } = useAction(
     exportLicenseUsageAction,
@@ -185,6 +235,51 @@ export function LicenseManageCard({ online }: { online: boolean }) {
               {t("platformAdmin.license.redeemButton")}
             </Button>
           </form>
+        </Section>
+      ),
+    })
+    sections.push({
+      key: "buy",
+      node: (
+        <Section
+          description={t("platformAdmin.license.sections.buy.description")}
+          title={t("platformAdmin.license.sections.buy.title")}
+        >
+          <Button
+            disabled={isLoadingPacks}
+            onClick={() => loadPacks()}
+            type="button"
+            variant="outline"
+          >
+            {isLoadingPacks && <Loader2Icon className="animate-spin" />}
+            {t("platformAdmin.license.buyMore")}
+          </Button>
+          {packs.length > 0 && (
+            <ul className="space-y-1 text-sm">
+              {packs.map((pack) => (
+                <li className="flex items-center gap-2" key={pack.id}>
+                  <span>
+                    {pack.name}
+                    {pack.unitAmountCents !== null &&
+                      ` — ${formatPrice(pack.unitAmountCents, pack.currency)}`}
+                  </span>
+                  <Button
+                    disabled={isBuying}
+                    onClick={() =>
+                      buyPack({
+                        packId: pack.id,
+                        returnUrl: window.location.href,
+                      })
+                    }
+                    size="sm"
+                    type="button"
+                  >
+                    {t("platformAdmin.license.buyPack")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
       ),
     })

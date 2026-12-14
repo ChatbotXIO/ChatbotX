@@ -8144,7 +8144,6 @@
       "checkUpdate": "Buscar actualización de licencia",
       "exportUsage": "Export usage",
       "refreshOutcome": "Actualización de licencia: {outcome}",
-      "pasteDescription": "Despliegues sin conexión: pega el nuevo token de licencia que recibiste. Debe pertenecer a la misma licencia.",
       "pastePlaceholder": "Pega el token de licencia",
       "pasteButton": "Apply token",
       "pasteStored": "Token de licencia aplicado",
@@ -8158,8 +8157,6 @@
       "redeemed": "Código de licencia canjeado.",
       "redeemFailed": "No se pudo canjear el código ({reason}).",
       "redeemedNotStored": "Código aplicado, pero la nueva clave de licencia no se guardó. Usa «Buscar actualización de licencia».",
-      "refreshFailed": "Error al actualizar la licencia ({reason}).",
-      "refreshSuperseded": "Ya se está usando una clave de licencia más reciente.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -8176,7 +8173,6 @@
         "failed": "No se pudo activar ({reason}).",
         "errors": {
           "already_activated": "Esta instalación ya tiene una licencia.",
-          "invalid_token": "El servidor de licencias devolvió una licencia que esta instalación no puede usar.",
           "not_enterprise": "Las licencias solo se aplican a la edición Enterprise.",
           "not_found": "Este código no existe.",
           "void": "Este código ya no es válido.",
@@ -8184,13 +8180,15 @@
           "not_a_tier_code": "Este código añade capacidad a una licencia existente. Activa primero con un código de licencia.",
           "no_tier_configured": "Los códigos de licencia no están disponibles ahora. Contacta con soporte.",
           "rate_limited": "Demasiados intentos. Vuelve a intentarlo en una hora.",
-          "below_minimum_tier": "Una primera licencia necesita al menos {minimum} códigos; has añadido {have}. Añade más códigos."
+          "below_minimum_tier": "Una primera licencia necesita al menos {minimum} códigos; has añadido {have}. Añade más códigos.",
+          "license_revoked": "Esta licencia ha sido revocada. Contacta con soporte."
         },
         "addCode": "Añadir código",
         "removeCode": "Quitar código",
         "duplicateCode": "Este código ya está en la lista.",
         "codesAdded": "{count, plural, one {# código listo} other {# códigos listos}}",
-        "progress": "{count}/{minimum} códigos"
+        "progress": "{count}/{minimum} códigos",
+        "notStored": "Los códigos se usaron, pero no se pudo guardar la licencia ({reason}). Contacta con soporte indicando la licencia {licenseId}."
       },
       "daysRemaining": "Días restantes: {count}",
       "lifetime": "De por vida",
@@ -8235,8 +8233,13 @@
         "export": {
           "title": "Exportar uso",
           "description": "Descarga el uso de esta implementación como archivo JSON."
+        },
+        "buy": {
+          "title": "Comprar más",
+          "description": "Añade capacidad a tu licencia con un paquete único o recurrente."
         }
-      }
+      },
+      "setLicenseKey": "No se puede verificar esta licencia. Define LICENSE_KEY con la clave de licencia de tu proveedor y reinicia."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

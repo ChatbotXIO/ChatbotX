@@ -13,8 +13,10 @@ vi.mock(
     activateLicenseWithCodeAction: vi.fn(),
     checkLicenseUpdateAction: vi.fn(),
     exportLicenseUsageAction: vi.fn(),
+    listLicensePacksAction: vi.fn(),
     pasteLicenseTokenAction: vi.fn(),
     redeemLicenseCodeAction: vi.fn(),
+    startLicenseTopUpAction: vi.fn(),
   }),
 )
 
@@ -58,6 +60,18 @@ describe("LicensePanel card order", () => {
       />,
     )
     expect(titles(c)).toEqual(["Growth", "Manage license", "Usage vs. limits"])
+  })
+
+  test("invalid + online: activating again is offered after the status", async () => {
+    const c = await mount(
+      <LicensePanel overview={makeOverview({ state: "invalid" })} />,
+    )
+    expect(titles(c)).toEqual([
+      "Growth",
+      "Activate with a code",
+      "Manage license",
+      "Usage vs. limits",
+    ])
   })
 
   test("with a license: status, usage, manage", async () => {

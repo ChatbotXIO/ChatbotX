@@ -6774,7 +6774,6 @@
       "checkUpdate": "Sök efter licensuppdatering",
       "exportUsage": "Export usage",
       "refreshOutcome": "Licensuppdatering: {outcome}",
-      "pasteDescription": "Offlinedriftsättningar: klistra in den nya licenstoken du fick. Den måste tillhöra samma licens.",
       "pastePlaceholder": "Klistra in licenstoken",
       "pasteButton": "Apply token",
       "pasteStored": "Licenstoken tillämpad",
@@ -6788,8 +6787,6 @@
       "redeemed": "Licenskoden har lösts in.",
       "redeemFailed": "Det gick inte att lösa in koden ({reason}).",
       "redeemedNotStored": "Koden tillämpades, men den nya licensnyckeln sparades inte. Använd ”Sök efter licensuppdatering”.",
-      "refreshFailed": "Licensuppdateringen misslyckades ({reason}).",
-      "refreshSuperseded": "En nyare licensnyckel används redan.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -6806,7 +6803,6 @@
         "failed": "Det gick inte att aktivera ({reason}).",
         "errors": {
           "already_activated": "Den här installationen har redan en licens.",
-          "invalid_token": "Licensservern returnerade en licens som den här installationen inte kan använda.",
           "not_enterprise": "Licenser gäller bara för enterprise-utgåvan.",
           "not_found": "Den här koden finns inte.",
           "void": "Den här koden är inte längre giltig.",
@@ -6814,13 +6810,15 @@
           "not_a_tier_code": "Den här koden lägger till kapacitet på en befintlig licens. Aktivera med en licenskod först.",
           "no_tier_configured": "Licenskoder är inte tillgängliga just nu. Kontakta supporten.",
           "rate_limited": "För många försök. Försök igen om en timme.",
-          "below_minimum_tier": "En första licens kräver minst {minimum} koder; du har lagt till {have}. Lägg till fler koder."
+          "below_minimum_tier": "En första licens kräver minst {minimum} koder; du har lagt till {have}. Lägg till fler koder.",
+          "license_revoked": "Den här licensen har återkallats. Kontakta supporten."
         },
         "addCode": "Lägg till kod",
         "removeCode": "Ta bort kod",
         "duplicateCode": "Den här koden finns redan i listan.",
         "codesAdded": "{count, plural, one {# kod redo} other {# koder redo}}",
-        "progress": "{count}/{minimum} koder"
+        "progress": "{count}/{minimum} koder",
+        "notStored": "Koderna användes, men licensen kunde inte sparas ({reason}). Kontakta supporten och uppge licens {licenseId}."
       },
       "daysRemaining": "Dagar kvar: {count}",
       "lifetime": "Livstid",
@@ -6865,8 +6863,13 @@
         "export": {
           "title": "Exportera användning",
           "description": "Ladda ner den här installationens användning som JSON-fil."
+        },
+        "buy": {
+          "title": "Köp mer",
+          "description": "Lägg till kapacitet i licensen med ett engångs- eller återkommande paket."
         }
-      }
+      },
+      "setLicenseKey": "Den här licensen kan inte verifieras. Ange licensnyckeln från din leverantör i LICENSE_KEY och starta om."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

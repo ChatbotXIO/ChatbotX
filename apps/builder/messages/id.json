@@ -8144,7 +8144,6 @@
       "checkUpdate": "Periksa pembaruan lisensi",
       "exportUsage": "Export usage",
       "refreshOutcome": "Penyegaran lisensi: {outcome}",
-      "pasteDescription": "Deployment offline: tempel token lisensi baru yang Anda terima. Token harus milik lisensi yang sama.",
       "pastePlaceholder": "Tempel token lisensi",
       "pasteButton": "Apply token",
       "pasteStored": "Token lisensi diterapkan",
@@ -8158,8 +8157,6 @@
       "redeemed": "Kode lisensi berhasil ditukarkan.",
       "redeemFailed": "Tidak dapat menukarkan kode ({reason}).",
       "redeemedNotStored": "Kode diterapkan, tetapi kunci lisensi baru tidak tersimpan. Gunakan “Periksa pembaruan lisensi”.",
-      "refreshFailed": "Pembaruan lisensi gagal ({reason}).",
-      "refreshSuperseded": "Kunci lisensi yang lebih baru sudah digunakan.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -8176,7 +8173,6 @@
         "failed": "Tidak dapat mengaktifkan ({reason}).",
         "errors": {
           "already_activated": "Instalasi ini sudah memiliki lisensi.",
-          "invalid_token": "Server lisensi mengembalikan lisensi yang tidak dapat digunakan instalasi ini.",
           "not_enterprise": "Lisensi hanya berlaku untuk edisi enterprise.",
           "not_found": "Kode ini tidak ada.",
           "void": "Kode ini tidak berlaku lagi.",
@@ -8184,13 +8180,15 @@
           "not_a_tier_code": "Kode ini menambah kapasitas pada lisensi yang sudah ada. Aktifkan dengan kode lisensi terlebih dahulu.",
           "no_tier_configured": "Kode lisensi sedang tidak tersedia. Hubungi dukungan.",
           "rate_limited": "Terlalu banyak percobaan. Coba lagi dalam satu jam.",
-          "below_minimum_tier": "Lisensi pertama membutuhkan minimal {minimum} kode; Anda menambahkan {have}. Tambahkan lebih banyak kode."
+          "below_minimum_tier": "Lisensi pertama membutuhkan minimal {minimum} kode; Anda menambahkan {have}. Tambahkan lebih banyak kode.",
+          "license_revoked": "Lisensi ini telah dicabut. Hubungi dukungan."
         },
         "addCode": "Tambah kode",
         "removeCode": "Hapus kode",
         "duplicateCode": "Kode ini sudah ada dalam daftar.",
         "codesAdded": "{count, plural, one {# kode siap} other {# kode siap}}",
-        "progress": "{count}/{minimum} kode"
+        "progress": "{count}/{minimum} kode",
+        "notStored": "Kode sudah dipakai, tetapi lisensi tidak dapat disimpan ({reason}). Hubungi dukungan dengan menyebutkan lisensi {licenseId}."
       },
       "daysRemaining": "Sisa hari: {count}",
       "lifetime": "Seumur hidup",
@@ -8235,8 +8233,13 @@
         "export": {
           "title": "Ekspor penggunaan",
           "description": "Unduh penggunaan instalasi ini sebagai berkas JSON."
+        },
+        "buy": {
+          "title": "Beli lagi",
+          "description": "Tambahkan kapasitas ke lisensi Anda dengan paket sekali beli atau berulang."
         }
-      }
+      },
+      "setLicenseKey": "Lisensi ini tidak dapat diverifikasi. Atur LICENSE_KEY ke kunci lisensi dari vendor Anda lalu mulai ulang."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

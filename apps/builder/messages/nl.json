@@ -8144,7 +8144,6 @@
       "checkUpdate": "Controleren op licentie-update",
       "exportUsage": "Export usage",
       "refreshOutcome": "Licentie vernieuwen: {outcome}",
-      "pasteDescription": "Offline implementaties: plak het nieuwe licentietoken dat je hebt ontvangen. Het moet bij dezelfde licentie horen.",
       "pastePlaceholder": "Plak licentietoken",
       "pasteButton": "Apply token",
       "pasteStored": "Licentietoken toegepast",
@@ -8158,8 +8157,6 @@
       "redeemed": "Licentiecode ingewisseld.",
       "redeemFailed": "Kon de code niet inwisselen ({reason}).",
       "redeemedNotStored": "Code toegepast, maar de nieuwe licentiesleutel is niet opgeslagen. Gebruik “Controleren op licentie-update”.",
-      "refreshFailed": "Licentie vernieuwen mislukt ({reason}).",
-      "refreshSuperseded": "Er is al een nieuwere licentiesleutel in gebruik.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -8176,7 +8173,6 @@
         "failed": "Activeren is niet gelukt ({reason}).",
         "errors": {
           "already_activated": "Deze installatie heeft al een licentie.",
-          "invalid_token": "De licentieserver gaf een licentie terug die deze installatie niet kan gebruiken.",
           "not_enterprise": "Licenties gelden alleen voor de enterprise-editie.",
           "not_found": "Deze code bestaat niet.",
           "void": "Deze code is niet meer geldig.",
@@ -8184,13 +8180,15 @@
           "not_a_tier_code": "Deze code voegt capaciteit toe aan een bestaande licentie. Activeer eerst met een licentiecode.",
           "no_tier_configured": "Licentiecodes zijn nu niet beschikbaar. Neem contact op met support.",
           "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw.",
-          "below_minimum_tier": "Een eerste licentie heeft minstens {minimum} codes nodig; u hebt er {have} toegevoegd. Voeg meer codes toe."
+          "below_minimum_tier": "Een eerste licentie heeft minstens {minimum} codes nodig; u hebt er {have} toegevoegd. Voeg meer codes toe.",
+          "license_revoked": "Deze licentie is ingetrokken. Neem contact op met support."
         },
         "addCode": "Code toevoegen",
         "removeCode": "Code verwijderen",
         "duplicateCode": "Deze code staat al in de lijst.",
         "codesAdded": "{count, plural, one {# code klaar} other {# codes klaar}}",
-        "progress": "{count}/{minimum} codes"
+        "progress": "{count}/{minimum} codes",
+        "notStored": "De codes zijn gebruikt, maar de licentie kon niet worden opgeslagen ({reason}). Neem contact op met support en vermeld licentie {licenseId}."
       },
       "daysRemaining": "Resterende dagen: {count}",
       "lifetime": "Levenslang",
@@ -8235,8 +8233,13 @@
         "export": {
           "title": "Gebruik exporteren",
           "description": "Download het gebruik van deze installatie als JSON-bestand."
+        },
+        "buy": {
+          "title": "Meer kopen",
+          "description": "Voeg capaciteit toe aan je licentie met een eenmalig of terugkerend pakket."
         }
-      }
+      },
+      "setLicenseKey": "Deze licentie kan niet worden geverifieerd. Stel LICENSE_KEY in op de licentiesleutel van je leverancier en start opnieuw."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

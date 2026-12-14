@@ -9075,7 +9075,6 @@
       "checkUpdate": "Check for license update",
       "exportUsage": "Export usage",
       "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
       "pastePlaceholder": "Paste license token",
       "pasteButton": "Apply token",
       "pasteStored": "License token applied",
@@ -9089,8 +9088,6 @@
       "redeemed": "License code redeemed.",
       "redeemFailed": "Could not redeem the code ({reason}).",
       "redeemedNotStored": "Code applied, but the new license key was not saved. Use “Check for license update”.",
-      "refreshFailed": "License refresh failed ({reason}).",
-      "refreshSuperseded": "A newer license key is already in use.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
@@ -9111,7 +9108,6 @@
         "failed": "Could not activate ({reason}).",
         "errors": {
           "already_activated": "This deployment already has a license.",
-          "invalid_token": "The license server returned a license this deployment cannot use.",
           "not_enterprise": "Licenses only apply to the enterprise edition.",
           "not_found": "This code does not exist.",
           "void": "This code is no longer valid.",
@@ -9119,8 +9115,10 @@
           "not_a_tier_code": "This code adds capacity to an existing license. Activate with a license code first.",
           "no_tier_configured": "License codes are not available right now. Contact support.",
           "below_minimum_tier": "A first license needs at least {minimum} codes; you added {have}. Add more codes.",
-          "rate_limited": "Too many attempts. Try again in an hour."
-        }
+          "rate_limited": "Too many attempts. Try again in an hour.",
+          "license_revoked": "This license has been revoked. Contact support."
+        },
+        "notStored": "The codes were used, but the license could not be saved ({reason}). Contact support with license {licenseId}."
       },
       "daysRemaining": "Days remaining: {count}",
       "lifetime": "Lifetime",
@@ -9165,8 +9163,13 @@
         "export": {
           "title": "Export usage",
           "description": "Download this deployment's usage as a JSON file."
+        },
+        "buy": {
+          "title": "Buy more",
+          "description": "Add capacity to your license with a one-time or recurring pack."
         }
-      }
+      },
+      "setLicenseKey": "This license cannot be verified. Set LICENSE_KEY to the license key from your vendor and restart."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

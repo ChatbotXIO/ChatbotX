@@ -14,9 +14,14 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
   const manage = <LicenseManageCard key="manage" online={online} />
 
   let cards: React.ReactNode[]
+  const activate = <ActivateLicenseCard key="activate" />
+
   if (license.state === "missing" && online) {
     // Activating is the only useful action: it goes first.
-    cards = [<ActivateLicenseCard key="activate" />, status, usage]
+    cards = [activate, status, usage]
+  } else if (license.state === "invalid" && online) {
+    // An activation whose token stopped verifying may activate again.
+    cards = [status, activate, manage, usage]
   } else if (license.state === "missing" || license.state === "invalid") {
     cards = [status, manage, usage]
   } else {

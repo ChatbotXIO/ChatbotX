@@ -2,6 +2,10 @@
 
 import { isEnterprise } from "@chatbotx.io/business"
 import { licenseAdminService } from "@chatbotx.io/business/license/deployment"
+import {
+  activationCodeSchema,
+  LICENSE_ACTIVATE_MAX_CODES,
+} from "@chatbotx.io/business/license/schema"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { superAdminActionClient } from "@/lib/safe-action"
@@ -48,12 +52,21 @@ export const redeemLicenseCodeAction = enterpriseAdminAction
 export const activateLicenseWithCodeAction = enterpriseAdminAction
   .inputSchema(
     z.object({
-      codes: z.array(z.string().trim().min(4).max(128)).min(1).max(20),
+      codes: z
+        .array(activationCodeSchema)
+        .min(1)
+        .max(LICENSE_ACTIVATE_MAX_CODES),
     }),
   )
   .action(async ({ parsedInput, ctx }) => {
+    // Codes are case-insensitive and the vendor refuses a repeated one.
+    const codes = [
+      ...new Map(
+        parsedInput.codes.map((code) => [code.toLowerCase(), code]),
+      ).values(),
+    ]
     const result = await licenseAdminService.activateWithCode({
-      codes: parsedInput.codes,
+      codes,
       customerEmail: ctx.user.email,
       customerName: (ctx.user.name?.trim() || ctx.user.email).slice(0, 200),
     })

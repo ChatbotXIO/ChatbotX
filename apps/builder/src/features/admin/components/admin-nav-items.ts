@@ -8,7 +8,7 @@ import {
   ShieldCheckIcon,
 } from "lucide-react"
 
-export type AdminNavItem = {
+type AdminNavItem = {
   title: string
   url: string
   icon: typeof KeyRoundIcon

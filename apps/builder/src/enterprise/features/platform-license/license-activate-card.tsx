@@ -1,5 +1,10 @@
 "use client"
 
+import {
+  activationCodeSchema,
+  LICENSE_ACTIVATE_MAX_CODES,
+  type LicenseActivateRefusal,
+} from "@chatbotx.io/business/license/schema"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
@@ -23,7 +28,6 @@ import { activateLicenseWithCodeAction } from "./license-actions.action"
 /** Refusals with their own message; anything else shows its code. */
 const ACTIVATION_ERRORS = [
   "already_activated",
-  "invalid_token",
   "not_enterprise",
   "not_found",
   "void",
@@ -31,18 +35,14 @@ const ACTIVATION_ERRORS = [
   "not_a_tier_code",
   "no_tier_configured",
   "below_minimum_tier",
+  "license_revoked",
   "rate_limited",
 ] as const
 
-/** Most codes one activation may carry (the vendor refuses more). */
-const MAX_ACTIVATION_CODES = 20
+type ActivationError = (typeof ACTIVATION_ERRORS)[number]
 
-/** The detail a vendor refusal of a batch activation carries. */
-interface ActivationRefusal {
-  failures?: { code: string; reason: string }[]
-  have?: number
-  minimum?: number
-}
+const isKnown = (reason: string): reason is ActivationError =>
+  (ACTIVATION_ERRORS as readonly string[]).includes(reason)
 
 /** "Activate with code": the only way in for a deployment with no license. */
 export function ActivateLicenseCard() {
@@ -51,13 +51,25 @@ export function ActivateLicenseCard() {
   const [code, setCode] = useState("")
   const [codes, setCodes] = useState<string[]>([])
   const [duplicate, setDuplicate] = useState(false)
-  const [refusal, setRefusal] = useState<ActivationRefusal | null>(null)
+  const [refusal, setRefusal] = useState<LicenseActivateRefusal | null>(null)
+  const [notStored, setNotStored] = useState<{
+    licenseId: string
+    reason: string
+  } | null>(null)
+  const parsedCode = activationCodeSchema.safeParse(code)
+  const full = codes.length >= LICENSE_ACTIVATE_MAX_CODES
+
+  /** The message for a refusal; `null` when this build has none for it. */
+  const errorText = (reason: string): string | null =>
+    isKnown(reason) && reason !== "below_minimum_tier"
+      ? t(`platformAdmin.license.activate.errors.${reason}`)
+      : null
 
   const addCode = () => {
-    const trimmed = code.trim()
-    if (trimmed.length < 4 || codes.length >= MAX_ACTIVATION_CODES) {
+    if (!parsedCode.success || full) {
       return
     }
+    const trimmed = parsedCode.data
     if (codes.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
       setDuplicate(true)
       return
@@ -73,6 +85,13 @@ export function ActivateLicenseCard() {
     {
       onSuccess: ({ data }) => {
         if (data?.status === "activated") {
+          if ("stored" in data) {
+            // The codes are spent: keep the license id on screen.
+            setCodes([])
+            setRefusal(null)
+            setNotStored(data)
+            return
+          }
           toast.success(t("platformAdmin.license.activate.success"))
           router.refresh()
           return
@@ -93,11 +112,9 @@ export function ActivateLicenseCard() {
           )
           return
         }
-        const known = ACTIVATION_ERRORS.find((error) => error === reason)
         toast.error(
-          known
-            ? t(`platformAdmin.license.activate.errors.${known}`)
-            : t("platformAdmin.license.activate.failed", { reason }),
+          errorText(reason) ??
+            t("platformAdmin.license.activate.failed", { reason }),
         )
       },
       onError: showServerError,
@@ -117,6 +134,7 @@ export function ActivateLicenseCard() {
           className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault()
+            setNotStored(null)
             activate({ codes })
           }}
         >
@@ -139,11 +157,7 @@ export function ActivateLicenseCard() {
               value={code}
             />
             <Button
-              disabled={
-                isPending ||
-                code.trim().length < 4 ||
-                codes.length >= MAX_ACTIVATION_CODES
-              }
+              disabled={isPending || !parsedCode.success || full}
               onClick={addCode}
               type="button"
               variant="outline"
@@ -193,13 +207,7 @@ export function ActivateLicenseCard() {
                     </span>
                     {failed && (
                       <span className="pr-1 text-destructive text-xs">
-                        {(ACTIVATION_ERRORS as readonly string[]).includes(
-                          failed.reason,
-                        )
-                          ? t(
-                              `platformAdmin.license.activate.errors.${failed.reason as (typeof ACTIVATION_ERRORS)[number]}`,
-                            )
-                          : failed.reason}
+                        {errorText(failed.reason) ?? failed.reason}
                       </span>
                     )}
                   </li>
@@ -228,6 +236,14 @@ export function ActivateLicenseCard() {
                 )}
               />
             </div>
+          )}
+          {notStored && (
+            <p className="text-destructive text-sm" role="alert">
+              {t("platformAdmin.license.activate.notStored", {
+                licenseId: notStored.licenseId,
+                reason: notStored.reason,
+              })}
+            </p>
           )}
           <Button disabled={isPending || codes.length === 0} type="submit">
             {isPending && <Loader2Icon className="animate-spin" />}
