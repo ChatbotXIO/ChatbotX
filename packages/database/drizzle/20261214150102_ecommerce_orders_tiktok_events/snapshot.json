@@ -2,11 +2,39 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "6b67633c-6057-4a84-ac11-eab69b58650a",
+  "id": "d8e12aeb-1b9e-400a-a524-cf61fd570378",
   "prevIds": [
-    "f82baff5-85fe-44ef-8e8e-3206f3956d7e"
+    "434424a1-a7ee-4108-aa99-2880c69b55b2"
   ],
   "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "googleAdsEventSource"
+      ],
+      "writes": [
+        "s|enum|public.googleAdsEventSource"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "paymentMethod"
+      ],
+      "writes": [
+        "s|enum|public.paymentMethod"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "create_table",
       "statementTarget": [
@@ -42,6 +70,42 @@
         "n|rel|public.TiktokEventsConnection_pkey"
       ],
       "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EcommerceSettings",
+        "orderMessageTemplates"
+      ],
+      "writes": [
+        "s|col|public.EcommerceSettings.orderMessageTemplates",
+        "n|col|public.EcommerceSettings.orderMessageTemplates",
+        "e|col|public.EcommerceSettings.orderMessageTemplates"
+      ],
+      "reads": [
+        "n|tbl|public.EcommerceSettings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EcommerceSettings",
+        "adSignals"
+      ],
+      "writes": [
+        "s|col|public.EcommerceSettings.adSignals",
+        "n|col|public.EcommerceSettings.adSignals",
+        "e|col|public.EcommerceSettings.adSignals"
+      ],
+      "reads": [
+        "n|tbl|public.EcommerceSettings",
         "n|sch|public"
       ]
     },
@@ -86,6 +150,26 @@
         "n|col|public.TiktokConversionEvent.workspaceId",
         "n|col|public.TiktokConversionEvent.createdAt",
         "n|col|public.TiktokConversionEvent.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "TiktokConversionEvent",
+        "TiktokConversionEvent_pending_updatedAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.TiktokConversionEvent_pending_updatedAt_idx",
+        "n|idx|public.TiktokConversionEvent_pending_updatedAt_idx",
+        "e|idx|public.TiktokConversionEvent_pending_updatedAt_idx",
+        "n|rel|public.TiktokConversionEvent_pending_updatedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.TiktokConversionEvent",
+        "n|sch|public",
+        "n|col|public.TiktokConversionEvent.updatedAt"
       ]
     },
     {
@@ -282,6 +366,24 @@
         "n|col|public.User.id",
         "e|uniqueness|public.User.id"
       ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ContactReferralEvent"
+      ],
+      "writes": [
+        "s|ck|public.ContactReferralEvent.ContactReferralEvent_provider_check"
+      ],
+      "reads": [
+        "n|tbl|public.ContactReferralEvent",
+        "n|sch|public",
+        "n|col|public.ContactReferralEvent.provider",
+        "e|col|public.ContactReferralEvent.provider"
+      ],
+      "sqlHash": "be34677436309925"
     }
   ],
   "deltas": [
@@ -301,6 +403,38 @@
         "name": "TiktokEventsConnection",
         "isRlsEnabled": false,
         "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EcommerceSettings",
+        "name": "orderMessageTemplates",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EcommerceSettings",
+        "name": "adSignals",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"meta\":true}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
       }
     },
     {
@@ -676,12 +810,44 @@
       "row": {
         "schema": "public",
         "table": "TiktokEventsConnection",
+        "name": "orderPurchaseEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TiktokEventsConnection",
         "name": "sendAllOrders",
         "type": "boolean",
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
         "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TiktokEventsConnection",
+        "name": "tokenRefusedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -765,6 +931,29 @@
         ],
         "isUnique": false,
         "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TiktokConversionEvent",
+        "name": "TiktokConversionEvent_pending_updatedAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "updatedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'pending'",
         "with": "",
         "method": "btree",
         "entityType": "indexes"
@@ -996,6 +1185,36 @@
         "name": "TiktokConversionEvent_status_check",
         "value": "\"status\" IN ('pending', 'sent', 'failed', 'skipped')",
         "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"googleAdsEventSource\"]",
+      "set": {
+        "values": [
+          "flowStep",
+          "triggerAction",
+          "order"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"paymentMethod\"]",
+      "set": {
+        "values": [
+          "cod",
+          "stripe",
+          "paypal",
+          "bankTransfer"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"ContactReferralEvent\",\"ContactReferralEvent_provider_check\"]",
+      "set": {
+        "value": "\"provider\" IS NULL OR \"provider\" IN ('meta', 'google', 'tiktok')"
       }
     }
   ]

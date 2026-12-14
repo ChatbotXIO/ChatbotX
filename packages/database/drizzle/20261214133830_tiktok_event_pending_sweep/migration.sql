@@ -1,1 +1,0 @@
-CREATE INDEX "TiktokConversionEvent_pending_updatedAt_idx" ON "TiktokConversionEvent" ("updatedAt") WHERE "status" = 'pending';

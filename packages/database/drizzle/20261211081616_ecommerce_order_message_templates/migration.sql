@@ -1,1 +1,0 @@
-ALTER TABLE "EcommerceSettings" ADD COLUMN "orderMessageTemplates" jsonb DEFAULT '{}' NOT NULL;

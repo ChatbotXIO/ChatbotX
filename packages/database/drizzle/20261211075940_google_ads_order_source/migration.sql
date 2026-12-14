@@ -1,1 +1,0 @@
-ALTER TYPE "googleAdsEventSource" ADD VALUE 'order';
