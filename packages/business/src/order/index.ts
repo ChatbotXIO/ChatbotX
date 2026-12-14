@@ -4,6 +4,10 @@ export {
   metaOrderEventValues,
 } from "../ads-conversion/order-event-rules"
 export {
+  ALL_ORDERS,
+  type OrderAccessScope,
+} from "./access"
+export {
   getOrderAdSignals,
   type OrderAdSignalsPatch,
   type OrderAdSignalsView,
@@ -11,7 +15,6 @@ export {
 } from "./ad-signals"
 export * from "./errors"
 export {
-  enqueueWhatsappTemplateToConversation,
   getOrderMessageTemplates,
   updateOrderMessageTemplates,
 } from "./message-templates"

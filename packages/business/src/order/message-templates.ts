@@ -7,17 +7,13 @@ import {
 } from "@chatbotx.io/database/partials"
 import type { OrderModel } from "@chatbotx.io/database/types"
 import type { TemplateParameterValues } from "@chatbotx.io/flow-config"
-import {
-  ChatJobAction,
-  type ChatJobSendWhatsappTemplateToConversation,
-  chatQueue,
-} from "@chatbotx.io/worker-config"
 import { conversationService } from "../conversation/service"
 import { ecommerceSettingsService } from "../ecommerce-settings/service"
 import { validationException } from "../errors"
 import { inboxService } from "../inbox/service"
 import { logger } from "../logger"
 import { resolveTemplateParams } from "../template-params/service"
+import { enqueueWhatsappTemplateToConversation } from "../whatsapp-message-template/send-to-conversation"
 import { whatsappMessageTemplateService } from "../whatsapp-message-template/service"
 import { assertZnsEntry } from "./zns-order-message"
 
@@ -166,19 +162,4 @@ export const sendWhatsappOrderTemplate = async (input: {
     )
     return false
   }
-}
-
-/**
- * Queues one approved WhatsApp template into one conversation. The worker
- * checks the template is approved and belongs to the inbox's number, and the
- * send bypasses the 24-hour window. Shared by the order confirmation (an
- * automation: no member) and `messages.sendWhatsappTemplate`.
- */
-export const enqueueWhatsappTemplateToConversation = async (
-  data: ChatJobSendWhatsappTemplateToConversation["data"],
-): Promise<void> => {
-  await chatQueue.add(ChatJobAction.sendWhatsappTemplateToConversation, {
-    type: ChatJobAction.sendWhatsappTemplateToConversation,
-    data,
-  })
 }

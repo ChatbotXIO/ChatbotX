@@ -3,7 +3,10 @@
 import { tiktokEventsService } from "@chatbotx.io/business"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
-import { workspaceActionClient } from "@/lib/safe-action"
+import {
+  workspaceActionClient,
+  workspaceActionClientAllowExpired,
+} from "@/lib/safe-action"
 import {
   connectTiktokEventsRequest,
   sendTiktokTestEventRequest,
@@ -35,7 +38,8 @@ export const updateTiktokEventsAction = workspaceActionClient
     return await tiktokEventsService.update({ ...parsedInput, workspaceId })
   })
 
-export const disconnectTiktokEventsAction = workspaceActionClient
+/** Still allowed once the trial expired (invariant 14): an expired workspace must be able to disconnect. */
+export const disconnectTiktokEventsAction = workspaceActionClientAllowExpired
   .bindArgsSchemas(workspaceIdrequestParams)
   .action(async ({ bindArgsParsedInputs: [workspaceId] }) => {
     await assertWorkspaceSuperAdmin(workspaceId)

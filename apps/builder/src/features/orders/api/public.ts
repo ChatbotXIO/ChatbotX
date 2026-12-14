@@ -14,7 +14,9 @@ import {
   possibleErrorsOnUpdatingOrderDetails,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { orderScopeForCaller } from "../lib/order-access"
 import { resolveOrderContact } from "../lib/order-contact"
+import { quoteOrder } from "../lib/order-quote"
 import {
   createOrderPublicRequest,
   exportOrdersPublicRequest,
@@ -24,7 +26,9 @@ import {
   markOrderPaidPublicResponse,
   orderIdRequest,
   orderPaymentLinkResponse,
+  orderQuoteResponse,
   publicOrderDetailResource,
+  quoteOrderPublicRequest,
   transitionOrderPublicRequest,
   updateOrderDetailsPublicRequest,
 } from "../schema/public"
@@ -54,6 +58,7 @@ export const ordersPublicRouter = {
         await orderService.list({
           ...input,
           workspaceId: context.workspace.id,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -74,6 +79,7 @@ export const ordersPublicRouter = {
         await orderService.exportCsv({
           ...input,
           workspaceId: context.workspace.id,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -94,7 +100,25 @@ export const ordersPublicRouter = {
         await orderService.getDetail({
           workspaceId: context.workspace.id,
           orderId: input.id,
+          scope: await orderScopeForCaller(context),
         }),
+    ),
+
+  quote: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/orders/quote",
+      summary: "Quote order",
+      description:
+        "What `orders.create` would charge for these items and terms right now — line prices, product discounts, taxes, the store's service fee, delivery and discounts — without taking stock or writing anything. Items that cannot be ordered are left out and listed in `unavailable`; a `discountCode` that cannot be used is reported in `discountError` and left out. A `discountAmount` that would take the goods below zero is refused (`orderDiscountTooLarge`).",
+      tags: ["Orders"],
+    })
+    .input(quoteOrderPublicRequest)
+    .output(orderQuoteResponse)
+    .errors(possibleErrorsOnPlacingOrder)
+    .handler(
+      async ({ context, input }) =>
+        await quoteOrder(context.workspace.id, input),
     ),
 
   create: workspaceTokenAuthAPI
@@ -144,6 +168,7 @@ export const ordersPublicRouter = {
         ...details,
         workspaceId: context.workspace.id,
         orderId: id,
+        scope: await orderScopeForCaller(context),
       })
     }),
 
@@ -164,6 +189,7 @@ export const ordersPublicRouter = {
         await orderService.markPaid({
           workspaceId: context.workspace.id,
           orderId: input.id,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -179,13 +205,14 @@ export const ordersPublicRouter = {
     .input(orderIdRequest)
     .output(orderPaymentLinkResponse)
     .errors(possibleErrorsOnStartingOrderPayment)
-    .handler(
-      async ({ context, input }) =>
-        await orderPaymentService.startCheckout({
-          workspaceId: context.workspace.id,
-          orderId: input.id,
-        }),
-    ),
+    .handler(async ({ context, input }) => {
+      const ref = { workspaceId: context.workspace.id, orderId: input.id }
+      await orderService.assertInScope({
+        ...ref,
+        scope: await orderScopeForCaller(context),
+      })
+      return await orderPaymentService.startCheckout(ref)
+    }),
 
   accept: workspaceTokenAuthAPI
     .route({
@@ -205,6 +232,7 @@ export const ordersPublicRouter = {
           orderId: input.id,
           actor: API_TOKEN_ACTOR,
           message: input.message,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -226,6 +254,7 @@ export const ordersPublicRouter = {
           orderId: input.id,
           actor: API_TOKEN_ACTOR,
           message: input.message,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -247,6 +276,7 @@ export const ordersPublicRouter = {
           orderId: input.id,
           actor: API_TOKEN_ACTOR,
           message: input.message,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -268,6 +298,7 @@ export const ordersPublicRouter = {
           orderId: input.id,
           actor: API_TOKEN_ACTOR,
           message: input.message,
+          scope: await orderScopeForCaller(context),
         }),
     ),
 
@@ -287,6 +318,7 @@ export const ordersPublicRouter = {
       await orderService.delete({
         workspaceId: context.workspace.id,
         orderId: input.id,
+        scope: await orderScopeForCaller(context),
       })
     }),
 }

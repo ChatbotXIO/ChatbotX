@@ -6679,7 +6679,10 @@
       "createdAt": "Skapad",
       "shipTo": "Leverera till",
       "viewOrder": "Öppna order",
-      "moreActions": "Fler åtgärder"
+      "moreActions": "Fler åtgärder",
+      "quoteError": "Det gick inte att räkna ut orderns pris. Kontrollera produkterna och försök igen.",
+      "discountTooLarge": "Rabatten är större än produkternas värde.",
+      "productDiscount": "Produktrabatt"
     },
     "adSource": {
       "label": "Annonskälla",

@@ -8256,7 +8256,10 @@
       "createdAt": "تاريخ الإنشاء",
       "shipTo": "الشحن إلى",
       "viewOrder": "فتح الطلب",
-      "moreActions": "إجراءات أخرى"
+      "moreActions": "إجراءات أخرى",
+      "quoteError": "تعذر حساب سعر الطلب. تحقق من المنتجات وحاول مرة أخرى.",
+      "discountTooLarge": "الخصم أكبر من قيمة المنتجات.",
+      "productDiscount": "خصم المنتج"
     },
     "adSource": {
       "label": "مصدر الإعلان",

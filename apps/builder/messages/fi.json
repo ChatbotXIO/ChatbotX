@@ -8652,7 +8652,10 @@
       "createdAt": "Luotu",
       "shipTo": "Toimitusosoite",
       "viewOrder": "Avaa tilaus",
-      "moreActions": "Lisää toimintoja"
+      "moreActions": "Lisää toimintoja",
+      "quoteError": "Tilauksen hintaa ei voitu laskea. Tarkista tuotteet ja yritä uudelleen.",
+      "discountTooLarge": "Alennus on suurempi kuin tuotteiden hinta.",
+      "productDiscount": "Tuotealennus"
     },
     "adSource": {
       "label": "Mainoslähde",

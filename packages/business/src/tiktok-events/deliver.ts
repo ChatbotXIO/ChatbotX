@@ -3,6 +3,9 @@ import { trackTiktokEvents } from "@chatbotx.io/integration-tiktok/apis/events"
 import { logger } from "../logger"
 import { recordTiktokTokenAnswer, tiktokAccessTokenOf } from "./service"
 
+const isSamePixel = (current: string, recorded: string) =>
+  current.trim().toUpperCase() === recorded.trim().toUpperCase()
+
 /** Thrown to let the queue send the event again later (rate limit, TikTok down). */
 export class TiktokEventRetryableError extends Error {
   constructor(message: string) {
@@ -13,7 +16,8 @@ export class TiktokEventRetryableError extends Error {
 
 /**
  * Sends one recorded event to the workspace's pixel and records the outcome:
- * `sent`, `skipped` (connection removed since), or `failed` (TikTok refused
+ * `sent`, `skipped` (connection removed, or switched to another pixel, since),
+ * or `failed` (TikTok refused
  * it, or the last retry failed). A refused token is never retried: the
  * connection is marked `tokenRefusedAt` ("Reconnect needed") until a member
  * pastes a new token. A retryable failure before the
@@ -43,9 +47,20 @@ export const deliverTiktokConversionEvent = async (
     })
     return
   }
+  // The event goes to the pixel it was recorded for. Once the workspace
+  // switched pixels, the token is the new pixel's, and sending the event to
+  // the new pixel would report it somewhere it was never meant for.
+  if (!isSamePixel(connection.pixelCode, row.pixelCode)) {
+    await tiktokEventsRepository.setEventStatus({
+      ...ref,
+      status: "skipped",
+      error: "pixelChanged",
+    })
+    return
+  }
   const result = await trackTiktokEvents({
     accessToken: await tiktokAccessTokenOf(connection),
-    pixelCode: connection.pixelCode,
+    pixelCode: row.pixelCode,
     testEventCode: connection.testEventCode,
     events: [row.payload],
   })

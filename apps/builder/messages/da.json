@@ -8652,7 +8652,10 @@
       "createdAt": "Oprettet",
       "shipTo": "Leveres til",
       "viewOrder": "Åbn ordre",
-      "moreActions": "Flere handlinger"
+      "moreActions": "Flere handlinger",
+      "quoteError": "Ordren kunne ikke prissættes. Tjek produkterne, og prøv igen.",
+      "discountTooLarge": "Rabatten er større end produkterne.",
+      "productDiscount": "Produktrabat"
     },
     "adSource": {
       "label": "Annoncekilde",

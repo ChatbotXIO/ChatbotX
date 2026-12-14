@@ -1,5 +1,6 @@
 import {
   buildContactPermissionScope,
+  type ContactAccessScope,
   type ConversationMemberScope,
   contactService,
   conversationMemberScope,
@@ -93,6 +94,25 @@ export const assertIdentifierVisibleToCaller = (
   }
 }
 
+/**
+ * The caller's contact scope as the `accessScope` one-contact reads take:
+ * `undefined` for a workspace-level caller. A member without contacts access
+ * gets the 404 a missing contact gets.
+ */
+export const contactAccessScopeForCaller = async (
+  context: MemberScopeContext,
+): Promise<ContactAccessScope | undefined> => {
+  const scope = await contactScopeForCaller(context)
+  return scope === UNSCOPED
+    ? undefined
+    : {
+        restrictToAssignedUserId: scope.restrictToAssignedUserId,
+        ...(scope.restrictToTeamIds !== undefined && {
+          restrictToTeamIds: scope.restrictToTeamIds,
+        }),
+      }
+}
+
 /** Proves a member may see one contact; anything else is the 404 a missing one gets. */
 const assertContactInScopeForCaller = async (
   context: MemberScopeContext,
@@ -101,16 +121,7 @@ const assertContactInScopeForCaller = async (
   if (!context.member) {
     return
   }
-  const scope = await contactScopeForCaller(context)
-  const accessScope =
-    scope === UNSCOPED
-      ? undefined
-      : {
-          restrictToAssignedUserId: scope.restrictToAssignedUserId,
-          ...(scope.restrictToTeamIds !== undefined && {
-            restrictToTeamIds: scope.restrictToTeamIds,
-          }),
-        }
+  const accessScope = await contactAccessScopeForCaller(context)
   await contactService.findByIdOrFail({
     workspaceId: context.workspace.id,
     id: contactId,

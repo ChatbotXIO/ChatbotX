@@ -1676,3 +1676,127 @@ describe("orderService — an online order never paid", () => {
     )
   })
 })
+
+describe("orderService — typed terms and quotes", () => {
+  test("a typed discount larger than the goods is refused, even when delivery would cover it", async () => {
+    mocks.getFresh.mockResolvedValue(
+      settings({ payments: { serviceFeePercent: 10 } }),
+    )
+    await expect(
+      orderService.place(
+        placeInput({ source: "manual", shippingTotal: 50, discountAmount: 40 }),
+      ),
+    ).rejects.toMatchObject({ code: "orderDiscountTooLarge" })
+    expect(mocks.insertOrder).not.toHaveBeenCalled()
+  })
+
+  test("a typed discount equal to the goods is allowed and leaves no negative fee", async () => {
+    mocks.getFresh.mockResolvedValue(
+      settings({ payments: { serviceFeePercent: 10 } }),
+    )
+    const quote = await orderService.quote({
+      workspaceId: "ws1",
+      items: [{ productId: "p1", quantity: 3 }],
+      discountAmount: 30,
+    })
+    expect(quote.totals.serviceFeeTotal).toBe(0)
+    expect(quote.totals.couponDiscount).toBe(30)
+  })
+
+  test("the quote prices with the typed delivery cost and discount, as place does", async () => {
+    mocks.getFresh.mockResolvedValue(
+      settings({
+        shipping: { shippingType: "delivery", deliveryCost: 9 },
+        payments: { serviceFeePercent: 10 },
+      }),
+    )
+    const quote = await orderService.quote({
+      workspaceId: "ws1",
+      items: [{ productId: "p1", quantity: 3, unitPrice: 1.99 }],
+      shippingTotal: 5,
+      discountAmount: 0.97,
+    })
+    expect(quote.totals).toMatchObject({
+      subtotal: 5.97,
+      couponDiscount: 0.97,
+      serviceFeeTotal: 0.5,
+      shippingTotal: 5,
+      total: 10.5,
+    })
+  })
+})
+
+describe("orderService — order scope", () => {
+  const contactsScope = (canViewEmailAndPhone: boolean) =>
+    ({
+      kind: "contacts",
+      contactAccess: { restrictToAssignedUserId: "u1" },
+      canViewEmailAndPhone,
+    }) as const
+
+  test("an order of a contact in scope is read with the phone hidden when the member may not see it", async () => {
+    mocks.findDetail.mockResolvedValue({
+      id: "o1",
+      contactId: "c1",
+      customerEmail: "a@example.com",
+      customerPhone: "+84901234567",
+    })
+    const order = await orderService.getDetail({
+      workspaceId: "ws1",
+      orderId: "o1",
+      scope: contactsScope(false),
+    })
+    expect(mocks.findContact).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "c1",
+        accessScope: { restrictToAssignedUserId: "u1" },
+      }),
+    )
+    expect(order).toMatchObject({ customerEmail: null, customerPhone: null })
+  })
+
+  test.each([
+    ["a contact outside the scope", "c9", null],
+    ["no contact", null, { id: "c1" }],
+  ])("an order of %s is the 404 a missing order gets", async (_, contactId, contact) => {
+    mocks.findOrder.mockResolvedValue({ id: "o1", contactId })
+    mocks.findContact.mockResolvedValue(contact)
+    await expect(
+      orderService.markPaid({
+        workspaceId: "ws1",
+        orderId: "o1",
+        scope: contactsScope(true),
+      }),
+    ).rejects.toMatchObject({ code: "notFound" })
+    expect(mocks.transaction).not.toHaveBeenCalled()
+  })
+
+  test("workspace-wide actions need every order", async () => {
+    await expect(
+      orderService.delete({
+        workspaceId: "ws1",
+        orderId: "o1",
+        scope: contactsScope(true),
+      }),
+    ).rejects.toMatchObject({ code: "permissionRequired" })
+    await expect(
+      orderService.list({
+        workspaceId: "ws1",
+        page: 1,
+        perPage: 10,
+        scope: contactsScope(true),
+      }),
+    ).rejects.toMatchObject({ code: "permissionRequired" })
+    expect(mocks.deleteOrder).not.toHaveBeenCalled()
+  })
+
+  test("the phone lookup tells nothing to a member who may not see phones", async () => {
+    expect(
+      await orderService.findLatestByPhone({
+        workspaceId: "ws1",
+        phone: "0901234567",
+        scope: contactsScope(false),
+      }),
+    ).toBeNull()
+  })
+})

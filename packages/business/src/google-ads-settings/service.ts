@@ -12,6 +12,17 @@ import { googleAdsSettingsRepository } from "@chatbotx.io/database/repositories"
 import { BaseService } from "../base.service"
 import { validationException } from "../errors"
 
+/** A row's document, `null` when there is no row or it cannot be read. */
+const documentOf = (
+  row: { settings: unknown } | null,
+): GoogleAdsSettingsDocument | null => {
+  if (!row) {
+    return null
+  }
+  const document = googleAdsSettingsDocumentSchema.safeParse(row.settings)
+  return document.success ? document.data : null
+}
+
 export type GoogleAdsConsentLoad =
   | { status: "absent"; consent: typeof NOT_PROVIDED_CONSENT }
   | { status: "ok"; consent: GoogleAdsConsent }
@@ -27,12 +38,9 @@ class GoogleAdsSettingsService extends BaseService {
   private async readDocument(
     workspaceId: string,
   ): Promise<GoogleAdsSettingsDocument | null> {
-    const row = await googleAdsSettingsRepository.findByWorkspaceId(workspaceId)
-    if (!row) {
-      return null
-    }
-    const document = googleAdsSettingsDocumentSchema.safeParse(row.settings)
-    return document.success ? document.data : null
+    return documentOf(
+      await googleAdsSettingsRepository.findByWorkspaceId(workspaceId),
+    )
   }
 
   /**
@@ -64,16 +72,17 @@ class GoogleAdsSettingsService extends BaseService {
         issue?.message ?? "Invalid Google Ads consent",
       )
     }
-    const current = await this.readDocument(workspaceId)
-    await googleAdsSettingsRepository.upsertSettings({
-      workspaceId,
-      settings: {
+    // Read and written under one per-workspace lock: a concurrent order
+    // setting save is kept, never overwritten with what was read before it.
+    await googleAdsSettingsRepository.updateSettings(workspaceId, (row) => {
+      const current = documentOf(row)
+      return {
         version: 1,
         consent: parsed.data,
         ...(current?.orderPurchase
           ? { orderPurchase: current.orderPurchase }
           : {}),
-      },
+      }
     })
     return parsed.data
   }
@@ -109,15 +118,12 @@ class GoogleAdsSettingsService extends BaseService {
         "Choose the conversion action orders are reported to.",
       )
     }
-    const current = await this.readDocument(workspaceId)
-    await googleAdsSettingsRepository.upsertSettings({
-      workspaceId,
-      settings: {
-        version: 1,
-        consent: current?.consent ?? NOT_PROVIDED_CONSENT,
-        orderPurchase: parsed.data,
-      },
-    })
+    // Under the same lock as `updateConsent`, so a concurrent consent save is kept.
+    await googleAdsSettingsRepository.updateSettings(workspaceId, (row) => ({
+      version: 1,
+      consent: documentOf(row)?.consent ?? NOT_PROVIDED_CONSENT,
+      orderPurchase: parsed.data,
+    }))
     return parsed.data
   }
 }

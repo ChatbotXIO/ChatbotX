@@ -27,6 +27,7 @@ vi.mock("@chatbotx.io/business", () => ({
   userQuotaService: { getAccessState },
   quotaEnforcementService: { isAtLimit },
   orderService,
+  ALL_ORDERS: { kind: "all", canViewEmailAndPhone: true },
   vendorService,
   ecommerceSettingsService,
   ecommerceOpenHoursService,

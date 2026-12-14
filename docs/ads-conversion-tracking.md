@@ -618,12 +618,38 @@ pastes.
   arrives the click id can be added to the same payload.
 - **Once per order.** `event_id` = `order-purchase-<orderId>` and the
   `(workspaceId, eventId)` unique key of `TiktokConversionEvent` keep one row
-  per order; asking again answers the recorded row.
+  per order; asking again answers the recorded row and how it stands.
+- **One way to record.** The order `Purchase` and the flow step "Send TikTok
+  event" both go through `recordTiktokEvent`
+  (`packages/business/src/tiktok-events/record-event.ts`): it looks up the
+  event id, builds the payload only for a new one, inserts it `pending` and
+  queues the send. It answers a state: `queued` (the send job is waiting or
+  running), `recorded` (stored, but the job could not be queued: the sweeper
+  queues it), or `sent` / `failed` / `skipped` when an earlier record of the
+  same event already finished; refusals (`notConnected`,
+  `noCustomerIdentity`, `invalidValue`, …) are typed unions, not strings. A
+  repeat of a `pending` event whose job is gone queues it again
+  (`queueTiktokEventSend` removes a finished job with the same id first, so
+  BullMQ's retained job cannot swallow the add). The flow step takes its
+  success path for `queued`, `recorded` and `sent`, its error path for an
+  earlier `failed` (`tiktok_events_send_failed`) or `skipped` one.
+- **Stranded sends.** `sweepStrandedTiktokEvents`
+  (`packages/business/src/tiktok-events/housekeeping.ts`) runs in the
+  10-minute Conversions maintenance (`metaCapiHousekeeping` job): `pending`
+  rows untouched for 10 minutes (partial index
+  `TiktokConversionEvent_pending_updatedAt_idx`, 200 per run) get their send
+  queued again unless a live job holds them; a row older than TikTok's 7-day
+  event window ends `failed` (`expired`); a blocked workspace's rows wait.
+  Every row it looks at is touched, so rows that need no work cannot fill the
+  next batch.
 - **Delivery.** The row is written `pending`, then the integration job
   `sendTiktokConversionEvent` (5 attempts, exponential backoff from 30 s)
   sends it. Rate limits, TikTok server errors and network failures are retried;
   another refusal, or the last attempt, ends `failed` with TikTok's code and
-  message; a removed connection ends `skipped`. A `sent`
+  message; a removed connection ends `skipped`. The send uses the pixel code
+  stored on the row, never the connection's current one: if the pixel was
+  switched since the event was recorded, the row ends `skipped`
+  (`pixelChanged`) instead of reaching the new pixel. A `sent`
   row is never sent again.
 - **History.** `tiktokEvents.listEvents` (newest first, cursor paging) and the
   settings page. Rows are drained with the workspace (`HEAVY_WORKSPACE_TABLES`);

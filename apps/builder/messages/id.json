@@ -8652,7 +8652,10 @@
       "createdAt": "Dibuat",
       "shipTo": "Kirim ke",
       "viewOrder": "Buka pesanan",
-      "moreActions": "Tindakan lain"
+      "moreActions": "Tindakan lain",
+      "quoteError": "Harga pesanan tidak dapat dihitung. Periksa produk lalu coba lagi.",
+      "discountTooLarge": "Diskon lebih besar dari harga produk.",
+      "productDiscount": "Diskon produk"
     },
     "adSource": {
       "label": "Sumber iklan",

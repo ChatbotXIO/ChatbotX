@@ -8652,7 +8652,10 @@
       "createdAt": "Créée",
       "shipTo": "Livrer à",
       "viewOrder": "Ouvrir la commande",
-      "moreActions": "Plus d'actions"
+      "moreActions": "Plus d'actions",
+      "quoteError": "Impossible de calculer le prix de la commande. Vérifiez les produits et réessayez.",
+      "discountTooLarge": "La remise dépasse le montant des produits.",
+      "productDiscount": "Remise produit"
     },
     "adSource": {
       "label": "Source publicitaire",

@@ -8652,7 +8652,10 @@
       "createdAt": "Aangemaakt",
       "shipTo": "Verzenden naar",
       "viewOrder": "Bestelling openen",
-      "moreActions": "Meer acties"
+      "moreActions": "Meer acties",
+      "quoteError": "De bestelling kon niet worden geprijsd. Controleer de producten en probeer het opnieuw.",
+      "discountTooLarge": "De korting is hoger dan de producten.",
+      "productDiscount": "Productkorting"
     },
     "adSource": {
       "label": "Advertentiebron",

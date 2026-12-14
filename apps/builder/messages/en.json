@@ -9704,7 +9704,10 @@
       "createdAt": "Created",
       "shipTo": "Ship to",
       "viewOrder": "Open order",
-      "moreActions": "More actions"
+      "moreActions": "More actions",
+      "quoteError": "Couldn't price the order. Check the products and try again.",
+      "discountTooLarge": "The discount is larger than the products.",
+      "productDiscount": "Product discount"
     },
     "adSource": {
       "label": "Ad source",

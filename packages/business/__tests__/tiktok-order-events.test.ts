@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   findInbox: vi.fn(),
   findWorkspace: vi.fn(),
   enqueue: vi.fn(),
+  getJob: vi.fn(),
   track: vi.fn(),
   decrypt: vi.fn(),
 }))
@@ -38,6 +39,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     sendTiktokConversionEvent: "sendTiktokConversionEvent",
   },
   enqueueIntegrationJob: mocks.enqueue,
+  integrationQueue: { getJob: mocks.getJob },
 }))
 vi.mock("@chatbotx.io/integration-tiktok/apis/events", async (original) => ({
   isTiktokTokenRefused: (
@@ -63,8 +65,8 @@ import {
   buildTiktokPurchasePayload,
   hashTiktokUser,
   sendOrderTiktokPurchase,
-  tiktokSendJobId,
 } from "../src/tiktok-events/order-purchase"
+import { tiktokSendJobId } from "../src/tiktok-events/record-event"
 import { tiktokEventsService } from "../src/tiktok-events/service"
 
 const order = {
@@ -173,7 +175,11 @@ describe("buildTiktokPurchasePayload", () => {
 describe("sendOrderTiktokPurchase", () => {
   test("records the event and queues its send once", async () => {
     const result = await sendOrderTiktokPurchase(order)
-    expect(result).toEqual({ status: "submitted", eventId: "row-1" })
+    expect(result).toEqual({
+      status: "submitted",
+      eventId: "row-1",
+      state: "queued",
+    })
     expect(mocks.insertEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         eventId: "order-purchase-101",
@@ -186,13 +192,63 @@ describe("sendOrderTiktokPurchase", () => {
     expect(options.jobId).not.toContain(":")
   })
 
-  test("answers the recorded event when asked again", async () => {
-    mocks.findEventByEventId.mockResolvedValue({ id: "row-0" })
+  test("answers how the recorded event stands when asked again", async () => {
+    mocks.findEventByEventId.mockResolvedValue({
+      id: "row-0",
+      workspaceId: "ws-1",
+      status: "sent",
+    })
     expect(await sendOrderTiktokPurchase(order)).toEqual({
       status: "submitted",
       eventId: "row-0",
+      state: "sent",
     })
     expect(mocks.insertEvent).not.toHaveBeenCalled()
+    expect(mocks.enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a failed enqueue keeps the event recorded for the sweeper", async () => {
+    mocks.enqueue.mockRejectedValueOnce(new Error("redis down"))
+    expect(await sendOrderTiktokPurchase(order)).toEqual({
+      status: "submitted",
+      eventId: "row-1",
+      state: "recorded",
+    })
+  })
+
+  test("asked again, a pending event whose job is gone is queued again", async () => {
+    const remove = vi.fn()
+    mocks.findEventByEventId.mockResolvedValue({
+      id: "row-0",
+      workspaceId: "ws-1",
+      status: "pending",
+    })
+    mocks.getJob.mockResolvedValue({
+      getState: async () => "completed",
+      remove,
+    })
+    expect(await sendOrderTiktokPurchase(order)).toEqual({
+      status: "submitted",
+      eventId: "row-0",
+      state: "queued",
+    })
+    expect(remove).toHaveBeenCalled()
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { tiktokConversionEventId: "row-0", workspaceId: "ws-1" },
+      }),
+      { jobId: tiktokSendJobId("row-0") },
+    )
+  })
+
+  test("asked again, a pending event with a live job is left alone", async () => {
+    mocks.findEventByEventId.mockResolvedValue({
+      id: "row-0",
+      workspaceId: "ws-1",
+      status: "pending",
+    })
+    mocks.getJob.mockResolvedValue({ getState: async () => "delayed" })
+    expect((await sendOrderTiktokPurchase(order)).status).toBe("submitted")
     expect(mocks.enqueue).not.toHaveBeenCalled()
   })
 
@@ -249,7 +305,24 @@ describe("sendOrderTiktokPurchase", () => {
 
 describe("deliverTiktokConversionEvent", () => {
   const input = { tiktokConversionEventId: "row-1", workspaceId: "ws-1" }
-  const pendingRow = { id: "row-1", status: "pending", payload: { event: "x" } }
+  const pendingRow = {
+    id: "row-1",
+    status: "pending",
+    pixelCode: "C4ABCDEF12345",
+    payload: { event: "x" },
+  }
+
+  test("an event recorded for another pixel is skipped, never sent to the new one", async () => {
+    mocks.findEvent.mockResolvedValue({ ...pendingRow, pixelCode: "OLDPIXEL" })
+    await deliverTiktokConversionEvent(input, {
+      attempt: 1,
+      isFinalAttempt: false,
+    })
+    expect(mocks.track).not.toHaveBeenCalled()
+    expect(mocks.setEventStatus).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "skipped", error: "pixelChanged" }),
+    )
+  })
 
   test("marks the event sent", async () => {
     mocks.findEvent.mockResolvedValue(pendingRow)

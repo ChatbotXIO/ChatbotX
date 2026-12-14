@@ -8652,7 +8652,10 @@
       "createdAt": "作成日時",
       "shipTo": "配送先",
       "viewOrder": "注文を開く",
-      "moreActions": "その他の操作"
+      "moreActions": "その他の操作",
+      "quoteError": "注文の金額を計算できませんでした。商品を確認して、もう一度お試しください。",
+      "discountTooLarge": "割引が商品の金額を超えています。",
+      "productDiscount": "商品割引"
     },
     "adSource": {
       "label": "広告ソース",

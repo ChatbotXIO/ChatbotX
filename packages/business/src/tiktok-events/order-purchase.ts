@@ -10,16 +10,13 @@ import {
 } from "@chatbotx.io/database/repositories"
 import type { OrderModel } from "@chatbotx.io/database/types"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
-import {
-  enqueueIntegrationJob,
-  IntegrationJobAction,
-} from "@chatbotx.io/worker-config"
 import { logger } from "../logger"
 import {
   normalizedCapiEmail,
   validCapiPhoneE164,
 } from "../meta-conversions/identifier-validity"
 import { workspaceService } from "../workspace/service"
+import { recordTiktokEvent, type TiktokEventState } from "./record-event"
 
 /** TikTok's standard event name for a completed sale. */
 export const TIKTOK_PURCHASE_EVENT = "Purchase"
@@ -28,14 +25,27 @@ export const TIKTOK_PURCHASE_EVENT = "Purchase"
 export const tiktokOrderEventId = (orderId: string) =>
   `order-purchase-${orderId}`
 
-/** BullMQ job ids contain no `:`. */
-export const tiktokSendJobId = (eventRowId: string) =>
-  `tiktok-event-send-${eventRowId}`
+/** Why an order's `Purchase` was not recorded. */
+export type OrderTiktokSkipReason =
+  | "notDue"
+  | "notConnected"
+  | "disabled"
+  | "notTiktokOrder"
+  | "noCustomerIdentity"
+  | "error"
 
-/** What became of an order's TikTok `Purchase`. */
+/**
+ * What became of an order's TikTok `Purchase`: recorded (`eventId` is the
+ * event row, `state` how its send stands), or skipped and why.
+ */
 export type OrderTiktokSignal =
-  | { status: "submitted"; eventId: string }
-  | { status: "skipped"; reason: string }
+  | { status: "submitted"; eventId: string; state: TiktokEventState }
+  | { status: "skipped"; reason: OrderTiktokSkipReason }
+
+const skipped = (reason: OrderTiktokSkipReason): OrderTiktokSignal => ({
+  status: "skipped",
+  reason,
+})
 
 type OrderLine = {
   productId: string | null
@@ -112,9 +122,8 @@ const isTiktokOrder = async (order: OrderModel): Promise<boolean> => {
  * (`orderPurchaseEnabled`), for an order from a TikTok conversation (or any order with
  * "send all orders" on) whose buyer has a phone or email TikTok can match.
  *
- * Records the event `pending` and queues its send; once per order (the
- * `(workspaceId, eventId)` key). Best effort: answers `skipped` with a reason,
- * never throws.
+ * Recorded and queued through `recordTiktokEvent`, once per order. Best
+ * effort: answers `skipped` with a reason, never throws.
  */
 export const sendOrderTiktokPurchase = async (
   order: OrderModel,
@@ -124,78 +133,60 @@ export const sendOrderTiktokPurchase = async (
       order.workspaceId,
     )
     if (!connection) {
-      return { status: "skipped", reason: "notConnected" }
+      return skipped("notConnected")
     }
     if (!connection.orderPurchaseEnabled) {
-      return { status: "skipped", reason: "disabled" }
+      return skipped("disabled")
     }
     if (!(connection.sendAllOrders || (await isTiktokOrder(order)))) {
-      return { status: "skipped", reason: "notTiktokOrder" }
+      return skipped("notTiktokOrder")
     }
-    const eventId = tiktokOrderEventId(order.id)
-    const existing = await tiktokEventsRepository.findEventByEventId({
+    const result = await recordTiktokEvent<OrderTiktokSkipReason>({
       workspaceId: order.workspaceId,
-      eventId,
-    })
-    if (existing) {
-      return { status: "submitted", eventId: existing.id }
-    }
-    const [workspace, detail] = await Promise.all([
-      workspaceService.findById({ id: order.workspaceId }),
-      orderRepository.findDetail({
-        workspaceId: order.workspaceId,
-        orderId: order.id,
-      }),
-    ])
-    const user = await hashTiktokUser({
-      phone: order.customerPhone,
-      email: order.customerEmail,
-      contactId: order.contactId,
-      targetCountry: workspace.targetCountry ?? null,
-    })
-    if (!(user.phone || user.email)) {
-      return { status: "skipped", reason: "noCustomerIdentity" }
-    }
-    const payload = buildTiktokPurchasePayload({
-      order,
-      lines: detail?.items ?? [],
-      user,
-      occurredAt: order.paidAt ?? new Date(),
-    })
-    const row = await tiktokEventsRepository.insertEvent({
-      workspaceId: order.workspaceId,
-      orderId: order.id,
-      contactId: order.contactId,
-      eventId,
-      eventName: TIKTOK_PURCHASE_EVENT,
-      value: order.total,
-      currency: order.currency,
-      pixelCode: connection.pixelCode,
-      payload,
-    })
-    if (!row) {
-      // Recorded by a concurrent call: that call queued the send.
-      const raced = await tiktokEventsRepository.findEventByEventId({
-        workspaceId: order.workspaceId,
-        eventId,
-      })
-      return raced
-        ? { status: "submitted", eventId: raced.id }
-        : { status: "skipped", reason: "error" }
-    }
-    await enqueueIntegrationJob(
-      {
-        type: IntegrationJobAction.sendTiktokConversionEvent,
-        data: { tiktokConversionEventId: row.id, workspaceId: row.workspaceId },
+      eventId: tiktokOrderEventId(order.id),
+      build: async () => {
+        const [workspace, detail] = await Promise.all([
+          workspaceService.findById({ id: order.workspaceId }),
+          orderRepository.findDetail({
+            workspaceId: order.workspaceId,
+            orderId: order.id,
+          }),
+        ])
+        const user = await hashTiktokUser({
+          phone: order.customerPhone,
+          email: order.customerEmail,
+          contactId: order.contactId,
+          targetCountry: workspace.targetCountry ?? null,
+        })
+        if (!(user.phone || user.email)) {
+          return { refused: "noCustomerIdentity" }
+        }
+        return {
+          insert: {
+            orderId: order.id,
+            contactId: order.contactId,
+            eventName: TIKTOK_PURCHASE_EVENT,
+            value: order.total,
+            currency: order.currency,
+            pixelCode: connection.pixelCode,
+            payload: buildTiktokPurchasePayload({
+              order,
+              lines: detail?.items ?? [],
+              user,
+              occurredAt: order.paidAt ?? new Date(),
+            }),
+          },
+        }
       },
-      { jobId: tiktokSendJobId(row.id) },
-    )
-    return { status: "submitted", eventId: row.id }
+    })
+    return "refused" in result
+      ? skipped(result.refused)
+      : { status: "submitted", eventId: result.eventRowId, state: result.state }
   } catch (err) {
     logger.warn(
       { err, orderId: order.id, workspaceId: order.workspaceId },
       "[order] could not send the purchase to TikTok",
     )
-    return { status: "skipped", reason: "error" }
+    return skipped("error")
   }
 }

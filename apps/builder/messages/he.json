@@ -6136,7 +6136,10 @@
       "createdAt": "נוצרה",
       "shipTo": "משלוח אל",
       "viewOrder": "פתיחת ההזמנה",
-      "moreActions": "פעולות נוספות"
+      "moreActions": "פעולות נוספות",
+      "quoteError": "לא ניתן לחשב את מחיר ההזמנה. בדקו את המוצרים ונסו שוב.",
+      "discountTooLarge": "ההנחה גדולה ממחיר המוצרים.",
+      "productDiscount": "הנחת מוצר"
     },
     "adSource": {
       "label": "מקור המודעה",

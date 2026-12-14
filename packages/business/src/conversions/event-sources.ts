@@ -685,8 +685,9 @@ const toTiktokItem = (
     source: tiktokConversionSource[origin],
     rawSource: origin,
     status,
-    // A TikTok event is skipped only when the connection is gone, which a
-    // missing reason already reads as (`notConnected`).
+    // A TikTok event is skipped only when its pixel is no longer connected
+    // (connection gone, or switched to another pixel), which a missing reason
+    // already reads as (`notConnected`).
     statusReason: null,
     value: row.value === null ? null : String(row.value),
     currency: row.currency,

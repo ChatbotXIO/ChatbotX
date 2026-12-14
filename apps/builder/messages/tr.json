@@ -8652,7 +8652,10 @@
       "createdAt": "Oluşturulma",
       "shipTo": "Teslimat adresi",
       "viewOrder": "Siparişi aç",
-      "moreActions": "Diğer işlemler"
+      "moreActions": "Diğer işlemler",
+      "quoteError": "Siparişin fiyatı hesaplanamadı. Ürünleri kontrol edip tekrar deneyin.",
+      "discountTooLarge": "İndirim, ürünlerin tutarından büyük.",
+      "productDiscount": "Ürün indirimi"
     },
     "adSource": {
       "label": "Reklam kaynağı",

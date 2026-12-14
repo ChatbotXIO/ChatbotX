@@ -59,8 +59,16 @@ describe("tiktokEventStepKey", () => {
   })
 })
 
+const recorded = (state: string, created = true) => ({
+  status: "recorded",
+  state,
+  eventRowId: "1",
+  created,
+})
+
 describe("handleSendTiktokEventStep", () => {
   test("resolves the variables and records the event", async () => {
+    mocks.record.mockResolvedValue(recorded("queued"))
     mocks.resolve.mockResolvedValue({
       value: "100",
       currency: "VND",
@@ -81,18 +89,36 @@ describe("handleSendTiktokEventStep", () => {
     })
   })
 
-  test("an event already sent is still a success", async () => {
-    mocks.record.mockResolvedValue({ status: "alreadySent", eventRowId: "1" })
-    expect((await handleSendTiktokEventStep(props({}))).status).toBe("success")
+  test("an event stored or already sent is a success", async () => {
+    for (const state of ["queued", "recorded", "sent"] as const) {
+      mocks.record.mockResolvedValueOnce(recorded(state, false))
+      expect((await handleSendTiktokEventStep(props({}))).status).toBe(
+        "success",
+      )
+    }
+  })
+
+  test("an earlier run that ended unsent takes the error path", async () => {
+    for (const [state, message] of [
+      ["failed", "tiktok_events_send_failed"],
+      ["skipped", "tiktok_events_not_connected"],
+    ] as const) {
+      mocks.record.mockResolvedValueOnce(recorded(state, false))
+      expect(await handleSendTiktokEventStep(props({}))).toEqual({
+        status: "error",
+        result: null,
+        errorMessage: message,
+      })
+    }
   })
 
   test("each refusal takes the error path with its reason", async () => {
-    for (const [status, message] of [
+    for (const [reason, message] of [
       ["notConnected", "tiktok_events_not_connected"],
       ["noCustomerIdentity", "tiktok_events_no_customer_identity"],
       ["invalidValue", "tiktok_events_invalid_value"],
     ] as const) {
-      mocks.record.mockResolvedValueOnce({ status })
+      mocks.record.mockResolvedValueOnce({ status: "refused", reason })
       expect(await handleSendTiktokEventStep(props({}))).toEqual({
         status: "error",
         result: null,

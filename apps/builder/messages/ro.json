@@ -8165,7 +8165,10 @@
       "createdAt": "Creată",
       "shipTo": "Livrare la",
       "viewOrder": "Deschide comanda",
-      "moreActions": "Mai multe acțiuni"
+      "moreActions": "Mai multe acțiuni",
+      "quoteError": "Prețul comenzii nu a putut fi calculat. Verifică produsele și încearcă din nou.",
+      "discountTooLarge": "Reducerea este mai mare decât valoarea produselor.",
+      "productDiscount": "Reducere produs"
     },
     "adSource": {
       "label": "Sursa reclamei",

@@ -8698,7 +8698,10 @@
       "createdAt": "建立時間",
       "shipTo": "寄送至",
       "viewOrder": "開啟訂單",
-      "moreActions": "更多操作"
+      "moreActions": "更多操作",
+      "quoteError": "無法計算訂單金額。請檢查商品後再試一次。",
+      "discountTooLarge": "折扣超過了商品金額。",
+      "productDiscount": "商品折扣"
     },
     "adSource": {
       "label": "廣告來源",

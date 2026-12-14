@@ -6679,7 +6679,10 @@
       "createdAt": "创建时间",
       "shipTo": "收货地址",
       "viewOrder": "打开订单",
-      "moreActions": "更多操作"
+      "moreActions": "更多操作",
+      "quoteError": "无法计算订单金额。请检查商品后重试。",
+      "discountTooLarge": "折扣超过了商品金额。",
+      "productDiscount": "商品折扣"
     },
     "adSource": {
       "label": "广告来源",

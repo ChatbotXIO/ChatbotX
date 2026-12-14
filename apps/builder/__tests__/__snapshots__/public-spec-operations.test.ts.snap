@@ -3374,6 +3374,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "orders.quote",
+    "path": "/v1/orders/quote",
+  },
+  {
+    "method": "POST",
     "operationId": "orders.ship",
     "path": "/v1/orders/{id}/ship",
   },

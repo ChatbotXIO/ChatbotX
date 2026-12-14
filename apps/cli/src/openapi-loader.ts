@@ -138,6 +138,8 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "google-ads/order-settings",
   // GET and PUT would both derive `ecommerce:order-message-templates`.
   "ecommerce/order-message-templates",
+  // GET and PATCH would both derive `ecommerce:ad-signals`.
+  "ecommerce/ad-signals",
   // GET, POST (connect), PATCH and DELETE on one connection.
   "tiktok-events/connection",
 ])

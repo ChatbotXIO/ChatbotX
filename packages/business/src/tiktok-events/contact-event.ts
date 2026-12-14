@@ -1,13 +1,10 @@
 import type { TiktokEventPayload } from "@chatbotx.io/database/partials"
 import { tiktokEventsRepository } from "@chatbotx.io/database/repositories"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
-import {
-  enqueueIntegrationJob,
-  IntegrationJobAction,
-} from "@chatbotx.io/worker-config"
 import { contactService } from "../contact/service"
 import { workspaceService } from "../workspace/service"
-import { hashTiktokUser, tiktokSendJobId } from "./order-purchase"
+import { hashTiktokUser } from "./order-purchase"
+import { recordTiktokEvent, type TiktokEventRecord } from "./record-event"
 
 /** The longest `value` TikTok is handed; a larger one is a mistake in the flow. */
 const MAX_EVENT_VALUE = Number.MAX_SAFE_INTEGER
@@ -31,12 +28,20 @@ export type RecordTiktokContactEventInput = {
   eventKey: string
 }
 
+/** Why a contact event was not recorded. */
+export type TiktokContactEventRefusal =
+  | "notConnected"
+  | "noCustomerIdentity"
+  | "invalidValue"
+
+/** A recorded event (see `TiktokEventRecord.state`), or why none was. */
 export type TiktokContactEventOutcome =
-  | { status: "queued"; eventRowId: string }
-  | { status: "alreadySent"; eventRowId: string }
-  | { status: "notConnected" }
-  | { status: "noCustomerIdentity" }
-  | { status: "invalidValue" }
+  | ({ status: "recorded" } & TiktokEventRecord)
+  | { status: "refused"; reason: TiktokContactEventRefusal }
+
+const refused = (
+  reason: TiktokContactEventRefusal,
+): TiktokContactEventOutcome => ({ status: "refused", reason })
 
 /** TikTok's `event_id`: a short hash of the key, so any key fits and nothing personal shows. */
 export const tiktokContactEventId = async (eventKey: string) =>
@@ -67,7 +72,7 @@ const parseMoney = (input: {
  * flow step "Send TikTok event". The contact is matched by the SHA-256 of
  * their phone and email, so a contact with neither is not sent.
  *
- * Records the event `pending` and queues its send, once per `eventKey`.
+ * Recorded and queued through `recordTiktokEvent`, once per `eventKey`.
  * Throws only on a database failure; every refusal is an outcome.
  */
 export async function recordTiktokContactEvent(
@@ -77,78 +82,59 @@ export async function recordTiktokContactEvent(
     input.workspaceId,
   )
   if (!connection) {
-    return { status: "notConnected" }
+    return refused("notConnected")
   }
   const money = parseMoney(input)
   if (money === "invalid") {
-    return { status: "invalidValue" }
+    return refused("invalidValue")
   }
 
   const eventId = await tiktokContactEventId(input.eventKey)
-  const existing = await tiktokEventsRepository.findEventByEventId({
+  const result = await recordTiktokEvent<TiktokContactEventRefusal>({
     workspaceId: input.workspaceId,
     eventId,
-  })
-  if (existing) {
-    return { status: "alreadySent", eventRowId: existing.id }
-  }
-
-  const [contact, workspace] = await Promise.all([
-    contactService.findById({
-      workspaceId: input.workspaceId,
-      id: input.contactId,
-    }),
-    workspaceService.findById({ id: input.workspaceId }),
-  ])
-  const user = await hashTiktokUser({
-    phone: contact?.phoneNumber ?? null,
-    email: contact?.email ?? null,
-    contactId: contact?.id ?? null,
-    targetCountry: workspace.targetCountry ?? null,
-  })
-  if (!(user.phone || user.email)) {
-    return { status: "noCustomerIdentity" }
-  }
-
-  const orderId = input.orderId?.trim() || undefined
-  const payload: TiktokEventPayload = {
-    event: input.eventName,
-    event_time: Math.floor(Date.now() / 1000),
-    event_id: eventId,
-    user,
-    properties: {
-      ...(money ?? {}),
-      ...(orderId ? { order_id: orderId } : {}),
+    build: async () => {
+      const [contact, workspace] = await Promise.all([
+        contactService.findById({
+          workspaceId: input.workspaceId,
+          id: input.contactId,
+        }),
+        workspaceService.findById({ id: input.workspaceId }),
+      ])
+      const user = await hashTiktokUser({
+        phone: contact?.phoneNumber ?? null,
+        email: contact?.email ?? null,
+        contactId: contact?.id ?? null,
+        targetCountry: workspace.targetCountry ?? null,
+      })
+      if (!(user.phone || user.email)) {
+        return { refused: "noCustomerIdentity" }
+      }
+      const orderId = input.orderId?.trim() || undefined
+      const payload: TiktokEventPayload = {
+        event: input.eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: eventId,
+        user,
+        properties: {
+          ...(money ?? {}),
+          ...(orderId ? { order_id: orderId } : {}),
+        },
+      }
+      return {
+        insert: {
+          orderId: null,
+          contactId: input.contactId,
+          eventName: input.eventName,
+          value: money?.value ?? null,
+          currency: money?.currency ?? null,
+          pixelCode: connection.pixelCode,
+          payload,
+        },
+      }
     },
-  }
-  const row = await tiktokEventsRepository.insertEvent({
-    workspaceId: input.workspaceId,
-    orderId: null,
-    contactId: input.contactId,
-    eventId,
-    eventName: input.eventName,
-    value: money?.value ?? null,
-    currency: money?.currency ?? null,
-    pixelCode: connection.pixelCode,
-    payload,
   })
-  if (!row) {
-    // Recorded by a concurrent run of the same event: that run queued the send.
-    const raced = await tiktokEventsRepository.findEventByEventId({
-      workspaceId: input.workspaceId,
-      eventId,
-    })
-    if (!raced) {
-      throw new Error("TikTok event vanished after a conflicting insert")
-    }
-    return { status: "alreadySent", eventRowId: raced.id }
-  }
-  await enqueueIntegrationJob(
-    {
-      type: IntegrationJobAction.sendTiktokConversionEvent,
-      data: { tiktokConversionEventId: row.id, workspaceId: row.workspaceId },
-    },
-    { jobId: tiktokSendJobId(row.id) },
-  )
-  return { status: "queued", eventRowId: row.id }
+  return "refused" in result
+    ? refused(result.refused)
+    : { status: "recorded", ...result }
 }

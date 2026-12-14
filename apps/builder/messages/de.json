@@ -8652,7 +8652,10 @@
       "createdAt": "Erstellt",
       "shipTo": "Lieferung an",
       "viewOrder": "Bestellung öffnen",
-      "moreActions": "Weitere Aktionen"
+      "moreActions": "Weitere Aktionen",
+      "quoteError": "Die Bestellung konnte nicht berechnet werden. Prüfe die Produkte und versuche es erneut.",
+      "discountTooLarge": "Der Rabatt ist höher als der Warenwert.",
+      "productDiscount": "Produktrabatt"
     },
     "adSource": {
       "label": "Anzeigenquelle",

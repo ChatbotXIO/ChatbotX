@@ -1,6 +1,7 @@
 import type { EncryptedData } from "@chatbotx.io/encryption"
 import {
   and,
+  asc,
   count,
   type DatabaseClient,
   db,
@@ -231,6 +232,48 @@ export const tiktokEventsRepository = {
       )
       .limit(1)
     return row ?? null
+  },
+
+  /**
+   * `pending` events not touched since `olderThan`, oldest first: the ones
+   * whose send job may be gone (a lost enqueue, a crashed worker). Served by
+   * the partial `(updatedAt) WHERE status = 'pending'` index.
+   */
+  async listStalePending(
+    input: { olderThan: Date; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<TiktokConversionEventModel[]> {
+    return await tx
+      .select()
+      .from(tiktokConversionEventModel)
+      .where(
+        and(
+          eq(tiktokConversionEventModel.status, "pending"),
+          lt(tiktokConversionEventModel.updatedAt, input.olderThan),
+        ),
+      )
+      .orderBy(asc(tiktokConversionEventModel.updatedAt))
+      .limit(input.limit)
+  },
+
+  /**
+   * Moves a pending event the sweeper looked at to the back of
+   * `listStalePending`, so rows that need no work cannot fill every batch.
+   */
+  async touchPending(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(tiktokConversionEventModel)
+      .set({ updatedAt: new Date() })
+      .where(
+        and(
+          eq(tiktokConversionEventModel.id, input.id),
+          eq(tiktokConversionEventModel.workspaceId, input.workspaceId),
+          eq(tiktokConversionEventModel.status, "pending"),
+        ),
+      )
   },
 
   /** Records a send outcome; a `sent` row is never moved again. */

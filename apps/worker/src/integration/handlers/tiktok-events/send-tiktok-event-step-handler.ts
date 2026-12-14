@@ -12,6 +12,7 @@ export const tiktokEventStepErrors = {
   notConnected: "tiktok_events_not_connected",
   noCustomerIdentity: "tiktok_events_no_customer_identity",
   invalidValue: "tiktok_events_invalid_value",
+  sendFailed: "tiktok_events_send_failed",
   recordFailed: "tiktok_events_record_failed",
 } as const
 
@@ -72,19 +73,23 @@ export async function handleSendTiktokEventStep(
         flowExecutionKey: props.flowExecutionKey,
       }),
     })
-    switch (outcome.status) {
+    if (outcome.status === "refused") {
+      return errorResult(tiktokEventStepErrors[outcome.reason])
+    }
+    switch (outcome.state) {
+      // Stored: sent now, or by the sweeper if its queueing failed.
       case "queued":
-      case "alreadySent":
+      case "recorded":
+      case "sent":
         return { status: "success", result: null }
-      case "notConnected":
+      // An earlier run of the same event ended without reaching TikTok.
+      case "failed":
+        return errorResult(tiktokEventStepErrors.sendFailed)
+      case "skipped":
         return errorResult(tiktokEventStepErrors.notConnected)
-      case "noCustomerIdentity":
-        return errorResult(tiktokEventStepErrors.noCustomerIdentity)
-      case "invalidValue":
-        return errorResult(tiktokEventStepErrors.invalidValue)
       default: {
-        const unreachable: never = outcome
-        throw new Error(`Unhandled TikTok outcome: ${String(unreachable)}`)
+        const unreachable: never = outcome.state
+        throw new Error(`Unhandled TikTok event state: ${String(unreachable)}`)
       }
     }
   } catch (error) {

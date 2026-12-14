@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   findContact: vi.fn(),
   findWorkspace: vi.fn(),
   enqueue: vi.fn(),
+  getJob: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -20,6 +21,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueIntegrationJob: mocks.enqueue,
+  integrationQueue: { getJob: mocks.getJob },
   IntegrationJobAction: {
     sendTiktokConversionEvent: "sendTiktokConversionEvent",
   },
@@ -69,7 +71,12 @@ describe("recordTiktokContactEvent", () => {
       orderId: "A-1",
     })
 
-    expect(outcome).toEqual({ status: "queued", eventRowId: "900" })
+    expect(outcome).toEqual({
+      status: "recorded",
+      state: "queued",
+      eventRowId: "900",
+      created: true,
+    })
     const row = mocks.insertEvent.mock.calls[0]?.[0]
     expect(row).toMatchObject({
       workspaceId: "1",
@@ -104,18 +111,26 @@ describe("recordTiktokContactEvent", () => {
   })
 
   test("the same key is reported once", async () => {
-    mocks.findEventByEventId.mockResolvedValue({ id: "800" })
-    expect(await recordTiktokContactEvent(input)).toEqual({
-      status: "alreadySent",
-      eventRowId: "800",
+    mocks.findEventByEventId.mockResolvedValue({
+      id: "800",
+      workspaceId: "1",
+      status: "failed",
     })
+    expect(await recordTiktokContactEvent(input)).toEqual({
+      status: "recorded",
+      state: "failed",
+      eventRowId: "800",
+      created: false,
+    })
+    expect(mocks.findContact).not.toHaveBeenCalled()
     expect(mocks.insertEvent).not.toHaveBeenCalled()
   })
 
   test("refuses without a connection, a matchable contact or a valid value", async () => {
     mocks.findConnection.mockResolvedValueOnce(null)
     expect(await recordTiktokContactEvent(input)).toEqual({
-      status: "notConnected",
+      status: "refused",
+      reason: "notConnected",
     })
 
     mocks.findContact.mockResolvedValueOnce({
@@ -124,7 +139,8 @@ describe("recordTiktokContactEvent", () => {
       email: null,
     })
     expect(await recordTiktokContactEvent(input)).toEqual({
-      status: "noCustomerIdentity",
+      status: "refused",
+      reason: "noCustomerIdentity",
     })
 
     for (const money of [
@@ -134,21 +150,33 @@ describe("recordTiktokContactEvent", () => {
       { value: "10", currency: "VNDX" },
     ]) {
       expect(await recordTiktokContactEvent({ ...input, ...money })).toEqual({
-        status: "invalidValue",
+        status: "refused",
+        reason: "invalidValue",
       })
     }
     expect(mocks.insertEvent).not.toHaveBeenCalled()
   })
 
-  test("a concurrent run that recorded first is reported as already sent", async () => {
+  test("a concurrent run that recorded first is reported as that record stands", async () => {
     mocks.insertEvent.mockResolvedValueOnce(null)
     mocks.findEventByEventId
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ id: "801" })
+      .mockResolvedValueOnce({ id: "801", workspaceId: "1", status: "sent" })
     expect(await recordTiktokContactEvent(input)).toEqual({
-      status: "alreadySent",
+      status: "recorded",
+      state: "sent",
       eventRowId: "801",
+      created: false,
     })
     expect(mocks.enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a failed enqueue leaves the event recorded, not lost", async () => {
+    mocks.enqueue.mockRejectedValueOnce(new Error("redis down"))
+    expect(await recordTiktokContactEvent(input)).toMatchObject({
+      status: "recorded",
+      state: "recorded",
+      eventRowId: "900",
+    })
   })
 })

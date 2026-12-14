@@ -302,7 +302,7 @@ export const createOrderPublicRequest = z.object({
   discountAmount: moneyAmount
     .nullish()
     .describe(
-      "An amount taken off the goods, on top of product discounts and `discountCode`; it cannot exceed them (`orderDiscountTooLarge`).",
+      "An amount taken off the goods, on top of product discounts and `discountCode`; together they cannot take the goods below zero (`orderDiscountTooLarge`).",
     ),
   customerName: z
     .string()
@@ -462,3 +462,68 @@ export const updateOrderDetailsPublicRequest = orderIdRequest.extend({
     .nullish()
     .describe("Note shown on the order; `null` clears it."),
 })
+
+/** `orders.quote`: the terms `orders.create` prices an order with, and nothing else. */
+export const quoteOrderPublicRequest = createOrderPublicRequest.pick({
+  items: true,
+  shippingType: true,
+  shippingTotal: true,
+  discountAmount: true,
+  discountCode: true,
+})
+export type QuoteOrderPublicRequest = z.infer<typeof quoteOrderPublicRequest>
+
+const quoteMoney = z.number()
+
+export const orderQuoteResponse = z.object({
+  currency: z.string().describe("The store currency every amount is in."),
+  shippingType: shippingTypes
+    .nullable()
+    .describe(
+      "How the order would be handed over; null when the store offers neither.",
+    ),
+  lines: z.array(
+    z.object({
+      productId: z.string().nullable(),
+      variantId: z.string().nullable(),
+      name: z.string(),
+      variantLabel: z.string().nullable(),
+      unitPrice: quoteMoney.describe(
+        "The agreed `unitPrice`, else the variant's or the product's price.",
+      ),
+      quantity: z.number(),
+      discountTotal: quoteMoney.describe("The product's own discount."),
+      taxTotal: quoteMoney,
+      lineTotal: quoteMoney,
+    }),
+  ),
+  totals: z.object({
+    subtotal: quoteMoney,
+    discountTotal: quoteMoney,
+    taxTotal: quoteMoney,
+    serviceFeeTotal: quoteMoney,
+    shippingTotal: quoteMoney,
+    couponDiscount: quoteMoney.describe(
+      "`discountCode` and `discountAmount` together.",
+    ),
+    total: quoteMoney.describe("What the order would cost."),
+  }),
+  discountError: z
+    .object({ code: z.string() })
+    .nullable()
+    .describe(
+      "Why `discountCode` cannot be used; the quote is then priced without it.",
+    ),
+  unavailable: z
+    .array(
+      z.object({
+        productId: z.string(),
+        variantId: z.string().nullish(),
+        name: z.string().nullable(),
+      }),
+    )
+    .describe(
+      "Items that cannot be ordered right now (inactive, vendor off, variant gone); left out of the totals.",
+    ),
+})
+export type OrderQuoteResponse = z.infer<typeof orderQuoteResponse>

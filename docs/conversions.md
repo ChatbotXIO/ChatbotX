@@ -229,7 +229,10 @@ sent). Source: an order (`order-purchase-…` event id) is `manual`, a flow step
 (`contact-event-…`) is `flow`. Statuses map `pending → queued`, `sent`,
 `failed`, `skipped` (only when the connection was gone: `notConnected`);
 TikTok's error text is never returned. A TikTok event is read-only (no retry or
-resend). It has no destination of `conversionDestinations.list`, no normalized
+resend); a `pending` one whose send job was lost is queued again by
+`sweepStrandedTiktokEvents` in the 10-minute maintenance run, and ends `failed`
+(`expired`) after TikTok's 7-day event window (see
+`docs/ads-conversion-tracking.md`, "Stranded sends"). It has no destination of `conversionDestinations.list`, no normalized
 event, no import and no Auto send rule, so a filter on any of those leaves
 TikTok out. Overview counts TikTok per local day and status, with no event or
 value breakdown, like Google. The `conversionPlatform` database enum is

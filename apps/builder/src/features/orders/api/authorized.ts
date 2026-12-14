@@ -5,9 +5,27 @@ import {
 } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
+import type { MemberScopeContext } from "@/lib/public-api/member-scope"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
-import { publicOrderDetailResource } from "../schema/public"
+import { orderScopeForCaller } from "../lib/order-access"
+import { quoteOrder } from "../lib/order-quote"
+import {
+  orderQuoteResponse,
+  publicOrderDetailResource,
+  quoteOrderPublicRequest,
+} from "../schema/public"
+
+/** The signed-in member as the order scope reads them. */
+const callerOf = (context: {
+  workspace: { id: string }
+  workspaceMember: MemberScopeContext["member"]
+  user?: { id: string } | null
+}): MemberScopeContext => ({
+  workspace: context.workspace,
+  member: context.workspaceMember,
+  user: context.user ?? undefined,
+})
 
 /** The newest orders an Inbox conversation shows for its customer. */
 const CONTACT_ORDERS_LIMIT = 10
@@ -44,10 +62,23 @@ export const ordersAuthorizedAPI = {
       }
     }),
 
-  /**
-   * A contact's newest orders with their lines, for the Inbox panel; or, with
-   * `phone`, the orders placed with that phone number (the duplicate warning).
-   */
+  /** What the Inbox's create order form would charge, as `orders.quote`. */
+  quoteOrderAPI: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/orders/quote",
+      summary: "Quote order",
+      tags: ["Orders"],
+    })
+    .input(quoteOrderPublicRequest.extend({ workspaceId: zodBigintAsString() }))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(orderQuoteResponse)
+    .handler(async ({ input }) => {
+      const { workspaceId, ...terms } = input
+      return await quoteOrder(workspaceId, terms)
+    }),
+
+  /** A contact's newest orders with their lines, for the Inbox panel, in the member's order scope. */
   listContactOrdersAPI: authorizedAPI
     .route({
       method: "GET",
@@ -58,21 +89,18 @@ export const ordersAuthorizedAPI = {
     .input(
       z.object({
         workspaceId: zodBigintAsString(),
-        contactId: zodBigintAsString().optional(),
-        phone: z.string().trim().min(6).max(64).optional(),
+        contactId: zodBigintAsString(),
       }),
     )
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(z.object({ data: z.array(publicOrderDetailResource) }))
-    .handler(async ({ input }) => {
-      if (!(input.contactId || input.phone)) {
-        return { data: [] }
-      }
+    .handler(async ({ context, input }) => {
+      const scope = await orderScopeForCaller(callerOf(context))
       const { data } = await orderService.list({
         workspaceId: input.workspaceId,
         contactId: input.contactId,
-        keyword: input.phone,
         perPage: CONTACT_ORDERS_LIMIT,
+        scope,
       })
       return {
         data: await Promise.all(
@@ -80,9 +108,42 @@ export const ordersAuthorizedAPI = {
             orderService.getDetail({
               workspaceId: input.workspaceId,
               orderId: order.id,
+              scope,
             }),
           ),
         ),
       }
     }),
+
+  /**
+   * The newest order placed with a phone number, as its number and date: the
+   * create order form's "this phone already ordered" warning. Nothing for a
+   * member who may not see phone numbers.
+   */
+  findOrderByPhoneAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/orders/by-phone",
+      summary: "Find the newest order by phone",
+      tags: ["Orders"],
+    })
+    .input(
+      z.object({
+        workspaceId: zodBigintAsString(),
+        phone: z.string().trim().min(6).max(64),
+      }),
+    )
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(
+      z.object({
+        order: z.object({ number: z.number(), createdAt: z.date() }).nullable(),
+      }),
+    )
+    .handler(async ({ context, input }) => ({
+      order: await orderService.findLatestByPhone({
+        workspaceId: input.workspaceId,
+        phone: input.phone,
+        scope: await orderScopeForCaller(callerOf(context)),
+      }),
+    })),
 }

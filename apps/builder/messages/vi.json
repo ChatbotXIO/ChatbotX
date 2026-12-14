@@ -9007,7 +9007,10 @@
       "createdAt": "Tạo lúc",
       "shipTo": "Giao đến",
       "viewOrder": "Mở đơn hàng",
-      "moreActions": "Thao tác khác"
+      "moreActions": "Thao tác khác",
+      "quoteError": "Không tính được tiền đơn. Kiểm tra lại sản phẩm rồi thử lại.",
+      "discountTooLarge": "Giảm giá đang lớn hơn tiền hàng.",
+      "productDiscount": "Giảm giá sản phẩm"
     },
     "adSource": {
       "label": "Nguồn quảng cáo",

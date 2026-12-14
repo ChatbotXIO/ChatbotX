@@ -9704,7 +9704,10 @@
       "createdAt": "Yaradılıb",
       "shipTo": "Çatdırılma ünvanı",
       "viewOrder": "Sifarişi aç",
-      "moreActions": "Digər əməliyyatlar"
+      "moreActions": "Digər əməliyyatlar",
+      "quoteError": "Sifarişin qiymətini hesablamaq mümkün olmadı. Məhsulları yoxlayın və yenidən cəhd edin.",
+      "discountTooLarge": "Endirim məhsulların dəyərindən böyükdür.",
+      "productDiscount": "Məhsul endirimi"
     },
     "adSource": {
       "label": "Reklam mənbəyi",

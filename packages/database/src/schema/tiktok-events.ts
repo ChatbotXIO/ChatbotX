@@ -117,6 +117,10 @@ export const tiktokConversionEventModel = pgTable(
       table.createdAt.desc(),
       table.id.desc(),
     ),
+    // The stranded-send sweeper: pending rows, oldest touch first.
+    index("TiktokConversionEvent_pending_updatedAt_idx")
+      .on(table.updatedAt)
+      .where(sql`${table.status} = 'pending'`),
     index("TiktokConversionEvent_orderId_idx")
       .on(table.orderId)
       .where(sql`${table.orderId} IS NOT NULL`),

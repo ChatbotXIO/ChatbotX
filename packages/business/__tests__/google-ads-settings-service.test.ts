@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findByWorkspaceId: vi.fn(),
-  upsertSettings: vi.fn(),
+  updateSettings: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   googleAdsSettingsRepository: {
     findByWorkspaceId: mocks.findByWorkspaceId,
-    upsertSettings: mocks.upsertSettings,
+    updateSettings: mocks.updateSettings,
   },
 }))
 
@@ -93,15 +93,33 @@ describe("googleAdsSettingsService.updateConsent", () => {
   })
 
   test("writes the consent wrapped in a v1 document for the workspace", async () => {
-    mocks.upsertSettings.mockResolvedValue(rowWith({}))
+    mocks.updateSettings.mockResolvedValue(rowWith({}))
 
     await googleAdsSettingsService.updateConsent(WORKSPACE_ID, CONSENT)
 
-    expect(mocks.upsertSettings).toHaveBeenCalledTimes(1)
-    expect(mocks.upsertSettings).toHaveBeenCalledWith({
-      workspaceId: WORKSPACE_ID,
-      settings: { version: 1, consent: CONSENT },
-    })
+    expect(mocks.updateSettings).toHaveBeenCalledTimes(1)
+    const [workspaceId, change] = mocks.updateSettings.mock.calls[0] ?? []
+    expect(workspaceId).toBe(WORKSPACE_ID)
+    expect(change(null)).toEqual({ version: 1, consent: CONSENT })
+  })
+
+  test("keeps the order setting read inside the lock, not one read before it", async () => {
+    const orderPurchase = { enabled: true, conversionActionId: "123" }
+    await googleAdsSettingsService.updateConsent(WORKSPACE_ID, CONSENT)
+    const [, change] = mocks.updateSettings.mock.calls[0] ?? []
+    expect(mocks.findByWorkspaceId).not.toHaveBeenCalled()
+    expect(
+      change(
+        rowWith({
+          version: 1,
+          consent: {
+            adUserData: { type: "notProvided" },
+            adPersonalization: { type: "notProvided" },
+          },
+          orderPurchase,
+        }),
+      ),
+    ).toEqual({ version: 1, consent: CONSENT, orderPurchase })
   })
 
   test("refuses an invalid payload without writing", async () => {
@@ -112,7 +130,7 @@ describe("googleAdsSettingsService.updateConsent", () => {
       } as never),
     ).rejects.toMatchObject({ httpStatusCode: 422, field: "adUserData.type" })
 
-    expect(mocks.upsertSettings).not.toHaveBeenCalled()
+    expect(mocks.updateSettings).not.toHaveBeenCalled()
   })
 
   test("refuses a variable template without a placeholder", async () => {
@@ -123,6 +141,31 @@ describe("googleAdsSettingsService.updateConsent", () => {
       }),
     ).rejects.toThrow("googleAds.consent.validation.templateRequired")
 
-    expect(mocks.upsertSettings).not.toHaveBeenCalled()
+    expect(mocks.updateSettings).not.toHaveBeenCalled()
+  })
+})
+
+describe("googleAdsSettingsService.updateOrderPurchase", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("keeps the consent read inside the lock", async () => {
+    const orderPurchase = { enabled: true, conversionActionId: "123" }
+    await googleAdsSettingsService.updateOrderPurchase(
+      WORKSPACE_ID,
+      orderPurchase,
+    )
+    const [workspaceId, change] = mocks.updateSettings.mock.calls[0] ?? []
+    expect(workspaceId).toBe(WORKSPACE_ID)
+    expect(change(rowWith({ version: 1, consent: CONSENT }))).toEqual({
+      version: 1,
+      consent: CONSENT,
+      orderPurchase,
+    })
+    expect(change(null).consent).toEqual({
+      adUserData: { type: "notProvided" },
+      adPersonalization: { type: "notProvided" },
+    })
   })
 })

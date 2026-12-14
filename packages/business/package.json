@@ -114,6 +114,7 @@
     "./meta-conversions/import-error-table": "./src/meta-conversions/import-error-table.ts",
     "./meta-conversions/conversion-event-import-row": "./src/meta-conversions/conversion-event-import-row.ts",
     "./meta-conversions/housekeeping": "./src/meta-conversions/housekeeping.ts",
+    "./tiktok-events/housekeeping": "./src/tiktok-events/housekeeping.ts",
     "./leaderboard": "./src/leaderboard/index.ts",
     "./pipeline": "./src/pipeline/index.ts",
     "./short-link": "./src/short-link/index.ts",

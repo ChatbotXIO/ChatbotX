@@ -79,6 +79,14 @@ import {
 import { paymentMethodUnavailableException } from "../payment-provider/errors"
 import { workspaceService } from "../workspace/service"
 import {
+  ALL_ORDERS,
+  assertAllOrdersScope,
+  assertContactInOrderScope,
+  findOrderInScope,
+  maskOrderForScope,
+  type OrderAccessScope,
+} from "./access"
+import {
   conversionEventsOf,
   mirroredPlacementEvents,
   ORDER_STATUS_EVENTS,
@@ -650,13 +658,68 @@ class OrderService extends BaseService {
    * Orders of the store's current source unless `source` names some: the
    * Shopify ones while the store mirrors Shopify, all of ours otherwise.
    */
-  async list(input: OrderListInput) {
-    return await orderRepository.list({
-      ...input,
-      source: input.source?.length
-        ? input.source
-        : await this.defaultSources(input.workspaceId),
+  async list(input: OrderListInput & { scope?: OrderAccessScope }) {
+    const { scope = ALL_ORDERS, ...filters } = input
+    await this.assertListScope(filters, scope)
+    const result = await orderRepository.list({
+      ...filters,
+      source: filters.source?.length
+        ? filters.source
+        : await this.defaultSources(filters.workspaceId),
     })
+    return {
+      ...result,
+      data: result.data.map((order) => maskOrderForScope(scope, order)),
+    }
+  }
+
+  /**
+   * Every order needs `all`; a member limited to their contacts may list the
+   * orders of one contact they may see.
+   */
+  private async assertListScope(
+    input: { workspaceId: string; contactId?: string | null },
+    scope: OrderAccessScope,
+  ) {
+    if (scope.kind === "all") {
+      return
+    }
+    if (!input.contactId) {
+      assertAllOrdersScope(scope)
+    }
+    await assertContactInOrderScope({
+      workspaceId: input.workspaceId,
+      contactId: input.contactId ?? null,
+      scope,
+    })
+  }
+
+  /**
+   * The newest order placed with this phone number — the Inbox's "this phone
+   * already ordered" warning — as its number and date only, so a member
+   * limited to some contacts learns nothing else about another customer's
+   * order. None for a caller who may not see phone numbers.
+   */
+  async findLatestByPhone(input: {
+    workspaceId: string
+    phone: string
+    scope?: OrderAccessScope
+  }): Promise<{ number: number; createdAt: Date } | null> {
+    const scope = input.scope ?? ALL_ORDERS
+    if (!scope.canViewEmailAndPhone) {
+      return null
+    }
+    const { data } = await orderRepository.list({
+      workspaceId: input.workspaceId,
+      keyword: input.phone,
+      source: await this.defaultSources(input.workspaceId),
+      page: 1,
+      perPage: 1,
+    })
+    const latest = data[0]
+    return latest
+      ? { number: latest.number, createdAt: latest.createdAt }
+      : null
   }
 
   private async defaultSources(workspaceId: string): Promise<OrderSource[]> {
@@ -670,8 +733,16 @@ class OrderService extends BaseService {
    * The orders `list` would show, newest first, as CSV rows for a
    * spreadsheet. Capped at `ORDER_EXPORT_LIMIT` rows.
    */
-  async exportCsv(input: Omit<OrderListInput, "page" | "perPage">) {
-    const { data, truncated } = await this.listForExport(input)
+  async exportCsv(
+    input: Omit<OrderListInput, "page" | "perPage"> & {
+      scope?: OrderAccessScope
+    },
+  ) {
+    const { scope = ALL_ORDERS, ...filters } = input
+    assertAllOrdersScope(scope)
+    const exported = await this.listForExport(filters)
+    const data = exported.data.map((order) => maskOrderForScope(scope, order))
+    const { truncated } = exported
     const header = [
       "Order",
       "Created at",
@@ -732,12 +803,31 @@ class OrderService extends BaseService {
     }
   }
 
-  async getDetail(input: { workspaceId: string; orderId: string }) {
-    const order = await orderRepository.findDetail(input)
+  async getDetail(input: {
+    workspaceId: string
+    orderId: string
+    scope?: OrderAccessScope
+  }) {
+    const { scope = ALL_ORDERS, ...ref } = input
+    const order = await orderRepository.findDetail(ref)
     if (!order) {
       throw notFoundException("Order does not exist.")
     }
-    return order
+    await assertContactInOrderScope({
+      workspaceId: ref.workspaceId,
+      contactId: order.contactId,
+      scope,
+    })
+    return maskOrderForScope(scope, order)
+  }
+
+  /** Proves the scope reaches the order (the 404 a missing one gets otherwise). */
+  async assertInScope(input: {
+    workspaceId: string
+    orderId: string
+    scope: OrderAccessScope
+  }): Promise<void> {
+    await findOrderInScope(input)
   }
 
   /**
@@ -917,6 +1007,10 @@ class OrderService extends BaseService {
     autoApplyDiscount?: boolean
     /** Also price the typed codes the cart can offer (`availableDiscounts`). */
     listAvailableDiscounts?: boolean
+    /** As `place`: a delivery cost agreed with the customer. */
+    shippingTotal?: number | null
+    /** As `place`: an amount typed in off the goods. */
+    discountAmount?: number | null
   }) {
     const items = mergeItems(input.items)
     // Read once: the availability check and both pricing attempts below
@@ -945,6 +1039,8 @@ class OrderService extends BaseService {
         discountCode: input.discountCode,
         autoApplyDiscount: input.autoApplyDiscount,
         listAvailableDiscounts: input.listAvailableDiscounts,
+        shippingTotal: input.shippingTotal,
+        discountAmount: input.discountAmount,
         loaded: { products, settings },
       })
     } catch (error) {
@@ -965,6 +1061,8 @@ class OrderService extends BaseService {
         contactId: input.contactId ?? null,
         autoApplyDiscount: input.autoApplyDiscount,
         listAvailableDiscounts: input.listAvailableDiscounts,
+        shippingTotal: input.shippingTotal,
+        discountAmount: input.discountAmount,
         loaded: { products, settings },
       })
     }
@@ -1073,25 +1171,32 @@ class OrderService extends BaseService {
         ? await discountCodeService.listAvailable(couponContext)
         : []
     const typedDiscount = roundMoney(input.discountAmount ?? 0, currency)
+    const coupon =
+      discount || typedDiscount > 0
+        ? {
+            amount: sumMoney([discount?.amount ?? 0, typedDiscount], currency),
+            freeShipping:
+              typedDiscount === 0 &&
+              discount?.discountCode.discountType === "freeShipping",
+          }
+        : null
     const totals = computeTotals({
       lines,
       currency,
       shippingTotal,
       serviceFeePercent: settings.payments.serviceFeePercent,
-      coupon:
-        discount || typedDiscount > 0
-          ? {
-              amount: sumMoney(
-                [discount?.amount ?? 0, typedDiscount],
-                currency,
-              ),
-              freeShipping:
-                typedDiscount === 0 &&
-                discount?.discountCode.discountType === "freeShipping",
-            }
-          : null,
+      coupon,
     })
-    if (totals.total < 0) {
+    // The discounts may take the goods to zero, never below: a larger one
+    // would make the service fee negative and eat into the delivery cost.
+    const goodsCoupon = coupon && !coupon.freeShipping ? coupon.amount : 0
+    if (
+      totals.total < 0 ||
+      sumMoney(
+        [totals.subtotal, -totals.discountTotal, -goodsCoupon],
+        currency,
+      ) < 0
+    ) {
       throw orderDiscountTooLargeException()
     }
     return {
@@ -1121,8 +1226,12 @@ class OrderService extends BaseService {
     message?: string | null
     /** The expiry scan's cancel: the online payment never came. */
     reason?: "paymentExpired"
+    scope?: OrderAccessScope
   }) {
     const { workspaceId, orderId, to } = input
+    if (input.scope) {
+      await findOrderInScope({ workspaceId, orderId, scope: input.scope })
+    }
     const message = input.message?.trim() || null
     const paymentExpired = input.reason === "paymentExpired"
     const result = await db.transaction(async (tx) => {
@@ -1235,7 +1344,7 @@ class OrderService extends BaseService {
 
     await adsConversionService.enqueuePendingConversionEvents(result.recorded)
     await this.afterStatusChange({ ...result, message, paymentExpired })
-    return await this.getDetail({ workspaceId, orderId })
+    return await this.getDetail({ workspaceId, orderId, scope: input.scope })
   }
 
   /**
@@ -1515,12 +1624,17 @@ class OrderService extends BaseService {
    * to Meta and the conversion to Google Ads (`sendOrderSignals`); `purchase`
    * and `googleAds` say what became of them.
    */
-  async markPaid(input: { workspaceId: string; orderId: string }): Promise<
+  async markPaid(input: {
+    workspaceId: string
+    orderId: string
+    scope?: OrderAccessScope
+  }): Promise<
     {
       order: Awaited<ReturnType<OrderService["getDetail"]>>
     } & OrderSignals
   > {
-    const { workspaceId, orderId } = input
+    const { workspaceId, orderId, scope = ALL_ORDERS } = input
+    await findOrderInScope({ workspaceId, orderId, scope })
     const result = await db.transaction(async (tx) => {
       const current = await orderRepository.findForUpdate(
         { workspaceId, orderId },
@@ -1561,7 +1675,10 @@ class OrderService extends BaseService {
       await this.announceOrderEvents(result.order, "orderPaid")
     }
     const signals = await sendOrderSignals(result.order)
-    return { order: await this.getDetail({ workspaceId, orderId }), ...signals }
+    return {
+      order: await this.getDetail({ workspaceId, orderId, scope }),
+      ...signals,
+    }
   }
 
   /**
@@ -1577,12 +1694,10 @@ class OrderService extends BaseService {
     customerPhone?: string | null
     shippingAddress?: OrderShippingAddress | null
     note?: string | null
+    scope?: OrderAccessScope
   }) {
-    const { workspaceId, orderId, ...details } = input
-    const current = await orderRepository.find({ workspaceId, orderId })
-    if (!current) {
-      throw notFoundException("Order does not exist.")
-    }
+    const { workspaceId, orderId, scope = ALL_ORDERS, ...details } = input
+    const current = await findOrderInScope({ workspaceId, orderId, scope })
     if (isExternalStoreSource(current.source)) {
       throw externalStoreManagedException(current.source)
     }
@@ -1602,17 +1717,23 @@ class OrderService extends BaseService {
       await orderRepository.update({ workspaceId, orderId, values })
       await this.invalidateCacheTags(`orders:${workspaceId}`)
     }
-    return await this.getDetail({ workspaceId, orderId })
+    return await this.getDetail({ workspaceId, orderId, scope })
   }
 
   /**
    * Deletes an order with its lines and history. An order that still holds
    * stock (not yet completed or cancelled) gives it back first.
    */
-  async delete(input: { workspaceId: string; orderId: string }) {
+  async delete(input: {
+    workspaceId: string
+    orderId: string
+    scope?: OrderAccessScope
+  }) {
+    assertAllOrdersScope(input.scope ?? ALL_ORDERS)
+    const ref = { workspaceId: input.workspaceId, orderId: input.orderId }
     await db.transaction(async (tx) => {
       // Locked, so a concurrent cancel cannot also give the stock back.
-      const current = await orderRepository.findForUpdate(input, tx)
+      const current = await orderRepository.findForUpdate(ref, tx)
       if (!current) {
         throw notFoundException("Order does not exist.")
       }
@@ -1623,11 +1744,11 @@ class OrderService extends BaseService {
       // the money kept; an unpaid one's payment pages are closed first.
       await assertDeletableWithPayments(current, tx)
       // The code before the products, as when placing an order.
-      await discountCodeService.release(input, tx)
+      await discountCodeService.release(ref, tx)
       if (STOCK_HOLDING_STATUSES.includes(current.status)) {
-        await this.returnStock({ ...input, tx })
+        await this.returnStock({ ...ref, tx })
       }
-      await orderRepository.delete(input, tx)
+      await orderRepository.delete(ref, tx)
     })
     await this.invalidateCacheTags(`orders:${input.workspaceId}`)
   }
@@ -2204,6 +2325,7 @@ type TransitionShortcutInput = {
   orderId: string
   actor: OrderActor
   message?: string | null
+  scope?: OrderAccessScope
 }
 
 export const orderService = new OrderService()

@@ -130,9 +130,35 @@ conversation).
 
 - **Agreed terms.** A line may carry its own `unitPrice` (it replaces the
   product's price and discount); the order may carry `shippingTotal` (replaces
-  the delivery cost) and `discountAmount` (added to any coupon). A total below
-  zero is refused (`orderDiscountTooLarge`). The web shop never takes these
+  the delivery cost) and `discountAmount` (added to any coupon). The discounts
+  may take the goods to zero, never below, so the service fee is never
+  negative and a discount never eats into the delivery cost
+  (`orderDiscountTooLarge`). The web shop never takes these
   (`orderManualFieldsNotAllowed`).
+- **One price, from the server.** `orders.quote` (`POST /v1/orders/quote`)
+  answers what `orders.create` would charge for the same items and terms —
+  lines, product discounts, taxes, service fee, delivery, discounts and total —
+  from `orderService.quote`, without taking stock or writing anything. The
+  Create order form asks it again a moment after each change and shows only
+  its amounts; it parses what the member types with `parseMoneyInput`
+  (`@chatbotx.io/utils/money`), so "1.99" is 1.99 in USD and "2.400.000" is
+  2400000 in VND. A line price left empty keeps the product's price and
+  discount; one typed in is sent as `unitPrice`.
+- **Who may act on which order.** `orderScopeForCaller`
+  (`apps/builder/src/features/orders/lib/order-access.ts`) is the one rule for
+  the `orders.*` procedures, the Inbox order panel and the Orders page actions,
+  passed to `orderService` as an `OrderAccessScope`
+  (`packages/business/src/order/access.ts`): a workspace API token or a member
+  with `ecommerce` reaches every order; any other member (the Inbox) only the
+  orders of contacts they may see (their contact scope, as for contacts), with
+  the customer's email and phone hidden unless they hold `emailAndPhone`. An
+  order outside the scope, or with no contact, is the 404 a missing order gets.
+  Listing every order, exporting and deleting need `ecommerce`
+  (`permissionRequired`). The Inbox's "this phone already ordered" warning
+  reads only the newest matching order's number and date
+  (`orderService.findLatestByPhone`), and nothing for a member who may not
+  see phone numbers. Editing details sends only the fields the member changed,
+  so a phone hidden from them is never cleared.
 - **Bank transfer.** `paymentMethod: "bankTransfer"` is settled by hand, like
   cash on delivery (`isManuallySettledPaymentMethod`); it is never offered at
   the web shop checkout (store settings take `checkoutPaymentMethods` only).
@@ -703,6 +729,7 @@ that method is the one place a plan check goes.
 |-----------|-------|
 | `orders.list` / `get` / `create` / `delete` | `GET /v1/orders`, `GET`/`DELETE /v1/orders/{id}`, `POST /v1/orders` (optional `discountCode`, `paymentMethod`, `markPaid`, `conversationId`, line `unitPrice`, `shippingTotal`, `discountAmount`) |
 | `orders.list` / `export` filter `adSource` | `meta`, `tiktok`, `google`, `none` (any of them): an ad click of that provider logged in `ContactReferralEvent` for the order's contact at or before the order was placed; `none` = no ad click at all. Clicks from before the touch log existed are not counted. The Orders page has the same "Ad source" filter |
+| `orders.quote` | `POST /v1/orders/quote` (`items`, `shippingType`, `shippingTotal`, `discountAmount`, `discountCode`): what `orders.create` would charge now — lines, `totals`, `discountError`, `unavailable`; writes nothing |
 | `orders.updateDetails` / `markPaid` | `PATCH /v1/orders/{id}` (customer details), `POST /v1/orders/{id}/mark-paid` (cash on delivery or bank transfer; answers the Purchase outcome) |
 | `orders.accept` / `ship` / `conclude` / `cancel` | `POST /v1/orders/{id}/<verb>` (optional `message`); cancel refunds an online payment |
 | `orders.getPaymentLink` | `POST /v1/orders/{id}/payment-link`: the Stripe/PayPal page to pay a pending online order (`url`, `expiresAt`) |
@@ -727,7 +754,8 @@ that method is the one place a plan check goes.
 | `discountCodes.validate` | `POST /v1/discount-codes/validate` (`code`, `items`, `contact`, `shippingType`): what the code takes off now, or why not; uses nothing up |
 | `carts.get` | `GET /v1/carts/{identifier}` (contact as `id:` / `email:` / `phone:`): the cart priced like an order now |
 
-The builder's server actions call the same service methods. The web shop's
+The builder's server actions call the same service methods, with the same
+order scope (`orderScopeForCaller`). The web shop's
 own page actions (cart, checkout, rating) are end-customer actions signed by
 the shop token, exempt from the public API rule; agents read the result
 through `carts.get` and `orders.*`.
