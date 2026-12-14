@@ -4182,7 +4182,8 @@
       "sendChannelPost": "Send a post",
       "zaloPersonal": "Zalo Personal",
       "zaloPersonalFindUser": "Find/Add Zalo user",
-      "zaloPersonalFriendRequest": "Send Zalo friend request"
+      "zaloPersonalFriendRequest": "Send Zalo friend request",
+      "sendTiktokEvent": "Send TikTok event"
     },
     "externalRequest": {
       "errors": {
@@ -4564,6 +4565,20 @@
     "adEventChannel": {
       "unsupported": "This channel is not supported. The step will be skipped.",
       "partial": "Only runs for {channels} contacts. Contacts on other channels are skipped."
+    },
+    "sendTiktokEvent": {
+      "description": "Reports this contact to your TikTok pixel. Contacts are matched by phone or email; a contact with neither is not sent.",
+      "connectLink": "Connect TikTok Events",
+      "eventName": "Event",
+      "orderId": "Order ID",
+      "orderIdHint": "Optional. The same ID is reported once. Leave blank to report every run.",
+      "validation": {
+        "valueInvalid": "Enter a number, e.g. 49.90",
+        "currencyInvalid": "Enter a 3-letter currency code, e.g. VND",
+        "orderIdTooLong": "Up to 64 characters",
+        "currencyRequired": "Enter the currency too",
+        "valueRequired": "Enter the value too"
+      }
     }
   },
   "folders": {

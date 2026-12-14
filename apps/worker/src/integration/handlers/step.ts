@@ -91,7 +91,6 @@ import { sendEmail } from "./send-email"
 import { buildSendFlowJob, pickSendFlowExtras } from "./send-flow-job"
 import { addSendGridContact } from "./sendgrid-handler"
 import { scheduleSmartDelayResume } from "./smart-delay"
-
 import {
   clearSpreadsheetRow,
   getSpreadsheetRandomRow,
@@ -99,7 +98,6 @@ import {
   sendSpreadsheetData,
   updateSpreadsheetRow,
 } from "./spreadsheet-handler"
-
 import {
   stepArchiveConversation,
   stepAssignConversation,
@@ -118,6 +116,7 @@ import {
   stepVoiceHangUp,
   stepVoiceTransferCall,
 } from "./step-handlers"
+import { handleSendTiktokEventStep } from "./tiktok-events/send-tiktok-event-step-handler"
 import {
   countCharacters,
   externalRequest,
@@ -516,6 +515,7 @@ export const flowStepHandlers: Record<
   [stepTypes.enum.facebookCustomAudience]: handleFacebookCustomAudience,
   [stepTypes.enum.sendMetaCapiEvent]: handleSendMetaCapiEventStep,
   [stepTypes.enum.sendGoogleAdsConversion]: handleSendGoogleAdsConversionStep,
+  [stepTypes.enum.sendTiktokEvent]: handleSendTiktokEventStep,
   [stepTypes.enum.getResponseAddContact]: addGetResponseContact,
   [stepTypes.enum.dripSubscribeSubscriber]: subscribeDripSubscriber,
   [stepTypes.enum.mailchimpAddMember]: addMailchimpMember,

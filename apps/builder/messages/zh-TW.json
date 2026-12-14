@@ -3739,7 +3739,8 @@
       "sendChannelPost": "傳送貼文",
       "zaloPersonal": "Zalo 個人帳號",
       "zaloPersonalFindUser": "查找/新增 Zalo 使用者",
-      "zaloPersonalFriendRequest": "傳送 Zalo 好友邀請"
+      "zaloPersonalFriendRequest": "傳送 Zalo 好友邀請",
+      "sendTiktokEvent": "傳送 TikTok 事件"
     },
     "externalRequest": {
       "errors": {
@@ -4121,6 +4122,20 @@
     "adEventChannel": {
       "unsupported": "此頻道不支援這個步驟，該步驟將被略過。",
       "partial": "僅對 {channels} 聯絡人執行。其他頻道的聯絡人會被略過。"
+    },
+    "sendTiktokEvent": {
+      "description": "將此聯絡人回報到你的 TikTok Pixel。透過電話或電子郵件比對；兩者都沒有的聯絡人不會傳送。",
+      "connectLink": "連接 TikTok Events",
+      "eventName": "事件",
+      "orderId": "訂單 ID",
+      "orderIdHint": "選填。同一 ID 只回報一次。留空則每次執行都回報。",
+      "validation": {
+        "valueInvalid": "請輸入數字，例如 49.90",
+        "currencyInvalid": "請輸入 3 個字母的貨幣代碼，例如 VND",
+        "orderIdTooLong": "最多 64 個字元",
+        "currencyRequired": "請同時填寫貨幣",
+        "valueRequired": "請同時填寫金額"
+      }
     }
   },
   "folders": {

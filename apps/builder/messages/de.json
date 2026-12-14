@@ -3236,7 +3236,8 @@
       "sendChannelPost": "Beitrag senden",
       "zaloPersonal": "Zalo Persönlich",
       "zaloPersonalFindUser": "Zalo-Nutzer finden/hinzufügen",
-      "zaloPersonalFriendRequest": "Zalo-Freundschaftsanfrage senden"
+      "zaloPersonalFriendRequest": "Zalo-Freundschaftsanfrage senden",
+      "sendTiktokEvent": "TikTok-Ereignis senden"
     },
     "externalRequest": {
       "errors": {
@@ -3618,6 +3619,20 @@
     "adEventChannel": {
       "unsupported": "Dieser Kanal wird nicht unterstützt. Der Schritt wird übersprungen.",
       "partial": "Läuft nur für {channels}-Kontakte. Kontakte auf anderen Kanälen werden übersprungen."
+    },
+    "sendTiktokEvent": {
+      "description": "Meldet diesen Kontakt an dein TikTok-Pixel. Abgeglichen wird über Telefon oder E-Mail; ein Kontakt ohne beides wird nicht gesendet.",
+      "connectLink": "TikTok Events verbinden",
+      "eventName": "Ereignis",
+      "orderId": "Bestell-ID",
+      "orderIdHint": "Optional. Dieselbe ID wird einmal gemeldet. Leer lassen, um jeden Durchlauf zu melden.",
+      "validation": {
+        "valueInvalid": "Gib eine Zahl ein, z. B. 49.90",
+        "currencyInvalid": "Gib einen 3-stelligen Währungscode ein, z. B. VND",
+        "orderIdTooLong": "Bis zu 64 Zeichen",
+        "currencyRequired": "Gib auch die Währung ein",
+        "valueRequired": "Gib auch den Wert ein"
+      }
     }
   },
   "folders": {

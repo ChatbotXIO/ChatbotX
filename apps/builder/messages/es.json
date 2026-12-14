@@ -3443,7 +3443,8 @@
       "sendChannelPost": "Enviar una publicación",
       "zaloPersonal": "Zalo Personal",
       "zaloPersonalFindUser": "Buscar/añadir usuario de Zalo",
-      "zaloPersonalFriendRequest": "Enviar solicitud de amistad de Zalo"
+      "zaloPersonalFriendRequest": "Enviar solicitud de amistad de Zalo",
+      "sendTiktokEvent": "Enviar evento de TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3825,6 +3826,20 @@
     "adEventChannel": {
       "unsupported": "Este canal no es compatible. El paso se omitirá.",
       "partial": "Solo se ejecuta para contactos de {channels}. Los contactos de otros canales se omiten."
+    },
+    "sendTiktokEvent": {
+      "description": "Informa de este contacto a tu píxel de TikTok. Se identifica por teléfono o correo; un contacto sin ninguno no se envía.",
+      "connectLink": "Conectar TikTok Events",
+      "eventName": "Evento",
+      "orderId": "ID del pedido",
+      "orderIdHint": "Opcional. El mismo ID se informa una vez. Déjalo vacío para informar cada ejecución.",
+      "validation": {
+        "valueInvalid": "Introduce un número, p. ej. 49.90",
+        "currencyInvalid": "Introduce un código de moneda de 3 letras, p. ej. VND",
+        "orderIdTooLong": "Hasta 64 caracteres",
+        "currencyRequired": "Introduce también la moneda",
+        "valueRequired": "Introduce también el valor"
+      }
     }
   },
   "folders": {

@@ -4394,7 +4394,8 @@
       "sendChannelPost": "发送帖子",
       "zaloPersonal": "Zalo 个人号",
       "zaloPersonalFindUser": "查找/添加 Zalo 用户",
-      "zaloPersonalFriendRequest": "发送 Zalo 好友请求"
+      "zaloPersonalFriendRequest": "发送 Zalo 好友请求",
+      "sendTiktokEvent": "发送 TikTok 事件"
     },
     "externalRequest": {
       "errors": {
@@ -4824,6 +4825,20 @@
     "adEventChannel": {
       "unsupported": "此渠道不支持该步骤，该步骤将被跳过。",
       "partial": "仅对 {channels} 联系人运行。其他渠道的联系人会被跳过。"
+    },
+    "sendTiktokEvent": {
+      "description": "将此联系人上报到你的 TikTok Pixel。通过电话或邮箱匹配；两者都没有的联系人不会发送。",
+      "connectLink": "连接 TikTok Events",
+      "eventName": "事件",
+      "orderId": "订单 ID",
+      "orderIdHint": "可选。同一 ID 只上报一次。留空则每次运行都上报。",
+      "validation": {
+        "valueInvalid": "请输入数字，例如 49.90",
+        "currencyInvalid": "请输入 3 位货币代码，例如 VND",
+        "orderIdTooLong": "最多 64 个字符",
+        "currencyRequired": "请同时填写货币",
+        "valueRequired": "请同时填写金额"
+      }
     }
   },
   "folders": {

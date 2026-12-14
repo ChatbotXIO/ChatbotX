@@ -739,6 +739,11 @@ const allActionMenus = (t: TranslationFn): MenuItem[] => [
     stepType: stepTypes.enum.sendGoogleAdsConversion,
   },
   {
+    label: t("flows.actions.sendTiktokEvent"),
+    icon: MegaphoneIcon,
+    stepType: stepTypes.enum.sendTiktokEvent,
+  },
+  {
     label: t("flows.actions.triggers"),
     icon: WebhookIcon,
     stepType: null,

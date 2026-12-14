@@ -3443,7 +3443,8 @@
       "sendChannelPost": "إرسال منشور",
       "zaloPersonal": "Zalo الشخصي",
       "zaloPersonalFindUser": "البحث عن مستخدم Zalo/إضافته",
-      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo"
+      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo",
+      "sendTiktokEvent": "إرسال حدث TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3825,6 +3826,20 @@
     "adEventChannel": {
       "unsupported": "هذه القناة غير مدعومة. سيتم تخطي الخطوة.",
       "partial": "تعمل فقط لجهات اتصال {channels}. يتم تخطي جهات الاتصال على القنوات الأخرى."
+    },
+    "sendTiktokEvent": {
+      "description": "يُبلغ بكيل TikTok الخاص بك عن جهة الاتصال هذه. تتم المطابقة بالهاتف أو البريد الإلكتروني؛ لا تُرسل جهة اتصال بدونهما.",
+      "connectLink": "ربط TikTok Events",
+      "eventName": "الحدث",
+      "orderId": "معرّف الطلب",
+      "orderIdHint": "اختياري. يُبلغ عن نفس المعرّف مرة واحدة. اتركه فارغًا للإبلاغ في كل تشغيل.",
+      "validation": {
+        "valueInvalid": "أدخل رقمًا، مثل 49.90",
+        "currencyInvalid": "أدخل رمز عملة من 3 أحرف، مثل VND",
+        "orderIdTooLong": "حتى 64 حرفًا",
+        "currencyRequired": "أدخل العملة أيضًا",
+        "valueRequired": "أدخل القيمة أيضًا"
+      }
     }
   },
   "folders": {

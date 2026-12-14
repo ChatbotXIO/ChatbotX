@@ -12,6 +12,7 @@ export const AD_EVENT_STEP_CHANNELS: Partial<
 > = {
   [stepTypes.enum.sendMetaCapiEvent]: metaCapiChannelValues,
   [stepTypes.enum.sendGoogleAdsConversion]: GOOGLE_ADS_CHANNEL_VALUES,
+  // Any contact with a phone or email can be matched, not only TikTok chats.
 }
 
 /** A node with no specific channel: the step may serve some contacts, never all. */

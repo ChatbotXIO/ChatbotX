@@ -63,6 +63,33 @@ TikTok.me link, usually before writing anything
   The channel-agnostic readers of the touch log pick it up: the contact's Ads
   history (`contacts.listAdReferrals`), `ads.referralStats`, `ads.listReferralAds`,
   the "Clicked ad" filter and `{{ad_id}}` / `{{ad_ids}}`.
+- **In the Inbox.** The conversation list shows a "TikTok Ads" pill (its own,
+  never the Meta CTWA/CTM/CTID one; tooltip: the ad name); the open chat shows a
+  strip "Came from TikTok ad: <name>" with the ad id and, when TikTok gave an
+  `embed_url` on `*.tiktok.com` (https only), a "Watch video" dialog with the
+  player in a sandboxed iframe. A private video has no link, so only the name
+  and id show. The list carries `contactInboxes[].tiktokAdReferral`
+  (`{ adId, adTitle, sourceUrl }`, `resolveTiktokAdReferral` in
+  `@chatbotx.io/utils/referral`), never the raw referral.
+- **AI Agent.** A TikTok ad with a name is an ad-context candidate like a Meta
+  one; the copy is read from the TikTok touch log (`adContextProvider`), within
+  the same 72-hour window.
+- **Flow step "Send TikTok event"** (`sendTiktokEvent`): a standard event
+  (`Purchase`, `Lead`, `Contact`, ...), an optional value + currency and an
+  optional order id, sent through the TikTok Events connection below
+  (`recordTiktokContactEvent`). The contact is matched by the SHA-256 of their
+  phone and email (`noCustomerIdentity` without either), so it is offered on
+  every channel. One event per order id for that step; without one, per run
+  (job retries share the key). Errors: `tiktok_events_not_connected`,
+  `tiktok_events_no_customer_identity`, `tiktok_events_invalid_value`,
+  `tiktok_events_record_failed`. Events show in the TikTok Events list. Not a
+  Trigger action yet.
+- **Ad-event steps per channel.** The Actions menu offers Send Meta CAPI event
+  only on Messenger / Instagram / WhatsApp nodes and Send Google Ads conversion
+  only on WhatsApp / Messenger / Zalo (`AD_EVENT_STEP_CHANNELS`, from
+  `metaCapiChannelValues` / `GOOGLE_ADS_CHANNEL_VALUES`); omnichannel and unset
+  nodes offer both with a note naming the channels. A step already placed on
+  another channel is kept, still publishes, and shows "will be skipped".
 - **Not yet.** TikTok's events for this ad type ("Messaging Events API") are a
   partner beta with no public spec, so nothing is reported back to TikTok from a
   touch; orders still go through the Events API below.

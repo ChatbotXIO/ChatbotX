@@ -38,6 +38,8 @@ const NOT_A_WORKSPACE_REFERENCE: Readonly<Record<string, string>> = {
   conversionActionId: "Google Ads conversion action",
   customAudienceId: "Meta custom audience",
   dedupId: "event dedup key",
+  orderId:
+    "TikTok event dedup key: free text or a variable, never an Order row",
   groupId: "third-party group",
   listId: "third-party list",
   listIds: "third-party lists",

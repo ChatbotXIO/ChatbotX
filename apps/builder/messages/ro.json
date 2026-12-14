@@ -186,7 +186,8 @@
       "sendChannelPost": "Trimite o postare",
       "zaloPersonal": "Zalo Personal",
       "zaloPersonalFindUser": "Găsește/adaugă utilizator Zalo",
-      "zaloPersonalFriendRequest": "Trimite cerere de prietenie Zalo"
+      "zaloPersonalFriendRequest": "Trimite cerere de prietenie Zalo",
+      "sendTiktokEvent": "Trimite eveniment TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -568,6 +569,20 @@
     "adEventChannel": {
       "unsupported": "Acest canal nu este acceptat. Pasul va fi omis.",
       "partial": "Rulează doar pentru contactele {channels}. Contactele de pe alte canale sunt omise."
+    },
+    "sendTiktokEvent": {
+      "description": "Raportează acest contact către pixelul tău TikTok. Potrivirea se face după telefon sau e-mail; un contact fără niciunul nu este trimis.",
+      "connectLink": "Conectează TikTok Events",
+      "eventName": "Eveniment",
+      "orderId": "ID comandă",
+      "orderIdHint": "Opțional. Același ID este raportat o singură dată. Lasă gol pentru a raporta fiecare rulare.",
+      "validation": {
+        "valueInvalid": "Introdu un număr, ex. 49.90",
+        "currencyInvalid": "Introdu un cod de monedă din 3 litere, ex. VND",
+        "orderIdTooLong": "Până la 64 de caractere",
+        "currencyRequired": "Introdu și moneda",
+        "valueRequired": "Introdu și valoarea"
+      }
     }
   },
   "folders": {

@@ -38,8 +38,9 @@ export type TiktokEventPayload = {
   event_id: string
   user: TiktokEventUser
   properties: {
-    currency: string
-    value: number
+    // Both or neither: a flow event such as `Lead` may carry no value.
+    currency?: string
+    value?: number
     order_id?: string
     content_type?: "product"
     contents?: TiktokEventContent[]

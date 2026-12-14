@@ -3236,7 +3236,8 @@
       "sendChannelPost": "投稿を送信",
       "zaloPersonal": "Zalo 個人",
       "zaloPersonalFindUser": "Zaloユーザーを検索/追加",
-      "zaloPersonalFriendRequest": "Zaloの友達リクエストを送信"
+      "zaloPersonalFriendRequest": "Zaloの友達リクエストを送信",
+      "sendTiktokEvent": "TikTokイベントを送信"
     },
     "externalRequest": {
       "errors": {
@@ -3618,6 +3619,20 @@
     "adEventChannel": {
       "unsupported": "このチャネルには対応していません。このステップはスキップされます。",
       "partial": "{channels} の連絡先でのみ実行されます。他のチャネルの連絡先はスキップされます。"
+    },
+    "sendTiktokEvent": {
+      "description": "この連絡先をTikTokピクセルに送信します。電話番号またはメールで照合し、どちらもない連絡先は送信されません。",
+      "connectLink": "TikTok Eventsを接続",
+      "eventName": "イベント",
+      "orderId": "注文ID",
+      "orderIdHint": "任意。同じIDは1回だけ送信されます。空欄にすると実行ごとに送信します。",
+      "validation": {
+        "valueInvalid": "数値を入力（例：49.90）",
+        "currencyInvalid": "3文字の通貨コードを入力（例：VND）",
+        "orderIdTooLong": "64文字以内",
+        "currencyRequired": "通貨も入力してください",
+        "valueRequired": "値も入力してください"
+      }
     }
   },
   "folders": {

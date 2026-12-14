@@ -3485,7 +3485,8 @@
       "sendChannelPost": "Gửi bài viết",
       "zaloPersonal": "Zalo Cá nhân",
       "zaloPersonalFindUser": "Tìm/Thêm người dùng Zalo",
-      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo"
+      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo",
+      "sendTiktokEvent": "Gửi sự kiện TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3867,6 +3868,20 @@
     "adEventChannel": {
       "unsupported": "Kênh này không hỗ trợ bước này, bước sẽ được bỏ qua.",
       "partial": "Chỉ chạy với khách {channels}. Khách ở kênh khác sẽ được bỏ qua."
+    },
+    "sendTiktokEvent": {
+      "description": "Báo khách này lên Pixel TikTok của bạn. TikTok nhận ra khách qua số điện thoại hoặc email; khách không có cả hai thì không gửi.",
+      "connectLink": "Kết nối TikTok Events",
+      "eventName": "Sự kiện",
+      "orderId": "Mã đơn",
+      "orderIdHint": "Không bắt buộc. Cùng một mã chỉ báo một lần. Để trống thì mỗi lần chạy báo một lần.",
+      "validation": {
+        "valueInvalid": "Nhập số, ví dụ 49.90",
+        "currencyInvalid": "Nhập mã tiền tệ 3 chữ, ví dụ VND",
+        "orderIdTooLong": "Tối đa 64 ký tự",
+        "currencyRequired": "Nhập cả tiền tệ",
+        "valueRequired": "Nhập cả giá trị"
+      }
     }
   },
   "folders": {

@@ -4394,7 +4394,8 @@
       "sendChannelPost": "Skicka ett inlägg",
       "zaloPersonal": "Zalo Personlig",
       "zaloPersonalFindUser": "Hitta/lägg till Zalo-användare",
-      "zaloPersonalFriendRequest": "Skicka vänförfrågan på Zalo"
+      "zaloPersonalFriendRequest": "Skicka vänförfrågan på Zalo",
+      "sendTiktokEvent": "Skicka TikTok-händelse"
     },
     "externalRequest": {
       "errors": {
@@ -4824,6 +4825,20 @@
     "adEventChannel": {
       "unsupported": "Den här kanalen stöds inte. Steget hoppas över.",
       "partial": "Körs bara för {channels}-kontakter. Kontakter i andra kanaler hoppas över."
+    },
+    "sendTiktokEvent": {
+      "description": "Rapporterar kontakten till din TikTok-pixel. Matchning sker via telefon eller e-post; en kontakt utan något av dem skickas inte.",
+      "connectLink": "Anslut TikTok Events",
+      "eventName": "Händelse",
+      "orderId": "Order-ID",
+      "orderIdHint": "Valfritt. Samma ID rapporteras en gång. Lämna tomt för att rapportera varje körning.",
+      "validation": {
+        "valueInvalid": "Ange ett tal, t.ex. 49.90",
+        "currencyInvalid": "Ange en valutakod på 3 bokstäver, t.ex. VND",
+        "orderIdTooLong": "Högst 64 tecken",
+        "currencyRequired": "Ange även valutan",
+        "valueRequired": "Ange även värdet"
+      }
     }
   },
   "folders": {

@@ -753,7 +753,8 @@
       "sendChannelPost": "שליחת פוסט",
       "zaloPersonal": "Zalo אישי",
       "zaloPersonalFindUser": "חיפוש/הוספה של משתמש Zalo",
-      "zaloPersonalFriendRequest": "שליחת בקשת חברות ב-Zalo"
+      "zaloPersonalFriendRequest": "שליחת בקשת חברות ב-Zalo",
+      "sendTiktokEvent": "שליחת אירוע TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -1135,6 +1136,20 @@
     "adEventChannel": {
       "unsupported": "הערוץ הזה אינו נתמך. השלב ידולג.",
       "partial": "פועל רק עבור אנשי קשר ב-{channels}. אנשי קשר בערוצים אחרים ידולגו."
+    },
+    "sendTiktokEvent": {
+      "description": "מדווח על איש הקשר הזה לפיקסל ה-TikTok שלך. ההתאמה לפי טלפון או אימייל; איש קשר בלי שניהם לא נשלח.",
+      "connectLink": "חיבור TikTok Events",
+      "eventName": "אירוע",
+      "orderId": "מזהה הזמנה",
+      "orderIdHint": "אופציונלי. אותו מזהה מדווח פעם אחת. השאר ריק כדי לדווח בכל הרצה.",
+      "validation": {
+        "valueInvalid": "הזן מספר, למשל 49.90",
+        "currencyInvalid": "הזן קוד מטבע בן 3 אותיות, למשל VND",
+        "orderIdTooLong": "עד 64 תווים",
+        "currencyRequired": "הזן גם את המטבע",
+        "valueRequired": "הזן גם את הערך"
+      }
     }
   },
   "folders": {

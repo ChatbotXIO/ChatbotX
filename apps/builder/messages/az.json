@@ -4182,7 +4182,8 @@
       "sendChannelPost": "Paylaşım göndər",
       "zaloPersonal": "Zalo Şəxsi",
       "zaloPersonalFindUser": "Zalo istifadəçisini tap/əlavə et",
-      "zaloPersonalFriendRequest": "Zalo dostluq sorğusu göndər"
+      "zaloPersonalFriendRequest": "Zalo dostluq sorğusu göndər",
+      "sendTiktokEvent": "TikTok hadisəsi göndər"
     },
     "externalRequest": {
       "errors": {
@@ -4564,6 +4565,20 @@
     "adEventChannel": {
       "unsupported": "Bu kanal dəstəklənmir. Addım ötürüləcək.",
       "partial": "Yalnız {channels} kontaktları üçün işləyir. Digər kanallardakı kontaktlar ötürülür."
+    },
+    "sendTiktokEvent": {
+      "description": "Bu kontaktı TikTok pikselinizə bildirir. Uyğunlaşdırma telefon və ya e-poçtla olur; heç biri olmayan kontakt göndərilmir.",
+      "connectLink": "TikTok Events-i qoş",
+      "eventName": "Hadisə",
+      "orderId": "Sifariş ID",
+      "orderIdHint": "İstəyə bağlı. Eyni ID bir dəfə bildirilir. Hər işə salmada bildirmək üçün boş saxlayın.",
+      "validation": {
+        "valueInvalid": "Rəqəm daxil edin, məs. 49.90",
+        "currencyInvalid": "3 hərfli valyuta kodu daxil edin, məs. VND",
+        "orderIdTooLong": "Ən çox 64 simvol",
+        "currencyRequired": "Valyutanı da daxil edin",
+        "valueRequired": "Dəyəri də daxil edin"
+      }
     }
   },
   "folders": {
