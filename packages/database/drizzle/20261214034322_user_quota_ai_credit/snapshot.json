@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "434424a1-a7ee-4108-aa99-2880c69b55b2",
+  "prevIds": [
+    "6506661d-9edd-4b4e-9c95-ce1c0c5a1f4e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditLimit"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditLimit",
+        "n|col|public.UserQuota.aiCreditLimit",
+        "e|col|public.UserQuota.aiCreditLimit"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditUsed"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditUsed",
+        "n|col|public.UserQuota.aiCreditUsed",
+        "e|col|public.UserQuota.aiCreditUsed"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiCreditLimit",
+        "type": "numeric(20,3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiCreditUsed",
+        "type": "numeric(20,3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
