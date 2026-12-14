@@ -1,6 +1,7 @@
 import type { z } from "zod"
 import { isEnterprise, keys, LICENSE_REFRESH_URL_SUFFIX } from "../../keys"
 import { logger } from "../../logger"
+import { claimAnchor, readAnchorLicenseId } from "./anchor"
 import { getInstallationId } from "./deployment-pool"
 import {
   type DeploymentLimitRow,
@@ -14,15 +15,18 @@ import { type LicenseRefreshOutcome, refreshLicense } from "./refresh"
 import {
   type LicensePacksResponse,
   type LicenseTopUpSessionResponse,
+  licenseActivateResponseSchema,
   licensePacksResponseSchema,
   licenseRedeemResponseSchema,
   licenseTopUpSessionResponseSchema,
 } from "./schema"
 import {
   getLicenseStatus,
+  invalidateLicenseCache,
   isNewerLicense,
   type LicenseStatus,
   resolveAllowedTiers,
+  resolveAnchorToken,
   storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
@@ -65,6 +69,14 @@ type VendorCallFailure = {
 }
 
 type VendorCallResult<T> = { status: "ok"; data: T } | VendorCallFailure
+
+type ActivateWithCodeResult =
+  | { status: "activated"; expiresAt: string }
+  | {
+      status: "rejected"
+      reason: "already_activated" | "invalid_token" | "not_enterprise"
+    }
+  | VendorCallFailure
 
 /**
  * `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`.
@@ -119,34 +131,34 @@ class LicenseAdminService {
 
   /**
    * Offline delivery: store a token pasted by an admin. It must verify, belong
-   * to the same `licenseId` as `LICENSE_KEY`, and be newer than what is in use,
+   * to the same `licenseId` as the anchor, and be newer than what is in use,
    * so a stale or foreign token can never replace the live one.
    */
   async pasteToken(token: string): Promise<PasteTokenResult> {
     if (!isEnterprise()) {
       return { status: "rejected", reason: "not_enterprise" }
     }
-    const envToken = keys().LICENSE_KEY?.trim()
-    if (!envToken) {
+    const anchorToken = await resolveAnchorToken()
+    if (!anchorToken) {
       return { status: "rejected", reason: "no_license_key" }
     }
 
-    return await this.storeVerifiedToken(token.trim(), envToken)
+    return await this.storeVerifiedToken(token.trim(), anchorToken)
   }
 
   /**
-   * Verifies `token`, requires the same `licenseId` as the `LICENSE_KEY`
-   * anchor and a newer expiry than what is in use, then stores it. Shared by
+   * Verifies `token`, requires the same `licenseId` as the anchor token
+   * (`resolveAnchorToken`) and a newer expiry than what is in use, then stores it. Shared by
    * the paste and redeem paths so neither can replace the live token with a
    * stale or foreign one.
    */
   private async storeVerifiedToken(
     token: string,
-    envToken: string,
+    anchorToken: string,
   ): Promise<PasteTokenResult> {
     const allowedTiers = resolveAllowedTiers()
     const [anchor, candidate, current] = await Promise.all([
-      verifyLicenseToken(envToken, LICENSE_PUBLIC_KEYS, { allowedTiers }),
+      verifyLicenseToken(anchorToken, LICENSE_PUBLIC_KEYS, { allowedTiers }),
       verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, { allowedTiers }),
       getLicenseStatus(),
     ])
@@ -179,25 +191,38 @@ class LicenseAdminService {
     return { status: "stored", expiresAt: candidate.expiresAt }
   }
 
-  /**
-   * Calls a vendor licensing endpoint, authorizing with the license key, and
-   * parses its answer with `schema` (shared with the vendor).
-   */
+  /** Calls a vendor licensing endpoint, authorizing with the anchor token. */
   private async callVendor<T>(
     action: string,
     body: Record<string, unknown>,
     schema: z.ZodType<T>,
   ): Promise<VendorCallResult<T>> {
-    const { LICENSE_KEY, LICENSE_REFRESH_ENABLED, LICENSE_REFRESH_URL } = keys()
-    if (!LICENSE_KEY?.trim()) {
+    const anchorToken = await resolveAnchorToken()
+    if (!anchorToken) {
       return { status: "failed", reason: "no_license_key" }
     }
-    if (!(isEnterprise() && LICENSE_REFRESH_ENABLED)) {
+    if (!(isEnterprise() && keys().LICENSE_REFRESH_ENABLED)) {
       return { status: "failed", reason: "not_online" }
     }
+    return await this.postVendor(
+      action,
+      { token: anchorToken, ...body },
+      schema,
+    )
+  }
+
+  /**
+   * POSTs to a vendor licensing endpoint and parses its answer with `schema`
+   * (shared with the vendor).
+   */
+  private async postVendor<T>(
+    action: string,
+    body: Record<string, unknown>,
+    schema: z.ZodType<T>,
+  ): Promise<VendorCallResult<T>> {
     const sent = await postLicenseVendor(
-      vendorEndpoint(LICENSE_REFRESH_URL, action),
-      { token: LICENSE_KEY.trim(), ...body },
+      vendorEndpoint(keys().LICENSE_REFRESH_URL, action),
+      body,
     )
     if (!sent.ok) {
       logger.error({ err: sent.err, action }, "license: vendor request failed")
@@ -279,15 +304,15 @@ class LicenseAdminService {
     // From here the vendor has used the code: whatever goes wrong storing the
     // new token must not read as a failed redeem, or the admin retries a spent
     // code. "Check for license update" fetches the token again.
-    const envToken = keys().LICENSE_KEY?.trim()
-    if (!envToken) {
-      logger.warn("license: redeemed code, but there is no LICENSE_KEY anchor")
-      return { status: "redeemed", stored: false, reason: "no_license_key" }
-    }
     try {
+      const anchorToken = await resolveAnchorToken()
+      if (!anchorToken) {
+        logger.warn("license: redeemed code, but there is no license anchor")
+        return { status: "redeemed", stored: false, reason: "no_license_key" }
+      }
       const stored = await this.storeVerifiedToken(
         result.data.token.trim(),
-        envToken,
+        anchorToken,
       )
       // A redeemed code may legitimately return the token already in use.
       if (stored.status === "rejected" && stored.reason !== "not_newer") {
@@ -305,6 +330,71 @@ class LicenseAdminService {
       return { status: "redeemed", stored: false, reason: "store_failed" }
     }
     return { status: "redeemed" }
+  }
+
+  /**
+   * "Activate with code": a deployment with no license trades a tier code for
+   * one and pins itself to it. The vendor answers a repeat from this
+   * installation with the same license, so a lost response is retryable.
+   */
+  async activateWithCode(input: {
+    code: string
+    customerEmail: string
+    customerName: string
+  }): Promise<ActivateWithCodeResult> {
+    if (!isEnterprise()) {
+      return { status: "rejected", reason: "not_enterprise" }
+    }
+    if (keys().LICENSE_KEY?.trim() || (await readAnchorLicenseId())) {
+      return { status: "rejected", reason: "already_activated" }
+    }
+    if (!keys().LICENSE_REFRESH_ENABLED) {
+      return { status: "failed", reason: "not_online" }
+    }
+    const result = await this.postVendor(
+      "activate",
+      {
+        code: input.code.trim(),
+        installationId: await getInstallationId(),
+        customerEmail: input.customerEmail,
+        customerName: input.customerName,
+      },
+      licenseActivateResponseSchema,
+    )
+    if (result.status === "failed") {
+      return result
+    }
+
+    const token = result.data.token.trim()
+    const license = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
+      allowedTiers: resolveAllowedTiers(),
+    })
+    if (
+      license.state !== "valid" ||
+      !license.expiresAt ||
+      license.licenseId !== result.data.licenseId
+    ) {
+      logger.error(
+        { licenseId: result.data.licenseId, state: license.state },
+        "license: activation returned a token this deployment cannot use",
+      )
+      return { status: "rejected", reason: "invalid_token" }
+    }
+
+    const claim = await claimAnchor({
+      licenseId: result.data.licenseId,
+      token,
+      expiresAt: new Date(license.expiresAt),
+    })
+    if (claim.status === "already_activated") {
+      return { status: "rejected", reason: "already_activated" }
+    }
+    invalidateLicenseCache()
+    logger.info(
+      { licenseId: result.data.licenseId, expiresAt: license.expiresAt },
+      "license: activated with a code",
+    )
+    return { status: "activated", expiresAt: license.expiresAt }
   }
 
   /** Offline true-up: the usage file handed to the vendor at renewal. */

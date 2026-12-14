@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Şu anda kullanılabilir kapasite paketi yok.",
       "buyFailed": "Ödeme başlatılamadı ({reason}).",
-      "superseded": "Bu lisans değiştirildi. Enterprise özelliklerinizi korumak için yeni lisans anahtarını yapıştırın."
+      "superseded": "Bu lisans değiştirildi. Enterprise özelliklerinizi korumak için yeni lisans anahtarını yapıştırın.",
+      "activate": {
+        "title": "Kodla etkinleştir",
+        "description": "Bu kurulumu lisanslamak için bir kullanım kodu girin. Daha sonra seviyenizi yükseltmek için başka kodlar kullanabilirsiniz.",
+        "placeholder": "Lisans kodu",
+        "button": "Etkinleştir",
+        "success": "Lisans etkinleştirildi.",
+        "failed": "Etkinleştirilemedi ({reason}).",
+        "errors": {
+          "already_activated": "Bu kurulumun zaten bir lisansı var.",
+          "invalid_token": "Lisans sunucusu bu kurulumun kullanamayacağı bir lisans döndürdü.",
+          "not_enterprise": "Lisanslar yalnızca kurumsal sürüm için geçerlidir.",
+          "not_found": "Böyle bir kod yok.",
+          "void": "Bu kod artık geçerli değil.",
+          "already_redeemed": "Bu kod daha önce kullanılmış.",
+          "not_a_tier_code": "Bu kod mevcut bir lisansa kapasite ekler. Önce bir lisans koduyla etkinleştirin.",
+          "no_tier_configured": "Lisans kodları şu anda kullanılamıyor. Destek ekibiyle iletişime geçin.",
+          "rate_limited": "Çok fazla deneme. Bir saat sonra tekrar deneyin."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

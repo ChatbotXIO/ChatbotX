@@ -6796,7 +6796,26 @@
       "buyPack": "Buy",
       "noPacks": "目前没有可用的容量包。",
       "buyFailed": "无法开始结账（{reason}）。",
-      "superseded": "此许可证已被替换。请粘贴新的许可证密钥以继续使用企业版功能。"
+      "superseded": "此许可证已被替换。请粘贴新的许可证密钥以继续使用企业版功能。",
+      "activate": {
+        "title": "使用兑换码激活",
+        "description": "输入兑换码为此部署授权。之后可以继续兑换更多兑换码以提升等级。",
+        "placeholder": "许可证兑换码",
+        "button": "激活",
+        "success": "许可证已激活。",
+        "failed": "无法激活({reason})。",
+        "errors": {
+          "already_activated": "此部署已拥有许可证。",
+          "invalid_token": "许可证服务器返回了此部署无法使用的许可证。",
+          "not_enterprise": "许可证仅适用于企业版。",
+          "not_found": "该兑换码不存在。",
+          "void": "该兑换码已失效。",
+          "already_redeemed": "该兑换码已被使用。",
+          "not_a_tier_code": "该兑换码用于为现有许可证扩容。请先使用许可证兑换码激活。",
+          "no_tier_configured": "许可证兑换码暂时不可用,请联系支持团队。",
+          "rate_limited": "尝试次数过多,请一小时后再试。"
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

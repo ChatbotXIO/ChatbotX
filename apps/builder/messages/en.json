@@ -9096,7 +9096,26 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "activate": {
+        "title": "Activate with a code",
+        "description": "Enter a redemption code to license this deployment. You can redeem more codes afterwards to raise your tier.",
+        "placeholder": "License code",
+        "button": "Activate",
+        "success": "License activated.",
+        "failed": "Could not activate ({reason}).",
+        "errors": {
+          "already_activated": "This deployment already has a license.",
+          "invalid_token": "The license server returned a license this deployment cannot use.",
+          "not_enterprise": "Licenses only apply to the enterprise edition.",
+          "not_found": "This code does not exist.",
+          "void": "This code is no longer valid.",
+          "already_redeemed": "This code has already been used.",
+          "not_a_tier_code": "This code adds capacity to an existing license. Activate with a license code first.",
+          "no_tier_configured": "License codes are not available right now. Contact support.",
+          "rate_limited": "Too many attempts. Try again in an hour."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Er zijn momenteel geen capaciteitspakketten beschikbaar.",
       "buyFailed": "Kon de checkout niet starten ({reason}).",
-      "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden."
+      "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden.",
+      "activate": {
+        "title": "Activeren met een code",
+        "description": "Voer een inwisselcode in om deze installatie te licentiëren. Daarna kunt u meer codes inwisselen om uw niveau te verhogen.",
+        "placeholder": "Licentiecode",
+        "button": "Activeren",
+        "success": "Licentie geactiveerd.",
+        "failed": "Activeren is niet gelukt ({reason}).",
+        "errors": {
+          "already_activated": "Deze installatie heeft al een licentie.",
+          "invalid_token": "De licentieserver gaf een licentie terug die deze installatie niet kan gebruiken.",
+          "not_enterprise": "Licenties gelden alleen voor de enterprise-editie.",
+          "not_found": "Deze code bestaat niet.",
+          "void": "Deze code is niet meer geldig.",
+          "already_redeemed": "Deze code is al gebruikt.",
+          "not_a_tier_code": "Deze code voegt capaciteit toe aan een bestaande licentie. Activeer eerst met een licentiecode.",
+          "no_tier_configured": "Licentiecodes zijn nu niet beschikbaar. Neem contact op met support.",
+          "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

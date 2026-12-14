@@ -8212,7 +8212,26 @@
       "buyPack": "Buy",
       "noPacks": "目前沒有可用的容量包。",
       "buyFailed": "無法開始結帳（{reason}）。",
-      "superseded": "此授權已被取代。請貼上新的授權金鑰以繼續使用企業版功能。"
+      "superseded": "此授權已被取代。請貼上新的授權金鑰以繼續使用企業版功能。",
+      "activate": {
+        "title": "使用兌換碼啟用",
+        "description": "輸入兌換碼為此部署授權。之後可以繼續兌換更多兌換碼以提升等級。",
+        "placeholder": "授權兌換碼",
+        "button": "啟用",
+        "success": "授權已啟用。",
+        "failed": "無法啟用({reason})。",
+        "errors": {
+          "already_activated": "此部署已擁有授權。",
+          "invalid_token": "授權伺服器回傳了此部署無法使用的授權。",
+          "not_enterprise": "授權僅適用於企業版。",
+          "not_found": "此兌換碼不存在。",
+          "void": "此兌換碼已失效。",
+          "already_redeemed": "此兌換碼已被使用。",
+          "not_a_tier_code": "此兌換碼用於為現有授權擴充容量。請先使用授權兌換碼啟用。",
+          "no_tier_configured": "授權兌換碼目前無法使用,請聯絡支援團隊。",
+          "rate_limited": "嘗試次數過多,請一小時後再試。"
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

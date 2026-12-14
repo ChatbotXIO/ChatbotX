@@ -227,3 +227,26 @@ export const licenseRedeemResponseSchema = z.object({
   alreadyRedeemed: z.boolean().optional(),
 })
 export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>
+
+/**
+ * `activate`: a deployment without a license trades a tier redemption code for
+ * one. `installationId` makes a retry answer the same license.
+ */
+export const licenseActivateRequestSchema = z.object({
+  code: z.string().trim().min(4).max(128),
+  installationId: z.uuid(),
+  customerEmail: z.email().max(320),
+  customerName: z.string().trim().min(1).max(200),
+})
+export type LicenseActivateRequest = z.infer<
+  typeof licenseActivateRequestSchema
+>
+
+export const licenseActivateResponseSchema = z.object({
+  token: z.string().min(1),
+  licenseId: z.string().min(1),
+  alreadyActivated: z.boolean(),
+})
+export type LicenseActivateResponse = z.infer<
+  typeof licenseActivateResponseSchema
+>

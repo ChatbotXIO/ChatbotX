@@ -9,6 +9,7 @@ import {
   getLicenseStatus,
   isNewerLicense,
   resolveAllowedTiers,
+  resolveAnchorToken,
   storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
@@ -123,18 +124,15 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
     return { status: "skipped", reason: "community" }
   }
 
-  const {
-    LICENSE_KEY,
-    LICENSE_REFRESH_ENABLED,
-    LICENSE_REFRESH_URL,
-    NEXT_PUBLIC_EDITION,
-  } = keys()
+  const { LICENSE_REFRESH_ENABLED, LICENSE_REFRESH_URL, NEXT_PUBLIC_EDITION } =
+    keys()
   if (!LICENSE_REFRESH_ENABLED) {
     return { status: "skipped", reason: "disabled" }
   }
 
   const current = await getLicenseStatus()
-  if (!(current.licenseId && LICENSE_KEY)) {
+  const anchorToken = current.licenseId ? await resolveAnchorToken() : undefined
+  if (!(current.licenseId && anchorToken)) {
     return { status: "skipped", reason: current.state }
   }
 
@@ -157,7 +155,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   const telemetry = await buildTelemetry()
 
   const sent = await postLicenseVendor(LICENSE_REFRESH_URL, {
-    token: LICENSE_KEY.trim(),
+    token: anchorToken,
     licenseId: current.licenseId,
     edition: NEXT_PUBLIC_EDITION,
     ...telemetry,

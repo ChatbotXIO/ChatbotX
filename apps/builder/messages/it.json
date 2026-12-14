@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Al momento non sono disponibili pacchetti di capacità.",
       "buyFailed": "Impossibile avviare il pagamento ({reason}).",
-      "superseded": "Questa licenza è stata sostituita. Incolla la nuova chiave di licenza per mantenere le funzionalità enterprise."
+      "superseded": "Questa licenza è stata sostituita. Incolla la nuova chiave di licenza per mantenere le funzionalità enterprise.",
+      "activate": {
+        "title": "Attiva con un codice",
+        "description": "Inserisci un codice di riscatto per attivare la licenza di questa installazione. Dopo potrai riscattare altri codici per salire di livello.",
+        "placeholder": "Codice licenza",
+        "button": "Attiva",
+        "success": "Licenza attivata.",
+        "failed": "Impossibile attivare ({reason}).",
+        "errors": {
+          "already_activated": "Questa installazione ha già una licenza.",
+          "invalid_token": "Il server delle licenze ha restituito una licenza che questa installazione non può usare.",
+          "not_enterprise": "Le licenze valgono solo per l’edizione Enterprise.",
+          "not_found": "Questo codice non esiste.",
+          "void": "Questo codice non è più valido.",
+          "already_redeemed": "Questo codice è già stato usato.",
+          "not_a_tier_code": "Questo codice aggiunge capacità a una licenza esistente. Attiva prima con un codice licenza.",
+          "no_tier_configured": "I codici licenza non sono disponibili al momento. Contatta l’assistenza.",
+          "rate_limited": "Troppi tentativi. Riprova tra un’ora."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

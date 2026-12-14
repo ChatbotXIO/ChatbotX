@@ -61,8 +61,10 @@ const deploymentQuotaRepository = {
   ensureRow: vi.fn(async () => undefined),
 }
 
-const importAssertLicenseAtStartup = async () => {
-  mockLicenseRepository()
+const importAssertLicenseAtStartup = async (
+  anchor: { anchorLicenseId?: string; storedToken?: string } = {},
+) => {
+  mockLicenseRepository(anchor.storedToken, anchor.anchorLicenseId)
   deploymentQuotaRepository.ensureRow.mockClear()
   poolMocks.getInstallationId.mockClear()
   vi.doMock("../src/enterprise/license/deployment-pool", () => poolMocks)
@@ -91,13 +93,14 @@ describe("assertLicenseAtStartup", () => {
     delete process.env.NEXT_PUBLIC_EDITION
     vi.resetModules()
     vi.doUnmock("@chatbotx.io/database/repositories/license")
+    vi.doUnmock("@chatbotx.io/database/repositories/instance-setting")
     vi.doUnmock("../src/enterprise/license/public-keys")
     vi.doUnmock("../src/enterprise/license/deployment-pool")
     vi.doUnmock("@chatbotx.io/database/repositories/deployment-quota")
     vi.restoreAllMocks()
   })
 
-  test("exits 1 when enterprise edition has no LICENSE_KEY", async () => {
+  test("starts an enterprise deployment that has no license", async () => {
     setEdition("enterprise")
     vi.resetModules()
     const exitSpy = vi
@@ -107,7 +110,24 @@ describe("assertLicenseAtStartup", () => {
 
     await assertLicenseAtStartup()
 
-    expect(exitSpy).toHaveBeenCalledWith(1)
+    expect(exitSpy).not.toHaveBeenCalled()
+  })
+
+  test("starts when the stored activation token does not verify", async () => {
+    setEdition("enterprise")
+    vi.resetModules()
+    mockPublicKeys()
+    const exitSpy = vi
+      .spyOn(process, "exit")
+      .mockImplementation(() => undefined as never)
+    const assertLicenseAtStartup = await importAssertLicenseAtStartup({
+      anchorLicenseId: "lic_test_123",
+      storedToken: "not-a-token",
+    })
+
+    await assertLicenseAtStartup()
+
+    expect(exitSpy).not.toHaveBeenCalled()
   })
 
   test("exits 1 when enterprise edition has a malformed/wrong-signature token", async () => {

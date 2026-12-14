@@ -44,6 +44,20 @@ export const redeemLicenseCodeAction = enterpriseAdminAction
     return result
   })
 
+/** "Activate with code": licenses a deployment that has none. */
+export const activateLicenseWithCodeAction = enterpriseAdminAction
+  .inputSchema(z.object({ code: z.string().trim().min(4).max(128) }))
+  .action(async ({ parsedInput, ctx }) => {
+    const result = await licenseAdminService.activateWithCode({
+      code: parsedInput.code,
+      customerEmail: ctx.user.email,
+      customerName: (ctx.user.name?.trim() || ctx.user.email).slice(0, 200),
+    })
+    // The admin layout's license notices change too.
+    revalidatePath("/admin", "layout")
+    return result
+  })
+
 /** "Buy more": the capacity packs the vendor sells for this license. */
 export const listLicensePacksAction = enterpriseAdminAction.action(async () =>
   licenseAdminService.listPacks(),

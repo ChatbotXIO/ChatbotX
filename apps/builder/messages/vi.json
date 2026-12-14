@@ -8404,7 +8404,26 @@
       "buyPack": "Buy",
       "noPacks": "Hiện không có gói dung lượng nào.",
       "buyFailed": "Không thể bắt đầu thanh toán ({reason}).",
-      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise."
+      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise.",
+      "activate": {
+        "title": "Kích hoạt bằng mã",
+        "description": "Nhập mã đổi thưởng để cấp phép cho hệ thống này. Sau đó bạn có thể đổi thêm mã để nâng hạng.",
+        "placeholder": "Mã giấy phép",
+        "button": "Kích hoạt",
+        "success": "Đã kích hoạt giấy phép.",
+        "failed": "Không thể kích hoạt ({reason}).",
+        "errors": {
+          "already_activated": "Hệ thống này đã có giấy phép.",
+          "invalid_token": "Máy chủ cấp phép trả về giấy phép mà hệ thống này không dùng được.",
+          "not_enterprise": "Giấy phép chỉ áp dụng cho phiên bản doanh nghiệp.",
+          "not_found": "Mã này không tồn tại.",
+          "void": "Mã này không còn hiệu lực.",
+          "already_redeemed": "Mã này đã được sử dụng.",
+          "not_a_tier_code": "Mã này bổ sung dung lượng cho giấy phép hiện có. Hãy kích hoạt bằng mã giấy phép trước.",
+          "no_tier_configured": "Hiện chưa thể dùng mã giấy phép. Vui lòng liên hệ hỗ trợ.",
+          "rate_limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một giờ."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

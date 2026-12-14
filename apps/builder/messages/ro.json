@@ -8240,7 +8240,26 @@
       "buyPack": "Buy",
       "noPacks": "Momentan nu sunt disponibile pachete de capacitate.",
       "buyFailed": "Plata nu a putut fi pornită ({reason}).",
-      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise."
+      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise.",
+      "activate": {
+        "title": "Activează cu un cod",
+        "description": "Introdu un cod de răscumpărare pentru a licenția această instalare. Ulterior poți răscumpăra mai multe coduri pentru a urca de nivel.",
+        "placeholder": "Cod de licență",
+        "button": "Activează",
+        "success": "Licența a fost activată.",
+        "failed": "Activarea nu a reușit ({reason}).",
+        "errors": {
+          "already_activated": "Această instalare are deja o licență.",
+          "invalid_token": "Serverul de licențe a returnat o licență pe care această instalare nu o poate folosi.",
+          "not_enterprise": "Licențele se aplică doar ediției enterprise.",
+          "not_found": "Acest cod nu există.",
+          "void": "Acest cod nu mai este valabil.",
+          "already_redeemed": "Acest cod a fost deja folosit.",
+          "not_a_tier_code": "Acest cod adaugă capacitate unei licențe existente. Activează mai întâi cu un cod de licență.",
+          "no_tier_configured": "Codurile de licență nu sunt disponibile momentan. Contactează asistența.",
+          "rate_limited": "Prea multe încercări. Încearcă din nou peste o oră."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Derzeit sind keine Kapazitätspakete verfügbar.",
       "buyFailed": "Der Checkout konnte nicht gestartet werden ({reason}).",
-      "superseded": "Diese Lizenz wurde ersetzt. Fügen Sie den neuen Lizenzschlüssel ein, um Ihre Enterprise-Funktionen zu behalten."
+      "superseded": "Diese Lizenz wurde ersetzt. Fügen Sie den neuen Lizenzschlüssel ein, um Ihre Enterprise-Funktionen zu behalten.",
+      "activate": {
+        "title": "Mit Code aktivieren",
+        "description": "Geben Sie einen Einlösecode ein, um diese Installation zu lizenzieren. Danach können Sie weitere Codes einlösen, um Ihre Stufe zu erhöhen.",
+        "placeholder": "Lizenzcode",
+        "button": "Aktivieren",
+        "success": "Lizenz aktiviert.",
+        "failed": "Aktivierung fehlgeschlagen ({reason}).",
+        "errors": {
+          "already_activated": "Diese Installation hat bereits eine Lizenz.",
+          "invalid_token": "Der Lizenzserver hat eine Lizenz zurückgegeben, die diese Installation nicht verwenden kann.",
+          "not_enterprise": "Lizenzen gelten nur für die Enterprise-Edition.",
+          "not_found": "Dieser Code existiert nicht.",
+          "void": "Dieser Code ist nicht mehr gültig.",
+          "already_redeemed": "Dieser Code wurde bereits verwendet.",
+          "not_a_tier_code": "Dieser Code erweitert die Kapazität einer bestehenden Lizenz. Aktivieren Sie zuerst mit einem Lizenzcode.",
+          "no_tier_configured": "Lizenzcodes sind derzeit nicht verfügbar. Wenden Sie sich an den Support.",
+          "rate_limited": "Zu viele Versuche. Versuchen Sie es in einer Stunde erneut."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

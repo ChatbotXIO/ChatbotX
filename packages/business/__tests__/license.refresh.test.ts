@@ -63,15 +63,22 @@ const signLicense = async ({
 const importLicenseRefresh = async ({
   edition = "enterprise",
   envToken,
+  anchorLicenseId,
   refreshEnabled = true,
   storedToken,
 }: {
   edition?: "community" | "enterprise" | "cloud"
-  envToken: string
+  /** Absent = a deployment activated by code. */
+  envToken?: string
+  anchorLicenseId?: string
   refreshEnabled?: boolean
   storedToken?: string
 }) => {
-  process.env.LICENSE_KEY = envToken
+  if (envToken) {
+    process.env.LICENSE_KEY = envToken
+  } else {
+    delete process.env.LICENSE_KEY
+  }
   process.env.LICENSE_REFRESH_URL = REFRESH_URL
   process.env.NEXT_PUBLIC_EDITION = edition
   if (refreshEnabled) {
@@ -85,7 +92,7 @@ const importLicenseRefresh = async ({
     LICENSE_ISSUER,
     LICENSE_PUBLIC_KEYS: { [KID]: publicKeyPem },
   }))
-  const repository = mockLicenseRepository(storedToken)
+  const repository = mockLicenseRepository(storedToken, anchorLicenseId)
   // Telemetry collaborators pull in the quota/database stack; stub them.
   vi.doMock("../src/enterprise/license/deployment-pool", () => ({
     getInstallationId: async () => "installation-1",
@@ -126,6 +133,7 @@ describe("license refresh", () => {
     mswServer.resetHandlers()
     vi.resetModules()
     vi.doUnmock("@chatbotx.io/database/repositories/license")
+    vi.doUnmock("@chatbotx.io/database/repositories/instance-setting")
     vi.doUnmock("@chatbotx.io/redis")
     vi.doUnmock("../src/enterprise/license/public-keys")
     vi.doUnmock("../src/enterprise/license/deployment-pool")
@@ -179,6 +187,35 @@ describe("license refresh", () => {
       state: "valid",
       expiresAt: renewedLicense.expiresAt,
     })
+  })
+
+  test("refreshes an activated deployment with its stored anchor token", async () => {
+    const stored = await signLicense()
+    const renewed = await signLicense({
+      issuedAt: Math.floor(Date.now() / 1000),
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      anchorLicenseId: LICENSE_ID,
+      storedToken: stored.token,
+    })
+    const receivedRequests: unknown[] = []
+    mswServer.use(
+      http.post(REFRESH_URL, async ({ request }) => {
+        receivedRequests.push(await request.json())
+        return HttpResponse.json({ token: renewed.token })
+      }),
+    )
+
+    await expect(refreshLicense()).resolves.toEqual({
+      status: "refreshed",
+      expiresAt: renewed.expiresAt,
+    })
+    expect(receivedRequests).toEqual([
+      expect.objectContaining({ token: stored.token, licenseId: LICENSE_ID }),
+    ])
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ licenseId: LICENSE_ID, token: renewed.token }),
+    )
   })
 
   test("accepts a renewal with the same expiry and a newer issuance", async () => {

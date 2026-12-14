@@ -7770,7 +7770,26 @@
       "buyPack": "Buy",
       "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
       "buyFailed": "تعذّر بدء الدفع ({reason}).",
-      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات."
+      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات.",
+      "activate": {
+        "title": "التفعيل برمز",
+        "description": "أدخل رمز استرداد لترخيص هذا النظام. يمكنك استرداد رموز إضافية لاحقًا لرفع فئتك.",
+        "placeholder": "رمز الترخيص",
+        "button": "تفعيل",
+        "success": "تم تفعيل الترخيص.",
+        "failed": "تعذّر التفعيل ({reason}).",
+        "errors": {
+          "already_activated": "هذا النظام مرخّص بالفعل.",
+          "invalid_token": "أرسل خادم التراخيص ترخيصًا لا يمكن لهذا النظام استخدامه.",
+          "not_enterprise": "التراخيص خاصة بإصدار المؤسسات فقط.",
+          "not_found": "هذا الرمز غير موجود.",
+          "void": "لم يعد هذا الرمز صالحًا.",
+          "already_redeemed": "تم استخدام هذا الرمز من قبل.",
+          "not_a_tier_code": "يضيف هذا الرمز سعة إلى ترخيص قائم. فعّل برمز ترخيص أولًا.",
+          "no_tier_configured": "رموز الترخيص غير متاحة حاليًا. تواصل مع الدعم.",
+          "rate_limited": "محاولات كثيرة جدًا. حاول مرة أخرى بعد ساعة."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

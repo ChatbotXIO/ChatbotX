@@ -3,6 +3,7 @@ import { distributedLock } from "@chatbotx.io/redis"
 import { decodeProtectedHeader, errors, importSPKI, jwtVerify } from "jose"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
+import { readAnchorLicenseId } from "./anchor"
 import { LICENSE_ISSUER, LICENSE_PUBLIC_KEYS } from "./public-keys"
 import {
   type LicenseDelivery,
@@ -301,10 +302,51 @@ interface ResolvedLicense {
   status: LicenseStatus
 }
 
+/**
+ * The token that identifies this deployment to the vendor: `LICENSE_KEY` when
+ * set, else (enterprise only) the stored token of the license activated with a
+ * code. Throws when the database cannot be read.
+ */
+export const resolveAnchorToken = async (): Promise<string | undefined> => {
+  const envToken = keys().LICENSE_KEY?.trim()
+  if (envToken) {
+    return envToken
+  }
+  if (!isEnterprise()) {
+    return
+  }
+  const licenseId = await readAnchorLicenseId()
+  return licenseId
+    ? await licenseRepository.findTokenByLicenseId(licenseId)
+    : undefined
+}
+
+/** Without `LICENSE_KEY` the anchor's stored token is the only token. */
+const resolveActivatedLicense = async (): Promise<ResolvedLicense> => {
+  let token: string | undefined
+  try {
+    token = await resolveAnchorToken()
+  } catch (error) {
+    // Same rule as below: a database outage must not be cached as "no license".
+    logger.error(
+      { err: error },
+      "license: could not read the activated license",
+    )
+    return { status: missingStatus(), cacheable: false }
+  }
+  if (!token) {
+    return { status: missingStatus(), cacheable: true }
+  }
+  const status = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
+    allowedTiers: resolveAllowedTiers(),
+  })
+  return { status, cacheable: true }
+}
+
 const resolveLicense = async (): Promise<ResolvedLicense> => {
   const envToken = keys().LICENSE_KEY?.trim()
   if (!envToken) {
-    return { status: missingStatus(), cacheable: true }
+    return resolveActivatedLicense()
   }
 
   const allowedTiers = resolveAllowedTiers()

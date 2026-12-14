@@ -6796,7 +6796,26 @@
       "buyPack": "Buy",
       "noPacks": "Inga kapacitetspaket är tillgängliga just nu.",
       "buyFailed": "Det gick inte att starta kassan ({reason}).",
-      "superseded": "Den här licensen har ersatts. Klistra in den nya licensnyckeln för att behålla dina enterprise-funktioner."
+      "superseded": "Den här licensen har ersatts. Klistra in den nya licensnyckeln för att behålla dina enterprise-funktioner.",
+      "activate": {
+        "title": "Aktivera med en kod",
+        "description": "Ange en inlösningskod för att licensiera den här installationen. Därefter kan du lösa in fler koder för att höja din nivå.",
+        "placeholder": "Licenskod",
+        "button": "Aktivera",
+        "success": "Licensen har aktiverats.",
+        "failed": "Det gick inte att aktivera ({reason}).",
+        "errors": {
+          "already_activated": "Den här installationen har redan en licens.",
+          "invalid_token": "Licensservern returnerade en licens som den här installationen inte kan använda.",
+          "not_enterprise": "Licenser gäller bara för enterprise-utgåvan.",
+          "not_found": "Den här koden finns inte.",
+          "void": "Den här koden är inte längre giltig.",
+          "already_redeemed": "Den här koden har redan använts.",
+          "not_a_tier_code": "Den här koden lägger till kapacitet på en befintlig licens. Aktivera med en licenskod först.",
+          "no_tier_configured": "Licenskoder är inte tillgängliga just nu. Kontakta supporten.",
+          "rate_limited": "För många försök. Försök igen om en timme."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

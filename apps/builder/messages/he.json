@@ -5653,7 +5653,26 @@
       "buyPack": "Buy",
       "noPacks": "אין כרגע חבילות קיבולת זמינות.",
       "buyFailed": "לא ניתן היה להתחיל את התשלום ({reason}).",
-      "superseded": "הרישיון הזה הוחלף. הדביקו את מפתח הרישיון החדש כדי לשמור על יכולות ה-Enterprise."
+      "superseded": "הרישיון הזה הוחלף. הדביקו את מפתח הרישיון החדש כדי לשמור על יכולות ה-Enterprise.",
+      "activate": {
+        "title": "הפעלה באמצעות קוד",
+        "description": "הזינו קוד מימוש כדי לרשות את ההתקנה הזו. לאחר מכן תוכלו לממש קודים נוספים כדי להעלות את הדרגה.",
+        "placeholder": "קוד רישיון",
+        "button": "הפעלה",
+        "success": "הרישיון הופעל.",
+        "failed": "ההפעלה נכשלה ({reason}).",
+        "errors": {
+          "already_activated": "להתקנה הזו כבר יש רישיון.",
+          "invalid_token": "שרת הרישיונות החזיר רישיון שההתקנה הזו אינה יכולה להשתמש בו.",
+          "not_enterprise": "רישיונות חלים רק על מהדורת Enterprise.",
+          "not_found": "הקוד הזה אינו קיים.",
+          "void": "הקוד הזה אינו תקף עוד.",
+          "already_redeemed": "כבר נעשה שימוש בקוד הזה.",
+          "not_a_tier_code": "הקוד הזה מוסיף קיבולת לרישיון קיים. הפעילו תחילה באמצעות קוד רישיון.",
+          "no_tier_configured": "קודי רישיון אינם זמינים כרגע. פנו לתמיכה.",
+          "rate_limited": "יותר מדי ניסיונות. נסו שוב בעוד שעה."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

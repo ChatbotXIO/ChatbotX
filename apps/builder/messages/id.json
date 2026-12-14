@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Belum ada paket kapasitas yang tersedia saat ini.",
       "buyFailed": "Tidak dapat memulai checkout ({reason}).",
-      "superseded": "Lisensi ini telah diganti. Tempel kunci lisensi baru untuk mempertahankan fitur enterprise Anda."
+      "superseded": "Lisensi ini telah diganti. Tempel kunci lisensi baru untuk mempertahankan fitur enterprise Anda.",
+      "activate": {
+        "title": "Aktifkan dengan kode",
+        "description": "Masukkan kode penukaran untuk melisensikan instalasi ini. Setelahnya Anda dapat menukarkan kode lain untuk menaikkan tingkat.",
+        "placeholder": "Kode lisensi",
+        "button": "Aktifkan",
+        "success": "Lisensi diaktifkan.",
+        "failed": "Tidak dapat mengaktifkan ({reason}).",
+        "errors": {
+          "already_activated": "Instalasi ini sudah memiliki lisensi.",
+          "invalid_token": "Server lisensi mengembalikan lisensi yang tidak dapat digunakan instalasi ini.",
+          "not_enterprise": "Lisensi hanya berlaku untuk edisi enterprise.",
+          "not_found": "Kode ini tidak ada.",
+          "void": "Kode ini tidak berlaku lagi.",
+          "already_redeemed": "Kode ini sudah digunakan.",
+          "not_a_tier_code": "Kode ini menambah kapasitas pada lisensi yang sudah ada. Aktifkan dengan kode lisensi terlebih dahulu.",
+          "no_tier_configured": "Kode lisensi sedang tidak tersedia. Hubungi dukungan.",
+          "rate_limited": "Terlalu banyak percobaan. Coba lagi dalam satu jam."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

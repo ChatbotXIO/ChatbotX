@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Kapasiteettipaketteja ei ole tällä hetkellä saatavilla.",
       "buyFailed": "Maksun aloittaminen epäonnistui ({reason}).",
-      "superseded": "Tämä lisenssi on korvattu. Liitä uusi lisenssiavain säilyttääksesi enterprise-ominaisuudet."
+      "superseded": "Tämä lisenssi on korvattu. Liitä uusi lisenssiavain säilyttääksesi enterprise-ominaisuudet.",
+      "activate": {
+        "title": "Aktivoi koodilla",
+        "description": "Lisensoi tämä asennus syöttämällä lunastuskoodi. Voit myöhemmin lunastaa lisää koodeja nostaaksesi tasoasi.",
+        "placeholder": "Lisenssikoodi",
+        "button": "Aktivoi",
+        "success": "Lisenssi aktivoitu.",
+        "failed": "Aktivointi epäonnistui ({reason}).",
+        "errors": {
+          "already_activated": "Tällä asennuksella on jo lisenssi.",
+          "invalid_token": "Lisenssipalvelin palautti lisenssin, jota tämä asennus ei voi käyttää.",
+          "not_enterprise": "Lisenssit koskevat vain enterprise-versiota.",
+          "not_found": "Tätä koodia ei ole olemassa.",
+          "void": "Tämä koodi ei ole enää voimassa.",
+          "already_redeemed": "Tämä koodi on jo käytetty.",
+          "not_a_tier_code": "Tämä koodi lisää kapasiteettia olemassa olevaan lisenssiin. Aktivoi ensin lisenssikoodilla.",
+          "no_tier_configured": "Lisenssikoodit eivät ole juuri nyt käytettävissä. Ota yhteyttä tukeen.",
+          "rate_limited": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

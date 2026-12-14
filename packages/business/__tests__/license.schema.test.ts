@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
+  licenseActivateRequestSchema,
+  licenseActivateResponseSchema,
   licenseLimitPoliciesSchema,
   licensePayloadSchema,
   resolveLicenseLimitsByMetric,
@@ -126,6 +128,40 @@ describe("license schema", () => {
   it("keeps the tier strict", () => {
     expect(
       licensePayloadSchema.safeParse({ ...base, tier: "platinum" }).success,
+    ).toBe(false)
+  })
+})
+
+describe("license activation schemas", () => {
+  const request = {
+    code: "  ABCD-1234  ",
+    installationId: "0198f6a0-0000-7000-8000-000000000000",
+    customerEmail: "admin@acme.test",
+    customerName: "Acme Admin",
+  }
+
+  it("trims the code of a valid request", () => {
+    expect(licenseActivateRequestSchema.parse(request).code).toBe("ABCD-1234")
+  })
+
+  it.each([
+    ["code", "ab"],
+    ["installationId", "not-a-uuid"],
+    ["customerEmail", "nobody"],
+    ["customerName", "   "],
+  ])("refuses a bad %s", (field, value) => {
+    expect(
+      licenseActivateRequestSchema.safeParse({ ...request, [field]: value })
+        .success,
+    ).toBe(false)
+  })
+
+  it("parses a response and refuses one without a token", () => {
+    const response = { token: "t", licenseId: "l1", alreadyActivated: false }
+    expect(licenseActivateResponseSchema.parse(response)).toEqual(response)
+    expect(
+      licenseActivateResponseSchema.safeParse({ ...response, token: "" })
+        .success,
     ).toBe(false)
   })
 })

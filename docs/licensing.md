@@ -28,6 +28,8 @@ open-source (MIT) codebase. The answer is an **Ed25519-signed JWS token**:
 - **Upgrades need no redeploy** — the vendor re-issues a token with a new
   payload. Connected deployments fetch and persist it hourly; air-gapped
   operators replace `LICENSE_KEY` and restart.
+- **An enterprise deployment may start without one** and be
+  [activated with a redemption code](#activate-with-a-code).
 
 This keeps verification offline and the private signing key in internal
 systems.
@@ -63,7 +65,7 @@ destroys data.
 
 | Env var (server-only) | Holds |
 | --------------------- | ----- |
-| `LICENSE_KEY` | The signed compact JWS token issued by the vendor. It anchors the deployment identity. |
+| `LICENSE_KEY` | The signed compact JWS token issued by the vendor. It anchors the deployment identity. Required on cloud; optional on enterprise ([activate with a code](#activate-with-a-code) instead). |
 | `LICENSE_REFRESH_URL` | Vendor renewal endpoint. Defaults to `https://chatbotx.io/api/licenses/refresh`. Must end in `/refresh`: the self-serve actions (`top-up-session`, `redeem`) are its siblings, and any other URL fails env validation. |
 | `LICENSE_REFRESH_ENABLED` | Enables the hourly renewal request. Set to `false` for air-gapped installations. |
 
@@ -79,8 +81,13 @@ which public key verifies it. Old licenses keep working under their original
 `kid` while new ones are signed with a fresh key.
 
 The database `License` table stores the latest vendor-issued token and its
-`expiresAt`. It is written only by the hourly `refreshLicense` cron;
-`LICENSE_KEY` remains the deployment identity anchor.
+`expiresAt`. It is written by the refresh, a pasted token, a redeemed code and
+code activation.
+
+The **anchor token** is what identifies the deployment to the vendor
+(`resolveAnchorToken()`): `LICENSE_KEY` when set, otherwise (enterprise only)
+the `License` row of the license named by the instance setting
+`license.anchorLicenseId`.
 
 ## Token shape
 
@@ -117,15 +124,16 @@ never verifies a license, so this rule doesn't apply there.
 
 ## Resolution cache and renewals
 
-`loadLicense()` caches a resolved status for 60 seconds. On each refresh after
-the TTL, it verifies `LICENSE_KEY`, reads the stored token for the same
+`loadLicense()` caches a resolved status for 60 seconds. Without `LICENSE_KEY`
+it verifies the activated anchor's stored token (or reports `missing`). With it,
+on each refresh after the TTL, it verifies `LICENSE_KEY`, reads the stored token for the same
 `licenseId`, and selects the newer usable token:
 
 1. a higher-ranked state wins (`valid` > `grace` > `expired` > `invalid`/`missing`);
 2. otherwise, later `iat` wins;
 3. a later `exp` breaks an `iat` tie.
 
-The hourly `refreshLicense` schedule POSTs the configured `LICENSE_KEY`,
+The hourly `refreshLicense` schedule POSTs the anchor token,
 license id, and edition to `LICENSE_REFRESH_URL`, plus, on the enterprise
 edition, the `installationId` and the reported `usage` (see
 [Reported usage](#reported-usage)). It verifies the returned token before
@@ -174,6 +182,30 @@ For an air-gapped installation, also set:
 ```dotenv
 LICENSE_REFRESH_ENABLED=false
 ```
+
+### Activate with a code
+
+An enterprise deployment with no `LICENSE_KEY` starts with the community feature
+set and logs a warning. (A `LICENSE_KEY` that does not verify still stops the
+server, and the cloud edition still requires one.)
+
+1. Sign in as a platform super admin and open `/admin/license`.
+2. Enter a redemption code and choose **Activate**.
+
+The deployment sends the code, its installation id and the admin's email and
+name to `LICENSE_REFRESH_URL`'s sibling `/activate`, stores the returned token as
+its license anchor and turns enterprise features on without a restart (other
+processes follow within the 60-second cache). From then on the hourly refresh,
+"Redeem code" (more codes raise the tier), "Buy more" and pasting a token work as
+they do with `LICENSE_KEY`.
+
+- Only the first activation wins. To move the deployment to another license, set
+  `LICENSE_KEY`: it always takes precedence over the activated anchor.
+- A retry of the same code from the same installation returns the same license,
+  so a lost response does not spend the code.
+- Activation needs the refresh channel, so it is not available with
+  `LICENSE_REFRESH_ENABLED=false`.
+- The anchor lives in the database: restoring a database restores the license.
 
 ## Enforcing features and limits
 
@@ -295,7 +327,7 @@ Enforcement treats the row as the widest quota level (deployment → tenant pool
 An **expired** license (past grace) behaves like no license: enterprise
 features are off and **no limit is enforced**, the same as a `missing` or
 `invalid` one. Blocking MAC or bot messages after expiry would stop a
-customer's production bot, and removing `LICENSE_KEY` would lift the cap
+customer's production bot, and removing the license would lift the cap
 anyway. `/admin/license` still shows the expired token's limits next to current
 usage, marked "Not enforced: license expired", and the sync job sends no limit
 warnings for them.

@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "現在、利用できるキャパシティパックはありません。",
       "buyFailed": "チェックアウトを開始できませんでした({reason})。",
-      "superseded": "このライセンスは置き換えられました。エンタープライズ機能を維持するには、新しいライセンスキーを貼り付けてください。"
+      "superseded": "このライセンスは置き換えられました。エンタープライズ機能を維持するには、新しいライセンスキーを貼り付けてください。",
+      "activate": {
+        "title": "コードで有効化",
+        "description": "引き換えコードを入力して、この環境にライセンスを適用します。あとからコードを追加で引き換えてプランを上げることもできます。",
+        "placeholder": "ライセンスコード",
+        "button": "有効化",
+        "success": "ライセンスを有効化しました。",
+        "failed": "有効化できませんでした({reason})。",
+        "errors": {
+          "already_activated": "この環境にはすでにライセンスがあります。",
+          "invalid_token": "ライセンスサーバーから、この環境では使用できないライセンスが返されました。",
+          "not_enterprise": "ライセンスはエンタープライズ版にのみ適用されます。",
+          "not_found": "このコードは存在しません。",
+          "void": "このコードはもう有効ではありません。",
+          "already_redeemed": "このコードはすでに使用されています。",
+          "not_a_tier_code": "このコードは既存のライセンスに容量を追加するものです。先にライセンスコードで有効化してください。",
+          "no_tier_configured": "現在ライセンスコードはご利用いただけません。サポートにお問い合わせください。",
+          "rate_limited": "試行回数が多すぎます。1時間後にもう一度お試しください。"
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

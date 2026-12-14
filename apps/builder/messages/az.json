@@ -9096,7 +9096,26 @@
       "buyPack": "Buy",
       "noPacks": "Hazırda əlçatan tutum paketi yoxdur.",
       "buyFailed": "Ödənişi başlatmaq mümkün olmadı ({reason}).",
-      "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın."
+      "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın.",
+      "activate": {
+        "title": "Kodla aktivləşdirin",
+        "description": "Bu sistemi lisenziyalaşdırmaq üçün aktivləşdirmə kodunu daxil edin. Sonradan səviyyənizi artırmaq üçün daha çox kod istifadə edə bilərsiniz.",
+        "placeholder": "Lisenziya kodu",
+        "button": "Aktivləşdir",
+        "success": "Lisenziya aktivləşdirildi.",
+        "failed": "Aktivləşdirmək mümkün olmadı ({reason}).",
+        "errors": {
+          "already_activated": "Bu sistemin artıq lisenziyası var.",
+          "invalid_token": "Lisenziya serveri bu sistemin istifadə edə bilməyəcəyi lisenziya qaytardı.",
+          "not_enterprise": "Lisenziyalar yalnız enterprise buraxılışına aiddir.",
+          "not_found": "Belə bir kod yoxdur.",
+          "void": "Bu kod artıq etibarlı deyil.",
+          "already_redeemed": "Bu kod artıq istifadə olunub.",
+          "not_a_tier_code": "Bu kod mövcud lisenziyaya tutum əlavə edir. Əvvəlcə lisenziya kodu ilə aktivləşdirin.",
+          "no_tier_configured": "Lisenziya kodları hazırda əlçatan deyil. Dəstək xidməti ilə əlaqə saxlayın.",
+          "rate_limited": "Həddən artıq cəhd. Bir saatdan sonra yenidən yoxlayın."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

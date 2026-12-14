@@ -8166,7 +8166,26 @@
       "buyPack": "Buy",
       "noPacks": "Der er ingen kapacitetspakker tilgængelige lige nu.",
       "buyFailed": "Betalingen kunne ikke startes ({reason}).",
-      "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner."
+      "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner.",
+      "activate": {
+        "title": "Aktivér med en kode",
+        "description": "Indtast en indløsningskode for at licensere denne installation. Du kan indløse flere koder bagefter for at hæve dit niveau.",
+        "placeholder": "Licenskode",
+        "button": "Aktivér",
+        "success": "Licensen er aktiveret.",
+        "failed": "Kunne ikke aktivere ({reason}).",
+        "errors": {
+          "already_activated": "Denne installation har allerede en licens.",
+          "invalid_token": "Licensserveren returnerede en licens, som denne installation ikke kan bruge.",
+          "not_enterprise": "Licenser gælder kun for enterprise-udgaven.",
+          "not_found": "Denne kode findes ikke.",
+          "void": "Denne kode er ikke længere gyldig.",
+          "already_redeemed": "Denne kode er allerede brugt.",
+          "not_a_tier_code": "Denne kode tilføjer kapacitet til en eksisterende licens. Aktivér med en licenskode først.",
+          "no_tier_configured": "Licenskoder er ikke tilgængelige lige nu. Kontakt support.",
+          "rate_limited": "For mange forsøg. Prøv igen om en time."
+        }
+      }
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
