@@ -8183,7 +8183,58 @@
           "already_redeemed": "Este código já foi utilizado.",
           "not_a_tier_code": "Este código acrescenta capacidade a uma licença existente. Ative primeiro com um código de licença.",
           "no_tier_configured": "Os códigos de licença não estão disponíveis de momento. Contacte o suporte.",
-          "rate_limited": "Demasiadas tentativas. Tente novamente dentro de uma hora."
+          "rate_limited": "Demasiadas tentativas. Tente novamente dentro de uma hora.",
+          "below_minimum_tier": "Uma primeira licença precisa de pelo menos {minimum} códigos; adicionou {have}. Adicione mais códigos."
+        },
+        "addCode": "Adicionar código",
+        "removeCode": "Remover código",
+        "duplicateCode": "Este código já está na lista.",
+        "codesAdded": "{count, plural, one {# código pronto} other {# códigos prontos}}",
+        "progress": "{count}/{minimum} códigos"
+      },
+      "daysRemaining": "Dias restantes: {count}",
+      "lifetime": "Vitalícia",
+      "graceEnds": "Fim do período de tolerância",
+      "copyInstallationId": "Copiar ID da instalação",
+      "copied": "Copiado",
+      "unlimited": "Ilimitado",
+      "noLicenseUsage": "Ainda não existe licença. Os limites de utilização surgem quando houver uma licença ativa.",
+      "redeemLabel": "Código de licença",
+      "refreshOutcomes": {
+        "refreshed": "Atualizada",
+        "unchanged": "Já está atualizada",
+        "skipped": "Ignorada: {reason}",
+        "failed": "Falhou: {reason}",
+        "reasons": {
+          "requestFailed": "não foi possível contactar o servidor de licenças",
+          "http": "erro HTTP {status}",
+          "badBody": "resposta inesperada do servidor",
+          "rejectedToken": "a licença devolvida foi rejeitada",
+          "superseded": "já está em uso uma chave de licença mais recente",
+          "exception": "erro inesperado",
+          "unreadable": "a licença guardada está ilegível",
+          "community": "edição comunitária",
+          "disabled": "a renovação de licença está desativada",
+          "noLicense": "sem licença para renovar",
+          "unknown": "motivo desconhecido"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Atualização da licença",
+          "description": "Pede agora ao servidor de licenças um token mais recente. Também corre automaticamente a cada hora."
+        },
+        "redeem": {
+          "title": "Resgatar um código",
+          "description": "Adicione capacidade ou prolongue a licença com um código de resgate."
+        },
+        "token": {
+          "title": "Token offline",
+          "description": "Implementações offline: cole o novo token de licença recebido. Tem de pertencer à mesma licença."
+        },
+        "export": {
+          "title": "Exportar utilização",
+          "description": "Transfira a utilização desta implementação como ficheiro JSON."
         }
       }
     },

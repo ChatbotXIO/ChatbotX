@@ -8183,7 +8183,58 @@
           "already_redeemed": "Dieser Code wurde bereits verwendet.",
           "not_a_tier_code": "Dieser Code erweitert die Kapazität einer bestehenden Lizenz. Aktivieren Sie zuerst mit einem Lizenzcode.",
           "no_tier_configured": "Lizenzcodes sind derzeit nicht verfügbar. Wenden Sie sich an den Support.",
-          "rate_limited": "Zu viele Versuche. Versuchen Sie es in einer Stunde erneut."
+          "rate_limited": "Zu viele Versuche. Versuchen Sie es in einer Stunde erneut.",
+          "below_minimum_tier": "Eine erste Lizenz benötigt mindestens {minimum} Codes; Sie haben {have} hinzugefügt. Fügen Sie weitere Codes hinzu."
+        },
+        "addCode": "Code hinzufügen",
+        "removeCode": "Code entfernen",
+        "duplicateCode": "Dieser Code steht bereits in der Liste.",
+        "codesAdded": "{count, plural, one {# Code bereit} other {# Codes bereit}}",
+        "progress": "{count}/{minimum} Codes"
+      },
+      "daysRemaining": "Verbleibende Tage: {count}",
+      "lifetime": "Unbefristet",
+      "graceEnds": "Kulanzfrist endet",
+      "copyInstallationId": "Installations-ID kopieren",
+      "copied": "Kopiert",
+      "unlimited": "Unbegrenzt",
+      "noLicenseUsage": "Noch keine Lizenz. Nutzungslimits erscheinen, sobald eine Lizenz aktiv ist.",
+      "redeemLabel": "Lizenzcode",
+      "refreshOutcomes": {
+        "refreshed": "Aktualisiert",
+        "unchanged": "Bereits aktuell",
+        "skipped": "Übersprungen: {reason}",
+        "failed": "Fehlgeschlagen: {reason}",
+        "reasons": {
+          "requestFailed": "der Lizenzserver ist nicht erreichbar",
+          "http": "HTTP-Fehler {status}",
+          "badBody": "unerwartete Serverantwort",
+          "rejectedToken": "die zurückgegebene Lizenz wurde abgelehnt",
+          "superseded": "ein neuerer Lizenzschlüssel ist bereits im Einsatz",
+          "exception": "unerwarteter Fehler",
+          "unreadable": "die gespeicherte Lizenz ist nicht lesbar",
+          "community": "Community-Edition",
+          "disabled": "Lizenzaktualisierung ist deaktiviert",
+          "noLicense": "keine Lizenz zum Aktualisieren",
+          "unknown": "unbekannter Grund"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lizenzaktualisierung",
+          "description": "Fragt den Lizenzserver jetzt nach einem neueren Token. Läuft außerdem stündlich automatisch."
+        },
+        "redeem": {
+          "title": "Code einlösen",
+          "description": "Erweitern Sie Kapazität oder Laufzeit mit einem Einlösecode."
+        },
+        "token": {
+          "title": "Offline-Token",
+          "description": "Offline-Installationen: Fügen Sie das neue Lizenz-Token ein. Es muss zur selben Lizenz gehören."
+        },
+        "export": {
+          "title": "Nutzung exportieren",
+          "description": "Die Nutzung dieser Installation als JSON-Datei herunterladen."
         }
       }
     },

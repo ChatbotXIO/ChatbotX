@@ -6813,7 +6813,58 @@
           "already_redeemed": "该兑换码已被使用。",
           "not_a_tier_code": "该兑换码用于为现有许可证扩容。请先使用许可证兑换码激活。",
           "no_tier_configured": "许可证兑换码暂时不可用,请联系支持团队。",
-          "rate_limited": "尝试次数过多,请一小时后再试。"
+          "rate_limited": "尝试次数过多,请一小时后再试。",
+          "below_minimum_tier": "首个许可证至少需要 {minimum} 个代码；您已添加 {have} 个。请添加更多代码。"
+        },
+        "addCode": "添加代码",
+        "removeCode": "移除代码",
+        "duplicateCode": "此代码已在列表中。",
+        "codesAdded": "{count, plural, one {已准备 # 个代码} other {已准备 # 个代码}}",
+        "progress": "{count}/{minimum} 个代码"
+      },
+      "daysRemaining": "剩余天数：{count}",
+      "lifetime": "永久",
+      "graceEnds": "宽限期结束",
+      "copyInstallationId": "复制安装 ID",
+      "copied": "已复制",
+      "unlimited": "无限制",
+      "noLicenseUsage": "尚无许可证。许可证生效后将显示使用限额。",
+      "redeemLabel": "许可证代码",
+      "refreshOutcomes": {
+        "refreshed": "已更新",
+        "unchanged": "已是最新",
+        "skipped": "已跳过：{reason}",
+        "failed": "失败：{reason}",
+        "reasons": {
+          "requestFailed": "无法连接许可证服务器",
+          "http": "HTTP 错误 {status}",
+          "badBody": "服务器返回了意外响应",
+          "rejectedToken": "返回的许可证被拒绝",
+          "superseded": "已在使用更新的许可证密钥",
+          "exception": "意外错误",
+          "unreadable": "已保存的许可证无法读取",
+          "community": "社区版",
+          "disabled": "许可证刷新已禁用",
+          "noLicense": "没有可刷新的许可证",
+          "unknown": "未知原因"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "许可证更新",
+          "description": "立即向许可证服务器请求更新的令牌。每小时也会自动运行。"
+        },
+        "redeem": {
+          "title": "兑换代码",
+          "description": "使用兑换码增加容量或延长许可证。"
+        },
+        "token": {
+          "title": "离线令牌",
+          "description": "离线部署：粘贴您收到的新许可证令牌。它必须属于同一许可证。"
+        },
+        "export": {
+          "title": "导出用量",
+          "description": "将此部署的用量下载为 JSON 文件。"
         }
       }
     },

@@ -8183,7 +8183,58 @@
           "already_redeemed": "Kode ini sudah digunakan.",
           "not_a_tier_code": "Kode ini menambah kapasitas pada lisensi yang sudah ada. Aktifkan dengan kode lisensi terlebih dahulu.",
           "no_tier_configured": "Kode lisensi sedang tidak tersedia. Hubungi dukungan.",
-          "rate_limited": "Terlalu banyak percobaan. Coba lagi dalam satu jam."
+          "rate_limited": "Terlalu banyak percobaan. Coba lagi dalam satu jam.",
+          "below_minimum_tier": "Lisensi pertama membutuhkan minimal {minimum} kode; Anda menambahkan {have}. Tambahkan lebih banyak kode."
+        },
+        "addCode": "Tambah kode",
+        "removeCode": "Hapus kode",
+        "duplicateCode": "Kode ini sudah ada dalam daftar.",
+        "codesAdded": "{count, plural, one {# kode siap} other {# kode siap}}",
+        "progress": "{count}/{minimum} kode"
+      },
+      "daysRemaining": "Sisa hari: {count}",
+      "lifetime": "Seumur hidup",
+      "graceEnds": "Masa tenggang berakhir",
+      "copyInstallationId": "Salin ID instalasi",
+      "copied": "Tersalin",
+      "unlimited": "Tanpa batas",
+      "noLicenseUsage": "Belum ada lisensi. Batas penggunaan muncul setelah lisensi aktif.",
+      "redeemLabel": "Kode lisensi",
+      "refreshOutcomes": {
+        "refreshed": "Diperbarui",
+        "unchanged": "Sudah terbaru",
+        "skipped": "Dilewati: {reason}",
+        "failed": "Gagal: {reason}",
+        "reasons": {
+          "requestFailed": "server lisensi tidak dapat dihubungi",
+          "http": "kesalahan HTTP {status}",
+          "badBody": "respons server tidak terduga",
+          "rejectedToken": "lisensi yang dikembalikan ditolak",
+          "superseded": "kunci lisensi yang lebih baru sudah digunakan",
+          "exception": "kesalahan tak terduga",
+          "unreadable": "lisensi tersimpan tidak dapat dibaca",
+          "community": "edisi komunitas",
+          "disabled": "pembaruan lisensi dinonaktifkan",
+          "noLicense": "tidak ada lisensi untuk diperbarui",
+          "unknown": "alasan tidak diketahui"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Pembaruan lisensi",
+          "description": "Minta token yang lebih baru dari server lisensi sekarang. Juga berjalan otomatis setiap jam."
+        },
+        "redeem": {
+          "title": "Tukarkan kode",
+          "description": "Tambah kapasitas atau perpanjang lisensi dengan kode penukaran."
+        },
+        "token": {
+          "title": "Token offline",
+          "description": "Penerapan offline: tempel token lisensi baru yang Anda terima. Harus milik lisensi yang sama."
+        },
+        "export": {
+          "title": "Ekspor penggunaan",
+          "description": "Unduh penggunaan instalasi ini sebagai berkas JSON."
         }
       }
     },

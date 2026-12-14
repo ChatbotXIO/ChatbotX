@@ -8257,7 +8257,58 @@
           "already_redeemed": "Acest cod a fost deja folosit.",
           "not_a_tier_code": "Acest cod adaugă capacitate unei licențe existente. Activează mai întâi cu un cod de licență.",
           "no_tier_configured": "Codurile de licență nu sunt disponibile momentan. Contactează asistența.",
-          "rate_limited": "Prea multe încercări. Încearcă din nou peste o oră."
+          "rate_limited": "Prea multe încercări. Încearcă din nou peste o oră.",
+          "below_minimum_tier": "O primă licență necesită cel puțin {minimum} coduri; ai adăugat {have}. Adaugă mai multe coduri."
+        },
+        "addCode": "Adaugă cod",
+        "removeCode": "Elimină codul",
+        "duplicateCode": "Acest cod este deja în listă.",
+        "codesAdded": "{count, plural, one {# cod pregătit} other {# coduri pregătite}}",
+        "progress": "{count}/{minimum} coduri"
+      },
+      "daysRemaining": "Zile rămase: {count}",
+      "lifetime": "Pe viață",
+      "graceEnds": "Perioada de grație se încheie",
+      "copyInstallationId": "Copiază ID-ul instalării",
+      "copied": "Copiat",
+      "unlimited": "Nelimitat",
+      "noLicenseUsage": "Încă nu există licență. Limitele de utilizare apar după activarea unei licențe.",
+      "redeemLabel": "Cod de licență",
+      "refreshOutcomes": {
+        "refreshed": "Actualizată",
+        "unchanged": "Deja actualizată",
+        "skipped": "Omisă: {reason}",
+        "failed": "Eșuată: {reason}",
+        "reasons": {
+          "requestFailed": "serverul de licențe nu a putut fi contactat",
+          "http": "eroare HTTP {status}",
+          "badBody": "răspuns neașteptat de la server",
+          "rejectedToken": "licența returnată a fost respinsă",
+          "superseded": "este deja folosită o cheie de licență mai nouă",
+          "exception": "eroare neașteptată",
+          "unreadable": "licența salvată nu poate fi citită",
+          "community": "ediția comunitară",
+          "disabled": "reîmprospătarea licenței este dezactivată",
+          "noLicense": "nicio licență de reîmprospătat",
+          "unknown": "motiv necunoscut"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Actualizarea licenței",
+          "description": "Cere acum serverului de licențe un token mai nou. Rulează și automat în fiecare oră."
+        },
+        "redeem": {
+          "title": "Valorifică un cod",
+          "description": "Adaugă capacitate sau prelungește licența cu un cod de valorificare."
+        },
+        "token": {
+          "title": "Token offline",
+          "description": "Instalări offline: lipește noul token de licență primit. Trebuie să aparțină aceleiași licențe."
+        },
+        "export": {
+          "title": "Exportă utilizarea",
+          "description": "Descarcă utilizarea acestei instalări ca fișier JSON."
         }
       }
     },

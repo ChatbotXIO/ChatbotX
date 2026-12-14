@@ -8183,7 +8183,58 @@
           "already_redeemed": "Bu kod daha önce kullanılmış.",
           "not_a_tier_code": "Bu kod mevcut bir lisansa kapasite ekler. Önce bir lisans koduyla etkinleştirin.",
           "no_tier_configured": "Lisans kodları şu anda kullanılamıyor. Destek ekibiyle iletişime geçin.",
-          "rate_limited": "Çok fazla deneme. Bir saat sonra tekrar deneyin."
+          "rate_limited": "Çok fazla deneme. Bir saat sonra tekrar deneyin.",
+          "below_minimum_tier": "İlk lisans için en az {minimum} kod gerekir; {have} kod eklediniz. Daha fazla kod ekleyin."
+        },
+        "addCode": "Kod ekle",
+        "removeCode": "Kodu kaldır",
+        "duplicateCode": "Bu kod zaten listede.",
+        "codesAdded": "{count, plural, one {# kod hazır} other {# kod hazır}}",
+        "progress": "{count}/{minimum} kod"
+      },
+      "daysRemaining": "Kalan gün: {count}",
+      "lifetime": "Ömür boyu",
+      "graceEnds": "Ek süre sona eriyor",
+      "copyInstallationId": "Kurulum kimliğini kopyala",
+      "copied": "Kopyalandı",
+      "unlimited": "Sınırsız",
+      "noLicenseUsage": "Henüz lisans yok. Kullanım sınırları lisans etkinleşince görünür.",
+      "redeemLabel": "Lisans kodu",
+      "refreshOutcomes": {
+        "refreshed": "Güncellendi",
+        "unchanged": "Zaten güncel",
+        "skipped": "Atlandı: {reason}",
+        "failed": "Başarısız: {reason}",
+        "reasons": {
+          "requestFailed": "lisans sunucusuna ulaşılamadı",
+          "http": "HTTP hatası {status}",
+          "badBody": "beklenmeyen sunucu yanıtı",
+          "rejectedToken": "dönen lisans reddedildi",
+          "superseded": "daha yeni bir lisans anahtarı zaten kullanılıyor",
+          "exception": "beklenmeyen hata",
+          "unreadable": "kayıtlı lisans okunamıyor",
+          "community": "topluluk sürümü",
+          "disabled": "lisans yenileme devre dışı",
+          "noLicense": "yenilenecek lisans yok",
+          "unknown": "bilinmeyen neden"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lisans güncellemesi",
+          "description": "Lisans sunucusundan şimdi daha yeni bir belirteç iste. Her saat otomatik olarak da çalışır."
+        },
+        "redeem": {
+          "title": "Kod kullan",
+          "description": "Kullanım kodu ile kapasite ekleyin veya lisansı uzatın."
+        },
+        "token": {
+          "title": "Çevrimdışı belirteç",
+          "description": "Çevrimdışı kurulumlar: aldığınız yeni lisans belirtecini yapıştırın. Aynı lisansa ait olmalıdır."
+        },
+        "export": {
+          "title": "Kullanımı dışa aktar",
+          "description": "Bu kurulumun kullanımını JSON dosyası olarak indirin."
         }
       }
     },

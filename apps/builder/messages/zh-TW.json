@@ -8229,7 +8229,58 @@
           "already_redeemed": "此兌換碼已被使用。",
           "not_a_tier_code": "此兌換碼用於為現有授權擴充容量。請先使用授權兌換碼啟用。",
           "no_tier_configured": "授權兌換碼目前無法使用,請聯絡支援團隊。",
-          "rate_limited": "嘗試次數過多,請一小時後再試。"
+          "rate_limited": "嘗試次數過多,請一小時後再試。",
+          "below_minimum_tier": "首份授權至少需要 {minimum} 個代碼；您已新增 {have} 個。請新增更多代碼。"
+        },
+        "addCode": "新增代碼",
+        "removeCode": "移除代碼",
+        "duplicateCode": "此代碼已在清單中。",
+        "codesAdded": "{count, plural, one {已備妥 # 個代碼} other {已備妥 # 個代碼}}",
+        "progress": "{count}/{minimum} 個代碼"
+      },
+      "daysRemaining": "剩餘天數：{count}",
+      "lifetime": "永久",
+      "graceEnds": "寬限期結束",
+      "copyInstallationId": "複製安裝 ID",
+      "copied": "已複製",
+      "unlimited": "無限制",
+      "noLicenseUsage": "尚無授權。授權生效後會顯示使用上限。",
+      "redeemLabel": "授權碼",
+      "refreshOutcomes": {
+        "refreshed": "已更新",
+        "unchanged": "已是最新",
+        "skipped": "已略過：{reason}",
+        "failed": "失敗：{reason}",
+        "reasons": {
+          "requestFailed": "無法連線至授權伺服器",
+          "http": "HTTP 錯誤 {status}",
+          "badBody": "伺服器回應異常",
+          "rejectedToken": "傳回的授權遭拒絕",
+          "superseded": "已在使用較新的授權金鑰",
+          "exception": "非預期的錯誤",
+          "unreadable": "已儲存的授權無法讀取",
+          "community": "社群版",
+          "disabled": "授權更新已停用",
+          "noLicense": "沒有可更新的授權",
+          "unknown": "未知原因"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "授權更新",
+          "description": "立即向授權伺服器要求較新的權杖。每小時也會自動執行。"
+        },
+        "redeem": {
+          "title": "兌換代碼",
+          "description": "使用兌換碼增加容量或延長授權。"
+        },
+        "token": {
+          "title": "離線權杖",
+          "description": "離線部署：貼上您收到的新授權權杖。必須屬於同一份授權。"
+        },
+        "export": {
+          "title": "匯出用量",
+          "description": "將此部署的用量下載為 JSON 檔案。"
         }
       }
     },

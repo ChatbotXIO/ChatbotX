@@ -8183,7 +8183,58 @@
           "already_redeemed": "Este código ya se ha utilizado.",
           "not_a_tier_code": "Este código añade capacidad a una licencia existente. Activa primero con un código de licencia.",
           "no_tier_configured": "Los códigos de licencia no están disponibles ahora. Contacta con soporte.",
-          "rate_limited": "Demasiados intentos. Vuelve a intentarlo en una hora."
+          "rate_limited": "Demasiados intentos. Vuelve a intentarlo en una hora.",
+          "below_minimum_tier": "Una primera licencia necesita al menos {minimum} códigos; has añadido {have}. Añade más códigos."
+        },
+        "addCode": "Añadir código",
+        "removeCode": "Quitar código",
+        "duplicateCode": "Este código ya está en la lista.",
+        "codesAdded": "{count, plural, one {# código listo} other {# códigos listos}}",
+        "progress": "{count}/{minimum} códigos"
+      },
+      "daysRemaining": "Días restantes: {count}",
+      "lifetime": "De por vida",
+      "graceEnds": "Termina el periodo de gracia",
+      "copyInstallationId": "Copiar ID de instalación",
+      "copied": "Copiado",
+      "unlimited": "Ilimitado",
+      "noLicenseUsage": "Aún no hay licencia. Los límites de uso aparecen cuando hay una licencia activa.",
+      "redeemLabel": "Código de licencia",
+      "refreshOutcomes": {
+        "refreshed": "Actualizada",
+        "unchanged": "Ya está actualizada",
+        "skipped": "Omitida: {reason}",
+        "failed": "Falló: {reason}",
+        "reasons": {
+          "requestFailed": "no se pudo contactar con el servidor de licencias",
+          "http": "error HTTP {status}",
+          "badBody": "respuesta inesperada del servidor",
+          "rejectedToken": "la licencia devuelta fue rechazada",
+          "superseded": "ya se usa una clave de licencia más reciente",
+          "exception": "error inesperado",
+          "unreadable": "la licencia guardada es ilegible",
+          "community": "edición comunitaria",
+          "disabled": "la renovación de licencia está desactivada",
+          "noLicense": "no hay licencia que renovar",
+          "unknown": "motivo desconocido"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Actualización de licencia",
+          "description": "Pide ahora al servidor de licencias un token más reciente. También se ejecuta cada hora."
+        },
+        "redeem": {
+          "title": "Canjear un código",
+          "description": "Añade capacidad o amplía tu licencia con un código de canje."
+        },
+        "token": {
+          "title": "Token sin conexión",
+          "description": "Implementaciones sin conexión: pega el nuevo token de licencia recibido. Debe pertenecer a la misma licencia."
+        },
+        "export": {
+          "title": "Exportar uso",
+          "description": "Descarga el uso de esta implementación como archivo JSON."
         }
       }
     },

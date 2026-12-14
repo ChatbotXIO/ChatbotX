@@ -8421,7 +8421,58 @@
           "already_redeemed": "Mã này đã được sử dụng.",
           "not_a_tier_code": "Mã này bổ sung dung lượng cho giấy phép hiện có. Hãy kích hoạt bằng mã giấy phép trước.",
           "no_tier_configured": "Hiện chưa thể dùng mã giấy phép. Vui lòng liên hệ hỗ trợ.",
-          "rate_limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một giờ."
+          "rate_limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một giờ.",
+          "below_minimum_tier": "Giấy phép đầu tiên cần ít nhất {minimum} mã; bạn đã thêm {have}. Hãy thêm mã."
+        },
+        "addCode": "Thêm mã",
+        "removeCode": "Xóa mã",
+        "duplicateCode": "Mã này đã có trong danh sách.",
+        "codesAdded": "{count, plural, one {# mã sẵn sàng} other {# mã sẵn sàng}}",
+        "progress": "{count}/{minimum} mã"
+      },
+      "daysRemaining": "Số ngày còn lại: {count}",
+      "lifetime": "Vĩnh viễn",
+      "graceEnds": "Thời gian ân hạn kết thúc",
+      "copyInstallationId": "Sao chép ID cài đặt",
+      "copied": "Đã sao chép",
+      "unlimited": "Không giới hạn",
+      "noLicenseUsage": "Chưa có giấy phép. Giới hạn sử dụng sẽ hiển thị khi giấy phép được kích hoạt.",
+      "redeemLabel": "Mã giấy phép",
+      "refreshOutcomes": {
+        "refreshed": "Đã cập nhật",
+        "unchanged": "Đã là bản mới nhất",
+        "skipped": "Bỏ qua: {reason}",
+        "failed": "Thất bại: {reason}",
+        "reasons": {
+          "requestFailed": "không thể kết nối máy chủ giấy phép",
+          "http": "Lỗi HTTP {status}",
+          "badBody": "phản hồi máy chủ không hợp lệ",
+          "rejectedToken": "giấy phép trả về bị từ chối",
+          "superseded": "đang dùng khóa giấy phép mới hơn",
+          "exception": "lỗi không mong muốn",
+          "unreadable": "giấy phép đã lưu không đọc được",
+          "community": "phiên bản cộng đồng",
+          "disabled": "tính năng làm mới giấy phép đã tắt",
+          "noLicense": "không có giấy phép để làm mới",
+          "unknown": "lý do không xác định"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Cập nhật giấy phép",
+          "description": "Yêu cầu máy chủ cấp token mới ngay bây giờ. Việc này cũng tự chạy mỗi giờ."
+        },
+        "redeem": {
+          "title": "Đổi mã",
+          "description": "Thêm dung lượng hoặc gia hạn giấy phép bằng mã đổi."
+        },
+        "token": {
+          "title": "Token ngoại tuyến",
+          "description": "Triển khai ngoại tuyến: dán token giấy phép mới bạn nhận được. Token phải thuộc cùng giấy phép."
+        },
+        "export": {
+          "title": "Xuất mức sử dụng",
+          "description": "Tải mức sử dụng của hệ thống này dưới dạng tệp JSON."
         }
       }
     },

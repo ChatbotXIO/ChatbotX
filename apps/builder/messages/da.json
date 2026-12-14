@@ -8183,7 +8183,58 @@
           "already_redeemed": "Denne kode er allerede brugt.",
           "not_a_tier_code": "Denne kode tilføjer kapacitet til en eksisterende licens. Aktivér med en licenskode først.",
           "no_tier_configured": "Licenskoder er ikke tilgængelige lige nu. Kontakt support.",
-          "rate_limited": "For mange forsøg. Prøv igen om en time."
+          "rate_limited": "For mange forsøg. Prøv igen om en time.",
+          "below_minimum_tier": "En første licens kræver mindst {minimum} koder; du har tilføjet {have}. Tilføj flere koder."
+        },
+        "addCode": "Tilføj kode",
+        "removeCode": "Fjern kode",
+        "duplicateCode": "Denne kode er allerede på listen.",
+        "codesAdded": "{count, plural, one {# kode klar} other {# koder klar}}",
+        "progress": "{count}/{minimum} koder"
+      },
+      "daysRemaining": "Dage tilbage: {count}",
+      "lifetime": "Livsvarig",
+      "graceEnds": "Henstandsperioden slutter",
+      "copyInstallationId": "Kopiér installations-ID",
+      "copied": "Kopieret",
+      "unlimited": "Ubegrænset",
+      "noLicenseUsage": "Ingen licens endnu. Brugsgrænser vises, når en licens er aktiv.",
+      "redeemLabel": "Licenskode",
+      "refreshOutcomes": {
+        "refreshed": "Opdateret",
+        "unchanged": "Allerede opdateret",
+        "skipped": "Sprunget over: {reason}",
+        "failed": "Mislykkedes: {reason}",
+        "reasons": {
+          "requestFailed": "licensserveren kunne ikke nås",
+          "http": "HTTP-fejl {status}",
+          "badBody": "uventet svar fra serveren",
+          "rejectedToken": "den returnerede licens blev afvist",
+          "superseded": "en nyere licensnøgle er allerede i brug",
+          "exception": "uventet fejl",
+          "unreadable": "den gemte licens kan ikke læses",
+          "community": "community-udgave",
+          "disabled": "licensfornyelse er slået fra",
+          "noLicense": "ingen licens at forny",
+          "unknown": "ukendt årsag"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Licensopdatering",
+          "description": "Bed licensserveren om et nyere token nu. Kører også automatisk hver time."
+        },
+        "redeem": {
+          "title": "Indløs en kode",
+          "description": "Tilføj kapacitet eller forlæng din licens med en indløsningskode."
+        },
+        "token": {
+          "title": "Offline-token",
+          "description": "Offline-installationer: indsæt det nye licenstoken, du har modtaget. Det skal tilhøre samme licens."
+        },
+        "export": {
+          "title": "Eksportér forbrug",
+          "description": "Download denne installations forbrug som en JSON-fil."
         }
       }
     },

@@ -6813,7 +6813,58 @@
           "already_redeemed": "Den här koden har redan använts.",
           "not_a_tier_code": "Den här koden lägger till kapacitet på en befintlig licens. Aktivera med en licenskod först.",
           "no_tier_configured": "Licenskoder är inte tillgängliga just nu. Kontakta supporten.",
-          "rate_limited": "För många försök. Försök igen om en timme."
+          "rate_limited": "För många försök. Försök igen om en timme.",
+          "below_minimum_tier": "En första licens kräver minst {minimum} koder; du har lagt till {have}. Lägg till fler koder."
+        },
+        "addCode": "Lägg till kod",
+        "removeCode": "Ta bort kod",
+        "duplicateCode": "Den här koden finns redan i listan.",
+        "codesAdded": "{count, plural, one {# kod redo} other {# koder redo}}",
+        "progress": "{count}/{minimum} koder"
+      },
+      "daysRemaining": "Dagar kvar: {count}",
+      "lifetime": "Livstid",
+      "graceEnds": "Respitperioden slutar",
+      "copyInstallationId": "Kopiera installations-ID",
+      "copied": "Kopierat",
+      "unlimited": "Obegränsat",
+      "noLicenseUsage": "Ingen licens ännu. Användningsgränser visas när en licens är aktiv.",
+      "redeemLabel": "Licenskod",
+      "refreshOutcomes": {
+        "refreshed": "Uppdaterad",
+        "unchanged": "Redan uppdaterad",
+        "skipped": "Hoppades över: {reason}",
+        "failed": "Misslyckades: {reason}",
+        "reasons": {
+          "requestFailed": "licensservern kunde inte nås",
+          "http": "HTTP-fel {status}",
+          "badBody": "oväntat svar från servern",
+          "rejectedToken": "den returnerade licensen avvisades",
+          "superseded": "en nyare licensnyckel används redan",
+          "exception": "oväntat fel",
+          "unreadable": "den sparade licensen går inte att läsa",
+          "community": "community-utgåva",
+          "disabled": "licensförnyelse är avstängd",
+          "noLicense": "ingen licens att förnya",
+          "unknown": "okänd orsak"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Licensuppdatering",
+          "description": "Be licensservern om en nyare token nu. Körs också automatiskt varje timme."
+        },
+        "redeem": {
+          "title": "Lös in en kod",
+          "description": "Lägg till kapacitet eller förläng licensen med en inlösenkod."
+        },
+        "token": {
+          "title": "Offline-token",
+          "description": "Offline-installationer: klistra in den nya licenstoken du fått. Den måste tillhöra samma licens."
+        },
+        "export": {
+          "title": "Exportera användning",
+          "description": "Ladda ner den här installationens användning som JSON-fil."
         }
       }
     },

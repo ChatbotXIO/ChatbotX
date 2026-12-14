@@ -8183,7 +8183,58 @@
           "already_redeemed": "Tämä koodi on jo käytetty.",
           "not_a_tier_code": "Tämä koodi lisää kapasiteettia olemassa olevaan lisenssiin. Aktivoi ensin lisenssikoodilla.",
           "no_tier_configured": "Lisenssikoodit eivät ole juuri nyt käytettävissä. Ota yhteyttä tukeen.",
-          "rate_limited": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua."
+          "rate_limited": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
+          "below_minimum_tier": "Ensimmäinen lisenssi vaatii vähintään {minimum} koodia; olet lisännyt {have}. Lisää koodeja."
+        },
+        "addCode": "Lisää koodi",
+        "removeCode": "Poista koodi",
+        "duplicateCode": "Tämä koodi on jo luettelossa.",
+        "codesAdded": "{count, plural, one {# koodi valmiina} other {# koodia valmiina}}",
+        "progress": "{count}/{minimum} koodia"
+      },
+      "daysRemaining": "Päiviä jäljellä: {count}",
+      "lifetime": "Elinikäinen",
+      "graceEnds": "Lisäaika päättyy",
+      "copyInstallationId": "Kopioi asennuksen tunnus",
+      "copied": "Kopioitu",
+      "unlimited": "Rajaton",
+      "noLicenseUsage": "Ei vielä lisenssiä. Käyttörajat näkyvät, kun lisenssi on aktiivinen.",
+      "redeemLabel": "Lisenssikoodi",
+      "refreshOutcomes": {
+        "refreshed": "Päivitetty",
+        "unchanged": "Jo ajan tasalla",
+        "skipped": "Ohitettu: {reason}",
+        "failed": "Epäonnistui: {reason}",
+        "reasons": {
+          "requestFailed": "lisenssipalvelimeen ei saatu yhteyttä",
+          "http": "HTTP-virhe {status}",
+          "badBody": "odottamaton palvelinvastaus",
+          "rejectedToken": "palautettu lisenssi hylättiin",
+          "superseded": "uudempi lisenssiavain on jo käytössä",
+          "exception": "odottamaton virhe",
+          "unreadable": "tallennettu lisenssi ei ole luettavissa",
+          "community": "yhteisöversio",
+          "disabled": "lisenssin uusiminen on pois käytöstä",
+          "noLicense": "ei uusittavaa lisenssiä",
+          "unknown": "tuntematon syy"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lisenssin päivitys",
+          "description": "Pyydä lisenssipalvelimelta uudempi tunniste nyt. Toimii myös automaattisesti tunnin välein."
+        },
+        "redeem": {
+          "title": "Lunasta koodi",
+          "description": "Lisää kapasiteettia tai jatka lisenssiä lunastuskoodilla."
+        },
+        "token": {
+          "title": "Offline-tunniste",
+          "description": "Offline-asennukset: liitä saamasi uusi lisenssitunniste. Sen on kuuluttava samalle lisenssille."
+        },
+        "export": {
+          "title": "Vie käyttö",
+          "description": "Lataa tämän asennuksen käyttö JSON-tiedostona."
         }
       }
     },

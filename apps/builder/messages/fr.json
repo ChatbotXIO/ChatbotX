@@ -8183,7 +8183,58 @@
           "already_redeemed": "Ce code a déjà été utilisé.",
           "not_a_tier_code": "Ce code ajoute de la capacité à une licence existante. Activez d’abord avec un code de licence.",
           "no_tier_configured": "Les codes de licence sont indisponibles pour le moment. Contactez le support.",
-          "rate_limited": "Trop de tentatives. Réessayez dans une heure."
+          "rate_limited": "Trop de tentatives. Réessayez dans une heure.",
+          "below_minimum_tier": "Une première licence nécessite au moins {minimum} codes ; vous en avez ajouté {have}. Ajoutez d'autres codes."
+        },
+        "addCode": "Ajouter le code",
+        "removeCode": "Retirer le code",
+        "duplicateCode": "Ce code figure déjà dans la liste.",
+        "codesAdded": "{count, plural, one {# code prêt} other {# codes prêts}}",
+        "progress": "{count}/{minimum} codes"
+      },
+      "daysRemaining": "Jours restants : {count}",
+      "lifetime": "À vie",
+      "graceEnds": "Fin de la période de grâce",
+      "copyInstallationId": "Copier l'ID d'installation",
+      "copied": "Copié",
+      "unlimited": "Illimité",
+      "noLicenseUsage": "Pas encore de licence. Les limites d'utilisation s'affichent une fois la licence active.",
+      "redeemLabel": "Code de licence",
+      "refreshOutcomes": {
+        "refreshed": "Mise à jour effectuée",
+        "unchanged": "Déjà à jour",
+        "skipped": "Ignoré : {reason}",
+        "failed": "Échec : {reason}",
+        "reasons": {
+          "requestFailed": "le serveur de licences est injoignable",
+          "http": "erreur HTTP {status}",
+          "badBody": "réponse inattendue du serveur",
+          "rejectedToken": "la licence renvoyée a été refusée",
+          "superseded": "une clé de licence plus récente est déjà utilisée",
+          "exception": "erreur inattendue",
+          "unreadable": "la licence enregistrée est illisible",
+          "community": "édition communautaire",
+          "disabled": "l'actualisation de la licence est désactivée",
+          "noLicense": "aucune licence à actualiser",
+          "unknown": "raison inconnue"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Mise à jour de la licence",
+          "description": "Demande dès maintenant un jeton plus récent au serveur de licences. S'exécute aussi toutes les heures."
+        },
+        "redeem": {
+          "title": "Utiliser un code",
+          "description": "Ajoutez de la capacité ou prolongez votre licence avec un code d'activation."
+        },
+        "token": {
+          "title": "Jeton hors ligne",
+          "description": "Déploiements hors ligne : collez le nouveau jeton de licence reçu. Il doit appartenir à la même licence."
+        },
+        "export": {
+          "title": "Exporter l'utilisation",
+          "description": "Télécharge l'utilisation de ce déploiement au format JSON."
         }
       }
     },

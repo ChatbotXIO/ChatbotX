@@ -8183,7 +8183,58 @@
           "already_redeemed": "Deze code is al gebruikt.",
           "not_a_tier_code": "Deze code voegt capaciteit toe aan een bestaande licentie. Activeer eerst met een licentiecode.",
           "no_tier_configured": "Licentiecodes zijn nu niet beschikbaar. Neem contact op met support.",
-          "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw."
+          "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw.",
+          "below_minimum_tier": "Een eerste licentie heeft minstens {minimum} codes nodig; u hebt er {have} toegevoegd. Voeg meer codes toe."
+        },
+        "addCode": "Code toevoegen",
+        "removeCode": "Code verwijderen",
+        "duplicateCode": "Deze code staat al in de lijst.",
+        "codesAdded": "{count, plural, one {# code klaar} other {# codes klaar}}",
+        "progress": "{count}/{minimum} codes"
+      },
+      "daysRemaining": "Resterende dagen: {count}",
+      "lifetime": "Levenslang",
+      "graceEnds": "Coulanceperiode eindigt",
+      "copyInstallationId": "Installatie-ID kopiëren",
+      "copied": "Gekopieerd",
+      "unlimited": "Onbeperkt",
+      "noLicenseUsage": "Nog geen licentie. Gebruikslimieten verschijnen zodra een licentie actief is.",
+      "redeemLabel": "Licentiecode",
+      "refreshOutcomes": {
+        "refreshed": "Bijgewerkt",
+        "unchanged": "Al up-to-date",
+        "skipped": "Overgeslagen: {reason}",
+        "failed": "Mislukt: {reason}",
+        "reasons": {
+          "requestFailed": "de licentieserver is niet bereikbaar",
+          "http": "HTTP-fout {status}",
+          "badBody": "onverwachte serverreactie",
+          "rejectedToken": "de teruggegeven licentie is geweigerd",
+          "superseded": "er is al een nieuwere licentiesleutel in gebruik",
+          "exception": "onverwachte fout",
+          "unreadable": "de opgeslagen licentie is onleesbaar",
+          "community": "community-editie",
+          "disabled": "licentieverversing is uitgeschakeld",
+          "noLicense": "geen licentie om te verversen",
+          "unknown": "onbekende reden"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Licentie-update",
+          "description": "Vraag de licentieserver nu om een nieuwer token. Dit gebeurt ook elk uur automatisch."
+        },
+        "redeem": {
+          "title": "Code inwisselen",
+          "description": "Voeg capaciteit toe of verleng uw licentie met een inwisselcode."
+        },
+        "token": {
+          "title": "Offline token",
+          "description": "Offline-installaties: plak het nieuwe licentietoken dat u hebt ontvangen. Het moet bij dezelfde licentie horen."
+        },
+        "export": {
+          "title": "Gebruik exporteren",
+          "description": "Download het gebruik van deze installatie als JSON-bestand."
         }
       }
     },

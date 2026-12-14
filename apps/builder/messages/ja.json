@@ -8183,7 +8183,58 @@
           "already_redeemed": "このコードはすでに使用されています。",
           "not_a_tier_code": "このコードは既存のライセンスに容量を追加するものです。先にライセンスコードで有効化してください。",
           "no_tier_configured": "現在ライセンスコードはご利用いただけません。サポートにお問い合わせください。",
-          "rate_limited": "試行回数が多すぎます。1時間後にもう一度お試しください。"
+          "rate_limited": "試行回数が多すぎます。1時間後にもう一度お試しください。",
+          "below_minimum_tier": "最初のライセンスには少なくとも {minimum} 個のコードが必要です。追加済みは {have} 個です。コードを追加してください。"
+        },
+        "addCode": "コードを追加",
+        "removeCode": "コードを削除",
+        "duplicateCode": "このコードはすでにリストにあります。",
+        "codesAdded": "{count, plural, one {# 件のコードが準備完了} other {# 件のコードが準備完了}}",
+        "progress": "{count}/{minimum} コード"
+      },
+      "daysRemaining": "残り日数: {count}",
+      "lifetime": "無期限",
+      "graceEnds": "猶予期間の終了日",
+      "copyInstallationId": "インストールIDをコピー",
+      "copied": "コピーしました",
+      "unlimited": "無制限",
+      "noLicenseUsage": "ライセンスがまだありません。ライセンスが有効になると使用量の上限が表示されます。",
+      "redeemLabel": "ライセンスコード",
+      "refreshOutcomes": {
+        "refreshed": "更新しました",
+        "unchanged": "すでに最新です",
+        "skipped": "スキップ: {reason}",
+        "failed": "失敗: {reason}",
+        "reasons": {
+          "requestFailed": "ライセンスサーバーに接続できませんでした",
+          "http": "HTTPエラー {status}",
+          "badBody": "サーバーから予期しない応答がありました",
+          "rejectedToken": "返されたライセンスが拒否されました",
+          "superseded": "より新しいライセンスキーがすでに使用されています",
+          "exception": "予期しないエラー",
+          "unreadable": "保存されたライセンスを読み取れません",
+          "community": "コミュニティ版",
+          "disabled": "ライセンスの更新が無効です",
+          "noLicense": "更新するライセンスがありません",
+          "unknown": "不明な理由"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "ライセンスの更新",
+          "description": "ライセンスサーバーに新しいトークンを今すぐ要求します。1時間ごとに自動でも実行されます。"
+        },
+        "redeem": {
+          "title": "コードを利用",
+          "description": "引き換えコードで容量を追加、またはライセンスを延長します。"
+        },
+        "token": {
+          "title": "オフライントークン",
+          "description": "オフライン環境: 受け取った新しいライセンストークンを貼り付けてください。同じライセンスのものである必要があります。"
+        },
+        "export": {
+          "title": "使用量をエクスポート",
+          "description": "このデプロイメントの使用量をJSONファイルでダウンロードします。"
         }
       }
     },

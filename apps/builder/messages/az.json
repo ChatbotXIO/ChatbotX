@@ -9113,7 +9113,58 @@
           "already_redeemed": "Bu kod artıq istifadə olunub.",
           "not_a_tier_code": "Bu kod mövcud lisenziyaya tutum əlavə edir. Əvvəlcə lisenziya kodu ilə aktivləşdirin.",
           "no_tier_configured": "Lisenziya kodları hazırda əlçatan deyil. Dəstək xidməti ilə əlaqə saxlayın.",
-          "rate_limited": "Həddən artıq cəhd. Bir saatdan sonra yenidən yoxlayın."
+          "rate_limited": "Həddən artıq cəhd. Bir saatdan sonra yenidən yoxlayın.",
+          "below_minimum_tier": "İlk lisenziya üçün ən azı {minimum} kod lazımdır; siz {have} əlavə etmisiniz. Daha çox kod əlavə edin."
+        },
+        "addCode": "Kod əlavə et",
+        "removeCode": "Kodu sil",
+        "duplicateCode": "Bu kod artıq siyahıdadır.",
+        "codesAdded": "{count, plural, one {# kod hazırdır} other {# kod hazırdır}}",
+        "progress": "{count}/{minimum} kod"
+      },
+      "daysRemaining": "Qalan gün: {count}",
+      "lifetime": "Ömürlük",
+      "graceEnds": "Möhlət müddəti bitir",
+      "copyInstallationId": "Quraşdırma ID-sini kopyala",
+      "copied": "Kopyalandı",
+      "unlimited": "Limitsiz",
+      "noLicenseUsage": "Hələ lisenziya yoxdur. İstifadə limitləri lisenziya aktiv olduqda görünür.",
+      "redeemLabel": "Lisenziya kodu",
+      "refreshOutcomes": {
+        "refreshed": "Yeniləndi",
+        "unchanged": "Artıq yenidir",
+        "skipped": "Keçildi: {reason}",
+        "failed": "Uğursuz oldu: {reason}",
+        "reasons": {
+          "requestFailed": "lisenziya serverinə qoşulmaq mümkün olmadı",
+          "http": "HTTP xətası {status}",
+          "badBody": "gözlənilməz server cavabı",
+          "rejectedToken": "qaytarılan lisenziya rədd edildi",
+          "superseded": "daha yeni lisenziya açarı artıq istifadə olunur",
+          "exception": "gözlənilməz xəta",
+          "unreadable": "saxlanmış lisenziya oxunmur",
+          "community": "icma buraxılışı",
+          "disabled": "lisenziya yenilənməsi söndürülüb",
+          "noLicense": "yenilənəcək lisenziya yoxdur",
+          "unknown": "naməlum səbəb"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lisenziya yeniləməsi",
+          "description": "Lisenziya serverindən indi daha yeni token istəyin. Hər saat avtomatik də işləyir."
+        },
+        "redeem": {
+          "title": "Kodu istifadə et",
+          "description": "Aktivləşdirmə kodu ilə tutum əlavə edin və ya lisenziyanı uzadın."
+        },
+        "token": {
+          "title": "Oflayn token",
+          "description": "Oflayn quraşdırmalar: aldığınız yeni lisenziya tokenini yapışdırın. Eyni lisenziyaya aid olmalıdır."
+        },
+        "export": {
+          "title": "İstifadəni ixrac et",
+          "description": "Bu quraşdırmanın istifadəsini JSON faylı kimi yükləyin."
         }
       }
     },

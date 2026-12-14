@@ -9121,6 +9121,51 @@
           "below_minimum_tier": "A first license needs at least {minimum} codes; you added {have}. Add more codes.",
           "rate_limited": "Too many attempts. Try again in an hour."
         }
+      },
+      "daysRemaining": "Days remaining: {count}",
+      "lifetime": "Lifetime",
+      "graceEnds": "Grace period ends",
+      "copyInstallationId": "Copy installation ID",
+      "copied": "Copied",
+      "unlimited": "Unlimited",
+      "noLicenseUsage": "No license yet. Usage limits appear once a license is active.",
+      "redeemLabel": "License code",
+      "refreshOutcomes": {
+        "refreshed": "Updated",
+        "unchanged": "Already up to date",
+        "skipped": "Skipped: {reason}",
+        "failed": "Failed: {reason}",
+        "reasons": {
+          "requestFailed": "the license server could not be reached",
+          "http": "HTTP error {status}",
+          "badBody": "unexpected server response",
+          "rejectedToken": "the returned license was rejected",
+          "superseded": "a newer license key is already in use",
+          "exception": "unexpected error",
+          "unreadable": "the stored license is unreadable",
+          "community": "community edition",
+          "disabled": "license refresh is disabled",
+          "noLicense": "no license to refresh",
+          "unknown": "unknown reason"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "License update",
+          "description": "Ask the license server for a newer token now. This also runs automatically every hour."
+        },
+        "redeem": {
+          "title": "Redeem a code",
+          "description": "Add capacity or extend your license with a redemption code."
+        },
+        "token": {
+          "title": "Offline token",
+          "description": "Offline deployments: paste the new license token you received. It must belong to the same license."
+        },
+        "export": {
+          "title": "Export usage",
+          "description": "Download this deployment's usage as a JSON file."
+        }
       }
     },
     "licenseNotices": {
