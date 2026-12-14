@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Envía un Purchase al conjunto de datos del canal del pedido (Messenger, Instagram o WhatsApp). Los pedidos de otros canales no se envían.",
         "destinations": "{count, plural, one {# destino conectado} other {# destinos conectados}}",
-        "connect": "Conecta un conjunto de datos en Conversiones → Destinos"
+        "connect": "Conecta un conjunto de datos en Conversiones → Destinos",
+        "orderEvents": {
+          "title": "Eventos enviados según el estado del pedido",
+          "description": "La compra se envía según el ajuste de arriba. Los demás se envían solos cuando un pedido llega a ese estado, solo para clientes que vinieron de un anuncio de Meta, con el total del pedido.",
+          "purchase": "Compra",
+          "events": {
+            "orderCreated": "Pedido creado",
+            "orderShipped": "Pedido enviado",
+            "orderDelivered": "Pedido entregado",
+            "orderCanceled": "Pedido cancelado",
+            "orderReturned": "Pedido devuelto"
+          },
+          "partial": "{count, plural, one {solo en # canal} other {solo en # canales}}",
+          "hint": "Cada evento marcado se convierte en una regla de envío automático en cada canal conectado. Puedes verlas y editarlas en Conversions → Fuentes."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

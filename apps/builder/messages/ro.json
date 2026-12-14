@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Trimite un Purchase în setul de date al canalului comenzii (Messenger, Instagram sau WhatsApp). Comenzile din alte canale nu sunt trimise.",
         "destinations": "{count, plural, one {# destinație conectată} other {# destinații conectate}}",
-        "connect": "Conectează un set de date în Conversii → Destinații"
+        "connect": "Conectează un set de date în Conversii → Destinații",
+        "orderEvents": {
+          "title": "Evenimente trimise după starea comenzii",
+          "description": "Achiziția este trimisă conform setării de mai sus. Celelalte sunt trimise automat când o comandă ajunge în acea stare, doar pentru clienții veniți dintr-o reclamă Meta, cu totalul comenzii.",
+          "purchase": "Achiziție",
+          "events": {
+            "orderCreated": "Comandă creată",
+            "orderShipped": "Comandă expediată",
+            "orderDelivered": "Comandă livrată",
+            "orderCanceled": "Comandă anulată",
+            "orderReturned": "Comandă returnată"
+          },
+          "partial": "{count, plural, one {doar pe # canal} few {doar pe # canale} other {doar pe # de canale}}",
+          "hint": "Fiecare eveniment bifat devine o regulă de trimitere automată pe fiecare canal conectat. Le poți vedea și modifica în Conversions → Surse."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

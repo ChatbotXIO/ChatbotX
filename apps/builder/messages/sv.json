@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Skickar ett Purchase till datasetet för orderns kanal (Messenger, Instagram eller WhatsApp). Ordrar från andra kanaler skickas inte.",
         "destinations": "{count, plural, one {# destination ansluten} other {# destinationer anslutna}}",
-        "connect": "Anslut ett dataset under Konverteringar → Destinationer"
+        "connect": "Anslut ett dataset under Konverteringar → Destinationer",
+        "orderEvents": {
+          "title": "Händelser som skickas efter orderstatus",
+          "description": "Köp skickas enligt inställningen ovan. De andra skickas automatiskt när en order når den statusen, bara för kunder som kom från en Meta-annons, med orderns totalsumma.",
+          "purchase": "Köp",
+          "events": {
+            "orderCreated": "Order skapad",
+            "orderShipped": "Order skickad",
+            "orderDelivered": "Order levererad",
+            "orderCanceled": "Order avbruten",
+            "orderReturned": "Order returnerad"
+          },
+          "partial": "{count, plural, one {bara på # kanal} other {bara på # kanaler}}",
+          "hint": "Varje markerad händelse blir en regel för automatisk sändning på varje ansluten kanal. Du kan se och ändra dem under Conversions → Källor."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

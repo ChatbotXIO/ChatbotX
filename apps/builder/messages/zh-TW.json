@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "向訂單所在管道(Messenger、Instagram 或 WhatsApp)的資料集傳送 Purchase。其他管道的訂單不會傳送。",
         "destinations": "{count, plural, one {已連線 # 個目標} other {已連線 # 個目標}}",
-        "connect": "在 轉換 → 目標 中連接資料集"
+        "connect": "在 轉換 → 目標 中連接資料集",
+        "orderEvents": {
+          "title": "依訂單狀態傳送的事件",
+          "description": "購買依上方設定傳送。其他事件在訂單進入該狀態時自動傳送，僅限來自 Meta 廣告的顧客，並附上訂單總額。",
+          "purchase": "購買",
+          "events": {
+            "orderCreated": "訂單已建立",
+            "orderShipped": "訂單已出貨",
+            "orderDelivered": "訂單已送達",
+            "orderCanceled": "訂單已取消",
+            "orderReturned": "訂單已退貨"
+          },
+          "partial": "{count, plural, other {僅在 # 個頻道}}",
+          "hint": "每個勾選的事件都會在每個已連接頻道上成為一條自動傳送規則。你可以在 Conversions → 來源 中查看和編輯。"
+        }
       },
       "googleAds": {
         "title": "Google Ads",

@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "向订单所在渠道(Messenger、Instagram 或 WhatsApp)的数据集发送 Purchase。其他渠道的订单不会发送。",
         "destinations": "{count, plural, one {已连接 # 个目标} other {已连接 # 个目标}}",
-        "connect": "在 转化 → 目标 中连接数据集"
+        "connect": "在 转化 → 目标 中连接数据集",
+        "orderEvents": {
+          "title": "按订单状态发送的事件",
+          "description": "购买按上面的设置发送。其他事件在订单进入该状态时自动发送，仅针对来自 Meta 广告的客户，并附带订单总额。",
+          "purchase": "购买",
+          "events": {
+            "orderCreated": "订单已创建",
+            "orderShipped": "订单已发货",
+            "orderDelivered": "订单已送达",
+            "orderCanceled": "订单已取消",
+            "orderReturned": "订单已退货"
+          },
+          "partial": "{count, plural, other {仅在 # 个渠道}}",
+          "hint": "每个勾选的事件都会在每个已连接渠道上成为一条自动发送规则。你可以在 Conversions → 来源 中查看和编辑。"
+        }
       },
       "googleAds": {
         "title": "Google Ads",

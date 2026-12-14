@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Envoie un Purchase au jeu de données du canal de la commande (Messenger, Instagram ou WhatsApp). Les commandes des autres canaux ne sont pas envoyées.",
         "destinations": "{count, plural, one {# destination connectée} other {# destinations connectées}}",
-        "connect": "Connectez un jeu de données dans Conversions → Destinations"
+        "connect": "Connectez un jeu de données dans Conversions → Destinations",
+        "orderEvents": {
+          "title": "Événements envoyés selon le statut de la commande",
+          "description": "L'achat est envoyé selon le réglage ci-dessus. Les autres sont envoyés automatiquement quand une commande atteint ce statut, uniquement pour les clients venus d'une publicité Meta, avec le total de la commande.",
+          "purchase": "Achat",
+          "events": {
+            "orderCreated": "Commande créée",
+            "orderShipped": "Commande expédiée",
+            "orderDelivered": "Commande livrée",
+            "orderCanceled": "Commande annulée",
+            "orderReturned": "Commande retournée"
+          },
+          "partial": "{count, plural, one {sur # canal seulement} other {sur # canaux seulement}}",
+          "hint": "Chaque événement coché devient une règle d'envoi automatique sur chaque canal connecté. Vous pouvez les voir et les modifier dans Conversions → Sources."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

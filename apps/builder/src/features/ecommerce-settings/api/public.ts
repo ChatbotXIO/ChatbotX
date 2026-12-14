@@ -112,13 +112,13 @@ export const ecommerceSettingsPublicRouter = {
       path: "/v1/ecommerce/ad-signals",
       summary: "Update order ad signals",
       description:
-        'Send only the platforms to change, e.g. `{"meta":{"enabled":false}}`. `googleAds` is the same as `googleAds.updateOrderSettings` (turning it on needs a `conversionActionId` from `conversionActions`). `tiktok` needs a TikTok Events connection (`tiktokEvents.connect`), else 422. Nothing is saved when one platform is refused. Applies to orders confirmed or paid from now on.',
+        'Send only the platforms to change, e.g. `{"meta":{"enabled":false}}`. `meta.orderEvents` turns order milestones (`orderCreated`, `orderShipped`, `orderDelivered`, `orderCanceled`, `orderReturned`) on or off as Auto send rules on every connected Meta destination; turning one on with no connected destination is 422. `googleAds` is the same as `googleAds.updateOrderSettings` (turning it on needs a `conversionActionId` from `conversionActions`). `tiktok` needs a TikTok Events connection (`tiktokEvents.connect`), else 422. Nothing is saved when one platform is refused. Applies to orders confirmed or paid from now on.',
       tags: ["Ecommerce Settings"],
     })
     .input(updateOrderAdSignalsRequest)
     .output(orderAdSignalsResponse)
     .errors(possibleErrorsOnMutatingResource)
     .handler(({ context, input }) =>
-      updateOrderAdSignals(context.workspace.id, input),
+      updateOrderAdSignals(context.workspace.id, input, { kind: "api" }),
     ),
 }

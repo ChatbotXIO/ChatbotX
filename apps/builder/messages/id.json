@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Mengirim Purchase ke dataset channel pesanan (Messenger, Instagram, atau WhatsApp). Pesanan dari channel lain tidak dikirim.",
         "destinations": "{count, plural, one {# tujuan terhubung} other {# tujuan terhubung}}",
-        "connect": "Hubungkan dataset di Konversi → Tujuan"
+        "connect": "Hubungkan dataset di Konversi → Tujuan",
+        "orderEvents": {
+          "title": "Peristiwa yang dikirim menurut status pesanan",
+          "description": "Pembelian dikirim sesuai pengaturan di atas. Yang lain dikirim otomatis saat pesanan mencapai status itu, hanya untuk pelanggan yang datang dari iklan Meta, dengan total pesanan.",
+          "purchase": "Pembelian",
+          "events": {
+            "orderCreated": "Pesanan dibuat",
+            "orderShipped": "Pesanan dikirim",
+            "orderDelivered": "Pesanan diterima",
+            "orderCanceled": "Pesanan dibatalkan",
+            "orderReturned": "Pesanan dikembalikan"
+          },
+          "partial": "{count, plural, one {hanya di # saluran} other {hanya di # saluran}}",
+          "hint": "Setiap peristiwa yang dicentang menjadi aturan kirim otomatis di setiap saluran yang terhubung. Anda bisa melihat dan mengubahnya di Conversions → Sumber."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

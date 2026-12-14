@@ -1,4 +1,9 @@
 export {
+  type MetaOrderEvent,
+  type MetaOrderEventState,
+  metaOrderEventValues,
+} from "../ads-conversion/order-event-rules"
+export {
   getOrderAdSignals,
   type OrderAdSignalsPatch,
   type OrderAdSignalsView,

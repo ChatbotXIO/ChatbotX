@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "שולח Purchase למערך הנתונים של ערוץ ההזמנה (Messenger, Instagram או WhatsApp). הזמנות מערוצים אחרים לא נשלחות.",
         "destinations": "{count, plural, one {# יעד מחובר} other {# יעדים מחוברים}}",
-        "connect": "חברו מערך נתונים בהמרות ← יעדים"
+        "connect": "חברו מערך נתונים בהמרות ← יעדים",
+        "orderEvents": {
+          "title": "אירועים שנשלחים לפי סטטוס ההזמנה",
+          "description": "רכישה נשלחת לפי ההגדרה למעלה. האחרים נשלחים אוטומטית כשהזמנה מגיעה לסטטוס הזה, רק ללקוחות שהגיעו ממודעת Meta, עם סכום ההזמנה.",
+          "purchase": "רכישה",
+          "events": {
+            "orderCreated": "הזמנה נוצרה",
+            "orderShipped": "הזמנה נשלחה",
+            "orderDelivered": "הזמנה נמסרה",
+            "orderCanceled": "הזמנה בוטלה",
+            "orderReturned": "הזמנה הוחזרה"
+          },
+          "partial": "{count, plural, one {רק ב-# ערוץ} other {רק ב-# ערוצים}}",
+          "hint": "כל אירוע מסומן הופך לכלל שליחה אוטומטית בכל ערוץ מחובר. אפשר לראות ולערוך אותם ב-Conversions → מקורות."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

@@ -12631,7 +12631,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Gửi sự kiện Purchase vào dataset của kênh có đơn (Messenger, Instagram hoặc WhatsApp). Đơn ở kênh khác không được gửi.",
         "destinations": "{count, plural, one {Đã kết nối # nơi nhận} other {Đã kết nối # nơi nhận}}",
-        "connect": "Kết nối dataset ở Conversions → Nơi nhận"
+        "connect": "Kết nối dataset ở Conversions → Nơi nhận",
+        "orderEvents": {
+          "title": "Sự kiện gửi theo trạng thái đơn",
+          "description": "Mua hàng được gửi theo công tắc ở trên. Các sự kiện còn lại tự gửi khi đơn chuyển sang trạng thái đó, chỉ với khách đến từ quảng cáo Meta, kèm tổng tiền đơn.",
+          "purchase": "Mua hàng",
+          "events": {
+            "orderCreated": "Đơn hàng được tạo",
+            "orderShipped": "Đã gửi hàng",
+            "orderDelivered": "Đã giao hàng",
+            "orderCanceled": "Đơn bị huỷ",
+            "orderReturned": "Khách trả hàng"
+          },
+          "partial": "{count, plural, one {chỉ đang bật ở # kênh} other {chỉ đang bật ở # kênh}}",
+          "hint": "Mỗi sự kiện được tick sẽ thành một quy tắc tự gửi trên mọi kênh đã kết nối. Bạn xem và sửa chúng ở Conversions → Nguồn."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

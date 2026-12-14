@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Sendet ein Purchase an das Dataset des Bestellkanals (Messenger, Instagram oder WhatsApp). Bestellungen aus anderen Kanälen werden nicht gesendet.",
         "destinations": "{count, plural, one {# Ziel verbunden} other {# Ziele verbunden}}",
-        "connect": "Verbinde ein Dataset unter Conversions → Ziele"
+        "connect": "Verbinde ein Dataset unter Conversions → Ziele",
+        "orderEvents": {
+          "title": "Nach Bestellstatus gesendete Ereignisse",
+          "description": "Kauf wird wie oben eingestellt gesendet. Die anderen werden automatisch gesendet, wenn eine Bestellung diesen Status erreicht – nur für Kunden, die über eine Meta-Anzeige kamen, mit dem Bestellwert.",
+          "purchase": "Kauf",
+          "events": {
+            "orderCreated": "Bestellung erstellt",
+            "orderShipped": "Bestellung versandt",
+            "orderDelivered": "Bestellung zugestellt",
+            "orderCanceled": "Bestellung storniert",
+            "orderReturned": "Bestellung zurückgegeben"
+          },
+          "partial": "{count, plural, one {nur auf # Kanal} other {nur auf # Kanälen}}",
+          "hint": "Jedes ausgewählte Ereignis wird zu einer automatischen Senderegel auf jedem verbundenen Kanal. Du kannst sie unter Conversions → Quellen ansehen und bearbeiten."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

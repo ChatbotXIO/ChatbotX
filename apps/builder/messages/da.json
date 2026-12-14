@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Sender et Purchase til datasættet for ordrens kanal (Messenger, Instagram eller WhatsApp). Ordrer fra andre kanaler sendes ikke.",
         "destinations": "{count, plural, one {# destination forbundet} other {# destinationer forbundet}}",
-        "connect": "Forbind et datasæt under Konverteringer → Destinationer"
+        "connect": "Forbind et datasæt under Konverteringer → Destinationer",
+        "orderEvents": {
+          "title": "Hændelser sendt efter ordrestatus",
+          "description": "Køb sendes som angivet ovenfor. De andre sendes automatisk, når en ordre når den status, kun for kunder der kom fra en Meta-annonce, med ordrens total.",
+          "purchase": "Køb",
+          "events": {
+            "orderCreated": "Ordre oprettet",
+            "orderShipped": "Ordre afsendt",
+            "orderDelivered": "Ordre leveret",
+            "orderCanceled": "Ordre annulleret",
+            "orderReturned": "Ordre returneret"
+          },
+          "partial": "{count, plural, one {kun på # kanal} other {kun på # kanaler}}",
+          "hint": "Hver valgt hændelse bliver en automatisk afsendelsesregel på hver tilsluttet kanal. Du kan se og redigere dem under Conversions → Kilder."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

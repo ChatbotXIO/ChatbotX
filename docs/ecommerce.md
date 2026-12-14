@@ -174,6 +174,25 @@ conversation).
   `updateAdSignals` (`ads` scope, like `googleAds.*` and `tiktokEvents.*`); the
   older `googleAds.updateOrderSettings` and `tiktokEvents.update` still work.
   `adSignals` is the installer's own in Templates (`drop`).
+- **Meta order milestones.** Under the Meta row, checkboxes turn on the other
+  order events: Order created (`newOrder`/`orderUnpaid`), Order shipped,
+  Order delivered (`orderConcluded`), Order canceled, Order returned
+  (`orderRefunded`). Nothing new is stored: each is an Auto send rule
+  (`orderStatus` trigger, `valueSource: orderTotal`) on every connected Meta
+  destination, and its state is derived from the rules
+  (`packages/business/src/ads-conversion/order-event-rules.ts`): `on` when every
+  connected destination has an enabled rule reporting that event (any statuses,
+  so a seller's own rule counts and is never doubled), `partial` for some (a
+  channel connected later; ticking again adds the rest), `off` for none.
+  Ticking creates the rule per destination under the destination's advisory
+  lock (`lockDestination`, as `batchCreate`), or re-enables the disabled rule
+  the page made; unticking disables every enabled rule for that event, kept so
+  it stays listed and editable in Conversions → Sources. Unlike the direct
+  `Purchase`, these reach Meta only for customers who came from a Meta ad (the
+  rule engine's `resolveRuleEventTargets`). `updateAdSignals` takes them as
+  `meta.orderEvents` (`{"orderShipped":true}`); turning one on with no connected
+  destination is 422. In the app the change needs the `conversions` permission.
+  Google Ads and TikTok stay `Purchase` only.
 - **Confirmation templates.** A member's order can be confirmed with a template
   chosen per channel inbox instead of the text (`EcommerceSettings.orderMessageTemplates`,
   `{ whatsapp?, zaloZns? }` keyed by inbox id; store settings → **Checkout** →
@@ -690,7 +709,7 @@ that method is the one place a plan check goes.
 | `productVendors.list` / `create` / `update` / `delete` | `/v1/product-vendors[/{id}]` (`list` takes `name`, `page`, `perPage`, all vendors when omitted; `update` is `PATCH`) |
 | `ecommerceSettings.get` / `update` | `GET` / `PATCH /v1/ecommerce/settings` |
 | `ecommerceSettings.getOrderMessageTemplates` / `updateOrderMessageTemplates` | `GET` / `PUT /v1/ecommerce/order-message-templates` |
-| `ecommerceSettings.getAdSignals` / `updateAdSignals` | `GET` / `PATCH /v1/ecommerce/ad-signals` (`ads` scope): which ad platforms a paid Inbox order is reported to — `meta`, `googleAds`, `tiktok`; send only the platforms to change |
+| `ecommerceSettings.getAdSignals` / `updateAdSignals` | `GET` / `PATCH /v1/ecommerce/ad-signals` (`ads` scope): which ad platforms a paid Inbox order is reported to — `meta` (with `orderEvents`, the order milestones as Auto send rules), `googleAds`, `tiktok`; send only the platforms to change |
 | `zaloChannels.listZnsTemplates` / `getZnsTemplate` | `GET /v1/zalo-channels/{id}/zns-templates[/{templateId}]` |
 | `webshop.getLink` | `GET /v1/webshop/link` (`contact`, `page=cart\|categories`, `productId`, `vendorId`, `categoryId`): `url` signed for the contact (a preview without one) and `buttonUrl` with `{{shop_token}}` for bot buttons |
 | `ecommerceAnalytics.get` | `GET /v1/ecommerce/analytics` (`from`, `to`, days of the workspace timezone; today by default) |

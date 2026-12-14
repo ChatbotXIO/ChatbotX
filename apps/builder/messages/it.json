@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Invia un Purchase al dataset del canale dell'ordine (Messenger, Instagram o WhatsApp). Gli ordini di altri canali non vengono inviati.",
         "destinations": "{count, plural, one {# destinazione connessa} other {# destinazioni connesse}}",
-        "connect": "Collega un dataset in Conversioni → Destinazioni"
+        "connect": "Collega un dataset in Conversioni → Destinazioni",
+        "orderEvents": {
+          "title": "Eventi inviati in base allo stato dell'ordine",
+          "description": "L'acquisto viene inviato come impostato sopra. Gli altri vengono inviati da soli quando un ordine raggiunge quello stato, solo per i clienti arrivati da un annuncio Meta, con il totale dell'ordine.",
+          "purchase": "Acquisto",
+          "events": {
+            "orderCreated": "Ordine creato",
+            "orderShipped": "Ordine spedito",
+            "orderDelivered": "Ordine consegnato",
+            "orderCanceled": "Ordine annullato",
+            "orderReturned": "Ordine reso"
+          },
+          "partial": "{count, plural, one {solo su # canale} other {solo su # canali}}",
+          "hint": "Ogni evento selezionato diventa una regola di invio automatico su ogni canale collegato. Puoi vederle e modificarle in Conversions → Origini."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

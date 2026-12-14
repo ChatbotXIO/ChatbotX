@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Stuurt een Purchase naar de dataset van het kanaal van de bestelling (Messenger, Instagram of WhatsApp). Bestellingen uit andere kanalen worden niet verzonden.",
         "destinations": "{count, plural, one {# bestemming verbonden} other {# bestemmingen verbonden}}",
-        "connect": "Verbind een dataset in Conversies → Bestemmingen"
+        "connect": "Verbind een dataset in Conversies → Bestemmingen",
+        "orderEvents": {
+          "title": "Gebeurtenissen verzonden op orderstatus",
+          "description": "Aankoop wordt verzonden zoals hierboven ingesteld. De andere worden vanzelf verzonden wanneer een order die status bereikt, alleen voor klanten die via een Meta-advertentie kwamen, met het ordertotaal.",
+          "purchase": "Aankoop",
+          "events": {
+            "orderCreated": "Order aangemaakt",
+            "orderShipped": "Order verzonden",
+            "orderDelivered": "Order bezorgd",
+            "orderCanceled": "Order geannuleerd",
+            "orderReturned": "Order geretourneerd"
+          },
+          "partial": "{count, plural, one {alleen op # kanaal} other {alleen op # kanalen}}",
+          "hint": "Elke aangevinkte gebeurtenis wordt een regel voor automatisch verzenden op elk verbonden kanaal. Je kunt ze bekijken en bewerken in Conversions → Bronnen."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

@@ -12631,7 +12631,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Sends a Purchase to the dataset of the order's channel (Messenger, Instagram or WhatsApp). Orders from other channels are not sent.",
         "destinations": "{count, plural, one {# destination connected} other {# destinations connected}}",
-        "connect": "Connect a dataset in Conversions → Destinations"
+        "connect": "Connect a dataset in Conversions → Destinations",
+        "orderEvents": {
+          "title": "Events sent by order status",
+          "description": "Purchase is sent as set above. The others are sent on their own when an order reaches that status, only for customers who came from a Meta ad, with the order total.",
+          "purchase": "Purchase",
+          "events": {
+            "orderCreated": "Order created",
+            "orderShipped": "Order shipped",
+            "orderDelivered": "Order delivered",
+            "orderCanceled": "Order canceled",
+            "orderReturned": "Order returned"
+          },
+          "partial": "{count, plural, one {on # channel only} other {on # channels only}}",
+          "hint": "Each ticked event becomes an Auto send rule on every connected channel. You can see and edit them in Conversions → Sources."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

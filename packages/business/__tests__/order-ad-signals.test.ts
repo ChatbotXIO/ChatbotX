@@ -11,6 +11,13 @@ const mocks = vi.hoisted(() => ({
   findWorkspace: vi.fn(),
   findContactInbox: vi.fn(),
   sendManualEvent: vi.fn(),
+  getMetaOrderEvents: vi.fn(),
+  setMetaOrderEvents: vi.fn(),
+}))
+
+vi.mock("../src/ads-conversion/order-event-rules", () => ({
+  getMetaOrderEvents: mocks.getMetaOrderEvents,
+  setMetaOrderEvents: mocks.setMetaOrderEvents,
 }))
 
 vi.mock("../src/ecommerce-settings/service", () => ({
@@ -53,6 +60,8 @@ import {
 } from "../src/order/ad-signals"
 import { sendOrderPurchaseSignal } from "../src/order/purchase-signal"
 
+const editor = { kind: "api" } as const
+
 const googleView = {
   enabled: false,
   conversionActionId: null,
@@ -88,12 +97,13 @@ beforeEach(() => {
   mocks.findWorkspace.mockResolvedValue({ id: "ws-1" })
   mocks.findContactInbox.mockResolvedValue({ id: "ci-1" })
   mocks.sendManualEvent.mockResolvedValue({ id: "ev-1", status: "sent" })
+  mocks.getMetaOrderEvents.mockResolvedValue([])
 })
 
 describe("getOrderAdSignals", () => {
   test("reads every platform's switch from where it is stored", async () => {
     expect(await getOrderAdSignals("ws-1")).toEqual({
-      meta: { enabled: true, connectedDestinations: 2 },
+      meta: { enabled: true, connectedDestinations: 2, orderEvents: [] },
       googleAds: googleView,
       tiktok: {
         enabled: true,
@@ -107,17 +117,21 @@ describe("getOrderAdSignals", () => {
 
 describe("updateOrderAdSignals", () => {
   test("changes only the platforms given", async () => {
-    await updateOrderAdSignals("ws-1", { meta: { enabled: false } })
+    await updateOrderAdSignals("ws-1", { meta: { enabled: false } }, editor)
     expect(mocks.setAdSignals).toHaveBeenCalledWith("ws-1", { meta: false })
     expect(mocks.updateGoogle).not.toHaveBeenCalled()
     expect(mocks.updateTiktok).not.toHaveBeenCalled()
   })
 
   test("passes Google Ads and TikTok to their own services", async () => {
-    await updateOrderAdSignals("ws-1", {
-      googleAds: { enabled: true, conversionActionId: "123" },
-      tiktok: { enabled: false },
-    })
+    await updateOrderAdSignals(
+      "ws-1",
+      {
+        googleAds: { enabled: true, conversionActionId: "123" },
+        tiktok: { enabled: false },
+      },
+      editor,
+    )
     expect(mocks.updateGoogle).toHaveBeenCalledWith("ws-1", {
       enabled: true,
       conversionActionId: "123",
@@ -132,10 +146,14 @@ describe("updateOrderAdSignals", () => {
   test("refuses TikTok without a connection and saves nothing", async () => {
     mocks.getTiktok.mockResolvedValue(tiktokView(false))
     await expect(
-      updateOrderAdSignals("ws-1", {
-        meta: { enabled: false },
-        tiktok: { enabled: true },
-      }),
+      updateOrderAdSignals(
+        "ws-1",
+        {
+          meta: { enabled: false },
+          tiktok: { enabled: true },
+        },
+        editor,
+      ),
     ).rejects.toMatchObject({ httpStatusCode: 422 })
     expect(mocks.setAdSignals).not.toHaveBeenCalled()
     expect(mocks.updateTiktok).not.toHaveBeenCalled()
@@ -144,12 +162,55 @@ describe("updateOrderAdSignals", () => {
   test("a refused Google action saves nothing else", async () => {
     mocks.updateGoogle.mockRejectedValue(new Error("refused"))
     await expect(
-      updateOrderAdSignals("ws-1", {
-        googleAds: { enabled: true, conversionActionId: "bad" },
-        meta: { enabled: false },
-      }),
+      updateOrderAdSignals(
+        "ws-1",
+        {
+          googleAds: { enabled: true, conversionActionId: "bad" },
+          meta: { enabled: false },
+        },
+        editor,
+      ),
     ).rejects.toThrow("refused")
     expect(mocks.setAdSignals).not.toHaveBeenCalled()
+  })
+})
+
+describe("updateOrderAdSignals: Meta order events", () => {
+  test("passes the order events to the rules with the editor", async () => {
+    await updateOrderAdSignals(
+      "ws-1",
+      { meta: { orderEvents: { orderShipped: true, orderCanceled: false } } },
+      editor,
+    )
+    expect(mocks.setMetaOrderEvents).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      events: { orderShipped: true, orderCanceled: false },
+      editor,
+    })
+    expect(mocks.setAdSignals).not.toHaveBeenCalled()
+  })
+
+  test("refuses turning one on without a connected Meta destination", async () => {
+    mocks.countMeta.mockResolvedValue(0)
+    await expect(
+      updateOrderAdSignals(
+        "ws-1",
+        { meta: { enabled: true, orderEvents: { orderCreated: true } } },
+        editor,
+      ),
+    ).rejects.toMatchObject({ httpStatusCode: 422 })
+    expect(mocks.setMetaOrderEvents).not.toHaveBeenCalled()
+    expect(mocks.setAdSignals).not.toHaveBeenCalled()
+  })
+
+  test("turning them off needs no connection", async () => {
+    mocks.countMeta.mockResolvedValue(0)
+    await updateOrderAdSignals(
+      "ws-1",
+      { meta: { orderEvents: { orderCreated: false } } },
+      editor,
+    )
+    expect(mocks.setMetaOrderEvents).toHaveBeenCalled()
   })
 })
 

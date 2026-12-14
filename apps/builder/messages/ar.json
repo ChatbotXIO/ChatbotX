@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "يرسل حدث Purchase إلى مجموعة بيانات قناة الطلب (Messenger أو Instagram أو WhatsApp). لا تُرسل طلبات القنوات الأخرى.",
         "destinations": "{count, plural, one {# وجهة متصلة} other {# وجهة متصلة}}",
-        "connect": "اربط مجموعة بيانات في التحويلات ← الوجهات"
+        "connect": "اربط مجموعة بيانات في التحويلات ← الوجهات",
+        "orderEvents": {
+          "title": "الأحداث المرسلة حسب حالة الطلب",
+          "description": "يُرسل الشراء حسب الإعداد أعلاه. تُرسل الأحداث الأخرى تلقائيًا عندما يصل الطلب إلى تلك الحالة، فقط للعملاء القادمين من إعلان Meta، مع إجمالي الطلب.",
+          "purchase": "شراء",
+          "events": {
+            "orderCreated": "تم إنشاء الطلب",
+            "orderShipped": "تم شحن الطلب",
+            "orderDelivered": "تم تسليم الطلب",
+            "orderCanceled": "تم إلغاء الطلب",
+            "orderReturned": "تم إرجاع الطلب"
+          },
+          "partial": "{count, plural, one {على # قناة فقط} other {على # قنوات فقط}}",
+          "hint": "يصبح كل حدث محدد قاعدة إرسال تلقائي على كل قناة متصلة. يمكنك عرضها وتعديلها في Conversions → المصادر."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

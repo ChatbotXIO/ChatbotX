@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "注文のチャネル(Messenger、Instagram、WhatsApp)のデータセットにPurchaseを送信します。他のチャネルの注文は送信されません。",
         "destinations": "{count, plural, one {#件の送信先が接続済み} other {#件の送信先が接続済み}}",
-        "connect": "コンバージョン → 送信先でデータセットを接続"
+        "connect": "コンバージョン → 送信先でデータセットを接続",
+        "orderEvents": {
+          "title": "注文ステータスで送信するイベント",
+          "description": "購入は上の設定どおりに送信されます。その他は注文がそのステータスになると自動で送信されます。Meta広告から来たお客様のみ、注文合計付きです。",
+          "purchase": "購入",
+          "events": {
+            "orderCreated": "注文作成",
+            "orderShipped": "発送済み",
+            "orderDelivered": "配達済み",
+            "orderCanceled": "注文キャンセル",
+            "orderReturned": "返品"
+          },
+          "partial": "{count, plural, other {#チャネルのみ}}",
+          "hint": "チェックした各イベントは、接続済みの全チャネルで自動送信ルールになります。Conversions → ソースで確認・編集できます。"
+        }
       },
       "googleAds": {
         "title": "Google Ads",

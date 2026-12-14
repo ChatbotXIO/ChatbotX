@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Lähettää Purchase-tapahtuman tilauksen kanavan datasettiin (Messenger, Instagram tai WhatsApp). Muiden kanavien tilauksia ei lähetetä.",
         "destinations": "{count, plural, one {# kohde yhdistetty} other {# kohdetta yhdistetty}}",
-        "connect": "Yhdistä datasetti kohdassa Konversiot → Kohteet"
+        "connect": "Yhdistä datasetti kohdassa Konversiot → Kohteet",
+        "orderEvents": {
+          "title": "Tilauksen tilan mukaan lähetettävät tapahtumat",
+          "description": "Osto lähetetään yllä olevan asetuksen mukaan. Muut lähetetään automaattisesti, kun tilaus saavuttaa tilan, vain Meta-mainoksesta tulleille asiakkaille, tilauksen summalla.",
+          "purchase": "Osto",
+          "events": {
+            "orderCreated": "Tilaus luotu",
+            "orderShipped": "Tilaus lähetetty",
+            "orderDelivered": "Tilaus toimitettu",
+            "orderCanceled": "Tilaus peruttu",
+            "orderReturned": "Tilaus palautettu"
+          },
+          "partial": "{count, plural, one {vain # kanavalla} other {vain # kanavalla}}",
+          "hint": "Jokaisesta valitusta tapahtumasta tulee automaattinen lähetyssääntö jokaiselle yhdistetylle kanavalle. Näet ja muokkaat niitä kohdassa Conversions → Lähteet."
+        }
       },
       "googleAds": {
         "title": "Google Ads",

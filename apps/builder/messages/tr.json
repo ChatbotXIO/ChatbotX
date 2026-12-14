@@ -12615,7 +12615,21 @@
         "title": "Facebook / Instagram / WhatsApp (Meta)",
         "description": "Siparişin kanalının veri kümesine Purchase gönderir (Messenger, Instagram veya WhatsApp). Diğer kanallardaki siparişler gönderilmez.",
         "destinations": "{count, plural, one {# hedef bağlı} other {# hedef bağlı}}",
-        "connect": "Dönüşümler → Hedefler bölümünde bir veri kümesi bağlayın"
+        "connect": "Dönüşümler → Hedefler bölümünde bir veri kümesi bağlayın",
+        "orderEvents": {
+          "title": "Sipariş durumuna göre gönderilen olaylar",
+          "description": "Satın alma yukarıdaki ayara göre gönderilir. Diğerleri, sipariş o duruma geldiğinde kendiliğinden gönderilir; yalnızca Meta reklamından gelen müşteriler için, sipariş toplamıyla.",
+          "purchase": "Satın alma",
+          "events": {
+            "orderCreated": "Sipariş oluşturuldu",
+            "orderShipped": "Sipariş kargolandı",
+            "orderDelivered": "Sipariş teslim edildi",
+            "orderCanceled": "Sipariş iptal edildi",
+            "orderReturned": "Sipariş iade edildi"
+          },
+          "partial": "{count, plural, one {yalnızca # kanalda} other {yalnızca # kanalda}}",
+          "hint": "İşaretlenen her olay, bağlı her kanalda bir otomatik gönderim kuralı olur. Bunları Conversions → Kaynaklar bölümünde görüp düzenleyebilirsiniz."
+        }
       },
       "googleAds": {
         "title": "Google Ads",
