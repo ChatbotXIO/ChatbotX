@@ -453,7 +453,13 @@ const BASE_GROUP_FIELDS = {
     "emailOpened",
     "emailClicked",
   ],
-  ctwaAds: ["fromCtwaAd", "fromGoogleAd", "clickedAd", "ctwaConversion"],
+  ctwaAds: [
+    "fromCtwaAd",
+    "fromGoogleAd",
+    "fromTiktokAd",
+    "clickedAd",
+    "ctwaConversion",
+  ],
   systemTime: [
     "isWithinWorkingHours",
     "currentDate",

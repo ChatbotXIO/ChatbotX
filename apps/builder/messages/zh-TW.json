@@ -3220,6 +3220,7 @@
       "contactCreatedAt": "聯絡人建立時間",
       "fromCtwaAd": "來自廣告",
       "fromGoogleAd": "來自 Google Ads",
+      "fromTiktokAd": "來自 TikTok 廣告",
       "clickedAd": "點擊過廣告",
       "ctwaConversion": "廣告轉換",
       "lastUserInputTypes": {

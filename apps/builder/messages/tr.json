@@ -1193,6 +1193,7 @@
       "contactCreatedAt": "Kişinin oluşturulma zamanı",
       "fromCtwaAd": "Reklamdan",
       "fromGoogleAd": "Google Ads'ten",
+      "fromTiktokAd": "TikTok reklamından",
       "clickedAd": "Reklama tıkladı",
       "ctwaConversion": "Reklam dönüşümü",
       "lastUserInputTypes": {

@@ -1235,6 +1235,7 @@
       "contactCreatedAt": "Contact created at",
       "fromCtwaAd": "From ads",
       "fromGoogleAd": "From Google Ads",
+      "fromTiktokAd": "From TikTok ad",
       "clickedAd": "Clicked ad",
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {

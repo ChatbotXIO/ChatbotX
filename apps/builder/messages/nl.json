@@ -2924,6 +2924,7 @@
       "contactCreatedAt": "Contact aangemaakt op",
       "fromCtwaAd": "Van advertentie",
       "fromGoogleAd": "Van Google Ads",
+      "fromTiktokAd": "Via TikTok-advertentie",
       "clickedAd": "Op advertentie geklikt",
       "ctwaConversion": "Advertentieconversie",
       "lastUserInputTypes": {

@@ -1,5 +1,8 @@
 import type { AdsEligibleChannelType } from "@chatbotx.io/utils/channel"
-import { PAID_AD_REFERRAL_SOURCE } from "@chatbotx.io/utils/referral"
+import {
+  PAID_AD_REFERRAL_SOURCE,
+  TIKTOK_REFERRAL_SOURCE,
+} from "@chatbotx.io/utils/referral"
 import { type SQL, sql } from "drizzle-orm"
 import { contactInboxModel } from "../schema"
 
@@ -94,4 +97,13 @@ export function anyChannelAdConversationPredicate(): SQL {
     (predicate) => predicate(),
   )
   return sql`(${sql.join(families, sql` OR `)})`
+}
+
+/**
+ * "This ContactInbox came from a TikTok Click-to-Message ad": the SQL twin of
+ * `isTiktokAdReferral` (`@chatbotx.io/utils/referral`). Never part of
+ * {@link anyChannelAdConversationPredicate}: a TikTok ad is not a Meta ad.
+ */
+export function tiktokAdConversationPredicate(): SQL {
+  return sql`(${contactInboxModel.referral}->>'source' = ${TIKTOK_REFERRAL_SOURCE.ad} AND COALESCE(${contactInboxModel.referral}->>'adId', '') <> '')`
 }

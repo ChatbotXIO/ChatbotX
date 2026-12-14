@@ -243,6 +243,7 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   lastSentMessageFailed: booleanRule,
   fromCtwaAd: booleanRule,
   fromGoogleAd: booleanRule,
+  fromTiktokAd: booleanRule,
 
   fullName: textFreeRule,
   lastComment: textFreeRule,

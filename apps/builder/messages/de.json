@@ -1193,6 +1193,7 @@
       "contactCreatedAt": "Kontakt erstellt am",
       "fromCtwaAd": "Von Anzeige",
       "fromGoogleAd": "Von Google Ads",
+      "fromTiktokAd": "Über TikTok-Anzeige",
       "clickedAd": "Anzeige angeklickt",
       "ctwaConversion": "Anzeigenkonversion",
       "lastUserInputTypes": {

@@ -2699,6 +2699,37 @@ describe("applyContactFilter — CTWA fields", () => {
     )
   })
 
+  test("renders fromTiktokAd as EXISTS / NOT EXISTS on the TikTok ad referral, not the Meta or Google predicate", () => {
+    const render = (condition: Record<string, unknown>) =>
+      renderContactWhere(
+        applyContactFilter({
+          operator: "and",
+          conditions: [{ field: "fromTiktokAd", ...condition }],
+        } as Parameters<typeof applyContactFilter>[0]),
+      )
+
+    const positive = render({
+      operator: operatorTypes.enum.eq,
+      value: "true",
+    })
+    expect(positive.sql).toContain('EXISTS (SELECT 1 FROM "ContactInbox"')
+    expect(positive.sql).not.toContain("NOT EXISTS")
+    expect(positive.sql).toContain(`"ContactInbox"."referral"->>'source' = `)
+    expect(positive.params).toContain("TIKTOK_ADS")
+    expect(positive.sql).toContain(
+      `COALESCE("ContactInbox"."referral"->>'adId', '') <> ''`,
+    )
+    expect(positive.sql).not.toContain("ctwaClid")
+    expect(positive.sql).not.toContain("gclid")
+
+    expect(
+      render({ operator: operatorTypes.enum.eq, value: "false" }).sql,
+    ).toContain('NOT EXISTS (SELECT 1 FROM "ContactInbox"')
+    expect(render({ operator: operatorTypes.enum.isEmpty }).sql).toContain(
+      'NOT EXISTS (SELECT 1 FROM "ContactInbox"',
+    )
+  })
+
   test("renders ctwaConversion in/notIn as EXISTS/NOT EXISTS over the per-contact summary, with the working table as the fallback before the backfill", () => {
     const inQuery = renderContactWhere(
       applyContactFilter({

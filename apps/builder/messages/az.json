@@ -1235,6 +1235,7 @@
       "contactCreatedAt": "Kontaktın yaradılma vaxtı",
       "fromCtwaAd": "Reklamlardan",
       "fromGoogleAd": "Google Ads-dən",
+      "fromTiktokAd": "TikTok reklamından",
       "clickedAd": "Reklama klikləyib",
       "ctwaConversion": "Reklam çevrilməsi",
       "lastUserInputTypes": {

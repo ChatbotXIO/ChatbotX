@@ -1235,6 +1235,7 @@
       "contactCreatedAt": "Ngày tạo liên hệ",
       "fromCtwaAd": "Đến từ quảng cáo",
       "fromGoogleAd": "Đến từ Google Ads",
+      "fromTiktokAd": "Đến từ quảng cáo TikTok",
       "clickedAd": "Đã click quảng cáo",
       "ctwaConversion": "Chuyển đổi quảng cáo",
       "lastUserInputTypes": {

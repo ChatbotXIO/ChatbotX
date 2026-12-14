@@ -1193,6 +1193,7 @@
       "contactCreatedAt": "تاريخ إنشاء جهة الاتصال",
       "fromCtwaAd": "من الإعلانات",
       "fromGoogleAd": "من إعلانات Google",
+      "fromTiktokAd": "من إعلان TikTok",
       "clickedAd": "نقر على الإعلان",
       "ctwaConversion": "تحويل الإعلان",
       "lastUserInputTypes": {

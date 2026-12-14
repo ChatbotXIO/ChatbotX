@@ -1193,6 +1193,7 @@
       "contactCreatedAt": "連絡先の作成日時",
       "fromCtwaAd": "広告経由",
       "fromGoogleAd": "Google 広告経由",
+      "fromTiktokAd": "TikTok広告から",
       "clickedAd": "広告をクリック",
       "ctwaConversion": "広告コンバージョン",
       "lastUserInputTypes": {

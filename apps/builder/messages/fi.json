@@ -1193,6 +1193,7 @@
       "contactCreatedAt": "Yhteystieto luotu",
       "fromCtwaAd": "Mainoksesta",
       "fromGoogleAd": "Google Adsista",
+      "fromTiktokAd": "TikTok-mainoksesta",
       "clickedAd": "Klikannut mainosta",
       "ctwaConversion": "Mainoksen konversio",
       "lastUserInputTypes": {

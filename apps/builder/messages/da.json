@@ -1193,6 +1193,7 @@
       "contactCreatedAt": "Kontakt oprettet den",
       "fromCtwaAd": "Fra annonce",
       "fromGoogleAd": "Fra Google Ads",
+      "fromTiktokAd": "Fra TikTok-annonce",
       "clickedAd": "Klikkede på annonce",
       "ctwaConversion": "Annoncekonvertering",
       "lastUserInputTypes": {
