@@ -1600,7 +1600,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -2060,7 +2061,12 @@
     "sendChannelPostPostRequired": "請選擇要傳送的貼文。",
     "mediaCaptionUnsupported": "此頻道無法隨媒體傳送說明文字。請刪除說明文字，或將此節點改為支援說明文字的頻道。",
     "mediaCaptionTooLongForChannel": "說明文字超過此頻道允許的長度，請縮短。",
-    "mediaNoteUnsupported": "此頻道無法傳送語音訊息或圓形影片訊息。請關閉以筆記形式傳送的選項。"
+    "mediaNoteUnsupported": "此頻道無法傳送語音訊息或圓形影片訊息。請關閉以筆記形式傳送的選項。",
+    "tiktokAd": {
+      "cameFrom": "來自 TikTok 廣告：",
+      "adId": "廣告 ID：{adId}",
+      "watchVideo": "觀看影片"
+    }
   },
   "productCategories": {
     "deleteDescription": "{count, plural, =0 {此分類尚未指派任何商品。} one {# 項商品將移至未分類。} other {# 項商品將移至未分類。}}",

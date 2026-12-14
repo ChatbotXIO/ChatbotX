@@ -4112,7 +4112,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -6077,7 +6078,12 @@
     "sendChannelPostPostRequired": "Välj ett inlägg att skicka.",
     "mediaCaptionUnsupported": "Den här kanalen kan inte skicka bildtext med media. Ta bort bildtexten eller rikta den här noden mot en kanal som stöder bildtexter.",
     "mediaCaptionTooLongForChannel": "Bildtexten är längre än den här kanalen tillåter. Korta ner den.",
-    "mediaNoteUnsupported": "Den här kanalen kan inte skicka röstmeddelanden eller runda videomeddelanden. Stäng av anteckningsalternativet."
+    "mediaNoteUnsupported": "Den här kanalen kan inte skicka röstmeddelanden eller runda videomeddelanden. Stäng av anteckningsalternativet.",
+    "tiktokAd": {
+      "cameFrom": "Kom från TikTok-annons:",
+      "adId": "Annons-ID: {adId}",
+      "watchVideo": "Se video"
+    }
   },
   "messenger": {
     "botProfile": "Botprofil",

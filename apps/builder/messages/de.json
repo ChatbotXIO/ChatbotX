@@ -2919,7 +2919,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Wähle einen Beitrag zum Senden.",
     "mediaCaptionUnsupported": "Dieser Kanal kann keine Bildunterschrift mit Medien senden. Entferne die Bildunterschrift oder richte diesen Knoten auf einen Kanal aus, der sie unterstützt.",
     "mediaCaptionTooLongForChannel": "Die Bildunterschrift ist länger, als dieser Kanal erlaubt. Kürze sie.",
-    "mediaNoteUnsupported": "Dieser Kanal kann keine Sprach- oder runden Videonachrichten senden. Schalte die Notiz-Option aus."
+    "mediaNoteUnsupported": "Dieser Kanal kann keine Sprach- oder runden Videonachrichten senden. Schalte die Notiz-Option aus.",
+    "tiktokAd": {
+      "cameFrom": "Kam über TikTok-Anzeige:",
+      "adId": "Anzeigen-ID: {adId}",
+      "watchVideo": "Video ansehen"
+    }
   },
   "instagram": {
     "description": "Mit dieser Integration können Sie Instagram-Bots erstellen.",

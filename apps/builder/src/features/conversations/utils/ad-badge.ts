@@ -101,3 +101,28 @@ export function selectAdBadge(
  * ad badge and a Google badge can render side by side.
  */
 export { selectGoogleAdsBadge } from "@chatbotx.io/business/google-ads/click-fields"
+
+type TiktokAdBadgeInput = {
+  tiktokAdReferral?: { adTitle: string | null } | null
+}
+
+/**
+ * The "TikTok Ads" badge: shown when any inbox came from a TikTok ad, with the
+ * first non-empty ad name for the tooltip. Independent of the Meta and Google
+ * badges, which keep their own rules.
+ */
+export function selectTiktokAdBadge(
+  contactInboxes: readonly TiktokAdBadgeInput[] | null | undefined,
+): { adTitle: string | null } | null {
+  const adInboxes = (contactInboxes ?? []).filter(
+    (contactInbox) => contactInbox.tiktokAdReferral != null,
+  )
+  if (adInboxes.length === 0) {
+    return null
+  }
+  return {
+    adTitle:
+      adInboxes.find((contactInbox) => contactInbox.tiktokAdReferral?.adTitle)
+        ?.tiktokAdReferral?.adTitle ?? null,
+  }
+}

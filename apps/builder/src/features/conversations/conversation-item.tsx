@@ -58,6 +58,7 @@ import {
   googleAdsBadgeLabelKey,
   selectAdBadge,
   selectGoogleAdsBadge,
+  selectTiktokAdBadge,
 } from "./utils/ad-badge"
 
 // Icon shown next to a call preview snippet. Mirrors whatsapp-call-card.tsx's
@@ -270,6 +271,9 @@ export default function ConversationItem({
     })),
   )
 
+  // TikTok Click-to-Message ad: its own pill, never the Meta one.
+  const tiktokAdBadge = selectTiktokAdBadge(conversation.contactInboxes)
+
   // Name, else email, else phone: a contact a channel never named still reads as someone.
   const contactName = contactDisplayName(conversation.contact)
 
@@ -407,6 +411,12 @@ export default function ConversationItem({
                 <AdBadgePill
                   adTitle={null}
                   label={t(googleAdsBadgeLabelKey(googleAdsBadge.channel))}
+                />
+              )}
+              {tiktokAdBadge && (
+                <AdBadgePill
+                  adTitle={tiktokAdBadge.adTitle}
+                  label={t("fields.adReferral.tiktokAds")}
                 />
               )}
               <ConversationLanguageBadge conversation={conversation} />

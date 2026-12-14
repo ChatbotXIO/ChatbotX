@@ -4112,7 +4112,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -6077,7 +6078,12 @@
     "sendChannelPostPostRequired": "请选择要发送的帖子。",
     "mediaCaptionUnsupported": "此渠道无法随媒体发送说明文字。请删除说明文字，或将此节点改为支持说明文字的渠道。",
     "mediaCaptionTooLongForChannel": "说明文字超过了此渠道允许的长度，请缩短。",
-    "mediaNoteUnsupported": "此渠道无法发送语音消息或圆形视频消息。请关闭以笔记形式发送的选项。"
+    "mediaNoteUnsupported": "此渠道无法发送语音消息或圆形视频消息。请关闭以笔记形式发送的选项。",
+    "tiktokAd": {
+      "cameFrom": "来自 TikTok 广告：",
+      "adId": "广告 ID：{adId}",
+      "watchVideo": "观看视频"
+    }
   },
   "messenger": {
     "botProfile": "机器人个人数据",

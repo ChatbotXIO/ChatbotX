@@ -4308,7 +4308,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Alege o postare de trimis.",
     "mediaCaptionUnsupported": "Acest canal nu poate trimite o descriere împreună cu media. Elimină descrierea sau îndreaptă acest nod spre un canal care acceptă descrieri.",
     "mediaCaptionTooLongForChannel": "Descrierea este mai lungă decât permite acest canal. Scurtează-o.",
-    "mediaNoteUnsupported": "Acest canal nu poate trimite mesaje vocale sau mesaje video rotunde. Dezactivează opțiunea de notă."
+    "mediaNoteUnsupported": "Acest canal nu poate trimite mesaje vocale sau mesaje video rotunde. Dezactivează opțiunea de notă.",
+    "tiktokAd": {
+      "cameFrom": "A venit din reclama TikTok:",
+      "adId": "ID reclamă: {adId}",
+      "watchVideo": "Vezi videoclipul"
+    }
   },
   "instagram": {
     "description": "Această integrare îți permite să creezi boți Instagram.",

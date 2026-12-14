@@ -2919,7 +2919,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Valitse lähetettävä julkaisu.",
     "mediaCaptionUnsupported": "Tämä kanava ei voi lähettää kuvatekstiä median kanssa. Poista kuvateksti tai ohjaa tämä solmu kanavalle, joka tukee kuvatekstejä.",
     "mediaCaptionTooLongForChannel": "Kuvateksti on pidempi kuin tämä kanava sallii. Lyhennä sitä.",
-    "mediaNoteUnsupported": "Tämä kanava ei voi lähettää ääniviestejä tai pyöreitä videoviestejä. Poista muistiinpanovalinta käytöstä."
+    "mediaNoteUnsupported": "Tämä kanava ei voi lähettää ääniviestejä tai pyöreitä videoviestejä. Poista muistiinpanovalinta käytöstä.",
+    "tiktokAd": {
+      "cameFrom": "Tuli TikTok-mainoksesta:",
+      "adId": "Mainoksen tunnus: {adId}",
+      "watchVideo": "Katso video"
+    }
   },
   "instagram": {
     "description": "Tämän integraation avulla voit luoda Instagram-botteja.",

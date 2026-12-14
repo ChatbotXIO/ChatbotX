@@ -2919,7 +2919,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Pilih postingan untuk dikirim.",
     "mediaCaptionUnsupported": "Saluran ini tidak dapat mengirim keterangan bersama media. Hapus keterangannya, atau arahkan node ini ke saluran yang mendukungnya.",
     "mediaCaptionTooLongForChannel": "Keterangan lebih panjang dari yang diizinkan saluran ini. Persingkat.",
-    "mediaNoteUnsupported": "Saluran ini tidak dapat mengirim pesan suara atau pesan video bulat. Matikan opsi catatan."
+    "mediaNoteUnsupported": "Saluran ini tidak dapat mengirim pesan suara atau pesan video bulat. Matikan opsi catatan.",
+    "tiktokAd": {
+      "cameFrom": "Datang dari iklan TikTok:",
+      "adId": "ID iklan: {adId}",
+      "watchVideo": "Tonton video"
+    }
   },
   "instagram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Instagram.",

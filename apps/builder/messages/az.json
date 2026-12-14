@@ -3168,7 +3168,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Reklam mənbəyi"
@@ -5626,7 +5627,12 @@
     "sendChannelPostPostRequired": "Göndərmək üçün paylaşım seçin.",
     "mediaCaptionUnsupported": "Bu kanal media ilə başlıq göndərə bilmir. Başlığı silin və ya bu node-u başlığı dəstəkləyən kanala yönəldin.",
     "mediaCaptionTooLongForChannel": "Başlıq bu kanalın icazə verdiyindən uzundur. Onu qısaldın.",
-    "mediaNoteUnsupported": "Bu kanal səsli və ya dairəvi video mesaj göndərə bilmir. Qeyd seçimini söndürün."
+    "mediaNoteUnsupported": "Bu kanal səsli və ya dairəvi video mesaj göndərə bilmir. Qeyd seçimini söndürün.",
+    "tiktokAd": {
+      "cameFrom": "TikTok reklamından gəlib:",
+      "adId": "Reklam ID: {adId}",
+      "watchVideo": "Videoya bax"
+    }
   },
   "instagram": {
     "description": "Bu inteqrasiya Instagram botları yaratmağa imkan verir.",

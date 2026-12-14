@@ -62,3 +62,33 @@ export const isTiktokAdReferral = (
   referral?.source === TIKTOK_REFERRAL_SOURCE.ad &&
   typeof referral.adId === "string" &&
   referral.adId !== ""
+
+/** What the Inbox may show about a TikTok ad click: the ad, never the raw payload. */
+export type TiktokAdReferralSummary = {
+  adId: string
+  adTitle: string | null
+  /** TikTok's player link for the ad video (`embed_url`); missing when the video is private. */
+  sourceUrl: string | null
+}
+
+/** The TikTok ad a contact inbox came from, or null when it did not come from one. */
+export const resolveTiktokAdReferral = (
+  referral:
+    | {
+        source?: string | null
+        adId?: string | null
+        adTitle?: string | null
+        sourceUrl?: string | null
+      }
+    | null
+    | undefined,
+): TiktokAdReferralSummary | null => {
+  if (!(referral && isTiktokAdReferral(referral) && referral.adId)) {
+    return null
+  }
+  return {
+    adId: referral.adId,
+    adTitle: referral.adTitle ?? null,
+    sourceUrl: referral.sourceUrl ?? null,
+  }
+}

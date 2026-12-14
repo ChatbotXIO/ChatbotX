@@ -54,6 +54,7 @@ const selectAdBadgeMock = vi.fn<() => unknown>(() => null)
 vi.mock("@/features/conversations/utils/ad-badge", () => ({
   selectAdBadge: () => selectAdBadgeMock(),
   selectGoogleAdsBadge: () => null,
+  selectTiktokAdBadge: () => null,
   adBadgeLabelKey: () => "fields.adReferral.ads",
   googleAdsBadgeLabelKey: () => "fields.adReferral.googleAds",
 }))

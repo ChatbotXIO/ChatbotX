@@ -3126,7 +3126,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Göndermek için bir gönderi seçin.",
     "mediaCaptionUnsupported": "Bu kanal medya ile açıklama gönderemez. Açıklamayı kaldırın veya bu düğümü açıklamaları destekleyen bir kanala yönlendirin.",
     "mediaCaptionTooLongForChannel": "Açıklama bu kanalın izin verdiğinden uzun. Kısaltın.",
-    "mediaNoteUnsupported": "Bu kanal sesli mesaj veya yuvarlak video mesaj gönderemez. Not seçeneğini kapatın."
+    "mediaNoteUnsupported": "Bu kanal sesli mesaj veya yuvarlak video mesaj gönderemez. Not seçeneğini kapatın.",
+    "tiktokAd": {
+      "cameFrom": "TikTok reklamından geldi:",
+      "adId": "Reklam kimliği: {adId}",
+      "watchVideo": "Videoyu izle"
+    }
   },
   "instagram": {
     "description": "Bu entegrasyon, Instagram botları oluşturmanızı sağlar.",

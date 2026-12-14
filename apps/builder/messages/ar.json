@@ -3126,7 +3126,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "اختر منشورًا لإرساله.",
     "mediaCaptionUnsupported": "لا يمكن لهذه القناة إرسال تسمية توضيحية مع الوسائط. احذف التسمية، أو وجّه هذه العقدة إلى قناة تدعمها.",
     "mediaCaptionTooLongForChannel": "التسمية التوضيحية أطول مما تسمح به هذه القناة. اختصرها.",
-    "mediaNoteUnsupported": "لا يمكن لهذه القناة إرسال رسائل صوتية أو رسائل فيديو دائرية. أوقف خيار الإرسال كملاحظة."
+    "mediaNoteUnsupported": "لا يمكن لهذه القناة إرسال رسائل صوتية أو رسائل فيديو دائرية. أوقف خيار الإرسال كملاحظة.",
+    "tiktokAd": {
+      "cameFrom": "جاء من إعلان TikTok:",
+      "adId": "معرّف الإعلان: {adId}",
+      "watchVideo": "مشاهدة الفيديو"
+    }
   },
   "instagram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Instagram.",

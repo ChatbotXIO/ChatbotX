@@ -2919,7 +2919,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Vælg et opslag at sende.",
     "mediaCaptionUnsupported": "Denne kanal kan ikke sende en billedtekst med medier. Fjern billedteksten, eller peg denne node mod en kanal, der understøtter billedtekster.",
     "mediaCaptionTooLongForChannel": "Billedteksten er længere, end denne kanal tillader. Gør den kortere.",
-    "mediaNoteUnsupported": "Denne kanal kan ikke sende talebeskeder eller runde videobeskeder. Slå note-indstillingen fra."
+    "mediaNoteUnsupported": "Denne kanal kan ikke sende talebeskeder eller runde videobeskeder. Slå note-indstillingen fra.",
+    "tiktokAd": {
+      "cameFrom": "Kom fra TikTok-annonce:",
+      "adId": "Annonce-ID: {adId}",
+      "watchVideo": "Se video"
+    }
   },
   "instagram": {
     "description": "Denne integration lets du opret Instagram bots.",

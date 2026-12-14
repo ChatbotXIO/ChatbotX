@@ -3168,7 +3168,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -5626,7 +5627,12 @@
     "sendChannelPostPostRequired": "Pick a post to send.",
     "mediaCaptionUnsupported": "This channel can't send a caption with media. Remove the caption, or point this node at a channel that supports captions.",
     "mediaCaptionTooLongForChannel": "The caption is longer than this channel allows. Shorten it.",
-    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option."
+    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option.",
+    "tiktokAd": {
+      "cameFrom": "Came from TikTok ad:",
+      "adId": "Ad ID: {adId}",
+      "watchVideo": "Watch video"
+    }
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",

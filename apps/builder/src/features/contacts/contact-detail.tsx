@@ -560,9 +560,13 @@ export const ContactDetail = ({
         // a link under the channel identity rows. Guarded to http(s) so a
         // non-navigable / `javascript:` referral value never becomes an anchor
         // href.
-        const rawAdSourceUrl = conversation.contactInboxes.find(
-          (contactInbox) => contactInbox.adReferral?.sourceUrl,
-        )?.adReferral?.sourceUrl
+        const rawAdSourceUrl =
+          conversation.contactInboxes.find(
+            (contactInbox) => contactInbox.adReferral?.sourceUrl,
+          )?.adReferral?.sourceUrl ??
+          conversation.contactInboxes.find(
+            (contactInbox) => contactInbox.tiktokAdReferral?.sourceUrl,
+          )?.tiktokAdReferral?.sourceUrl
         const adSourceUrl = toHttpUrl(rawAdSourceUrl)
         const tmpContactFields: ContactEditableField[] = [
           {

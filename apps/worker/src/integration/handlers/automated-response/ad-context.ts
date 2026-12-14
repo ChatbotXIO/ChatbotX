@@ -1,5 +1,6 @@
 import { contactReferralEventService } from "@chatbotx.io/business"
 import {
+  adContextProvider,
   adCreativeFromTouch,
   buildAdContextPrompt,
   isAdContextCandidate,
@@ -42,6 +43,7 @@ export async function resolveAdContextPrompt(input: {
         workspaceId: conversation.workspaceId,
         contactId: conversation.contactId,
         contactInboxId: contactInbox.id,
+        provider: adContextProvider(contactInbox.referral),
       },
     )
 

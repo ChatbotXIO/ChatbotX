@@ -3168,7 +3168,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4929,7 +4930,12 @@
     "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi.",
     "mediaCaptionUnsupported": "Kênh này không gửi được chú thích kèm media. Hãy xoá chú thích, hoặc chuyển node sang kênh có hỗ trợ chú thích.",
     "mediaCaptionTooLongForChannel": "Chú thích dài hơn mức kênh này cho phép. Hãy rút ngắn lại.",
-    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note."
+    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note.",
+    "tiktokAd": {
+      "cameFrom": "Khách vào từ quảng cáo TikTok:",
+      "adId": "Mã quảng cáo: {adId}",
+      "watchVideo": "Xem video"
+    }
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",

@@ -1600,7 +1600,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Scegli un post da inviare.",
     "mediaCaptionUnsupported": "Questo canale non può inviare una didascalia con un contenuto multimediale. Rimuovi la didascalia o indirizza questo nodo a un canale che la supporta.",
     "mediaCaptionTooLongForChannel": "La didascalia è più lunga di quanto consenta questo canale. Accorciala.",
-    "mediaNoteUnsupported": "Questo canale non può inviare messaggi vocali o videomessaggi rotondi. Disattiva l'opzione nota."
+    "mediaNoteUnsupported": "Questo canale non può inviare messaggi vocali o videomessaggi rotondi. Disattiva l'opzione nota.",
+    "tiktokAd": {
+      "cameFrom": "Arrivato dall'annuncio TikTok:",
+      "adId": "ID annuncio: {adId}",
+      "watchVideo": "Guarda il video"
+    }
   },
   "instagram": {
     "description": "Questa integrazione ti consente di creare bot Instagram.",

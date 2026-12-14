@@ -2919,7 +2919,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4864,7 +4865,12 @@
     "sendChannelPostPostRequired": "送信する投稿を選択してください。",
     "mediaCaptionUnsupported": "このチャネルではメディアにキャプションを付けて送信できません。キャプションを削除するか、キャプションに対応したチャネルにこのノードを向けてください。",
     "mediaCaptionTooLongForChannel": "キャプションがこのチャネルの上限を超えています。短くしてください。",
-    "mediaNoteUnsupported": "このチャネルではボイスメッセージや丸いビデオメッセージを送信できません。ノートとして送信する設定をオフにしてください。"
+    "mediaNoteUnsupported": "このチャネルではボイスメッセージや丸いビデオメッセージを送信できません。ノートとして送信する設定をオフにしてください。",
+    "tiktokAd": {
+      "cameFrom": "TikTok広告から来ました：",
+      "adId": "広告ID：{adId}",
+      "watchVideo": "動画を見る"
+    }
   },
   "instagram": {
     "description": "この連携を使用すると、Instagramボットを作成できます。",

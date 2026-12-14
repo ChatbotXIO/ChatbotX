@@ -2919,7 +2919,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4887,7 +4888,12 @@
     "sendChannelPostPostRequired": "Escolha uma publicação para enviar.",
     "mediaCaptionUnsupported": "Este canal não consegue enviar legenda com multimédia. Remova a legenda ou aponte este nó para um canal que suporte legendas.",
     "mediaCaptionTooLongForChannel": "A legenda é mais longa do que este canal permite. Encurte-a.",
-    "mediaNoteUnsupported": "Este canal não consegue enviar mensagens de voz nem mensagens de vídeo redondas. Desative a opção de nota."
+    "mediaNoteUnsupported": "Este canal não consegue enviar mensagens de voz nem mensagens de vídeo redondas. Desative a opção de nota.",
+    "tiktokAd": {
+      "cameFrom": "Veio do anúncio do TikTok:",
+      "adId": "ID do anúncio: {adId}",
+      "watchVideo": "Ver vídeo"
+    }
   },
   "instagram": {
     "description": "Esta integração permite-lhe criar bots do Instagram.",

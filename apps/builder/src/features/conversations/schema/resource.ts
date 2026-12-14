@@ -51,6 +51,15 @@ export const googleAdsClickResource = z.object({
   receivedAt: z.string().nullable(),
 })
 
+// The TikTok ad a contact inbox came from (`resolveTiktokAdReferral`): kept
+// apart from `adReferral`, which is Meta-only by design (it mirrors the
+// `fromCtwaAd` filter and the Meta funnels).
+export const tiktokAdReferralResource = z.object({
+  adId: z.string(),
+  adTitle: z.string().nullable(),
+  sourceUrl: z.string().nullable(),
+})
+
 /**
  * Whether a manual (Inbox / API) message may be sent on this contact inbox now,
  * derived server-side from `lastIncomingMessageAt` by `resolveMessagingWindow`
@@ -121,6 +130,8 @@ export const conversationContactInboxResource = contactInboxResource.extend({
   adReferral: adReferralResource.nullable(),
   // Nullish for the same version-skew reason as `adReferral.sourceUrl`.
   googleAdsClick: googleAdsClickResource.nullish(),
+  // Nullish for the same version-skew reason.
+  tiktokAdReferral: tiktokAdReferralResource.nullish(),
   lastMessageAt: z.date().nullable(),
   messagingWindow: messagingWindowResource.describe(
     "Messaging window of this contact inbox, computed from `lastIncomingMessageAt`.",
@@ -242,6 +253,7 @@ export const conversationCompactContactInboxResource =
     .omit({
       adReferral: true,
       googleAdsClick: true,
+      tiktokAdReferral: true,
       threadControlLastEvent: true,
       threadControlState: true,
       threadControlUpdatedAt: true,
