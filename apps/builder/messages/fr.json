@@ -8539,6 +8539,15 @@
       "shipTo": "Livrer à",
       "viewOrder": "Ouvrir la commande",
       "moreActions": "Plus d'actions"
+    },
+    "adSource": {
+      "label": "Source publicitaire",
+      "options": {
+        "meta": "Publicité Facebook / Instagram",
+        "tiktok": "Publicité TikTok",
+        "google": "Publicité Google",
+        "none": "Hors publicité"
+      }
     }
   },
   "products": {

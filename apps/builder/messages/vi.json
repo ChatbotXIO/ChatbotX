@@ -8894,6 +8894,15 @@
       "shipTo": "Giao đến",
       "viewOrder": "Mở đơn hàng",
       "moreActions": "Thao tác khác"
+    },
+    "adSource": {
+      "label": "Nguồn quảng cáo",
+      "options": {
+        "meta": "Quảng cáo Facebook / Instagram",
+        "tiktok": "Quảng cáo TikTok",
+        "google": "Quảng cáo Google",
+        "none": "Không từ quảng cáo"
+      }
     }
   },
   "products": {

@@ -6647,6 +6647,15 @@
       "shipTo": "收货地址",
       "viewOrder": "打开订单",
       "moreActions": "更多操作"
+    },
+    "adSource": {
+      "label": "广告来源",
+      "options": {
+        "meta": "Facebook / Instagram 广告",
+        "tiktok": "TikTok 广告",
+        "google": "Google 广告",
+        "none": "非广告来源"
+      }
     }
   },
   "placesNearMe": {

@@ -1,5 +1,6 @@
 import {
   fulfillmentStatuses,
+  orderAdSources,
   paymentStatuses,
 } from "@chatbotx.io/database/partials"
 import { z } from "zod"
@@ -21,6 +22,7 @@ export const exportOrdersRequest = z.object({
   keyword: z.string().trim().max(255).nullish(),
   paymentStatus: z.array(paymentStatuses).optional(),
   fulfillmentStatus: z.array(fulfillmentStatuses).optional(),
+  adSource: z.array(orderAdSources).optional(),
 })
 export type ExportOrdersRequest = z.infer<typeof exportOrdersRequest>
 

@@ -58,7 +58,7 @@ export function OrdersTable({
     pageCount: orders.pageCount,
     initialState: {
       columnPinning: { right: ["actions"] },
-      columnVisibility: { fulfillmentStatus: false },
+      columnVisibility: { fulfillmentStatus: false, adSource: false },
     },
     getRowId: (row) => row.id,
     shallow: false,

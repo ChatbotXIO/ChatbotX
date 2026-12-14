@@ -8539,6 +8539,15 @@
       "shipTo": "Spedire a",
       "viewOrder": "Apri ordine",
       "moreActions": "Altre azioni"
+    },
+    "adSource": {
+      "label": "Origine annuncio",
+      "options": {
+        "meta": "Annuncio Facebook / Instagram",
+        "tiktok": "Annuncio TikTok",
+        "google": "Annuncio Google",
+        "none": "Non da un annuncio"
+      }
     }
   },
   "products": {

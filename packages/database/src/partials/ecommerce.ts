@@ -67,6 +67,14 @@ export const fulfillmentStatuses = z.enum([
 export type FulfillmentStatus = z.infer<typeof fulfillmentStatuses>
 
 /**
+ * Which ad an order's customer came from: an ad touch of that provider
+ * (`ContactReferralEvent`, type `ad`) at or before the order was placed.
+ * `none`: no ad touch before the order.
+ */
+export const orderAdSources = z.enum(["meta", "tiktok", "google", "none"])
+export type OrderAdSource = z.infer<typeof orderAdSources>
+
+/**
  * The methods a store can offer at its web shop checkout: `cod` is cash on
  * delivery; `stripe` and `paypal` are paid online on the provider's own page,
  * with the store's own connected account.

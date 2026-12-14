@@ -8539,6 +8539,15 @@
       "shipTo": "Kirim ke",
       "viewOrder": "Buka pesanan",
       "moreActions": "Tindakan lain"
+    },
+    "adSource": {
+      "label": "Sumber iklan",
+      "options": {
+        "meta": "Iklan Facebook / Instagram",
+        "tiktok": "Iklan TikTok",
+        "google": "Iklan Google",
+        "none": "Bukan dari iklan"
+      }
     }
   },
   "products": {

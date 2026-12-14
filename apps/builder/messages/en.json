@@ -9591,6 +9591,15 @@
       "shipTo": "Ship to",
       "viewOrder": "Open order",
       "moreActions": "More actions"
+    },
+    "adSource": {
+      "label": "Ad source",
+      "options": {
+        "meta": "Facebook / Instagram ad",
+        "tiktok": "TikTok ad",
+        "google": "Google ad",
+        "none": "Not from an ad"
+      }
     }
   },
   "products": {

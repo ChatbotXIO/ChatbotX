@@ -695,6 +695,7 @@ that method is the one place a plan check goes.
 | Operation | Route |
 |-----------|-------|
 | `orders.list` / `get` / `create` / `delete` | `GET /v1/orders`, `GET`/`DELETE /v1/orders/{id}`, `POST /v1/orders` (optional `discountCode`, `paymentMethod`, `markPaid`, `conversationId`, line `unitPrice`, `shippingTotal`, `discountAmount`) |
+| `orders.list` / `export` filter `adSource` | `meta`, `tiktok`, `google`, `none` (any of them): an ad click of that provider logged in `ContactReferralEvent` for the order's contact at or before the order was placed; `none` = no ad click at all. Clicks from before the touch log existed are not counted. The Orders page has the same "Ad source" filter |
 | `orders.updateDetails` / `markPaid` | `PATCH /v1/orders/{id}` (customer details), `POST /v1/orders/{id}/mark-paid` (cash on delivery or bank transfer; answers the Purchase outcome) |
 | `orders.accept` / `ship` / `conclude` / `cancel` | `POST /v1/orders/{id}/<verb>` (optional `message`); cancel refunds an online payment |
 | `orders.getPaymentLink` | `POST /v1/orders/{id}/payment-link`: the Stripe/PayPal page to pay a pending online order (`url`, `expiresAt`) |

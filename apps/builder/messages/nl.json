@@ -8539,6 +8539,15 @@
       "shipTo": "Verzenden naar",
       "viewOrder": "Bestelling openen",
       "moreActions": "Meer acties"
+    },
+    "adSource": {
+      "label": "Advertentiebron",
+      "options": {
+        "meta": "Facebook-/Instagram-advertentie",
+        "tiktok": "TikTok-advertentie",
+        "google": "Google-advertentie",
+        "none": "Niet via een advertentie"
+      }
     }
   },
   "products": {

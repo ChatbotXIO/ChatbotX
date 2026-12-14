@@ -6647,6 +6647,15 @@
       "shipTo": "Leverera till",
       "viewOrder": "Öppna order",
       "moreActions": "Fler åtgärder"
+    },
+    "adSource": {
+      "label": "Annonskälla",
+      "options": {
+        "meta": "Facebook-/Instagram-annons",
+        "tiktok": "TikTok-annons",
+        "google": "Google-annons",
+        "none": "Inte från en annons"
+      }
     }
   },
   "placesNearMe": {

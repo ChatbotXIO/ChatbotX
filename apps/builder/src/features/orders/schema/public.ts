@@ -2,6 +2,7 @@ import {
   fulfillmentStatuses,
   onlinePaymentProviders,
   orderActorTypes,
+  orderAdSources,
   orderPaymentStatuses,
   orderShippingAddressSchema,
   orderSources,
@@ -185,6 +186,12 @@ export const listOrdersPublicRequest = z.object({
   contactId: zodBigintAsString()
     .optional()
     .describe("Only this contact's orders. Get it from `contacts.list`."),
+  adSource: z
+    .array(orderAdSources)
+    .optional()
+    .describe(
+      "Only orders whose customer came from one of these ads before the order was placed: `meta` (Facebook, Instagram, WhatsApp), `tiktok`, `google`, or `none` (no ad click before the order). Read from the contact's ad click history (`contacts.listAdReferrals`).",
+    ),
   from: z.coerce
     .date()
     .optional()

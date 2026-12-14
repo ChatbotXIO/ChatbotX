@@ -8539,6 +8539,15 @@
       "shipTo": "Teslimat adresi",
       "viewOrder": "Siparişi aç",
       "moreActions": "Diğer işlemler"
+    },
+    "adSource": {
+      "label": "Reklam kaynağı",
+      "options": {
+        "meta": "Facebook / Instagram reklamı",
+        "tiktok": "TikTok reklamı",
+        "google": "Google reklamı",
+        "none": "Reklamdan değil"
+      }
     }
   },
   "products": {

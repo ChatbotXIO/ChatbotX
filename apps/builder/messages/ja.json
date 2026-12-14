@@ -8539,6 +8539,15 @@
       "shipTo": "配送先",
       "viewOrder": "注文を開く",
       "moreActions": "その他の操作"
+    },
+    "adSource": {
+      "label": "広告ソース",
+      "options": {
+        "meta": "Facebook / Instagram 広告",
+        "tiktok": "TikTok 広告",
+        "google": "Google 広告",
+        "none": "広告経由ではない"
+      }
     }
   },
   "products": {

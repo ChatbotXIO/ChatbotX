@@ -8539,6 +8539,15 @@
       "shipTo": "Leveres til",
       "viewOrder": "Åbn ordre",
       "moreActions": "Flere handlinger"
+    },
+    "adSource": {
+      "label": "Annoncekilde",
+      "options": {
+        "meta": "Facebook / Instagram-annonce",
+        "tiktok": "TikTok-annonce",
+        "google": "Google-annonce",
+        "none": "Ikke fra en annonce"
+      }
     }
   },
   "products": {

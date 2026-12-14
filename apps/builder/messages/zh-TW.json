@@ -8585,6 +8585,15 @@
       "shipTo": "寄送至",
       "viewOrder": "開啟訂單",
       "moreActions": "更多操作"
+    },
+    "adSource": {
+      "label": "廣告來源",
+      "options": {
+        "meta": "Facebook / Instagram 廣告",
+        "tiktok": "TikTok 廣告",
+        "google": "Google 廣告",
+        "none": "非廣告來源"
+      }
     }
   },
   "products": {

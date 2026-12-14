@@ -9591,6 +9591,15 @@
       "shipTo": "Çatdırılma ünvanı",
       "viewOrder": "Sifarişi aç",
       "moreActions": "Digər əməliyyatlar"
+    },
+    "adSource": {
+      "label": "Reklam mənbəyi",
+      "options": {
+        "meta": "Facebook / Instagram reklamı",
+        "tiktok": "TikTok reklamı",
+        "google": "Google reklamı",
+        "none": "Reklamdan deyil"
+      }
     }
   },
   "products": {

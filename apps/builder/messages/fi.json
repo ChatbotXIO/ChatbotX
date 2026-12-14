@@ -8539,6 +8539,15 @@
       "shipTo": "Toimitusosoite",
       "viewOrder": "Avaa tilaus",
       "moreActions": "Lisää toimintoja"
+    },
+    "adSource": {
+      "label": "Mainoslähde",
+      "options": {
+        "meta": "Facebook / Instagram -mainos",
+        "tiktok": "TikTok-mainos",
+        "google": "Google-mainos",
+        "none": "Ei mainoksesta"
+      }
     }
   },
   "products": {

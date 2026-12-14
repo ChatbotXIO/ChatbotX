@@ -8539,6 +8539,15 @@
       "shipTo": "Lieferung an",
       "viewOrder": "Bestellung öffnen",
       "moreActions": "Weitere Aktionen"
+    },
+    "adSource": {
+      "label": "Anzeigenquelle",
+      "options": {
+        "meta": "Facebook-/Instagram-Anzeige",
+        "tiktok": "TikTok-Anzeige",
+        "google": "Google-Anzeige",
+        "none": "Nicht über eine Anzeige"
+      }
     }
   },
   "products": {

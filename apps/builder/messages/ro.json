@@ -8133,6 +8133,15 @@
       "shipTo": "Livrare la",
       "viewOrder": "Deschide comanda",
       "moreActions": "Mai multe acțiuni"
+    },
+    "adSource": {
+      "label": "Sursa reclamei",
+      "options": {
+        "meta": "Reclamă Facebook / Instagram",
+        "tiktok": "Reclamă TikTok",
+        "google": "Reclamă Google",
+        "none": "Nu provine dintr-o reclamă"
+      }
     }
   },
   "platformAdmin": {
