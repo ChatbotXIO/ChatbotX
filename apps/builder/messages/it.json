@@ -8144,7 +8144,6 @@
       "checkUpdate": "Verifica aggiornamento licenza",
       "exportUsage": "Export usage",
       "refreshOutcome": "Aggiornamento licenza: {outcome}",
-      "pasteDescription": "Installazioni offline: incolla il nuovo token di licenza ricevuto. Deve appartenere alla stessa licenza.",
       "pastePlaceholder": "Incolla il token di licenza",
       "pasteButton": "Apply token",
       "pasteStored": "Token di licenza applicato",
@@ -8158,15 +8157,90 @@
       "redeemed": "Codice di licenza riscattato.",
       "redeemFailed": "Impossibile riscattare il codice ({reason}).",
       "redeemedNotStored": "Codice applicato, ma la nuova chiave di licenza non è stata salvata. Usa «Verifica aggiornamento licenza».",
-      "refreshFailed": "Aggiornamento della licenza non riuscito ({reason}).",
-      "refreshSuperseded": "È già in uso una chiave di licenza più recente.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Al momento non sono disponibili pacchetti di capacità.",
       "buyFailed": "Impossibile avviare il pagamento ({reason}).",
-      "superseded": "Questa licenza è stata sostituita. Incolla la nuova chiave di licenza per mantenere le funzionalità enterprise."
+      "superseded": "Questa licenza è stata sostituita. Incolla la nuova chiave di licenza per mantenere le funzionalità enterprise.",
+      "activate": {
+        "title": "Attiva con un codice",
+        "description": "Inserisci un codice di riscatto per attivare la licenza di questa installazione. Dopo potrai riscattare altri codici per salire di livello.",
+        "placeholder": "Codice licenza",
+        "button": "Attiva",
+        "success": "Licenza attivata.",
+        "failed": "Impossibile attivare ({reason}).",
+        "errors": {
+          "already_activated": "Questa installazione ha già una licenza.",
+          "not_enterprise": "Le licenze valgono solo per l’edizione Enterprise.",
+          "not_found": "Questo codice non esiste.",
+          "void": "Questo codice non è più valido.",
+          "already_redeemed": "Questo codice è già stato usato.",
+          "not_a_tier_code": "Questo codice aggiunge capacità a una licenza esistente. Attiva prima con un codice licenza.",
+          "no_tier_configured": "I codici licenza non sono disponibili al momento. Contatta l’assistenza.",
+          "rate_limited": "Troppi tentativi. Riprova tra un’ora.",
+          "below_minimum_tier": "Una prima licenza richiede almeno {minimum} codici; ne hai aggiunti {have}. Aggiungi altri codici.",
+          "license_revoked": "Questa licenza è stata revocata. Contatta l’assistenza.",
+          "max_tier_reached": "Ci sono più codici di quanti ne accetti il livello di licenza più alto. Rimuovi i codici in eccesso e riprova."
+        },
+        "addCode": "Aggiungi codice",
+        "removeCode": "Rimuovi codice",
+        "duplicateCode": "Questo codice è già nell'elenco.",
+        "codesAdded": "{count, plural, one {# codice pronto} other {# codici pronti}}",
+        "progress": "{count}/{minimum} codici",
+        "notStored": "I codici sono stati usati, ma non è stato possibile salvare la licenza ({reason}). Contatta l’assistenza indicando la licenza {licenseId}."
+      },
+      "daysRemaining": "Giorni rimanenti: {count}",
+      "lifetime": "A vita",
+      "graceEnds": "Fine del periodo di tolleranza",
+      "copyInstallationId": "Copia ID installazione",
+      "copied": "Copiato",
+      "unlimited": "Illimitato",
+      "noLicenseUsage": "Ancora nessuna licenza. I limiti di utilizzo compaiono quando una licenza è attiva.",
+      "redeemLabel": "Codice licenza",
+      "refreshOutcomes": {
+        "refreshed": "Aggiornata",
+        "unchanged": "Già aggiornata",
+        "skipped": "Saltata: {reason}",
+        "failed": "Non riuscita: {reason}",
+        "reasons": {
+          "requestFailed": "impossibile contattare il server delle licenze",
+          "http": "errore HTTP {status}",
+          "badBody": "risposta del server imprevista",
+          "rejectedToken": "la licenza restituita è stata rifiutata",
+          "superseded": "è già in uso una chiave di licenza più recente",
+          "exception": "errore imprevisto",
+          "unreadable": "la licenza salvata non è leggibile",
+          "community": "edizione community",
+          "disabled": "l'aggiornamento della licenza è disattivato",
+          "noLicense": "nessuna licenza da aggiornare",
+          "unknown": "motivo sconosciuto"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Aggiornamento licenza",
+          "description": "Chiede ora al server delle licenze un token più recente. Viene eseguito anche ogni ora."
+        },
+        "redeem": {
+          "title": "Riscatta un codice",
+          "description": "Aggiungi capacità o estendi la licenza con un codice di riscatto."
+        },
+        "token": {
+          "title": "Token offline",
+          "description": "Installazioni offline: incolla il nuovo token di licenza ricevuto. Deve appartenere alla stessa licenza."
+        },
+        "export": {
+          "title": "Esporta utilizzo",
+          "description": "Scarica l'utilizzo di questa installazione come file JSON."
+        },
+        "buy": {
+          "title": "Acquista altro",
+          "description": "Aggiungi capacità alla licenza con un pacchetto una tantum o ricorrente."
+        }
+      },
+      "setLicenseKey": "Impossibile verificare questa licenza. Imposta LICENSE_KEY con la chiave di licenza del fornitore e riavvia."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

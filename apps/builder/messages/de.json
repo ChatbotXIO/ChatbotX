@@ -8144,7 +8144,6 @@
       "checkUpdate": "Nach Lizenz-Update suchen",
       "exportUsage": "Export usage",
       "refreshOutcome": "Lizenzaktualisierung: {outcome}",
-      "pasteDescription": "Offline-Bereitstellungen: Fügen Sie das neue Lizenz-Token ein, das Sie erhalten haben. Es muss zur selben Lizenz gehören.",
       "pastePlaceholder": "Lizenz-Token einfügen",
       "pasteButton": "Apply token",
       "pasteStored": "Lizenz-Token angewendet",
@@ -8158,15 +8157,90 @@
       "redeemed": "Lizenzcode eingelöst.",
       "redeemFailed": "Der Code konnte nicht eingelöst werden ({reason}).",
       "redeemedNotStored": "Code angewendet, aber der neue Lizenzschlüssel wurde nicht gespeichert. Verwenden Sie „Nach Lizenzupdate suchen“.",
-      "refreshFailed": "Lizenzaktualisierung fehlgeschlagen ({reason}).",
-      "refreshSuperseded": "Ein neuerer Lizenzschlüssel ist bereits in Verwendung.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Derzeit sind keine Kapazitätspakete verfügbar.",
       "buyFailed": "Der Checkout konnte nicht gestartet werden ({reason}).",
-      "superseded": "Diese Lizenz wurde ersetzt. Fügen Sie den neuen Lizenzschlüssel ein, um Ihre Enterprise-Funktionen zu behalten."
+      "superseded": "Diese Lizenz wurde ersetzt. Fügen Sie den neuen Lizenzschlüssel ein, um Ihre Enterprise-Funktionen zu behalten.",
+      "activate": {
+        "title": "Mit Code aktivieren",
+        "description": "Geben Sie einen Einlösecode ein, um diese Installation zu lizenzieren. Danach können Sie weitere Codes einlösen, um Ihre Stufe zu erhöhen.",
+        "placeholder": "Lizenzcode",
+        "button": "Aktivieren",
+        "success": "Lizenz aktiviert.",
+        "failed": "Aktivierung fehlgeschlagen ({reason}).",
+        "errors": {
+          "already_activated": "Diese Installation hat bereits eine Lizenz.",
+          "not_enterprise": "Lizenzen gelten nur für die Enterprise-Edition.",
+          "not_found": "Dieser Code existiert nicht.",
+          "void": "Dieser Code ist nicht mehr gültig.",
+          "already_redeemed": "Dieser Code wurde bereits verwendet.",
+          "not_a_tier_code": "Dieser Code erweitert die Kapazität einer bestehenden Lizenz. Aktivieren Sie zuerst mit einem Lizenzcode.",
+          "no_tier_configured": "Lizenzcodes sind derzeit nicht verfügbar. Wenden Sie sich an den Support.",
+          "rate_limited": "Zu viele Versuche. Versuchen Sie es in einer Stunde erneut.",
+          "below_minimum_tier": "Eine erste Lizenz benötigt mindestens {minimum} Codes; Sie haben {have} hinzugefügt. Fügen Sie weitere Codes hinzu.",
+          "license_revoked": "Diese Lizenz wurde widerrufen. Wenden Sie sich an den Support.",
+          "max_tier_reached": "Das sind mehr Codes, als die höchste Lizenzstufe aufnehmen kann. Entfernen Sie die überzähligen Codes und versuchen Sie es erneut."
+        },
+        "addCode": "Code hinzufügen",
+        "removeCode": "Code entfernen",
+        "duplicateCode": "Dieser Code steht bereits in der Liste.",
+        "codesAdded": "{count, plural, one {# Code bereit} other {# Codes bereit}}",
+        "progress": "{count}/{minimum} Codes",
+        "notStored": "Die Codes wurden verwendet, aber die Lizenz konnte nicht gespeichert werden ({reason}). Wenden Sie sich mit der Lizenz {licenseId} an den Support."
+      },
+      "daysRemaining": "Verbleibende Tage: {count}",
+      "lifetime": "Unbefristet",
+      "graceEnds": "Kulanzfrist endet",
+      "copyInstallationId": "Installations-ID kopieren",
+      "copied": "Kopiert",
+      "unlimited": "Unbegrenzt",
+      "noLicenseUsage": "Noch keine Lizenz. Nutzungslimits erscheinen, sobald eine Lizenz aktiv ist.",
+      "redeemLabel": "Lizenzcode",
+      "refreshOutcomes": {
+        "refreshed": "Aktualisiert",
+        "unchanged": "Bereits aktuell",
+        "skipped": "Übersprungen: {reason}",
+        "failed": "Fehlgeschlagen: {reason}",
+        "reasons": {
+          "requestFailed": "der Lizenzserver ist nicht erreichbar",
+          "http": "HTTP-Fehler {status}",
+          "badBody": "unerwartete Serverantwort",
+          "rejectedToken": "die zurückgegebene Lizenz wurde abgelehnt",
+          "superseded": "ein neuerer Lizenzschlüssel ist bereits im Einsatz",
+          "exception": "unerwarteter Fehler",
+          "unreadable": "die gespeicherte Lizenz ist nicht lesbar",
+          "community": "Community-Edition",
+          "disabled": "Lizenzaktualisierung ist deaktiviert",
+          "noLicense": "keine Lizenz zum Aktualisieren",
+          "unknown": "unbekannter Grund"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lizenzaktualisierung",
+          "description": "Fragt den Lizenzserver jetzt nach einem neueren Token. Läuft außerdem stündlich automatisch."
+        },
+        "redeem": {
+          "title": "Code einlösen",
+          "description": "Erweitern Sie Kapazität oder Laufzeit mit einem Einlösecode."
+        },
+        "token": {
+          "title": "Offline-Token",
+          "description": "Offline-Installationen: Fügen Sie das neue Lizenz-Token ein. Es muss zur selben Lizenz gehören."
+        },
+        "export": {
+          "title": "Nutzung exportieren",
+          "description": "Die Nutzung dieser Installation als JSON-Datei herunterladen."
+        },
+        "buy": {
+          "title": "Mehr kaufen",
+          "description": "Erweitern Sie Ihre Lizenz mit einem einmaligen oder wiederkehrenden Paket."
+        }
+      },
+      "setLicenseKey": "Diese Lizenz kann nicht verifiziert werden. Setzen Sie LICENSE_KEY auf den Lizenzschlüssel Ihres Anbieters und starten Sie neu."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

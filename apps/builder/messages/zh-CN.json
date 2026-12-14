@@ -6774,7 +6774,6 @@
       "checkUpdate": "检查许可证更新",
       "exportUsage": "Export usage",
       "refreshOutcome": "许可证刷新：{outcome}",
-      "pasteDescription": "离线部署：请粘贴您收到的新许可证令牌。它必须属于同一许可证。",
       "pastePlaceholder": "粘贴许可证令牌",
       "pasteButton": "Apply token",
       "pasteStored": "许可证令牌已应用",
@@ -6788,15 +6787,90 @@
       "redeemed": "许可证代码已兑换。",
       "redeemFailed": "无法兑换该代码（{reason}）。",
       "redeemedNotStored": "代码已应用，但新的许可证密钥未保存。请使用“检查许可证更新”。",
-      "refreshFailed": "许可证刷新失败（{reason}）。",
-      "refreshSuperseded": "已在使用更新的许可证密钥。",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "目前没有可用的容量包。",
       "buyFailed": "无法开始结账（{reason}）。",
-      "superseded": "此许可证已被替换。请粘贴新的许可证密钥以继续使用企业版功能。"
+      "superseded": "此许可证已被替换。请粘贴新的许可证密钥以继续使用企业版功能。",
+      "activate": {
+        "title": "使用兑换码激活",
+        "description": "输入兑换码为此部署授权。之后可以继续兑换更多兑换码以提升等级。",
+        "placeholder": "许可证兑换码",
+        "button": "激活",
+        "success": "许可证已激活。",
+        "failed": "无法激活({reason})。",
+        "errors": {
+          "already_activated": "此部署已拥有许可证。",
+          "not_enterprise": "许可证仅适用于企业版。",
+          "not_found": "该兑换码不存在。",
+          "void": "该兑换码已失效。",
+          "already_redeemed": "该兑换码已被使用。",
+          "not_a_tier_code": "该兑换码用于为现有许可证扩容。请先使用许可证兑换码激活。",
+          "no_tier_configured": "许可证兑换码暂时不可用,请联系支持团队。",
+          "rate_limited": "尝试次数过多,请一小时后再试。",
+          "below_minimum_tier": "首个许可证至少需要 {minimum} 个代码；您已添加 {have} 个。请添加更多代码。",
+          "license_revoked": "此许可证已被撤销。请联系支持。",
+          "max_tier_reached": "兑换码数量超过了最高许可证等级可接受的数量。请移除多余的兑换码后重试。"
+        },
+        "addCode": "添加代码",
+        "removeCode": "移除代码",
+        "duplicateCode": "此代码已在列表中。",
+        "codesAdded": "{count, plural, one {已准备 # 个代码} other {已准备 # 个代码}}",
+        "progress": "{count}/{minimum} 个代码",
+        "notStored": "兑换码已使用，但许可证保存失败（{reason}）。请联系支持并提供许可证 {licenseId}。"
+      },
+      "daysRemaining": "剩余天数：{count}",
+      "lifetime": "永久",
+      "graceEnds": "宽限期结束",
+      "copyInstallationId": "复制安装 ID",
+      "copied": "已复制",
+      "unlimited": "无限制",
+      "noLicenseUsage": "尚无许可证。许可证生效后将显示使用限额。",
+      "redeemLabel": "许可证代码",
+      "refreshOutcomes": {
+        "refreshed": "已更新",
+        "unchanged": "已是最新",
+        "skipped": "已跳过：{reason}",
+        "failed": "失败：{reason}",
+        "reasons": {
+          "requestFailed": "无法连接许可证服务器",
+          "http": "HTTP 错误 {status}",
+          "badBody": "服务器返回了意外响应",
+          "rejectedToken": "返回的许可证被拒绝",
+          "superseded": "已在使用更新的许可证密钥",
+          "exception": "意外错误",
+          "unreadable": "已保存的许可证无法读取",
+          "community": "社区版",
+          "disabled": "许可证刷新已禁用",
+          "noLicense": "没有可刷新的许可证",
+          "unknown": "未知原因"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "许可证更新",
+          "description": "立即向许可证服务器请求更新的令牌。每小时也会自动运行。"
+        },
+        "redeem": {
+          "title": "兑换代码",
+          "description": "使用兑换码增加容量或延长许可证。"
+        },
+        "token": {
+          "title": "离线令牌",
+          "description": "离线部署：粘贴您收到的新许可证令牌。它必须属于同一许可证。"
+        },
+        "export": {
+          "title": "导出用量",
+          "description": "将此部署的用量下载为 JSON 文件。"
+        },
+        "buy": {
+          "title": "购买更多",
+          "description": "通过一次性或订阅扩容包为您的许可证增加容量。"
+        }
+      },
+      "setLicenseKey": "无法验证此许可证。请将 LICENSE_KEY 设置为供应商提供的许可证密钥并重启。"
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

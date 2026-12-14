@@ -88,6 +88,17 @@ const verifyLicenseAtStartup = async (): Promise<void> => {
   const license = await getLicenseStatus()
 
   if (license.state === "missing" || license.state === "invalid") {
+    // An unlicensed enterprise deployment activates itself from
+    // `/admin/license`, so it has to boot. A `LICENSE_KEY` that does not
+    // verify is a configuration error and still stops it; a stored activation
+    // token that does not verify must not, as no env change could fix it.
+    if (isEnterprise() && !keys().LICENSE_KEY?.trim()) {
+      logger.warn(
+        { state: license.state, error: license.error },
+        "No license: running with the community feature set. Set LICENSE_KEY or activate with a code on /admin/license.",
+      )
+      return
+    }
     logLicenseError(license.state, license.error)
     process.exit(1)
     return

@@ -8144,7 +8144,6 @@
       "checkUpdate": "Lisans güncellemesini kontrol et",
       "exportUsage": "Export usage",
       "refreshOutcome": "Lisans yenileme: {outcome}",
-      "pasteDescription": "Çevrimdışı dağıtımlar: aldığınız yeni lisans belirtecini yapıştırın. Aynı lisansa ait olmalıdır.",
       "pastePlaceholder": "Lisans belirtecini yapıştırın",
       "pasteButton": "Apply token",
       "pasteStored": "Lisans belirteci uygulandı",
@@ -8158,15 +8157,90 @@
       "redeemed": "Lisans kodu kullanıldı.",
       "redeemFailed": "Kod kullanılamadı ({reason}).",
       "redeemedNotStored": "Kod uygulandı ancak yeni lisans anahtarı kaydedilmedi. “Lisans güncellemesini kontrol et” seçeneğini kullanın.",
-      "refreshFailed": "Lisans yenileme başarısız oldu ({reason}).",
-      "refreshSuperseded": "Daha yeni bir lisans anahtarı zaten kullanımda.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Şu anda kullanılabilir kapasite paketi yok.",
       "buyFailed": "Ödeme başlatılamadı ({reason}).",
-      "superseded": "Bu lisans değiştirildi. Enterprise özelliklerinizi korumak için yeni lisans anahtarını yapıştırın."
+      "superseded": "Bu lisans değiştirildi. Enterprise özelliklerinizi korumak için yeni lisans anahtarını yapıştırın.",
+      "activate": {
+        "title": "Kodla etkinleştir",
+        "description": "Bu kurulumu lisanslamak için bir kullanım kodu girin. Daha sonra seviyenizi yükseltmek için başka kodlar kullanabilirsiniz.",
+        "placeholder": "Lisans kodu",
+        "button": "Etkinleştir",
+        "success": "Lisans etkinleştirildi.",
+        "failed": "Etkinleştirilemedi ({reason}).",
+        "errors": {
+          "already_activated": "Bu kurulumun zaten bir lisansı var.",
+          "not_enterprise": "Lisanslar yalnızca kurumsal sürüm için geçerlidir.",
+          "not_found": "Böyle bir kod yok.",
+          "void": "Bu kod artık geçerli değil.",
+          "already_redeemed": "Bu kod daha önce kullanılmış.",
+          "not_a_tier_code": "Bu kod mevcut bir lisansa kapasite ekler. Önce bir lisans koduyla etkinleştirin.",
+          "no_tier_configured": "Lisans kodları şu anda kullanılamıyor. Destek ekibiyle iletişime geçin.",
+          "rate_limited": "Çok fazla deneme. Bir saat sonra tekrar deneyin.",
+          "below_minimum_tier": "İlk lisans için en az {minimum} kod gerekir; {have} kod eklediniz. Daha fazla kod ekleyin.",
+          "license_revoked": "Bu lisans iptal edildi. Destek ekibine başvurun.",
+          "max_tier_reached": "Kod sayısı en yüksek lisans seviyesinin kabul ettiğinden fazla. Fazla kodları kaldırıp tekrar deneyin."
+        },
+        "addCode": "Kod ekle",
+        "removeCode": "Kodu kaldır",
+        "duplicateCode": "Bu kod zaten listede.",
+        "codesAdded": "{count, plural, one {# kod hazır} other {# kod hazır}}",
+        "progress": "{count}/{minimum} kod",
+        "notStored": "Kodlar kullanıldı ancak lisans kaydedilemedi ({reason}). {licenseId} lisansını belirterek destek ekibine başvurun."
+      },
+      "daysRemaining": "Kalan gün: {count}",
+      "lifetime": "Ömür boyu",
+      "graceEnds": "Ek süre sona eriyor",
+      "copyInstallationId": "Kurulum kimliğini kopyala",
+      "copied": "Kopyalandı",
+      "unlimited": "Sınırsız",
+      "noLicenseUsage": "Henüz lisans yok. Kullanım sınırları lisans etkinleşince görünür.",
+      "redeemLabel": "Lisans kodu",
+      "refreshOutcomes": {
+        "refreshed": "Güncellendi",
+        "unchanged": "Zaten güncel",
+        "skipped": "Atlandı: {reason}",
+        "failed": "Başarısız: {reason}",
+        "reasons": {
+          "requestFailed": "lisans sunucusuna ulaşılamadı",
+          "http": "HTTP hatası {status}",
+          "badBody": "beklenmeyen sunucu yanıtı",
+          "rejectedToken": "dönen lisans reddedildi",
+          "superseded": "daha yeni bir lisans anahtarı zaten kullanılıyor",
+          "exception": "beklenmeyen hata",
+          "unreadable": "kayıtlı lisans okunamıyor",
+          "community": "topluluk sürümü",
+          "disabled": "lisans yenileme devre dışı",
+          "noLicense": "yenilenecek lisans yok",
+          "unknown": "bilinmeyen neden"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lisans güncellemesi",
+          "description": "Lisans sunucusundan şimdi daha yeni bir belirteç iste. Her saat otomatik olarak da çalışır."
+        },
+        "redeem": {
+          "title": "Kod kullan",
+          "description": "Kullanım kodu ile kapasite ekleyin veya lisansı uzatın."
+        },
+        "token": {
+          "title": "Çevrimdışı belirteç",
+          "description": "Çevrimdışı kurulumlar: aldığınız yeni lisans belirtecini yapıştırın. Aynı lisansa ait olmalıdır."
+        },
+        "export": {
+          "title": "Kullanımı dışa aktar",
+          "description": "Bu kurulumun kullanımını JSON dosyası olarak indirin."
+        },
+        "buy": {
+          "title": "Daha fazla satın al",
+          "description": "Tek seferlik veya yinelenen bir paketle lisansınıza kapasite ekleyin."
+        }
+      },
+      "setLicenseKey": "Bu lisans doğrulanamıyor. LICENSE_KEY değerine sağlayıcınızın lisans anahtarını girip yeniden başlatın."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

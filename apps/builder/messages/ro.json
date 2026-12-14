@@ -8218,7 +8218,6 @@
       "checkUpdate": "Verifică actualizarea licenței",
       "exportUsage": "Export usage",
       "refreshOutcome": "Reîmprospătarea licenței: {outcome}",
-      "pasteDescription": "Implementări offline: lipiți noul token de licență primit. Trebuie să aparțină aceleiași licențe.",
       "pastePlaceholder": "Lipiți tokenul de licență",
       "pasteButton": "Apply token",
       "pasteStored": "Tokenul de licență a fost aplicat",
@@ -8232,15 +8231,90 @@
       "redeemed": "Codul de licență a fost valorificat.",
       "redeemFailed": "Codul nu a putut fi valorificat ({reason}).",
       "redeemedNotStored": "Codul a fost aplicat, dar noua cheie de licență nu a fost salvată. Folosiți „Verifică actualizarea licenței”.",
-      "refreshFailed": "Reîmprospătarea licenței a eșuat ({reason}).",
-      "refreshSuperseded": "O cheie de licență mai nouă este deja în uz.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Momentan nu sunt disponibile pachete de capacitate.",
       "buyFailed": "Plata nu a putut fi pornită ({reason}).",
-      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise."
+      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise.",
+      "activate": {
+        "title": "Activează cu un cod",
+        "description": "Introdu un cod de răscumpărare pentru a licenția această instalare. Ulterior poți răscumpăra mai multe coduri pentru a urca de nivel.",
+        "placeholder": "Cod de licență",
+        "button": "Activează",
+        "success": "Licența a fost activată.",
+        "failed": "Activarea nu a reușit ({reason}).",
+        "errors": {
+          "already_activated": "Această instalare are deja o licență.",
+          "not_enterprise": "Licențele se aplică doar ediției enterprise.",
+          "not_found": "Acest cod nu există.",
+          "void": "Acest cod nu mai este valabil.",
+          "already_redeemed": "Acest cod a fost deja folosit.",
+          "not_a_tier_code": "Acest cod adaugă capacitate unei licențe existente. Activează mai întâi cu un cod de licență.",
+          "no_tier_configured": "Codurile de licență nu sunt disponibile momentan. Contactează asistența.",
+          "rate_limited": "Prea multe încercări. Încearcă din nou peste o oră.",
+          "below_minimum_tier": "O primă licență necesită cel puțin {minimum} coduri; ai adăugat {have}. Adaugă mai multe coduri.",
+          "license_revoked": "Această licență a fost revocată. Contactează asistența.",
+          "max_tier_reached": "Sunt mai multe coduri decât acceptă cel mai înalt nivel de licență. Eliminați codurile în plus și încercați din nou."
+        },
+        "addCode": "Adaugă cod",
+        "removeCode": "Elimină codul",
+        "duplicateCode": "Acest cod este deja în listă.",
+        "codesAdded": "{count, plural, one {# cod pregătit} other {# coduri pregătite}}",
+        "progress": "{count}/{minimum} coduri",
+        "notStored": "Codurile au fost folosite, dar licența nu a putut fi salvată ({reason}). Contactează asistența și menționează licența {licenseId}."
+      },
+      "daysRemaining": "Zile rămase: {count}",
+      "lifetime": "Pe viață",
+      "graceEnds": "Perioada de grație se încheie",
+      "copyInstallationId": "Copiază ID-ul instalării",
+      "copied": "Copiat",
+      "unlimited": "Nelimitat",
+      "noLicenseUsage": "Încă nu există licență. Limitele de utilizare apar după activarea unei licențe.",
+      "redeemLabel": "Cod de licență",
+      "refreshOutcomes": {
+        "refreshed": "Actualizată",
+        "unchanged": "Deja actualizată",
+        "skipped": "Omisă: {reason}",
+        "failed": "Eșuată: {reason}",
+        "reasons": {
+          "requestFailed": "serverul de licențe nu a putut fi contactat",
+          "http": "eroare HTTP {status}",
+          "badBody": "răspuns neașteptat de la server",
+          "rejectedToken": "licența returnată a fost respinsă",
+          "superseded": "este deja folosită o cheie de licență mai nouă",
+          "exception": "eroare neașteptată",
+          "unreadable": "licența salvată nu poate fi citită",
+          "community": "ediția comunitară",
+          "disabled": "reîmprospătarea licenței este dezactivată",
+          "noLicense": "nicio licență de reîmprospătat",
+          "unknown": "motiv necunoscut"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Actualizarea licenței",
+          "description": "Cere acum serverului de licențe un token mai nou. Rulează și automat în fiecare oră."
+        },
+        "redeem": {
+          "title": "Valorifică un cod",
+          "description": "Adaugă capacitate sau prelungește licența cu un cod de valorificare."
+        },
+        "token": {
+          "title": "Token offline",
+          "description": "Instalări offline: lipește noul token de licență primit. Trebuie să aparțină aceleiași licențe."
+        },
+        "export": {
+          "title": "Exportă utilizarea",
+          "description": "Descarcă utilizarea acestei instalări ca fișier JSON."
+        },
+        "buy": {
+          "title": "Cumpără mai mult",
+          "description": "Adaugă capacitate licenței printr-un pachet unic sau recurent."
+        }
+      },
+      "setLicenseKey": "Această licență nu poate fi verificată. Setează LICENSE_KEY cu cheia de licență de la furnizor și repornește."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

@@ -8144,7 +8144,6 @@
       "checkUpdate": "Søg efter licensopdatering",
       "exportUsage": "Export usage",
       "refreshOutcome": "Licensopdatering: {outcome}",
-      "pasteDescription": "Offline-installationer: indsæt det nye licenstoken, du har modtaget. Det skal tilhøre den samme licens.",
       "pastePlaceholder": "Indsæt licenstoken",
       "pasteButton": "Apply token",
       "pasteStored": "Licenstoken anvendt",
@@ -8158,15 +8157,90 @@
       "redeemed": "Licenskode indløst.",
       "redeemFailed": "Koden kunne ikke indløses ({reason}).",
       "redeemedNotStored": "Koden er anvendt, men den nye licensnøgle blev ikke gemt. Brug “Søg efter licensopdatering”.",
-      "refreshFailed": "Licensopdateringen mislykkedes ({reason}).",
-      "refreshSuperseded": "En nyere licensnøgle er allerede i brug.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Der er ingen kapacitetspakker tilgængelige lige nu.",
       "buyFailed": "Betalingen kunne ikke startes ({reason}).",
-      "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner."
+      "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner.",
+      "activate": {
+        "title": "Aktivér med en kode",
+        "description": "Indtast en indløsningskode for at licensere denne installation. Du kan indløse flere koder bagefter for at hæve dit niveau.",
+        "placeholder": "Licenskode",
+        "button": "Aktivér",
+        "success": "Licensen er aktiveret.",
+        "failed": "Kunne ikke aktivere ({reason}).",
+        "errors": {
+          "already_activated": "Denne installation har allerede en licens.",
+          "not_enterprise": "Licenser gælder kun for enterprise-udgaven.",
+          "not_found": "Denne kode findes ikke.",
+          "void": "Denne kode er ikke længere gyldig.",
+          "already_redeemed": "Denne kode er allerede brugt.",
+          "not_a_tier_code": "Denne kode tilføjer kapacitet til en eksisterende licens. Aktivér med en licenskode først.",
+          "no_tier_configured": "Licenskoder er ikke tilgængelige lige nu. Kontakt support.",
+          "rate_limited": "For mange forsøg. Prøv igen om en time.",
+          "below_minimum_tier": "En første licens kræver mindst {minimum} koder; du har tilføjet {have}. Tilføj flere koder.",
+          "license_revoked": "Denne licens er blevet tilbagekaldt. Kontakt support.",
+          "max_tier_reached": "Der er flere koder, end det højeste licensniveau kan bruge. Fjern de overskydende koder, og prøv igen."
+        },
+        "addCode": "Tilføj kode",
+        "removeCode": "Fjern kode",
+        "duplicateCode": "Denne kode er allerede på listen.",
+        "codesAdded": "{count, plural, one {# kode klar} other {# koder klar}}",
+        "progress": "{count}/{minimum} koder",
+        "notStored": "Koderne blev brugt, men licensen kunne ikke gemmes ({reason}). Kontakt support og oplys licens {licenseId}."
+      },
+      "daysRemaining": "Dage tilbage: {count}",
+      "lifetime": "Livsvarig",
+      "graceEnds": "Henstandsperioden slutter",
+      "copyInstallationId": "Kopiér installations-ID",
+      "copied": "Kopieret",
+      "unlimited": "Ubegrænset",
+      "noLicenseUsage": "Ingen licens endnu. Brugsgrænser vises, når en licens er aktiv.",
+      "redeemLabel": "Licenskode",
+      "refreshOutcomes": {
+        "refreshed": "Opdateret",
+        "unchanged": "Allerede opdateret",
+        "skipped": "Sprunget over: {reason}",
+        "failed": "Mislykkedes: {reason}",
+        "reasons": {
+          "requestFailed": "licensserveren kunne ikke nås",
+          "http": "HTTP-fejl {status}",
+          "badBody": "uventet svar fra serveren",
+          "rejectedToken": "den returnerede licens blev afvist",
+          "superseded": "en nyere licensnøgle er allerede i brug",
+          "exception": "uventet fejl",
+          "unreadable": "den gemte licens kan ikke læses",
+          "community": "community-udgave",
+          "disabled": "licensfornyelse er slået fra",
+          "noLicense": "ingen licens at forny",
+          "unknown": "ukendt årsag"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Licensopdatering",
+          "description": "Bed licensserveren om et nyere token nu. Kører også automatisk hver time."
+        },
+        "redeem": {
+          "title": "Indløs en kode",
+          "description": "Tilføj kapacitet eller forlæng din licens med en indløsningskode."
+        },
+        "token": {
+          "title": "Offline-token",
+          "description": "Offline-installationer: indsæt det nye licenstoken, du har modtaget. Det skal tilhøre samme licens."
+        },
+        "export": {
+          "title": "Eksportér forbrug",
+          "description": "Download denne installations forbrug som en JSON-fil."
+        },
+        "buy": {
+          "title": "Køb mere",
+          "description": "Tilføj kapacitet til din licens med en engangs- eller løbende pakke."
+        }
+      },
+      "setLicenseKey": "Denne licens kan ikke verificeres. Sæt LICENSE_KEY til licensnøglen fra din leverandør, og genstart."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
