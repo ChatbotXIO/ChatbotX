@@ -27,6 +27,7 @@ export const disableBotAction = workspaceActionClient
         workspaceId,
         ids: parsedInput.ids,
         botEnabled: false,
+        botPauseReason: "manual",
         userId: ctx.user.id,
         triggerContext: {
           triggerSource: "api",

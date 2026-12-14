@@ -77,6 +77,10 @@ export const syncExistingContactIdentity = async (props: {
       if (!adoption) {
         throw new PhoneAdoptionRejected()
       }
+      // Suppressed: the identity sync stands, the profile phone stays empty.
+      if ("suppressed" in adoption) {
+        return { sync }
+      }
       return { adoption, sync }
     })
 

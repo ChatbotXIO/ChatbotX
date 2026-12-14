@@ -291,6 +291,7 @@ describe("ContactDetail — datetime custom field display", () => {
       <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
         <ContactDetail
           activeConversationId="conv-1"
+          canViewEmailAndPhone
           contact={buildContact([datetimeField])}
           onCustomFieldsReset={vi.fn()}
         />
@@ -311,6 +312,7 @@ describe("ContactDetail — reset custom fields", () => {
     render(
       <ContactDetail
         activeConversationId="conv-1"
+        canViewEmailAndPhone
         contact={buildContact([])}
         onCustomFieldsReset={vi.fn()}
       />,
@@ -325,6 +327,7 @@ describe("ContactDetail — reset custom fields", () => {
     render(
       <ContactDetail
         activeConversationId="conv-1"
+        canViewEmailAndPhone
         contact={buildContact([heldField])}
         onCustomFieldsReset={onCustomFieldsReset}
       />,
@@ -346,6 +349,7 @@ describe("ContactDetail — reset custom fields", () => {
     render(
       <ContactDetail
         activeConversationId="conv-1"
+        canViewEmailAndPhone
         contact={buildContact([])}
         onCustomFieldsReset={onCustomFieldsReset}
       />,
@@ -396,6 +400,7 @@ describe("ContactDetail — channel profile rows", () => {
   const ui = (contact: GetContactResponse) => (
     <ContactDetail
       activeConversationId="conv-1"
+      canViewEmailAndPhone
       contact={contact}
       onCustomFieldsReset={vi.fn()}
     />

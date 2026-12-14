@@ -117,6 +117,7 @@ describe("the detail of an event", () => {
     expect(mocks.findByContact).toHaveBeenCalledWith({
       contactId: "9",
       workspaceId: "ws-1",
+      includeReviews: true,
     })
   })
 

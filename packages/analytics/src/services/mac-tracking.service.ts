@@ -1,4 +1,5 @@
 import { and, type DatabaseClient, db, eq } from "@chatbotx.io/database/client"
+import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
 import {
   userQuotaModel,
   workspaceMemberModel,
@@ -9,13 +10,23 @@ import {
   cacheConnections,
   distributedStore,
 } from "@chatbotx.io/redis"
-import { liveKeyFor, USER_QUOTA_LABEL } from "@chatbotx.io/utils"
+import {
+  DEPLOYMENT_QUOTA_ID,
+  DEPLOYMENT_QUOTA_LABEL,
+  DEPLOYMENT_QUOTA_PERIOD_FIELD,
+  LIVE_COUNTER_APPLY_CODES,
+  LIVE_COUNTER_APPLY_LUA,
+  LIVE_COUNTER_OPS,
+  liveKeyFor,
+  USER_QUOTA_LABEL,
+} from "@chatbotx.io/utils"
 import { logger } from "../lib/logger"
 import {
   anchoredPeriod,
   calcEndOfDayTtl,
   secondsUntilEndOfHour,
   truncateHourInTimezone,
+  utcMonthStart,
   workspaceMacCacheKey,
 } from "../lib/mac-period"
 import {
@@ -54,9 +65,24 @@ const HOURLY_BLOOM_FILTER_CAPACITY = 100_000
 const BLOOM_FILTER_ERROR_RATE = 0.001
 const MAC_LIVE_FIELD = "mac"
 
+/**
+ * Self-hosted enterprise deployments have no per-user billing period: MAC is
+ * metered per UTC calendar month against the `DeploymentQuota` row, whose
+ * limits come from the signed license. Read from env so this package stays free of
+ * the business package's edition helpers.
+ */
+const isEnterpriseEdition = (): boolean =>
+  process.env.NEXT_PUBLIC_EDITION === "enterprise"
+
 type QuotaContext = {
   userId: string
   periodStart: Date
+  /**
+   * `false` for the placeholder synthesized for an enterprise owner without a
+   * `UserQuota` period: the owner is metered at the deployment level only,
+   * so no per-user live counter is kept for them.
+   */
+  ownerMetered: boolean
 }
 
 type QuotaContextCacheValue = {
@@ -544,6 +570,7 @@ export class MacTrackingService {
         result.set(workspaceId, {
           userId: cachedContext.userId,
           periodStart: new Date(cachedContext.periodStart),
+          ownerMetered: true,
         })
       } else {
         missing.push(workspaceId)
@@ -563,7 +590,7 @@ export class MacTrackingService {
             periodStart: userQuotaModel.periodStart,
           })
           .from(workspaceMemberModel)
-          .innerJoin(
+          .leftJoin(
             userQuotaModel,
             eq(userQuotaModel.userId, workspaceMemberModel.userId),
           )
@@ -583,13 +610,26 @@ export class MacTrackingService {
       value: unknown
       ttlInSeconds: number
     }> = []
+    const enterprise = isEnterpriseEdition()
     for (const row of rows) {
-      if (!row?.periodStart) {
+      if (!row) {
+        continue
+      }
+      if (!row.periodStart) {
+        if (enterprise) {
+          // Deliberately not cached: the period flips at the month boundary.
+          result.set(row.workspaceId, {
+            userId: row.userId,
+            periodStart: utcMonthStart(new Date()),
+            ownerMetered: false,
+          })
+        }
         continue
       }
       const context: QuotaContext = {
         userId: row.userId,
         periodStart: row.periodStart,
+        ownerMetered: true,
       }
       result.set(row.workspaceId, context)
       cacheEntries.push({
@@ -749,6 +789,7 @@ export class MacTrackingService {
 
     const workspaceTotals = new Map<string, number>()
     const userTotals = new Map<string, number>()
+    let deploymentTotal = 0
     for (const delta of deltas) {
       const workspaceId = workspaceIdByMacId.get(delta.workspaceMacId)
       if (!workspaceId) {
@@ -760,6 +801,9 @@ export class MacTrackingService {
       )
       const context = contextByWorkspace.get(workspaceId)
       if (context) {
+        deploymentTotal += delta.count
+      }
+      if (context?.ownerMetered) {
         userTotals.set(
           context.userId,
           (userTotals.get(context.userId) ?? 0) + delta.count,
@@ -769,6 +813,9 @@ export class MacTrackingService {
 
     const ttl = calcEndOfDayTtl()
     const ops: Promise<unknown>[] = []
+    if (isEnterpriseEdition() && deploymentTotal > 0) {
+      ops.push(this.incrementDeploymentQuotaMac(deploymentTotal))
+    }
     for (const [workspaceId, delta] of workspaceTotals) {
       if (delta === 0) {
         continue
@@ -798,33 +845,90 @@ export class MacTrackingService {
       )
     }
   }
-  private async incrementUserQuotaMac(
-    userId: string,
-    count: number,
-  ): Promise<void> {
+  private incrementUserQuotaMac(userId: string, count: number): Promise<void> {
+    return this.incrementLiveMac({
+      key: liveKeyFor(USER_QUOTA_LABEL, userId),
+      count,
+      seed: async () =>
+        (
+          await db.query.userQuotaModel.findFirst({
+            where: { userId },
+            columns: { macUsed: true },
+          })
+        )?.macUsed ?? 0,
+      logContext: { userId },
+    })
+  }
+
+  /**
+   * Enterprise: the deployment-wide MAC live counter (Redis only between
+   * syncs), cold-seeded from `DeploymentQuota.macUsed`.
+   */
+  private incrementDeploymentQuotaMac(count: number): Promise<void> {
+    const periodStart = utcMonthStart(new Date())
+    return this.incrementLiveMac({
+      key: liveKeyFor(DEPLOYMENT_QUOTA_LABEL, DEPLOYMENT_QUOTA_ID),
+      count,
+      // A row still on last month holds last month's MAC: this month starts at 0.
+      seed: async () => {
+        const row = await deploymentQuotaRepository.find()
+        return row?.periodStart?.getTime() === periodStart.getTime()
+          ? row.macUsed
+          : 0
+      },
+      periodIso: periodStart.toISOString(),
+      logContext: { scope: "deployment" },
+    })
+  }
+
+  private async incrementLiveMac(input: {
+    key: string
+    count: number
+    seed: () => Promise<number>
+    /** Deployment only: the UTC month the period counters must belong to. */
+    periodIso?: string
+    logContext: Record<string, string>
+  }): Promise<void> {
+    const { key, count } = input
     if (count <= 0) {
       return
     }
     try {
       const client = await cacheConnections.useExisting()
-      const key = liveKeyFor(USER_QUOTA_LABEL, userId)
-
-      // Cold-seed BEFORE incrementing, using `hsetnx` so a concurrent seed can
-      // never clobber a concurrent increment: whichever of them writes the
-      // field first wins, and the other's `hsetnx` becomes a no-op.
-      if ((await client.hget(key, MAC_LIVE_FIELD)) === null) {
-        const quota = await db.query.userQuotaModel.findFirst({
-          where: { userId },
-          columns: { macUsed: true },
-        })
-        await client.hsetnx(key, MAC_LIVE_FIELD, String(quota?.macUsed ?? 0))
+      // One round trip: rolls a deployment hash to this month first.
+      const increment = async () => {
+        const [code] = (await client.eval(
+          LIVE_COUNTER_APPLY_LUA,
+          1,
+          key,
+          input.periodIso ?? "",
+          MAC_LIVE_FIELD,
+          LIVE_COUNTER_OPS.increment,
+          String(count),
+        )) as [code: number, value: number]
+        return code !== LIVE_COUNTER_APPLY_CODES.missing
       }
-
-      await client.hincrby(key, MAC_LIVE_FIELD, count)
+      if (await increment()) {
+        return
+      }
+      // Cold seed with `hsetnx` so a concurrent seed can never clobber a
+      // concurrent increment: whichever writes the field first wins. A
+      // deployment seed also seeds the month marker, so a Redis flush cannot
+      // carry the counter into the next month.
+      await client.hsetnx(key, MAC_LIVE_FIELD, String(await input.seed()))
+      if (input.periodIso) {
+        await client.hsetnx(key, DEPLOYMENT_QUOTA_PERIOD_FIELD, input.periodIso)
+      }
+      if (!(await increment())) {
+        logger.warn(
+          { ...input.logContext, count },
+          "[MacTrackingService] quota mac increment still missing after seeding",
+        )
+      }
     } catch (err) {
       logger.warn(
-        { err, userId, count },
-        "[MacTrackingService] user quota mac increment failed",
+        { err, ...input.logContext, count },
+        "[MacTrackingService] quota mac increment failed",
       )
     }
   }

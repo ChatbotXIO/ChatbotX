@@ -63,6 +63,7 @@ describe("HandoffExecutorService", () => {
     expect(handOffSpy).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       conversationId: "conv-1",
+      botPauseReason: "aiHandoff",
     })
     expect(cancelSpy).toHaveBeenCalledWith({
       workspaceId: "ws-1",
@@ -75,6 +76,30 @@ describe("HandoffExecutorService", () => {
         eventType: "conversation:transferred_to_human",
         workspaceId: "ws-1",
       }),
+    )
+  })
+
+  test.each([
+    ["ai_system_tool", "aiHandoff"],
+    ["automated_response", "aiHandoff"],
+    ["global_router", "aiHandoff"],
+    ["manual", "manual"],
+    ["thread_control_handback", "threadControl"],
+  ] as const)("a %s handoff records the %s pause reason", async (source, botPauseReason) => {
+    const { HandoffExecutorService } = await import(
+      "../src/trigger/services/handoff-executor.service"
+    )
+
+    await new HandoffExecutorService().execute({
+      contactId: "contact-1",
+      conversationId: "conv-1",
+      reason: "needs_human",
+      source,
+      workspaceId: "ws-1",
+    })
+
+    expect(handOffSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ botPauseReason }),
     )
   })
 

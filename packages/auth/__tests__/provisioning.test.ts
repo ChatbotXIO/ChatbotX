@@ -9,7 +9,13 @@ const {
   resolveTenantForOwner,
   resolveTenantSettingsByOwner,
   sendAccountCredentials,
+  reserveSubAccountSlot,
+  releaseSubAccountSlot,
+  isTenantSignupPlanReady,
 } = vi.hoisted(() => ({
+  isTenantSignupPlanReady: vi.fn(),
+  reserveSubAccountSlot: vi.fn(),
+  releaseSubAccountSlot: vi.fn(),
   assertNotTenantOwnerEmail: vi.fn(),
   findDecryptedForUser: vi.fn(),
   findIdByEmail: vi.fn(),
@@ -30,12 +36,30 @@ vi.mock("@chatbotx.io/business/errors", () => ({
   },
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
-  generateTemporaryPassword,
+vi.mock("@chatbotx.io/business/platform-credential", () => ({
   platformCredentialService: { findDecryptedForUser },
+}))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByOwner,
+}))
+vi.mock("@chatbotx.io/business/user", () => ({
+  generateTemporaryPassword,
+}))
+vi.mock("@chatbotx.io/business/workspace", () => ({
   workspaceService: { resolveTenantForOwner },
 }))
+vi.mock("@chatbotx.io/business/user-quota", () => ({
+  isTenantSignupPlanReady,
+  reserveSubAccountSlot,
+  releaseSubAccountSlot,
+}))
+vi.mock("../src/logger", () => ({ logger: { warn: vi.fn() } }))
+vi.mock("@chatbotx.io/business/custom-domain", () => ({}))
+vi.mock("@chatbotx.io/business/invitation", () => ({}))
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({}))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   userRepository: { findIdByEmail, insertWithCredential },
@@ -67,6 +91,9 @@ beforeEach(() => {
     initialPassword: "TempPass123456AB",
   })
   resolveTenantForOwner.mockResolvedValue("42")
+  isTenantSignupPlanReady.mockResolvedValue(true)
+  reserveSubAccountSlot.mockResolvedValue({ ok: true })
+  releaseSubAccountSlot.mockResolvedValue(undefined)
   resolveTenantSettingsByOwner.mockResolvedValue({
     accountCredentialsEmailTemplate: {
       body: "<mjml>custom credentials</mjml>",
@@ -131,6 +158,40 @@ describe("provisionResellerAccount", () => {
     })
     expect(findIdByEmail).not.toHaveBeenCalled()
     expect(insertWithCredential).not.toHaveBeenCalled()
+    expect(sendAccountCredentials).not.toHaveBeenCalled()
+  })
+
+  test("rejects before reserving or emailing when the tenant has no default plan", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    isTenantSignupPlanReady.mockResolvedValue(false)
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).rejects.toMatchObject({ code: "noDefaultPlan" })
+
+    expect(reserveSubAccountSlot).not.toHaveBeenCalled()
+    expect(sendAccountCredentials).not.toHaveBeenCalled()
+    expect(insertWithCredential).not.toHaveBeenCalled()
+  })
+
+  test("a tenant without an owner maps to tenantOwnerMissing", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    reserveSubAccountSlot.mockResolvedValue({ ok: false, reason: "noOwner" })
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).rejects.toMatchObject({ code: "tenantOwnerMissing" })
+
     expect(sendAccountCredentials).not.toHaveBeenCalled()
   })
 
@@ -224,5 +285,60 @@ describe("provisionResellerAccount", () => {
 
     expect(sendAccountCredentials).toHaveBeenCalledTimes(1)
     expect(insertWithCredential).not.toHaveBeenCalled()
+  })
+
+  test("limit reached throws before emailing or inserting", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    reserveSubAccountSlot.mockResolvedValue({
+      ok: false,
+      reason: "limitReached",
+    })
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).rejects.toMatchObject({ code: "subAccountsLimitReached" })
+
+    expect(sendAccountCredentials).not.toHaveBeenCalled()
+    expect(insertWithCredential).not.toHaveBeenCalled()
+    expect(releaseSubAccountSlot).not.toHaveBeenCalled()
+  })
+
+  test("releases the slot when the credentials email fails", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    sendAccountCredentials.mockRejectedValue(new Error("smtp down"))
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).rejects.toThrow("smtp down")
+
+    expect(releaseSubAccountSlot).toHaveBeenCalledWith("42")
+    expect(insertWithCredential).not.toHaveBeenCalled()
+  })
+
+  test("releases the slot when a concurrent create wins the race", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    sendAccountCredentials.mockResolvedValue(undefined)
+    insertWithCredential.mockResolvedValue({ userId: "u1", created: false })
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).resolves.toEqual({ userId: "u1", alreadyExisted: true })
+
+    expect(releaseSubAccountSlot).toHaveBeenCalledWith("42")
   })
 })

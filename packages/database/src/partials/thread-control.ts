@@ -57,6 +57,33 @@ export const threadRecoverySchema = z.object({
 export type ThreadRecovery = z.infer<typeof threadRecoverySchema>
 
 /**
+ * How the channel provider's business AI left an `owned` thread, kept for the
+ * length of that ownership episode: `turnedOff` = we took it back after the AI
+ * was confirmed off, `handedOver` = the AI handed it back to this app. `null` =
+ * neither (never AI-owned, or a different owner took it since).
+ */
+export const threadAiExitReasons = z.enum(["turnedOff", "handedOver"])
+export type ThreadAiExitReason = z.infer<typeof threadAiExitReasons>
+
+/**
+ * What a transition does to `threadAiExitReason`. The value is decided by the
+ * UPDATE itself from the row it replaces, so two interleaved writers can never
+ * apply an outcome computed from a row that has since changed:
+ * - an exact redelivery (same event, same time) keeps the stored value;
+ * - `keepWhileOwned`: activity on the thread keeps the stored value while the
+ *   current row is an unexpired owned thread, otherwise it clears;
+ * - `requiresStoredAiOwner`: the value is written only while the current row is
+ *   an unexpired standby held by an AI role that Meta or we named (a hand-back
+ *   whose payload named no previous owner), otherwise it clears;
+ * - otherwise `reason` is written as is (null clears).
+ */
+export type ThreadAiExitDecision = {
+  reason: ThreadAiExitReason | null
+  keepWhileOwned?: boolean
+  requiresStoredAiOwner?: boolean
+}
+
+/**
  * Outcome of the "no reply seen" watch on a contact inbox: `pending` while the
  * 5 minute window runs, then `autoTaken` (we took the thread) or `flagged`
  * (a take was not allowed). `null` = no watch.
@@ -105,6 +132,12 @@ export const THREAD_CONTROL_TRANSITIONS: Record<
 
 /** A thread returns to idle after 24h of WhatsApp-user inactivity. */
 export const THREAD_IDLE_AFTER_MS = 24 * 60 * 60 * 1000
+/**
+ * Owner evidence older than this, measured from the customer's latest message,
+ * is no evidence (see `resolveTakeBackDecision`; the inbox filter's SQL twin is
+ * `isOwnerEvidenceFreshSql`).
+ */
+export const OWNER_EVIDENCE_WINDOW_MS = 24 * 60 * 60 * 1000
 /** An inbox counts as multi-responder while routing traffic was seen within this window. */
 export const THREAD_CONTROL_INBOX_ACTIVE_MS = 30 * 24 * 60 * 60 * 1000
 /** Refresh `Inbox.threadControlSeenAt` at most once per this interval. */

@@ -1,7 +1,6 @@
 "use client"
 
 import { format } from "date-fns"
-import Image from "next/image"
 import { useTranslations } from "next-intl"
 import type { WorkspaceDeletionRecordResource } from "@/features/workspaces/schema/deletion-record"
 
@@ -82,19 +81,7 @@ export const DeletionRecordEvidence = ({
       <div className="mt-3 space-y-4">
         <section className="space-y-2">
           <div className="flex items-center gap-2">
-            {workspace.logo && (
-              <Image
-                alt={workspace.name}
-                className="size-8 rounded object-cover"
-                height={32}
-                src={workspace.logo}
-                unoptimized
-                width={32}
-              />
-            )}
-            <h4 className="font-medium text-sm">
-              {t("fields.workspace.label")}
-            </h4>
+            <h4 className="font-medium text-sm">{workspace.name}</h4>
           </div>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <EvidenceField

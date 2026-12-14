@@ -27,3 +27,5 @@ Contact notes remain after a user is deleted, including notes in other workspace
 Pending-deletion users cannot create web sessions or receive mobile access/refresh tokens. Existing mobile access tokens are rejected by the mobile principal resolver.
 
 Do not run `db:migrate` automatically. Apply the generated account-deletion migration only after explicit approval.
+
+A reseller can also schedule deletion of a single sub-account (`userService.requestSubAccountDeletion({ actorId, userId })`, same lifecycle, with the reseller as actor). The service enforces the scope: the actor must own a tenant (403 otherwise), the user must belong to it (404 otherwise, checked on the locked row), and self-removal is refused. `userService.getSubAccountRemovalOverview({ actorId, userId })` applies the same checks and returns the sample and total of the sub-account's workspaces for the confirmation dialog.

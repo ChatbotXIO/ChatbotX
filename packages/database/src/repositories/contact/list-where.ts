@@ -56,6 +56,7 @@ export function buildContactListWhere(input: ListWhereInput): ContactWhere {
   const filters = [
     input.keyword
       ? buildSmartKeywordWhere(input.keyword, {
+          workspaceId: input.workspaceId,
           includeEmailAndPhone: input.includeEmailAndPhone,
         })
       : undefined,

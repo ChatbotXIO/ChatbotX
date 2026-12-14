@@ -12,6 +12,10 @@ import { toast } from "sonner"
 import { authClient } from "@/lib/auth/auth-client"
 import { withCallbackUrlParam } from "@/lib/safe-callback-url"
 import {
+  OAUTH_ERROR_MESSAGE_KEYS,
+  resolveAuthErrorKeyByCode,
+} from "../oauth-error"
+import {
   type EmailPasswordSignUpRequest,
   emailPasswordSignUpRequest,
 } from "../schema/action"
@@ -42,7 +46,10 @@ export const EmailPasswordSignUp = () => {
         withCallbackUrlParam("/auth/sign-in", searchParams.get("callbackURL")),
       )
     } else {
-      toast.error(error.message)
+      const errorKey = resolveAuthErrorKeyByCode(error.message)
+      toast.error(
+        errorKey ? t(OAUTH_ERROR_MESSAGE_KEYS[errorKey]) : error.message,
+      )
     }
   }
   return (

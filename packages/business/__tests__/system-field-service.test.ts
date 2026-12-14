@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   verifyMeLink: vi.fn(),
   workspaceFindById: vi.fn(),
   conversationFindByUncached: vi.fn(),
+  conversationListIdsByContactId: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/encryption", () => ({
@@ -52,14 +53,13 @@ vi.mock("../src/contact-custom-field/service", () => ({
 
 vi.mock("../src/contact-inbox/service", () => ({
   contactInboxService: { findByUncached: mocks.contactInboxFindByUncached },
-  getContactInboxSinceTime: (contactInbox: {
-    firstInteractionAt: Date | null
-    createdAt: Date
-  }) => contactInbox.firstInteractionAt ?? contactInbox.createdAt,
 }))
 
 vi.mock("../src/conversation/service", () => ({
-  conversationService: { findByUncached: mocks.conversationFindByUncached },
+  conversationService: {
+    findByUncached: mocks.conversationFindByUncached,
+    listIdsByContactId: mocks.conversationListIdsByContactId,
+  },
 }))
 
 vi.mock("../src/message/service", () => ({
@@ -178,6 +178,10 @@ describe("systemFieldService privacy message window", () => {
     mocks.contactFindById.mockResolvedValue(contact)
     mocks.contactInboxFindByUncached.mockResolvedValue(contactInbox)
     mocks.conversationFindByUncached.mockResolvedValue(conversation)
+    mocks.conversationListIdsByContactId.mockResolvedValue([
+      payload.conversationId,
+      "comment-thread-1",
+    ])
     mocks.resolveTenantSettings.mockResolvedValue({
       storageUrl: "https://files.example.com/",
     })
@@ -190,13 +194,17 @@ describe("systemFieldService privacy message window", () => {
     vi.spyOn(systemFieldService, "deleteById").mockResolvedValue(undefined)
   })
 
-  test("buildMeExport reads all contact inbox messages even when the link has a conversation", async () => {
+  test("buildMeExport reads every message of the contact inbox with no guessed lower bound, using all the contact's conversations for their floors", async () => {
     const result = await systemFieldService.buildMeExport(params)
 
     expect(result?.messages).toEqual(["old", "new"])
+    expect(mocks.conversationListIdsByContactId).toHaveBeenCalledWith({
+      contactId: payload.contactId,
+      workspaceId: payload.workspaceId,
+    })
     expect(mocks.listIncomingTextsByContactInbox).toHaveBeenCalledWith({
       contactInboxId: payload.contactInboxId,
-      sinceTime: firstInteractionAt,
+      conversationIds: [payload.conversationId, "comment-thread-1"],
       workspaceId: payload.workspaceId,
     })
   })
@@ -289,46 +297,6 @@ describe("systemFieldService privacy message window", () => {
     expect(mocks.contactInboxFindByUncached).not.toHaveBeenCalled()
   })
 
-  test("buildMeExport uses firstInteractionAt when no conversation is available", async () => {
-    const earlierCreatedAt = new Date("2026-05-01T00:00:00.000Z")
-    vi.spyOn(systemFieldService, "findById").mockResolvedValue({
-      ...row,
-      payload: { ...payload, conversationId: undefined },
-    } as never)
-    mocks.contactInboxFindByUncached.mockResolvedValue({
-      ...contactInbox,
-      createdAt: earlierCreatedAt,
-      firstInteractionAt: new Date("2026-05-11T04:02:22.000Z"),
-    })
-
-    await systemFieldService.buildMeExport(params)
-
-    expect(mocks.listIncomingTextsByContactInbox).toHaveBeenCalledWith({
-      contactInboxId: payload.contactInboxId,
-      sinceTime: new Date("2026-05-11T04:02:22.000Z"),
-      workspaceId: payload.workspaceId,
-    })
-  })
-
-  test("buildMeExport falls back to contact inbox createdAt when firstInteractionAt is missing", async () => {
-    vi.spyOn(systemFieldService, "findById").mockResolvedValue({
-      ...row,
-      payload: { ...payload, conversationId: undefined },
-    } as never)
-    mocks.contactInboxFindByUncached.mockResolvedValue({
-      ...contactInbox,
-      firstInteractionAt: null,
-    })
-
-    await systemFieldService.buildMeExport(params)
-
-    expect(mocks.listIncomingTextsByContactInbox).toHaveBeenCalledWith({
-      contactInboxId: payload.contactInboxId,
-      sinceTime: contactInbox.createdAt,
-      workspaceId: payload.workspaceId,
-    })
-  })
-
   test("deleteMeData only deletes stored objects, never a pending or failed attachment reference", async () => {
     mocks.hardDeleteAllByContactInbox.mockResolvedValue({
       attachmentPaths: [
@@ -345,14 +313,16 @@ describe("systemFieldService privacy message window", () => {
     expect(mocks.deleteObject).toHaveBeenCalledWith("messages/a.jpg")
   })
 
-  test("deleteMeData deletes all contact inbox messages and attachments from firstInteractionAt", async () => {
+  test("deleteMeData deletes all contact inbox messages and attachments with no guessed lower bound (an inbox older than firstInteractionAt is erased too)", async () => {
     await systemFieldService.deleteMeData(params)
 
-    expect(mocks.hardDeleteAllByContactInbox).toHaveBeenCalledWith({
+    const [deleteCall] = mocks.hardDeleteAllByContactInbox.mock.calls[0] ?? []
+    expect(deleteCall).toEqual({
       contactInboxId: payload.contactInboxId,
-      sinceTime: firstInteractionAt,
+      conversationIds: [payload.conversationId, "comment-thread-1"],
       workspaceId: payload.workspaceId,
     })
+    expect(deleteCall).not.toHaveProperty("sinceTime")
     expect(mocks.deleteObject).toHaveBeenCalledWith("messages/a.jpg")
   })
 })

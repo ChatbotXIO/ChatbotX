@@ -1,4 +1,5 @@
 import {
+  hasLicenseFeature,
   quotaEnforcementService,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -13,7 +14,6 @@ import { getIdFromParams } from "@chatbotx.io/utils"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
-import { isCommunity } from "@/env"
 import { listWorkspaceMembers } from "@/features/workspace-members/queries"
 import { getWorkspaceMembersSearchParamsCache } from "@/features/workspace-members/schema/query"
 import { WorkspaceMembersTable } from "@/features/workspace-members/workspace-members-table"
@@ -41,10 +41,13 @@ export default async function SettingsAdminPage({
   ])
 
   const workspace = await workspaceService.findById({ id: workspaceId })
-  const teamMembersAtLimit = await quotaEnforcementService.hasReachedLimit({
-    userId: workspace.ownerId,
-    metric: "teamMembers",
-  })
+  const [teamMembersAtLimit, showAuditLogs] = await Promise.all([
+    quotaEnforcementService.hasReachedLimit({
+      userId: workspace.ownerId,
+      metric: "teamMembers",
+    }),
+    hasLicenseFeature("auditLog"),
+  ])
 
   return (
     <Card>
@@ -56,7 +59,7 @@ export default async function SettingsAdminPage({
           promises={promises}
           teamMembersAtLimit={teamMembersAtLimit}
         />
-        {!isCommunity() && (
+        {showAuditLogs && (
           <div className="mt-6 flex justify-center">
             <Link
               className={buttonVariants({ size: "sm", variant: "outline" })}

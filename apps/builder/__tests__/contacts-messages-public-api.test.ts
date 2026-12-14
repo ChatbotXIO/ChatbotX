@@ -11,6 +11,9 @@ type RouteConfig = {
 type CapturedProcedure = {
   route: RouteConfig
   errors?: Record<string, { status?: number }>
+  inputSchema?: {
+    safeParse: (value: unknown) => { success: boolean }
+  }
   handler?: (...args: any[]) => any
 }
 
@@ -22,7 +25,10 @@ const { workspaceTokenAuthAPIForScope, capturedProcedures } = vi.hoisted(() => {
     capturedProcedures.push(record)
 
     const chain = {
-      input: vi.fn(() => chain),
+      input: vi.fn((schema: CapturedProcedure["inputSchema"]) => {
+        record.inputSchema = schema
+        return chain
+      }),
       output: vi.fn(() => chain),
       errors: vi.fn((errors: CapturedProcedure["errors"]) => {
         record.errors = errors
@@ -248,6 +254,18 @@ describe("GET /v1/contacts/{identifier}/messages", () => {
       }),
       { includeTranslation: true },
     )
+  })
+
+  test.each([
+    [0, false],
+    [1, true],
+    [50, true],
+    [51, false],
+    [1.5, false],
+  ])("perPage %s is accepted: %s", (perPage, accepted) => {
+    expect(
+      procedure.inputSchema?.safeParse({ identifier: "id:1", perPage }).success,
+    ).toBe(accepted)
   })
 
   test("404s when the contact has no conversation", async () => {

@@ -175,6 +175,7 @@ vi.mock("../src/features/connections/lib/connect-session-resource", () => ({
 
 vi.mock("../src/features/connections/lib/resolve-connect-credential", () => ({
   resolveOAuthCredential: mocks.resolveOAuthCredential,
+  resolveReconnectOAuthCredential: mocks.resolveOAuthCredential,
 }))
 
 vi.mock("@/lib/oauth-referer", () => ({

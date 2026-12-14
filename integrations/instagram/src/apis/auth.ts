@@ -1,8 +1,13 @@
-import { INSTAGRAM_BUSINESS_SCOPES, INSTAGRAM_FORCE_REAUTH } from "../constants"
+import {
+  DEFAULT_API_VERSION,
+  INSTAGRAM_BUSINESS_SCOPES,
+  INSTAGRAM_FORCE_REAUTH,
+} from "../constants"
 import { InstagramException, rescue } from "../exception"
 import {
   instagramBusinessClient,
   instagramOAuthClient,
+  instagramUnifiedGraphClient,
 } from "../lib/http-client"
 import { logger } from "../lib/logger"
 
@@ -23,25 +28,173 @@ export type InstagramAccount = {
   accessToken: string
 }
 
+export type UnifiedInstagramAuthorization = {
+  accessToken: string
+  clientBusinessId?: string
+}
+
+export {
+  type InstagramReconnectApp,
+  resolveInstagramReconnectApp,
+} from "./login-type"
+
+/**
+ * The legacy (non-session) authorize URL, used by the builder's Reconnect
+ * button. With `unifiedLoginConfigId` it opens Meta Unified Login, matching
+ * what the connection engine's `authorizeUrl` opens for the same credential:
+ * once a credential holds a Unified Login configuration its `clientId` is the
+ * Meta app id, which `instagram.com/oauth/authorize` rejects.
+ */
 export function generateAuthUrl({
   clientId,
+  version,
   redirectUrl,
   stateParams,
+  unifiedLoginConfigId,
 }: {
   clientId: string
   version?: string
   redirectUrl: string
   stateParams?: Record<string, unknown>
+  unifiedLoginConfigId?: string
 }): string {
+  const state = Buffer.from(JSON.stringify(stateParams ?? {})).toString(
+    "base64",
+  )
+  if (unifiedLoginConfigId) {
+    return generateUnifiedAuthUrl({
+      clientId,
+      configId: unifiedLoginConfigId,
+      redirectUrl,
+      state,
+      version,
+    })
+  }
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUrl,
     response_type: "code",
-    state: Buffer.from(JSON.stringify(stateParams ?? {})).toString("base64"),
+    state,
     scope: INSTAGRAM_BUSINESS_SCOPES.join(","),
     force_reauth: INSTAGRAM_FORCE_REAUTH,
   })
   return `${INSTAGRAM_OAUTH_AUTHORIZE_URL}?${params.toString()}`
+}
+
+/**
+ * Meta Unified Login, opened on business.facebook.com with Instagram as the
+ * default login, so a client logs in with the Instagram account itself rather
+ * than whichever Facebook account the browser already holds (that account
+ * often has no role on the portfolio owning the Instagram account, and the
+ * asset picker then lists none). Logging in with Instagram also lets Meta
+ * create a business portfolio for an account that has none.
+ * UNVERIFIED: `default_business_login_option` is not in Meta's docs; it is
+ * what other Unified Login integrations send. Without it the dialog still
+ * works, it just defaults to Facebook.
+ */
+export function generateUnifiedAuthUrl({
+  clientId,
+  configId,
+  redirectUrl,
+  state,
+  version = DEFAULT_API_VERSION,
+}: {
+  clientId: string
+  configId: string
+  redirectUrl: string
+  state: string
+  version?: string
+}): string {
+  const params = new URLSearchParams({
+    client_id: clientId,
+    config_id: configId,
+    redirect_uri: redirectUrl,
+    response_type: "code",
+    override_default_response_type: "true",
+    auth_type: "rerequest",
+    // Documented: show the login screen even when the browser is already
+    // logged in to Facebook, which otherwise skips straight to the asset
+    // picker as that Facebook account.
+    prompt: "login",
+    default_business_login_option: "IG",
+    state,
+  })
+  return `https://business.facebook.com/${version}/dialog/oauth?${params.toString()}`
+}
+
+export function exchangeUnifiedCodeForToken(
+  settings: { clientId: string; clientSecret: string; version?: string },
+  code: string,
+  redirectUrl: string,
+): Promise<UnifiedInstagramAuthorization> {
+  const version = settings.version ?? DEFAULT_API_VERSION
+  const endpoint = `${version}/oauth/access_token`
+  return rescue(endpoint, async () => {
+    const token = await instagramUnifiedGraphClient.get<{
+      access_token: string
+    }>(endpoint, {
+      searchParams: {
+        client_id: settings.clientId,
+        client_secret: settings.clientSecret,
+        code,
+        redirect_uri: redirectUrl,
+      },
+    })
+    const business = await instagramUnifiedGraphClient.get<{
+      client_business_id?: string
+    }>(`${version}/me`, {
+      searchParams: {
+        fields: "client_business_id",
+        access_token: token.access_token,
+      },
+    })
+    return {
+      accessToken: token.access_token,
+      clientBusinessId: business.client_business_id,
+    }
+  })
+}
+
+export async function getUnifiedInstagramAccounts(
+  accessToken: string,
+  version = DEFAULT_API_VERSION,
+): Promise<InstagramAccount[]> {
+  const endpoint = `${version}/me/assigned_instagram_accounts`
+  const accounts: InstagramAccount[] = []
+  let after: string | undefined
+
+  do {
+    const response = await rescue(endpoint, () =>
+      instagramUnifiedGraphClient.get<{
+        data: Array<{
+          id: string
+          username?: string
+        }>
+        paging?: { cursors?: { after?: string }; next?: string }
+      }>(endpoint, {
+        searchParams: {
+          fields: "id,username",
+          access_token: accessToken,
+          ...(after ? { after } : {}),
+        },
+      }),
+    )
+    accounts.push(
+      ...response.data.map((account) => ({
+        id: account.id,
+        userId: account.id,
+        name: account.username ?? account.id,
+        username: account.username ?? account.id,
+        accessToken,
+      })),
+    )
+    const nextAfter = response.paging?.next
+      ? response.paging.cursors?.after
+      : undefined
+    after = nextAfter && nextAfter !== after ? nextAfter : undefined
+  } while (after)
+
+  return accounts
 }
 
 export type InstagramCodeExchange = {

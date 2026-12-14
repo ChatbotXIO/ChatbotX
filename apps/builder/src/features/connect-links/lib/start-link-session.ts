@@ -1,5 +1,6 @@
 import "server-only"
 import {
+  connectionStateService,
   isWorkspaceScheduledForDeletion,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -14,7 +15,10 @@ import {
 } from "@chatbotx.io/business/errors"
 import { connectionService } from "@chatbotx.io/connections"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
-import { resolveOAuthCredential } from "@/features/connections/lib/resolve-connect-credential"
+import {
+  resolveOAuthCredential,
+  resolveReconnectOAuthCredential,
+} from "@/features/connections/lib/resolve-connect-credential"
 import { getOriginFromHeader } from "@/lib/domain"
 import { sanitizeOptionalReturnUrl } from "@/lib/oauth-referer"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
@@ -96,10 +100,19 @@ export const startConnectLinkSession = async (
     throw connectLinkUnavailableException()
   }
   const ownerId = await resolveOwnerForWorkspace(workspace)
-  const resolved = await resolveOAuthCredential({
-    provider: link.provider,
-    ownerId,
-  })
+  const reconnectConnection =
+    link.purpose === "reconnect" && link.reconnectConnectionId
+      ? await connectionStateService.getForWorkspace({
+          id: link.reconnectConnectionId,
+          workspaceId: link.workspaceId,
+        })
+      : undefined
+  const resolved = reconnectConnection
+    ? await resolveReconnectOAuthCredential({
+        connection: reconnectConnection,
+        ownerId,
+      })
+    : await resolveOAuthCredential({ provider: link.provider, ownerId })
   if (!resolved) {
     throw connectionNotConfiguredException(link.provider)
   }

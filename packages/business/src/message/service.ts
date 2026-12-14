@@ -1,22 +1,35 @@
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import { type MessageType, messageTypes } from "@chatbotx.io/database/partials"
 import {
+  type AttachmentParent,
   type BulkCreateAttachmentInput,
   type CreateAttachmentInput,
   type CreateMessageInput,
   createMessageRepository,
   type FindMessageByIdParams,
   type FindOutgoingBeforeParams,
+  type HardDeleteAllByContactInboxParams,
+  type HasIncomingBeforeParams,
+  type ListIncomingTextsByContactInboxParams,
   type MessageQuotaMarkerKey,
   type MessageWithAttachments,
   messageTranslationRepository,
   type OutgoingBotMessage,
 } from "@chatbotx.io/database/repositories"
-import type { MessageModel } from "@chatbotx.io/database/types"
+import type {
+  ConversationModel,
+  MessageModel,
+} from "@chatbotx.io/database/types"
 import { withCache } from "@chatbotx.io/redis"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { BaseService } from "../base.service"
-import { ChatbotXException } from "../errors"
+import {
+  ChatbotXException,
+  reviewMessageNotModeratableException,
+} from "../errors"
 import { logger } from "../logger"
+import { reviewModerationDecision } from "../review/moderation-policy"
+import { reviewService } from "../review/service"
 import { inboxTranslationSettingsService } from "../translation/settings-service"
 import { assertManualSendWindowOpen } from "./assert-manual-send-window-open"
 import { createOutgoing } from "./create-outgoing"
@@ -122,6 +135,43 @@ class MessageService extends BaseService {
     return messages[0]
   }
 
+  /**
+   * The comment moderation entry points refuse what the provider owns in a
+   * review conversation. The review message itself (the incoming comment whose
+   * `sourceId` is the review's key) can be neither edited, deleted, liked nor
+   * hidden; what people wrote under the review can be deleted, liked and hidden
+   * but not edited; our own replies can be edited and deleted but not liked or
+   * hidden. The worker's last line (`checkReviewChatJob`) refuses the same.
+   */
+  async assertModeratable(props: {
+    conversation: Pick<ConversationModel, "sourceId" | "workspaceId">
+    message: Pick<MessageModel, "messageType" | "sourceId">
+    operation: "delete" | "edit" | "changeState"
+  }): Promise<void> {
+    const { conversation, message, operation } = props
+    if (conversationKindOfSource(conversation.sourceId) !== "review") {
+      return
+    }
+    const decision = reviewModerationDecision({
+      operation,
+      messageType: message.messageType,
+    })
+    if (decision.outcome === "allow") {
+      return
+    }
+    if (decision.outcome === "refuse") {
+      throw reviewMessageNotModeratableException()
+    }
+    const review = await reviewService.findForConversationSource({
+      workspaceId: conversation.workspaceId,
+      sourceId: conversation.sourceId,
+    })
+    // A missing review cannot tell its message from a comment: refuse.
+    if (!review || message.sourceId === review.providerReviewKey) {
+      throw reviewMessageNotModeratableException()
+    }
+  }
+
   async findById(props: {
     tx?: DatabaseClient
     id: string
@@ -190,15 +240,11 @@ class MessageService extends BaseService {
    * from the Inbox (see `settleFailedOutgoingMessage` in the worker).
    */
   async hardDelete(
-    props: FindMessageByIdParams & { tx?: DatabaseClient },
+    props: AttachmentParent & { tx?: DatabaseClient },
   ): Promise<{ id: string }[]> {
-    const { tx = db } = props
+    const { tx = db, ...parent } = props
     const repo = await createMessageRepository(tx)
-    const deleted = await repo.hardDeleteById(
-      props.id,
-      props.workspaceId,
-      props.createdAt,
-    )
+    const deleted = await repo.hardDeleteById(parent)
     await this.deleteTranslations(props.workspaceId, [
       props.id,
       ...deleted.map((row) => row.id),
@@ -311,7 +357,11 @@ class MessageService extends BaseService {
         throw new ChatbotXException("Message not found")
       }
       if (props.replaceAttachments) {
-        await this.replaceAttachments({ ...props, tx })
+        await this.replaceAttachments({
+          ...props,
+          conversationId: updated.conversationId,
+          tx,
+        })
       }
       return updated
     }
@@ -326,6 +376,7 @@ class MessageService extends BaseService {
       BulkCreateAttachmentInput,
       "messageCreatedAt" | "messageId"
     >[]
+    conversationId: string
     createdAt: Date
     id: string
     workspaceId: string
@@ -333,11 +384,12 @@ class MessageService extends BaseService {
   }): Promise<void> {
     const { tx = db } = props
     const repo = await createMessageRepository(tx)
-    await repo.deleteAttachmentsByMessageId(
-      props.id,
-      props.workspaceId,
-      props.createdAt,
-    )
+    await repo.deleteAttachmentsByMessageId({
+      id: props.id,
+      workspaceId: props.workspaceId,
+      conversationId: props.conversationId,
+      createdAt: props.createdAt,
+    })
     if (props.attachments.length > 0) {
       await repo.bulkCreateAttachments(
         props.attachments.map((attachment) => ({
@@ -596,13 +648,9 @@ class MessageService extends BaseService {
     return await repo.findOutgoingBefore(params)
   }
 
-  async listIncomingTextsByContactInbox(props: {
-    tx?: DatabaseClient
-    contactInboxId: string
-    limit?: number
-    sinceTime: Date
-    workspaceId: string
-  }): Promise<string[]> {
+  async listIncomingTextsByContactInbox(
+    props: ListIncomingTextsByContactInboxParams & { tx?: DatabaseClient },
+  ): Promise<string[]> {
     const { tx = db, ...params } = props
     const repo = await createMessageRepository(tx)
     return await repo.listIncomingTextsByContactInbox(params)
@@ -613,12 +661,11 @@ class MessageService extends BaseService {
    * arrival order `(createdAt, id)`. Read from the primaries: the answer to
    * "is this the first message" must hold on a job retry too.
    */
-  async hasIncomingBefore(props: {
-    contactInboxId: string
-    before: { createdAt: Date; id: string }
-    since: Date
-    workspaceId: string
-  }): Promise<boolean> {
+  async hasIncomingBefore(
+    props: Omit<HasIncomingBeforeParams, "before"> & {
+      before: { createdAt: Date; id: string }
+    },
+  ): Promise<boolean> {
     const { before, ...rest } = props
     const repo = await createMessageRepository()
     return await repo.hasIncomingBefore({
@@ -627,12 +674,9 @@ class MessageService extends BaseService {
     })
   }
 
-  async hardDeleteAllByContactInbox(props: {
-    tx?: DatabaseClient
-    contactInboxId: string
-    sinceTime: Date
-    workspaceId: string
-  }): Promise<{ attachmentPaths: string[] }> {
+  async hardDeleteAllByContactInbox(
+    props: HardDeleteAllByContactInboxParams & { tx?: DatabaseClient },
+  ): Promise<{ attachmentPaths: string[] }> {
     const { tx = db, ...params } = props
     const repo = await createMessageRepository(tx)
     return await repo.hardDeleteAllByContactInbox(params)

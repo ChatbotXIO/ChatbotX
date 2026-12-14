@@ -31,7 +31,7 @@ import {
   userRepository,
   workspaceRepository,
 } from "@chatbotx.io/database/repositories"
-import { userModel } from "@chatbotx.io/database/schema"
+import { ROOT_TENANT_ID, userModel } from "@chatbotx.io/database/schema"
 import { setLocalStatementTimeout } from "@chatbotx.io/database/statement-timeout"
 import type { UserModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
@@ -46,6 +46,7 @@ import { ChatbotXException, notFoundException } from "../errors"
 import { isCloud } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
+import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
 import { workspaceService } from "../workspace/service"
 import { workspaceMemberService } from "../workspace-member/service"
@@ -55,6 +56,7 @@ const accountDeletionTarget = (user: Pick<UserModel, "id">) => ({
   id: user.id,
 })
 
+const DELETION_OVERVIEW_SAMPLE_SIZE = 3
 const EMAIL_CACHE_TTL_SECONDS = 300
 const USER_PURGE_RETRY_DELAY_MS = 60 * 60 * 1000
 const USER_FINAL_DELETE_STATEMENT_TIMEOUT = "30s"
@@ -196,6 +198,65 @@ class UserService extends BaseService {
   }
 
   /**
+   * A reseller owner removes one sub-account. Runs the same scheduled deletion
+   * as self-service (workspaces scheduled, sessions/tokens revoked, billing
+   * closed); the worker purges the user afterwards. The service enforces that
+   * the actor owns a tenant and `userId` belongs to it (404 otherwise).
+   */
+  async requestSubAccountDeletion(props: {
+    actorId: string
+    userId: string
+  }): Promise<{ scheduledDeletionAt: Date }> {
+    this.assertNotSelf(props)
+    const tenantId = await this.resolveResellerTenantId(props.actorId)
+    return await this.scheduleAccountDeletion({ ...props, tenantId })
+  }
+
+  /** What removing a sub-account takes with it: a sample + total of its workspaces. */
+  async getSubAccountRemovalOverview(props: {
+    actorId: string
+    userId: string
+  }): Promise<{
+    workspaces: Array<{ id: string; name: string }>
+    totalWorkspaces: number
+  }> {
+    this.assertNotSelf(props)
+    const tenantId = await this.resolveResellerTenantId(props.actorId)
+    const user = await userRepository.findById(props.userId)
+    if (user?.tenantId !== tenantId) {
+      throw notFoundException("User not found")
+    }
+    const owned = await workspaceRepository.listOwnedSample({
+      limit: DELETION_OVERVIEW_SAMPLE_SIZE,
+      ownerId: props.userId,
+      tenantId,
+    })
+    return { workspaces: owned.workspaces, totalWorkspaces: owned.total }
+  }
+
+  private assertNotSelf(props: { actorId: string; userId: string }): void {
+    if (props.actorId === props.userId) {
+      throw new ChatbotXException(
+        "A reseller cannot remove themselves as a sub-account",
+        "forbidden",
+        403,
+      )
+    }
+  }
+
+  private async resolveResellerTenantId(actorId: string): Promise<string> {
+    const tenant = await tenantService.findByOwner(actorId)
+    if (!tenant) {
+      throw new ChatbotXException(
+        "Only a reseller can remove sub-accounts",
+        "forbidden",
+        403,
+      )
+    }
+    return tenant.id
+  }
+
+  /**
    * Requests deletion of sub-accounts whose reseller owner already asked to be
    * deleted, at most `maxUsers` per run (the rest wait for the next run). One
    * failing user is logged and skipped so it cannot block the rest. Returns how
@@ -236,7 +297,11 @@ class UserService extends BaseService {
           continue
         }
         try {
-          await this.scheduleAccountDeletion({ actorId: ownerId, userId })
+          await this.scheduleAccountDeletion({
+            actorId: ownerId,
+            tenantId,
+            userId,
+          })
           scheduled += 1
         } catch (error) {
           failed += 1
@@ -263,10 +328,12 @@ class UserService extends BaseService {
   private async scheduleAccountDeletion(props: {
     actorId: string
     userId: string
+    /** When set, the user must belong to this tenant (404 otherwise). */
+    tenantId?: string
   }): Promise<{ scheduledDeletionAt: Date }> {
     const result = await db.transaction(async (tx) => {
       const user = await userRepository.findForAccountDeletion(props.userId, tx)
-      if (!user) {
+      if (!user || (props.tenantId && user.tenantId !== props.tenantId)) {
         throw notFoundException("User not found")
       }
 
@@ -414,7 +481,7 @@ class UserService extends BaseService {
     }
     const subAccounts =
       await workspaceRepository.listTenantSubAccountWorkspaces({
-        limit: 3,
+        limit: DELETION_OVERVIEW_SAMPLE_SIZE,
         resellerId: props.userId,
         tenantId: tenant.id,
       })
@@ -668,6 +735,21 @@ class UserService extends BaseService {
           ownerId: userId,
           domains: tenantDomains,
         })
+      }
+      if (
+        outcome === "deleted" &&
+        user.tenantId !== ROOT_TENANT_ID &&
+        !user.isAnonymous
+      ) {
+        // Best-effort: the scheduled pool reconcile recounts and corrects it.
+        try {
+          await releaseSubAccountSlot(user.tenantId)
+        } catch (err) {
+          logger.warn(
+            { err, userId, tenantId: user.tenantId },
+            "account-deletion: failed to release sub-account slot",
+          )
+        }
       }
       return outcome
     } catch (error) {

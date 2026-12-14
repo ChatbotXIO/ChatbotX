@@ -1,9 +1,25 @@
 import { zodBigintAsString } from "@chatbotx.io/utils"
+import { isValidPostgresTimestampWithOffset } from "@chatbotx.io/utils/postgres-timestamp"
 import z from "zod"
+
+const REPOSITORY_TIMESTAMP_TEXT =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/
+
+/**
+ * `createdAtText` is `createdAt` to the microsecond, as the message repository
+ * emits it (`YYYY-MM-DDTHH:MM:SS.ffffffZ`). The client controls it and the
+ * keyset casts it to `timestamptz`, so only that exact form, naming a real
+ * calendar instant, is accepted: any other text (`…T10:00:00+07`, for example,
+ * parses to an invalid Date) must fail here rather than as a database error.
+ */
+const isRepositoryTimestampText = (value: string): boolean =>
+  REPOSITORY_TIMESTAMP_TEXT.test(value) &&
+  isValidPostgresTimestampWithOffset(value)
 
 export const cursorPagination = z.object({
   direction: z.enum(["next", "prev"]),
   createdAt: z.coerce.date(),
+  createdAtText: z.string().refine(isRepositoryTimestampText).optional(),
   id: zodBigintAsString(),
   shardId: z.string().optional(),
 })

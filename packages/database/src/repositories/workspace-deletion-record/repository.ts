@@ -140,9 +140,13 @@ class WorkspaceDeletionRecordRepository {
     input: CreateInput,
     client: DatabaseClient = db,
   ): Promise<boolean> {
+    const botMessagesTotal = input.usageSnapshot.botMessages.reduce(
+      (total, period) => total + period.count,
+      0,
+    )
     const [record] = await client
       .insert(workspaceDeletionRecordModel)
-      .values(input)
+      .values({ ...input, botMessagesTotal })
       .onConflictDoNothing()
       .returning({ id: workspaceDeletionRecordModel.id })
     return Boolean(record)

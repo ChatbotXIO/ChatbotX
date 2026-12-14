@@ -284,6 +284,23 @@ describe.skipIf(!databaseUrl)(
         expect((await readRow(tx, fixture))?.threadControlState).toBe("standby")
       }))
 
+    // Recovery of rows ALREADY stored as 1970 by the old seconds-as-ms bug (the
+    // parser fix itself is covered in integrations/messenger): the monotonic
+    // guard must not let such a row block a correct later event.
+    test("a row already stored with a 1970 time accepts a correct later event", () =>
+      run(async (tx, fixture) => {
+        const epoch1970 = new Date(1_755_694_800)
+        await apply(tx, fixture, "inboundReceived", epoch1970)
+        expect((await readRow(tx, fixture))?.threadControlUpdatedAt).toEqual(
+          epoch1970,
+        )
+
+        const fixed = await apply(tx, fixture, "controlTaken", T0, "ai_agent")
+
+        expect(fixed?.threadControlUpdatedAt?.getTime()).toBe(T0.getTime())
+        expect(fixed?.threadControlLastEvent).toBe("controlTaken")
+      }))
+
     test("an exact redelivery on the same second is accepted as idempotent", () =>
       run(async (tx, fixture) => {
         await apply(tx, fixture, "controlPassed", T0, "customer_service")

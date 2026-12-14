@@ -15,9 +15,13 @@ vi.mock("@chatbotx.io/auth/server", () => ({
 const resolveTenantByDomain = vi.fn()
 vi.mock("@chatbotx.io/auth/tenant", () => ({ resolveTenantByDomain }))
 
-const hasEnterpriseFeatures = vi.fn()
+const hasLicenseFeature = vi.fn()
+const tenantSignUpDisabled = vi.fn()
 vi.mock("@chatbotx.io/business", () => ({
-  hasEnterpriseFeatures: () => hasEnterpriseFeatures(),
+  hasLicenseFeature: (feature: string) => hasLicenseFeature(feature),
+  tenantService: {
+    isSignUpDisabled: (tenantId: string) => tenantSignUpDisabled(tenantId),
+  },
 }))
 
 vi.mock("@/env", () => ({
@@ -57,22 +61,23 @@ beforeEach(() => {
   resolveEnabledProvidersForDomain.mockResolvedValue(["google"])
   resolveInvitationFromCookie.mockResolvedValue(null)
   isSignUpDisabled.mockReturnValue(false)
+  tenantSignUpDisabled.mockResolvedValue(false)
   resolveGenericOAuthConfig.mockReturnValue(null)
-  hasEnterpriseFeatures.mockResolvedValue(true)
+  hasLicenseFeature.mockResolvedValue(true)
 })
 
 describe("resolveGenericOAuthButton", () => {
   test("is null when no OIDC provider is configured, even when licensed", async () => {
     resolveGenericOAuthConfig.mockReturnValue(null)
-    hasEnterpriseFeatures.mockResolvedValue(true)
+    hasLicenseFeature.mockResolvedValue(true)
 
     await expect(resolveGenericOAuthButton()).resolves.toBeNull()
     expect(warnIfGenericOAuthUnlicensed).toHaveBeenCalledWith(true)
   })
 
-  test("is null when configured but the enterprise license check fails", async () => {
+  test("is null when configured but the license does not grant sso", async () => {
     resolveGenericOAuthConfig.mockReturnValue({ providerId: "oidc" })
-    hasEnterpriseFeatures.mockResolvedValue(false)
+    hasLicenseFeature.mockResolvedValue(false)
 
     await expect(resolveGenericOAuthButton()).resolves.toBeNull()
     expect(warnIfGenericOAuthUnlicensed).toHaveBeenCalledWith(false)
@@ -80,12 +85,13 @@ describe("resolveGenericOAuthButton", () => {
 
   test("renders the button when configured and licensed", async () => {
     resolveGenericOAuthConfig.mockReturnValue({ providerId: "oidc" })
-    hasEnterpriseFeatures.mockResolvedValue(true)
+    hasLicenseFeature.mockResolvedValue(true)
 
     await expect(resolveGenericOAuthButton()).resolves.toEqual({
       displayName: "SSO",
       logoUrl: undefined,
     })
+    expect(hasLicenseFeature).toHaveBeenCalledWith("sso")
   })
 })
 
@@ -116,6 +122,33 @@ describe("resolveAuthPageOptions — signUpAllowed", () => {
 
     expect(options.signUpAllowed).toBe(true)
     expect(resolveInvitationFromCookie).toHaveBeenCalledWith("tenant-acme")
+  })
+})
+
+describe("resolveAuthPageOptions — tenant sign-up switch", () => {
+  test("a tenant that disabled sign-up blocks it, even with an invitation", async () => {
+    tenantSignUpDisabled.mockResolvedValue(true)
+    isSignUpDisabled.mockReturnValue(false)
+    resolveInvitationFromCookie.mockResolvedValue({ id: "invite" })
+
+    const options = await resolveAuthPageOptions()
+
+    expect(options.signUpAllowed).toBe(false)
+    expect(tenantSignUpDisabled).toHaveBeenCalledWith("tenant-acme")
+  })
+
+  test("an enabled tenant keeps the env and invitation behaviour", async () => {
+    tenantSignUpDisabled.mockResolvedValue(false)
+    isSignUpDisabled.mockReturnValue(true)
+    resolveInvitationFromCookie.mockResolvedValue(null)
+    await expect(resolveAuthPageOptions()).resolves.toMatchObject({
+      signUpAllowed: false,
+    })
+
+    resolveInvitationFromCookie.mockResolvedValue({ id: "invite" })
+    await expect(resolveAuthPageOptions()).resolves.toMatchObject({
+      signUpAllowed: true,
+    })
   })
 })
 

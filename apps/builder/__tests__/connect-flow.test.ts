@@ -42,6 +42,10 @@ vi.mock("@chatbotx.io/connections", () => ({
       credentialType: "messenger",
       provider: { strategy: "oauth_redirect", kind: "channel" },
     },
+    instagram: {
+      credentialType: "instagram",
+      provider: { strategy: "oauth_redirect", kind: "channel" },
+    },
     webchat: {
       provider: { strategy: "self_serve", kind: "channel" },
       connect: vi.fn(),
@@ -71,6 +75,11 @@ vi.mock("@chatbotx.io/business/errors", () => ({
       `Connection provider "${provider}" does not support an OAuth connect flow.`,
       "connectionNotOAuth",
     ),
+  instagramLoginUnavailableException: (loginType: string) =>
+    new MockChatbotXException(
+      `Instagram login "${loginType}" is not configured.`,
+      "instagramLoginUnavailable",
+    ),
 }))
 
 vi.mock("@/lib/oauth-referer", () => ({
@@ -83,6 +92,7 @@ vi.mock("@/lib/workspace/resolve-visible-channels", () => ({
 
 vi.mock("@/features/connections/lib/resolve-connect-credential", () => ({
   resolveOAuthCredential: mocks.resolveOAuthCredential,
+  resolveReconnectOAuthCredential: mocks.resolveOAuthCredential,
 }))
 
 // Dynamic `import()` is required here, not a static import: the mocks
@@ -187,5 +197,78 @@ describe("startReconnect — facebookAds (F20)", () => {
       }),
     ).rejects.toMatchObject({ code: "connectionNotOAuth" })
     expect(mocks.reconnect).not.toHaveBeenCalled()
+  })
+})
+
+describe("startConnect — Instagram config.loginType", () => {
+  const connectInstagram = (config: Record<string, unknown> | undefined) =>
+    startConnect({
+      workspaceId: "ws-1",
+      provider: "instagram",
+      config,
+      redirectUrl: undefined,
+      ownerId: "owner-1",
+      actor: { actorTokenId: "token-1" },
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.resolveChannelPolicy.mockResolvedValue(null)
+    mocks.resolveOAuthCredential.mockResolvedValue({
+      credential: {},
+      callbackUrl: "https://app.test/integrations/instagram/callback",
+    })
+    mocks.startSession.mockResolvedValue({ session: { id: "session-1" } })
+  })
+
+  test.each([
+    "direct",
+    "unified",
+  ] as const)("asks for the credential of the %s login", async (loginType) => {
+    await connectInstagram({ loginType })
+
+    expect(mocks.resolveOAuthCredential).toHaveBeenCalledWith({
+      provider: "instagram",
+      ownerId: "owner-1",
+      instagramLoginType: loginType,
+    })
+  })
+
+  test("without a loginType the credential's default login is used", async () => {
+    await connectInstagram(undefined)
+
+    expect(mocks.resolveOAuthCredential.mock.calls[0]?.[0]).toMatchObject({
+      instagramLoginType: undefined,
+    })
+  })
+
+  test("an unknown loginType is rejected before any session starts", async () => {
+    await expect(
+      connectInstagram({ loginType: "tiktok" }),
+    ).rejects.toMatchObject({ code: "instagramLoginUnavailable" })
+    expect(mocks.resolveOAuthCredential).not.toHaveBeenCalled()
+  })
+
+  test("a login the credential does not offer is reported as that login, not as an unconfigured provider", async () => {
+    mocks.resolveOAuthCredential
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        credential: {},
+        callbackUrl: "https://app.test/cb",
+      })
+
+    await expect(
+      connectInstagram({ loginType: "direct" }),
+    ).rejects.toMatchObject({ code: "instagramLoginUnavailable" })
+    expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
+  test("a login asked for when Instagram has no credential at all is reported as not configured", async () => {
+    mocks.resolveOAuthCredential.mockResolvedValue(null)
+
+    await expect(
+      connectInstagram({ loginType: "unified" }),
+    ).rejects.not.toMatchObject({ code: "instagramLoginUnavailable" })
+    expect(mocks.startSession).not.toHaveBeenCalled()
   })
 })

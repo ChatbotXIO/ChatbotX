@@ -341,6 +341,22 @@ sign-in link follow the host the visitor opened, so a white-label link stays whi
 branding. The root tenant carries null branding and a suspended tenant falls back to
 defaults, so platform workspaces always render defaults.
 
+## Self sign-up
+
+`Tenant.signupDisabled` (default `false`) lets a reseller turn off self-service
+sign-up on their own domain, from the portal Branding page.
+
+- When on, nobody can create an account on that domain by any method (email,
+  magic link, social, SSO). An invitation link is **not** a bypass.
+- The root tenant ignores the flag; it is governed only by `AUTH_DISABLE_SIGNUP`.
+- Sub-accounts created from the portal are unaffected:
+  `provisionResellerAccount` skips the better-auth hooks, so the gate never runs.
+- Existing users keep signing in.
+- A suspended tenant falls back to root behaviour: `isSignUpDisabled` returns
+  `false` unless the tenant is `active`.
+- The gate reads `tenantService.isSignUpDisabled`, which reuses the cached
+  `findById`; `upsertByOwner` busts that tag.
+
 ## Channel-visibility policy
 
 A two-tier policy controls **which channel types a user may create** (`Tenant.hiddenChannels`,

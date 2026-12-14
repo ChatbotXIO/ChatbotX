@@ -35,6 +35,13 @@ vi.mock("@chatbotx.io/business", () => ({
   discountCodeService: {},
   ecommerceAnalyticsService: {},
   createWebshopLink: vi.fn(),
+  metaOrderEventValues: [
+    "orderCreated",
+    "orderShipped",
+    "orderDelivered",
+    "orderCanceled",
+    "orderReturned",
+  ],
 }))
 
 vi.mock("@/features/ecommerce-settings/lib/get-ecommerce-settings", () => ({

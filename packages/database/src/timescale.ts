@@ -1,11 +1,15 @@
 import { sql } from "drizzle-orm"
-import type { DatabaseClient } from "./client"
+import type { MessageShardDatabaseClient } from "./sharding/message/client"
+
+/** Anything that can run a statement: a message shard client or one of its transactions. */
+export type SqlExecutor = Pick<MessageShardDatabaseClient, "execute">
 
 /**
  * Lift TimescaleDB's per-transaction decompression cap for the current
  * transaction so a bulk DELETE against a compressed hypertable
  * (`Message`/`Attachment`) is not aborted by
  * `max_tuples_decompressed_per_dml_transaction` (default 100k; `0` = unlimited).
+ * Pass a finite `limit` to raise the cap without removing it.
  *
  * The GUC name is exact per TimescaleDB's `src/guc.c`
  * (`MAKE_EXTOPTION("max_tuples_decompressed_per_dml_transaction")`); an unknown
@@ -16,9 +20,13 @@ import type { DatabaseClient } from "./client"
  * it safe under PgBouncer transaction pooling.
  */
 export const liftDecompressionLimit = async (
-  tx: DatabaseClient,
+  tx: SqlExecutor,
+  limit = 0,
 ): Promise<void> => {
+  // `limit` is a number, inlined: SET does not take bind parameters.
   await tx.execute(
-    sql`SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0`,
+    sql.raw(
+      `SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = ${Math.trunc(limit)}`,
+    ),
   )
 }

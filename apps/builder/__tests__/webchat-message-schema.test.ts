@@ -1,7 +1,10 @@
 import { describe, expect, test } from "vitest"
 import { createGuestConversationId } from "@/features/integration-webchat/lib/guest-conversation-id"
 import { createWebchatMessageRequest } from "@/features/messages/schema/mutation"
-import { listGuestMessagesRequest } from "@/features/messages/schema/query"
+import {
+  listGuestMessagesRequest,
+  listMessagesRequest,
+} from "@/features/messages/schema/query"
 
 const WORKSPACE_ID = "11530439376896"
 const WEBCHAT_ID = "11616773281153024"
@@ -56,5 +59,29 @@ describe("listGuestMessagesRequest — guestConversationId", () => {
     })
 
     expect(result.success).toBe(true)
+  })
+})
+
+describe("message list perPage bound", () => {
+  const guest = {
+    workspaceId: WORKSPACE_ID,
+    webchatId: WEBCHAT_ID,
+    guestConversationId: createGuestConversationId(WORKSPACE_ID),
+  }
+  const inbox = { workspaceId: WORKSPACE_ID, conversationId: "3" }
+
+  test.each([
+    [0, false],
+    [1, true],
+    [50, true],
+    [51, false],
+    [20.5, false],
+  ])("perPage %s is accepted: %s", (perPage, accepted) => {
+    expect(
+      listGuestMessagesRequest.safeParse({ ...guest, perPage }).success,
+    ).toBe(accepted)
+    expect(listMessagesRequest.safeParse({ ...inbox, perPage }).success).toBe(
+      accepted,
+    )
   })
 })

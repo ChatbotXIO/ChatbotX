@@ -67,9 +67,12 @@ export type ContactWhere = Record<string, unknown>
 
 export type ContactWhereInput = {
   workspaceId: string
-  keyword?: string | null
   contactFilter?: ContactFilterCriteriaInput
-}
+} & (
+  | { keyword?: null; includeEmailAndPhone?: never }
+  // A keyword search must say whether it may match email and phone.
+  | { keyword: string; includeEmailAndPhone: boolean }
+)
 
 export type RelationExists = (predicate?: SQL, negate?: boolean) => ContactWhere
 

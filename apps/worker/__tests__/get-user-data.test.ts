@@ -2877,7 +2877,6 @@ describe("getUserData — the reply judged is the message that triggered the run
         id: "msg-answer",
         conversationId: "conv-1",
         workspaceId: "ws-1",
-        requireCompleteResults: true,
       }),
     )
   })

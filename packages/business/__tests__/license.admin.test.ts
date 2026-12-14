@@ -1,0 +1,394 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+const mocks = vi.hoisted(() => ({
+  upsert: vi.fn(async () => undefined),
+  verify: vi.fn(),
+  current: {
+    state: "valid",
+    licenseId: "l1",
+    issuedAt: "2026-01-01T00:00:00Z",
+    expiresAt: "2026-02-01T00:00:00Z",
+  },
+  edition: "enterprise" as string,
+  licenseKey: "env-token" as string | undefined,
+  usage: null as unknown,
+  logError: vi.fn(),
+  lastRefresh: vi.fn(async () => null as unknown),
+  /** Whether the locked fresh re-check finds a newer token already stored. */
+  storedNewer: false,
+}))
+
+vi.mock("@chatbotx.io/database/repositories/license", () => ({
+  licenseRepository: { upsert: mocks.upsert },
+}))
+vi.mock("../src/keys", async (importOriginal) => ({
+  LICENSE_REFRESH_URL_SUFFIX: (
+    await importOriginal<typeof import("../src/keys")>()
+  ).LICENSE_REFRESH_URL_SUFFIX,
+  isEnterprise: () => mocks.edition === "enterprise",
+  keys: () => ({
+    LICENSE_KEY: mocks.licenseKey,
+    LICENSE_REFRESH_ENABLED: true,
+    LICENSE_REFRESH_URL: "https://licenses.test/api/licenses/refresh",
+  }),
+}))
+vi.mock("../src/logger", () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: mocks.logError },
+}))
+vi.mock("../src/enterprise/license/deployment-pool", () => ({
+  getInstallationId: async () => "inst",
+}))
+vi.mock("../src/enterprise/license/deployment-usage", () => ({
+  getDeploymentLimitRows: async () => [],
+  getDeploymentUsage: async () => mocks.usage,
+  getLastLicenseRefresh: mocks.lastRefresh,
+}))
+vi.mock("../src/enterprise/license/refresh", () => ({
+  refreshLicense: async () => ({ status: "unchanged", expiresAt: "x" }),
+}))
+vi.mock("../src/enterprise/license/public-keys", () => ({
+  LICENSE_PUBLIC_KEYS: {},
+}))
+vi.mock("../src/enterprise/license/service", () => ({
+  getLicenseStatus: async () => mocks.current,
+  isNewerLicense: (a: { issuedAt: string }, b: { issuedAt: string }) =>
+    Date.parse(a.issuedAt) > Date.parse(b.issuedAt),
+  resolveAllowedTiers: () => ["enterprise"],
+  storeLicenseTokenIfNewer: async (input: {
+    candidate: { licenseId: string; expiresAt: string }
+    token: string
+  }) => {
+    if (mocks.storedNewer) {
+      return { status: "not_newer", current: mocks.current }
+    }
+    await mocks.upsert({
+      licenseId: input.candidate.licenseId,
+      token: input.token,
+      expiresAt: new Date(input.candidate.expiresAt),
+    })
+    return { status: "stored" }
+  },
+  verifyLicenseToken: mocks.verify,
+}))
+
+const { licenseAdminService } = await import("../src/enterprise/license/admin")
+
+const valid = (over: Record<string, unknown> = {}) => ({
+  state: "valid",
+  licenseId: "l1",
+  issuedAt: "2026-01-15T00:00:00Z",
+  expiresAt: "2026-03-01T00:00:00Z",
+  ...over,
+})
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.edition = "enterprise"
+  mocks.licenseKey = "env-token"
+  mocks.storedNewer = false
+  // First call = the env anchor, second = the pasted candidate.
+  mocks.verify.mockReset()
+})
+
+describe("licenseAdminService.pasteToken", () => {
+  test("stores a newer token of the same license and drops the cache", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-01-01T00:00:00Z" }))
+      .mockResolvedValueOnce(valid())
+
+    const result = await licenseAdminService.pasteToken(" new-token ")
+
+    expect(result).toEqual({
+      status: "stored",
+      expiresAt: "2026-03-01T00:00:00Z",
+    })
+    expect(mocks.upsert).toHaveBeenCalledWith({
+      licenseId: "l1",
+      token: "new-token",
+      expiresAt: new Date("2026-03-01T00:00:00Z"),
+    })
+  })
+
+  test("rejects a token once a newer one was stored since the cached read (O1)", async () => {
+    mocks.storedNewer = true
+    mocks.verify
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-01-01T00:00:00Z" }))
+      .mockResolvedValueOnce(valid())
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "not_newer",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("rejects a token of a different licenseId", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ licenseId: "other" }))
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "different_license",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("rejects an invalid or expired token", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ state: "expired" }))
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "invalid",
+    })
+  })
+
+  test("rejects a token that is not newer than the live one", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-12-01T00:00:00Z" }))
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "not_newer",
+    })
+  })
+
+  test("refuses outside the enterprise edition and without LICENSE_KEY", async () => {
+    mocks.edition = "community"
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "not_enterprise",
+    })
+    mocks.edition = "enterprise"
+    mocks.licenseKey = undefined
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "no_license_key",
+    })
+  })
+})
+
+describe("licenseAdminService.exportUsage", () => {
+  test("the offline usage file carries the reported periods", async () => {
+    mocks.current = valid()
+    mocks.usage = {
+      periodStart: "2026-12-01T00:00:00.000Z",
+      metrics: { workspaces: 1 },
+      periods: [
+        {
+          periodStart: "2026-11-01T00:00:00.000Z",
+          periodEnd: "2026-12-01T00:00:00.000Z",
+          observedAt: "2026-11-30T23:00:00.000Z",
+          workspacesPeak: 2,
+          channelsPeak: 0,
+          teamMembersPeak: 0,
+          macUsed: 9,
+          monthlyBotMessagesUsed: 0,
+          botMessagesUsed: 0,
+        },
+      ],
+    }
+
+    const file = await licenseAdminService.exportUsage()
+
+    expect(file).toMatchObject({
+      licenseId: "l1",
+      installationId: "inst",
+      usage: {
+        periods: [
+          expect.objectContaining({
+            periodStart: "2026-11-01T00:00:00.000Z",
+            macUsed: 9,
+          }),
+        ],
+      },
+    })
+  })
+})
+
+describe("licenseAdminService vendor calls", () => {
+  test("a non-OK response is logged and carries the vendor error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({ error: "license_inactive" }, { status: 403 }),
+      ),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "failed",
+      reason: "vendor_error",
+      detail: "license_inactive",
+    })
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 403 }),
+      "license: vendor returned a non-OK status",
+    )
+    vi.unstubAllGlobals()
+  })
+
+  test("an OK response whose body does not parse is bad_body", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html>", { status: 200 })),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "failed",
+      reason: "bad_body",
+    })
+    expect(mocks.logError).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  test("a JSON body of the wrong shape is bad_body (I2)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ packs: [{ id: 1 }] })),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "failed",
+      reason: "bad_body",
+    })
+    vi.unstubAllGlobals()
+  })
+
+  test("a checkout answer without a URL is bad_body (I2)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ url: 42 })),
+    )
+
+    await expect(
+      licenseAdminService.startTopUp({
+        packId: "1",
+        returnUrl: "https://example.test/admin/license",
+      }),
+    ).resolves.toEqual({ status: "failed", reason: "bad_body" })
+    vi.unstubAllGlobals()
+  })
+
+  test("calls the action beside the refresh endpoint (S4)", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ packs: [] }))
+    vi.stubGlobal("fetch", fetchMock)
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "ok",
+      data: { packs: [] },
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://licenses.test/api/licenses/top-up-session",
+      expect.anything(),
+    )
+    vi.unstubAllGlobals()
+  })
+})
+
+describe("licenseAdminService.getOverview", () => {
+  test("logs a failed last-refresh read and still answers", async () => {
+    mocks.lastRefresh.mockRejectedValueOnce(new Error("db down"))
+
+    const overview = await licenseAdminService.getOverview()
+
+    expect(overview.lastRefresh).toBeNull()
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      "license: could not read the last refresh",
+    )
+  })
+})
+
+describe("licenseAdminService.getOverview limit rows", () => {
+  test("reuses limit rows the caller already computed", async () => {
+    const limitRows = [{ metric: "workspaces" }] as never
+
+    const overview = await licenseAdminService.getOverview({ limitRows })
+
+    expect(overview.limits).toBe(limitRows)
+  })
+})
+
+describe("licenseAdminService.redeemCode", () => {
+  const vendorAnswers = (body: unknown, status = 200) => {
+    const fetchMock = vi.fn(async () => Response.json(body, { status }))
+    vi.stubGlobal("fetch", fetchMock)
+    return fetchMock
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  test("sends the trimmed code with the license key and stores the new token", async () => {
+    const fetchMock = vendorAnswers({ token: " new-token " })
+    mocks.current = valid()
+    mocks.verify
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-01-01T00:00:00Z" }))
+      .mockResolvedValueOnce(valid({ issuedAt: "2026-02-01T00:00:00Z" }))
+
+    await expect(licenseAdminService.redeemCode("  CODE-1 ")).resolves.toEqual({
+      status: "redeemed",
+    })
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ]
+    expect(url).toBe("https://licenses.test/api/licenses/redeem")
+    expect(JSON.parse(init.body as string)).toEqual({
+      token: "env-token",
+      code: "CODE-1",
+    })
+    expect(mocks.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ token: "new-token" }),
+    )
+  })
+
+  test("a returned token that is already in use still counts as redeemed", async () => {
+    vendorAnswers({ token: "same-token" })
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-12-01T00:00:00Z" }))
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "redeemed",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("a returned token of another license is not stored, but the code counts as redeemed", async () => {
+    vendorAnswers({ token: "foreign" })
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ licenseId: "other" }))
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "redeemed",
+      stored: false,
+      reason: "different_license",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("an answer without a token is redeemed with nothing to store", async () => {
+    vendorAnswers({ token: null })
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "redeemed",
+    })
+    expect(mocks.verify).not.toHaveBeenCalled()
+  })
+
+  test("a vendor refusal passes through", async () => {
+    vendorAnswers({ error: "code_already_used" }, 409)
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "failed",
+      reason: "vendor_error",
+      detail: "code_already_used",
+    })
+  })
+})

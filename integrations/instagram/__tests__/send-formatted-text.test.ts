@@ -2,9 +2,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const { mockPost } = vi.hoisted(() => ({ mockPost: vi.fn() }))
 
-vi.mock("../src/lib/http-client", () => ({
-  instagramBusinessClient: { post: mockPost },
-}))
+vi.mock("../src/lib/http-client", () => {
+  const client = { post: mockPost }
+  return {
+    instagramBusinessClient: client,
+    getInstagramGraphClient: () => client,
+    getInstagramAccountNode: () => "me",
+  }
+})
 
 vi.mock("../src/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

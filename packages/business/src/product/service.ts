@@ -674,6 +674,14 @@ class ProductService extends BaseService {
     })
   }
 
+  /** Whether the workspace sells anything: its own catalog, or the connected store's. */
+  async hasAny(workspaceId: string): Promise<boolean> {
+    return await productRepository.hasAny({
+      workspaceId,
+      source: await resolveStoreSource(workspaceId),
+    })
+  }
+
   async findById(id: string, workspaceId: string) {
     const product = await productRepository.findDetail({ id, workspaceId })
     if (!product) {

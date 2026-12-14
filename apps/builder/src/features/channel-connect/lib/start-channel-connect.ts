@@ -13,6 +13,7 @@ import type {
   ConnectSessionModel,
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
+import type { InstagramLoginType } from "@chatbotx.io/integration-instagram/apis/login-type"
 import type { ConnectSessionNextAction } from "@chatbotx.io/sdk"
 import { getPublicUrlFromRequest } from "@chatbotx.io/utils"
 import { notFound, redirect, unstable_rethrow } from "next/navigation"
@@ -50,6 +51,8 @@ export type BeforeStartContext = {
 
 export type StartChannelConnectOptions = {
   provider: IntegrationType
+  /** Instagram only: the login the person picked; the credential's default when unset. */
+  instagramLoginType?: InstagramLoginType
   /** The select-page path to set as the session's (relative) `returnUrl`, once the session id is known. */
   selectPath: (sessionId: string) => string
   /**
@@ -111,6 +114,7 @@ export async function startChannelConnect(
   const resolved = await resolveOAuthCredential({
     provider: options.provider,
     ownerId: platformOwnerId,
+    instagramLoginType: options.instagramLoginType,
   })
   if (!resolved) {
     notFound()

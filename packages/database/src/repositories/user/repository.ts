@@ -112,6 +112,7 @@ class UserRepository {
         deletionRequestedAt: userModel.deletionRequestedAt,
         id: userModel.id,
         scheduledDeletionAt: userModel.scheduledDeletionAt,
+        tenantId: userModel.tenantId,
       })
       .from(userModel)
       .where(eq(userModel.id, userId))

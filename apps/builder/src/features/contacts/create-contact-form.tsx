@@ -5,7 +5,7 @@ import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { CONTACT_INFO_IDENTITY_CHANNELS } from "@chatbotx.io/utils/contact-identifier"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -17,7 +17,7 @@ import {
   useInboxOptionsByChannel,
 } from "@/features/inboxes/provider/inbox-hook"
 import { createContactAction } from "./actions/create-contact.action"
-import { createContactRequest } from "./schema/action"
+import { createContactResolver } from "./lib/create-contact-resolver"
 
 const isChannelType = (channelValue: string): channelValue is ChannelType =>
   channelTypes.options.includes(channelValue as ChannelType)
@@ -57,10 +57,17 @@ export type CreatedContact = {
 
 export function CreateContactForm({
   workspaceId,
+  canViewEmailAndPhone,
   onSubmmited,
   onCancelled,
 }: {
   workspaceId: string
+  /**
+   * Without it the phone and email inputs are left out, and so are the
+   * channels whose identity IS a phone or an email (voice, email); WhatsApp
+   * stays, by BSUID.
+   */
+  canViewEmailAndPhone: boolean
   onSubmmited?: (contact: CreatedContact) => void
   onCancelled?: () => void
 }) {
@@ -72,13 +79,17 @@ export function CreateContactForm({
       [...new Set(inboxes.map((inbox) => inbox.channel))]
         .filter(isChannelType)
         .filter(
-          (channelValue) => channelValue !== channelTypes.enum.omnichannel,
+          (channelValue) =>
+            channelValue !== channelTypes.enum.omnichannel &&
+            (canViewEmailAndPhone ||
+              channelValue === channelTypes.enum.whatsapp ||
+              !CONTACT_INFO_IDENTITY_CHANNELS.includes(channelValue)),
         )
         .map((channelValue) => ({
           value: channelValue,
           label: channelLabel(channelValue),
         })),
-    [inboxes],
+    [inboxes, canViewEmailAndPhone],
   )
   const inboxOptions = useInboxOptionsByChannel(channel)
   const isWhatsapp = channel === channelTypes.enum.whatsapp
@@ -96,7 +107,7 @@ export function CreateContactForm({
   const { form, handleSubmitWithAction, resetFormAndAction } =
     useHookFormAction(
       createContactAction.bind(null, workspaceId),
-      zodResolver(createContactRequest),
+      createContactResolver(canViewEmailAndPhone),
       {
         actionProps: {
           onSuccess: ({ data }) => {
@@ -133,14 +144,18 @@ export function CreateContactForm({
 
   // WhatsApp needs a phone OR a BSUID; the "need one" error sits on the phone
   // field, so typing a BSUID must re-validate it or the stale error lingers.
+  // Without the phone input the error is on the BSUID input itself.
   useEffect(() => {
+    if (!canViewEmailAndPhone) {
+      return
+    }
     const subscription = form.watch((_values, { name }) => {
       if (name === "sourceUserId" && form.getFieldState("phoneNumber").error) {
         form.trigger("phoneNumber")
       }
     })
     return () => subscription.unsubscribe()
-  }, [form])
+  }, [form, canViewEmailAndPhone])
 
   const genderLabels = [
     {
@@ -191,30 +206,35 @@ export function CreateContactForm({
           />
         )}
 
-        <InputField
-          label={
-            isWhatsapp
-              ? `${t("fields.phoneNumber.label")} / ${t("fields.channelIdentity.whatsappId")}`
-              : t("fields.phoneNumber.label")
-          }
-          name="phoneNumber"
-          placeholder="090xxxxxxx"
-        />
+        {canViewEmailAndPhone && (
+          <InputField
+            label={
+              isWhatsapp
+                ? `${t("fields.phoneNumber.label")} / ${t("fields.channelIdentity.whatsappId")}`
+                : t("fields.phoneNumber.label")
+            }
+            name="phoneNumber"
+            placeholder="090xxxxxxx"
+          />
+        )}
 
         {isWhatsapp && (
           <InputField
             label={t("fields.channelIdentity.bsuid")}
             name="sourceUserId"
             placeholder="US.13491208655302741918"
+            required={!canViewEmailAndPhone}
           />
         )}
 
-        <InputField
-          label={t("fields.email.label")}
-          name="email"
-          placeholder="email@chatbotx.io"
-          required={isEmail}
-        />
+        {canViewEmailAndPhone && (
+          <InputField
+            label={t("fields.email.label")}
+            name="email"
+            placeholder="email@chatbotx.io"
+            required={isEmail}
+          />
+        )}
 
         <InputField
           label={t("fields.firstName.label")}

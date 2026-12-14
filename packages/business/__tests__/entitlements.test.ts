@@ -114,3 +114,60 @@ describe("assertEnterpriseFeatures", () => {
     await expect(assertEnterpriseFeatures()).resolves.toBeUndefined()
   })
 })
+
+describe("hasLicenseFeature / assertLicenseFeature", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.isCloud.mockReturnValue(false)
+    mocks.isEnterprise.mockReturnValue(true)
+  })
+
+  test("true only when an entitled license lists the feature", async () => {
+    const { hasLicenseFeature } = await import("../src/user/entitlements")
+    mocks.getLicenseStatus.mockResolvedValue({
+      state: "valid",
+      features: ["sso"],
+    })
+    await expect(hasLicenseFeature("sso")).resolves.toBe(true)
+    await expect(hasLicenseFeature("auditLog")).resolves.toBe(false)
+  })
+
+  test("a grace-period license keeps its features", async () => {
+    const { hasLicenseFeature } = await import("../src/user/entitlements")
+    mocks.getLicenseStatus.mockResolvedValue({
+      state: "grace",
+      features: ["sso"],
+    })
+    await expect(hasLicenseFeature("sso")).resolves.toBe(true)
+  })
+
+  test.each([
+    "expired",
+    "missing",
+    "invalid",
+  ])("false when the license is %s, even if the claim lists it", async (state) => {
+    const { hasLicenseFeature } = await import("../src/user/entitlements")
+    mocks.getLicenseStatus.mockResolvedValue({ state, features: ["sso"] })
+    await expect(hasLicenseFeature("sso")).resolves.toBe(false)
+  })
+
+  test("false on community without reading the license", async () => {
+    mocks.isEnterprise.mockReturnValue(false)
+    const { hasLicenseFeature } = await import("../src/user/entitlements")
+    await expect(hasLicenseFeature("sso")).resolves.toBe(false)
+    expect(mocks.getLicenseStatus).not.toHaveBeenCalled()
+  })
+
+  test("assertLicenseFeature throws 403 without the feature", async () => {
+    const { assertLicenseFeature } = await import("../src/user/entitlements")
+    mocks.getLicenseStatus.mockResolvedValue({ state: "valid", features: [] })
+    await expect(assertLicenseFeature("auditLog")).rejects.toMatchObject({
+      code: "enterpriseFeatureRequired",
+    })
+    mocks.getLicenseStatus.mockResolvedValue({
+      state: "valid",
+      features: ["auditLog"],
+    })
+    await expect(assertLicenseFeature("auditLog")).resolves.toBeUndefined()
+  })
+})

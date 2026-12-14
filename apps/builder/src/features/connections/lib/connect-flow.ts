@@ -2,6 +2,7 @@ import {
   channelHiddenException,
   connectionNotConfiguredException,
   connectionNotOAuthException,
+  instagramLoginUnavailableException,
 } from "@chatbotx.io/business/errors"
 import {
   CONNECTION_REGISTRY,
@@ -15,9 +16,17 @@ import type {
   ConnectionModel,
   ConnectSessionModel,
 } from "@chatbotx.io/database/types"
+import {
+  type InstagramLoginType,
+  instagramLoginTypes,
+} from "@chatbotx.io/integration-instagram/apis/login-type"
+import { z } from "zod"
 import { sanitizeOptionalReturnUrl } from "@/lib/oauth-referer"
 import { resolveChannelPolicy } from "@/lib/workspace/resolve-visible-channels"
-import { resolveOAuthCredential } from "./resolve-connect-credential"
+import {
+  resolveOAuthCredential,
+  resolveReconnectOAuthCredential,
+} from "./resolve-connect-credential"
 
 /**
  * The allow-listed absolute `redirectUrl` as the application-relative path the
@@ -39,6 +48,29 @@ const toSessionReturn = async (
     returnUrl: `${url.pathname}${url.search}${url.hash}`,
     originHost: url.host,
   }
+}
+
+const instagramConnectConfigSchema = z.object({
+  loginType: z.enum(instagramLoginTypes).optional(),
+})
+
+/**
+ * The login an Instagram `connections.create` asked for in `config.loginType`
+ * (`undefined`: the credential's default). Other providers' OAuth connects
+ * take no `config`.
+ */
+const requestedInstagramLoginType = (
+  provider: IntegrationType,
+  config: Record<string, unknown> | undefined,
+): InstagramLoginType | undefined => {
+  if (provider !== "instagram" || config?.loginType === undefined) {
+    return
+  }
+  const parsed = instagramConnectConfigSchema.safeParse(config)
+  if (!parsed.success) {
+    throw instagramLoginUnavailableException(String(config.loginType))
+  }
+  return parsed.data.loginType
 }
 
 /** A connect/reconnect always runs as either a builder-session user or a workspace-token caller — never both, never neither. */
@@ -128,12 +160,23 @@ export const startConnect = async (input: {
     return { connection, session: null, secret: null }
   }
 
+  const instagramLoginType = requestedInstagramLoginType(
+    input.provider,
+    input.config,
+  )
   const resolved = await resolveOAuthCredential({
     provider: input.provider,
     ownerId: input.ownerId,
+    instagramLoginType,
   })
   if (!resolved) {
-    throw connectionNotConfiguredException(input.provider)
+    throw instagramLoginType &&
+      (await resolveOAuthCredential({
+        provider: input.provider,
+        ownerId: input.ownerId,
+      }))
+      ? instagramLoginUnavailableException(instagramLoginType)
+      : connectionNotConfiguredException(input.provider)
   }
   const sessionReturn = await toSessionReturn(input.redirectUrl)
   const { session } = await connectionService.startSession({
@@ -162,8 +205,8 @@ export const startReconnect = async (input: {
   if (input.connection.provider === "facebookAds") {
     throw connectionNotOAuthException(input.connection.provider)
   }
-  const resolved = await resolveOAuthCredential({
-    provider: input.connection.provider,
+  const resolved = await resolveReconnectOAuthCredential({
+    connection: input.connection,
     ownerId: input.ownerId,
   })
   if (!resolved) {

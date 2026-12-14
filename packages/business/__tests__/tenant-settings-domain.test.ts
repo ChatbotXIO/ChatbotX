@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   findActiveByTenantId: vi.fn(),
   findTenantById: vi.fn(),
   findWorkspaceById: vi.fn(),
-  hasEnterpriseFeatures: vi.fn(),
+  hasLicenseFeature: vi.fn(),
   listByTenant: vi.fn(),
 }))
 
@@ -40,7 +40,7 @@ vi.mock("../src/enterprise/tenant-help-item/service", () => ({
 }))
 
 vi.mock("../src/user/entitlements", () => ({
-  hasEnterpriseFeatures: mocks.hasEnterpriseFeatures,
+  hasLicenseFeature: mocks.hasLicenseFeature,
 }))
 
 vi.mock("../src/workspace/service", () => ({
@@ -63,7 +63,7 @@ beforeEach(() => {
 
 describe("resolveTenantSettingsByDomain", () => {
   test("anchors appUrl and publicRealtimeUrl to the custom domain for an active white-label tenant", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(true)
+    mocks.hasLicenseFeature.mockResolvedValue(true)
     mocks.findActiveByDomain.mockResolvedValue({
       domain: CUSTOM_DOMAIN,
       tenantId: "tenant-1",
@@ -84,7 +84,7 @@ describe("resolveTenantSettingsByDomain", () => {
   })
 
   test("resolves relative tenant asset paths from the custom domain storage URL", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(true)
+    mocks.hasLicenseFeature.mockResolvedValue(true)
     mocks.findActiveByDomain.mockResolvedValue({
       domain: CUSTOM_DOMAIN,
       tenantId: "tenant-1",
@@ -112,7 +112,7 @@ describe("resolveTenantSettingsByDomain", () => {
 
   test("preserves explicit env storage URL on a custom domain", async () => {
     mocks.env.NEXT_PUBLIC_STORAGE_URL = ENV_STORAGE_URL
-    mocks.hasEnterpriseFeatures.mockResolvedValue(true)
+    mocks.hasLicenseFeature.mockResolvedValue(true)
     mocks.findActiveByDomain.mockResolvedValue({
       domain: CUSTOM_DOMAIN,
       tenantId: "tenant-1",
@@ -132,7 +132,7 @@ describe("resolveTenantSettingsByDomain", () => {
   })
 
   test("preserves explicit tenant storage URL on a custom domain", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(true)
+    mocks.hasLicenseFeature.mockResolvedValue(true)
     mocks.findActiveByDomain.mockResolvedValue({
       domain: CUSTOM_DOMAIN,
       tenantId: "tenant-1",
@@ -153,7 +153,7 @@ describe("resolveTenantSettingsByDomain", () => {
   })
 
   test("falls back to the builder URL when no active custom domain matches", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(true)
+    mocks.hasLicenseFeature.mockResolvedValue(true)
     mocks.findActiveByDomain.mockResolvedValue(null)
 
     const settings = await resolveTenantSettingsByDomain(CUSTOM_DOMAIN)
@@ -162,7 +162,7 @@ describe("resolveTenantSettingsByDomain", () => {
   })
 
   test("falls back to the builder URL on the community edition", async () => {
-    mocks.hasEnterpriseFeatures.mockResolvedValue(false)
+    mocks.hasLicenseFeature.mockResolvedValue(false)
 
     const settings = await resolveTenantSettingsByDomain(CUSTOM_DOMAIN)
 
@@ -174,7 +174,7 @@ describe("resolveTenantSettingsByDomain", () => {
     mocks.env.NEXT_PUBLIC_BUILDER_URL = "http://app.chatbotx.io"
     mocks.env.NEXT_PUBLIC_STORAGE_URL = "http://files.chatbotx.io/assets"
     mocks.env.FORCE_PUBLIC_HTTPS = true
-    mocks.hasEnterpriseFeatures.mockResolvedValue(false)
+    mocks.hasLicenseFeature.mockResolvedValue(false)
 
     const settings = await resolveTenantSettingsByDomain(CUSTOM_DOMAIN)
 

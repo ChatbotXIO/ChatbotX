@@ -33,8 +33,8 @@ export const listMessages = async (
     cursor: cursor
       ? {
           createdAt: cursor.createdAt,
+          createdAtText: cursor.createdAtText,
           id: cursor.id,
-          shardId: cursor.shardId,
         }
       : undefined,
     limit: input.perPage ?? 20,
@@ -44,8 +44,8 @@ export const listMessages = async (
     ? encodeCursor({
         direction: "prev",
         createdAt: result.nextCursor.createdAt,
+        createdAtText: result.nextCursor.createdAtText,
         id: result.nextCursor.id,
-        shardId: result.nextCursor.shardId,
       })
     : null
 

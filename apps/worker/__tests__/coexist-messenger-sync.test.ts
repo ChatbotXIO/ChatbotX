@@ -132,6 +132,12 @@ vi.mock("@chatbotx.io/integration-messenger/apis/usage", () => ({
 // `importMessengerConversation` (now in `@chatbotx.io/channel-registry/coexist/`)
 // reaches the message writer at its business home.
 vi.mock("@chatbotx.io/business/coexist/historical-message-import", () => ({
+  earlierOf: (a: Date | null, b: Date | null): Date | null => {
+    if (!(a && b)) {
+      return a ?? b
+    }
+    return a < b ? a : b
+  },
   bulkImportMessages: mockBulkImportMessages,
   maxNumericId: (a: string | null, b: string | null): string | null => {
     if (a === null) {

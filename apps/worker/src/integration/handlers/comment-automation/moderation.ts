@@ -577,6 +577,12 @@ async function resumeCommentAutomation(
         ...data.commentAutomation,
         onlyAutomationId: data.automationId,
         moderationChecked: true,
+        // The original full run stopped at this automation while it waited;
+        // a replay ran this one automation only and has nothing to resume.
+        continueAfterDecline: !(
+          data.commentAutomation.onlyAutomationId ||
+          data.commentAutomation.replay
+        ),
       },
     },
     withReplayPriority({

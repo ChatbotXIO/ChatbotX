@@ -13,7 +13,10 @@ import {
   resolveWhatsappCallTerminalOutcomePair,
   type WhatsappCallTerminalStatusOutcomePair,
 } from "@chatbotx.io/database/partials"
-import type { WhatsappCallModel } from "@chatbotx.io/database/types"
+import type {
+  MessageModel,
+  WhatsappCallModel,
+} from "@chatbotx.io/database/types"
 import { emitCallEnded, emitMissedAudioCall } from "@chatbotx.io/events"
 import {
   type RealtimeEventData,
@@ -524,6 +527,30 @@ const defaultCallEntity = (
 })
 
 /**
+ * The call's finalize message. The finalize message's createdAt is the endedAt of
+ * whichever terminal path inserted it first; a racing path that wins the call
+ * row's status CAS stores its own, slightly different endedAt, so the message's
+ * (id, createdAt) key must be read from the message, never from the call row.
+ */
+export const findCallActivityMessage = (
+  call: Pick<
+    WhatsappCallModel,
+    "id" | "conversationId" | "workspaceId" | "createdAt"
+  >,
+): Promise<MessageModel | null> =>
+  messageService.findBySourceId({
+    sourceId: callActivitySourceId(call.id),
+    conversationId: call.conversationId,
+    workspaceId: call.workspaceId,
+    // The finalize message is created at call end (createdAt: endedAt), so the
+    // call's own createdAt is always at or before it — a valid, tight sinceTime
+    // lower bound; the margin absorbs clock skew.
+    sinceTime: new Date(
+      call.createdAt.getTime() - CALL_MESSAGE_SHARD_LOOKBACK_MS,
+    ),
+  })
+
+/**
  * Merges overrides into the finalize message via an atomic jsonb || UPDATE
  * (never read-modify-write), so racing writers can't clobber each other's
  * flags. Waits for the message to exist first, throwing
@@ -544,21 +571,8 @@ export const enrichCallActivityMessage = async (props: {
   const { call, overrides } = props
   const sourceId = callActivitySourceId(call.id)
 
-  // The finalize message is created at call end (createdAt: endedAt), so the
-  // call's own createdAt is always at or before it — a valid, tight sinceTime
-  // lower bound; the margin absorbs clock skew.
-  const sinceTime = new Date(
-    call.createdAt.getTime() - CALL_MESSAGE_SHARD_LOOKBACK_MS,
-  )
-
   const existing = await waitUntilReady(
-    () =>
-      messageService.findBySourceId({
-        sourceId,
-        conversationId: call.conversationId,
-        workspaceId: call.workspaceId,
-        sinceTime,
-      }),
+    () => findCallActivityMessage(call),
     (message) => message !== null,
   )
   if (!existing) {

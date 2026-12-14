@@ -29,7 +29,9 @@ export const isValidPostgresTimestampWithOffset = (value: string): boolean => {
   const offsetMinute = offsetMinuteText ? Number(offsetMinuteText) : undefined
 
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  // PostgreSQL has no year 0 (`date/time field value out of range`).
   return (
+    year >= 1 &&
     month >= 1 &&
     month <= 12 &&
     day >= 1 &&

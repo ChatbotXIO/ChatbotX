@@ -190,6 +190,14 @@ export const conversionEventImportMetaSchema = z.object({
    * Absent on imports that predate the marker.
    */
   startedVia: z.enum(["member", "api"]).optional(),
+  /**
+   * Whether a row's email / phone may name an existing contact (and so its chat),
+   * and likewise its channel id on a channel whose id is a phone or an address.
+   * `false` for a member without `emailAndPhone`, who must not learn whether a
+   * guess belongs to a contact: such rows go in as in-store sales by hashed data
+   * only. Absent (imports that predate it, API tokens) means allowed.
+   */
+  matchContactsByEmailOrPhone: z.boolean().optional(),
 })
 export type ConversionEventImportMeta = z.infer<
   typeof conversionEventImportMetaSchema

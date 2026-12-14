@@ -21,6 +21,8 @@ const resolvers = vi.hoisted(() => ({
   ads: vi.fn(),
   polls: vi.fn(),
   listRecentAds: vi.fn(),
+  listWebsiteSources: vi.fn(),
+  webSourceLabels: vi.fn(),
 }))
 
 vi.mock("../src/tag/service", () => ({
@@ -88,6 +90,13 @@ vi.mock("../src/contact-referral-event/service", () => ({
     ad.title ? `${ad.title} (${ad.adId})` : ad.adId,
 }))
 
+vi.mock("../src/contact-activity/text-reference", () => ({
+  contactActivityTextReferenceService: {
+    list: resolvers.listWebsiteSources,
+    listLabelsByIds: resolvers.webSourceLabels,
+  },
+}))
+
 const { listContactActivityValueOptions, resolveContactFilterValueLabels } =
   await import("../src/contact/filter-value-labels")
 
@@ -118,6 +127,7 @@ describe("resolveContactFilterValueLabels", () => {
       resolvers.pipelineStages,
       resolvers.ads,
       resolvers.polls,
+      resolvers.webSourceLabels,
     ]) {
       resolver.mockResolvedValue([])
     }
@@ -191,6 +201,8 @@ describe("resolveContactFilterValueLabels", () => {
       pipelineStages: [],
       ads: [],
       polls: [],
+      webPages: [],
+      webParams: [],
     })
     expect(resolvers.sequences).toHaveBeenCalledWith({
       workspaceId: "ws-1",
@@ -246,6 +258,31 @@ describe("resolveContactFilterValueLabels", () => {
     })
 
     expect(labels.broadcasts).toEqual([{ id: "b1", name: "Promo" }])
+  })
+
+  test.each([
+    ["webPages", "webPage"],
+    ["webParams", "webParam"],
+  ] as const)("%s: one page of the dictionary by prefix, the stored id as the value", async (source, referenceType) => {
+    resolvers.listWebsiteSources.mockResolvedValue([
+      { id: "31", referenceType, value: "https://shop.example.com/a" },
+    ])
+
+    const options = await listContactActivityValueOptions({
+      workspaceId: "ws-1",
+      source,
+      search: " https://shop ",
+    })
+
+    expect(resolvers.listWebsiteSources).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      search: "https://shop",
+      referenceType,
+      limit: 50,
+    })
+    expect(options).toEqual([
+      { value: "31", label: "https://shop.example.com/a" },
+    ])
   })
 
   test("a failing lookup rejects instead of reporting every id as deleted", async () => {
@@ -327,6 +364,27 @@ describe("resolveContactFilterValueLabels for activity-backed fields", () => {
       ids: ["120"],
     })
     expect(labels.flowNodes).toEqual([{ id: "7:9", name: "Flow A · Welcome" }])
+  })
+
+  test("names website pages and parameters by their dictionary type", async () => {
+    resolvers.webSourceLabels.mockResolvedValue([])
+
+    await resolveContactFilterValueLabels({
+      workspaceId: "ws-1",
+      pipelineScope: MEMBER_SCOPE,
+      ids: { webPages: ["31"], webParams: ["32"] },
+    })
+
+    expect(resolvers.webSourceLabels).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      ids: ["31"],
+      referenceType: "webPage",
+    })
+    expect(resolvers.webSourceLabels).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      ids: ["32"],
+      referenceType: "webParam",
+    })
   })
 })
 

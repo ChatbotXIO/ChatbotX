@@ -276,6 +276,22 @@ export const registerSchedules = async () => {
     },
   )
 
+  if (env.NEXT_PUBLIC_EDITION === "enterprise") {
+    // Self-hosted licenses are metered against one deployment pool; the cloud
+    // reconcile never runs here, so this is what grounds usage and rolls the
+    // UTC month.
+    await scheduleQueue.upsertJobScheduler(
+      ScheduleJobData.syncDeploymentQuota,
+      { every: env.QUOTA_SYNC_INTERVAL_SECONDS * 1000 },
+      {
+        name: ScheduleJobData.syncDeploymentQuota,
+        data: { type: ScheduleJobData.syncDeploymentQuota, data: {} },
+      },
+    )
+  } else {
+    await scheduleQueue.removeJobScheduler(ScheduleJobData.syncDeploymentQuota)
+  }
+
   if (isCloud) {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.syncUserQuota,
@@ -841,11 +857,7 @@ export const registerSchedules = async () => {
     },
   )
 
-  if (env.NEXT_PUBLIC_EDITION === "community") {
-    // upsertJobScheduler persists in Redis: a scheduler left by an earlier
-    // licensed boot keeps firing after a downgrade until it is removed.
-    await scheduleQueue.removeJobScheduler(ScheduleJobData.refreshLicense)
-  } else {
+  if (env.NEXT_PUBLIC_EDITION === "enterprise") {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.refreshLicense,
       {
@@ -859,6 +871,12 @@ export const registerSchedules = async () => {
         },
       },
     )
+  } else {
+    // Only self-hosted enterprise licenses renew through the vendor (cloud
+    // licenses do not). upsertJobScheduler persists in Redis: a scheduler
+    // left by an earlier enterprise boot keeps firing after a change of
+    // edition until it is removed.
+    await scheduleQueue.removeJobScheduler(ScheduleJobData.refreshLicense)
   }
 
   if (isCloud) {

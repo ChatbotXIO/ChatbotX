@@ -155,6 +155,15 @@ const accessScope = await requireContactPermissionScope(workspaceId)
   `conversation.assignedUserId`.
 - If `scope.canViewEmailAndPhone` is false, return `email: null` and
   `phoneNumber: null` using `maskContactEmailAndPhone()`.
+- `maskContactEmailAndPhone()` also hides the channel identifier
+  (`ContactInbox.sourceId`, set to `""`) of any `contactInboxes` the contact
+  carries, for the channels whose id IS a phone number or an email address
+  (`CONTACT_INFO_IDENTITY_CHANNELS` in `@chatbotx.io/utils/contact-identifier`:
+  WhatsApp, voice, smtp). A payload that lists contact inboxes outside a
+  contact object (the conversation list and `findConversation`) calls
+  `maskContactInboxIdentifier()` per row, driven by the same permission. Other
+  channels' ids (a Messenger PSID, a Telegram id) are not contact info and stay.
+  Server-side sending, calling and matching keep reading the real value.
 - If `scope.canViewEmailAndPhone` is false, do not include `email` or
   `phoneNumber` keyword search clauses. A member without PII access should not be
   able to infer hidden values through search results.
@@ -182,7 +191,10 @@ the already-resolved permission scope explicitly.
 - Pass `restrictToAssignedUserId` when the member has assigned-only contact
   access.
 - Strip PII fields in the builder before enqueueing and again in the worker with
-  `stripContactPIIFields()` from `@chatbotx.io/worker-config/contact-pii`.
+  `stripContactPIIFields()` from `@chatbotx.io/worker-config/contact-pii`. The
+  "Contact ID" column is the first inbox's channel id: the worker blanks it for
+  the phone and email channels with `maskContactInboxIdentifier()` when
+  `canExportEmailAndPhone` is not true.
 - The worker's export filter in
   `apps/worker/src/default/handlers/export-contacts.ts` must mirror the builder
   contact list filter: workspace id, optional keyword and contact filter,

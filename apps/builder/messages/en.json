@@ -22,7 +22,6 @@
     "syncMessagesDone": "Synced {count} missing messages",
     "syncMessagesUpToDate": "Messages are up to date",
     "archive": "Archive",
-    "unarchive": "Unarchive",
     "archiveConversation": "Archive Conversation",
     "assign": "Assign",
     "assignConversation": "Assign Conversation",
@@ -1231,12 +1230,24 @@
       "lastUserInputType": "Last user input type",
       "archived": "Archived",
       "blocked": "Blocked",
-      "noAdminReply": "No admin reply",
       "contactCreatedAt": "Contact created at",
       "fromCtwaAd": "From ads",
       "fromGoogleAd": "From Google Ads",
       "fromTiktokAd": "From TikTok ad",
       "clickedAd": "Clicked ad",
+      "clickedAdProvider": "Clicked ad platform",
+      "visitedWebPage": "Visited web page",
+      "visitedWebParam": "Visited with campaign parameter",
+      "privateReplyReceived": "Received private reply from post",
+      "originatedFromAd": "Originated from ad",
+      "originatedFromAdProvider": "Originated from ad platform",
+      "originatedFromWebPage": "Originated from web page",
+      "originatedFromWebParam": "Originated from campaign parameter",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {
         "text": "Text",
@@ -1254,7 +1265,13 @@
         "lead": "Lead",
         "purchase": "Purchase"
       },
-      "pipelineItem": "Pipeline item"
+      "pipelineItem": "Pipeline item",
+      "botState": "Bot state",
+      "firstMessageAt": "First message",
+      "orderMarked": "Comment marked as order",
+      "commentedDuringLive": "Commented during a livestream",
+      "reviewRecommendation": "Page review",
+      "orderStatus": "Order status"
     },
     "fieldGroups": {
       "opportunity": "Opportunity",
@@ -1359,7 +1376,8 @@
     "restricted": {
       "value": "Hidden",
       "label": "You do not have permission to view or change this condition."
-    }
+    },
+    "reviewRecommendationUnknown": "Recommendation not stated"
   },
   "channels": {
     "title": "Channels",
@@ -1590,6 +1608,9 @@
       "label": "Instagram",
       "loginTitle": "Login with Instagram",
       "loginDescription": "Connect your Instagram Business account directly via Instagram OAuth.",
+      "metaBusinessLoginTitle": "Direct connection",
+      "metaBusinessLoginTitleNote": "(Unified Onboarding)",
+      "metaBusinessLoginDescription": "Connect your business's IG account directly to get the most out of Instagram API features",
       "facebookLoginTitle": "Login with Facebook",
       "facebookLoginDescription": "Connect an Instagram account linked to your Facebook Page via Facebook OAuth.",
       "connectViaFacebook": "Connect Instagram via Facebook",
@@ -2820,6 +2841,16 @@
     },
     "configId": {
       "label": "App Config ID"
+    },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "instagramLoginApp": {
+      "title": "Instagram Login app (optional)",
+      "description": "Keeps “Login with Instagram” next to “Connect with Meta Business”, and keeps webhooks of channels connected through this app working.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Leave blank to keep the saved value."
     },
     "systemUserId": {
       "label": "System User ID"
@@ -6018,6 +6049,8 @@
       "accessDenied": "Sign-in was cancelled.",
       "signUpDisabled": "This account does not exist yet and sign-up is disabled. Ask an administrator to create it for you.",
       "invalidInvitation": "This invitation is invalid or has expired.",
+      "noDefaultPlan": "This workspace host is not accepting sign-ups yet. Please contact its administrator.",
+      "subAccountsLimitReached": "This workspace host has reached its account limit. Please contact its administrator.",
       "generic": "Sign-in failed. Please try again."
     }
   },
@@ -9029,6 +9062,82 @@
       "errors": {
         "passwordRequired": "Enter the SMTP password."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "Your enterprise license, its resource limits and current usage.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "superseded": "This license was replaced. Paste the new license key to keep your enterprise features.",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "Usage vs. limits",
+      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "Monthly active contacts",
+        "botMessages": "Bot messages (lifetime)",
+        "monthlyBotMessages": "Bot messages (monthly)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "notEnforced": "Not enforced: license expired",
+      "manageTitle": "Manage license",
+      "checkUpdate": "Check for license update",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "License refresh: {outcome}",
+      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
+      "pastePlaceholder": "Paste license token",
+      "pasteButton": "Apply token",
+      "pasteStored": "License token applied",
+      "pasteRejected": {
+        "invalid": "This token is invalid or expired.",
+        "different_license": "This token belongs to a different license.",
+        "not_newer": "This token is not newer than the current one.",
+        "no_license_key": "LICENSE_KEY is not configured.",
+        "not_enterprise": "Licenses only apply to the enterprise edition."
+      },
+      "redeemed": "License code redeemed.",
+      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemedNotStored": "Code applied, but the new license key was not saved. Use “Check for license update”.",
+      "refreshFailed": "License refresh failed ({reason}).",
+      "refreshSuperseded": "A newer license key is already in use.",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "No capacity packs are available right now.",
+      "buyFailed": "Could not start checkout ({reason})."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {
@@ -9058,6 +9167,11 @@
         "description": "Inject custom CSS or JavaScript into every page"
       }
     }
+  },
+  "platformSignup": {
+    "title": "Self sign-up",
+    "label": "Allow self sign-up",
+    "description": "When off, strangers cannot create an account on your domain by any method: email, magic link, Google/Facebook, SSO, or an invitation link. Only sub-accounts you create from the portal can be added. Existing accounts keep signing in."
   },
   "platformChannels": {
     "title": "Hidden Channels",
@@ -16104,5 +16218,194 @@
     "tokenUnverified": "Saved, but TikTok could not be reached to check the token. Send a test event to make sure it works.",
     "ordersHint": "Turn order reporting on or off in the store settings:",
     "openAdSignals": "Open Report orders to ads"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Quick filters",
+      "all": "All conversations (showing {count})",
+      "unread": "Unread",
+      "comments": "Comments",
+      "messages": "Messages",
+      "unreplied": "Unreplied",
+      "unrepliedNewest": "Newest first",
+      "unrepliedLongest": "Waiting longest",
+      "unrepliedReadNoReply": "Read, not replied",
+      "source": "Source",
+      "optionAll": "All",
+      "commentsNotPrivatelyMessaged": "Not yet privately messaged",
+      "commentsOrderMarked": "Marked order created",
+      "commentsLive": "From livestream",
+      "commentsNotLive": "Not from livestream",
+      "aiHandling": "AI handling",
+      "aiTurnedOff": "AI turned off",
+      "aiHandedOver": "AI handed over",
+      "hasPhone": "Has phone number",
+      "noPhone": "No phone number",
+      "phone": "Phone",
+      "email": "Email",
+      "hasEmail": "Has email address",
+      "noEmail": "No email address",
+      "date": "Date",
+      "tags": "Filter by tags",
+      "tagsActive": "Filter by tags ({count})",
+      "handledBy": "Handled by",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Reviews",
+      "reviewsRecommends": "Recommends",
+      "reviewsDoesNotRecommend": "Doesn't recommend"
+    },
+    "funnel": {
+      "active": "Filters ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Has tags",
+      "tagsExclude": "Excludes tags",
+      "tagMatch": "Tag condition",
+      "orders": "Orders",
+      "assignee": "Assignee",
+      "searchTags": "Search tags",
+      "searchAssignees": "Search assignees",
+      "untagged": "No tags",
+      "matchAll": "Tag A and tag B (has all of them)",
+      "matchAny": "Tag A or tag B (has at least one)",
+      "matchNeedsTags": "Choose at least one tag under \"Has tags\" first.",
+      "orderAny": "Any",
+      "orderHas": "Has an order",
+      "orderNone": "No order",
+      "statusIs": "Order status is",
+      "statusIsNot": "Order status is not",
+      "unassigned": "Unassigned",
+      "loadError": "Could not load the tags.",
+      "limit": "At most {max} can be selected"
+    },
+    "source": {
+      "title": "Posts",
+      "commentsHint": "Shows the comment conversations of the selected posts.",
+      "search": "Search posts",
+      "selected": "{count, plural, one {# post selected} other {# posts selected}}",
+      "limit": "At most {max} posts",
+      "applyExclude": "Filter (exclude)",
+      "loadError": "Could not load the posts.",
+      "noPosts": "No posts found.",
+      "postMode": {
+        "label": "Mode",
+        "privateReplyDm": "Messages from comments"
+      },
+      "privateReplyHint": "Shows the chats of customers who received a private reply from the selected posts.",
+      "noExclude": "“Filter (exclude)” works with Comments only.",
+      "replacesMessages": "Filtering shows comments and turns off the Messages filters.",
+      "replacesComments": "Filtering shows messages and turns off the Comments filters.",
+      "replacesReviews": "Filtering turns off the Reviews filter.",
+      "notApplied": "Not applied yet",
+      "valuesSelected": "{count, plural, one {# value selected} other {# values selected}}",
+      "valueLimit": "At most {max} values",
+      "selectedValues": "Selected values",
+      "remove": "Remove {value}",
+      "loadValuesError": "Could not load the values.",
+      "match": {
+        "label": "Combine values",
+        "any": "Any of them (A or B)",
+        "all": "All of them (A and B)",
+        "allLimit": "“A and B” takes at most {max} values. Remove some to use it."
+      },
+      "relation": {
+        "label": "Relation",
+        "touch": "Contains",
+        "origin": "Originated from",
+        "touchHint": "The customer came across it at any time.",
+        "originHint": "It is where the customer first came from."
+      },
+      "ads": {
+        "title": "Ads",
+        "choice": "Filter by",
+        "byAd": "Ad",
+        "byPlatform": "Ad platform",
+        "exclusive": "Choose ads or an ad platform, not both.",
+        "search": "Search ads by id or headline",
+        "empty": "No ad has been recorded yet. Ads appear here after customers start a chat from one.",
+        "noMatch": "No ad matches this search.",
+        "useId": "Use ad id {id}"
+      },
+      "website": {
+        "title": "Website",
+        "kind": "Kind of value",
+        "pages": "Pages",
+        "params": "Campaign parameters",
+        "searchPages": "Search pages",
+        "searchPagesHint": "Type the start of the address. The https:// is optional: shop.example.com/pricing finds https://shop.example.com/pricing.",
+        "searchParams": "Search campaign parameters",
+        "searchParamsHint": "Type the start of the parameter, name first: utm_campaign=spring.",
+        "noPages": "No page has been recorded yet. Pages appear after visitors write to you from your website's web chat.",
+        "noParams": "No campaign parameter has been recorded yet. They appear after visitors arrive through a link with utm_ or ref parameters.",
+        "noMatch": "Nothing starts with this text.",
+        "linkLimit": "These addresses are too long for one link. Remove some to add more."
+      }
+    },
+    "postShortcut": {
+      "label": "Filter conversations from this post",
+      "notFound": "This post is not in your post list yet.",
+      "error": "Could not look up this post."
+    },
+    "empty": "No conversations",
+    "invalid": "These filters can't be applied.",
+    "invalidFilter": "The filter \"{filter}\" refers to something that no longer exists.",
+    "clearFilters": "Clear filters",
+    "date": {
+      "field": "Date to filter by",
+      "created": "Created",
+      "updated": "Updated",
+      "createdHint": "The day of the customer's first message.",
+      "updatedHint": "A new message, a completed or reopened task, or an assignment or tag change.",
+      "presetsLabel": "Quick ranges",
+      "presets": {
+        "thisWeek": "This week",
+        "lastWeek": "Last week",
+        "last60": "Last 60 days"
+      },
+      "pickRange": "Pick a day, or two days for a range.",
+      "range": "{from} – {to}",
+      "hours": "Hours of the day",
+      "hourFrom": "Start hour",
+      "hourTo": "End hour",
+      "timezoneHint": "Hours are read in your timezone ({timezone}).",
+      "timezoneHintShared": "Hours are read in {timezone}, the timezone of this link. Changing the range or the hours uses your timezone ({ownTimezone}).",
+      "updatedSpan": "Updated dates can span at most {days} days. Pick a shorter range.",
+      "hoursSpan": "With an hour window the range can span at most {days} days. Pick a shorter range.",
+      "clockChangeSpan": "A clock change adds an hour, so this range is just over {days} days. Pick one day less."
+    },
+    "orderMark": {
+      "label": "Order created",
+      "error": "Could not update the order mark.",
+      "mark": "Mark as order created",
+      "unmark": "Remove the order mark"
+    },
+    "tasks": {
+      "label": "Tasks",
+      "open": "Open",
+      "closed": "Closed",
+      "complete": "Complete task",
+      "reopen": "Reopen task"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Review",
+    "recommends": "{name} recommends {page}",
+    "doesNotRecommend": "{name} doesn't recommend {page}",
+    "reviewerFallback": "A reviewer",
+    "pageFallback": "this Page",
+    "rating": "{rating} out of {max} stars",
+    "reviewedOn": "Reviewed {date}",
+    "firstSeenOn": "First seen {date}",
+    "deletedByReviewer": "The reviewer removed this review.",
+    "repliesClosed": "Replies are closed because the reviewer removed this review.",
+    "inboxDisconnected": "This Page is disconnected. Reconnect it to reply.",
+    "noContactInbox": "This contact has no conversation on the Page this review is on, so a reply cannot be sent.",
+    "detailsNotReceived": "Review details not received yet",
+    "unavailable": "This review is no longer available in {brand}.",
+    "rootReplyFailed": "Facebook may not accept replies to this review from {brand}. You can reply on Facebook.",
+    "rowRecommends": "Recommends",
+    "rowDoesNotRecommend": "Doesn't recommend",
+    "rowDeleted": "Review deleted",
+    "empty": "Reviews appear here when Facebook reports a new review or a comment on one. Reviews written before this was turned on are not imported."
   }
 }

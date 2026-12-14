@@ -1,4 +1,5 @@
 import { platformCredentialService } from "@chatbotx.io/business"
+import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import { InstagramManage } from "@/features/integration-instagram/components/instagram-manage"
@@ -31,6 +32,9 @@ export default async function SettingChannelInstagramPage(props: {
   return (
     <InstagramManage
       canCreate={canCreate}
+      loginTypes={
+        credential ? availableInstagramLoginTypes(credential.config) : []
+      }
       promises={promises}
       publicConfig={credential?.publicConfig ?? null}
       workspaceId={workspaceId}

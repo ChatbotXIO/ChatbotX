@@ -11,6 +11,7 @@ import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { useIsTouchDevice } from "@chatbotx.io/ui/hooks/use-touch-device"
 import { createId } from "@chatbotx.io/utils"
 import { channelTypes } from "@chatbotx.io/utils/channel"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import {
   checkInboxImages,
   getInboxImageLimit,
@@ -43,7 +44,12 @@ import {
 } from "react"
 import { Controller, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { ReviewComposerNotice } from "@/features/conversations/components/review-thread-parts"
 import { useThreadControl } from "@/features/conversations/hooks/use-thread-control"
+import {
+  composerContactInbox,
+  reviewComposerBlock,
+} from "@/features/conversations/lib/review-thread"
 import { InboxIcon } from "@/features/inboxes/components/inbox-icon"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import type { ListFilesResponse } from "@/features/media-library/schema"
@@ -135,7 +141,12 @@ export const MessageInput = () => {
     [conversations, activeConversationId],
   )
 
-  const channel = conversation?.contactInboxes[0]?.channel
+  // The contact inbox the reply goes through: on a review thread the review's
+  // own, not the contact's first (see `composerContactInbox`).
+  const sendInbox = conversation
+    ? composerContactInbox(conversation)
+    : undefined
+  const channel = sendInbox?.channel
   const threadControl = useThreadControl(conversation, channel)
 
   // A send with a reply target (picked, or the last contact comment that
@@ -546,15 +557,14 @@ export const MessageInput = () => {
   )
 
   const isInstagramPostComment =
-    conversation?.contactInboxes[0]?.channel === "instagram" &&
-    conversation?.sourceId != null
+    channel === "instagram" &&
+    conversationKindOfSource(conversation?.sourceId) === "comment"
 
   // The messaging window is the one `resolveMessagingWindow` the server's send
   // gate and the API's `messagingWindow` field use, run here on the contact
   // inbox the store already holds: the realtime patch of
   // `lastIncomingMessageAt` therefore reopens the composer without a refetch.
-  const lastIncomingMessageAt =
-    conversation?.contactInboxes[0]?.lastIncomingMessageAt
+  const lastIncomingMessageAt = sendInbox?.lastIncomingMessageAt
   const sourceId = conversation?.sourceId
 
   // clockTick only invalidates `messagingWindow` at the next boundary: `now`
@@ -691,6 +701,19 @@ export const MessageInput = () => {
     )
   }
 
+  // A review the reviewer removed, a disconnected Page, or a review the server
+  // no longer has: the server refuses the reply, so the composer says so.
+  const reviewBlock = conversation ? reviewComposerBlock(conversation) : null
+  if (reviewBlock) {
+    return (
+      <div className="m-3 shrink-0 rounded-xl border pt-2">
+        {tagGrid}
+        <ReviewComposerNotice block={reviewBlock} />
+        {translationSettingsEntry}
+      </div>
+    )
+  }
+
   if (isMetaDmWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
@@ -812,12 +835,8 @@ export const MessageInput = () => {
             <Controller
               control={form.control}
               name="text"
-              render={({ field }) => (
-                <QuickRepliesPopover
-                  imageLimit={imageLimit}
-                  inputValue={field.value ?? ""}
-                  onSelect={applySavedReply}
-                >
+              render={({ field }) => {
+                const textarea = (
                   <Textarea
                     aria-label={t("actions.typeMessage")}
                     autoComplete="off"
@@ -828,8 +847,22 @@ export const MessageInput = () => {
                     onKeyDown={onKeyDown}
                     ref={textareaRef}
                   />
-                </QuickRepliesPopover>
-              )}
+                )
+                // No saved replies in a review thread (the "/" shortcut included).
+                return conversation &&
+                  conversationKindOfSource(conversation.sourceId) ===
+                    "review" ? (
+                  textarea
+                ) : (
+                  <QuickRepliesPopover
+                    imageLimit={imageLimit}
+                    inputValue={field.value ?? ""}
+                    onSelect={applySavedReply}
+                  >
+                    {textarea}
+                  </QuickRepliesPopover>
+                )
+              }}
             />
           </div>
           {composerTranslation.kind === "active" && (
@@ -874,12 +907,7 @@ export const MessageInput = () => {
           )}
           <div className="scrollbar-hide flex w-full items-center gap-2 overflow-x-auto ps-2.5">
             <div className="flex min-w-0 flex-1 items-center gap-1">
-              <InboxIcon
-                channel={
-                  (conversation?.contactInboxes[0]?.channel ??
-                    "webchat") as ChannelType
-                }
-              />
+              <InboxIcon channel={(channel ?? "webchat") as ChannelType} />
               {conversation && (
                 <ComposerTargetLanguage
                   conversation={conversation}
@@ -894,10 +922,11 @@ export const MessageInput = () => {
               {!hasFiles && (
                 <InputMenu
                   bypassThreadControlLock={bypassThreadControlLock}
-                  contactInbox={conversation?.contactInboxes[0]}
+                  contactInbox={sendInbox}
                   manualCapiSignal={manualCapiSignal}
                   onSelectSavedReply={applySavedReply}
                   setContent={setContent}
+                  sourceId={conversation?.sourceId}
                 />
               )}
               {!isInstagramPostComment && (

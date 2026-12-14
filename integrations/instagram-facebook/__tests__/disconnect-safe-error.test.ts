@@ -25,6 +25,13 @@ describe("isDisconnectSafeError for a Facebook-backed Instagram unsubscribe", ()
       { code: 100, message: "(#100) App is not installed: 123" },
     ],
     [
+      "the app is no longer subscribed",
+      {
+        code: 100,
+        message: "(#100) App is not subscribed to the user: 123",
+      },
+    ],
+    [
       "the token was revoked",
       {
         code: 190,

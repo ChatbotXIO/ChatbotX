@@ -1,14 +1,24 @@
-import {
-  type ChannelType,
-  type ConversationBotCategory,
-  type ConversationStatus,
-  RECENT_PARTICIPANT_LIMIT,
-} from "@chatbotx.io/database/partials"
+import { RECENT_PARTICIPANT_LIMIT } from "@chatbotx.io/database/partials"
 import type { MessageTranslationUpdatedData } from "@chatbotx.io/realtime-protocol"
 import { resolveMessagingWindowOpenedAt } from "@chatbotx.io/sdk"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { createStore } from "zustand/vanilla"
-import type { ContactFilterRequest } from "@/features/contact-filter/schema"
 import type { GetContactResponse } from "@/features/contacts/schema/query"
+import type {
+  AdvancedConversationFilters,
+  InboxRequestFilters,
+} from "@/features/conversations/lib/conversation-filter-url"
+import {
+  filtersReactTo,
+  hasMembershipFilters,
+  isNarrowedByFilters,
+} from "@/features/conversations/lib/conversation-filter-url"
+import { compareInboxRows } from "@/features/conversations/lib/inbox-list-order"
+import type { MembershipRow } from "@/features/conversations/lib/inbox-membership-refresher"
+import {
+  describeInboxListLoadFailure,
+  type InboxListLoadFailure,
+} from "@/features/conversations/lib/inbox-request-error"
 import { mergeParticipantReply } from "@/features/conversations/lib/merge-participant-reply"
 import {
   type PostDetails,
@@ -45,6 +55,14 @@ import {
 import type { MessageTranslationResource } from "@/features/translation/schema/resource"
 import { logger } from "@/lib/log"
 import { client } from "@/lib/orpc/orpc"
+import {
+  addPageRows,
+  insertByOrder,
+  moveConversationToTop,
+  placeChangedRows,
+  placeConversation,
+  replaceByOrder,
+} from "./list-placement"
 export const INBOX_CONVERSATIONS_PER_PAGE = 20
 export const INBOX_MESSAGES_PER_PAGE = 20
 const CONVERSATION_HEAD_REFRESH_THROTTLE_MS = 5000
@@ -64,8 +82,9 @@ const isAgentReplyMessage = (message: MessageResourceWithRelations): boolean =>
 
 /**
  * What a newly arrived message changes on its conversation, or null for
- * nothing: a contact's own message marks them as replied, and any message that
- * opened the messaging window moves it forward, a call card included. Never
+ * nothing: a contact's own message marks them as replied and reopens a
+ * conversation archived before it (the server reopens it before announcing the
+ * message, with the same comparison), and any message that opened the messaging window moves it forward, a call card included. Never
  * backwards, so an out-of-order older message can't shrink a window a newer one
  * opened.
  */
@@ -73,11 +92,21 @@ const conversationPatchForMessage = (
   conversation: ListConversationsResponse["data"][number] | undefined,
   message: MessageResourceWithRelations,
 ): Partial<ConversationResource> | null => {
+  const reopensArchived =
+    message.messageType === "incoming" &&
+    conversation?.archivedAt != null &&
+    new Date(message.createdAt) > new Date(conversation.archivedAt)
   const repliedPatch =
     message.messageType === "incoming"
       ? {
-          contactRepliedAt: message.createdAt,
+          // Advance-only, like the server's GREATEST: a delayed older message
+          // cannot move the waiting key backwards.
+          contactRepliedAt: latestDate(
+            conversation?.contactRepliedAt ?? null,
+            new Date(message.createdAt),
+          ),
           contactLastReadAt: message.createdAt,
+          ...(reopensArchived ? { archivedAt: null } : {}),
         }
       : {}
 
@@ -145,15 +174,13 @@ const readStatePatchForMessage = (
   }
 }
 
-export type ConversationFilters = {
-  botCategory?: ConversationBotCategory
-  assignedId?: string
-  channel?: ChannelType
-  status?: ConversationStatus[]
-  keyword?: string
-  tags?: ConversationStatus[]
-  contactFilter?: ContactFilterRequest["contactFilter"]
-}
+/**
+ * What the list request is built from: the Advanced filters plus the toolbar and
+ * "Filter by" filters (the URL's, minus the Unread toggle, which arrives as the
+ * `unread` status in `tags`).
+ */
+export type ConversationFilters = AdvancedConversationFilters &
+  InboxRequestFilters
 
 export type ChatState = {
   // conversation list
@@ -161,6 +188,13 @@ export type ChatState = {
   conversations: ListConversationsResponse["data"]
   nextCursorConversation: string | null
   isLoadingConversation: boolean
+  /**
+   * Why the last page request of this list failed, until the list is reset or a
+   * later request starts. It lives with the list it describes, so every reset
+   * (a filter change, a reload after Complete / Block, ...) clears it, and the
+   * update that releases `isLoadingConversation` on a failure carries it.
+   */
+  conversationListFailure: InboxListLoadFailure | null
   isBootstrappingUrlConversation: boolean
   activeConversationId: string | null
   /**
@@ -176,6 +210,22 @@ export type ChatState = {
    * and reads it even though `activeConversationId` did not change.
    */
   openRequestNonce: number
+  /**
+   * The open conversation a filter change kept although the new list may not
+   * contain it. It is not a row of the list: it is dropped when another
+   * conversation is opened, and replaced by the server's copy (in its sorted
+   * position) once a page of the list returns it.
+   */
+  retainedConversationId: string | null
+  /**
+   * True while the retained conversation was carried into the list (kept across
+   * a filter change, seeded from the URL, or looked up by the browser) without
+   * the list ever returning it: such a row is not rendered at all. False for a
+   * retained row the list did return and that stopped matching because it was
+   * opened: that one stays in place. Only meaningful while
+   * `retainedConversationId` is set; always written in the same update.
+   */
+  isRetainedConversationCarried: boolean
   filters: ConversationFilters
 
   // message list
@@ -225,7 +275,10 @@ export type ChatStoreInitialState = Partial<
     | "nextCursorConversation"
     | "isFirstLoadConversation"
     | "activeConversationId"
+    | "retainedConversationId"
+    | "isRetainedConversationCarried"
     | "seededContact"
+    | "filters"
   >
 > & {
   messagesSeed?: ChatStoreMessagesSeed
@@ -238,7 +291,15 @@ export type ConversationAssignee = {
 
 export type ChatActions = {
   // Conversation actions
-  prependConversation: (newConversation: ListConversationItemResource) => void
+  /**
+   * Puts the row on top. `isRetained` marks it as kept only because it is open
+   * (the list does not hold it): not counted as a result, dropped once another
+   * conversation is opened.
+   */
+  prependConversation: (
+    newConversation: ListConversationItemResource,
+    options?: { isRetained: boolean },
+  ) => void
   scheduleConversationHeadRefresh: (workspaceId: string) => void
   resumeConversationHeadRefresh: (workspaceId: string) => void
   dispose: () => void
@@ -256,6 +317,14 @@ export type ChatActions = {
   ) => Promise<boolean>
   loadMoreConversations: (workspaceId: string) => Promise<void>
   setActiveConversationId: (activeConversationId: string | null) => void
+  /**
+   * Re-reads the review of a loaded review conversation the user just selected
+   * (its row may predate an edit or removal); a no-op for any other row.
+   */
+  refreshLoadedReview: (
+    workspaceId: string,
+    conversationId: string,
+  ) => Promise<void>
   /** Records an explicit "mark as unread" so automatic reads leave it alone. */
   markManuallyUnread: (conversationId: string) => void
   clearManuallyUnread: (conversationId: string) => void
@@ -326,6 +395,26 @@ export type ChatActions = {
     conversationId: string,
     snapshot: ThreadControlSnapshotPatch,
   ) => void
+
+  /**
+   * Applies a membership check of a filtered list: a loaded row among
+   * `checkedIds` that is not in `rows` leaves the list (the open conversation
+   * stays, so the thread pane never loses it), the others take the server's
+   * sort keys, and a row whose key moved is placed again by the list's order
+   * (the other rows keep their positions). Rows that were not asked about are
+   * untouched. `sentAt` is the stamp `beginMembershipCheck` returned when the
+   * question was sent: the answer is as new as that, not as its arrival, so a
+   * list response that started after it is newer and wins. Without it the
+   * answer counts as sent now.
+   */
+  applyMembership: (
+    checkedIds: readonly string[],
+    rows: readonly MembershipRow[],
+    sentAt?: number,
+  ) => void
+  /** Stamps the moment a membership question is sent; pass the stamp to `applyMembership` and, once the request settled, to `endMembershipCheck`. */
+  beginMembershipCheck: () => number
+  endMembershipCheck: (sentAt: number) => void
 
   // Filter actions
   resetState: () => void
@@ -443,30 +532,79 @@ export const selectHasNextConversationPage = (
   state: Pick<ChatState, "isFirstLoadConversation" | "nextCursorConversation">,
 ) => state.isFirstLoadConversation || state.nextCursorConversation !== null
 
-const appendUniqueConversations = (
-  current: ListConversationsResponse["data"],
-  incoming: ListConversationsResponse["data"],
-): ListConversationsResponse["data"] => {
-  const existingIds = new Set(current.map((conversation) => conversation.id))
-  return [
-    ...current,
-    ...incoming.filter((conversation) => !existingIds.has(conversation.id)),
-  ]
-}
+/** Rows the list itself returned: the conversation a filter change kept without the list listing it is not counted. */
+export const selectListedConversationCount = (
+  state: Pick<ChatState, "conversations" | "retainedConversationId">,
+): number =>
+  state.retainedConversationId === null
+    ? state.conversations.length
+    : state.conversations.filter(
+        (conversation) => conversation.id !== state.retainedConversationId,
+      ).length
 
 /**
- * Moves `conversation` to index 0 (replacing any stale copy). The active
- * conversation gets no special treatment: it only reaches the top when it
- * has activity of its own or is opened from the URL, so a message on another
- * conversation lands above it exactly as it does on the server.
+ * The rows the list renders: every loaded row except a retained conversation
+ * that was only carried into the list (the list never returned it). The open
+ * conversation stays in `conversations` for the thread pane; this is the one
+ * place that decides what the list shows, counts and walks.
  */
-const moveConversationToTop = (
-  list: ListConversationsResponse["data"],
-  conversation: ListConversationItemResource,
-): ListConversationsResponse["data"] => [
-  conversation,
-  ...list.filter((item) => item.id !== conversation.id),
-]
+export const selectVisibleConversations = (
+  conversations: ChatState["conversations"],
+  state: Pick<
+    ChatState,
+    "retainedConversationId" | "isRetainedConversationCarried"
+  >,
+): ChatState["conversations"] =>
+  state.retainedConversationId !== null && state.isRetainedConversationCarried
+    ? conversations.filter(({ id }) => id !== state.retainedConversationId)
+    : conversations
+
+/**
+ * The list without the pinned copy of the open conversation when `incoming`
+ * (a page or head the server returned) lists it: the server's copy then takes
+ * its sorted position. `null` when nothing changes.
+ */
+const releaseRetainedConversation = (
+  state: Pick<ChatState, "conversations" | "retainedConversationId">,
+  incoming: readonly { id: string }[],
+): Pick<
+  ChatState,
+  "conversations" | "retainedConversationId" | "isRetainedConversationCarried"
+> | null => {
+  const retainedId = state.retainedConversationId
+  if (retainedId === null || !incoming.some(({ id }) => id === retainedId)) {
+    return null
+  }
+  return {
+    conversations: state.conversations.filter(({ id }) => id !== retainedId),
+    retainedConversationId: null,
+    isRetainedConversationCarried: false,
+  }
+}
+
+const instantOf = (value: Date | string | null | undefined): number | null =>
+  value === null || value === undefined ? null : new Date(value).getTime()
+
+const sameInstant = (
+  left: Date | string | null | undefined,
+  right: Date | string | null | undefined,
+): boolean => instantOf(left) === instantOf(right)
+
+/** The later of two instants; a missing one yields the other. */
+const latestInstant = <T extends Date | string>(
+  current: T | null | undefined,
+  incoming: T | null | undefined,
+): T | null => {
+  if (current === null || current === undefined) {
+    return incoming ?? null
+  }
+  if (incoming === null || incoming === undefined) {
+    return current
+  }
+  return new Date(incoming).getTime() > new Date(current).getTime()
+    ? incoming
+    : current
+}
 
 // Realtime events are unordered; activity only ever moves forward so a
 // delayed older event cannot make a conversation look read.
@@ -597,6 +735,72 @@ const prependOlderMessages = (
   }
 }
 
+type ReviewRefresh = { again: boolean; done: Promise<void> }
+
+/**
+ * Per store (keyed by its `get`, so a store created when the inbox is opened
+ * again never joins a read that updates the previous one): the review
+ * conversations with a header refresh in flight; `again` means another request
+ * arrived meanwhile and the read must run once more.
+ */
+const reviewRefreshesByStore = new WeakMap<
+  () => ChatStore,
+  Map<string, ReviewRefresh>
+>()
+
+/**
+ * A review's header (`review`) changes without a conversation event while its
+ * thread is not open (edited, removed), so a loaded review row can be stale when
+ * it is opened again, and an open thread refreshes it on its message events:
+ * read it once more. One read per conversation at a time (selection and
+ * realtime share it, so an older answer can never land after a newer one); a
+ * request that arrives during a read asks for one more. Applied only to the
+ * thread still open; a failure keeps the loaded copy.
+ */
+const refreshLoadedReview = (
+  get: () => ChatStore,
+  workspaceId: string,
+  conversationId: string,
+): Promise<void> => {
+  const loaded = get().conversations.find(({ id }) => id === conversationId)
+  if (!loaded || conversationKindOfSource(loaded.sourceId) !== "review") {
+    return Promise.resolve()
+  }
+  const refreshes =
+    reviewRefreshesByStore.get(get) ?? new Map<string, ReviewRefresh>()
+  reviewRefreshesByStore.set(get, refreshes)
+  const running = refreshes.get(conversationId)
+  if (running) {
+    running.again = true
+    return running.done
+  }
+  const entry: ReviewRefresh = { again: false, done: Promise.resolve() }
+  const run = async (): Promise<void> => {
+    do {
+      entry.again = false
+      try {
+        const { data } =
+          await client.conversationsAPI.findConversationAuthenticatedAPI({
+            workspaceId,
+            id: conversationId,
+          })
+        if (get().activeConversationId === conversationId) {
+          get().updateConversation(conversationId, { review: data.review })
+        }
+      } catch (error) {
+        logger.warn(
+          { err: error, conversationId },
+          "refreshLoadedReview: failed to refresh review",
+        )
+      }
+    } while (entry.again)
+    refreshes.delete(conversationId)
+  }
+  entry.done = run()
+  refreshes.set(conversationId, entry)
+  return entry.done
+}
+
 /**
  * Shared core of initActiveConversationFromUrl and openConversation: selects
  * conversationId if already loaded, otherwise fetches and prepends it. Callers
@@ -615,6 +819,7 @@ const loadAndSelectConversation = async (
   if (loadedConversation) {
     setActiveConversationId(conversationId)
     prependConversation(loadedConversation)
+    refreshLoadedReview(get, workspaceId, conversationId)
     return
   }
 
@@ -625,7 +830,24 @@ const loadAndSelectConversation = async (
         id: conversationId,
       })
     setActiveConversationId(conversationId)
-    prependConversation(response.data)
+    // The lookup is by id, so its answer does not depend on the filters it was
+    // started under and the user still asked to open this conversation. What
+    // it may not do is describe the list: the list can have changed while it
+    // was on its way and may now hold the conversation itself, whose copy
+    // (and place in the results) is the one to use.
+    const listedConversation = get().conversations.find(
+      (conversation) => conversation.id === conversationId,
+    )
+    if (listedConversation) {
+      prependConversation(listedConversation)
+      return
+    }
+    // Under the filters in force now the list does not hold what it did not
+    // return: the open conversation is kept the way a filter change keeps it.
+    // Unfiltered, the list is everything and the row is simply shown.
+    prependConversation(response.data, {
+      isRetained: isNarrowedByFilters(get().filters),
+    })
   } catch (error) {
     logger.warn(
       { err: error, conversationId },
@@ -640,10 +862,13 @@ type ConversationListState = Pick<
   | "conversations"
   | "nextCursorConversation"
   | "isLoadingConversation"
+  | "conversationListFailure"
   | "isBootstrappingUrlConversation"
   | "activeConversationId"
   | "manuallyUnreadConversationIds"
   | "openRequestNonce"
+  | "retainedConversationId"
+  | "isRetainedConversationCarried"
 >
 
 const conversationListDefaults = (): ConversationListState => ({
@@ -651,10 +876,13 @@ const conversationListDefaults = (): ConversationListState => ({
   conversations: [],
   nextCursorConversation: null,
   isLoadingConversation: false,
+  conversationListFailure: null,
   isBootstrappingUrlConversation: false,
   activeConversationId: null,
   manuallyUnreadConversationIds: new Set(),
   openRequestNonce: 0,
+  retainedConversationId: null,
+  isRetainedConversationCarried: false,
 })
 
 const withoutId = (
@@ -738,6 +966,8 @@ const pruneIdleSendQueues = (
     Object.entries(queues).filter(([, queue]) => !isSendQueueIdle(queue, now)),
   )
 
+const CONVERSATION_LIST_TIMEOUT_MS = 30_000
+
 export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
   warnIfActiveConversationUnlisted(initialState)
 
@@ -748,15 +978,138 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
   // A request can outlive a conversation switch. Only the most recently
   // started one may commit its result or release the shared loading guard.
   let latestLoadMoreRequestId = 0
+  // Same idea for the open conversation's post: only the latest loadActivePost
+  // call may write, so a late answer or error of an earlier one (even for the
+  // same conversation) never overwrites the current post.
+  let latestActivePostRequestId = 0
+  // The in-flight conversation-list page request (first page or load-more).
+  // Replaced or cleared when the list is reset, so a response that belongs to
+  // an older list never commits and never releases the new list's loading flag.
+  let conversationListRequest: AbortController | null = null
+  // Same for the background head refresh: a list reset supersedes it.
+  let conversationHeadRefreshRequest: AbortController | null = null
   let pendingOpenConversationId: string | null = null
   let lastConversationHeadRefreshAt = Number.NEGATIVE_INFINITY
   let conversationHeadRefreshInFlight: Promise<void> | null = null
   let conversationHeadRefreshPending = false
   let conversationHeadRefreshTimer: number | null = null
   let pendingConversationHeadRefreshWorkspaceId: string | null = null
+  // The cursor the last scrolled-in page was read from; null while only the
+  // first page is loaded. A list scrolled to its end has no next cursor, so a
+  // row that now sorts after the loaded ones could never be reached again
+  // without it: the head refresh re-reads that last page (see below).
+  let lastLoadedPageCursor: string | null = null
+  // One counter orders everything this list reads from the server: a list
+  // request takes its stamp when it starts and a membership question when it
+  // is sent, never when the answer arrives (an answer is as old as its
+  // question).
+  let requestClock = 0
+  // Rows a membership answer excluded (removed, or kept only because open), by
+  // the stamp of the question. A page or head request that started before it
+  // read the server earlier, so its copy of the row is stale and must neither
+  // bring the row back nor make it a result again. An entry is dropped once no
+  // request that started before it is left.
+  const membershipRemovals = new Map<string, number>()
+  const listRequestStarts = new Set<{ at: number }>()
+  // The questions on their way, and the newest list request that listed each
+  // row while one was: an answer cannot remove a row that a request newer than
+  // its question listed. Both are empty when nothing is on its way.
+  const membershipChecksInFlight = new Set<number>()
+  const listedSince = new Map<string, number>()
   const { messagesSeed, ...restInitialState } = initialState
 
+  const beginListRequest = (): { at: number } => {
+    requestClock += 1
+    const start = { at: requestClock }
+    listRequestStarts.add(start)
+    return start
+  }
+  const endListRequest = (start: { at: number }): void => {
+    listRequestStarts.delete(start)
+    const oldestStart = Math.min(...[...listRequestStarts].map(({ at }) => at))
+    for (const [id, sentAt] of membershipRemovals) {
+      if (sentAt < oldestStart) {
+        membershipRemovals.delete(id)
+      }
+    }
+  }
+  const withoutRemovedSince = <T extends { id: string }>(
+    rows: readonly T[],
+    start: { at: number },
+  ): T[] =>
+    rows.filter(({ id }) => (membershipRemovals.get(id) ?? 0) < start.at)
+  const recordListed = (
+    rows: readonly { id: string }[],
+    start: { at: number },
+  ): void => {
+    if (membershipChecksInFlight.size === 0) {
+      return
+    }
+    for (const { id } of rows) {
+      listedSince.set(id, Math.max(listedSince.get(id) ?? 0, start.at))
+    }
+  }
+  const pruneListedSince = (): void => {
+    const oldestCheck = Math.min(...membershipChecksInFlight)
+    for (const [id, at] of listedSince) {
+      if (at < oldestCheck) {
+        listedSince.delete(id)
+      }
+    }
+  }
+
   return createStore<ChatStore>((set, get, store) => {
+    const resetConversationList = (
+      filters: ConversationFilters,
+      { keepOpenConversation }: { keepOpenConversation: boolean },
+    ) => {
+      conversationListRequest?.abort()
+      conversationListRequest = null
+      conversationHeadRefreshRequest?.abort()
+      conversationHeadRefreshRequest = null
+      conversationHeadRefreshInFlight = null
+      // Aborted requests never commit, so nothing is left to guard against.
+      membershipRemovals.clear()
+      listRequestStarts.clear()
+      membershipChecksInFlight.clear()
+      listedSince.clear()
+      lastLoadedPageCursor = null
+      const state = get()
+      const openRow = keepOpenConversation
+        ? state.conversations.find(
+            (conversation) => conversation.id === state.activeConversationId,
+          )
+        : undefined
+      // A kept conversation keeps its thread too: the pane never loses it.
+      // Under narrowing filters the new list has not returned it, whatever the
+      // old one did, so it is carried (not a row). Without them the list is
+      // everything: the open row is simply shown on top until a page lists it.
+      const isCarried = openRow !== undefined && isNarrowedByFilters(filters)
+      set({
+        ...conversationListDefaults(),
+        ...(openRow
+          ? {
+              conversations: [openRow],
+              ...(isCarried
+                ? {
+                    retainedConversationId: openRow.id,
+                    isRetainedConversationCarried: true,
+                  }
+                : {}),
+              activeConversationId: openRow.id,
+              manuallyUnreadConversationIds:
+                state.manuallyUnreadConversationIds,
+              openRequestNonce: state.openRequestNonce,
+            }
+          : messageThreadDefaults()),
+        // A new object on every reset, even for the same filters: the filters
+        // object is what a membership question was asked for, so a reload (a
+        // conversation completed, a contact blocked) drops the answers still
+        // on their way.
+        filters: { ...filters },
+      })
+    }
+
     const waitUntilState = (
       predicate: (state: ChatStore) => boolean,
     ): Promise<void> =>
@@ -778,12 +1131,21 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
       ...restInitialState,
       ...messagesSeed,
 
-      prependConversation: (newConversation: ListConversationItemResource) =>
+      prependConversation: (
+        newConversation: ListConversationItemResource,
+        options?: { isRetained: boolean },
+      ) =>
         set((state) => ({
           conversations: moveConversationToTop(
             state.conversations,
             newConversation,
           ),
+          ...(options?.isRetained
+            ? {
+                retainedConversationId: newConversation.id,
+                isRetainedConversationCarried: true,
+              }
+            : {}),
         })),
 
       resumeConversationHeadRefresh: (workspaceId: string) => {
@@ -831,9 +1193,16 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
         pendingConversationHeadRefreshWorkspaceId = null
         lastConversationHeadRefreshAt = now
         const requestedFilters = get().filters
-        conversationHeadRefreshInFlight = (async () => {
+        const request = new AbortController()
+        conversationHeadRefreshRequest = request
+        const requestStart = beginListRequest()
+        const timeout = setTimeout(
+          () => request.abort(),
+          CONVERSATION_LIST_TIMEOUT_MS,
+        )
+        const inFlight = (async () => {
           try {
-            const { data: headConversations } =
+            const { data: listedHead, nextCursor: headNextCursor } =
               await client.conversationsAPI.listConversationsByPOSTAuthenticatedAPI(
                 {
                   workspaceId,
@@ -841,14 +1210,23 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
                   cursor: "",
                   ...requestedFilters,
                 },
-                { signal: AbortSignal.timeout(30_000) },
+                { signal: request.signal },
               )
 
-            if (get().filters !== requestedFilters) {
+            if (conversationHeadRefreshRequest !== request) {
               return
             }
+            const headConversations = withoutRemovedSince(
+              listedHead,
+              requestStart,
+            )
+            recordListed(headConversations, requestStart)
 
-            set((state) => {
+            set((released) => {
+              const state = {
+                ...released,
+                ...releaseRetainedConversation(released, headConversations),
+              }
               const existingIds = new Set(
                 state.conversations.map((conversation) => conversation.id),
               )
@@ -887,26 +1265,155 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
                   responseSlaTargetSeconds: head.responseSlaTargetSeconds,
                 }
               })
-              if (newConversations.length === 0 && !refreshedSla) {
-                return state
+              // A list that is exactly one page long has no next cursor, so a
+              // row that starts to match and sorts after the page is out of
+              // reach. Only the first page is loaded and the server now says
+              // there is more: scrolling can ask for it. A deeper page's cursor
+              // is never replaced (its own tail re-read handles that case).
+              const adoptsHeadCursor =
+                headNextCursor !== null &&
+                state.nextCursorConversation === null &&
+                !state.isFirstLoadConversation &&
+                !lastLoadedPageCursor &&
+                hasMembershipFilters(requestedFilters)
+              // A failed first page leaves no cursor and nothing loaded. A head
+              // that is the whole list (no next cursor) or that became the
+              // first page (its cursor adopted) answers what the failed page
+              // was for, so the failure no longer describes the list. A head
+              // whose cursor is not adopted leaves later pages never loaded:
+              // the failure stays, with its retry.
+              const settlesFirstPageFailure =
+                state.conversationListFailure !== null &&
+                !state.isFirstLoadConversation &&
+                state.nextCursorConversation === null &&
+                !lastLoadedPageCursor &&
+                (headNextCursor === null || adoptsHeadCursor)
+              if (
+                newConversations.length === 0 &&
+                !refreshedSla &&
+                !adoptsHeadCursor &&
+                !settlesFirstPageFailure &&
+                state.retainedConversationId === released.retainedConversationId
+              ) {
+                return released
               }
+              const order = state.filters.order ?? "recentActivity"
+              // A row that matches only now (a tag added) is not necessarily
+              // the newest: the list's own order places it. The rows already
+              // loaded keep their positions (the open or surfaced row stays on
+              // top).
               return {
-                conversations: [...newConversations, ...conversations],
+                retainedConversationId: state.retainedConversationId,
+                isRetainedConversationCarried:
+                  state.isRetainedConversationCarried,
+                ...(adoptsHeadCursor
+                  ? { nextCursorConversation: headNextCursor }
+                  : {}),
+                ...(settlesFirstPageFailure
+                  ? { conversationListFailure: null }
+                  : {}),
+                conversations: insertByOrder(
+                  conversations,
+                  newConversations,
+                  order,
+                ),
               }
             })
+
+            // A list scrolled to its end has no next cursor, yet a row that
+            // starts to match can sort after the loaded ones (a customer who
+            // starts waiting is last under waitingLongest; an older
+            // conversation that gets a tag is last under recentActivity), so
+            // the page it would be on is read again. Same request, abort and
+            // stale-answer guards as the head; no request of its own per event.
+            const tailCursor = lastLoadedPageCursor
+            const loaded = get()
+            if (
+              tailCursor &&
+              loaded.nextCursorConversation === null &&
+              !loaded.isFirstLoadConversation &&
+              hasMembershipFilters(requestedFilters)
+            ) {
+              // The tail is sent later than the head: its own stamp, so a check
+              // sent in between is older than what the tail read.
+              const tailStart = beginListRequest()
+              try {
+                const { data: listedTail, nextCursor } =
+                  await client.conversationsAPI.listConversationsByPOSTAuthenticatedAPI(
+                    {
+                      workspaceId,
+                      perPage: INBOX_CONVERSATIONS_PER_PAGE,
+                      cursor: tailCursor,
+                      ...requestedFilters,
+                    },
+                    { signal: request.signal },
+                  )
+                if (conversationHeadRefreshRequest !== request) {
+                  return
+                }
+                const tailConversations = withoutRemovedSince(
+                  listedTail,
+                  tailStart,
+                )
+                recordListed(tailConversations, tailStart)
+                set((released) => {
+                  const state = {
+                    ...released,
+                    ...releaseRetainedConversation(released, tailConversations),
+                  }
+                  const existingIds = new Set(
+                    state.conversations.map((conversation) => conversation.id),
+                  )
+                  const newTail = tailConversations.filter(
+                    (conversation) => !existingIds.has(conversation.id),
+                  )
+                  if (
+                    newTail.length === 0 &&
+                    nextCursor === null &&
+                    state.retainedConversationId ===
+                      released.retainedConversationId
+                  ) {
+                    return released
+                  }
+                  return {
+                    retainedConversationId: state.retainedConversationId,
+                    isRetainedConversationCarried:
+                      state.isRetainedConversationCarried,
+                    nextCursorConversation: nextCursor,
+                    conversations: insertByOrder(
+                      state.conversations,
+                      newTail,
+                      state.filters.order ?? "recentActivity",
+                    ),
+                  }
+                })
+              } finally {
+                endListRequest(tailStart)
+              }
+            }
           } catch (error) {
-            logger.warn(
-              { err: error, workspaceId },
-              "scheduleConversationHeadRefresh: failed to refresh conversation head",
-            )
+            if (conversationHeadRefreshRequest === request) {
+              logger.warn(
+                { err: error, workspaceId },
+                "scheduleConversationHeadRefresh: failed to refresh conversation head",
+              )
+            }
           } finally {
-            conversationHeadRefreshInFlight = null
-            const pendingWorkspaceId = pendingConversationHeadRefreshWorkspaceId
-            if (conversationHeadRefreshPending && pendingWorkspaceId) {
-              get().scheduleConversationHeadRefresh(pendingWorkspaceId)
+            clearTimeout(timeout)
+            endListRequest(requestStart)
+            // A reset already released the slot of a superseded refresh.
+            if (conversationHeadRefreshRequest === request) {
+              conversationHeadRefreshRequest = null
+              conversationHeadRefreshInFlight = null
+              const pendingWorkspaceId =
+                pendingConversationHeadRefreshWorkspaceId
+              if (conversationHeadRefreshPending && pendingWorkspaceId) {
+                get().scheduleConversationHeadRefresh(pendingWorkspaceId)
+              }
             }
           }
         })()
+        conversationHeadRefreshInFlight = inFlight
       },
       dispose: () => {
         if (conversationHeadRefreshTimer) {
@@ -1000,10 +1507,21 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
 
         // fetch next conversation list
         const { filters } = get()
-        set({ isLoadingConversation: true })
+        const request = new AbortController()
+        conversationListRequest = request
+        const requestStart = beginListRequest()
+        // Aborted by a list reset (filter change) or by this timeout. The
+        // endpoint fans out into per-conversation sharded message lookups,
+        // which can legitimately take longer under cold caches or dev-server
+        // recompiles, so the timeout is longer than the default.
+        const timeout = setTimeout(
+          () => request.abort(),
+          CONVERSATION_LIST_TIMEOUT_MS,
+        )
+        set({ isLoadingConversation: true, conversationListFailure: null })
 
         try {
-          const { data: newConversations, nextCursor } =
+          const { data: listedPage, nextCursor } =
             await client.conversationsAPI.listConversationsByPOSTAuthenticatedAPI(
               {
                 workspaceId,
@@ -1011,30 +1529,57 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
                 cursor: nextCursorConversation ?? "",
                 ...filters,
               },
-              // This endpoint fans out into per-conversation sharded message
-              // lookups, which can legitimately take longer under cold caches
-              // or dev-server recompiles, so a longer explicit timeout avoids
-              // spurious aborts.
-              { signal: AbortSignal.timeout(30_000) },
+              { signal: request.signal },
             )
 
-          set((state) => ({
-            conversations: appendUniqueConversations(
-              state.conversations,
-              newConversations,
-            ),
-            nextCursorConversation: nextCursor,
-            isLoadingConversation: false,
-            isFirstLoadConversation: false,
-          }))
+          if (conversationListRequest !== request) {
+            return
+          }
+          conversationListRequest = null
+          lastLoadedPageCursor = nextCursorConversation ?? ""
+          const newConversations = withoutRemovedSince(listedPage, requestStart)
+          recordListed(newConversations, requestStart)
+          set((state) => {
+            const released = {
+              ...state,
+              ...releaseRetainedConversation(state, newConversations),
+            }
+            return {
+              conversations: addPageRows(
+                released.conversations,
+                newConversations,
+                state.filters.order ?? "recentActivity",
+                lastLoadedPageCursor === "",
+              ),
+              retainedConversationId: released.retainedConversationId,
+              isRetainedConversationCarried:
+                released.isRetainedConversationCarried,
+              nextCursorConversation: nextCursor,
+              isLoadingConversation: false,
+              conversationListFailure: null,
+              isFirstLoadConversation: false,
+            }
+          })
         } catch (error) {
+          // A reset already released the loading flags for a superseded request.
+          if (conversationListRequest !== request) {
+            return
+          }
+          conversationListRequest = null
           set({
             isLoadingConversation: false,
             isFirstLoadConversation: false,
+            conversationListFailure: describeInboxListLoadFailure(error),
           })
           throw error
+        } finally {
+          clearTimeout(timeout)
+          endListRequest(requestStart)
         }
       },
+
+      refreshLoadedReview: (workspaceId, conversationId) =>
+        refreshLoadedReview(get, workspaceId, conversationId),
 
       setActiveConversationId: (activeConversationId: string | null) => {
         const {
@@ -1044,7 +1589,19 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
         if (oldActiveConversationId === activeConversationId) {
           return
         }
+        // A conversation kept only because it was open when the filters changed
+        // goes once another one is opened.
+        const droppedId = get().retainedConversationId
         set({
+          retainedConversationId: null,
+          isRetainedConversationCarried: false,
+          ...(droppedId
+            ? {
+                conversations: get().conversations.filter(
+                  (conversation) => conversation.id !== droppedId,
+                ),
+              }
+            : {}),
           activeConversationId,
           // Selecting a conversation is a deliberate open, so an explicit
           // "mark as unread" on it is over and the row may be read again.
@@ -1057,10 +1614,30 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
 
       markManuallyUnread: (conversationId: string) => {
         set((state) => {
-          if (state.manuallyUnreadConversationIds.has(conversationId)) {
+          // Marking the kept conversation unread hands its row back to the list;
+          // the next membership answer removes it if it still does not match.
+          // Only filters that react to messages get that answer; under the
+          // others the flag stays, so the close that follows drops the row.
+          // A carried row is never handed back: the list did not return it, so
+          // it must not become a row because of this click. The close that
+          // follows drops it, and a matching conversation comes back through
+          // the realtime `conversationUpdated` membership check.
+          const isHandedBack =
+            state.retainedConversationId === conversationId &&
+            !state.isRetainedConversationCarried &&
+            filtersReactTo(state.filters, "message")
+          const retainedConversationId = isHandedBack
+            ? null
+            : state.retainedConversationId
+          if (
+            state.manuallyUnreadConversationIds.has(conversationId) &&
+            retainedConversationId === state.retainedConversationId
+          ) {
             return state
           }
           return {
+            retainedConversationId,
+            ...(isHandedBack ? { isRetainedConversationCarried: false } : {}),
             manuallyUnreadConversationIds: new Set([
               ...state.manuallyUnreadConversationIds,
               conversationId,
@@ -1111,6 +1688,8 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
           conversations: updatedConversations,
           manuallyUnreadConversationIds,
           activeConversationId: null,
+          retainedConversationId: null,
+          isRetainedConversationCarried: false,
           ...messageThreadDefaults(),
         })
       },
@@ -1211,16 +1790,131 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
         })
       },
 
-      resetState: () => {
-        set({
-          ...conversationListDefaults(),
-          ...messageThreadDefaults(),
-        })
+      beginMembershipCheck: () => {
+        requestClock += 1
+        membershipChecksInFlight.add(requestClock)
+        return requestClock
       },
 
-      setFilters: (filters: ConversationFilters) => {
-        set({ filters })
+      endMembershipCheck: (sentAt) => {
+        membershipChecksInFlight.delete(sentAt)
+        pruneListedSince()
       },
+
+      applyMembership: (checkedIds, rows, sentAt = ++requestClock) => {
+        const checked = new Set(checkedIds)
+        const order = get().filters.order ?? "recentActivity"
+        const memberById = new Map(rows.map((row) => [row.id, row]))
+        // A list request that started after this question was sent read the
+        // server later than the answer did: where it listed a row, the answer
+        // cannot exclude it.
+        const isListedSinceSent = (id: string): boolean =>
+          (listedSince.get(id) ?? 0) > sentAt
+        const excludedIds = checkedIds.filter(
+          (id) => !(memberById.has(id) || isListedSinceSent(id)),
+        )
+        set((state) => {
+          let isChanged = false
+          const movedIds = new Set<string>()
+          let retainedConversationId = state.retainedConversationId
+          let isCarried = state.isRetainedConversationCarried
+          const kept = state.conversations.flatMap((conversation) => {
+            if (!checked.has(conversation.id)) {
+              return [conversation]
+            }
+            const member = memberById.get(conversation.id)
+            if (!member) {
+              if (isListedSinceSent(conversation.id)) {
+                return [conversation]
+              }
+              // The open conversation is never taken from under the thread;
+              // it is flagged as kept so it leaves when another one is opened.
+              if (conversation.id === state.activeConversationId) {
+                if (retainedConversationId !== conversation.id) {
+                  retainedConversationId = conversation.id
+                  // The list returned it, so it keeps its place.
+                  isCarried = false
+                  isChanged = true
+                }
+                return [conversation]
+              }
+              isChanged = true
+              return []
+            }
+            // A kept conversation the answer lists is a match again.
+            if (retainedConversationId === conversation.id) {
+              retainedConversationId = null
+              isCarried = false
+              isChanged = true
+              // The row may have been pinned out of its sorted position.
+              movedIds.add(conversation.id)
+            }
+            // Both keys only move forward on the server too, so an answer that
+            // was computed before a newer event cannot pull a row backwards.
+            const lastActivityAt = latestInstant(
+              conversation.lastActivityAt,
+              member.lastActivityAt,
+            )
+            const contactRepliedAt = latestInstant(
+              conversation.contactRepliedAt,
+              member.contactRepliedAt,
+            )
+            if (
+              sameInstant(conversation.lastActivityAt, lastActivityAt) &&
+              sameInstant(conversation.contactRepliedAt, contactRepliedAt)
+            ) {
+              return [conversation]
+            }
+            isChanged = true
+            const updated = {
+              ...conversation,
+              lastActivityAt,
+              contactRepliedAt,
+            }
+            // Only a changed sort key moves the row: a newer activity time
+            // alone must not pull a surfaced row out of its place.
+            if (compareInboxRows(order)(conversation, updated) !== 0) {
+              movedIds.add(conversation.id)
+            }
+            return [updated]
+          })
+          if (!isChanged) {
+            return state
+          }
+          return {
+            retainedConversationId,
+            isRetainedConversationCarried: isCarried,
+            conversations:
+              movedIds.size > 0 ? replaceByOrder(kept, movedIds, order) : kept,
+          }
+        })
+        // Every row the answer excludes is stamped, whether or not it left the
+        // list: the open one stays (kept), yet a page or head that started
+        // earlier must neither list it as a match again nor bring it back once
+        // another conversation is opened. A request that started after the
+        // question was sent is newer than the answer, so only those that
+        // started before it need guarding.
+        if (
+          excludedIds.length > 0 &&
+          [...listRequestStarts].some(({ at }) => at < sentAt)
+        ) {
+          for (const id of excludedIds) {
+            membershipRemovals.set(
+              id,
+              Math.max(membershipRemovals.get(id) ?? 0, sentAt),
+            )
+          }
+        }
+      },
+
+      resetState: () =>
+        resetConversationList(get().filters, { keepOpenConversation: false }),
+
+      // Swaps the filters and empties the list in one update, so no state
+      // pairs the new filters with the old rows or cursor. The open
+      // conversation (its row and its thread) is kept.
+      setFilters: (filters: ConversationFilters) =>
+        resetConversationList(filters, { keepOpenConversation: true }),
 
       setAssignee: ({ id }: ConversationAssignee) => {
         const { conversations, activeConversationId } = get()
@@ -1730,9 +2424,10 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
             ),
           }
           return {
-            conversations: moveConversationToTop(
+            conversations: placeConversation(
               state.conversations,
               conversation,
+              state.filters.order ?? "recentActivity",
             ),
           }
         })
@@ -1772,13 +2467,23 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
         // the ringing conversation visible. A lookup failure is a no-op: the
         // ringing state still lives in the VoIP call store, so the dock and dialog
         // keep working even if the list can't show the row.
+        const filtersAtLookup = get().filters
         try {
           const response =
             await client.conversationsAPI.findConversationAuthenticatedAPI({
               workspaceId,
               id: conversationId,
             })
-          prependConversation(response.data)
+          // A surfaced row does not outlive a reset of the list (filters or a
+          // reload), and a list that now holds the conversation shows its own,
+          // newer copy.
+          if (get().filters !== filtersAtLookup) {
+            return
+          }
+          prependConversation(
+            get().conversations.find(({ id }) => id === conversationId) ??
+              response.data,
+          )
         } catch (error) {
           // Not surfaced as a toast, since the VoIP call store keeps the
           // dock/dialog working regardless. But a real network/auth/5xx failure
@@ -1943,21 +2648,26 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
             return state
           }
 
+          const order = state.filters.order ?? "recentActivity"
           const movedConversationIds = [
             ...lastMessageIndexByConversationId.entries(),
           ]
             .sort(([, leftIndex], [, rightIndex]) => rightIndex - leftIndex)
             .map(([conversationId]) => conversationId)
           const movedConversationIdSet = new Set(movedConversationIds)
-          const conversations = [
-            ...movedConversationIds.flatMap((conversationId) => {
-              const conversation = conversationsById.get(conversationId)
-              return conversation ? [conversation] : []
-            }),
-            ...state.conversations.filter(
-              (conversation) => !movedConversationIdSet.has(conversation.id),
-            ),
-          ]
+          const conversations =
+            order === "recentActivity"
+              ? [
+                  ...movedConversationIds.flatMap((conversationId) => {
+                    const conversation = conversationsById.get(conversationId)
+                    return conversation ? [conversation] : []
+                  }),
+                  ...state.conversations.filter(
+                    (conversation) =>
+                      !movedConversationIdSet.has(conversation.id),
+                  ),
+                ]
+              : placeChangedRows(state.conversations, conversationsById, order)
           return {
             conversations,
             ...(messages ? { messages } : {}),
@@ -1975,12 +2685,20 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
           (c) => c.id === activeConversationId,
         )
         const contactInbox = conversation?.contactInboxes?.[0]
-        const postId = conversation?.sourceId
+        // Only a comment thread is anchored on a post; a review thread's
+        // `sourceId` is not a post id.
+        const postId =
+          conversationKindOfSource(conversation?.sourceId) === "comment"
+            ? conversation?.sourceId
+            : undefined
         const inboxId = contactInbox?.inboxId
         const channel = contactInbox?.channel
 
+        const requestId = ++latestActivePostRequestId
+        // Cleared before the fetch so the previous thread's post never shows
+        // above this one's controls.
+        set({ activePost: null })
         if (!(postId && inboxId && supportsPostDetails(channel))) {
-          set({ activePost: null })
           return
         }
 
@@ -1992,9 +2710,13 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
               postId,
               channel,
             })
-          set({ activePost: post })
+          if (requestId === latestActivePostRequestId) {
+            set({ activePost: post })
+          }
         } catch {
-          set({ activePost: null })
+          if (requestId === latestActivePostRequestId) {
+            set({ activePost: null })
+          }
         }
       },
 

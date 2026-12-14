@@ -1,5 +1,5 @@
-import { userService } from "@chatbotx.io/business"
 import { tenantOwnerEmailReservedException } from "@chatbotx.io/business/errors"
+import { userService } from "@chatbotx.io/business/user"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { resolveTenantOwnerId } from "./tenant-context"
 

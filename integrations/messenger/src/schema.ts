@@ -342,6 +342,88 @@ export type MessengerFeedCommentValue = z.infer<
   typeof messengerFeedCommentValueSchema
 >
 
+// Page `ratings` webhook (reviews). Only documented fields are read; the family
+// of an event is chosen by the keys present (see `handlers/ratings.ts`) and only
+// that family's per-verb schema applies. Every identifier is untrusted: bounded.
+const ratingsIdSchema = z.string().min(1).max(128)
+const MAX_UNIX_SECONDS = 10_000_000_000
+
+// Unix seconds (as `feed`) or an ISO string; normalised to seconds.
+export const ratingsCreatedTimeSchema = z.union([
+  z.number().int().positive().max(MAX_UNIX_SECONDS),
+  z
+    .string()
+    .max(64)
+    .regex(/^\d{4}-\d{2}-\d{2}T/)
+    .transform((value) => Math.floor(Date.parse(value) / 1000))
+    .pipe(z.number().int().positive().max(MAX_UNIX_SECONDS)),
+])
+
+/** The `verb`s of a comment edit / of a removal (any family). */
+export const RATINGS_EDIT_VERBS = ["edit", "edited", "update"] as const
+export const RATINGS_REMOVE_VERBS = ["remove", "delete"] as const
+
+export const messengerRatingsCommentAddSchema = z.object({
+  verb: z.literal("add"),
+  comment_id: ratingsIdSchema,
+  post_id: ratingsIdSchema,
+  sender_id: ratingsIdSchema,
+  created_time: ratingsCreatedTimeSchema,
+  parent_id: ratingsIdSchema.optional(),
+  message: z.string().optional(),
+  sender_name: z.string().optional(),
+})
+
+export const messengerRatingsCommentEditSchema = z.object({
+  verb: z.enum(RATINGS_EDIT_VERBS),
+  comment_id: ratingsIdSchema,
+  sender_id: ratingsIdSchema,
+  message: z.string().optional(),
+})
+
+export const messengerRatingsCommentRemoveSchema = z.object({
+  verb: z.enum(RATINGS_REMOVE_VERBS),
+  comment_id: ratingsIdSchema,
+})
+
+export const messengerRatingsReviewUpsertSchema = z.object({
+  verb: z.enum(["add", ...RATINGS_EDIT_VERBS]),
+  post_id: ratingsIdSchema,
+  reviewer_id: ratingsIdSchema.optional(),
+  reviewer_name: z.string().optional(),
+  rating: z.number().int().min(1).max(5).optional(),
+  // Any value other than the two documented ones is treated as absent.
+  recommendation_type: z.unknown().optional(),
+  review_text: z.string().nullable().optional(),
+  created_time: ratingsCreatedTimeSchema.optional(),
+})
+
+export const messengerRatingsReviewRemoveSchema = z.object({
+  verb: z.enum(RATINGS_REMOVE_VERBS),
+  post_id: ratingsIdSchema,
+})
+
+/** The only fields of a `ratings` value that may be named in a log line. */
+export const RATINGS_LOGGABLE_KEYS: ReadonlySet<string> = new Set([
+  "comment_id",
+  "created_time",
+  "item",
+  "message",
+  "open_graph_story_id",
+  "parent_id",
+  "photo",
+  "post_id",
+  "rating",
+  "reaction_type",
+  "recommendation_type",
+  "review_text",
+  "reviewer_id",
+  "reviewer_name",
+  "sender_id",
+  "sender_name",
+  "verb",
+])
+
 // Accept any feed event value — the webhook handler filters for comment items.
 // Using z.unknown() here prevents parse errors from non-comment feed events
 // (photos, posts, likes, etc.) that would otherwise break the entire webhook.

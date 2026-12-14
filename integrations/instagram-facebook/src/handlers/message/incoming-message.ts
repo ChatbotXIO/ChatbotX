@@ -12,8 +12,8 @@ import {
   type ReceivedMessageResult,
   toPendingIncomingAttachment,
 } from "@chatbotx.io/sdk"
-
 import { isLiveMediaDeferrableUrl } from "@chatbotx.io/utils/live-media"
+import { metaTimestampToDate } from "@chatbotx.io/utils/meta-timestamp"
 import { getMessageAttachmentEntity } from "../../apis/attachment"
 import { InstagramException } from "../../exception"
 import { logger } from "../../lib/logger"
@@ -191,7 +191,7 @@ const getMessageEntity = async (
     ref,
     referralSource,
     referral,
-    occurredAt: new Date(messaging.timestamp),
+    occurredAt: metaTimestampToDate(messaging.timestamp),
     contact,
   }
 }

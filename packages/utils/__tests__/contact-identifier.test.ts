@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
   CHANNEL_CONTACT_IDENTITIES,
+  CONTACT_INFO_IDENTITY_CHANNELS,
   contactIdentifierFilterFields,
   exactMatchValueIssue,
   exactMatchValueReason,
@@ -11,6 +12,22 @@ import {
 } from "../src/contact-identifier"
 
 describe("contact identifier registry", () => {
+  test("pins which channels' ids are a phone number or an email address", () => {
+    const flagged = (flag: "revealsPhoneNumber" | "revealsEmail") =>
+      Object.entries(CHANNEL_CONTACT_IDENTITIES)
+        .filter(([, identities]) => identities.sourceId?.[flag])
+        .map(([channel]) => channel)
+        .sort()
+
+    expect(flagged("revealsPhoneNumber")).toEqual(["voice", "whatsapp"])
+    expect(flagged("revealsEmail")).toEqual(["smtp"])
+    expect([...CONTACT_INFO_IDENTITY_CHANNELS].sort()).toEqual([
+      "smtp",
+      "voice",
+      "whatsapp",
+    ])
+  })
+
   test("maps every filter field to exactly one channel identity", () => {
     const declared = Object.values(CHANNEL_CONTACT_IDENTITIES).flatMap(
       (identities) =>

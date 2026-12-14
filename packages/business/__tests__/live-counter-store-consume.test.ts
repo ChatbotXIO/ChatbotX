@@ -55,6 +55,14 @@ vi.mock("@chatbotx.io/database/client", () => ({
   ),
   sum: vi.fn(),
 }))
+vi.mock("@chatbotx.io/database/repositories/tenant", () => ({
+  tenantRepository: {
+    countSubAccounts: vi.fn().mockResolvedValue(0),
+    findById: vi.fn(),
+    findByOwner: vi.fn(),
+  },
+}))
+
 vi.mock("@chatbotx.io/database/schema", () => ({
   ROOT_TENANT_ID: "1",
   connectionModel: {
@@ -416,6 +424,8 @@ describe("userQuotaService.reconcileOwnerPoolUsage", () => {
       "workspaces",
       "2",
       "channels",
+      "0",
+      "subAccounts",
       "0",
     )
   })

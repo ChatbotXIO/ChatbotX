@@ -2,6 +2,7 @@ import {
   contactInboxService,
   conversationService,
   enqueueWhatsappTemplateToConversation,
+  reviewService,
 } from "@chatbotx.io/business"
 import {
   ChatbotXException,
@@ -35,6 +36,9 @@ export async function sendWhatsappTemplateToConversation(props: {
   const conversation = await conversationService.findByOrFail({
     where: { id: conversationId, workspaceId },
   })
+
+  // A review thread takes public replies only; a template would be a DM.
+  reviewService.assertDirectMessageAllowed(conversation)
 
   // Without an explicit `inboxId`, the most recent WhatsApp inbox of the
   // contact (not the most recent inbox of any channel).

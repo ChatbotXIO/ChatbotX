@@ -31,6 +31,8 @@ export const workspaceMacModel = pgTable(
     macCount: integer().notNull().default(0),
   },
   (table) => [
+    // The deployment pool sums a whole period across every workspace.
+    index("WorkspaceMac_periodStart_idx").on(table.periodStart),
     index("WorkspaceMac_ownerId_periodStart_idx").on(
       table.ownerId,
       table.periodStart,

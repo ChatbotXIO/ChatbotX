@@ -24,7 +24,7 @@ import {
   assertMayReportOrders,
   assertMayResendEvent,
   assertNotLimitedToAssignedContacts,
-  contactAccessGuardFor,
+  contactLookupFor,
   mayRetryGoogleEvent,
   memberScopeOf,
 } from "../lib/caller-scope"
@@ -164,9 +164,7 @@ export const sendConversionEventsAction = conversionsActionClient
       await assertConversionEventsSendNotRateLimited(workspaceId)
       return await sendOfflineEvents(
         { ...parsedInput, workspaceId, createdById: ctx.user.id },
-        {
-          assertContactAccess: contactAccessGuardFor(memberScopeOf(ctx)),
-        },
+        contactLookupFor(ctx),
       )
     }, CONTACT_NOT_FOUND_CODE)
   })
@@ -290,7 +288,7 @@ export const sendConversionTestEventAction = conversionsActionClient
           ...parsedInput,
           workspaceId,
           integrationId,
-          assertContactAccess: contactAccessGuardFor(memberScopeOf(ctx)),
+          ...contactLookupFor(ctx),
         })
         return { contactId }
       }),

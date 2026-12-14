@@ -46,6 +46,8 @@ type AddItemSheetProps = {
   onOpenChange: (open: boolean) => void
   /** Preselected contact (inbox panel) skips the search step. */
   initialContact?: { id: string; name: string }
+  /** Whether the member may see and write contact email and phone; only the contact step (no `initialContact`) reads it, and a missing value hides them. */
+  canViewEmailAndPhone?: boolean
   /**
    * The pipeline failed to refresh (deleted, or access revoked): block a new
    * save without unmounting, so a request in flight still completes.
@@ -63,6 +65,7 @@ export function AddItemSheet({
   open,
   onOpenChange,
   initialContact,
+  canViewEmailAndPhone = false,
   disabled = false,
   datePickerProps,
 }: AddItemSheetProps) {
@@ -245,6 +248,7 @@ export function AddItemSheet({
           </Form>
         ) : (
           <ContactStep
+            canViewEmailAndPhone={canViewEmailAndPhone}
             onPick={setContact}
             open={open}
             workspaceId={workspaceId}

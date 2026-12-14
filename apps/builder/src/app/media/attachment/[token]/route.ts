@@ -1,4 +1,5 @@
 import { resolveFreshMediaUrl } from "@chatbotx.io/channel-registry/media-hydration"
+import { isMessageStorageError } from "@chatbotx.io/database/errors"
 import { createMessageRepository } from "@chatbotx.io/database/repositories"
 import { uploader } from "@chatbotx.io/filesystem"
 import { type NextRequest, NextResponse } from "next/server"
@@ -69,11 +70,26 @@ export const GET = async (request: NextRequest, context: RouteContext) => {
     resolvedRequest.messageCreatedAt === undefined
       ? undefined
       : new Date(resolvedRequest.messageCreatedAt)
-  const lookup = await repository.findAttachmentById({
-    id: resolvedRequest.refId,
-    workspaceId: resolvedRequest.workspaceId,
-    messageCreatedAt,
-  })
+  let lookup: Awaited<ReturnType<typeof repository.findAttachmentById>>
+  try {
+    lookup = await repository.findAttachmentById({
+      id: resolvedRequest.refId,
+      workspaceId: resolvedRequest.workspaceId,
+      messageCreatedAt,
+    })
+  } catch (err) {
+    // An unreachable message shard is transient and not a missing attachment:
+    // show the processing placeholder (no mirror job) rather than a 500 on the
+    // inbox hot path, so a later render recovers.
+    if (!isMessageStorageError(err)) {
+      throw err
+    }
+    httpLogger.error(
+      { err, workspaceId: resolvedRequest.workspaceId },
+      "Message storage unavailable while looking up an attachment",
+    )
+    return processing()
+  }
   if (!lookup) {
     return new NextResponse(null, { status: 404 })
   }

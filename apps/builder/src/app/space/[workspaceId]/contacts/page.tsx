@@ -20,7 +20,10 @@ export default async function ContactsPage(props: {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-bold text-xl">{t("contacts.title")}</h4>
-        <CreateContactDialog workspaceId={workspaceId} />
+        <CreateContactDialog
+          canViewEmailAndPhone={contactPermissionScope.canViewEmailAndPhone}
+          workspaceId={workspaceId}
+        />
       </div>
 
       <ContactsTable

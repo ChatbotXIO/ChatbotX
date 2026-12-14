@@ -1,0 +1,119 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6506661d-9edd-4b4e-9c95-ce1c0c5a1f4e",
+  "prevIds": [
+    "1956bfeb-3a1d-4a5e-8f4a-634184b6555c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Contact",
+        "Contact_search_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.Contact_search_trgm_idx",
+        "n|idx|public.Contact_search_trgm_idx",
+        "e|idx|public.Contact_search_trgm_idx",
+        "n|rel|public.Contact_search_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Contact",
+        "Contact_firstName_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.Contact_firstName_trgm_idx",
+        "n|idx|public.Contact_firstName_trgm_idx",
+        "e|idx|public.Contact_firstName_trgm_idx",
+        "n|rel|public.Contact_firstName_trgm_idx"
+      ],
+      "reads": [
+        "e|tbl|public.Contact",
+        "n|sch|public",
+        "e|col|public.Contact.firstName"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Contact",
+        "Contact_lastName_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.Contact_lastName_trgm_idx",
+        "n|idx|public.Contact_lastName_trgm_idx",
+        "e|idx|public.Contact_lastName_trgm_idx",
+        "n|rel|public.Contact_lastName_trgm_idx"
+      ],
+      "reads": [
+        "e|tbl|public.Contact",
+        "n|sch|public",
+        "e|col|public.Contact.lastName"
+      ],
+      "sharedWrites": []
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "Contact_search_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "contact_search_fold(\"firstName\") gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contact_search_fold(\"lastName\") gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "regexp_replace(\"phoneNumber\", '[^0-9]', '', 'g') gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"Contact_firstName_trgm_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"Contact_lastName_trgm_idx\"]"
+    }
+  ]
+}

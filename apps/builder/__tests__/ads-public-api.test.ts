@@ -237,10 +237,10 @@ test("registers the ads public router under the ads scope", () => {
 describe("GET /v1/ads/referral-ads", () => {
   const procedure = findProcedure("GET", "/v1/ads/referral-ads")
 
-  test("lists the workspace's recent ads from context, exposing `adId` as `id`", async () => {
+  test("lists the workspace's recent ads from context, exposing `adId` as `id` with its ad platform", async () => {
     contactReferralEventService.listRecentAds.mockResolvedValueOnce([
-      { adId: "120", title: "Summer sale" },
-      { adId: "121", title: null },
+      { adId: "120", title: "Summer sale", provider: "meta" },
+      { adId: "121", title: null, provider: null },
     ])
 
     const result = await procedure.handler?.({
@@ -251,14 +251,31 @@ describe("GET /v1/ads/referral-ads", () => {
     expect(contactReferralEventService.listRecentAds).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
       search: "summer",
+      provider: undefined,
       limit: 20,
     })
     expect(result).toEqual({
       data: [
-        { id: "120", title: "Summer sale" },
-        { id: "121", title: null },
+        { id: "120", title: "Summer sale", provider: "meta" },
+        { id: "121", title: null, provider: null },
       ],
     })
+  })
+
+  test("narrows to one ad platform", async () => {
+    contactReferralEventService.listRecentAds.mockResolvedValueOnce([])
+
+    await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { provider: "google", limit: 50 },
+    })
+
+    expect(contactReferralEventService.listRecentAds).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "workspace-1",
+        provider: "google",
+      }),
+    )
   })
 
   test("treats an empty search as no search", async () => {
@@ -272,6 +289,7 @@ describe("GET /v1/ads/referral-ads", () => {
     expect(contactReferralEventService.listRecentAds).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
       search: undefined,
+      provider: undefined,
       limit: 50,
     })
   })

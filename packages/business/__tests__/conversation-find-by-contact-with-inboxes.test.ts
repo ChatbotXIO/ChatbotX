@@ -91,12 +91,13 @@ describe("conversationService.findByContactWithInboxes", () => {
     await conversationService.findByContactWithInboxes({
       contactId: "contact-1",
       workspaceId: "ws-1",
+      includeReviews: true,
     })
 
     expect(findFirst).toHaveBeenCalledOnce()
     const orderBy = getOrderBy(findFirst.mock.calls[0])
     const ordering = orderBySql(orderBy)
-    expect(ordering).toContain(" IS NOT NULL")
+    expect(ordering).toContain("CASE WHEN")
     expect(ordering).toContain("DESC NULLS LAST")
     expect(ordering).toMatch(activityAndIdOrderSuffix)
   })
@@ -111,6 +112,7 @@ describe("conversationService.findByContactWithInboxes", () => {
     const result = await conversationService.findByContactWithInboxes({
       contactId: "contact-1",
       workspaceId: "ws-1",
+      includeReviews: true,
     })
 
     expect(result).toEqual(directMessage)
@@ -134,9 +136,25 @@ describe("conversationService.findByContactWithInboxes", () => {
     const result = await conversationService.findByContactWithInboxes({
       contactId: "contact-1",
       workspaceId: "ws-1",
+      includeReviews: true,
     })
 
     expect(result).toEqual(commentThread)
     expect(findFirst).toHaveBeenCalledOnce()
+  })
+
+  test("adds a review exclusion to the lookup unless reviews are included", async () => {
+    const findFirst = spyOnFindFirst().mockResolvedValue(undefined as never)
+
+    await conversationService.findByContactWithInboxes({
+      contactId: "contact-1",
+      workspaceId: "ws-1",
+      includeReviews: false,
+    })
+
+    const [options] = findFirst.mock.calls[0] as unknown as [
+      { where: { RAW?: unknown } },
+    ]
+    expect(typeof options.where.RAW).toBe("function")
   })
 })

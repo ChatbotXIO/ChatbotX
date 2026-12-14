@@ -8,20 +8,29 @@ import { webhookChannelOrigin } from "@chatbotx.io/events/context"
 import { COMMENT_AUTOMATION_PAYLOAD_TYPE } from "@chatbotx.io/flow-config"
 import {
   type InstagramAuthValue,
+  mapToChannelError as mapInstagramError,
   sendPrivateReply as sendInstagramLoginPrivateReply,
 } from "@chatbotx.io/integration-instagram"
 import {
   type InstagramAuthValue as InstagramFacebookAuthValue,
+  mapToChannelError as mapInstagramFacebookError,
   sendPrivateReply as sendInstagramFacebookPrivateReply,
 } from "@chatbotx.io/integration-instagram-facebook"
 import {
   type MessengerAuthValue,
+  mapToChannelError as mapMessengerError,
   sendPrivateReply,
 } from "@chatbotx.io/integration-messenger"
 import {
+  mapToChannelError as mapTiktokError,
   sendPrivateReply as sendTiktokPrivateReply,
   type TiktokAuthValue,
 } from "@chatbotx.io/integration-tiktok"
+import {
+  type ChannelError,
+  isGraphApiRejection,
+  toDeliveryError,
+} from "@chatbotx.io/sdk"
 import { applySpintax } from "@chatbotx.io/utils/spintax"
 import { contactVariableService } from "@chatbotx.io/variables"
 import {
@@ -35,6 +44,7 @@ import {
   recordDeliveredWhenNoReceipts,
 } from "../../../chat/handlers/send-message"
 import { logger } from "../../../lib/logger"
+import { dispatchWithPrivateReplyMarker } from "../../../lib/private-reply-marker"
 import { TIKTOK_HIGH_INTENT_ATTRIBUTE } from "../tiktok-high-intent-comment"
 import type { CommentAutomationChannelType } from "./channel-type"
 import type { CommentAutomationDedup } from "./dedup"
@@ -174,6 +184,36 @@ export type PrivateReplyTextSender = (
 ) => Promise<unknown>
 
 /**
+ * The inline senders call the channel's API function directly, which throws the
+ * raw provider exception. This maps it with the channel's own mapper and tags
+ * it with what the provider is known to have accepted (one call: nothing, or
+ * everything), so the marker taken before the call is undone only when the
+ * provider rejected it.
+ */
+async function sendAsDeliveryError<T>(
+  send: () => Promise<T>,
+  channel: {
+    map: (error: unknown) => ChannelError
+    isRejection: (error: ChannelError) => boolean
+  },
+): Promise<T> {
+  try {
+    return await send()
+  } catch (error) {
+    const mapped = channel.map(error)
+    throw toDeliveryError(mapped, {
+      acceptedCount: 0,
+      providerRejected: channel.isRejection(mapped),
+    })
+  }
+}
+
+const GRAPH_CHANNEL = (map: (error: unknown) => ChannelError) => ({
+  map,
+  isRejection: isGraphApiRejection,
+})
+
+/**
  * How each channel delivers the private (DM) half of a comment automation.
  * `null` means the channel has no private-reply API at all — the single source
  * of truth for `supportsPrivateReply`, so a channel can never be "supported"
@@ -184,20 +224,35 @@ export const PRIVATE_REPLY_TEXT_SENDERS: Record<
   PrivateReplyTextSender | null
 > = {
   messenger: (auth, commentId, text) =>
-    sendPrivateReply(auth as MessengerAuthValue, commentId, text),
+    sendAsDeliveryError(
+      () => sendPrivateReply(auth as MessengerAuthValue, commentId, text),
+      GRAPH_CHANNEL(mapMessengerError),
+    ),
   // Instagram Login sends the private DM through the me/messages endpoint,
   // addressing the commenter by comment id.
   instagram: (auth, commentId, text) =>
-    sendInstagramLoginPrivateReply(auth as InstagramAuthValue, commentId, text),
+    sendAsDeliveryError(
+      () =>
+        sendInstagramLoginPrivateReply(
+          auth as InstagramAuthValue,
+          commentId,
+          text,
+        ),
+      GRAPH_CHANNEL(mapInstagramError),
+    ),
   // Instagram via Facebook Login sends the private DM through the
   // {pageId}/messages endpoint (Page access token), addressing the commenter
   // by comment id — Meta exposes the `messages` edge only on the Page node for
   // this login type; the IG node answers with error #3.
   instagramFacebook: (auth, commentId, text) =>
-    sendInstagramFacebookPrivateReply(
-      auth as InstagramFacebookAuthValue,
-      commentId,
-      text,
+    sendAsDeliveryError(
+      () =>
+        sendInstagramFacebookPrivateReply(
+          auth as InstagramFacebookAuthValue,
+          commentId,
+          text,
+        ),
+      GRAPH_CHANNEL(mapInstagramFacebookError),
     ),
   // The Threads API has no `private_replies` (or any DM) endpoint: a Threads
   // comment can only be answered publicly. Every private-reply path — text,
@@ -210,7 +265,10 @@ export const PRIVATE_REPLY_TEXT_SENDERS: Record<
   // high intent — which is why `privateReplyRequiresHighIntent` gates dispatch
   // separately from this map.
   tiktok: (auth, commentId, text) =>
-    sendTiktokPrivateReply(auth as TiktokAuthValue, commentId, text),
+    sendAsDeliveryError(
+      () => sendTiktokPrivateReply(auth as TiktokAuthValue, commentId, text),
+      { map: mapTiktokError, isRejection: () => false },
+    ),
 }
 
 /**
@@ -380,6 +438,8 @@ export async function executePrivateReply(
     commentId: string
     channelType: CommentAutomationChannelType
     conversationId: string
+    /** The internal `ChannelPost.id` of the commented post, when it is tracked. */
+    channelPostId?: string
     contactInboxId: string
     contactInbox: ContactInboxModel
     workspaceId: string
@@ -468,7 +528,15 @@ export async function executePrivateReply(
       )
     }
 
-    const sendResult = await sendText(ctx.auth, ctx.commentId, text)
+    const sendResult = await dispatchWithPrivateReplyMarker({
+      workspaceId: ctx.workspaceId,
+      sourceCommentConversationId: ctx.conversationId,
+      source: {
+        contactId: ctx.contactInbox.contactId,
+        channelPostId: ctx.channelPostId,
+      },
+      send: () => sendText(ctx.auth, ctx.commentId, text),
+    })
     // Delivered from birth rather than settled by a follow-up `markDelivered`:
     // no webhook settles this send (it goes straight out through the
     // comment_id-anchored Send API, and its echo is skipped as our own), and
@@ -540,6 +608,11 @@ export async function executePrivateReply(
                 // Lets the flow runner report this reply's delivery back to
                 // the automation — see `settleCommentAutomationDelivered`.
                 automationId: ctx.automationId,
+                // The comment conversation to mark before the first anchored
+                // send (`sendFlowStepToChannel`).
+                sourceCommentConversationId: ctx.conversationId,
+                // The post the anchored DM answers, for its private-reply source.
+                channelPostId: ctx.channelPostId,
               },
             },
           },
@@ -570,6 +643,7 @@ export async function executePrivateReply(
               conversationId: ctx.conversationId,
               contactInboxId: ctx.contactInboxId,
               commentId: ctx.commentId,
+              channelPostId: ctx.channelPostId,
               agentId,
               replyChannel: "private",
               channelType: ctx.channelType,

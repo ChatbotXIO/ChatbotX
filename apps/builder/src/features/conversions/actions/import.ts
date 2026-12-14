@@ -16,7 +16,10 @@ import {
   conversionsActionClient,
   conversionsActionClientAllowExpired,
 } from "@/lib/safe-action"
-import { assertFullConversionsScope } from "../lib/caller-scope"
+import {
+  assertFullConversionsScope,
+  canMatchContactsByEmailOrPhone,
+} from "../lib/caller-scope"
 import { importRefusalOf } from "../lib/import-refusal"
 import { conversionEventImportTemplateFile } from "../lib/import-template"
 import { peekConversionImportHeaders } from "../lib/peek-import-headers"
@@ -30,7 +33,7 @@ import {
   testConversionEventImportRowRequest,
 } from "../schema/import"
 
-// Imports send every row to Meta, so all of them need full contact access.
+// Imports send every row to Meta, so all of them need full contact access; a member without `emailAndPhone` imports with email / phone matching off.
 
 export const createConversionImportUploadAction = conversionsActionClient
   .bindArgsSchemas([zodBigintAsString()])
@@ -64,7 +67,10 @@ export const startConversionImportAction = conversionsActionClient
         startConversionEventImportFromRequest({
           workspaceId,
           userId: ctx.user.id,
-          request: parsedInput,
+          request: {
+            ...parsedInput,
+            matchContactsByEmailOrPhone: canMatchContactsByEmailOrPhone(ctx),
+          },
         }),
       importRefusalOf,
     )
@@ -88,7 +94,10 @@ export const testConversionImportRowAction = conversionsActionClient
         const { rowNumber, matchedAs, event } =
           await sendConversionImportSampleRowFromRequest({
             workspaceId,
-            request: parsedInput,
+            request: {
+              ...parsedInput,
+              matchContactsByEmailOrPhone: canMatchContactsByEmailOrPhone(ctx),
+            },
           })
         return { rowNumber, matchedAs, event }
       },

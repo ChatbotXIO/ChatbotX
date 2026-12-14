@@ -3,17 +3,20 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  buildConversationWhere: vi.fn().mockReturnValue({}),
   createMessageRepository: vi.fn(),
-  findManyQuery: vi.fn(),
+  listInboxPage: vi.fn(),
   findWithFullRelations: vi.fn(),
   listTagPreviewsByContactIds: vi.fn(),
-  repo: { findLastByConversation: vi.fn().mockResolvedValue([]) },
+  repo: {
+    findLastByConversation: vi.fn().mockResolvedValue([]),
+    findLastByConversations: vi.fn().mockResolvedValue(new Map()),
+  },
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  reviewService: { findWithInboxByIds: vi.fn(async () => []) },
+  listInboxPage: mocks.listInboxPage,
   conversationService: {
-    findManyQuery: mocks.findManyQuery,
     findWithFullRelations: mocks.findWithFullRelations,
   },
   resolveContactAvatarUrl: vi.fn(async () => null),
@@ -39,11 +42,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 vi.mock("@/lib/auth/utils", () => ({
   assertCurrentUserCanAccessChatbot: vi.fn(),
 }))
-vi.mock(
-  "../src/features/conversations/queries/build-conversation-where",
-  () => ({ buildConversationWhere: mocks.buildConversationWhere }),
-)
-
 const { listConversations, findConversation } = await import(
   "../src/features/conversations/queries/list-conversations.query"
 )
@@ -63,7 +61,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.createMessageRepository.mockResolvedValue(mocks.repo)
   mocks.repo.findLastByConversation.mockResolvedValue([])
-  mocks.buildConversationWhere.mockReturnValue({})
+  mocks.repo.findLastByConversations.mockResolvedValue(new Map())
 })
 
 describe("conversation contact tag previews", () => {
@@ -71,7 +69,7 @@ describe("conversation contact tag previews", () => {
     const rows = Array.from({ length: 20 }, (_, index) =>
       conversationOf(`conv-${index}`, `contact-${index}`),
     )
-    mocks.findManyQuery.mockResolvedValue(rows)
+    mocks.listInboxPage.mockResolvedValue({ rows, nextCursor: null })
     mocks.listTagPreviewsByContactIds.mockResolvedValue(
       new Map([
         [
@@ -107,7 +105,10 @@ describe("conversation contact tag previews", () => {
   })
 
   test("the compact view carries the same previews", async () => {
-    mocks.findManyQuery.mockResolvedValue([conversationOf("conv-1", "c-1")])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversationOf("conv-1", "c-1")],
+      nextCursor: null,
+    })
     mocks.listTagPreviewsByContactIds.mockResolvedValue(
       new Map([
         [
@@ -126,7 +127,10 @@ describe("conversation contact tag previews", () => {
   })
 
   test("a page of conversations without contacts reads no tags", async () => {
-    mocks.findManyQuery.mockResolvedValue([conversationOf("conv-1", null)])
+    mocks.listInboxPage.mockResolvedValue({
+      rows: [conversationOf("conv-1", null)],
+      nextCursor: null,
+    })
 
     await listConversations(
       { workspaceId: "ws-1" },
@@ -149,10 +153,10 @@ describe("conversation contact tag previews", () => {
       ]),
     )
 
-    const { data } = await findConversation({
-      id: "conv-1",
-      workspaceId: "ws-1",
-    })
+    const { data } = await findConversation(
+      { id: "conv-1", workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
 
     expect(mocks.listTagPreviewsByContactIds).toHaveBeenCalledWith({
       workspaceId: "ws-1",

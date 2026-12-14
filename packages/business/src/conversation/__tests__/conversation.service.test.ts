@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   findInboxTeamByIdOrFail: vi.fn(),
   inboxTeamExists: vi.fn(),
   assignUserIfUnassigned: vi.fn(),
+  tryMarkPrivateReply: vi.fn(),
+  clearPrivateReplyAttempt: vi.fn(),
   publishWorkspaceRealtimeEvent: vi.fn(),
   releaseOwnedThreadsForContacts: vi.fn(),
   // Captures tagged-template calls (`sql\`GREATEST(${a}, ${b})\``) as a plain
@@ -70,6 +72,8 @@ vi.mock("@chatbotx.io/database/client", () => {
     and: (...args: unknown[]) => ({ and: args }),
     eq: (a: unknown, b: unknown) => ({ eq: [a, b] }),
     inArray: (col: unknown, vals: unknown) => ({ inArray: [col, vals] }),
+    isNotNull: (col: unknown) => ({ isNotNull: col }),
+    lt: (col: unknown, value: unknown) => ({ lt: [col, value] }),
     sql: mocks.sql,
   }
 })
@@ -108,8 +112,12 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   createMessageRepository: mocks.createMessageRepository,
   getSafeSinceTime: mocks.getSafeSinceTime,
   assignUserIfUnassigned: mocks.assignUserIfUnassigned,
+  tryMarkPrivateReply: mocks.tryMarkPrivateReply,
+  clearPrivateReplyAttempt: mocks.clearPrivateReplyAttempt,
   closeHumanReplyWindow: mocks.closeHumanReplyWindow,
   insertDmConversationsIfAbsent: mocks.insertDmConversationsIfAbsent,
+  // The condition handed to the stamp is kept so tests can assert it.
+  stampInboxStateChangedSql: (changed?: unknown) => ({ stampedWhen: changed }),
 }))
 
 vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
@@ -221,6 +229,7 @@ vi.mock("../../smart-delay/service", () => ({
 }))
 
 const { conversationService } = await import("../service")
+const { logger } = await import("../../logger")
 const { emit } = await import("@chatbotx.io/event-bus")
 const { emitConversationAssigned, emitConversationTransferredToHuman } =
   await import("@chatbotx.io/events")
@@ -1107,6 +1116,7 @@ describe("ConversationService.assignOneOrSkip", () => {
       assignedUserId: "user-1",
       assignedInboxTeamId: null,
       assignedUserAt: expect.anything(),
+      inboxStateChangedAt: expect.anything(),
     })
   })
 
@@ -1248,12 +1258,176 @@ describe("ConversationService.updateArchived — conversation routing release", 
     ).resolves.toBeUndefined()
     expect(mocks.updateSet).toHaveBeenCalledWith({
       archivedAt: expect.any(Date),
+      inboxStateChangedAt: expect.anything(),
       awaitingHumanReplySince: expect.anything(),
       awaitingHumanReplyClosedAt: expect.anything(),
       responseDueAt: expect.anything(),
       responseSlaBreachingAt: expect.anything(),
       responseSlaTargetSeconds: expect.anything(),
     })
+  })
+})
+
+describe("ConversationService reopen of an archived conversation", () => {
+  const triggerContext = {
+    triggerSource: "worker",
+    triggerHandler: "received-message",
+    triggerType: "message_received",
+  }
+  const archivedAt = new Date("2026-06-01T10:00:00.000Z")
+  const archived = { id: "conv-1", archivedAt }
+  const newerThanArchive = new Date("2026-06-01T10:00:01.000Z")
+  const analyticsEvents = () =>
+    vi
+      .mocked(emit)
+      .mock.calls.filter(([type]) => type === "analytics:dashboard")
+
+  beforeEach(() => {
+    mocks.conversationFindMany.mockResolvedValue([
+      { id: "conv-1", contactId: "contact-1" },
+    ])
+    mocks.updateReturning.mockResolvedValue([
+      { id: "conv-1", contactId: "contact-1" },
+    ])
+  })
+
+  test("a reopen only writes a row that is archived, and only reports the rows it changed", async () => {
+    await conversationService.unarchiveByIds({
+      workspaceId: WORKSPACE_ID,
+      ids: ["conv-1", "conv-2"],
+      triggerContext,
+    })
+
+    expect(mocks.updateWhere.mock.calls[0]?.[0].and[2]).toHaveProperty(
+      "isNotNull",
+    )
+    expect(analyticsEvents()).toHaveLength(1)
+    expect(analyticsEvents()[0]?.[1]).toMatchObject({
+      eventType: "conversation:unarchived",
+      conversationId: "conv-1",
+    })
+  })
+
+  test("a reopen that changed nothing (another caller won the race) emits nothing and invalidates nothing", async () => {
+    mocks.updateReturning.mockResolvedValue([])
+    vi.mocked(invalidateCacheByTags).mockClear()
+
+    await conversationService.unarchiveByIds({
+      workspaceId: WORKSPACE_ID,
+      ids: ["conv-1"],
+      triggerContext,
+    })
+
+    expect(analyticsEvents()).toHaveLength(0)
+    expect(invalidateCacheByTags).not.toHaveBeenCalled()
+    expect(mocks.releaseOwnedThreadsForContacts).not.toHaveBeenCalled()
+  })
+
+  test("an automatic reopen is a compare-and-set on the observed archivedAt", async () => {
+    await conversationService.reopenOnContactMessage({
+      workspaceId: WORKSPACE_ID,
+      conversation: archived,
+      messageCreatedAt: newerThanArchive,
+      messageDatedByPlatform: false,
+      triggerContext,
+    })
+
+    expect(mocks.updateWhere.mock.calls[0]?.[0].and[3]).toEqual({
+      strings: ["date_trunc('milliseconds', ", ") <= ", "::timestamptz"],
+      values: [undefined, archivedAt.toISOString()],
+    })
+  })
+
+  test("a message built before the archive it observed still reopens (insert-to-activity window)", async () => {
+    await conversationService.reopenOnContactMessage({
+      workspaceId: WORKSPACE_ID,
+      conversation: archived,
+      messageCreatedAt: new Date("2026-06-01T09:59:59.000Z"),
+      messageDatedByPlatform: false,
+      triggerContext,
+    })
+
+    expect(mocks.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({ archivedAt: null }),
+    )
+    expect(mocks.updateWhere.mock.calls[0]?.[0].and[3]).toEqual({
+      strings: ["date_trunc('milliseconds', ", ") <= ", "::timestamptz"],
+      values: [undefined, archivedAt.toISOString()],
+    })
+  })
+
+  test("a manual unarchive has no archive-time guard", async () => {
+    await conversationService.unarchiveByIds({
+      workspaceId: WORKSPACE_ID,
+      ids: ["conv-1"],
+      triggerContext,
+    })
+
+    expect(mocks.updateWhere.mock.calls[0]?.[0].and[3]).toBeUndefined()
+  })
+
+  test("a contact message newer than the archive reopens the conversation", async () => {
+    await conversationService.reopenOnContactMessage({
+      workspaceId: WORKSPACE_ID,
+      conversation: archived,
+      messageCreatedAt: newerThanArchive,
+      messageDatedByPlatform: true,
+      triggerContext,
+    })
+
+    expect(mocks.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({ archivedAt: null }),
+    )
+    expect(analyticsEvents()).toHaveLength(1)
+  })
+
+  test.each([
+    [
+      "a conversation that is not archived",
+      { id: "conv-1", archivedAt: null },
+      newerThanArchive,
+      false,
+    ],
+    [
+      "a platform-dated message before the archive (a replayed old comment)",
+      archived,
+      new Date("2026-05-01T00:00:00.000Z"),
+      true,
+    ],
+    ["a platform-dated message at the archive", archived, archivedAt, true],
+  ])("%s costs no read and no write", async (_name, conversation, messageCreatedAt, messageDatedByPlatform) => {
+    await conversationService.reopenOnContactMessage({
+      workspaceId: WORKSPACE_ID,
+      conversation,
+      messageCreatedAt,
+      messageDatedByPlatform,
+      triggerContext,
+    })
+
+    expect(mocks.conversationFindMany).not.toHaveBeenCalled()
+    expect(mocks.updateSet).not.toHaveBeenCalled()
+  })
+
+  test("a failed reopen is logged and does not fail the caller", async () => {
+    const error = new Error("database unavailable")
+    mocks.conversationFindMany.mockRejectedValue(error)
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined)
+
+    await expect(
+      conversationService.reopenOnContactMessage({
+        workspaceId: WORKSPACE_ID,
+        conversation: archived,
+        messageCreatedAt: newerThanArchive,
+        messageDatedByPlatform: false,
+        triggerContext,
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: error, conversationId: "conv-1" }),
+      expect.any(String),
+    )
+    warn.mockRestore()
   })
 })
 
@@ -1348,6 +1522,7 @@ describe("ConversationService.updateBotEnabled quick-reply follow-up cancel", ()
       workspaceId: WORKSPACE_ID,
       ids: ["conv-1"],
       botEnabled: false,
+      botPauseReason: "manual",
     })
 
     expect(mocks.cancelQuickReplyFollowUps).toHaveBeenCalledWith(
@@ -1378,6 +1553,7 @@ describe("ConversationService.updateBotEnabled quick-reply follow-up cancel", ()
     await expect(
       conversationService.disableBotState({
         workspaceId: WORKSPACE_ID,
+        botPauseReason: "manual",
         conversations: [{ id: "conv-1", contactId: "contact-1" }],
         triggerContext: { source: "manual" } as never,
       }),
@@ -1417,6 +1593,7 @@ describe("ConversationService.updateBotEnabled quick-reply follow-up cancel", ()
         workspaceId: WORKSPACE_ID,
         ids: ["conv-1"],
         botEnabled: false,
+        botPauseReason: "manual",
         tx: tx as never,
       }),
     ).resolves.toBeUndefined()
@@ -1584,14 +1761,43 @@ describe("ConversationService human-reply-window writers", () => {
       archivedAt: null,
       triggerContext,
     })
-    expect(lastSet()).toEqual({ archivedAt: null })
+    expect(lastSet().archivedAt).toBeNull()
+    expect(fragmentText(lastSet().inboxStateChangedAt)).toContain("IS NOT NULL")
   })
 
-  test("pausing reopens the window only when the caller opts in; enabling never does", async () => {
+  test("archiving stamps the state change only for a conversation that was not archived", async () => {
+    await conversationService.updateArchived({
+      workspaceId: WORKSPACE_ID,
+      conversations: [{ id: "conv-1", contactId: "contact-1" }],
+      archivedAt: new Date(),
+      triggerContext,
+    })
+
+    const stamp = fragmentText(lastSet().inboxStateChangedAt)
+    expect(stamp).toContain('\\"archivedAt\\" IS NULL')
+    expect(stamp).not.toContain("IS NOT NULL")
+  })
+
+  test("updateAssignment stamps the state change only when the assignee or team differs", async () => {
+    await conversationService.updateAssignment({
+      workspaceId: WORKSPACE_ID,
+      conversations: [{ id: "conv-1", contactId: "contact-1" }],
+      assignedUserId: "user-1",
+      assignedInboxTeamId: null,
+      triggerContext,
+    })
+
+    const stamp = fragmentText(lastSet().inboxStateChangedAt)
+    expect(stamp).toContain('\\"assignedUserId\\" IS DISTINCT FROM')
+    expect(stamp).toContain('\\"assignedInboxTeamId\\" IS DISTINCT FROM')
+  })
+
+  test("pausing reopens the window only when the caller opts in", async () => {
     await conversationService.updateBotEnabled({
       workspaceId: WORKSPACE_ID,
       ids: ["conv-1"],
       botEnabled: false,
+      botPauseReason: "manual",
     })
     expect(lastSet()).not.toHaveProperty("awaitingHumanReplySince")
 
@@ -1599,19 +1805,12 @@ describe("ConversationService human-reply-window writers", () => {
       workspaceId: WORKSPACE_ID,
       ids: ["conv-1"],
       botEnabled: false,
+      botPauseReason: "manual",
       reopenUnansweredHumanReplyWindow: true,
     })
     const reopen = fragmentText(lastSet().awaitingHumanReplySince)
     expect(reopen).toContain("IS NULL AND")
     expect(reopen).toContain("contactRepliedAt")
-
-    await conversationService.updateBotEnabled({
-      workspaceId: WORKSPACE_ID,
-      ids: ["conv-1"],
-      botEnabled: true,
-      reopenUnansweredHumanReplyWindow: true,
-    })
-    expect(lastSet()).not.toHaveProperty("awaitingHumanReplySince")
   })
 
   test("disableBotState forwards the reopen opt-in", async () => {
@@ -1620,6 +1819,7 @@ describe("ConversationService human-reply-window writers", () => {
 
     await conversationService.disableBotState({
       workspaceId: WORKSPACE_ID,
+      botPauseReason: "manual",
       conversations,
       triggerContext,
       reopenUnansweredHumanReplyWindow: true,
@@ -1628,6 +1828,7 @@ describe("ConversationService human-reply-window writers", () => {
 
     await conversationService.disableBotState({
       workspaceId: WORKSPACE_ID,
+      botPauseReason: "manual",
       conversations,
       triggerContext,
     })
@@ -1640,6 +1841,7 @@ describe("ConversationService human-reply-window writers", () => {
     await conversationService.handOffIfBotEnabled({
       workspaceId: WORKSPACE_ID,
       conversationId: "conv-1",
+      botPauseReason: "manual",
     })
 
     expect(lastSet()).not.toHaveProperty("awaitingHumanReplySince")
@@ -1653,6 +1855,7 @@ describe("ConversationService human-reply-window writers", () => {
     await conversationService.handOffIfBotEnabled({
       workspaceId: WORKSPACE_ID,
       conversationId: "conv-1",
+      botPauseReason: "manual",
       reopenUnansweredHumanReplyWindow: true,
     })
 
@@ -1673,6 +1876,7 @@ describe("ConversationService human-reply-window writers", () => {
       handedOff = await conversationService.handOffIfBotEnabled({
         workspaceId: WORKSPACE_ID,
         conversationId: "conv-1",
+        botPauseReason: "manual",
         reopenUnansweredHumanReplyWindow: true,
       })
     } finally {
@@ -1701,6 +1905,7 @@ describe("ConversationService human-reply-window writers", () => {
     const handedOff = await conversationService.handOffIfBotEnabled({
       workspaceId: WORKSPACE_ID,
       conversationId: "conv-1",
+      botPauseReason: "manual",
     })
 
     expect(handedOff).toBe(false)
@@ -1767,5 +1972,48 @@ describe("ConversationService human-reply-window writers", () => {
         at: new Date(),
       }),
     ).resolves.toBeNull()
+  })
+})
+
+describe("ConversationService private reply marker", () => {
+  const scope = { workspaceId: WORKSPACE_ID, conversationId: "comment-conv-1" }
+
+  beforeEach(() => {
+    mocks.tryMarkPrivateReply.mockReset()
+    mocks.clearPrivateReplyAttempt.mockReset()
+    vi.mocked(invalidateCacheByTags).mockRejectedValue(new Error("redis down"))
+  })
+
+  test("a cache invalidation error after a successful write does not abort the send", async () => {
+    mocks.tryMarkPrivateReply.mockResolvedValue(true)
+
+    await expect(
+      conversationService.tryMarkPrivateReply({
+        ...scope,
+        attemptAt: new Date(),
+      }),
+    ).resolves.toBe(true)
+  })
+
+  test("a failed write still propagates", async () => {
+    mocks.tryMarkPrivateReply.mockRejectedValue(new Error("db down"))
+
+    await expect(
+      conversationService.tryMarkPrivateReply({
+        ...scope,
+        attemptAt: new Date(),
+      }),
+    ).rejects.toThrow("db down")
+  })
+
+  test("clear survives a cache invalidation error", async () => {
+    mocks.clearPrivateReplyAttempt.mockResolvedValue(true)
+
+    await expect(
+      conversationService.clearPrivateReplyAttempt({
+        ...scope,
+        attemptAt: new Date(),
+      }),
+    ).resolves.toBeUndefined()
   })
 })

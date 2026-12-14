@@ -54,6 +54,7 @@ vi.mock("@chatbotx.io/business", () => ({
 vi.mock("@chatbotx.io/business/dynamic-image", () => ({ dynamicImageService }))
 
 vi.mock("@chatbotx.io/redis", () => ({
+  bloomFilter: {},
   withCache: vi.fn((_key: string, loader: () => unknown) => loader()),
   invalidateCacheByTags: vi.fn(),
 }))

@@ -12,6 +12,12 @@ import {
   type ContactPermissionScope,
 } from "@/features/contacts/permissions"
 import {
+  buildConversationFilters,
+  loadConversationFilterParams,
+  normalizeInboxUrlFilters,
+} from "@/features/conversations/lib/conversation-filter-url"
+import { workspaceHasStore } from "@/features/orders/lib/workspace-has-store"
+import {
   hasWorkspacePermission,
   PERMISSION_NAV,
 } from "@/lib/auth/permission-routes"
@@ -25,7 +31,7 @@ import {
 
 type InboxPageProps = {
   params: Promise<{ workspaceId: string }>
-  searchParams?: Promise<{ conversationId?: string }>
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
 }
 
 export default async function InboxPage({
@@ -54,8 +60,9 @@ export default async function InboxPage({
     return notFound()
   }
 
-  const conversationId = (await searchParams)?.conversationId
-
+  const query = (await searchParams) ?? {}
+  const conversationId =
+    typeof query.conversationId === "string" ? query.conversationId : undefined
   return (
     <FullBleed>
       <Suspense
@@ -79,6 +86,7 @@ export default async function InboxPage({
             member: targetWorkspaceMember,
             user,
           }}
+          query={query}
           workspaceId={workspaceId}
         />
       </Suspense>
@@ -93,6 +101,7 @@ async function InboxContent({
   conversationId,
   layout,
   memberScope,
+  query,
   workspaceId,
 }: {
   canOpenBroadcasts: boolean
@@ -101,32 +110,45 @@ async function InboxContent({
   conversationId?: string
   layout: [number, number, number]
   memberScope: MemberScopeContext
+  query: Record<string, string | string[] | undefined>
   workspaceId: string
 }) {
   // Hides seeded translations of conversations outside the member's scope. If
   // the scope cannot be resolved, the seed carries no translation at all
   // rather than failing the Inbox.
-  const canSeeConversation = await conversationAccessCheckForCaller(
-    memberScope,
-  ).catch((err: unknown) => {
-    logger.warn(
-      { err, workspaceId },
-      "Inbox: failed to resolve the member's conversation scope",
-    )
-    return async () => false
-  })
+  const [canSeeConversation, hasStore] = await Promise.all([
+    conversationAccessCheckForCaller(memberScope).catch((err: unknown) => {
+      logger.warn(
+        { err, workspaceId },
+        "Inbox: failed to resolve the member's conversation scope",
+      )
+      return async () => false
+    }),
+    workspaceHasStore(workspaceId),
+  ])
+  // The filters of a shared link: normalised like the client does, so the
+  // seeded first page is the one the list would load.
+  const filters = buildConversationFilters(
+    {},
+    normalizeInboxUrlFilters(loadConversationFilterParams(query), {
+      canFilterByContactInfo: canViewEmailAndPhone,
+      hasStore,
+    }),
+  )
   const initialState = await getInboxInitialState({
     workspaceId,
     conversationId,
     contactPermissionScope,
     canSeeConversation,
+    filters,
   })
 
   return (
-    <ChatStoreProvider initialState={initialState ?? undefined}>
+    <ChatStoreProvider initialState={initialState}>
       <ChatLayout
         canOpenBroadcasts={canOpenBroadcasts}
         canViewEmailAndPhone={canViewEmailAndPhone}
+        hasStore={hasStore}
         layout={layout}
         workspaceId={workspaceId}
       />

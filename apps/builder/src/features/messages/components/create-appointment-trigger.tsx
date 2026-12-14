@@ -17,7 +17,7 @@ import { toast } from "sonner"
 import { AppointmentCalendarSelect } from "@/features/appointment-calendars/components/appointment-calendar-select"
 import { createInboxBookingLinkAction } from "@/features/appointment-management/actions/create-inbox-booking-link.action"
 import { useChatStore } from "@/features/chat/store/chat-store-provider"
-import { disableBotAction } from "@/features/conversations/actions/disable-bot.action"
+import { disableBotAfterMemberReplyAction } from "@/features/conversations/actions/disable-bot-after-member-reply.action"
 import {
   BOT_DISABLE_DURATION_MS,
   isConversationActive,
@@ -49,7 +49,7 @@ export function CreateAppointmentDialogTrigger({
   const workspaceId = conversation?.workspaceId ?? ""
 
   const { execute: disableBot } = useAction(
-    disableBotAction.bind(null, workspaceId),
+    disableBotAfterMemberReplyAction.bind(null, workspaceId),
     {
       onSuccess: () => {
         if (conversation) {

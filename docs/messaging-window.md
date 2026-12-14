@@ -137,6 +137,7 @@ other.
 
 ## Notes
 
+- A review thread (`sourceId` `review:<id>`) is not a direct conversation, so like a comment thread its window is `notApplicable` and no window gate applies. Its replies are public comment replies, accepted only as `docs/reviews.md` describes.
 - Clock skew can make a client lock or unlock a few seconds early; the server
   always decides.
 - `messaging-window.ts` is pure (no Node-only imports): the builder router and

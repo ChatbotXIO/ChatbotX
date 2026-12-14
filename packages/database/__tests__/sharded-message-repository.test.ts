@@ -2,12 +2,16 @@ import { endOfHour, startOfHour } from "date-fns"
 import { PgDialect } from "drizzle-orm/pg-core"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import { MessageShardUnavailableError } from "../src/errors"
+import { logger } from "../src/logger"
 import type {
+  AttachmentParent,
   BulkCreateAttachmentInput,
   CreateMessageInput,
 } from "../src/repositories/message"
 import { attachmentModel, messageModel } from "../src/sharding/message"
+import { attachmentsOfMessagesWhere } from "../src/sharding/message/repository/attachment-scope"
 import { ShardedMessageRepository } from "../src/sharding/message/repository/sharded-message-repository"
+import { planConversationFloors } from "../src/sharding/message/repository/timeline-reader/conversation-floor-plan"
 
 // getShardsForRange wraps shard lookups in withCache(); the read path also needs
 // distributedLock from the constructor default. Stub the redis module so cache
@@ -17,6 +21,20 @@ vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: vi.fn().mockResolvedValue(undefined),
   distributedLock: { runExclusive: vi.fn() },
 }))
+
+vi.mock(
+  "../src/sharding/message/repository/timeline-reader/conversation-floor-plan",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../src/sharding/message/repository/timeline-reader/conversation-floor-plan")
+      >()
+    return {
+      ...actual,
+      planConversationFloors: vi.fn(actual.planConversationFloors),
+    }
+  },
+)
 
 // ---------------------------------------------------------------------------
 // Inline mock — ShardedMessageRepository.bulkCreate calls shardManager.getShardForWrite
@@ -230,55 +248,195 @@ describe("ShardedMessageRepository.bulkCreate", () => {
     )
   })
 
-  test("bulkCreateAttachments routes to shard db and passes messageCreatedAt", async () => {
-    const msgCreatedAt = new Date("2026-01-01")
-    chain.returning.mockResolvedValue([{ id: "att-1" }])
-
-    const input: BulkCreateAttachmentInput = {
-      id: "att-1",
-      workspaceId: "ws-1",
-      conversationId: "conv-1",
-      messageId: "msg-1",
-      messageCreatedAt: msgCreatedAt,
-      fileType: "image",
-      mimeType: "image/png",
-      originPath: "/uploads/img.png",
-    }
-
-    const result = await repo.bulkCreateAttachments([input])
-
-    expect(shardManager.getShardForWrite).toHaveBeenCalledWith("ws-1")
-    expect(insert).toHaveBeenCalledWith(attachmentModel)
-    const insertedValues: Record<string, unknown>[] =
-      chain.values.mock.calls[0][0]
-    expect(insertedValues[0].messageCreatedAt).toEqual(msgCreatedAt)
-    expect(result).toEqual([{ id: "att-1" }])
+  const PARENT_AT = new Date("2026-01-01T00:00:00.000Z")
+  const attachmentInput = (
+    overrides: Partial<BulkCreateAttachmentInput> = {},
+  ): BulkCreateAttachmentInput => ({
+    id: "att-1",
+    workspaceId: "ws-1",
+    conversationId: "c",
+    messageId: "msg-1",
+    messageCreatedAt: PARENT_AT,
+    fileType: "image",
+    mimeType: "image/png",
+    originPath: "/uploads/img.png",
+    ...overrides,
   })
 
-  test("bulkCreateAttachments stamps createdAt itself, at the precision it will later match on", async () => {
-    // Left to the database, createdAt gets microseconds that a JS Date cannot
-    // carry back, and every later update by (id, createdAt) would miss.
-    chain.returning.mockResolvedValue([{ id: "att-1" }])
-    const given = new Date("2026-01-02T03:04:05.678Z")
-    const base: BulkCreateAttachmentInput = {
-      id: "att-1",
-      workspaceId: "ws-1",
-      conversationId: "conv-1",
-      messageId: "msg-1",
-      messageCreatedAt: new Date("2026-01-01"),
-      fileType: "image",
-      mimeType: "image/png",
-      originPath: "/uploads/img.png",
+  /** A shard client whose Message lookup returns `parents`, plus the attachment insert chain. */
+  const makeParentShard = (
+    parents: { id: string; createdAt: Date; conversationId: string }[],
+  ) => {
+    const insertChain = {
+      values: vi.fn(),
+      returning: vi.fn(),
     }
+    insertChain.values.mockImplementation((rows: { id: string }[]) => {
+      insertChain.returning.mockResolvedValue(rows.map((r) => ({ id: r.id })))
+      return insertChain
+    })
+    const selectChain = {
+      from: vi.fn().mockReturnThis(),
+      where: vi
+        .fn()
+        .mockResolvedValue(parents.map((p) => ({ ...p, workspaceId: "ws-1" }))),
+    }
+    return {
+      select: vi.fn().mockReturnValue(selectChain),
+      insert: vi.fn().mockReturnValue(insertChain),
+      insertChain,
+      selectChain,
+    }
+  }
 
-    await repo.bulkCreateAttachments([
-      base,
-      { ...base, id: "att-2", createdAt: given },
+  const repoWithParentShards = (
+    shards: Record<string, ReturnType<typeof makeParentShard>>,
+  ) => {
+    const manager = {
+      discoverReadableShards: vi.fn().mockResolvedValue({
+        readable: Object.entries(shards).map(([id, client]) => ({
+          shard: { id },
+          client,
+        })),
+        unavailable: [],
+      }),
+      getShardForWrite: vi.fn(),
+      getWriteShardInfo: vi.fn().mockResolvedValue(null),
+    }
+    return {
+      manager,
+      repo: new ShardedMessageRepository(manager as never),
+    }
+  }
+
+  const insertedIds = (shard: ReturnType<typeof makeParentShard>) =>
+    shard.insertChain.values.mock.calls.flatMap(([rows]) =>
+      (rows as { id: string }[]).map((r) => r.id),
+    )
+
+  test("bulkCreateAttachments looks the parents up once per shard for the whole batch", async () => {
+    const holder = makeParentShard([
+      { id: "msg-1", createdAt: PARENT_AT, conversationId: "c" },
+      { id: "msg-2", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const { repo: shardedRepo } = repoWithParentShards({ holder })
+
+    await shardedRepo.bulkCreateAttachments([
+      attachmentInput({ id: "a1", messageId: "msg-1" }),
+      attachmentInput({ id: "a2", messageId: "msg-2" }),
+      attachmentInput({ id: "a3", messageId: "msg-2" }),
     ])
 
-    const values: Record<string, unknown>[] = chain.values.mock.calls[0][0]
-    expect(values[0].createdAt).toBeInstanceOf(Date)
-    expect(values[1].createdAt).toEqual(given)
+    expect(holder.select).toHaveBeenCalledTimes(1)
+    expect(holder.insert).toHaveBeenCalledTimes(1)
+  })
+
+  test("bulkCreateAttachments sends each shard only the rows of the parents it holds", async () => {
+    const one = makeParentShard([
+      { id: "msg-1", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const two = makeParentShard([
+      { id: "msg-2", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const { repo: shardedRepo } = repoWithParentShards({ one, two })
+
+    const result = await shardedRepo.bulkCreateAttachments([
+      attachmentInput({ id: "a1", messageId: "msg-1" }),
+      attachmentInput({ id: "a2", messageId: "msg-2" }),
+      attachmentInput({ id: "a3", messageId: "msg-1" }),
+    ])
+
+    expect(insertedIds(one)).toEqual(["a1", "a3"])
+    expect(insertedIds(two)).toEqual(["a2"])
+    expect(result.map((r) => r.id).sort()).toEqual(["a1", "a2", "a3"])
+  })
+
+  test("bulkCreateAttachments inserts a message found on two shards once, on the first", async () => {
+    const parent = { id: "msg-1", createdAt: PARENT_AT, conversationId: "c" }
+    const first = makeParentShard([parent])
+    const second = makeParentShard([parent])
+    const { repo: shardedRepo } = repoWithParentShards({ first, second })
+
+    await shardedRepo.bulkCreateAttachments([attachmentInput()])
+
+    expect(insertedIds(first)).toEqual(["att-1"])
+    expect(second.insert).not.toHaveBeenCalled()
+  })
+
+  test("bulkCreateAttachments stamps one insertedAt per statement and never older than the message", async () => {
+    const given = new Date("2026-01-02T03:04:05.678Z")
+    const tooOld = new Date("2025-12-31T23:59:59.994Z")
+    const holder = makeParentShard([
+      { id: "msg-1", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const { repo: shardedRepo } = repoWithParentShards({ holder })
+
+    await shardedRepo.bulkCreateAttachments([
+      attachmentInput({ id: "a1" }),
+      attachmentInput({ id: "a1b" }),
+      attachmentInput({ id: "a2", createdAt: given }),
+      attachmentInput({ id: "a3", createdAt: tooOld }),
+    ])
+
+    const [values] = holder.insertChain.values.mock.calls[0] as [
+      { createdAt: Date }[],
+    ]
+    expect(values[0].createdAt.getTime()).toBeGreaterThanOrEqual(
+      PARENT_AT.getTime(),
+    )
+    expect(values[1].createdAt).toEqual(values[0].createdAt)
+    expect(values[2].createdAt).toEqual(given)
+    expect(values[3].createdAt).toEqual(PARENT_AT)
+  })
+
+  test("bulkCreateAttachments skips attachments whose parent is on no shard and inserts the rest", async () => {
+    const holder = makeParentShard([
+      { id: "msg-1", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const { repo: shardedRepo } = repoWithParentShards({ holder })
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined)
+
+    const result = await shardedRepo.bulkCreateAttachments([
+      attachmentInput({ id: "a1", messageId: "msg-1" }),
+      attachmentInput({ id: "a2", messageId: "msg-gone" }),
+    ])
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skippedAttachmentCount: 1,
+        skippedMessageIds: ["msg-gone"],
+      }),
+      expect.stringContaining("skipped attachments"),
+    )
+    warn.mockRestore()
+    expect(result).toEqual([{ id: "a1" }])
+    expect(insertedIds(holder)).toEqual(["a1"])
+  })
+
+  test("bulkCreateAttachments retries one shard's insert without re-stamping or touching the other shard", async () => {
+    const one = makeParentShard([
+      { id: "msg-1", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const two = makeParentShard([
+      { id: "msg-2", createdAt: PARENT_AT, conversationId: "c" },
+    ])
+    const connectionError = Object.assign(new Error("ECONNRESET"), {
+      code: "ECONNRESET",
+    })
+    two.insertChain.values.mockImplementationOnce(() => {
+      two.insertChain.returning.mockRejectedValueOnce(connectionError)
+      return two.insertChain
+    })
+    two.insertChain.returning.mockResolvedValue([{ id: "a2" }])
+    const { repo: shardedRepo } = repoWithParentShards({ one, two })
+
+    await shardedRepo.bulkCreateAttachments([
+      attachmentInput({ id: "a1", messageId: "msg-1" }),
+      attachmentInput({ id: "a2", messageId: "msg-2" }),
+    ])
+
+    expect(one.insert).toHaveBeenCalledTimes(1)
+    expect(two.insert).toHaveBeenCalledTimes(2)
   })
 
   test("bulkCreateAttachments returns empty array for empty input without calling insert", async () => {
@@ -301,6 +459,8 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
       limit: vi.fn().mockResolvedValue(rows),
     }
     return {
+      // The floor-state read: no trust marker, so reads are unbounded.
+      execute: vi.fn().mockResolvedValue({ rows: [] }),
       select: vi.fn().mockReturnValue(chain),
       chain,
     }
@@ -478,77 +638,44 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
     ).rejects.toThrow("sinceTime is required")
   })
 
-  test("findAttachmentById returns attachment and parent-message lookup fields", async () => {
-    const attachment = {
-      id: "att-1",
-      messageId: "msg-1",
-      messageCreatedAt: new Date("2026-01-03T00:00:00Z"),
-      sourceId: "source-attachment-1",
-      originPath: "wa-media:123",
-      mimeType: "image/png",
-      size: 0,
-      createdAt: new Date("2026-01-03T00:00:00Z"),
-      keepOriginal: null,
-    }
-    const writeClient = makeSelectClient([])
-    const rangeClient = makeSelectClient([attachment])
-    const clients = new Map([["range", rangeClient]])
-    const shardManager = {
+  const lookupAttachment = {
+    id: "att-1",
+    messageId: "msg-1",
+    messageCreatedAt: new Date("2026-01-03T00:00:00Z"),
+    sourceId: "source-attachment-1",
+    originPath: "wa-media:123",
+    mimeType: "image/png",
+    size: 0,
+    createdAt: new Date("2026-01-03T00:00:00Z"),
+    keepOriginal: null,
+  }
+
+  /** A manager whose readable shards are `clients` (in order); `writeClient` serves getShardForWrite. */
+  function makeReadableManager(
+    writeClient: unknown,
+    clients: Record<string, unknown>,
+  ) {
+    return {
       getShardForWrite: vi.fn().mockResolvedValue(writeClient),
-      getShardsForTimeRange: vi.fn().mockResolvedValue([rangeShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (value: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
-      ),
+      getWriteShardInfo: vi.fn().mockResolvedValue(null),
+      discoverReadableShards: vi.fn().mockResolvedValue({
+        readable: Object.entries(clients).map(([id, client]) => ({
+          shard: { id },
+          client,
+        })),
+        unavailable: [],
+      }),
     }
-    const repo = new ShardedMessageRepository(shardManager as never)
+  }
 
-    const result = await repo.findAttachmentById({
-      id: "att-1",
-      workspaceId: "ws-1",
-    })
-
-    expect(result).toEqual(attachment)
-    expect(rangeClient.select).toHaveBeenCalledWith({
-      id: attachmentModel.id,
-      messageId: attachmentModel.messageId,
-      messageCreatedAt: attachmentModel.messageCreatedAt,
-      sourceId: attachmentModel.sourceId,
-      originPath: attachmentModel.originPath,
-      mimeType: attachmentModel.mimeType,
-      size: attachmentModel.size,
-      createdAt: attachmentModel.createdAt,
-      keepOriginal: attachmentModel.keepOriginal,
-    })
-    expect(shardManager.getShardForWrite).toHaveBeenCalledWith("ws-1")
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(1)
-  })
-
-  test("findAttachmentById targets the shard window around the messageCreatedAt hint", async () => {
+  test("findAttachmentById finds an attachment on a non-write shard, bounded by the parent time", async () => {
     const messageCreatedAt = new Date("2026-01-03T12:00:00Z")
-    const attachment = {
-      id: "att-1",
-      messageId: "msg-1",
-      messageCreatedAt,
-      sourceId: "source-attachment-1",
-      originPath: "wa-media:123",
-      mimeType: "image/png",
-      createdAt: messageCreatedAt,
-    }
     const writeClient = makeSelectClient([])
-    const windowClient = makeSelectClient([attachment])
-    const windowShard = makeShardInfo("tr:window", "window")
-    const clients = new Map([["window", windowClient]])
-    const shardManager = {
-      getShardForWrite: vi.fn().mockResolvedValue(writeClient),
-      getShardsForTimeRange: vi.fn().mockResolvedValue([windowShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (value: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
-      ),
-    }
+    const holder = makeSelectClient([lookupAttachment])
+    const shardManager = makeReadableManager(writeClient, {
+      write: writeClient,
+      holder,
+    })
     const repo = new ShardedMessageRepository(shardManager as never)
 
     const result = await repo.findAttachmentById({
@@ -557,259 +684,283 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
       messageCreatedAt,
     })
 
-    expect(result).toEqual(attachment)
-    // Probed the day-padded window around the hint (start bucketed to the hour),
-    // not the 7-day recent-history fallback.
-    expect(shardManager.getShardsForTimeRange).toHaveBeenCalledTimes(1)
-    expect(shardManager.getShardsForTimeRange).toHaveBeenCalledWith(
-      startOfHour(new Date(messageCreatedAt.getTime() - 24 * 60 * 60 * 1000)),
-      endOfHour(new Date(messageCreatedAt.getTime() + 24 * 60 * 60 * 1000)),
+    expect(result).toEqual(lookupAttachment)
+    expect(writeClient.select).toHaveBeenCalledTimes(1)
+    const { sql, params } = new PgDialect().sqlToQuery(
+      holder.chain.where.mock.calls[0][0],
     )
-    // The recent-history fallback (which unions the write shard) never ran.
-    expect(shardManager.getWriteShardInfo).not.toHaveBeenCalled()
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(1)
+    expect(sql).toContain('"Attachment"."workspaceId" =')
+    expect(sql).toContain('"Attachment"."createdAt" >=')
+    expect(params).toContain("ws-1")
+    expect(params).toContain(
+      new Date(messageCreatedAt.getTime() - 60_000).toISOString(),
+    )
   })
 
-  test("findAttachmentById falls back to the recent-history scan when the hint window misses", async () => {
-    const messageCreatedAt = new Date("2026-01-03T12:00:00Z")
-    const attachment = {
-      id: "att-1",
-      messageId: "msg-1",
-      messageCreatedAt,
-      sourceId: "source-attachment-1",
-      originPath: "wa-media:123",
-      mimeType: "image/png",
-      createdAt: messageCreatedAt,
-    }
+  test("findAttachmentById returns null on a true miss and fails when a shard is unreachable", async () => {
     const writeClient = makeSelectClient([])
-    const windowClient = makeSelectClient([])
-    const fallbackClient = makeSelectClient([attachment])
-    const windowShard = makeShardInfo("tr:window", "window")
-    const fallbackShard = makeShardInfo("tr:fallback", "fallback")
-    const clients = new Map([
-      ["window", windowClient],
-      ["fallback", fallbackClient],
-      ["write", writeClient],
+    const empty = makeSelectClient([])
+    const repo = new ShardedMessageRepository(
+      makeReadableManager(writeClient, {
+        write: writeClient,
+        empty,
+      }) as never,
+    )
+    await expect(
+      repo.findAttachmentById({ id: "att-1", workspaceId: "ws-1" }),
+    ).resolves.toBeNull()
+
+    const broken = {
+      select: vi.fn(() => {
+        throw new Error("boom")
+      }),
+    }
+    const failing = new ShardedMessageRepository(
+      makeReadableManager(writeClient, {
+        write: writeClient,
+        broken,
+      }) as never,
+    )
+    await expect(
+      failing.findAttachmentById({ id: "att-1", workspaceId: "ws-1" }),
+    ).rejects.toBeInstanceOf(MessageShardUnavailableError)
+  })
+
+  test("hasAttachmentOfType finds an attachment on a non-write shard, scoped by workspace, conversation, message pair and type", async () => {
+    const empty = makeSelectClient([])
+    const holder = makeSelectClient([{ id: "att-1" }])
+    const shardManager = makeReadableManager(empty, { empty, holder })
+    const repo = new ShardedMessageRepository(shardManager as never)
+    const messageCreatedAt = new Date("2026-01-03T00:00:00Z")
+
+    const result = await repo.hasAttachmentOfType({
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      id: "msg-1",
+      createdAt: messageCreatedAt,
+      fileType: "audio",
+    })
+
+    expect(result).toBe(true)
+    expect(empty.select).toHaveBeenCalledTimes(1)
+    const { sql, params } = new PgDialect().sqlToQuery(
+      holder.chain.where.mock.calls[0][0],
+    )
+    expect(sql).toContain('"Attachment"."workspaceId" in')
+    expect(sql).toContain('"Attachment"."conversationId" in')
+    expect(sql).toContain('"Attachment"."messageId" =')
+    expect(sql).toContain('"Attachment"."fileType" =')
+    expect(params).toEqual(
+      expect.arrayContaining(["ws-1", "conv-1", "msg-1", "audio"]),
+    )
+  })
+
+  test("findTriggerMessage without sinceTime looks in every readable shard with no createdAt bound", async () => {
+    const message = {
+      id: "msg-1",
+      conversationId: "conv-1",
+      workspaceId: "ws-1",
+      createdAt: new Date("2020-01-01T00:00:00Z"),
+    }
+    const empty = makeSelectClient([])
+    const holder = makeSelectClient([message])
+    // The second select of the holder is the attachments of the found message.
+    holder.select.mockReturnValueOnce(holder.chain).mockReturnValueOnce({
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockResolvedValue([]),
+    })
+    const shardManager = {
+      ...makeReadableManager(empty, { empty, holder }),
+      withShardClientForRead: vi.fn(
+        (shard: { id: string }, run: (client: unknown) => Promise<unknown>) =>
+          run(shard.id === "holder" ? holder : empty),
+      ),
+    }
+    const repo = new ShardedMessageRepository(shardManager as never)
+
+    const found = await repo.findTriggerMessage({
+      id: "msg-1",
+      conversationId: "conv-1",
+      workspaceId: "ws-1",
+    })
+
+    expect(found).toMatchObject({ id: "msg-1" })
+    expect(empty.chain.limit).toHaveBeenCalled()
+    const { sql } = new PgDialect().sqlToQuery(
+      holder.chain.where.mock.calls[0][0],
+    )
+    expect(sql).toContain('"Message"."conversationId" =')
+    expect(sql).not.toContain('"Message"."createdAt" >=')
+  })
+
+  test("findTriggerMessage with sinceTime reads every database from it without reading the floors", async () => {
+    const sinceTime = new Date("2026-01-01T00:00:00Z")
+    const empty = makeSelectClient([])
+    const holder = makeSelectClient([
+      {
+        id: "msg-1",
+        conversationId: "conv-1",
+        workspaceId: "ws-1",
+        createdAt: new Date("2026-02-01T00:00:00Z"),
+      },
     ])
+    holder.select.mockReturnValueOnce(holder.chain).mockReturnValueOnce({
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockResolvedValue([]),
+    })
     const shardManager = {
-      getShardForWrite: vi.fn().mockResolvedValue(writeClient),
-      getShardsForTimeRange: vi
-        .fn()
-        .mockResolvedValueOnce([windowShard])
-        .mockResolvedValueOnce([fallbackShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
+      ...makeReadableManager(empty, { empty, holder }),
       withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (value: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
+        (shard: { id: string }, run: (client: unknown) => Promise<unknown>) =>
+          run(shard.id === "holder" ? holder : empty),
       ),
     }
     const repo = new ShardedMessageRepository(shardManager as never)
+    vi.mocked(planConversationFloors).mockClear()
 
-    const result = await repo.findAttachmentById({
-      id: "att-1",
+    const found = await repo.findTriggerMessage({
+      id: "msg-1",
+      conversationId: "conv-1",
       workspaceId: "ws-1",
-      messageCreatedAt,
+      sinceTime,
     })
 
-    expect(result).toEqual(attachment)
-    // Window probe first (padded hint range), then the recent-history fallback.
-    expect(shardManager.getShardsForTimeRange).toHaveBeenCalledTimes(2)
-    expect(shardManager.getShardsForTimeRange).toHaveBeenNthCalledWith(
-      1,
-      startOfHour(new Date(messageCreatedAt.getTime() - 24 * 60 * 60 * 1000)),
-      endOfHour(new Date(messageCreatedAt.getTime() + 24 * 60 * 60 * 1000)),
+    expect(found).toMatchObject({ id: "msg-1" })
+    expect(planConversationFloors).not.toHaveBeenCalled()
+    expect(empty.chain.limit).toHaveBeenCalled()
+    const { sql, params } = new PgDialect().sqlToQuery(
+      holder.chain.where.mock.calls[0][0],
     )
-    // Second call is the recent-history range, a different window than the
-    // hint's — proving order, not just count.
-    const windowStart = startOfHour(
-      new Date(messageCreatedAt.getTime() - 24 * 60 * 60 * 1000),
-    ).getTime()
-    expect(
-      shardManager.getShardsForTimeRange.mock.calls[1][0].getTime(),
-    ).not.toBe(windowStart)
+    expect(sql).toContain('"Message"."createdAt" >=')
+    expect(params).toContainEqual(sinceTime.toISOString())
+  })
+
+  test("hasAttachmentOfType also reads the workspace's current write shard when the cached list lacks it", async () => {
+    const cached = makeSelectClient([])
+    const newWrite = makeSelectClient([{ id: "att-1" }])
+    const shardManager = {
+      ...makeReadableManager(cached, { cached }),
+      getShardClient: vi.fn().mockResolvedValue(newWrite),
+      getWriteShardInfo: vi.fn().mockResolvedValue({ shard: { id: "new" } }),
+    }
+    const repo = new ShardedMessageRepository(shardManager as never)
+
+    await expect(
+      repo.hasAttachmentOfType({
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        id: "msg-1",
+        createdAt: new Date("2026-01-03T00:00:00Z"),
+        fileType: "audio",
+      }),
+    ).resolves.toBe(true)
     expect(shardManager.getWriteShardInfo).toHaveBeenCalledWith("ws-1")
   })
 
-  test("findAttachmentById uses the fallback when the hint window resolves to no shards", async () => {
-    const messageCreatedAt = new Date("2026-01-03T12:00:00Z")
-    const attachment = {
-      id: "att-1",
-      messageId: "msg-1",
-      messageCreatedAt,
-      sourceId: "source-attachment-1",
-      originPath: "wa-media:123",
-      mimeType: "image/png",
-      createdAt: messageCreatedAt,
-    }
-    const writeClient = makeSelectClient([])
-    const fallbackClient = makeSelectClient([attachment])
-    const fallbackShard = makeShardInfo("tr:fallback", "fallback")
-    const clients = new Map([["fallback", fallbackClient]])
-    const shardManager = {
-      getShardForWrite: vi.fn().mockResolvedValue(writeClient),
-      getShardsForTimeRange: vi
-        .fn()
-        .mockResolvedValueOnce([]) // hint window: no shard covers it
-        .mockResolvedValueOnce([fallbackShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (value: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
-      ),
-    }
-    const repo = new ShardedMessageRepository(shardManager as never)
+  test("hasAttachmentOfType is false when no shard has it", async () => {
+    const a = makeSelectClient([])
+    const b = makeSelectClient([])
+    const repo = new ShardedMessageRepository(
+      makeReadableManager(a, { a, b }) as never,
+    )
 
-    const result = await repo.findAttachmentById({
-      id: "att-1",
-      workspaceId: "ws-1",
-      messageCreatedAt,
-    })
-
-    expect(result).toEqual(attachment)
-    expect(shardManager.getShardsForTimeRange).toHaveBeenCalledTimes(2)
+    await expect(
+      repo.hasAttachmentOfType({
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        id: "msg-1",
+        createdAt: new Date("2026-01-03T00:00:00Z"),
+        fileType: "audio",
+      }),
+    ).resolves.toBe(false)
   })
 
-  test("findAttachmentById queries an overlapping shard only once across window and fallback", async () => {
-    const messageCreatedAt = new Date("2026-01-03T12:00:00Z")
-    const writeClient = makeSelectClient([])
-    // Same physical shard appears in both the window and the fallback set.
-    const sharedClient = makeSelectClient([])
-    const sharedShard = makeShardInfo("tr:shared", "shared")
-    const clients = new Map([["shared", sharedClient]])
-    const shardManager = {
-      getShardForWrite: vi.fn().mockResolvedValue(writeClient),
-      getShardsForTimeRange: vi
+  test("deleteAttachmentsByMessageId deletes on every readable shard, scoped to the parent", async () => {
+    const makeDeleteClient = () => {
+      const where = vi.fn().mockResolvedValue(undefined)
+      return { delete: vi.fn().mockReturnValue({ where }), where }
+    }
+    const write = makeDeleteClient()
+    const holder = makeDeleteClient()
+    const repo = new ShardedMessageRepository(
+      makeReadableManager(write, { write, holder }) as never,
+    )
+
+    await repo.deleteAttachmentsByMessageId({
+      id: "msg-1",
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      createdAt: new Date("2026-01-03T00:00:00Z"),
+    })
+
+    expect(holder.delete).toHaveBeenCalledWith(attachmentModel)
+    const { sql, params } = new PgDialect().sqlToQuery(
+      holder.where.mock.calls[0][0],
+    )
+    expect(sql).toContain('"Attachment"."workspaceId" in')
+    expect(sql).toContain('"Attachment"."conversationId" in')
+    expect(params).toEqual(expect.arrayContaining(["ws-1", "conv-1", "msg-1"]))
+  })
+
+  test("deleteAttachmentsByMessageId fails when a shard cannot be reached, so an edit never leaves old and new attachments", async () => {
+    const ok = {
+      delete: vi
         .fn()
-        .mockResolvedValueOnce([sharedShard])
-        .mockResolvedValueOnce([sharedShard]),
+        .mockReturnValue({ where: vi.fn().mockResolvedValue(undefined) }),
+    }
+    const broken = {
+      delete: vi.fn(() => {
+        throw new Error("down")
+      }),
+    }
+    const repo = new ShardedMessageRepository(
+      makeReadableManager(ok, { ok, broken }) as never,
+    )
+
+    await expect(
+      repo.deleteAttachmentsByMessageId({
+        id: "msg-1",
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        createdAt: new Date("2026-01-03T00:00:00Z"),
+      }),
+    ).rejects.toBeInstanceOf(MessageShardUnavailableError)
+  })
+
+  test("a registry failure while listing readable shards is a storage error", async () => {
+    const repo = new ShardedMessageRepository({
+      getShardForWrite: vi.fn(),
       getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (value: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
-      ),
-    }
-    const repo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await repo.findAttachmentById({
-      id: "missing",
-      workspaceId: "ws-1",
-      messageCreatedAt,
-    })
-
-    expect(result).toBeNull()
-    // A successful (empty) probe of "shared" in the window is not repeated by
-    // the fallback.
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(1)
-  })
-
-  test("findAttachmentById retries a transiently failed shard in the fallback", async () => {
-    const messageCreatedAt = new Date("2026-01-03T12:00:00Z")
-    const attachment = {
-      id: "att-1",
-      messageId: "msg-1",
-      messageCreatedAt,
-      sourceId: "source-attachment-1",
-      originPath: "wa-media:123",
-      mimeType: "image/png",
-      createdAt: messageCreatedAt,
-    }
-    const writeClient = makeSelectClient([])
-    const flakyShard = makeShardInfo("tr:flaky", "flaky")
-    let reads = 0
-    const shardManager = {
-      getShardForWrite: vi.fn().mockResolvedValue(writeClient),
-      getShardsForTimeRange: vi
+      discoverReadableShards: vi
         .fn()
-        .mockResolvedValueOnce([flakyShard])
-        .mockResolvedValueOnce([flakyShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      withShardClientForRead: vi.fn(
-        (_shard: { id: string }, fn: (value: unknown) => Promise<unknown>) => {
-          reads += 1
-          if (reads === 1) {
-            // First (window) attempt fails transiently.
-            return Promise.reject(new Error("connection reset"))
-          }
-          return fn(makeSelectClient([attachment]))
-        },
-      ),
-    }
-    const repo = new ShardedMessageRepository(shardManager as never)
+        .mockRejectedValue(new Error("Shard s9 health check failed")),
+    } as never)
 
-    const result = await repo.findAttachmentById({
-      id: "att-1",
-      workspaceId: "ws-1",
-      messageCreatedAt,
+    await expect(
+      repo.updateAttachment({
+        id: "att-1",
+        workspaceId: "ws-1",
+        createdAt: new Date("2026-01-03T00:00:00Z"),
+        fields: { originPath: "a", mimeType: "image/png", size: 1 },
+      }),
+    ).rejects.toMatchObject({
+      name: "MessageShardUnavailableError",
+      cause: expect.objectContaining({
+        message: "Shard s9 health check failed",
+      }),
     })
-
-    // The failed shard was NOT marked probed, so the fallback retried it.
-    expect(result).toEqual(attachment)
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(2)
   })
 
-  test("updateAttachment fans across read shards and includes createdAt for pruning", async () => {
-    const createdAt = new Date("2026-01-03T00:00:00Z")
-    const rangeClient = makeUpdateClient()
-    const writeClient = makeUpdateClient()
-    const clients = new Map([
-      ["range", rangeClient],
-      ["write", writeClient],
-    ])
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([rangeShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      getShardClient: vi.fn((shard: { id: string }) =>
-        Promise.resolve(clients.get(shard.id)),
-      ),
-      withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (value: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
-      ),
-    }
-    const repo = new ShardedMessageRepository(shardManager as never)
-
-    await repo.updateAttachment({
-      id: "att-1",
-      workspaceId: "ws-1",
-      createdAt,
-      fields: {
-        originPath: "workspace/a/att-1.png",
-        mimeType: "image/png",
-        size: 0,
-      },
-    })
-
-    expect(shardManager.getShardClient).toHaveBeenCalledTimes(2)
-    expect(shardManager.withShardClientForRead).not.toHaveBeenCalled()
-    expect(rangeClient.update).toHaveBeenCalledWith(attachmentModel)
-    expect(rangeClient.updateChain.set.mock.calls[0][0]).toMatchObject({
-      originPath: "workspace/a/att-1.png",
-      mimeType: "image/png",
-      size: 0,
-    })
-    expect(rangeClient.updateChain.where).toHaveBeenCalled()
-  })
-
-  test("updateAttachment reports how many rows it updated, 0 when none matched", async () => {
+  test("updateAttachment updates on every readable shard and reports how many rows it updated", async () => {
     // Callers must be able to tell a write that landed from one that matched
     // nothing: a silent no-op leaves a stored object nothing points at.
     const createdAt = new Date("2026-01-03T00:00:00Z")
-    const rangeClient = makeUpdateClient()
-    const writeClient = makeUpdateClient()
-    rangeClient.updateChain.returning.mockResolvedValue([{ id: "att-1" }])
-    const clients = new Map([
-      ["range", rangeClient],
-      ["write", writeClient],
-    ])
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([rangeShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      getShardClient: vi.fn((shard: { id: string }) =>
-        Promise.resolve(clients.get(shard.id)),
-      ),
-      withShardClientForRead: vi.fn(),
-    }
-    const repo = new ShardedMessageRepository(shardManager as never)
+    const holder = makeUpdateClient()
+    const other = makeUpdateClient()
+    holder.updateChain.returning.mockResolvedValue([{ id: "att-1" }])
+    const repo = new ShardedMessageRepository(
+      makeReadableManager(other, { other, holder }) as never,
+    )
     const params = {
       id: "att-1",
       workspaceId: "ws-1",
@@ -818,8 +969,12 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
     }
 
     await expect(repo.updateAttachment(params)).resolves.toBe(1)
+    expect(other.update).toHaveBeenCalledWith(attachmentModel)
+    expect(holder.updateChain.set.mock.calls[0][0]).toMatchObject({
+      originPath: "public/a.jpg",
+    })
 
-    rangeClient.updateChain.returning.mockResolvedValue([])
+    holder.updateChain.returning.mockResolvedValue([])
     await expect(repo.updateAttachment(params)).resolves.toBe(0)
   })
 
@@ -829,13 +984,9 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
     // database stamped itself, so the match covers the whole millisecond.
     const createdAt = new Date("2026-10-21T07:47:05.177Z")
     const client = makeUpdateClient()
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([rangeShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(rangeShard),
-      getShardClient: vi.fn(() => Promise.resolve(client)),
-      withShardClientForRead: vi.fn(),
-    }
-    const repo = new ShardedMessageRepository(shardManager as never)
+    const repo = new ShardedMessageRepository(
+      makeReadableManager(client, { client }) as never,
+    )
 
     await repo.updateAttachment({
       id: "att-1",
@@ -960,16 +1111,6 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
   })
 })
 
-// ---------------------------------------------------------------------------
-// listByConversation — write-shard union (historical-import regression)
-//
-// Writes route by workspace hash and keep each message's original createdAt, so
-// back-dated imports land in the active write shard even though its registered
-// time-range starts at activation. A purely time-based read excludes that shard
-// when the query window predates activation — hiding rows that exist. The repo
-// must always union the workspace write shard into the read set.
-// ---------------------------------------------------------------------------
-
 type ReadMessage = {
   id: string
   conversationId: string
@@ -979,9 +1120,9 @@ type ReadMessage = {
 }
 
 /**
- * Mock shard client for the read path. queryShardForMessages calls select()
- * twice: first the message query (.from().where().limit().orderBy() resolves),
- * then the attachment query (.from().where() resolves).
+ * Mock shard client for single-row reads. The first select() is the message
+ * query (.from().where().limit().orderBy() resolves), the next ones the
+ * attachment query (.from().where() resolves).
  */
 function makeReadShardClient(messages: ReadMessage[]) {
   let selectCall = 0
@@ -1276,387 +1417,6 @@ describe("ShardedMessageRepository.mergeContentAttributesBySourceId", () => {
         hasRecording: true,
       }),
     ).resolves.toBeNull()
-  })
-})
-
-describe("ShardedMessageRepository.listByConversation — write-shard union", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  test("returns back-dated message from the write shard even when time-range selection is empty", async () => {
-    const historicalCreatedAt = new Date("2026-03-10T00:00:00Z")
-    const message: ReadMessage = {
-      id: "msg-hist-1",
-      conversationId: "conv-1",
-      workspaceId: "ws-1",
-      createdAt: historicalCreatedAt,
-      text: "old imported message",
-    }
-    const shardClient = makeReadShardClient([message])
-    const writeShard = makeShardInfo("write:s1", "s1")
-
-    const shardManager = {
-      // Time-range registry excludes the shard: query window predates activation.
-      getShardsForTimeRange: vi.fn().mockResolvedValue([]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      withShardClientForRead: vi.fn(
-        (_shard: unknown, fn: (client: unknown) => Promise<unknown>) =>
-          fn(shardClient),
-      ),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await localRepo.listByConversation({
-      workspaceId: "ws-1",
-      conversationId: "conv-1",
-      sinceTime: new Date("2026-03-01T00:00:00Z"),
-      pagination: {
-        limit: 20,
-        cursor: { createdAt: new Date("2026-03-10T01:00:00Z"), id: "" },
-      },
-    })
-
-    expect(shardManager.getWriteShardInfo).toHaveBeenCalledWith("ws-1")
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(1)
-    expect(result.data).toHaveLength(1)
-    expect(result.data[0].id).toBe("msg-hist-1")
-  })
-
-  test("does not double-query when the write shard is already in the time-range set", async () => {
-    const message: ReadMessage = {
-      id: "msg-1",
-      conversationId: "conv-1",
-      workspaceId: "ws-1",
-      createdAt: new Date("2026-06-05T00:00:00Z"),
-      text: "recent",
-    }
-    const shardClient = makeReadShardClient([message])
-    // Same underlying shard id "s1" in both the time-range row and the write shard.
-    const timeRangeShard = makeShardInfo("tr:s1", "s1")
-    const writeShard = makeShardInfo("write:s1", "s1")
-
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([timeRangeShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      withShardClientForRead: vi.fn(
-        (_shard: unknown, fn: (client: unknown) => Promise<unknown>) =>
-          fn(shardClient),
-      ),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await localRepo.listByConversation({
-      workspaceId: "ws-1",
-      conversationId: "conv-1",
-      sinceTime: new Date("2026-06-01T00:00:00Z"),
-      pagination: {
-        limit: 20,
-        cursor: { createdAt: new Date("2026-06-05T01:00:00Z"), id: "" },
-      },
-    })
-
-    // Deduped by shard id → the single shard is queried exactly once.
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(1)
-    expect(result.data).toHaveLength(1)
-  })
-
-  test("returns empty when neither time-range nor write shard yields a shard", async () => {
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      withShardClientForRead: vi.fn(),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await localRepo.listByConversation({
-      workspaceId: "ws-1",
-      conversationId: "conv-1",
-      sinceTime: new Date("2026-03-01T00:00:00Z"),
-      pagination: {
-        limit: 20,
-        cursor: { createdAt: new Date("2026-03-10T01:00:00Z"), id: "" },
-      },
-    })
-
-    expect(result).toEqual({ data: [], nextCursor: null })
-    expect(shardManager.withShardClientForRead).not.toHaveBeenCalled()
-  })
-})
-
-describe("ShardedMessageRepository.listIncomingTextsByContactInbox", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  function makeIncomingTextsShardClient(
-    batches: { id: string; createdAt: Date; text: string | null }[][],
-  ) {
-    const chain = {
-      from: vi.fn().mockReturnThis(),
-      limit: vi.fn(),
-      orderBy: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-    }
-    const pendingBatches = [...batches]
-    chain.limit.mockImplementation((limit: number) => {
-      const batch = pendingBatches.shift() ?? []
-      return Promise.resolve(batch.slice(0, limit))
-    })
-    return { select: vi.fn().mockReturnValue(chain), chain }
-  }
-
-  test("does not duplicate messages when the registry reports the same physical shard twice", async () => {
-    // A shard that was archived and later reactivated gets a second
-    // MessageShardTimeRange history row — findShardsForTimeRange legitimately
-    // returns two rows that both point at the same physical shard "s1".
-    const rows = [
-      { id: "m2", createdAt: new Date("2026-06-05T10:00:00Z"), text: "me" },
-      { id: "m1", createdAt: new Date("2026-06-05T09:00:00Z"), text: "loop" },
-    ]
-    const shardClient = makeIncomingTextsShardClient([rows])
-    const timeRangeShardA = makeShardInfo("tr:s1-a", "s1")
-    const timeRangeShardB = makeShardInfo("tr:s1-b", "s1")
-    const writeShard = makeShardInfo("write:s1", "s1")
-
-    const shardManager = {
-      getShardsForTimeRange: vi
-        .fn()
-        .mockResolvedValue([timeRangeShardA, timeRangeShardB]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
-      withShardClientForRead: vi.fn(
-        (_shard: unknown, fn: (client: unknown) => Promise<unknown>) =>
-          fn(shardClient),
-      ),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await localRepo.listIncomingTextsByContactInbox({
-      contactInboxId: "ci-1",
-      limit: 200,
-      workspaceId: "ws-1",
-      sinceTime: new Date("2026-06-01T00:00:00Z"),
-    })
-
-    // Deduped by physical shard id → queried once, texts appear exactly once.
-    expect(shardManager.withShardClientForRead).toHaveBeenCalledTimes(1)
-    expect(shardClient.chain.limit).toHaveBeenCalledWith(200)
-    expect(result).toEqual(["me", "loop"])
-  })
-
-  test("stops after enough rows without querying older shards", async () => {
-    const duplicated = {
-      id: "m2",
-      createdAt: new Date("2026-06-05T10:00:00Z"),
-      text: "me",
-    }
-    const clients = new Map([
-      ["a", makeIncomingTextsShardClient([[duplicated]])],
-      [
-        "b",
-        makeIncomingTextsShardClient([
-          [
-            duplicated,
-            {
-              id: "m1",
-              createdAt: new Date("2026-06-05T09:00:00Z"),
-              text: "loop",
-            },
-          ],
-        ]),
-      ],
-    ])
-    const shardA = makeShardInfo("tr:a", "a")
-    const shardB = makeShardInfo("tr:b", "b")
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([shardA, shardB]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      withShardClientForRead: vi.fn(
-        (shard: { id: string }, fn: (client: unknown) => Promise<unknown>) =>
-          fn(clients.get(shard.id)),
-      ),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await localRepo.listIncomingTextsByContactInbox({
-      contactInboxId: "ci-1",
-      limit: 1,
-      workspaceId: "ws-1",
-      sinceTime: new Date("2026-06-01T00:00:00Z"),
-    })
-
-    expect(result).toEqual(["me"])
-    expect(clients.get("b")?.chain.limit).toHaveBeenCalledWith(1)
-    expect(clients.get("a")?.chain.limit).not.toHaveBeenCalled()
-    const whereArg = clients.get("b")?.chain.where.mock.calls[0][0]
-    expect(objectContainsValue(whereArg, "contactInboxId")).toBe(true)
-    expect(objectContainsValue(whereArg, "ci-1")).toBe(true)
-    expect(objectContainsValue(whereArg, "messageType")).toBe(true)
-    expect(objectContainsValue(whereArg, "incoming")).toBe(true)
-  })
-
-  test("reads unbounded exports in sequential chunks of at most 1000 rows per shard", async () => {
-    const firstBatch = Array.from({ length: 1000 }, (_, index) => ({
-      id: `${2000 - index}`,
-      createdAt: new Date(
-        `2026-06-05T10:${String(index % 60).padStart(2, "0")}:00Z`,
-      ),
-      text: `new-${index}`,
-    }))
-    const secondBatch = [
-      {
-        id: "999",
-        createdAt: new Date("2026-06-05T09:00:00Z"),
-        text: "new-last",
-      },
-    ]
-    const olderBatch = [
-      { id: "10", createdAt: new Date("2026-06-04T09:00:00Z"), text: "old" },
-    ]
-    const clients = new Map([
-      ["older", makeIncomingTextsShardClient([olderBatch])],
-      ["newer", makeIncomingTextsShardClient([firstBatch, secondBatch])],
-    ])
-    const callOrder: string[] = []
-    const olderShard = makeShardInfo("tr:older", "older")
-    const newerShard = makeShardInfo("tr:newer", "newer")
-    const shardManager = {
-      getShardsForTimeRange: vi
-        .fn()
-        .mockResolvedValue([olderShard, newerShard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      withShardClientForRead: vi.fn(
-        async (
-          shard: { id: string },
-          fn: (client: unknown) => Promise<unknown>,
-        ) => {
-          callOrder.push(shard.id)
-          return await fn(clients.get(shard.id))
-        },
-      ),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    const result = await localRepo.listIncomingTextsByContactInbox({
-      contactInboxId: "ci-1",
-      workspaceId: "ws-1",
-      sinceTime: new Date("2026-06-01T00:00:00Z"),
-    })
-
-    expect(callOrder).toEqual(["newer", "older"])
-    expect(clients.get("newer")?.chain.limit).toHaveBeenNthCalledWith(1, 1000)
-    expect(clients.get("newer")?.chain.limit).toHaveBeenNthCalledWith(2, 1000)
-    expect(clients.get("older")?.chain.limit).toHaveBeenCalledWith(1000)
-    expect(result).toHaveLength(1002)
-    expect(result[0]).toBe("new-0")
-    expect(result.at(-1)).toBe("old")
-  })
-})
-
-describe("ShardedMessageRepository.hardDeleteAllByContactInbox", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  function makeHardDeleteShardClient() {
-    const attachmentSelectChain = {
-      from: vi.fn().mockReturnThis(),
-      where: vi.fn().mockResolvedValue([]),
-    }
-    const attachmentDeleteChain = {
-      where: vi.fn().mockResolvedValue(undefined),
-    }
-    const messageDeleteChain = {
-      where: vi.fn().mockResolvedValue(undefined),
-    }
-    return {
-      delete: vi
-        .fn()
-        .mockReturnValueOnce(attachmentDeleteChain)
-        .mockReturnValueOnce(messageDeleteChain),
-      select: vi.fn().mockReturnValueOnce(attachmentSelectChain),
-      attachmentDeleteChain,
-      attachmentSelectChain,
-      messageDeleteChain,
-    }
-  }
-
-  test("deletes the attachments of a message whose createdAt has microseconds", async () => {
-    // The attachment keeps its message's createdAt as read back into JS
-    // (milliseconds), while a database-stamped message row keeps
-    // microseconds: an exact join would leave those attachments behind.
-    const shardClient = makeHardDeleteShardClient()
-    const shardManager = {
-      getShardsForTimeRange: vi
-        .fn()
-        .mockResolvedValue([makeShardInfo("tr:s1", "s1")]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      getShardClient: vi.fn().mockResolvedValue(shardClient),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    await localRepo.hardDeleteAllByContactInbox({
-      contactInboxId: "ci-1",
-      workspaceId: "ws-1",
-      sinceTime: new Date("2026-06-01T00:00:00Z"),
-    })
-
-    const { sql } = new PgDialect().sqlToQuery(
-      shardClient.attachmentSelectChain.where.mock.calls[0][0],
-    )
-    expect(sql).toContain(
-      '"Message"."createdAt" >= "Attachment"."messageCreatedAt"',
-    )
-    expect(sql).toContain(
-      '"Message"."createdAt" < "Attachment"."messageCreatedAt" + interval \'1 millisecond\'',
-    )
-  })
-
-  test("scopes hard delete by contact inbox", async () => {
-    const shardClient = makeHardDeleteShardClient()
-    const shard = makeShardInfo("tr:s1", "s1")
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([shard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      getShardClient: vi.fn().mockResolvedValue(shardClient),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    await localRepo.hardDeleteAllByContactInbox({
-      contactInboxId: "ci-1",
-      workspaceId: "ws-1",
-      sinceTime: new Date("2026-06-01T00:00:00Z"),
-    })
-
-    const attachmentSelectWhereArg =
-      shardClient.attachmentSelectChain.where.mock.calls[0][0]
-    const deleteWhereArg = shardClient.messageDeleteChain.where.mock.calls[0][0]
-    expect(
-      objectContainsValue(attachmentSelectWhereArg, "contactInboxId"),
-    ).toBe(true)
-    expect(objectContainsValue(attachmentSelectWhereArg, "ci-1")).toBe(true)
-    expect(objectContainsValue(deleteWhereArg, "contactInboxId")).toBe(true)
-    expect(objectContainsValue(deleteWhereArg, "ci-1")).toBe(true)
-    expect(objectContainsValue(attachmentSelectWhereArg, "conv-1")).toBe(false)
-    expect(objectContainsValue(deleteWhereArg, "conv-1")).toBe(false)
-  })
-
-  test("rejects when a shard delete fails so the privacy link can be retried", async () => {
-    const shard = makeShardInfo("tr:s1", "s1")
-    const shardManager = {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([shard]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      getShardClient: vi.fn().mockRejectedValue(new Error("shard down")),
-    }
-    const localRepo = new ShardedMessageRepository(shardManager as never)
-
-    await expect(
-      localRepo.hardDeleteAllByContactInbox({
-        contactInboxId: "ci-1",
-        workspaceId: "ws-1",
-        sinceTime: new Date("2026-06-01T00:00:00Z"),
-      }),
-    ).rejects.toThrow("Message shard operation failed")
   })
 })
 
@@ -2107,6 +1867,107 @@ describe("ShardedMessageRepository.createWithAttachments — attachment timestam
     ]
     expect(values[0].createdAt).toBeInstanceOf(Date)
     expect(values[0].messageCreatedAt).toEqual(created.createdAt)
+  })
+
+  test("copies the message's scope and never stamps an attachment older than the message", async () => {
+    const created = { ...existingRow, id: "msg-new" }
+    const messageChain = {
+      values: vi.fn().mockReturnThis(),
+      returning: vi.fn().mockResolvedValue([created]),
+    }
+    const attachmentChain = {
+      values: vi.fn().mockReturnThis(),
+      returning: vi.fn().mockResolvedValue([]),
+    }
+    const tx = {
+      insert: vi
+        .fn()
+        .mockReturnValueOnce(messageChain)
+        .mockReturnValueOnce(attachmentChain),
+    }
+    const shardManager = {
+      getShardForWrite: vi.fn().mockResolvedValue({
+        transaction: vi.fn(async (fn: (t: unknown) => Promise<unknown>) =>
+          fn(tx),
+        ),
+      }),
+    }
+    const repo = new ShardedMessageRepository(
+      shardManager as never,
+      passthroughLock as never,
+    )
+    const base = {
+      workspaceId: "other-ws",
+      conversationId: "other-conv",
+      fileType: "image" as const,
+      mimeType: "image/jpeg",
+      originPath: "https://scontent.xx.fbcdn.net/a.jpg",
+    }
+
+    await repo.createWithAttachments(makeMessage(), [
+      { ...base, createdAt: new Date(created.createdAt.getTime() - 6) },
+      { ...base, createdAt: new Date(created.createdAt.getTime() + 5000) },
+    ])
+
+    const [values] = attachmentChain.values.mock.calls[0] as [
+      {
+        createdAt: Date
+        workspaceId: string
+        conversationId: string
+      }[],
+    ]
+    expect(values[0].createdAt).toEqual(created.createdAt)
+    expect(values[1].createdAt.getTime()).toBe(
+      created.createdAt.getTime() + 5000,
+    )
+    expect(values.map((v) => v.workspaceId)).toEqual([
+      created.workspaceId,
+      created.workspaceId,
+    ])
+    expect(values.map((v) => v.conversationId)).toEqual([
+      created.conversationId,
+      created.conversationId,
+    ])
+  })
+})
+
+describe("attachmentsOfMessagesWhere", () => {
+  const render = (messages: AttachmentParent[]) =>
+    new PgDialect().sqlToQuery(attachmentsOfMessagesWhere(messages))
+
+  const at = new Date("2026-05-01T10:00:00.000Z")
+  const parent = (
+    overrides: Partial<AttachmentParent> = {},
+  ): AttachmentParent => ({
+    id: "m1",
+    createdAt: at,
+    workspaceId: "ws-1",
+    conversationId: "conv-1",
+    ...overrides,
+  })
+
+  test("scopes by workspace and conversation, matches exact pairs, and bounds createdAt 1 minute before the oldest parent", () => {
+    const { sql, params } = render([
+      parent(),
+      parent({
+        id: "m2",
+        createdAt: new Date(at.getTime() - 5000),
+        conversationId: "conv-2",
+      }),
+    ])
+
+    expect(sql).toContain('"Attachment"."workspaceId" in')
+    expect(sql).toContain('"Attachment"."conversationId" in')
+    expect(sql).toContain('"Attachment"."createdAt" >=')
+    expect(sql).toContain('"Attachment"."messageId" =')
+    expect(sql).toContain('"Attachment"."messageCreatedAt" >=')
+    expect(sql).toContain('"Attachment"."messageCreatedAt" <')
+    expect(params).toContain("ws-1")
+    expect(params).toContain("conv-1")
+    expect(params).toContain("conv-2")
+    expect(params).toContain(
+      new Date(at.getTime() - 5000 - 60_000).toISOString(),
+    )
   })
 })
 
@@ -2843,133 +2704,6 @@ describe("ShardedMessageRepository.findInboundTextBefore", () => {
   })
 })
 
-describe("ShardedMessageRepository.hasIncomingBefore", () => {
-  const since = new Date("2026-01-01T00:00:00Z")
-  const before = { createdAt: "2026-06-01T00:00:00.123Z", id: "500" }
-  const shardA = makeShardInfo("tr:a", "a")
-  const shardB = makeShardInfo("tr:b", "b")
-  const baseParams = {
-    before,
-    contactInboxId: "ci-1",
-    since,
-    workspaceId: "ws-1",
-  }
-
-  function makeManager(
-    clients: Map<string, ReturnType<typeof makeConversationReadClient>>,
-    options: { failShardId?: string } = {},
-  ) {
-    return {
-      getShardsForTimeRange: vi.fn().mockResolvedValue([shardA, shardB]),
-      getWriteShardInfo: vi.fn().mockResolvedValue(null),
-      getShardClient: vi.fn((shard: { id: string }) =>
-        shard.id === options.failShardId
-          ? Promise.reject(new Error("shard unavailable"))
-          : Promise.resolve(clients.get(shard.id)),
-      ),
-      withShardClientForRead: vi.fn(() => {
-        throw new Error("hasIncomingBefore must not read a replica")
-      }),
-    }
-  }
-
-  test("is true when any shard holds an earlier incoming message", async () => {
-    const empty = makeConversationReadClient([])
-    const hit = makeConversationReadClient([{ id: "7" } as ReadMessage])
-    const repo = new ShardedMessageRepository(
-      makeManager(
-        new Map([
-          ["a", empty],
-          ["b", hit],
-        ]),
-      ) as never,
-    )
-
-    await expect(repo.hasIncomingBefore(baseParams)).resolves.toBe(true)
-  })
-
-  test("is false when no shard holds one", async () => {
-    const empty = makeConversationReadClient([])
-    const repo = new ShardedMessageRepository(
-      makeManager(
-        new Map([
-          ["a", empty],
-          ["b", empty],
-        ]),
-      ) as never,
-    )
-
-    await expect(repo.hasIncomingBefore(baseParams)).resolves.toBe(false)
-  })
-
-  test("looks for a direct incoming message of the contact inbox strictly before the position, deleted or not", async () => {
-    const client = makeConversationReadClient([])
-    const repo = new ShardedMessageRepository(
-      makeManager(
-        new Map([
-          ["a", client],
-          ["b", client],
-        ]),
-      ) as never,
-    )
-
-    await repo.hasIncomingBefore(baseParams)
-
-    const { sql, params } = new PgDialect().sqlToQuery(
-      client.chain.where.mock.calls[0][0],
-    )
-    expect(sql).toContain('"contactInboxId" = $')
-    expect(sql).toContain('"messageType" = $')
-    expect(sql).toContain('"type" = $')
-    expect(sql).toContain('"createdAt" < $')
-    expect(sql).toContain('"createdAt" = $')
-    expect(sql).not.toContain("deletedAt")
-    expect(params).toEqual(
-      expect.arrayContaining(["ci-1", "ws-1", "incoming", "message", "500"]),
-    )
-    expect(client.chain.limit).toHaveBeenCalledWith(1)
-  })
-
-  test("reads the primaries, so replica lag cannot make a later reply look first", async () => {
-    const client = makeConversationReadClient([])
-    const manager = makeManager(
-      new Map([
-        ["a", client],
-        ["b", client],
-      ]),
-    )
-    const repo = new ShardedMessageRepository(manager as never)
-
-    await repo.hasIncomingBefore(baseParams)
-
-    expect(manager.getShardClient).toHaveBeenCalledTimes(2)
-    expect(manager.withShardClientForRead).not.toHaveBeenCalled()
-  })
-
-  test("an unavailable shard fails the lookup instead of answering 'no earlier message'", async () => {
-    const empty = makeConversationReadClient([])
-    const repo = new ShardedMessageRepository(
-      makeManager(
-        new Map([
-          ["a", empty],
-          ["b", empty],
-        ]),
-        { failShardId: "b" },
-      ) as never,
-    )
-
-    await expect(repo.hasIncomingBefore(baseParams)).rejects.toThrow()
-  })
-
-  test("no shard at all is an error, not 'no earlier message'", async () => {
-    const manager = makeManager(new Map())
-    manager.getShardsForTimeRange.mockResolvedValue([])
-    const repo = new ShardedMessageRepository(manager as never)
-
-    await expect(repo.hasIncomingBefore(baseParams)).rejects.toThrow()
-  })
-})
-
 describe("ShardedMessageRepository.findOutgoingBefore", () => {
   const since = new Date("2026-01-01T00:00:00Z")
   const before = { createdAt: "2026-06-01T00:00:00.123456Z", id: "500" }
@@ -3179,5 +2913,141 @@ describe("ShardedMessageRepository.findOutgoingBefore", () => {
         baseParams,
       ),
     ).rejects.toBeInstanceOf(MessageShardUnavailableError)
+  })
+})
+
+describe("ShardedMessageRepository.findManyByRefs", () => {
+  const params = {
+    workspaceId: "ws-1",
+    conversationId: "conv-1",
+    contactInboxId: "ci-1",
+  }
+  const older = new Date("2026-05-01T10:30:00.000Z")
+  const newer = new Date("2026-06-01T08:15:00.000Z")
+  const refs = [
+    { id: "11", createdAt: older },
+    { id: "12", createdAt: newer },
+  ]
+  const row = (id: string, createdAt: Date) => ({
+    id,
+    createdAt,
+    text: `text ${id}`,
+  })
+
+  // Per shard: the first select is the message query, the second the attachments.
+  function makeRefShardManager(
+    rowsByShard: Record<string, unknown[]>,
+    options: { unavailable?: { error: unknown; shard: { id: string } }[] } = {},
+  ) {
+    const messageWhere = new Map<string, ReturnType<typeof vi.fn>>()
+    const clients = new Map<string, { select: ReturnType<typeof vi.fn> }>()
+    for (const [shardId, rows] of Object.entries(rowsByShard)) {
+      const where = vi.fn().mockResolvedValue(rows)
+      messageWhere.set(shardId, where)
+      let call = 0
+      clients.set(shardId, {
+        select: vi.fn(() => ({
+          from: vi.fn().mockReturnThis(),
+          where: call++ === 0 ? where : vi.fn().mockResolvedValue([]),
+        })),
+      })
+    }
+    const readable = Object.keys(rowsByShard).map((id) => ({
+      client: clients.get(id),
+      shard: { id },
+    }))
+    return {
+      messageWhere,
+      manager: {
+        getShardsForTimeRange: vi.fn(),
+        getWriteShardInfo: vi.fn().mockResolvedValue(null),
+        getShardClient: vi.fn(),
+        discoverReadableShards: vi.fn().mockResolvedValue({
+          readable,
+          unavailable: options.unavailable ?? [],
+        }),
+      },
+    }
+  }
+
+  test("scopes by workspace, conversation and contact inbox, one id array, and createdAt [oldest - 60 s, newest + 60 s)", async () => {
+    const { manager, messageWhere } = makeRefShardManager({
+      a: [row("11", older)],
+    })
+    const repo = new ShardedMessageRepository(manager as never)
+
+    await repo.findManyByRefs({ ...params, refs })
+
+    const { sql, params: bound } = new PgDialect().sqlToQuery(
+      messageWhere.get("a")?.mock.calls[0]?.[0],
+    )
+    expect(sql).toContain('"workspaceId" = $')
+    expect(sql).toContain('"conversationId" = $')
+    expect(sql).toContain('"contactInboxId" = $')
+    expect(sql).toContain('"id" = ANY($')
+    expect(sql).toContain("::bigint[]")
+    expect(sql).toContain('"createdAt" >= $')
+    expect(sql).toContain('"createdAt" < $')
+    expect(bound).toEqual(
+      expect.arrayContaining([
+        "ws-1",
+        "conv-1",
+        "ci-1",
+        new Date(older.getTime() - 60_000).toISOString(),
+        new Date(newer.getTime() + 60_000).toISOString(),
+      ]),
+    )
+    // The ids travel as one array parameter, not one bind per id.
+    expect(bound.filter((value) => Array.isArray(value))).toHaveLength(1)
+    expect(bound).toHaveLength(6)
+  })
+
+  test("reads every readable shard, never selecting shards by time range", async () => {
+    const { manager, messageWhere } = makeRefShardManager({ a: [], b: [] })
+    const repo = new ShardedMessageRepository(manager as never)
+
+    await repo.findManyByRefs({ ...params, refs })
+
+    expect(manager.getShardsForTimeRange).not.toHaveBeenCalled()
+    expect(messageWhere.get("a")).toHaveBeenCalledTimes(1)
+    expect(messageWhere.get("b")).toHaveBeenCalledTimes(1)
+  })
+
+  test("deduplicates a message found on two shards", async () => {
+    const { manager } = makeRefShardManager({
+      a: [row("11", older), row("12", newer)],
+      b: [row("11", older)],
+    })
+    const repo = new ShardedMessageRepository(manager as never)
+
+    const result = await repo.findManyByRefs({ ...params, refs })
+
+    expect(result.map((message) => message.id)).toEqual(["11", "12"])
+  })
+
+  test("an unavailable shard rejects instead of hiding its messages", async () => {
+    const { manager } = makeRefShardManager(
+      { a: [row("11", older)] },
+      {
+        unavailable: [
+          { error: new Error("shard unavailable"), shard: { id: "b" } },
+        ],
+      },
+    )
+    const repo = new ShardedMessageRepository(manager as never)
+
+    await expect(repo.findManyByRefs({ ...params, refs })).rejects.toThrow(
+      "Message shard operation failed",
+    )
+  })
+
+  test("returns nothing for no refs without touching a shard", async () => {
+    const { manager } = makeRefShardManager({ a: [] })
+    const repo = new ShardedMessageRepository(manager as never)
+
+    await expect(repo.findManyByRefs({ ...params, refs: [] })).resolves.toEqual(
+      [],
+    )
+    expect(manager.discoverReadableShards).not.toHaveBeenCalled()
   })
 })

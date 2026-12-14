@@ -14,7 +14,8 @@ export const simpleQueue = {
     return await distributedStore.lrange(queueName, 0, -1)
   },
 
-  clear: async (queueName: string) => {
-    await distributedStore.delete(queueName)
+  /** Removes exactly these entries (the ones already read), keeping any other. */
+  remove: async (queueName: string, values: readonly unknown[]) => {
+    await distributedStore.lremEach(queueName, values)
   },
 }

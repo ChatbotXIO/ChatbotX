@@ -1,4 +1,5 @@
-import { mobileRefreshTokenService, userService } from "@chatbotx.io/business"
+import { mobileRefreshTokenService } from "@chatbotx.io/business/mobile-auth"
+import { userService } from "@chatbotx.io/business/user"
 import { createId } from "@chatbotx.io/utils"
 import type { BetterAuthPlugin } from "better-auth"
 import {

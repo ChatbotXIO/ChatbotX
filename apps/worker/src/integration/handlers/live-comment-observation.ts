@@ -1,4 +1,5 @@
 import { channelPostService } from "@chatbotx.io/business"
+import type { ConversationSourcePostLiveState } from "@chatbotx.io/database/partials"
 import type {
   ChannelPostLiveState,
   ChannelPostLiveStatus,
@@ -73,4 +74,40 @@ export function commentLiveState(input: {
     return input.lookupLiveState ?? null
   }
   return input.isInstagramViaFacebook && input.isLiveComment ? "live" : null
+}
+
+/** What a Facebook comment lookup's broadcast state says about the post. `unknown` says nothing. */
+const SOURCE_POST_LIVE_STATE_BY_LOOKUP: Record<
+  ChannelPostLiveState,
+  ConversationSourcePostLiveState | undefined
+> = {
+  live: "live",
+  // The comment was made on a live broadcast that has since ended.
+  ended: "live",
+  unknown: undefined,
+}
+
+/**
+ * Whether the post a comment was made on is a livestream, as stored on its
+ * conversation (`sourcePostLiveState`). `undefined` means unknown and writes
+ * nothing. Facebook is read from the lookup result itself, not from
+ * `commentLiveState`, which collapses a failed lookup (`undefined`) into
+ * "not live": a failure must stay unknown, an explicit `null` is an ordinary
+ * post. The other channels flag a live comment on the webhook, so a comment
+ * without the flag is an ordinary one.
+ */
+export function sourcePostLiveStateOf(input: {
+  integrationType: string
+  isLiveComment: boolean
+  lookupLiveState: ChannelPostLiveState | null | undefined
+}): ConversationSourcePostLiveState | undefined {
+  if (input.integrationType !== "messenger") {
+    return input.isLiveComment ? "live" : "notLive"
+  }
+  if (input.lookupLiveState === undefined) {
+    return
+  }
+  return input.lookupLiveState === null
+    ? "notLive"
+    : SOURCE_POST_LIVE_STATE_BY_LOOKUP[input.lookupLiveState]
 }

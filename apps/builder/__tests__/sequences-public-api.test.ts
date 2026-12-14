@@ -66,6 +66,7 @@ const sequenceService = {
   assertOwned: vi.fn(),
   upsertStep: vi.fn(),
   deleteStep: vi.fn(),
+  listStepContactsPage: vi.fn(),
 }
 vi.mock("@chatbotx.io/business/sequence", () => ({ sequenceService }))
 
@@ -266,5 +267,47 @@ describe("GET /v1/sequences/{id} input", () => {
 
   test("rejects a non-numeric id before the service is called", () => {
     expect(schema()?.safeParse({ id: "abc" }).success).toBe(false)
+  })
+})
+
+describe("GET /v1/sequences/{id}/steps/{stepId}/contacts", () => {
+  const procedure = findProcedure(
+    "GET",
+    "/v1/sequences/{id}/steps/{stepId}/contacts",
+  )
+
+  test.each([
+    ["a workspace token", undefined, true],
+    [
+      "a member with the permission",
+      { permissions: { emailAndPhone: true } },
+      true,
+    ],
+    [
+      "a member without the permission",
+      { permissions: { contacts: true } },
+      false,
+    ],
+  ])("passes canViewEmailAndPhone for %s", async (_name, member, expected) => {
+    sequenceService.listStepContactsPage.mockResolvedValue({
+      data: [],
+      total: 0,
+      pageCount: 0,
+    })
+
+    await procedure.handler?.({
+      context: { workspace: { id: "ws-1" }, member },
+      input: {
+        id: "seq-1",
+        stepId: "step-1",
+        eventType: "message:sent",
+        page: 1,
+        perPage: 20,
+      },
+    })
+
+    expect(sequenceService.listStepContactsPage).toHaveBeenCalledWith(
+      expect.objectContaining({ canViewEmailAndPhone: expected }),
+    )
   })
 })

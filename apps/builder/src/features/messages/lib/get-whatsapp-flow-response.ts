@@ -104,12 +104,8 @@ export async function getWhatsappFlowResponseView(props: {
     workspaceId: props.workspaceId,
     id: props.messageId,
     createdAt: props.createdAt,
+    conversationId: props.conversationId,
   })
-  // `findByIdWithUrls` scopes by workspace only: a message of another
-  // conversation must read as missing under this conversation's path.
-  if (message.conversationId !== props.conversationId) {
-    throw notFoundException("Message not found")
-  }
   const entity = getWhatsappFlowResponse(message.contentAttributes)
   if (!entity) {
     throw notFoundException(FLOW_RESPONSE_NOT_FOUND)

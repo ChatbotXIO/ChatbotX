@@ -2,13 +2,18 @@ import {
   CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   type ContactActivityFilterField,
+  getContactActivityTrackingStartedAt,
   NO_TOPIC_FIXED_VALUE,
 } from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
-import { getFieldConfigs } from "@/features/contact-filter/components/contact-filter-config"
+import {
+  getFieldConfigs,
+  getFieldOptions,
+} from "@/features/contact-filter/components/contact-filter-config"
 import { staticFieldRules } from "@/features/contact-filter/components/static-field-filter-config"
 import {
   CONTACT_FILTER_FIELD_DEFINITIONS,
+  type ContactFilterFieldDefinition,
   contactFilterCriteriaSchema,
 } from "@/features/contact-filter/schema"
 import { enabledOperatorsForStaticField } from "@/features/contact-filter/schema/static-field-filter"
@@ -17,14 +22,35 @@ const ACTIVITY_FIELDS = Object.keys(
   CONTACT_ACTIVITY_FILTERS,
 ) as ContactActivityFilterField[]
 
+// Conversation-source fields: no back-fill, so they carry no tracking date.
+const SOURCE_FIELDS: ContactActivityFilterField[] = [
+  "clickedAdProvider",
+  "visitedWebPage",
+  "visitedWebParam",
+  "privateReplyReceived",
+  "originatedFromAd",
+  "originatedFromAdProvider",
+  "originatedFromWebPage",
+  "originatedFromWebParam",
+]
+
 const parse = (condition: Record<string, unknown>) =>
   contactFilterCriteriaSchema.safeParse({
     operator: "and",
     conditions: [condition],
   })
 
-const sampleValue = (field: ContactActivityFilterField) =>
-  CONTACT_ACTIVITY_FILTERS[field].valueFormat === "flowId:nodeId" ? "7:9" : "9"
+const SAMPLE_VALUE_BY_FORMAT = {
+  id: "9",
+  "flowId:nodeId": "7:9",
+} as const
+
+const sampleValue = (field: ContactActivityFilterField): string => {
+  const { fixedReferences, valueFormat } = CONTACT_ACTIVITY_FILTERS[field]
+  return valueFormat === "fixed"
+    ? (Object.keys(fixedReferences)[0] ?? "")
+    : SAMPLE_VALUE_BY_FORMAT[valueFormat]
+}
 
 describe("activity-backed filter conditions", () => {
   describe.each(ACTIVITY_FIELDS)("%s", (field) => {
@@ -90,6 +116,12 @@ describe("activity-backed filter conditions", () => {
         value: [NO_TOPIC_FIXED_VALUE],
       }).success,
     ).toBe(false)
+  })
+
+  test("an ad platform value is a provider name, never an id", () => {
+    const field = "clickedAdProvider"
+    expect(parse({ field, operator: "in", value: ["meta"] }).success).toBe(true)
+    expect(parse({ field, operator: "in", value: ["1"] }).success).toBe(false)
   })
 
   test("rejects more than 500 values", () => {
@@ -282,6 +314,8 @@ describe("activity fields in the picker", () => {
         emailTopics: [],
         ads: [{ id: "120", name: "Summer sale (120)" }],
         polls: [],
+        webPages: [],
+        webParams: [],
       },
     })
     const config = configs.find((item) => item.name === "clickedAd")
@@ -291,6 +325,38 @@ describe("activity fields in the picker", () => {
     expect(config?.valueLabels).toEqual([
       { label: "Summer sale (120)", value: "120" },
     ])
+  })
+
+  test("conversation-source fields are valid conditions and offered for a new condition", () => {
+    const configs = build()
+    const offered = getFieldOptions(configs, t).flatMap((option) => [
+      option.value,
+      ...(option.children ?? []).map((child) => child.value),
+    ])
+
+    for (const field of SOURCE_FIELDS) {
+      expect(
+        configs.find((config) => config.name === field)?.hidden,
+      ).toBeFalsy()
+      expect(offered).toContain(field)
+      expect(
+        parse({ field, operator: "in", value: [sampleValue(field)] }).success,
+      ).toBe(true)
+    }
+  })
+
+  test("an ad platform is picked from the registry's providers, not typed", () => {
+    const configs = build()
+    const providers = Object.keys(
+      CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences,
+    )
+    for (const field of ["clickedAdProvider", "originatedFromAdProvider"]) {
+      expect(
+        configs
+          .find((config) => config.name === field)
+          ?.options?.map((option) => option.value),
+      ).toEqual(providers)
+    }
   })
 
   test("names a chosen No Topic value instead of flagging it deleted", () => {
@@ -310,6 +376,8 @@ describe("activity fields in the picker", () => {
         emailTopics: [{ id: "12", name: "Newsletter" }],
         ads: [],
         polls: [],
+        webPages: [],
+        webParams: [],
       },
     })
     const labels = configs.find(
@@ -321,5 +389,29 @@ describe("activity fields in the picker", () => {
         { label: "condition.noTopic", value: NO_TOPIC_FIXED_VALUE },
       ]),
     )
+  })
+})
+
+describe("fields without a tracking date", () => {
+  test.each(SOURCE_FIELDS)("%s has no tracking date", (field) => {
+    expect(getContactActivityTrackingStartedAt(field)).toBeUndefined()
+  })
+
+  test("every other activity field keeps a tracking date", () => {
+    for (const field of ACTIVITY_FIELDS.filter(
+      (name) => !SOURCE_FIELDS.includes(name),
+    )) {
+      expect(getContactActivityTrackingStartedAt(field)).toBeDefined()
+    }
+  })
+
+  test("the source fields are offered in the condition picker", () => {
+    const hidden = CONTACT_FILTER_FIELD_DEFINITIONS.filter(
+      (definition: ContactFilterFieldDefinition) =>
+        SOURCE_FIELDS.includes(
+          definition.field as ContactActivityFilterField,
+        ) && definition.hidden === true,
+    )
+    expect(hidden).toEqual([])
   })
 })

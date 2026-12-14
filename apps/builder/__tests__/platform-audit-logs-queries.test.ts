@@ -13,7 +13,7 @@ const LICENSE_ERROR = new Error("No valid enterprise license")
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   isSuperAdmin: vi.fn(),
-  assertEnterpriseFeatures: vi.fn(),
+  assertLicenseFeature: vi.fn(),
   listWorkspaces: vi.fn(),
   findWorkspace: vi.fn(),
   listPlatformAuditLogsService: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock("@/lib/auth/utils", () => ({
   getCurrentUser: mocks.getCurrentUser,
 }))
 vi.mock("@chatbotx.io/business", () => ({
-  assertEnterpriseFeatures: mocks.assertEnterpriseFeatures,
+  assertLicenseFeature: mocks.assertLicenseFeature,
   isSuperAdmin: mocks.isSuperAdmin,
   workspaceSupportAccessService: { listWorkspaces: mocks.listWorkspaces },
   workspaceService: { find: mocks.findWorkspace },
@@ -49,7 +49,7 @@ const baseInput: ListPlatformAuditLogsRequest = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.assertEnterpriseFeatures.mockResolvedValue(undefined)
+  mocks.assertLicenseFeature.mockResolvedValue(undefined)
 })
 
 describe("listPlatformAuditLogs", () => {
@@ -73,7 +73,7 @@ describe("listPlatformAuditLogs", () => {
   })
 
   test("rejects when the license check fails", async () => {
-    mocks.assertEnterpriseFeatures.mockRejectedValue(LICENSE_ERROR)
+    mocks.assertLicenseFeature.mockRejectedValue(LICENSE_ERROR)
 
     await expect(listPlatformAuditLogs(baseInput)).rejects.toBe(LICENSE_ERROR)
     expect(mocks.getCurrentUser).not.toHaveBeenCalled()
@@ -120,7 +120,7 @@ describe("listPlatformAuditWorkspaces", () => {
   })
 
   test("rejects when the license check fails", async () => {
-    mocks.assertEnterpriseFeatures.mockRejectedValue(LICENSE_ERROR)
+    mocks.assertLicenseFeature.mockRejectedValue(LICENSE_ERROR)
 
     await expect(listPlatformAuditWorkspaces()).rejects.toBe(LICENSE_ERROR)
     expect(mocks.listWorkspaces).not.toHaveBeenCalled()

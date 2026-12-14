@@ -8,6 +8,30 @@ vi.mock("@chatbotx.io/redis", () => ({
   distributedLock: { runExclusive: vi.fn() },
 }))
 
+// No trust marker is written on these fake clients: the planner reads every
+// database without a floor, which is what these query-shape tests assume.
+vi.mock(
+  "../src/sharding/message/repository/timeline-reader/conversation-floor-plan",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../src/sharding/message/repository/timeline-reader/conversation-floor-plan")
+    >()),
+    planConversationFloors: vi.fn(
+      async (params: {
+        conversationIds: string[]
+        readable: Record<string, unknown>[]
+      }) => ({
+        readable: params.readable.map((entry) => ({
+          ...entry,
+          conversationIds: params.conversationIds,
+          lowerLimit: null,
+        })),
+        unavailable: [],
+      }),
+    ),
+  }),
+)
+
 const dialect = new PgDialect()
 
 const shardInfo = (id: string) => ({
@@ -25,9 +49,15 @@ const shardInfo = (id: string) => ({
   },
 })
 
-type Row = { createdAt: Date; createdAtText: string; id: string }
+type Row = {
+  conversationId: string
+  createdAt: Date
+  createdAtText: string
+  id: string
+}
 
 const row = (id: string, text: string): Row => ({
+  conversationId: "c1",
   createdAt: new Date(text),
   createdAtText: text,
   id,
@@ -47,10 +77,14 @@ const makeClient = (rows: Row[]) => {
 const buildRepository = (
   clients: Record<string, ReturnType<typeof makeClient>>,
 ) => {
-  const ids = Object.keys(clients)
-  const shards = ids.map(shardInfo)
+  const readable = Object.entries(clients).map(([id, client]) => ({
+    client,
+    shard: { id },
+  }))
   const shardManager = {
-    getShardsForTimeRange: vi.fn().mockResolvedValue(shards),
+    discoverReadableShards: vi
+      .fn()
+      .mockResolvedValue({ readable, unavailable: [] }),
     getWriteShardInfo: vi.fn().mockResolvedValue(null),
     withShardClientForRead: vi.fn(
       (shard: { id: string }, run: (client: unknown) => Promise<unknown>) =>
@@ -91,7 +125,9 @@ describe("ShardedMessageRepository.listComments", () => {
     )
     expect(where.sql).toContain(`"Message"."type" = 'comment'`)
     expect(where.sql).toContain('"Message"."deletedAt" IS NULL')
-    expect(where.params).toEqual(["ws-1", ["c1", "c2"], ["ci1"]])
+    // The last parameter is the lower edge of the first (7 day) window.
+    expect(where.sql).toContain('"Message"."createdAt" >= $4')
+    expect(where.params.slice(0, 3)).toEqual(["ws-1", ["c1", "c2"], ["ci1"]])
   })
 
   test("reads only the comments of the given contact inboxes, and nothing without any", async () => {
@@ -126,9 +162,9 @@ describe("ShardedMessageRepository.listComments", () => {
     )
 
     const where = dialect.sqlToQuery(client.chain.where.mock.calls[0][0])
-    // workspace, the two id arrays and the phone pattern: far below the
-    // protocol's 65,535 binds however many ids there are.
-    expect(where.params).toHaveLength(4)
+    // workspace, the two id arrays, the phone pattern and the window edge: far
+    // below the protocol's 65,535 binds however many ids there are.
+    expect(where.params).toHaveLength(5)
     expect(where.params[1]).toHaveLength(100_000)
     expect(where.params[2]).toHaveLength(100_000)
   })
@@ -275,7 +311,6 @@ describe("ShardedMessageRepository.listComments", () => {
     expect(page.nextCursor).toMatchObject({
       createdAtText: "2026-11-22 10:00:00.123400+00",
       id: "8",
-      shardId: "a",
     })
   })
 
@@ -304,7 +339,7 @@ describe("ShardedMessageRepository.listComments", () => {
     expect(where.params).toContain("8")
   })
 
-  test("walks the shards newest first and carries the page across them", async () => {
+  test("reads every database after the same cursor and merges them newest first", async () => {
     const newest = makeClient([row("5", "2026-11-22 10:00:00.000000+00")])
     const older = makeClient([
       row("4", "2026-11-21 10:00:00.000000+00"),
@@ -314,22 +349,61 @@ describe("ShardedMessageRepository.listComments", () => {
 
     const page = await repository.listComments(query() as never)
 
-    // `older` is registered first, so it is the older shard; `newest` is read first.
     expect(page.data.map((comment) => comment.id)).toEqual(["5", "4"])
     expect(newest.chain.limit).toHaveBeenCalledWith(3)
-    expect(older.chain.limit).toHaveBeenCalledWith(2)
+    expect(older.chain.limit).toHaveBeenCalledWith(3)
   })
 
-  test("a failing shard is skipped and the page is flagged partial", async () => {
+  test("a failing database leaves the page partial: the healthy rows, no next cursor", async () => {
     const broken = makeClient([])
     broken.chain.limit.mockRejectedValue(new Error("shard down"))
-    const healthy = makeClient([row("1", "2026-11-22 10:00:00.000000+00")])
+    const healthy = makeClient([
+      row("2", "2026-11-22 10:00:00.000000+00"),
+      row("1", "2026-11-21 10:00:00.000000+00"),
+      row("0", "2026-11-20 10:00:00.000000+00"),
+    ])
     const { repository } = buildRepository({ broken, healthy })
 
     const page = await repository.listComments(query() as never)
 
-    expect(page.data.map((comment) => comment.id)).toEqual(["1"])
+    expect(page.data.map((comment) => comment.id)).toEqual(["2", "1"])
     expect(page.hasPartialResults).toBe(true)
+    expect(page.nextCursor).toBeNull()
+  })
+
+  describe("a database whose connection fails when it is first opened", () => {
+    const withColdShard = () => {
+      const healthy = makeClient([
+        row("2", "2026-11-22 10:00:00.000000+00"),
+        row("1", "2026-11-21 10:00:00.000000+00"),
+      ])
+      const { repository, shardManager } = buildRepository({ healthy })
+      shardManager.discoverReadableShards.mockResolvedValue({
+        readable: [{ client: healthy, shard: { id: "healthy" } }],
+        unavailable: [
+          { error: new Error("connect refused"), shard: { id: "cold" } },
+        ],
+      })
+      return repository
+    }
+
+    test("comments are partial: the healthy rows, flagged, no next cursor", async () => {
+      const page = await withColdShard().listComments(query() as never)
+
+      expect(page.data.map((comment) => comment.id)).toEqual(["2", "1"])
+      expect(page.hasPartialResults).toBe(true)
+      expect(page.nextCursor).toBeNull()
+    })
+
+    test("the inbox list fails closed", async () => {
+      await expect(
+        withColdShard().listByConversation({
+          conversationId: "c1",
+          pagination: { limit: 2 },
+          workspaceId: "ws-1",
+        }),
+      ).rejects.toThrow("Message shard operation failed")
+    })
   })
 })
 

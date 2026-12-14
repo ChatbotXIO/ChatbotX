@@ -168,6 +168,33 @@ describe("MessageShardConnectionManager.getShardClient", () => {
 
     expect(shardMocks.createShardPool).toHaveBeenCalledTimes(1)
   })
+
+  test("two concurrent calls for a cold shard create one pool", async () => {
+    const manager = makeManager()
+    shardMocks.createShardPool.mockReturnValue(makePool("primary"))
+
+    const [first, second] = await Promise.all([
+      manager.getShardClient(shardRecord),
+      manager.getShardClient(shardRecord),
+    ])
+
+    expect(shardMocks.createShardPool).toHaveBeenCalledTimes(1)
+    expect(first).toBe(second)
+  })
+
+  test("retries creation on the next call after a failed one", async () => {
+    const manager = makeManager()
+    shardMocks.createShardPool
+      .mockReturnValueOnce(
+        makePool("bad", vi.fn().mockRejectedValue(new Error("down"))),
+      )
+      .mockReturnValueOnce(makePool("good"))
+
+    await expect(manager.getShardClient(shardRecord)).rejects.toThrow()
+    await manager.getShardClient(shardRecord)
+
+    expect(shardMocks.createShardPool).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe("MessageShardConnectionManager.withShardClientForRead", () => {
@@ -393,5 +420,161 @@ describe("MessageShardConnectionManager.withShardClientForRead", () => {
       Promise.resolve(client),
     )
     expect(next).toEqual({ clientId: "read-ok" })
+  })
+})
+
+describe("MessageShardConnectionManager.discoverReadableShards", () => {
+  beforeEach(() => {
+    shardMocks.createMessageShardClient.mockReset()
+    shardMocks.createReadShardPool.mockReset()
+    shardMocks.createShardPool.mockReset()
+    shardMocks.createMessageShardClient.mockImplementation(
+      (pool: { id: string }) => ({ clientId: pool.id }),
+    )
+    shardMocks.createShardPool.mockImplementation((shard: { id: string }) =>
+      makePool(shard.id),
+    )
+  })
+
+  test("is the main DB alone while no shard is registered", async () => {
+    const manager = makeManager({ listAll: vi.fn().mockResolvedValue([]) })
+
+    const { readable } = await manager.discoverReadableShards()
+
+    expect(readable).toHaveLength(1)
+    expect(shardMocks.createShardPool).not.toHaveBeenCalled()
+  })
+
+  test("is every registered shard once per physical database, main included", async () => {
+    const main = { ...shardRecord, id: "m", isMain: true }
+    const mainAgain = { ...shardRecord, id: "m2", isMain: true }
+    const other = { ...shardRecord, id: "s2" }
+    const manager = makeManager({
+      listAll: vi.fn().mockResolvedValue([main, mainAgain, other]),
+    })
+
+    const { readable } = await manager.discoverReadableShards()
+
+    expect(readable.map((s) => s.shard.id)).toEqual(["m", "s2"])
+  })
+
+  test("keeps every pool, evicting none, when more than MAX_POOLS shards are registered", async () => {
+    const records = Array.from({ length: 12 }, (_, i) => ({
+      ...shardRecord,
+      id: `s${i}`,
+    }))
+    const pools = new Map<string, ReturnType<typeof makePool>>()
+    shardMocks.createShardPool.mockImplementation((shard: { id: string }) => {
+      const pool = makePool(shard.id)
+      pools.set(shard.id, pool)
+      return pool
+    })
+    const manager = makeManager({
+      listAll: vi.fn().mockResolvedValue(records),
+    })
+
+    for (let round = 0; round < 2; round++) {
+      const { readable } = await manager.discoverReadableShards()
+      expect(readable).toHaveLength(12)
+    }
+
+    expect(manager.getPoolStats().totalPools).toBe(12)
+    expect(manager.getPoolStats().lastEvictedAt).toBeNull()
+    for (const pool of pools.values()) {
+      expect(pool.end).not.toHaveBeenCalled()
+    }
+  })
+
+  test("reports an unreachable shard as unavailable beside the healthy ones", async () => {
+    shardMocks.createShardPool.mockImplementation((shard: { id: string }) =>
+      shard.id === "bad"
+        ? makePool("bad", vi.fn().mockRejectedValue(new Error("down")))
+        : makePool(shard.id),
+    )
+    const manager = makeManager({
+      listAll: vi.fn().mockResolvedValue([
+        { ...shardRecord, id: "good" },
+        { ...shardRecord, id: "bad" },
+      ]),
+    })
+
+    const { readable, unavailable } = await manager.discoverReadableShards()
+
+    expect(readable.map((entry) => entry.shard.id)).toEqual(["good"])
+    expect(unavailable.map((entry) => entry.shard.id)).toEqual(["bad"])
+  })
+
+  test("retries a transient connection failure of one shard, which then ends up readable", async () => {
+    const query = vi
+      .fn()
+      .mockRejectedValueOnce(
+        Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }),
+      )
+      .mockResolvedValue([{ ok: 1 }])
+    shardMocks.createShardPool.mockImplementation((shard: { id: string }) =>
+      shard.id === "flaky" ? makePool("flaky", query) : makePool(shard.id),
+    )
+    const manager = makeManager({
+      listAll: vi.fn().mockResolvedValue([
+        { ...shardRecord, id: "good" },
+        { ...shardRecord, id: "flaky" },
+      ]),
+    })
+
+    const { readable, unavailable } = await manager.discoverReadableShards()
+
+    expect(readable.map((entry) => entry.shard.id)).toEqual(["good", "flaky"])
+    expect(unavailable).toEqual([])
+    expect(query).toHaveBeenCalledTimes(2)
+  })
+
+  test("caches the registry list for the active-shard TTL, until invalidated", async () => {
+    const listAll = vi.fn().mockResolvedValue([{ ...shardRecord, id: "s2" }])
+    const manager = makeManager({ listAll })
+
+    await manager.discoverReadableShards()
+    await manager.discoverReadableShards()
+    expect(listAll).toHaveBeenCalledTimes(1)
+
+    manager.invalidateShardingCache()
+    await manager.discoverReadableShards()
+    expect(listAll).toHaveBeenCalledTimes(2)
+
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(Date.now() + 31_000)
+      await manager.discoverReadableShards()
+      expect(listAll).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("still reports an unreachable shard while the registry list is cached", async () => {
+    let healthy = true
+    shardMocks.createShardPool.mockImplementation(() =>
+      makePool(
+        "s2",
+        vi
+          .fn()
+          .mockImplementation(() =>
+            healthy
+              ? Promise.resolve([{ ok: 1 }])
+              : Promise.reject(new Error("down")),
+          ),
+      ),
+    )
+    const listAll = vi.fn().mockResolvedValue([{ ...shardRecord, id: "s2" }])
+    const manager = makeManager({ listAll })
+    healthy = false
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { readable, unavailable } = await manager.discoverReadableShards()
+      expect(readable).toEqual([])
+      expect(String(unavailable[0]?.error)).toContain(
+        "Shard s2 health check failed",
+      )
+    }
+    expect(listAll).toHaveBeenCalledTimes(1)
   })
 })

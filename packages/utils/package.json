@@ -21,6 +21,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./cache-keys": "./src/cache-keys.ts",
     "./broadcast": "./src/broadcast.ts",
     "./channel": "./src/channel.ts",
     "./channel-post": "./src/channel-post.ts",
@@ -32,6 +33,7 @@
     "./meta-graph-errors": "./src/meta-graph-errors.ts",
     "./meta-usage": "./src/meta-usage.ts",
     "./meta-text-formatting": "./src/meta-text-formatting.ts",
+    "./meta-timestamp": "./src/meta-timestamp.ts",
     "./meta-webhook-echo": "./src/meta-webhook-echo.ts",
     "./feed-template": "./src/feed-template/index.ts",
     "./publish-limits": "./src/publish-limits.ts",

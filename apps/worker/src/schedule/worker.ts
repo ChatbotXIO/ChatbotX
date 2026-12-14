@@ -88,6 +88,7 @@ import { scanSmartDelay } from "./handlers/scan-smart-delay"
 import { scanSocialPostFeeds } from "./handlers/scan-social-post-feeds"
 import { sweepConnectLinksJob } from "./handlers/sweep-connect-links"
 import { sweepStaleWhatsappCalls } from "./handlers/sweep-stale-whatsapp-calls"
+import { syncDeploymentQuota } from "./handlers/sync-deployment-quota"
 import { syncUserQuota } from "./handlers/sync-user-quota"
 import { teardownExpiredTrial } from "./handlers/teardown-expired-trial"
 import { unsubscribeExpiredTrials } from "./handlers/unsubscribe-expired-trials"
@@ -198,6 +199,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.syncUserQuota:
               await syncUserQuota()
+              return
+
+            case ScheduleJobData.syncDeploymentQuota:
+              await syncDeploymentQuota()
               return
 
             case ScheduleJobData.reconcileTenants:

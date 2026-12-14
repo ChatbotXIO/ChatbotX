@@ -30,6 +30,7 @@ export const ScheduleJobData = {
   scanAbandonedCarts: "scanAbandonedCarts",
   expireUnpaidOrders: "expireUnpaidOrders",
   syncUserQuota: "syncUserQuota",
+  syncDeploymentQuota: "syncDeploymentQuota",
   reconcileTenants: "reconcileTenants",
   maintainMacPartitions: "maintainMacPartitions",
   maintainLeaderboardPartitions: "maintainLeaderboardPartitions",
@@ -269,6 +270,12 @@ export type ScheduleJobExpireUnpaidOrders = {
 
 export type ScheduleJobSyncUserQuota = {
   type: typeof ScheduleJobData.syncUserQuota
+  data: Record<string, never>
+}
+
+/** Enterprise only: grounds the license deployment pool's usage and rolls its UTC month. */
+export type ScheduleJobSyncDeploymentQuota = {
+  type: typeof ScheduleJobData.syncDeploymentQuota
   data: Record<string, never>
 }
 
@@ -584,6 +591,7 @@ export type ScheduleJobData =
   | ScheduleJobScanAbandonedCarts
   | ScheduleJobExpireUnpaidOrders
   | ScheduleJobSyncUserQuota
+  | ScheduleJobSyncDeploymentQuota
   | ScheduleJobReconcileTenants
   | ScheduleJobMaintainMacPartitions
   | ScheduleJobMaintainLeaderboardPartitions

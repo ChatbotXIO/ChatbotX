@@ -1,7 +1,8 @@
 import {
-  ChannelError,
   ChannelErrorCategory,
   type CommentHandlers,
+  rejectedBeforeSend,
+  toDeliveryError,
 } from "@chatbotx.io/sdk"
 import { sendPrivateReplyMessage } from "../../apis/message"
 import { mapToChannelError } from "../../lib/error-mapper"
@@ -32,7 +33,7 @@ export const sendPrivateReply: CommentHandlers<TiktokAuthValue>["sendPrivateRepl
     // A comments-only connection (EEA, Swiss or UK account) holds no messaging
     // scope, and TikTok's own rejection of the send names none of that.
     if (!tiktokCanMessage(ctx.auth)) {
-      throw new ChannelError(
+      throw rejectedBeforeSend(
         "Cannot send TikTok private reply: this connection has no messaging permission. TikTok Business Messaging is not available to accounts registered in the EEA, Switzerland or the UK.",
         ChannelErrorCategory.PERMISSION_DENIED,
       )
@@ -40,14 +41,14 @@ export const sendPrivateReply: CommentHandlers<TiktokAuthValue>["sendPrivateRepl
 
     const replyToCommentId = message.contentAttributes?.replyToCommentId
     if (typeof replyToCommentId !== "string" || !replyToCommentId.trim()) {
-      throw new ChannelError(
+      throw rejectedBeforeSend(
         "Cannot send TikTok private reply: replyToCommentId is missing. The outgoing message must be linked to a parent comment.",
         ChannelErrorCategory.PAYLOAD_INVALID,
       )
     }
 
     if (message.attachments?.length) {
-      throw new ChannelError(
+      throw rejectedBeforeSend(
         "TikTok private replies cannot carry attachments.",
         ChannelErrorCategory.PAYLOAD_INVALID,
       )
@@ -73,7 +74,14 @@ export const sendPrivateReply: CommentHandlers<TiktokAuthValue>["sendPrivateRepl
       )
       return { messageIds: messageId ? [messageId] : [], sentCount: 1 }
     } catch (error) {
-      const channelError = mapToChannelError(error)
+      // No TikTok Business API code is documented officially as "refused,
+      // nothing sent" (the developer portal publishes no error table for
+      // `business/message/send`), so a provider error never proves a rejection:
+      // only the local guards above are `none`.
+      const channelError = toDeliveryError(mapToChannelError(error), {
+        acceptedCount: 0,
+        providerRejected: false,
+      })
       logger.error(
         {
           replyToCommentId,

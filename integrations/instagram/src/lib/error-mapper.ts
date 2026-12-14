@@ -4,7 +4,7 @@ import {
   ChannelErrorReason,
   UNKNOWN_ERROR,
 } from "@chatbotx.io/sdk"
-import { isGraphAppNotInstalled } from "@chatbotx.io/utils/graph-error"
+import { isGraphNothingToUnsubscribe } from "@chatbotx.io/utils/graph-error"
 import {
   type ChannelErrorSource,
   InstagramException,
@@ -245,6 +245,6 @@ export function isDisconnectSafeError(error: unknown): boolean {
   }
   return (
     isRevokedTokenError(error) ||
-    isGraphAppNotInstalled(mapToChannelError(error))
+    isGraphNothingToUnsubscribe(mapToChannelError(error))
   )
 }

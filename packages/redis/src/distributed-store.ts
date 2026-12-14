@@ -342,6 +342,26 @@ export const distributedStoreFactory = (
     return items.map((item) => JSON.parse(item))
   },
 
+  /**
+   * Removes one occurrence of each value (as `rpush` stored it), leaving every
+   * other entry, including ones pushed meanwhile, in place.
+   */
+  async lremEach(key: string, values: readonly unknown[]): Promise<void> {
+    if (values.length === 0) {
+      return
+    }
+    const redisClient = await getRedisClient()
+    const pipeline = redisClient.pipeline()
+    for (const value of values) {
+      pipeline.lrem(key, 1, JSON.stringify(value))
+    }
+    // A pipeline reports a failed command in its result, it does not throw.
+    const failed = (await pipeline.exec())?.find(([error]) => error)
+    if (failed?.[0]) {
+      throw failed[0]
+    }
+  },
+
   async sadd(key: string, member: string): Promise<number> {
     const redisClient = await getRedisClient()
     return await redisClient.sadd(key, member)

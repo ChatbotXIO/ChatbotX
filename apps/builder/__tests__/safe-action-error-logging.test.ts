@@ -48,6 +48,11 @@ vi.mock("@/lib/auth/utils", () => ({
   getCurrentUserId: vi.fn(),
 }))
 
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  canOpenWorkspaceOnHost: vi.fn(),
+  resolveRequestTenantId: vi.fn(),
+}))
+
 vi.mock("@/lib/rate-limit/guest-rate-limit", () => ({
   getGuestClientIp: () => "203.0.113.9",
 }))

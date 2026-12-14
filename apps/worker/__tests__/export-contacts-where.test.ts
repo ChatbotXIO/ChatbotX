@@ -26,46 +26,20 @@ vi.mock("@chatbotx.io/database/partials", async () =>
 // Prevent the repositories barrel from being evaluated — it reaches
 // contact-inbox/repository.ts, which needs a fuller @chatbotx.io/database/schema
 // mock than this file provides.
+// The where itself is built (and tested) in the database package; here the
+// handler is only checked for what it hands over.
+const buildContactListWhereSpy = vi.fn((input: unknown) => ({
+  __listWhereInput: input,
+}))
+
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  buildContactListWhere: (input: unknown) => buildContactListWhereSpy(input),
   contactRepository: {
     listForExportPage: vi.fn(),
   },
   fileRepository: {
     updateForWorkspace: vi.fn(),
   },
-}))
-
-const applyContactFilterSpy = vi.fn((criteria: unknown) => ({
-  __filter: criteria,
-}))
-
-vi.mock("@chatbotx.io/database/queries", () => ({
-  applyContactFilter: (criteria: unknown) => applyContactFilterSpy(criteria),
-  pruneEmailPhoneFilterConditions: (
-    contactFilter:
-      | { operator: "and" | "or"; conditions: unknown[] }
-      | undefined,
-    canViewEmailAndPhone: boolean,
-  ) =>
-    canViewEmailAndPhone || !contactFilter
-      ? contactFilter
-      : {
-          operator: contactFilter.operator,
-          conditions: contactFilter.conditions.filter((condition) => {
-            const field =
-              typeof condition === "object" && condition !== null
-                ? (condition as { field?: unknown }).field
-                : undefined
-            return ![
-              "email",
-              "phone",
-              "hasContactInfo",
-              "emailWasVerified",
-              "optedInForEmail",
-              "existingContact",
-            ].includes(String(field))
-          }),
-        },
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -117,42 +91,17 @@ const buildData = (
 // ── Setup ─────────────────────────────────────────────────────────────────────
 
 beforeEach(() => {
-  applyContactFilterSpy.mockClear()
-  applyContactFilterSpy.mockImplementation((criteria: unknown) => ({
-    __filter: criteria,
-  }))
+  buildContactListWhereSpy.mockClear()
 })
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("buildBaseWhere", () => {
   describe("no filter supplied", () => {
-    test("where contains workspaceId and id.in with the given contactIds", () => {
-      // Arrange
-      const data = buildData({ contactIds: ["c-1", "c-2"], filter: undefined })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.workspaceId).toBe("ws-1")
-      expect(where.id).toEqual({ in: ["c-1", "c-2"] })
-    })
-
-    test("where does not contain an OR clause when filter is undefined", () => {
-      // Arrange
-      const data = buildData({ filter: undefined })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where).not.toHaveProperty("OR")
-    })
-
-    test("where includes assigned-user relation scope when provided", () => {
+    test("narrows the Contacts list where (assignment scope included) to the given contactIds", () => {
       // Arrange
       const data = buildData({
+        contactIds: ["c-1", "c-2"],
         filter: undefined,
         restrictToAssignedUserId: "user-1",
       })
@@ -161,175 +110,24 @@ describe("buildBaseWhere", () => {
       const where = buildBaseWhere(data)
 
       // Assert
-      expect(where.conversation).toEqual({ assignedUserId: "user-1" })
+      expect(buildContactListWhereSpy).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        keyword: undefined,
+        contactFilter: undefined,
+        restrictToAssignedUserId: "user-1",
+        includeEmailAndPhone: true,
+      })
+      expect(where.id).toEqual({ in: ["c-1", "c-2"] })
     })
   })
 
-  describe("filter with keyword only", () => {
-    test("where contains workspaceId and a 4-element OR array", () => {
+  describe("filter supplied", () => {
+    test("returns the Contacts list where for the keyword and contact filter", () => {
       // Arrange
+      const contactFilter = { operator: "or" as const, conditions: [] }
       const data = buildData({
         contactIds: undefined,
-        filter: { keyword: "hello" },
-      })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.workspaceId).toBe("ws-1")
-      const or = where.OR as unknown[]
-      expect(Array.isArray(or)).toBe(true)
-      expect(or).toHaveLength(4)
-    })
-
-    test("OR array covers firstName, lastName, email, and phoneNumber ilike conditions", () => {
-      // Arrange
-      const data = buildData({ filter: { keyword: "hello" } })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      const or = where.OR as { [field: string]: { ilike: string } }[]
-      expect(or[0]).toEqual({ firstName: { ilike: "%hello%" } })
-      expect(or[1]).toEqual({ lastName: { ilike: "%hello%" } })
-      expect(or[2]).toEqual({ email: { ilike: "%hello%" } })
-      expect(or[3]).toEqual({ phoneNumber: { ilike: "%hello%" } })
-    })
-
-    test("OR array omits email and phoneNumber when email/phone export is denied", () => {
-      // Arrange
-      const data = buildData({
-        filter: { keyword: "hello" },
-        canExportEmailAndPhone: false,
-      })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.OR).toEqual([
-        { firstName: { ilike: "%hello%" } },
-        { lastName: { ilike: "%hello%" } },
-      ])
-    })
-
-    test("OR array omits email and phoneNumber when the email/phone flag is omitted (fails closed)", () => {
-      // Arrange
-      const data = buildData({
-        filter: { keyword: "hello" },
-        canExportEmailAndPhone: undefined,
-      })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.OR).toEqual([
-        { firstName: { ilike: "%hello%" } },
-        { lastName: { ilike: "%hello%" } },
-      ])
-    })
-
-    test("where does not contain an id key when filter is present", () => {
-      // Arrange
-      const data = buildData({ filter: { keyword: "hello" } })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where).not.toHaveProperty("id")
-    })
-
-    test("keyword is lowercased and %-wrapped in ilike values (AcMe -> %acme%)", () => {
-      // Arrange
-      const data = buildData({ filter: { keyword: "AcMe" } })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      const or = where.OR as { [field: string]: { ilike: string } }[]
-      for (const condition of or) {
-        const ilike = Object.values(condition)[0].ilike
-        expect(ilike).toBe("%acme%")
-      }
-    })
-  })
-
-  describe("filter with contactFilter only", () => {
-    test("applyContactFilter is called with the given criteria", () => {
-      // Arrange
-      const criteria = { operator: "and" as const, conditions: [] }
-      const data = buildData({ filter: { contactFilter: criteria } })
-
-      // Act
-      buildBaseWhere(data)
-
-      // Assert
-      expect(applyContactFilterSpy).toHaveBeenCalledOnce()
-      expect(applyContactFilterSpy).toHaveBeenCalledWith(criteria)
-    })
-
-    test("email/phone contact-filter conditions are dropped when email/phone export is denied", () => {
-      // Arrange
-      const criteria = {
-        operator: "and" as const,
-        conditions: [
-          { field: "email", operator: "eq", value: "ada@example.com" },
-          { field: "fullName", operator: "contains", value: "Ada" },
-        ],
-      }
-      const data = buildData({
-        canExportEmailAndPhone: false,
-        filter: { contactFilter: criteria },
-      })
-
-      // Act
-      buildBaseWhere(data)
-
-      // Assert
-      expect(applyContactFilterSpy).toHaveBeenCalledWith({
-        operator: "and",
-        conditions: [{ field: "fullName", operator: "contains", value: "Ada" }],
-      })
-    })
-
-    test("result of applyContactFilter is merged into where", () => {
-      // Arrange
-      const criteria = { operator: "and" as const, conditions: [] }
-      const data = buildData({ filter: { contactFilter: criteria } })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.__filter).toEqual(criteria)
-    })
-
-    test("where does not contain an OR clause when no keyword is given", () => {
-      // Arrange
-      const data = buildData({
-        filter: { contactFilter: { operator: "and" as const, conditions: [] } },
-      })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where).not.toHaveProperty("OR")
-    })
-
-    test("assigned-user scope merges with contact filter conversation clauses", () => {
-      // Arrange
-      const criteria = { operator: "and" as const, conditions: [] }
-      applyContactFilterSpy.mockReturnValueOnce({
-        conversation: { botEnabled: false },
-      })
-      const data = buildData({
-        filter: { contactFilter: criteria },
+        filter: { keyword: "Nguyen", contactFilter },
         restrictToAssignedUserId: "user-1",
       })
 
@@ -337,96 +135,35 @@ describe("buildBaseWhere", () => {
       const where = buildBaseWhere(data)
 
       // Assert
-      expect(where.conversation).toEqual({
-        botEnabled: false,
-        assignedUserId: "user-1",
-      })
-    })
-  })
-
-  describe("filter with both keyword and contactFilter", () => {
-    test("where contains workspaceId, OR array, and merged applyContactFilter result", () => {
-      // Arrange
-      const criteria = { operator: "or" as const, conditions: [] }
-      const data = buildData({
-        filter: {
-          keyword: "acme",
-          contactFilter: criteria,
+      expect(where).toEqual({
+        __listWhereInput: {
+          workspaceId: "ws-1",
+          keyword: "Nguyen",
+          contactFilter,
+          restrictToAssignedUserId: "user-1",
+          includeEmailAndPhone: true,
         },
       })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where.workspaceId).toBe("ws-1")
-      expect(Array.isArray(where.OR)).toBe(true)
-      expect(where.__filter).toEqual(criteria)
     })
 
-    test("applyContactFilter is called exactly once with the criteria", () => {
+    test.each([
+      [false, false],
+      [undefined, false],
+      [true, true],
+    ])("canExportEmailAndPhone %s becomes includeEmailAndPhone %s (fails closed)", (canExportEmailAndPhone, includeEmailAndPhone) => {
       // Arrange
-      const criteria = { operator: "or" as const, conditions: [] }
       const data = buildData({
-        filter: { keyword: "test", contactFilter: criteria },
+        filter: { keyword: "hello" },
+        canExportEmailAndPhone,
       })
 
       // Act
       buildBaseWhere(data)
 
       // Assert
-      expect(applyContactFilterSpy).toHaveBeenCalledOnce()
-      expect(applyContactFilterSpy).toHaveBeenCalledWith(criteria)
-    })
-
-    test("ilike values include the lowercased %-wrapped keyword even when contactFilter is also set", () => {
-      // Arrange
-      const data = buildData({
-        filter: {
-          keyword: "UPPER",
-          contactFilter: { operator: "and" as const, conditions: [] },
-        },
-      })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      const or = where.OR as { [field: string]: { ilike: string } }[]
-      for (const condition of or) {
-        const ilike = Object.values(condition)[0].ilike
-        expect(ilike).toBe("%upper%")
-      }
-    })
-  })
-
-  // "Export all" requests reach the worker as an empty filter object (the
-  // action maps exportAll into { keyword: undefined, contactFilter: undefined }).
-  describe("export-all empty filter", () => {
-    test("where is workspaceId only for an empty filter object", () => {
-      // Arrange
-      const data = buildData({ contactIds: undefined, filter: {} })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where).toEqual({ workspaceId: "ws-1" })
-    })
-
-    test("where omits id and OR for a filter with undefined keyword and contactFilter", () => {
-      // Arrange
-      const data = buildData({
-        contactIds: undefined,
-        filter: { keyword: undefined, contactFilter: undefined },
-      })
-
-      // Act
-      const where = buildBaseWhere(data)
-
-      // Assert
-      expect(where).not.toHaveProperty("id")
-      expect(where).not.toHaveProperty("OR")
+      expect(buildContactListWhereSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ includeEmailAndPhone }),
+      )
     })
 
     test("an empty filter ignores contactIds rather than scoping by id", () => {
@@ -438,7 +175,7 @@ describe("buildBaseWhere", () => {
 
       // Assert
       expect(where).not.toHaveProperty("id")
-      expect(applyContactFilterSpy).not.toHaveBeenCalled()
+      expect(buildContactListWhereSpy).toHaveBeenCalledOnce()
     })
   })
 })

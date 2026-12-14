@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   mockAssertEnterpriseFeatures,
+  mockAssertLicenseFeature,
   mockUpsertByOwner,
   mockUpsertById,
   mockIsSuperAdmin,
@@ -15,6 +16,7 @@ const {
   mockDbCount,
 } = vi.hoisted(() => ({
   mockAssertEnterpriseFeatures: vi.fn(),
+  mockAssertLicenseFeature: vi.fn(),
   mockUpsertByOwner: vi.fn(),
   mockUpsertById: vi.fn(),
   mockIsSuperAdmin: vi.fn(() => true),
@@ -34,6 +36,7 @@ const enterpriseFeatureRequired = () =>
 
 vi.mock("@chatbotx.io/business", () => ({
   assertEnterpriseFeatures: mockAssertEnterpriseFeatures,
+  assertLicenseFeature: mockAssertLicenseFeature,
   isPlatformAdmin: mockIsPlatformAdmin,
   isSuperAdmin: mockIsSuperAdmin,
   tenantService: {
@@ -123,6 +126,7 @@ const templateInput = {
 beforeEach(() => {
   vi.clearAllMocks()
   mockAssertEnterpriseFeatures.mockRejectedValue(enterpriseFeatureRequired())
+  mockAssertLicenseFeature.mockRejectedValue(enterpriseFeatureRequired())
   mockIsSuperAdmin.mockReturnValue(true)
   mockIsPlatformAdmin.mockResolvedValue(true)
 })
@@ -173,6 +177,7 @@ describe("enterprise mutations reject without a valid license", () => {
 describe("enterprise mutations proceed with a valid license", () => {
   beforeEach(() => {
     mockAssertEnterpriseFeatures.mockResolvedValue(undefined)
+    mockAssertLicenseFeature.mockResolvedValue(undefined)
   })
 
   test("updatePlatformBrandingAction writes the tenant branding", async () => {

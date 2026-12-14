@@ -1,5 +1,7 @@
+import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
+import { getInstallationId } from "./deployment-pool"
 import {
   getLicenseStatus,
   LICENSE_GRACE_PERIOD_DAYS,
@@ -45,7 +47,40 @@ const logLicenseLapsedWarning = ({
   )
 }
 
+/**
+ * Enterprise-only bootstrap: the singleton `DeploymentQuota` row that holds
+ * the deployment pool's usage, and the stable installation id sent with
+ * refreshes. Neither
+ * may keep a licensed deployment from starting, so failures are logged only.
+ */
+const ensureEnterpriseDeployment = async (): Promise<void> => {
+  if (!isEnterprise()) {
+    return
+  }
+  const [pool, installation] = await Promise.allSettled([
+    deploymentQuotaRepository.ensureRow(),
+    getInstallationId(),
+  ])
+  if (pool.status === "rejected") {
+    logger.error(
+      { err: pool.reason },
+      "license: could not create the deployment pool row; usage counts from 0 until the first quota sync creates it",
+    )
+  }
+  if (installation.status === "rejected") {
+    logger.error(
+      { err: installation.reason },
+      "license: could not read or create the installation id; the next license refresh tries again",
+    )
+  }
+}
+
 export const assertLicenseAtStartup = async (): Promise<void> => {
+  await verifyLicenseAtStartup()
+  await ensureEnterpriseDeployment()
+}
+
+const verifyLicenseAtStartup = async (): Promise<void> => {
   if (!(isEnterprise() || isCloud())) {
     return
   }

@@ -75,3 +75,29 @@ export function assertCommentPrivateReplyFollowUpDeliverable(props: {
     { code: COMMENT_PRIVATE_REPLY_SPENT_CODE },
   )
 }
+
+/**
+ * Graph API codes that mean "no verdict": `1` (API Unknown) and `2` (API
+ * Service) are Meta's temporary-failure codes, after which the request may or
+ * may not have been processed
+ * (developers.facebook.com/docs/graph-api/guides/error-handling).
+ */
+const GRAPH_UNDETERMINED_CODES: ReadonlySet<number> = new Set([1, 2])
+
+/**
+ * Whether a mapped Graph API error (Messenger, Instagram) is the provider
+ * rejecting the call. True only for an HTTP 4xx that carried a numeric Graph
+ * error `code`. A string code is one of our own placeholders ("messengerError"
+ * for a timeout, a dropped connection, a body that is not Graph JSON), a 5xx is
+ * the provider failing mid-request, and codes 1 and 2 are Meta's own "try
+ * again, outcome unknown" answers.
+ */
+export function isGraphApiRejection(error: ChannelError): boolean {
+  return (
+    typeof error.code === "number" &&
+    error.code > 0 &&
+    error.httpStatusCode >= 400 &&
+    error.httpStatusCode < 500 &&
+    !GRAPH_UNDETERMINED_CODES.has(error.code)
+  )
+}

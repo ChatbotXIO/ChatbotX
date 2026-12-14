@@ -1,6 +1,10 @@
 import { and, asc, count, eq, gte, isNull, lte, or } from "drizzle-orm"
 import type { DatabaseClient } from "../../client"
 import { logger } from "../../logger"
+import {
+  runWithStatementTimeout,
+  type StatementTimeout,
+} from "../../statement-timeout"
 import { type ShardConfig, workspaceShardIndex } from "../shared"
 import { messageShardModel, type SslMode } from "./schema/shard"
 import { messageShardTimeRangeModel } from "./schema/time-range"
@@ -37,6 +41,15 @@ export interface RegisterMessageShardInput {
   user: string
 }
 
+/** The active shard a workspace writes to, or `null` when none is active. */
+const pickWriteShard = (
+  active: MessageShardRecord[],
+  workspaceId: string,
+): MessageShardRecord | null =>
+  active.length === 0
+    ? null
+    : (active[workspaceShardIndex(workspaceId, active.length)] ?? null)
+
 export class MessageShardRegistry {
   private readonly mainDb: DatabaseClient
 
@@ -67,31 +80,60 @@ export class MessageShardRegistry {
     return Number(row?.count ?? 0)
   }
 
-  async listActive(): Promise<MessageShardRecord[]> {
-    const rows = await this.mainDb
-      .select()
-      .from(messageShardModel)
-      .where(and(eq(messageShardModel.isActive, true)))
-      .orderBy(asc(messageShardModel.createdAt))
+  async listActive(
+    statementTimeout?: StatementTimeout,
+  ): Promise<MessageShardRecord[]> {
+    const rows = await runWithStatementTimeout(
+      this.mainDb,
+      statementTimeout,
+      (client) =>
+        client
+          .select()
+          .from(messageShardModel)
+          .where(and(eq(messageShardModel.isActive, true)))
+          .orderBy(asc(messageShardModel.createdAt)),
+    )
     return rows.map(toShardRecord)
   }
 
-  async listAll(): Promise<MessageShardRecord[]> {
-    const rows = await this.mainDb
-      .select()
-      .from(messageShardModel)
-      .orderBy(asc(messageShardModel.createdAt))
+  async listAll(
+    statementTimeout?: StatementTimeout,
+  ): Promise<MessageShardRecord[]> {
+    const rows = await runWithStatementTimeout(
+      this.mainDb,
+      statementTimeout,
+      (client) =>
+        client
+          .select()
+          .from(messageShardModel)
+          .orderBy(asc(messageShardModel.createdAt)),
+    )
     return rows.map(toShardRecord)
   }
 
   async findShardForWrite(
     workspaceId: string,
   ): Promise<MessageShardRecord | null> {
-    const active = await this.listActive()
-    if (active.length === 0) {
-      return null
-    }
-    return active[workspaceShardIndex(workspaceId, active.length)] ?? null
+    return pickWriteShard(await this.listActive(), workspaceId)
+  }
+
+  /**
+   * The distinct write shards of these workspaces from ONE registry read (none
+   * while no shard is active).
+   */
+  async findShardsForWrite(
+    workspaceIds: string[],
+    statementTimeout?: StatementTimeout,
+  ): Promise<MessageShardRecord[]> {
+    const active = await this.listActive(statementTimeout)
+    return [
+      ...new Map(
+        workspaceIds.flatMap((workspaceId) => {
+          const shard = pickWriteShard(active, workspaceId)
+          return shard ? [[shard.id, shard] as const] : []
+        }),
+      ).values(),
+    ]
   }
 
   async findActiveForWrite(): Promise<MessageShardRecord | null> {

@@ -224,6 +224,8 @@ export type SendTestEventInput<
   contact?: string
   /** Lets a member-scoped caller refuse a contact it may not see. */
   assertContactAccess?: (contactId: string) => Promise<void>
+  /** False for a caller that may not see email and phone: `phone:`/`email:` in `contact` answers as `contactNotFound`. Default true. */
+  canMatchByEmailOrPhone?: boolean
   /** What to post; a sample Purchase when omitted. */
   sample?: CapiTestEventSample
   provisionDataset: EnsureDatasetIdInput<TChannel>["provisionDataset"]

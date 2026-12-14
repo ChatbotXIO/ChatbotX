@@ -10,6 +10,8 @@ const mockResolveTenantSettings = vi.fn()
 const mockIntegrationQueueAdd = vi.fn()
 const mockFlowExists = vi.fn()
 const mockFindOrCreate = vi.fn()
+const mockFindConversation = vi.fn()
+const mockFindMessageById = vi.fn()
 const mockPrepareProductMessage = vi.fn()
 const mockFindMediaFilesByIds = vi.fn()
 const mockCopyObject = vi.fn()
@@ -74,6 +76,7 @@ vi.mock("../src/conversation/service", () => ({
   conversationService: {
     markAgentReplied: mockMarkAgentReplied,
     findOrCreate: mockFindOrCreate,
+    findBy: mockFindConversation,
   },
 }))
 
@@ -144,6 +147,15 @@ describe("messageService.createOutgoing", () => {
       createWithAttachments: vi.fn(),
       updateSendError: mockUpdateSendError,
       hardDeleteById: mockHardDeleteById,
+      findById: mockFindMessageById,
+    })
+    mockFindMessageById.mockResolvedValue({
+      id: "comment-1",
+      conversationId: "post-conv",
+    })
+    mockFindConversation.mockResolvedValue({
+      id: "post-conv",
+      sourceId: "123_456",
     })
     mockUpdateSendError.mockResolvedValue({ id: "msg-1" })
     mockChatQueueAdd.mockResolvedValue(undefined)
@@ -391,9 +403,12 @@ describe("messageService.createOutgoing enqueue failure", () => {
 
     expect(mockUpdateSendError).not.toHaveBeenCalled()
     expect(mockHardDeleteById).toHaveBeenCalledWith(
-      "msg-1",
-      "ws-1",
-      expect.any(Date),
+      expect.objectContaining({
+        id: "msg-1",
+        workspaceId: "ws-1",
+        conversationId: expect.any(String),
+        createdAt: expect.any(Date),
+      }),
     )
     expect(mockQueueWorkspaceRealtimeEvent).toHaveBeenCalledWith("ws-1", {
       eventType: "messageRemoved",

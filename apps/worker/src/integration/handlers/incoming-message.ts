@@ -163,6 +163,7 @@ async function routeReceivedMessage(
       conversationId: routing.conversation.id,
       contactInboxId: message.contactInboxId,
       messageId: message.id,
+      messageCreatedAt: message.createdAt,
       messageText: message.text ?? "",
       attachmentFileTypes,
       workspaceId: routing.conversation.workspaceId,

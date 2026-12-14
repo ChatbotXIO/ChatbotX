@@ -33,6 +33,8 @@ export const workspaceBotMessageUsageModel = pgTable(
     count: integer().notNull().default(0),
   },
   (table) => [
+    // The deployment pool sums a whole period across every workspace.
+    index("WorkspaceBotMessageUsage_periodStart_idx").on(table.periodStart),
     index("WorkspaceBotMessageUsage_ownerId_periodStart_idx").on(
       table.ownerId,
       table.periodStart,

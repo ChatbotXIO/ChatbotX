@@ -45,6 +45,19 @@ class PlatformAdminRepository {
     return Boolean(admin)
   }
 
+  /** Emails of every platform admin with `role`, for operator notices. */
+  async listEmailsByRole(
+    role: PlatformAdminRole,
+    tx: DatabaseClient = db,
+  ): Promise<string[]> {
+    const rows = await tx
+      .select({ email: userModel.email })
+      .from(platformAdminModel)
+      .innerJoin(userModel, eq(platformAdminModel.userId, userModel.id))
+      .where(eq(platformAdminModel.role, role))
+    return rows.map((row) => row.email)
+  }
+
   async listWithUser(input: ListPlatformAdminsInput): Promise<{
     data: PlatformAdminWithUser[]
     pageCount: number

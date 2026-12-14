@@ -9,9 +9,19 @@ vi.mock("@chatbotx.io/business/errors", () => ({
   tenantOwnerEmailReservedException: () =>
     Object.assign(new Error("reserved"), { code: "tenantOwnerEmailReserved" }),
 }))
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/user", () => ({
   userService: { findEmailCached },
 }))
+vi.mock("@chatbotx.io/business/custom-domain", () => ({}))
+vi.mock("@chatbotx.io/business/invitation", () => ({}))
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/platform-credential", () => ({}))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/user-quota", () => ({}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({}))
+vi.mock("@chatbotx.io/business/workspace", () => ({}))
 vi.mock("@chatbotx.io/database/schema", () => ({ ROOT_TENANT_ID: "1" }))
 vi.mock("../src/tenant-context", () => ({ resolveTenantOwnerId }))
 

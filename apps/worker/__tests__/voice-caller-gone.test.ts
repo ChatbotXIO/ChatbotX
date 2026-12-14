@@ -262,6 +262,7 @@ describe("voice caller gone", () => {
     expect(mockHardDelete).toHaveBeenCalledWith({
       id: "msg-voice",
       workspaceId: "ws-1",
+      conversationId: expect.any(String),
       createdAt,
     })
     expect(mockUpdateSendError).not.toHaveBeenCalled()

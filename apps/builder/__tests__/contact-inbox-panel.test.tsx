@@ -148,6 +148,14 @@ vi.mock(
   () => ({ ContactPipelinesSection: () => null }),
 )
 
+vi.mock("@/features/orders/components/inbox/contact-orders-section", () => ({
+  ContactOrdersSection: () => null,
+}))
+
+vi.mock("@/features/orders/components/inbox/create-inbox-order-form", () => ({
+  CreateInboxOrderForm: () => null,
+}))
+
 vi.mock("@/features/contacts/components/contact-appointments-list", () => ({
   ContactAppointmentsList: () => null,
 }))
@@ -336,6 +344,7 @@ describe("ContactInboxPanel", () => {
           <ContactInboxPanel
             activeConversationId={activeConversationId}
             canOpenBroadcasts={canOpenBroadcasts}
+            canViewEmailAndPhone
             workspaceId="ws-1"
           />
         </QueryClientProvider>,

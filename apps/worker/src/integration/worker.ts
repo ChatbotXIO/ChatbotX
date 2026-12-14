@@ -79,6 +79,7 @@ import {
   deleteIncomingComment,
   processMessageReaction,
   receiveComment,
+  receiveReview,
   updateIncomingComment,
 } from "./handlers/received-message"
 import { runRef } from "./handlers/ref"
@@ -295,6 +296,10 @@ function startIntegrationWorker() {
             }
             case IntegrationJobAction.incomingComment: {
               await receiveComment(job.data.data)
+              return
+            }
+            case IntegrationJobAction.incomingReview: {
+              await receiveReview(job.data.data)
               return
             }
             case IntegrationJobAction.updateIncomingComment: {

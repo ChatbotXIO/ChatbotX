@@ -54,8 +54,18 @@ API, via `contactService.list`/`count` (`packages/business/src/contact/list.ts`)
 `.query.ts` files never call `applyContactFilter` directly — that duplicates
 the where-builder per caller, which is exactly what the service/repository
 split exists to prevent (see `.agents/rules/data-access.md`). The worker's
-`export-contacts.ts` still hand-builds its own where clause — a known
-follow-up, not a pattern to extend.
+`export-contacts.ts` builds its filtered selection with the same
+`buildContactListWhere`, so an export selects what the Contacts list showed.
+
+Keyword search (`buildSmartKeywordWhere`, `queries/contact-filter/index.ts`) is
+the one implementation behind the Contacts list, the Inbox keyword filter and
+the export. Names are compared through the `contact_search_fold` SQL function
+(accent- and case-insensitive) and phones through their digits, with the
+keyword reduced by `phoneSearchNeedle`; both are served by the
+`Contact_search_trgm_idx` index, whose expressions live in
+`packages/database/src/contact-search-expressions.ts` (shared by schema and
+query — change them only together with a reindex). Saved-filter operators
+(`buildColumnWhere`) are not affected. See `docs/inbox-filters.md`, "Keyword search".
 
 ## Backend query builder (`packages/database/src/queries/contact-filter/`)
 

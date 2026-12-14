@@ -2,7 +2,10 @@ import { formatMetaMessageText } from "@chatbotx.io/utils/meta-text-formatting"
 import { usagePauseMs } from "@chatbotx.io/utils/meta-usage"
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
-import { instagramBusinessClient } from "../lib/http-client"
+import {
+  getInstagramAccountNode,
+  getInstagramGraphClient,
+} from "../lib/http-client"
 import {
   INSTAGRAM_MESSAGE_METADATA,
   type InstagramAuthValue,
@@ -20,7 +23,7 @@ export const replyToComment = (
   const endpoint = `${version}/${commentId}/replies`
 
   return rescue(endpoint, () =>
-    instagramBusinessClient.post<{ id: string }>(endpoint, {
+    getInstagramGraphClient(auth).post<{ id: string }>(endpoint, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${auth.tokens.accessToken}`,
@@ -39,7 +42,7 @@ export const deleteComment = (
   const endpoint = `${version}/${commentId}`
 
   return rescue(endpoint, () =>
-    instagramBusinessClient.delete<{ success: boolean }>(endpoint, {
+    getInstagramGraphClient(auth).delete<{ success: boolean }>(endpoint, {
       headers: {
         Authorization: `Bearer ${auth.tokens.accessToken}`,
       },
@@ -56,7 +59,7 @@ export const hideComment = (
   const endpoint = `${version}/${commentId}`
 
   return rescue(endpoint, () =>
-    instagramBusinessClient.post<{ success: boolean }>(endpoint, {
+    getInstagramGraphClient(auth).post<{ success: boolean }>(endpoint, {
       headers: {
         Authorization: `Bearer ${auth.tokens.accessToken}`,
       },
@@ -84,10 +87,10 @@ export const sendPrivateReplyMessage = (
   message: InstagramSendMessage | InstagramMessageAttachmentPayload,
 ): Promise<InstagramSendMessageResponse> => {
   const version = auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/messages`
+  const endpoint = `${version}/${getInstagramAccountNode(auth)}/messages`
 
   return rescue(endpoint, () =>
-    instagramBusinessClient.post<InstagramSendMessageResponse>(endpoint, {
+    getInstagramGraphClient(auth).post<InstagramSendMessageResponse>(endpoint, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${auth.tokens.accessToken}`,
@@ -166,18 +169,19 @@ export const listMediaComments = (props: {
   const endpoint = `${version}/${mediaId}/comments`
 
   return rescue(endpoint, async () => {
-    const { data: res, headers } =
-      await instagramBusinessClient.getWithHeaders<{
-        data: InstagramMediaComment[]
-        paging?: InstagramGraphPaging
-      }>(endpoint, {
-        headers: { Authorization: `Bearer ${auth.tokens.accessToken}` },
-        searchParams: {
-          fields: `${MEDIA_COMMENT_FIELDS},replies{${MEDIA_COMMENT_FIELDS}}`,
-          limit: "50",
-          ...(after ? { after } : {}),
-        },
-      })
+    const { data: res, headers } = await getInstagramGraphClient(
+      auth,
+    ).getWithHeaders<{
+      data: InstagramMediaComment[]
+      paging?: InstagramGraphPaging
+    }>(endpoint, {
+      headers: { Authorization: `Bearer ${auth.tokens.accessToken}` },
+      searchParams: {
+        fields: `${MEDIA_COMMENT_FIELDS},replies{${MEDIA_COMMENT_FIELDS}}`,
+        limit: "50",
+        ...(after ? { after } : {}),
+      },
+    })
     return {
       comments: res.data,
       nextCursor: res.paging?.next ? res.paging.cursors?.after : undefined,
@@ -200,18 +204,19 @@ export const listMediaCommentReplies = (props: {
   const endpoint = `${version}/${commentId}/replies`
 
   return rescue(endpoint, async () => {
-    const { data: res, headers } =
-      await instagramBusinessClient.getWithHeaders<{
-        data: InstagramMediaCommentFields[]
-        paging?: InstagramGraphPaging
-      }>(endpoint, {
-        headers: { Authorization: `Bearer ${auth.tokens.accessToken}` },
-        searchParams: {
-          fields: MEDIA_COMMENT_FIELDS,
-          limit: "50",
-          ...(after ? { after } : {}),
-        },
-      })
+    const { data: res, headers } = await getInstagramGraphClient(
+      auth,
+    ).getWithHeaders<{
+      data: InstagramMediaCommentFields[]
+      paging?: InstagramGraphPaging
+    }>(endpoint, {
+      headers: { Authorization: `Bearer ${auth.tokens.accessToken}` },
+      searchParams: {
+        fields: MEDIA_COMMENT_FIELDS,
+        limit: "50",
+        ...(after ? { after } : {}),
+      },
+    })
     return {
       comments: res.data,
       nextCursor: res.paging?.next ? res.paging.cursors?.after : undefined,

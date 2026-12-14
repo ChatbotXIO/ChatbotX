@@ -41,6 +41,11 @@ export const deleteMessage = async (props: {
   if (!message || message.conversationId !== conversationId) {
     throw new ChatbotXException("Comment not found")
   }
+  await messageService.assertModeratable({
+    conversation,
+    message,
+    operation: "delete",
+  })
 
   // Soft-delete immediately in the DB and notify other tabs in realtime.
   // If the message has a sourceId, also queue a background job to remove it

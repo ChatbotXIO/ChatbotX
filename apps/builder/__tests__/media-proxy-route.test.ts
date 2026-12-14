@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { MessageShardUnavailableError } from "@chatbotx.io/database/errors"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => {
@@ -382,6 +383,34 @@ describe("attachment media proxy", () => {
       "http://localhost:3123/media/unavailable.svg",
     )
     expect(mocks.lowQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("degrades to the processing placeholder, without a mirror job, when the message storage is unavailable", async () => {
+    mocks.findAttachmentById.mockRejectedValue(
+      new MessageShardUnavailableError("shard down"),
+    )
+
+    const response = await getAttachment(
+      new Request("http://localhost/media/attachment/signed-token") as never,
+      tokenContext(),
+    )
+
+    expect(response.status).toBe(302)
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3123/media/processing.svg",
+    )
+    expect(mocks.lowQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("still fails on a lookup error that is not a storage error", async () => {
+    mocks.findAttachmentById.mockRejectedValue(new Error("bug"))
+
+    await expect(
+      getAttachment(
+        new Request("http://localhost/media/attachment/signed-token") as never,
+        tokenContext(),
+      ),
+    ).rejects.toThrow("bug")
   })
 
   test("degrades to the unavailable placeholder when mirrored presigning fails", async () => {

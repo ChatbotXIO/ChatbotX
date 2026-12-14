@@ -51,6 +51,11 @@ vi.mock("@chatbotx.io/database/client", () => ({
   isDatabaseError: vi.fn(() => false),
 }))
 
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  canOpenWorkspaceOnHost: vi.fn(),
+  resolveRequestTenantId: vi.fn(),
+}))
+
 vi.mock("@chatbotx.io/database/schema", () => ({ userModel: {} }))
 
 vi.mock("@chatbotx.io/sdk", () => ({

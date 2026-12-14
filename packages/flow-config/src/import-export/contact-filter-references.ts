@@ -64,6 +64,16 @@ export const CONTACT_FILTER_FIELD_REFERENCE = {
   // Third-party ids this product never owns.
   commentedOnPost: { kind: EXTERNAL_REFERENCE_KIND },
   clickedAd: { kind: EXTERNAL_REFERENCE_KIND },
+  originatedFromAd: { kind: EXTERNAL_REFERENCE_KIND },
+  privateReplyReceived: { kind: EXTERNAL_REFERENCE_KIND },
+  // Dictionary ids of a workspace's web pages and campaign parameters
+  // (`ContactActivityTextReference`): no resource a template carries, so they
+  // are kept verbatim like the ids above. An id from another workspace's
+  // dictionary matches nobody here, as a foreign ad id does.
+  visitedWebPage: { kind: EXTERNAL_REFERENCE_KIND },
+  visitedWebParam: { kind: EXTERNAL_REFERENCE_KIND },
+  originatedFromWebPage: { kind: EXTERNAL_REFERENCE_KIND },
+  originatedFromWebParam: { kind: EXTERNAL_REFERENCE_KIND },
   emailSent: { kind: EXTERNAL_REFERENCE_KIND },
   emailDelivered: { kind: EXTERNAL_REFERENCE_KIND },
   emailOpened: { kind: EXTERNAL_REFERENCE_KIND },

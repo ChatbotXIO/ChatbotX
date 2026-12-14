@@ -175,6 +175,7 @@ describe("handleWhatsappCallNativeRecordingFetch", () => {
     mocks.releaseRecordingStamp.mockResolvedValue(undefined)
     mocks.findBySourceId.mockResolvedValue({
       id: "msg-1",
+      createdAt: endedAt,
       contentAttributes: {
         type: "whatsapp_call",
         direction: "userInitiated",

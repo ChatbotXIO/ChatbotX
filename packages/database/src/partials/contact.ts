@@ -1,5 +1,6 @@
 import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
 import z from "zod"
+import { inboxAiStates } from "./conversation"
 
 export const contactSources = z.enum([
   "inboundMessage",
@@ -249,6 +250,15 @@ export const contactInfoFilterValues = z.enum([
 ])
 export type ContactInfoFilterValue = z.infer<typeof contactInfoFilterValues>
 
+/**
+ * Values of the `botState` contact filter: the inbox AI states without
+ * `paused`, which `conversationTransferredToHuman` already asks.
+ */
+export const contactBotStateFilterValues = inboxAiStates.exclude(["paused"])
+export type ContactBotStateFilterValue = z.infer<
+  typeof contactBotStateFilterValues
+>
+
 export const contactFilterFields = z.enum([
   "contactId",
   ...contactIdentifierFilterFields.options,
@@ -261,6 +271,7 @@ export const contactFilterFields = z.enum([
   "contactCreatedDateMinutesAgo",
   "source",
   "conversationTransferredToHuman",
+  "botState",
   "interactedInLast24h",
   "followUp",
   "archived",
@@ -286,6 +297,7 @@ export const contactFilterFields = z.enum([
   "lastSeenMinutesAgo",
   "lastInteraction",
   "lastInteractionMinutesAgo",
+  "firstMessageAt",
   "unreplied",
   "unread",
   "appliedJobs",
@@ -316,6 +328,9 @@ export const contactFilterFields = z.enum([
   "lastComment",
   "commentedOnPost",
   "reactedOnPost",
+  "orderMarked",
+  "commentedDuringLive",
+  "reviewRecommendation",
   "lastTotalTaggedUsers",
   "lastTotalNewTaggedUsers",
   "phoneWasVerified",
@@ -341,6 +356,7 @@ export const contactFilterFields = z.enum([
   "boughtItems",
   "totalSpent",
   "numberOfOrders",
+  "orderStatus",
   "shoppingCartTotal",
   "shoppingCartSubtotal",
   "shoppingCartIsEmpty",
@@ -354,6 +370,14 @@ export const contactFilterFields = z.enum([
   "fromGoogleAd",
   "fromTiktokAd",
   "clickedAd",
+  "clickedAdProvider",
+  "visitedWebPage",
+  "visitedWebParam",
+  "privateReplyReceived",
+  "originatedFromAd",
+  "originatedFromAdProvider",
+  "originatedFromWebPage",
+  "originatedFromWebParam",
   "ctwaConversion",
   "ctwaRetarget",
 ])

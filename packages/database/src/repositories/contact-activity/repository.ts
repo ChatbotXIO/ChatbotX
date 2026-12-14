@@ -192,6 +192,31 @@ export const contactActivityRepository = {
     return deleted
   },
 
+  /**
+   * One activity type of the given contacts: per contact the primary-key
+   * prefix, so an index range delete pruned to the workspace's partition.
+   */
+  async deleteByContactsAndType(
+    input: {
+      activityType: ContactActivityType
+      contactIds: string[]
+      workspaceId: string
+    },
+    tx: DatabaseClient,
+  ): Promise<number> {
+    if (input.contactIds.length === 0) {
+      return 0
+    }
+    const result = await tx.execute<Record<string, unknown>>(sql`
+      DELETE FROM "ContactActivity"
+      WHERE "workspaceId" = ${input.workspaceId}::bigint
+        AND "contactId" = ANY(${asBigintArray(input.contactIds)})
+        AND "activityType" = ${input.activityType}::"contactActivityType"
+    `)
+
+    return result.rowCount ?? 0
+  },
+
   async deleteWorkspaceBatch(input: {
     limit: number
     table: ContactActivityTable

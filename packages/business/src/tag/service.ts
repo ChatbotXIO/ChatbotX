@@ -13,6 +13,7 @@ import {
   sql,
 } from "@chatbotx.io/database/client"
 import { rootFolderId } from "@chatbotx.io/database/partials"
+import { markContactTagsChanged } from "@chatbotx.io/database/repositories/contact-tags-changed"
 import {
   type ContactTagPreview,
   tagRepository,
@@ -536,6 +537,9 @@ class TagService extends BaseService {
               : eq(contactsToTagsModel.contactId, contact.id),
           )
           .returning({ tagId: contactsToTagsModel.tagId })
+        if (inserted.length > 0 || deleted.length > 0) {
+          await markContactTagsChanged([contact.id], tx)
+        }
 
         const insertedIds = new Set(inserted.map((row) => row.tagId))
         return {
@@ -668,18 +672,26 @@ class TagService extends BaseService {
         }
 
         // One DELETE per chunk instead of one per contact.
-        const removed = await db
-          .delete(contactsToTagsModel)
-          .where(
-            and(
-              inArray(contactsToTagsModel.contactId, contactIdsInChunk),
-              inArray(contactsToTagsModel.tagId, allTagIds),
-            ),
+        // The unlink and the contacts' `tagsChangedAt` stamp commit together.
+        const removed = await db.transaction(async (tx) => {
+          const deleted = await tx
+            .delete(contactsToTagsModel)
+            .where(
+              and(
+                inArray(contactsToTagsModel.contactId, contactIdsInChunk),
+                inArray(contactsToTagsModel.tagId, allTagIds),
+              ),
+            )
+            .returning({
+              contactId: contactsToTagsModel.contactId,
+              tagId: contactsToTagsModel.tagId,
+            })
+          await markContactTagsChanged(
+            deleted.map((pair) => pair.contactId),
+            tx,
           )
-          .returning({
-            contactId: contactsToTagsModel.contactId,
-            tagId: contactsToTagsModel.tagId,
-          })
+          return deleted
+        })
         changedContactIds.push(...removed.map((pair) => pair.contactId))
         await this.afterNamedDetachChunk({
           workspaceId,
@@ -1099,6 +1111,10 @@ class TagService extends BaseService {
           contactId: contactsToTagsModel.contactId,
           tagId: contactsToTagsModel.tagId,
         })
+      await markContactTagsChanged(
+        inserted.map((pair) => pair.contactId),
+        tx,
+      )
       const recorded = await adsConversionService.recordRuleOccurrences(tx, {
         workspaceId,
         subjects: tagAppliedSubjects(inserted, contactInboxId),
@@ -1257,6 +1273,41 @@ class TagService extends BaseService {
       )
   }
 
+  /**
+   * Deletes the contact's links to `tagIds`, stamps `tagsChangedAt` in the same
+   * transaction and publishes the change (unless the caller's `tx` owns it).
+   * Emits no event: each caller decides what announces the removal.
+   */
+  private async unlinkTagsFromContact(props: {
+    workspaceId: string
+    contactId: string
+    tagIds: string[]
+    tx?: DatabaseClient
+  }): Promise<{ tagId: string }[]> {
+    const { workspaceId, contactId, tagIds, tx = db } = props
+    const removed = await tx.transaction(async (trx) => {
+      const deleted = await trx
+        .delete(contactsToTagsModel)
+        .where(
+          and(
+            eq(contactsToTagsModel.contactId, contactId),
+            inArray(contactsToTagsModel.tagId, tagIds),
+          ),
+        )
+        .returning({ tagId: contactsToTagsModel.tagId })
+      if (deleted.length > 0) {
+        await markContactTagsChanged([contactId], trx)
+      }
+      return deleted
+    })
+    await publishUnlessInTransaction(
+      props.tx,
+      workspaceId,
+      removed.length > 0 ? [contactId] : [],
+    )
+    return removed
+  }
+
   async detachFromContact(props: {
     workspaceId: string
     contactId: string
@@ -1265,7 +1316,7 @@ class TagService extends BaseService {
     accessScope?: ContactAccessScope
     tx?: DatabaseClient
   }): Promise<void> {
-    const { workspaceId, contactId, tagIds, tx = db } = props
+    const { workspaceId, contactId, tagIds } = props
 
     await this.requireContact({
       workspaceId,
@@ -1273,21 +1324,12 @@ class TagService extends BaseService {
       accessScope: props.accessScope,
     })
 
-    const removed = await tx
-      .delete(contactsToTagsModel)
-      .where(
-        and(
-          eq(contactsToTagsModel.contactId, contactId),
-          inArray(contactsToTagsModel.tagId, tagIds),
-        ),
-      )
-      .returning({ tagId: contactsToTagsModel.tagId })
-
-    await publishUnlessInTransaction(
-      props.tx,
+    const removed = await this.unlinkTagsFromContact({
       workspaceId,
-      removed.length > 0 ? [contactId] : [],
-    )
+      contactId,
+      tagIds,
+      tx: props.tx,
+    })
 
     for (const pair of removed) {
       emitTagRemoved(workspaceId, contactId, pair.tagId).catch((error) => {
@@ -1326,9 +1368,15 @@ class TagService extends BaseService {
       return false
     }
 
-    await tx
-      .delete(contactsToTagsModel)
-      .where(eq(contactsToTagsModel.contactId, contactId))
+    await tx.transaction(async (trx) => {
+      const deleted = await trx
+        .delete(contactsToTagsModel)
+        .where(eq(contactsToTagsModel.contactId, contactId))
+        .returning({ tagId: contactsToTagsModel.tagId })
+      if (deleted.length > 0) {
+        await markContactTagsChanged([contactId], trx)
+      }
+    })
 
     await publishUnlessInTransaction(props.tx, workspaceId, [contactId])
 
@@ -1356,15 +1404,22 @@ class TagService extends BaseService {
     if (contactIds.length === 0) {
       return
     }
-    const removed = await tx
-      .delete(contactsToTagsModel)
-      .where(
-        and(
-          eq(contactsToTagsModel.tagId, tagId),
-          inArray(contactsToTagsModel.contactId, contactIds),
-        ),
+    const removed = await tx.transaction(async (trx) => {
+      const deleted = await trx
+        .delete(contactsToTagsModel)
+        .where(
+          and(
+            eq(contactsToTagsModel.tagId, tagId),
+            inArray(contactsToTagsModel.contactId, contactIds),
+          ),
+        )
+        .returning({ contactId: contactsToTagsModel.contactId })
+      await markContactTagsChanged(
+        deleted.map((row) => row.contactId),
+        trx,
       )
-      .returning({ contactId: contactsToTagsModel.contactId })
+      return deleted
+    })
     await publishUnlessInTransaction(
       props.tx,
       workspaceId,
@@ -1443,15 +1498,31 @@ class TagService extends BaseService {
     tx?: DatabaseClient
   }): Promise<void> {
     const { workspaceId, tagId, tx = db } = props
-    await tx
-      .delete(tagModel)
-      .where(
-        and(
-          eq(tagModel.id, tagId),
-          eq(tagModel.workspaceId, workspaceId),
-          isNotNull(tagModel.deletedAt),
-        ),
+    // The delete job unlinked every contact page by page before this runs, so
+    // only a link added meanwhile is left; the tag's cascade would drop it
+    // without a stamp, so it is unlinked and stamped here in the same
+    // transaction as the tag delete.
+    await tx.transaction(async (trx) => {
+      const softDeleted = and(
+        eq(tagModel.id, tagId),
+        eq(tagModel.workspaceId, workspaceId),
+        isNotNull(tagModel.deletedAt),
       )
+      const unlinked = await trx
+        .delete(contactsToTagsModel)
+        .where(
+          inArray(
+            contactsToTagsModel.tagId,
+            trx.select({ id: tagModel.id }).from(tagModel).where(softDeleted),
+          ),
+        )
+        .returning({ contactId: contactsToTagsModel.contactId })
+      await markContactTagsChanged(
+        unlinked.map((row) => row.contactId),
+        trx,
+      )
+      await trx.delete(tagModel).where(softDeleted)
+    })
 
     await this.invalidateCacheTags([
       `tags:${workspaceId}`,
@@ -1514,24 +1585,16 @@ class TagService extends BaseService {
     tagIds: string[]
     tx?: DatabaseClient
   }): Promise<void> {
-    const { workspaceId, contactId, tagIds, tx = db } = props
+    const { workspaceId, contactId, tagIds } = props
     if (tagIds.length === 0) {
       return
     }
-    const removed = await tx
-      .delete(contactsToTagsModel)
-      .where(
-        and(
-          eq(contactsToTagsModel.contactId, contactId),
-          inArray(contactsToTagsModel.tagId, tagIds),
-        ),
-      )
-      .returning({ tagId: contactsToTagsModel.tagId })
-    await publishUnlessInTransaction(
-      props.tx,
+    await this.unlinkTagsFromContact({
       workspaceId,
-      removed.length > 0 ? [contactId] : [],
-    )
+      contactId,
+      tagIds,
+      tx: props.tx,
+    })
   }
 
   /**
@@ -1563,11 +1626,18 @@ class TagService extends BaseService {
           contactInboxId: props.occurrenceContactInboxId,
           tx: props.tx,
         })
-      : await tx
-          .insert(contactsToTagsModel)
-          .values(links)
-          .onConflictDoNothing()
-          .returning({ contactId: contactsToTagsModel.contactId })
+      : await tx.transaction(async (trx) => {
+          const inserted = await trx
+            .insert(contactsToTagsModel)
+            .values(links)
+            .onConflictDoNothing()
+            .returning({ contactId: contactsToTagsModel.contactId })
+          await markContactTagsChanged(
+            inserted.map((row) => row.contactId),
+            trx,
+          )
+          return inserted
+        })
     await publishUnlessInTransaction(
       props.tx,
       workspaceId,

@@ -73,6 +73,8 @@ import { ecommerceRelations } from "./ecommerce"
 import { emailTopicRelations } from "./email-topic"
 import { auditLogRelations } from "./enterprise/audit-log"
 import { customDomainRelations } from "./enterprise/custom-domain"
+import { deploymentQuotaRelations } from "./enterprise/deployment-quota"
+import { instanceSettingRelations } from "./enterprise/instance-setting"
 import { licenseRelations } from "./enterprise/license"
 import { platformAdminRelations } from "./enterprise/platform-admin"
 import { tenantRelations } from "./enterprise/tenant"
@@ -177,6 +179,7 @@ import { publishDestinationRelations } from "./publish-destination"
 import { questionnaireRelations } from "./questionnaire"
 import { reflinkRelations } from "./reflink"
 import { resourceDeletionLogRelations } from "./resource-deletion-log"
+import { reviewRelations } from "./review"
 import { savedReplyRelations } from "./save-reply"
 import { savedReplyImageRelations } from "./saved-reply-image"
 import { sequenceRelations } from "./sequence"
@@ -283,6 +286,8 @@ export const relations = {
   ...messengerWelcomeMessageFlowRelations,
   ...automatedResponseRelations,
   ...customDomainRelations,
+  ...deploymentQuotaRelations,
+  ...instanceSettingRelations,
   ...licenseRelations,
   ...platformAdminRelations,
   ...tenantRelations,
@@ -380,6 +385,7 @@ export const relations = {
   ...contactToTagChannelRelations,
   ...reflinkRelations,
   ...resourceDeletionLogRelations,
+  ...reviewRelations,
   ...magicLinkRelations,
   ...sequenceRelations,
   ...sequenceStepRelations,

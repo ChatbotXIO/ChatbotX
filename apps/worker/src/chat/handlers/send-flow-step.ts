@@ -93,6 +93,7 @@ import {
 import { clampCardButtonsToChannel } from "../utils/clamp-card-buttons"
 import { warnUncopyableCopyTextButtons } from "../utils/copy-text-buttons"
 import { resolveMiniAppLinks } from "../utils/mini-app-buttons"
+import { checkReviewChatJob } from "../utils/review-chat-guard"
 import { mapStepButtons } from "../utils/step-buttons"
 import { resolveStoredStepContent } from "../utils/stored-step-content"
 import { stripUnsupportedMediaFields } from "../utils/strip-unsupported-media-fields"
@@ -590,6 +591,14 @@ export async function sendFlowStep({
     id: conversationId,
   })
   if (!conversation) {
+    return
+  }
+  if (
+    checkReviewChatJob({
+      action: "sendFlowMessage",
+      conversation,
+    })
+  ) {
     return
   }
 
@@ -1413,6 +1422,14 @@ export const sendChatMessage = async (
     isBulkBroadcast,
     flowOrigin,
   } = props
+  if (
+    checkReviewChatJob({
+      action: "sendChatMessage",
+      conversation,
+    })
+  ) {
+    return
+  }
   const isBulkOutbound = isBulkOutboundMetadata(metadata, isBulkBroadcast)
 
   const contactInbox =

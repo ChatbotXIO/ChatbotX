@@ -41,7 +41,6 @@ const withRolledBackTransaction = async (
   }
 }
 
-const SINCE = new Date("2026-01-01T00:00:00.000Z")
 const AT = new Date("2026-12-04T10:00:00.000Z")
 
 const repositoryOn = (tx: DatabaseClient) => {
@@ -53,7 +52,11 @@ const repositoryOn = (tx: DatabaseClient) => {
     endTime: null,
   }
   return new ShardedMessageRepository({
-    getShardsForTimeRange: () => Promise.resolve([shard]),
+    discoverReadableShards: () =>
+      Promise.resolve({
+        readable: [{ client: tx, shard: shard.shard }],
+        unavailable: [],
+      }),
     getWriteShardInfo: () => Promise.resolve(null),
     getShardClient: () => Promise.resolve(tx),
     withShardClientForRead: (
@@ -104,7 +107,7 @@ describe.skipIf(!databaseUrl)("hasIncomingBefore against real messages", () => {
     repositoryOn(tx).hasIncomingBefore({
       workspaceId,
       contactInboxId,
-      since: SINCE,
+      conversationId,
       before: { createdAt: before.createdAt.toISOString(), id: before.id },
     })
 

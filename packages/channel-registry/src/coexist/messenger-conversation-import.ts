@@ -3,6 +3,7 @@ import {
   bulkImportMessages,
   type CoexistActivityUpdate,
   type createHistoricalIdFactory,
+  earlierOf,
   maxNumericId,
 } from "@chatbotx.io/business/coexist/historical-message-import"
 import type { BucUsage } from "@chatbotx.io/integration-messenger/apis/usage"
@@ -73,12 +74,14 @@ export const importMessengerConversation = async (
   let newestIncoming: Date | null =
     tally.activity?.newestIncomingMessageAt ?? null
   let newestMessageId: string | null = tally.activity?.aiMarkerMessageId ?? null
+  let firstCustomer: string | null =
+    tally.activity?.firstCustomerMessageAt ?? null
 
   const buildActivity = (): CoexistActivityUpdate | null => {
     const aiMarkerMessageId = input.aiReadsSyncedHistory
       ? null
       : newestMessageId
-    if (!(newest || aiMarkerMessageId)) {
+    if (!(newest || aiMarkerMessageId || firstCustomer)) {
       return null
     }
     return {
@@ -89,6 +92,7 @@ export const importMessengerConversation = async (
       oldestMessageAt: oldest ?? newest,
       newestIncomingMessageAt: newestIncoming,
       aiMarkerMessageId,
+      firstCustomerMessageAt: firstCustomer,
     }
   }
 
@@ -137,6 +141,7 @@ export const importMessengerConversation = async (
         newestIncoming = result.newestIncomingMessageAt
       }
       newestMessageId = maxNumericId(newestMessageId, result.newestMessageId)
+      firstCustomer = earlierOf(firstCustomer, result.firstCustomerMessageAt)
       tally.importedMessages = importedMessages
       tally.skippedMessages = skippedMessages
       tally.activity = buildActivity()

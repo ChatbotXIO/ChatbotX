@@ -166,7 +166,7 @@ describe("contactService.delete", () => {
     expect(result).toHaveLength(120)
   })
 
-  test("tombstone entries snapshot inbox identity, conversations, and sinceTime", async () => {
+  test("tombstone entries snapshot inbox identity and conversations, with no guessed lower bound", async () => {
     const firstInteractionAt = new Date("2026-02-01T00:00:00Z")
     const withInteraction = makeContact(0, 2, firstInteractionAt)
     const withoutInboxes: FakeContact = {
@@ -199,7 +199,7 @@ describe("contactService.delete", () => {
     })
 
     // A contact without inboxes leaves no tombstone; each inbox of the other
-    // contact snapshots the shared conversation list and its own sinceTime.
+    // contact snapshots the shared conversation list (their floors bound the purge).
     expect(record).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       entries: [
@@ -209,7 +209,6 @@ describe("contactService.delete", () => {
           inboxId: "inbox-1",
           sourceId: "source-0-0",
           conversationIds: ["conv-a", "conv-b"],
-          sinceTime: firstInteractionAt,
         },
         {
           contactId: "contact-0",
@@ -217,37 +216,10 @@ describe("contactService.delete", () => {
           inboxId: "inbox-1",
           sourceId: "source-0-1",
           conversationIds: ["conv-a", "conv-b"],
-          sinceTime: firstInteractionAt,
         },
       ],
       tx: expect.anything(),
     })
-  })
-
-  test("falls back to the inbox createdAt when there is no first interaction", async () => {
-    const contactRow = makeContact(0, 1, null)
-    vi.spyOn(db.query.contactModel, "findMany").mockResolvedValue([
-      contactRow,
-    ] as never)
-    stubConversations([])
-
-    const record = vi.spyOn(messageCleanupService, "record").mockResolvedValue()
-    vi.spyOn(contactService, "invalidate").mockResolvedValue()
-    vi.spyOn(db, "transaction").mockImplementation(
-      async (fn: (tx: unknown) => Promise<unknown>) => {
-        await fn({
-          delete: () => ({ where: () => Promise.resolve() }),
-        })
-      },
-    )
-
-    await contactService.delete({ workspaceId: "ws-1", ids: ["contact-0"] })
-
-    const [props] = record.mock.calls[0] ?? []
-    expect(props?.entries[0]?.sinceTime).toEqual(
-      new Date("2026-01-01T00:00:00Z"),
-    )
-    expect(props?.entries[0]?.conversationIds).toEqual([])
   })
 
   test("returns early without touching the database when nothing matches", async () => {

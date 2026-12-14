@@ -13,6 +13,30 @@ import { ZaloException } from "../../../lib/exception"
 import { logger } from "../../../lib/logger"
 import type { ZaloAuthValue, ZaloWebhookEvent } from "../../../schema"
 
+/**
+ * An attachment that fails to download is left out of the message, and a
+ * photo-only message is then dropped entirely, so each failure is logged:
+ * otherwise nothing shows that the contact sent anything.
+ */
+const logDroppedAttachments = ({
+  msgId,
+  attachmentTypes,
+  results,
+}: {
+  msgId: string | undefined
+  attachmentTypes: string[]
+  results: PromiseSettledResult<unknown>[]
+}) => {
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      logger.warn(
+        { err: result.reason, msgId, attachmentType: attachmentTypes[index] },
+        "Zalo attachment could not be downloaded; leaving it out",
+      )
+    }
+  })
+}
+
 const getMessageAttachments = async (
   ctx: Context<ZaloAuthValue>,
   message: ZaloWebhookEvent["message"],
@@ -22,16 +46,25 @@ const getMessageAttachments = async (
   }
 
   try {
-    const attachmentPromises = message.attachments
-      .filter((attachment) => attachment.payload.url)
-      .map((attachment) =>
+    const downloadableAttachments = message.attachments.filter(
+      (attachment) => attachment.payload.url,
+    )
+    const results = await Promise.allSettled(
+      downloadableAttachments.map((attachment) =>
         getMessageAttachmentEntity({
           ctx,
           attachment,
         }),
-      )
+      ),
+    )
 
-    const results = await Promise.allSettled(attachmentPromises)
+    logDroppedAttachments({
+      msgId: message.msg_id,
+      attachmentTypes: downloadableAttachments.map(
+        (attachment) => attachment.type,
+      ),
+      results,
+    })
 
     return results
       .filter(

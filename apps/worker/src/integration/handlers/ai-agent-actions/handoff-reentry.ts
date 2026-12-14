@@ -173,7 +173,6 @@ export async function processHandoffReentry(
             contactInbox.lastMessageAt ?? contactInbox.createdAt,
             TRIGGER_MESSAGE_LOOKBACK_MS,
           ) ?? new Date(0),
-        requireCompleteResults: true,
       })
       if (triggerMessage?.senderType !== "contact" || !triggerMessage.text) {
         await completeOutcome({
@@ -193,6 +192,7 @@ export async function processHandoffReentry(
           conversationId: conversation.id,
           contactInboxId: contactInbox.id,
           messageId: props.messageId,
+          messageCreatedAt: triggerMessage.createdAt,
           messageText: triggerMessageText,
           workspaceId: conversation.workspaceId,
         })

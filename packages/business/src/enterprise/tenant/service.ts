@@ -1,4 +1,4 @@
-import { db, eq } from "@chatbotx.io/database/client"
+import { db } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   CREATABLE_CHANNELS,
@@ -33,6 +33,7 @@ type TenantBrandingData = {
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
   policyUrl?: string | null
+  signupDisabled?: boolean
   signupEmailTemplate?: EmailTemplate | null
   status?: string
   storageUrl?: string | null
@@ -112,6 +113,19 @@ export const tenantService = {
       (channel) =>
         !(platformHidden.has(channel) || resellerHidden.has(channel)),
     )
+  },
+
+  /**
+   * Whether the reseller owning `tenantId` turned off self-service sign-up.
+   * The root tenant is never disabled this way (it uses `AUTH_DISABLE_SIGNUP`).
+   */
+  async isSignUpDisabled(tenantId: string): Promise<boolean> {
+    if (tenantId === ROOT_TENANT_ID) {
+      return false
+    }
+    const tenant = await this.findById(tenantId)
+    // A suspended tenant behaves like root, so its flag no longer applies.
+    return tenant?.status === "active" && tenant.signupDisabled
   },
 
   findByOwner(ownerId: string) {
@@ -210,30 +224,24 @@ export const tenantService = {
     }
   },
 
-  /** Update the branding/config of the tenant owned by `ownerId`. */
-  async upsertByOwner(ownerId: string, data: TenantBrandingData) {
-    const [updated] = await db
-      .update(tenantModel)
-      .set(data)
-      .where(eq(tenantModel.ownerId, ownerId))
-      .returning({ id: tenantModel.id })
-    if (updated) {
-      await invalidateCacheByTags([
-        idCacheTag(updated.id),
-        ownerCacheTag(ownerId),
-      ])
+  /** Update the branding/config of the tenant owned by `ownerId`; the tenant id, or `null` when the owner has no tenant row (nothing was updated). */
+  async upsertByOwner(
+    ownerId: string,
+    data: TenantBrandingData,
+  ): Promise<string | null> {
+    const tenantId = await tenantRepository.updateByOwner(ownerId, data)
+    if (!tenantId) {
+      return null
     }
+    await invalidateCacheByTags(statusCacheTags(tenantId, ownerId))
+    return tenantId
   },
 
   /** Update the branding/config of a tenant by id, busting tenant cache. */
   async upsertById(tenantId: string, data: TenantBrandingData) {
-    const [updated] = await db
-      .update(tenantModel)
-      .set(data)
-      .where(eq(tenantModel.id, tenantId))
-      .returning({ id: tenantModel.id })
-    if (updated) {
-      await invalidateCacheByTags([idCacheTag(updated.id)])
+    const updatedId = await tenantRepository.updateById(tenantId, data)
+    if (updatedId) {
+      await invalidateCacheByTags([idCacheTag(updatedId)])
     }
   },
 

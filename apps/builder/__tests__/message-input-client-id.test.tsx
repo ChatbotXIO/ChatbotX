@@ -118,6 +118,12 @@ vi.mock("@/lib/auth/auth-client", () => ({
 vi.mock("@/features/conversations/actions/disable-bot.action", () => ({
   disableBotAction: { bind: () => "disable-bot" },
 }))
+vi.mock(
+  "@/features/conversations/actions/disable-bot-after-member-reply.action",
+  () => ({
+    disableBotAfterMemberReplyAction: { bind: () => "disable-bot-after-reply" },
+  }),
+)
 vi.mock("@/features/conversations/hooks/use-thread-control", () => ({
   useThreadControl: () => null,
 }))

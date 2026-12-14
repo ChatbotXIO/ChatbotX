@@ -7,6 +7,7 @@ const CHANNEL_ORIGINATED_JOB_TYPES: ReadonlySet<string> = new Set([
   IntegrationJobAction.incomingMessage,
   IntegrationJobAction.incomingMessageEcho,
   IntegrationJobAction.incomingComment,
+  IntegrationJobAction.incomingReview,
   IntegrationJobAction.runFlowPostback,
   IntegrationJobAction.runFlowQuickReply,
   IntegrationJobAction.runChallenge,

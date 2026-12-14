@@ -237,9 +237,116 @@ describe("threadControlService.recordEvent", () => {
       // A Meta handover that names the owner is evidence; no automatic take stored.
       ownerRoleProvenance: { source: "metaEvent", observedAt: occurredAt },
       recovery: null,
+      // A foreign take clears how the AI left the thread.
+      aiExit: { reason: null },
       occurredAt,
     })
     expect(result).toMatchObject({ eventApplied: true, stateChanged: true })
+  })
+
+  describe("threadAiExitReason decision (applied by the guarded UPDATE to the current row)", () => {
+    const record = async (
+      overrides: Partial<
+        Parameters<typeof threadControlService.recordEvent>[0]
+      > = {},
+    ) => {
+      const occurredAt = overrides.occurredAt ?? ago(1000)
+      mocks.applyThreadControlTransition.mockResolvedValue(
+        appliedRow("controlPassed", null, occurredAt),
+      )
+      await threadControlService.recordEvent({
+        workspaceId: "ws-1",
+        inbox: inbox(ago(HOUR)),
+        conversationId: "conv-1",
+        event: "controlPassed",
+        ownerRole: null,
+        contactInbox: makeContactInbox({
+          threadControlState: "standby",
+          threadOwnerRole: "ai_agent",
+          threadControlUpdatedAt: ago(HOUR),
+          lastIncomingMessageAt: ago(HOUR),
+        }),
+        occurredAt,
+        ...overrides,
+      })
+      return mocks.applyThreadControlTransition.mock.lastCall?.[0]
+    }
+
+    test("a genuine hand-back from the AI named by the payload is handedOver", async () => {
+      expect(
+        await record({ previousOwnerRole: "ai_agent", isHandBackToUs: true }),
+      ).toMatchObject({ aiExit: { reason: "handedOver" } })
+    })
+
+    test("a hand-back that names nobody is handedOver only if the current row is an AI-held standby (checked by the UPDATE)", async () => {
+      expect(await record({ isHandBackToUs: true })).toMatchObject({
+        aiExit: { reason: "handedOver", requiresStoredAiOwner: true },
+      })
+    })
+
+    test("a pass that is not a genuine hand-back (Messenger's own take) is not handedOver", async () => {
+      expect(
+        await record({ previousOwnerRole: "ai_agent", isHandBackToUs: false }),
+      ).toMatchObject({ aiExit: { reason: null } })
+    })
+
+    test("a hand-back from another partner is not handedOver", async () => {
+      expect(
+        await record({
+          previousOwnerRole: "customer_service",
+          isHandBackToUs: true,
+        }),
+      ).toMatchObject({ aiExit: { reason: null } })
+    })
+
+    test("a hand-back from a named app the channel did not classify as the AI is never replaced by the stored AI label", async () => {
+      expect(
+        await record({
+          previousOwnerAppId: "partner-app",
+          isHandBackToUs: true,
+        }),
+      ).toMatchObject({ aiExit: { reason: null } })
+    })
+
+    test("an automatic take after the agent was confirmed off is turnedOff, and testOnlyNoReply is not", async () => {
+      expect(
+        await record({
+          event: "taken",
+          ownerRole: "escalation",
+          recoveryReason: "agentOff",
+        }),
+      ).toMatchObject({ aiExit: { reason: "turnedOff" } })
+      expect(
+        await record({
+          event: "taken",
+          ownerRole: "escalation",
+          recoveryReason: "testOnlyNoReply",
+        }),
+      ).toMatchObject({ aiExit: { reason: null } })
+    })
+
+    test.each([
+      "inboundReceived",
+      "serviceSent",
+    ] as const)("%s keeps the marker while the current row is owned", async (event) => {
+      expect(await record({ event })).toMatchObject({
+        aiExit: { reason: null, keepWhileOwned: true },
+      })
+    })
+
+    test.each([
+      "released",
+      "controlTaken",
+      "standbyReceived",
+      "passed",
+    ] as const)("%s clears the marker", async (event) => {
+      expect(await record({ event })).toMatchObject({
+        aiExit: { reason: null },
+      })
+      expect((await record({ event }))?.aiExit).not.toHaveProperty(
+        "keepWhileOwned",
+      )
+    })
   })
 
   test("a continuing standby session keeps its stored expiry, a new one clears it", async () => {
@@ -328,6 +435,70 @@ describe("threadControlService.recordEvent", () => {
     expect(mocks.applyThreadControlTransition).toHaveBeenCalledWith(
       expect.objectContaining({ ownerRole: null }),
     )
+  })
+
+  test("an inherited owner is the one the UPDATE returned, not the snapshot's: change detection, divider and realtime follow the row", async () => {
+    // The delivery read an AI-held standby; a partner took the thread before
+    // its UPDATE, which therefore inherited the partner's role.
+    const occurredAt = ago(1000)
+    mocks.applyThreadControlTransition.mockResolvedValue(
+      appliedRow("standbyReceived", "utility", occurredAt),
+    )
+
+    const result = await threadControlService.recordEvent({
+      workspaceId: "ws-1",
+      inbox: inbox(ago(HOUR)),
+      contactInbox: makeContactInbox({
+        threadControlState: "standby",
+        threadOwnerRole: "ai_agent",
+        threadControlUpdatedAt: ago(HOUR),
+        lastIncomingMessageAt: ago(HOUR),
+      }),
+      conversationId: "conv-1",
+      event: "standbyReceived",
+      ownerRole: "ai_agent",
+      inheritStandbyOwner: true,
+      occurredAt,
+    })
+
+    expect(result.stateChanged).toBe(true)
+    expect(mocks.createOrUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contentAttributes: expect.objectContaining({ ownerRole: "utility" }),
+      }),
+    )
+    expect(mocks.publishToWorkspaceParty).toHaveBeenCalledWith(
+      "ws-1",
+      expect.objectContaining({
+        data: expect.objectContaining({ threadOwnerRole: "utility" }),
+      }),
+    )
+  })
+
+  test("an inherited owner equal to the snapshot's changes nothing visible", async () => {
+    const occurredAt = ago(1000)
+    mocks.applyThreadControlTransition.mockResolvedValue(
+      appliedRow("standbyReceived", "ai_agent", occurredAt),
+    )
+
+    const result = await threadControlService.recordEvent({
+      workspaceId: "ws-1",
+      inbox: inbox(ago(HOUR)),
+      contactInbox: makeContactInbox({
+        threadControlState: "standby",
+        threadOwnerRole: "ai_agent",
+        threadControlUpdatedAt: ago(HOUR),
+        lastIncomingMessageAt: ago(HOUR),
+      }),
+      conversationId: "conv-1",
+      event: "standbyReceived",
+      ownerRole: "ai_agent",
+      inheritStandbyOwner: true,
+      occurredAt,
+    })
+
+    expect(result.stateChanged).toBe(false)
+    expect(mocks.createOrUpdate).not.toHaveBeenCalled()
   })
 
   test("a state change writes one deterministic divider, invalidates the cache and publishes realtime", async () => {

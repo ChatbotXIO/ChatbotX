@@ -671,6 +671,13 @@ negations (`ne`) also match contacts without orders or a cart. The filters
 work everywhere the contact filter does: contacts, broadcasts, conversations
 and the discount codes' "Customer eligibility".
 
+`orderStatus` asks the status itself: `in` = an order of the contact is in one
+of the statuses, `notIn` = none is (a contact who never ordered included),
+`isEmpty` = the contact has no order. Unlike the counts above, cancelled
+orders and orders in any currency count, and the values are the order
+statuses (`pending`, `accepted`, `shipped`, `concluded`, `cancelled`); any
+other value is a `422`.
+
 ## Store settings
 
 Grouped as the settings page shows them (`general`, `payments`, `shipping`,

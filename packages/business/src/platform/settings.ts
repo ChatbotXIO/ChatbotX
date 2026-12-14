@@ -9,7 +9,7 @@ import { customDomainService } from "../enterprise/custom-domain/service"
 import { tenantService } from "../enterprise/tenant/service"
 import { tenantHelpItemService } from "../enterprise/tenant-help-item/service"
 import { integrationContextEnv } from "../integration-context/keys"
-import { hasEnterpriseFeatures } from "../user/entitlements"
+import { hasLicenseFeature } from "../user/entitlements"
 import { workspaceService } from "../workspace/service"
 import { deriveUrls } from "./derive-urls"
 
@@ -107,48 +107,46 @@ const applyTenantSetting = (
   defaults: TenantSettings,
   setting: TenantModel,
   helpItems: TenantHelpItemModel[],
-  enterpriseFeaturesEnabled: boolean,
+  brandingEnabled: boolean,
 ): TenantSettings => {
   const storageUrl = setting.storageUrl
     ? `${setting.storageUrl.replace(TRAILING_SLASH_RE, "")}/`
     : defaults.storageUrl
   // Branding (name, logos, favicon, theme), custom JS/CSS, and email
-  // templates are all gated to Enterprise/Cloud. Without a valid license the
-  // stored values are ignored and defaults apply (mail falls back to the
-  // built-in templates on null).
+  // templates are all gated on the license's `customBranding` feature.
+  // Without it the stored values are ignored and defaults apply (mail falls
+  // back to the built-in templates on null).
   return {
     ...defaults,
     storageUrl,
-    name: enterpriseFeaturesEnabled
+    name: brandingEnabled
       ? (setting.brandName ?? defaults.name)
       : defaults.name,
     logoLightUrl:
-      enterpriseFeaturesEnabled && setting.logoLightPath
+      brandingEnabled && setting.logoLightPath
         ? new URL(setting.logoLightPath, storageUrl).toString()
         : defaults.logoLightUrl,
     logoDarkUrl:
-      enterpriseFeaturesEnabled && setting.logoDarkPath
+      brandingEnabled && setting.logoDarkPath
         ? new URL(setting.logoDarkPath, storageUrl).toString()
         : defaults.logoDarkUrl,
     faviconUrl:
-      enterpriseFeaturesEnabled && setting.faviconPath
+      brandingEnabled && setting.faviconPath
         ? new URL(setting.faviconPath, storageUrl).toString()
         : defaults.faviconUrl,
-    theme: enterpriseFeaturesEnabled ? (setting.theme ?? null) : null,
-    customJS: enterpriseFeaturesEnabled ? (setting.customJs ?? null) : null,
-    customCSS: enterpriseFeaturesEnabled ? (setting.customCss ?? null) : null,
+    theme: brandingEnabled ? (setting.theme ?? null) : null,
+    customJS: brandingEnabled ? (setting.customJs ?? null) : null,
+    customCSS: brandingEnabled ? (setting.customCss ?? null) : null,
     policyUrl: setting.policyUrl ?? defaults.policyUrl,
     termsOfServiceUrl: setting.termsOfServiceUrl ?? defaults.termsOfServiceUrl,
-    signupEmailTemplate: enterpriseFeaturesEnabled
-      ? setting.signupEmailTemplate
-      : null,
-    forgotPasswordEmailTemplate: enterpriseFeaturesEnabled
+    signupEmailTemplate: brandingEnabled ? setting.signupEmailTemplate : null,
+    forgotPasswordEmailTemplate: brandingEnabled
       ? setting.forgotPasswordEmailTemplate
       : null,
-    magicLinkEmailTemplate: enterpriseFeaturesEnabled
+    magicLinkEmailTemplate: brandingEnabled
       ? setting.magicLinkEmailTemplate
       : null,
-    accountCredentialsEmailTemplate: enterpriseFeaturesEnabled
+    accountCredentialsEmailTemplate: brandingEnabled
       ? setting.accountCredentialsEmailTemplate
       : null,
     helpItems,
@@ -183,7 +181,7 @@ export const resolveTenantSettings = async (args: {
     defaults,
     tenant,
     helpItems,
-    await hasEnterpriseFeatures(),
+    await hasLicenseFeature("customBranding"),
   )
 }
 
@@ -294,19 +292,20 @@ export const resolveTenantSettingsByOwner = async (
     defaults,
     tenant,
     helpItems,
-    await hasEnterpriseFeatures(),
+    await hasLicenseFeature("customBranding"),
   )
 }
 
 /**
  * Resolve tenant settings by request hostname (from the `x-domain` header set by
- * the builder proxy). On enterprise/cloud, maps the active CustomDomain to its
- * `Tenant` and applies that tenant's branding. On community, returns env defaults.
+ * the builder proxy). With the license's `customBranding` feature, maps the
+ * active CustomDomain to its `Tenant` and applies that tenant's branding;
+ * otherwise (community included) returns env defaults.
  */
 export const resolveTenantSettingsByDomain = async (
   domain: string | null | undefined,
 ): Promise<TenantSettings> => {
-  if (!(domain && (await hasEnterpriseFeatures()))) {
+  if (!(domain && (await hasLicenseFeature("customBranding")))) {
     return getDefaultSettings()
   }
 

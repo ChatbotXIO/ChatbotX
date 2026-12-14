@@ -13,6 +13,8 @@ import {
   imagesNotSupportedOnChannelDataSchema,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   productMessageUnresolvableDataSchema,
+  REVIEW_UNAVAILABLE_CODE,
+  reviewUnavailableDataSchema,
 } from "@chatbotx.io/database/partials"
 import type { ErrorMap } from "@orpc/server"
 import { z } from "zod"
@@ -107,6 +109,7 @@ export const voiceSendNotSupported = {
 
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   BROADCAST_PLAN_LIMIT_CODE,
+  REVIEW_UNAVAILABLE_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
@@ -350,6 +353,67 @@ export const possibleErrorsOnMutatingTiktokEvents = {
   tiktokPermissionDenied: {
     message:
       "TikTok refused the access token for this pixel; generate a new one in Events Manager",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** `conversations.markOrder` / `unmarkOrder`: only a comment conversation carries the mark (`orderMarkNotSupportedException`). */
+export const possibleErrorsOnMarkingOrder = {
+  ...possibleErrorsOnMutatingResource,
+  orderMarkNotSupported: {
+    message: "Only a comment conversation can be marked as an order created",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** A review conversation refuses every action but a public reply (`reviewActionNotSupportedException`). */
+export const reviewActionNotSupported = {
+  message: "This action is not supported in a review conversation",
+  status: 422,
+}
+
+/** A review cannot be replied to; `data.reason` says why (`reviewUnavailableException`). */
+export const reviewUnavailable = {
+  message: "The review cannot be replied to",
+  status: 409,
+  data: reviewUnavailableDataSchema,
+}
+
+/** The conversation's contact inbox is not the review's inbox (`reviewInboxMismatchException`). */
+export const reviewInboxMismatch = {
+  message: "The inbox does not match the inbox of this review",
+  status: 422,
+}
+
+/** `messages.create` into a review conversation: guards of `createOutgoing`. */
+export const possibleErrorsOnReviewReply = {
+  reviewActionNotSupported,
+  reviewUnavailable,
+  reviewInboxMismatch,
+  reviewReplyTargetRequired: {
+    message:
+      "A reply in a review conversation must name the message it answers",
+    status: 422,
+  },
+  reviewReplyTargetInvalid: {
+    message:
+      "The message to reply to is not a comment of this review conversation",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** `reviews.reply`: the review is missing, removed, disconnected or has no message to answer; every guard of `createOutgoing` still applies to the queued reply. */
+export const possibleErrorsOnReplyingToReview = {
+  ...possibleErrorsOnCreatingResource,
+  notFound,
+  ...possibleErrorsOnReviewReply,
+  [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+} satisfies ErrorMap
+
+/** `messages.delete` / `edit` / `changeAttributes` on a message of a review conversation the provider owns (the review message; an incoming comment's text; our own reply's like or hide). */
+export const possibleErrorsOnModeratingReviewMessage = {
+  reviewMessageNotModeratable: {
+    message: "This message of a review conversation cannot be changed",
     status: 422,
   },
 } satisfies ErrorMap
@@ -1063,6 +1127,9 @@ export const possibleErrorsOnSendingCapiTestEvent = {
 export const possibleErrorsOnSendingMetaCapiEvent = {
   ...possibleErrorsOnCreatingResource,
   notFound,
+  // The customer's latest conversation can be a review thread.
+  reviewUnavailable,
+  reviewInboxMismatch,
   metaCapiSignalNotManual: {
     message: "This event cannot be sent manually",
     status: 422,
@@ -1291,6 +1358,9 @@ const appointmentCalendarInactive = {
 export const possibleErrorsOnBookingAppointment = {
   notFound,
   businessError,
+  // `inboxId` on a review conversation (`resolveContactInboxForConversation`).
+  reviewUnavailable,
+  reviewInboxMismatch,
   invalidAppointmentConversation,
   slotUnavailable,
   appointmentAvailabilityChanged,
@@ -1307,6 +1377,8 @@ export const possibleErrorsOnBookingAppointment = {
  */
 export const possibleErrorsOnCreatingBookingLink = {
   notFound,
+  reviewUnavailable,
+  reviewInboxMismatch,
   appointmentCalendarInactive,
   ...possibleErrorsOnCreatingResource,
   // `send=true` into a voice conversation (a call carries no typed messages).
@@ -1666,6 +1738,12 @@ const connectionNotOAuth = {
   status: 400,
 }
 
+/** `connections.create` for Instagram asked for a `config.loginType` the platform credential does not offer. */
+const instagramLoginUnavailable = {
+  message: "This Instagram login is not configured",
+  status: 400,
+}
+
 /** The provider's OAuth code exchange or live credential-check failed with a transient upstream/transport error — see `connectionProviderUnavailableException` in `@chatbotx.io/business/errors`, thrown by `packages/connections`'s `credentials.ts` and `connect-session-flow.ts`. The exception itself carries either 502 or 503; this map documents the common 502 case. */
 const connectionProviderUnavailable = {
   message: "The provider is temporarily unavailable. Please try again.",
@@ -1694,6 +1772,7 @@ export const possibleErrorsOnCreatingConnection = {
   connectionCredentialsRejected,
   connectionNotOAuth,
   connectionNotConfigured,
+  instagramLoginUnavailable,
   connectionProviderUnavailable,
   channelHidden,
   ...possibleIdempotencyErrors,
@@ -1962,15 +2041,28 @@ const invalidFieldOperation = {
   status: 400,
 }
 
+/** A member without the email-and-phone permission writing either (`contactEmailAndPhoneForbiddenException`). */
+const emailAndPhoneForbidden = {
+  message: "The caller may not edit contact emails and phone numbers",
+  status: 403,
+}
+
 export const possibleErrorsOnWritingContactFields = {
   ...possibleErrorsOnMutatingResource,
   invalidCustomFieldValue,
   invalidFieldOperation,
 } satisfies ErrorMap
 
+/** Updating a contact's own columns: a member may not write email or phone. */
+export const possibleErrorsOnUpdatingContact = {
+  ...possibleErrorsOnWritingContactFields,
+  emailAndPhoneForbidden,
+} satisfies ErrorMap
+
 /** Create-or-update by identifier: unknown `id:` contact (404), phone taken (422). */
 export const possibleErrorsOnUpsertingContact = {
   ...possibleErrorsOnCreatingResource,
+  emailAndPhoneForbidden,
   notFound,
   invalidCustomFieldValue,
   phoneExists: {
@@ -1981,6 +2073,7 @@ export const possibleErrorsOnUpsertingContact = {
 
 export const possibleErrorsOnCreatingContact = {
   ...possibleErrorsOnCreatingResource,
+  emailAndPhoneForbidden,
   notFound,
   invalidCustomFieldValue,
 } satisfies ErrorMap

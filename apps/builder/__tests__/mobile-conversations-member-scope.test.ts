@@ -298,33 +298,18 @@ describe("conversations.list for a mobile member", () => {
   })
 
   test("contact email/phone are masked unless the member has that permission", async () => {
-    const withContact = {
-      ...emptyList,
-      data: [
-        {
-          id: "conv-1",
-          contact: { id: "c1", email: "a@b.c", phoneNumber: "+84" },
-        },
-      ],
-    }
-    listConversations.mockResolvedValue(withContact)
+    // The query masks them (list-conversations.query); the handler passes the
+    // member's permission through.
+    listConversations.mockResolvedValue(emptyList)
 
-    const masked = await list.handler?.({
-      context: memberContext(ASSIGNED_ONLY),
-      input: {},
-    })
-    const visible = await list.handler?.({
-      context: memberContext(ALL_CHATS),
-      input: {},
-    })
+    await list.handler?.({ context: memberContext(ASSIGNED_ONLY), input: {} })
+    await list.handler?.({ context: memberContext(ALL_CHATS), input: {} })
 
-    expect(masked.data[0].contact).toMatchObject({
-      email: null,
-      phoneNumber: null,
+    expect(listConversations.mock.calls[0][1]).toMatchObject({
+      includeEmailAndPhone: false,
     })
-    expect(visible.data[0].contact).toMatchObject({
-      email: "a@b.c",
-      phoneNumber: "+84",
+    expect(listConversations.mock.calls[1][1]).toMatchObject({
+      includeEmailAndPhone: true,
     })
   })
 
@@ -389,10 +374,11 @@ describe("conversations.get for a mobile member", () => {
     })
 
     expect(result.data.id).toBe("conv-1")
-    expect(result.data.contact).toMatchObject({
-      email: null,
-      phoneNumber: null,
-    })
+    // The query masks email and phone with the member's permission.
+    expect(findConversation).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ includeEmailAndPhone: false }),
+    )
   })
 
   test("an agent with full chat access sees any conversation; a token is unaffected", async () => {

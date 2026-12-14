@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9b5bdf86-fde8-413e-aa12-d0ebdc5d3300",
+  "prevIds": [
+    "7f411b51-e965-4363-8a27-125743a696e2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "WorkspaceDeletionRecord",
+        "botMessagesTotal"
+      ],
+      "writes": [
+        "s|col|public.WorkspaceDeletionRecord.botMessagesTotal",
+        "n|col|public.WorkspaceDeletionRecord.botMessagesTotal",
+        "e|col|public.WorkspaceDeletionRecord.botMessagesTotal"
+      ],
+      "reads": [
+        "n|tbl|public.WorkspaceDeletionRecord",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorkspaceDeletionRecord",
+        "name": "botMessagesTotal",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -54,8 +54,21 @@ const mockPublicKeys = () => {
   }))
 }
 
+const poolMocks = {
+  getInstallationId: vi.fn(async () => "installation"),
+}
+const deploymentQuotaRepository = {
+  ensureRow: vi.fn(async () => undefined),
+}
+
 const importAssertLicenseAtStartup = async () => {
   mockLicenseRepository()
+  deploymentQuotaRepository.ensureRow.mockClear()
+  poolMocks.getInstallationId.mockClear()
+  vi.doMock("../src/enterprise/license/deployment-pool", () => poolMocks)
+  vi.doMock("@chatbotx.io/database/repositories/deployment-quota", () => ({
+    deploymentQuotaRepository,
+  }))
   const { assertLicenseAtStartup } = await import(
     "../src/enterprise/license/startup"
   )
@@ -77,8 +90,10 @@ describe("assertLicenseAtStartup", () => {
     delete process.env.LICENSE_KEY
     delete process.env.NEXT_PUBLIC_EDITION
     vi.resetModules()
-    vi.doUnmock("@chatbotx.io/database/repositories")
+    vi.doUnmock("@chatbotx.io/database/repositories/license")
     vi.doUnmock("../src/enterprise/license/public-keys")
+    vi.doUnmock("../src/enterprise/license/deployment-pool")
+    vi.doUnmock("@chatbotx.io/database/repositories/deployment-quota")
     vi.restoreAllMocks()
   })
 
@@ -239,5 +254,45 @@ describe("assertLicenseAtStartup", () => {
     await assertLicenseAtStartup()
 
     expect(exitSpy).toHaveBeenCalledWith(1)
+  })
+
+  test("enterprise bootstraps the DeploymentQuota row and installation id; community does not", async () => {
+    setEdition("community")
+    vi.resetModules()
+    let assertLicenseAtStartup = await importAssertLicenseAtStartup()
+    await assertLicenseAtStartup()
+    expect(deploymentQuotaRepository.ensureRow).not.toHaveBeenCalled()
+
+    setEdition("enterprise")
+    process.env.LICENSE_KEY = await signLicense({
+      exp: NOW_SECONDS + 31 * 24 * 60 * 60,
+    })
+    mockPublicKeys()
+    vi.resetModules()
+    assertLicenseAtStartup = await importAssertLicenseAtStartup()
+    await assertLicenseAtStartup()
+    expect(deploymentQuotaRepository.ensureRow).toHaveBeenCalledTimes(1)
+    expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failed deployment-pool bootstrap is logged as counting from 0 and does not stop startup", async () => {
+    setEdition("enterprise")
+    process.env.LICENSE_KEY = await signLicense({
+      exp: NOW_SECONDS + 31 * 24 * 60 * 60,
+    })
+    mockPublicKeys()
+    deploymentQuotaRepository.ensureRow.mockRejectedValueOnce(
+      new Error("db down"),
+    )
+    const exitSpy = vi
+      .spyOn(process, "exit")
+      .mockImplementation((() => undefined) as never)
+    vi.resetModules()
+    const assertLicenseAtStartup = await importAssertLicenseAtStartup()
+
+    await expect(assertLicenseAtStartup()).resolves.toBeUndefined()
+    expect(exitSpy).not.toHaveBeenCalled()
+    exitSpy.mockRestore()
+    expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
   })
 })

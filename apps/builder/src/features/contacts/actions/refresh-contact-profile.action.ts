@@ -15,6 +15,7 @@ export const refreshContactProfileAction = workspaceActionClient
         contactId,
         ...parsedInput,
         accessScope,
+        canViewEmailAndPhone: accessScope.canViewEmailAndPhone,
       })
     },
   )

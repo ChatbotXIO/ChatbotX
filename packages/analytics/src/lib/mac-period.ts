@@ -98,3 +98,18 @@ export function anchoredPeriod(
 
   return { start, end }
 }
+
+/**
+ * First instant (UTC) of the calendar month containing `date`, moved by
+ * `offsetMonths` whole months (e.g. `-12` = the same month a year earlier).
+ */
+export function utcMonthStart(date: Date, offsetMonths = 0): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offsetMonths, 1),
+  )
+}
+
+/** The UTC calendar month containing `date`: `[start, end)`. */
+export function utcMonthBounds(date: Date): { start: Date; end: Date } {
+  return { start: utcMonthStart(date), end: utcMonthStart(date, 1) }
+}

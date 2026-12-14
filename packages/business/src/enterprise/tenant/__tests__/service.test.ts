@@ -13,16 +13,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/database/client", () => ({
-  db: {
-    update: () => ({
-      set: () => ({
-        where: () => ({
-          returning: mocks.returning,
-        }),
-      }),
-    }),
-  },
-  eq: vi.fn((column: unknown, value: unknown) => ({ column, value })),
+  db: {},
 }))
 
 vi.mock("@chatbotx.io/database/partials", () => ({
@@ -38,6 +29,8 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
   tenantRepository: {
     setStatusByOwner: async () => (await mocks.returning())[0]?.id,
+    updateByOwner: async () => (await mocks.returning())[0]?.id,
+    updateById: async () => (await mocks.returning())[0]?.id,
     activateByOwnerUnlessDeleting: async () => (await mocks.returning())[0]?.id,
   },
 }))
@@ -171,5 +164,66 @@ describe("tenantService.reactivate", () => {
       inboxId: "inbox-1",
       ownerId: "owner-1",
     })
+  })
+})
+
+describe("tenantService.isSignUpDisabled", () => {
+  test("the root tenant is never disabled, whatever its row says", async () => {
+    const spy = vi
+      .spyOn(tenantService, "findById")
+      .mockResolvedValue({ signupDisabled: true } as never)
+
+    await expect(tenantService.isSignUpDisabled("root-tenant")).resolves.toBe(
+      false,
+    )
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  test("an unknown tenant is not disabled", async () => {
+    vi.spyOn(tenantService, "findById").mockResolvedValue(undefined as never)
+
+    await expect(tenantService.isSignUpDisabled("missing")).resolves.toBe(false)
+  })
+
+  test("reflects the tenant's flag", async () => {
+    const spy = vi.spyOn(tenantService, "findById")
+    spy.mockResolvedValue({ status: "active", signupDisabled: true } as never)
+    await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(true)
+    spy.mockResolvedValue({ status: "active", signupDisabled: false } as never)
+    await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(false)
+  })
+
+  test("a suspended tenant's flag is ignored", async () => {
+    vi.spyOn(tenantService, "findById").mockResolvedValue({
+      status: "suspended",
+      signupDisabled: true,
+    } as never)
+
+    await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(false)
+  })
+})
+
+describe("tenantService.upsertByOwner", () => {
+  beforeEach(() => {
+    mocks.returning.mockReset()
+  })
+
+  test("returns the tenant id and busts the tenant caches", async () => {
+    mocks.returning.mockResolvedValue([{ id: "t1" }])
+
+    await expect(
+      tenantService.upsertByOwner("owner-1", { signupDisabled: true }),
+    ).resolves.toBe("t1")
+    expect(mocks.invalidateCacheByTags).toHaveBeenCalledTimes(1)
+  })
+
+  test("returns null and touches no cache when the owner has no tenant", async () => {
+    mocks.invalidateCacheByTags.mockClear()
+    mocks.returning.mockResolvedValue([])
+
+    await expect(
+      tenantService.upsertByOwner("owner-1", { signupDisabled: true }),
+    ).resolves.toBeNull()
+    expect(mocks.invalidateCacheByTags).not.toHaveBeenCalled()
   })
 })

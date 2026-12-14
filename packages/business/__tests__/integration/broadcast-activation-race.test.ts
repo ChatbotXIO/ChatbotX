@@ -135,6 +135,8 @@ describe.skipIf(!databaseUrl)("broadcast activation concurrency", () => {
       botMessagesUsed: 0,
       monthlyBotMessagesUsed: 0,
       botMessagesTopUpGranted: 0,
+      aiCreditLimit: 0,
+      aiCreditUsed: 0,
       whiteLabel: false,
       ssoSaml: false,
       saasMode: false,
