@@ -218,6 +218,35 @@ describe("license refresh", () => {
     )
   })
 
+  test("refreshes by the anchor when its stored token no longer verifies", async () => {
+    const renewed = await signLicense()
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      anchorLicenseId: LICENSE_ID,
+      storedToken: "no-longer-verifies",
+    })
+    const receivedRequests: unknown[] = []
+    mswServer.use(
+      http.post(REFRESH_URL, async ({ request }) => {
+        receivedRequests.push(await request.json())
+        return HttpResponse.json({ token: renewed.token })
+      }),
+    )
+
+    await expect(refreshLicense()).resolves.toEqual({
+      status: "refreshed",
+      expiresAt: renewed.expiresAt,
+    })
+    expect(receivedRequests).toEqual([
+      expect.objectContaining({
+        token: "no-longer-verifies",
+        licenseId: LICENSE_ID,
+      }),
+    ])
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ token: renewed.token }),
+    )
+  })
+
   test("accepts a renewal with the same expiry and a newer issuance", async () => {
     const issuedAt = Math.floor(Date.now() / 1000) - 120
     const expiresAt = issuedAt + 31 * DAY_SECONDS

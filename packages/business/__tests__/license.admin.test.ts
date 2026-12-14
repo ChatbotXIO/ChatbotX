@@ -13,13 +13,21 @@ const mocks = vi.hoisted(() => ({
   licenseKey: "env-token" as string | undefined,
   usage: null as unknown,
   logError: vi.fn(),
+  logWarn: vi.fn(),
   lastRefresh: vi.fn(async () => null as unknown),
   /** Whether the locked fresh re-check finds a newer token already stored. */
   storedNewer: false,
   anchorLicenseId: undefined as string | undefined,
+  noStoredToken: false,
   claimAnchor: vi.fn(),
   invalidateLicenseCache: vi.fn(),
   refreshEnabled: true,
+}))
+
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedLock: {
+    runExclusive: ({ fn }: { fn: () => Promise<unknown> }) => fn(),
+  },
 }))
 
 vi.mock("../src/enterprise/license/anchor", () => ({
@@ -42,7 +50,7 @@ vi.mock("../src/keys", async (importOriginal) => ({
   }),
 }))
 vi.mock("../src/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: mocks.logError },
+  logger: { info: vi.fn(), warn: mocks.logWarn, error: mocks.logError },
 }))
 vi.mock("../src/enterprise/license/deployment-pool", () => ({
   getInstallationId: async () => "inst",
@@ -65,7 +73,10 @@ vi.mock("../src/enterprise/license/service", () => ({
   resolveAllowedTiers: () => ["enterprise"],
   // `LICENSE_KEY` wins; without it the anchor's stored token.
   resolveAnchorToken: async () =>
-    mocks.licenseKey ?? (mocks.anchorLicenseId ? "anchor-token" : undefined),
+    mocks.licenseKey ??
+    (mocks.anchorLicenseId && !mocks.noStoredToken
+      ? "anchor-token"
+      : undefined),
   invalidateLicenseCache: mocks.invalidateLicenseCache,
   storeLicenseTokenIfNewer: async (input: {
     candidate: { licenseId: string; expiresAt: string }
@@ -100,6 +111,7 @@ beforeEach(() => {
   mocks.licenseKey = "env-token"
   mocks.storedNewer = false
   mocks.anchorLicenseId = undefined
+  mocks.noStoredToken = false
   mocks.refreshEnabled = true
   mocks.claimAnchor.mockResolvedValue({ status: "claimed" })
   // First call = the env anchor, second = the pasted candidate.
@@ -239,8 +251,24 @@ describe("licenseAdminService vendor calls", () => {
       reason: "vendor_error",
       detail: "license_inactive",
     })
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logWarn).toHaveBeenCalledWith(
       expect.objectContaining({ status: 403 }),
+      "license: vendor returned a non-OK status",
+    )
+    vi.unstubAllGlobals()
+  })
+
+  test("a 5xx answer is logged as an error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({}, { status: 502 })),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toMatchObject({
+      detail: "http_502",
+    })
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 502 }),
       "license: vendor returned a non-OK status",
     )
     vi.unstubAllGlobals()
@@ -444,7 +472,7 @@ describe("licenseAdminService on an activated deployment (no LICENSE_KEY)", () =
 
 describe("licenseAdminService.activateWithCode", () => {
   const INPUT = {
-    codes: ["  CODE-1 ", "code-2", " CODE-3"],
+    codes: ["CODE-1", "code-2", "CODE-3"],
     customerEmail: "admin@acme.test",
     customerName: "Acme Admin",
   }
@@ -486,7 +514,8 @@ describe("licenseAdminService.activateWithCode", () => {
       customerEmail: "admin@acme.test",
       customerName: "Acme Admin",
     })
-    expect(mocks.claimAnchor).toHaveBeenCalledWith({
+    expect(mocks.claimAnchor).toHaveBeenCalledWith("l1")
+    expect(mocks.upsert).toHaveBeenCalledWith({
       licenseId: "l1",
       token: "signed",
       expiresAt: new Date("2026-03-01T00:00:00Z"),
@@ -500,6 +529,7 @@ describe("licenseAdminService.activateWithCode", () => {
   ])("refuses when %s without calling the vendor", async (_name, key, anchor) => {
     mocks.licenseKey = key
     mocks.anchorLicenseId = anchor
+    mocks.verify.mockResolvedValue(valid())
     const fetchMock = vendorAnswers(ACTIVATED)
 
     await expect(licenseAdminService.activateWithCode(INPUT)).resolves.toEqual({
@@ -509,16 +539,54 @@ describe("licenseAdminService.activateWithCode", () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  test("reports a lost anchor claim as already activated", async () => {
+  const NOT_STORED = { status: "activated", stored: false, licenseId: "l1" }
+
+  test("a lost anchor claim reports the spent codes' license", async () => {
     vendorAnswers(ACTIVATED)
     mocks.verify.mockResolvedValueOnce(valid())
     mocks.claimAnchor.mockResolvedValueOnce({ status: "already_activated" })
 
     await expect(licenseAdminService.activateWithCode(INPUT)).resolves.toEqual({
-      status: "rejected",
+      ...NOT_STORED,
       reason: "already_activated",
     })
-    expect(mocks.invalidateLicenseCache).not.toHaveBeenCalled()
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("a failed anchor claim is reported as not stored, and a retry succeeds", async () => {
+    vendorAnswers(ACTIVATED)
+    mocks.verify.mockResolvedValue(valid())
+    mocks.claimAnchor.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(licenseAdminService.activateWithCode(INPUT)).resolves.toEqual({
+      ...NOT_STORED,
+      reason: "store_failed",
+    })
+
+    vendorAnswers(ACTIVATED)
+    await expect(licenseAdminService.activateWithCode(INPUT)).resolves.toEqual({
+      status: "activated",
+      expiresAt: "2026-03-01T00:00:00Z",
+    })
+  })
+
+  test.each([
+    ["has no stored token", undefined],
+    ["has a token that does not verify", valid({ state: "invalid" })],
+  ])("activates again when the anchor %s", async (name, anchorStatus) => {
+    mocks.anchorLicenseId = "l1"
+    vendorAnswers(ACTIVATED)
+    if (anchorStatus) {
+      mocks.verify.mockResolvedValueOnce(anchorStatus)
+    } else {
+      mocks.noStoredToken = true
+    }
+    mocks.verify.mockResolvedValueOnce(valid())
+
+    await expect(
+      licenseAdminService.activateWithCode(INPUT),
+    ).resolves.toMatchObject({ status: "activated" })
+    expect(mocks.upsert, name).toHaveBeenCalled()
   })
 
   test("passes a vendor refusal through", async () => {
@@ -557,12 +625,13 @@ describe("licenseAdminService.activateWithCode", () => {
     // A cloud-tier token also verifies as invalid under the enterprise tiers.
     ["does not verify", valid({ state: "invalid" })],
     ["names another license", valid({ licenseId: "other" })],
-  ])("rejects a returned token that %s", async (_name, verified) => {
+    ["has no expiry", valid({ expiresAt: null })],
+  ])("does not store a returned token that %s", async (_name, verified) => {
     vendorAnswers(ACTIVATED)
     mocks.verify.mockResolvedValueOnce(verified)
 
     await expect(licenseAdminService.activateWithCode(INPUT)).resolves.toEqual({
-      status: "rejected",
+      ...NOT_STORED,
       reason: "invalid_token",
     })
     expect(mocks.verify).toHaveBeenCalledWith("signed", expect.anything(), {

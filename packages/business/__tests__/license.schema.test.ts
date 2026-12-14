@@ -24,6 +24,15 @@ describe("license schema", () => {
     expect(licensePayloadSchema.safeParse(base).success).toBe(true)
   })
 
+  it.each([
+    ["an empty", ""],
+    ["a non-string", 123],
+  ])("reads %s planName as absent instead of failing", (_name, planName) => {
+    const parsed = licensePayloadSchema.safeParse({ ...base, planName })
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.planName).toBeUndefined()
+  })
+
   it("accepts the new fields", () => {
     const parsed = licensePayloadSchema.safeParse({
       ...base,

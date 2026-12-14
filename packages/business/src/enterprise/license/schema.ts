@@ -233,7 +233,7 @@ export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>
 /** Most codes one activation may carry. */
 export const LICENSE_ACTIVATE_MAX_CODES = 20
 
-const activationCodeSchema = z.string().trim().min(4).max(128)
+export const activationCodeSchema = z.string().trim().min(4).max(128)
 
 /**
  * `activate`: a deployment without a license trades tier redemption codes for
@@ -278,4 +278,29 @@ export const licenseActivateResponseSchema = z.object({
 })
 export type LicenseActivateResponse = z.infer<
   typeof licenseActivateResponseSchema
+>
+
+const activateRefusalFailureSchema = z.object({
+  code: z.string(),
+  reason: z.string(),
+})
+
+/**
+ * The batch detail an `activate` refusal may carry: the failing codes, and for
+ * a first license the minimum and how many valid codes were sent. Anything
+ * malformed is dropped.
+ */
+export const licenseActivateRefusalSchema = z.object({
+  failures: z
+    .array(activateRefusalFailureSchema.nullable().catch(null))
+    .transform((items) => items.filter((item) => item !== null))
+    .optional()
+    .catch(undefined),
+  /** With `below_minimum_tier`: codes submitted that were valid. */
+  have: z.number().optional().catch(undefined),
+  /** With `below_minimum_tier`: codes a first license needs. */
+  minimum: z.number().optional().catch(undefined),
+})
+export type LicenseActivateRefusal = z.infer<
+  typeof licenseActivateRefusalSchema
 >

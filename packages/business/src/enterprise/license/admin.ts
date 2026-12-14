@@ -1,3 +1,4 @@
+import { distributedLock } from "@chatbotx.io/redis"
 import type { z } from "zod"
 import { isEnterprise, keys, LICENSE_REFRESH_URL_SUFFIX } from "../../keys"
 import { logger } from "../../logger"
@@ -13,8 +14,10 @@ import {
 import { LICENSE_PUBLIC_KEYS } from "./public-keys"
 import { type LicenseRefreshOutcome, refreshLicense } from "./refresh"
 import {
+  type LicenseActivateRefusal,
   type LicensePacksResponse,
   type LicenseTopUpSessionResponse,
+  licenseActivateRefusalSchema,
   licenseActivateResponseSchema,
   licensePacksResponseSchema,
   licenseRedeemResponseSchema,
@@ -66,59 +69,45 @@ type VendorCallFailure = {
     | "bad_body"
     | "vendor_error"
   detail?: string
-  /** On a refused batch activation: every failing code with its reason. */
-  failures?: { code: string; reason: string }[]
-  /** With `below_minimum_tier`: codes submitted that were valid. */
-  have?: number
-  /** With `below_minimum_tier`: codes a first license needs. */
-  minimum?: number
-}
+} & LicenseActivateRefusal
 
 type VendorCallResult<T> = { status: "ok"; data: T } | VendorCallFailure
 
 type ActivateWithCodeResult =
   | { status: "activated"; expiresAt: string }
+  /** The vendor spent the codes, but this deployment could not save the license. */
+  | {
+      status: "activated"
+      stored: false
+      reason: "invalid_token" | "already_activated" | "store_failed"
+      licenseId: string
+    }
   | {
       status: "rejected"
-      reason: "already_activated" | "invalid_token" | "not_enterprise"
+      reason: "already_activated" | "not_enterprise"
     }
   | VendorCallFailure
 
+const LICENSE_ACTIVATE_LOCK_KEY = "license:activate"
+const LICENSE_ACTIVATE_LOCK_SECONDS = 60
+
 /**
- * The batch detail a vendor refusal may carry: the failing codes, and for a
- * first license the minimum and how many valid codes were sent. Anything
- * malformed is dropped.
+ * Whether an earlier activation still works. An anchor whose token is missing
+ * or does not verify may activate again: the vendor answers this installation
+ * with the same license.
  */
-const refusalDetail = (
-  json: unknown,
-): Pick<VendorCallFailure, "failures" | "have" | "minimum"> => {
-  if (!json || typeof json !== "object") {
-    return {}
+const hasUsableActivation = async (): Promise<boolean> => {
+  if (!(await readAnchorLicenseId())) {
+    return false
   }
-  const body = json as Record<string, unknown>
-  const out: Pick<VendorCallFailure, "failures" | "have" | "minimum"> = {}
-  if (typeof body.minimum === "number") {
-    out.minimum = body.minimum
+  const token = await resolveAnchorToken()
+  if (!token) {
+    return false
   }
-  if (typeof body.have === "number") {
-    out.have = body.have
-  }
-  if (Array.isArray(body.failures)) {
-    out.failures = body.failures.flatMap((item) =>
-      item &&
-      typeof item === "object" &&
-      typeof (item as { code?: unknown }).code === "string" &&
-      typeof (item as { reason?: unknown }).reason === "string"
-        ? [
-            {
-              code: (item as { code: string }).code,
-              reason: (item as { reason: string }).reason,
-            },
-          ]
-        : [],
-    )
-  }
-  return out
+  const { state } = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
+    allowedTiers: resolveAllowedTiers(),
+  })
+  return state !== "invalid"
 }
 
 /**
@@ -182,26 +171,35 @@ class LicenseAdminService {
       return { status: "rejected", reason: "not_enterprise" }
     }
     const anchorToken = await resolveAnchorToken()
-    if (!anchorToken) {
+    // An activated deployment that lost its stored token can still be given one.
+    if (!(anchorToken || (await this.activatedLicenseId()))) {
       return { status: "rejected", reason: "no_license_key" }
     }
 
     return await this.storeVerifiedToken(token.trim(), anchorToken)
   }
 
+  /** The license a code activation pinned; `undefined` with `LICENSE_KEY`. */
+  private async activatedLicenseId(): Promise<string | undefined> {
+    return keys().LICENSE_KEY?.trim() ? undefined : await readAnchorLicenseId()
+  }
+
   /**
    * Verifies `token`, requires the same `licenseId` as the anchor token
-   * (`resolveAnchorToken`) and a newer expiry than what is in use, then stores it. Shared by
+   * (`resolveAnchorToken`), or as the activation anchor when that token is
+   * missing or unreadable, and a newer expiry than what is in use, then stores it. Shared by
    * the paste and redeem paths so neither can replace the live token with a
    * stale or foreign one.
    */
   private async storeVerifiedToken(
     token: string,
-    anchorToken: string,
+    anchorToken: string | undefined,
   ): Promise<PasteTokenResult> {
     const allowedTiers = resolveAllowedTiers()
     const [anchor, candidate, current] = await Promise.all([
-      verifyLicenseToken(anchorToken, LICENSE_PUBLIC_KEYS, { allowedTiers }),
+      anchorToken
+        ? verifyLicenseToken(anchorToken, LICENSE_PUBLIC_KEYS, { allowedTiers })
+        : null,
       verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, { allowedTiers }),
       getLicenseStatus(),
     ])
@@ -209,7 +207,8 @@ class LicenseAdminService {
     if (candidate.state !== "valid" || !candidate.expiresAt) {
       return { status: "rejected", reason: "invalid" }
     }
-    if (!anchor.licenseId || candidate.licenseId !== anchor.licenseId) {
+    const licenseId = anchor?.licenseId ?? (await this.activatedLicenseId())
+    if (!licenseId || candidate.licenseId !== licenseId) {
       return { status: "rejected", reason: "different_license" }
     }
     if (!isNewerLicense(candidate, current)) {
@@ -219,7 +218,7 @@ class LicenseAdminService {
     const stored = await storeLicenseTokenIfNewer({
       candidate: {
         ...candidate,
-        licenseId: anchor.licenseId,
+        licenseId,
         expiresAt: candidate.expiresAt,
       },
       token,
@@ -286,7 +285,8 @@ class LicenseAdminService {
           : undefined
       const detail =
         typeof error === "string" ? error : `http_${response.status}`
-      logger.error(
+      // A 4xx is the vendor refusing the request (a used code, say), not a fault.
+      logger[response.status >= 500 ? "error" : "warn"](
         { action, status: response.status, detail },
         "license: vendor returned a non-OK status",
       )
@@ -294,7 +294,7 @@ class LicenseAdminService {
         status: "failed",
         reason: "vendor_error",
         detail,
-        ...refusalDetail(json),
+        ...licenseActivateRefusalSchema.safeParse(json).data,
       }
     }
     const parsed = schema.safeParse(json)
@@ -381,9 +381,10 @@ class LicenseAdminService {
   }
 
   /**
-   * "Activate with code": a deployment with no license trades a tier code for
+   * "Activate with code": a deployment with no license trades tier codes for
    * one and pins itself to it. The vendor answers a repeat from this
    * installation with the same license, so a lost response is retryable.
+   * Serialized, so two admins cannot spend codes at once.
    */
   async activateWithCode(input: {
     codes: string[]
@@ -393,7 +394,19 @@ class LicenseAdminService {
     if (!isEnterprise()) {
       return { status: "rejected", reason: "not_enterprise" }
     }
-    if (keys().LICENSE_KEY?.trim() || (await readAnchorLicenseId())) {
+    return await distributedLock.runExclusive({
+      key: LICENSE_ACTIVATE_LOCK_KEY,
+      timeoutInSeconds: LICENSE_ACTIVATE_LOCK_SECONDS,
+      fn: () => this.activateLocked(input),
+    })
+  }
+
+  private async activateLocked(input: {
+    codes: string[]
+    customerEmail: string
+    customerName: string
+  }): Promise<ActivateWithCodeResult> {
+    if (keys().LICENSE_KEY?.trim() || (await hasUsableActivation())) {
       return { status: "rejected", reason: "already_activated" }
     }
     if (!keys().LICENSE_REFRESH_ENABLED) {
@@ -402,7 +415,7 @@ class LicenseAdminService {
     const result = await this.postVendor(
       "activate",
       {
-        codes: input.codes.map((code) => code.trim()),
+        codes: input.codes,
         installationId: await getInstallationId(),
         customerEmail: input.customerEmail,
         customerName: input.customerName,
@@ -412,37 +425,71 @@ class LicenseAdminService {
     if (result.status === "failed") {
       return result
     }
+    return await this.saveActivation(result.data)
+  }
 
-    const token = result.data.token.trim()
-    const license = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
-      allowedTiers: resolveAllowedTiers(),
+  /**
+   * From here the vendor has spent the codes: whatever goes wrong must not
+   * read as a failed activation.
+   */
+  private async saveActivation({
+    licenseId,
+    token: signed,
+  }: {
+    licenseId: string
+    token: string
+  }): Promise<ActivateWithCodeResult> {
+    const notStored = (
+      reason: "invalid_token" | "already_activated" | "store_failed",
+    ): ActivateWithCodeResult => ({
+      status: "activated",
+      stored: false,
+      reason,
+      licenseId,
     })
-    if (
-      license.state !== "valid" ||
-      !license.expiresAt ||
-      license.licenseId !== result.data.licenseId
-    ) {
-      logger.error(
-        { licenseId: result.data.licenseId, state: license.state },
-        "license: activation returned a token this deployment cannot use",
+    try {
+      const token = signed.trim()
+      const license = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
+        allowedTiers: resolveAllowedTiers(),
+      })
+      if (
+        license.state !== "valid" ||
+        !license.expiresAt ||
+        license.licenseId !== licenseId
+      ) {
+        logger.error(
+          { licenseId, state: license.state },
+          "license: activation returned a token this deployment cannot use",
+        )
+        return notStored("invalid_token")
+      }
+
+      const claim = await claimAnchor(licenseId)
+      if (claim.status === "already_activated") {
+        logger.error(
+          { licenseId },
+          "license: activated with a code, but another license already holds the anchor",
+        )
+        return notStored("already_activated")
+      }
+      // `not_newer` means a newer token of this license is already stored.
+      await storeLicenseTokenIfNewer({
+        candidate: { ...license, licenseId, expiresAt: license.expiresAt },
+        token,
+      })
+      invalidateLicenseCache()
+      logger.info(
+        { licenseId, expiresAt: license.expiresAt },
+        "license: activated with a code",
       )
-      return { status: "rejected", reason: "invalid_token" }
+      return { status: "activated", expiresAt: license.expiresAt }
+    } catch (err) {
+      logger.error(
+        { err, licenseId },
+        "license: activated with a code, but saving the license failed",
+      )
+      return notStored("store_failed")
     }
-
-    const claim = await claimAnchor({
-      licenseId: result.data.licenseId,
-      token,
-      expiresAt: new Date(license.expiresAt),
-    })
-    if (claim.status === "already_activated") {
-      return { status: "rejected", reason: "already_activated" }
-    }
-    invalidateLicenseCache()
-    logger.info(
-      { licenseId: result.data.licenseId, expiresAt: license.expiresAt },
-      "license: activated with a code",
-    )
-    return { status: "activated", expiresAt: license.expiresAt }
   }
 
   /** Offline true-up: the usage file handed to the vendor at renewal. */

@@ -734,4 +734,19 @@ describe("enterprise license verification", () => {
     })
     await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
   })
+
+  test("an activated deployment with no stored token is invalid and not cached", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    vi.useFakeTimers({ now: NOW })
+    const { getLicenseStatus, repository } = await importWithAnchor(
+      undefined,
+      "lic_test_123",
+    )
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "invalid",
+    })
+    repository.findTokenByLicenseId.mockResolvedValue(await signLicense())
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+  })
 })

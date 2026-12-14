@@ -299,11 +299,13 @@ const readStoredToken = async (licenseId: string): Promise<StoredTokenRead> => {
 }
 
 interface ResolvedLicense {
-  /**
-   * `false` when the stored token could not be read: the env status may be
-   * worse than the stored one, so it must not replace a cached status.
-   */
+  /** `false` when the next read must resolve again. */
   cacheable: boolean
+  /**
+   * The stored token could not be read: the resolved status may be worse than
+   * the stored one, so it must not replace a cached status.
+   */
+  readFailed?: boolean
   status: LicenseStatus
 }
 
@@ -328,19 +330,33 @@ export const resolveAnchorToken = async (): Promise<string | undefined> => {
 
 /** Without `LICENSE_KEY` the anchor's stored token is the only token. */
 const resolveActivatedLicense = async (): Promise<ResolvedLicense> => {
+  let licenseId: string | undefined
   let token: string | undefined
   try {
-    token = await resolveAnchorToken()
+    licenseId = isEnterprise() ? await readAnchorLicenseId() : undefined
+    token = licenseId
+      ? await licenseRepository.findTokenByLicenseId(licenseId)
+      : undefined
   } catch (error) {
     // Same rule as below: a database outage must not be cached as "no license".
     logger.error(
       { err: error },
       "license: could not read the activated license",
     )
-    return { status: missingStatus(), cacheable: false }
+    return { status: missingStatus(), cacheable: false, readFailed: true }
+  }
+  if (!licenseId) {
+    return { status: missingStatus(), cacheable: true }
   }
   if (!token) {
-    return { status: missingStatus(), cacheable: true }
+    logger.error(
+      { licenseId },
+      "license: this deployment is activated but has no stored token",
+    )
+    return {
+      status: invalidStatus("The activated license has no stored token"),
+      cacheable: false,
+    }
   }
   const status = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
     allowedTiers: resolveAllowedTiers(),
@@ -371,7 +387,7 @@ const resolveLicense = async (): Promise<ResolvedLicense> => {
       { err: stored.error, licenseId: envStatus.licenseId },
       "license: could not read the stored license token",
     )
-    return { status: envStatus, cacheable: false }
+    return { status: envStatus, cacheable: false, readFailed: true }
   }
   const storedToken = stored.token
   if (!storedToken) {
@@ -416,13 +432,16 @@ export const loadLicense = (): Promise<LicenseStatus> => {
   const cacheGeneration = generation
   let pending: Promise<LicenseStatus>
   pending = resolveLicense()
-    .then(({ status, cacheable }) => {
+    .then(({ status, cacheable, readFailed }) => {
       if (generation !== cacheGeneration) {
         return status
       }
-      if (!cacheable) {
+      if (readFailed) {
         // Keep serving the last good status; the next call retries the read.
         return cached?.status ?? status
+      }
+      if (!cacheable) {
+        return status
       }
       cached = { status, readAt: Date.now() }
       return status
@@ -469,8 +488,8 @@ export const storeLicenseTokenIfNewer = (input: {
     key: LICENSE_STORE_LOCK_KEY,
     timeoutInSeconds: LICENSE_STORE_LOCK_SECONDS,
     fn: async (): Promise<StoreLicenseTokenResult> => {
-      const { status: current, cacheable } = await resolveLicense()
-      if (!cacheable) {
+      const { status: current, readFailed } = await resolveLicense()
+      if (readFailed) {
         throw new Error("license: could not read the stored license token")
       }
       if (!isNewerLicense(input.candidate, current)) {
