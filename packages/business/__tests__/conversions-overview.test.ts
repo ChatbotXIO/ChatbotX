@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   googleSetup: vi.fn(),
   credential: vi.fn(),
   ownerId: vi.fn(),
+  tiktokCounts: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
@@ -32,6 +33,7 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
     findByInbox: mocks.findByInbox,
     listByInboxIds: mocks.listByInboxIds,
   },
+  tiktokEventsRepository: { countByDayAndStatus: mocks.tiktokCounts },
 }))
 vi.mock("../src/workspace/service", () => ({
   workspaceService: {
@@ -94,6 +96,7 @@ beforeEach(() => {
   mocks.googleStats.mockResolvedValue(googleStats({}))
   mocks.countByClassification.mockResolvedValue([])
   mocks.listByInboxIds.mockResolvedValue([])
+  mocks.tiktokCounts.mockResolvedValue([])
   mocks.googleSetup.mockResolvedValue(null)
   mocks.credential.mockResolvedValue(undefined)
   mocks.ownerId.mockResolvedValue("1")
@@ -279,10 +282,50 @@ describe("getOverview", () => {
       { part: "history", status: "error", errorCode: "readFailed" },
       { part: "inFlight", status: "ok" },
       { part: "googleAds", status: "ok" },
+      { part: "tiktok", status: "ok" },
       { part: "destinations", status: "ok" },
     ])
     expect(overview.totals.counts.sent).toBe(2)
     expect(overview.destinationStatus?.ready).toBe(3)
+  })
+
+  test("TikTok events count by their local day and status, and only when TikTok can match the filters", async () => {
+    mocks.tiktokCounts.mockResolvedValue([
+      { date: "2026-12-03", status: "sent", count: 5 },
+      { date: "2026-12-03", status: "failed", count: 1 },
+      { date: "2026-12-03", status: "pending", count: 2 },
+    ])
+
+    const overview = await conversionsService.getOverview({
+      workspaceId: "1",
+      from: "2026-12-03",
+      to: "2026-12-03",
+      platform: "tiktok",
+    })
+
+    expect(overview.totals.counts).toMatchObject({
+      sent: 5,
+      failed: 1,
+      queued: 2,
+    })
+    expect(mocks.tiktokCounts).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "1",
+        timezone: "Asia/Kathmandu",
+      }),
+    )
+    // Only TikTok was asked for: the Meta and Google stores are not read.
+    expect(mocks.aggregateRange).not.toHaveBeenCalled()
+    expect(mocks.googleStats).not.toHaveBeenCalled()
+
+    mocks.tiktokCounts.mockClear()
+    await conversionsService.getOverview({
+      workspaceId: "1",
+      from: "2026-12-03",
+      to: "2026-12-03",
+      event: "purchase",
+    })
+    expect(mocks.tiktokCounts).not.toHaveBeenCalled()
   })
 
   test("each part fails on its own", async () => {
@@ -302,6 +345,7 @@ describe("getOverview", () => {
       ["history", "ok"],
       ["inFlight", "ok"],
       ["googleAds", "error"],
+      ["tiktok", "ok"],
       ["destinations", "error"],
     ])
     expect(overview.totals.counts.sent).toBe(4)

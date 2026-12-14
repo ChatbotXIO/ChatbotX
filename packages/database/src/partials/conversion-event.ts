@@ -92,6 +92,14 @@ export const META_CAPI_OUTCOME_UNKNOWN_ERROR = "capi:outcomeUnknown"
 export const conversionPlatforms = z.enum(["meta", "google"])
 export type ConversionPlatform = z.infer<typeof conversionPlatforms>
 
+/**
+ * The platforms the Events list and Overview read: the stored ones plus TikTok,
+ * whose events live in their own table (`TiktokConversionEvent`), so the
+ * `conversionPlatform` database enum stays as it is.
+ */
+export const conversionEventPlatforms = z.enum(["meta", "google", "tiktok"])
+export type ConversionEventPlatform = z.infer<typeof conversionEventPlatforms>
+
 /** Platform-neutral origin of an event; the raw store value is kept in `rawSource`. */
 export const conversionSources = z.enum([
   "autoSend",

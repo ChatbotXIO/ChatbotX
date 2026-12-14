@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "Aangepaste gebeurtenis",
-      "googleConversion": "Google Ads-conversie"
+      "googleConversion": "Google Ads-conversie",
+      "tiktokEvent": "TikTok-gebeurtenis"
     },
     "fix": {
       "addRule": "Een regel toevoegen",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-pagina",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pixel"
     },
     "outcome": {
       "channelUnsupported": "Niet beschikbaar voor dit type inlog",
@@ -9044,7 +9046,8 @@
         "platform": "Platform",
         "platformAll": "Alle platforms",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Per gebeurtenis",
@@ -9355,7 +9358,8 @@
           "testEvent": "Een testgebeurtenis kan niet opnieuw worden verzonden.",
           "tooOld": "Meta accepteert zo'n oude gebeurtenis niet meer.",
           "contactNotAccessible": "Je hebt geen toegang tot deze klant. Vraag een beheerder van de werkruimte.",
-          "assignedContactsOnly": "Leden die beperkt zijn tot hun toegewezen contacten kunnen winkelgebeurtenissen niet opnieuw verzenden."
+          "assignedContactsOnly": "Leden die beperkt zijn tot hun toegewezen contacten kunnen winkelgebeurtenissen niet opnieuw verzenden.",
+          "superAdminOnly": "Alleen een superbeheerder van de werkruimte kan een Google Ads-conversie opnieuw proberen."
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Producten",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefoon of e-mail"
+        "matchedByInStore": "Telefoon of e-mail",
+        "receivedTiktok": "Wat TikTok ontving"
+      },
+      "tiktokStatus": {
+        "sent": "Ontvangen door TikTok",
+        "failed": "TikTok heeft het niet geaccepteerd"
       }
     },
     "send": {

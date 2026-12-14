@@ -10052,7 +10052,8 @@
     },
     "event": {
       "custom": "Fərdi hadisə",
-      "googleConversion": "Google Ads konversiyası"
+      "googleConversion": "Google Ads konversiyası",
+      "tiktokEvent": "TikTok hadisəsi"
     },
     "fix": {
       "addRule": "Qayda əlavə et",
@@ -10067,7 +10068,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger Səhifəsi",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok pikseli"
     },
     "outcome": {
       "channelUnsupported": "Bu giriş növü üçün əlçatan deyil",
@@ -10096,7 +10098,8 @@
         "platform": "Platforma",
         "platformAll": "Bütün platformalar",
         "platformMeta": "Meta",
-        "range": "Dövr"
+        "range": "Dövr",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Hadisəyə görə",
@@ -10407,7 +10410,8 @@
           "testEvent": "Test hadisəsi yenidən göndərilə bilməz.",
           "tooOld": "Meta artıq bu qədər köhnə hadisəni qəbul etmir.",
           "contactNotAccessible": "Bu müştəriyə girişiniz yoxdur. İş sahəsi administratorundan xahiş edin.",
-          "assignedContactsOnly": "Yalnız təyin olunmuş kontaktlarla məhdud üzvlər mağaza daxili hadisələri yenidən göndərə bilməz."
+          "assignedContactsOnly": "Yalnız təyin olunmuş kontaktlarla məhdud üzvlər mağaza daxili hadisələri yenidən göndərə bilməz.",
+          "superAdminOnly": "Google Ads dönüşümünü yalnız iş sahəsinin super admini yenidən göndərə bilər."
         }
       },
       "detail": {
@@ -10443,7 +10447,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Məhsullar",
         "matchedByChat": "Çat",
-        "matchedByInStore": "Telefon və ya e-poçt"
+        "matchedByInStore": "Telefon və ya e-poçt",
+        "receivedTiktok": "TikTok nə aldı"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok qəbul etdi",
+        "failed": "TikTok qəbul etmədi"
       }
     },
     "send": {

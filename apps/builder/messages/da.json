@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "Brugerdefineret hændelse",
-      "googleConversion": "Google Ads-konvertering"
+      "googleConversion": "Google Ads-konvertering",
+      "tiktokEvent": "TikTok-hændelse"
     },
     "fix": {
       "addRule": "Tilføj en regel",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-side",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pixel"
     },
     "outcome": {
       "channelUnsupported": "Ikke tilgængelig for denne loginmetode",
@@ -9044,7 +9046,8 @@
         "platform": "Platform",
         "platformAll": "Alle platforme",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Efter hændelse",
@@ -9355,7 +9358,8 @@
           "testEvent": "En testhændelse kan ikke sendes igen.",
           "tooOld": "Meta accepterer ikke længere en så gammel hændelse.",
           "contactNotAccessible": "Du har ikke adgang til denne kunde. Spørg en arbejdsområdeadministrator.",
-          "assignedContactsOnly": "Medlemmer, der er begrænset til deres tildelte kontakter, kan ikke gensende butikshændelser."
+          "assignedContactsOnly": "Medlemmer, der er begrænset til deres tildelte kontakter, kan ikke gensende butikshændelser.",
+          "superAdminOnly": "Kun en superadministrator for arbejdsområdet kan prøve en Google Ads-konvertering igen."
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produkter",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefon eller e-mail"
+        "matchedByInStore": "Telefon eller e-mail",
+        "receivedTiktok": "Hvad TikTok modtog"
+      },
+      "tiktokStatus": {
+        "sent": "Modtaget af TikTok",
+        "failed": "TikTok accepterede den ikke"
       }
     },
     "send": {

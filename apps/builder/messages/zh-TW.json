@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "自訂事件",
-      "googleConversion": "Google Ads 轉換"
+      "googleConversion": "Google Ads 轉換",
+      "tiktokEvent": "TikTok 事件"
     },
     "fix": {
       "addRule": "新增規則",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger 粉絲專頁",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok 像素"
     },
     "outcome": {
       "channelUnsupported": "此登入類型無法使用",
@@ -9044,7 +9046,8 @@
         "platform": "平台",
         "platformAll": "所有平台",
         "platformMeta": "Meta",
-        "range": "期間"
+        "range": "期間",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "依事件",
@@ -9355,7 +9358,8 @@
           "testEvent": "測試事件無法重新傳送。",
           "tooOld": "Meta 不再接受這麼久以前的事件。",
           "contactNotAccessible": "您無權存取此客戶。請聯絡工作區管理員。",
-          "assignedContactsOnly": "僅限存取已指派聯絡人的成員無法重新傳送店內事件。"
+          "assignedContactsOnly": "僅限存取已指派聯絡人的成員無法重新傳送店內事件。",
+          "superAdminOnly": "只有工作區超級管理員可以重試 Google Ads 轉換。"
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "商品",
         "matchedByChat": "聊天",
-        "matchedByInStore": "電話或電子郵件"
+        "matchedByInStore": "電話或電子郵件",
+        "receivedTiktok": "TikTok 收到的內容"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok 已接收",
+        "failed": "TikTok 未接受"
       }
     },
     "send": {

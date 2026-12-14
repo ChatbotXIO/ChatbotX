@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "Evento personalizado",
-      "googleConversion": "Conversión de Google Ads"
+      "googleConversion": "Conversión de Google Ads",
+      "tiktokEvent": "Evento de TikTok"
     },
     "fix": {
       "addRule": "Añadir una regla",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Página de Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Píxel de TikTok"
     },
     "outcome": {
       "channelUnsupported": "No disponible para este tipo de inicio de sesión",
@@ -9044,7 +9046,8 @@
         "platform": "Plataforma",
         "platformAll": "Todas las plataformas",
         "platformMeta": "Meta",
-        "range": "Periodo"
+        "range": "Periodo",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Por evento",
@@ -9355,7 +9358,8 @@
           "testEvent": "Un evento de prueba no se puede volver a enviar.",
           "tooOld": "Meta ya no acepta un evento tan antiguo.",
           "contactNotAccessible": "No tienes acceso a este cliente. Consulta a un administrador del espacio de trabajo.",
-          "assignedContactsOnly": "Los miembros limitados a sus contactos asignados no pueden reenviar eventos en tienda."
+          "assignedContactsOnly": "Los miembros limitados a sus contactos asignados no pueden reenviar eventos en tienda.",
+          "superAdminOnly": "Solo un superadministrador del espacio de trabajo puede reintentar una conversión de Google Ads."
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Productos",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Teléfono o correo"
+        "matchedByInStore": "Teléfono o correo",
+        "receivedTiktok": "Lo que recibió TikTok"
+      },
+      "tiktokStatus": {
+        "sent": "Recibido por TikTok",
+        "failed": "TikTok no lo aceptó"
       }
     },
     "send": {

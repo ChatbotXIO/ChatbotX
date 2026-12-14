@@ -8508,7 +8508,8 @@
     },
     "event": {
       "custom": "Eveniment personalizat",
-      "googleConversion": "Conversie Google Ads"
+      "googleConversion": "Conversie Google Ads",
+      "tiktokEvent": "Eveniment TikTok"
     },
     "fix": {
       "addRule": "Adaugă o regulă",
@@ -8523,7 +8524,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Pagină Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Pixel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Indisponibil pentru acest tip de autentificare",
@@ -8552,7 +8554,8 @@
         "platform": "Platformă",
         "platformAll": "Toate platformele",
         "platformMeta": "Meta",
-        "range": "Perioadă"
+        "range": "Perioadă",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "După eveniment",
@@ -8863,7 +8866,8 @@
           "testEvent": "Un eveniment de test nu poate fi retrimis.",
           "tooOld": "Meta nu mai acceptă un eveniment atât de vechi.",
           "contactNotAccessible": "Nu ai acces la acest client. Cere unui administrator al spațiului de lucru.",
-          "assignedContactsOnly": "Membrii limitați la contactele atribuite nu pot retrimite evenimente din magazin."
+          "assignedContactsOnly": "Membrii limitați la contactele atribuite nu pot retrimite evenimente din magazin.",
+          "superAdminOnly": "Doar un super administrator al spațiului de lucru poate reîncerca o conversie Google Ads."
         }
       },
       "detail": {
@@ -8899,7 +8903,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produse",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefon sau e-mail"
+        "matchedByInStore": "Telefon sau e-mail",
+        "receivedTiktok": "Ce a primit TikTok"
+      },
+      "tiktokStatus": {
+        "sent": "Primit de TikTok",
+        "failed": "TikTok nu l-a acceptat"
       }
     },
     "send": {

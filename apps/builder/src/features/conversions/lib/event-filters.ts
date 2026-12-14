@@ -1,6 +1,6 @@
 import type { ConversionEventItem } from "@chatbotx.io/business"
 import {
-  type ConversionPlatform,
+  type ConversionEventPlatform,
   type ConversionStatus,
   conversionFilterSources,
 } from "@chatbotx.io/database/partials"
@@ -32,7 +32,8 @@ export const DEFAULT_EVENT_RANGE_DAYS: EventRangeDays = 30
 export const EVENT_PLATFORMS = [
   "meta",
   "google",
-] as const satisfies readonly ConversionPlatform[]
+  "tiktok",
+] as const satisfies readonly ConversionEventPlatform[]
 
 export const EVENT_SOURCES = conversionFilterSources.options
 

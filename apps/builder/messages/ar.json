@@ -9021,7 +9021,8 @@
     },
     "event": {
       "custom": "حدث مخصص",
-      "googleConversion": "تحويل Google Ads"
+      "googleConversion": "تحويل Google Ads",
+      "tiktokEvent": "حدث تيك توك"
     },
     "fix": {
       "addRule": "إضافة قاعدة",
@@ -9036,7 +9037,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "صفحة Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "بكسل تيك توك"
     },
     "outcome": {
       "channelUnsupported": "غير متاح لنوع تسجيل الدخول هذا",
@@ -9065,7 +9067,8 @@
         "platform": "المنصة",
         "platformAll": "كل المنصات",
         "platformMeta": "Meta",
-        "range": "الفترة"
+        "range": "الفترة",
+        "platformTiktok": "تيك توك"
       },
       "results": {
         "byEvent": "حسب الحدث",
@@ -9376,7 +9379,8 @@
           "testEvent": "لا يمكن إعادة إرسال حدث تجريبي.",
           "tooOld": "لم تعد Meta تقبل حدثًا بهذا القدم.",
           "contactNotAccessible": "ليس لديك صلاحية الوصول إلى هذا العميل. اسأل مشرف مساحة العمل.",
-          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر."
+          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر.",
+          "superAdminOnly": "يمكن للمشرف الأعلى لمساحة العمل فقط إعادة محاولة تحويل Google Ads."
         }
       },
       "detail": {
@@ -9412,7 +9416,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "المنتجات",
         "matchedByChat": "الدردشة",
-        "matchedByInStore": "الهاتف أو البريد الإلكتروني"
+        "matchedByInStore": "الهاتف أو البريد الإلكتروني",
+        "receivedTiktok": "ما استلمه تيك توك"
+      },
+      "tiktokStatus": {
+        "sent": "استلمه تيك توك",
+        "failed": "لم يقبله تيك توك"
       }
     },
     "send": {

@@ -9355,7 +9355,8 @@
     },
     "event": {
       "custom": "Sự kiện tùy chỉnh",
-      "googleConversion": "Chuyển đổi Google Ads"
+      "googleConversion": "Chuyển đổi Google Ads",
+      "tiktokEvent": "Sự kiện TikTok"
     },
     "fix": {
       "addRule": "Thêm quy tắc",
@@ -9370,7 +9371,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Trang Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Pixel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Không khả dụng với loại đăng nhập này",
@@ -9399,7 +9401,8 @@
         "platform": "Nền tảng",
         "platformAll": "Tất cả nền tảng",
         "platformMeta": "Meta",
-        "range": "Khoảng thời gian"
+        "range": "Khoảng thời gian",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Theo sự kiện",
@@ -9710,7 +9713,8 @@
           "testEvent": "Không thể gửi lại sự kiện thử nghiệm.",
           "tooOld": "Meta không còn nhận sự kiện cũ như vậy.",
           "contactNotAccessible": "Bạn không có quyền truy cập khách này. Hãy nhờ quản trị viên không gian làm việc.",
-          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng."
+          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng.",
+          "superAdminOnly": "Chỉ quản trị viên cao nhất của không gian làm việc mới thử lại được chuyển đổi Google Ads."
         }
       },
       "detail": {
@@ -9746,7 +9750,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Sản phẩm",
         "matchedByChat": "Cuộc chat",
-        "matchedByInStore": "Điện thoại hoặc email"
+        "matchedByInStore": "Điện thoại hoặc email",
+        "receivedTiktok": "TikTok đã nhận những gì"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok đã nhận",
+        "failed": "TikTok không nhận"
       }
     },
     "send": {

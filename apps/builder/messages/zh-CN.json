@@ -7125,7 +7125,8 @@
     },
     "event": {
       "custom": "自定义事件",
-      "googleConversion": "Google Ads 转化"
+      "googleConversion": "Google Ads 转化",
+      "tiktokEvent": "TikTok 事件"
     },
     "fix": {
       "addRule": "添加规则",
@@ -7140,7 +7141,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger 主页",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok 像素"
     },
     "outcome": {
       "channelUnsupported": "此登录类型不可用",
@@ -7169,7 +7171,8 @@
         "platform": "平台",
         "platformAll": "所有平台",
         "platformMeta": "Meta",
-        "range": "时间段"
+        "range": "时间段",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "按事件",
@@ -7480,7 +7483,8 @@
           "testEvent": "测试事件无法重新发送。",
           "tooOld": "Meta 不再接受这么久以前的事件。",
           "contactNotAccessible": "您无权访问此客户。请联系工作区管理员。",
-          "assignedContactsOnly": "仅限访问已分配联系人的成员无法重新发送店内事件。"
+          "assignedContactsOnly": "仅限访问已分配联系人的成员无法重新发送店内事件。",
+          "superAdminOnly": "只有工作区超级管理员可以重试 Google Ads 转化。"
         }
       },
       "detail": {
@@ -7516,7 +7520,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "商品",
         "matchedByChat": "聊天",
-        "matchedByInStore": "电话或邮箱"
+        "matchedByInStore": "电话或邮箱",
+        "receivedTiktok": "TikTok 收到的内容"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok 已接收",
+        "failed": "TikTok 未接受"
       }
     },
     "send": {

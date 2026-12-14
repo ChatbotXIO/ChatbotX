@@ -119,11 +119,43 @@ describe("assertMayReportOrders", () => {
 
 describe("limitActionsToCallerScope", () => {
   const open = { allowed: true }
-  const detail = (contactId: string | null) =>
+  const detail = (contactId: string | null, id = "mc_1") =>
     ({
+      id,
       customer: { contactId },
       actions: { retry: open, resend: open },
     }) as unknown as Parameters<typeof limitActionsToCallerScope>[1]
+
+  test("Retry of a Google Ads conversion is offered to a super admin only, never to a support session", async () => {
+    const googleEvent = () => ({
+      ...detail(null, "ga_5"),
+      actions: {
+        retry: open,
+        resend: { allowed: false, reason: "notMetaEvent" as const },
+      },
+    })
+
+    expect(
+      (await limitActionsToCallerScope(memberWith({}), googleEvent())).actions
+        .retry,
+    ).toEqual({ allowed: false, reason: "superAdminOnly" })
+    expect(
+      (
+        await limitActionsToCallerScope(
+          { ...memberWith({ superAdmin: true }), isSupportSession: true },
+          googleEvent(),
+        )
+      ).actions.retry,
+    ).toEqual({ allowed: false, reason: "superAdminOnly" })
+    expect(
+      (
+        await limitActionsToCallerScope(
+          memberWith({ superAdmin: true }),
+          googleEvent(),
+        )
+      ).actions.retry,
+    ).toEqual({ allowed: true })
+  })
 
   test("a member limited to assigned contacts is not offered Retry or Send as new for a contact-less event", async () => {
     const caller = memberWith({ onlyAssignedContacts: true })

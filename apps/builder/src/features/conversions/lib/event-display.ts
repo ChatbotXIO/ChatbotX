@@ -1,7 +1,7 @@
 import type { ConversionEventItem } from "@chatbotx.io/business"
 import { destinationKindByChannel } from "@chatbotx.io/business/conversions/destination-key"
 import type {
-  ConversionPlatform,
+  ConversionEventPlatform,
   ConversionStatus,
 } from "@chatbotx.io/database/partials"
 import type { MetaCapiChannel } from "@chatbotx.io/utils/meta-capi"
@@ -14,7 +14,7 @@ type Formatter = ReturnType<typeof useFormatter>
 
 export type FailureCode = NonNullable<ConversionEventItem["failure"]>["code"]
 
-/** What each status reads as, per platform: Google has its own wording for a conversion it is still handling. */
+/** What each status reads as, per platform: Google has its own wording for a conversion it is still handling, and Google and TikTok name themselves when they got the event. */
 const eventStatusLabelKey = {
   meta: {
     queued: "conversions.events.status.queued",
@@ -30,8 +30,15 @@ const eventStatusLabelKey = {
     failed: "conversions.events.googleStatus.failed",
     skipped: "conversions.events.status.skipped",
   },
+  tiktok: {
+    queued: "conversions.events.status.queued",
+    processing: "conversions.events.status.queued",
+    sent: "conversions.events.tiktokStatus.sent",
+    failed: "conversions.events.tiktokStatus.failed",
+    skipped: "conversions.events.status.skipped",
+  },
 } as const satisfies Record<
-  ConversionPlatform,
+  ConversionEventPlatform,
   Record<ConversionStatus, string>
 >
 
@@ -61,6 +68,7 @@ export const destinationKindLabelKey = {
   instagramAccount: "conversions.kind.instagram",
   whatsappNumber: "conversions.kind.whatsapp",
   googleAdsAccount: "conversions.kind.google",
+  tiktokPixel: "conversions.kind.tiktok",
 } as const satisfies Record<ConversionEventItem["destination"]["kind"], string>
 
 /** The kind label of a destination named by its Meta channel. */

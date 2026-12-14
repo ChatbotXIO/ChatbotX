@@ -2,6 +2,7 @@ export * from "./destination-schema"
 export * from "./errors"
 export * from "./history-row"
 export * from "./order-occurrence"
+export { retryConversionEvent } from "./retry-event"
 export * from "./schema"
 export {
   type ConversionDestinationsPage,

@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "Benutzerdefiniertes Ereignis",
-      "googleConversion": "Google-Ads-Conversion"
+      "googleConversion": "Google-Ads-Conversion",
+      "tiktokEvent": "TikTok-Ereignis"
     },
     "fix": {
       "addRule": "Regel hinzufügen",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-Seite",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-Pixel"
     },
     "outcome": {
       "channelUnsupported": "Für diese Anmeldeart nicht verfügbar",
@@ -9044,7 +9046,8 @@
         "platform": "Plattform",
         "platformAll": "Alle Plattformen",
         "platformMeta": "Meta",
-        "range": "Zeitraum"
+        "range": "Zeitraum",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Nach Ereignis",
@@ -9355,7 +9358,8 @@
           "testEvent": "Ein Testereignis kann nicht erneut gesendet werden.",
           "tooOld": "Meta akzeptiert kein so altes Ereignis mehr.",
           "contactNotAccessible": "Du hast keinen Zugriff auf diesen Kunden. Frage einen Administrator des Arbeitsbereichs.",
-          "assignedContactsOnly": "Mitglieder, die auf ihnen zugewiesene Kontakte beschränkt sind, können Vor-Ort-Ereignisse nicht erneut senden."
+          "assignedContactsOnly": "Mitglieder, die auf ihnen zugewiesene Kontakte beschränkt sind, können Vor-Ort-Ereignisse nicht erneut senden.",
+          "superAdminOnly": "Nur ein Super-Admin des Workspace kann eine Google-Ads-Conversion erneut senden."
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produkte",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefon oder E-Mail"
+        "matchedByInStore": "Telefon oder E-Mail",
+        "receivedTiktok": "Was TikTok erhalten hat"
+      },
+      "tiktokStatus": {
+        "sent": "Von TikTok empfangen",
+        "failed": "Von TikTok nicht angenommen"
       }
     },
     "send": {

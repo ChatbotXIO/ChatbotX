@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "Evento personalizado",
-      "googleConversion": "Conversão do Google Ads"
+      "googleConversion": "Conversão do Google Ads",
+      "tiktokEvent": "Evento do TikTok"
     },
     "fix": {
       "addRule": "Adicionar uma regra",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Página do Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Píxel do TikTok"
     },
     "outcome": {
       "channelUnsupported": "Indisponível para este tipo de início de sessão",
@@ -9044,7 +9046,8 @@
         "platform": "Plataforma",
         "platformAll": "Todas as plataformas",
         "platformMeta": "Meta",
-        "range": "Período"
+        "range": "Período",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Por evento",
@@ -9355,7 +9358,8 @@
           "testEvent": "Um evento de teste não pode ser enviado de novo.",
           "tooOld": "A Meta já não aceita um evento tão antigo.",
           "contactNotAccessible": "Não tem acesso a este cliente. Peça a um administrador do espaço de trabalho.",
-          "assignedContactsOnly": "Os membros limitados aos contactos que lhes foram atribuídos não podem reenviar eventos da loja física."
+          "assignedContactsOnly": "Os membros limitados aos contactos que lhes foram atribuídos não podem reenviar eventos da loja física.",
+          "superAdminOnly": "Só um superadministrador do espaço de trabalho pode tentar de novo uma conversão do Google Ads."
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produtos",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefone ou e-mail"
+        "matchedByInStore": "Telefone ou e-mail",
+        "receivedTiktok": "O que o TikTok recebeu"
+      },
+      "tiktokStatus": {
+        "sent": "Recebido pelo TikTok",
+        "failed": "O TikTok não aceitou"
       }
     },
     "send": {

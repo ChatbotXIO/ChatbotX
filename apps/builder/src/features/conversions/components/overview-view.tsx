@@ -30,7 +30,7 @@ import {
 } from "./overview-sections"
 import { SectionError } from "./section-error"
 
-const PLATFORMS = ["all", "meta", "google"] as const
+const PLATFORMS = ["all", "meta", "google", "tiktok"] as const
 type PlatformFilter = (typeof PLATFORMS)[number]
 
 function Filters({

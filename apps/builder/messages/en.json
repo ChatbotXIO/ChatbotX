@@ -10052,7 +10052,8 @@
     },
     "event": {
       "custom": "Custom event",
-      "googleConversion": "Google Ads conversion"
+      "googleConversion": "Google Ads conversion",
+      "tiktokEvent": "TikTok event"
     },
     "fix": {
       "addRule": "Add a rule",
@@ -10067,7 +10068,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger Page",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok pixel"
     },
     "outcome": {
       "channelUnsupported": "Unavailable for this login type",
@@ -10096,7 +10098,8 @@
         "platform": "Platform",
         "platformAll": "All platforms",
         "platformMeta": "Meta",
-        "range": "Period"
+        "range": "Period",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "By event",
@@ -10407,7 +10410,8 @@
           "testEvent": "A test event can't be sent again.",
           "tooOld": "Meta no longer accepts an event this old.",
           "contactNotAccessible": "You don't have access to this customer. Ask a workspace admin.",
-          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events."
+          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events.",
+          "superAdminOnly": "Only a workspace super admin can retry a Google Ads conversion."
         }
       },
       "detail": {
@@ -10443,7 +10447,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Products",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Phone or email"
+        "matchedByInStore": "Phone or email",
+        "receivedTiktok": "What TikTok received"
+      },
+      "tiktokStatus": {
+        "sent": "Received by TikTok",
+        "failed": "TikTok didn't accept it"
       }
     },
     "send": {

@@ -6,6 +6,7 @@ import {
   destinationKindByChannel,
   destinationRefKey,
   inboxOfDestinationKey,
+  parseTiktokDestinationKey,
 } from "./destination-key"
 import { toConversionFailure } from "./failure"
 import { loadGoogleDestination } from "./google-destination"
@@ -19,10 +20,15 @@ const API_SOURCE_LABEL = "API"
 
 const destinationKindOf = (
   record: ConversionEventRecord,
-): ConversionDestinationKind =>
-  record.platform === "google"
-    ? "googleAdsAccount"
-    : destinationKindByChannel[metaCapiChannelSchema.parse(record.channel)]
+): ConversionDestinationKind => {
+  if (record.platform === "google") {
+    return "googleAdsAccount"
+  }
+  if (record.platform === "tiktok") {
+    return "tiktokPixel"
+  }
+  return destinationKindByChannel[metaCapiChannelSchema.parse(record.channel)]
+}
 
 /** The normalized event: an internal event, `googleConversion` for Google Ads, else a free-named `custom` one. */
 const eventOf = (
@@ -30,6 +36,9 @@ const eventOf = (
 ): ConversionEventItem["event"] => {
   if (record.platform === "google") {
     return "googleConversion"
+  }
+  if (record.platform === "tiktok") {
+    return "tiktokEvent"
   }
   return isInternalEvent(record.event) ? record.event : "custom"
 }
@@ -120,7 +129,7 @@ export async function toConversionEventItems(
   }))
 }
 
-/** The destination's name: Google's account name, or the Meta Page / number of the inbox in the key. */
+/** The destination's name: Google's account name, the TikTok pixel code, or the Meta Page / number of the inbox in the key. */
 function destinationNameOf(
   record: ConversionEventRecord,
   labels: Labels,
@@ -128,6 +137,10 @@ function destinationNameOf(
 ): string | null {
   if (record.platform === "google") {
     return google?.destinationKey === record.destinationKey ? google.name : null
+  }
+  if (record.platform === "tiktok") {
+    // The pixel code itself: TikTok has no name for it we keep.
+    return parseTiktokDestinationKey(record.destinationKey)
   }
   const inbox = inboxOfDestinationKey(record.destinationKey)
   return inbox

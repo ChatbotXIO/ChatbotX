@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "カスタムイベント",
-      "googleConversion": "Google広告コンバージョン"
+      "googleConversion": "Google広告コンバージョン",
+      "tiktokEvent": "TikTok イベント"
     },
     "fix": {
       "addRule": "ルールを追加",
@@ -9015,7 +9016,8 @@
       "google": "Google広告",
       "instagram": "Instagram",
       "messenger": "Messengerページ",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok ピクセル"
     },
     "outcome": {
       "channelUnsupported": "このログイン方式では利用できません",
@@ -9044,7 +9046,8 @@
         "platform": "プラットフォーム",
         "platformAll": "すべてのプラットフォーム",
         "platformMeta": "Meta",
-        "range": "期間"
+        "range": "期間",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "イベント別",
@@ -9355,7 +9358,8 @@
           "testEvent": "テストイベントは再送信できません。",
           "tooOld": "Meta はこれほど古いイベントをもう受け付けません。",
           "contactNotAccessible": "この顧客へのアクセス権がありません。ワークスペース管理者に依頼してください。",
-          "assignedContactsOnly": "割り当てられた連絡先のみに制限されたメンバーは、店頭イベントを再送信できません。"
+          "assignedContactsOnly": "割り当てられた連絡先のみに制限されたメンバーは、店頭イベントを再送信できません。",
+          "superAdminOnly": "Google 広告のコンバージョンを再試行できるのはワークスペースのスーパー管理者だけです。"
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "商品",
         "matchedByChat": "チャット",
-        "matchedByInStore": "電話またはメール"
+        "matchedByInStore": "電話またはメール",
+        "receivedTiktok": "TikTok が受け取った内容"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok が受信済み",
+        "failed": "TikTok が受け付けませんでした"
       }
     },
     "send": {

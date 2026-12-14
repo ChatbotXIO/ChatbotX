@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   getDestination: vi.fn(),
   listEvents: vi.fn(),
   getEventDetail: vi.fn(),
-  retryMetaCapiEvent: vi.fn(),
+  retryConversionEvent: vi.fn(),
   resendMetaCapiEvent: vi.fn(),
   sendOfflineEvents: vi.fn(),
   createImportUpload: vi.fn(),
@@ -46,7 +46,7 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
     getSettings: mocks.getSettings,
     updateSettings: mocks.updateSettings,
   },
-  retryMetaCapiEvent: mocks.retryMetaCapiEvent,
+  retryConversionEvent: mocks.retryConversionEvent,
   resendMetaCapiEvent: mocks.resendMetaCapiEvent,
   sendOfflineEvents: mocks.sendOfflineEvents,
 }))
@@ -307,7 +307,7 @@ describe("scope and token permission", () => {
     })
     for (const mock of [
       mocks.sendOfflineEvents,
-      mocks.retryMetaCapiEvent,
+      mocks.retryConversionEvent,
       mocks.resendMetaCapiEvent,
       mocks.createImportUpload,
       mocks.startFromRequest,
@@ -416,7 +416,7 @@ describe("overview", () => {
   test.each([
     ["a malformed day", { from: "yesterday" }],
     ["an unknown source", { source: "carrierPigeon" }],
-    ["an unknown platform", { platform: "tiktok" }],
+    ["an unknown platform", { platform: "snapchat" }],
   ])("rejects %s with 422", async (_name, input) => {
     await expect(
       invoke(conversionsPublicRouter.getOverview, input),
@@ -543,7 +543,7 @@ describe("events", () => {
 
 describe("retry and resend", () => {
   test("retry only passes the workspace and the id", async () => {
-    mocks.retryMetaCapiEvent.mockResolvedValue({
+    mocks.retryConversionEvent.mockResolvedValue({
       id: "mc_77",
       status: "pending",
       enqueued: true,
@@ -556,16 +556,16 @@ describe("retry and resend", () => {
       enqueued: true,
       duplicate: false,
     })
-    expect(mocks.retryMetaCapiEvent).toHaveBeenCalledWith({
+    expect(mocks.retryConversionEvent).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       id: "mc_77",
     })
   })
 
   test.each([
-    ["retry", () => mocks.retryMetaCapiEvent, router.retry],
+    ["retry", () => mocks.retryConversionEvent, router.retry],
     ["resend", () => mocks.resendMetaCapiEvent, router.resend],
-  ])("%s of an Auto send or Google id is notRetryable", async (_name, service, procedure) => {
+  ])("%s of an Auto send id is notRetryable", async (_name, service, procedure) => {
     service().mockRejectedValue(
       new MetaConversionsRequestError(
         "notRetryable",
@@ -581,7 +581,7 @@ describe("retry and resend", () => {
   })
 
   test.each([
-    ["retry", () => mocks.retryMetaCapiEvent, router.retry],
+    ["retry", () => mocks.retryConversionEvent, router.retry],
     ["resend", () => mocks.resendMetaCapiEvent, router.resend],
   ])("%s spends the send bucket and, past it, is refused before it reaches Meta", async (_name, service, procedure) => {
     service().mockResolvedValueOnce({
@@ -650,7 +650,7 @@ describe("retry and resend", () => {
   })
 
   test("an unknown or other workspace's event is a 404", async () => {
-    mocks.retryMetaCapiEvent.mockRejectedValue(
+    mocks.retryConversionEvent.mockRejectedValue(
       new MetaConversionsRequestError("notFound"),
     )
 

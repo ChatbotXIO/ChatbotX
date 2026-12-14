@@ -14,6 +14,7 @@ import {
   compareItemsDescending,
   conversionEventSources,
   type EventReadScope,
+  type PublicIdPrefix,
   parseConversionPublicId,
 } from "./event-sources"
 import { conversionEventOfMetaName } from "./history-row"
@@ -36,7 +37,7 @@ import {
   listConversionEventsInput,
 } from "./schema"
 
-// The Events list and the single-event read, over the three stores.
+// The Events list and the single-event read, over the four stores.
 
 /**
  * A range that ends before it starts or spans more than 13 months is invalid;
@@ -120,8 +121,8 @@ const CUSTOM_EVENT = "custom"
 const MAX_ORDER_NUMBER_DIGITS = 15
 
 /**
- * One page of events of every platform, newest first. The three stores
- * (`history`, `inFlight`, `googleAds`) share the order `(occurredAt, id)`
+ * One page of events of every platform, newest first. The four stores
+ * (`history`, `inFlight`, `googleAds`, `tiktok`) share the order `(occurredAt, id)`
  * descending, so a page is the top `limit` of the union of each store's top
  * `limit + 1` after one shared position.
  *
@@ -134,7 +135,7 @@ const MAX_ORDER_NUMBER_DIGITS = 15
  * event reappear from `history`. Within a page the same id from both stores
  * (the terminal write committed between the two reads) is returned once,
  * preferring `history`; the in-flight read runs first, so an event is
- * never missed in the commit gap. Three store reads per page, plus one
+ * never missed in the commit gap. Four store reads per page, plus one
  * lookup when a destination key names an inbox.
  */
 export async function listConversionEvents(
@@ -219,14 +220,15 @@ export async function listConversionEvents(
   }
 
   const sources = conversionEventSources
-  const [inFlight, googleAds] = await Promise.all([
+  const [inFlight, googleAds, tiktok] = await Promise.all([
     sources.inFlight.listKeyset(scope, page),
     sources.googleAds.listKeyset(scope, page),
+    sources.tiktok.listKeyset(scope, page),
   ])
   const history = await sources.history.listKeyset(scope, page)
 
   const byId = new Map<string, ConversionEventRecord>()
-  for (const item of [...inFlight, ...googleAds, ...history]) {
+  for (const item of [...inFlight, ...googleAds, ...tiktok, ...history]) {
     // A retried event has a stale terminal row in history and a newer
     // generation in flight: the higher attempt wins, and a tie (the terminal
     // write committed between the two reads) keeps the history row.
@@ -273,6 +275,14 @@ async function withHistoryTestFlag(
     : record
 }
 
+/** The stores that may hold an id of each prefix, freshest first. */
+const storesOfPrefix: Record<PublicIdPrefix, ConversionEventStore[]> = {
+  mc: ["inFlight", "history"],
+  ac: ["inFlight", "history"],
+  ga: ["googleAds"],
+  tt: ["tiktok"],
+}
+
 /** The record and list item of one event by its public id; a Meta id names the working row first (it is the freshest), then history. */
 export async function findConversionEvent(input: {
   workspaceId: string
@@ -282,8 +292,7 @@ export async function findConversionEvent(input: {
   if (!parsed) {
     throw new ConversionsRequestError("invalidEventId")
   }
-  const stores: ConversionEventStore[] =
-    parsed.prefix === "ga" ? ["googleAds"] : ["inFlight", "history"]
+  const stores = storesOfPrefix[parsed.prefix]
   for (const store of stores) {
     const found = await conversionEventSources[store].findWorkspaceEvent(input)
     const record =

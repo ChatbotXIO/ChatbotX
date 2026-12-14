@@ -4,6 +4,7 @@ import {
   channelTypes,
   type GoogleAdsEventStatus,
   type googleAdsEventSourceValues,
+  type TiktokConversionStatus,
 } from "@chatbotx.io/database/partials"
 import {
   adsConversionEventRepository,
@@ -14,16 +15,24 @@ import {
   conversionStatRepository,
   googleAdsConversionEventRepository,
   metaCapiEventRepository,
+  type TiktokConversionEventOrigin,
+  tiktokEventsRepository,
 } from "@chatbotx.io/database/repositories"
 import {
   type AdsConversionEventType,
   adsConversionEventTypeValues,
 } from "@chatbotx.io/database/schema"
-import type { GoogleAdsConversionEventModel } from "@chatbotx.io/database/types"
+import type {
+  GoogleAdsConversionEventModel,
+  TiktokConversionEventModel,
+} from "@chatbotx.io/database/types"
 import { isBigintId } from "@chatbotx.io/database/utils"
 import { getGoogleAdsDayCounts } from "../google-ads/stats"
 import { metaEventNamesOf } from "../meta-conversions/event-names"
-import { googleAdsDestinationKey } from "./destination-key"
+import {
+  googleAdsDestinationKey,
+  tiktokDestinationKey,
+} from "./destination-key"
 import {
   adsConversionConversionSource,
   adsConversionConversionStatus,
@@ -38,8 +47,12 @@ import { localDayEnd, localDayStart } from "./local-days"
 import type { ConversionEventRecord } from "./schema"
 import { readStatWindow } from "./stat-window"
 
-/** The three places a conversion event is read from. */
-export type ConversionEventStore = "history" | "inFlight" | "googleAds"
+/** The four places a conversion event is read from. */
+export type ConversionEventStore =
+  | "history"
+  | "inFlight"
+  | "googleAds"
+  | "tiktok"
 
 /** A destination filter resolved once per request, so no store re-parses the key. */
 export type ResolvedDestination =
@@ -125,19 +138,24 @@ export type ConversionEventSource = {
   aggregate: (scope: EventAggregateScope) => Promise<ConversionAggregateRow[]>
 }
 
-const publicIdPattern = /^(mc|ac|ga)_(\d+)$/
+const publicIdPattern = /^(mc|ac|ga|tt)_(\d+)$/
+
+const publicIdPrefixes = ["mc", "ac", "ga", "tt"] as const
+/** The store a public id belongs to: Meta CAPI, Auto send, Google Ads or TikTok. */
+export type PublicIdPrefix = (typeof publicIdPrefixes)[number]
+
+const isPublicIdPrefix = (value: string | undefined): value is PublicIdPrefix =>
+  (publicIdPrefixes as readonly (string | undefined)[]).includes(value)
 
 /** Splits a public id into its store prefix and the origin row id. */
 export function parseConversionPublicId(
   id: string,
-): { prefix: "mc" | "ac" | "ga"; rawId: string } | null {
+): { prefix: PublicIdPrefix; rawId: string } | null {
   const match = publicIdPattern.exec(id)
   const prefix = match?.[1]
   const rawId = match?.[2]
   // An id past the bigint range names no row and would fail in the database.
-  return rawId &&
-    isBigintId(rawId) &&
-    (prefix === "mc" || prefix === "ac" || prefix === "ga")
+  return rawId && isBigintId(rawId) && isPublicIdPrefix(prefix)
     ? { prefix, rawId }
     : null
 }
@@ -206,7 +224,8 @@ const metaDestinations = (scope: EventReadScope | EventAggregateScope) =>
 
 /** Every store keeps a row only for one platform; `undefined` filters match all. */
 const isMetaScope = (scope: EventReadScope | EventAggregateScope): boolean =>
-  scope.platform !== "google" && (metaDestinations(scope)?.length ?? 1) > 0
+  (scope.platform === undefined || scope.platform === "meta") &&
+  (metaDestinations(scope)?.length ?? 1) > 0
 
 // ---------------------------------------------------------------- history
 
@@ -239,7 +258,7 @@ const historySource: ConversionEventSource = {
 
   async findWorkspaceEvent({ workspaceId, id }) {
     const parsed = parseConversionPublicId(id)
-    if (!parsed || parsed.prefix === "ga") {
+    if (!(parsed?.prefix === "mc" || parsed?.prefix === "ac")) {
       return null
     }
     const row = await conversionEventRepository.findByOrigin({
@@ -261,7 +280,8 @@ const historySource: ConversionEventSource = {
     const filters = {
       workspaceId: scope.workspaceId,
       destinationKeys,
-      platform: scope.platform,
+      // `isMetaScope` let only Meta (or every platform) through.
+      platform: scope.platform === "meta" ? ("meta" as const) : undefined,
       event: scope.event,
       source: scope.source,
     }
@@ -379,7 +399,7 @@ const inFlightSource: ConversionEventSource = {
   /** The working row, whatever its status: it outlives the terminal write until the prune. */
   async findWorkspaceEvent({ workspaceId, id }) {
     const parsed = parseConversionPublicId(id)
-    if (!parsed || parsed.prefix === "ga") {
+    if (!(parsed?.prefix === "mc" || parsed?.prefix === "ac")) {
       return null
     }
     if (parsed.prefix === "mc") {
@@ -537,7 +557,7 @@ const googleAdsIds = (
   )
 
 const googleApplies = (scope: EventReadScope | EventAggregateScope): boolean =>
-  scope.platform !== "meta" &&
+  (scope.platform === undefined || scope.platform === "google") &&
   // A Google conversion has no import file and no Auto send rule.
   !("importId" in scope && (scope.importId || scope.ruleId)) &&
   (googleAdsIds(scope)?.length ?? 1) > 0
@@ -620,9 +640,162 @@ const googleAdsSource: ConversionEventSource = {
   },
 }
 
+// ----------------------------------------------------------------- TikTok
+
+/** TikTok's own status wording, normalized. */
+export const tiktokConversionStatus = {
+  pending: "queued",
+  sent: "sent",
+  failed: "failed",
+  skipped: "skipped",
+} as const satisfies Record<TiktokConversionStatus, ConversionStatus>
+
+/** Where a TikTok event came from: a sold order (reported the way an Inbox order's Google conversion is) or a flow step. */
+const tiktokConversionSource = {
+  order: "manual",
+  flowStep: "flow",
+} as const satisfies Record<TiktokConversionEventOrigin, ConversionSource>
+
+const TIKTOK_ID_PREFIX = "tt_"
+const TIKTOK_ORDER_EVENT_ID_PREFIX = "order-purchase-"
+
+const tiktokOriginOf = (
+  row: Pick<TiktokConversionEventModel, "eventId">,
+): TiktokConversionEventOrigin =>
+  row.eventId.startsWith(TIKTOK_ORDER_EVENT_ID_PREFIX) ? "order" : "flowStep"
+
+/**
+ * A TikTok event as a list item. TikTok keeps no channel or click of its own:
+ * the event matches the buyer by hashed phone, email or contact id, so the
+ * channel is `tiktok` (the platform) and the customer is the event's contact.
+ * It happened when it was recorded (`createdAt`, the time sent to TikTok).
+ */
+const toTiktokItem = (
+  row: TiktokConversionEventModel,
+): ConversionEventRecord => {
+  const status = tiktokConversionStatus[row.status]
+  const origin = tiktokOriginOf(row)
+  return {
+    id: `${TIKTOK_ID_PREFIX}${row.id}`,
+    platform: "tiktok",
+    destinationKey: tiktokDestinationKey(row.pixelCode),
+    channel: "tiktok",
+    event: row.eventName,
+    providerEventName: row.eventName,
+    source: tiktokConversionSource[origin],
+    rawSource: origin,
+    status,
+    // A TikTok event is skipped only when the connection is gone, which a
+    // missing reason already reads as (`notConnected`).
+    statusReason: null,
+    value: row.value === null ? null : String(row.value),
+    currency: row.currency,
+    contactId: row.contactId,
+    contactInboxId: null,
+    matchedAs: null,
+    orderId: row.orderId,
+    externalOrderId: null,
+    importId: null,
+    importRow: null,
+    ruleId: null,
+    flowId: null,
+    createdById: null,
+    resendOfId: null,
+    isTest: false,
+    attempts: row.attempts,
+    adId: null,
+    occurredAt: row.createdAt,
+    receivedAt: row.createdAt,
+    createdAt: row.createdAt,
+    sentAt: row.sentAt,
+    errorCode: status === "failed" ? row.error : null,
+    products: null,
+  }
+}
+
+/**
+ * TikTok events have no destination of the Destinations list, no normalized
+ * event, no import and no Auto send rule: any of those filters reads nothing.
+ */
+const tiktokApplies = (scope: EventReadScope | EventAggregateScope): boolean =>
+  (scope.platform === undefined || scope.platform === "tiktok") &&
+  scope.destinations === undefined &&
+  scope.event === undefined &&
+  !("customEvent" in scope && scope.customEvent) &&
+  !("importId" in scope && (scope.importId || scope.ruleId))
+
+const tiktokFilters = (scope: EventReadScope | EventAggregateScope) => ({
+  statuses: inverseOf(
+    tiktokConversionStatus,
+    "status" in scope ? scope.status : undefined,
+  ),
+  origins: inverseOf(tiktokConversionSource, scope.source),
+})
+
+const tiktokSource: ConversionEventSource = {
+  async listKeyset(scope, page) {
+    const { statuses, origins } = tiktokFilters(scope)
+    if (
+      !tiktokApplies(scope) ||
+      statuses?.length === 0 ||
+      origins?.length === 0
+    ) {
+      return []
+    }
+    const rows = await tiktokEventsRepository.listKeyset({
+      workspaceId: scope.workspaceId,
+      since: scope.since,
+      until: scope.until,
+      after: page.after,
+      limit: page.limit,
+      statuses,
+      origins,
+      search: scope.search,
+    })
+    return rows.map(toTiktokItem)
+  },
+
+  async findWorkspaceEvent({ workspaceId, id }) {
+    const parsed = parseConversionPublicId(id)
+    if (parsed?.prefix !== "tt") {
+      return null
+    }
+    const row = await tiktokEventsRepository.findEvent({
+      id: parsed.rawId,
+      workspaceId,
+    })
+    return row ? toTiktokItem(row) : null
+  },
+
+  /** Per-day status counts: no event or value breakdown, like Google's. */
+  async aggregate(scope) {
+    const { origins } = tiktokFilters(scope)
+    if (!tiktokApplies(scope) || origins?.length === 0) {
+      return []
+    }
+    const rows = await tiktokEventsRepository.countByDayAndStatus({
+      workspaceId: scope.workspaceId,
+      since: localDayStart(scope.from, scope.timezone),
+      until: localDayEnd(scope.to, scope.timezone),
+      timezone: scope.timezone,
+      origins,
+    })
+    return rows.map((row) => ({
+      localDate: row.date,
+      event: null,
+      source: null,
+      status: tiktokConversionStatus[row.status],
+      currency: "",
+      count: row.count,
+      valueSum: "0",
+    }))
+  },
+}
+
 /** One reader per store; the merge, the cursor and the overview only ever talk to this map. */
 export const conversionEventSources = {
   history: historySource,
   inFlight: inFlightSource,
   googleAds: googleAdsSource,
+  tiktok: tiktokSource,
 } as const satisfies Record<ConversionEventStore, ConversionEventSource>

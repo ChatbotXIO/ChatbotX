@@ -51,6 +51,13 @@ function useDateTime() {
     format.dateTime(date, { dateStyle: "medium", timeStyle: "short" })
 }
 
+/** The "what the platform got" section's title, per platform. */
+const receivedTitleKey = {
+  meta: "conversions.events.detail.receivedMeta",
+  google: "conversions.events.detail.receivedGoogle",
+  tiktok: "conversions.events.detail.receivedTiktok",
+} as const satisfies Record<ConversionEventDetail["platform"], string>
+
 /** What the platform was told: the event, its value, the order and when it happened. */
 export function ReceivedSection({ event }: EventProps) {
   const t = useTranslations()
@@ -118,13 +125,7 @@ export function ReceivedSection({ event }: EventProps) {
     },
   ]
   return (
-    <Section
-      title={t(
-        event.platform === "google"
-          ? "conversions.events.detail.receivedGoogle"
-          : "conversions.events.detail.receivedMeta",
-      )}
-    >
+    <Section title={t(receivedTitleKey[event.platform])}>
       <Rows rows={rows} />
     </Section>
   )

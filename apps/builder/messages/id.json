@@ -9000,7 +9000,8 @@
     },
     "event": {
       "custom": "Peristiwa kustom",
-      "googleConversion": "Konversi Google Ads"
+      "googleConversion": "Konversi Google Ads",
+      "tiktokEvent": "Peristiwa TikTok"
     },
     "fix": {
       "addRule": "Tambah aturan",
@@ -9015,7 +9016,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Halaman Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Piksel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Tidak tersedia untuk jenis login ini",
@@ -9044,7 +9046,8 @@
         "platform": "Platform",
         "platformAll": "Semua platform",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Menurut peristiwa",
@@ -9355,7 +9358,8 @@
           "testEvent": "Peristiwa uji tidak bisa dikirim ulang.",
           "tooOld": "Meta tidak lagi menerima peristiwa selama ini.",
           "contactNotAccessible": "Anda tidak punya akses ke pelanggan ini. Minta admin ruang kerja.",
-          "assignedContactsOnly": "Anggota yang dibatasi pada kontak yang ditugaskan tidak dapat mengirim ulang peristiwa di toko."
+          "assignedContactsOnly": "Anggota yang dibatasi pada kontak yang ditugaskan tidak dapat mengirim ulang peristiwa di toko.",
+          "superAdminOnly": "Hanya super admin ruang kerja yang dapat mencoba ulang konversi Google Ads."
         }
       },
       "detail": {
@@ -9391,7 +9395,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produk",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telepon atau email"
+        "matchedByInStore": "Telepon atau email",
+        "receivedTiktok": "Yang diterima TikTok"
+      },
+      "tiktokStatus": {
+        "sent": "Diterima TikTok",
+        "failed": "TikTok tidak menerimanya"
       }
     },
     "send": {

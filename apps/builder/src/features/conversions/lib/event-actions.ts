@@ -27,6 +27,7 @@ export const eventActionRefusalMessageKey = {
     "conversions.events.actions.refusals.contactNotAccessible",
   assignedContactsOnly:
     "conversions.events.actions.refusals.assignedContactsOnly",
+  superAdminOnly: "conversions.events.actions.refusals.superAdminOnly",
   notFound: "conversions.events.actions.refusals.notFound",
   rateLimited: sharedRefusalMessageKey.rateLimited,
 } as const satisfies Record<
@@ -48,6 +49,7 @@ const EXPLAINED_REFUSALS: readonly ConversionEventActionRefusal[] = [
   "resentAsCopy",
   "contactNotAccessible",
   "assignedContactsOnly",
+  "superAdminOnly",
 ]
 
 /** The message keys that explain why an action is closed, each once. */

@@ -13,7 +13,8 @@ import {
  * browser never shows these: it gets the stable `reason` and words it itself.
  */
 export const eventActionRefusalMessages = {
-  notMetaEvent: "Only Meta Conversions API events can be retried or resent.",
+  notMetaEvent:
+    "Only Meta Conversions API events can be resent, and only Meta and Google Ads events retried.",
   notFailed: "Only a failed event can be retried.",
   outcomeUnknown:
     "Meta may already have this event. Check Events Manager; if it is missing, send it again with resend.",
@@ -35,6 +36,8 @@ export const eventActionRefusalMessages = {
     "The customer of this event is outside the contacts this member may access.",
   assignedContactsOnly:
     "This member is limited to assigned contacts, so cannot resend events that have no contact.",
+  superAdminOnly:
+    "Only a workspace super admin can retry a Google Ads conversion.",
   notFound: metaConversionsErrors.notFound.message,
 } as const satisfies Record<ConversionEventActionRefusal, string>
 

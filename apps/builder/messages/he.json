@@ -6516,7 +6516,8 @@
     },
     "event": {
       "custom": "אירוע מותאם אישית",
-      "googleConversion": "המרת Google Ads"
+      "googleConversion": "המרת Google Ads",
+      "tiktokEvent": "אירוע טיקטוק"
     },
     "fix": {
       "addRule": "הוספת כלל",
@@ -6531,7 +6532,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "דף Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "פיקסל טיקטוק"
     },
     "outcome": {
       "channelUnsupported": "לא זמין לסוג כניסה זה",
@@ -6560,7 +6562,8 @@
         "platform": "פלטפורמה",
         "platformAll": "כל הפלטפורמות",
         "platformMeta": "Meta",
-        "range": "תקופה"
+        "range": "תקופה",
+        "platformTiktok": "טיקטוק"
       },
       "results": {
         "byEvent": "לפי אירוע",
@@ -6871,7 +6874,8 @@
           "testEvent": "אירוע בדיקה אינו ניתן לשליחה חוזרת.",
           "tooOld": "Meta כבר לא מקבלת אירוע ישן כל כך.",
           "contactNotAccessible": "אין לכם גישה ללקוח הזה. פנו למנהל סביבת העבודה.",
-          "assignedContactsOnly": "חברים המוגבלים לאנשי הקשר שהוקצו להם אינם יכולים לשלוח מחדש אירועי חנות."
+          "assignedContactsOnly": "חברים המוגבלים לאנשי הקשר שהוקצו להם אינם יכולים לשלוח מחדש אירועי חנות.",
+          "superAdminOnly": "רק מנהל־על של סביבת העבודה יכול לנסות שוב המרה של Google Ads."
         }
       },
       "detail": {
@@ -6907,7 +6911,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "מוצרים",
         "matchedByChat": "צ׳אט",
-        "matchedByInStore": "טלפון או אימייל"
+        "matchedByInStore": "טלפון או אימייל",
+        "receivedTiktok": "מה טיקטוק קיבל"
+      },
+      "tiktokStatus": {
+        "sent": "התקבל בטיקטוק",
+        "failed": "טיקטוק לא קיבל אותו"
       }
     },
     "send": {

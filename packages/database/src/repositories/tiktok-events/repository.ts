@@ -1,9 +1,24 @@
 import type { EncryptedData } from "@chatbotx.io/encryption"
-import { and, type DatabaseClient, db, desc, eq, lt, or } from "../../client"
+import {
+  and,
+  count,
+  type DatabaseClient,
+  db,
+  desc,
+  eq,
+  gte,
+  inArray,
+  lt,
+  lte,
+  or,
+  type SQL,
+  sql,
+} from "../../client"
 import type {
   TiktokConversionStatus,
   TiktokEventPayload,
 } from "../../partials/tiktok-events"
+import { zonedDateKey } from "../../queries/date-bucket"
 import {
   tiktokConversionEventModel,
   tiktokEventsConnectionModel,
@@ -12,6 +27,7 @@ import type {
   TiktokConversionEventModel,
   TiktokEventsConnectionModel,
 } from "../../types"
+import { afterKeyset, type KeysetCursor, publicIdC } from "../keyset"
 
 export type UpsertTiktokEventsConnectionInput = {
   workspaceId: string
@@ -46,6 +62,59 @@ export type InsertTiktokConversionEventInput = {
 
 /** A page cursor of the events list: the last row's time and id. */
 export type TiktokConversionEventCursor = { createdAt: Date; id: string }
+
+/** The Conversions Events list's filters over TikTok events; an unset filter matches all. */
+export type TiktokConversionEventWindow = {
+  workspaceId: string
+  since: Date
+  until: Date
+  statuses?: TiktokConversionStatus[]
+  /** Only the events of these customers or orders (a resolved search). */
+  search?: { contactIds: string[]; orderIds: string[] }
+  /** Only order (`order`) or flow (`flowStep`) events. */
+  origins?: TiktokConversionEventOrigin[]
+}
+
+/** Where a TikTok event came from, read off its event id. */
+export type TiktokConversionEventOrigin = "order" | "flowStep"
+
+/** The event ids of each origin (`tiktokOrderEventId`, `tiktokContactEventId`). */
+const ORIGIN_EVENT_ID_PREFIX: Record<TiktokConversionEventOrigin, string> = {
+  order: "order-purchase-",
+  flowStep: "contact-event-",
+}
+
+/** The public id of the Conversions Events list: `tt_<id>`. */
+const TIKTOK_PUBLIC_ID_PREFIX = "tt_"
+
+const windowFilters = (input: TiktokConversionEventWindow): SQL[] => {
+  const event = tiktokConversionEventModel
+  const { search, origins } = input
+  return [
+    eq(event.workspaceId, input.workspaceId),
+    gte(event.createdAt, input.since),
+    lte(event.createdAt, input.until),
+    input.statuses ? inArray(event.status, input.statuses) : undefined,
+    search
+      ? (or(
+          search.contactIds.length > 0
+            ? inArray(event.contactId, search.contactIds)
+            : undefined,
+          search.orderIds.length > 0
+            ? inArray(event.orderId, search.orderIds)
+            : undefined,
+        ) ?? sql`FALSE`)
+      : undefined,
+    origins
+      ? (or(
+          ...origins.map(
+            (origin) =>
+              sql`starts_with(${event.eventId}, ${ORIGIN_EVENT_ID_PREFIX[origin]})`,
+          ),
+        ) ?? sql`FALSE`)
+      : undefined,
+  ].filter((filter) => filter !== undefined)
+}
 
 /** Raw access only: validation, encryption and sending belong to the service. */
 export const tiktokEventsRepository = {
@@ -227,5 +296,57 @@ export const tiktokEventsRepository = {
         desc(tiktokConversionEventModel.id),
       )
       .limit(input.limit)
+  },
+
+  /**
+   * The Conversions Events list's page of TikTok events after a shared
+   * position, newest first by `(createdAt, 'tt_' || id)` in the `C` collation,
+   * the order every store of that list pages in.
+   */
+  async listKeyset(
+    input: TiktokConversionEventWindow & {
+      after?: KeysetCursor
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<TiktokConversionEventModel[]> {
+    const event = tiktokConversionEventModel
+    const idC = publicIdC(sql`${TIKTOK_PUBLIC_ID_PREFIX} || ${event.id}::text`)
+    const filters = [
+      ...windowFilters(input),
+      input.after
+        ? afterKeyset({
+            occurredAt: event.createdAt,
+            after: input.after,
+            idAfter: sql`${idC} < ${input.after.id}::text COLLATE "C"`,
+            direction: "newestFirst",
+          })
+        : undefined,
+    ].filter((filter) => filter !== undefined)
+    return await tx
+      .select()
+      .from(event)
+      .where(and(...filters))
+      .orderBy(desc(event.createdAt), sql`${idC} DESC`)
+      .limit(input.limit)
+  },
+
+  /** Event counts per workspace-local day and status, for the Conversions Overview. */
+  async countByDayAndStatus(
+    input: TiktokConversionEventWindow & { timezone: string },
+    tx: DatabaseClient = db,
+  ): Promise<
+    { date: string; status: TiktokConversionStatus; count: number }[]
+  > {
+    const event = tiktokConversionEventModel
+    return await tx
+      .select({
+        date: zonedDateKey(event.createdAt, input.timezone),
+        status: event.status,
+        count: count(),
+      })
+      .from(event)
+      .where(and(...windowFilters(input)))
+      .groupBy(sql`1`, event.status)
   },
 }

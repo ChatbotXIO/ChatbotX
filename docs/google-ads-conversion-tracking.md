@@ -450,7 +450,9 @@ and go through `assertCanManageGoogleAds`: **workspace super admin only, and
 never a platform support session** (`isSupportSession`; a support session carries
 a synthetic `superAdmin: true` membership, AGENTS.md invariant 19, so it is
 rejected explicitly). Rejected for support sessions: start connect, reconnect,
-pick account, cancel connect, disconnect, retry event, validate request. The one
+pick account, cancel connect, disconnect, retry event (also from Conversions →
+Events, where the refusal is `superAdminOnly`; the public `conversionEvents.retry`
+takes a `ga_…` id with the `conversions` token scope), validate request. The one
 exception is `syncGoogleAdsConversionActionsAction`, which only reads from Google
 and refreshes our cache and stays available to a support session (it still
 requires super admin).

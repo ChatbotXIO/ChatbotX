@@ -13,7 +13,7 @@ import { zodBigintIdAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { publicOrderListItemResource } from "@/features/orders/schema/public"
 
-/** `mc_` / `ac_` / `ga_` plus a bigint id. */
+/** `mc_` / `ac_` / `ga_` / `tt_` plus a bigint id. */
 const MAX_EVENT_PUBLIC_ID_LENGTH = 40
 
 const eventFilters = listConversionEventsInput.shape
@@ -21,7 +21,7 @@ const eventFilters = listConversionEventsInput.shape
 /** The filters Overview and the events list share; the same words in both. */
 export const conversionFilterShape = {
   platform: eventFilters.platform.describe(
-    "Only this platform: `meta` or `google`.",
+    "Only this platform: `meta`, `google` or `tiktok`.",
   ),
   destinationKey: eventFilters.destinationKey.describe(
     "Only this destination. Get the key from `conversionDestinations.list` (`destinationKey`).",
@@ -108,7 +108,7 @@ export const conversionEventActionResponse = z.object({
   id: z
     .string()
     .describe(
-      "`mc_…` id of the event now waiting to be sent: the same event for a retry, the new copy for a resend.",
+      "Id of the event now waiting to be sent: the same event (`mc_…` or `ga_…`) for a retry, the new `mc_…` copy for a resend.",
     ),
   status: metaCapiStatusSchema.describe(
     "`pending` for the event just queued. After a resend that repeated an earlier `idempotencyKey` (`duplicate: true`) it is the first copy's current status.",

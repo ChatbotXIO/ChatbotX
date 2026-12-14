@@ -6,7 +6,7 @@ import {
   eventActionRefusalOf,
   metaCapiEventPublicId,
   resendMetaCapiEvent,
-  retryMetaCapiEvent,
+  retryConversionEvent,
   sendOfflineEvents,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
@@ -25,6 +25,7 @@ import {
   assertMayResendEvent,
   assertNotLimitedToAssignedContacts,
   contactAccessGuardFor,
+  mayRetryGoogleEvent,
   memberScopeOf,
 } from "../lib/caller-scope"
 import {
@@ -46,6 +47,7 @@ import {
   rateLimitedRefusal,
   settleSpread,
   settleTestSend,
+  superAdminOnlyRefusal,
 } from "../lib/settle-refusal"
 import {
   conversionEventIdParams,
@@ -94,11 +96,14 @@ export const retryConversionEventAction = conversionsActionClient
     if (!mayResend.success) {
       return mayResend
     }
+    if (!mayRetryGoogleEvent(ctx, parsedInput.id)) {
+      return superAdminOnlyRefusal
+    }
     if (await isConversionEventsSendRateLimited(workspaceId)) {
       return rateLimitedRefusal
     }
     return await settleEventAction(() =>
-      retryMetaCapiEvent({ workspaceId, id: parsedInput.id }),
+      retryConversionEvent({ workspaceId, id: parsedInput.id }),
     )
   })
 

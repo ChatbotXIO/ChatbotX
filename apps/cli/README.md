@@ -757,10 +757,10 @@ chatbotx conversions settings get                    # orderEventDedup: oncePerO
 chatbotx conversions settings update --orderEventDedup <oncePerOrder|perSource>
 chatbotx conversion-destinations list                # [--classification --platform --channel --hasAdCustomers --connected --search --sort --limit --cursor] Pages / WhatsApp numbers / Google Ads with state, stuck setup step, counts
 chatbotx conversion-destinations get <destinationKey>
-chatbotx conversion-events list                      # [--platform --destinationKey --destinationKeys --event --source --status --importId --ruleId --search --from --to --limit --cursor]
-chatbotx conversion-events get <id>                  # mc_ (Meta), ac_ (Auto send), ga_ (Google Ads); detail carries products, errorCode, importRow, resentAs, actions
+chatbotx conversion-events list                      # Meta, Google Ads and TikTok (--platform meta|google|tiktok) [--platform --destinationKey --destinationKeys --event --source --status --importId --ruleId --search --from --to --limit --cursor]
+chatbotx conversion-events get <id>                  # mc_ (Meta), ac_ (Auto send), ga_ (Google Ads), tt_ (TikTok, read-only); detail carries products, errorCode, importRow, resentAs, actions
 chatbotx conversion-events create --destinationKey <key> --events '[...]'  # Send up to 100 sales or leads to Meta (in-store customers too); [--dryRun --testEventCode]; 5 calls / 10 s / workspace
-chatbotx conversion-events retry <id>                # Retry a failed Meta event once (notRetryable + data.reason when not allowed)
+chatbotx conversion-events retry <id>                # Retry a failed Meta event or Google Ads conversion (ga_) once (notRetryable + data.reason when not allowed)
 chatbotx conversion-events resend <id> [--idempotencyKey]  # Send a copy of a finished Meta event as a new one
 chatbotx conversion-events import-template           # [--language] XLSX template as base64
 chatbotx conversion-events imports-upload-url        # Step 1: declare the file, get a presigned URL + fileId
