@@ -203,15 +203,29 @@ they do with `LICENSE_KEY`.
 
 - The **License** item stays in the **Administration** menu with no or an
   expired license; the other Administration items need an entitled license.
-- Only the first activation wins. To move the deployment to another license, set
+- Only the first activation wins (activations are serialized under the
+  `license:activate` lock). To move the deployment to another license, set
   `LICENSE_KEY`: it always takes precedence over the activated anchor.
 - Activation is all-or-nothing: one invalid or already-used code refuses the
   whole list and spends none of them.
 - A retry of the same codes from the same installation returns the same license,
   so a lost response does not spend the codes.
+- Once the vendor has accepted the codes, a failure to save the license here is
+  shown with the license id (`status: "activated", stored: false`), never as a
+  failed activation.
+- A revoked license refuses activation with `license_revoked`.
 - Activation needs the refresh channel, so it is not available with
   `LICENSE_REFRESH_ENABLED=false`.
 - The anchor lives in the database: restoring a database restores the license.
+
+#### Recovering an activated license
+
+The anchor names the license even when its stored token is missing or no longer
+verifies. `/admin/license` then reports **Invalid** (the server still starts) and
+suggests setting `LICENSE_KEY`. Meanwhile the hourly refresh and "Check for
+license update" still ask for the anchored license when a token is stored,
+pasting a token of that license works, and activating again from this
+installation is allowed.
 
 ## Enforcing features and limits
 
@@ -380,8 +394,8 @@ billing ledger.
 
 ### Self-serve top-ups and codes
 
-On an online license, `/admin/license` lists the vendor's capacity packs, starts
-a hosted checkout for one, and redeems license codes. The vendor's answers are
+On an online license, `/admin/license` redeems license codes and, under **Buy
+more**, lists the vendor's capacity packs and starts a hosted checkout for one. The vendor's answers are
 parsed with the schemas in `schema.ts` (`licensePacksResponseSchema`,
 `licenseTopUpSessionResponseSchema`, `licenseRedeemResponseSchema`), which the
 vendor also builds its responses from. After paying, the admin returns to the
