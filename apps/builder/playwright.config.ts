@@ -28,7 +28,8 @@ export default defineConfig({
   workers: 1,
   forbidOnly: isCi,
   retries: 0,
-  // A spec opens the inbox several times; on CI each load can take seconds.
+  // A spec opens the inbox several times; with `CI` set (a slow machine, a
+  // cold dev server) each load can take seconds. The suite is run by hand only.
   timeout: isCi ? 60_000 : 30_000,
   reporter: isCi
     ? [["github"], ["html", { open: "never" }]]
@@ -41,8 +42,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   expect: {
-    // CI runs the builder as a dev server on a small runner: a warm inbox
-    // page still takes up to ~6 s there (1-2 s locally).
+    // With `CI` set the builder is assumed slow (a dev server on a small
+    // machine): a warm inbox page can take up to ~6 s (1-2 s normally).
     timeout: isCi ? 15_000 : 5000,
     toHaveScreenshot: {
       animations: "disabled",
@@ -60,7 +61,7 @@ export default defineConfig({
     },
   ],
   // The stack is started before the fixtures (they call the API and wait on
-  // the worker), by hand locally and by the e2e job in CI, and reused here.
+  // the worker), by hand before a local run, and reused here.
   // These entries start builder and realtime only when nothing is running
   // yet; the worker has no HTTP endpoint and is always started separately.
   webServer: [

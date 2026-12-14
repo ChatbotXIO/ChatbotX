@@ -5,7 +5,7 @@ import { expectRows, openInbox, param, toolbarItem } from "./inbox"
 // boundaries and the hour window are read in UTC and every `from`, `to` and
 // `timezone` below is predictable. The fixture conversations are created when
 // the fixtures are set up: these specs expect that to have happened today and
-// in the current month, as the CI job does (docs/inbox-filters-testing.md).
+// in the current month, as a local run does (docs/inbox-filters-testing.md).
 
 const dateButton = (page: Page) => toolbarItem(page, "Date")
 const popover = (page: Page) => page.getByRole("dialog")
