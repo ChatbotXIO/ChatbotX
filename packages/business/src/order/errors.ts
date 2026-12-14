@@ -147,6 +147,14 @@ export const orderPaymentNotManualException = () =>
     409,
   )
 
+/** Money is taken for an order the store has confirmed: a pending order is confirmed first. */
+export const orderNotConfirmedException = () =>
+  new ChatbotXException(
+    "Confirm the order before marking it paid.",
+    "orderNotConfirmed",
+    409,
+  )
+
 export const orderAlreadyPaidException = () =>
   new ChatbotXException("The order is already paid.", "orderAlreadyPaid", 409)
 

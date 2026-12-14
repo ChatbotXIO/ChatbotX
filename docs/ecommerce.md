@@ -165,8 +165,11 @@ conversation).
   `markPaid: true` stores the order paid at once and emits `orderPaid`; an
   online method refuses it (`orderPaymentNotManual`).
 - **Mark paid later.** `orders.markPaid` (`POST /v1/orders/{id}/mark-paid`)
-  settles an unpaid `cod`/`bankTransfer` order (`orderAlreadyPaid`,
-  `orderPaymentNotManual` otherwise) and answers the Purchase outcome.
+  settles an unpaid `cod`/`bankTransfer` order once it is confirmed: a
+  `pending` order is refused (`orderNotConfirmed`) and the Inbox card shows
+  the paid button only after Confirm. `orderAlreadyPaid` /
+  `orderPaymentNotManual` otherwise; it answers the Purchase outcome. Paying
+  at creation (`markPaid: true`) is not affected.
 - **Edit details.** `orders.updateDetails` (`PATCH /v1/orders/{id}`) corrects
   the customer's name, phone, email, address and note; not on a concluded,
   cancelled or external-store order (`orderNotEditable`). Lines and amounts

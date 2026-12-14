@@ -110,6 +110,7 @@ import {
   orderInvalidStatusTransitionException,
   orderingUnavailableException,
   orderManualFieldsNotAllowedException,
+  orderNotConfirmedException,
   orderNotEditableException,
   orderOutOfStockException,
   orderPaymentContactRequiredException,
@@ -1618,7 +1619,8 @@ class OrderService extends BaseService {
 
   /**
    * Records that the customer paid a cash-on-delivery or bank transfer order
-   * (the transfer came in, the cash was taken). One guarded update, so of two
+   * (the transfer came in, the cash was taken). Only a confirmed order: a
+   * pending one is confirmed first (`orderNotConfirmed`). One guarded update, so of two
    * concurrent marks only one lands. Fires `orderPaid` (triggers, webhooks,
    * Auto send rules) and, for a member's confirmed order, sends the Purchase
    * to Meta and the conversion to Google Ads (`sendOrderSignals`); `purchase`
@@ -1654,6 +1656,9 @@ class OrderService extends BaseService {
       }
       if (current.status === "cancelled") {
         throw orderNotEditableException()
+      }
+      if (current.status === "pending") {
+        throw orderNotConfirmedException()
       }
       const paid = await orderRepository.markPaid(
         { workspaceId, orderId, paidAt: new Date() },

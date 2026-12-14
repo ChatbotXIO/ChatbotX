@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   findDetail: vi.fn(),
   findOrder: vi.fn(),
   transitionStatus: vi.fn(),
+  markPaid: vi.fn(),
   listItems: vi.fn(),
   deleteOrder: vi.fn(),
   invalidate: vi.fn(),
@@ -81,6 +82,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     find: (...args: unknown[]) => mocks.findOrder(...args),
     findForUpdate: (...args: unknown[]) => mocks.findOrder(...args),
     transitionStatus: (...args: unknown[]) => mocks.transitionStatus(...args),
+    markPaid: (...args: unknown[]) => mocks.markPaid(...args),
     listItems: (...args: unknown[]) => mocks.listItems(...args),
     delete: (...args: unknown[]) => mocks.deleteOrder(...args),
   },
@@ -1769,6 +1771,21 @@ describe("orderService — order scope", () => {
       }),
     ).rejects.toMatchObject({ code: "notFound" })
     expect(mocks.transaction).not.toHaveBeenCalled()
+  })
+
+  test("a pending order is confirmed before it is marked paid", async () => {
+    mocks.findOrder.mockResolvedValue({
+      id: "o1",
+      contactId: null,
+      source: "manual",
+      paymentMethod: "cod",
+      paymentStatus: "unpaid",
+      status: "pending",
+    })
+    await expect(
+      orderService.markPaid({ workspaceId: "ws1", orderId: "o1" }),
+    ).rejects.toMatchObject({ code: "orderNotConfirmed" })
+    expect(mocks.markPaid).not.toHaveBeenCalled()
   })
 
   test("workspace-wide actions need every order", async () => {

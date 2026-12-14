@@ -178,7 +178,7 @@ export const ordersPublicRouter = {
       path: "/v1/orders/{id}/mark-paid",
       summary: "Mark order paid",
       description:
-        "Records that the customer paid a `cod` or `bankTransfer` order (the transfer came in, the cash was taken): `paymentStatus` becomes `paid` and `orderPaid` fires. For an order created in a conversation that is already accepted, a Purchase with the order's value goes to the channel's Meta dataset once (`purchase`). An order paid online is settled by its payment (`orderPaymentNotManual`).",
+        "Records that the customer paid a confirmed `cod` or `bankTransfer` order (the transfer came in, the cash was taken): `paymentStatus` becomes `paid` and `orderPaid` fires. A `pending` order is confirmed first (`orderNotConfirmed`). For an order created in a conversation that is already accepted, a Purchase with the order's value goes to the channel's Meta dataset once (`purchase`). An order paid online is settled by its payment (`orderPaymentNotManual`).",
       tags: ["Orders"],
     })
     .input(orderIdRequest)

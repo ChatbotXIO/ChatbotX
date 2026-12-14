@@ -79,6 +79,7 @@ export function ContactOrderCard({
     !external &&
     isManuallySettledPaymentMethod(order.paymentMethod) &&
     order.paymentStatus === "unpaid" &&
+    order.status !== "pending" &&
     order.status !== "cancelled"
   const canEdit =
     !external && order.status !== "concluded" && order.status !== "cancelled"

@@ -2303,6 +2303,10 @@ export const possibleErrorsOnMarkingOrderPaid = {
     status: 409,
   },
   orderAlreadyPaid: { message: "The order is already paid", status: 409 },
+  orderNotConfirmed: {
+    message: "Confirm the order before marking it paid",
+    status: 409,
+  },
   orderNotEditable: {
     message: "A completed or cancelled order can no longer be changed",
     status: 409,
