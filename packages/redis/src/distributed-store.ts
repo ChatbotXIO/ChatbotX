@@ -32,18 +32,23 @@ function withIncrIfExists(client: Redis): IncrIfExistsClient {
 }
 
 // Fixed-window rate-limit counter in one round-trip: increments unconditionally,
-// then sets the TTL only on the request that created the key (result === 1) —
+// then sets the TTL only on the request that created the key (the result equals
+// the increment) —
 // a plain `EXPIRE` on every call would let a steady stream of requests keep
 // extending the window's TTL indefinitely, which is exactly the bug the
 // separate SETNX-then-INCR two-call pattern was written to avoid.
 const INCR_WITH_WINDOW_LUA = `
-local next = redis.call('INCR', KEYS[1])
-if next == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+local next = redis.call('INCRBY', KEYS[1], ARGV[2])
+if next == tonumber(ARGV[2]) then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
 return next
 `
 
 type IncrWithWindowClient = Redis & {
-  incrWithWindow: (key: string, ttlSeconds: string) => Promise<number>
+  incrWithWindow: (
+    key: string,
+    ttlSeconds: string,
+    by: string,
+  ) => Promise<number>
 }
 
 const clientsWithIncrWithWindow = new WeakSet<Redis>()
@@ -445,10 +450,15 @@ export const distributedStoreFactory = (
    * Redis round-trips on the very first request of a window (a failed SETNX
    * then an INCR) and 1 on every request after. See `INCR_WITH_WINDOW_LUA`
    * above for why this can't just be `INCR` + unconditional `EXPIRE`.
+   * `by` is a positive integer: several units charged in the same round-trip.
    */
-  async incrWithWindow(key: string, ttlSeconds: number): Promise<number> {
+  async incrWithWindow(
+    key: string,
+    ttlSeconds: number,
+    by = 1,
+  ): Promise<number> {
     const redisClient = withIncrWithWindow(await getRedisClient())
-    return await redisClient.incrWithWindow(key, String(ttlSeconds))
+    return await redisClient.incrWithWindow(key, String(ttlSeconds), String(by))
   },
 
   /**
