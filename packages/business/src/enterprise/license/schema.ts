@@ -228,17 +228,44 @@ export const licenseRedeemResponseSchema = z.object({
 })
 export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>
 
+/** Most codes one activation may carry. */
+export const LICENSE_ACTIVATE_MAX_CODES = 20
+
+const activationCodeSchema = z.string().trim().min(4).max(128)
+
 /**
- * `activate`: a deployment without a license trades a tier redemption code for
- * one. `installationId` makes a retry answer the same license.
+ * `activate`: a deployment without a license trades tier redemption codes for
+ * one. `installationId` makes a retry answer the same license. `codes` (1 to
+ * 20, unique after trimming and lower-casing) is the field; a legacy single
+ * `code`, still sent by older deployments, is read as `codes: [code]`.
  */
-export const licenseActivateRequestSchema = z.object({
-  code: z.string().trim().min(4).max(128),
-  installationId: z.uuid(),
-  customerEmail: z.email().max(320),
-  customerName: z.string().trim().min(1).max(200),
-})
-export type LicenseActivateRequest = z.infer<
+export const licenseActivateRequestSchema = z
+  .object({
+    codes: z
+      .array(activationCodeSchema)
+      .min(1)
+      .max(LICENSE_ACTIVATE_MAX_CODES)
+      .optional(),
+    code: activationCodeSchema.optional(),
+    installationId: z.uuid(),
+    customerEmail: z.email().max(320),
+    customerName: z.string().trim().min(1).max(200),
+  })
+  .refine((value) => value.codes !== undefined || value.code !== undefined, {
+    message: "codes is required",
+    path: ["codes"],
+  })
+  .transform(({ code, codes, ...rest }) => ({
+    ...rest,
+    codes: codes ?? (code === undefined ? [] : [code]),
+  }))
+  .refine(
+    (value) =>
+      new Set(value.codes.map((c) => c.toLowerCase())).size ===
+      value.codes.length,
+    { message: "codes must be unique", path: ["codes"] },
+  )
+export type LicenseActivateRequest = z.output<
   typeof licenseActivateRequestSchema
 >
 

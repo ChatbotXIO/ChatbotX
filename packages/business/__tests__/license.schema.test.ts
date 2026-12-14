@@ -133,27 +133,51 @@ describe("license schema", () => {
 })
 
 describe("license activation schemas", () => {
-  const request = {
-    code: "  ABCD-1234  ",
+  const base = {
     installationId: "0198f6a0-0000-7000-8000-000000000000",
     customerEmail: "admin@acme.test",
     customerName: "Acme Admin",
   }
+  const request = { ...base, codes: ["  ABCD-1234  ", "EFGH-5678"] }
 
-  it("trims the code of a valid request", () => {
-    expect(licenseActivateRequestSchema.parse(request).code).toBe("ABCD-1234")
+  it("trims the codes of a valid request", () => {
+    expect(licenseActivateRequestSchema.parse(request).codes).toEqual([
+      "ABCD-1234",
+      "EFGH-5678",
+    ])
+  })
+
+  it("reads a legacy single code as a list of one", () => {
+    const parsed = licenseActivateRequestSchema.parse({
+      ...base,
+      code: "  ABCD-1234 ",
+    })
+    expect(parsed.codes).toEqual(["ABCD-1234"])
+    expect(parsed).not.toHaveProperty("code")
   })
 
   it.each([
-    ["code", "ab"],
-    ["installationId", "not-a-uuid"],
-    ["customerEmail", "nobody"],
-    ["customerName", "   "],
-  ])("refuses a bad %s", (field, value) => {
+    ["no codes", { codes: [] }],
+    ["neither field", {}],
+    ["21 codes", { codes: Array.from({ length: 21 }, (_, i) => `code-${i}`) }],
+    ["a duplicate", { codes: ["ABCD-1234", " abcd-1234"] }],
+    ["a short code", { codes: ["ab"] }],
+    ["installationId", { codes: ["ABCD-1234"], installationId: "not-a-uuid" }],
+    ["customerEmail", { codes: ["ABCD-1234"], customerEmail: "nobody" }],
+    ["customerName", { codes: ["ABCD-1234"], customerName: "   " }],
+  ])("refuses %s", (_name, over) => {
     expect(
-      licenseActivateRequestSchema.safeParse({ ...request, [field]: value })
-        .success,
+      licenseActivateRequestSchema.safeParse({ ...base, ...over }).success,
     ).toBe(false)
+  })
+
+  it("accepts exactly 20 codes", () => {
+    expect(
+      licenseActivateRequestSchema.safeParse({
+        ...base,
+        codes: Array.from({ length: 20 }, (_, i) => `code-${i}`),
+      }).success,
+    ).toBe(true)
   })
 
   it("parses a response and refuses one without a token", () => {

@@ -14,7 +14,7 @@ import {
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Progress } from "@chatbotx.io/ui/components/ui/progress"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
-import { Loader2Icon } from "lucide-react"
+import { Loader2Icon, XIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
@@ -62,14 +62,43 @@ const ACTIVATION_ERRORS = [
   "already_redeemed",
   "not_a_tier_code",
   "no_tier_configured",
+  "below_minimum_tier",
   "rate_limited",
 ] as const
+
+/** Most codes one activation may carry (the vendor refuses more). */
+const MAX_ACTIVATION_CODES = 20
+
+/** The detail a vendor refusal of a batch activation carries. */
+interface ActivationRefusal {
+  failures?: { code: string; reason: string }[]
+  have?: number
+  minimum?: number
+}
 
 /** "Activate with code": the only way in for a deployment with no license. */
 function ActivateLicenseCard() {
   const t = useTranslations()
   const router = useRouter()
   const [code, setCode] = useState("")
+  const [codes, setCodes] = useState<string[]>([])
+  const [duplicate, setDuplicate] = useState(false)
+  const [refusal, setRefusal] = useState<ActivationRefusal | null>(null)
+
+  const addCode = () => {
+    const trimmed = code.trim()
+    if (trimmed.length < 4 || codes.length >= MAX_ACTIVATION_CODES) {
+      return
+    }
+    if (codes.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+      setDuplicate(true)
+      return
+    }
+    setDuplicate(false)
+    setCodes((current) => [...current, trimmed])
+    setCode("")
+    setRefusal(null)
+  }
 
   const { execute: activate, isPending } = useAction(
     activateLicenseWithCodeAction,
@@ -82,6 +111,20 @@ function ActivateLicenseCard() {
         }
         const reason =
           data?.status === "rejected" ? data.reason : failureReason(data)
+        setRefusal(data?.status === "failed" ? data : null)
+        if (
+          reason === "below_minimum_tier" &&
+          data?.status === "failed" &&
+          data.minimum !== undefined
+        ) {
+          toast.error(
+            t("platformAdmin.license.activate.errors.below_minimum_tier", {
+              minimum: data.minimum,
+              have: data.have ?? codes.length,
+            }),
+          )
+          return
+        }
         const known = ACTIVATION_ERRORS.find((error) => error === reason)
         toast.error(
           known
@@ -103,20 +146,99 @@ function ActivateLicenseCard() {
       </CardHeader>
       <CardContent>
         <form
-          className="flex flex-wrap gap-2"
+          className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault()
-            activate({ code })
+            activate({ codes })
           }}
         >
-          <Input
-            aria-label={t("platformAdmin.license.activate.placeholder")}
-            className="max-w-xs"
-            onChange={(event) => setCode(event.target.value)}
-            placeholder={t("platformAdmin.license.activate.placeholder")}
-            value={code}
-          />
-          <Button disabled={isPending || code.trim().length < 4} type="submit">
+          <div className="flex flex-wrap gap-2">
+            <Input
+              aria-label={t("platformAdmin.license.activate.placeholder")}
+              className="max-w-xs"
+              onChange={(event) => {
+                setCode(event.target.value)
+                setDuplicate(false)
+              }}
+              onKeyDown={(event) => {
+                // Enter adds the code; the Activate button submits.
+                if (event.key === "Enter") {
+                  event.preventDefault()
+                  addCode()
+                }
+              }}
+              placeholder={t("platformAdmin.license.activate.placeholder")}
+              value={code}
+            />
+            <Button
+              disabled={
+                isPending ||
+                code.trim().length < 4 ||
+                codes.length >= MAX_ACTIVATION_CODES
+              }
+              onClick={addCode}
+              type="button"
+              variant="outline"
+            >
+              {t("platformAdmin.license.activate.addCode")}
+            </Button>
+          </div>
+          {duplicate && (
+            <p className="text-destructive text-xs">
+              {t("platformAdmin.license.activate.duplicateCode")}
+            </p>
+          )}
+          {codes.length > 0 && (
+            <ul className="space-y-1 text-sm">
+              {codes.map((item) => {
+                const failed = refusal?.failures?.find(
+                  (f) => f.code === item.toLowerCase(),
+                )
+                return (
+                  <li className="flex items-center gap-2" key={item}>
+                    <span className="font-mono text-xs">{item}</span>
+                    {failed && (
+                      <span className="text-destructive text-xs">
+                        {(ACTIVATION_ERRORS as readonly string[]).includes(
+                          failed.reason,
+                        )
+                          ? t(
+                              `platformAdmin.license.activate.errors.${failed.reason as (typeof ACTIVATION_ERRORS)[number]}`,
+                            )
+                          : failed.reason}
+                      </span>
+                    )}
+                    <Button
+                      aria-label={t(
+                        "platformAdmin.license.activate.removeCode",
+                      )}
+                      disabled={isPending}
+                      onClick={() => {
+                        setCodes((current) => current.filter((c) => c !== item))
+                        setRefusal(null)
+                      }}
+                      size="icon"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <XIcon className="size-4" />
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <p className="text-muted-foreground text-xs">
+            {refusal?.minimum === undefined
+              ? t("platformAdmin.license.activate.codesAdded", {
+                  count: codes.length,
+                })
+              : t("platformAdmin.license.activate.progress", {
+                  count: codes.length,
+                  minimum: refusal.minimum,
+                })}
+          </p>
+          <Button disabled={isPending || codes.length === 0} type="submit">
             {isPending && <Loader2Icon className="animate-spin" />}
             {t("platformAdmin.license.activate.button")}
           </Button>
@@ -142,6 +264,9 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
   const [code, setCode] = useState("")
   const [packs, setPacks] = useState<LicensePack[]>([])
   const { license, limits, lastRefresh, installationId, online } = overview
+  // No readable license (never activated / unreadable): nothing is licensed
+  // yet, so show 0 / 0 instead of a misleading "Unlimited".
+  const noLicense = license.state === "missing" || license.state === "invalid"
 
   const { execute: check, isPending: isChecking } = useAction(
     checkLicenseUpdateAction,
@@ -316,27 +441,36 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {limits.map((row) => (
-            <div className="space-y-1" key={row.key}>
-              <div className="flex items-center justify-between text-sm">
-                <span>{t(`platformAdmin.license.metrics.${row.metric}`)}</span>
-                <span className="flex items-center gap-2">
-                  {row.used} / {row.limit ?? "∞"}
-                  <Badge variant={HEALTH_VARIANT[row.health]}>
-                    {t(`platformAdmin.license.health.${row.health}`)}
-                  </Badge>
-                </span>
+          {limits
+            .filter((row) => row.metric !== "monthlyBotMessages")
+            .map((row) => (
+              <div className="space-y-1" key={row.key}>
+                <div className="flex items-center justify-between text-sm">
+                  <span>
+                    {t(`platformAdmin.license.metrics.${row.metric}`)}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    {noLicense ? 0 : row.used} /{" "}
+                    {noLicense ? 0 : (row.limit ?? "∞")}
+                    {!noLicense && (
+                      <Badge variant={HEALTH_VARIANT[row.health]}>
+                        {t(`platformAdmin.license.health.${row.health}`)}
+                      </Badge>
+                    )}
+                  </span>
+                </div>
+                {!row.enforced && row.limit !== null && (
+                  <p className="text-muted-foreground text-xs">
+                    {t("platformAdmin.license.notEnforced")}
+                  </p>
+                )}
+                {!noLicense && row.limit !== null && (
+                  <Progress
+                    value={Math.min(100, (row.used / row.limit) * 100)}
+                  />
+                )}
               </div>
-              {!row.enforced && row.limit !== null && (
-                <p className="text-muted-foreground text-xs">
-                  {t("platformAdmin.license.notEnforced")}
-                </p>
-              )}
-              {row.limit !== null && (
-                <Progress value={Math.min(100, (row.used / row.limit) * 100)} />
-              )}
-            </div>
-          ))}
+            ))}
         </CardContent>
       </Card>
 

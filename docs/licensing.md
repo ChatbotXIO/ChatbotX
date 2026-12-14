@@ -190,9 +190,11 @@ set and logs a warning. (A `LICENSE_KEY` that does not verify still stops the
 server, and the cloud edition still requires one.)
 
 1. Sign in as a platform super admin and open `/admin/license`.
-2. Enter a redemption code and choose **Activate**.
+2. Add your redemption codes (type each one and choose **Add code**; up to 20)
+   and choose **Activate**. The lowest tier needs several codes together, so a
+   short list is refused and the card shows how many are required.
 
-The deployment sends the code, its installation id and the admin's email and
+The deployment sends the codes, its installation id and the admin's email and
 name to `LICENSE_REFRESH_URL`'s sibling `/activate`, stores the returned token as
 its license anchor and turns enterprise features on without a restart (other
 processes follow within the 60-second cache). From then on the hourly refresh,
@@ -203,8 +205,10 @@ they do with `LICENSE_KEY`.
   expired license; the other Administration items need an entitled license.
 - Only the first activation wins. To move the deployment to another license, set
   `LICENSE_KEY`: it always takes precedence over the activated anchor.
-- A retry of the same code from the same installation returns the same license,
-  so a lost response does not spend the code.
+- Activation is all-or-nothing: one invalid or already-used code refuses the
+  whole list and spends none of them.
+- A retry of the same codes from the same installation returns the same license,
+  so a lost response does not spend the codes.
 - Activation needs the refresh channel, so it is not available with
   `LICENSE_REFRESH_ENABLED=false`.
 - The anchor lives in the database: restoring a database restores the license.

@@ -46,10 +46,14 @@ export const redeemLicenseCodeAction = enterpriseAdminAction
 
 /** "Activate with code": licenses a deployment that has none. */
 export const activateLicenseWithCodeAction = enterpriseAdminAction
-  .inputSchema(z.object({ code: z.string().trim().min(4).max(128) }))
+  .inputSchema(
+    z.object({
+      codes: z.array(z.string().trim().min(4).max(128)).min(1).max(20),
+    }),
+  )
   .action(async ({ parsedInput, ctx }) => {
     const result = await licenseAdminService.activateWithCode({
-      code: parsedInput.code,
+      codes: parsedInput.codes,
       customerEmail: ctx.user.email,
       customerName: (ctx.user.name?.trim() || ctx.user.email).slice(0, 200),
     })

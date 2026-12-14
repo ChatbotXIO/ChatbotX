@@ -9099,8 +9099,13 @@
       "buyFailed": "Could not start checkout ({reason}).",
       "activate": {
         "title": "Activate with a code",
-        "description": "Enter a redemption code to license this deployment. You can redeem more codes afterwards to raise your tier.",
+        "description": "Add your redemption codes to license this deployment. The lowest tier needs several codes together; redeem more afterwards to raise your tier.",
         "placeholder": "License code",
+        "addCode": "Add code",
+        "removeCode": "Remove code",
+        "duplicateCode": "This code is already in the list.",
+        "codesAdded": "{count, plural, one {# code ready} other {# codes ready}}",
+        "progress": "{count}/{minimum} codes",
         "button": "Activate",
         "success": "License activated.",
         "failed": "Could not activate ({reason}).",
@@ -9113,6 +9118,7 @@
           "already_redeemed": "This code has already been used.",
           "not_a_tier_code": "This code adds capacity to an existing license. Activate with a license code first.",
           "no_tier_configured": "License codes are not available right now. Contact support.",
+          "below_minimum_tier": "A first license needs at least {minimum} codes; you added {have}. Add more codes.",
           "rate_limited": "Too many attempts. Try again in an hour."
         }
       }

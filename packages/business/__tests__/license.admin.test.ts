@@ -444,7 +444,7 @@ describe("licenseAdminService on an activated deployment (no LICENSE_KEY)", () =
 
 describe("licenseAdminService.activateWithCode", () => {
   const INPUT = {
-    code: "  CODE-1 ",
+    codes: ["  CODE-1 ", "code-2", " CODE-3"],
     customerEmail: "admin@acme.test",
     customerName: "Acme Admin",
   }
@@ -481,7 +481,7 @@ describe("licenseAdminService.activateWithCode", () => {
     ]
     expect(url).toBe("https://licenses.test/api/licenses/activate")
     expect(JSON.parse(init.body as string)).toEqual({
-      code: "CODE-1",
+      codes: ["CODE-1", "code-2", "CODE-3"],
       installationId: "inst",
       customerEmail: "admin@acme.test",
       customerName: "Acme Admin",
@@ -530,6 +530,27 @@ describe("licenseAdminService.activateWithCode", () => {
       detail: "not_a_tier_code",
     })
     expect(mocks.claimAnchor).not.toHaveBeenCalled()
+  })
+
+  test("keeps the minimum and the failing codes from a vendor refusal", async () => {
+    vendorAnswers(
+      {
+        error: "below_minimum_tier",
+        minimum: 3,
+        have: 2,
+        failures: [{ code: "code-2", reason: "void" }, { nope: true }],
+      },
+      409,
+    )
+
+    await expect(licenseAdminService.activateWithCode(INPUT)).resolves.toEqual({
+      status: "failed",
+      reason: "vendor_error",
+      detail: "below_minimum_tier",
+      minimum: 3,
+      have: 2,
+      failures: [{ code: "code-2", reason: "void" }],
+    })
   })
 
   test.each([

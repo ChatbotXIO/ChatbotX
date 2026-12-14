@@ -66,6 +66,12 @@ type VendorCallFailure = {
     | "bad_body"
     | "vendor_error"
   detail?: string
+  /** On a refused batch activation: every failing code with its reason. */
+  failures?: { code: string; reason: string }[]
+  /** With `below_minimum_tier`: codes submitted that were valid. */
+  have?: number
+  /** With `below_minimum_tier`: codes a first license needs. */
+  minimum?: number
 }
 
 type VendorCallResult<T> = { status: "ok"; data: T } | VendorCallFailure
@@ -77,6 +83,43 @@ type ActivateWithCodeResult =
       reason: "already_activated" | "invalid_token" | "not_enterprise"
     }
   | VendorCallFailure
+
+/**
+ * The batch detail a vendor refusal may carry: the failing codes, and for a
+ * first license the minimum and how many valid codes were sent. Anything
+ * malformed is dropped.
+ */
+const refusalDetail = (
+  json: unknown,
+): Pick<VendorCallFailure, "failures" | "have" | "minimum"> => {
+  if (!json || typeof json !== "object") {
+    return {}
+  }
+  const body = json as Record<string, unknown>
+  const out: Pick<VendorCallFailure, "failures" | "have" | "minimum"> = {}
+  if (typeof body.minimum === "number") {
+    out.minimum = body.minimum
+  }
+  if (typeof body.have === "number") {
+    out.have = body.have
+  }
+  if (Array.isArray(body.failures)) {
+    out.failures = body.failures.flatMap((item) =>
+      item &&
+      typeof item === "object" &&
+      typeof (item as { code?: unknown }).code === "string" &&
+      typeof (item as { reason?: unknown }).reason === "string"
+        ? [
+            {
+              code: (item as { code: string }).code,
+              reason: (item as { reason: string }).reason,
+            },
+          ]
+        : [],
+    )
+  }
+  return out
+}
 
 /**
  * `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`.
@@ -247,7 +290,12 @@ class LicenseAdminService {
         { action, status: response.status, detail },
         "license: vendor returned a non-OK status",
       )
-      return { status: "failed", reason: "vendor_error", detail }
+      return {
+        status: "failed",
+        reason: "vendor_error",
+        detail,
+        ...refusalDetail(json),
+      }
     }
     const parsed = schema.safeParse(json)
     if (!parsed.success) {
@@ -338,7 +386,7 @@ class LicenseAdminService {
    * installation with the same license, so a lost response is retryable.
    */
   async activateWithCode(input: {
-    code: string
+    codes: string[]
     customerEmail: string
     customerName: string
   }): Promise<ActivateWithCodeResult> {
@@ -354,7 +402,7 @@ class LicenseAdminService {
     const result = await this.postVendor(
       "activate",
       {
-        code: input.code.trim(),
+        codes: input.codes.map((code) => code.trim()),
         installationId: await getInstallationId(),
         customerEmail: input.customerEmail,
         customerName: input.customerName,
