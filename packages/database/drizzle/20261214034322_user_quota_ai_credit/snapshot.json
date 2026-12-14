@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "0fa243e4-bcd2-4d61-9c80-11ce37a1d87b",
+  "id": "434424a1-a7ee-4108-aa99-2880c69b55b2",
   "prevIds": [
     "6506661d-9edd-4b4e-9c95-ce1c0c5a1f4e"
   ],
@@ -13,12 +13,12 @@
         "column",
         "public",
         "UserQuota",
-        "aiCreditLimitMillis"
+        "aiCreditLimit"
       ],
       "writes": [
-        "s|col|public.UserQuota.aiCreditLimitMillis",
-        "n|col|public.UserQuota.aiCreditLimitMillis",
-        "e|col|public.UserQuota.aiCreditLimitMillis"
+        "s|col|public.UserQuota.aiCreditLimit",
+        "n|col|public.UserQuota.aiCreditLimit",
+        "e|col|public.UserQuota.aiCreditLimit"
       ],
       "reads": [
         "n|tbl|public.UserQuota",
@@ -31,12 +31,12 @@
         "column",
         "public",
         "UserQuota",
-        "aiCreditUsedMillis"
+        "aiCreditUsed"
       ],
       "writes": [
-        "s|col|public.UserQuota.aiCreditUsedMillis",
-        "n|col|public.UserQuota.aiCreditUsedMillis",
-        "e|col|public.UserQuota.aiCreditUsedMillis"
+        "s|col|public.UserQuota.aiCreditUsed",
+        "n|col|public.UserQuota.aiCreditUsed",
+        "e|col|public.UserQuota.aiCreditUsed"
       ],
       "reads": [
         "n|tbl|public.UserQuota",
@@ -50,12 +50,12 @@
       "row": {
         "schema": "public",
         "table": "UserQuota",
-        "name": "aiCreditLimitMillis",
-        "type": "bigint",
+        "name": "aiCreditLimit",
+        "type": "numeric(20,3)",
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
-        "default": "0",
+        "default": "'0'",
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -66,12 +66,12 @@
       "row": {
         "schema": "public",
         "table": "UserQuota",
-        "name": "aiCreditUsedMillis",
-        "type": "bigint",
+        "name": "aiCreditUsed",
+        "type": "numeric(20,3)",
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
-        "default": "0",
+        "default": "'0'",
         "generated": null,
         "identity": null,
         "entityType": "columns"
