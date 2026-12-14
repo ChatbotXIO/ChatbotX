@@ -199,6 +199,8 @@ processes follow within the 60-second cache). From then on the hourly refresh,
 "Redeem code" (more codes raise the tier), "Buy more" and pasting a token work as
 they do with `LICENSE_KEY`.
 
+- The **License** item stays in the **Administration** menu with no or an
+  expired license; the other Administration items need an entitled license.
 - Only the first activation wins. To move the deployment to another license, set
   `LICENSE_KEY`: it always takes precedence over the activated anchor.
 - A retry of the same code from the same installation returns the same license,
