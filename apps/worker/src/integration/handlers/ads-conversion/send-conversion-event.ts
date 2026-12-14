@@ -66,12 +66,31 @@ type FinishStatus = UpdateAdsCapiStatusInput["to"]
  * lost (the stale sweep ended it): nothing was written and the caller does not
  * log or report a second outcome.
  */
-const finish = (
+const finish = async (
   lease: SendLease,
   to: FinishStatus,
   extra: { capiSentAt?: Date; capiError?: string } = {},
-) =>
-  adsConversionTerminalTransition({ from: "sending", ...lease, to, ...extra })
+) => {
+  const finished = await adsConversionTerminalTransition({
+    from: "sending",
+    ...lease,
+    to,
+    ...extra,
+  })
+  // One line per event with how it ended, so a send can be followed in the logs.
+  if (finished) {
+    logger.info(
+      {
+        adsConversionEventId: lease.id,
+        workspaceId: lease.workspaceId,
+        capiStatus: to,
+        capiError: extra.capiError,
+      },
+      `Ads conversion event ended ${to}`,
+    )
+  }
+  return finished
+}
 
 /** Ends the event as sent; a lost lease (the stale sweep got there first) is logged, never rewritten. */
 async function finishSent(lease: SendLease): Promise<void> {
@@ -661,7 +680,21 @@ async function handleSendMetaChannelConversionEvent(
       return
     }
     sendStarted = true
-    await sendMetaConversionEvent({
+    logger.info(
+      {
+        adsConversionEventId: event.id,
+        workspaceId: event.workspaceId,
+        channel,
+        eventName,
+        eventId: event.sourceEventId,
+        orderId: event.orderId,
+        value: event.value,
+        currency: event.currency,
+        datasetId,
+      },
+      "Ads conversion sending event to Meta",
+    )
+    const receipt = await sendMetaConversionEvent({
       timeoutMs: QUEUED_SEND_DEADLINE_MS,
       datasetId,
       accessToken: auth.accessToken,
@@ -671,6 +704,18 @@ async function handleSendMetaChannelConversionEvent(
         contactInbox,
       ),
     })
+    logger.info(
+      {
+        adsConversionEventId: event.id,
+        workspaceId: event.workspaceId,
+        eventName,
+        datasetId,
+        eventsReceived: receipt?.eventsReceived,
+        fbtraceId: receipt?.fbtraceId,
+        messages: receipt?.messages,
+      },
+      "Ads conversion event accepted by Meta",
+    )
   } catch (error) {
     await settleFailedSend({
       lease,

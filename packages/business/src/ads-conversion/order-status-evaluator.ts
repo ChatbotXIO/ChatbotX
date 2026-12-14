@@ -258,6 +258,18 @@ export async function recordOrderOccurrences(
     tx,
   )
 
+  if (targets.length === 0) {
+    logger.info(
+      {
+        orderId: order.id,
+        workspaceId: order.workspaceId,
+        events: fired,
+        ruleIds: [...keysByRule.keys()].map((rule) => rule.id),
+      },
+      "ads conversion: order rules listen, but the contact has no chat from a Meta ad on their destination; nothing stored",
+    )
+  }
+
   const occurredAt = new Date()
   const stored: AdsConversionEventModel[] = []
   for (const target of targets) {
@@ -288,6 +300,17 @@ export async function recordOrderOccurrences(
           tx,
         )
         if (storedEvent) {
+          logger.info(
+            {
+              orderId: order.id,
+              workspaceId: order.workspaceId,
+              ruleId: rule.id,
+              eventType: rule.eventType,
+              occurrence: key,
+              adsConversionEventId: storedEvent.id,
+            },
+            "ads conversion: order event stored; the worker sends it to Meta",
+          )
           stored.push(storedEvent)
         }
       }
