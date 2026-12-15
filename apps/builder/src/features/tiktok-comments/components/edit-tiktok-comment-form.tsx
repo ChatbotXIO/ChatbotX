@@ -79,6 +79,14 @@ export function EditTiktokCommentForm({
           initialData.options.replyToUsersWhoCommentedOnOtherPosts,
         ignoreCommentReplies: initialData.options.ignoreCommentReplies,
         trackUserTags: initialData.options.trackUserTags,
+        skipPublicReplyIfContactHasPhone:
+          initialData.options.skipPublicReplyIfContactHasPhone,
+        skipPrivateReplyIfContactHasPhone:
+          initialData.options.skipPrivateReplyIfContactHasPhone,
+        skipPrivateReplyIfCommentHasPhone:
+          initialData.options.skipPrivateReplyIfCommentHasPhone,
+        savePhoneToContact: initialData.options.savePhoneToContact,
+        saveToCustomFields: initialData.options.saveToCustomFields,
       },
       // `hasImage`/`hasVideo`/`hasGif` are deliberately dropped: TikTok
       // exposes no attachment data, so the schema does not accept them.
@@ -95,6 +103,12 @@ export function EditTiktokCommentForm({
         ),
       },
       replyAfter: initialData.replyAfter,
+      replyRules: initialData.replyRules.map((rule) => ({
+        ...rule,
+        publicReply: normalizeReplyTexts(rule.publicReply),
+      })),
+      startTime: initialData.startTime,
+      endTime: initialData.endTime,
     },
   })
 

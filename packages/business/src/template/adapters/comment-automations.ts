@@ -2,6 +2,8 @@ import { db } from "@chatbotx.io/database/client"
 import type {
   CommentAutomationType,
   CommentPostType,
+  CommentReplyRule,
+  CommentSaveToCustomFields,
 } from "@chatbotx.io/database/partials"
 import { commentAutomationModel } from "@chatbotx.io/database/schema"
 import { createId } from "@chatbotx.io/utils"
@@ -57,6 +59,11 @@ type TemplateFBCommentEntry = {
   post: TemplateCommentPost
   privateReply: TemplateCommentReply
   publicReply: TemplateCommentReply
+  /**
+   * Optional: templates exported before reply rules existed lack the key, and
+   * install as `[]`. Each rule's replies are resolved like the default pair.
+   */
+  replyRules?: CommentReplyRule[]
   /** The source inbox the automation was scoped to; null = every account of its channel. */
   inboxSourceId: string | null
   includeKeywords: CommentAutomationInsert["includeKeywords"]
@@ -151,6 +158,70 @@ const resolveModeration = (
   }
 }
 
+/** Each rule's flow / AI agent replies pointed at the copies, like the default pair. */
+const resolveReplyRules = (
+  ctx: TemplateInstallContext,
+  entry: TemplateFBCommentEntry,
+): CommentReplyRule[] =>
+  (entry.replyRules ?? []).map((rule, index) => {
+    const path = `fbCommentAutomations.${entry.sourceId}.replyRules.${index}`
+    return {
+      ...rule,
+      privateReply: resolveAutomationReply(ctx, {
+        category: "fbCommentAutomations",
+        path: `${path}.privateReply.value`,
+        reply: rule.privateReply,
+      }),
+      publicReply: resolveAutomationReply(ctx, {
+        category: "fbCommentAutomations",
+        path: `${path}.publicReply.value`,
+        reply: rule.publicReply,
+      }),
+    }
+  })
+
+/** The custom field ids `options.saveToCustomFields` names. */
+const saveToCustomFieldIds = (
+  options: TemplateFBCommentEntry["options"],
+): string[] =>
+  Object.values(options?.saveToCustomFields ?? {}).flatMap((id) =>
+    id ? [id] : [],
+  )
+
+/**
+ * `options.saveToCustomFields` pointed at the copied custom fields. A field
+ * that did not come along is dropped (with the warning `resolveRef` raises),
+ * so the automation saves nothing there rather than writing to a stranger's id.
+ */
+const resolveOptions = (
+  ctx: TemplateInstallContext,
+  entry: TemplateFBCommentEntry,
+): TemplateFBCommentEntry["options"] => {
+  const targets = entry.options?.saveToCustomFields
+  if (!(entry.options && targets)) {
+    return entry.options
+  }
+  const resolved: CommentSaveToCustomFields = {}
+  for (const [key, sourceRef] of Object.entries(targets) as [
+    keyof CommentSaveToCustomFields,
+    string | undefined,
+  ][]) {
+    if (!sourceRef) {
+      continue
+    }
+    const id = resolveRef(ctx, {
+      category: "fbCommentAutomations",
+      kind: "customField",
+      path: `fbCommentAutomations.${entry.sourceId}.options.saveToCustomFields.${key}`,
+      sourceRef,
+    })
+    if (id) {
+      resolved[key] = id
+    }
+  }
+  return { ...entry.options, saveToCustomFields: resolved }
+}
+
 /**
  * `post.value`/`excludeKeywords` hold external Facebook post ids and plain
  * keyword strings respectively — copied verbatim. `privateReply`/
@@ -162,7 +233,7 @@ export const commentAutomationsAdapter: ResourceAdapter<TemplateFBCommentEntry> 
   {
     category: "fbCommentAutomations",
     providesKinds: [],
-    consumesKinds: ["flow", "aiAgent", "folder", "inbox"],
+    consumesKinds: ["flow", "aiAgent", "folder", "inbox", "customField"],
     deferredKinds: [],
     trackedKind: "fbCommentAutomation",
     folderTypes: ["fbComment", "igComment"],
@@ -216,9 +287,10 @@ export const commentAutomationsAdapter: ResourceAdapter<TemplateFBCommentEntry> 
             post,
             privateReply,
             publicReply,
+            replyRules: resolveReplyRules(ctx, entry),
             includeKeywords: entry.includeKeywords,
             excludeKeywords: entry.excludeKeywords,
-            options: entry.options,
+            options: resolveOptions(ctx, entry),
             hideComments: resolveModeration(ctx, entry),
             replyAfter: entry.replyAfter,
           })
@@ -265,6 +337,7 @@ export const commentAutomationsAdapter: ResourceAdapter<TemplateFBCommentEntry> 
           // with the automation.
           privateReply: row.privateReply,
           publicReply: row.publicReply,
+          replyRules: row.replyRules,
           includeKeywords: row.includeKeywords,
           excludeKeywords: row.excludeKeywords,
           options: row.options,
@@ -280,9 +353,19 @@ export const commentAutomationsAdapter: ResourceAdapter<TemplateFBCommentEntry> 
             row.folderId ? [row.folderId] : [],
           ),
           inboxIds: rows.flatMap((row) => (row.inboxId ? [row.inboxId] : [])),
+          customFieldIds: rows.flatMap((row) =>
+            saveToCustomFieldIds(row.options),
+          ),
           hardDependencies: [
             ...collectReplyDependencies(
-              rows.flatMap((row) => [row.privateReply, row.publicReply]),
+              rows.flatMap((row) => [
+                row.privateReply,
+                row.publicReply,
+                ...(row.replyRules ?? []).flatMap((rule) => [
+                  rule.privateReply,
+                  rule.publicReply,
+                ]),
+              ]),
             ),
             ...dependenciesOn(
               "aiAgents",

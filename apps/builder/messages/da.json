@@ -929,7 +929,9 @@
       "noImageAttachment": "Intet billede vedhæftet",
       "moderated": "Skjult eller slettet af moderering",
       "postHashtagNotMatched": "Opslaget har intet matchende hashtag",
-      "postCaptionUnavailable": "Opslagets tekst kunne ikke læses"
+      "postCaptionUnavailable": "Opslagets tekst kunne ikke læses",
+      "contactHasPhoneNumber": "Kontakten har allerede et telefonnummer",
+      "commentHasPhoneNumber": "Kommentaren indeholder et telefonnummer"
     },
     "replyTo": {
       "mentions": "Kommentarer med nok omtaler",
@@ -1073,6 +1075,50 @@
       "description": "Svar kun på opslag, hvis tekst indeholder mindst ét af disse hashtags. Skriv et hashtag, og tryk på Enter. Et hashtag, der tilføjes et opslag senere, registreres inden for ca. 10 minutter.",
       "placeholder": "f.eks. automation",
       "required": "Tilføj mindst ét hashtag."
+    },
+    "schedule": {
+      "enabled": "Svar kun i bestemte tidsrum",
+      "startTime": "Fra",
+      "endTime": "Til",
+      "hint": "Bruger arbejdsområdets tidszone og gælder både det offentlige svar og den private besked. Hvis sluttiden er før starttiden, løber tidsrummet hen over natten."
+    },
+    "phoneOptions": {
+      "title": "Telefonnummer",
+      "skipPublicReplyIfContactHasPhone": "Svar ikke på kommentaren, hvis kontakten allerede har et telefonnummer",
+      "skipPrivateReplyIfContactHasPhone": "Send ikke den private besked, hvis kontakten allerede har et telefonnummer",
+      "skipPrivateReplyIfCommentHasPhone": "Send ikke den private besked, hvis kommentaren indeholder et telefonnummer",
+      "savePhoneToContact": "Gem telefonnummeret fra kommentaren på kontakten",
+      "savePhoneToContactDescription": "Når en kommentar indeholder et telefonnummer, gemmes det som kontaktens telefonnummer."
+    },
+    "saveToCustomFields": {
+      "title": "Gem kommentaren i brugerdefinerede felter",
+      "description": "Hver besvaret kommentar overskriver de felter, du vælger.",
+      "commentText": "Kommentartekst",
+      "phoneNumber": "Telefonnummer i kommentaren",
+      "commentId": "Kommentar-ID",
+      "postId": "Opslags-ID",
+      "none": "Gem ikke"
+    },
+    "replyRules": {
+      "title": "Nøgleordsgrupper",
+      "description": "Giv forskellige kommentarer forskellige svar. Grupperne tjekkes oppefra og ned, og den første, der matcher, sender sit svar.",
+      "add": "Tilføj gruppe",
+      "moveUp": "Flyt op",
+      "moveDown": "Flyt ned",
+      "ruleLabel": "Gruppe {number}",
+      "conditionType": "Når kommentaren",
+      "condition": {
+        "keywords": "Har et nøgleord",
+        "phoneNumber": "Indeholder et telefonnummer",
+        "mentions": "Tagger personer"
+      },
+      "match": "Match",
+      "defaultReplyHint": "Hvis ingen gruppe matcher, bruges standardsvaret ovenfor."
+    },
+    "testOnMessenger": {
+      "button": "Test på Messenger",
+      "saveFirst": "Gem dine ændringer først, og test derefter.",
+      "opened": "Messenger er åbnet. Tryk på Kom i gang, hvis du bliver spurgt, for at modtage beskeden."
     }
   },
   "condition": {

@@ -2984,7 +2984,9 @@
       "noImageAttachment": "未附加圖片",
       "moderated": "已被審核隱藏或刪除",
       "postHashtagNotMatched": "貼文沒有相符的主題標籤",
-      "postCaptionUnavailable": "無法讀取貼文內文"
+      "postCaptionUnavailable": "無法讀取貼文內文",
+      "contactHasPhoneNumber": "聯絡人已有電話號碼",
+      "commentHasPhoneNumber": "留言包含電話號碼"
     },
     "replyTo": {
       "mentions": "提及人數足夠的留言",
@@ -3128,6 +3130,50 @@
       "description": "僅回覆內文包含下列至少一個主題標籤的貼文。輸入主題標籤後按 Enter。之後加入貼文的主題標籤會在約 10 分鐘內生效。",
       "placeholder": "例如：automation",
       "required": "請至少新增一個主題標籤。"
+    },
+    "schedule": {
+      "enabled": "僅在設定時段內回覆",
+      "startTime": "從",
+      "endTime": "到",
+      "hint": "使用工作區時區,同時適用於公開回覆與私訊。若結束時間早於開始時間,時段會跨越午夜。"
+    },
+    "phoneOptions": {
+      "title": "電話號碼",
+      "skipPublicReplyIfContactHasPhone": "聯絡人已有電話號碼時不回覆留言",
+      "skipPrivateReplyIfContactHasPhone": "聯絡人已有電話號碼時不傳送私訊",
+      "skipPrivateReplyIfCommentHasPhone": "留言包含電話號碼時不傳送私訊",
+      "savePhoneToContact": "將留言中的電話號碼儲存到聯絡人",
+      "savePhoneToContactDescription": "留言包含電話號碼時,會儲存為聯絡人的電話號碼。"
+    },
+    "saveToCustomFields": {
+      "title": "將留言儲存到自訂欄位",
+      "description": "每則被回覆的留言都會覆寫你選擇的欄位。",
+      "commentText": "留言內容",
+      "phoneNumber": "留言中的電話號碼",
+      "commentId": "留言 ID",
+      "postId": "貼文 ID",
+      "none": "不儲存"
+    },
+    "replyRules": {
+      "title": "關鍵字群組",
+      "description": "為不同的留言設定不同的回覆。各群組由上到下依序檢查,第一個符合的群組會傳送它的回覆。",
+      "add": "新增群組",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "ruleLabel": "群組 {number}",
+      "conditionType": "當留言",
+      "condition": {
+        "keywords": "包含關鍵字",
+        "phoneNumber": "包含電話號碼",
+        "mentions": "標記了他人"
+      },
+      "match": "比對方式",
+      "defaultReplyHint": "若沒有群組符合,將使用上方的預設回覆。"
+    },
+    "testOnMessenger": {
+      "button": "在 Messenger 上測試",
+      "saveFirst": "請先儲存變更,再進行測試。",
+      "opened": "已開啟 Messenger。如有提示,請點選「開始使用」以接收訊息。"
     }
   },
   "condition": {

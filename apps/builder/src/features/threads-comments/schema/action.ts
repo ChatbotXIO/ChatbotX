@@ -3,6 +3,7 @@ import {
   commentAIModerationSchema,
   commentExcludeKeywordsTypes,
   commentIncludeKeywordsSchema,
+  commentReplyGateOptionsSchema,
   resolveReplyTexts,
 } from "@chatbotx.io/database/partials"
 import type { CommentAutomationModel } from "@chatbotx.io/database/types"
@@ -16,6 +17,7 @@ import {
 } from "nuqs/server"
 import z from "zod"
 import { automationInboxIdSchema } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedRequestFields } from "@/features/shared/comment-automation/schema/automation-fields"
 import { basePaginationRequest } from "@/lib/pagination"
 import { threadsCommentResource } from "./resource"
 
@@ -164,7 +166,7 @@ export function createThreadsCommentRequestSchema(
       }
     })
 
-  const threadsOptionsSchema = z.object({
+  const threadsOptionsSchema = commentReplyGateOptionsSchema.extend({
     replyToNewContactsOnly: z.boolean(),
     replyOncePerUserPerPost: z.boolean(),
     replyToUsersWhoCommentedOnOtherPosts: z.boolean(),
@@ -292,6 +294,7 @@ export function createThreadsCommentRequestSchema(
     replyAfter: threadsReplyAfterSchema.describe(
       "Delay before sending the reply.",
     ),
+    ...commentAutomationSharedRequestFields,
   })
 }
 

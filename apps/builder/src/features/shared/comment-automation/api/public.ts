@@ -1,10 +1,13 @@
 import {
   commentAutomationService,
+  commentAutomationTestLinkErrors,
+  commentAutomationTestLinkService,
   listAutomationAccounts,
 } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import {
+  declareBusinessErrors,
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
@@ -26,6 +29,10 @@ import {
   moderationLogFilterSchema,
   moderationSummaryResponse,
 } from "../schema/moderation-log"
+import {
+  createTestLinkRequest,
+  createTestLinkResponse,
+} from "../schema/test-link"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("automation")
 
@@ -62,6 +69,35 @@ const processMissedCommentsResponse = z.discriminatedUnion("status", [
 ])
 
 export const commentAutomationsPublicRouter = {
+  createTestLink: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/comment-automations/{id}/test-links",
+      summary: "Create a Messenger test link",
+      description:
+        "Makes a one-time m.me link that sends this Messenger comment automation's private reply (text or flow) — or one reply rule's — to whoever opens it, so it can be checked in your own Messenger before real customers see it. Nothing is counted in the automation's stats. The link expires after 15 minutes.",
+      tags: ["Comment Automations"],
+    })
+    .input(createTestLinkRequest)
+    .output(createTestLinkResponse)
+    .errors({
+      ...possibleErrorsOnFindingResource,
+      ...declareBusinessErrors(commentAutomationTestLinkErrors, [
+        "replyRuleNotFound",
+        "privateReplyNotTestable",
+        "accountRequired",
+      ]),
+    })
+    .handler(
+      async ({ context, input }) =>
+        await commentAutomationTestLinkService.create({
+          workspaceId: context.workspace.id,
+          automationId: input.id,
+          replyRuleId: input.replyRuleId,
+          inboxId: input.inboxId,
+        }),
+    ),
+
   listAccounts: workspaceTokenAuthAPI
     .route({
       method: "GET",

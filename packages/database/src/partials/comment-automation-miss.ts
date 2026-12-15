@@ -50,6 +50,18 @@ export const commentAutomationMissReasons = z.enum([
    * is not answered — guessing would reply on posts the user excluded.
    */
   "postCaptionUnavailable",
+  /**
+   * Every configured reply branch was switched off by a "contact already has
+   * a phone number" option (`skipPublicReplyIfContactHasPhone`,
+   * `skipPrivateReplyIfContactHasPhone`). One branch skipped alone is not a
+   * miss: the other one still answered.
+   */
+  "contactHasPhoneNumber",
+  /**
+   * Every configured reply branch was skipped, at least one by
+   * `skipPrivateReplyIfCommentHasPhone` (the comment carries a phone number).
+   */
+  "commentHasPhoneNumber",
 ])
 
 export type CommentAutomationMissReason = z.infer<

@@ -929,7 +929,9 @@
       "noImageAttachment": "Fotoğraf eklenmemiş",
       "moderated": "Moderasyon tarafından gizlendi veya silindi",
       "postHashtagNotMatched": "Gönderide eşleşen hashtag yok",
-      "postCaptionUnavailable": "Gönderi metni okunamadı"
+      "postCaptionUnavailable": "Gönderi metni okunamadı",
+      "contactHasPhoneNumber": "Kişinin zaten bir telefon numarası var",
+      "commentHasPhoneNumber": "Yorum bir telefon numarası içeriyor"
     },
     "replyTo": {
       "mentions": "Yeterli bahsetme içeren yorumlar",
@@ -1073,6 +1075,50 @@
       "description": "Yalnızca metninde bu hashtag'lerden en az biri bulunan gönderilere yanıt verin. Bir hashtag yazıp Enter'a basın. Bir gönderiye sonradan eklenen hashtag yaklaşık 10 dakika içinde algılanır.",
       "placeholder": "örn. automation",
       "required": "En az bir hashtag ekleyin."
+    },
+    "schedule": {
+      "enabled": "Yalnızca belirli saatlerde yanıtla",
+      "startTime": "Başlangıç",
+      "endTime": "Bitiş",
+      "hint": "Çalışma alanının saat dilimini kullanır ve hem herkese açık yanıta hem de özel mesaja uygulanır. Bitiş saati başlangıçtan önceyse aralık gece boyunca sürer."
+    },
+    "phoneOptions": {
+      "title": "Telefon numarası",
+      "skipPublicReplyIfContactHasPhone": "Kişinin zaten telefon numarası varsa yoruma yanıt verme",
+      "skipPrivateReplyIfContactHasPhone": "Kişinin zaten telefon numarası varsa özel mesaj gönderme",
+      "skipPrivateReplyIfCommentHasPhone": "Yorum telefon numarası içeriyorsa özel mesaj gönderme",
+      "savePhoneToContact": "Yorumdaki telefon numarasını kişiye kaydet",
+      "savePhoneToContactDescription": "Yorum bir telefon numarası içerdiğinde, numara kişinin telefon numarası olarak kaydedilir."
+    },
+    "saveToCustomFields": {
+      "title": "Yorumu özel alanlara kaydet",
+      "description": "Yanıtlanan her yorum seçtiğiniz alanların üzerine yazar.",
+      "commentText": "Yorum metni",
+      "phoneNumber": "Yorumdaki telefon numarası",
+      "commentId": "Yorum kimliği",
+      "postId": "Gönderi kimliği",
+      "none": "Kaydetme"
+    },
+    "replyRules": {
+      "title": "Anahtar kelime grupları",
+      "description": "Farklı yorumlara farklı yanıtlar verin. Gruplar yukarıdan aşağıya kontrol edilir ve ilk eşleşen grup kendi yanıtını gönderir.",
+      "add": "Grup ekle",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "ruleLabel": "Grup {number}",
+      "conditionType": "Yorum",
+      "condition": {
+        "keywords": "Anahtar kelime içeriyorsa",
+        "phoneNumber": "Telefon numarası içeriyorsa",
+        "mentions": "Kişileri etiketliyorsa"
+      },
+      "match": "Eşleşme",
+      "defaultReplyHint": "Hiçbir grup eşleşmezse yukarıdaki varsayılan yanıt kullanılır."
+    },
+    "testOnMessenger": {
+      "button": "Messenger'da test et",
+      "saveFirst": "Önce değişikliklerinizi kaydedin, sonra test edin.",
+      "opened": "Messenger açıldı. İstenirse mesajı almak için Başlayın'a dokunun."
     }
   },
   "condition": {

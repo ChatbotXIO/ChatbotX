@@ -1301,7 +1301,9 @@
       "noImageAttachment": "未附带图片",
       "moderated": "已被审核隐藏或删除",
       "postHashtagNotMatched": "帖子没有匹配的话题标签",
-      "postCaptionUnavailable": "无法读取帖子正文"
+      "postCaptionUnavailable": "无法读取帖子正文",
+      "contactHasPhoneNumber": "联系人已有电话号码",
+      "commentHasPhoneNumber": "评论包含电话号码"
     },
     "replyTo": {
       "mentions": "提及人数足够的评论",
@@ -1445,6 +1447,50 @@
       "description": "仅回复正文包含以下至少一个话题标签的帖子。输入话题标签后按 Enter。之后添加到帖子的话题标签会在约 10 分钟内生效。",
       "placeholder": "例如：automation",
       "required": "请至少添加一个话题标签。"
+    },
+    "schedule": {
+      "enabled": "仅在设定时段内回复",
+      "startTime": "从",
+      "endTime": "到",
+      "hint": "使用工作区时区,同时适用于公开回复和私信。如果结束时间早于开始时间,时段会跨越午夜。"
+    },
+    "phoneOptions": {
+      "title": "电话号码",
+      "skipPublicReplyIfContactHasPhone": "联系人已有电话号码时不回复评论",
+      "skipPrivateReplyIfContactHasPhone": "联系人已有电话号码时不发送私信",
+      "skipPrivateReplyIfCommentHasPhone": "评论包含电话号码时不发送私信",
+      "savePhoneToContact": "将评论中的电话号码保存到联系人",
+      "savePhoneToContactDescription": "评论包含电话号码时,会保存为联系人的电话号码。"
+    },
+    "saveToCustomFields": {
+      "title": "将评论保存到自定义字段",
+      "description": "每条被回复的评论都会覆盖你选择的字段。",
+      "commentText": "评论内容",
+      "phoneNumber": "评论中的电话号码",
+      "commentId": "评论 ID",
+      "postId": "帖子 ID",
+      "none": "不保存"
+    },
+    "replyRules": {
+      "title": "关键词组",
+      "description": "为不同的评论设置不同的回复。各组从上到下依次检查,第一个匹配的组发送它的回复。",
+      "add": "添加分组",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "ruleLabel": "分组 {number}",
+      "conditionType": "当评论",
+      "condition": {
+        "keywords": "包含关键词",
+        "phoneNumber": "包含电话号码",
+        "mentions": "标记了他人"
+      },
+      "match": "匹配方式",
+      "defaultReplyHint": "如果没有分组匹配,将使用上方的默认回复。"
+    },
+    "testOnMessenger": {
+      "button": "在 Messenger 上测试",
+      "saveFirst": "请先保存更改,再进行测试。",
+      "opened": "已打开 Messenger。如有提示,请点击“开始”以接收消息。"
     }
   },
   "channels": {

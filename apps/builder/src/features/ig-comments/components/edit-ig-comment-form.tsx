@@ -61,6 +61,12 @@ export function EditIgCommentForm({
         ),
       },
       replyAfter: initialData.replyAfter,
+      replyRules: initialData.replyRules.map((rule) => ({
+        ...rule,
+        publicReply: normalizeReplyTexts(rule.publicReply),
+      })),
+      startTime: initialData.startTime,
+      endTime: initialData.endTime,
     },
   })
 

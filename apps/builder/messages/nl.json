@@ -929,7 +929,9 @@
       "noImageAttachment": "Geen foto bijgevoegd",
       "moderated": "Verborgen of verwijderd door moderatie",
       "postHashtagNotMatched": "Bericht heeft geen overeenkomende hashtag",
-      "postCaptionUnavailable": "Tekst van het bericht kon niet worden gelezen"
+      "postCaptionUnavailable": "Tekst van het bericht kon niet worden gelezen",
+      "contactHasPhoneNumber": "Contact heeft al een telefoonnummer",
+      "commentHasPhoneNumber": "Reactie bevat een telefoonnummer"
     },
     "replyTo": {
       "mentions": "Reacties met genoeg vermeldingen",
@@ -1073,6 +1075,50 @@
       "description": "Alleen reageren op berichten waarvan de tekst minstens één van deze hashtags bevat. Typ een hashtag en druk op Enter. Een hashtag die later aan een bericht wordt toegevoegd, wordt binnen ongeveer 10 minuten herkend.",
       "placeholder": "bijv. automation",
       "required": "Voeg minstens één hashtag toe."
+    },
+    "schedule": {
+      "enabled": "Alleen reageren op ingestelde tijden",
+      "startTime": "Van",
+      "endTime": "Tot",
+      "hint": "Gebruikt de tijdzone van de werkruimte en geldt voor zowel het openbare antwoord als het privébericht. Als de eindtijd vóór de begintijd ligt, loopt het tijdvak door de nacht."
+    },
+    "phoneOptions": {
+      "title": "Telefoonnummer",
+      "skipPublicReplyIfContactHasPhone": "Niet op de reactie antwoorden als het contact al een telefoonnummer heeft",
+      "skipPrivateReplyIfContactHasPhone": "Geen privébericht sturen als het contact al een telefoonnummer heeft",
+      "skipPrivateReplyIfCommentHasPhone": "Geen privébericht sturen als de reactie een telefoonnummer bevat",
+      "savePhoneToContact": "Telefoonnummer uit de reactie opslaan bij het contact",
+      "savePhoneToContactDescription": "Als een reactie een telefoonnummer bevat, wordt dat opgeslagen als telefoonnummer van het contact."
+    },
+    "saveToCustomFields": {
+      "title": "Reactie opslaan in aangepaste velden",
+      "description": "Elke beantwoorde reactie overschrijft de velden die je kiest.",
+      "commentText": "Tekst van de reactie",
+      "phoneNumber": "Telefoonnummer in de reactie",
+      "commentId": "Reactie-ID",
+      "postId": "Bericht-ID",
+      "none": "Niet opslaan"
+    },
+    "replyRules": {
+      "title": "Trefwoordgroepen",
+      "description": "Geef verschillende reacties verschillende antwoorden. Groepen worden van boven naar beneden gecontroleerd en de eerste die overeenkomt, stuurt zijn antwoord.",
+      "add": "Groep toevoegen",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "ruleLabel": "Groep {number}",
+      "conditionType": "Als de reactie",
+      "condition": {
+        "keywords": "Een trefwoord bevat",
+        "phoneNumber": "Een telefoonnummer bevat",
+        "mentions": "Mensen tagt"
+      },
+      "match": "Overeenkomst",
+      "defaultReplyHint": "Als geen groep overeenkomt, wordt het standaardantwoord hierboven gebruikt."
+    },
+    "testOnMessenger": {
+      "button": "Testen in Messenger",
+      "saveFirst": "Sla eerst je wijzigingen op en test daarna.",
+      "opened": "Messenger is geopend. Tik indien gevraagd op Aan de slag om het bericht te ontvangen."
     }
   },
   "fields": {

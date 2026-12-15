@@ -2679,7 +2679,9 @@
       "noImageAttachment": "Nessuna foto allegata",
       "moderated": "Nascosto o eliminato dalla moderazione",
       "postHashtagNotMatched": "Il post non ha hashtag corrispondenti",
-      "postCaptionUnavailable": "Impossibile leggere il testo del post"
+      "postCaptionUnavailable": "Impossibile leggere il testo del post",
+      "contactHasPhoneNumber": "Il contatto ha già un numero di telefono",
+      "commentHasPhoneNumber": "Il commento contiene un numero di telefono"
     },
     "replyTo": {
       "mentions": "Commenti con abbastanza menzioni",
@@ -2823,6 +2825,50 @@
       "description": "Rispondi solo ai post il cui testo contiene almeno uno di questi hashtag. Digita un hashtag e premi Invio. Un hashtag aggiunto in seguito a un post viene rilevato entro circa 10 minuti.",
       "placeholder": "es. automation",
       "required": "Aggiungi almeno un hashtag."
+    },
+    "schedule": {
+      "enabled": "Rispondi solo in determinati orari",
+      "startTime": "Dalle",
+      "endTime": "Alle",
+      "hint": "Usa il fuso orario del workspace e vale sia per la risposta pubblica sia per il messaggio privato. Se l'orario di fine è prima di quello di inizio, la fascia prosegue durante la notte."
+    },
+    "phoneOptions": {
+      "title": "Numero di telefono",
+      "skipPublicReplyIfContactHasPhone": "Non rispondere al commento se il contatto ha già un numero di telefono",
+      "skipPrivateReplyIfContactHasPhone": "Non inviare il messaggio privato se il contatto ha già un numero di telefono",
+      "skipPrivateReplyIfCommentHasPhone": "Non inviare il messaggio privato se il commento contiene un numero di telefono",
+      "savePhoneToContact": "Salva nel contatto il numero presente nel commento",
+      "savePhoneToContactDescription": "Quando un commento contiene un numero di telefono, viene salvato come numero del contatto."
+    },
+    "saveToCustomFields": {
+      "title": "Salva il commento nei campi personalizzati",
+      "description": "Ogni commento a cui si risponde sovrascrive i campi scelti.",
+      "commentText": "Testo del commento",
+      "phoneNumber": "Numero di telefono nel commento",
+      "commentId": "ID del commento",
+      "postId": "ID del post",
+      "none": "Non salvare"
+    },
+    "replyRules": {
+      "title": "Gruppi di parole chiave",
+      "description": "Dai risposte diverse a commenti diversi. I gruppi vengono controllati dall'alto verso il basso e il primo che corrisponde invia la sua risposta.",
+      "add": "Aggiungi gruppo",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
+      "ruleLabel": "Gruppo {number}",
+      "conditionType": "Quando il commento",
+      "condition": {
+        "keywords": "Contiene una parola chiave",
+        "phoneNumber": "Contiene un numero di telefono",
+        "mentions": "Tagga persone"
+      },
+      "match": "Corrispondenza",
+      "defaultReplyHint": "Se nessun gruppo corrisponde, viene usata la risposta predefinita sopra."
+    },
+    "testOnMessenger": {
+      "button": "Prova su Messenger",
+      "saveFirst": "Salva prima le modifiche, poi prova.",
+      "opened": "Messenger aperto. Se richiesto, tocca Inizia per ricevere il messaggio."
     }
   },
   "condition": {

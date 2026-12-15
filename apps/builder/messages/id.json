@@ -929,7 +929,9 @@
       "noImageAttachment": "Tidak ada foto terlampir",
       "moderated": "Disembunyikan atau dihapus oleh moderasi",
       "postHashtagNotMatched": "Postingan tidak memiliki hashtag yang cocok",
-      "postCaptionUnavailable": "Teks postingan tidak dapat dibaca"
+      "postCaptionUnavailable": "Teks postingan tidak dapat dibaca",
+      "contactHasPhoneNumber": "Kontak sudah punya nomor telepon",
+      "commentHasPhoneNumber": "Komentar berisi nomor telepon"
     },
     "replyTo": {
       "mentions": "Komentar dengan cukup sebutan",
@@ -1073,6 +1075,50 @@
       "description": "Balas hanya di postingan yang teksnya berisi setidaknya satu hashtag ini. Ketik hashtag lalu tekan Enter. Hashtag yang ditambahkan ke postingan belakangan akan terdeteksi dalam sekitar 10 menit.",
       "placeholder": "mis. automation",
       "required": "Tambahkan setidaknya satu hashtag."
+    },
+    "schedule": {
+      "enabled": "Balas hanya pada jam tertentu",
+      "startTime": "Dari",
+      "endTime": "Sampai",
+      "hint": "Memakai zona waktu workspace dan berlaku untuk balasan publik maupun pesan pribadi. Jika jam selesai lebih awal dari jam mulai, rentang waktu melewati tengah malam."
+    },
+    "phoneOptions": {
+      "title": "Nomor telepon",
+      "skipPublicReplyIfContactHasPhone": "Jangan balas komentar jika kontak sudah punya nomor telepon",
+      "skipPrivateReplyIfContactHasPhone": "Jangan kirim pesan pribadi jika kontak sudah punya nomor telepon",
+      "skipPrivateReplyIfCommentHasPhone": "Jangan kirim pesan pribadi jika komentar berisi nomor telepon",
+      "savePhoneToContact": "Simpan nomor telepon dari komentar ke kontak",
+      "savePhoneToContactDescription": "Jika komentar berisi nomor telepon, nomor itu disimpan sebagai nomor telepon kontak."
+    },
+    "saveToCustomFields": {
+      "title": "Simpan komentar ke kolom kustom",
+      "description": "Setiap komentar yang dibalas menimpa kolom yang Anda pilih.",
+      "commentText": "Teks komentar",
+      "phoneNumber": "Nomor telepon di komentar",
+      "commentId": "ID komentar",
+      "postId": "ID postingan",
+      "none": "Jangan simpan"
+    },
+    "replyRules": {
+      "title": "Grup kata kunci",
+      "description": "Beri balasan berbeda untuk komentar yang berbeda. Grup diperiksa dari atas ke bawah, dan grup pertama yang cocok mengirim balasannya.",
+      "add": "Tambah grup",
+      "moveUp": "Naikkan",
+      "moveDown": "Turunkan",
+      "ruleLabel": "Grup {number}",
+      "conditionType": "Jika komentar",
+      "condition": {
+        "keywords": "Memiliki kata kunci",
+        "phoneNumber": "Berisi nomor telepon",
+        "mentions": "Menandai orang"
+      },
+      "match": "Kecocokan",
+      "defaultReplyHint": "Jika tidak ada grup yang cocok, balasan default di atas yang dipakai."
+    },
+    "testOnMessenger": {
+      "button": "Uji di Messenger",
+      "saveFirst": "Simpan perubahan dulu, lalu uji.",
+      "opened": "Messenger dibuka. Jika diminta, ketuk Mulai untuk menerima pesan."
     }
   },
   "condition": {

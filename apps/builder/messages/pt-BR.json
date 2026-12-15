@@ -929,7 +929,9 @@
       "noImageAttachment": "Nenhuma foto anexada",
       "moderated": "Ocultado ou excluído pela moderação",
       "postHashtagNotMatched": "O post não tem hashtag correspondente",
-      "postCaptionUnavailable": "Não foi possível ler o texto do post"
+      "postCaptionUnavailable": "Não foi possível ler o texto do post",
+      "contactHasPhoneNumber": "O contato já tem um número de telefone",
+      "commentHasPhoneNumber": "O comentário contém um número de telefone"
     },
     "replyTo": {
       "mentions": "Comentários com menções suficientes",
@@ -1073,6 +1075,50 @@
       "description": "Responder apenas em posts cujo texto contenha pelo menos uma destas hashtags. Digite uma hashtag e pressione Enter. Uma hashtag adicionada depois a um post é detectada em cerca de 10 minutos.",
       "placeholder": "ex.: automation",
       "required": "Adicione pelo menos uma hashtag."
+    },
+    "schedule": {
+      "enabled": "Responder só em horários definidos",
+      "startTime": "De",
+      "endTime": "Até",
+      "hint": "Usa o fuso horário do workspace e vale tanto para a resposta pública quanto para a mensagem privada. Se o horário final for antes do inicial, o período atravessa a madrugada."
+    },
+    "phoneOptions": {
+      "title": "Número de telefone",
+      "skipPublicReplyIfContactHasPhone": "Não responder ao comentário se o contato já tiver um número de telefone",
+      "skipPrivateReplyIfContactHasPhone": "Não enviar a mensagem privada se o contato já tiver um número de telefone",
+      "skipPrivateReplyIfCommentHasPhone": "Não enviar a mensagem privada se o comentário tiver um número de telefone",
+      "savePhoneToContact": "Salvar no contato o telefone do comentário",
+      "savePhoneToContactDescription": "Quando um comentário tem um número de telefone, ele é salvo como telefone do contato."
+    },
+    "saveToCustomFields": {
+      "title": "Salvar o comentário em campos personalizados",
+      "description": "Cada comentário respondido sobrescreve os campos escolhidos.",
+      "commentText": "Texto do comentário",
+      "phoneNumber": "Telefone no comentário",
+      "commentId": "ID do comentário",
+      "postId": "ID da publicação",
+      "none": "Não salvar"
+    },
+    "replyRules": {
+      "title": "Grupos de palavras-chave",
+      "description": "Dê respostas diferentes para comentários diferentes. Os grupos são verificados de cima para baixo, e o primeiro que corresponder envia sua resposta.",
+      "add": "Adicionar grupo",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "ruleLabel": "Grupo {number}",
+      "conditionType": "Quando o comentário",
+      "condition": {
+        "keywords": "Tem uma palavra-chave",
+        "phoneNumber": "Contém um número de telefone",
+        "mentions": "Marca pessoas"
+      },
+      "match": "Correspondência",
+      "defaultReplyHint": "Se nenhum grupo corresponder, a resposta padrão acima é usada."
+    },
+    "testOnMessenger": {
+      "button": "Testar no Messenger",
+      "saveFirst": "Salve as alterações primeiro e depois teste.",
+      "opened": "Messenger aberto. Se solicitado, toque em Começar para receber a mensagem."
     }
   },
   "condition": {

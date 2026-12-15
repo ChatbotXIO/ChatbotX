@@ -1,4 +1,7 @@
-import { listAutomationAccounts } from "@chatbotx.io/business"
+import {
+  commentAutomationTestLinkService,
+  listAutomationAccounts,
+} from "@chatbotx.io/business"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
@@ -16,8 +19,33 @@ import {
   moderationLogFilterSchema,
   moderationSummaryResponse,
 } from "../schema/moderation-log"
+import {
+  createTestLinkRequest,
+  createTestLinkResponse,
+} from "../schema/test-link"
 
 export const commentAutomationsPrivateAPI = {
+  // Same service as the public `commentAutomations.createTestLink`.
+  createTestLinkAPI: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/comment-automations/{id}/test-links",
+      summary: "Create a Messenger test link",
+      tags: ["Comment Automations"],
+    })
+    .input(createTestLinkRequest.and(withWorkspaceIdSchema))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(createTestLinkResponse)
+    .handler(
+      async ({ input }) =>
+        await commentAutomationTestLinkService.create({
+          workspaceId: input.workspaceId,
+          automationId: input.id,
+          replyRuleId: input.replyRuleId,
+          inboxId: input.inboxId,
+        }),
+    ),
+
   automationAccountsAPI: authorizedAPI
     .route({
       method: "GET",

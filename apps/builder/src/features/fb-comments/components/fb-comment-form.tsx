@@ -35,9 +35,13 @@ import {
   useAccountChoiceMissing,
 } from "@/features/shared/comment-automation/automation-account-field"
 import { ExcludeKeywordsField } from "@/features/shared/comment-automation/exclude-keywords-field"
+import { PhoneAndSaveOptionsField } from "@/features/shared/comment-automation/phone-and-save-options-field"
 import { PostHashtagsField } from "@/features/shared/comment-automation/post-hashtags-field"
+import { ReplyRulesField } from "@/features/shared/comment-automation/reply-rules-field"
 import { ReplyTextsField } from "@/features/shared/comment-automation/reply-texts-field"
 import { ReplyToField } from "@/features/shared/comment-automation/reply-to-field"
+import { ScheduleField } from "@/features/shared/comment-automation/schedule-field"
+import { TestOnMessengerButton } from "@/features/shared/comment-automation/test-on-messenger-button"
 import { useClearPostValueOnHashtagsSwitch } from "@/features/shared/comment-automation/use-clear-post-value-on-hashtags-switch"
 import { LockedContent } from "@/features/templates/components/locked-editor"
 import { useWorkspaceId } from "@/hooks/routing"
@@ -53,6 +57,8 @@ type FbCommentFormProps = {
   isSubmitting: boolean
   onCancel: () => void
   submitLabel: string
+  /** The saved automation, for the Messenger test button; absent while creating. */
+  automationId?: string
 }
 
 export function FbCommentForm({
@@ -61,6 +67,7 @@ export function FbCommentForm({
   isSubmitting,
   onCancel,
   submitLabel,
+  automationId,
 }: FbCommentFormProps) {
   const t = useTranslations()
   const flowOptions = useFlowSelectOptions()
@@ -307,6 +314,14 @@ export function FbCommentForm({
                   required
                 />
               )}
+              {(privateReplyType === "text" || privateReplyType === "flow") && (
+                <div>
+                  <TestOnMessengerButton
+                    automationId={automationId}
+                    isDirty={form.formState.isDirty}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-2 space-y-2">
@@ -355,6 +370,14 @@ export function FbCommentForm({
           </LockedContent>
         </CardContent>
       </Card>
+      <LockedContent>
+        <ReplyRulesField
+          channel={"messenger"}
+          privateReplyTypes={["text", "flow", "AIAgent", "none"] as const}
+          publicReplyTypes={["text", "flow", "AIAgent", "none"] as const}
+          testOnMessenger={{ automationId }}
+        />
+      </LockedContent>
       <LockedContent className="space-y-6">
         <Card>
           <CardHeader>
@@ -458,6 +481,7 @@ export function FbCommentForm({
                 required
               />
             </div>
+            <PhoneAndSaveOptionsField supportsPrivateReply={true} />
           </CardContent>
         </Card>
 
@@ -482,6 +506,7 @@ export function FbCommentForm({
                 type="number"
               />
             )}
+            <ScheduleField />
           </CardContent>
         </Card>
 

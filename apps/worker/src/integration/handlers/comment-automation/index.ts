@@ -32,10 +32,12 @@ import {
   computeDelayMs,
   isCommentReply,
   isExclusivePostTarget,
+  MATCH_EVERY_COMMENT,
   matchKeywords,
   matchMentionCount,
   matchPost,
   matchPostHashtags,
+  matchReplyRule,
   needsMentionCount,
   selectAutomationsToRun,
   sortByPostTargetPriority,
@@ -77,6 +79,11 @@ import {
   recordReplyFailure,
 } from "./record"
 import { withReplayPriority } from "./replay-priority"
+import {
+  applyPhoneReplyGates,
+  createCommentPhoneResolvers,
+  saveCommentToContact,
+} from "./reply-gates"
 import type { CommentReplyOutcome } from "./reply-outcome"
 
 export { isCommentReply } from "./automation-matching"
@@ -222,6 +229,13 @@ export async function processCommentAutomation(
     )
     return
   }
+
+  const phone = createCommentPhoneResolvers({
+    workspaceId,
+    contactId: contactInbox.contactId,
+    message,
+    targetCountry: workspace.targetCountry,
+  })
 
   const resolveAttachmentInfo = createAttachmentInfoResolver({
     channelType,
@@ -376,6 +390,18 @@ export async function processCommentAutomation(
     // so a run that ends up sending nothing can hand it back.
     let dedupClaimed = false
     let anythingDispatched = false
+    // Set when a phone option switched a configured reply branch off.
+    let skippedByPhone = false
+    let phoneMissReason: CommentAutomationMissReason | null = null
+    // The replies this run sends: the matched reply rule's or the default
+    // pair, after the phone options. Set once every filter passed.
+    let replies: {
+      publicReply: CommentReply
+      privateReply: CommentReply
+    } = {
+      publicReply: automation.publicReply,
+      privateReply: automation.privateReply,
+    }
     try {
       if (
         !commentAutomationService.isWithinSchedule(
@@ -474,9 +500,17 @@ export async function processCommentAutomation(
         collectMiss(automation.id, "commentIsReply")
         continue
       }
+      // Reply rules come first: the first one whose condition the comment
+      // meets answers it with its own replies, and the default `includeKeywords`
+      // filter is not checked. Exclude keywords still apply to every rule.
+      const matchedRule = await matchReplyRule(automation.replyRules, {
+        message,
+        resolveCommentPhone: phone.resolveCommentPhone,
+        resolveMentionCount: async () => countMentions(await resolveMentions()),
+      })
       if (
         !matchKeywords(
-          automation.includeKeywords,
+          matchedRule ? MATCH_EVERY_COMMENT : automation.includeKeywords,
           automation.excludeKeywords,
           message,
           automation.excludeKeywordsType,
@@ -487,12 +521,26 @@ export async function processCommentAutomation(
           commentId,
           postId,
           workspaceId,
-          reason: "keywords do not match",
+          reason: matchedRule
+            ? "comment has an excluded keyword"
+            : "keywords do not match",
         })
         collectMiss(automation.id, "keywordsNotMatched")
         continue
       }
-      if (needsMentionCount(automation.includeKeywords)) {
+      if (matchedRule) {
+        logger.info(
+          {
+            automationId: automation.id,
+            replyRuleId: matchedRule.id,
+            conditionType: matchedRule.condition.type,
+            commentId,
+            workspaceId,
+          },
+          "Comment automation: reply rule matched",
+        )
+      }
+      if (!matchedRule && needsMentionCount(automation.includeKeywords)) {
         const mentionCount = countMentions(await resolveMentions())
         if (!matchMentionCount(automation.includeKeywords, mentionCount)) {
           logAutomationSkipped({
@@ -593,6 +641,35 @@ export async function processCommentAutomation(
         }
       }
 
+      // The phone options turn off one reply branch each — after every
+      // filter, so a comment they touch is still liked and hidden like any
+      // other this automation takes.
+      const gated = await applyPhoneReplyGates(
+        automation.options,
+        {
+          publicReply: matchedRule?.publicReply ?? automation.publicReply,
+          privateReply: matchedRule?.privateReply ?? automation.privateReply,
+        },
+        phone,
+      )
+      replies = {
+        publicReply: gated.publicReply,
+        privateReply: gated.privateReply,
+      }
+      skippedByPhone = gated.skippedAny
+      phoneMissReason = gated.missReason
+      if (gated.skippedAny) {
+        logAutomationSkipped({
+          automationId: automation.id,
+          commentId,
+          postId,
+          workspaceId,
+          reason: gated.missReason
+            ? `every reply switched off by a phone option (${gated.missReason})`
+            : "one reply branch switched off by a phone option",
+        })
+      }
+
       // The read above is only a fast path that keeps the miss reason
       // accurate; THIS insert is what actually enforces "once per user per
       // post". Two comments from one person milliseconds apart both pass the
@@ -625,6 +702,25 @@ export async function processCommentAutomation(
       // Every filter passed: from here on this automation has taken the
       // comment, even if a send below fails.
       takeComment(automation)
+
+      if (
+        automation.options.saveToCustomFields ||
+        automation.options.savePhoneToContact
+      ) {
+        // Not awaited: saving must not hold up the reply, and never throws.
+        saveCommentToContact({
+          options: automation.options,
+          workspaceId,
+          contactId: contactInbox.contactId,
+          contactInboxId: contactInbox.id,
+          automationId: automation.id,
+          commentId,
+          postId,
+          message,
+          targetCountry: workspace.targetCountry,
+          phone,
+        })
+      }
 
       const delay = computeDelayMs(automation.replyAfter)
 
@@ -722,7 +818,7 @@ export async function processCommentAutomation(
       let privateDeferred = false
 
       try {
-        publicOutcome = await executePublicReply(automation.publicReply, {
+        publicOutcome = await executePublicReply(replies.publicReply, {
           auth,
           automationId: automation.id,
           integrationType,
@@ -754,7 +850,7 @@ export async function processCommentAutomation(
           occurredAt,
           channelType,
           replyChannel: "public",
-          replyType: automation.publicReply.type,
+          replyType: replies.publicReply.type,
           error: err,
         })
       }
@@ -790,9 +886,9 @@ export async function processCommentAutomation(
       // declined it minutes later. Only a legacy row reaches it: new writes
       // normalize `flow` away on these channels.
       const privateReplyUnsupported =
-        willSendReply(automation.privateReply) &&
+        willSendReply(replies.privateReply) &&
         (!supportsPrivateReply(channelType) ||
-          (automation.privateReply.type === "flow" &&
+          (replies.privateReply.type === "flow" &&
             privateReplyRequiresHighIntent(channelType)))
 
       if (privateReplyUnsupported) {
@@ -809,10 +905,10 @@ export async function processCommentAutomation(
         // `failed` row the Error Logs panel can explain. No `logProviderError`:
         // Meta was never called, so no third party failed.
         const privateReplyBlockedReason = resolvePrivateReplyBlockedReason({
-          privateReply: automation.privateReply,
+          privateReply: replies.privateReply,
           privateReplyClaimed,
           botMessageQuotaReached:
-            willSendReply(automation.privateReply) &&
+            willSendReply(replies.privateReply) &&
             (await resolvePrivateReplyQuotaReached()),
           channelType,
           createdTime,
@@ -832,7 +928,7 @@ export async function processCommentAutomation(
         // comment would queue a second deferral for the same budget.
         const deferPrivateReply =
           !privateReplyBlockedReason &&
-          willSendReply(automation.privateReply) &&
+          willSendReply(replies.privateReply) &&
           privateReplyRequiresHighIntent(channelType) &&
           !isCommentFlaggedHighIntent(dbMessage?.contentAttributes)
 
@@ -853,7 +949,7 @@ export async function processCommentAutomation(
             message,
             createdTime,
             occurredAtIso: occurredAt.toISOString(),
-            privateReply: automation.privateReply,
+            privateReply: replies.privateReply,
             dedup,
             // Carried so the deferred job can spend whatever is left of it,
             // rather than dropping `replyAfter` the moment a DM is deferred.
@@ -877,32 +973,29 @@ export async function processCommentAutomation(
             message,
             occurredAt,
             replyChannel: "private",
-            replyType: automation.privateReply.type,
+            replyType: replies.privateReply.type,
             errorDetail: privateReplyBlockedReason.errorDetail,
           })
         } else {
           try {
-            privateOutcome = await executePrivateReply(
-              automation.privateReply,
-              {
-                auth,
-                automationId: automation.id,
-                integrationType,
-                integrationIdentifier,
-                commentId,
-                channelType,
-                conversationId,
-                channelPostId,
-                contactInboxId,
-                contactInbox,
-                workspaceId,
-                delay,
-                message,
-                createdTime,
-                isLive,
-                dedup,
-              },
-            )
+            privateOutcome = await executePrivateReply(replies.privateReply, {
+              auth,
+              automationId: automation.id,
+              integrationType,
+              integrationIdentifier,
+              commentId,
+              channelType,
+              conversationId,
+              channelPostId,
+              contactInboxId,
+              contactInbox,
+              workspaceId,
+              delay,
+              message,
+              createdTime,
+              isLive,
+              dedup,
+            })
             privateReplyClaimed ||= privateOutcome !== null
           } catch (err) {
             logger.error(
@@ -919,7 +1012,7 @@ export async function processCommentAutomation(
               occurredAt,
               channelType,
               replyChannel: "private",
-              replyType: automation.privateReply.type,
+              replyType: replies.privateReply.type,
               error: err,
             })
           }
@@ -961,10 +1054,20 @@ export async function processCommentAutomation(
       anythingDispatched =
         publicOutcome !== null || privateOutcome !== null || privateDeferred
       const anythingConfigured =
-        willSendReply(automation.publicReply) ||
-        willSendReply(automation.privateReply)
+        willSendReply(replies.publicReply) ||
+        willSendReply(replies.privateReply)
 
-      if (anythingDispatched || !anythingConfigured) {
+      // 5. A branch the phone options switched off is not "nothing
+      //    configured": with nothing else sent, the contact must stay
+      //    answerable — the next comment may carry no phone number.
+      if (!anythingDispatched && skippedByPhone) {
+        if (dedupClaimed) {
+          await commentAutomationService.deleteDedup(dedup)
+        }
+        if (phoneMissReason) {
+          collectMiss(automation.id, phoneMissReason)
+        }
+      } else if (anythingDispatched || !anythingConfigured) {
         if (!dedupClaimed) {
           await commentAutomationService.insertDedup(dedup)
         }
@@ -1033,8 +1136,8 @@ export async function processCommentAutomation(
         postId,
         message,
         occurredAt,
-        publicReply: automation.publicReply,
-        privateReply: automation.privateReply,
+        publicReply: replies.publicReply,
+        privateReply: replies.privateReply,
         error: err,
       })
     }
@@ -1158,7 +1261,11 @@ async function tracksTagsForComment(
       isCommentReply(parentId, postId, commentId)
     ) &&
     matchKeywords(
-      automation.includeKeywords,
+      // A reply rule may take a comment the default keywords would not, so an
+      // automation with rules only rules out its excluded keywords here.
+      automation.replyRules?.length
+        ? MATCH_EVERY_COMMENT
+        : automation.includeKeywords,
       automation.excludeKeywords,
       message,
       automation.excludeKeywordsType,

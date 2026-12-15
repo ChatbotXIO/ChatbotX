@@ -971,7 +971,9 @@
       "noImageAttachment": "Không có ảnh đính kèm",
       "moderated": "Đã bị ẩn hoặc xoá khi kiểm duyệt",
       "postHashtagNotMatched": "Bài viết không có hashtag phù hợp",
-      "postCaptionUnavailable": "Không đọc được nội dung bài viết"
+      "postCaptionUnavailable": "Không đọc được nội dung bài viết",
+      "contactHasPhoneNumber": "Khách đã có số điện thoại",
+      "commentHasPhoneNumber": "Bình luận có số điện thoại"
     },
     "replyTo": {
       "mentions": "Bình luận có đủ số người được nhắc tên",
@@ -1115,6 +1117,50 @@
       "description": "Chỉ trả lời ở bài viết có ít nhất một hashtag trong danh sách này. Gõ hashtag rồi nhấn Enter. Nếu bạn sửa bài để thêm hashtag sau, hệ thống sẽ nhận ra trong khoảng 10 phút.",
       "placeholder": "ví dụ: automation",
       "required": "Hãy thêm ít nhất một hashtag."
+    },
+    "schedule": {
+      "enabled": "Chỉ trả lời trong khung giờ",
+      "startTime": "Từ",
+      "endTime": "Đến",
+      "hint": "Theo múi giờ của workspace, áp dụng cho cả trả lời bình luận và tin nhắn riêng. Nếu giờ kết thúc sớm hơn giờ bắt đầu thì khung giờ kéo qua đêm."
+    },
+    "phoneOptions": {
+      "title": "Số điện thoại",
+      "skipPublicReplyIfContactHasPhone": "Không trả lời bình luận nếu khách đã có số điện thoại",
+      "skipPrivateReplyIfContactHasPhone": "Không gửi tin nhắn riêng nếu khách đã có số điện thoại",
+      "skipPrivateReplyIfCommentHasPhone": "Không gửi tin nhắn riêng nếu bình luận có số điện thoại",
+      "savePhoneToContact": "Lưu số điện thoại trong bình luận vào thông tin khách",
+      "savePhoneToContactDescription": "Khi bình luận có số điện thoại, số đó được lưu làm số điện thoại của khách."
+    },
+    "saveToCustomFields": {
+      "title": "Lưu bình luận vào trường tuỳ chỉnh",
+      "description": "Mỗi bình luận được trả lời sẽ ghi đè lên các trường bạn chọn.",
+      "commentText": "Nội dung bình luận",
+      "phoneNumber": "Số điện thoại trong bình luận",
+      "commentId": "ID bình luận",
+      "postId": "ID bài viết",
+      "none": "Không lưu"
+    },
+    "replyRules": {
+      "title": "Nhóm từ khoá",
+      "description": "Trả lời khác nhau cho từng kiểu bình luận. Các nhóm được xét từ trên xuống, nhóm đầu tiên khớp sẽ gửi câu trả lời của nhóm đó.",
+      "add": "Thêm nhóm",
+      "moveUp": "Lên trên",
+      "moveDown": "Xuống dưới",
+      "ruleLabel": "Nhóm {number}",
+      "conditionType": "Khi bình luận",
+      "condition": {
+        "keywords": "Có từ khoá",
+        "phoneNumber": "Có số điện thoại",
+        "mentions": "Tag người khác"
+      },
+      "match": "Cách khớp",
+      "defaultReplyHint": "Nếu không nhóm nào khớp, dùng câu trả lời mặc định ở trên."
+    },
+    "testOnMessenger": {
+      "button": "Test trên Messenger",
+      "saveFirst": "Hãy lưu thay đổi trước rồi mới test.",
+      "opened": "Đã mở Messenger. Nếu được hỏi, bấm Bắt đầu để nhận tin nhắn."
     }
   },
   "condition": {

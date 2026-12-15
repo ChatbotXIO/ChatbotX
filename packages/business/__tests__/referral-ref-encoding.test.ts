@@ -80,3 +80,20 @@ describe("minigame-share ref", () => {
     expect(decodeRef("promo")).toEqual({ type: "reflink", name: "promo" })
   })
 })
+
+describe("comment automation test ref", () => {
+  const token = "0123456789abcdef0123456789abcdef"
+
+  test("round-trips a test link token", () => {
+    const ref = encodeRef({ type: "comment-automation-test", token })
+
+    expect(ref).toBe(`cat_${token}`)
+    expect(decodeRef(ref)).toEqual({ type: "comment-automation-test", token })
+    expect(ref.length).toBeLessThanOrEqual(TELEGRAM_START_MAX_LENGTH)
+  })
+
+  test("a ref link a user named cat_… stays that ref link", () => {
+    expect(decodeRef("cat_food")).toEqual({ type: "reflink", name: "cat_food" })
+    expect(decodeRef("cat_")).toEqual({ type: "reflink", name: "cat_" })
+  })
+})

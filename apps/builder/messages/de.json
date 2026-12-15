@@ -929,7 +929,9 @@
       "noImageAttachment": "Kein Foto angehängt",
       "moderated": "Durch Moderation ausgeblendet oder gelöscht",
       "postHashtagNotMatched": "Beitrag hat keinen passenden Hashtag",
-      "postCaptionUnavailable": "Beitragstext konnte nicht gelesen werden"
+      "postCaptionUnavailable": "Beitragstext konnte nicht gelesen werden",
+      "contactHasPhoneNumber": "Kontakt hat bereits eine Telefonnummer",
+      "commentHasPhoneNumber": "Kommentar enthält eine Telefonnummer"
     },
     "replyTo": {
       "mentions": "Kommentare mit genügend Erwähnungen",
@@ -1073,6 +1075,50 @@
       "description": "Nur auf Beiträge antworten, deren Text mindestens einen dieser Hashtags enthält. Hashtag eingeben und Enter drücken. Ein später zu einem Beitrag hinzugefügter Hashtag wird innerhalb von etwa 10 Minuten erkannt.",
       "placeholder": "z. B. automation",
       "required": "Füge mindestens einen Hashtag hinzu."
+    },
+    "schedule": {
+      "enabled": "Nur zu festgelegten Zeiten antworten",
+      "startTime": "Von",
+      "endTime": "Bis",
+      "hint": "Verwendet die Zeitzone des Workspaces und gilt für die öffentliche Antwort und die private Nachricht. Liegt das Ende vor dem Beginn, läuft das Zeitfenster über Nacht."
+    },
+    "phoneOptions": {
+      "title": "Telefonnummer",
+      "skipPublicReplyIfContactHasPhone": "Nicht auf den Kommentar antworten, wenn der Kontakt bereits eine Telefonnummer hat",
+      "skipPrivateReplyIfContactHasPhone": "Keine private Nachricht senden, wenn der Kontakt bereits eine Telefonnummer hat",
+      "skipPrivateReplyIfCommentHasPhone": "Keine private Nachricht senden, wenn der Kommentar eine Telefonnummer enthält",
+      "savePhoneToContact": "Telefonnummer aus dem Kommentar beim Kontakt speichern",
+      "savePhoneToContactDescription": "Enthält ein Kommentar eine Telefonnummer, wird sie als Telefonnummer des Kontakts gespeichert."
+    },
+    "saveToCustomFields": {
+      "title": "Kommentar in benutzerdefinierten Feldern speichern",
+      "description": "Jeder beantwortete Kommentar überschreibt die gewählten Felder.",
+      "commentText": "Kommentartext",
+      "phoneNumber": "Telefonnummer im Kommentar",
+      "commentId": "Kommentar-ID",
+      "postId": "Beitrags-ID",
+      "none": "Nicht speichern"
+    },
+    "replyRules": {
+      "title": "Keyword-Gruppen",
+      "description": "Unterschiedliche Antworten für unterschiedliche Kommentare. Die Gruppen werden von oben nach unten geprüft, und die erste passende sendet ihre Antwort.",
+      "add": "Gruppe hinzufügen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "ruleLabel": "Gruppe {number}",
+      "conditionType": "Wenn der Kommentar",
+      "condition": {
+        "keywords": "Ein Keyword enthält",
+        "phoneNumber": "Eine Telefonnummer enthält",
+        "mentions": "Personen markiert"
+      },
+      "match": "Abgleich",
+      "defaultReplyHint": "Passt keine Gruppe, wird die Standardantwort oben verwendet."
+    },
+    "testOnMessenger": {
+      "button": "Auf Messenger testen",
+      "saveFirst": "Speichere zuerst deine Änderungen und teste dann.",
+      "opened": "Messenger wurde geöffnet. Tippe bei Nachfrage auf Los geht's, um die Nachricht zu erhalten."
     }
   },
   "condition": {
