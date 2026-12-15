@@ -2762,6 +2762,43 @@ describe("runStepsAndQuickReplies — commentAnchor propagation", () => {
     expect(branchJob.data.nodeId).toBe("node-next")
     expect(branchJob.data.commentAnchor).toEqual(spentAnchor)
   })
+
+  // A Condition dispatches its matched branch itself, so it must receive the
+  // anchor to carry it on. Without it a public-reply flow starting with a
+  // Condition sent its reply as a plain DM, refused and never recorded.
+  test.each([
+    ["public", { commentId: "comment-1", replyChannel: "public" as const }],
+    ["private", commentAnchor],
+  ])("hands the %s anchor to a routing step without claiming it", async (_label, anchor) => {
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    const conditionSpy = mockSpy(
+      flowStepHandlers,
+      "condition",
+    ).mockResolvedValue(undefined)
+    const sendSpy = mockSpy(flowStepHandlers, "sendText").mockResolvedValue(
+      undefined,
+    )
+    const conditionStep = { ...makeStep("condition"), id: "step-1" }
+    const sendStep = { ...makeStep("sendText"), id: "step-2" }
+
+    await executeMultipleSteps({
+      ...makeBaseProps(),
+      steps: [conditionStep, sendStep],
+      commentAnchor: anchor,
+    })
+
+    expect(conditionSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ commentAnchor: anchor }),
+    )
+    // The condition did not claim it: the message step still gets it unspent.
+    expect(sendSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ commentAnchor: anchor }),
+    )
+    conditionSpy.mockRestore()
+    sendSpy.mockRestore()
+  })
 })
 
 // `getUserData` sends its prompt through its own handler rather than

@@ -837,11 +837,17 @@ async function* executeMultipleStepsGenerator(
     const isMessageProducingStep = MESSAGE_PRODUCING_STEP_TYPES.has(
       step.stepType as StepType,
     )
-    const stepAnchor = isMessageProducingStep ? anchorAvailable : undefined
 
+    // Every step receives the anchor, not only a message-producing one: a
+    // routing step (condition, split traffic, a node jump, a success/error
+    // branch, a heavy step's continuation) dispatches the next node itself
+    // and must carry the anchor on. Handing it `undefined` made a public-reply
+    // flow that starts with a Condition send its reply as a plain DM, which
+    // the channel refused and nothing recorded. Only a message-producing step
+    // claims it (below), so a routing step never spends the private one.
     const rawResult = await flowStepHandlers[step.stepType as StepType]?.({
       ...rest,
-      commentAnchor: stepAnchor,
+      commentAnchor: anchorAvailable,
       step: stepWithNodeId,
     })
 
