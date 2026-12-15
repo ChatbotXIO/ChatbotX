@@ -43,6 +43,7 @@ import { accountApiTokenService } from "../account-api-token/service"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
+import { isEnterprise } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
 import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
@@ -493,7 +494,27 @@ class UserService extends BaseService {
   }
 
   /**
-   * On cloud, asks the enterprise quota-worker to cancel the user's
+   * Whether deleting this user must wait for billing to close. A self-hosted
+   * Enterprise whose license lost `billing` still has the subscriptions it
+   * sold, so a quota row the billing worker published (`planStatus`) counts
+   * as billed too.
+   */
+  private async mayHaveBilling(userId: string): Promise<boolean> {
+    if (await isBillingEnabled()) {
+      return true
+    }
+    if (!isEnterprise()) {
+      return false
+    }
+    const quota = await db.query.userQuotaModel.findFirst({
+      where: { userId },
+      columns: { planStatus: true },
+    })
+    return Boolean(quota?.planStatus)
+  }
+
+  /**
+   * Asks the enterprise quota-worker to cancel the user's
    * subscription (immediately, no refund). With `purgeDue` (the purge gate
    * only) the worker also stamps `billingClosedAt`. Best effort: the purge
    * gate re-requests it until the stamp exists.
@@ -502,7 +523,7 @@ class UserService extends BaseService {
     userId: string,
     { purgeDue = false }: { purgeDue?: boolean } = {},
   ): Promise<void> {
-    if (!(await isBillingEnabled())) {
+    if (!(await this.mayHaveBilling(userId))) {
       return
     }
     try {
@@ -667,7 +688,7 @@ class UserService extends BaseService {
       // after every other gate: the stamp is kept once written, so stamping
       // earlier would let a subscription created while those gates postpone
       // the purge (hours or days) survive the delete.
-      if (!user.billingClosedAt && (await isBillingEnabled())) {
+      if (!user.billingClosedAt && (await this.mayHaveBilling(userId))) {
         await this.requestBillingClosure(userId, { purgeDue: true })
         await userRepository.postponePurge({
           userId,
