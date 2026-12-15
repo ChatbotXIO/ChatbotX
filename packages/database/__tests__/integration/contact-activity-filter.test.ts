@@ -553,4 +553,57 @@ describe.skipIf(!databaseUrl)("contact activity filters (real SQL)", () => {
       ).toEqual([])
     })
   })
+
+  describe("channelOrderCreated", () => {
+    const PAGE_1 = "5001"
+    const PAGE_2 = "5002"
+
+    beforeEach(async () => {
+      const [c0, c1] = fixture.contacts as [string, string]
+      const order = (contactId: string, referenceId: string) =>
+        activity(contactId, {
+          activityType: "channelOrderCreated",
+          referenceId,
+          referenceType: "inbox",
+        })
+      await contactActivityRepository.upsertActivities(
+        {
+          records: [order(c0, PAGE_1), order(c0, PAGE_2), order(c1, PAGE_2)],
+          workspaceId: fixture.workspaceId,
+        },
+        database(),
+      )
+      // The same page id in another workspace must never match this one.
+      await contactActivityRepository.upsertActivities(
+        {
+          records: [order(fixture.foreignContact, PAGE_1)],
+          workspaceId: fixture.foreignWorkspaceId,
+        },
+        database(),
+      )
+    })
+
+    const field = "channelOrderCreated"
+
+    test("isNotEmpty is any order on any page, isEmpty is everyone else", async () => {
+      expect(await matching([{ field, operator: "isNotEmpty" }])).toEqual(
+        ids(0, 1),
+      )
+      expect(await matching([{ field, operator: "isEmpty" }])).toEqual(
+        ids(2, 3, 4),
+      )
+    })
+
+    test("in matches the chosen pages, notIn is the complement", async () => {
+      expect(
+        await matching([{ field, operator: "in", value: [PAGE_1] }]),
+      ).toEqual(ids(0))
+      expect(
+        await matching([{ field, operator: "in", value: [PAGE_1, PAGE_2] }]),
+      ).toEqual(ids(0, 1))
+      expect(
+        await matching([{ field, operator: "notIn", value: [PAGE_1] }]),
+      ).toEqual(ids(1, 2, 3, 4))
+    })
+  })
 })

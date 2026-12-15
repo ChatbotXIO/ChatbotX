@@ -32,7 +32,14 @@ const SOURCE_FIELDS: ContactActivityFilterField[] = [
   "originatedFromAdProvider",
   "originatedFromWebPage",
   "originatedFromWebParam",
+  "channelOrderCreated",
 ]
+
+// "Has any" / "has none" / in / not in: no is / is not.
+const ANY_OR_SET_FIELDS: ContactActivityFilterField[] = ["channelOrderCreated"]
+const SET_FIELDS = ACTIVITY_FIELDS.filter(
+  (field) => !ANY_OR_SET_FIELDS.includes(field),
+)
 
 const parse = (condition: Record<string, unknown>) =>
   contactFilterCriteriaSchema.safeParse({
@@ -53,7 +60,7 @@ const sampleValue = (field: ContactActivityFilterField): string => {
 }
 
 describe("activity-backed filter conditions", () => {
-  describe.each(ACTIVITY_FIELDS)("%s", (field) => {
+  describe.each(SET_FIELDS)("%s", (field) => {
     test.each([
       "in",
       "notIn",
@@ -86,6 +93,29 @@ describe("activity-backed filter conditions", () => {
       ["no value", undefined],
     ])("rejects %s", (_label, value) => {
       expect(parse({ field, operator: "in", value }).success).toBe(false)
+    })
+  })
+
+  describe("channelOrderCreated (orders from Meta Business Suite)", () => {
+    const field = "channelOrderCreated"
+
+    test.each([
+      ["isNotEmpty", undefined],
+      ["isEmpty", undefined],
+      ["in", ["9", "10"]],
+      ["notIn", ["9"]],
+    ])("accepts %s", (operator, value) => {
+      expect(parse({ field, operator, value }).success).toBe(true)
+    })
+
+    test.each([
+      ["eq", ["9"]],
+      ["ne", ["9"]],
+      ["in", ["abc"]],
+      ["in", []],
+      ["in", ["meta"]],
+    ])("rejects %s with %j", (operator, value) => {
+      expect(parse({ field, operator, value }).success).toBe(false)
     })
   })
 

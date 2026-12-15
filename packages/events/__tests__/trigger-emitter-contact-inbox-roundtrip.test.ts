@@ -171,3 +171,37 @@ describe("TriggerEventEmitter — catalog events", () => {
     expect(mocks.triggerQueueAdd).not.toHaveBeenCalled()
   })
 })
+
+describe("TriggerEventEmitter — channelOrderCreated", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.hasActiveTriggers.mockResolvedValue(true)
+  })
+
+  test("queues the order with the receiving contact inbox and no source id", async () => {
+    const metadata = {
+      channel: "messenger",
+      inboxId: "inbox-1",
+      conversationId: "conv-1",
+      messageId: "msg-1",
+      amountText: "₫111",
+    }
+
+    await TriggerEventEmitter.channelOrderCreated(
+      "ws-1",
+      "contact-1",
+      metadata,
+      "ci-1",
+    )
+
+    const [, jobData] = mocks.triggerQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { eventType: string; eventData: Record<string, unknown> } },
+    ]
+    expect(jobData.data.eventType).toBe("channelOrderCreated")
+    expect(jobData.data.eventData).toEqual({
+      ...metadata,
+      contactInboxId: "ci-1",
+    })
+  })
+})

@@ -335,6 +335,12 @@ const mockRecordReplyOccurrence = vi.hoisted(() =>
   vi.fn().mockResolvedValue(undefined),
 )
 const mockHasIncomingBefore = vi.hoisted(() => vi.fn())
+const mockEmitChannelOrderCreated = vi.hoisted(() =>
+  vi.fn(async (..._args: unknown[]): Promise<void> => undefined),
+)
+const mockRecordContactActivity = vi.hoisted(() =>
+  vi.fn(async (_input: unknown): Promise<boolean> => true),
+)
 
 vi.mock("@chatbotx.io/business", () => ({
   adsConversionService: {
@@ -354,6 +360,7 @@ vi.mock("@chatbotx.io/business", () => ({
   commentAutomationService: {
     reserveLiveCommentWindow: mockReserveLiveCommentWindow,
   },
+  contactActivityService: { record: mockRecordContactActivity },
   appointmentService: {
     cancelAppointmentByToken: mockAppointmentCancelByToken,
   },
@@ -494,6 +501,7 @@ vi.mock("@chatbotx.io/event-bus", () => ({
 
 vi.mock("@chatbotx.io/events", () => ({
   emitContactCreated: vi.fn().mockResolvedValue(undefined),
+  emitChannelOrderCreated: mockEmitChannelOrderCreated,
   emitShoppingCartSent: mockEmitShoppingCartSent,
   emitUserAskedAboutProduct: mockEmitUserAskedAboutProduct,
   setWebhookExecutionContext: vi.fn(),
@@ -8842,6 +8850,273 @@ describe("receiveMessage — outbound automated response on message echoes", () 
 
     expect(mockFindLastByConversation).toHaveBeenCalledTimes(1)
     expect(outboundCheckCalls()).toHaveLength(0)
+  })
+})
+
+describe("receiveMessage — channel orders (activity and event)", () => {
+  const ORDER_TIME = new Date("2026-12-15T03:04:05.000Z")
+  const channelOrder = {
+    title: "sp1 description",
+    amountText: "$124.00",
+    createdAt: ORDER_TIME,
+  }
+  const parsedOrder = (overrides: Record<string, unknown> = {}) => ({
+    message: {
+      ...baseIncomingMessage,
+      messageType: "outgoing",
+      contentAttributes: {
+        type: "channel_order",
+        title: channelOrder.title,
+        amountText: channelOrder.amountText,
+      },
+      attachments: [],
+    },
+    contact: { sourceId: "psid-123" },
+    postbackAction: null,
+    quickReplyAction: null,
+    ref: null,
+    echoOrigin: "firstParty",
+    channelOrder,
+    ...overrides,
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      contact: fakeContact,
+    })
+    mockConversationFindOrCreate.mockResolvedValue(fakeConversation)
+    vi.mocked(
+      integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+    ).mockResolvedValue({
+      inbox: fakeInbox,
+      integrationRow: fakeIntegrationRow,
+    } as never)
+    mockBuildContext.mockResolvedValue({ workspaceId: "ws-1" })
+    mockresolveTenantSettings.mockResolvedValue({
+      storageUrl: "https://files.example.test",
+    })
+    mockCreateMessageRepository.mockResolvedValue({
+      createOrUpdate: mockCreateOrUpdate,
+      createOrUpdateWithAttachments: mockCreateOrUpdateWithAttachments,
+      findLastByConversation: mockFindLastByConversation,
+    })
+    mockCreateOrUpdate.mockResolvedValue({
+      message: fakeCreatedMessage,
+      isNew: true,
+    })
+    mockFindLastByConversation.mockResolvedValue([])
+    mockRecordContactActivity.mockResolvedValue(true)
+    mockEmitChannelOrderCreated.mockReset()
+    mockEmitChannelOrderCreated.mockResolvedValue(undefined)
+    mockWorkspaceIsActiveNow.mockReturnValue(true)
+    mockRunChannelHandler.mockResolvedValue(parsedOrder())
+  })
+
+  test("records the order on the inbox at the channel's own time, then saves, then emits once on the receiving contact inbox", async () => {
+    const callOrder: string[] = []
+    mockRecordContactActivity.mockImplementation(() => {
+      callOrder.push("recordActivity")
+      return Promise.resolve(true)
+    })
+    mockCreateOrUpdate.mockImplementation(() => {
+      callOrder.push("save")
+      return Promise.resolve({ message: fakeCreatedMessage, isNew: true })
+    })
+    mockEmitChannelOrderCreated.mockImplementation(() => {
+      callOrder.push("emit")
+      return Promise.resolve()
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockRecordContactActivity).toHaveBeenCalledWith({
+      entries: [
+        {
+          activityType: "channelOrderCreated",
+          contactId: fakeContactInbox.contactId,
+          occurredAt: ORDER_TIME,
+          referenceId: fakeInbox.id,
+          referenceType: "inbox",
+        },
+      ],
+      workspaceId: fakeInbox.workspaceId,
+    })
+    expect(mockEmitChannelOrderCreated).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).toHaveBeenCalledWith(
+      fakeInbox.workspaceId,
+      fakeContactInbox.contactId,
+      {
+        channel: fakeInbox.channel,
+        inboxId: fakeInbox.id,
+        conversationId: fakeConversation.id,
+        messageId: fakeCreatedMessage.id,
+        title: "sp1 description",
+        amountText: "$124.00",
+      },
+      fakeContactInbox.id,
+    )
+    expect(callOrder).toEqual(["recordActivity", "save", "emit"])
+  })
+
+  test("an order without a name carries no title", async () => {
+    mockRunChannelHandler.mockResolvedValue(
+      parsedOrder({
+        channelOrder: { amountText: "₫111", createdAt: ORDER_TIME },
+      }),
+    )
+
+    await receiveMessage(baseProps)
+
+    const metadata = mockEmitChannelOrderCreated.mock.calls[0]?.[2]
+    expect(metadata).toMatchObject({ amountText: "₫111" })
+    expect(metadata?.title).toBeUndefined()
+  })
+
+  test("a failed activity write rethrows with nothing saved or emitted; the retry saves, records and emits exactly once", async () => {
+    mockRecordContactActivity.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(receiveMessage(baseProps)).rejects.toThrow("db down")
+    expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+    expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
+
+    await receiveMessage(baseProps)
+
+    expect(mockRecordContactActivity).toHaveBeenCalledTimes(2)
+    expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).toHaveBeenCalledTimes(1)
+  })
+
+  test("a duplicate delivery repeats the idempotent write, saves nothing new and emits nothing", async () => {
+    mockCreateOrUpdate.mockResolvedValue({
+      message: fakeCreatedMessage,
+      isNew: false,
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockRecordContactActivity).toHaveBeenCalledTimes(1)
+    expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
+  })
+
+  test("two overlapping deliveries of the same order give one message, one activity and one event", async () => {
+    // A fake store that dedupes by source id, as the real repository does
+    // under its per-(conversation, source id) lock and unique index.
+    const stored = new Map<string, unknown>()
+    mockCreateOrUpdate.mockImplementation(
+      async (input: { sourceId: string }) => {
+        await Promise.resolve()
+        const existing = stored.get(input.sourceId)
+        if (existing) {
+          return { message: existing, isNew: false }
+        }
+        stored.set(input.sourceId, fakeCreatedMessage)
+        return { message: fakeCreatedMessage, isNew: true }
+      },
+    )
+    // Hold both calls at the activity write until both have reached it, so
+    // neither can save before the other has written its activity.
+    let reached = 0
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    mockRecordContactActivity.mockImplementation(async () => {
+      reached += 1
+      if (reached === 2) {
+        release()
+      }
+      await gate
+      return true
+    })
+
+    await Promise.all([receiveMessage(baseProps), receiveMessage(baseProps)])
+
+    expect(stored.size).toBe(1)
+    expect(mockRecordContactActivity).toHaveBeenCalledTimes(2)
+    const keys = new Set(
+      mockRecordContactActivity.mock.calls.flatMap(([input]) =>
+        (
+          input as {
+            entries: {
+              contactId: string
+              activityType: string
+              referenceType: string
+              referenceId: string
+            }[]
+          }
+        ).entries.map(
+          (entry) =>
+            `${entry.contactId}:${entry.activityType}:${entry.referenceType}:${entry.referenceId}`,
+        ),
+      ),
+    )
+    expect(keys.size).toBe(1)
+    expect(mockEmitChannelOrderCreated).toHaveBeenCalledTimes(1)
+  })
+
+  test("the message is still saved, and the event emitted, when the activity write switch is off", async () => {
+    mockRecordContactActivity.mockResolvedValue(false)
+
+    const result = await receiveMessage(baseProps)
+
+    expect(result).not.toBeNull()
+    expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).toHaveBeenCalledTimes(1)
+  })
+
+  test("a message that is not an order records nothing and emits nothing", async () => {
+    mockRunChannelHandler.mockResolvedValue(parsedOrder({ channelOrder: null }))
+
+    await receiveMessage(baseProps)
+
+    expect(mockRecordContactActivity).not.toHaveBeenCalled()
+    expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
+  })
+
+  test("an inactive workspace still records and saves the order but emits nothing", async () => {
+    mockWorkspaceIsActiveNow.mockReturnValue(false)
+
+    await receiveMessage(baseProps)
+
+    expect(mockRecordContactActivity).toHaveBeenCalledTimes(1)
+    expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
+  })
+
+  test("a standby echo for a known contact records and saves the order but emits nothing", async () => {
+    mockRunChannelHandler.mockResolvedValue(
+      parsedOrder({
+        echoOrigin: "thirdParty",
+        threadControl: { delivery: "standby" },
+      }),
+    )
+
+    await receiveMessage(baseProps)
+
+    expect(mockRecordContactActivity).toHaveBeenCalledTimes(1)
+    expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1)
+    expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
+  })
+
+  test("a standby echo for an unknown contact is skipped, with no activity and no event", async () => {
+    mockFindContactInbox.mockResolvedValue(undefined)
+    mockRunChannelHandler.mockResolvedValue(
+      parsedOrder({
+        echoOrigin: "thirdParty",
+        threadControl: { delivery: "standby" },
+      }),
+    )
+
+    const result = await receiveMessage(baseProps)
+
+    expect(result).toBeNull()
+    expect(mockRecordContactActivity).not.toHaveBeenCalled()
+    expect(mockCreateOrUpdate).not.toHaveBeenCalled()
+    expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
   })
 })
 

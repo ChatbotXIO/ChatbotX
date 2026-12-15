@@ -128,6 +128,26 @@ describe("Messenger receiveMessage - thread control delivery", () => {
     expect(result.contact.sourceId).toBe(PSID)
   })
 
+  test("a standby echo stays third-party even with a first-party app_id", async () => {
+    const result = await receive({
+      standby: [
+        {
+          sender: { id: PAGE },
+          recipient: { id: PSID },
+          timestamp: TS_MS,
+          message: {
+            mid: "mid-sb-echo-fp",
+            text: "partner reply",
+            is_echo: true,
+            app_id: 263_902_037_430_900,
+          },
+        },
+      ],
+    })
+
+    expect(result.echoOrigin).toBe("thirdParty")
+  })
+
   test("an entry with neither messaging nor standby is rejected", async () => {
     await expect(receive({})).rejects.toThrow("No messaging found")
   })

@@ -284,6 +284,7 @@ describe("listContactFilterFieldsForAPI", () => {
         "originatedFromAdProvider",
         "originatedFromWebPage",
         "originatedFromWebParam",
+        "channelOrderCreated",
       ]) {
         const resource = find(result, field)
         expect(resource?.valueSource).toBeDefined()
@@ -300,6 +301,24 @@ describe("listContactFilterFieldsForAPI", () => {
       expect(valueSourceForField(field)).toMatchObject({
         operation: "conversations.listWebsiteSources",
         operationInput: { referenceType },
+      })
+    })
+
+    test("channelOrderCreated lists the inboxes and offers has any first", async () => {
+      const result = await list()
+      const resource = find(result, "channelOrderCreated")
+
+      expect(resource?.operators).toEqual([
+        "isNotEmpty",
+        "isEmpty",
+        "in",
+        "notIn",
+      ])
+      expect(resource?.valueSource).toMatchObject({
+        operation: "inboxes.list",
+        scope: "inbox",
+        valueFormat: "id",
+        fixedValues: [],
       })
     })
 

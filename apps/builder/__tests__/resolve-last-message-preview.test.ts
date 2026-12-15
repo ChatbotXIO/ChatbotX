@@ -2,6 +2,7 @@
 import { createTranslator } from "next-intl"
 import { describe, expect, test } from "vitest"
 import messages from "../messages/en.json"
+import viMessages from "../messages/vi.json"
 import {
   resolveCallPreviewKind,
   resolveLastMessagePreview,
@@ -378,5 +379,75 @@ describe("resolveLastMessagePreview unsupported content", () => {
         t,
       ),
     ).toBe("Sent an unsupported message")
+  })
+})
+
+describe("resolveLastMessagePreview channel order", () => {
+  const orderMessage = {
+    text: null,
+    contentAttributes: {
+      type: "channel_order",
+      title: "sp1 description",
+      amountText: "$124.00",
+    },
+  } as never
+
+  test("shows the amount in English", () => {
+    expect(resolveLastMessagePreview(orderMessage, t)).toBe("Order: $124.00")
+  })
+
+  test("real sample 2 (no name) shows its amount", () => {
+    expect(
+      resolveLastMessagePreview(
+        {
+          text: null,
+          contentAttributes: { type: "channel_order", amountText: "₫111" },
+        } as never,
+        t,
+      ),
+    ).toBe("Order: ₫111")
+  })
+
+  test("shows the amount in Vietnamese", () => {
+    const tVi = createTranslator({ locale: "vi", messages: viMessages })
+    expect(resolveLastMessagePreview(orderMessage, tVi)).toBe(
+      "Đơn hàng: $124.00",
+    )
+  })
+
+  test("an unsent order shows the deleted placeholder, not the amount", () => {
+    expect(
+      resolveLastMessagePreview(
+        {
+          text: null,
+          deletedAt: new Date(),
+          contentAttributes: {
+            type: "channel_order",
+            title: "t",
+            amountText: "$1",
+          },
+        } as never,
+        t,
+      ),
+    ).toBe("The message has been deleted.")
+  })
+
+  test("an unrecognised message shows its own title, else the generic label", () => {
+    const unsupported = (title?: string) =>
+      ({
+        text: null,
+        contentAttributes: {
+          type: "unsupported_content",
+          channelContentType: "fallback",
+          ...(title ? { title } : {}),
+        },
+      }) as never
+
+    expect(resolveLastMessagePreview(unsupported("sp1 description"), t)).toBe(
+      "sp1 description",
+    )
+    expect(resolveLastMessagePreview(unsupported(), t)).toBe(
+      "Sent an unsupported message",
+    )
   })
 })

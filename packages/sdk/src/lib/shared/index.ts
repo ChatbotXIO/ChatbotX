@@ -75,6 +75,11 @@ export type ReceivedMessageResult = {
    * resolves it against the workspace catalog.
    */
   commerce?: IncomingCommerceEvent | null
+  /**
+   * Set when the message is an order created in the channel's own inbox.
+   * `createdAt` is the channel's own time for the order.
+   */
+  channelOrder?: { title?: string; amountText: string; createdAt: Date } | null
 }
 
 /**

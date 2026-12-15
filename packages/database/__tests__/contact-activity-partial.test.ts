@@ -154,6 +154,31 @@ describe("contact activity registry", () => {
   })
 })
 
+describe("channel order activity", () => {
+  test("accepts only the unscoped (channelOrderCreated, inbox) pair", () => {
+    const pair = {
+      activityType: "channelOrderCreated",
+      referenceType: "inbox",
+    } as const
+    expect(
+      isAllowedContactActivity({
+        ...pair,
+        parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID,
+      }),
+    ).toBe(true)
+    expect(isAllowedContactActivity({ ...pair, parentReferenceId: "7" })).toBe(
+      false,
+    )
+    expect(
+      isAllowedContactActivity({
+        activityType: "channelOrderCreated",
+        parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID,
+        referenceType: "channelPost",
+      }),
+    ).toBe(false)
+  })
+})
+
 describe("contact activity fixed references", () => {
   const configs: [string, ContactActivityFilterConfig][] = Object.entries(
     CONTACT_ACTIVITY_FILTERS,

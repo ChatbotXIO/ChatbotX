@@ -1052,6 +1052,12 @@ export const ContactFilterConditionDialog = ({
               </p>
             ) : null}
 
+            {activeConfig?.hint ? (
+              <p className="text-muted-foreground text-xs">
+                {activeConfig.hint}
+              </p>
+            ) : null}
+
             {isTrackedField && trackingStartedAt ? (
               <p className="text-muted-foreground text-xs">
                 {t("condition.trackingSince", {

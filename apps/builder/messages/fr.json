@@ -1179,6 +1179,7 @@
       "boughtItems": "A acheté les articles",
       "totalSpent": "Total dépensé",
       "numberOfOrders": "Nombre de commandes",
+      "channelOrderCreated": "Commandes depuis Meta Business Suite",
       "shoppingCartTotal": "Total du panier",
       "shoppingCartSubtotal": "Sous-total du panier",
       "shoppingCartIsEmpty": "Le panier est vide",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Sans sujet",
     "trackingSince": "Suivi depuis le {date}. L'activité antérieure n'est pas incluse.",
+    "channelOrderCreatedHint": "Les commandes de la boutique en ligne sont comptées dans « Nombre de commandes ».",
     "pipelineItem": {
       "anyPipeline": "Tous les pipelines",
       "anyStatus": "Tous les statuts",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Ce commentaire contient un GIF, un sticker ou une image qui ne peut pas être affiché",
     "unsupportedContent": "Ce message (comme un GIF ou un message vocal) ne peut pas être affiché ici. Ouvrez l'application pour le voir.",
     "unsupportedContentPreview": "A envoyé un message non pris en charge",
+    "unsupportedContentOpenApp": "Ouvrez l'application pour la consulter.",
+    "channelOrder": {
+      "title": "Commande : {amountText}",
+      "note": "Créée dans la boîte de réception du canal. Consultez son statut à cet endroit."
+    },
     "messageDeleted": "Le message a été supprimé.",
     "sendFailed": "Échec de l'envoi",
     "repliedToStory": "A répondu à votre story",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Le contact a posé une question sur un produit",
       "cartAbandoned": "Panier abandonné",
       "newOrder": "Nouvelle commande",
+      "channelOrderCreated": "Nouvelle commande depuis Meta Business Suite",
       "orderAccepted": "Commande acceptée",
       "orderShipped": "Commande expédiée",
       "orderConcluded": "Commande terminée",

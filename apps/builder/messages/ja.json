@@ -1179,6 +1179,7 @@
       "boughtItems": "商品を購入済み",
       "totalSpent": "合計購入金額",
       "numberOfOrders": "注文数",
+      "channelOrderCreated": "Meta Business Suite からの注文",
       "shoppingCartTotal": "ショッピングカートの合計",
       "shoppingCartSubtotal": "ショッピングカートの小計",
       "shoppingCartIsEmpty": "ショッピングカートが空",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "トピックなし",
     "trackingSince": "{date} から記録されています。それ以前のアクティビティは含まれません。",
+    "channelOrderCreatedHint": "オンラインストアの注文は「注文数」で集計されます。",
     "pipelineItem": {
       "anyPipeline": "すべてのパイプライン",
       "anyStatus": "すべてのステータス",
@@ -4717,6 +4719,11 @@
     "commentMediaUnavailable": "このコメントには表示できないGIF、スタンプ、または画像が含まれています",
     "unsupportedContent": "このメッセージ（GIF やボイスメッセージなど）はここでは表示できません。アプリを開いて確認してください。",
     "unsupportedContentPreview": "サポートされていないメッセージを送信しました",
+    "unsupportedContentOpenApp": "アプリを開いて確認してください。",
+    "channelOrder": {
+      "title": "注文: {amountText}",
+      "note": "チャネルの受信トレイで作成されました。ステータスはそちらで確認してください。"
+    },
     "messageDeleted": "メッセージは削除されました。",
     "sendFailed": "送信に失敗しました",
     "repliedToStory": "あなたのストーリーに返信しました",
@@ -6491,6 +6498,7 @@
       "userAskedAboutProduct": "連絡先が商品について質問",
       "cartAbandoned": "カートが放棄された",
       "newOrder": "新しい注文",
+      "channelOrderCreated": "Meta Business Suite からの新規注文",
       "orderAccepted": "注文が承認された",
       "orderShipped": "注文が発送された",
       "orderConcluded": "注文が完了した",

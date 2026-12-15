@@ -28,6 +28,10 @@ const {
   mockLowQueueAddBulk,
   mockConcurrencyForUsage,
   mockApplyCoexistActivityUpdates,
+  mockRecordActivity,
+  mockSharesSkipExists,
+  mockSharesSkipPut,
+  mockEmitChannelOrderCreated,
 } = vi.hoisted(() => ({
   mockFindByIdMessenger: vi.fn(),
   mockFindByIdWorkspace: vi.fn(),
@@ -52,6 +56,10 @@ const {
   mockLowQueueAddBulk: vi.fn(),
   mockConcurrencyForUsage: vi.fn(() => 5),
   mockApplyCoexistActivityUpdates: vi.fn().mockResolvedValue(undefined),
+  mockRecordActivity: vi.fn(),
+  mockSharesSkipExists: vi.fn(),
+  mockSharesSkipPut: vi.fn(),
+  mockEmitChannelOrderCreated: vi.fn(),
 }))
 
 // ---------------------------------------------------------------------------
@@ -88,6 +96,17 @@ vi.mock("@chatbotx.io/business", () => ({
   coexistImportService: {
     listContactLinksBySourceIds: mockListContactLinksBySourceIds,
   },
+  contactActivityService: { record: mockRecordActivity },
+}))
+
+// The page-level "skip the shares request" marker (Redis, six minutes).
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedStore: { exists: mockSharesSkipExists, put: mockSharesSkipPut },
+}))
+
+// History never emits a trigger or webhook event: this must stay untouched.
+vi.mock("@chatbotx.io/events", () => ({
+  emitChannelOrderCreated: mockEmitChannelOrderCreated,
 }))
 
 vi.mock("@chatbotx.io/business/error-log", () => ({
@@ -123,6 +142,9 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("@chatbotx.io/integration-messenger/apis/sync", () => ({
   listConversations: mockListConversations,
   listMessages: mockListMessages,
+  // Graph codes 1 and 2 are what the real predicate treats as a refusal.
+  isSharesRequestRejected: (error: { code?: unknown }) =>
+    [1, 2].includes(Number(error.code)),
 }))
 
 vi.mock("@chatbotx.io/integration-messenger/apis/usage", () => ({
@@ -326,6 +348,12 @@ describe("coexistMessengerSync", () => {
     mockListConversations.mockReset()
     mockListMessages.mockReset()
     mockBulkImportMessages.mockReset()
+    mockRecordActivity.mockReset()
+    mockRecordActivity.mockResolvedValue(true)
+    mockSharesSkipExists.mockReset()
+    mockSharesSkipExists.mockResolvedValue(false)
+    mockSharesSkipPut.mockReset()
+    mockSharesSkipPut.mockResolvedValue(undefined)
     mockConcurrencyForUsage.mockReturnValue(5)
     wireSelectChain(defaultRunRow(), [defaultContactLink])
     wireUpdateChain()
@@ -1110,5 +1138,280 @@ describe("coexistMessengerSync", () => {
     expect(calls[0]?.[0]?.messages[0]?.sourceId).toBe("msg-1")
     expect(calls[1]?.[0]?.messages[0]?.sourceId).toBe("msg-2")
     expect(calls[2]?.[0]?.messages[0]?.sourceId).toBe("msg-3")
+  })
+
+  // ---------------------------------------------------------------------------
+  // Orders created in the Page's own inbox (Meta Business Suite)
+  // ---------------------------------------------------------------------------
+
+  describe("channel orders in the history", () => {
+    const ORDER_TIME = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+    // Real samples: an order with a description (returned as the share's name)
+    // and a large old one with none.
+    const namedOrder = (id: string, fromId = PAGE_ID) => ({
+      id,
+      from: { id: fromId },
+      created_time: ORDER_TIME,
+      shares: {
+        data: [{ name: "Test mo ta A", description: "$124.00 order", id }],
+      },
+    })
+    const unnamedOrder = (id: string) => ({
+      id,
+      from: { id: PAGE_ID },
+      created_time: ORDER_TIME,
+      shares: { data: [{ description: "₫72,312,313 order", id }] },
+    })
+
+    const syncOnePage = async (messages: unknown[]) => {
+      mockFindByIdMessenger.mockResolvedValue(fakeIntegration)
+      mockFindOrFail.mockResolvedValue(fakeInbox)
+      mockListConversations.mockResolvedValueOnce({
+        data: [makeConversation("conv-orders")],
+        after: undefined,
+      })
+      mockListMessages.mockResolvedValueOnce({
+        data: messages,
+        after: undefined,
+      })
+      await coexistMessengerSync({ runId, integrationId, workspaceId })
+    }
+
+    const importedMessages = () =>
+      (
+        mockBulkImportMessages.mock.calls as [
+          { messages: Record<string, unknown>[] },
+        ][]
+      ).flatMap(([args]) => args.messages)
+
+    it("asks for the shares in English on the existing request, once per page", async () => {
+      await syncOnePage([namedOrder("o-1")])
+
+      expect(mockListMessages).toHaveBeenCalledOnce()
+      expect(mockListMessages).toHaveBeenCalledWith(
+        expect.objectContaining({ withShares: true }),
+      )
+    })
+
+    it("imports an order the Page created as a channel order, with the same content as the webhook", async () => {
+      await syncOnePage([namedOrder("o-1"), unnamedOrder("o-2")])
+
+      expect(importedMessages()).toEqual([
+        expect.objectContaining({
+          sourceId: "o-1",
+          messageType: "outgoing",
+          text: "",
+          contentAttributes: {
+            type: "channel_order",
+            title: "Test mo ta A",
+            amountText: "$124.00",
+          },
+        }),
+        expect.objectContaining({
+          sourceId: "o-2",
+          messageType: "outgoing",
+          text: "",
+          contentAttributes: {
+            type: "channel_order",
+            amountText: "₫72,312,313",
+          },
+        }),
+      ])
+    })
+
+    it("records the activity of every order of the page in one batch, at the message time, and emits no event", async () => {
+      await syncOnePage([namedOrder("o-1"), unnamedOrder("o-2")])
+
+      expect(mockRecordActivity).toHaveBeenCalledOnce()
+      expect(mockRecordActivity).toHaveBeenCalledWith({
+        entries: [new Date(ORDER_TIME), new Date(ORDER_TIME)].map(
+          (occurredAt) => ({
+            activityType: "channelOrderCreated",
+            contactId: defaultContactLink.contactId,
+            occurredAt,
+            referenceId: fakeInbox.id,
+            referenceType: "inbox",
+          }),
+        ),
+        workspaceId,
+      })
+      expect(mockEmitChannelOrderCreated).not.toHaveBeenCalled()
+    })
+
+    it("records the activity of an order that is already stored", async () => {
+      // The importer reports nothing new: the message exists already.
+      mockBulkImportMessages.mockResolvedValue({
+        ...emptyBulkMessagesResult(),
+        importedMessages: 0,
+        skippedMessages: 1,
+      })
+
+      await syncOnePage([namedOrder("o-1")])
+
+      expect(mockRecordActivity).toHaveBeenCalledOnce()
+    })
+
+    it("ignores an order-looking share on a customer message, a share with a link, and an ordinary share", async () => {
+      await syncOnePage([
+        namedOrder("c-1", "user-999"),
+        {
+          id: "l-1",
+          from: { id: PAGE_ID },
+          created_time: ORDER_TIME,
+          shares: {
+            data: [
+              {
+                name: "A link",
+                description: "$124.00 order",
+                link: "https://example.com/x",
+              },
+            ],
+          },
+        },
+        {
+          id: "s-1",
+          from: { id: PAGE_ID },
+          created_time: ORDER_TIME,
+          shares: { data: [{ name: "Summer sale", description: "Summer" }] },
+        },
+      ])
+
+      expect(importedMessages()).toEqual([])
+      expect(mockRecordActivity).not.toHaveBeenCalled()
+    })
+
+    it("keeps a message that has text or media as it is today, whatever its shares", async () => {
+      const text = {
+        ...makeMessage("t-1", PAGE_ID, ORDER_TIME),
+        shares: { data: [{ description: "$124.00 order" }] },
+      }
+      const withoutShares = makeMessage("t-2", PAGE_ID, ORDER_TIME)
+
+      await syncOnePage([text, withoutShares])
+
+      const [first, second] = importedMessages()
+      expect(first).toEqual({ ...second, sourceId: "t-1" })
+      expect(first).not.toHaveProperty("contentAttributes")
+    })
+
+    describe("when Graph refuses the shares request", () => {
+      const graphError = (code: number, httpStatusCode = 400) =>
+        Object.assign(new Error(`Graph ${code}`), { code, httpStatusCode })
+
+      it.each([
+        [1],
+        [2],
+      ])("code %i: reads the page again at once with today's request and remembers the page for six minutes", async (code) => {
+        mockFindByIdMessenger.mockResolvedValue(fakeIntegration)
+        mockFindOrFail.mockResolvedValue(fakeInbox)
+        mockListConversations.mockResolvedValueOnce({
+          data: [makeConversation("conv-1")],
+          after: undefined,
+        })
+        mockListMessages
+          .mockRejectedValueOnce(graphError(code))
+          .mockResolvedValueOnce({
+            data: [makeMessage("m-1", "user-999", ORDER_TIME)],
+            after: undefined,
+          })
+
+        await coexistMessengerSync({ runId, integrationId, workspaceId })
+
+        expect(mockListMessages).toHaveBeenCalledTimes(2)
+        expect(mockListMessages.mock.calls[0]?.[0]).toMatchObject({
+          withShares: true,
+        })
+        expect(mockListMessages.mock.calls[1]?.[0]).not.toHaveProperty(
+          "withShares",
+          true,
+        )
+        expect(mockSharesSkipPut).toHaveBeenCalledWith(
+          expect.stringContaining(PAGE_ID),
+          1,
+          360,
+        )
+        // Every message is still imported, as it is today.
+        expect(importedMessages().map((m) => m.sourceId)).toEqual(["m-1"])
+      })
+
+      it("a remembered page skips the shares request for the next conversations", async () => {
+        mockSharesSkipExists.mockResolvedValue(true)
+
+        await syncOnePage([makeMessage("m-1", "user-999", ORDER_TIME)])
+
+        expect(mockListMessages).toHaveBeenCalledOnce()
+        expect(mockListMessages.mock.calls[0]?.[0]).not.toHaveProperty(
+          "withShares",
+          true,
+        )
+        expect(mockSharesSkipPut).not.toHaveBeenCalled()
+      })
+
+      it.each([
+        ["a token error", graphError(190)],
+        ["a permission error", graphError(200)],
+        ["a rate limit", graphError(4)],
+      ])("%s does not fall back and is not remembered", async (_label, error) => {
+        mockFindByIdMessenger.mockResolvedValue(fakeIntegration)
+        mockFindOrFail.mockResolvedValue(fakeInbox)
+        mockListConversations.mockResolvedValueOnce({
+          data: [makeConversation("conv-1")],
+          after: undefined,
+        })
+        mockListMessages.mockRejectedValue(error)
+
+        await coexistMessengerSync({ runId, integrationId, workspaceId })
+
+        expect(mockListMessages).toHaveBeenCalledOnce()
+        expect(mockSharesSkipPut).not.toHaveBeenCalled()
+        expect(mockBulkImportMessages).not.toHaveBeenCalled()
+      })
+
+      it("a Redis failure never blocks the sync", async () => {
+        mockSharesSkipExists.mockRejectedValue(new Error("redis down"))
+        mockSharesSkipPut.mockRejectedValue(new Error("redis down"))
+        mockFindByIdMessenger.mockResolvedValue(fakeIntegration)
+        mockFindOrFail.mockResolvedValue(fakeInbox)
+        mockListConversations.mockResolvedValueOnce({
+          data: [makeConversation("conv-1")],
+          after: undefined,
+        })
+        mockListMessages
+          .mockRejectedValueOnce(graphError(1))
+          .mockResolvedValueOnce({
+            data: [makeMessage("m-1", "user-999", ORDER_TIME)],
+            after: undefined,
+          })
+
+        await coexistMessengerSync({ runId, integrationId, workspaceId })
+
+        expect(importedMessages().map((m) => m.sourceId)).toEqual(["m-1"])
+      })
+    })
+
+    it("asking for shares in English changes no text, name or attachment", async () => {
+      const attachment = {
+        id: "att-1",
+        name: "photo.jpg",
+        mime_type: "image/jpeg",
+        size: 10,
+        image_data: { url: "https://cdn.example/p.jpg", width: 1, height: 2 },
+      }
+      const plain = {
+        ...makeMessage("m-1", "user-999", ORDER_TIME),
+        attachments: { data: [attachment] },
+      }
+      const withShares = {
+        ...plain,
+        shares: { data: [{ name: "Ignored", description: "Not an order" }] },
+      }
+
+      await syncOnePage([plain])
+      const without = importedMessages()
+      mockBulkImportMessages.mockClear()
+      await syncOnePage([withShares])
+
+      expect(importedMessages()).toEqual(without)
+    })
   })
 })

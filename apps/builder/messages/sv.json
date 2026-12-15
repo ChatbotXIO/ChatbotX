@@ -1477,6 +1477,7 @@
       "locale": "Språk",
       "messengerList": "Messenger-lista",
       "numberOfOrders": "Antal beställningar",
+      "channelOrderCreated": "Beställningar från Meta Business Suite",
       "optedInForEmail": "Samtyckt till e-post",
       "optedInForSms": "Samtyckt till SMS",
       "phone": "Telefon",
@@ -1564,6 +1565,7 @@
     "yes": "Ja",
     "noTopic": "Inget ämne",
     "trackingSince": "Spåras sedan {date}. Tidigare aktivitet ingår inte.",
+    "channelOrderCreatedHint": "Webbutikens beställningar räknas under \"Antal beställningar\".",
     "pipelineItem": {
       "anyPipeline": "Valfri pipeline",
       "anyStatus": "Valfri status",
@@ -5914,6 +5916,11 @@
     "commentMediaUnavailable": "Den här kommentaren innehåller en GIF, ett klistermärke eller en bild som inte kan visas",
     "unsupportedContent": "Det här meddelandet (t.ex. en GIF eller ett röstmeddelande) kan inte visas här. Öppna appen för att se det.",
     "unsupportedContentPreview": "Skickade ett meddelande som inte stöds",
+    "unsupportedContentOpenApp": "Öppna appen för att se den.",
+    "channelOrder": {
+      "title": "Order: {amountText}",
+      "note": "Skapad i kanalens inkorg. Se status där."
+    },
     "connectFailed": "Det gick inte att ansluta {feature}",
     "connectSuccess": "{feature} har anslutits",
     "connectedSuccess": "{feature} har anslutits",
@@ -9008,6 +9015,7 @@
       "missedAudioCall": "Missat ljudsamtal",
       "newContact": "Ny kontakt",
       "newOrder": "Ny beställning",
+      "channelOrderCreated": "Ny beställning från Meta Business Suite",
       "orderAccepted": "Beställning har godkänts",
       "orderCancelled": "Beställning har avbrutits",
       "orderPaid": "Beställning har betalats",

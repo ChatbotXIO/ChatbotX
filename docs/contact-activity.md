@@ -293,6 +293,14 @@ activity type that is replaced as a set instead of appended to.
   message failed (logged), the ad part of that origin is missing and is not
   retried. There is no backfill of origins.
 
+### Orders from Meta Business Suite (`channelOrderCreated`)
+
+An order a Page creates in its own inbox is stored as `channelOrderCreated` /
+`inbox` (reference id = the page's inbox id), written by `receiveMessage` before
+the message is saved and by the Messenger history sync, both through
+`contactActivityService.record`. The filter has no tracking date. Recognition,
+the filter, the history sync and its fallback are in `docs/channel-orders.md`.
+
 ### Private reply source (`privateReplyReceived`)
 
 `contactActivityService.recordPrivateReplySource` records

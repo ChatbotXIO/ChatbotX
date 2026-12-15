@@ -378,6 +378,7 @@ export const contactFilterFields = z.enum([
   "originatedFromAdProvider",
   "originatedFromWebPage",
   "originatedFromWebParam",
+  "channelOrderCreated",
   "ctwaConversion",
   "ctwaRetarget",
 ])

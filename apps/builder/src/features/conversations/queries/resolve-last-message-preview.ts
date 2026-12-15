@@ -1,6 +1,7 @@
 import {
   getInboundOrder,
   getWhatsappCallEntity,
+  isMessageChannelOrderEntity,
   isMessageChannelPostEntity,
   isMessageUnsupportedContentEntity,
   resolveWhatsappCallActivityLabelKey,
@@ -109,6 +110,14 @@ export function resolveLastMessagePreview(
     })
   }
 
+  // A channel order stores no text; the list shows its amount.
+  const channelOrder = message?.contentAttributes
+  if (isMessageChannelOrderEntity(channelOrder)) {
+    return t("messages.channelOrder.title", {
+      amountText: channelOrder.amountText,
+    })
+  }
+
   if (message?.text) {
     return message.text
   }
@@ -133,7 +142,7 @@ export function resolveLastMessagePreview(
   // A TikTok GIF or voice message arrives with no content at all; the list
   // names it instead of showing a blank line.
   if (isMessageUnsupportedContentEntity(contentAttributes)) {
-    return t("messages.unsupportedContentPreview")
+    return contentAttributes.title ?? t("messages.unsupportedContentPreview")
   }
 
   return EMPTY_PREVIEW

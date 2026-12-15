@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b617c7ec-c9b8-460c-a028-edda70085861",
+  "prevIds": [
+    "13784615-594c-4ad2-90e8-ea78ddd85b10"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ContactActivity"
+      ],
+      "writes": [
+        "s|ck|public.ContactActivity.ContactActivity_allowed_pair_check"
+      ],
+      "reads": [
+        "n|tbl|public.ContactActivity",
+        "n|sch|public",
+        "n|col|public.ContactActivity.activityType",
+        "n|col|public.ContactActivity.referenceType",
+        "n|col|public.ContactActivity.parentReferenceId",
+        "e|col|public.ContactActivity.activityType",
+        "e|col|public.ContactActivity.referenceType",
+        "e|col|public.ContactActivity.parentReferenceId"
+      ],
+      "sqlHash": "fea3156581410499"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"ContactActivity\",\"ContactActivity_allowed_pair_check\"]",
+      "set": {
+        "value": "(\"activityType\" = 'flowExecuted' AND \"referenceType\" = 'flow' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'flowNodeExecuted' AND \"referenceType\" = 'flowNode' AND \"parentReferenceId\" <> 0) OR (\"activityType\" = 'automatedResponseMatched' AND \"referenceType\" = 'automatedResponse' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'formCompleted' AND \"referenceType\" = 'whatsappFlow' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageSent' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageDelivered' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageOpened' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'messageClicked' AND \"referenceType\" = 'emailTopic' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'adClicked' AND \"referenceType\" = 'ad' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'adClicked' AND \"referenceType\" = 'adProvider' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'webPageVisited' AND \"referenceType\" = 'webPage' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'webPageVisited' AND \"referenceType\" = 'webParam' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'privateReplyReceived' AND \"referenceType\" = 'channelPost' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'ad' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'adProvider' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'webPage' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'originatedFrom' AND \"referenceType\" = 'webParam' AND \"parentReferenceId\" = 0) OR (\"activityType\" = 'channelOrderCreated' AND \"referenceType\" = 'inbox' AND \"parentReferenceId\" = 0)"
+      }
+    }
+  ]
+}

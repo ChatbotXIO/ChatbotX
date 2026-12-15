@@ -252,6 +252,7 @@ export function AddCondition({
             [
               triggerEventTypes.enum.cartAbandoned,
               triggerEventTypes.enum.newOrder,
+              triggerEventTypes.enum.channelOrderCreated,
               triggerEventTypes.enum.orderAccepted,
               triggerEventTypes.enum.orderShipped,
               triggerEventTypes.enum.orderConcluded,

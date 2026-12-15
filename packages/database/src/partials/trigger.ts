@@ -72,6 +72,7 @@ export const triggerEventTypes = z.enum([
   "contactUnblockedBot",
   "contactCommentedOnPost",
   "contactFirstCommentedOnPost",
+  "channelOrderCreated",
 ])
 export type TriggerEventType = z.infer<typeof triggerEventTypes>
 

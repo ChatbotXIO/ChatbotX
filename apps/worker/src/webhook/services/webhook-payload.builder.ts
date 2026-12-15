@@ -7,6 +7,7 @@ import { triggerEventTypes } from "@chatbotx.io/database/partials"
 import type {
   CartAbandonedMetadata,
   CartItemEventMetadata,
+  ChannelOrderCreatedMetadata,
   CommerceEventProduct,
   MatchableEventType,
   OrderEventMetadata,
@@ -55,6 +56,7 @@ const EVENT_NAMES = {
     "contact_referred_existing_contact",
   [triggerEventTypes.enum.contactBlockedBot]: "contact_blocked_bot",
   [triggerEventTypes.enum.contactUnblockedBot]: "contact_unblocked_bot",
+  [triggerEventTypes.enum.channelOrderCreated]: "channel_order_created",
   [triggerEventTypes.enum.contactCommentedOnPost]: "contact_commented_on_post",
   [triggerEventTypes.enum.contactFirstCommentedOnPost]:
     "contact_first_commented_on_post",
@@ -159,6 +161,24 @@ function buildPostCommentPayload(
     comment_id: comment.commentId ?? null,
     comment_text: comment.commentText ?? null,
     conversation_id: comment.conversationId ?? null,
+  }
+}
+
+// Explicit fields, like the catalog events: never `contactInboxId`. `title` is
+// null when the channel gave the order none.
+function buildChannelOrderPayload(
+  basePayload: WebhookPayloadBase,
+  data: Record<string, unknown>,
+): WebhookPayload {
+  const order = data as ChannelOrderCreatedMetadata
+  return {
+    ...basePayload,
+    channel: order.channel,
+    inbox_id: order.inboxId,
+    conversation_id: order.conversationId,
+    message_id: order.messageId,
+    title: order.title ?? null,
+    amount_text: order.amountText,
   }
 }
 
@@ -422,6 +442,7 @@ const PAYLOAD_BUILDERS = {
   [triggerEventTypes.enum.contactReferredExistingContact]: buildReferralPayload,
   [triggerEventTypes.enum.contactBlockedBot]: buildBotBlockPayload,
   [triggerEventTypes.enum.contactUnblockedBot]: buildBotBlockPayload,
+  [triggerEventTypes.enum.channelOrderCreated]: buildChannelOrderPayload,
   [triggerEventTypes.enum.contactCommentedOnPost]: buildPostCommentPayload,
   [triggerEventTypes.enum.contactFirstCommentedOnPost]: buildPostCommentPayload,
   [triggerEventTypes.enum.dateTimeBasedTrigger]: (basePayload, data) => ({

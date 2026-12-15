@@ -8,6 +8,7 @@ import {
   type ContactInboxWithContact,
   channelPostService,
   commentAutomationService,
+  contactActivityService,
   contactInboxPostService,
   contactInboxService,
   contactService,
@@ -76,6 +77,7 @@ import {
 } from "@chatbotx.io/encryption"
 import { emit } from "@chatbotx.io/event-bus"
 import {
+  emitChannelOrderCreated,
   emitContactCreated,
   setWebhookExecutionContext,
 } from "@chatbotx.io/events"
@@ -686,6 +688,24 @@ export const receiveMessage = async (
       })
     }
 
+    // Recorded BEFORE the save, like the thread-control write above: a failed
+    // write rethrows and the retry still sees a new message. Idempotent, so a
+    // duplicate delivery is a no-op.
+    if (parsedMessage.channelOrder) {
+      await contactActivityService.record({
+        entries: [
+          {
+            activityType: "channelOrderCreated",
+            contactId: contactInbox.contactId,
+            occurredAt: parsedMessage.channelOrder.createdAt,
+            referenceId: inbox.id,
+            referenceType: "inbox",
+          },
+        ],
+        workspaceId: inbox.workspaceId,
+      })
+    }
+
     const { message: newMessage, isNew: isNewMessage } =
       await saveAndBroadcastMessage({
         inbox,
@@ -956,6 +976,25 @@ export const receiveMessage = async (
             conversationId: conversation.id,
             messageId: createdMessage.id,
           },
+        )
+      }
+
+      // Once, on the delivery that stored the order: never a redelivery, nor a
+      // standby copy (`canAutomate`).
+      if (isNewMessage && canAutomate && parsedMessage.channelOrder) {
+        const { title, amountText } = parsedMessage.channelOrder
+        await emitChannelOrderCreated(
+          inbox.workspaceId,
+          contactInbox.contactId,
+          {
+            channel: inbox.channel,
+            inboxId: inbox.id,
+            conversationId: conversation.id,
+            messageId: createdMessage.id,
+            title,
+            amountText,
+          },
+          contactInbox.id,
         )
       }
 

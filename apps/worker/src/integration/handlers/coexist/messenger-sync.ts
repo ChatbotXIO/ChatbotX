@@ -361,6 +361,7 @@ async function runMessagesPhase(ctx: SyncContext): Promise<PhaseResult> {
               const imported = await importMessengerConversation({
                 workspaceId,
                 runId,
+                inboxId: inbox.id,
                 conversationId: conv.id,
                 link,
                 cutoff,

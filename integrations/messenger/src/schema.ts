@@ -20,13 +20,14 @@ export const MESSENGER_MESSAGE_METADATA = "SENT_FROM_CHATBOTX"
 /**
  * `message.app_id` values Meta stamps on a `message_echoes` event when the
  * message was sent from a Meta first-party surface rather than a third-party
- * app. The only one Meta documents is Facebook Page Inbox / Business Suite
- * (`26390203743090`, Graph API v12.0+; the changelog's `263902037430900` is a
- * typo). Extend from `Skipping outgoing echo` logs if other Meta surfaces
- * (Pages Manager, the Facebook app) turn out to ship their own ids.
+ * app. `26390203743090` is the id Meta's `message_echoes` reference documents
+ * for Facebook Page Inbox (Graph API v12.0+). `263902037430900` is the id
+ * Meta actually sends for messages from Business Suite. Extend
+ * from `Skipping outgoing echo` logs if other Meta surfaces ship their own ids.
  */
 export const META_FIRST_PARTY_ECHO_APP_IDS: ReadonlySet<string> = new Set([
   "26390203743090",
+  "263902037430900",
 ])
 
 /** Marketing Messages echoes arrive as `messaging[]` items with this `field`. */
@@ -176,6 +177,8 @@ export const messengerAttachmentSchema = z.object({
   type: attachmentTypeSchema,
   // Attachment-level title Meta sets on template/fallback echoes (optional).
   title: z.string().optional().catch(undefined),
+  // A `fallback` with a url is a shared link, not an order; kept only to tell them apart.
+  url: z.string().optional().catch(undefined),
   payload: baseAttachmentPayloadSchema.optional().catch(undefined),
 })
 export type MessengerAttachment = z.infer<typeof messengerAttachmentSchema>

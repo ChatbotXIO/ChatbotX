@@ -1877,6 +1877,11 @@
     "commentMediaUnavailable": "此留言包含無法顯示的 GIF、貼圖或圖片",
     "unsupportedContent": "此訊息（例如 GIF 或語音訊息）無法在此顯示。請開啟應用程式查看。",
     "unsupportedContentPreview": "傳送了不支援的訊息",
+    "unsupportedContentOpenApp": "請開啟應用程式查看。",
+    "channelOrder": {
+      "title": "訂單：{amountText}",
+      "note": "於頻道收件匣建立。請在該處查看訂單狀態。"
+    },
     "messageDeleted": "該訊息已被刪除。",
     "sendFailed": "傳送失敗",
     "repliedToStory": "回覆了你的故事",
@@ -3219,6 +3224,7 @@
       "boughtItems": "購買了項目",
       "totalSpent": "總支出",
       "numberOfOrders": "訂單數",
+      "channelOrderCreated": "來自 Meta Business Suite 的訂單",
       "shoppingCartTotal": "購物車總數",
       "shoppingCartSubtotal": "購物車小計",
       "shoppingCartIsEmpty": "購物車是空的",
@@ -3336,6 +3342,7 @@
     },
     "noTopic": "無主題",
     "trackingSince": "自 {date} 起記錄。先前的活動不包含在內。",
+    "channelOrderCreatedHint": "網路商店訂單請使用「訂單數」。",
     "pipelineItem": {
       "anyPipeline": "任何管道",
       "anyStatus": "任何狀態",
@@ -6560,6 +6567,7 @@
       "userAskedAboutProduct": "聯絡人詢問了產品",
       "cartAbandoned": "購物車被遺棄",
       "newOrder": "新訂單",
+      "channelOrderCreated": "來自 Meta Business Suite 的新訂單",
       "orderAccepted": "訂單已接受",
       "orderShipped": "訂單已出貨",
       "orderConcluded": "訂單已完成",

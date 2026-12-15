@@ -1179,6 +1179,7 @@
       "boughtItems": "Compró los artículos",
       "totalSpent": "Total gastado",
       "numberOfOrders": "Número de pedidos",
+      "channelOrderCreated": "Pedidos de Meta Business Suite",
       "shoppingCartTotal": "Total del carrito",
       "shoppingCartSubtotal": "Subtotal del carrito",
       "shoppingCartIsEmpty": "El carrito está vacío",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Sin tema",
     "trackingSince": "Registrado desde {date}. No incluye la actividad anterior.",
+    "channelOrderCreatedHint": "Los pedidos de la tienda online se cuentan en \"Número de pedidos\".",
     "pipelineItem": {
       "anyPipeline": "Cualquier pipeline",
       "anyStatus": "Cualquier estado",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Este comentario contiene un GIF, un sticker o una imagen que no se puede mostrar",
     "unsupportedContent": "Este mensaje (como un GIF o un mensaje de voz) no se puede mostrar aquí. Abre la aplicación para verlo.",
     "unsupportedContentPreview": "Envió un mensaje no compatible",
+    "unsupportedContentOpenApp": "Abre la aplicación para verlo.",
+    "channelOrder": {
+      "title": "Pedido: {amountText}",
+      "note": "Creado en la bandeja de entrada del canal. Consulta su estado allí."
+    },
     "messageDeleted": "The mensaje tiene been deleted.",
     "sendFailed": "Error al enviar",
     "repliedToStory": "Respondió a tu historia",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "El contacto preguntó por un producto",
       "cartAbandoned": "Carrito abandonado",
       "newOrder": "Pedido nuevo",
+      "channelOrderCreated": "Nuevo pedido de Meta Business Suite",
       "orderAccepted": "Pedido aceptado",
       "orderShipped": "Pedido enviado",
       "orderConcluded": "Pedido completado",

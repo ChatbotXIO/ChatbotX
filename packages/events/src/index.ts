@@ -3,6 +3,7 @@
 export type {
   CartAbandonedMetadata,
   CartItemEventMetadata,
+  ChannelOrderCreatedMetadata,
   CommerceEventProduct,
   OrderEventMetadata,
   PipelineItemEventMetadata,

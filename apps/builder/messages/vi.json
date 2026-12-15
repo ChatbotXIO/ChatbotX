@@ -1221,6 +1221,7 @@
       "boughtItems": "Đã mua sản phẩm",
       "totalSpent": "Tổng chi tiêu",
       "numberOfOrders": "Số đơn hàng",
+      "channelOrderCreated": "Đơn hàng từ Meta Business Suite",
       "shoppingCartTotal": "Tổng giỏ hàng",
       "shoppingCartSubtotal": "Tạm tính giỏ hàng",
       "shoppingCartIsEmpty": "Giỏ hàng trống",
@@ -1338,6 +1339,7 @@
     },
     "noTopic": "Không có chủ đề",
     "trackingSince": "Được theo dõi từ {date}. Hoạt động trước đó không được tính.",
+    "channelOrderCreatedHint": "Đơn hàng của cửa hàng trực tuyến được tính ở \"Số đơn hàng\".",
     "pipelineItem": {
       "anyPipeline": "Mọi pipeline",
       "anyStatus": "Mọi trạng thái",
@@ -4782,6 +4784,11 @@
     "commentMediaUnavailable": "Bình luận này chứa GIF, sticker hoặc ảnh không hiển thị được",
     "unsupportedContent": "Tin nhắn này (ví dụ GIF hoặc tin nhắn thoại) không hiển thị được ở đây. Mở ứng dụng để xem.",
     "unsupportedContentPreview": "Đã gửi tin nhắn không hỗ trợ",
+    "unsupportedContentOpenApp": "Mở ứng dụng để xem.",
+    "channelOrder": {
+      "title": "Đơn hàng: {amountText}",
+      "note": "Được tạo trong hộp thư của kênh. Xem trạng thái tại đó."
+    },
     "messageDeleted": "Tin nhắn này đã bị xoá.",
     "sendFailed": "Gửi thất bại",
     "repliedToStory": "Đã trả lời story của bạn",
@@ -6221,6 +6228,7 @@
       "userAskedAboutProduct": "Liên hệ hỏi về sản phẩm",
       "cartAbandoned": "Giỏ hàng bị bỏ rơi",
       "newOrder": "Đơn hàng mới",
+      "channelOrderCreated": "Đơn hàng mới từ Meta Business Suite",
       "orderAccepted": "Đơn hàng được chấp nhận",
       "orderShipped": "Đơn hàng đã giao",
       "orderConcluded": "Đơn hàng hoàn tất",

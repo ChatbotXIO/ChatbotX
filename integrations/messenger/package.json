@@ -28,6 +28,7 @@
     "./apis/*": "./src/apis/*.ts",
     "./publisher": "./src/publisher.ts",
     "./messenger-ads": "./src/messenger-ads-json.ts",
+    "./channel-order": "./src/lib/channel-order.ts",
     "./schema": "./src/schema.ts",
     "./test-handlers": "./src/test-handlers.ts",
     "./exception": "./src/exception.ts"

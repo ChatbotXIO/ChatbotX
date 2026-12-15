@@ -15,6 +15,7 @@ import {
   getWhatsappCallPermissionReply,
   getWhatsappFlowResponse,
   getWhatsappPaymentMethod,
+  isMessageChannelOrderEntity,
   isMessageChannelPostEntity,
   isMessageProductEntity,
   isMessageUnsupportedContentEntity,
@@ -84,6 +85,7 @@ import {
   isThreadControlEcho,
 } from "../lib/thread-control-content"
 import type { MessageResourceWithRelations } from "../schema/resource"
+import { ChannelOrderCard } from "./channel-order-card"
 import { ChannelPostCard } from "./channel-post-card"
 import { InboundOrderBubble } from "./inbound-order-bubble"
 import { MessageActions, MessageActionsEditor } from "./message-actions"
@@ -241,9 +243,11 @@ export const MessageItem = (props: MessageItemProps) => {
   const emailSubject = getEmailSubject(message.contentAttributes)
   const storyReply = getStoryReplyEntity(message.contentAttributes)
   // Show the existing notice alongside any displayable text or attachments.
-  const isUnsupportedContent =
+  const unsupportedContent =
     !(isComment || isDeleted) &&
     isMessageUnsupportedContentEntity(message.contentAttributes)
+      ? message.contentAttributes
+      : undefined
   // Call rows render localized labels from contentAttributes; the stored
   // text is only an English fallback for previews and must not double-render.
   const whatsappCall = getWhatsappCallEntity(message.contentAttributes)
@@ -401,14 +405,25 @@ export const MessageItem = (props: MessageItemProps) => {
                   {!isDeleted && translation?.footer}
                 </div>
               )}
-            {isUnsupportedContent && (
+            {unsupportedContent && (
               <div
                 className={cn(
-                  "text-xs italic opacity-75",
+                  "text-xs",
                   isPartnerEcho ? variants.left : variants[variant],
                 )}
               >
-                {t("unsupportedContent")}
+                {unsupportedContent.title ? (
+                  <>
+                    <p className="wrap-break-word text-sm">
+                      {unsupportedContent.title}
+                    </p>
+                    <p className="italic opacity-75">
+                      {t("unsupportedContentOpenApp")}
+                    </p>
+                  </>
+                ) : (
+                  <p className="italic opacity-75">{t("unsupportedContent")}</p>
+                )}
               </div>
             )}
             {!isDeleted && hasAttachments && !whatsappCall && !flowResponse && (
@@ -1161,6 +1176,13 @@ const RenderContentAttributes = (
         sentText={message.text}
       />
     )
+  }
+
+  if (
+    message.deletedAt == null &&
+    isMessageChannelOrderEntity(message.contentAttributes)
+  ) {
+    return <ChannelOrderCard order={message.contentAttributes} />
   }
 
   if (isMessageProductEntity(message.contentAttributes)) {

@@ -43,6 +43,14 @@ const PRESENCE_SET_OPERATORS = [
   operatorTypes.enum.isEmpty,
 ] as const satisfies readonly OperatorType[]
 
+// Has any, has none, or in / not in the chosen pages.
+const ANY_OR_SET_OPERATORS = [
+  operatorTypes.enum.isNotEmpty,
+  operatorTypes.enum.isEmpty,
+  operatorTypes.enum.in,
+  operatorTypes.enum.notIn,
+] as const satisfies readonly OperatorType[]
+
 const IN_OPERATORS = [
   operatorTypes.enum.in,
   operatorTypes.enum.notIn,
@@ -181,6 +189,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   originatedFromAdProvider: SET_OPERATORS,
   originatedFromWebPage: SET_OPERATORS,
   originatedFromWebParam: SET_OPERATORS,
+  channelOrderCreated: ANY_OR_SET_OPERATORS,
   emailSent: SET_OPERATORS,
   emailDelivered: SET_OPERATORS,
   emailOpened: SET_OPERATORS,

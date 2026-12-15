@@ -1620,6 +1620,7 @@
       "locale": "语言",
       "messengerList": "Messenger 清单",
       "numberOfOrders": "订单数",
+      "channelOrderCreated": "来自 Meta Business Suite 的订单",
       "optedInForEmail": "选择接收电子邮件",
       "optedInForSms": "已同意接收短信",
       "phone": "电话",
@@ -1698,6 +1699,7 @@
     "yes": "是",
     "noTopic": "无主题",
     "trackingSince": "自 {date} 起记录。此前的活动不包含在内。",
+    "channelOrderCreatedHint": "网店订单请使用“订单数”。",
     "pipelineItem": {
       "anyPipeline": "任意管道",
       "anyStatus": "任意状态",
@@ -5914,6 +5916,11 @@
     "commentMediaUnavailable": "此评论包含无法显示的 GIF、贴纸或图片",
     "unsupportedContent": "此消息（如 GIF 或语音消息）无法在此显示。请打开应用查看。",
     "unsupportedContentPreview": "发送了不支持的消息",
+    "unsupportedContentOpenApp": "请打开应用查看。",
+    "channelOrder": {
+      "title": "订单：{amountText}",
+      "note": "在渠道收件箱中创建。请在那里查看订单状态。"
+    },
     "connectFailed": "{feature} 连接失败",
     "connectSuccess": "{feature} 连接成功",
     "connectedSuccess": "{feature} 连接成功",
@@ -9008,6 +9015,7 @@
       "missedAudioCall": "错过的音频通话",
       "newContact": "新联系人",
       "newOrder": "新订单",
+      "channelOrderCreated": "来自 Meta Business Suite 的新订单",
       "orderAccepted": "订单已接受",
       "orderCancelled": "订单已取消",
       "orderPaid": "订单已付款",

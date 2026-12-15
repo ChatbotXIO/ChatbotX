@@ -7,6 +7,7 @@ import type {
   CallTranscribedMetadata,
   CartAbandonedMetadata,
   CartItemEventMetadata,
+  ChannelOrderCreatedMetadata,
   IncomingCallMetadata,
   OrderEventMetadata,
   PipelineItemEventMetadata,
@@ -412,6 +413,20 @@ export const emitShoppingCartSent = async (
 ) =>
   await emitToAllEmitters(
     "shoppingCartSent",
+    workspaceId,
+    contactId,
+    metadata,
+    contactInboxId,
+  )
+
+export const emitChannelOrderCreated = async (
+  workspaceId: string,
+  contactId: string,
+  metadata: ChannelOrderCreatedMetadata,
+  contactInboxId?: string,
+) =>
+  await emitToAllEmitters(
+    "channelOrderCreated",
     workspaceId,
     contactId,
     metadata,

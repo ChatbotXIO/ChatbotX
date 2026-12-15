@@ -1179,6 +1179,7 @@
       "boughtItems": "اشترى العناصر",
       "totalSpent": "إجمالي الإنفاق",
       "numberOfOrders": "عدد الطلبات",
+      "channelOrderCreated": "الطلبات من Meta Business Suite",
       "shoppingCartTotal": "إجمالي سلة التسوق",
       "shoppingCartSubtotal": "المجموع الفرعي لسلة التسوق",
       "shoppingCartIsEmpty": "سلة التسوق فارغة",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "بدون موضوع",
     "trackingSince": "يتم التتبع منذ {date}. لا يتم تضمين النشاط السابق.",
+    "channelOrderCreatedHint": "تُحتسب طلبات المتجر الإلكتروني ضمن \"عدد الطلبات\".",
     "pipelineItem": {
       "anyPipeline": "أي خط سير عمل",
       "anyStatus": "أي حالة",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "يحتوي هذا التعليق على صورة GIF أو ملصق أو صورة لا يمكن عرضها",
     "unsupportedContent": "لا يمكن عرض هذه الرسالة (مثل صورة GIF أو رسالة صوتية) هنا. افتح التطبيق لعرضها.",
     "unsupportedContentPreview": "أرسل رسالة غير مدعومة",
+    "unsupportedContentOpenApp": "افتح التطبيق لعرضه.",
+    "channelOrder": {
+      "title": "طلب: {amountText}",
+      "note": "تم إنشاؤه في صندوق وارد القناة. راجع حالته هناك."
+    },
     "messageDeleted": "تم حذف الرسالة.",
     "sendFailed": "فشل الإرسال",
     "repliedToStory": "رد على قصتك",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "جهة الاتصال سألت عن منتج",
       "cartAbandoned": "تم التخلي عن السلة",
       "newOrder": "طلب جديد",
+      "channelOrderCreated": "طلب جديد من Meta Business Suite",
       "orderAccepted": "تم قبول الطلب",
       "orderShipped": "تم شحن الطلب",
       "orderConcluded": "تم إكمال الطلب",

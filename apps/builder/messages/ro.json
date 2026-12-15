@@ -2587,6 +2587,7 @@
       "boughtItems": "A cumpărat articolele",
       "totalSpent": "Total cheltuit",
       "numberOfOrders": "Număr de comenzi",
+      "channelOrderCreated": "Comenzi din Meta Business Suite",
       "shoppingCartTotal": "Total coș de cumpărături",
       "shoppingCartSubtotal": "Subtotal coș de cumpărături",
       "shoppingCartIsEmpty": "Coșul de cumpărături este gol",
@@ -2704,6 +2705,7 @@
     },
     "noTopic": "Fără subiect",
     "trackingSince": "Urmărit din {date}. Activitatea anterioară nu este inclusă.",
+    "channelOrderCreatedHint": "Comenzile din magazinul online sunt numărate la \"Număr de comenzi\".",
     "pipelineItem": {
       "anyPipeline": "Orice pipeline",
       "anyStatus": "Orice stare",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Acest comentariu conține un GIF, un sticker sau o imagine care nu poate fi afișată",
     "unsupportedContent": "Acest mesaj (de exemplu un GIF sau un mesaj vocal) nu poate fi afișat aici. Deschide aplicația pentru a-l vedea.",
     "unsupportedContentPreview": "A trimis un mesaj neacceptat",
+    "unsupportedContentOpenApp": "Deschide aplicația pentru a o vedea.",
+    "channelOrder": {
+      "title": "Comandă: {amountText}",
+      "note": "Creată în inboxul canalului. Vezi starea acolo."
+    },
     "messageDeleted": "Mesajul a fost șters.",
     "sendFailed": "Trimiterea a eșuat",
     "repliedToStory": "A răspuns la story-ul tău",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Contactul a întrebat despre un produs",
       "cartAbandoned": "Coș abandonat",
       "newOrder": "Comandă nouă",
+      "channelOrderCreated": "Comandă nouă din Meta Business Suite",
       "orderAccepted": "Comandă acceptată",
       "orderShipped": "Comandă expediată",
       "orderConcluded": "Comandă finalizată",

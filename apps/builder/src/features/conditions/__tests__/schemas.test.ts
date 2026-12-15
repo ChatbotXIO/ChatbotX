@@ -150,6 +150,7 @@ describe("catalog and call conditions", () => {
     triggerEventTypes.enum.orderPaid,
     triggerEventTypes.enum.orderRefunded,
     triggerEventTypes.enum.cartAbandoned,
+    triggerEventTypes.enum.channelOrderCreated,
   ])("accepts the %s store event, which takes no other field", (type) => {
     expect(conditionSchema.parse({ type })).toEqual({ type })
   })
