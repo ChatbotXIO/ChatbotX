@@ -225,7 +225,10 @@ export function IgCommentForm({
   )
 
   return (
-    <form className="m-auto w-full max-w-200 space-y-6" onSubmit={onSubmit}>
+    <form
+      className="m-auto flex w-full max-w-200 flex-col gap-6"
+      onSubmit={onSubmit}
+    >
       <LockedContent>
         <InputField label={t("fields.name.label")} name="name" required />
       </LockedContent>

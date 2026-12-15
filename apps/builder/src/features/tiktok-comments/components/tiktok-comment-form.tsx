@@ -221,7 +221,10 @@ export function TiktokCommentForm({
   }, [form, hideHasKeywords])
 
   return (
-    <form className="m-auto w-full max-w-4xl space-y-6" onSubmit={onSubmit}>
+    <form
+      className="m-auto flex w-full max-w-4xl flex-col gap-6"
+      onSubmit={onSubmit}
+    >
       <Card>
         <CardContent className="space-y-4 pt-6">
           <LockedContent>
