@@ -91,7 +91,8 @@ export type HeavyStepProps<T> = ExecuteStepProps<T> & {
  *
  * `true` here means the step may CLAIM the run's `commentAnchor`. Every step
  * receives it (a routing step has to carry it on to the next node), but only
- * these mark a `private` one spent. A step that sends but cannot carry the
+ * these, and the hand-off steps in `ANCHOR_HANDOFF_STEP_TYPES` (`flow.ts`),
+ * mark a `private` one spent. A step that sends but cannot carry the
  * anchor must stay `false` — claiming without forwarding burns the comment's
  * single anchored DM on a send that never used it.
  *

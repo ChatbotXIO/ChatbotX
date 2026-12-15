@@ -153,6 +153,22 @@ export { seekConnectedNode, sendFlow } from "./flow-utils"
 const CONTINUES_AFTER_BRANCH_STEP_TYPES: ReadonlySet<StepType> =
   new Set<StepType>([stepTypes.enum.getUserData])
 
+/**
+ * Steps whose handler dispatches another run itself (a matched case, a split
+ * bucket, a node jump, another flow) and forward the run's `commentAnchor` to
+ * it. A Start Another Flow / Node step also lets this run carry on through its
+ * Continue output, so an unspent `private` anchor would be owned by two runs and
+ * both would call Meta's comment_id private reply, which accepts one per comment.
+ * The dispatched run owns it; the rest of this run continues with it spent.
+ */
+const ANCHOR_HANDOFF_STEP_TYPES: ReadonlySet<StepType> = new Set<StepType>([
+  stepTypes.enum.condition,
+  stepTypes.enum.splitTraffic,
+  stepTypes.enum.startAnotherNode,
+  stepTypes.enum.startExternalFlow,
+  stepTypes.enum.startExternalNode,
+])
+
 type ExecuteStepsAndQuickRepliesProps = {
   conversation: ConversationModel
   contactInbox: ContactInboxModel
@@ -844,7 +860,8 @@ async function* executeMultipleStepsGenerator(
     // and must carry the anchor on. Handing it `undefined` made a public-reply
     // flow that starts with a Condition send its reply as a plain DM, which
     // the channel refused and nothing recorded. Only a message-producing step
-    // claims it (below), so a routing step never spends the private one.
+    // or a hand-off step (`ANCHOR_HANDOFF_STEP_TYPES`) marks a private one
+    // spent (below); any other step leaves it for the next message.
     const rawResult = await flowStepHandlers[step.stepType as StepType]?.({
       ...rest,
       commentAnchor: anchorAvailable,
@@ -878,8 +895,11 @@ async function* executeMultipleStepsGenerator(
     // spent anchor and the guard rejected a follow-up for a private reply that
     // was never actually sent. Must stay after the `await` above; the branch
     // dispatch below reads `anchorAvailable`.
+    const handedAnchorOff = ANCHOR_HANDOFF_STEP_TYPES.has(
+      step.stepType as StepType,
+    )
     if (
-      isMessageProducingStep &&
+      (isMessageProducingStep || handedAnchorOff) &&
       result.status !== "error" &&
       anchorAvailable?.replyChannel === "private" &&
       !anchorAvailable.spent

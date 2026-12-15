@@ -2763,13 +2763,20 @@ describe("runStepsAndQuickReplies — commentAnchor propagation", () => {
     expect(branchJob.data.commentAnchor).toEqual(spentAnchor)
   })
 
+  const publicAnchor = {
+    commentId: "comment-1",
+    replyChannel: "public" as const,
+  }
+
   // A Condition dispatches its matched branch itself, so it must receive the
   // anchor to carry it on. Without it a public-reply flow starting with a
-  // Condition sent its reply as a plain DM, refused and never recorded.
+  // Condition sent its reply as a plain DM, refused and never recorded. The
+  // branch it dispatched owns a private anchor, so the rest of this run
+  // continues with it spent; a public one is never claimed.
   test.each([
-    ["public", { commentId: "comment-1", replyChannel: "public" as const }],
-    ["private", commentAnchor],
-  ])("hands the %s anchor to a routing step without claiming it", async (_label, anchor) => {
+    ["public", publicAnchor, publicAnchor],
+    ["private", commentAnchor, spentAnchor],
+  ])("hands the %s anchor to a routing step", async (_label, anchor, after) => {
     const { flowStepHandlers } = await import(
       "../src/integration/handlers/step"
     )
@@ -2792,12 +2799,70 @@ describe("runStepsAndQuickReplies — commentAnchor propagation", () => {
     expect(conditionSpy).toHaveBeenCalledWith(
       expect.objectContaining({ commentAnchor: anchor }),
     )
-    // The condition did not claim it: the message step still gets it unspent.
     expect(sendSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ commentAnchor: anchor }),
+      expect.objectContaining({ commentAnchor: after }),
     )
     conditionSpy.mockRestore()
     sendSpy.mockRestore()
+  })
+
+  // Start Another Flow also lets this run carry on through its Continue output.
+  // Only one of the two runs may use the comment's single private reply.
+  test("gives an unspent private anchor to the started flow only, and continues with it spent", async () => {
+    const startStep = {
+      ...makeStep("startExternalFlow"),
+      id: "step-1",
+      flowId: "flow-2",
+    }
+    const sendStep = { ...makeStep("sendText"), id: "step-2" }
+
+    await executeMultipleSteps({
+      ...makeBaseProps(),
+      steps: [startStep, sendStep],
+      commentAnchor,
+    })
+
+    expect(integrationQueueAdd).toHaveBeenCalledOnce()
+    const [, startedFlowJob] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { flowId: string; commentAnchor?: typeof commentAnchor } },
+    ]
+    expect(startedFlowJob.data.flowId).toBe("flow-2")
+    expect(startedFlowJob.data.commentAnchor).toEqual(commentAnchor)
+
+    expect(chatQueueAdd).toHaveBeenCalledOnce()
+    const [, chatJob] = chatQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { commentAnchor?: typeof spentAnchor } },
+    ]
+    expect(chatJob.data.commentAnchor).toEqual(spentAnchor)
+  })
+
+  // A step that hands nothing off must leave the private reply to the first
+  // message after it.
+  test("keeps a private anchor unspent across a step that hands nothing off", async () => {
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    const tagSpy = mockSpy(flowStepHandlers, "addContactTag").mockResolvedValue(
+      undefined,
+    )
+    const tagStep = { ...makeStep("addContactTag"), id: "step-1" }
+    const sendStep = { ...makeStep("sendText"), id: "step-2" }
+
+    await executeMultipleSteps({
+      ...makeBaseProps(),
+      steps: [tagStep, sendStep],
+      commentAnchor,
+    })
+
+    expect(chatQueueAdd).toHaveBeenCalledOnce()
+    const [, chatJob] = chatQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { commentAnchor?: typeof commentAnchor } },
+    ]
+    expect(chatJob.data.commentAnchor).toEqual(commentAnchor)
+    tagSpy.mockRestore()
   })
 })
 
