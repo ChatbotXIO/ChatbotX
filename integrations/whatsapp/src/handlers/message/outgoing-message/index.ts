@@ -23,7 +23,7 @@ import {
   type MessageProductEntity,
   type OutgoingMessage,
 } from "@chatbotx.io/sdk"
-import { Audio, Document, Image, Text, Video } from "whatsapp-api-js/messages"
+import { Audio, Image, Text, Video } from "whatsapp-api-js/messages"
 import type {
   ClientMessage,
   ServerErrorResponse,
@@ -43,6 +43,7 @@ import type {
   WhatsappAuthValue,
 } from "../../../schema"
 import { clampText, messageLimits } from "../message-limits"
+import { whatsappDocumentMessage } from "./document-message"
 import { prepareOutboundMedia } from "./outbound-media"
 import { generateOutgoingMessages as convertFlowStepCarousel } from "./send-carousel"
 import {
@@ -128,7 +129,7 @@ function* convertMessageToWhatsappMessage(
           yield new Audio(attachment.url ?? "")
           continue
         default:
-          yield new Document(attachment.url ?? "")
+          yield whatsappDocumentMessage(attachment)
           continue
       }
     }
