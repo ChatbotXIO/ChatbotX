@@ -8408,7 +8408,9 @@
     "portalCustomDomain": "自訂網域",
     "portalPaymentProcessor": "支付處理器",
     "portalSmtp": "SMTP設定",
-    "portalPricingPage": "定價"
+    "portalPricingPage": "定價",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "unsubscribePage": {
     "title": "您已取消訂閱。",

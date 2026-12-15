@@ -7966,7 +7966,9 @@
     "portalCustomDomain": "النطاق المخصص",
     "portalPaymentProcessor": "معالج الدفع",
     "portalSmtp": "إعدادات SMTP",
-    "portalPricingPage": "التسعير"
+    "portalPricingPage": "التسعير",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "unsubscribePage": {
     "title": "تم إلغاء اشتراكك.",

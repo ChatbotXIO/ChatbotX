@@ -1,5 +1,6 @@
 import {
   CircleHelpIcon,
+  CreditCardIcon,
   KeyRoundIcon,
   MailIcon,
   PaletteIcon,
@@ -12,6 +13,7 @@ type AdminNavItem = {
   title: string
   url: string
   icon: typeof KeyRoundIcon
+  crossZone?: boolean
 }
 
 /**
@@ -25,12 +27,15 @@ export function buildAdministrationItems({
   licenseFeatures,
   cloud,
   enterprise,
+  billing = false,
 }: {
   t: (key: string) => string
   entitled: boolean
   licenseFeatures: { auditLog: boolean; customBranding: boolean }
   cloud: boolean
   enterprise: boolean
+  /** `isBillingEnabled()`: the licensed billing portal is mounted. */
+  billing?: boolean
 }): AdminNavItem[] {
   const items: AdminNavItem[] = []
 
@@ -58,6 +63,15 @@ export function buildAdministrationItems({
       })
     }
     if (entitled) {
+      if (billing) {
+        // The portal is a separate app behind the `/portal` proxy.
+        items.push({
+          title: t("billing.title"),
+          url: "/portal",
+          icon: CreditCardIcon,
+          crossZone: true,
+        })
+      }
       items.push({
         title: t("platformAdmin.smtp.title"),
         url: "/admin/smtp",

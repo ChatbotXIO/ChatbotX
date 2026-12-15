@@ -30,8 +30,12 @@ export type PortalSaasNavKey =
   | "portalPaymentProcessor"
   | "portalSmtp"
 
+/** Sidebar group an item belongs to: reseller admin, what is sold, or configuration. */
+export type PortalNavGroup = "saas" | "billing" | "settings"
+
 export type PortalSaasNavConfig = {
   key: PortalSaasNavKey
+  group: PortalNavGroup
   /**
    * Path relative to the portal app root, WITHOUT the `/portal` basePath
    * prefix. Enterprise uses it as-is (basePath adds `/portal`); the OSS
@@ -52,50 +56,69 @@ export type PortalSaasNavConfig = {
 export const portalSaasNavConfigs: PortalSaasNavConfig[] = [
   {
     key: "portalUsers",
+    group: "saas",
     pathSuffix: "/sub-accounts",
     icon: UserPlus,
     requires: "whiteLabel",
   },
   {
     key: "portalWorkspaces",
+    group: "saas",
     pathSuffix: "/workspaces",
     icon: Layers,
     requires: "whiteLabel",
   },
   {
     key: "portalPlans",
+    group: "billing",
     pathSuffix: "/plans",
     icon: LayoutList,
     requires: "whiteLabel",
   },
   {
     key: "portalTopUpPacks",
+    group: "billing",
     pathSuffix: "/top-up-packs",
     icon: Package,
     requires: "saasMode",
   },
   {
     key: "portalUsage",
+    group: "saas",
     pathSuffix: "/usage",
     icon: BarChart2,
     requires: "whiteLabel",
   },
   {
     key: "portalCustomDomain",
+    group: "saas",
     pathSuffix: "/custom-domain",
     icon: Globe,
     requires: "whiteLabel",
   },
   {
     key: "portalPaymentProcessor",
+    group: "settings",
     pathSuffix: "/settings/payment-processor",
     icon: Settings,
     requires: "saasMode",
   },
   {
     key: "portalSmtp",
+    group: "settings",
     pathSuffix: "/settings/smtp",
     icon: Mail,
     requires: "whiteLabel",
   },
 ]
+
+/** Splits the flag-filtered config into the three sidebar groups, order kept. */
+export function groupPortalNav<T extends { group: PortalNavGroup }>(
+  items: T[],
+): Record<PortalNavGroup, T[]> {
+  return {
+    saas: items.filter((i) => i.group === "saas"),
+    billing: items.filter((i) => i.group === "billing"),
+    settings: items.filter((i) => i.group === "settings"),
+  }
+}

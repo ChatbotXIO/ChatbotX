@@ -84,4 +84,30 @@ describe("buildAdministrationItems", () => {
       }),
     ).toEqual([])
   })
+
+  it("billing adds a cross-zone portal item after License, only when entitled and non-cloud", () => {
+    const base = {
+      t,
+      licenseFeatures: all,
+      cloud: false,
+      enterprise: true,
+      billing: true,
+    }
+    expect(urls({ ...base, entitled: true })).toContain("/portal")
+    expect(urls({ ...base, entitled: true }).indexOf("/portal")).toBe(
+      urls({ ...base, entitled: true }).indexOf("/admin/license") + 1,
+    )
+    expect(
+      buildAdministrationItems({ ...base, entitled: true }).find(
+        (i) => i.url === "/portal",
+      )?.crossZone,
+    ).toBe(true)
+    expect(urls({ ...base, entitled: false })).not.toContain("/portal")
+    expect(urls({ ...base, entitled: true, cloud: true })).not.toContain(
+      "/portal",
+    )
+    expect(urls({ ...base, entitled: true, billing: false })).not.toContain(
+      "/portal",
+    )
+  })
 })

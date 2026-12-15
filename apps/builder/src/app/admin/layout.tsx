@@ -1,4 +1,8 @@
-import { getLicenseEntitlements, isSuperAdmin } from "@chatbotx.io/business"
+import {
+  getLicenseEntitlements,
+  isBillingEnabled,
+  isSuperAdmin,
+} from "@chatbotx.io/business"
 import { notFound } from "next/navigation"
 import { LicenseNoticeBanner } from "@/enterprise/features/platform-license/license-notice-banner"
 import { getLicenseNoticesForAdmin } from "@/enterprise/features/platform-license/queries"
@@ -21,15 +25,17 @@ export default async function AdminLayout({
   }
 
   enforcePasswordCurrent(user)
-  const [entitlements, licenseNotices] = await Promise.all([
+  const [entitlements, licenseNotices, billingEnabled] = await Promise.all([
     getLicenseEntitlements(),
     getLicenseNoticesForAdmin(),
+    isBillingEnabled(),
   ])
 
   return (
     <ManageLayout
       sidebar={
         <AdminSidebar
+          billingEnabled={billingEnabled}
           licenseFeatures={{
             auditLog: entitlements.has("auditLog"),
             customBranding: entitlements.has("customBranding"),

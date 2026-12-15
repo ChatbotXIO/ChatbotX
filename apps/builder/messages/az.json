@@ -9292,7 +9292,9 @@
     "portalCustomDomain": "Fərdi domen",
     "portalPaymentProcessor": "Ödəniş emalçısı",
     "portalSmtp": "SMTP parametrləri",
-    "portalPricingPage": "Qiymətlər"
+    "portalPricingPage": "Qiymətlər",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "deleteAccountPage": {
     "title": "ChatbotX hesabınızı silin",

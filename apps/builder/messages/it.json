@@ -8362,7 +8362,9 @@
     "portalCustomDomain": "Dominio personalizzato",
     "portalPaymentProcessor": "Gestore dei pagamenti",
     "portalSmtp": "Impostazioni SMTP",
-    "portalPricingPage": "Prezzi"
+    "portalPricingPage": "Prezzi",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "unsubscribePage": {
     "title": "La tua iscrizione è stata annullata.",

@@ -8362,7 +8362,9 @@
     "portalCustomDomain": "Mukautettu verkkotunnus",
     "portalPaymentProcessor": "Maksunkäsittelijä",
     "portalSmtp": "SMTP-asetukset",
-    "portalPricingPage": "Hinnoittelu"
+    "portalPricingPage": "Hinnoittelu",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "unsubscribePage": {
     "title": "Tilauksesi on peruttu.",

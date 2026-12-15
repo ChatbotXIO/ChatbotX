@@ -5849,7 +5849,9 @@
     "portalCustomDomain": "דומיין מותאם אישית",
     "portalPaymentProcessor": "מעבד תשלומים",
     "portalSmtp": "הגדרות SMTP",
-    "portalPricingPage": "תמחור"
+    "portalPricingPage": "תמחור",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "unsubscribePage": {
     "title": "ההרשמה שלכם בוטלה.",

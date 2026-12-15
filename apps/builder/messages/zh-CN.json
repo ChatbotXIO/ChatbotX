@@ -5864,7 +5864,9 @@
     "portalUsers": "子帐户",
     "portalWorkspaces": "工作区",
     "saasGroup": "SaaS",
-    "toolsGroup": "工具"
+    "toolsGroup": "工具",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "messages": {
     "timeAgo": {

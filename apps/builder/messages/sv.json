@@ -5864,7 +5864,9 @@
     "portalUsers": "Underkonton",
     "portalWorkspaces": "Arbetsytor",
     "saasGroup": "SaaS",
-    "toolsGroup": "Verktyg"
+    "toolsGroup": "Verktyg",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "messages": {
     "timeAgo": {

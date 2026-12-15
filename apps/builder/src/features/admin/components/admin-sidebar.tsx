@@ -30,10 +30,12 @@ import { buildAdministrationItems } from "./admin-nav-items"
 export function AdminSidebar({
   licenseFeatures,
   showEnterpriseItems,
+  billingEnabled = false,
 }: {
   /** Per-feature license flags; a page whose feature is off would 404. */
   licenseFeatures: { auditLog: boolean; customBranding: boolean }
   showEnterpriseItems: boolean
+  billingEnabled?: boolean
 }) {
   const t = useTranslations()
   const tManage = useTranslations("manageSidebar")
@@ -84,6 +86,7 @@ export function AdminSidebar({
     licenseFeatures,
     cloud: isCloud(),
     enterprise: isEnterprise(),
+    billing: billingEnabled,
   })
 
   const toolsItems = [

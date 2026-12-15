@@ -7833,7 +7833,9 @@
     "portalUsers": "Sub-conturi",
     "portalWorkspaces": "Spații de lucru",
     "saasGroup": "SaaS",
-    "toolsGroup": "Instrumente"
+    "toolsGroup": "Instrumente",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings"
   },
   "metaCatalog": {
     "catalogId": "ID catalog Meta",
