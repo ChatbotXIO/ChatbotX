@@ -50,6 +50,7 @@ describe("collectTriggerConditionReferences", () => {
       row("productOrdered", ""),
       row("contactInfoUpdated", "phone"),
       row("newOrder", "123"),
+      row("channelOrderCreated", "123"),
       row("tagApplied", "not-an-id"),
     ])
     expect(byKind.size).toBe(0)
@@ -69,6 +70,7 @@ describe("remapTriggerConditions", () => {
         row("tagApplied", "11"),
         row("pipelineItemMovedToStage", "17", { stageId: "18", keep: true }),
         row("newOrder", null),
+        row("channelOrderCreated", null),
       ],
       idMaps,
     )
@@ -77,6 +79,7 @@ describe("remapTriggerConditions", () => {
       row("tagApplied", "211"),
       row("pipelineItemMovedToStage", "217", { stageId: "218", keep: true }),
       row("newOrder", null),
+      row("channelOrderCreated", null),
     ])
   })
 

@@ -217,3 +217,9 @@ or posts (`value.channelPostIds`) names resources of the source workspace that n
 install it is dropped (never widened to "any"), the trigger stays inactive and one `referenceRemoved`
 warning is reported, as for any other dropped condition; the publisher sees it in the dropped count.
 A condition with no page and scope `any` or `publishedFromPosts` installs unchanged.
+
+## Orders from Meta Business Suite (`channelOrderCreated`)
+
+`channelOrderCreated` (webhook `channel_order_created`) is a simple trigger
+condition and webhook event for an order created in a Page's own inbox. When it
+fires, its payload and its limits are in `docs/channel-orders.md`.

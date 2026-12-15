@@ -2224,6 +2224,11 @@
     "commentMediaUnavailable": "תגובה זו מכילה GIF, מדבקה או תמונה שלא ניתן להציג",
     "unsupportedContent": "לא ניתן להציג כאן הודעה זו (כמו GIF או הודעה קולית). פתחו את האפליקציה כדי לצפות בה.",
     "unsupportedContentPreview": "שלח הודעה שאינה נתמכת",
+    "unsupportedContentOpenApp": "פתחו את האפליקציה כדי לצפות בה.",
+    "channelOrder": {
+      "title": "הזמנה: {amountText}",
+      "note": "נוצרה בתיבת הדואר הנכנס של הערוץ. את סטטוס ההזמנה אפשר לראות שם."
+    },
     "messageDeleted": "ההודעה נמחקה.",
     "sendFailed": "השליחה נכשלה",
     "repliedToStory": "הגיב לסטורי שלך",
@@ -3998,6 +4003,7 @@
       "userAskedAboutProduct": "איש הקשר שאל על מוצר",
       "cartAbandoned": "העגלה ננטשה",
       "newOrder": "הזמנה חדשה",
+      "channelOrderCreated": "הזמנה חדשה מ-Meta Business Suite",
       "orderAccepted": "ההזמנה התקבלה",
       "orderShipped": "ההזמנה נשלחה",
       "orderConcluded": "ההזמנה הושלמה",
@@ -9882,6 +9888,7 @@
       "boughtItems": "רכש את הפריטים",
       "totalSpent": "סך ההוצאה",
       "numberOfOrders": "מספר הזמנות",
+      "channelOrderCreated": "הזמנות מ-Meta Business Suite",
       "shoppingCartTotal": "סך עגלת הקניות",
       "shoppingCartSubtotal": "סכום ביניים של עגלת הקניות",
       "shoppingCartIsEmpty": "עגלת הקניות ריקה",
@@ -9999,6 +10006,7 @@
     },
     "noTopic": "ללא נושא",
     "trackingSince": "במעקב מאז {date}. פעילות קודמת אינה נכללת.",
+    "channelOrderCreatedHint": "הזמנות של החנות המקוונת נספרות תחת \"מספר הזמנות\".",
     "pipelineItem": {
       "anyPipeline": "כל הפייפליינים",
       "anyStatus": "כל הסטטוסים",

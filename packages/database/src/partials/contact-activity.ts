@@ -17,6 +17,7 @@ export const contactActivityTypes = z.enum([
   "webPageVisited",
   "privateReplyReceived",
   "originatedFrom",
+  "channelOrderCreated",
 ])
 export type ContactActivityType = z.infer<typeof contactActivityTypes>
 
@@ -32,6 +33,7 @@ export const contactActivityReferenceTypes = z.enum([
   "webPage",
   "webParam",
   "channelPost",
+  "inbox",
 ])
 export type ContactActivityReferenceType = z.infer<
   typeof contactActivityReferenceTypes
@@ -102,6 +104,7 @@ const FIELDS_WITHOUT_TRACKING_DATE: ReadonlySet<string> =
     "originatedFromAdProvider",
     "originatedFromWebPage",
     "originatedFromWebParam",
+    "channelOrderCreated",
   ])
 
 /** `undefined` for a field that has no tracking date (see {@link FIELDS_WITHOUT_TRACKING_DATE}). */
@@ -326,6 +329,15 @@ export const CONTACT_ACTIVITY_FILTERS = {
     fixedReferences: {},
     valueFormat: "id",
     valueSourceOperation: "conversations.listWebsiteSources",
+    valueSourceScope: "inbox",
+  },
+  channelOrderCreated: {
+    activityType: "channelOrderCreated",
+    referenceType: "inbox",
+    parentScoped: false,
+    fixedReferences: {},
+    valueFormat: "id",
+    valueSourceOperation: "inboxes.list",
     valueSourceScope: "inbox",
   },
 } as const satisfies Record<string, ContactActivityFilterConfig>

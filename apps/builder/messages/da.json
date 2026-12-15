@@ -1179,6 +1179,7 @@
       "boughtItems": "Købte varerne",
       "totalSpent": "Samlet forbrug",
       "numberOfOrders": "Antal ordrer",
+      "channelOrderCreated": "Ordrer fra Meta Business Suite",
       "shoppingCartTotal": "Indkøbskurv i alt",
       "shoppingCartSubtotal": "Indkøbskurvens subtotal",
       "shoppingCartIsEmpty": "Indkøbskurven er tom",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Intet emne",
     "trackingSince": "Registreret siden {date}. Tidligere aktivitet er ikke medregnet.",
+    "channelOrderCreatedHint": "Webshopordrer tælles under \"Antal ordrer\".",
     "pipelineItem": {
       "anyPipeline": "Alle pipelines",
       "anyStatus": "Alle statusser",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Denne kommentar indeholder en GIF, et klistermærke eller et billede, der ikke kan vises",
     "unsupportedContent": "Denne besked (f.eks. en GIF eller talebesked) kan ikke vises her. Åbn appen for at se den.",
     "unsupportedContentPreview": "Sendte en besked, der ikke understøttes",
+    "unsupportedContentOpenApp": "Åbn appen for at se den.",
+    "channelOrder": {
+      "title": "Ordre: {amountText}",
+      "note": "Oprettet i kanalens indbakke. Se dens status dér."
+    },
     "messageDeleted": "Den besked har been slettet.",
     "sendFailed": "Afsendelse mislykkedes",
     "repliedToStory": "Svarede på din story",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Kontakt spurgte om produkt",
       "cartAbandoned": "Cart Abandoned",
       "newOrder": "Ny Ordre",
+      "channelOrderCreated": "Ny ordre fra Meta Business Suite",
       "orderAccepted": "Order Accepted",
       "orderShipped": "Order Shipped",
       "orderConcluded": "Order Concluded",

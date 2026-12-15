@@ -201,6 +201,7 @@ const resyncMessenger: ResyncHandler = async (integration, input) => {
     await importMessengerConversation({
       workspaceId: input.workspaceId,
       runId: input.runId,
+      inboxId: integration.inboxId,
       conversationId,
       link: input.link,
       cutoff: input.cutoff,

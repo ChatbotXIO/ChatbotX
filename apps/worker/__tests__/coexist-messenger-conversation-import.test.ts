@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   fetchConvMessages: vi.fn(),
   bulkImportMessages: vi.fn(),
+  recordActivity: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/business", () => ({
+  contactActivityService: { record: mocks.recordActivity },
 }))
 
 // The importer moved to `@chatbotx.io/channel-registry/coexist/`; mock the
@@ -33,6 +38,7 @@ const { emptyTally, importMessengerConversation } = await import(
 const input = (tally = emptyTally()) => ({
   workspaceId: "ws-1",
   runId: "run-1",
+  inboxId: "inbox-1",
   conversationId: "t_1",
   link: { contactInboxId: "ci", contactId: "c", conversationId: "conv" },
   cutoff: new Date(0),
@@ -58,11 +64,17 @@ const written = (importedMessages: number, id: string, at: string) => ({
 })
 
 /** Feeds each page to the walk's `onPage`, then fails after the given page. */
-const walkPages = (pages: number, failAfter?: number) => {
+const walkPages = (
+  pages: number,
+  failAfter?: number,
+  orderTimesByPage: Date[][] = [],
+) => {
   mocks.fetchConvMessages.mockImplementation(
-    async (props: { onPage: (m: never[], d: object) => Promise<void> }) => {
+    async (props: {
+      onPage: (m: never[], d: object, orders: Date[]) => Promise<void>
+    }) => {
       for (let page = 1; page <= pages; page += 1) {
-        await props.onPage([], {})
+        await props.onPage([], {}, orderTimesByPage[page - 1] ?? [])
         if (page === failAfter) {
           throw new Error("Graph 500")
         }
@@ -76,6 +88,45 @@ describe("importMessengerConversation tally", () => {
   beforeEach(() => {
     mocks.fetchConvMessages.mockReset()
     mocks.bulkImportMessages.mockReset()
+    mocks.recordActivity.mockReset()
+    mocks.recordActivity.mockResolvedValue(true)
+  })
+
+  it("records the orders of each page in one batch, on the inbox, at the message time", async () => {
+    const first = new Date("2026-12-01T00:00:00Z")
+    const second = new Date("2026-12-02T00:00:00Z")
+    const third = new Date("2026-12-03T00:00:00Z")
+    mocks.bulkImportMessages.mockResolvedValue(
+      written(0, "1", "2026-12-01T00:00:00Z"),
+    )
+    walkPages(3, undefined, [[first, second], [], [third]])
+
+    await importMessengerConversation(input())
+
+    expect(mocks.recordActivity).toHaveBeenCalledTimes(2)
+    expect(mocks.recordActivity).toHaveBeenNthCalledWith(1, {
+      entries: [first, second].map((occurredAt) => ({
+        activityType: "channelOrderCreated",
+        contactId: "c",
+        occurredAt,
+        referenceId: "inbox-1",
+        referenceType: "inbox",
+      })),
+      workspaceId: "ws-1",
+    })
+    expect(mocks.recordActivity.mock.calls[1]?.[0].entries).toHaveLength(1)
+  })
+
+  it("a failed activity write fails the walk, like any other write", async () => {
+    mocks.recordActivity.mockRejectedValueOnce(new Error("db down"))
+    mocks.bulkImportMessages.mockResolvedValue(
+      written(0, "1", "2026-12-01T00:00:00Z"),
+    )
+    walkPages(1, undefined, [[new Date("2026-12-01T00:00:00Z")]])
+
+    await expect(importMessengerConversation(input())).rejects.toThrow(
+      "db down",
+    )
   })
 
   it("keeps what earlier pages wrote when a later page fails", async () => {

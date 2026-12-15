@@ -1179,6 +1179,7 @@
       "boughtItems": "Ürünleri satın aldı",
       "totalSpent": "Toplam harcama",
       "numberOfOrders": "Sipariş sayısı",
+      "channelOrderCreated": "Meta Business Suite siparişleri",
       "shoppingCartTotal": "Alışveriş sepeti toplamı",
       "shoppingCartSubtotal": "Alışveriş sepeti ara toplamı",
       "shoppingCartIsEmpty": "Alışveriş sepeti boş",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Konusuz",
     "trackingSince": "{date} tarihinden beri izleniyor. Önceki etkinlik dahil değildir.",
+    "channelOrderCreatedHint": "Çevrimiçi mağaza siparişleri \"Sipariş sayısı\" ile sayılır.",
     "pipelineItem": {
       "anyPipeline": "Herhangi bir işlem hattı",
       "anyStatus": "Herhangi bir durum",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Bu yorum görüntülenemeyen bir GIF, çıkartma veya görsel içeriyor",
     "unsupportedContent": "Bu mesaj (ör. GIF veya sesli mesaj) burada gösterilemiyor. Görüntülemek için uygulamayı açın.",
     "unsupportedContentPreview": "Desteklenmeyen bir mesaj gönderdi",
+    "unsupportedContentOpenApp": "Görüntülemek için uygulamayı açın.",
+    "channelOrder": {
+      "title": "Sipariş: {amountText}",
+      "note": "Kanalın gelen kutusunda oluşturuldu. Durumunu orada görün."
+    },
     "messageDeleted": "Mesaj silindi.",
     "sendFailed": "Gönderilemedi",
     "repliedToStory": "Hikayenize yanıt verdi",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Kişi Ürün Hakkında Soru Sordu",
       "cartAbandoned": "Sepet Terk Edildi",
       "newOrder": "Yeni Sipariş",
+      "channelOrderCreated": "Meta Business Suite'ten yeni sipariş",
       "orderAccepted": "Sipariş Kabul Edildi",
       "orderShipped": "Sipariş Kargoya Verildi",
       "orderConcluded": "Sipariş Tamamlandı",

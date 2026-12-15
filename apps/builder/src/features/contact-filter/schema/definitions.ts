@@ -522,6 +522,11 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
   },
   // --- Ecommerce: orders (not cancelled, store currency) and the web shop cart ---
   {
+    field: contactFilterFields.enum.channelOrderCreated,
+    schemaKind: "multiSelect",
+    optionSource: "inboxes",
+  },
+  {
     field: contactFilterFields.enum.totalSpent,
     schemaKind: "number",
     optionSource: "none",

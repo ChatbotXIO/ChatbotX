@@ -114,6 +114,8 @@ export type FieldConfig = {
    * a long list is shown as its first few values and a "+N more" count.
    */
   freeTextValues?: true
+  /** Already-translated note the condition dialog shows under the value input. */
+  hint?: string
 }
 
 /** Minimal workspace custom field shape needed to build a per-field filter config. */
@@ -529,6 +531,7 @@ const BASE_GROUP_FIELDS = {
     "boughtItems",
     "totalSpent",
     "numberOfOrders",
+    "channelOrderCreated",
     "orderStatus",
     "shoppingCartTotal",
     "shoppingCartSubtotal",
@@ -711,6 +714,10 @@ export const getFieldConfigs = ({
       optionSource: def.optionSource,
       options,
       ...exactMatchConfigProps(def.field, t),
+      hint:
+        def.field === "channelOrderCreated"
+          ? t("condition.channelOrderCreatedHint")
+          : undefined,
       valueLabels: filterValueLabels
         ? buildFilterValueLabels(def.optionSource, filterValueLabels, options)
         : undefined,

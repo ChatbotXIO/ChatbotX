@@ -42,6 +42,8 @@ export const CONTACT_FILTER_FIELD_REFERENCE = {
   // `{ field, operator }` row with no value (invalid), and dropping a positive
   // condition would turn "only contact X" into "everyone".
   inbox: { kind: "inbox" },
+  // The pages an order was created in: inbox ids, rewritten like `inbox`.
+  channelOrderCreated: { kind: "inbox" },
   tags: { kind: "tag" },
   subscribedToDripCampaign: { kind: "sequence" },
   conversationAssigned: { kind: "workspaceMember" },

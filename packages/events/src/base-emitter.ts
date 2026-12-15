@@ -48,6 +48,15 @@ export type ShoppingCartSentMetadata = InboundCommerceEventMetadata & {
   note: string | null
   products: MessageInboundOrderEntity["items"]
 }
+/** An order created in a channel's own inbox. No `sourceId`: the condition has no settings. */
+export type ChannelOrderCreatedMetadata = {
+  channel: string
+  inboxId: string
+  conversationId: string
+  messageId: string
+  title?: string
+  amountText: string
+}
 export type UserAskedAboutProductMetadata = InboundCommerceEventMetadata & {
   product: ResolvedInboundProductReference
 }
@@ -576,6 +585,19 @@ export abstract class BaseEventEmitter {
     contactInboxId?: string,
   ): Promise<void> {
     await this.emit(triggerEventTypes.enum.shoppingCartSent, {
+      workspaceId,
+      contactId,
+      metadata: withContactInboxMetadata(metadata, contactInboxId),
+    })
+  }
+
+  async channelOrderCreated(
+    workspaceId: string,
+    contactId: string,
+    metadata: ChannelOrderCreatedMetadata,
+    contactInboxId?: string,
+  ): Promise<void> {
+    await this.emit(triggerEventTypes.enum.channelOrderCreated, {
       workspaceId,
       contactId,
       metadata: withContactInboxMetadata(metadata, contactInboxId),

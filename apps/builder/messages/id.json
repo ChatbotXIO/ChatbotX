@@ -1179,6 +1179,7 @@
       "boughtItems": "Membeli item",
       "totalSpent": "Total pengeluaran",
       "numberOfOrders": "Jumlah pesanan",
+      "channelOrderCreated": "Pesanan dari Meta Business Suite",
       "shoppingCartTotal": "Total keranjang belanja",
       "shoppingCartSubtotal": "Subtotal keranjang belanja",
       "shoppingCartIsEmpty": "Keranjang belanja kosong",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Tanpa topik",
     "trackingSince": "Dilacak sejak {date}. Aktivitas sebelumnya tidak disertakan.",
+    "channelOrderCreatedHint": "Pesanan toko online dihitung di \"Jumlah pesanan\".",
     "pipelineItem": {
       "anyPipeline": "Semua pipeline",
       "anyStatus": "Semua status",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Komentar ini berisi GIF, stiker, atau gambar yang tidak dapat ditampilkan",
     "unsupportedContent": "Pesan ini (seperti GIF atau pesan suara) tidak dapat ditampilkan di sini. Buka aplikasi untuk melihatnya.",
     "unsupportedContentPreview": "Mengirim pesan yang tidak didukung",
+    "unsupportedContentOpenApp": "Buka aplikasi untuk melihatnya.",
+    "channelOrder": {
+      "title": "Pesanan: {amountText}",
+      "note": "Dibuat di kotak masuk kanal. Lihat statusnya di sana."
+    },
     "messageDeleted": "Pesan telah dihapus.",
     "sendFailed": "Gagal mengirim",
     "repliedToStory": "Membalas story Anda",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Kontak Menanyakan Produk",
       "cartAbandoned": "Keranjang Ditinggalkan",
       "newOrder": "Pesanan Baru",
+      "channelOrderCreated": "Pesanan baru dari Meta Business Suite",
       "orderAccepted": "Pesanan Diterima",
       "orderShipped": "Pesanan Dikirim",
       "orderConcluded": "Pesanan Diselesaikan",

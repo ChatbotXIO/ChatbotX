@@ -1,4 +1,7 @@
-import type { ChannelContactImportLink as ContactImportLink } from "@chatbotx.io/business"
+import {
+  type ChannelContactImportLink as ContactImportLink,
+  contactActivityService,
+} from "@chatbotx.io/business"
 import {
   bulkImportMessages,
   type CoexistActivityUpdate,
@@ -26,6 +29,8 @@ export const emptyTally = (): MessengerConversationImportResult => ({
 export type MessengerConversationImportInput = {
   workspaceId: string
   runId: string
+  /** The inbox (page) the conversation belongs to: where an order is recorded. */
+  inboxId: string
   conversationId: string
   link: ContactImportLink
   /** Messages older than this are skipped (the newest 100 are always kept). */
@@ -109,7 +114,21 @@ export const importMessengerConversation = async (
     maxPages: input.maxPages,
     // Flush each Graph page at once; `pageDiscovered` is the live enrichment
     // object, so everything found so far is passed.
-    onPage: async (pageMessages, pageDiscovered) => {
+    onPage: async (pageMessages, pageDiscovered, channelOrderTimes) => {
+      // One batch per page. History only records the activity: it never
+      // emits trigger or webhook events.
+      if (channelOrderTimes.length > 0) {
+        await contactActivityService.record({
+          entries: channelOrderTimes.map((occurredAt) => ({
+            activityType: "channelOrderCreated",
+            contactId: link.contactId,
+            occurredAt,
+            referenceId: input.inboxId,
+            referenceType: "inbox",
+          })),
+          workspaceId,
+        })
+      }
       const result = await bulkImportMessages({
         workspaceId,
         runId,

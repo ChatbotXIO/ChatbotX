@@ -1,12 +1,15 @@
 import { extractContactInfo } from "@chatbotx.io/business"
 import type { HistoricalMessage } from "@chatbotx.io/business/coexist/historical-message-import"
 import {
+  isSharesRequestRejected,
   listMessages,
   type MessengerConversation,
   type MessengerHistoryAttachment,
   type MessengerHistoryMessage,
 } from "@chatbotx.io/integration-messenger/apis/sync"
 import type { BucUsage } from "@chatbotx.io/integration-messenger/apis/usage"
+import { recognizeChannelOrder } from "@chatbotx.io/integration-messenger/channel-order"
+import { distributedStore } from "@chatbotx.io/redis"
 import {
   guessFileTypeFromMimeType,
   type IncomingAttachment,
@@ -15,6 +18,7 @@ import {
 } from "@chatbotx.io/sdk"
 import { z } from "zod"
 import { withInlineRetry } from "../http-retry"
+import { logger } from "../logger"
 
 // `withInlineRetry` moved to the channel-neutral `../http-retry`; it is
 // re-exported so the coexist importers keep resolving it from here.
@@ -138,6 +142,61 @@ const extractButtonTemplate = (
   return null
 }
 
+/** How long a page that refused a `shares` request is read without it. */
+const SHARES_SKIP_SECONDS = 6 * 60
+
+const sharesSkipKey = (pageId: string): string =>
+  `messenger-history-shares-skip:${pageId}`
+
+/** Best-effort: a Redis error counts as "not remembered". */
+const isSharesSkipped = async (pageId: string): Promise<boolean> => {
+  try {
+    return await distributedStore.exists(sharesSkipKey(pageId))
+  } catch (err) {
+    logger.warn({ err, pageId }, "[messengerHistory] shares skip check failed")
+    return false
+  }
+}
+
+const rememberSharesSkipped = async (pageId: string): Promise<void> => {
+  try {
+    await distributedStore.put(sharesSkipKey(pageId), 1, SHARES_SKIP_SECONDS)
+  } catch (err) {
+    logger.warn({ err, pageId }, "[messengerHistory] shares skip write failed")
+  }
+}
+
+/**
+ * One page of a thread's messages with their `shares`. When Graph refuses that
+ * with code 1 or 2, the page is read again at once without `shares` or
+ * `locale`, and remembered so the Page's other conversations skip the failing
+ * request. Any other error is thrown as before.
+ */
+const listMessagesPage = async (props: {
+  conversationId: string
+  accessToken: string
+  version?: string
+  after?: string
+  pageId: string
+}): Promise<Awaited<ReturnType<typeof listMessages>>> => {
+  const { pageId, ...listProps } = props
+  if (!(await isSharesSkipped(pageId))) {
+    try {
+      return await listMessages({ ...listProps, withShares: true })
+    } catch (error) {
+      if (!isSharesRequestRejected(error)) {
+        throw error
+      }
+      logger.warn(
+        { pageId, conversationId: props.conversationId },
+        "[messengerHistory] Graph refused the shares request; reading without it",
+      )
+      await rememberSharesSkipped(pageId)
+    }
+  }
+  return await listMessages(listProps)
+}
+
 const parseApiDate = (value: string | undefined): Date | undefined => {
   if (!value) {
     return
@@ -201,6 +260,8 @@ export type FetchConvMessagesResult = {
 export type OnMessagePageFn = (
   messages: HistoricalMessage[],
   discovered: { phoneNumber?: string; email?: string },
+  /** When each order the Page created on this page was made, stored or not. */
+  channelOrderTimes: Date[],
 ) => Promise<void>
 
 /**
@@ -269,36 +330,49 @@ export const fetchConvMessages = async (props: {
   while (true) {
     await respectPause()
     const page = await withInlineRetry(() =>
-      listMessages({
+      listMessagesPage({
         conversationId,
         accessToken,
         version,
         after: messageCursor,
+        pageId,
       }),
     )
     applyBucThrottle(page.bucUsage)
 
     // Collect messages for this page only; flush or accumulate below.
     const pageMessages: HistoricalMessage[] = []
+    const channelOrderTimes: Date[] = []
 
     for (const m of page.data as MessengerHistoryMessage[]) {
       const attachments = extractAttachments(m)
       const buttonTemplate = extractButtonTemplate(m)
-      // Empty placeholder rows (no text + no usable attachment URL + no button
-      // template) carry no signal — skip to avoid emitting a row that
-      // bulkImportMessages would then reject for being effectively empty.
-      if (!m.message && attachments.length === 0 && !buttonTemplate) {
+      const createdAt = parseApiDate(m.created_time)
+      const isFromPage = m.from?.id === pageId
+      // Only the Page creates an order; its activity is recorded for every one
+      // on a fetched page, stored or not (the write is idempotent).
+      const order = isFromPage
+        ? recognizeChannelOrder({ shares: m.shares })
+        : null
+      if (order && createdAt) {
+        channelOrderTimes.push(createdAt)
+      }
+      const hasContent = Boolean(
+        m.message || attachments.length > 0 || buttonTemplate,
+      )
+      // Empty placeholder rows carry no signal: skip them, or bulkImportMessages
+      // would reject them as effectively empty. An order is such a row too, but
+      // it is the message to show.
+      if (!(hasContent || order)) {
         continue
       }
       totalMsg++
-      const createdAt = parseApiDate(m.created_time)
 
       if (createdAt && ceiling && createdAt <= ceiling) {
         hitOlderBoundary = true
         continue
       }
 
-      const isFromPage = m.from?.id === pageId
       if (m.message && !isFromPage) {
         const needsPhone = !discovered.phoneNumber
         const needsEmail = !discovered.email
@@ -327,6 +401,12 @@ export const fetchConvMessages = async (props: {
           ...(buttonTemplate
             ? { contentAttributes: buttonTemplate.contentAttributes }
             : {}),
+          // Only a message with nothing else to show is stored as the order.
+          ...(order && !hasContent
+            ? {
+                contentAttributes: { type: "channel_order" as const, ...order },
+              }
+            : {}),
         })
       } else {
         hitOlderBoundary = true
@@ -336,7 +416,7 @@ export const fetchConvMessages = async (props: {
     // Flush this page's messages: either via the per-page callback (M3) or
     // accumulate into the return array for callers that don't provide onPage.
     if (onPage) {
-      await onPage(pageMessages, discovered)
+      await onPage(pageMessages, discovered, channelOrderTimes)
     } else {
       for (const msg of pageMessages) {
         messages.push(msg)

@@ -2923,6 +2923,7 @@
       "boughtItems": "Ha acquistato gli articoli",
       "totalSpent": "Totale speso",
       "numberOfOrders": "Numero di ordini",
+      "channelOrderCreated": "Ordini da Meta Business Suite",
       "shoppingCartTotal": "Totale del carrello",
       "shoppingCartSubtotal": "Subtotale del carrello",
       "shoppingCartIsEmpty": "Il carrello è vuoto",
@@ -3040,6 +3041,7 @@
     },
     "noTopic": "Nessun argomento",
     "trackingSince": "Monitorato dal {date}. L'attività precedente non è inclusa.",
+    "channelOrderCreatedHint": "Gli ordini del negozio online sono conteggiati in \"Numero di ordini\".",
     "pipelineItem": {
       "anyPipeline": "Qualsiasi pipeline",
       "anyStatus": "Qualsiasi stato",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Questo commento contiene una GIF, uno sticker o un'immagine che non può essere visualizzata",
     "unsupportedContent": "Questo messaggio (ad esempio una GIF o un messaggio vocale) non può essere mostrato qui. Apri l'app per vederlo.",
     "unsupportedContentPreview": "Ha inviato un messaggio non supportato",
+    "unsupportedContentOpenApp": "Apri l'app per visualizzarlo.",
+    "channelOrder": {
+      "title": "Ordine: {amountText}",
+      "note": "Creato nella posta in arrivo del canale. Consulta lì il suo stato."
+    },
     "messageDeleted": "Il messaggio è stato eliminato.",
     "sendFailed": "Invio non riuscito",
     "repliedToStory": "Ha risposto alla tua storia",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Il contatto ha chiesto informazioni su un prodotto",
       "cartAbandoned": "Carrello abbandonato",
       "newOrder": "Nuovo ordine",
+      "channelOrderCreated": "Nuovo ordine da Meta Business Suite",
       "orderAccepted": "Ordine accettato",
       "orderShipped": "Ordine spedito",
       "orderConcluded": "Ordine concluso",

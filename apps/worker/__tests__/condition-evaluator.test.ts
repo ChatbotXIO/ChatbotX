@@ -438,6 +438,7 @@ describe("ConditionEvaluator catalog conditions", () => {
       triggerEventTypes.enum.orderPaid,
       triggerEventTypes.enum.orderRefunded,
       triggerEventTypes.enum.cartAbandoned,
+      triggerEventTypes.enum.channelOrderCreated,
     ])("%s: the event happening is the condition", async (type) => {
       await expect(
         evaluator.evaluate(buildContext({ type, sourceId: null }, {})),

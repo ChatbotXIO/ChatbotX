@@ -122,6 +122,37 @@ describe("contact filter operator config", () => {
     })
   })
 
+  test("offers channelOrderCreated in Ecommerce with Has any as the default, the page list and a hint", () => {
+    const configs = getFieldConfigs({
+      t,
+      tagOptions: [],
+      inboxOptions: [{ label: "Page A", value: "11" }],
+      flowVersionOptions: [],
+      customFields: [],
+    })
+    const config = configs.find((item) => item.name === "channelOrderCreated")
+
+    expect(config).toMatchObject({
+      group: "ecommerce",
+      formField: formFieldTypes.enum.multiSelect,
+      optionSource: "inboxes",
+      options: [{ label: "Page A", value: "11" }],
+      hint: "condition.channelOrderCreatedHint",
+    })
+    expect(
+      configs.find((item) => item.name === "numberOfOrders")?.hint,
+    ).toBeUndefined()
+
+    const options = getStaticFieldConditionOptions(
+      config as FieldConfig,
+      conditionOptions,
+    )
+    expect(options[0]?.value).toBe(operatorTypes.enum.isNotEmpty)
+    expect(
+      options.filter((item) => !item.disabled).map((item) => item.value),
+    ).toEqual(["isNotEmpty", "isEmpty", "in", "notIn"])
+  })
+
   test("offers votedOnPoll as an Analytics multi-select of workspace polls with Is / Is not / Has no value", () => {
     expect(staticFieldRules.votedOnPoll?.enabledOperators).toEqual([
       operatorTypes.enum.eq,

@@ -55,6 +55,11 @@ export const contactUnblockedBot = createSimpleCondition(
   triggerEventTypes.enum.contactUnblockedBot,
 )
 
+// An order created in a channel's own inbox: the event is the whole condition.
+export const channelOrderCreated = createSimpleCondition(
+  triggerEventTypes.enum.channelOrderCreated,
+)
+
 // The five WhatsApp call conditions: the call happening is the whole condition.
 export const incomingCall = createSimpleCondition(
   triggerEventTypes.enum.incomingCall,

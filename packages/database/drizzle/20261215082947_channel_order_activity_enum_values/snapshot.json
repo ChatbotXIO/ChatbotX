@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "13784615-594c-4ad2-90e8-ea78ddd85b10",
+  "prevIds": [
+    "d8e12aeb-1b9e-400a-a524-cf61fd570378"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "contactActivityReferenceType"
+      ],
+      "writes": [
+        "s|enum|public.contactActivityReferenceType"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "contactActivityType"
+      ],
+      "writes": [
+        "s|enum|public.contactActivityType"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"contactActivityReferenceType\"]",
+      "set": {
+        "values": [
+          "flow",
+          "flowNode",
+          "automatedResponse",
+          "whatsappFlow",
+          "emailTopic",
+          "ad",
+          "adProvider",
+          "webPage",
+          "webParam",
+          "channelPost",
+          "inbox"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"contactActivityType\"]",
+      "set": {
+        "values": [
+          "flowExecuted",
+          "flowNodeExecuted",
+          "automatedResponseMatched",
+          "formCompleted",
+          "messageSent",
+          "messageDelivered",
+          "messageOpened",
+          "messageClicked",
+          "adClicked",
+          "webPageVisited",
+          "privateReplyReceived",
+          "originatedFrom",
+          "channelOrderCreated"
+        ]
+      }
+    }
+  ]
+}

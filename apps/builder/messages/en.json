@@ -1221,6 +1221,7 @@
       "boughtItems": "Bought the items",
       "totalSpent": "Total spent",
       "numberOfOrders": "Number of orders",
+      "channelOrderCreated": "Orders from Meta Business Suite",
       "shoppingCartTotal": "Shopping cart total",
       "shoppingCartSubtotal": "Shopping cart subtotal",
       "shoppingCartIsEmpty": "Shopping cart is empty",
@@ -1338,6 +1339,7 @@
     },
     "noTopic": "No Topic",
     "trackingSince": "Tracked since {date}. Earlier activity is not included.",
+    "channelOrderCreatedHint": "Online store orders are counted by \"Number of orders\".",
     "pipelineItem": {
       "anyPipeline": "Any pipeline",
       "anyStatus": "Any status",
@@ -5479,6 +5481,11 @@
     "commentMediaUnavailable": "This comment contains a GIF, sticker or image that can't be displayed",
     "unsupportedContent": "This message (such as a GIF or voice message) can't be shown here. Open the app to view it.",
     "unsupportedContentPreview": "Sent an unsupported message",
+    "unsupportedContentOpenApp": "Open the app to view it.",
+    "channelOrder": {
+      "title": "Order: {amountText}",
+      "note": "Created in the channel's inbox. See its status there."
+    },
     "messageDeleted": "The message has been deleted.",
     "sendFailed": "Failed to send",
     "repliedToStory": "Replied to your story",
@@ -7253,6 +7260,7 @@
       "userAskedAboutProduct": "Contact Asked About Product",
       "cartAbandoned": "Cart Abandoned",
       "newOrder": "New Order",
+      "channelOrderCreated": "New Order From Meta Business Suite",
       "orderAccepted": "Order Accepted",
       "orderShipped": "Order Shipped",
       "orderConcluded": "Order Concluded",

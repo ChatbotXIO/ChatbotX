@@ -2923,6 +2923,7 @@
       "boughtItems": "Heeft de artikelen gekocht",
       "totalSpent": "Totaal besteed",
       "numberOfOrders": "Aantal bestellingen",
+      "channelOrderCreated": "Bestellingen uit Meta Business Suite",
       "shoppingCartTotal": "Totaal winkelwagen",
       "shoppingCartSubtotal": "Subtotaal winkelwagen",
       "shoppingCartIsEmpty": "Winkelwagen is leeg",
@@ -3040,6 +3041,7 @@
     },
     "noTopic": "Geen onderwerp",
     "trackingSince": "Bijgehouden sinds {date}. Eerdere activiteit is niet inbegrepen.",
+    "channelOrderCreatedHint": "Bestellingen uit de webshop worden geteld onder \"Aantal bestellingen\".",
     "pipelineItem": {
       "anyPipeline": "Elke pipeline",
       "anyStatus": "Elke status",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Deze reactie bevat een GIF, sticker of afbeelding die niet kan worden weergegeven",
     "unsupportedContent": "Dit bericht (zoals een GIF of spraakbericht) kan hier niet worden weergegeven. Open de app om het te bekijken.",
     "unsupportedContentPreview": "Heeft een niet-ondersteund bericht gestuurd",
+    "unsupportedContentOpenApp": "Open de app om het te bekijken.",
+    "channelOrder": {
+      "title": "Bestelling: {amountText}",
+      "note": "Aangemaakt in de inbox van het kanaal. Bekijk de status daar."
+    },
     "messageDeleted": "Het bericht is verwijderd.",
     "sendFailed": "Verzenden mislukt",
     "repliedToStory": "Heeft op je story gereageerd",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Contact vroeg naar product",
       "cartAbandoned": "Winkelwagen verlaten",
       "newOrder": "Nieuwe bestelling",
+      "channelOrderCreated": "Nieuwe bestelling uit Meta Business Suite",
       "orderAccepted": "Bestelling geaccepteerd",
       "orderShipped": "Bestelling verzonden",
       "orderConcluded": "Bestelling afgerond",

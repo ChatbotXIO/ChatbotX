@@ -4,6 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { AddCondition } from "@/features/triggers/add-condition"
+import { AddCondition as AddWebhookCondition } from "@/features/webhooks/add-condition"
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
@@ -86,6 +87,7 @@ describe("AddCondition order", () => {
       "userAskedAboutProduct",
       "cartAbandoned",
       "newOrder",
+      "channelOrderCreated",
       "orderAccepted",
       "orderShipped",
       "orderConcluded",
@@ -123,5 +125,25 @@ describe("AddCondition order", () => {
       "posts.title",
       "fields.entryPointLink.label",
     ])
+  })
+})
+
+describe("AddCondition for webhooks", () => {
+  test("offers the channel order event right after New Order", () => {
+    act(() => {
+      root.render(<AddWebhookCondition onAdd={vi.fn()} />)
+    })
+    act(() => {
+      container
+        .querySelector("button")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    })
+
+    const keys = conditionKeys(
+      Array.from(document.querySelectorAll('[role="menuitem"]')),
+    )
+
+    expect(keys[keys.indexOf("newOrder") + 1]).toBe("channelOrderCreated")
+    expect(keys.filter((key) => key === "channelOrderCreated")).toHaveLength(1)
   })
 })

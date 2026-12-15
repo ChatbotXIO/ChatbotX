@@ -1179,6 +1179,7 @@
       "boughtItems": "Osti tuotteet",
       "totalSpent": "Kulut yhteensä",
       "numberOfOrders": "Tilausten määrä",
+      "channelOrderCreated": "Tilaukset Meta Business Suitesta",
       "shoppingCartTotal": "Ostoskorin loppusumma",
       "shoppingCartSubtotal": "Ostoskorin välisumma",
       "shoppingCartIsEmpty": "Ostoskori on tyhjä",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Ei aihetta",
     "trackingSince": "Seurattu {date} alkaen. Aiempi toiminta ei sisälly.",
+    "channelOrderCreatedHint": "Verkkokaupan tilaukset lasketaan kohdassa \"Tilausten määrä\".",
     "pipelineItem": {
       "anyPipeline": "Mikä tahansa pipeline",
       "anyStatus": "Mikä tahansa tila",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Tämä kommentti sisältää GIF-kuvan, tarran tai kuvan, jota ei voi näyttää",
     "unsupportedContent": "Tätä viestiä (esim. GIF tai ääniviesti) ei voi näyttää tässä. Avaa sovellus nähdäksesi sen.",
     "unsupportedContentPreview": "Lähetti viestin, jota ei tueta",
+    "unsupportedContentOpenApp": "Avaa sovellus nähdäksesi sen.",
+    "channelOrder": {
+      "title": "Tilaus: {amountText}",
+      "note": "Luotu kanavan saapuneissa. Näet sen tilan siellä."
+    },
     "messageDeleted": "Viesti on poistettu.",
     "sendFailed": "Lähetys epäonnistui",
     "repliedToStory": "Vastasi tarinaasi",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Yhteystieto kysyi tuotteesta",
       "cartAbandoned": "Ostoskori hylätty",
       "newOrder": "Uusi tilaus",
+      "channelOrderCreated": "Uusi tilaus Meta Business Suitesta",
       "orderAccepted": "Tilaus hyväksytty",
       "orderShipped": "Tilaus lähetetty",
       "orderConcluded": "Tilaus valmistunut",

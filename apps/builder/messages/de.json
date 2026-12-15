@@ -1179,6 +1179,7 @@
       "boughtItems": "Artikel gekauft",
       "totalSpent": "Gesamtausgaben",
       "numberOfOrders": "Anzahl der Bestellungen",
+      "channelOrderCreated": "Bestellungen aus Meta Business Suite",
       "shoppingCartTotal": "Warenkorb-Gesamtsumme",
       "shoppingCartSubtotal": "Warenkorb-Zwischensumme",
       "shoppingCartIsEmpty": "Warenkorb ist leer",
@@ -1296,6 +1297,7 @@
     },
     "noTopic": "Kein Thema",
     "trackingSince": "Erfasst seit {date}. Frühere Aktivität ist nicht enthalten.",
+    "channelOrderCreatedHint": "Bestellungen des Onlineshops werden unter „Anzahl der Bestellungen“ gezählt.",
     "pipelineItem": {
       "anyPipeline": "Beliebige Pipeline",
       "anyStatus": "Beliebiger Status",
@@ -4740,6 +4742,11 @@
     "commentMediaUnavailable": "Dieser Kommentar enthält ein GIF, einen Sticker oder ein Bild, das nicht angezeigt werden kann",
     "unsupportedContent": "Diese Nachricht (z. B. ein GIF oder eine Sprachnachricht) kann hier nicht angezeigt werden. Öffne die App, um sie anzusehen.",
     "unsupportedContentPreview": "Hat eine nicht unterstützte Nachricht gesendet",
+    "unsupportedContentOpenApp": "Öffnen Sie die App, um sie anzuzeigen.",
+    "channelOrder": {
+      "title": "Bestellung: {amountText}",
+      "note": "Im Posteingang des Kanals erstellt. Den Status sehen Sie dort."
+    },
     "messageDeleted": "Die Nachricht wurde gelöscht.",
     "sendFailed": "Senden fehlgeschlagen",
     "repliedToStory": "Hat auf deine Story geantwortet",
@@ -6514,6 +6521,7 @@
       "userAskedAboutProduct": "Kontakt hat nach Produkt gefragt",
       "cartAbandoned": "Warenkorb abgebrochen",
       "newOrder": "Neue Bestellung",
+      "channelOrderCreated": "Neue Bestellung aus Meta Business Suite",
       "orderAccepted": "Bestellung angenommen",
       "orderShipped": "Bestellung versandt",
       "orderConcluded": "Bestellung abgeschlossen",

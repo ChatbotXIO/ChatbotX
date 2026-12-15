@@ -43,6 +43,7 @@ export const EMITTED_EVENT_TYPES = [
   triggerEventTypes.enum.productRemovedFromCart,
   triggerEventTypes.enum.categoryAddedToCart,
   triggerEventTypes.enum.cartAbandoned,
+  triggerEventTypes.enum.channelOrderCreated,
   triggerEventTypes.enum.pipelineItemCreated,
   triggerEventTypes.enum.pipelineItemMovedToStage,
   triggerEventTypes.enum.pipelineItemValueChanged,

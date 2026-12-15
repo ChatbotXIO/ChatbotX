@@ -35,6 +35,16 @@ describe("Messenger receiveMessage — echo app_id", () => {
     expect(result.echoAppId).toBe("26390203743090")
   })
 
+  test("classifies the app_id a Business Suite webhook carries as first-party", async () => {
+    const result = await receiveEcho({
+      text: "hi",
+      app_id: 263_902_037_430_900,
+    })
+
+    expect(result.echoOrigin).toBe("firstParty")
+    expect(result.echoAppId).toBe("263902037430900")
+  })
+
   test("classifies an echo from another app as third-party and reports its app id", async () => {
     const result = await receiveEcho({
       text: "hi",

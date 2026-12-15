@@ -7,6 +7,7 @@ import {
   getExactMatchField,
   normalizeExactMatchInput,
 } from "@chatbotx.io/utils/contact-identifier"
+import { enabledOperatorsForStaticField } from "../schema/static-field-filter"
 import type { ConditionOption, FieldConfig } from "./contact-filter-config"
 import type { CustomFieldValueInputKind } from "./custom-field-filter-config"
 import type { ResolvedValueInput } from "./value-input-kind"
@@ -117,6 +118,13 @@ const presenceSetRule = {
   singleInput: "field",
 } as const satisfies StaticFieldRule
 
+// "Orders from Meta Business Suite": "has any" first, so it is the default.
+const anyOrSetRule = {
+  enabledOperators: enabledOperatorsForStaticField("channelOrderCreated"),
+  singleInput: "field",
+  enabledOperatorsFirst: true,
+} as const satisfies StaticFieldRule
+
 const booleanRule = {
   enabledOperators: BOOLEAN_OPERATORS,
   singleInput: "boolean",
@@ -201,6 +209,7 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   originatedFromAdProvider: relationSetRule,
   originatedFromWebPage: relationSetRule,
   originatedFromWebParam: relationSetRule,
+  channelOrderCreated: anyOrSetRule,
   messengerList: dropdownRule,
   subscribedToDripCampaign: relationSetRule,
   conversationAssigned: relationSetRule,

@@ -110,6 +110,14 @@ const EVENT_DATA_BY_TYPE: Record<string, Record<string, unknown>> = {
   },
   [triggerEventTypes.enum.contactBlockedBot]: { channel: "telegram" },
   [triggerEventTypes.enum.contactUnblockedBot]: { channel: "telegram" },
+  [triggerEventTypes.enum.channelOrderCreated]: {
+    channel: "messenger",
+    inboxId: "inbox-1",
+    conversationId: "conv-1",
+    messageId: "msg-1",
+    title: "sp1 description",
+    amountText: "$124.00",
+  },
   [triggerEventTypes.enum.newOrder]: {
     orderId: "o-1",
     orderNumber: 7,
@@ -364,6 +372,45 @@ describe("buildWebhookPayload — contactInboxId never leaks (selectively-projec
 
     expect(payload).not.toHaveProperty("contactInboxId")
     expect(JSON.stringify(payload)).not.toContain(LEAK_SENTINEL)
+  })
+})
+
+describe("buildWebhookPayload — channel_order_created", () => {
+  const build = (eventData: Record<string, unknown>) =>
+    buildWebhookPayload({
+      eventType: triggerEventTypes.enum.channelOrderCreated,
+      contactId: "contact-1",
+      workspaceId: "workspace-1",
+      timestamp,
+      eventData,
+    } as never)
+  const metadata = {
+    channel: "messenger",
+    inboxId: "inbox-1",
+    conversationId: "conv-1",
+    messageId: "msg-1",
+    amountText: "₫111",
+  }
+
+  test("carries the channel, page, conversation, message, title and amount", async () => {
+    const payload = await build({ ...metadata, title: "sp1 description" })
+
+    expect(payload).toMatchObject({
+      event: "channel_order_created",
+      contact_id: "contact-1",
+      channel: "messenger",
+      inbox_id: "inbox-1",
+      conversation_id: "conv-1",
+      message_id: "msg-1",
+      title: "sp1 description",
+      amount_text: "₫111",
+    })
+  })
+
+  test("reports a missing title as null, like the other optional values", async () => {
+    const payload = await build(metadata)
+
+    expect(payload).toHaveProperty("title", null)
   })
 })
 

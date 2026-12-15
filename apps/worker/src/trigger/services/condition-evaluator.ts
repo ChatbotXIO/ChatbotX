@@ -111,6 +111,7 @@ export class ConditionEvaluator {
       case triggerEventTypes.enum.contactReferredExistingContact:
       case triggerEventTypes.enum.contactBlockedBot:
       case triggerEventTypes.enum.contactUnblockedBot:
+      case triggerEventTypes.enum.channelOrderCreated:
       // The five WhatsApp call conditions the Triggers screen offers. They
       // carry no source or operator, so the event happening is the whole
       // condition, same as the ones above.

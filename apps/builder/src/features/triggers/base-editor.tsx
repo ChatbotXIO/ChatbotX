@@ -83,6 +83,8 @@ export const BaseEditor = ({
         return t("trigger.conditions.cartAbandoned")
       case triggerEventTypes.enum.newOrder:
         return t("trigger.conditions.newOrder")
+      case triggerEventTypes.enum.channelOrderCreated:
+        return t("trigger.conditions.channelOrderCreated")
       case triggerEventTypes.enum.orderAccepted:
         return t("trigger.conditions.orderAccepted")
       case triggerEventTypes.enum.orderShipped:

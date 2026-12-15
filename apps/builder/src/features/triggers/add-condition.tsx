@@ -60,6 +60,7 @@ const ECOMMERCE_EVENTS = [
   triggerEventTypes.enum.userAskedAboutProduct,
   triggerEventTypes.enum.cartAbandoned,
   triggerEventTypes.enum.newOrder,
+  triggerEventTypes.enum.channelOrderCreated,
   triggerEventTypes.enum.orderAccepted,
   triggerEventTypes.enum.orderShipped,
   triggerEventTypes.enum.orderConcluded,
