@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
+import { readAnchorLicenseId } from "./anchor"
 import { getInstallationId } from "./deployment-pool"
 import { getDeploymentUsage, recordLicenseRefresh } from "./deployment-usage"
 import { LICENSE_PUBLIC_KEYS } from "./public-keys"
@@ -9,6 +10,7 @@ import {
   getLicenseStatus,
   isNewerLicense,
   resolveAllowedTiers,
+  resolveAnchorToken,
   storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
@@ -134,14 +136,22 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   }
 
   const current = await getLicenseStatus()
-  if (!(current.licenseId && LICENSE_KEY)) {
+  // A stored activation token that stopped verifying carries no readable
+  // claims, so the anchor still names the license to refresh.
+  const licenseId =
+    current.licenseId ??
+    (!LICENSE_KEY?.trim() && isEnterprise()
+      ? await readAnchorLicenseId()
+      : undefined)
+  const anchorToken = licenseId ? await resolveAnchorToken() : undefined
+  if (!(licenseId && anchorToken)) {
     return { status: "skipped", reason: current.state }
   }
 
   if (current.state === "grace") {
     logger.warn(
       {
-        licenseId: current.licenseId,
+        licenseId,
         expiresAt: current.expiresAt,
         graceEndsAt: current.graceEndsAt,
       },
@@ -149,7 +159,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
     )
   } else if (current.state === "expired") {
     logger.warn(
-      { licenseId: current.licenseId, expiresAt: current.expiresAt },
+      { licenseId, expiresAt: current.expiresAt },
       "license: grace window elapsed; enterprise features are disabled until a renewal is issued",
     )
   }
@@ -157,14 +167,14 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   const telemetry = await buildTelemetry()
 
   const sent = await postLicenseVendor(LICENSE_REFRESH_URL, {
-    token: LICENSE_KEY.trim(),
-    licenseId: current.licenseId,
+    token: anchorToken,
+    licenseId,
     edition: NEXT_PUBLIC_EDITION,
     ...telemetry,
   })
   if (!sent.ok) {
     logger.error(
-      { err: sent.err, licenseId: current.licenseId },
+      { err: sent.err, licenseId },
       "license: refresh request failed",
     )
     return { status: "failed", reason: "requestFailed" }
@@ -173,7 +183,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
 
   if (!response.ok) {
     logger.error(
-      { licenseId: current.licenseId, status: response.status },
+      { licenseId, status: response.status },
       "license: refresh returned a non-OK status",
     )
     // Only 410 carries a reason worth reading (`{ error: "superseded" }`).
@@ -184,7 +194,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
         .then((json: { error?: unknown } | null) => json?.error)
         .catch((err) => {
           logger.warn(
-            { err, licenseId: current.licenseId },
+            { err, licenseId },
             "license: could not read the refresh refusal body",
           )
           return
@@ -194,7 +204,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
         await response.body?.cancel()
       } catch (err) {
         logger.warn(
-          { err, licenseId: current.licenseId, status: response.status },
+          { err, licenseId, status: response.status },
           "license: could not cancel the refresh response body",
         )
       }
@@ -205,17 +215,14 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   const parsed = refreshResponseSchema.safeParse(
     await response.json().catch((err) => {
       logger.warn(
-        { err, licenseId: current.licenseId },
+        { err, licenseId },
         "license: could not parse the refresh response body",
       )
       return null
     }),
   )
   if (!parsed.success) {
-    logger.error(
-      { licenseId: current.licenseId },
-      "license: refresh returned an unreadable body",
-    )
+    logger.error({ licenseId }, "license: refresh returned an unreadable body")
     return { status: "failed", reason: "badBody" }
   }
 
@@ -226,7 +233,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   )
   const rejectToken = (): LicenseRefreshOutcome => {
     logger.error(
-      { licenseId: current.licenseId, state: next.state },
+      { licenseId, state: next.state },
       "license: refresh returned a token this deployment cannot use",
     )
     return { status: "failed", reason: "rejectedToken" }
@@ -234,7 +241,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
 
   if (
     next.state === "invalid" ||
-    next.licenseId !== current.licenseId ||
+    next.licenseId !== licenseId ||
     !next.expiresAt
   ) {
     return rejectToken()
@@ -256,7 +263,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   const stored = await storeLicenseTokenIfNewer({
     candidate: {
       ...next,
-      licenseId: current.licenseId,
+      licenseId,
       expiresAt: next.expiresAt,
     },
     token: parsed.data.token,
@@ -270,7 +277,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   }
   logger.info(
     {
-      licenseId: current.licenseId,
+      licenseId,
       expiresAt: next.expiresAt,
       daysRemaining: next.daysRemaining,
     },

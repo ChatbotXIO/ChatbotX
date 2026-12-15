@@ -8171,7 +8171,6 @@
       "checkUpdate": "Vérifier la mise à jour de la licence",
       "exportUsage": "Export usage",
       "refreshOutcome": "Actualisation de la licence : {outcome}",
-      "pasteDescription": "Déploiements hors ligne : collez le nouveau jeton de licence que vous avez reçu. Il doit appartenir à la même licence.",
       "pastePlaceholder": "Collez le jeton de licence",
       "pasteButton": "Apply token",
       "pasteStored": "Jeton de licence appliqué",
@@ -8185,15 +8184,90 @@
       "redeemed": "Code de licence utilisé.",
       "redeemFailed": "Impossible d'utiliser le code ({reason}).",
       "redeemedNotStored": "Code appliqué, mais la nouvelle clé de licence n’a pas été enregistrée. Utilisez « Rechercher une mise à jour de licence ».",
-      "refreshFailed": "Échec de l’actualisation de la licence ({reason}).",
-      "refreshSuperseded": "Une clé de licence plus récente est déjà utilisée.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Aucun pack de capacité n'est disponible pour le moment.",
       "buyFailed": "Impossible de démarrer le paiement ({reason}).",
-      "superseded": "Cette licence a été remplacée. Collez la nouvelle clé de licence pour conserver vos fonctionnalités enterprise."
+      "superseded": "Cette licence a été remplacée. Collez la nouvelle clé de licence pour conserver vos fonctionnalités enterprise.",
+      "activate": {
+        "title": "Activer avec un code",
+        "description": "Saisissez un code d’activation pour mettre cette installation sous licence. Vous pourrez ensuite utiliser d’autres codes pour monter de niveau.",
+        "placeholder": "Code de licence",
+        "button": "Activer",
+        "success": "Licence activée.",
+        "failed": "Activation impossible ({reason}).",
+        "errors": {
+          "already_activated": "Cette installation possède déjà une licence.",
+          "not_enterprise": "Les licences ne concernent que l’édition Enterprise.",
+          "not_found": "Ce code n’existe pas.",
+          "void": "Ce code n’est plus valide.",
+          "already_redeemed": "Ce code a déjà été utilisé.",
+          "not_a_tier_code": "Ce code ajoute de la capacité à une licence existante. Activez d’abord avec un code de licence.",
+          "no_tier_configured": "Les codes de licence sont indisponibles pour le moment. Contactez le support.",
+          "rate_limited": "Trop de tentatives. Réessayez dans une heure.",
+          "below_minimum_tier": "Une première licence nécessite au moins {minimum} codes ; vous en avez ajouté {have}. Ajoutez d'autres codes.",
+          "license_revoked": "Cette licence a été révoquée. Contactez l’assistance.",
+          "max_tier_reached": "Il y a plus de codes que le niveau de licence le plus élevé n'en accepte. Retirez les codes en trop et réessayez."
+        },
+        "addCode": "Ajouter le code",
+        "removeCode": "Retirer le code",
+        "duplicateCode": "Ce code figure déjà dans la liste.",
+        "codesAdded": "{count, plural, one {# code prêt} other {# codes prêts}}",
+        "progress": "{count}/{minimum} codes",
+        "notStored": "Les codes ont été utilisés, mais la licence n’a pas pu être enregistrée ({reason}). Contactez l’assistance en indiquant la licence {licenseId}."
+      },
+      "daysRemaining": "Jours restants : {count}",
+      "lifetime": "À vie",
+      "graceEnds": "Fin de la période de grâce",
+      "copyInstallationId": "Copier l'ID d'installation",
+      "copied": "Copié",
+      "unlimited": "Illimité",
+      "noLicenseUsage": "Pas encore de licence. Les limites d'utilisation s'affichent une fois la licence active.",
+      "redeemLabel": "Code de licence",
+      "refreshOutcomes": {
+        "refreshed": "Mise à jour effectuée",
+        "unchanged": "Déjà à jour",
+        "skipped": "Ignoré : {reason}",
+        "failed": "Échec : {reason}",
+        "reasons": {
+          "requestFailed": "le serveur de licences est injoignable",
+          "http": "erreur HTTP {status}",
+          "badBody": "réponse inattendue du serveur",
+          "rejectedToken": "la licence renvoyée a été refusée",
+          "superseded": "une clé de licence plus récente est déjà utilisée",
+          "exception": "erreur inattendue",
+          "unreadable": "la licence enregistrée est illisible",
+          "community": "édition communautaire",
+          "disabled": "l'actualisation de la licence est désactivée",
+          "noLicense": "aucune licence à actualiser",
+          "unknown": "raison inconnue"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Mise à jour de la licence",
+          "description": "Demande dès maintenant un jeton plus récent au serveur de licences. S'exécute aussi toutes les heures."
+        },
+        "redeem": {
+          "title": "Utiliser un code",
+          "description": "Ajoutez de la capacité ou prolongez votre licence avec un code d'activation."
+        },
+        "token": {
+          "title": "Jeton hors ligne",
+          "description": "Déploiements hors ligne : collez le nouveau jeton de licence reçu. Il doit appartenir à la même licence."
+        },
+        "export": {
+          "title": "Exporter l'utilisation",
+          "description": "Télécharge l'utilisation de ce déploiement au format JSON."
+        },
+        "buy": {
+          "title": "Acheter plus",
+          "description": "Ajoutez de la capacité à votre licence avec un pack ponctuel ou récurrent."
+        }
+      },
+      "setLicenseKey": "Cette licence ne peut pas être vérifiée. Définissez LICENSE_KEY avec la clé de licence de votre fournisseur, puis redémarrez."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

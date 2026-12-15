@@ -85,6 +85,8 @@ describe("enterprise license verification", () => {
 
   afterEach(() => {
     delete process.env.LICENSE_KEY
+    delete process.env.NEXT_PUBLIC_EDITION
+    vi.doUnmock("@chatbotx.io/database/repositories/instance-setting")
     vi.useRealTimers()
     vi.resetModules()
     vi.doUnmock("@chatbotx.io/database/repositories/license")
@@ -662,5 +664,89 @@ describe("enterprise license verification", () => {
       state: "missing",
       error: "LICENSE_KEY is not configured",
     })
+  })
+
+  const importWithAnchor = async (
+    storedToken: string | undefined,
+    anchorLicenseId: string | undefined,
+  ) => {
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository(storedToken, anchorLicenseId)
+    const service = await import("../src/enterprise/license/service")
+    return { ...service, repository }
+  }
+
+  test("without LICENSE_KEY resolves the activated license's stored token", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    vi.useFakeTimers({ now: NOW })
+    const stored = await signLicense()
+    const { getLicenseStatus, resolveAnchorToken, repository } =
+      await importWithAnchor(stored, "lic_test_123")
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "valid",
+      licenseId: "lic_test_123",
+    })
+    await expect(resolveAnchorToken()).resolves.toBe(stored)
+    expect(repository.findTokenByLicenseId).toHaveBeenCalledWith("lic_test_123")
+  })
+
+  test("LICENSE_KEY wins over the activated anchor", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    process.env.LICENSE_KEY = "env-token"
+    const { resolveAnchorToken, repository } = await importWithAnchor(
+      "stored-token",
+      "lic_test_123",
+    )
+
+    await expect(resolveAnchorToken()).resolves.toBe("env-token")
+    expect(repository.findTokenByLicenseId).not.toHaveBeenCalled()
+  })
+
+  test("the cloud edition never uses an activated anchor", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "cloud"
+    const { getLicenseStatus, resolveAnchorToken } = await importWithAnchor(
+      "stored-token",
+      "lic_test_123",
+    )
+
+    await expect(resolveAnchorToken()).resolves.toBeUndefined()
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "missing",
+    })
+  })
+
+  test("does not cache 'missing' while the anchor cannot be read", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    vi.useFakeTimers({ now: NOW })
+    const { getLicenseStatus, repository } = await importWithAnchor(
+      await signLicense(),
+      "lic_test_123",
+    )
+    repository.findTokenByLicenseId.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "missing",
+    })
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+  })
+
+  test("an activated deployment with no stored token is invalid and not cached", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    vi.useFakeTimers({ now: NOW })
+    const { getLicenseStatus, repository } = await importWithAnchor(
+      undefined,
+      "lic_test_123",
+    )
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "invalid",
+    })
+    repository.findTokenByLicenseId.mockResolvedValue(await signLicense())
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
   })
 })

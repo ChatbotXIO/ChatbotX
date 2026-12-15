@@ -49,6 +49,10 @@ export const PUBLIC_ROUTES = [
   // Web shop; the cart and orders are attributed only via a signed shop token.
   "/shop",
   "/portal/redeem",
+  // Self-host license APIs, called server-to-server by deployments. Refresh,
+  // top-up and redeem authenticate with the signed license token; activate has
+  // no license yet and is authorized by its redemption codes.
+  "/portal/api/licenses",
   "/webchat",
   // Bot simulator preview: frames a website with the webchat widget for demos.
   "/bs",

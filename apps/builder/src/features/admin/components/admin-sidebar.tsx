@@ -8,17 +8,10 @@ import {
 } from "@chatbotx.io/ui/components/ui/sidebar"
 import {
   Building2Icon,
-  CircleHelpIcon,
   Grid2x2PlusIcon,
-  KeyRoundIcon,
   LayoutTemplateIcon,
   ListTodoIcon,
-  MailIcon,
-  PaletteIcon,
   RadioTowerIcon,
-  ScrollTextIcon,
-  SendIcon,
-  ShieldCheckIcon,
   StoreIcon,
 } from "lucide-react"
 import Link from "next/link"
@@ -28,6 +21,7 @@ import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
 import { isCloud, isEnterprise } from "@/env"
 import { authClient } from "@/lib/auth/auth-client"
+import { buildAdministrationItems } from "./admin-nav-items"
 
 /**
  * Super-admin sidebar for the `/admin` console.
@@ -84,59 +78,13 @@ export function AdminSidebar({
     },
   ]
 
-  const administrationItems = [
-    {
-      title: t("platformAdmin.admins.title"),
-      url: "/admin/admins",
-      icon: ShieldCheckIcon,
-    },
-    ...(licenseFeatures.auditLog
-      ? [
-          {
-            title: t("platformAdmin.auditLogs.title"),
-            url: "/admin/audit-logs",
-            icon: ScrollTextIcon,
-          },
-        ]
-      : []),
-    ...(isCloud()
-      ? []
-      : [
-          ...(isEnterprise()
-            ? [
-                {
-                  title: t("platformAdmin.license.title"),
-                  url: "/admin/license",
-                  icon: KeyRoundIcon,
-                },
-              ]
-            : []),
-          {
-            title: t("platformAdmin.smtp.title"),
-            url: "/admin/smtp",
-            icon: SendIcon,
-          },
-          ...(licenseFeatures.customBranding
-            ? [
-                {
-                  title: t("platformBranding.title"),
-                  url: "/admin/branding",
-                  icon: PaletteIcon,
-                },
-                {
-                  title: t("platformEmailTemplates.title"),
-                  url: "/admin/email-templates",
-                  icon: MailIcon,
-                },
-              ]
-            : []),
-        ]),
-    {
-      title: t("platformAdmin.helpItems.title"),
-      url: "/admin/help-items",
-      icon: CircleHelpIcon,
-    },
-  ]
+  const administrationItems = buildAdministrationItems({
+    t,
+    entitled: showEnterpriseItems,
+    licenseFeatures,
+    cloud: isCloud(),
+    enterprise: isEnterprise(),
+  })
 
   const toolsItems = [
     {
@@ -159,7 +107,7 @@ export function AdminSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={platformItems} label={tManage("platformGroup")} />
-        {showEnterpriseItems && (
+        {administrationItems.length > 0 && (
           <NavMain
             items={administrationItems}
             label={tManage("administrationGroup")}

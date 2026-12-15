@@ -87,6 +87,8 @@ export const licensePayloadSchema = z.object({
   nbf: z.number().int().positive().optional(),
   customerName: z.string().min(1),
   tier: z.enum(["enterprise", "cloud"]),
+  /** Name of the plan (license tier) the license sits on; absent on older tokens. */
+  planName: z.string().min(1).optional().catch(undefined),
   features: tolerantFeatures,
   limits: licenseLimitsSchema,
   licenseId: z.string().min(1),
@@ -227,3 +229,78 @@ export const licenseRedeemResponseSchema = z.object({
   alreadyRedeemed: z.boolean().optional(),
 })
 export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>
+
+/** Most codes one activation may carry. */
+export const LICENSE_ACTIVATE_MAX_CODES = 20
+
+export const activationCodeSchema = z.string().trim().min(4).max(128)
+
+/**
+ * `activate`: a deployment without a license trades tier redemption codes for
+ * one. `installationId` makes a retry answer the same license. `codes` (1 to
+ * 20, unique after trimming and lower-casing) is the field; a legacy single
+ * `code`, still sent by older deployments, is read as `codes: [code]`.
+ */
+export const licenseActivateRequestSchema = z
+  .object({
+    codes: z
+      .array(activationCodeSchema)
+      .min(1)
+      .max(LICENSE_ACTIVATE_MAX_CODES)
+      .optional(),
+    code: activationCodeSchema.optional(),
+    installationId: z.uuid(),
+    customerEmail: z.email().max(320),
+    customerName: z.string().trim().min(1).max(200),
+  })
+  .refine((value) => value.codes !== undefined || value.code !== undefined, {
+    message: "codes is required",
+    path: ["codes"],
+  })
+  .transform(({ code, codes, ...rest }) => ({
+    ...rest,
+    codes: codes ?? (code === undefined ? [] : [code]),
+  }))
+  .refine(
+    (value) =>
+      new Set(value.codes.map((c) => c.toLowerCase())).size ===
+      value.codes.length,
+    { message: "codes must be unique", path: ["codes"] },
+  )
+export type LicenseActivateRequest = z.output<
+  typeof licenseActivateRequestSchema
+>
+
+export const licenseActivateResponseSchema = z.object({
+  token: z.string().min(1),
+  licenseId: z.string().min(1),
+  alreadyActivated: z.boolean(),
+})
+export type LicenseActivateResponse = z.infer<
+  typeof licenseActivateResponseSchema
+>
+
+const activateRefusalFailureSchema = z.object({
+  code: z.string(),
+  reason: z.string(),
+})
+
+/**
+ * The batch detail an `activate` refusal may carry: the failing codes, and for
+ * a first license the minimum and how many valid codes were sent. Anything
+ * malformed is dropped.
+ */
+export const licenseActivateRefusalSchema = z.object({
+  failures: z
+    .array(activateRefusalFailureSchema.nullable().catch(null))
+    .transform((items) => items.filter((item) => item !== null))
+    .optional()
+    .catch(undefined),
+  /** With `below_minimum_tier`: codes submitted that were valid. */
+  have: z.number().optional().catch(undefined),
+  /** With `below_minimum_tier`: codes a first license needs. */
+  minimum: z.number().optional().catch(undefined),
+})
+export type LicenseActivateRefusal = z.infer<
+  typeof licenseActivateRefusalSchema
+>

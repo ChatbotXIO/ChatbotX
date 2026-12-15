@@ -8171,7 +8171,6 @@
       "checkUpdate": "Controleren op licentie-update",
       "exportUsage": "Export usage",
       "refreshOutcome": "Licentie vernieuwen: {outcome}",
-      "pasteDescription": "Offline implementaties: plak het nieuwe licentietoken dat je hebt ontvangen. Het moet bij dezelfde licentie horen.",
       "pastePlaceholder": "Plak licentietoken",
       "pasteButton": "Apply token",
       "pasteStored": "Licentietoken toegepast",
@@ -8185,15 +8184,90 @@
       "redeemed": "Licentiecode ingewisseld.",
       "redeemFailed": "Kon de code niet inwisselen ({reason}).",
       "redeemedNotStored": "Code toegepast, maar de nieuwe licentiesleutel is niet opgeslagen. Gebruik “Controleren op licentie-update”.",
-      "refreshFailed": "Licentie vernieuwen mislukt ({reason}).",
-      "refreshSuperseded": "Er is al een nieuwere licentiesleutel in gebruik.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Er zijn momenteel geen capaciteitspakketten beschikbaar.",
       "buyFailed": "Kon de checkout niet starten ({reason}).",
-      "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden."
+      "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden.",
+      "activate": {
+        "title": "Activeren met een code",
+        "description": "Voer een inwisselcode in om deze installatie te licentiëren. Daarna kunt u meer codes inwisselen om uw niveau te verhogen.",
+        "placeholder": "Licentiecode",
+        "button": "Activeren",
+        "success": "Licentie geactiveerd.",
+        "failed": "Activeren is niet gelukt ({reason}).",
+        "errors": {
+          "already_activated": "Deze installatie heeft al een licentie.",
+          "not_enterprise": "Licenties gelden alleen voor de enterprise-editie.",
+          "not_found": "Deze code bestaat niet.",
+          "void": "Deze code is niet meer geldig.",
+          "already_redeemed": "Deze code is al gebruikt.",
+          "not_a_tier_code": "Deze code voegt capaciteit toe aan een bestaande licentie. Activeer eerst met een licentiecode.",
+          "no_tier_configured": "Licentiecodes zijn nu niet beschikbaar. Neem contact op met support.",
+          "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw.",
+          "below_minimum_tier": "Een eerste licentie heeft minstens {minimum} codes nodig; u hebt er {have} toegevoegd. Voeg meer codes toe.",
+          "license_revoked": "Deze licentie is ingetrokken. Neem contact op met support.",
+          "max_tier_reached": "Dit zijn meer codes dan het hoogste licentieniveau aankan. Verwijder de overtollige codes en probeer het opnieuw."
+        },
+        "addCode": "Code toevoegen",
+        "removeCode": "Code verwijderen",
+        "duplicateCode": "Deze code staat al in de lijst.",
+        "codesAdded": "{count, plural, one {# code klaar} other {# codes klaar}}",
+        "progress": "{count}/{minimum} codes",
+        "notStored": "De codes zijn gebruikt, maar de licentie kon niet worden opgeslagen ({reason}). Neem contact op met support en vermeld licentie {licenseId}."
+      },
+      "daysRemaining": "Resterende dagen: {count}",
+      "lifetime": "Levenslang",
+      "graceEnds": "Coulanceperiode eindigt",
+      "copyInstallationId": "Installatie-ID kopiëren",
+      "copied": "Gekopieerd",
+      "unlimited": "Onbeperkt",
+      "noLicenseUsage": "Nog geen licentie. Gebruikslimieten verschijnen zodra een licentie actief is.",
+      "redeemLabel": "Licentiecode",
+      "refreshOutcomes": {
+        "refreshed": "Bijgewerkt",
+        "unchanged": "Al up-to-date",
+        "skipped": "Overgeslagen: {reason}",
+        "failed": "Mislukt: {reason}",
+        "reasons": {
+          "requestFailed": "de licentieserver is niet bereikbaar",
+          "http": "HTTP-fout {status}",
+          "badBody": "onverwachte serverreactie",
+          "rejectedToken": "de teruggegeven licentie is geweigerd",
+          "superseded": "er is al een nieuwere licentiesleutel in gebruik",
+          "exception": "onverwachte fout",
+          "unreadable": "de opgeslagen licentie is onleesbaar",
+          "community": "community-editie",
+          "disabled": "licentieverversing is uitgeschakeld",
+          "noLicense": "geen licentie om te verversen",
+          "unknown": "onbekende reden"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Licentie-update",
+          "description": "Vraag de licentieserver nu om een nieuwer token. Dit gebeurt ook elk uur automatisch."
+        },
+        "redeem": {
+          "title": "Code inwisselen",
+          "description": "Voeg capaciteit toe of verleng uw licentie met een inwisselcode."
+        },
+        "token": {
+          "title": "Offline token",
+          "description": "Offline-installaties: plak het nieuwe licentietoken dat u hebt ontvangen. Het moet bij dezelfde licentie horen."
+        },
+        "export": {
+          "title": "Gebruik exporteren",
+          "description": "Download het gebruik van deze installatie als JSON-bestand."
+        },
+        "buy": {
+          "title": "Meer kopen",
+          "description": "Voeg capaciteit toe aan je licentie met een eenmalig of terugkerend pakket."
+        }
+      },
+      "setLicenseKey": "Deze licentie kan niet worden geverifieerd. Stel LICENSE_KEY in op de licentiesleutel van je leverancier en start opnieuw."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

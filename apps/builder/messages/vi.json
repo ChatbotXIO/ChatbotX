@@ -8409,7 +8409,6 @@
       "checkUpdate": "Kiểm tra cập nhật giấy phép",
       "exportUsage": "Export usage",
       "refreshOutcome": "Làm mới giấy phép: {outcome}",
-      "pasteDescription": "Hệ thống triển khai ngoại tuyến: dán token giấy phép mới bạn đã nhận. Token phải thuộc cùng một giấy phép.",
       "pastePlaceholder": "Dán token giấy phép",
       "pasteButton": "Apply token",
       "pasteStored": "Đã áp dụng token giấy phép",
@@ -8423,15 +8422,90 @@
       "redeemed": "Đã đổi mã giấy phép.",
       "redeemFailed": "Không thể đổi mã ({reason}).",
       "redeemedNotStored": "Đã áp dụng mã, nhưng khóa giấy phép mới chưa được lưu. Hãy dùng “Kiểm tra cập nhật giấy phép”.",
-      "refreshFailed": "Làm mới giấy phép thất bại ({reason}).",
-      "refreshSuperseded": "Một khóa giấy phép mới hơn đã được sử dụng.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Hiện không có gói dung lượng nào.",
       "buyFailed": "Không thể bắt đầu thanh toán ({reason}).",
-      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise."
+      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise.",
+      "activate": {
+        "title": "Kích hoạt bằng mã",
+        "description": "Nhập mã đổi thưởng để cấp phép cho hệ thống này. Sau đó bạn có thể đổi thêm mã để nâng hạng.",
+        "placeholder": "Mã giấy phép",
+        "button": "Kích hoạt",
+        "success": "Đã kích hoạt giấy phép.",
+        "failed": "Không thể kích hoạt ({reason}).",
+        "errors": {
+          "already_activated": "Hệ thống này đã có giấy phép.",
+          "not_enterprise": "Giấy phép chỉ áp dụng cho phiên bản doanh nghiệp.",
+          "not_found": "Mã này không tồn tại.",
+          "void": "Mã này không còn hiệu lực.",
+          "already_redeemed": "Mã này đã được sử dụng.",
+          "not_a_tier_code": "Mã này bổ sung dung lượng cho giấy phép hiện có. Hãy kích hoạt bằng mã giấy phép trước.",
+          "no_tier_configured": "Hiện chưa thể dùng mã giấy phép. Vui lòng liên hệ hỗ trợ.",
+          "rate_limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một giờ.",
+          "below_minimum_tier": "Giấy phép đầu tiên cần ít nhất {minimum} mã; bạn đã thêm {have}. Hãy thêm mã.",
+          "license_revoked": "Giấy phép này đã bị thu hồi. Hãy liên hệ hỗ trợ.",
+          "max_tier_reached": "Số mã nhiều hơn mức mà bậc giấy phép cao nhất nhận. Hãy bỏ các mã thừa rồi thử lại."
+        },
+        "addCode": "Thêm mã",
+        "removeCode": "Xóa mã",
+        "duplicateCode": "Mã này đã có trong danh sách.",
+        "codesAdded": "{count, plural, one {# mã sẵn sàng} other {# mã sẵn sàng}}",
+        "progress": "{count}/{minimum} mã",
+        "notStored": "Mã đã được sử dụng nhưng không thể lưu giấy phép ({reason}). Hãy liên hệ hỗ trợ kèm giấy phép {licenseId}."
+      },
+      "daysRemaining": "Số ngày còn lại: {count}",
+      "lifetime": "Vĩnh viễn",
+      "graceEnds": "Thời gian ân hạn kết thúc",
+      "copyInstallationId": "Sao chép ID cài đặt",
+      "copied": "Đã sao chép",
+      "unlimited": "Không giới hạn",
+      "noLicenseUsage": "Chưa có giấy phép. Giới hạn sử dụng sẽ hiển thị khi giấy phép được kích hoạt.",
+      "redeemLabel": "Mã giấy phép",
+      "refreshOutcomes": {
+        "refreshed": "Đã cập nhật",
+        "unchanged": "Đã là bản mới nhất",
+        "skipped": "Bỏ qua: {reason}",
+        "failed": "Thất bại: {reason}",
+        "reasons": {
+          "requestFailed": "không thể kết nối máy chủ giấy phép",
+          "http": "Lỗi HTTP {status}",
+          "badBody": "phản hồi máy chủ không hợp lệ",
+          "rejectedToken": "giấy phép trả về bị từ chối",
+          "superseded": "đang dùng khóa giấy phép mới hơn",
+          "exception": "lỗi không mong muốn",
+          "unreadable": "giấy phép đã lưu không đọc được",
+          "community": "phiên bản cộng đồng",
+          "disabled": "tính năng làm mới giấy phép đã tắt",
+          "noLicense": "không có giấy phép để làm mới",
+          "unknown": "lý do không xác định"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Cập nhật giấy phép",
+          "description": "Yêu cầu máy chủ cấp token mới ngay bây giờ. Việc này cũng tự chạy mỗi giờ."
+        },
+        "redeem": {
+          "title": "Đổi mã",
+          "description": "Thêm dung lượng hoặc gia hạn giấy phép bằng mã đổi."
+        },
+        "token": {
+          "title": "Token ngoại tuyến",
+          "description": "Triển khai ngoại tuyến: dán token giấy phép mới bạn nhận được. Token phải thuộc cùng giấy phép."
+        },
+        "export": {
+          "title": "Xuất mức sử dụng",
+          "description": "Tải mức sử dụng của hệ thống này dưới dạng tệp JSON."
+        },
+        "buy": {
+          "title": "Mua thêm",
+          "description": "Bổ sung dung lượng cho giấy phép bằng gói mua một lần hoặc định kỳ."
+        }
+      },
+      "setLicenseKey": "Không thể xác minh giấy phép này. Đặt LICENSE_KEY bằng khóa giấy phép từ nhà cung cấp rồi khởi động lại."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",

@@ -7775,7 +7775,6 @@
       "checkUpdate": "التحقق من تحديث الترخيص",
       "exportUsage": "Export usage",
       "refreshOutcome": "تحديث الترخيص: {outcome}",
-      "pasteDescription": "للنشر دون اتصال: الصق رمز الترخيص الجديد الذي استلمته. يجب أن يعود إلى الترخيص نفسه.",
       "pastePlaceholder": "الصق رمز الترخيص",
       "pasteButton": "Apply token",
       "pasteStored": "تم تطبيق رمز الترخيص",
@@ -7789,15 +7788,90 @@
       "redeemed": "تم استرداد رمز الترخيص.",
       "redeemFailed": "تعذّر استرداد الرمز ({reason}).",
       "redeemedNotStored": "تم تطبيق الرمز، لكن لم يتم حفظ مفتاح الترخيص الجديد. استخدم «التحقق من تحديث الترخيص».",
-      "refreshFailed": "فشل تحديث الترخيص ({reason}).",
-      "refreshSuperseded": "مفتاح ترخيص أحدث قيد الاستخدام بالفعل.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
       "buyFailed": "تعذّر بدء الدفع ({reason}).",
-      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات."
+      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات.",
+      "activate": {
+        "title": "التفعيل برمز",
+        "description": "أدخل رمز استرداد لترخيص هذا النظام. يمكنك استرداد رموز إضافية لاحقًا لرفع فئتك.",
+        "placeholder": "رمز الترخيص",
+        "button": "تفعيل",
+        "success": "تم تفعيل الترخيص.",
+        "failed": "تعذّر التفعيل ({reason}).",
+        "errors": {
+          "already_activated": "هذا النظام مرخّص بالفعل.",
+          "not_enterprise": "التراخيص خاصة بإصدار المؤسسات فقط.",
+          "not_found": "هذا الرمز غير موجود.",
+          "void": "لم يعد هذا الرمز صالحًا.",
+          "already_redeemed": "تم استخدام هذا الرمز من قبل.",
+          "not_a_tier_code": "يضيف هذا الرمز سعة إلى ترخيص قائم. فعّل برمز ترخيص أولًا.",
+          "no_tier_configured": "رموز الترخيص غير متاحة حاليًا. تواصل مع الدعم.",
+          "rate_limited": "محاولات كثيرة جدًا. حاول مرة أخرى بعد ساعة.",
+          "below_minimum_tier": "يحتاج أول ترخيص إلى {minimum} رموز على الأقل؛ لقد أضفت {have}. أضف المزيد من الرموز.",
+          "license_revoked": "تم إلغاء هذا الترخيص. تواصل مع الدعم.",
+          "max_tier_reached": "عدد الرموز أكبر مما تقبله أعلى فئة ترخيص. أزل الرموز الزائدة وحاول مرة أخرى."
+        },
+        "addCode": "إضافة رمز",
+        "removeCode": "إزالة الرمز",
+        "duplicateCode": "هذا الرمز موجود بالفعل في القائمة.",
+        "codesAdded": "{count, plural, one {# رمز جاهز} other {# رموز جاهزة}}",
+        "progress": "{count}/{minimum} رموز",
+        "notStored": "استُخدمت الرموز، لكن تعذّر حفظ الترخيص ({reason}). تواصل مع الدعم واذكر الترخيص {licenseId}."
+      },
+      "daysRemaining": "الأيام المتبقية: {count}",
+      "lifetime": "دائم",
+      "graceEnds": "تنتهي فترة السماح",
+      "copyInstallationId": "نسخ معرّف التثبيت",
+      "copied": "تم النسخ",
+      "unlimited": "غير محدود",
+      "noLicenseUsage": "لا يوجد ترخيص بعد. تظهر حدود الاستخدام بمجرد تفعيل ترخيص.",
+      "redeemLabel": "رمز الترخيص",
+      "refreshOutcomes": {
+        "refreshed": "تم التحديث",
+        "unchanged": "محدّث بالفعل",
+        "skipped": "تم التخطي: {reason}",
+        "failed": "فشل: {reason}",
+        "reasons": {
+          "requestFailed": "تعذّر الوصول إلى خادم التراخيص",
+          "http": "خطأ HTTP {status}",
+          "badBody": "استجابة غير متوقعة من الخادم",
+          "rejectedToken": "تم رفض الترخيص المُرجَع",
+          "superseded": "مفتاح ترخيص أحدث قيد الاستخدام بالفعل",
+          "exception": "خطأ غير متوقع",
+          "unreadable": "الترخيص المخزّن غير قابل للقراءة",
+          "community": "إصدار المجتمع",
+          "disabled": "تحديث الترخيص معطّل",
+          "noLicense": "لا يوجد ترخيص للتحديث",
+          "unknown": "سبب غير معروف"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "تحديث الترخيص",
+          "description": "اطلب الآن رمزًا أحدث من خادم التراخيص. يعمل أيضًا تلقائيًا كل ساعة."
+        },
+        "redeem": {
+          "title": "استبدال رمز",
+          "description": "أضف سعة أو مدّد ترخيصك برمز استبدال."
+        },
+        "token": {
+          "title": "رمز غير متصل",
+          "description": "عمليات النشر غير المتصلة: الصق رمز الترخيص الجديد الذي استلمته. يجب أن يعود لنفس الترخيص."
+        },
+        "export": {
+          "title": "تصدير الاستخدام",
+          "description": "نزّل استخدام هذا النشر كملف JSON."
+        },
+        "buy": {
+          "title": "شراء المزيد",
+          "description": "أضف سعة إلى ترخيصك عبر باقة لمرة واحدة أو متكررة."
+        }
+      },
+      "setLicenseKey": "تعذّر التحقق من هذا الترخيص. اضبط LICENSE_KEY على مفتاح الترخيص من المورّد وأعد التشغيل."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
