@@ -18,7 +18,7 @@ export const keys = () =>
       LICENSE_REFRESH_URL: z
         .url()
         .regex(LICENSE_REFRESH_URL_SUFFIX, "must end in /refresh")
-        .default("https://chatbotx.io/api/licenses/refresh"),
+        .default("https://app.chatbotx.io/portal/api/licenses/refresh"),
       LICENSE_REFRESH_ENABLED: z.stringbool().default(true),
       SUPPORT_ACCESS_REQUIRE_CONSENT: z.stringbool().default(true),
     },
