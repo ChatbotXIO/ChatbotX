@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  isExternalStoreSource,
-  isManuallySettledPaymentMethod,
-} from "@chatbotx.io/database/partials"
+import { isExternalStoreSource } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Collapsible,
@@ -26,6 +23,7 @@ import {
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
+import { canMarkOrderPaid } from "../../lib/can-mark-paid"
 import {
   formatOrderMoney,
   type StoreCurrencyFormat,
@@ -75,12 +73,7 @@ export function ContactOrderCard({
     (order.status === "pending" ||
       order.status === "accepted" ||
       order.status === "shipped")
-  const canMarkPaid =
-    !external &&
-    isManuallySettledPaymentMethod(order.paymentMethod) &&
-    order.paymentStatus === "unpaid" &&
-    order.status !== "pending" &&
-    order.status !== "cancelled"
+  const canMarkPaid = canMarkOrderPaid(order)
   const canEdit =
     !external && order.status !== "concluded" && order.status !== "cancelled"
   const menuMoves = external ? [] : MENU_TRANSITIONS[order.status]

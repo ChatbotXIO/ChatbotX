@@ -1,11 +1,9 @@
 "use client"
 
-import {
-  isExternalStoreSource,
-  isManuallySettledPaymentMethod,
-  type OrderSource,
-  type OrderStatus,
-  type PaymentMethod,
+import type {
+  OrderSource,
+  OrderStatus,
+  PaymentMethod,
 } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { useQueryClient } from "@tanstack/react-query"
@@ -16,6 +14,7 @@ import { toast } from "sonner"
 import { toastActionError } from "@/lib/errors/safe-action-error-handler"
 import { orpc } from "@/lib/orpc/query"
 import { markOrderPaidAction } from "../actions/inbox-order.action"
+import { canMarkOrderPaid } from "../lib/can-mark-paid"
 
 type MarkOrderPaidButtonProps = {
   workspaceId: string
@@ -54,12 +53,7 @@ export function MarkOrderPaidButton({
     },
   )
 
-  const canMarkPaid =
-    !isExternalStoreSource(order.source) &&
-    isManuallySettledPaymentMethod(order.paymentMethod) &&
-    order.paymentStatus === "unpaid" &&
-    order.status !== "cancelled"
-  if (!canMarkPaid) {
+  if (!canMarkOrderPaid(order)) {
     return null
   }
 
