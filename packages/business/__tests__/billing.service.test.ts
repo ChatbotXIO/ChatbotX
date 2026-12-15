@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-const isCloud = vi.fn(() => true)
+const isBillingEnabled = vi.fn(async () => true)
 const keys = vi.fn(() => ({ NEXT_PUBLIC_BUILDER_URL: "http://builder.test" }))
-vi.mock("../src/keys", () => ({ isCloud, keys }))
+vi.mock("../src/keys", () => ({ keys }))
+vi.mock("../src/user/entitlements", () => ({ isBillingEnabled }))
 
 const loggerError = vi.fn()
 vi.mock("../src/logger", () => ({ logger: { error: loggerError } }))
@@ -13,7 +14,7 @@ const PROVISION_URL = "http://builder.test/portal/api/users/provision"
 
 describe("billingService.provisionDefaultPlan", () => {
   beforeEach(() => {
-    isCloud.mockReturnValue(true)
+    isBillingEnabled.mockResolvedValue(true)
     loggerError.mockClear()
   })
 
@@ -21,8 +22,8 @@ describe("billingService.provisionDefaultPlan", () => {
     vi.unstubAllGlobals()
   })
 
-  test("is a no-op off cloud — never calls the portal", async () => {
-    isCloud.mockReturnValue(false)
+  test("is a no-op without billing — never calls the portal", async () => {
+    isBillingEnabled.mockResolvedValue(false)
     const fetchMock = vi.fn()
     vi.stubGlobal("fetch", fetchMock)
 
@@ -31,7 +32,7 @@ describe("billingService.provisionDefaultPlan", () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  test("posts userId and tenantId to the portal on cloud", async () => {
+  test("posts userId and tenantId to the portal on a billing deployment", async () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 200 }))
     vi.stubGlobal("fetch", fetchMock)
 

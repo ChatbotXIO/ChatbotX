@@ -75,6 +75,19 @@ export const hasLicenseFeature = async (
   return isLicenseEntitled(license.state) && license.features.includes(feature)
 }
 
+/**
+ * Whether this deployment bills its own users: always on cloud, and on a
+ * self-hosted Enterprise deployment only with an entitled license listing
+ * `billing`. It gates every server-side billing path; reseller features stay
+ * on `isCloud()`.
+ */
+export const isBillingEnabled = async (): Promise<boolean> => {
+  if (isCloud()) {
+    return true
+  }
+  return isEnterprise() && (await hasLicenseFeature("billing"))
+}
+
 /** {@link hasLicenseFeature} as a guard: throws the same 403 as `assertEnterpriseFeatures`. */
 export const assertLicenseFeature = async (
   feature: LicenseFeature,

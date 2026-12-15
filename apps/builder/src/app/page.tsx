@@ -1,6 +1,7 @@
 import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
 import {
   hasOwnCredentialAccess,
+  isBillingEnabled,
   isSuperAdmin,
   quotaEnforcementService,
   tenantService,
@@ -70,9 +71,10 @@ export default async function MainPage({
     }
   }
 
-  // Plan + usage limits only apply to the hosted cloud edition. Self-hosted
-  // community/enterprise installs use every feature freely — no quota gating.
+  // Plan + usage limits apply only where the deployment bills its users (cloud,
+  // or a licensed Enterprise). The reseller surfaces stay cloud-only.
   const cloud = isCloud()
+  const billing = await isBillingEnabled()
   const domain = await getDomainFromHeader()
   const { tab, key } = await homeSearchParamsCache.parse(await searchParams)
   // An empty `?key=` (a cut-off link) means no template, like a missing one.
@@ -88,9 +90,9 @@ export default async function MainPage({
     superAdmin,
     templateStore,
   ] = await Promise.all([
-    cloud ? quotaEnforcementService.getUsageSummary(user.id) : null,
-    cloud ? quotaEnforcementService.getAtLimitMap(user.id) : null,
-    cloud ? userQuotaService.getForUser(user.id) : null,
+    billing ? quotaEnforcementService.getUsageSummary(user.id) : null,
+    billing ? quotaEnforcementService.getAtLimitMap(user.id) : null,
+    billing ? userQuotaService.getForUser(user.id) : null,
     cloud ? tenantService.findByOwner(user.id) : null,
     tenantIdPromise,
     isSuperAdmin(user),
@@ -133,7 +135,7 @@ export default async function MainPage({
       className={`mx-auto w-full px-6 ${HOME_CONTAINER_WIDTH_CLASS[templatesView.activeTab]}`}
     >
       <WorkspaceDeletionPendingToast />
-      <ExpiredBanner blocked={cloud && blocked} reason={blockReason} />
+      <ExpiredBanner blocked={billing && blocked} reason={blockReason} />
       <div className="flex flex-col gap-8 py-8 md:flex-row md:items-start">
         <AccountRail
           canAccessManage={canAccessManage}
@@ -149,7 +151,7 @@ export default async function MainPage({
         <div className="min-w-0 flex-1 space-y-8">
           <WorkspacesList
             activeTab={templatesView.activeTab}
-            blocked={cloud && blocked}
+            blocked={billing && blocked}
             isAtLimit={atLimit?.workspaces ?? false}
             ownerWorkspaceIds={ownerWorkspaceIds}
             reason={blockReason}

@@ -33,6 +33,7 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", async () => ({
+  isBillingEnabled: async () => true,
   MetaConversionsRequestError: (
     await import("../../../packages/business/src/meta-conversions/errors")
   ).MetaConversionsRequestError,

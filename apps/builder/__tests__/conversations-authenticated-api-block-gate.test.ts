@@ -84,6 +84,7 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => isCloud(),
   conversationService: {
     updateReadStatus: vi.fn(),
     archiveByIds,

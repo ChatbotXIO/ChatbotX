@@ -43,13 +43,13 @@ import { accountApiTokenService } from "../account-api-token/service"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
-import { isCloud } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
 import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
 import { workspaceService } from "../workspace/service"
 import { workspaceMemberService } from "../workspace-member/service"
+import { isBillingEnabled } from "./entitlements"
 
 const accountDeletionTarget = (user: Pick<UserModel, "id">) => ({
   type: "user" as const,
@@ -502,7 +502,7 @@ class UserService extends BaseService {
     userId: string,
     { purgeDue = false }: { purgeDue?: boolean } = {},
   ): Promise<void> {
-    if (!isCloud()) {
+    if (!(await isBillingEnabled())) {
       return
     }
     try {
@@ -667,7 +667,7 @@ class UserService extends BaseService {
       // after every other gate: the stamp is kept once written, so stamping
       // earlier would let a subscription created while those gates postpone
       // the purge (hours or days) survive the delete.
-      if (isCloud() && !user.billingClosedAt) {
+      if (!user.billingClosedAt && (await isBillingEnabled())) {
         await this.requestBillingClosure(userId, { purgeDue: true })
         await userRepository.postponePurge({
           userId,

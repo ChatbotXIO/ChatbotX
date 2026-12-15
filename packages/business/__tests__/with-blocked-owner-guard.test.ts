@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { mockLoggerInfo, mockGetAccessState, mockWorkspaceFind, mockIsCloud } =
-  vi.hoisted(() => ({
-    mockLoggerInfo: vi.fn(),
-    mockGetAccessState: vi.fn(),
-    mockWorkspaceFind: vi.fn(),
-    mockIsCloud: vi.fn(),
-  }))
+const {
+  mockLoggerInfo,
+  mockGetAccessState,
+  mockWorkspaceFind,
+  mockIsBillingEnabled,
+} = vi.hoisted(() => ({
+  mockLoggerInfo: vi.fn(),
+  mockGetAccessState: vi.fn(),
+  mockWorkspaceFind: vi.fn(),
+  mockIsBillingEnabled: vi.fn(),
+}))
 
 vi.mock("../src/logger", () => ({
   logger: {
@@ -14,8 +18,8 @@ vi.mock("../src/logger", () => ({
   },
 }))
 
-vi.mock("../src/keys", () => ({
-  isCloud: mockIsCloud,
+vi.mock("../src/user/entitlements", () => ({
+  isBillingEnabled: mockIsBillingEnabled,
 }))
 
 vi.mock("../src/user-quota/service", () => ({
@@ -55,7 +59,7 @@ const workspace = {
 describe("withBlockedOwnerGuard", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockIsCloud.mockReturnValue(true)
+    mockIsBillingEnabled.mockResolvedValue(true)
     mockWorkspaceFind.mockResolvedValue(workspace)
     mockGetAccessState.mockResolvedValue(allowedAccessState)
   })
@@ -67,6 +71,18 @@ describe("withBlockedOwnerGuard", () => {
 
     expect(fn).toHaveBeenCalledTimes(1)
     expect(mockLoggerInfo).not.toHaveBeenCalled()
+  })
+
+  test("skips a blocked owner on an enterprise deployment with billing", async () => {
+    mockIsBillingEnabled.mockResolvedValue(true)
+    mockGetAccessState.mockResolvedValue(blockedAccessState)
+    const fn = vi.fn(async () => "ran")
+
+    await expect(withBlockedOwnerGuard("workspace-1", fn)).resolves.toBe(
+      undefined,
+    )
+
+    expect(fn).not.toHaveBeenCalled()
   })
 
   test("skips the callback when the workspace is scheduled for deletion", async () => {
@@ -130,8 +146,8 @@ describe("withBlockedOwnerGuard", () => {
     )
   })
 
-  test("never reads owner quota on non-cloud editions, where no owner can be entitlement-blocked", async () => {
-    mockIsCloud.mockReturnValue(false)
+  test("never reads owner quota without billing, where no owner can be entitlement-blocked", async () => {
+    mockIsBillingEnabled.mockResolvedValue(false)
     const fn = vi.fn(async () => "ran")
 
     await expect(withBlockedOwnerGuard("workspace-1", fn)).resolves.toBe("ran")
@@ -140,8 +156,8 @@ describe("withBlockedOwnerGuard", () => {
     expect(mockGetAccessState).not.toHaveBeenCalled()
   })
 
-  test("still skips a workspace scheduled for deletion on non-cloud editions", async () => {
-    mockIsCloud.mockReturnValue(false)
+  test("still skips a workspace scheduled for deletion without billing", async () => {
+    mockIsBillingEnabled.mockResolvedValue(false)
     mockWorkspaceFind.mockResolvedValue({
       ...workspace,
       scheduledDeletionAt: new Date("2026-01-01T00:00:00Z"),

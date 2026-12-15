@@ -1,8 +1,10 @@
+import { isBillingEnabled } from "@chatbotx.io/business"
 import { UiProvider } from "@chatbotx.io/ui"
 import type { Metadata, Viewport } from "next"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale } from "next-intl/server"
 import type { ReactNode } from "react"
+import { BillingEnabledProvider } from "@/components/billing-enabled-provider"
 import { DataTableLabelsBridge } from "@/components/data-table-labels-bridge"
 import { FormOptionalLabelBridge } from "@/components/form-optional-label-bridge"
 import { PublicEnvScript } from "@/components/public-env-script"
@@ -60,6 +62,7 @@ export default async function RootLayout({ children }: Props) {
   const dir = getDirection(locale)
   const tenantSettings = await getTenantSettings()
   const timezone = await getUserTimezone()
+  const billingEnabled = await isBillingEnabled()
   const domain = await getDomainFromHeader()
   const isBuilderDomain =
     domain === new URL(env.NEXT_PUBLIC_BUILDER_URL).hostname
@@ -90,7 +93,9 @@ export default async function RootLayout({ children }: Props) {
                     <QueryProvider>
                       <TimezoneSync timezone={timezone} />
                       <TemplateInstallIntentGuard />
-                      {children}
+                      <BillingEnabledProvider enabled={billingEnabled}>
+                        {children}
+                      </BillingEnabledProvider>
                     </QueryProvider>
                   </DataTableLabelsBridge>
                 </FormOptionalLabelBridge>

@@ -112,11 +112,8 @@ const { registerSchedules } = await import(
 /** Schedulers of removed jobs, removed on every boot so a persisted one stops firing. */
 const RETIRED = ["scanAhachatImportRuns"]
 
-const CLOUD_ONLY = [
-  "syncUserQuota",
-  "reconcileTenants",
-  "unsubscribeExpiredTrials",
-]
+const CLOUD_ONLY = ["reconcileTenants"]
+const BILLING = ["syncUserQuota", "unsubscribeExpiredTrials"]
 
 const HOURLY_CRON_PATTERN = /^\d{1,2} \* \* \* \*$/
 // "* * * * *" or its seconds-first form "N * * * * *"; group 1 is the second.
@@ -141,7 +138,7 @@ describe("registerSchedules — edition gating", () => {
     await registerSchedules()
 
     const names = upsertedNames()
-    for (const name of CLOUD_ONLY) {
+    for (const name of [...CLOUD_ONLY, ...BILLING]) {
       expect(names).toContain(name)
     }
     // Only the retired schedulers and the enterprise-only pool sync and
@@ -162,7 +159,7 @@ describe("registerSchedules — edition gating", () => {
     await registerSchedules()
 
     const names = upsertedNames()
-    for (const name of CLOUD_ONLY) {
+    for (const name of [...CLOUD_ONLY, ...BILLING]) {
       expect(names).not.toContain(name)
       expect(mockRemoveJobScheduler).toHaveBeenCalledWith(name)
     }
@@ -170,11 +167,11 @@ describe("registerSchedules — edition gating", () => {
     expect(mockRemoveJobScheduler).toHaveBeenCalledWith("refreshLicense")
     expect(mockRemoveJobScheduler).toHaveBeenCalledWith("syncDeploymentQuota")
     expect(mockRemoveJobScheduler).toHaveBeenCalledTimes(
-      CLOUD_ONLY.length + 2 + RETIRED.length,
+      CLOUD_ONLY.length + BILLING.length + 2 + RETIRED.length,
     )
   })
 
-  test("enterprise registers the license scheduler and removes cloud-only schedulers", async () => {
+  test("enterprise registers the license and billing schedulers and removes cloud-only ones", async () => {
     envState.NEXT_PUBLIC_EDITION = "enterprise"
 
     await registerSchedules()
@@ -183,6 +180,10 @@ describe("registerSchedules — edition gating", () => {
     for (const name of CLOUD_ONLY) {
       expect(names).not.toContain(name)
       expect(mockRemoveJobScheduler).toHaveBeenCalledWith(name)
+    }
+    for (const name of BILLING) {
+      expect(names).toContain(name)
+      expect(mockRemoveJobScheduler).not.toHaveBeenCalledWith(name)
     }
     expect(names).toContain("refreshLicense")
     expect(names).toContain("syncDeploymentQuota")

@@ -22,6 +22,7 @@ vi.mock("@/env", () => ({
 // WorkspaceStatusSwitch); the full package pulls in the database client,
 // which throws outside a real server runtime.
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => false,
   isWorkspaceScheduledForDeletion: (workspace: {
     scheduledDeletionAt?: Date | string | null
   }) => workspace.scheduledDeletionAt !== null,
@@ -33,7 +34,7 @@ vi.mock("@chatbotx.io/business/workspace-lifecycle/predicates", () => ({
 }))
 
 // Unconditionally imported by WorkspacesList (only rendered when
-// isAtLimit && isCloud(), neither true here); its action pulls in the
+// isAtLimit && billing is on, neither true here); its action pulls in the
 // enterprise billing/audit chain, which needs a real server runtime.
 vi.mock("@/enterprise/features/billing/upgrade-plan-dialog", () => ({
   UpgradePlanButton: () => null,

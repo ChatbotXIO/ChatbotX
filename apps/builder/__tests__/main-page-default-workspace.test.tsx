@@ -16,6 +16,7 @@ vi.mock("@chatbotx.io/auth/tenant", () => ({
   resolveTenantByDomain: mocks.resolveTenantByDomain,
 }))
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => false,
   isPlatformAdmin: vi.fn(async () => false),
   isSuperAdmin: vi.fn(async () => false),
   quotaEnforcementService: {},

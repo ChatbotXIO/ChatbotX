@@ -7,7 +7,7 @@ const {
   dbInsert,
   distributedStore,
   insertBuilder,
-  isCloud,
+  isBillingEnabled,
   loggerWarn,
   userQuotaModel,
 } = vi.hoisted(() => {
@@ -35,7 +35,7 @@ const {
       delete: vi.fn(async () => undefined),
     },
     insertBuilder,
-    isCloud: vi.fn(() => true),
+    isBillingEnabled: vi.fn(async () => true),
     loggerWarn: vi.fn(),
     userQuotaModel,
   }
@@ -67,7 +67,7 @@ vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: vi.fn(async () => undefined),
 }))
 
-vi.mock("../src/keys", () => ({ isCloud }))
+vi.mock("../src/user/entitlements", () => ({ isBillingEnabled }))
 vi.mock("../src/logger", () => ({ logger: { warn: loggerWarn } }))
 
 const { userQuotaService } = await import("../src/user-quota/service")
@@ -87,7 +87,7 @@ const snapshot = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  isCloud.mockReturnValue(true)
+  isBillingEnabled.mockResolvedValue(true)
   distributedStore.get.mockResolvedValue(null)
   insertBuilder.values.mockClear().mockReturnValue(insertBuilder)
   insertBuilder.onConflictDoNothing.mockClear().mockReturnValue(insertBuilder)
@@ -219,8 +219,16 @@ describe("userQuotaService.ensureBootstrapPlan", () => {
     expect(dbInsert).toHaveBeenCalledTimes(1)
   })
 
-  test("no-ops outside cloud edition", async () => {
-    isCloud.mockReturnValue(false)
+  test("stamps the row on an enterprise deployment with billing", async () => {
+    isBillingEnabled.mockResolvedValue(true)
+
+    await userQuotaService.ensureBootstrapPlan({ userId: USER })
+
+    expect(dbInsert).toHaveBeenCalledTimes(1)
+  })
+
+  test("no-ops without billing (community, or enterprise without the feature)", async () => {
+    isBillingEnabled.mockResolvedValue(false)
 
     await userQuotaService.ensureBootstrapPlan({ userId: USER })
 

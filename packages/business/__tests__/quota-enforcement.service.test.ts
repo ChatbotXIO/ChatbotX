@@ -234,6 +234,22 @@ describe("quotaEnforcementService.tryConsume", () => {
       expect(deploymentQuotaService.consume).not.toHaveBeenCalled()
     })
 
+    test("a full license refuses an owner whose plan still has room", async () => {
+      asRootUser()
+      // A billing customer: a UserQuota row with capacity on every metric.
+      userQuotaService.getForUser.mockResolvedValue(uniformQuota(100, 0))
+      userQuotaService.hasCapacity.mockResolvedValue(true)
+      deploymentQuotaService.hasCapacity.mockResolvedValue(false)
+
+      const result = await quotaEnforcementService.tryConsume({
+        userId: ROOT_USER,
+        metric: "channels",
+      })
+
+      expect(result).toEqual({ ok: false, level: "deployment" })
+      expect(userQuotaService.consume).not.toHaveBeenCalled()
+    })
+
     test("consumes deployment and user levels when both have room", async () => {
       asRootUser()
 

@@ -64,6 +64,7 @@ vi.mock("@chatbotx.io/analytics-nextjs/components/contacts-dashboard", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => false,
   templateInstallIntentService: { clear: vi.fn(async () => undefined) },
   isWorkspaceScheduledForDeletion: (
     workspace:

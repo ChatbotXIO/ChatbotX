@@ -31,6 +31,7 @@ vi.mock("@chatbotx.io/business", async () => {
     "../../../packages/business/src/template/template-video"
   )
   return {
+    isBillingEnabled: async () => true,
     toTemplateVideoProjection: video.toTemplateVideoProjection,
     workspaceApiTokenService: { findWorkspaceByTokenHash },
     isWorkspaceScheduledForDeletion,

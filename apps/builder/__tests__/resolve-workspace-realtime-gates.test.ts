@@ -4,7 +4,7 @@ import { resolveWorkspaceRealtimeGates } from "@/lib/workspace/resolve-workspace
 const baseInput = {
   isSupportSession: false,
   scheduledForDeletion: false,
-  cloud: false,
+  billing: false,
   blocked: false,
   hasCallCapableChannel: true,
 }
@@ -21,7 +21,7 @@ describe("resolveWorkspaceRealtimeGates", () => {
         permissions: { superAdmin: true },
         isSupportSession: true,
         scheduledForDeletion: true,
-        cloud: true,
+        billing: true,
         blocked: true,
       }).realtimeEnabled,
     ).toBe(true)
@@ -92,22 +92,22 @@ describe("resolveWorkspaceRealtimeGates", () => {
     expect(gates.callHistoryEnabled).toBe(true)
   })
 
-  test("a blocked cloud owner disables calling but not call history", () => {
+  test("a blocked owner with billing disables calling but not call history", () => {
     const gates = resolveWorkspaceRealtimeGates({
       ...baseInput,
       permissions: { contacts: true },
-      cloud: true,
+      billing: true,
       blocked: true,
     })
     expect(gates.callingEnabled).toBe(false)
     expect(gates.callHistoryEnabled).toBe(true)
   })
 
-  test("a blocked self-hosted (non-cloud) owner still allows calling", () => {
+  test("a blocked owner without billing still allows calling", () => {
     const gates = resolveWorkspaceRealtimeGates({
       ...baseInput,
       permissions: { contacts: true },
-      cloud: false,
+      billing: false,
       blocked: true,
     })
     expect(gates.callingEnabled).toBe(true)

@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const DEFAULT_PLAN_ENTITLEMENT_KEY = "entitlements:default-plan"
 
@@ -38,6 +38,9 @@ vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: vi.fn(async () => undefined),
 }))
 
+const isBillingEnabled = vi.fn(async () => true)
+vi.mock("../src/user/entitlements", () => ({ isBillingEnabled }))
+
 const { userQuotaService } = await import("../src/user-quota/service")
 
 const USER = "user-1"
@@ -72,12 +75,8 @@ beforeEach(() => {
   findFirstQuota.mockResolvedValue(null)
   // Default: user not found → tenantId null → resolves the global platform key.
   findFirstUser.mockResolvedValue(null)
-  // The default-plan overlay only applies on the cloud edition.
-  process.env.NEXT_PUBLIC_EDITION = "cloud"
-})
-
-afterAll(() => {
-  delete process.env.NEXT_PUBLIC_EDITION
+  // The default-plan overlay only applies on a billing deployment.
+  isBillingEnabled.mockResolvedValue(true)
 })
 
 describe("userQuotaService default-plan overlay (macLimit)", () => {
@@ -232,13 +231,18 @@ describe("userQuotaService per-tenant default-plan resolution", () => {
   })
 })
 
-describe("userQuotaService default-plan overlay off cloud", () => {
-  test.each([
-    "community",
-    "enterprise",
-  ])("%s edition never reads the Redis snapshot", async (edition) => {
-    process.env.NEXT_PUBLIC_EDITION = edition
-    findFirstQuota.mockResolvedValue(null)
+describe("userQuotaService default-plan overlay and billing", () => {
+  test("an enterprise deployment with billing overlays the snapshot", async () => {
+    isBillingEnabled.mockResolvedValue(true)
+    stubStore(null, snapshot)
+
+    const quota = await userQuotaService.getForUser(USER)
+
+    expect(quota?.macLimit).toBe(100)
+  })
+
+  test("without billing (community, or enterprise without the feature) the snapshot is never read", async () => {
+    isBillingEnabled.mockResolvedValue(false)
     stubStore(null, snapshot)
 
     const quota = await userQuotaService.getForUser(USER)

@@ -86,6 +86,7 @@ vi.mock("@chatbotx.io/business", async () => {
   })
 
   return {
+    isBillingEnabled: async () => true,
     workspaceApiTokenService: { findWorkspaceByTokenHash },
     isWorkspaceScheduledForDeletion,
     userQuotaService: { getAccessState },

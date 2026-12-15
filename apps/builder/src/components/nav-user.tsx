@@ -35,6 +35,7 @@ import { isCloud } from "@/env"
 import { SignOut } from "@/features/auth/sign-out"
 import { RefreshAllChannelTokensButton } from "@/features/workspaces/components/refresh-all-channel-tokens-button"
 import { useUserAvatarUrl } from "@/lib/auth/avatar"
+import { useBillingEnabled } from "./billing-enabled-provider"
 import { LangSelector } from "./lang-selector"
 import { ThemeSwitcher } from "./theme-switcher"
 
@@ -57,11 +58,12 @@ export function NavUser({
   const t = useTranslations()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const avatarUrl = useUserAvatarUrl(user.avatar)
+  const billingEnabled = useBillingEnabled()
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        {isCloud() && (
+        {billingEnabled && (
           <UpgradePlanDialog onOpenChange={setUpgradeOpen} open={upgradeOpen} />
         )}
         <DropdownMenu>
@@ -130,8 +132,8 @@ export function NavUser({
               />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            {/* Plan + upgrade is cloud-only; self-hosted editions get everything free. */}
-            {isCloud() && (
+            {/* Plan + upgrade only where the deployment bills its users. */}
+            {billingEnabled && (
               <>
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">

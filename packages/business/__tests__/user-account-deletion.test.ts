@@ -23,10 +23,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { accountApiTokenService } from "../src/account-api-token/service"
 import { tenantService } from "../src/enterprise/tenant/service"
 import { resourceDeletionLogService } from "../src/resource-deletion-log/service"
+import { isBillingEnabled } from "../src/user/entitlements"
 import { userService } from "../src/user/service"
 import { releaseSubAccountSlot } from "../src/user-quota/sub-accounts"
 import { workspaceService } from "../src/workspace/service"
 import { workspaceMemberService } from "../src/workspace-member/service"
+
+// Runs the real gate unless a test overrides it (enterprise deployments).
+vi.mock("../src/user/entitlements", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../src/user/entitlements")>()
+  return { ...original, isBillingEnabled: vi.fn(original.isBillingEnabled) }
+})
 
 vi.mock("../src/user-quota/sub-accounts", () => ({
   isTenantSignupPlanReady: vi.fn(),
@@ -954,6 +962,56 @@ describe("account deletion billing closure", () => {
       until: new Date("2026-11-12T13:00:00.000Z"),
     })
     expect(deleteIfDue).not.toHaveBeenCalled()
+  })
+
+  test("on enterprise with billing, waits for billingClosedAt before purging", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "enterprise")
+    vi.mocked(isBillingEnabled)
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(true)
+    vi.spyOn(userService, "findById").mockResolvedValue({
+      ...dueUser,
+      billingClosedAt: null,
+    } as never)
+    vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+    vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    const deleteIfDue = vi.spyOn(userRepository, "deleteIfDue")
+
+    await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
+      "pending",
+    )
+
+    expect(quotaQueue.add).toHaveBeenCalledWith(
+      QuotaJobAction.closeBillingForDeletedUser,
+      expect.objectContaining({ data: { userId: "user-1", purgeDue: true } }),
+      expect.objectContaining({ jobId: "closeBilling-user-1" }),
+    )
+    expect(deleteIfDue).not.toHaveBeenCalled()
+  })
+
+  test("on enterprise without billing, purges without requesting closure", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "enterprise")
+    vi.mocked(isBillingEnabled).mockResolvedValueOnce(false)
+    vi.spyOn(userService, "findById").mockResolvedValue({
+      ...dueUser,
+      billingClosedAt: null,
+    } as never)
+    vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+    vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    vi.spyOn(userRepository, "findForAccountDeletion").mockResolvedValue(
+      dueUser as never,
+    )
+    vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
+    vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
+      "log-1",
+    )
+    vi.spyOn(resourceDeletionLogService, "completePending").mockResolvedValue(1)
+    mockTransaction()
+
+    await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
+      "deleted",
+    )
+    expect(quotaQueue.add).not.toHaveBeenCalled()
   })
 
   test("on cloud, does not request the billing stamp while another purge gate is pending", async () => {

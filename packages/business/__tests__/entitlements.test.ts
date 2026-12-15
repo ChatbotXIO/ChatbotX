@@ -74,6 +74,61 @@ describe("enterprise entitlements", () => {
   })
 })
 
+describe("isBillingEnabled", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.isCloud.mockReturnValue(false)
+    mocks.isEnterprise.mockReturnValue(false)
+    mocks.getLicenseStatus.mockResolvedValue({ state: "missing" })
+  })
+
+  const licensed = (state: string, features: string[]) =>
+    mocks.getLicenseStatus.mockResolvedValue({ state, features })
+
+  test("is always on for cloud, without reading the license", async () => {
+    mocks.isCloud.mockReturnValue(true)
+    const { isBillingEnabled } = await import("../src/user/entitlements")
+
+    await expect(isBillingEnabled()).resolves.toBe(true)
+    expect(mocks.getLicenseStatus).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "valid",
+    "grace",
+  ])("is on for enterprise with a %s license listing billing", async (state) => {
+    mocks.isEnterprise.mockReturnValue(true)
+    licensed(state, ["billing"])
+    const { isBillingEnabled } = await import("../src/user/entitlements")
+
+    await expect(isBillingEnabled()).resolves.toBe(true)
+  })
+
+  test("is off for enterprise without the billing feature", async () => {
+    mocks.isEnterprise.mockReturnValue(true)
+    licensed("valid", ["sso"])
+    const { isBillingEnabled } = await import("../src/user/entitlements")
+
+    await expect(isBillingEnabled()).resolves.toBe(false)
+  })
+
+  test("is off for enterprise with an expired license", async () => {
+    mocks.isEnterprise.mockReturnValue(true)
+    licensed("expired", ["billing"])
+    const { isBillingEnabled } = await import("../src/user/entitlements")
+
+    await expect(isBillingEnabled()).resolves.toBe(false)
+  })
+
+  test("is off for community even with a billing license", async () => {
+    licensed("valid", ["billing"])
+    const { isBillingEnabled } = await import("../src/user/entitlements")
+
+    await expect(isBillingEnabled()).resolves.toBe(false)
+    expect(mocks.getLicenseStatus).not.toHaveBeenCalled()
+  })
+})
+
 describe("assertEnterpriseFeatures", () => {
   beforeEach(() => {
     vi.clearAllMocks()

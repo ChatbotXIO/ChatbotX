@@ -14,6 +14,7 @@ vi.mock("@/lib/tenant/request-tenant", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => false,
   integrationWhatsappService: { setCoexist: mockSetCoexist },
   isWorkspaceScheduledForDeletion: vi.fn(() => false),
   workspaceMemberService: {

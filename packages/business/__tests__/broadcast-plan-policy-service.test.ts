@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   countActive: vi.fn(),
   getPlanIdentity: vi.fn(),
-  isCloud: vi.fn(),
+  isBillingEnabled: vi.fn(),
   workspaceFind: vi.fn(),
 }))
 
@@ -24,7 +24,9 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   broadcastRepository: { countActive: mocks.countActive },
 }))
 
-vi.mock("../src/keys", () => ({ isCloud: mocks.isCloud }))
+vi.mock("../src/user/entitlements", () => ({
+  isBillingEnabled: mocks.isBillingEnabled,
+}))
 vi.mock("../src/user-quota/service", () => ({
   userQuotaService: { getPlanIdentity: mocks.getPlanIdentity },
 }))
@@ -38,7 +40,7 @@ const { broadcastPlanPolicyService } = await import(
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.isCloud.mockReturnValue(true)
+  mocks.isBillingEnabled.mockResolvedValue(true)
   mocks.workspaceFind.mockResolvedValue({ ownerId: "owner-1" })
   mocks.getPlanIdentity.mockResolvedValue({
     isOnTrial: false,
@@ -48,8 +50,16 @@ beforeEach(() => {
 })
 
 describe("broadcastPlanPolicyService.resolveForWorkspace", () => {
-  test("returns unrestricted without reads outside cloud", async () => {
-    mocks.isCloud.mockReturnValue(false)
+  test("resolves the plan policy on an enterprise deployment with billing", async () => {
+    mocks.isBillingEnabled.mockResolvedValue(true)
+
+    await broadcastPlanPolicyService.resolveForWorkspace("ws-1")
+
+    expect(mocks.getPlanIdentity).toHaveBeenCalledWith("owner-1")
+  })
+
+  test("returns unrestricted without reads when billing is off", async () => {
+    mocks.isBillingEnabled.mockResolvedValue(false)
 
     await expect(
       broadcastPlanPolicyService.resolveForWorkspace("ws-1"),

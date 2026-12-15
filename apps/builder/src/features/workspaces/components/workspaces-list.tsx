@@ -1,4 +1,7 @@
-import { isWorkspaceScheduledForDeletion } from "@chatbotx.io/business"
+import {
+  isBillingEnabled,
+  isWorkspaceScheduledForDeletion,
+} from "@chatbotx.io/business"
 import {
   Avatar,
   AvatarFallback,
@@ -16,7 +19,7 @@ import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
-import { isCloud, isCommunity } from "@/env"
+import { isCommunity } from "@/env"
 import { formatScheduleTime } from "../helpers"
 import type { HomeTab } from "../schema/home-search-params"
 import type { WorkspaceResource } from "../schema/resource"
@@ -210,7 +213,10 @@ const WorkspacesList = async ({
   templateCount = 0,
   templatesPanel,
 }: WorkspacesListProps) => {
-  const t = await getTranslations()
+  const [t, billingEnabled] = await Promise.all([
+    getTranslations(),
+    isBillingEnabled(),
+  ])
   const createLabel = t("actions.createFeature", {
     feature: t("fields.workspace.label"),
   })
@@ -310,7 +316,7 @@ const WorkspacesList = async ({
             </span>
           </>
         )}
-        {openTab === "workspaces" && isAtLimit && isCloud() && (
+        {openTab === "workspaces" && isAtLimit && billingEnabled && (
           <UpgradePlanButton className="ms-auto" size="sm" variant="outline">
             <CrownIcon aria-hidden className="size-3.5" />
             {t("actions.upgradePlan")}

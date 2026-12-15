@@ -7,8 +7,10 @@ const runExclusive = vi.fn(async ({ fn }: { fn: () => Promise<unknown> }) =>
   fn(),
 )
 const loggerError = vi.fn()
+const isBillingEnabled = vi.fn()
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled,
   userQuotaService: { listDueExpiredTrials },
 }))
 vi.mock("@chatbotx.io/redis", () => ({ distributedLock: { runExclusive } }))
@@ -16,8 +18,6 @@ vi.mock("../src/lib/logger", () => ({
   logger: { error: loggerError, warn: vi.fn(), info: vi.fn() },
 }))
 
-const envState = vi.hoisted(() => ({ NEXT_PUBLIC_EDITION: "cloud" }))
-vi.mock("../src/env", () => ({ env: envState }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   ScheduleJobData: {
     unsubscribeExpiredTrials: "unsubscribeExpiredTrials",
@@ -39,7 +39,8 @@ beforeEach(() => {
   runExclusive.mockClear()
   loggerError.mockReset()
   listDueExpiredTrials.mockResolvedValue({ userIds: [], nextCursor: undefined })
-  envState.NEXT_PUBLIC_EDITION = "cloud"
+  isBillingEnabled.mockReset()
+  isBillingEnabled.mockResolvedValue(true)
 })
 
 describe("unsubscribeExpiredTrials", () => {
@@ -123,11 +124,8 @@ describe("unsubscribeExpiredTrials", () => {
     expect(add).not.toHaveBeenCalled()
   })
 
-  test.each([
-    "community",
-    "enterprise",
-  ])("is a no-op off cloud (%s) — never scans or tears down", async (edition) => {
-    envState.NEXT_PUBLIC_EDITION = edition
+  test("is a no-op without billing (community, or enterprise without the feature)", async () => {
+    isBillingEnabled.mockResolvedValue(false)
     listDueExpiredTrials.mockResolvedValue({
       userIds: ["owner-1"],
       nextCursor: "owner-1",

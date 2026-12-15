@@ -1,5 +1,5 @@
-import { isCloud } from "../keys"
 import { logger } from "../logger"
+import { isBillingEnabled } from "../user/entitlements"
 import { userQuotaService } from "../user-quota/service"
 import { workspaceService } from "../workspace/service"
 import { resolveWorkspaceFreezeReason } from "./predicates"
@@ -16,11 +16,11 @@ export async function resolveWorkspaceFreezeReasonById(workspaceId: string) {
   // Resolved in two passes on purpose. The Workspace row ALONE decides
   // `missingWorkspace` and `scheduledForDeletion`, so those verdicts never
   // depend on — and can never be broken by — an owner quota read. Only
-  // `ownerBlocked` needs entitlements, and only the cloud edition can produce
-  // it, so self-hosted installs skip the lookup entirely.
+  // `ownerBlocked` needs entitlements, and only a billing deployment can
+  // produce it, so every other install skips the lookup entirely.
   const rowReason = resolveWorkspaceFreezeReason({ workspace })
   const ownerReason =
-    rowReason || !isCloud() || !workspace
+    rowReason || !workspace || !(await isBillingEnabled())
       ? null
       : resolveWorkspaceFreezeReason({
           accessState: await userQuotaService.getAccessState(workspace.ownerId),

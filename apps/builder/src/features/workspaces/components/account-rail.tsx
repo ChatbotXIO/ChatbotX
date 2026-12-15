@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "@chatbotx.io/business"
 import {
   Avatar,
   AvatarFallback,
@@ -65,9 +66,10 @@ export const AccountRail = async ({
   canAccessManage = false,
   isPlatformContext = false,
 }: AccountRailProps) => {
-  const [t, { storageUrl }] = await Promise.all([
+  const [t, { storageUrl }, billing] = await Promise.all([
     getTranslations(),
     getTenantSettings(),
+    isBillingEnabled(),
   ])
   const cloud = isCloud()
   const notice = buildPlanNotice(planStatus, trialEndsAt)
@@ -76,7 +78,7 @@ export const AccountRail = async ({
   const avatarUrl = getUserAvatarUrl(user.image, storageUrl)
 
   const usageLabels = buildUsageLabels(t)
-  const hasMenu = isSuperAdmin || cloud
+  const hasMenu = isSuperAdmin || billing
 
   return (
     // `md:top-8` must match the host page's row padding (page.tsx's
@@ -107,7 +109,7 @@ export const AccountRail = async ({
           </div>
         </Link>
 
-        {cloud && (
+        {billing && (
           <div className="flex flex-col gap-4 border-t pt-5">
             <div className="flex flex-col gap-3">
               <div className="grid gap-0.5">
@@ -199,7 +201,7 @@ export const AccountRail = async ({
                 client-side navigation would fail. Mirrors the portal, where the
                 cross-zone dashboard link is a plain anchor.
               */}
-              {cloud && (
+              {billing && (
                 <a className={railMenuItemClassName} href="/portal/billing">
                   <CreditCardIcon aria-hidden className="size-4" />
                   {t("actions.billing")}

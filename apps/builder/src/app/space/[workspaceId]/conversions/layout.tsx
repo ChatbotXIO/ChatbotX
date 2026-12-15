@@ -1,8 +1,10 @@
-import { readSendDefaultCurrencies } from "@chatbotx.io/business"
+import {
+  isBillingEnabled,
+  readSendDefaultCurrencies,
+} from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
-import { isCloud } from "@/env"
 import { ConversionsAccessProvider } from "@/features/conversions/components/conversions-access-provider"
 import { ConversionsTabs } from "@/features/conversions/components/conversions-tabs"
 import { hasUnrestrictedContactScope } from "@/features/conversions/lib/caller-scope"
@@ -29,7 +31,7 @@ export default async function ConversionsLayout({
     await requireConversionsReadAccess(workspaceId)
   const { permissions } = targetWorkspaceMember
   const isSuperAdmin = hasWorkspacePermission(permissions, "superAdmin")
-  const blockState = isCloud()
+  const blockState = (await isBillingEnabled())
     ? await getWorkspaceBlockStateForRender(targetWorkspace.ownerId)
     : null
 

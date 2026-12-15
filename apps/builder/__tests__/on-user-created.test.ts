@@ -5,19 +5,20 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   ensureBootstrapPlan,
-  isCloud,
+  isBillingEnabled,
   loggerWarn,
   provisionBootstrapAdmin,
   quotaQueueAdd,
 } = vi.hoisted(() => ({
   ensureBootstrapPlan: vi.fn(async () => undefined),
-  isCloud: vi.fn(() => true),
+  isBillingEnabled: vi.fn(async () => true),
   loggerWarn: vi.fn(),
   provisionBootstrapAdmin: vi.fn(async () => false),
   quotaQueueAdd: vi.fn(async () => undefined),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled,
   platformAdminService: { provisionBootstrapAdmin },
   userQuotaService: { ensureBootstrapPlan },
 }))
@@ -27,7 +28,6 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   quotaQueue: { add: quotaQueueAdd },
 }))
 
-vi.mock("@/env", () => ({ isCloud }))
 vi.mock("@/lib/log", () => ({ logger: { warn: loggerWarn } }))
 
 const { onUserCreated } = await import("@/lib/auth/on-user-created")
@@ -42,15 +42,15 @@ const user = (overrides: Partial<AuthCreatedUser> = {}) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
-  isCloud.mockReturnValue(true)
+  isBillingEnabled.mockResolvedValue(true)
   ensureBootstrapPlan.mockResolvedValue(undefined)
   provisionBootstrapAdmin.mockResolvedValue(false)
   quotaQueueAdd.mockResolvedValue(undefined)
 })
 
 describe("onUserCreated platform admin bootstrap", () => {
-  test("provisions the matching root user even outside cloud", async () => {
-    isCloud.mockReturnValue(false)
+  test("provisions the matching root user even without billing", async () => {
+    isBillingEnabled.mockResolvedValue(false)
     const createdUser = user({
       email: "admin@example.com",
       tenantId: "1",
@@ -71,7 +71,7 @@ describe("onUserCreated platform admin bootstrap", () => {
 })
 
 describe("onUserCreated quota bootstrap", () => {
-  test("stamps the bootstrap plan before enqueueing entitlements on cloud", async () => {
+  test("stamps the bootstrap plan before enqueueing entitlements with billing", async () => {
     const calls: string[] = []
     ensureBootstrapPlan.mockImplementation(() => {
       calls.push("bootstrap")
@@ -95,8 +95,8 @@ describe("onUserCreated quota bootstrap", () => {
     expect(calls).toEqual(["bootstrap", "enqueue"])
   })
 
-  test("skips bootstrap and enqueue outside cloud", async () => {
-    isCloud.mockReturnValue(false)
+  test("skips bootstrap and enqueue without billing", async () => {
+    isBillingEnabled.mockResolvedValue(false)
 
     await onUserCreated(user())
 

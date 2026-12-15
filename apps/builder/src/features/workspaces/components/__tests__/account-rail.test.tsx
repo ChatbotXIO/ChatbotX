@@ -41,6 +41,9 @@ vi.mock("@/features/tenant/utils", () => ({
 }))
 
 const isCloud: Mock<() => boolean> = vi.fn(() => false)
+vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => isCloud(),
+}))
 vi.mock("@/env", () => ({
   isCloud: () => isCloud(),
 }))

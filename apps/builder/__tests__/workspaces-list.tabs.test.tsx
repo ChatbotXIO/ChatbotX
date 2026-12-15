@@ -19,6 +19,7 @@ vi.mock("@/env", () => ({
 // The component reads only isWorkspaceScheduledForDeletion; the full package
 // pulls in the database client, which needs a real server runtime.
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => mockIsCloud(),
   isWorkspaceScheduledForDeletion: () => false,
 }))
 vi.mock("@chatbotx.io/business/workspace-lifecycle/predicates", () => ({
