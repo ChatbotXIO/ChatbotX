@@ -89,10 +89,12 @@ export type HeavyStepProps<T> = ExecuteStepProps<T> & {
  * `assertCommentPrivateReplyFollowUpDeliverable` never ran. Both failed
  * silently. Do not replace this with a derived list again.
  *
- * `true` here means the step both RECEIVES the run's `commentAnchor` and may
- * CLAIM it. A step that sends but cannot carry the anchor must stay `false` —
- * claiming without forwarding burns the comment's single anchored DM on a send
- * that never used it.
+ * `true` here means the step may CLAIM the run's `commentAnchor`. Every step
+ * receives it (a routing step has to carry it on to the next node), but only
+ * these, and the hand-off steps in `ANCHOR_HANDOFF_STEP_TYPES` (`flow.ts`),
+ * mark a `private` one spent. A step that sends but cannot carry the
+ * anchor must stay `false` — claiming without forwarding burns the comment's
+ * single anchored DM on a send that never used it.
  *
  * A separate list, `CHANNEL_DELIVERABLE_STEP_TYPES` (`chat/handlers/
  * send-flow-step.ts`), decides which step payloads that handler can actually
