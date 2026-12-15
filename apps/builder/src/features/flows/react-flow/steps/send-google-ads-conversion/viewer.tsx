@@ -6,10 +6,13 @@ import { MegaphoneIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { getGoogleAdsConversionSummaryLines } from "@/features/integration-google-ads/lib/conversion-summary"
 import { BaseStateViewer } from "../../states/viewer"
+import { AdEventChannelNotice } from "../ad-event-channel-notice"
 import { BaseStepViewer } from "../base/viewer"
 
 export default function SendGoogleAdsConversionViewer(props: {
   data: SendGoogleAdsConversionSchema
+  /** The node's channel. */
+  channel?: string
 }) {
   const t = useTranslations()
   const summaryLines = getGoogleAdsConversionSummaryLines(props.data, t)
@@ -28,6 +31,12 @@ export default function SendGoogleAdsConversionViewer(props: {
               </span>
             ))}
           </div>
+          <AdEventChannelNotice
+            channel={props.channel}
+            className="mt-1.5"
+            stepType="sendGoogleAdsConversion"
+            unsupportedOnly
+          />
         </div>
         {/* React Flow keeps each state's connector on physical Position.Right. */}
         <div className="my-2 mr-3 flex flex-col gap-1">

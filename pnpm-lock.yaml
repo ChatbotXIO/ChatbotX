@@ -2830,6 +2830,9 @@ importers:
       '@chatbotx.io/integration-woocommerce':
         specifier: workspace:*
         version: link:../../integrations/woocommerce
+      '@chatbotx.io/integration-zalo':
+        specifier: workspace:*
+        version: link:../../integrations/zalo
       '@chatbotx.io/javascript-sandbox':
         specifier: workspace:*
         version: link:../javascript-sandbox

@@ -6,6 +6,7 @@ import {
 } from "../meta-conversions/retry"
 import { parseConversionPublicId } from "./event-sources"
 import { metaCapiEventPublicId } from "./history-row"
+import { describeGoogleEventActions } from "./retry-event"
 import type {
   ConversionEventDetail,
   ConversionEventItem,
@@ -18,7 +19,8 @@ const MAX_LISTED_RESENDS = 20
 /**
  * The detail of one event: its list item plus the order lines, the stable failure
  * code, the import row, the copies a resend made and the two actions' availability.
- * Only a Meta Conversions API event (`mc_…`) has resends and actions.
+ * Only a Meta Conversions API event (`mc_…`) has resends; a failed Google Ads
+ * conversion (`ga_…`) can be retried too.
  */
 export async function toConversionEventDetail(
   workspaceId: string,
@@ -43,9 +45,7 @@ export async function toConversionEventDetail(
           limit: MAX_LISTED_RESENDS,
         })
       : [],
-    metaRawId
-      ? describeMetaEventActions({ workspaceId, id: metaRawId })
-      : NO_EVENT_ACTIONS,
+    actionsOf(workspaceId, parsed, metaRawId),
   ])
 
   return {
@@ -60,4 +60,22 @@ export async function toConversionEventDetail(
     resentAs: resendIds.map(metaCapiEventPublicId),
     actions,
   }
+}
+
+/** The two actions of an event: Meta's own rules, Google's Retry, none for the other stores. */
+function actionsOf(
+  workspaceId: string,
+  parsed: ReturnType<typeof parseConversionPublicId>,
+  metaRawId: string | null,
+) {
+  if (metaRawId) {
+    return describeMetaEventActions({ workspaceId, id: metaRawId })
+  }
+  if (parsed?.prefix === "ga") {
+    return describeGoogleEventActions({
+      workspaceId,
+      id: `ga_${parsed.rawId}`,
+    })
+  }
+  return NO_EVENT_ACTIONS
 }

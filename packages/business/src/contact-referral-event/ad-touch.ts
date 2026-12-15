@@ -9,6 +9,7 @@ import type {
   ContactReferralEventProvider,
 } from "@chatbotx.io/database/schema"
 import { readGoogleClick } from "@chatbotx.io/utils/google-click"
+import { isTiktokAdReferral } from "@chatbotx.io/utils/referral"
 import { resolveAdReferral } from "../ads-conversion/channel-fields"
 import type { ContactActivityEntry } from "../contact-activity/service"
 
@@ -103,9 +104,39 @@ const buildGoogleAdTouch: AdTouchBuilder = (referral, occurrence) => {
   }
 }
 
+// TikTok Click-to-Message: `im_referral_msg` names the ad but carries no click
+// id, so, as for Messenger, the carrying event is part of the key and a second
+// click of the same ad is a new touch. The channel keys the event by the click
+// time rounded to the second, the precision the conversation list also reports,
+// so a webhook retry and a later backfill of the same click collapse into one.
+const buildTiktokAdTouch: AdTouchBuilder = (referral, occurrence) => {
+  if (!(isTiktokAdReferral(referral) && occurrence.eventKey)) {
+    return null
+  }
+
+  return {
+    provider: "tiktok",
+    occurredAt: occurrence.occurredAt,
+    adId: referral.adId ?? null,
+    clickIdType: null,
+    clickId: null,
+    ref: null,
+    source: referral.source ?? null,
+    sourceUrl: referral.sourceUrl ?? null,
+    metadata: {
+      adTitle: referral.adTitle ?? null,
+      adBody: null,
+      sourcePlatform: referral.sourcePlatform ?? null,
+      advertiserId: referral.advertiserId ?? null,
+    },
+    dedupKey: `ad:${referral.adId}:${occurrence.eventKey}`,
+  }
+}
+
 const AD_TOUCH_BUILDERS: readonly AdTouchBuilder[] = [
   buildMetaAdTouch,
   buildGoogleAdTouch,
+  buildTiktokAdTouch,
 ]
 
 /**

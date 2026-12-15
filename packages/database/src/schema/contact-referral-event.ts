@@ -33,6 +33,8 @@ type ContactReferralEventMetadata = {
   adTitle?: string | null
   adBody?: string | null
   sourcePlatform?: string | null
+  // TikTok: the ad account the clicked ad belongs to.
+  advertiserId?: string | null
 }
 
 /**
@@ -116,7 +118,7 @@ export const contactReferralEventModel = pgTable(
     ),
     check(
       "ContactReferralEvent_provider_check",
-      sql`"provider" IS NULL OR "provider" IN ('meta', 'google')`,
+      sql`"provider" IS NULL OR "provider" IN ('meta', 'google', 'tiktok')`,
     ),
     check(
       "ContactReferralEvent_clickIdType_check",

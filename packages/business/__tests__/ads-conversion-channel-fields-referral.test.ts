@@ -140,6 +140,18 @@ describe("resolveAdReferral", () => {
 
     expect(resolveAdReferral(referral)).toBeNull()
   })
+  // The Meta funnels, retarget audiences and CAPI attribution all key off this
+  // check: a TikTok ad click must never be counted or reported as a Meta ad.
+  test("does not match a TikTok ad click", () => {
+    const referral: ContactInboxReferral = {
+      adId: "1784597710532626",
+      source: "TIKTOK_ADS",
+      adTitle: "Winter sale",
+      sourcePlatform: "tiktok",
+    }
+
+    expect(resolveAdReferral(referral)).toBeNull()
+  })
 })
 
 describe("isAdsEligibleChannel", () => {

@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const {
   mockFindByOrFail,
   mockResolveContactInbox,
-  mockChatQueueAdd,
+  mockEnqueueTemplate,
   mockAssertDirectMessageAllowed,
 } = vi.hoisted(() => ({
   mockFindByOrFail: vi.fn(),
   mockResolveContactInbox: vi.fn(),
-  mockChatQueueAdd: vi.fn(),
+  mockEnqueueTemplate: vi.fn(),
   mockAssertDirectMessageAllowed: vi.fn(),
 }))
 
@@ -19,12 +19,7 @@ vi.mock("@chatbotx.io/business", () => ({
     resolveContactInboxForConversation: mockResolveContactInbox,
   },
   reviewService: { assertDirectMessageAllowed: mockAssertDirectMessageAllowed },
-}))
-vi.mock("@chatbotx.io/worker-config", () => ({
-  ChatJobAction: {
-    sendWhatsappTemplateToConversation: "sendWhatsappTemplateToConversation",
-  },
-  chatQueue: { add: mockChatQueueAdd },
+  enqueueWhatsappTemplateToConversation: mockEnqueueTemplate,
 }))
 
 const { sendWhatsappTemplateToConversation } = await import(
@@ -65,7 +60,7 @@ describe("sendWhatsappTemplateToConversation", () => {
     })
     expect(mockAssertDirectMessageAllowed).toHaveBeenCalledWith(conversation)
     expect(mockResolveContactInbox).not.toHaveBeenCalled()
-    expect(mockChatQueueAdd).not.toHaveBeenCalled()
+    expect(mockEnqueueTemplate).not.toHaveBeenCalled()
   })
 
   test("queues for any other conversation", async () => {
@@ -81,6 +76,13 @@ describe("sendWhatsappTemplateToConversation", () => {
 
     await send()
 
-    expect(mockChatQueueAdd).toHaveBeenCalledOnce()
+    expect(mockEnqueueTemplate).toHaveBeenCalledOnce()
+    expect(mockEnqueueTemplate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        templateId: "t-1",
+        initiatedBy: "api",
+        sendFrom: "api",
+      }),
+    )
   })
 })

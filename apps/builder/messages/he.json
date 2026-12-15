@@ -752,7 +752,8 @@
       "sendChannelPost": "שליחת פוסט",
       "zaloPersonal": "Zalo אישי",
       "zaloPersonalFindUser": "חיפוש/הוספה של משתמש Zalo",
-      "zaloPersonalFriendRequest": "שליחת בקשת חברות ב-Zalo"
+      "zaloPersonalFriendRequest": "שליחת בקשת חברות ב-Zalo",
+      "sendTiktokEvent": "שליחת אירוע TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -1130,6 +1131,24 @@
     },
     "getUserData": {
       "voiceHint": "המתקשרים עונים בדיבור או במקלדת ומסיימים ב-#. אימייל וקישורים נשמעים לעיתים באופן שגוי."
+    },
+    "adEventChannel": {
+      "unsupported": "הערוץ הזה אינו נתמך. השלב ידולג.",
+      "partial": "פועל רק עבור אנשי קשר ב-{channels}. אנשי קשר בערוצים אחרים ידולגו."
+    },
+    "sendTiktokEvent": {
+      "description": "מדווח על איש הקשר הזה לפיקסל ה-TikTok שלך. ההתאמה לפי טלפון או אימייל; איש קשר בלי שניהם לא נשלח.",
+      "connectLink": "חיבור TikTok Events",
+      "eventName": "אירוע",
+      "orderId": "מזהה הזמנה",
+      "orderIdHint": "אופציונלי. אותו מזהה מדווח פעם אחת. השאר ריק כדי לדווח בכל הרצה.",
+      "validation": {
+        "valueInvalid": "הזן מספר, למשל 49.90",
+        "currencyInvalid": "הזן קוד מטבע בן 3 אותיות, למשל VND",
+        "orderIdTooLong": "עד 64 תווים",
+        "currencyRequired": "הזן גם את המטבע",
+        "valueRequired": "הזן גם את הערך"
+      }
     }
   },
   "folders": {
@@ -2404,7 +2423,12 @@
     "sendChannelPostPostRequired": "בחרו פוסט לשליחה.",
     "mediaCaptionUnsupported": "הערוץ הזה לא יכול לשלוח כיתוב עם מדיה. הסירו את הכיתוב, או הפנו את הצומת לערוץ שתומך בכיתובים.",
     "mediaCaptionTooLongForChannel": "הכיתוב ארוך מהמותר בערוץ הזה. קצרו אותו.",
-    "mediaNoteUnsupported": "הערוץ הזה לא יכול לשלוח הודעות קוליות או הודעות וידאו עגולות. כבו את אפשרות השליחה כפתק."
+    "mediaNoteUnsupported": "הערוץ הזה לא יכול לשלוח הודעות קוליות או הודעות וידאו עגולות. כבו את אפשרות השליחה כפתק.",
+    "tiktokAd": {
+      "cameFrom": "הגיע ממודעת TikTok:",
+      "adId": "מזהה מודעה: {adId}",
+      "watchVideo": "צפייה בסרטון"
+    }
   },
   "instagram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Instagram.",
@@ -6077,7 +6101,8 @@
     "paymentMethods": {
       "cod": "תשלום במזומן בעת המסירה",
       "stripe": "כרטיס",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "העברה בנקאית"
     },
     "shippingTypes": {
       "delivery": "משלוח ללקוח",
@@ -6140,6 +6165,64 @@
       "loading": "טוען...",
       "loadError": "לא ניתן לטעון את פרטי ההזמנה",
       "close": "סגור"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "מידע",
+        "createOrder": "יצירת הזמנה"
+      },
+      "customer": "לקוח",
+      "products": "מוצרים",
+      "quantityShort": "כמות ({count})",
+      "unitPrice": "מחיר ליחידה",
+      "noProducts": "אין עדיין מוצרים. חפשו כדי להוסיף.",
+      "payment": "תשלום",
+      "freeShipping": "משלוח חינם",
+      "bankTransferPaid": "העברה בנקאית (שולם)",
+      "orderValue": "ערך ההזמנה",
+      "due": "נותר לגבות",
+      "confirmHint": "באישור, הלקוח מקבל את אישור ההזמנה.",
+      "reset": "איפוס",
+      "create": "יצירת הזמנה",
+      "created": "הזמנה #{number} נוצרה",
+      "createError": "לא ניתן ליצור את ההזמנה",
+      "phoneUsed": "למספר טלפון זה כבר יש הזמנה #{number}, שנוצרה ב-{date}",
+      "removeLine": "הסרת שורה",
+      "chooseVariant": "בחרו גרסה",
+      "searchProducts": "חיפוש מוצרים",
+      "stock": "מלאי: {count}",
+      "productUnavailable": "אזל מהמלאי או לא זמין",
+      "ordersTitle": "הזמנות ({count})",
+      "noOrders": "אין עדיין הזמנות.",
+      "confirm": "אישור",
+      "confirmed": "ההזמנה אושרה",
+      "markPaid": "סימון כשולם",
+      "paidMarked": "סומן כשולם",
+      "paidAndPurchaseSent": "סומן כשולם והרכישה נשלחה ל-Meta",
+      "markPaidError": "לא ניתן לסמן את ההזמנה כשולמה",
+      "phoneRequired": "בהזמנה אין מספר טלפון של הנמען",
+      "noPhone": "אין טלפון",
+      "edit": "עריכה",
+      "editTitle": "עריכת הזמנה #{number}",
+      "save": "שמירה",
+      "saved": "הזמנה #{number} עודכנה",
+      "saveError": "לא ניתן לשמור את ההזמנה",
+      "createdAt": "נוצרה",
+      "shipTo": "משלוח אל",
+      "viewOrder": "פתיחת ההזמנה",
+      "moreActions": "פעולות נוספות",
+      "quoteError": "לא ניתן לחשב את מחיר ההזמנה. בדקו את המוצרים ונסו שוב.",
+      "discountTooLarge": "ההנחה גדולה ממחיר המוצרים.",
+      "productDiscount": "הנחת מוצר"
+    },
+    "adSource": {
+      "label": "מקור המודעה",
+      "options": {
+        "meta": "מודעת פייסבוק / אינסטגרם",
+        "tiktok": "מודעת טיקטוק",
+        "google": "מודעת גוגל",
+        "none": "לא ממודעה"
+      }
     }
   },
   "products": {
@@ -6592,7 +6675,8 @@
     },
     "event": {
       "custom": "אירוע מותאם אישית",
-      "googleConversion": "המרת Google Ads"
+      "googleConversion": "המרת Google Ads",
+      "tiktokEvent": "אירוע טיקטוק"
     },
     "fix": {
       "addRule": "הוספת כלל",
@@ -6607,7 +6691,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "דף Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "פיקסל טיקטוק"
     },
     "outcome": {
       "channelUnsupported": "לא זמין לסוג כניסה זה",
@@ -6636,7 +6721,8 @@
         "platform": "פלטפורמה",
         "platformAll": "כל הפלטפורמות",
         "platformMeta": "Meta",
-        "range": "תקופה"
+        "range": "תקופה",
+        "platformTiktok": "טיקטוק"
       },
       "results": {
         "byEvent": "לפי אירוע",
@@ -6947,7 +7033,8 @@
           "testEvent": "אירוע בדיקה אינו ניתן לשליחה חוזרת.",
           "tooOld": "Meta כבר לא מקבלת אירוע ישן כל כך.",
           "contactNotAccessible": "אין לכם גישה ללקוח הזה. פנו למנהל סביבת העבודה.",
-          "assignedContactsOnly": "חברים המוגבלים לאנשי הקשר שהוקצו להם אינם יכולים לשלוח מחדש אירועי חנות."
+          "assignedContactsOnly": "חברים המוגבלים לאנשי הקשר שהוקצו להם אינם יכולים לשלוח מחדש אירועי חנות.",
+          "superAdminOnly": "רק מנהל־על של סביבת העבודה יכול לנסות שוב המרה של Google Ads."
         }
       },
       "detail": {
@@ -6983,7 +7070,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "מוצרים",
         "matchedByChat": "צ׳אט",
-        "matchedByInStore": "טלפון או אימייל"
+        "matchedByInStore": "טלפון או אימייל",
+        "receivedTiktok": "מה טיקטוק קיבל"
+      },
+      "tiktokStatus": {
+        "sent": "התקבל בטיקטוק",
+        "failed": "טיקטוק לא קיבל אותו"
       }
     },
     "send": {
@@ -9064,7 +9156,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -9801,6 +9894,7 @@
       "contactCreatedAt": "איש הקשר נוצר בתאריך",
       "fromCtwaAd": "ממודעה",
       "fromGoogleAd": "מ-Google Ads",
+      "fromTiktokAd": "ממודעת TikTok",
       "clickedAd": "לחץ על מודעה",
       "clickedAdProvider": "פלטפורמת מודעות שנלחצה",
       "visitedWebPage": "דף אינטרנט שבוקר",
@@ -9812,7 +9906,8 @@
       "originatedFromWebParam": "מקור: פרמטר קמפיין",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "המרת מודעה",
       "lastUserInputTypes": {
@@ -10932,6 +11027,11 @@
         "note": "Google עשוי להזדקק לשעות לעדכון הדוחות שלו, והספירות תלויות בהגדרות הפעולה עצמה, ולכן פערים קטנים הם נורמליים.",
         "unavailable": "הדיווח של Google Ads אינו זמין כעת."
       }
+    },
+    "orderPurchase": {
+      "title": "הזמנות מתיבת הדואר",
+      "description": "דיווח על הזמנות מאושרות ששולמו מתיבת הדואר הנכנס ל-Google Ads מופעל יחד עם שאר פלטפורמות הפרסום בהגדרות החנות.",
+      "openAdSignals": "פתחו דיווח הזמנות לפרסום"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "תשלומים",
       "shipping": "משלוח",
       "checkout": "תשלום",
+      "adSignals": "דיווח הזמנות לפרסום",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "הסנכרון האחרון הצליח",
           "failed": "הסנכרון האחרון נכשל"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "אישור הזמנה ב-WhatsApp",
+      "whatsappDescription": "אשר הזמנות שנוצרו בתיבת הדואר עם תבנית מאושרת של כל מספר WhatsApp. תבנית מגיעה ללקוח גם 24 שעות אחרי ההודעה האחרונה שלו. מספר ללא תבנית מקבל את טקסט האישור.",
+      "noWhatsappInboxes": "אין מספר WhatsApp מחובר.",
+      "template": "תבנית",
+      "templatePlaceholder": "בחר תבנית מאושרת",
+      "noTemplates": "אין תבנית מאושרת",
+      "templateMissing": "התבנית הזו כבר לא מאושרת. בחר אחרת.",
+      "fieldPlaceholder": "בחר מה ימלא אותה",
+      "fixedText": "טקסט קבוע",
+      "remove": "הסר תבנית",
+      "fields": {
+        "orderNumber": "מספר הזמנה",
+        "customerName": "שם הלקוח",
+        "customerPhone": "מספר טלפון",
+        "total": "סכום ההזמנה",
+        "itemCount": "מספר פריטים",
+        "itemsSummary": "פריטים",
+        "paymentMethod": "אמצעי תשלום",
+        "paymentStatus": "סטטוס תשלום",
+        "shippingAddress": "כתובת משלוח",
+        "orderDate": "תאריך הזמנה"
+      },
+      "zaloTitle": "אישור הזמנה ב-Zalo ZNS",
+      "zaloDescription": "אשר הזמנות שנוצרו בתיבת הדואר בחשבון Zalo רשמי עם תבנית ZNS מאושרת, שנשלחת למספר הטלפון של ההזמנה. Zalo גובה תשלום על כל הודעה. כש-Zalo דוחה הודעה, הלקוח מקבל את טקסט האישור.",
+      "znsNoPermission": "אין הרשאת ZNS",
+      "znsPermissionDenied": "Zalo לא העניקה לחשבון הרשמי הזה הרשאה לשלוח ZNS. רשמו את החשבון ל-ZNS ב-ZBS Account של Zalo, ואז טענו מחדש את הדף.",
+      "znsTag": {
+        "transaction": "תג 1 – עסקה",
+        "customerCare": "תג 2 – שירות לקוחות",
+        "promotion": "תג 3 – קידום"
+      },
+      "znsTagHoursWarning": "Zalo שולחת תבניות עם תג 2 ותג 3 רק בין 7:00 ל-22:00. הזמנה שאושרה מחוץ לשעות אלה תקבל במקום זאת את טקסט האישור. בחרו תבנית עם תג 1 – עסקה."
+    },
+    "adSignals": {
+      "description": "בחרו אילו פלטפורמות פרסום יקבלו דיווח על הזמנה מאושרת ששולמה ונוצרה בתיבת הדואר הנכנס. כל הזמנה מדווחת פעם אחת לכל פלטפורמה.",
+      "connected": "מחובר",
+      "notConnected": "לא מחובר",
+      "eventsHint": "אירועים שנשלחו, שגיאות וניסיונות חוזרים נמצאים ב",
+      "eventsLink": "המרות ← אירועים",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "שולח Purchase למערך הנתונים של ערוץ ההזמנה (Messenger, Instagram או WhatsApp). הזמנות מערוצים אחרים לא נשלחות.",
+        "destinations": "{count, plural, one {# יעד מחובר} other {# יעדים מחוברים}}",
+        "connect": "חברו מערך נתונים בהמרות ← יעדים",
+        "orderEvents": {
+          "title": "אירועים שנשלחים לפי סטטוס ההזמנה",
+          "description": "רכישה נשלחת לפי ההגדרה למעלה. האחרים נשלחים אוטומטית כשהזמנה מגיעה לסטטוס הזה, רק ללקוחות שהגיעו ממודעת Meta, עם סכום ההזמנה.",
+          "purchase": "רכישה",
+          "events": {
+            "orderCreated": "הזמנה נוצרה",
+            "orderShipped": "הזמנה נשלחה",
+            "orderDelivered": "הזמנה נמסרה",
+            "orderCanceled": "הזמנה בוטלה",
+            "orderReturned": "הזמנה הוחזרה"
+          },
+          "partial": "{count, plural, one {רק ב-# ערוץ} other {רק ב-# ערוצים}}",
+          "hint": "כל אירוע מסומן הופך לכלל שליחה אוטומטית בכל ערוץ מחובר. אפשר לראות ולערוך אותם ב-Conversions → מקורות."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "שולח את סכום ההזמנה לפעולת ההמרה שנבחרה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
+        "conversionAction": "פעולת המרה",
+        "conversionActionPlaceholder": "בחרו פעולת המרה",
+        "hint": "סכום ההזמנה והמטבע נשלחים כערך ההמרה.",
+        "connect": "חברו את Google Ads בהגדרות ← אינטגרציות"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "שולח Purchase לפיקסל TikTok שלכם. TikTok מזהה קונים לפי טלפון או אימייל.",
+        "sendAllOrders": "דווחו גם על הזמנות מערוצים אחרים",
+        "connect": "חברו את TikTok Events בהגדרות ← אינטגרציות",
+        "reconnectNeeded": "נדרש חיבור מחדש",
+        "testMode": "מצב בדיקה"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: {styles} בלבד",
       "none": "{channel} מציג את הסמלים כפי שהוקלדו"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "חברו פיקסל TikTok כדי לדווח על הזמנות מאושרות ששולמו כאירועי Purchase, כך שמודעות TikTok יבצעו אופטימיזציה לקונים.",
+    "pixelCode": "קוד פיקסל",
+    "accessToken": "אסימון גישה",
+    "accessTokenSaved": "נשמר — הדבק חדש כדי להחליף",
+    "accessTokenHint": "Events Manager ← הפיקסל שלך ← הגדרות ← Events API ← יצירת אסימון גישה.",
+    "testEventCode": "קוד אירוע בדיקה",
+    "testEventCodeHint": "Events Manager ← אירועי בדיקה. כשהוא מוגדר, כל אירוע נשלח כבדיקה; נקה אותו כדי לשלוח אירועים אמיתיים.",
+    "matchingNote": "TikTok מזהה קונים לפי טלפון ואימייל מוצפנים, לא לפי לחיצה על מודעה. הזמנות ללא טלפון או אימייל לא נשלחות.",
+    "connect": "התחבר",
+    "save": "שמור",
+    "saved": "נשמר",
+    "saveFailed": "השמירה נכשלה",
+    "disconnect": "נתק",
+    "disconnected": "נותק",
+    "sendTest": "שלח אירוע בדיקה",
+    "testSent": "אירוע הבדיקה נשלח. בדוק ב-Events Manager ← אירועי בדיקה.",
+    "testRefused": "TikTok דחה את האירוע: {message}",
+    "eventsTitle": "אירועים שנשלחו",
+    "eventsDescription": "האירועים האחרונים שנשלחו ל-TikTok, פעם אחת לכל הזמנה.",
+    "noEvents": "אין עדיין אירועים.",
+    "columns": {
+      "time": "זמן",
+      "event": "אירוע",
+      "value": "ערך",
+      "status": "סטטוס"
+    },
+    "status": {
+      "pending": "ממתין",
+      "sent": "נשלח",
+      "failed": "נכשל",
+      "skipped": "דולג"
+    },
+    "connectionStatus": {
+      "connected": "מחובר",
+      "notConnected": "לא מחובר",
+      "testMode": "מצב בדיקה",
+      "reconnectNeeded": "נדרש חיבור מחדש"
+    },
+    "reconnectTitle": "TikTok דחה את אסימון הגישה",
+    "reconnectDescription": "האסימון בוטל או שאין לו עוד גישה לפיקסל הזה, ולכן לא נשלחים אירועים. צרו אסימון חדש ב-Events Manager והדביקו אותו למטה.",
+    "tokenUnverified": "נשמר, אך לא ניתן היה להתחבר ל-TikTok כדי לבדוק את האסימון. שלחו אירוע בדיקה כדי לוודא שהוא עובד.",
+    "ordersHint": "הפעילו או כבו דיווח הזמנות בהגדרות החנות:",
+    "openAdSignals": "פתחו דיווח הזמנות לפרסום"
   },
   "inboxFilters": {
     "rail": {

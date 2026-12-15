@@ -11,6 +11,7 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
   BanknoteIcon,
   CreditCardIcon,
+  LandmarkIcon,
   type LucideIcon,
   WalletIcon,
 } from "lucide-react"
@@ -57,6 +58,7 @@ const METHOD_ICONS: Record<PaymentMethod, LucideIcon> = {
   cod: BanknoteIcon,
   stripe: CreditCardIcon,
   paypal: WalletIcon,
+  bankTransfer: LandmarkIcon,
 }
 
 /**

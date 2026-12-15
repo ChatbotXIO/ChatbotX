@@ -623,7 +623,13 @@ export const contactReferralEventRepository = {
    * returned time, unlike the merged `ContactInbox.referral`.
    */
   async findLatestMetaAdTouch(
-    input: { workspaceId: string; contactId: string; contactInboxId: string },
+    input: {
+      workspaceId: string
+      contactId: string
+      contactInboxId: string
+      /** Defaults to `meta`; a TikTok ad's copy lives under `tiktok`. */
+      provider?: "meta" | "tiktok"
+    },
     tx: DatabaseClient = db,
   ): Promise<LatestMetaAdTouch | null> {
     const [row] = await tx
@@ -638,7 +644,7 @@ export const contactReferralEventRepository = {
           adTouchScope(input.workspaceId),
           eq(contactReferralEventModel.contactId, input.contactId),
           eq(contactReferralEventModel.contactInboxId, input.contactInboxId),
-          eq(contactReferralEventModel.provider, "meta"),
+          eq(contactReferralEventModel.provider, input.provider ?? "meta"),
         ),
       )
       // Meta timestamps are whole seconds, so two touches can share one: the

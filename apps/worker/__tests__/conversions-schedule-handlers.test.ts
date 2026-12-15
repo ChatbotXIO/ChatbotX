@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   redrive: vi.fn(),
   runExclusive: vi.fn(),
   sweepStranded: vi.fn(),
+  sweepTiktok: vi.fn(),
   recoverImports: vi.fn(),
   prune: vi.fn(),
   pruneKeys: vi.fn(),
@@ -30,6 +31,9 @@ vi.mock("@chatbotx.io/business/conversions/working-table-prune", () => ({
 }))
 vi.mock("@chatbotx.io/business/meta-conversions/housekeeping", () => ({
   sweepStrandedMetaCapiEvents: mocks.sweepStranded,
+}))
+vi.mock("@chatbotx.io/business/tiktok-events/housekeeping", () => ({
+  sweepStrandedTiktokEvents: mocks.sweepTiktok,
 }))
 vi.mock("@chatbotx.io/business/import", () => ({
   importService: {
@@ -97,7 +101,7 @@ describe.each(cases)("$jobType handler", ({ jobType, lock, service }) => {
 })
 
 describe("conversionsMaintenance", () => {
-  test("runs the sweep, import recovery and both prunes under the stored meta-capi lock", async () => {
+  test("runs both sweeps, import recovery and both prunes under the stored meta-capi lock", async () => {
     await handlers.conversionsMaintenance()
 
     expect(mocks.runExclusive).toHaveBeenCalledWith(
@@ -105,6 +109,7 @@ describe("conversionsMaintenance", () => {
     )
     for (const step of [
       mocks.sweepStranded,
+      mocks.sweepTiktok,
       mocks.recoverImports,
       mocks.prune,
       mocks.pruneKeys,

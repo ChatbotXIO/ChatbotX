@@ -1,7 +1,7 @@
 import {
+  type CheckoutPaymentMethod,
   type EcommerceSettings,
   isExternalStoreSource,
-  type PaymentMethod,
 } from "@chatbotx.io/database/partials"
 import type { ProductModel } from "@chatbotx.io/database/types"
 import { stackDiscountPercents } from "@chatbotx.io/utils/money"
@@ -163,7 +163,7 @@ export const discountedPrice = (
  */
 export const resolveShopPaymentMethods = (
   settings: Pick<EcommerceSettings, "general" | "payments">,
-): PaymentMethod[] =>
+): CheckoutPaymentMethod[] =>
   isExternalStoreSource(settings.general.storeSource)
     ? ["cod"]
     : settings.payments.paymentMethods

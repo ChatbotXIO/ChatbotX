@@ -330,6 +330,33 @@ export const possibleErrorsOnMutatingResource = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** Zalo ZNS templates: an OA Zalo refuses ZNS for answers `permission: "denied"`. */
+export const possibleErrorsOnListingZnsTemplates = {
+  ...possibleErrorsOnListingResource,
+  // An id that is not a Zalo channel of the workspace.
+  notFound,
+} satisfies ErrorMap
+
+/** Order confirmation templates: a bad entry is a 422 naming it. */
+export const possibleErrorsOnSettingOrderMessageTemplates = {
+  ...possibleErrorsOnMutatingResource,
+} satisfies ErrorMap
+
+/** TikTok Events reads. */
+export const possibleErrorsOnReadingTiktokEvents = {
+  ...possibleErrorsOnListingResource,
+} satisfies ErrorMap
+
+/** TikTok Events writes: TikTok must accept the token for the pixel. */
+export const possibleErrorsOnMutatingTiktokEvents = {
+  ...possibleErrorsOnMutatingResource,
+  tiktokPermissionDenied: {
+    message:
+      "TikTok refused the access token for this pixel; generate a new one in Events Manager",
+    status: 422,
+  },
+} satisfies ErrorMap
+
 /** `conversations.markOrder` / `unmarkOrder`: only a comment conversation carries the mark (`orderMarkNotSupportedException`). */
 export const possibleErrorsOnMarkingOrder = {
   ...possibleErrorsOnMutatingResource,
@@ -2252,6 +2279,48 @@ export const possibleErrorsOnPlacingOrder = {
     message: "An order paid online needs a contact",
     status: 400,
   },
+  orderManualFieldsNotAllowed: {
+    message:
+      "A web shop order takes its prices, delivery cost and payment from the store",
+    status: 400,
+  },
+  orderDiscountTooLarge: {
+    message: "The discount is larger than the order's goods",
+    status: 400,
+  },
+  orderPaymentNotManual: {
+    message: "Only cash on delivery and bank transfer orders are marked paid",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Marking a cash or bank transfer order paid. */
+export const possibleErrorsOnMarkingOrderPaid = {
+  ...externalStoreManagedErrors,
+  ...possibleErrorsOnMutatingResource,
+  orderPaymentNotManual: {
+    message: "Only cash on delivery and bank transfer orders are marked paid",
+    status: 409,
+  },
+  orderAlreadyPaid: { message: "The order is already paid", status: 409 },
+  orderNotConfirmed: {
+    message: "Confirm the order before marking it paid",
+    status: 409,
+  },
+  orderNotEditable: {
+    message: "A completed or cancelled order can no longer be changed",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Correcting an open order's customer, address or note. */
+export const possibleErrorsOnUpdatingOrderDetails = {
+  ...externalStoreManagedErrors,
+  ...possibleErrorsOnMutatingResource,
+  orderNotEditable: {
+    message: "A completed or cancelled order can no longer be changed",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 /**
@@ -2327,6 +2396,11 @@ export const possibleErrorsOnTransitioningOrder = {
   orderPaymentProcessing: {
     message: "A payment for this order is still being processed",
     status: 409,
+  },
+  orderPhoneRequired: {
+    message:
+      "The order has no customer phone number; add one before accepting it",
+    status: 400,
   },
 } satisfies ErrorMap
 

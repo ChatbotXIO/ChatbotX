@@ -97,6 +97,64 @@ export const computeLinePrice = (input: LinePriceInput): LinePrice => {
   }
 }
 
+/** One unit's price after a percent discount, rounded as an order line rounds it. */
+export const discountedUnitPrice = (
+  price: number,
+  discountPercent: number,
+  currency: string,
+): number =>
+  roundMoney(price - percentOf(price, discountPercent, currency), currency)
+
+const MONEY_INPUT_CHARACTERS = /[^\d.,]/g
+const GROUP_SEPARATORS = /[.,]/g
+const HAS_DIGIT = /\d/
+
+/**
+ * Reads an amount a person typed, in the currency's own precision. Spaces,
+ * symbols and grouping separators are dropped; the last `.` or `,` is the
+ * decimal point only when at most the currency's decimals follow it. So
+ * "2.400.000" VND is 2400000, "1,234.5" USD is 1234.5, "12,50" EUR is 12.5,
+ * and "1,234" USD is 1234. Null when no digit was typed.
+ */
+export const parseMoneyInput = (
+  text: string,
+  currency: string,
+): number | null => {
+  const cleaned = text.replace(MONEY_INPUT_CHARACTERS, "")
+  if (!HAS_DIGIT.test(cleaned)) {
+    return null
+  }
+  const fractionDigits = getCurrencyFractionDigits(currency)
+  const lastSeparator = Math.max(
+    cleaned.lastIndexOf("."),
+    cleaned.lastIndexOf(","),
+  )
+  const fraction = lastSeparator >= 0 ? cleaned.slice(lastSeparator + 1) : ""
+  const hasFraction =
+    fractionDigits > 0 &&
+    lastSeparator >= 0 &&
+    fraction.length <= fractionDigits
+  const whole = (
+    hasFraction ? cleaned.slice(0, lastSeparator) : cleaned
+  ).replace(GROUP_SEPARATORS, "")
+  const amount = Number(
+    hasFraction ? `${whole || "0"}.${fraction || "0"}` : whole,
+  )
+  return Number.isFinite(amount) ? roundMoney(amount, currency) : null
+}
+
+/**
+ * An amount as an input shows it for editing: the currency's decimals,
+ * grouped, no symbol ("2,400,000" VND, "1,234.50" USD).
+ */
+export const formatMoneyInput = (amount: number, currency: string): string => {
+  const digits = getCurrencyFractionDigits(currency)
+  return new Intl.NumberFormat("en", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(roundMoney(amount, currency))
+}
+
 export type FormatMoneyOptions = {
   currency: string
   /**

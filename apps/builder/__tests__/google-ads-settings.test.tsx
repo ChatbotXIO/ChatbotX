@@ -21,6 +21,12 @@ vi.mock(
     ConversionActionsSection: () => <div data-testid="actions-section" />,
   }),
 )
+vi.mock(
+  "@/features/integration-google-ads/components/order-reporting-link",
+  () => ({
+    OrderReportingLink: () => <div data-testid="order-reporting-link" />,
+  }),
+)
 vi.mock("@/features/integration-google-ads/components/consent-section", () => ({
   ConsentSection: ({ uploadMethod }: { uploadMethod: string | null }) => (
     <div
@@ -89,7 +95,7 @@ describe("GoogleAdsSettings", () => {
     expect(has("events-history")).toBe(true)
   })
 
-  test("sections render in order: connection, picker, actions, consent, history", () => {
+  test("sections render in order: connection, picker, actions, order link, consent, history", () => {
     ui.render(
       <GoogleAdsSettings
         consent={consent}
@@ -106,6 +112,7 @@ describe("GoogleAdsSettings", () => {
       "connection-row",
       "account-picker",
       "actions-section",
+      "order-reporting-link",
       "consent-section",
       "events-history",
     ])

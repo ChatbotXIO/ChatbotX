@@ -229,7 +229,7 @@ export type SendTestEventInput<
   /** What to post; a sample Purchase when omitted. */
   sample?: CapiTestEventSample
   provisionDataset: EnsureDatasetIdInput<TChannel>["provisionDataset"]
-  send: (input: CapiTestEventSendInput<TChannel>) => Promise<void>
+  send: (input: CapiTestEventSendInput<TChannel>) => Promise<unknown>
 }
 
 export type ProvisionDatasetNowInput<

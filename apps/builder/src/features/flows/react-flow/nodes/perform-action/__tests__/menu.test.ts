@@ -135,3 +135,34 @@ describe("perform action Voice group", () => {
     ).toBe(false)
   })
 })
+
+describe("ad-event steps follow the node's channel", () => {
+  const offered = (channel?: string) =>
+    performActionMenus(t, channel).map((item) => item.stepType)
+
+  test("a Zalo node offers Google Ads but not Meta", () => {
+    expect(offered("zalo")).toContain(stepTypes.enum.sendGoogleAdsConversion)
+    expect(offered("zalo")).not.toContain(stepTypes.enum.sendMetaCapiEvent)
+  })
+
+  test("an Instagram node offers Meta but not Google Ads", () => {
+    expect(offered("instagram")).toContain(stepTypes.enum.sendMetaCapiEvent)
+    expect(offered("instagram")).not.toContain(
+      stepTypes.enum.sendGoogleAdsConversion,
+    )
+  })
+
+  test("a Telegram node offers neither", () => {
+    expect(offered("telegram")).not.toContain(stepTypes.enum.sendMetaCapiEvent)
+    expect(offered("telegram")).not.toContain(
+      stepTypes.enum.sendGoogleAdsConversion,
+    )
+  })
+
+  test("an omnichannel or unset node offers both", () => {
+    for (const channel of ["omnichannel", undefined]) {
+      expect(offered(channel)).toContain(stepTypes.enum.sendMetaCapiEvent)
+      expect(offered(channel)).toContain(stepTypes.enum.sendGoogleAdsConversion)
+    }
+  })
+})

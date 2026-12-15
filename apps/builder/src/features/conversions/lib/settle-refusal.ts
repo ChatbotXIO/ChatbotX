@@ -16,6 +16,12 @@ export const rateLimitedRefusal: Refused<typeof RATE_LIMITED_REFUSAL> = {
   refusal: RATE_LIMITED_REFUSAL,
 }
 
+/** A Google Ads retry asked by a member who is not a workspace super admin (or by a support session). */
+export const superAdminOnlyRefusal: Refused<"superAdminOnly"> = {
+  success: false,
+  refusal: "superAdminOnly",
+}
+
 /**
  * Runs an action body and turns a declared refusal (a `ChatbotXException` whose
  * `code` the caller maps) into data, so the browser words it in the member's

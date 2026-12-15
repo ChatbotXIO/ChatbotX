@@ -594,6 +594,13 @@ describe("contact filter field config helpers", () => {
     )
     expect(configs).toContainEqual(
       expect.objectContaining({
+        name: "fromTiktokAd",
+        formField: formFieldTypes.enum.boolean,
+        group: "ctwaAds",
+      }),
+    )
+    expect(configs).toContainEqual(
+      expect.objectContaining({
         name: "ctwaConversion",
         formField: formFieldTypes.enum.multiSelect,
         group: "ctwaAds",
@@ -620,6 +627,10 @@ describe("contact filter field config helpers", () => {
           {
             label: "condition.fields.fromGoogleAd",
             value: "fromGoogleAd",
+          },
+          {
+            label: "condition.fields.fromTiktokAd",
+            value: "fromTiktokAd",
           },
           { label: "condition.fields.clickedAd", value: "clickedAd" },
           {

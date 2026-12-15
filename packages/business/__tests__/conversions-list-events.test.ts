@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   metaFind: vi.fn(),
   adsFind: vi.fn(),
   googleFind: vi.fn(),
+  tiktokList: vi.fn(),
+  tiktokFind: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
@@ -38,6 +40,10 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
   metaCapiDestinationRepository: { listByInboxIds: mocks.listByInboxIds },
   metaCapiEventRepository: { findWorkspaceEvent: mocks.metaFind },
   adsConversionEventRepository: { findWorkspaceEvent: mocks.adsFind },
+  tiktokEventsRepository: {
+    listKeyset: mocks.tiktokList,
+    findEvent: mocks.tiktokFind,
+  },
 }))
 vi.mock("../src/workspace/service", () => ({
   workspaceService: { find: mocks.findWorkspace },
@@ -204,6 +210,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.useFakeTimers({ now: NOW })
   mocks.resolveLabels.mockResolvedValue(noLabels)
+  mocks.tiktokList.mockResolvedValue([])
 })
 
 describe("listEvents merge", () => {
@@ -1262,5 +1269,163 @@ describe("listEvents search", () => {
         cursor: first.nextCursor ?? "",
       }),
     ).rejects.toMatchObject({ code: "cursorFilterMismatch" })
+  })
+})
+
+/** A `TiktokConversionEvent` row; `tt_<id>` is its public id. */
+const tiktokRow = (row: Row, overrides: object = {}) => ({
+  id: row.id.replace("tt_", ""),
+  workspaceId: "1",
+  orderId: "77",
+  contactId: "12",
+  eventId: "order-purchase-77",
+  eventName: "Purchase",
+  value: 150_000,
+  currency: "VND",
+  pixelCode: "PIXEL1",
+  payload: {},
+  status: "sent",
+  error: null,
+  attempts: 1,
+  sentAt: row.occurredAt,
+  createdAt: row.occurredAt,
+  updatedAt: row.occurredAt,
+  ...overrides,
+})
+
+describe("TikTok events", () => {
+  test("are merged into the list in the shared (occurredAt, id) order", async () => {
+    const same = at("2026-12-03T10:00:00.000Z")
+    stores({
+      history: [{ id: "mc_9", occurredAt: same }],
+      inFlight: [],
+      google: [{ id: "ga_4", occurredAt: same }],
+    })
+    mocks.tiktokList.mockResolvedValue([
+      tiktokRow({ id: "tt_5", occurredAt: same }),
+      tiktokRow({ id: "tt_6", occurredAt: at("2026-12-03T12:00:00.000Z") }),
+    ])
+
+    const page = await listEvents({ workspaceId: "1" })
+
+    expect(ids(page.items)).toEqual(["tt_6", "tt_5", "mc_9", "ga_4"])
+  })
+
+  test("platform tiktok reads TikTok only; another platform skips it", async () => {
+    stores({ history: [], inFlight: [], google: [] })
+
+    await listEvents({ workspaceId: "1", platform: "tiktok" })
+    expect(mocks.tiktokList).toHaveBeenCalledTimes(1)
+    expect(mocks.historyList).not.toHaveBeenCalled()
+    expect(mocks.inFlightMeta).not.toHaveBeenCalled()
+    expect(mocks.googleList).not.toHaveBeenCalled()
+
+    await listEvents({ workspaceId: "1", platform: "meta" })
+    await listEvents({ workspaceId: "1", platform: "google" })
+    expect(mocks.tiktokList).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    { event: "purchase" },
+    { event: "custom" },
+    { destinationKey: "meta:messenger:5" },
+    { ruleId: "3" },
+    { importId: "4" },
+    { status: "processing" as const },
+    { source: "autoSend" as const },
+  ])("a filter TikTok events cannot match (%j) leaves them out", async (filter) => {
+    stores({ history: [], inFlight: [], google: [] })
+    mocks.listByInboxIds.mockResolvedValue([])
+
+    await listEvents({ workspaceId: "1", ...filter })
+
+    expect(mocks.tiktokList).not.toHaveBeenCalled()
+  })
+
+  test("status, origin and search reach the TikTok query as its own values", async () => {
+    stores({ history: [], inFlight: [], google: [] })
+    mocks.findIdsByKeyword.mockResolvedValue(["12"])
+    mocks.findIdByNumber.mockResolvedValue(null)
+
+    await listEvents({
+      workspaceId: "1",
+      status: "failed",
+      source: "flow",
+      search: "Lan",
+    })
+
+    expect(mocks.tiktokList).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "1",
+        statuses: ["failed"],
+        origins: ["flowStep"],
+        search: { contactIds: ["12"], orderIds: [] },
+      }),
+    )
+  })
+
+  test("a tt_ id reads TikTok only and describes itself without TikTok's raw error", async () => {
+    mocks.tiktokFind.mockResolvedValue(
+      tiktokRow(
+        { id: "tt_5", occurredAt: NOW },
+        { status: "failed", error: "40001: token for 0912345678 refused" },
+      ),
+    )
+
+    const event = await conversionsService.getEvent({
+      workspaceId: "1",
+      id: "tt_5",
+    })
+
+    expect(mocks.tiktokFind).toHaveBeenCalledWith({
+      id: "5",
+      workspaceId: "1",
+    })
+    expect(mocks.metaFind).not.toHaveBeenCalled()
+    expect(mocks.googleFind).not.toHaveBeenCalled()
+    expect(event).toMatchObject({
+      id: "tt_5",
+      platform: "tiktok",
+      channel: "tiktok",
+      event: "tiktokEvent",
+      eventName: "Purchase",
+      destination: {
+        key: "tiktok:PIXEL1",
+        kind: "tiktokPixel",
+        name: "PIXEL1",
+      },
+      source: "manual",
+      rawSource: "order",
+      status: "failed",
+      failure: { code: "deliveryFailed" },
+      value: "150000",
+      currency: "VND",
+      orderId: "77",
+      customer: { contactId: "12" },
+    })
+    expect(JSON.stringify(event)).not.toContain("0912345678")
+  })
+
+  test("a flow step event is a flow event, and a skipped one reads as not connected", async () => {
+    mocks.tiktokFind.mockResolvedValue(
+      tiktokRow(
+        { id: "tt_8", occurredAt: NOW },
+        {
+          eventId: "contact-event-abc",
+          orderId: null,
+          status: "skipped",
+          error: "notConnected",
+        },
+      ),
+    )
+
+    expect(
+      await conversionsService.getEvent({ workspaceId: "1", id: "tt_8" }),
+    ).toMatchObject({
+      source: "flow",
+      rawSource: "flowStep",
+      status: "skipped",
+      failure: { code: "notConnected" },
+    })
   })
 })

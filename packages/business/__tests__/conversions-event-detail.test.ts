@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   listResendIds: vi.fn(),
   describeActions: vi.fn(),
   findByContact: vi.fn(),
+  describeGoogle: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -15,6 +16,9 @@ vi.mock("../src/meta-conversions/retry", () => ({
     retry: { allowed: false, reason: "notMetaEvent" },
     resend: { allowed: false, reason: "notMetaEvent" },
   },
+}))
+vi.mock("../src/conversions/retry-event", () => ({
+  describeGoogleEventActions: mocks.describeGoogle,
 }))
 vi.mock("../src/conversation/service", () => ({
   conversationService: { findByContactWithInboxes: mocks.findByContact },
@@ -119,7 +123,7 @@ describe("the detail of an event", () => {
 
   test.each([
     ["an Auto send", "ac_5"],
-    ["a Google Ads", "ga_5"],
+    ["a TikTok", "tt_5"],
   ])("%s event has no copies and neither action, and reads no resend or action store", async (_label, id) => {
     const detail = await toConversionEventDetail(
       "ws-1",
@@ -133,6 +137,29 @@ describe("the detail of an event", () => {
       resend: { allowed: false, reason: "notMetaEvent" },
     })
     expect(mocks.listResendIds).not.toHaveBeenCalled()
+    expect(mocks.describeActions).not.toHaveBeenCalled()
+    expect(mocks.describeGoogle).not.toHaveBeenCalled()
+  })
+
+  test("a Google Ads event takes its actions from Google's own rules, and has no copies", async () => {
+    const googleActions = {
+      retry: { allowed: true },
+      resend: { allowed: false, reason: "notMetaEvent" },
+    }
+    mocks.describeGoogle.mockResolvedValue(googleActions)
+
+    const detail = await toConversionEventDetail(
+      "ws-1",
+      item({ id: "ga_5" }),
+      record({ id: "ga_5" }),
+    )
+
+    expect(detail.actions).toEqual(googleActions)
+    expect(detail.resentAs).toEqual([])
+    expect(mocks.describeGoogle).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "ga_5",
+    })
     expect(mocks.describeActions).not.toHaveBeenCalled()
   })
 

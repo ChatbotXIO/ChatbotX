@@ -203,6 +203,7 @@ import { templateStoreRelations } from "./template-store"
 import { templateUninstallOperationRelations } from "./template-uninstall-operation"
 import { templateVersionRelations } from "./template-version"
 import { temporaryFileRelations } from "./temporary-file"
+import { tiktokEventsRelations } from "./tiktok-events"
 import { triggerRelations } from "./trigger"
 import { conditionRelations } from "./trigger-condition"
 import { triggerContactHistoryRelations } from "./trigger-contact-history"
@@ -365,6 +366,7 @@ export const relations = {
   ...integrationGoogleAdsRelations,
   ...googleAdsConversionEventRelations,
   ...googleAdsSettingsRelations,
+  ...tiktokEventsRelations,
   ...integrationGoogleCalendarRelations,
   ...integrationGoogleSheetsRelations,
   ...integrationFacebookAdsRelations,

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import {
   AD_CONTEXT_CLOCK_SKEW_MS,
   AD_CONTEXT_WINDOW_MS,
+  adContextProvider,
   adCreativeFromTouch,
   buildAdContextPrompt,
   isAdContextCandidate,
@@ -194,6 +195,31 @@ describe("isAdContextFresh", () => {
 
   test("the window is 72 hours", () => {
     expect(AD_CONTEXT_WINDOW_MS).toBe(72 * 60 * 60 * 1000)
+  })
+})
+
+describe("TikTok ad context", () => {
+  const tiktokAd = {
+    source: "TIKTOK_ADS",
+    adId: "1790000000000001",
+    adTitle: "Summer sale",
+  }
+
+  test("a TikTok ad with a name is a candidate, read from the TikTok touch log", () => {
+    expect(isAdContextCandidate(tiktokAd)).toBe(true)
+    expect(adContextProvider(tiktokAd)).toBe("tiktok")
+  })
+
+  test("a TikTok ad without copy, or a TikTok.me link, is not", () => {
+    expect(isAdContextCandidate({ ...tiktokAd, adTitle: null })).toBe(false)
+    expect(
+      isAdContextCandidate({ source: "TIKTOK_SHORTLINK", adTitle: "x" }),
+    ).toBe(false)
+  })
+
+  test("a Meta ad keeps the Meta touch log", () => {
+    expect(adContextProvider({ adId: "1", source: "ADS" })).toBe("meta")
+    expect(adContextProvider(null)).toBe("meta")
   })
 })
 

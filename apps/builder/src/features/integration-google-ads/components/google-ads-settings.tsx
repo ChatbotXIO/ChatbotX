@@ -9,6 +9,7 @@ import { ConnectionRow } from "./connection-row"
 import { ConsentSection } from "./consent-section"
 import { ConversionActionsSection } from "./conversion-actions-section"
 import { EventsHistorySection } from "./events-history-section"
+import { OrderReportingLink } from "./order-reporting-link"
 
 type GoogleAdsSettingsProps = {
   workspaceId: string
@@ -53,6 +54,7 @@ export const GoogleAdsSettings = ({
       {setup ? (
         <ConversionActionsSection setup={setup} workspaceId={workspaceId} />
       ) : null}
+      {setup ? <OrderReportingLink workspaceId={workspaceId} /> : null}
       <ConsentSection
         consent={consent}
         uploadMethod={setup?.uploadMethod ?? null}

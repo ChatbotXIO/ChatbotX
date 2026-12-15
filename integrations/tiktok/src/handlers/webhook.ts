@@ -10,11 +10,14 @@ import type {
 import {
   parseTiktokCommentEventContent,
   parseTiktokHighIntentCommentContent,
+  parseTiktokReferralContent,
   TIKTOK_COMMENT_EVENT,
   TIKTOK_ECHO_EVENT,
   TIKTOK_HIGH_INTENT_COMMENT_EVENT,
+  TIKTOK_REFERRAL_EVENT,
   tiktokWebhookEventSchema,
 } from "../schema"
+import { toTiktokReferral } from "./message/referral"
 
 // TikTok recommends rejecting events older than 5 seconds, but per-account
 // webhook configuration must be loaded before signature verification. 300s
@@ -205,6 +208,45 @@ async function handleCommentEvent(props: {
 }
 
 /**
+ * Routes `im_referral_msg` — a user entering the DM from a Click-to-Message ad
+ * or a TikTok.me link, usually before writing anything — onto the normal
+ * inbound path as a referral-only delivery (see `receiveMessage`).
+ *
+ * Only a referral that names an ad, or a TikTok.me link, is queued: an unknown
+ * source or an ad without an id would otherwise open a contact and an empty
+ * conversation with nothing to show for it. Never throws, for the same reason
+ * `handleCommentEvent` does not: TikTok retries a non-2xx webhook and an
+ * unparseable payload will not improve. A retried delivery is harmless: the
+ * worker keys the ad touch on the ad and the click time.
+ */
+async function handleReferralEvent(props: {
+  event: TiktokWebhookEvent
+  integrationIdentifier: string
+  queue: HandleRequestProps<TiktokConfig>["queue"]
+}): Promise<void> {
+  const { event, integrationIdentifier, queue } = props
+
+  const content = parseTiktokReferralContent(event.content)
+  const referral = content ? toTiktokReferral(content.referral) : null
+  if (!(content && referral)) {
+    logger.warn(
+      { integrationIdentifier, source: content?.referral.source },
+      "Unrecognized or unusable TikTok referral event content",
+    )
+    return
+  }
+
+  await queue?.add("incomingMessage", {
+    type: "incomingMessage",
+    data: {
+      integrationType: "tiktok",
+      integrationIdentifier,
+      payload: event,
+    },
+  })
+}
+
+/**
  * Routes `im_receive_high_intent_comment` — TikTok's classifier reporting that
  * a comment expresses purchase intent, which is the ONLY way to obtain a
  * `comment_id` that a `direct_reply` DM will accept.
@@ -330,6 +372,15 @@ export const webhookHandler = async (
 
   if (event.data.event === TIKTOK_HIGH_INTENT_COMMENT_EVENT) {
     await handleHighIntentCommentEvent({
+      event: event.data,
+      integrationIdentifier,
+      queue,
+    })
+    return "ok"
+  }
+
+  if (event.data.event === TIKTOK_REFERRAL_EVENT) {
+    await handleReferralEvent({
       event: event.data,
       integrationIdentifier,
       queue,

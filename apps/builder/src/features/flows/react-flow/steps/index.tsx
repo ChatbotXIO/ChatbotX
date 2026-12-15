@@ -75,6 +75,7 @@ import { sendMetaCapiEventStep } from "./send-meta-capi-event"
 import sendMultipleImagesStep from "./send-multiple-images"
 import sendProductsStep from "./send-products"
 import sendTextStep from "./send-text"
+import { sendTiktokEventStep } from "./send-tiktok-event"
 import { sendVideoStep } from "./send-video"
 import sendViewCatalogStep from "./send-view-catalog"
 import sendWaTemplateMessageStep from "./send-wa-template-message"
@@ -157,6 +158,7 @@ export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
   [stepTypes.enum.facebookCustomAudience]: facebookCustomAudienceStep,
   [stepTypes.enum.sendMetaCapiEvent]: sendMetaCapiEventStep,
   [stepTypes.enum.sendGoogleAdsConversion]: sendGoogleAdsConversionStep,
+  [stepTypes.enum.sendTiktokEvent]: sendTiktokEventStep,
   [stepTypes.enum.getResponseAddContact]: getResponseAddContactStep,
   [stepTypes.enum.dripSubscribeSubscriber]: dripSubscribeSubscriberStep,
   [stepTypes.enum.mailchimpAddMember]: mailchimpAddMemberStep,

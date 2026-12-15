@@ -28,14 +28,71 @@ touch, so a contact who clicked ad 1 and, days later, ad 2 keeps both.
 
 | Concept | Where | Notes |
 |---------|-------|-------|
-| Writer | `contactReferralEventService.recordAdTouches` (`packages/business/src/contact-referral-event/`) | Called from `contactInboxService.updateTracking` whenever a referral is persisted. Every channel that persists a referral (WhatsApp, Messenger, Instagram, Zalo's Google click) is covered by that one hook. The log is secondary: inside a caller's transaction (the inbound message path) the write runs in a savepoint and a failure is logged without failing the message, because a retry would find the message stored and skip its automation. The Zalo profile lookup uses `contactInboxService.updateTrackingAtomic`: its snapshot and the touch commit together, so a failed touch leaves the snapshot unchanged and a later lookup retries (a click already in the snapshot is not offered again). |
-| Dedup | `dedupKey`, unique per `(workspaceId, contactInboxId, dedupKey)` | A click id when the touch has one (`ctwa:`, `gclid:`, `gbraid:`), otherwise `ad:<adId>:<message id or provider timestamp>`, so a webhook retry is a no-op but a second click of the same ad is a new touch. A Zalo profile lookup returns the same gclid on every read, so its click id alone is the key. |
-| What counts | `toAdTouches` (`ad-touch.ts`) | The same paid-ad test as attribution (`resolveAdReferral`: `ctwaClid`, or `adId` with `source: "ADS"`) plus a Google click. An organic referral (ig.me shortlink, ref link) is skipped. A touch can have no `adId` (a Zalo Google click); it is kept, never given an invented id. |
-| Time | `occurredAt` | The carrying message's time (or the webhook's own timestamp for a referral-only delivery). For a Google click that is when the message arrived, not when the user clicked. |
+| Writer | `contactReferralEventService.recordAdTouches` (`packages/business/src/contact-referral-event/`) | Called from `contactInboxService.updateTracking` whenever a referral is persisted. Every channel that persists a referral (WhatsApp, Messenger, Instagram, Zalo's Google click, TikTok's Click-to-Message ad) is covered by that one hook. The log is secondary: inside a caller's transaction (the inbound message path) the write runs in a savepoint and a failure is logged without failing the message, because a retry would find the message stored and skip its automation. The Zalo profile lookup uses `contactInboxService.updateTrackingAtomic`: its snapshot and the touch commit together, so a failed touch leaves the snapshot unchanged and a later lookup retries (a click already in the snapshot is not offered again). |
+| Dedup | `dedupKey`, unique per `(workspaceId, contactInboxId, dedupKey)` | A click id when the touch has one (`ctwa:`, `gclid:`, `gbraid:`), otherwise `ad:<adId>:<message id or provider timestamp>`, so a webhook retry is a no-op but a second click of the same ad is a new touch. A TikTok touch is keyed on the click time rounded down to the second (the webhook reports milliseconds, the conversation list seconds), so both report one click as one touch. A Zalo profile lookup returns the same gclid on every read, so its click id alone is the key. |
+| What counts | `toAdTouches` (`ad-touch.ts`) | The same paid-ad test as attribution (`resolveAdReferral`: `ctwaClid`, or `adId` with `source: "ADS"`) plus a Google click, plus a TikTok ad click (`isTiktokAdReferral`: `source: "TIKTOK_ADS"` with an `adId`, provider `tiktok`). An organic referral (ig.me shortlink, ref link, TikTok.me link) is skipped. A touch can have no `adId` (a Zalo Google click); it is kept, never given an invented id. |
+| Time | `occurredAt` | The carrying message's time (or the webhook's own timestamp for a referral-only delivery). For a Google click that is when the message arrived, not when the user clicked. For a TikTok ad it is when the user clicked, to the second. |
 | Conversion link | `AdsConversionEvent.referralEventId`, `GoogleAdsConversionEvent.referralEventId` | Names the touch a conversion is credited to: the touch of the click it carries, or, for a Messenger/Instagram ad with no click id, the latest touch of that same ad. Attribution itself is unchanged; the `adId`/`ctwaClid`/click-id snapshots stay authoritative, and a contact whose ad predates the log has a null link. |
 | Reads | `contacts.listAdReferrals`, `ads.referralStats`, `ads.listReferralAds`, the `{{ad_ids}}` / `{{ad_id}}` system fields, the "Clicked ad" filter | See below. |
 
 There is no backfill: history starts when the writer ships.
+
+### TikTok Click-to-Message ads
+
+TikTok sends `im_referral_msg` (on the `DIRECT_MESSAGE` webhook subscription the
+channel already has) when a user enters the DM from a Click-to-Message ad or a
+TikTok.me link, usually before writing anything
+([docs](https://business-api.tiktok.com/portal/docs?id=1832190670631937)).
+
+- **Path.** `handleReferralEvent` (`integrations/tiktok/src/handlers/webhook.ts`)
+  queues it as an `incomingMessage`; `receiveMessage` returns a referral-only
+  delivery (`toTiktokReferralDelivery`, `handlers/message/referral.ts`): no
+  message, the customer (`from_user.id`, the same id as on `im_receive_msg`), the
+  referral and the click time. The worker then follows the Messenger
+  `messaging_referrals` path: a new contact is opened (labelled `ads`, or
+  `botLink` for a TikTok.me link), the referral is merged into
+  `ContactInbox.referral` and the touch is logged.
+- **Stored referral.** An ad: `source: "TIKTOK_ADS"`, `adId`, `adTitle` (the ad
+  name), `sourceUrl` (the post's `embed_url`), `sourcePlatform: "tiktok"`,
+  `advertiserId`. A TikTok.me link: `source: "TIKTOK_SHORTLINK"` and its `ref`.
+  An unknown source or an ad without an id is dropped at the webhook. Ad ids are
+  quoted before `JSON.parse` in case TikTok sends them as numbers.
+- **Never a Meta ad.** `TIKTOK_ADS` is deliberately not in
+  `PAID_AD_REFERRAL_SOURCE`, so `resolveAdReferral`, the `fromCtwaAd` filter,
+  CTWA retarget audiences, the Meta Ads dashboard and CAPI attribution ignore it.
+  The channel-agnostic readers of the touch log pick it up: the contact's Ads
+  history (`contacts.listAdReferrals`), `ads.referralStats`, `ads.listReferralAds`,
+  the "Clicked ad" filter and `{{ad_id}}` / `{{ad_ids}}`.
+- **In the Inbox.** The conversation list shows a "TikTok Ads" pill (its own,
+  never the Meta CTWA/CTM/CTID one; tooltip: the ad name); the open chat shows a
+  strip "Came from TikTok ad: <name>" with the ad id and, when TikTok gave an
+  `embed_url` on `*.tiktok.com` (https only), a "Watch video" dialog with the
+  player in a sandboxed iframe. A private video has no link, so only the name
+  and id show. The list carries `contactInboxes[].tiktokAdReferral`
+  (`{ adId, adTitle, sourceUrl }`, `resolveTiktokAdReferral` in
+  `@chatbotx.io/utils/referral`), never the raw referral.
+- **AI Agent.** A TikTok ad with a name is an ad-context candidate like a Meta
+  one; the copy is read from the TikTok touch log (`adContextProvider`), within
+  the same 72-hour window.
+- **Flow step "Send TikTok event"** (`sendTiktokEvent`): a standard event
+  (`Purchase`, `Lead`, `Contact`, ...), an optional value + currency and an
+  optional order id, sent through the TikTok Events connection below
+  (`recordTiktokContactEvent`). The contact is matched by the SHA-256 of their
+  phone and email (`noCustomerIdentity` without either), so it is offered on
+  every channel. One event per order id for that step; without one, per run
+  (job retries share the key). Errors: `tiktok_events_not_connected`,
+  `tiktok_events_no_customer_identity`, `tiktok_events_invalid_value`,
+  `tiktok_events_record_failed`. Events show in the TikTok Events list. Not a
+  Trigger action yet.
+- **Ad-event steps per channel.** The Actions menu offers Send Meta CAPI event
+  only on Messenger / Instagram / WhatsApp nodes and Send Google Ads conversion
+  only on WhatsApp / Messenger / Zalo (`AD_EVENT_STEP_CHANNELS`, from
+  `metaCapiChannelValues` / `GOOGLE_ADS_CHANNEL_VALUES`); omnichannel and unset
+  nodes offer both with a note naming the channels. A step already placed on
+  another channel is kept, still publishes, and shows "will be skipped".
+- **Not yet.** TikTok's events for this ad type ("Messaging Events API") are a
+  partner beta with no public spec, so nothing is reported back to TikTok from a
+  touch; orders still go through the Events API below.
 
 - **Contact profile**: `contacts.listAdReferrals` (`GET /v1/contacts/{identifier}/ad-referrals`,
   scope `contacts`) lists a contact's touches newest first, cursor-paginated, and never
@@ -506,6 +563,109 @@ reachable through `search_tools` / `call_tool`):
   caveat below still holds for any release: the sweep's redrive of a stranded WhatsApp event assumes no old-version worker
   is still consuming integration jobs: during a rolling worker deploy an old worker that
   re-enqueues the same event while a redrive runs could send it twice.
+
+- **Orders from the Inbox.** A member's order (`source = "manual"` on the
+  order) sends its own `Purchase` once it is confirmed and paid, for every
+  customer of the conversation, not only one who came from an ad
+  (`sendOrderPurchaseSignal`, `packages/business/src/order/purchase-signal.ts`).
+  It calls `sendManualEvent` with the order number and the idempotency key
+  `order-purchase:<orderId>`, so asking twice replays the first send, and the
+  one-event-per-order ledger keeps an Auto send rule and this send from both
+  reaching Meta. Any refusal (no dataset, not connected, unsupported channel)
+  is logged and answered `skipped`; the order change stands.
+
+## TikTok Events API (Inbox orders)
+
+Open to every workspace: TikTok itself decides through the token a member
+pastes.
+
+- **Connection.** Settings → Integrations → TikTok Events: a member pastes the
+  pixel code and an access token generated in Events Manager (the TikTok
+  channel's login token cannot call the Events API). One row per workspace in
+  `TiktokEventsConnection`; the token is stored encrypted (`{ accessToken }`
+  through `encryptUtils`, like the manual Meta CAPI token, and like it not
+  covered by `rotate:encryption-key`). An optional test event code sends every
+  event as a test event; `tiktokEvents.sendTestEvent` sends one test
+  `Purchase` to check the pixel and token.
+- **Token check.** `tiktokEvents.connect` first sends an empty batch with the
+  token (`checkTiktokEventsToken`, so no event is recorded). A token refusal
+  (`isTiktokTokenRefused`: 40001, 40102, 40104, 40105) is 422
+  `tiktokPermissionDenied` and nothing is saved; a network error or a busy
+  TikTok saves the connection with `tokenVerified: false`. These codes come
+  from TikTok's error list and are worth confirming against a live pixel.
+- **Reconnect needed.** Whenever a send (an order event or a test event) gets a
+  token refusal, `TiktokEventsConnection.tokenRefusedAt` is set and the
+  connection `status` is `reconnectNeeded`; the event ends `failed` and is not
+  retried. A new token (`connect`) or a send TikTok accepts clears it.
+  `status` is `notConnected`, `connected`, `testMode` (a test event code is
+  set) or `reconnectNeeded`.
+- **Settings page.** Settings → Integrations → TikTok Events holds the
+  connection only: status badge, pixel code, token (a refusal is shown under
+  the field), test event code, a red alert while `reconnectNeeded`. Whether
+  orders are reported is switched in the store settings → Report orders to ads
+  (`orderPurchaseEnabled`, `sendAllOrders`; `ecommerceSettings.updateAdSignals`).
+- **What is sent.** When `sendOrderSignals` runs (a manual order confirmed and
+  paid), `sendOrderTiktokPurchase` reports the order while
+  `orderPurchaseEnabled` is on (else `skipped` / `disabled`), if it came from a
+  TikTok conversation, or any order when `sendAllOrders` is on. The event is a web
+  event (`event_source: web`, the pixel code) named `Purchase`, with the
+  order's total, currency, number and lines, and the buyer as SHA-256 of the
+  E.164 phone (with `+`, the workspace's target country for local numbers),
+  the normalized email and the contact id (`external_id`). A buyer with neither
+  phone nor email is `skipped` (`noCustomerIdentity`).
+- **Matching limit.** TikTok matches the buyer by phone and email only: there is
+  no ad click id on TikTok messages yet. When the messaging-events permission
+  arrives the click id can be added to the same payload.
+- **Once per order.** `event_id` = `order-purchase-<orderId>` and the
+  `(workspaceId, eventId)` unique key of `TiktokConversionEvent` keep one row
+  per order; asking again answers the recorded row and how it stands.
+- **One way to record.** The order `Purchase` and the flow step "Send TikTok
+  event" both go through `recordTiktokEvent`
+  (`packages/business/src/tiktok-events/record-event.ts`): it looks up the
+  event id, builds the payload only for a new one, inserts it `pending` and
+  queues the send. It answers a state: `queued` (the send job is waiting or
+  running), `recorded` (stored, but the job could not be queued: the sweeper
+  queues it), or `sent` / `failed` / `skipped` when an earlier record of the
+  same event already finished; refusals (`notConnected`,
+  `noCustomerIdentity`, `invalidValue`, …) are typed unions, not strings. A
+  repeat of a `pending` event whose job is gone queues it again
+  (`queueTiktokEventSend` removes a finished job with the same id first, so
+  BullMQ's retained job cannot swallow the add). The flow step takes its
+  success path for `queued`, `recorded` and `sent`, its error path for an
+  earlier `failed` (`tiktok_events_send_failed`) or `skipped` one.
+- **Stranded sends.** `sweepStrandedTiktokEvents`
+  (`packages/business/src/tiktok-events/housekeeping.ts`) runs in the
+  10-minute Conversions maintenance (`metaCapiHousekeeping` job): `pending`
+  rows untouched for 10 minutes (partial index
+  `TiktokConversionEvent_pending_updatedAt_idx`, 200 per run) get their send
+  queued again unless a live job holds them; a row older than TikTok's 7-day
+  event window ends `failed` (`expired`); a blocked workspace's rows wait.
+  Every row it looks at is touched, so rows that need no work cannot fill the
+  next batch.
+- **Delivery.** The row is written `pending`, then the integration job
+  `sendTiktokConversionEvent` (5 attempts, exponential backoff from 30 s)
+  sends it. Rate limits, TikTok server errors and network failures are retried;
+  another refusal, or the last attempt, ends `failed` with TikTok's code and
+  message; a removed connection ends `skipped`. The send uses the pixel code
+  stored on the row, never the connection's current one: if the pixel was
+  switched since the event was recorded, the row ends `skipped`
+  (`pixelChanged`) instead of reaching the new pixel. A `sent`
+  row is never sent again.
+- **History.** `tiktokEvents.listEvents` (newest first, cursor paging) and the
+  settings page. Rows are drained with the workspace (`HEAVY_WORKSPACE_TABLES`);
+  deleting the order or contact keeps the row (SET NULL).
+
+| Operation | Route | CLI |
+| --- | --- | --- |
+| `tiktokEvents.getConnection` | `GET /v1/tiktok-events/connection` | `tiktok-events connection get` |
+| `tiktokEvents.connect` | `POST /v1/tiktok-events/connection` | `tiktok-events connection create` |
+| `tiktokEvents.update` | `PATCH /v1/tiktok-events/connection` | `tiktok-events connection update` |
+| `tiktokEvents.disconnect` | `DELETE /v1/tiktok-events/connection` | `tiktok-events connection delete` |
+| `tiktokEvents.sendTestEvent` | `POST /v1/tiktok-events/test-event` | `tiktok-events test-event` |
+| `tiktokEvents.listEvents` | `GET /v1/tiktok-events/events` | `tiktok-events events` |
+
+All use the `ads` token scope; the builder actions (workspace super admin)
+call the same `tiktokEventsService` methods.
 
 ## Where Ads dashboard metrics come from
 

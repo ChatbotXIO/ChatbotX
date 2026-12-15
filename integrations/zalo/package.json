@@ -24,6 +24,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
+    "./zns": "./src/api/zns.ts",
     "./test-handlers": "./src/test-handlers.ts"
   },
   "scripts": {

@@ -368,6 +368,7 @@ export const contactFilterFields = z.enum([
   "language",
   "fromCtwaAd",
   "fromGoogleAd",
+  "fromTiktokAd",
   "clickedAd",
   "clickedAdProvider",
   "visitedWebPage",

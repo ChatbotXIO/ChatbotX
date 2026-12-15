@@ -25,7 +25,7 @@ consent, back-dating) is in `docs/google-ads-conversion-options-admin-guide.md`.
 | Click attribution | `ContactInbox.referral` (`jsonb`, `packages/database/src/schema/contact-inbox.ts`) | Six flat keys, below. No column migration, no new index on `ContactInbox`. |
 | Account | `IntegrationGoogleAds` (`packages/database/src/schema/integration-google-ads.ts`) | Connection-engine satellite; **one row per workspace**. The `Connection` row owns connection status; this row owns Google Ads setup state. |
 | Conversion event | `GoogleAdsConversionEvent` (`packages/database/src/schema/google-ads-conversion-event.ts`) | One row per conversion to deliver; also the delivery log shown in the UI. |
-| Workspace options | `GoogleAdsSettings` (`packages/database/src/schema/google-ads-settings.ts`) | One row per workspace holding the versioned `settings` document (today: conversion data consent). Separate from `IntegrationGoogleAds` so it survives a disconnect. |
+| Workspace options | `GoogleAdsSettings` (`packages/database/src/schema/google-ads-settings.ts`) | One row per workspace holding the versioned `settings` document (today: conversion data consent). Separate from `IntegrationGoogleAds` so it survives a disconnect. Every change (`updateConsent`, `updateOrderPurchase`) goes through `googleAdsSettingsRepository.updateSettings`: read and write in one transaction under a per-workspace advisory lock, so two saves at once never drop each other's part. |
 | Enums | `packages/database/src/partials/google-ads.ts` (zod values) + `pgEnum`s in the event schema | Six enums, below. |
 | Pure helpers | `packages/utils/src/google-click.ts` | Decoder, ref parser, referral builder, lead-like categories, customer-id helpers. No I/O. |
 | Provider client | `integrations/google-ads` (`@chatbotx.io/integration-google-ads`) | `Integration` with a Connection-engine `oauth_redirect` strategy, thin `ky` REST clients for the Google Ads API and the Data Manager API. |
@@ -450,7 +450,9 @@ and go through `assertCanManageGoogleAds`: **workspace super admin only, and
 never a platform support session** (`isSupportSession`; a support session carries
 a synthetic `superAdmin: true` membership, AGENTS.md invariant 19, so it is
 rejected explicitly). Rejected for support sessions: start connect, reconnect,
-pick account, cancel connect, disconnect, retry event, validate request. The one
+pick account, cancel connect, disconnect, retry event (also from Conversions →
+Events, where the refusal is `superAdminOnly`; the public `conversionEvents.retry`
+takes a `ga_…` id with the `conversions` token scope), validate request. The one
 exception is `syncGoogleAdsConversionActionsAction`, which only reads from Google
 and refreshes our cache and stays available to a support session (it still
 requires super admin).
@@ -508,7 +510,7 @@ public operations (see Statistics and public API); writes stay UI-only.
 
 ## Producers
 
-Two producers call `googleAdsConversionService.record`:
+Three producers call `googleAdsConversionService.record`:
 
 1. **Flow step `sendGoogleAdsConversion`** (`packages/flow-config/src/steps/send-google-ads-conversion.ts`;
    worker `send-google-ads-conversion-step-handler.ts`). Fields:
@@ -525,7 +527,26 @@ Two producers call `googleAdsConversionService.record`:
    property or conversion time) is also written to the Error Log. (The flow step writes the same failures to the Error
    Log too, and additionally follows its error branch.)
 
-Both producers call one helper, `resolve-conversion-inputs.ts`: it stamps
+3. **Inbox orders** (`source: "order"`, `packages/business/src/google-ads/order-purchase.ts`,
+   `sendOrderGoogleAdsConversion`). Called by `sendOrderSignals` when an order
+   created in the Inbox is confirmed **and** paid (`isOrderPurchaseDue`, the
+   same moment as the Meta Purchase). Off until the workspace turns it on and
+   picks an action in the store settings → Report orders to ads (the Google
+   Ads settings page only links there; `ecommerceSettings.updateAdSignals` or
+   `googleAds.updateOrderSettings`) (`GoogleAdsSettings.settings.orderPurchase`
+   `{ enabled, conversionActionId }`, an optional key of the v1 document;
+   `updateConsent` keeps it). It sends the order's `total` and `currency`,
+   `dedupMode: "id"` with the order id (one conversion per order and action),
+   and the stored consent with no contact template resolved (a variable source
+   is omitted, as in the validate request). The click inbox is the order's own
+   contact inbox when it carries a click, else the contact's latest clicked
+   inbox. Best effort: a refusal (`noClick` for customers who did not come from a
+   Google ad, `noAccount`, ...) is answered `skipped`, never thrown. The
+   Conversions event list shows these with source `manual`, like the Meta
+   Purchase of the same order. Turning it on needs an action that is enabled and
+   not externally attributed (`validation` otherwise).
+
+The flow step and the trigger action call one helper, `resolve-conversion-inputs.ts`: it stamps
 `recordedAt = new Date()` first, loads the workspace consent (independently of any
 connection), resolves `{ value, currency, dedupId, conversionTime, consent templates }`
 in ONE `resolveContactVariablesDeep` call and turns the consent into a typed input.
@@ -1119,7 +1140,8 @@ synthetic data set has not been run (plan §11). **Follow-up trigger:** a stats 
 Registered as `googleAds` in `apps/builder/src/routers/public.ts`
 (`features/integration-google-ads/api/public.ts`, request schemas in `schema/public.ts`).
 All use `workspaceTokenAuthAPIForScope("ads")` (the existing `ads` scope, no scope or
-migration change), so a `read_only` token works. They are read-only on purpose: recording,
+migration change), so a `read_only` token works for the reads. They are read-only on purpose,
+except the Inbox order setting (`updateOrderSettings`): recording,
 retrying, connecting and consent changes stay UI-only, because an API write would bypass
 the click, timing and identity rules (the nine private action entries stay `private:` in
 the parity manifest).
@@ -1128,6 +1150,8 @@ the parity manifest).
 |-----------|-------|-----|-------|
 | `googleAds.getStats` | `GET /v1/google-ads/stats` | `google-ads stats` | `from` and `to` (`YYYY-MM-DD`, required), `tz`, `channel`, `conversionActionId`; returns `googleAdsStatsResponse` (`stats-schema.ts`, shared with the dashboard). |
 | `googleAds.listEvents` | `GET /v1/google-ads/events` | `google-ads events` | `page`, `perPage` (1–50, 51 is a 422), `status`, `channel`, `conversionActionId`, `since`, `until`; returns `{ data, pageCount }`. |
+| `googleAds.getOrderSettings` | `GET /v1/google-ads/order-settings` | `google-ads order-settings get` | `{ enabled, conversionActionId, conversionActions[], suggestedConversionActionId, accountReady }`: the Inbox order setting and the actions it may use (enabled, not externally attributed); the suggestion is the first `PURCHASE` action and is never sent to on its own. |
+| `googleAds.updateOrderSettings` | `PATCH /v1/google-ads/order-settings` | `google-ads order-settings update` | `{ enabled, conversionActionId }`. Turning it on with an action that cannot receive conversions is a 422 `validation`. The builder's `updateOrderAdSignalsAction` (Report orders to ads; workspace super admin, no support session, when it changes Google Ads) calls the same `updateGoogleAdsOrderPurchase` through `updateOrderAdSignals`. |
 | `googleAds.getConnection` | `GET /v1/google-ads/connection` | `google-ads connection` | The credential-free `googleAdsIntegrationResource`: status, upload method, consent view and the synced conversion actions (use an action `id` as `conversionActionId`). Not connected returns `connected: false` and no actions. |
 
 - No request takes a `workspaceId` and no response returns one.

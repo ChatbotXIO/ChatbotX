@@ -23,6 +23,7 @@ export default async function OrdersPage({
       keyword: search.keyword,
       paymentStatus: search.paymentStatus,
       fulfillmentStatus: search.fulfillmentStatus,
+      adSource: search.adSource,
     }),
     ecommerceSettingsService.get(workspaceId),
   ])

@@ -1613,7 +1613,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -2073,7 +2074,12 @@
     "sendChannelPostPostRequired": "請選擇要傳送的貼文。",
     "mediaCaptionUnsupported": "此頻道無法隨媒體傳送說明文字。請刪除說明文字，或將此節點改為支援說明文字的頻道。",
     "mediaCaptionTooLongForChannel": "說明文字超過此頻道允許的長度，請縮短。",
-    "mediaNoteUnsupported": "此頻道無法傳送語音訊息或圓形影片訊息。請關閉以筆記形式傳送的選項。"
+    "mediaNoteUnsupported": "此頻道無法傳送語音訊息或圓形影片訊息。請關閉以筆記形式傳送的選項。",
+    "tiktokAd": {
+      "cameFrom": "來自 TikTok 廣告：",
+      "adId": "廣告 ID：{adId}",
+      "watchVideo": "觀看影片"
+    }
   },
   "productCategories": {
     "deleteDescription": "{count, plural, =0 {此分類尚未指派任何商品。} one {# 項商品將移至未分類。} other {# 項商品將移至未分類。}}",
@@ -3225,6 +3231,7 @@
       "contactCreatedAt": "聯絡人建立時間",
       "fromCtwaAd": "來自廣告",
       "fromGoogleAd": "來自 Google Ads",
+      "fromTiktokAd": "來自 TikTok 廣告",
       "clickedAd": "點擊過廣告",
       "clickedAdProvider": "點擊過的廣告平台",
       "visitedWebPage": "造訪過的網頁",
@@ -3236,7 +3243,8 @@
       "originatedFromWebParam": "來源為廣告活動參數",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "廣告轉換",
       "lastUserInputTypes": {
@@ -3763,7 +3771,8 @@
       "sendChannelPost": "傳送貼文",
       "zaloPersonal": "Zalo 個人帳號",
       "zaloPersonalFindUser": "查找/新增 Zalo 使用者",
-      "zaloPersonalFriendRequest": "傳送 Zalo 好友邀請"
+      "zaloPersonalFriendRequest": "傳送 Zalo 好友邀請",
+      "sendTiktokEvent": "傳送 TikTok 事件"
     },
     "externalRequest": {
       "errors": {
@@ -4141,6 +4150,24 @@
     },
     "getUserData": {
       "voiceHint": "來電者可透過語音或以 # 結尾的按鍵輸入作答。電子郵件和連結常被聽錯。"
+    },
+    "adEventChannel": {
+      "unsupported": "此頻道不支援這個步驟，該步驟將被略過。",
+      "partial": "僅對 {channels} 聯絡人執行。其他頻道的聯絡人會被略過。"
+    },
+    "sendTiktokEvent": {
+      "description": "將此聯絡人回報到你的 TikTok Pixel。透過電話或電子郵件比對；兩者都沒有的聯絡人不會傳送。",
+      "connectLink": "連接 TikTok Events",
+      "eventName": "事件",
+      "orderId": "訂單 ID",
+      "orderIdHint": "選填。同一 ID 只回報一次。留空則每次執行都回報。",
+      "validation": {
+        "valueInvalid": "請輸入數字，例如 49.90",
+        "currencyInvalid": "請輸入 3 個字母的貨幣代碼，例如 VND",
+        "orderIdTooLong": "最多 64 個字元",
+        "currencyRequired": "請同時填寫貨幣",
+        "valueRequired": "請同時填寫金額"
+      }
     }
   },
   "folders": {
@@ -8636,7 +8663,8 @@
     "paymentMethods": {
       "cod": "貨到付款",
       "stripe": "信用卡",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "銀行轉帳"
     },
     "shippingTypes": {
       "delivery": "送貨到府",
@@ -8699,6 +8727,64 @@
       "loading": "載入中...",
       "loadError": "無法載入訂單詳細資料",
       "close": "關閉"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "資訊",
+        "createOrder": "建立訂單"
+      },
+      "customer": "客戶",
+      "products": "商品",
+      "quantityShort": "數量 ({count})",
+      "unitPrice": "單價",
+      "noProducts": "還沒有商品。搜尋以新增。",
+      "payment": "付款",
+      "freeShipping": "免運費",
+      "bankTransferPaid": "銀行轉帳（已付）",
+      "orderValue": "訂單金額",
+      "due": "待收金額",
+      "confirmHint": "確認後，客戶會收到訂單確認。",
+      "reset": "重設",
+      "create": "建立訂單",
+      "created": "訂單 #{number} 已建立",
+      "createError": "無法建立訂單",
+      "phoneUsed": "此電話號碼已有訂單 #{number}，建立於 {date}",
+      "removeLine": "刪除列",
+      "chooseVariant": "選擇規格",
+      "searchProducts": "搜尋商品",
+      "stock": "庫存：{count}",
+      "productUnavailable": "缺貨或無法販售",
+      "ordersTitle": "訂單 ({count})",
+      "noOrders": "尚無訂單。",
+      "confirm": "確認",
+      "confirmed": "訂單已確認",
+      "markPaid": "標記為已付款",
+      "paidMarked": "已標記為已付款",
+      "paidAndPurchaseSent": "已標記為已付款，並已將購買事件傳送到 Meta",
+      "markPaidError": "無法將訂單標記為已付款",
+      "phoneRequired": "訂單沒有收件人電話號碼",
+      "noPhone": "無電話",
+      "edit": "編輯",
+      "editTitle": "編輯訂單 #{number}",
+      "save": "儲存",
+      "saved": "訂單 #{number} 已更新",
+      "saveError": "無法儲存訂單",
+      "createdAt": "建立時間",
+      "shipTo": "寄送至",
+      "viewOrder": "開啟訂單",
+      "moreActions": "更多操作",
+      "quoteError": "無法計算訂單金額。請檢查商品後再試一次。",
+      "discountTooLarge": "折扣超過了商品金額。",
+      "productDiscount": "商品折扣"
+    },
+    "adSource": {
+      "label": "廣告來源",
+      "options": {
+        "meta": "Facebook / Instagram 廣告",
+        "tiktok": "TikTok 廣告",
+        "google": "Google 廣告",
+        "none": "非廣告來源"
+      }
     }
   },
   "products": {
@@ -9105,7 +9191,8 @@
     },
     "event": {
       "custom": "自訂事件",
-      "googleConversion": "Google Ads 轉換"
+      "googleConversion": "Google Ads 轉換",
+      "tiktokEvent": "TikTok 事件"
     },
     "fix": {
       "addRule": "新增規則",
@@ -9120,7 +9207,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger 粉絲專頁",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok 像素"
     },
     "outcome": {
       "channelUnsupported": "此登入類型無法使用",
@@ -9149,7 +9237,8 @@
         "platform": "平台",
         "platformAll": "所有平台",
         "platformMeta": "Meta",
-        "range": "期間"
+        "range": "期間",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "依事件",
@@ -9460,7 +9549,8 @@
           "testEvent": "測試事件無法重新傳送。",
           "tooOld": "Meta 不再接受這麼久以前的事件。",
           "contactNotAccessible": "您無權存取此客戶。請聯絡工作區管理員。",
-          "assignedContactsOnly": "僅限存取已指派聯絡人的成員無法重新傳送店內事件。"
+          "assignedContactsOnly": "僅限存取已指派聯絡人的成員無法重新傳送店內事件。",
+          "superAdminOnly": "只有工作區超級管理員可以重試 Google Ads 轉換。"
         }
       },
       "detail": {
@@ -9496,7 +9586,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "商品",
         "matchedByChat": "聊天",
-        "matchedByInStore": "電話或電子郵件"
+        "matchedByInStore": "電話或電子郵件",
+        "receivedTiktok": "TikTok 收到的內容"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok 已接收",
+        "failed": "TikTok 未接受"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "Google 可能需要數小時才會更新報表，且計數依動作本身的設定而定，因此出現小幅差異屬正常現象。",
         "unavailable": "Google Ads 報表目前無法使用。"
       }
+    },
+    "orderPurchase": {
+      "title": "收件匣訂單",
+      "description": "將收件匣中已確認且已付款的訂單回報給 Google Ads,需在商店設定中與其他廣告平台一起開啟。",
+      "openAdSignals": "開啟 向廣告回報訂單"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "付款",
       "shipping": "配送",
       "checkout": "結帳",
+      "adSignals": "向廣告回報訂單",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "上次同步成功",
           "failed": "上次同步失敗"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "透過 WhatsApp 確認訂單",
+      "whatsappDescription": "使用每個 WhatsApp 號碼的已核准範本確認收件匣中建立的訂單。即使距客戶最後一則訊息已超過 24 小時，範本也能送達。沒有範本的號碼會收到確認文字。",
+      "noWhatsappInboxes": "尚未連結 WhatsApp 號碼。",
+      "template": "範本",
+      "templatePlaceholder": "選擇已核准的範本",
+      "noTemplates": "沒有已核准的範本",
+      "templateMissing": "此範本已不再核准。請選擇其他範本。",
+      "fieldPlaceholder": "選擇填入的內容",
+      "fixedText": "固定文字",
+      "remove": "移除範本",
+      "fields": {
+        "orderNumber": "訂單編號",
+        "customerName": "客戶姓名",
+        "customerPhone": "電話號碼",
+        "total": "訂單總額",
+        "itemCount": "商品數量",
+        "itemsSummary": "商品",
+        "paymentMethod": "付款方式",
+        "paymentStatus": "付款狀態",
+        "shippingAddress": "收件地址",
+        "orderDate": "訂購日期"
+      },
+      "zaloTitle": "透過 Zalo ZNS 確認訂單",
+      "zaloDescription": "在 Zalo 官方帳號上使用已核准的 ZNS 範本確認收件匣中建立的訂單，傳送到訂單的電話號碼。Zalo 依每則訊息收費。Zalo 拒絕傳送時，客戶會收到確認文字。",
+      "znsNoPermission": "沒有 ZNS 權限",
+      "znsPermissionDenied": "Zalo 尚未授予此官方帳號傳送 ZNS 的權限。請在 Zalo 的 ZBS Account 中為該帳號開通 ZNS，然後重新載入此頁面。",
+      "znsTag": {
+        "transaction": "標籤 1 – 交易",
+        "customerCare": "標籤 2 – 客戶關懷",
+        "promotion": "標籤 3 – 促銷"
+      },
+      "znsTagHoursWarning": "Zalo 僅在 7:00 至 22:00 傳送標籤 2 和標籤 3 的範本。在此時間以外確認的訂單將改為收到確認文字。請選擇標籤 1 – 交易的範本。"
+    },
+    "adSignals": {
+      "description": "選擇在收件匣中建立、已確認且已付款的訂單要回報給哪些廣告平台。每筆訂單在每個平台只回報一次。",
+      "connected": "已連線",
+      "notConnected": "未連線",
+      "eventsHint": "已傳送的事件、錯誤與重試位於",
+      "eventsLink": "轉換 → 事件",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "向訂單所在管道(Messenger、Instagram 或 WhatsApp)的資料集傳送 Purchase。其他管道的訂單不會傳送。",
+        "destinations": "{count, plural, one {已連線 # 個目標} other {已連線 # 個目標}}",
+        "connect": "在 轉換 → 目標 中連接資料集",
+        "orderEvents": {
+          "title": "依訂單狀態傳送的事件",
+          "description": "購買依上方設定傳送。其他事件在訂單進入該狀態時自動傳送，僅限來自 Meta 廣告的顧客，並附上訂單總額。",
+          "purchase": "購買",
+          "events": {
+            "orderCreated": "訂單已建立",
+            "orderShipped": "訂單已出貨",
+            "orderDelivered": "訂單已送達",
+            "orderCanceled": "訂單已取消",
+            "orderReturned": "訂單已退貨"
+          },
+          "partial": "{count, plural, one {僅在 # 個頻道} other {僅在 # 個頻道}}",
+          "hint": "每個勾選的事件都會在每個已連接頻道上成為一條自動傳送規則。你可以在 Conversions → 來源 中查看和編輯。"
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "將訂單總額傳送到所選的轉換動作。只回報來自 Google 廣告的客戶。",
+        "conversionAction": "轉換動作",
+        "conversionActionPlaceholder": "選擇轉換動作",
+        "hint": "訂單總額與幣別會作為轉換價值傳送。",
+        "connect": "在 設定 → 整合 中連接 Google Ads"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "向你的 TikTok 像素傳送 Purchase。TikTok 透過電話號碼或電子郵件比對買家。",
+        "sendAllOrders": "同時回報其他管道的訂單",
+        "connect": "在 設定 → 整合 中連接 TikTok Events",
+        "reconnectNeeded": "需要重新連線",
+        "testMode": "測試模式"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}：僅 {styles}",
       "none": "{channel} 會依原樣顯示符號"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "連接 TikTok 像素,即可將已確認且已付款的訂單回報為 Purchase 事件,讓 TikTok 廣告針對買家最佳化。",
+    "pixelCode": "像素代碼",
+    "accessToken": "存取權杖",
+    "accessTokenSaved": "已儲存 — 貼上新權杖即可取代",
+    "accessTokenHint": "Events Manager → 你的像素 → 設定 → Events API → 產生存取權杖。",
+    "testEventCode": "測試事件代碼",
+    "testEventCodeHint": "Events Manager → 測試事件。設定後所有事件都以測試事件傳送；清除後傳送真實事件。",
+    "matchingNote": "TikTok 以雜湊後的電話和電子郵件比對購買者，而非廣告點擊。沒有電話或電子郵件的訂單不會傳送。",
+    "connect": "連結",
+    "save": "儲存",
+    "saved": "已儲存",
+    "saveFailed": "儲存失敗",
+    "disconnect": "中斷連結",
+    "disconnected": "已中斷連結",
+    "sendTest": "傳送測試事件",
+    "testSent": "測試事件已傳送。請在 Events Manager → 測試事件中查看。",
+    "testRefused": "TikTok 拒絕了此事件：{message}",
+    "eventsTitle": "已傳送的事件",
+    "eventsDescription": "最近傳送到 TikTok 的事件，每筆訂單一次。",
+    "noEvents": "尚無事件。",
+    "columns": {
+      "time": "時間",
+      "event": "事件",
+      "value": "金額",
+      "status": "狀態"
+    },
+    "status": {
+      "pending": "等待中",
+      "sent": "已傳送",
+      "failed": "失敗",
+      "skipped": "已略過"
+    },
+    "connectionStatus": {
+      "connected": "已連線",
+      "notConnected": "未連線",
+      "testMode": "測試模式",
+      "reconnectNeeded": "需要重新連線"
+    },
+    "reconnectTitle": "TikTok 拒絕了存取權杖",
+    "reconnectDescription": "權杖已被撤銷或不再能存取此像素,因此不會傳送任何事件。請在 Events Manager 中產生新權杖並貼到下方。",
+    "tokenUnverified": "已儲存,但無法連線 TikTok 檢查權杖。請傳送測試事件確認可以使用。",
+    "ordersHint": "在商店設定中開啟或關閉訂單回報:",
+    "openAdSignals": "開啟 向廣告回報訂單"
   },
   "inboxFilters": {
     "rail": {

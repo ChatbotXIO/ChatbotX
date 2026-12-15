@@ -1191,6 +1191,7 @@
       "contactCreatedAt": "تاريخ إنشاء جهة الاتصال",
       "fromCtwaAd": "من الإعلانات",
       "fromGoogleAd": "من إعلانات Google",
+      "fromTiktokAd": "من إعلان TikTok",
       "clickedAd": "نقر على الإعلان",
       "clickedAdProvider": "منصة الإعلانات التي نقر عليها",
       "visitedWebPage": "صفحة الويب التي زارها",
@@ -1202,7 +1203,8 @@
       "originatedFromWebParam": "المصدر: معلمة حملة",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "تحويل الإعلان",
       "lastUserInputTypes": {
@@ -3156,7 +3158,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3472,7 +3475,8 @@
       "sendChannelPost": "إرسال منشور",
       "zaloPersonal": "Zalo الشخصي",
       "zaloPersonalFindUser": "البحث عن مستخدم Zalo/إضافته",
-      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo"
+      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo",
+      "sendTiktokEvent": "إرسال حدث TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3850,6 +3854,24 @@
     },
     "getUserData": {
       "voiceHint": "يجيب المتصلون بالتحدث أو باستخدام لوحة المفاتيح مع إنهاء الإدخال بـ #. غالبًا ما يُساء سماع البريد الإلكتروني والروابط."
+    },
+    "adEventChannel": {
+      "unsupported": "هذه القناة غير مدعومة. سيتم تخطي الخطوة.",
+      "partial": "تعمل فقط لجهات اتصال {channels}. يتم تخطي جهات الاتصال على القنوات الأخرى."
+    },
+    "sendTiktokEvent": {
+      "description": "يُبلغ بكيل TikTok الخاص بك عن جهة الاتصال هذه. تتم المطابقة بالهاتف أو البريد الإلكتروني؛ لا تُرسل جهة اتصال بدونهما.",
+      "connectLink": "ربط TikTok Events",
+      "eventName": "الحدث",
+      "orderId": "معرّف الطلب",
+      "orderIdHint": "اختياري. يُبلغ عن نفس المعرّف مرة واحدة. اتركه فارغًا للإبلاغ في كل تشغيل.",
+      "validation": {
+        "valueInvalid": "أدخل رقمًا، مثل 49.90",
+        "currencyInvalid": "أدخل رمز عملة من 3 أحرف، مثل VND",
+        "orderIdTooLong": "حتى 64 حرفًا",
+        "currencyRequired": "أدخل العملة أيضًا",
+        "valueRequired": "أدخل القيمة أيضًا"
+      }
     }
   },
   "folders": {
@@ -4917,7 +4939,12 @@
     "sendChannelPostPostRequired": "اختر منشورًا لإرساله.",
     "mediaCaptionUnsupported": "لا يمكن لهذه القناة إرسال تسمية توضيحية مع الوسائط. احذف التسمية، أو وجّه هذه العقدة إلى قناة تدعمها.",
     "mediaCaptionTooLongForChannel": "التسمية التوضيحية أطول مما تسمح به هذه القناة. اختصرها.",
-    "mediaNoteUnsupported": "لا يمكن لهذه القناة إرسال رسائل صوتية أو رسائل فيديو دائرية. أوقف خيار الإرسال كملاحظة."
+    "mediaNoteUnsupported": "لا يمكن لهذه القناة إرسال رسائل صوتية أو رسائل فيديو دائرية. أوقف خيار الإرسال كملاحظة.",
+    "tiktokAd": {
+      "cameFrom": "جاء من إعلان TikTok:",
+      "adId": "معرّف الإعلان: {adId}",
+      "watchVideo": "مشاهدة الفيديو"
+    }
   },
   "instagram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Instagram.",
@@ -8194,7 +8221,8 @@
     "paymentMethods": {
       "cod": "الدفع عند الاستلام",
       "stripe": "بطاقة",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "تحويل بنكي"
     },
     "shippingTypes": {
       "delivery": "التوصيل إلى العميل",
@@ -8257,6 +8285,64 @@
       "loading": "جارٍ التحميل...",
       "loadError": "تعذر تحميل تفاصيل الطلب",
       "close": "إغلاق"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "المعلومات",
+        "createOrder": "إنشاء طلب"
+      },
+      "customer": "العميل",
+      "products": "المنتجات",
+      "quantityShort": "الكمية ({count})",
+      "unitPrice": "سعر الوحدة",
+      "noProducts": "لا توجد منتجات بعد. ابحث لإضافة منتج.",
+      "payment": "الدفع",
+      "freeShipping": "شحن مجاني",
+      "bankTransferPaid": "تحويل بنكي (مدفوع)",
+      "orderValue": "قيمة الطلب",
+      "due": "المتبقي للتحصيل",
+      "confirmHint": "عند التأكيد يتلقى العميل تأكيد الطلب.",
+      "reset": "إعادة تعيين",
+      "create": "إنشاء طلب",
+      "created": "تم إنشاء الطلب #{number}",
+      "createError": "تعذر إنشاء الطلب",
+      "phoneUsed": "رقم الهاتف هذا لديه الطلب #{number} الذي أُنشئ في {date}",
+      "removeLine": "إزالة السطر",
+      "chooseVariant": "اختر خيارًا",
+      "searchProducts": "ابحث عن المنتجات",
+      "stock": "المخزون: {count}",
+      "productUnavailable": "نفد من المخزون أو غير متاح",
+      "ordersTitle": "الطلبات ({count})",
+      "noOrders": "لا توجد طلبات بعد.",
+      "confirm": "تأكيد",
+      "confirmed": "تم تأكيد الطلب",
+      "markPaid": "تحديد كمدفوع",
+      "paidMarked": "تم التحديد كمدفوع",
+      "paidAndPurchaseSent": "تم التحديد كمدفوع وإرسال الشراء إلى Meta",
+      "markPaidError": "تعذر تحديد الطلب كمدفوع",
+      "phoneRequired": "لا يوجد رقم هاتف للمستلم في الطلب",
+      "noPhone": "لا يوجد هاتف",
+      "edit": "تعديل",
+      "editTitle": "تعديل الطلب #{number}",
+      "save": "حفظ",
+      "saved": "تم تحديث الطلب #{number}",
+      "saveError": "تعذر حفظ الطلب",
+      "createdAt": "تاريخ الإنشاء",
+      "shipTo": "الشحن إلى",
+      "viewOrder": "فتح الطلب",
+      "moreActions": "إجراءات أخرى",
+      "quoteError": "تعذر حساب سعر الطلب. تحقق من المنتجات وحاول مرة أخرى.",
+      "discountTooLarge": "الخصم أكبر من قيمة المنتجات.",
+      "productDiscount": "خصم المنتج"
+    },
+    "adSource": {
+      "label": "مصدر الإعلان",
+      "options": {
+        "meta": "إعلان فيسبوك / إنستغرام",
+        "tiktok": "إعلان تيك توك",
+        "google": "إعلان جوجل",
+        "none": "ليس من إعلان"
+      }
     }
   },
   "products": {
@@ -9126,7 +9212,8 @@
     },
     "event": {
       "custom": "حدث مخصص",
-      "googleConversion": "تحويل Google Ads"
+      "googleConversion": "تحويل Google Ads",
+      "tiktokEvent": "حدث تيك توك"
     },
     "fix": {
       "addRule": "إضافة قاعدة",
@@ -9141,7 +9228,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "صفحة Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "بكسل تيك توك"
     },
     "outcome": {
       "channelUnsupported": "غير متاح لنوع تسجيل الدخول هذا",
@@ -9170,7 +9258,8 @@
         "platform": "المنصة",
         "platformAll": "كل المنصات",
         "platformMeta": "Meta",
-        "range": "الفترة"
+        "range": "الفترة",
+        "platformTiktok": "تيك توك"
       },
       "results": {
         "byEvent": "حسب الحدث",
@@ -9481,7 +9570,8 @@
           "testEvent": "لا يمكن إعادة إرسال حدث تجريبي.",
           "tooOld": "لم تعد Meta تقبل حدثًا بهذا القدم.",
           "contactNotAccessible": "ليس لديك صلاحية الوصول إلى هذا العميل. اسأل مشرف مساحة العمل.",
-          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر."
+          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر.",
+          "superAdminOnly": "يمكن للمشرف الأعلى لمساحة العمل فقط إعادة محاولة تحويل Google Ads."
         }
       },
       "detail": {
@@ -9517,7 +9607,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "المنتجات",
         "matchedByChat": "الدردشة",
-        "matchedByInStore": "الهاتف أو البريد الإلكتروني"
+        "matchedByInStore": "الهاتف أو البريد الإلكتروني",
+        "receivedTiktok": "ما استلمه تيك توك"
+      },
+      "tiktokStatus": {
+        "sent": "استلمه تيك توك",
+        "failed": "لم يقبله تيك توك"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "قد تستغرق Google ساعات لتحديث تقاريرها، وتتبع الأعداد إعدادات الإجراء نفسه، لذا فالفروق الصغيرة طبيعية.",
         "unavailable": "تقارير Google Ads غير متاحة حاليًا."
       }
+    },
+    "orderPurchase": {
+      "title": "طلبات صندوق الوارد",
+      "description": "يُفعَّل إبلاغ Google Ads بطلبات صندوق الوارد المؤكدة والمدفوعة مع منصات الإعلانات الأخرى في إعدادات المتجر.",
+      "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "المدفوعات",
       "shipping": "الشحن",
       "checkout": "إتمام الشراء",
+      "adSignals": "إبلاغ الإعلانات بالطلبات",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "نجحت آخر مزامنة",
           "failed": "فشلت آخر مزامنة"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "تأكيد الطلب عبر WhatsApp",
+      "whatsappDescription": "أكّد الطلبات المنشأة في صندوق الوارد بقالب معتمد لكل رقم WhatsApp. يصل القالب إلى العميل حتى بعد 24 ساعة من آخر رسالة له. الرقم الذي ليس له قالب يتلقى نص التأكيد.",
+      "noWhatsappInboxes": "لا يوجد رقم WhatsApp متصل.",
+      "template": "القالب",
+      "templatePlaceholder": "اختر قالبًا معتمدًا",
+      "noTemplates": "لا يوجد قالب معتمد",
+      "templateMissing": "لم يعد هذا القالب معتمدًا. اختر قالبًا آخر.",
+      "fieldPlaceholder": "اختر ما يملؤه",
+      "fixedText": "نص ثابت",
+      "remove": "إزالة القالب",
+      "fields": {
+        "orderNumber": "رقم الطلب",
+        "customerName": "اسم العميل",
+        "customerPhone": "رقم الهاتف",
+        "total": "إجمالي الطلب",
+        "itemCount": "عدد المنتجات",
+        "itemsSummary": "المنتجات",
+        "paymentMethod": "طريقة الدفع",
+        "paymentStatus": "حالة الدفع",
+        "shippingAddress": "عنوان التوصيل",
+        "orderDate": "تاريخ الطلب"
+      },
+      "zaloTitle": "تأكيد الطلب عبر Zalo ZNS",
+      "zaloDescription": "أكّد الطلبات المنشأة في صندوق الوارد على حساب Zalo الرسمي بقالب ZNS معتمد يُرسل إلى رقم هاتف الطلب. تفرض Zalo رسومًا على كل رسالة. عندما ترفض Zalo رسالة، يتلقى العميل نص التأكيد.",
+      "znsNoPermission": "لا يوجد إذن ZNS",
+      "znsPermissionDenied": "لم تمنح Zalo هذا الحساب الرسمي إذن إرسال ZNS. سجّل الحساب في ZNS من خلال ZBS Account في Zalo، ثم أعد تحميل هذه الصفحة.",
+      "znsTag": {
+        "transaction": "الوسم 1 – معاملة",
+        "customerCare": "الوسم 2 – خدمة العملاء",
+        "promotion": "الوسم 3 – ترويج"
+      },
+      "znsTagHoursWarning": "ترسل Zalo قوالب الوسمين 2 و3 من 7:00 إلى 22:00 فقط. الطلب المؤكَّد خارج هذه الساعات يتلقى نص التأكيد بدلاً منها. اختر قالباً بالوسم 1 – معاملة."
+    },
+    "adSignals": {
+      "description": "اختر منصات الإعلانات التي تُبلَّغ بالطلب المؤكد والمدفوع الذي أُنشئ في صندوق الوارد. يُبلَّغ عن كل طلب مرة واحدة لكل منصة.",
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "eventsHint": "الأحداث المرسلة والأخطاء وإعادة المحاولة موجودة في",
+      "eventsLink": "التحويلات ← الأحداث",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "يرسل حدث Purchase إلى مجموعة بيانات قناة الطلب (Messenger أو Instagram أو WhatsApp). لا تُرسل طلبات القنوات الأخرى.",
+        "destinations": "{count, plural, one {# وجهة متصلة} other {# وجهة متصلة}}",
+        "connect": "اربط مجموعة بيانات في التحويلات ← الوجهات",
+        "orderEvents": {
+          "title": "الأحداث المرسلة حسب حالة الطلب",
+          "description": "يُرسل الشراء حسب الإعداد أعلاه. تُرسل الأحداث الأخرى تلقائيًا عندما يصل الطلب إلى تلك الحالة، فقط للعملاء القادمين من إعلان Meta، مع إجمالي الطلب.",
+          "purchase": "شراء",
+          "events": {
+            "orderCreated": "تم إنشاء الطلب",
+            "orderShipped": "تم شحن الطلب",
+            "orderDelivered": "تم تسليم الطلب",
+            "orderCanceled": "تم إلغاء الطلب",
+            "orderReturned": "تم إرجاع الطلب"
+          },
+          "partial": "{count, plural, one {على # قناة فقط} other {على # قنوات فقط}}",
+          "hint": "يصبح كل حدث محدد قاعدة إرسال تلقائي على كل قناة متصلة. يمكنك عرضها وتعديلها في Conversions → المصادر."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "يرسل إجمالي الطلب إلى إجراء التحويل المختار. يُبلَّغ فقط عن العملاء القادمين من إعلان Google.",
+        "conversionAction": "إجراء التحويل",
+        "conversionActionPlaceholder": "اختر إجراء تحويل",
+        "hint": "يُرسل إجمالي الطلب وعملته كقيمة للتحويل.",
+        "connect": "اربط Google Ads في الإعدادات ← التكاملات"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "يرسل حدث Purchase إلى بكسل TikTok. يطابق TikTok المشترين برقم الهاتف أو البريد الإلكتروني.",
+        "sendAllOrders": "الإبلاغ أيضًا عن طلبات القنوات الأخرى",
+        "connect": "اربط TikTok Events في الإعدادات ← التكاملات",
+        "reconnectNeeded": "يلزم إعادة الاتصال",
+        "testMode": "وضع الاختبار"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: {styles} فقط",
       "none": "{channel} يعرض الرموز كما كُتبت"
     }
+  },
+  "tiktokEvents": {
+    "title": "أحداث TikTok",
+    "description": "اربط بكسل TikTok للإبلاغ عن الطلبات المؤكدة والمدفوعة كأحداث Purchase حتى تُحسِّن إعلانات TikTok للمشترين.",
+    "pixelCode": "رمز البكسل",
+    "accessToken": "رمز الوصول",
+    "accessTokenSaved": "محفوظ — الصق رمزًا جديدًا لاستبداله",
+    "accessTokenHint": "Events Manager ← البكسل ← الإعدادات ← Events API ← إنشاء رمز وصول.",
+    "testEventCode": "رمز الحدث التجريبي",
+    "testEventCodeHint": "Events Manager ← الأحداث التجريبية. أثناء تعيينه تُرسل كل الأحداث كأحداث تجريبية؛ امسحه لإرسال أحداث حقيقية.",
+    "matchingNote": "تطابق TikTok المشترين برقم الهاتف والبريد الإلكتروني المشفّرين، لا بالنقر على الإعلان. لا تُرسل الطلبات بدون هاتف أو بريد.",
+    "connect": "اتصال",
+    "save": "حفظ",
+    "saved": "تم الحفظ",
+    "saveFailed": "تعذر الحفظ",
+    "disconnect": "قطع الاتصال",
+    "disconnected": "تم قطع الاتصال",
+    "sendTest": "إرسال حدث تجريبي",
+    "testSent": "تم إرسال الحدث التجريبي. راجع Events Manager ← الأحداث التجريبية.",
+    "testRefused": "رفضت TikTok الحدث: {message}",
+    "eventsTitle": "الأحداث المرسلة",
+    "eventsDescription": "أحدث الأحداث المرسلة إلى TikTok، مرة لكل طلب.",
+    "noEvents": "لا توجد أحداث بعد.",
+    "columns": {
+      "time": "الوقت",
+      "event": "الحدث",
+      "value": "القيمة",
+      "status": "الحالة"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "sent": "تم الإرسال",
+      "failed": "فشل",
+      "skipped": "تم التخطي"
+    },
+    "connectionStatus": {
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "testMode": "وضع الاختبار",
+      "reconnectNeeded": "يلزم إعادة الاتصال"
+    },
+    "reconnectTitle": "رفض TikTok رمز الوصول",
+    "reconnectDescription": "أُلغي الرمز أو لم يعد لديه وصول إلى هذا البكسل، لذلك لا تُرسل أي أحداث. أنشئ رمزًا جديدًا في Events Manager والصقه أدناه.",
+    "tokenUnverified": "تم الحفظ، لكن تعذر الوصول إلى TikTok للتحقق من الرمز. أرسل حدثًا تجريبيًا للتأكد من أنه يعمل.",
+    "ordersHint": "فعّل أو أوقف الإبلاغ عن الطلبات في إعدادات المتجر:",
+    "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
   },
   "inboxFilters": {
     "rail": {

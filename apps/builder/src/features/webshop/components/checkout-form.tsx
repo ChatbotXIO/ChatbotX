@@ -1,8 +1,8 @@
 "use client"
 
 import {
+  type CheckoutPaymentMethod,
   isOnlinePaymentMethod,
-  type PaymentMethod,
   SHIPPING_TYPES_BY_MODE,
   type ShippingType,
 } from "@chatbotx.io/database/partials"
@@ -105,7 +105,7 @@ const SHIPPING_ICON: Record<ShippingType, LucideIcon> = {
   pickup: StoreIcon,
 }
 
-const PAYMENT_ICON: Record<PaymentMethod, LucideIcon> = {
+const PAYMENT_ICON: Record<CheckoutPaymentMethod, LucideIcon> = {
   cod: BanknoteIcon,
   stripe: CreditCardIcon,
   paypal: WalletIcon,
@@ -152,7 +152,7 @@ export function CheckoutForm({
   )
 
   const shippingTypes = SHIPPING_TYPES_BY_MODE[shop.shipping.mode]
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>(
     shop.paymentMethods[0] ?? "cod",
   )
   // Web Checkout: the store's own page takes the payment, so none is chosen
@@ -464,7 +464,9 @@ export function CheckoutForm({
         <FormSection icon={WalletIcon} title={t("payment.title")}>
           <RadioGroup
             className="gap-2"
-            onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
+            onValueChange={(value) =>
+              setPaymentMethod(value as CheckoutPaymentMethod)
+            }
             value={paymentMethod}
           >
             {shop.paymentMethods.map((method) => {

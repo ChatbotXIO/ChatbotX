@@ -3,7 +3,7 @@ import {
   conversionEventDetailSchema,
   conversionsService,
   resendMetaCapiEvent,
-  retryMetaCapiEvent,
+  retryConversionEvent,
   sendOfflineEvents,
 } from "@chatbotx.io/business"
 import { headerIdempotencyKey } from "@/features/meta-conversions/lib/header-idempotency-key"
@@ -158,7 +158,7 @@ export const conversionEventsPublicRouter = {
       path: "/v1/conversion-events",
       summary: "List conversion events",
       description:
-        "Lists the conversion events of every platform in one list, newest first: sent by hand, by Auto send rules, flows, triggers, imports or the API, and Google Ads conversions. Each item says its destination, event, origin, status and, for a skipped event, why. Defaults to the last 30 days; the range reaches back 13 months at most. `search` finds events by customer name, email or phone, or by order number: it matches the workspace's contacts, so an in-store customer who never chatted and has no contact is found only through an event sent for a linked contact, or by the order number. Returns `{ data, nextCursor }`; pass `nextCursor` back as `cursor` with the same filters, or the call fails with `cursorFilterMismatch`.",
+        "Lists the conversion events of every platform in one list, newest first: sent by hand, by Auto send rules, flows, triggers, imports or the API, plus Google Ads conversions and TikTok events (`platform: tiktok`, read-only: no retry or resend; a TikTok event has no destination of `conversionDestinations.list`, no normalized event and no rule, so filtering by any of those leaves them out). Each item says its destination, event, origin, status and, for a skipped event, why. Defaults to the last 30 days; the range reaches back 13 months at most. `search` finds events by customer name, email or phone, or by order number: it matches the workspace's contacts, so an in-store customer who never chatted and has no contact is found only through an event sent for a linked contact, or by the order number. Returns `{ data, nextCursor }`; pass `nextCursor` back as `cursor` with the same filters, or the call fails with `cursorFilterMismatch`.",
       tags: TAGS,
     })
     .input(listConversionEventsRequest)
@@ -179,7 +179,7 @@ export const conversionEventsPublicRouter = {
       path: "/v1/conversion-events/{id}",
       summary: "Get conversion event",
       description:
-        "Returns one conversion event of any platform with its status and, when it did not go out, why. Besides what the list returns it carries the order lines (`products`), the stored error text (`errorCode`), the import row, the copies a resend made (`resentAs`), the customer's latest conversation and `actions`: whether `conversionEvents.retry` and `conversionEvents.resend` are open for this event now, and the `reason` when not. Use `conversionEvents.list` to find its id first; ids start with `mc_` (Meta), `ac_` (Auto send) or `ga_` (Google Ads).",
+        "Returns one conversion event of any platform with its status and, when it did not go out, why. Besides what the list returns it carries the order lines (`products`), the stored error text (`errorCode`), the import row, the copies a resend made (`resentAs`), the customer's latest conversation and `actions`: whether `conversionEvents.retry` and `conversionEvents.resend` are open for this event now, and the `reason` when not. Use `conversionEvents.list` to find its id first; ids start with `mc_` (Meta), `ac_` (Auto send), `ga_` (Google Ads) or `tt_` (TikTok).",
       tags: TAGS,
     })
     .input(conversionEventIdParams)
@@ -201,7 +201,7 @@ export const conversionEventsPublicRouter = {
       spec: mcpSpec({ hitlPolicy: "confirm_outbound" }),
       summary: "Retry failed conversion event",
       description:
-        "Sends a failed Meta event again, once, within the age Meta accepts (7 days; 62 days for an in-store sale). Only failed Meta events (`mc_…` ids from `conversionEvents.list`) can be retried; any other id, an event that is not failed, one past its window or one whose outcome is unknown returns `notRetryable` with the reason in `data.reason`. For an event whose outcome is unknown check Events Manager first, then use `conversionEvents.resend`. Returns right away with the event now pending; read its result with `conversionEvents.get`.",
+        "Sends a failed event again, once. A Meta event (`mc_…` id from `conversionEvents.list`) is retried within the age Meta accepts (7 days; 62 days for an in-store sale); a failed Google Ads conversion (`ga_…`) is sent to Google again as a new attempt. Any other id (`ac_…` Auto send, `tt_…` TikTok), an event that is not failed, one past its window or one whose outcome is unknown returns `notRetryable` with the reason in `data.reason`. For an event whose outcome is unknown check Events Manager first, then use `conversionEvents.resend`. Returns right away with the event now pending; read its result with `conversionEvents.get`.",
       tags: TAGS,
     })
     .input(conversionEventIdParams)
@@ -212,7 +212,7 @@ export const conversionEventsPublicRouter = {
         context.workspace.id,
         context.resHeaders,
       )
-      return await retryMetaCapiEvent({
+      return await retryConversionEvent({
         workspaceId: context.workspace.id,
         id: input.id,
       })

@@ -315,7 +315,12 @@ class ContactReferralEventService {
    * whether or not it carries an ad id; null if never logged.
    */
   async findLatestMetaAdTouch(
-    input: { workspaceId: string; contactId: string; contactInboxId: string },
+    input: {
+      workspaceId: string
+      contactId: string
+      contactInboxId: string
+      provider?: "meta" | "tiktok"
+    },
     tx: DatabaseClient = db,
   ): Promise<LatestMetaAdTouch | null> {
     return await contactReferralEventRepository.findLatestMetaAdTouch(input, tx)

@@ -464,6 +464,11 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
     optionSource: "none",
   },
   {
+    field: contactFilterFields.enum.fromTiktokAd,
+    schemaKind: "boolean",
+    optionSource: "none",
+  },
+  {
     field: contactFilterFields.enum.clickedAd,
     schemaKind: "multiSelect",
     optionSource: "ads",

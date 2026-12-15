@@ -8,6 +8,7 @@ import {
 } from "@chatbotx.io/business/conversions/working-table-prune"
 import { importService } from "@chatbotx.io/business/import"
 import { sweepStrandedMetaCapiEvents } from "@chatbotx.io/business/meta-conversions/housekeeping"
+import { sweepStrandedTiktokEvents } from "@chatbotx.io/business/tiktok-events/housekeeping"
 import { getChildLogger } from "@chatbotx.io/logger"
 import {
   type ScheduleJobData as ScheduleJob,
@@ -55,6 +56,7 @@ export const dispatchConversionSchedule = async (
 /** The steps of one maintenance run, in order; each is independent of the others. */
 const maintenanceSteps = [
   { name: "sweepStranded", run: () => sweepStrandedMetaCapiEvents() },
+  { name: "sweepStrandedTiktok", run: () => sweepStrandedTiktokEvents() },
   {
     name: "recoverStalledImports",
     run: () => importService.recoverStalledConversionEventImports(),
@@ -66,7 +68,7 @@ const maintenanceSteps = [
 /**
  * Every 10 minutes (the `metaCapiHousekeeping` job, and its `meta-capi-housekeeping`
  * lock, keep their stored names): rescue stranded, expired and orphaned Meta CAPI
- * sends, re-queue the conversion imports no worker is running (a lost job, a dead
+ * sends and stranded TikTok sends, re-queue the conversion imports no worker is running (a lost job, a dead
  * worker), and delete terminal working-table rows past their window (gated: see
  * `pruneConversionWorkingTables`) and the replay keys past the longest window a
  * replay could still be sent in. A failing step does not skip the ones after it.

@@ -2689,7 +2689,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -2934,6 +2935,7 @@
       "contactCreatedAt": "Contact aangemaakt op",
       "fromCtwaAd": "Van advertentie",
       "fromGoogleAd": "Van Google Ads",
+      "fromTiktokAd": "Via TikTok-advertentie",
       "clickedAd": "Op advertentie geklikt",
       "clickedAdProvider": "Aangeklikt advertentieplatform",
       "visitedWebPage": "Bezochte webpagina",
@@ -2945,7 +2947,8 @@
       "originatedFromWebParam": "Afkomstig van campagneparameter",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "Advertentieconversie",
       "lastUserInputTypes": {
@@ -3265,7 +3268,8 @@
       "sendChannelPost": "Bericht versturen",
       "zaloPersonal": "Zalo Persoonlijk",
       "zaloPersonalFindUser": "Zalo-gebruiker zoeken/toevoegen",
-      "zaloPersonalFriendRequest": "Zalo-vriendschapsverzoek sturen"
+      "zaloPersonalFriendRequest": "Zalo-vriendschapsverzoek sturen",
+      "sendTiktokEvent": "TikTok-gebeurtenis versturen"
     },
     "externalRequest": {
       "errors": {
@@ -3643,6 +3647,24 @@
     },
     "getUserData": {
       "voiceHint": "Bellers antwoorden door te spreken of via het toetsenbord, afgesloten met #. E-mailadressen en links worden vaak verkeerd verstaan."
+    },
+    "adEventChannel": {
+      "unsupported": "Dit kanaal wordt niet ondersteund. De stap wordt overgeslagen.",
+      "partial": "Werkt alleen voor {channels}-contacten. Contacten op andere kanalen worden overgeslagen."
+    },
+    "sendTiktokEvent": {
+      "description": "Meldt dit contact aan je TikTok-pixel. Herkenning via telefoon of e-mail; een contact zonder beide wordt niet verstuurd.",
+      "connectLink": "TikTok Events koppelen",
+      "eventName": "Gebeurtenis",
+      "orderId": "Order-ID",
+      "orderIdHint": "Optioneel. Dezelfde ID wordt één keer gemeld. Laat leeg om elke run te melden.",
+      "validation": {
+        "valueInvalid": "Voer een getal in, bijv. 49.90",
+        "currencyInvalid": "Voer een valutacode van 3 letters in, bijv. VND",
+        "orderIdTooLong": "Maximaal 64 tekens",
+        "currencyRequired": "Voer ook de valuta in",
+        "valueRequired": "Voer ook de waarde in"
+      }
     }
   },
   "folders": {
@@ -4917,7 +4939,12 @@
     "sendChannelPostPostRequired": "Kies een bericht om te versturen.",
     "mediaCaptionUnsupported": "Dit kanaal kan geen bijschrift met media verzenden. Verwijder het bijschrift of richt deze node op een kanaal dat bijschriften ondersteunt.",
     "mediaCaptionTooLongForChannel": "Het bijschrift is langer dan dit kanaal toestaat. Maak het korter.",
-    "mediaNoteUnsupported": "Dit kanaal kan geen spraakberichten of ronde videoberichten verzenden. Zet de notitie-optie uit."
+    "mediaNoteUnsupported": "Dit kanaal kan geen spraakberichten of ronde videoberichten verzenden. Zet de notitie-optie uit.",
+    "tiktokAd": {
+      "cameFrom": "Kwam via TikTok-advertentie:",
+      "adId": "Advertentie-ID: {adId}",
+      "watchVideo": "Video bekijken"
+    }
   },
   "instagram": {
     "description": "Met deze integratie kun je Instagram-bots maken.",
@@ -8590,7 +8617,8 @@
     "paymentMethods": {
       "cod": "Rembours",
       "stripe": "Kaart",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bankoverschrijving"
     },
     "shippingTypes": {
       "delivery": "Bezorgen bij de klant",
@@ -8653,6 +8681,64 @@
       "loading": "Laden...",
       "loadError": "Kan de bestelgegevens niet laden",
       "close": "Sluiten"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Bestelling maken"
+      },
+      "customer": "Klant",
+      "products": "Producten",
+      "quantityShort": "Aantal ({count})",
+      "unitPrice": "Stukprijs",
+      "noProducts": "Nog geen producten. Zoek om er een toe te voegen.",
+      "payment": "Betaling",
+      "freeShipping": "Gratis verzending",
+      "bankTransferPaid": "Bankoverschrijving (betaald)",
+      "orderValue": "Bestelwaarde",
+      "due": "Nog te innen",
+      "confirmHint": "Bij bevestigen ontvangt de klant de orderbevestiging.",
+      "reset": "Opnieuw instellen",
+      "create": "Bestelling maken",
+      "created": "Bestelling #{number} is aangemaakt",
+      "createError": "Kan de bestelling niet maken",
+      "phoneUsed": "Dit telefoonnummer heeft al bestelling #{number}, gemaakt op {date}",
+      "removeLine": "Regel verwijderen",
+      "chooseVariant": "Kies een variant",
+      "searchProducts": "Producten zoeken",
+      "stock": "Voorraad: {count}",
+      "productUnavailable": "Uitverkocht of niet beschikbaar",
+      "ordersTitle": "Bestellingen ({count})",
+      "noOrders": "Nog geen bestellingen.",
+      "confirm": "Bevestigen",
+      "confirmed": "Bestelling bevestigd",
+      "markPaid": "Markeren als betaald",
+      "paidMarked": "Gemarkeerd als betaald",
+      "paidAndPurchaseSent": "Gemarkeerd als betaald en de aankoop is naar Meta verzonden",
+      "markPaidError": "Kan de bestelling niet als betaald markeren",
+      "phoneRequired": "De bestelling heeft geen telefoonnummer van de ontvanger",
+      "noPhone": "Geen telefoon",
+      "edit": "Bewerken",
+      "editTitle": "Bestelling #{number} bewerken",
+      "save": "Opslaan",
+      "saved": "Bestelling #{number} is bijgewerkt",
+      "saveError": "Kan de bestelling niet opslaan",
+      "createdAt": "Aangemaakt",
+      "shipTo": "Verzenden naar",
+      "viewOrder": "Bestelling openen",
+      "moreActions": "Meer acties",
+      "quoteError": "De bestelling kon niet worden geprijsd. Controleer de producten en probeer het opnieuw.",
+      "discountTooLarge": "De korting is hoger dan de producten.",
+      "productDiscount": "Productkorting"
+    },
+    "adSource": {
+      "label": "Advertentiebron",
+      "options": {
+        "meta": "Facebook-/Instagram-advertentie",
+        "tiktok": "TikTok-advertentie",
+        "google": "Google-advertentie",
+        "none": "Niet via een advertentie"
+      }
     }
   },
   "products": {
@@ -9105,7 +9191,8 @@
     },
     "event": {
       "custom": "Aangepaste gebeurtenis",
-      "googleConversion": "Google Ads-conversie"
+      "googleConversion": "Google Ads-conversie",
+      "tiktokEvent": "TikTok-gebeurtenis"
     },
     "fix": {
       "addRule": "Een regel toevoegen",
@@ -9120,7 +9207,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-pagina",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pixel"
     },
     "outcome": {
       "channelUnsupported": "Niet beschikbaar voor dit type inlog",
@@ -9149,7 +9237,8 @@
         "platform": "Platform",
         "platformAll": "Alle platforms",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Per gebeurtenis",
@@ -9460,7 +9549,8 @@
           "testEvent": "Een testgebeurtenis kan niet opnieuw worden verzonden.",
           "tooOld": "Meta accepteert zo'n oude gebeurtenis niet meer.",
           "contactNotAccessible": "Je hebt geen toegang tot deze klant. Vraag een beheerder van de werkruimte.",
-          "assignedContactsOnly": "Leden die beperkt zijn tot hun toegewezen contacten kunnen winkelgebeurtenissen niet opnieuw verzenden."
+          "assignedContactsOnly": "Leden die beperkt zijn tot hun toegewezen contacten kunnen winkelgebeurtenissen niet opnieuw verzenden.",
+          "superAdminOnly": "Alleen een superbeheerder van de werkruimte kan een Google Ads-conversie opnieuw proberen."
         }
       },
       "detail": {
@@ -9496,7 +9586,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Producten",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefoon of e-mail"
+        "matchedByInStore": "Telefoon of e-mail",
+        "receivedTiktok": "Wat TikTok ontving"
+      },
+      "tiktokStatus": {
+        "sent": "Ontvangen door TikTok",
+        "failed": "TikTok heeft het niet geaccepteerd"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "Google kan uren nodig hebben om rapporten bij te werken en de aantallen volgen de eigen instellingen van de actie, dus kleine verschillen zijn normaal.",
         "unavailable": "Google Ads-rapportage is momenteel niet beschikbaar."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-bestellingen",
+      "description": "Het melden van bevestigde, betaalde inbox-bestellingen aan Google Ads zet je samen met de andere advertentieplatforms aan in de winkelinstellingen.",
+      "openAdSignals": "Bestellingen melden aan advertenties openen"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "Betalingen",
       "shipping": "Verzending",
       "checkout": "Afrekenen",
+      "adSignals": "Bestellingen melden aan advertenties",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "Laatste synchronisatie geslaagd",
           "failed": "Laatste synchronisatie mislukt"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Bestelbevestiging via WhatsApp",
+      "whatsappDescription": "Bevestig bestellingen uit de Inbox met een goedgekeurde sjabloon van elk WhatsApp-nummer. Een sjabloon bereikt de klant ook 24 uur na zijn laatste bericht. Een nummer zonder sjabloon krijgt de bevestigingstekst.",
+      "noWhatsappInboxes": "Er is geen WhatsApp-nummer gekoppeld.",
+      "template": "Sjabloon",
+      "templatePlaceholder": "Kies een goedgekeurde sjabloon",
+      "noTemplates": "Geen goedgekeurde sjabloon",
+      "templateMissing": "Deze sjabloon is niet meer goedgekeurd. Kies een andere.",
+      "fieldPlaceholder": "Kies waarmee hij wordt gevuld",
+      "fixedText": "Vaste tekst",
+      "remove": "Sjabloon verwijderen",
+      "fields": {
+        "orderNumber": "Bestelnummer",
+        "customerName": "Naam klant",
+        "customerPhone": "Telefoonnummer",
+        "total": "Totaal bestelling",
+        "itemCount": "Aantal artikelen",
+        "itemsSummary": "Artikelen",
+        "paymentMethod": "Betaalmethode",
+        "paymentStatus": "Betaalstatus",
+        "shippingAddress": "Afleveradres",
+        "orderDate": "Besteldatum"
+      },
+      "zaloTitle": "Bestelbevestiging via Zalo ZNS",
+      "zaloDescription": "Bevestig bestellingen uit de Inbox op een officieel Zalo-account met een goedgekeurde ZNS-sjabloon, verzonden naar het telefoonnummer van de bestelling. Zalo rekent per bericht. Als Zalo er een weigert, krijgt de klant de bevestigingstekst.",
+      "znsNoPermission": "Geen ZNS-toestemming",
+      "znsPermissionDenied": "Zalo heeft dit officiële account geen toestemming gegeven om ZNS te versturen. Registreer het account voor ZNS in het ZBS Account van Zalo en laad deze pagina daarna opnieuw.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transactie",
+        "customerCare": "Tag 2 – Klantenzorg",
+        "promotion": "Tag 3 – Promotie"
+      },
+      "znsTagHoursWarning": "Zalo verstuurt sjablonen met tag 2 en tag 3 alleen van 7:00 tot 22:00. Een bestelling die buiten deze uren wordt bevestigd, krijgt in plaats daarvan de bevestigingstekst. Kies een sjabloon met tag 1 – Transactie."
+    },
+    "adSignals": {
+      "description": "Kies welke advertentieplatforms een bevestigde, betaalde bestelling uit de inbox te horen krijgen. Elke bestelling wordt één keer per platform gemeld.",
+      "connected": "Verbonden",
+      "notConnected": "Niet verbonden",
+      "eventsHint": "Verzonden gebeurtenissen, fouten en nieuwe pogingen staan in",
+      "eventsLink": "Conversies → Gebeurtenissen",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Stuurt een Purchase naar de dataset van het kanaal van de bestelling (Messenger, Instagram of WhatsApp). Bestellingen uit andere kanalen worden niet verzonden.",
+        "destinations": "{count, plural, one {# bestemming verbonden} other {# bestemmingen verbonden}}",
+        "connect": "Verbind een dataset in Conversies → Bestemmingen",
+        "orderEvents": {
+          "title": "Gebeurtenissen verzonden op orderstatus",
+          "description": "Aankoop wordt verzonden zoals hierboven ingesteld. De andere worden vanzelf verzonden wanneer een order die status bereikt, alleen voor klanten die via een Meta-advertentie kwamen, met het ordertotaal.",
+          "purchase": "Aankoop",
+          "events": {
+            "orderCreated": "Order aangemaakt",
+            "orderShipped": "Order verzonden",
+            "orderDelivered": "Order bezorgd",
+            "orderCanceled": "Order geannuleerd",
+            "orderReturned": "Order geretourneerd"
+          },
+          "partial": "{count, plural, one {alleen op # kanaal} other {alleen op # kanalen}}",
+          "hint": "Elke aangevinkte gebeurtenis wordt een regel voor automatisch verzenden op elk verbonden kanaal. Je kunt ze bekijken en bewerken in Conversions → Bronnen."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Stuurt het totaal van de bestelling naar de gekozen conversieactie. Alleen klanten die via een Google-advertentie kwamen, worden gemeld.",
+        "conversionAction": "Conversieactie",
+        "conversionActionPlaceholder": "Kies een conversieactie",
+        "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden.",
+        "connect": "Verbind Google Ads in Instellingen → Integraties"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Stuurt een Purchase naar je TikTok-pixel. TikTok herkent kopers aan telefoonnummer of e-mail.",
+        "sendAllOrders": "Ook bestellingen uit andere kanalen melden",
+        "connect": "Verbind TikTok Events in Instellingen → Integraties",
+        "reconnectNeeded": "Opnieuw verbinden nodig",
+        "testMode": "Testmodus"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: alleen {styles}",
       "none": "{channel} toont de symbolen zoals getypt"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Verbind een TikTok-pixel zodat bevestigde, betaalde bestellingen als Purchase worden gemeld en TikTok-advertenties op kopers optimaliseren.",
+    "pixelCode": "Pixelcode",
+    "accessToken": "Toegangstoken",
+    "accessTokenSaved": "Opgeslagen — plak een nieuwe om te vervangen",
+    "accessTokenHint": "Events Manager → je pixel → Instellingen → Events API → Toegangstoken genereren.",
+    "testEventCode": "Testeventcode",
+    "testEventCodeHint": "Events Manager → Testevents. Zolang ingesteld wordt elk event als test verzonden; maak leeg om echte events te sturen.",
+    "matchingNote": "TikTok herkent kopers aan gehasht telefoonnummer en e-mail, niet aan een advertentieklik. Bestellingen zonder telefoon of e-mail worden niet verzonden.",
+    "connect": "Koppelen",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "saveFailed": "Opslaan mislukt",
+    "disconnect": "Ontkoppelen",
+    "disconnected": "Ontkoppeld",
+    "sendTest": "Testevent verzenden",
+    "testSent": "Testevent verzonden. Bekijk Events Manager → Testevents.",
+    "testRefused": "TikTok weigerde het event: {message}",
+    "eventsTitle": "Verzonden events",
+    "eventsDescription": "De laatste events naar TikTok, één keer per bestelling.",
+    "noEvents": "Nog geen events.",
+    "columns": {
+      "time": "Tijd",
+      "event": "Event",
+      "value": "Waarde",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "In afwachting",
+      "sent": "Verzonden",
+      "failed": "Mislukt",
+      "skipped": "Overgeslagen"
+    },
+    "connectionStatus": {
+      "connected": "Verbonden",
+      "notConnected": "Niet verbonden",
+      "testMode": "Testmodus",
+      "reconnectNeeded": "Opnieuw verbinden nodig"
+    },
+    "reconnectTitle": "TikTok heeft het toegangstoken geweigerd",
+    "reconnectDescription": "Het token is ingetrokken of heeft geen toegang meer tot deze pixel, dus er worden geen gebeurtenissen verzonden. Maak een nieuw token aan in Events Manager en plak het hieronder.",
+    "tokenUnverified": "Opgeslagen, maar TikTok was niet bereikbaar om het token te controleren. Stuur een testgebeurtenis om zeker te zijn.",
+    "ordersHint": "Zet het melden van bestellingen aan of uit in de winkelinstellingen:",
+    "openAdSignals": "Bestellingen melden aan advertenties openen"
   },
   "inboxFilters": {
     "rail": {

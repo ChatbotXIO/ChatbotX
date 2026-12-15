@@ -509,6 +509,7 @@ const BASE_GROUP_FIELDS = {
   ctwaAds: [
     "fromCtwaAd",
     "fromGoogleAd",
+    "fromTiktokAd",
     "clickedAd",
     "clickedAdProvider",
     "originatedFromAd",

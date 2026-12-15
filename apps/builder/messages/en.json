@@ -1233,6 +1233,7 @@
       "contactCreatedAt": "Contact created at",
       "fromCtwaAd": "From ads",
       "fromGoogleAd": "From Google Ads",
+      "fromTiktokAd": "From TikTok ad",
       "clickedAd": "Clicked ad",
       "clickedAdProvider": "Clicked ad platform",
       "visitedWebPage": "Visited web page",
@@ -1244,7 +1245,8 @@
       "originatedFromWebParam": "Originated from campaign parameter",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {
@@ -3198,7 +3200,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4017,6 +4020,11 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox orders",
+      "description": "Reporting confirmed, paid Inbox orders to Google Ads is turned on with the other ad platforms in the store settings.",
+      "openAdSignals": "Open Report orders to ads"
     }
   },
   "flows": {
@@ -4206,7 +4214,8 @@
       "sendChannelPost": "Send a post",
       "zaloPersonal": "Zalo Personal",
       "zaloPersonalFindUser": "Find/Add Zalo user",
-      "zaloPersonalFriendRequest": "Send Zalo friend request"
+      "zaloPersonalFriendRequest": "Send Zalo friend request",
+      "sendTiktokEvent": "Send TikTok event"
     },
     "externalRequest": {
       "errors": {
@@ -4584,6 +4593,24 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "This channel is not supported. The step will be skipped.",
+      "partial": "Only runs for {channels} contacts. Contacts on other channels are skipped."
+    },
+    "sendTiktokEvent": {
+      "description": "Reports this contact to your TikTok pixel. Contacts are matched by phone or email; a contact with neither is not sent.",
+      "connectLink": "Connect TikTok Events",
+      "eventName": "Event",
+      "orderId": "Order ID",
+      "orderIdHint": "Optional. The same ID is reported once. Leave blank to report every run.",
+      "validation": {
+        "valueInvalid": "Enter a number, e.g. 49.90",
+        "currencyInvalid": "Enter a 3-letter currency code, e.g. VND",
+        "orderIdTooLong": "Up to 64 characters",
+        "currencyRequired": "Enter the currency too",
+        "valueRequired": "Enter the value too"
+      }
     }
   },
   "folders": {
@@ -5651,7 +5678,12 @@
     "sendChannelPostPostRequired": "Pick a post to send.",
     "mediaCaptionUnsupported": "This channel can't send a caption with media. Remove the caption, or point this node at a channel that supports captions.",
     "mediaCaptionTooLongForChannel": "The caption is longer than this channel allows. Shorten it.",
-    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option."
+    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option.",
+    "tiktokAd": {
+      "cameFrom": "Came from TikTok ad:",
+      "adId": "Ad ID: {adId}",
+      "watchVideo": "Watch video"
+    }
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",
@@ -9637,7 +9669,8 @@
     "paymentMethods": {
       "cod": "Cash on Delivery",
       "stripe": "Card (Stripe)",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bank transfer"
     },
     "shippingTypes": {
       "delivery": "Deliver to the customer",
@@ -9700,6 +9733,64 @@
       "loading": "Loading...",
       "loadError": "Could not load the order details",
       "close": "Close"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Create order"
+      },
+      "customer": "Customer",
+      "products": "Products",
+      "quantityShort": "Qty ({count})",
+      "unitPrice": "Unit price",
+      "noProducts": "No products yet. Search to add one.",
+      "payment": "Payment",
+      "freeShipping": "Free shipping",
+      "bankTransferPaid": "Bank transfer (paid)",
+      "orderValue": "Order value",
+      "due": "Still to collect",
+      "confirmHint": "Confirming sends the customer the order confirmation.",
+      "reset": "Reset",
+      "create": "Create order",
+      "created": "Order #{number} was created",
+      "createError": "Couldn't create the order",
+      "phoneUsed": "This phone number already has order #{number}, created {date}",
+      "removeLine": "Remove line",
+      "chooseVariant": "Choose a variant",
+      "searchProducts": "Search products",
+      "stock": "Stock: {count}",
+      "productUnavailable": "Out of stock or unavailable",
+      "ordersTitle": "Orders ({count})",
+      "noOrders": "No orders yet.",
+      "confirm": "Confirm",
+      "confirmed": "Order confirmed",
+      "markPaid": "Mark as paid",
+      "paidMarked": "Marked as paid",
+      "paidAndPurchaseSent": "Marked as paid and the purchase was sent to Meta",
+      "markPaidError": "Couldn't mark the order as paid",
+      "phoneRequired": "The order has no recipient phone number",
+      "noPhone": "No phone",
+      "edit": "Edit",
+      "editTitle": "Edit order #{number}",
+      "save": "Save",
+      "saved": "Order #{number} was updated",
+      "saveError": "Couldn't save the order",
+      "createdAt": "Created",
+      "shipTo": "Ship to",
+      "viewOrder": "Open order",
+      "moreActions": "More actions",
+      "quoteError": "Couldn't price the order. Check the products and try again.",
+      "discountTooLarge": "The discount is larger than the products.",
+      "productDiscount": "Product discount"
+    },
+    "adSource": {
+      "label": "Ad source",
+      "options": {
+        "meta": "Facebook / Instagram ad",
+        "tiktok": "TikTok ad",
+        "google": "Google ad",
+        "none": "Not from an ad"
+      }
     }
   },
   "products": {
@@ -10152,7 +10243,8 @@
     },
     "event": {
       "custom": "Custom event",
-      "googleConversion": "Google Ads conversion"
+      "googleConversion": "Google Ads conversion",
+      "tiktokEvent": "TikTok event"
     },
     "fix": {
       "addRule": "Add a rule",
@@ -10167,7 +10259,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger Page",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok pixel"
     },
     "outcome": {
       "channelUnsupported": "Unavailable for this login type",
@@ -10196,7 +10289,8 @@
         "platform": "Platform",
         "platformAll": "All platforms",
         "platformMeta": "Meta",
-        "range": "Period"
+        "range": "Period",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "By event",
@@ -10507,7 +10601,8 @@
           "testEvent": "A test event can't be sent again.",
           "tooOld": "Meta no longer accepts an event this old.",
           "contactNotAccessible": "You don't have access to this customer. Ask a workspace admin.",
-          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events."
+          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events.",
+          "superAdminOnly": "Only a workspace super admin can retry a Google Ads conversion."
         }
       },
       "detail": {
@@ -10543,7 +10638,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Products",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Phone or email"
+        "matchedByInStore": "Phone or email",
+        "receivedTiktok": "What TikTok received"
+      },
+      "tiktokStatus": {
+        "sent": "Received by TikTok",
+        "failed": "TikTok didn't accept it"
       }
     },
     "send": {
@@ -12391,6 +12491,7 @@
       "payments": "Payments",
       "shipping": "Shipping",
       "checkout": "Checkout",
+      "adSignals": "Report orders to ads",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12719,6 +12820,83 @@
           "succeeded": "Last sync succeeded",
           "failed": "Last sync failed"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp order confirmation",
+      "whatsappDescription": "Confirm orders created in the Inbox with an approved template of each WhatsApp number. A template reaches the customer even 24 hours after their last message. A number without one gets the confirmation text.",
+      "noWhatsappInboxes": "No WhatsApp number is connected.",
+      "template": "Template",
+      "templatePlaceholder": "Choose an approved template",
+      "noTemplates": "No approved template",
+      "templateMissing": "This template is no longer approved. Choose another one.",
+      "fieldPlaceholder": "Choose what fills it",
+      "fixedText": "Fixed text",
+      "remove": "Remove template",
+      "fields": {
+        "orderNumber": "Order number",
+        "customerName": "Customer name",
+        "customerPhone": "Phone number",
+        "total": "Order total",
+        "itemCount": "Number of items",
+        "itemsSummary": "Items",
+        "paymentMethod": "Payment method",
+        "paymentStatus": "Payment status",
+        "shippingAddress": "Delivery address",
+        "orderDate": "Order date"
+      },
+      "zaloTitle": "Zalo ZNS order confirmation",
+      "zaloDescription": "Confirm orders created in the Inbox on a Zalo Official Account with an approved ZNS template, sent to the order's phone number. Zalo charges every message. When Zalo refuses one, the customer gets the confirmation text.",
+      "znsNoPermission": "No ZNS permission",
+      "znsPermissionDenied": "Zalo has not granted this Official Account permission to send ZNS. Register the account for ZNS in Zalo's ZBS Account, then reload this page.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaction",
+        "customerCare": "Tag 2 – Customer care",
+        "promotion": "Tag 3 – Promotion"
+      },
+      "znsTagHoursWarning": "Zalo sends Tag 2 and Tag 3 templates only from 7:00 to 22:00. An order confirmed outside these hours gets the confirmation text instead. Choose a Tag 1 – Transaction template."
+    },
+    "adSignals": {
+      "description": "Choose which ad platforms hear about a confirmed, paid order created in the Inbox. Each order is reported once per platform.",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "eventsHint": "Sent events, errors and retries are in",
+      "eventsLink": "Conversions → Events",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sends a Purchase to the dataset of the order's channel (Messenger, Instagram or WhatsApp). Orders from other channels are not sent.",
+        "destinations": "{count, plural, one {# destination connected} other {# destinations connected}}",
+        "connect": "Connect a dataset in Conversions → Destinations",
+        "orderEvents": {
+          "title": "Events sent by order status",
+          "description": "Purchase is sent as set above. The others are sent on their own when an order reaches that status, only for customers who came from a Meta ad, with the order total.",
+          "purchase": "Purchase",
+          "events": {
+            "orderCreated": "Order created",
+            "orderShipped": "Order shipped",
+            "orderDelivered": "Order delivered",
+            "orderCanceled": "Order canceled",
+            "orderReturned": "Order returned"
+          },
+          "partial": "{count, plural, one {on # channel only} other {on # channels only}}",
+          "hint": "Each ticked event becomes an Auto send rule on every connected channel. You can see and edit them in Conversions → Sources."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sends the order's total to the chosen conversion action. Only customers who came from a Google ad are reported.",
+        "conversionAction": "Conversion action",
+        "conversionActionPlaceholder": "Choose a conversion action",
+        "hint": "The order's total and currency are sent as the conversion value.",
+        "connect": "Connect Google Ads in Settings → Integrations"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Sends a Purchase to your TikTok pixel. TikTok matches buyers by their phone number or email.",
+        "sendAllOrders": "Also report orders from other channels",
+        "connect": "Connect TikTok Events in Settings → Integrations",
+        "reconnectNeeded": "Reconnect needed",
+        "testMode": "Test mode"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: {styles} only",
       "none": "{channel} shows symbols as typed"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Connect a TikTok pixel so confirmed, paid orders can be reported as Purchase events and TikTok ads can optimize for buyers.",
+    "pixelCode": "Pixel code",
+    "accessToken": "Access token",
+    "accessTokenSaved": "Saved — paste a new one to replace it",
+    "accessTokenHint": "Events Manager → your pixel → Settings → Events API → Generate access token.",
+    "testEventCode": "Test event code",
+    "testEventCodeHint": "Events Manager → Test events. While set, every event is sent as a test event; clear it to send real events.",
+    "matchingNote": "TikTok matches buyers by their hashed phone number and email, not by ad click. Orders without a phone or email are not sent.",
+    "connect": "Connect",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save",
+    "disconnect": "Disconnect",
+    "disconnected": "Disconnected",
+    "sendTest": "Send test event",
+    "testSent": "Test event sent. Check Events Manager → Test events.",
+    "testRefused": "TikTok refused the event: {message}",
+    "eventsTitle": "Sent events",
+    "eventsDescription": "The latest events sent to TikTok, once per order.",
+    "noEvents": "No events yet.",
+    "columns": {
+      "time": "Time",
+      "event": "Event",
+      "value": "Value",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Pending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "connectionStatus": {
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "testMode": "Test mode",
+      "reconnectNeeded": "Reconnect needed"
+    },
+    "reconnectTitle": "TikTok refused the access token",
+    "reconnectDescription": "The token was revoked or no longer has access to this pixel, so no events are sent. Generate a new token in Events Manager and paste it below.",
+    "tokenUnverified": "Saved, but TikTok could not be reached to check the token. Send a test event to make sure it works.",
+    "ordersHint": "Turn order reporting on or off in the store settings:",
+    "openAdSignals": "Open Report orders to ads"
   },
   "inboxFilters": {
     "rail": {

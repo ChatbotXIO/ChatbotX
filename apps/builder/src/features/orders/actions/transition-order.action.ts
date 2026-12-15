@@ -6,6 +6,7 @@ import {
   workspaceActionClient,
   workspaceActionClientAllowExpired,
 } from "@/lib/safe-action"
+import { orderCallerOfAction, orderScopeForCaller } from "../lib/order-access"
 import { cancelOrderRequest, transitionOrderRequest } from "../schema/action"
 
 /**
@@ -17,7 +18,7 @@ export const transitionOrderAction = workspaceActionClient
   .inputSchema(transitionOrderRequest)
   .action(
     async ({
-      ctx: { user },
+      ctx,
       bindArgsParsedInputs: [workspaceId, orderId],
       parsedInput,
     }) => {
@@ -25,7 +26,8 @@ export const transitionOrderAction = workspaceActionClient
         workspaceId,
         orderId,
         to: parsedInput.to,
-        actor: { type: "user", userId: user.id },
+        actor: { type: "user", userId: ctx.user.id },
+        scope: await orderScopeForCaller(orderCallerOfAction(ctx)),
         message: parsedInput.message,
       })
     },
@@ -41,7 +43,7 @@ export const cancelOrderAction = workspaceActionClientAllowExpired
   .inputSchema(cancelOrderRequest)
   .action(
     async ({
-      ctx: { user },
+      ctx,
       bindArgsParsedInputs: [workspaceId, orderId],
       parsedInput,
     }) => {
@@ -49,7 +51,8 @@ export const cancelOrderAction = workspaceActionClientAllowExpired
         workspaceId,
         orderId,
         to: "cancelled",
-        actor: { type: "user", userId: user.id },
+        actor: { type: "user", userId: ctx.user.id },
+        scope: await orderScopeForCaller(orderCallerOfAction(ctx)),
         message: parsedInput.message,
       })
     },

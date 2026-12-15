@@ -114,6 +114,7 @@ export const IntegrationJobAction = {
   evaluateConversionTrigger: "evaluateConversionTrigger",
   sendConversionEvent: "sendConversionEvent",
   sendMetaCapiEvent: "sendMetaCapiEvent",
+  sendTiktokConversionEvent: "sendTiktokConversionEvent",
   sendGoogleAdsConversion: "sendGoogleAdsConversion",
   syncRetargetAudience: "syncRetargetAudience",
   contactScan: "contactScan",
@@ -1093,6 +1094,15 @@ export type IntegrationJobSendGoogleAdsConversion = {
   }
 }
 
+/** Sends one `TiktokConversionEvent` row to TikTok's Events API. */
+export type IntegrationJobSendTiktokConversionEvent = {
+  type: typeof IntegrationJobAction.sendTiktokConversionEvent
+  data: {
+    tiktokConversionEventId: string
+    workspaceId: string
+  }
+}
+
 export type IntegrationJobSendMetaCapiEvent = {
   type: typeof IntegrationJobAction.sendMetaCapiEvent
   data: {
@@ -1796,6 +1806,7 @@ export type IntegrationJobData =
   | IntegrationJobWoocommerceWebhook
   | AdsConversionJobSendConversionEvent
   | IntegrationJobSendMetaCapiEvent
+  | IntegrationJobSendTiktokConversionEvent
   | IntegrationJobSendGoogleAdsConversion
   | AdsConversionJobEvaluateTemplateSent
   | AdsConversionJobEvaluateConversionTrigger
@@ -1858,6 +1869,7 @@ const jobOptionsByAction: Partial<
     priority: CAPI_EVENT_PRIORITY,
   },
   [IntegrationJobAction.sendMetaCapiEvent]: adsConversionRetryOptions,
+  [IntegrationJobAction.sendTiktokConversionEvent]: adsConversionRetryOptions,
   [IntegrationJobAction.sendGoogleAdsConversion]: adsConversionRetryOptions,
   [IntegrationJobAction.syncRetargetAudience]: adsConversionRetryOptions,
   // The repair re-runs a short DB transaction after the original attempt

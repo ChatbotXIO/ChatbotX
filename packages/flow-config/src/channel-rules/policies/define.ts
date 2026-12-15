@@ -130,6 +130,7 @@ export const stepExecutionKinds = {
   facebookCustomAudience: "worker",
   sendMetaCapiEvent: "worker",
   sendGoogleAdsConversion: "worker",
+  sendTiktokEvent: "worker",
   setMessengerUserPersistentMenu: "worker",
   enableMessengerComposer: "worker",
   disableMessengerComposer: "worker",

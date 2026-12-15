@@ -11,6 +11,7 @@ export const conversionDestinationKindSchema = z.enum([
   "instagramAccount",
   "whatsappNumber",
   "googleAdsAccount",
+  "tiktokPixel",
 ])
 export type ConversionDestinationKind = z.infer<
   typeof conversionDestinationKindSchema
@@ -47,6 +48,18 @@ const GOOGLE_KEY_PATTERN = /^googleAds:(?:(\d+)|disconnected)$/
 export const googleAdsDestinationKey = (
   integrationGoogleAdsId: string | null,
 ): string => `googleAds:${integrationGoogleAdsId ?? "disconnected"}`
+
+const TIKTOK_KEY_PREFIX = "tiktok:"
+
+/** `tiktok:{pixelCode}`: the pixel a TikTok event went to (kept on the event). */
+export const tiktokDestinationKey = (pixelCode: string): string =>
+  `${TIKTOK_KEY_PREFIX}${pixelCode}`
+
+/** The pixel code of a `tiktokDestinationKey`; null for any other key. */
+export const parseTiktokDestinationKey = (key: string): string | null =>
+  key.startsWith(TIKTOK_KEY_PREFIX) && key.length > TIKTOK_KEY_PREFIX.length
+    ? key.slice(TIKTOK_KEY_PREFIX.length)
+    : null
 
 /**
  * The one parser of `googleAdsDestinationKey`'s output: the account id, `null`

@@ -1813,9 +1813,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ecommerce/settings",
   },
   {
+    "method": "GET",
+    "operationId": "ecommerceSettings.getAdSignals",
+    "path": "/v1/ecommerce/ad-signals",
+  },
+  {
+    "method": "GET",
+    "operationId": "ecommerceSettings.getOrderMessageTemplates",
+    "path": "/v1/ecommerce/order-message-templates",
+  },
+  {
     "method": "PATCH",
     "operationId": "ecommerceSettings.update",
     "path": "/v1/ecommerce/settings",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "ecommerceSettings.updateAdSignals",
+    "path": "/v1/ecommerce/ad-signals",
+  },
+  {
+    "method": "PUT",
+    "operationId": "ecommerceSettings.updateOrderMessageTemplates",
+    "path": "/v1/ecommerce/order-message-templates",
   },
   {
     "method": "POST",
@@ -2104,6 +2124,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "googleAds.getOrderSettings",
+    "path": "/v1/google-ads/order-settings",
+  },
+  {
+    "method": "GET",
     "operationId": "googleAds.getStats",
     "path": "/v1/google-ads/stats",
   },
@@ -2111,6 +2136,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "googleAds.listEvents",
     "path": "/v1/google-ads/events",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "googleAds.updateOrderSettings",
+    "path": "/v1/google-ads/order-settings",
   },
   {
     "method": "POST",
@@ -3339,8 +3369,23 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "orders.markPaid",
+    "path": "/v1/orders/{id}/mark-paid",
+  },
+  {
+    "method": "POST",
+    "operationId": "orders.quote",
+    "path": "/v1/orders/quote",
+  },
+  {
+    "method": "POST",
     "operationId": "orders.ship",
     "path": "/v1/orders/{id}/ship",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "orders.updateDetails",
+    "path": "/v1/orders/{id}",
   },
   {
     "method": "POST",
@@ -4718,6 +4763,36 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/tiktok-comments/{id}",
   },
   {
+    "method": "POST",
+    "operationId": "tiktokEvents.connect",
+    "path": "/v1/tiktok-events/connection",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "tiktokEvents.disconnect",
+    "path": "/v1/tiktok-events/connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokEvents.getConnection",
+    "path": "/v1/tiktok-events/connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokEvents.listEvents",
+    "path": "/v1/tiktok-events/events",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokEvents.sendTestEvent",
+    "path": "/v1/tiktok-events/test-event",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "tiktokEvents.update",
+    "path": "/v1/tiktok-events/connection",
+  },
+  {
     "method": "GET",
     "operationId": "token.get",
     "path": "/v1/token",
@@ -5184,8 +5259,18 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "zaloChannels.getZnsTemplate",
+    "path": "/v1/zalo-channels/{id}/zns-templates/{templateId}",
+  },
+  {
+    "method": "GET",
     "operationId": "zaloChannels.list",
     "path": "/v1/zalo-channels",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloChannels.listZnsTemplates",
+    "path": "/v1/zalo-channels/{id}/zns-templates",
   },
   {
     "method": "PATCH",

@@ -120,6 +120,158 @@ failure rolls back everything, including the number.
   serializes numbering per workspace only; `Order_workspaceId_number_key` is
   the backstop.
 
+## Orders from the Inbox
+
+A member creates an order in the Inbox contact panel (tab **Create order**);
+an agent does the same with `orders.create` and a `conversationId`. Both call
+`orderService.place` with `source: "manual"`, tied to the conversation's
+contact inbox (`resolveOrderContact`, which checks the caller may open that
+conversation).
+
+- **Agreed terms.** A line may carry its own `unitPrice` (it replaces the
+  product's price and discount); the order may carry `shippingTotal` (replaces
+  the delivery cost) and `discountAmount` (added to any coupon). The discounts
+  may take the goods to zero, never below, so the service fee is never
+  negative and a discount never eats into the delivery cost
+  (`orderDiscountTooLarge`). The web shop never takes these
+  (`orderManualFieldsNotAllowed`).
+- **One price, from the server.** `orders.quote` (`POST /v1/orders/quote`)
+  answers what `orders.create` would charge for the same items and terms —
+  lines, product discounts, taxes, service fee, delivery, discounts and total —
+  from `orderService.quote`, without taking stock or writing anything. The
+  Create order form asks it again a moment after each change and shows only
+  its amounts; it parses what the member types with `parseMoneyInput`
+  (`@chatbotx.io/utils/money`), so "1.99" is 1.99 in USD and "2.400.000" is
+  2400000 in VND. A line price left empty keeps the product's price and
+  discount; one typed in is sent as `unitPrice`.
+- **Who may act on which order.** `orderScopeForCaller`
+  (`apps/builder/src/features/orders/lib/order-access.ts`) is the one rule for
+  the `orders.*` procedures, the Inbox order panel and the Orders page actions,
+  passed to `orderService` as an `OrderAccessScope`
+  (`packages/business/src/order/access.ts`): a workspace API token or a member
+  with `ecommerce` reaches every order; any other member (the Inbox) only the
+  orders of contacts they may see (their contact scope, as for contacts), with
+  the customer's email and phone hidden unless they hold `emailAndPhone`. An
+  order outside the scope, or with no contact, is the 404 a missing order gets.
+  Listing every order, exporting and deleting need `ecommerce`
+  (`permissionRequired`). The Inbox's "this phone already ordered" warning
+  reads only the newest matching order's number and date
+  (`orderService.findLatestByPhone`), and nothing for a member who may not
+  see phone numbers. Editing details sends only the fields the member changed,
+  so a phone hidden from them is never cleared.
+- **Bank transfer.** `paymentMethod: "bankTransfer"` is settled by hand, like
+  cash on delivery (`isManuallySettledPaymentMethod`); it is never offered at
+  the web shop checkout (store settings take `checkoutPaymentMethods` only).
+  `markPaid: true` stores the order paid at once and emits `orderPaid`; an
+  online method refuses it (`orderPaymentNotManual`).
+- **Mark paid later.** `orders.markPaid` (`POST /v1/orders/{id}/mark-paid`)
+  settles an unpaid `cod`/`bankTransfer` order once it is confirmed: a
+  `pending` order is refused (`orderNotConfirmed`) and the Inbox card shows
+  the paid button only after Confirm. `orderAlreadyPaid` /
+  `orderPaymentNotManual` otherwise; it answers the Purchase outcome. Paying
+  at creation (`markPaid: true`) is not affected.
+- **Edit details.** `orders.updateDetails` (`PATCH /v1/orders/{id}`) corrects
+  the customer's name, phone, email, address and note; not on a concluded,
+  cancelled or external-store order (`orderNotEditable`). Lines and amounts
+  are not edited.
+- **Confirming.** Accepting a manual order needs a phone number
+  (`orderPhoneRequired`). On Messenger the customer then gets the order as
+  Messenger's receipt card (`contentAttributes.orderReceipt`, built by
+  `buildOrderReceipt`; the text stays as the inbox copy and the fallback);
+  other channels get the confirmation text. This built-in confirmation is
+  sent even when the store's confirmation mode is a flow (that flow is for
+  checkout orders); only mode `none` sends nothing. A manual order sends no
+  message when it is created.
+- **Purchase to Meta.** Once a manual order is confirmed **and** paid (either
+  order), `sendOrderPurchaseSignal` sends one `Purchase` with the order's value
+  through `sendManualEvent` (see `docs/ads-conversion-tracking.md`, "Manual
+  signals"). Best effort: a channel without a dataset is logged as skipped.
+  Skipped as `disabled` while the store turned Meta off
+  (`EcommerceSettings.adSignals.meta`, default on).
+- **Report orders to ads.** Store settings → **Report orders to ads**
+  (`adSignals` section) holds the three switches side by side: Meta
+  (`EcommerceSettings.adSignals`, jsonb `{ meta }`, database default
+  `{"meta":true}`), Google Ads (`GoogleAdsSettings.settings.orderPurchase`, with
+  its conversion action) and TikTok (`TiktokEventsConnection.orderPurchaseEnabled`,
+  default on, and `sendAllOrders`). Each switch stays where its platform keeps
+  its settings; `getOrderAdSignals` / `updateOrderAdSignals`
+  (`packages/business/src/order/ad-signals.ts`) read and write them together,
+  checking Google's action and TikTok's connection before saving anything. A
+  platform that is not connected cannot be turned on and links to where it is
+  connected (Conversions → Destinations for Meta, Settings → Integrations for
+  Google Ads and TikTok). Public API `ecommerceSettings.getAdSignals` /
+  `updateAdSignals` (`ads` scope, like `googleAds.*` and `tiktokEvents.*`); the
+  older `googleAds.updateOrderSettings` and `tiktokEvents.update` still work.
+  `adSignals` is the installer's own in Templates (`drop`).
+- **Meta order milestones.** Under the Meta row, checkboxes turn on the other
+  order events: Order created (`newOrder`/`orderUnpaid`), Order shipped,
+  Order delivered (`orderConcluded`), Order canceled, Order returned
+  (`orderRefunded`). Nothing new is stored: each is an Auto send rule
+  (`orderStatus` trigger, `valueSource: orderTotal`) on every connected Meta
+  destination, and its state is derived from the rules
+  (`packages/business/src/ads-conversion/order-event-rules.ts`): `on` when every
+  connected destination has an enabled rule reporting that event (any statuses,
+  so a seller's own rule counts and is never doubled), `partial` for some (a
+  channel connected later; ticking again adds the rest), `off` for none.
+  Ticking creates the rule per destination under the destination's advisory
+  lock (`lockDestination`, as `batchCreate`), or re-enables the disabled rule
+  the page made; unticking disables every enabled rule for that event, kept so
+  it stays listed and editable in Conversions → Sources. Unlike the direct
+  `Purchase`, these reach Meta only for customers who came from a Meta ad (the
+  rule engine's `resolveRuleEventTargets`). `updateAdSignals` takes them as
+  `meta.orderEvents` (`{"orderShipped":true}`); turning one on with no connected
+  destination is 422. In the app the change needs the `conversions` permission.
+  Google Ads and TikTok stay `Purchase` only.
+- **Confirmation templates.** A member's order can be confirmed with a template
+  chosen per channel inbox instead of the text (`EcommerceSettings.orderMessageTemplates`,
+  `{ whatsapp?, zaloZns? }` keyed by inbox id; store settings → **Checkout** →
+  order confirmation, shown under the built-in confirmation and saved with the
+  checkout group (the templates first, so a refused template saves nothing), or
+  `ecommerceSettings.updateOrderMessageTemplates`). The old **Order messages**
+  address redirects to Checkout. Each template
+  variable takes an order `field` (`orderMessageFields`: order number, customer
+  name and phone, total, item count, items, payment method and status, delivery
+  address, order date, formatted as the confirmation text formats them) or a
+  fixed `text`. **WhatsApp:** an approved template of that number, queued with
+  `sendWhatsappTemplateToConversation`, so it reaches the customer outside the
+  24-hour window. The mapping is checked on save (`resolveTemplateParams` with
+  sample values: unknown or missing keys are a 422) and again at send; a
+  template that no longer matches, or any send error, falls back to the text.
+  **Zalo ZNS:** offered for every Zalo Official Account of the workspace;
+  Zalo itself decides which may send it. `zaloChannels.listZnsTemplates`
+  answers `permission: "denied"` (and the settings lock that OA's picker) when
+  Zalo refuses ZNS for the OA (`isZnsPermissionDeniedError`: codes -117, -120,
+  -1202, -135, -1351, -136, -138, -1381, -145), and saving a template for such
+  an OA is a 422. `getZnsTemplate` returns the template's Zalo `tag`
+  (`transaction`, `customerCare`, `promotion`): since 15/10/2026 Zalo sends Tag
+  2 and Tag 3 only from 7:00 to 22:00, so the settings warn on a non-Tag-1
+  template (outside those hours Zalo refuses it and the text goes out). The
+  confirmation message carries `contentAttributes.znsTemplate`
+  (`buildZnsOrderAttributes`): the Zalo channel sends the approved ZNS template
+  to the order's phone (a Vietnamese mobile, written `84…`; `trackingId` = the
+  order id) and, when Zalo refuses it, sends the text as a normal OA message.
+  Number and currency variables get a plain number; text is cut to the
+  variable's length. The mapping is checked on save (`assertZnsEntry`: template
+  status `ENABLE`, unknown or missing variables are a 422). Zalo's own
+  requirements: a verified OA, the ZNS permission on the app, an approved
+  template, and money in the ZBS wallet (Zalo charges every message). Templates
+  are read with `zaloChannels.listZnsTemplates` / `getZnsTemplate`. One ZNS per
+  order: the move to `accepted` happens once.
+  The column is the installer's own in Templates (`drop`).
+- **Conversion to Google Ads.** At the same moment `sendOrderSignals` reports
+  the order to the Google Ads conversion action the workspace chose
+  (Report orders to ads, or `googleAds.updateOrderSettings`; off by default), only for customers who came
+  from a Google ad. See `docs/google-ads-conversion-tracking.md`, "Producers".
+- **Purchase to TikTok.** Also at that moment, while the workspace has
+  connected a pixel (`tiktokEvents.connect`) and kept TikTok on in Report orders
+  to ads, the order goes to TikTok's Events API as a
+  `Purchase`. See `docs/ads-conversion-tracking.md`, "TikTok Events API".
+  `orders.markPaid` answers all three outcomes (`purchase`, `googleAds`,
+  `tiktok`).
+
+Out of scope: combos, carriers and parcel size, weight, partial transfers and
+surcharges, the structured Vietnamese address picker (the address is free text).
+
 ## Online payments (Stripe, PayPal)
 
 The store takes card payments through Stripe and PayPal payments, with its
@@ -578,7 +730,10 @@ that method is the one place a plan check goes.
 
 | Operation | Route |
 |-----------|-------|
-| `orders.list` / `get` / `create` / `delete` | `GET /v1/orders`, `GET`/`DELETE /v1/orders/{id}`, `POST /v1/orders` (optional `discountCode`, `paymentMethod`) |
+| `orders.list` / `get` / `create` / `delete` | `GET /v1/orders`, `GET`/`DELETE /v1/orders/{id}`, `POST /v1/orders` (optional `discountCode`, `paymentMethod`, `markPaid`, `conversationId`, line `unitPrice`, `shippingTotal`, `discountAmount`) |
+| `orders.list` / `export` filter `adSource` | `meta`, `tiktok`, `google`, `none` (any of them): an ad click of that provider logged in `ContactReferralEvent` for the order's contact at or before the order was placed; `none` = no ad click at all. Clicks from before the touch log existed are not counted. The Orders page has the same "Ad source" filter |
+| `orders.quote` | `POST /v1/orders/quote` (`items`, `shippingType`, `shippingTotal`, `discountAmount`, `discountCode`): what `orders.create` would charge now — lines, `totals`, `discountError`, `unavailable`; writes nothing |
+| `orders.updateDetails` / `markPaid` | `PATCH /v1/orders/{id}` (customer details), `POST /v1/orders/{id}/mark-paid` (cash on delivery or bank transfer; answers the Purchase outcome) |
 | `orders.accept` / `ship` / `conclude` / `cancel` | `POST /v1/orders/{id}/<verb>` (optional `message`); cancel refunds an online payment |
 | `orders.getPaymentLink` | `POST /v1/orders/{id}/payment-link`: the Stripe/PayPal page to pay a pending online order (`url`, `expiresAt`) |
 | `paymentProviders.list` / `getConnectLink` / `disconnect` | `GET /v1/payment-providers`, `GET /v1/payment-providers/{provider}/connect-link` (the Settings → Integrations page a super admin connects on — connecting is never done with a workspace token, since it decides which account receives the money), `DELETE /v1/payment-providers/{provider}` |
@@ -591,6 +746,9 @@ that method is the one place a plan check goes.
 | `productCategories.setVisible` | `PATCH /v1/product-categories/{id}/visible` |
 | `productVendors.list` / `create` / `update` / `delete` | `/v1/product-vendors[/{id}]` (`list` takes `name`, `page`, `perPage`, all vendors when omitted; `update` is `PATCH`) |
 | `ecommerceSettings.get` / `update` | `GET` / `PATCH /v1/ecommerce/settings` |
+| `ecommerceSettings.getOrderMessageTemplates` / `updateOrderMessageTemplates` | `GET` / `PUT /v1/ecommerce/order-message-templates` |
+| `ecommerceSettings.getAdSignals` / `updateAdSignals` | `GET` / `PATCH /v1/ecommerce/ad-signals` (`ads` scope): which ad platforms a paid Inbox order is reported to — `meta` (with `orderEvents`, the order milestones as Auto send rules), `googleAds`, `tiktok`; send only the platforms to change |
+| `zaloChannels.listZnsTemplates` / `getZnsTemplate` | `GET /v1/zalo-channels/{id}/zns-templates[/{templateId}]` |
 | `webshop.getLink` | `GET /v1/webshop/link` (`contact`, `page=cart\|categories`, `productId`, `vendorId`, `categoryId`): `url` signed for the contact (a preview without one) and `buttonUrl` with `{{shop_token}}` for bot buttons |
 | `ecommerceAnalytics.get` | `GET /v1/ecommerce/analytics` (`from`, `to`, days of the workspace timezone; today by default) |
 | `discountCodes.list` / `get` / `create` / `update` / `delete` | `/v1/discount-codes[/{id}]` (`update` is `PATCH`) |
@@ -599,7 +757,8 @@ that method is the one place a plan check goes.
 | `discountCodes.validate` | `POST /v1/discount-codes/validate` (`code`, `items`, `contact`, `shippingType`): what the code takes off now, or why not; uses nothing up |
 | `carts.get` | `GET /v1/carts/{identifier}` (contact as `id:` / `email:` / `phone:`): the cart priced like an order now |
 
-The builder's server actions call the same service methods. The web shop's
+The builder's server actions call the same service methods, with the same
+order scope (`orderScopeForCaller`). The web shop's
 own page actions (cart, checkout, rating) are end-customer actions signed by
 the shop token, exempt from the public API rule; agents read the result
 through `carts.get` and `orders.*`.

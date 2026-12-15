@@ -34,6 +34,10 @@ import { deleteMessageAction } from "./actions/delete-message.action"
 import { editMessageAction } from "./actions/edit-message.action"
 import { MessageItem } from "./components/message-item"
 import { ResendMessageButton } from "./components/resend-message-button"
+import {
+  selectConversationTiktokAd,
+  TiktokAdCard,
+} from "./components/tiktok-ad-card"
 import { findLatestMessageIdByAuthor } from "./lib/find-latest-message-id-by-author"
 import { canPrivateReplyToComment } from "./lib/private-reply"
 import type { MessageResourceWithRelations } from "./schema/resource"
@@ -120,6 +124,9 @@ export function MessageList() {
   // Bubbles show formatting the way the contact's channel renders it, so the
   // inbox matches what the contact sees.
   const bubbleFormatting = previewTextFormatting(activeChannel)
+  const tiktokAd = selectConversationTiktokAd(
+    activeConversation?.contactInboxes,
+  )
 
   const { execute: deleteMessage } = useAction(
     deleteMessageAction.bind(null, workspaceId, activeConversationId ?? ""),
@@ -365,6 +372,7 @@ export function MessageList() {
     // is floored at the full list height and pushes the composer below the fold
     // instead of scrolling inside itself.
     <div className="relative flex min-h-0 flex-1 flex-col px-3">
+      {tiktokAd ? <TiktokAdCard ad={tiktokAd} /> : null}
       <Virtuoso
         alignToBottom={true}
         atBottomStateChange={handleAtBottomStateChange}

@@ -2,6 +2,7 @@ import {
   CONVERSION_DESTINATIONS_MAX_PAGE,
   type ConversionDestinationClassification,
   type ConversionStatus,
+  conversionEventPlatforms,
   conversionPlatforms,
   type OrderEventDedup,
 } from "@chatbotx.io/database/partials"
@@ -174,7 +175,7 @@ export const getOverviewInput = z.object({
    * differ from the workspace's. Ignored when `from` is given.
    */
   rangeDays: z.number().int().min(1).max(MAX_RANGE_DAYS).optional(),
-  platform: conversionPlatforms.optional(),
+  platform: conversionEventPlatforms.optional(),
   /** Only these destinations; at most `MAX_OVERVIEW_DESTINATIONS`. */
   destinationKeys: z
     .array(destinationKeySchema)
@@ -551,35 +552,45 @@ class ConversionsService {
       to: previousTo,
     }
 
-    const [history, inFlight, googleAds, destinations] = await Promise.all([
-      readPart("history", async () => {
-        const [currentRows, previousRows] = await Promise.all([
-          aggregateStores(["history"], current),
-          aggregateStores(["history"], previous),
-        ])
-        return { current: currentRows, previous: previousRows }
-      }),
-      readPart("inFlight", () => aggregateStores(["inFlight"], current)),
-      readPart("googleAds", async () => {
-        const [currentRows, previousRows] = await Promise.all([
-          aggregateStores(["googleAds"], current),
-          aggregateStores(["googleAds"], previous),
-        ])
-        return { current: currentRows, previous: previousRows }
-      }),
-      readPart("destinations", () =>
-        this.countDestinationsByClassification(input.workspaceId, now),
-      ),
-    ])
+    const [history, inFlight, googleAds, tiktok, destinations] =
+      await Promise.all([
+        readPart("history", async () => {
+          const [currentRows, previousRows] = await Promise.all([
+            aggregateStores(["history"], current),
+            aggregateStores(["history"], previous),
+          ])
+          return { current: currentRows, previous: previousRows }
+        }),
+        readPart("inFlight", () => aggregateStores(["inFlight"], current)),
+        readPart("googleAds", async () => {
+          const [currentRows, previousRows] = await Promise.all([
+            aggregateStores(["googleAds"], current),
+            aggregateStores(["googleAds"], previous),
+          ])
+          return { current: currentRows, previous: previousRows }
+        }),
+        readPart("tiktok", async () => {
+          const [currentRows, previousRows] = await Promise.all([
+            aggregateStores(["tiktok"], current),
+            aggregateStores(["tiktok"], previous),
+          ])
+          return { current: currentRows, previous: previousRows }
+        }),
+        readPart("destinations", () =>
+          this.countDestinationsByClassification(input.workspaceId, now),
+        ),
+      ])
 
     const currentRows = [
       ...(history.value?.current ?? []),
       ...(inFlight.value ?? []),
       ...(googleAds.value?.current ?? []),
+      ...(tiktok.value?.current ?? []),
     ]
     const previousRows = [
       ...(history.value?.previous ?? []),
       ...(googleAds.value?.previous ?? []),
+      ...(tiktok.value?.previous ?? []),
     ]
     const byDay = new Map(days.map((date) => [date, emptyCounts()]))
     for (const row of currentRows) {
@@ -616,9 +627,21 @@ class ConversionsService {
         history.source,
         inFlight.source,
         googleAds.source,
+        tiktok.source,
         destinations.source,
       ],
     }
+  }
+
+  /** How many Meta destinations (datasets on a channel) hold a connection. */
+  async countConnectedMetaDestinations(
+    workspaceId: string,
+    now = new Date(),
+  ): Promise<number> {
+    const rows = await conversionDestinationRepository.countByClassification(
+      await buildDestinationFactsInput(workspaceId, now),
+    )
+    return rows.reduce((sum, row) => sum + row.connected, 0)
   }
 
   /**

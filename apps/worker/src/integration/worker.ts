@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto"
-import { withBlockedOwnerGuard } from "@chatbotx.io/business"
+import {
+  deliverTiktokConversionEvent,
+  withBlockedOwnerGuard,
+} from "@chatbotx.io/business"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import {
   AIJobAction,
@@ -486,6 +489,13 @@ function startIntegrationWorker() {
             }
             case IntegrationJobAction.sendMetaCapiEvent: {
               await handleSendMetaCapiEvent(job.data.data, job)
+              return
+            }
+            case IntegrationJobAction.sendTiktokConversionEvent: {
+              await deliverTiktokConversionEvent(job.data.data, {
+                attempt: job.attemptsMade + 1,
+                isFinalAttempt: isFinalAttempt(job),
+              })
               return
             }
             case IntegrationJobAction.sendGoogleAdsConversion: {

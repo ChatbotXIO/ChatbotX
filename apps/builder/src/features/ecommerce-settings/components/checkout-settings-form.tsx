@@ -5,6 +5,7 @@ import {
   type EcommerceCheckoutSettings,
   externalCheckoutMethods,
   isExternalStoreSource,
+  type OrderMessageTemplates,
   orderConfirmationModes,
 } from "@chatbotx.io/database/partials"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
@@ -14,11 +15,19 @@ import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { SwitchField } from "@chatbotx.io/ui/components/form/switch-field"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { useTranslations } from "next-intl"
+import { useAction } from "next-safe-action/hooks"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { PRICE_INPUT_PROPS } from "@/features/products/constants"
+import { toastActionError } from "@/lib/errors/safe-action-error-handler"
 import type { FieldRule } from "@/lib/validation/use-request-resolver"
 import { useInvalidFormToast } from "@/lib/validation/use-request-resolver"
+import { updateOrderMessageTemplatesAction } from "../actions/update-order-message-templates.action"
 import type { EcommerceSettingsPublicResource } from "../schema/public"
+import {
+  type InboxOption,
+  OrderMessageTemplatesFields,
+} from "./order-messages/order-message-templates-fields"
 import { SettingRow, SettingsSaveBar } from "./setting-row"
 import { useSettingsResolver } from "./use-settings-resolver"
 import { useSettingsSave } from "./use-settings-save"
@@ -63,19 +72,34 @@ const toRequest = (
   },
 })
 
+/** The confirmation templates per channel inbox, shown with the built-in confirmation. */
+type OrderMessagesProps = {
+  templates: OrderMessageTemplates
+  whatsappInboxes: InboxOption[]
+  zaloInboxes: InboxOption[]
+}
+
 export function CheckoutSettingsForm({
   workspaceId,
   settings,
   flowOptions,
+  orderMessages,
 }: {
   workspaceId: string
   settings: EcommerceSettingsPublicResource
   flowOptions: Array<{ id: string; name: string }>
+  orderMessages: OrderMessagesProps
 }) {
   const t = useTranslations("ecommerceSettings.checkout")
+  const tSettings = useTranslations("ecommerceSettings")
   const tValidation = useTranslations("validation.form")
   const tCommon = useTranslations()
   const { execute, isPending } = useSettingsSave(workspaceId)
+  const [templates, setTemplates] = useState(orderMessages.templates)
+  const saveTemplates = useAction(
+    updateOrderMessageTemplatesAction.bind(null, workspaceId),
+    { onError: toastActionError(tSettings("saveError")) },
+  )
   const showInvalidToast = useInvalidFormToast()
   /** The service's checks: each checkout mode needs its own target. */
   const rules = (
@@ -124,10 +148,23 @@ export function CheckoutSettingsForm({
     label: flow.name,
   }))
 
-  const onSubmit = form.handleSubmit(
-    (values) => execute(toRequest(values, isExternalStore)),
-    showInvalidToast,
-  )
+  const templatesChanged =
+    JSON.stringify(templates) !== JSON.stringify(orderMessages.templates)
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    // The templates belong to the built-in confirmation: saved first, so a
+    // refused template keeps the rest of the group unsaved too.
+    if (values.orderConfirmationMode === "default" && templatesChanged) {
+      // A thrown request (network) rejects; the hook's onError shows it.
+      const result = await saveTemplates
+        .executeAsync(templates)
+        .catch(() => undefined)
+      if (!result?.data) {
+        return
+      }
+    }
+    execute(toRequest(values, isExternalStore))
+  }, showInvalidToast)
 
   if (isExternalStore) {
     return (
@@ -235,6 +272,15 @@ export function CheckoutSettingsForm({
             }))}
           />
         </SettingRow>
+        {orderConfirmationMode === "default" ? (
+          <OrderMessageTemplatesFields
+            onChange={setTemplates}
+            value={templates}
+            whatsappInboxes={orderMessages.whatsappInboxes}
+            workspaceId={workspaceId}
+            zaloInboxes={orderMessages.zaloInboxes}
+          />
+        ) : null}
         {orderConfirmationMode === "flow" ? (
           <SettingRow
             description={t("orderConfirmationFlowId.description")}
@@ -268,7 +314,7 @@ export function CheckoutSettingsForm({
             <SwitchField name={field} />
           </SettingRow>
         ))}
-        <SettingsSaveBar isSaving={isPending} />
+        <SettingsSaveBar isSaving={isPending || saveTemplates.isPending} />
       </form>
     </Form>
   )

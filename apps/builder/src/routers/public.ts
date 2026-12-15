@@ -140,6 +140,7 @@ import {
 } from "@/features/templates/api/public"
 import { threadsCommentsPublicRouter } from "@/features/threads-comments/api/public"
 import { tiktokCommentsPublicRouter } from "@/features/tiktok-comments/api/public"
+import { tiktokEventsPublicRouter } from "@/features/tiktok-events/api/public"
 import { tokenPublicRouter } from "@/features/token/api/public"
 import { translationPublicRouter } from "@/features/translation/api/public"
 import { triggersPublicRouter } from "@/features/triggers/api/public"
@@ -211,6 +212,7 @@ export const publicRouter = {
   flows: flowsPublicRouter,
   folders: foldersPublicRouter,
   googleAds: googleAdsPublicRouter,
+  tiktokEvents: tiktokEventsPublicRouter,
   igComments: igCommentsPublicRouter,
   igStories: igStoriesPublicRouter,
   channelIntegrations: channelIntegrationsPublicRouter,

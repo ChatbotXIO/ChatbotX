@@ -1191,6 +1191,7 @@
       "contactCreatedAt": "Kontak dibuat pada",
       "fromCtwaAd": "Dari iklan",
       "fromGoogleAd": "Dari Google Ads",
+      "fromTiktokAd": "Dari iklan TikTok",
       "clickedAd": "Mengeklik iklan",
       "clickedAdProvider": "Platform iklan yang diklik",
       "visitedWebPage": "Halaman web yang dikunjungi",
@@ -1202,7 +1203,8 @@
       "originatedFromWebParam": "Berasal dari parameter kampanye",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "Konversi iklan",
       "lastUserInputTypes": {
@@ -2949,7 +2951,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3265,7 +3268,8 @@
       "sendChannelPost": "Kirim postingan",
       "zaloPersonal": "Zalo Pribadi",
       "zaloPersonalFindUser": "Cari/tambah pengguna Zalo",
-      "zaloPersonalFriendRequest": "Kirim permintaan pertemanan Zalo"
+      "zaloPersonalFriendRequest": "Kirim permintaan pertemanan Zalo",
+      "sendTiktokEvent": "Kirim peristiwa TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3643,6 +3647,24 @@
     },
     "getUserData": {
       "voiceHint": "Penelepon menjawab dengan berbicara atau dengan keypad diakhiri #. Email dan tautan sering salah terdengar."
+    },
+    "adEventChannel": {
+      "unsupported": "Saluran ini tidak didukung. Langkah akan dilewati.",
+      "partial": "Hanya berjalan untuk kontak {channels}. Kontak di saluran lain dilewati."
+    },
+    "sendTiktokEvent": {
+      "description": "Melaporkan kontak ini ke piksel TikTok Anda. Dicocokkan lewat telepon atau email; kontak tanpa keduanya tidak dikirim.",
+      "connectLink": "Hubungkan TikTok Events",
+      "eventName": "Peristiwa",
+      "orderId": "ID pesanan",
+      "orderIdHint": "Opsional. ID yang sama dilaporkan sekali. Kosongkan untuk melaporkan setiap kali berjalan.",
+      "validation": {
+        "valueInvalid": "Masukkan angka, mis. 49.90",
+        "currencyInvalid": "Masukkan kode mata uang 3 huruf, mis. VND",
+        "orderIdTooLong": "Maksimal 64 karakter",
+        "currencyRequired": "Masukkan juga mata uangnya",
+        "valueRequired": "Masukkan juga nilainya"
+      }
     }
   },
   "folders": {
@@ -4917,7 +4939,12 @@
     "sendChannelPostPostRequired": "Pilih postingan untuk dikirim.",
     "mediaCaptionUnsupported": "Saluran ini tidak dapat mengirim keterangan bersama media. Hapus keterangannya, atau arahkan node ini ke saluran yang mendukungnya.",
     "mediaCaptionTooLongForChannel": "Keterangan lebih panjang dari yang diizinkan saluran ini. Persingkat.",
-    "mediaNoteUnsupported": "Saluran ini tidak dapat mengirim pesan suara atau pesan video bulat. Matikan opsi catatan."
+    "mediaNoteUnsupported": "Saluran ini tidak dapat mengirim pesan suara atau pesan video bulat. Matikan opsi catatan.",
+    "tiktokAd": {
+      "cameFrom": "Datang dari iklan TikTok:",
+      "adId": "ID iklan: {adId}",
+      "watchVideo": "Tonton video"
+    }
   },
   "instagram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Instagram.",
@@ -8590,7 +8617,8 @@
     "paymentMethods": {
       "cod": "Bayar di Tempat",
       "stripe": "Kartu",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transfer bank"
     },
     "shippingTypes": {
       "delivery": "Antar ke pelanggan",
@@ -8653,6 +8681,64 @@
       "loading": "Memuat...",
       "loadError": "Tidak dapat memuat detail pesanan",
       "close": "Tutup"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Buat pesanan"
+      },
+      "customer": "Pelanggan",
+      "products": "Produk",
+      "quantityShort": "Jml ({count})",
+      "unitPrice": "Harga satuan",
+      "noProducts": "Belum ada produk. Cari untuk menambahkan.",
+      "payment": "Pembayaran",
+      "freeShipping": "Gratis ongkir",
+      "bankTransferPaid": "Transfer bank (lunas)",
+      "orderValue": "Nilai pesanan",
+      "due": "Sisa yang harus ditagih",
+      "confirmHint": "Saat dikonfirmasi, pelanggan menerima konfirmasi pesanan.",
+      "reset": "Atur ulang",
+      "create": "Buat pesanan",
+      "created": "Pesanan #{number} berhasil dibuat",
+      "createError": "Tidak dapat membuat pesanan",
+      "phoneUsed": "Nomor telepon ini sudah memiliki pesanan #{number}, dibuat {date}",
+      "removeLine": "Hapus baris",
+      "chooseVariant": "Pilih varian",
+      "searchProducts": "Cari produk",
+      "stock": "Stok: {count}",
+      "productUnavailable": "Stok habis atau tidak tersedia",
+      "ordersTitle": "Pesanan ({count})",
+      "noOrders": "Belum ada pesanan.",
+      "confirm": "Konfirmasi",
+      "confirmed": "Pesanan dikonfirmasi",
+      "markPaid": "Tandai sudah dibayar",
+      "paidMarked": "Ditandai sudah dibayar",
+      "paidAndPurchaseSent": "Ditandai sudah dibayar dan pembelian dikirim ke Meta",
+      "markPaidError": "Tidak dapat menandai pesanan sudah dibayar",
+      "phoneRequired": "Pesanan belum memiliki nomor telepon penerima",
+      "noPhone": "Tanpa telepon",
+      "edit": "Edit",
+      "editTitle": "Edit pesanan #{number}",
+      "save": "Simpan",
+      "saved": "Pesanan #{number} diperbarui",
+      "saveError": "Tidak dapat menyimpan pesanan",
+      "createdAt": "Dibuat",
+      "shipTo": "Kirim ke",
+      "viewOrder": "Buka pesanan",
+      "moreActions": "Tindakan lain",
+      "quoteError": "Harga pesanan tidak dapat dihitung. Periksa produk lalu coba lagi.",
+      "discountTooLarge": "Diskon lebih besar dari harga produk.",
+      "productDiscount": "Diskon produk"
+    },
+    "adSource": {
+      "label": "Sumber iklan",
+      "options": {
+        "meta": "Iklan Facebook / Instagram",
+        "tiktok": "Iklan TikTok",
+        "google": "Iklan Google",
+        "none": "Bukan dari iklan"
+      }
     }
   },
   "products": {
@@ -9105,7 +9191,8 @@
     },
     "event": {
       "custom": "Peristiwa kustom",
-      "googleConversion": "Konversi Google Ads"
+      "googleConversion": "Konversi Google Ads",
+      "tiktokEvent": "Peristiwa TikTok"
     },
     "fix": {
       "addRule": "Tambah aturan",
@@ -9120,7 +9207,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Halaman Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Piksel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Tidak tersedia untuk jenis login ini",
@@ -9149,7 +9237,8 @@
         "platform": "Platform",
         "platformAll": "Semua platform",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Menurut peristiwa",
@@ -9460,7 +9549,8 @@
           "testEvent": "Peristiwa uji tidak bisa dikirim ulang.",
           "tooOld": "Meta tidak lagi menerima peristiwa selama ini.",
           "contactNotAccessible": "Anda tidak punya akses ke pelanggan ini. Minta admin ruang kerja.",
-          "assignedContactsOnly": "Anggota yang dibatasi pada kontak yang ditugaskan tidak dapat mengirim ulang peristiwa di toko."
+          "assignedContactsOnly": "Anggota yang dibatasi pada kontak yang ditugaskan tidak dapat mengirim ulang peristiwa di toko.",
+          "superAdminOnly": "Hanya super admin ruang kerja yang dapat mencoba ulang konversi Google Ads."
         }
       },
       "detail": {
@@ -9496,7 +9586,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produk",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telepon atau email"
+        "matchedByInStore": "Telepon atau email",
+        "receivedTiktok": "Yang diterima TikTok"
+      },
+      "tiktokStatus": {
+        "sent": "Diterima TikTok",
+        "failed": "TikTok tidak menerimanya"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "Google dapat membutuhkan beberapa jam untuk memperbarui laporannya, dan penghitungan mengikuti pengaturan tindakan itu sendiri, sehingga selisih kecil adalah hal normal.",
         "unavailable": "Pelaporan Google Ads tidak tersedia saat ini."
       }
+    },
+    "orderPurchase": {
+      "title": "Pesanan Inbox",
+      "description": "Pelaporan pesanan Inbox yang terkonfirmasi dan lunas ke Google Ads diaktifkan bersama platform iklan lain di pengaturan toko.",
+      "openAdSignals": "Buka Laporkan pesanan ke iklan"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "Pembayaran",
       "shipping": "Pengiriman",
       "checkout": "Checkout",
+      "adSignals": "Laporkan pesanan ke iklan",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "Sinkronisasi terakhir berhasil",
           "failed": "Sinkronisasi terakhir gagal"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Konfirmasi pesanan via WhatsApp",
+      "whatsappDescription": "Konfirmasi pesanan yang dibuat di Inbox dengan template yang disetujui dari setiap nomor WhatsApp. Template tetap sampai ke pelanggan bahkan 24 jam setelah pesan terakhir mereka. Nomor tanpa template menerima teks konfirmasi.",
+      "noWhatsappInboxes": "Belum ada nomor WhatsApp yang terhubung.",
+      "template": "Template",
+      "templatePlaceholder": "Pilih template yang disetujui",
+      "noTemplates": "Tidak ada template yang disetujui",
+      "templateMissing": "Template ini tidak lagi disetujui. Pilih yang lain.",
+      "fieldPlaceholder": "Pilih isinya",
+      "fixedText": "Teks tetap",
+      "remove": "Hapus template",
+      "fields": {
+        "orderNumber": "Nomor pesanan",
+        "customerName": "Nama pelanggan",
+        "customerPhone": "Nomor telepon",
+        "total": "Total pesanan",
+        "itemCount": "Jumlah barang",
+        "itemsSummary": "Barang",
+        "paymentMethod": "Metode pembayaran",
+        "paymentStatus": "Status pembayaran",
+        "shippingAddress": "Alamat pengiriman",
+        "orderDate": "Tanggal pesanan"
+      },
+      "zaloTitle": "Konfirmasi pesanan via Zalo ZNS",
+      "zaloDescription": "Konfirmasi pesanan yang dibuat di Inbox pada Akun Resmi Zalo dengan template ZNS yang disetujui, dikirim ke nomor telepon pesanan. Zalo mengenakan biaya untuk setiap pesan. Jika Zalo menolaknya, pelanggan menerima teks konfirmasi.",
+      "znsNoPermission": "Belum ada izin ZNS",
+      "znsPermissionDenied": "Zalo belum memberi Official Account ini izin mengirim ZNS. Daftarkan akun untuk ZNS di ZBS Account Zalo, lalu muat ulang halaman ini.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaksi",
+        "customerCare": "Tag 2 – Layanan pelanggan",
+        "promotion": "Tag 3 – Promosi"
+      },
+      "znsTagHoursWarning": "Zalo hanya mengirim template Tag 2 dan Tag 3 dari pukul 7.00 sampai 22.00. Pesanan yang dikonfirmasi di luar jam ini menerima teks konfirmasi sebagai gantinya. Pilih template Tag 1 – Transaksi."
+    },
+    "adSignals": {
+      "description": "Pilih platform iklan mana yang diberi tahu tentang pesanan terkonfirmasi dan lunas yang dibuat di Inbox. Setiap pesanan dilaporkan sekali per platform.",
+      "connected": "Terhubung",
+      "notConnected": "Belum terhubung",
+      "eventsHint": "Peristiwa terkirim, error, dan percobaan ulang ada di",
+      "eventsLink": "Konversi → Peristiwa",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Mengirim Purchase ke dataset channel pesanan (Messenger, Instagram, atau WhatsApp). Pesanan dari channel lain tidak dikirim.",
+        "destinations": "{count, plural, one {# tujuan terhubung} other {# tujuan terhubung}}",
+        "connect": "Hubungkan dataset di Konversi → Tujuan",
+        "orderEvents": {
+          "title": "Peristiwa yang dikirim menurut status pesanan",
+          "description": "Pembelian dikirim sesuai pengaturan di atas. Yang lain dikirim otomatis saat pesanan mencapai status itu, hanya untuk pelanggan yang datang dari iklan Meta, dengan total pesanan.",
+          "purchase": "Pembelian",
+          "events": {
+            "orderCreated": "Pesanan dibuat",
+            "orderShipped": "Pesanan dikirim",
+            "orderDelivered": "Pesanan diterima",
+            "orderCanceled": "Pesanan dibatalkan",
+            "orderReturned": "Pesanan dikembalikan"
+          },
+          "partial": "{count, plural, one {hanya di # saluran} other {hanya di # saluran}}",
+          "hint": "Setiap peristiwa yang dicentang menjadi aturan kirim otomatis di setiap saluran yang terhubung. Anda bisa melihat dan mengubahnya di Conversions → Sumber."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Mengirim total pesanan ke tindakan konversi yang dipilih. Hanya pelanggan yang datang dari iklan Google yang dilaporkan.",
+        "conversionAction": "Tindakan konversi",
+        "conversionActionPlaceholder": "Pilih tindakan konversi",
+        "hint": "Total dan mata uang pesanan dikirim sebagai nilai konversi.",
+        "connect": "Hubungkan Google Ads di Pengaturan → Integrasi"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Mengirim Purchase ke piksel TikTok Anda. TikTok mencocokkan pembeli lewat nomor telepon atau email.",
+        "sendAllOrders": "Laporkan juga pesanan dari channel lain",
+        "connect": "Hubungkan TikTok Events di Pengaturan → Integrasi",
+        "reconnectNeeded": "Perlu dihubungkan ulang",
+        "testMode": "Mode uji"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: hanya {styles}",
       "none": "{channel} menampilkan simbol apa adanya"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Hubungkan piksel TikTok agar pesanan terkonfirmasi dan lunas dilaporkan sebagai Purchase dan iklan TikTok dioptimalkan untuk pembeli.",
+    "pixelCode": "Kode pixel",
+    "accessToken": "Token akses",
+    "accessTokenSaved": "Tersimpan — tempel yang baru untuk menggantinya",
+    "accessTokenHint": "Events Manager → pixel Anda → Pengaturan → Events API → Buat token akses.",
+    "testEventCode": "Kode event uji",
+    "testEventCodeHint": "Events Manager → Event uji. Selama diisi, setiap event dikirim sebagai uji; kosongkan untuk mengirim event sungguhan.",
+    "matchingNote": "TikTok mencocokkan pembeli lewat nomor telepon dan email yang di-hash, bukan klik iklan. Pesanan tanpa telepon atau email tidak dikirim.",
+    "connect": "Hubungkan",
+    "save": "Simpan",
+    "saved": "Tersimpan",
+    "saveFailed": "Gagal menyimpan",
+    "disconnect": "Putuskan",
+    "disconnected": "Terputus",
+    "sendTest": "Kirim event uji",
+    "testSent": "Event uji terkirim. Lihat Events Manager → Event uji.",
+    "testRefused": "TikTok menolak event: {message}",
+    "eventsTitle": "Event terkirim",
+    "eventsDescription": "Event terbaru yang dikirim ke TikTok, sekali per pesanan.",
+    "noEvents": "Belum ada event.",
+    "columns": {
+      "time": "Waktu",
+      "event": "Event",
+      "value": "Nilai",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Menunggu",
+      "sent": "Terkirim",
+      "failed": "Gagal",
+      "skipped": "Dilewati"
+    },
+    "connectionStatus": {
+      "connected": "Terhubung",
+      "notConnected": "Belum terhubung",
+      "testMode": "Mode uji",
+      "reconnectNeeded": "Perlu dihubungkan ulang"
+    },
+    "reconnectTitle": "TikTok menolak token akses",
+    "reconnectDescription": "Token dicabut atau tidak lagi punya akses ke piksel ini, jadi tidak ada peristiwa yang dikirim. Buat token baru di Events Manager lalu tempel di bawah.",
+    "tokenUnverified": "Tersimpan, tetapi TikTok tidak dapat dihubungi untuk memeriksa token. Kirim peristiwa uji untuk memastikan.",
+    "ordersHint": "Aktifkan atau nonaktifkan pelaporan pesanan di pengaturan toko:",
+    "openAdSignals": "Buka Laporkan pesanan ke iklan"
   },
   "inboxFilters": {
     "rail": {

@@ -1233,6 +1233,7 @@
       "contactCreatedAt": "Ngày tạo liên hệ",
       "fromCtwaAd": "Đến từ quảng cáo",
       "fromGoogleAd": "Đến từ Google Ads",
+      "fromTiktokAd": "Đến từ TikTok Ads",
       "clickedAd": "Đã click quảng cáo",
       "clickedAdProvider": "Đã click nền tảng quảng cáo",
       "visitedWebPage": "Đã truy cập trang web",
@@ -1244,7 +1245,8 @@
       "originatedFromWebParam": "Bắt nguồn từ tham số chiến dịch",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "Chuyển đổi quảng cáo",
       "lastUserInputTypes": {
@@ -3198,7 +3200,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3514,7 +3517,8 @@
       "sendChannelPost": "Gửi bài viết",
       "zaloPersonal": "Zalo Cá nhân",
       "zaloPersonalFindUser": "Tìm/Thêm người dùng Zalo",
-      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo"
+      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo",
+      "sendTiktokEvent": "Gửi sự kiện TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3892,6 +3896,24 @@
     },
     "getUserData": {
       "voiceHint": "Người gọi trả lời bằng giọng nói hoặc bằng bàn phím và kết thúc bằng #. Email và liên kết thường bị nghe nhầm."
+    },
+    "adEventChannel": {
+      "unsupported": "Kênh này không hỗ trợ bước này, bước sẽ được bỏ qua.",
+      "partial": "Chỉ chạy với khách {channels}. Khách ở kênh khác sẽ được bỏ qua."
+    },
+    "sendTiktokEvent": {
+      "description": "Báo khách này lên Pixel TikTok của bạn. TikTok nhận ra khách qua số điện thoại hoặc email; khách không có cả hai thì không gửi.",
+      "connectLink": "Kết nối TikTok Events",
+      "eventName": "Sự kiện",
+      "orderId": "Mã đơn",
+      "orderIdHint": "Không bắt buộc. Cùng một mã chỉ báo một lần. Để trống thì mỗi lần chạy báo một lần.",
+      "validation": {
+        "valueInvalid": "Nhập số, ví dụ 49.90",
+        "currencyInvalid": "Nhập mã tiền tệ 3 chữ, ví dụ VND",
+        "orderIdTooLong": "Tối đa 64 ký tự",
+        "currencyRequired": "Nhập cả tiền tệ",
+        "valueRequired": "Nhập cả giá trị"
+      }
     }
   },
   "folders": {
@@ -4959,7 +4981,12 @@
     "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi.",
     "mediaCaptionUnsupported": "Kênh này không gửi được chú thích kèm media. Hãy xoá chú thích, hoặc chuyển node sang kênh có hỗ trợ chú thích.",
     "mediaCaptionTooLongForChannel": "Chú thích dài hơn mức kênh này cho phép. Hãy rút ngắn lại.",
-    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note."
+    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note.",
+    "tiktokAd": {
+      "cameFrom": "Khách vào từ quảng cáo TikTok:",
+      "adId": "Mã quảng cáo: {adId}",
+      "watchVideo": "Xem video"
+    }
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",
@@ -8945,7 +8972,8 @@
     "paymentMethods": {
       "cod": "Thanh toán khi nhận hàng",
       "stripe": "Thẻ (Stripe)",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Chuyển khoản"
     },
     "shippingTypes": {
       "delivery": "Giao tận nơi",
@@ -9008,6 +9036,64 @@
       "loading": "Đang tải...",
       "loadError": "Không thể tải chi tiết đơn hàng",
       "close": "Đóng"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Thông tin",
+        "createOrder": "Tạo đơn"
+      },
+      "customer": "Khách hàng",
+      "products": "Sản phẩm",
+      "quantityShort": "SL ({count})",
+      "unitPrice": "Đơn giá",
+      "noProducts": "Chưa có sản phẩm. Tìm để thêm.",
+      "payment": "Thanh toán",
+      "freeShipping": "Miễn phí giao hàng",
+      "bankTransferPaid": "Chuyển khoản (đã trả)",
+      "orderValue": "Tổng giá trị đơn",
+      "due": "Còn phải thu",
+      "confirmHint": "Khi xác nhận, khách sẽ nhận tin xác nhận đơn hàng.",
+      "reset": "Thiết lập lại",
+      "create": "Tạo đơn",
+      "created": "Đơn hàng #{number} đã được tạo thành công",
+      "createError": "Không tạo được đơn hàng",
+      "phoneUsed": "SĐT đã có đơn #{number} tạo lúc {date}",
+      "removeLine": "Xoá dòng",
+      "chooseVariant": "Chọn phân loại",
+      "searchProducts": "Tìm sản phẩm",
+      "stock": "Tồn: {count}",
+      "productUnavailable": "Hết hàng hoặc không bán",
+      "ordersTitle": "Đơn hàng ({count})",
+      "noOrders": "Chưa có đơn hàng.",
+      "confirm": "Xác nhận",
+      "confirmed": "Đã xác nhận đơn",
+      "markPaid": "Đánh dấu đã thanh toán",
+      "paidMarked": "Đã đánh dấu đã trả",
+      "paidAndPurchaseSent": "Đã đánh dấu đã trả và gửi sự kiện mua hàng lên Meta",
+      "markPaidError": "Không đánh dấu được đơn đã trả",
+      "phoneRequired": "Chưa có số điện thoại người nhận",
+      "noPhone": "Chưa có SĐT",
+      "edit": "Sửa",
+      "editTitle": "Sửa đơn #{number}",
+      "save": "Lưu",
+      "saved": "Đã cập nhật đơn #{number}",
+      "saveError": "Không lưu được đơn hàng",
+      "createdAt": "Tạo lúc",
+      "shipTo": "Giao đến",
+      "viewOrder": "Mở đơn hàng",
+      "moreActions": "Thao tác khác",
+      "quoteError": "Không tính được tiền đơn. Kiểm tra lại sản phẩm rồi thử lại.",
+      "discountTooLarge": "Giảm giá đang lớn hơn tiền hàng.",
+      "productDiscount": "Giảm giá sản phẩm"
+    },
+    "adSource": {
+      "label": "Nguồn quảng cáo",
+      "options": {
+        "meta": "Quảng cáo Facebook / Instagram",
+        "tiktok": "Quảng cáo TikTok",
+        "google": "Quảng cáo Google",
+        "none": "Không từ quảng cáo"
+      }
     }
   },
   "products": {
@@ -9460,7 +9546,8 @@
     },
     "event": {
       "custom": "Sự kiện tùy chỉnh",
-      "googleConversion": "Chuyển đổi Google Ads"
+      "googleConversion": "Chuyển đổi Google Ads",
+      "tiktokEvent": "Sự kiện TikTok"
     },
     "fix": {
       "addRule": "Thêm quy tắc",
@@ -9475,7 +9562,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Trang Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Pixel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Không khả dụng với loại đăng nhập này",
@@ -9504,7 +9592,8 @@
         "platform": "Nền tảng",
         "platformAll": "Tất cả nền tảng",
         "platformMeta": "Meta",
-        "range": "Khoảng thời gian"
+        "range": "Khoảng thời gian",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Theo sự kiện",
@@ -9815,7 +9904,8 @@
           "testEvent": "Không thể gửi lại sự kiện thử nghiệm.",
           "tooOld": "Meta không còn nhận sự kiện cũ như vậy.",
           "contactNotAccessible": "Bạn không có quyền truy cập khách này. Hãy nhờ quản trị viên không gian làm việc.",
-          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng."
+          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng.",
+          "superAdminOnly": "Chỉ quản trị viên cao nhất của không gian làm việc mới thử lại được chuyển đổi Google Ads."
         }
       },
       "detail": {
@@ -9851,7 +9941,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Sản phẩm",
         "matchedByChat": "Cuộc chat",
-        "matchedByInStore": "Điện thoại hoặc email"
+        "matchedByInStore": "Điện thoại hoặc email",
+        "receivedTiktok": "TikTok đã nhận những gì"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok đã nhận",
+        "failed": "TikTok không nhận"
       }
     },
     "send": {
@@ -10990,6 +11085,11 @@
         "note": "Google có thể mất vài giờ để cập nhật báo cáo và cách đếm theo cài đặt của từng action, nên chênh lệch nhỏ là bình thường.",
         "unavailable": "Hiện chưa lấy được báo cáo từ Google Ads."
       }
+    },
+    "orderPurchase": {
+      "title": "Đơn hàng từ Inbox",
+      "description": "Việc báo đơn Inbox đã xác nhận và đã trả tiền lên Google Ads được bật cùng các nền tảng quảng cáo khác trong Cài đặt cửa hàng.",
+      "openAdSignals": "Mở Báo đơn lên quảng cáo"
     }
   },
   "minigames": {
@@ -12391,6 +12491,7 @@
       "payments": "Thanh toán",
       "shipping": "Giao hàng",
       "checkout": "Đặt hàng",
+      "adSignals": "Báo đơn lên quảng cáo",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12719,6 +12820,83 @@
           "succeeded": "Lần đồng bộ gần nhất thành công",
           "failed": "Lần đồng bộ gần nhất thất bại"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Xác nhận đơn qua WhatsApp",
+      "whatsappDescription": "Xác nhận đơn tạo trong Inbox bằng mẫu tin đã duyệt của từng số WhatsApp. Mẫu tin vẫn đến được khách dù đã quá 24 giờ kể từ tin cuối của họ. Số chưa chọn mẫu sẽ nhận tin chữ xác nhận.",
+      "noWhatsappInboxes": "Chưa kết nối số WhatsApp nào.",
+      "template": "Mẫu tin",
+      "templatePlaceholder": "Chọn mẫu tin đã duyệt",
+      "noTemplates": "Chưa có mẫu tin đã duyệt",
+      "templateMissing": "Mẫu tin này không còn được duyệt. Hãy chọn mẫu khác.",
+      "fieldPlaceholder": "Chọn thông tin điền vào",
+      "fixedText": "Chữ cố định",
+      "remove": "Bỏ mẫu tin",
+      "fields": {
+        "orderNumber": "Mã đơn",
+        "customerName": "Tên khách",
+        "customerPhone": "Số điện thoại",
+        "total": "Tổng tiền",
+        "itemCount": "Số sản phẩm",
+        "itemsSummary": "Danh sách sản phẩm",
+        "paymentMethod": "Cách thanh toán",
+        "paymentStatus": "Trạng thái thanh toán",
+        "shippingAddress": "Địa chỉ giao",
+        "orderDate": "Ngày đặt"
+      },
+      "zaloTitle": "Xác nhận đơn qua Zalo ZNS",
+      "zaloDescription": "Xác nhận đơn tạo trong Inbox trên Zalo OA bằng mẫu ZNS đã duyệt, gửi tới số điện thoại của đơn. Zalo tính phí từng tin. Khi Zalo từ chối, khách sẽ nhận tin chữ xác nhận.",
+      "znsNoPermission": "Chưa có quyền ZNS",
+      "znsPermissionDenied": "OA này chưa được Zalo cấp quyền gửi ZNS. Đăng ký ZNS cho OA trên trang ZBS Account của Zalo, rồi tải lại trang này.",
+      "znsTag": {
+        "transaction": "Tag 1 – Giao dịch",
+        "customerCare": "Tag 2 – Chăm sóc khách hàng",
+        "promotion": "Tag 3 – Hậu mãi"
+      },
+      "znsTagHoursWarning": "Zalo chỉ gửi mẫu Tag 2 và Tag 3 từ 7h đến 22h. Đơn xác nhận ngoài giờ này sẽ nhận tin chữ thay. Nên chọn mẫu Tag 1 – Giao dịch."
+    },
+    "adSignals": {
+      "description": "Chọn nền tảng quảng cáo nào được báo khi một đơn tạo trong Inbox đã xác nhận và đã trả tiền. Mỗi đơn chỉ báo một lần cho mỗi nền tảng.",
+      "connected": "Đã kết nối",
+      "notConnected": "Chưa kết nối",
+      "eventsHint": "Sự kiện đã gửi, lỗi và thử lại xem ở",
+      "eventsLink": "Conversions → Sự kiện",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Gửi sự kiện Purchase vào dataset của kênh có đơn (Messenger, Instagram hoặc WhatsApp). Đơn ở kênh khác không được gửi.",
+        "destinations": "{count, plural, one {Đã kết nối # nơi nhận} other {Đã kết nối # nơi nhận}}",
+        "connect": "Kết nối dataset ở Conversions → Nơi nhận",
+        "orderEvents": {
+          "title": "Sự kiện gửi theo trạng thái đơn",
+          "description": "Mua hàng được gửi theo công tắc ở trên. Các sự kiện còn lại tự gửi khi đơn chuyển sang trạng thái đó, chỉ với khách đến từ quảng cáo Meta, kèm tổng tiền đơn.",
+          "purchase": "Mua hàng",
+          "events": {
+            "orderCreated": "Đơn hàng được tạo",
+            "orderShipped": "Đã gửi hàng",
+            "orderDelivered": "Đã giao hàng",
+            "orderCanceled": "Đơn bị huỷ",
+            "orderReturned": "Khách trả hàng"
+          },
+          "partial": "{count, plural, one {chỉ đang bật ở # kênh} other {chỉ đang bật ở # kênh}}",
+          "hint": "Mỗi sự kiện được tick sẽ thành một quy tắc tự gửi trên mọi kênh đã kết nối. Bạn xem và sửa chúng ở Conversions → Nguồn."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Gửi tổng tiền đơn vào hành động chuyển đổi đã chọn. Chỉ báo khách đến từ quảng cáo Google.",
+        "conversionAction": "Hành động chuyển đổi",
+        "conversionActionPlaceholder": "Chọn hành động chuyển đổi",
+        "hint": "Tổng tiền và loại tiền của đơn được gửi làm giá trị chuyển đổi.",
+        "connect": "Kết nối Google Ads ở Cài đặt → Tích hợp"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Gửi sự kiện Purchase vào pixel TikTok. TikTok nhận ra người mua qua số điện thoại hoặc email.",
+        "sendAllOrders": "Báo cả đơn từ kênh khác",
+        "connect": "Kết nối TikTok Events ở Cài đặt → Tích hợp",
+        "reconnectNeeded": "Cần kết nối lại",
+        "testMode": "Chế độ thử"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: chỉ {styles}",
       "none": "{channel} hiển thị ký hiệu như đã nhập"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Kết nối pixel TikTok để báo đơn đã xác nhận và đã trả tiền dưới dạng sự kiện Purchase, giúp quảng cáo TikTok tối ưu cho người mua.",
+    "pixelCode": "Mã pixel",
+    "accessToken": "Access token",
+    "accessTokenSaved": "Đã lưu — dán token mới để thay",
+    "accessTokenHint": "Events Manager → pixel của bạn → Cài đặt → Events API → Tạo access token.",
+    "testEventCode": "Mã sự kiện thử",
+    "testEventCodeHint": "Events Manager → Sự kiện thử. Khi có mã này, mọi sự kiện được gửi dưới dạng sự kiện thử; xoá mã để gửi sự kiện thật.",
+    "matchingNote": "TikTok nhận ra người mua bằng số điện thoại và email đã mã hoá, không phải bằng lượt bấm quảng cáo. Đơn không có số điện thoại hoặc email sẽ không được gửi.",
+    "connect": "Kết nối",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "saveFailed": "Không lưu được",
+    "disconnect": "Ngắt kết nối",
+    "disconnected": "Đã ngắt kết nối",
+    "sendTest": "Gửi sự kiện thử",
+    "testSent": "Đã gửi sự kiện thử. Xem trong Events Manager → Sự kiện thử.",
+    "testRefused": "TikTok từ chối sự kiện: {message}",
+    "eventsTitle": "Sự kiện đã gửi",
+    "eventsDescription": "Các sự kiện gần nhất đã gửi lên TikTok, mỗi đơn một lần.",
+    "noEvents": "Chưa có sự kiện nào.",
+    "columns": {
+      "time": "Thời gian",
+      "event": "Sự kiện",
+      "value": "Giá trị",
+      "status": "Trạng thái"
+    },
+    "status": {
+      "pending": "Đang chờ",
+      "sent": "Đã gửi",
+      "failed": "Thất bại",
+      "skipped": "Bỏ qua"
+    },
+    "connectionStatus": {
+      "connected": "Đã kết nối",
+      "notConnected": "Chưa kết nối",
+      "testMode": "Chế độ thử",
+      "reconnectNeeded": "Cần kết nối lại"
+    },
+    "reconnectTitle": "TikTok đã từ chối mã truy cập",
+    "reconnectDescription": "Mã đã bị thu hồi hoặc không còn quyền với pixel này, nên không sự kiện nào được gửi. Tạo mã mới trong Events Manager rồi dán vào ô bên dưới.",
+    "tokenUnverified": "Đã lưu, nhưng chưa kiểm tra được mã vì không kết nối được TikTok. Hãy gửi sự kiện thử để chắc chắn.",
+    "ordersHint": "Bật hoặc tắt báo đơn trong Cài đặt cửa hàng:",
+    "openAdSignals": "Mở Báo đơn lên quảng cáo"
   },
   "inboxFilters": {
     "rail": {

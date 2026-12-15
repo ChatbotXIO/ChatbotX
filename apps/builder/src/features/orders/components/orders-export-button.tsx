@@ -69,6 +69,10 @@ export function OrdersExportButton({
         table,
         "fulfillmentStatus",
       ) as ExportOrdersRequest["fulfillmentStatus"],
+      adSource: filterValues(
+        table,
+        "adSource",
+      ) as ExportOrdersRequest["adSource"],
     })
   }
 

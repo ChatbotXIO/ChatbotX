@@ -29,6 +29,7 @@ import {
   conversationKindOfSource,
   inboxStatuses,
 } from "@chatbotx.io/utils/conversation"
+import { resolveTiktokAdReferral } from "@chatbotx.io/utils/referral"
 import { endOfHour } from "date-fns"
 import {
   type AvatarFinalizer,
@@ -123,6 +124,7 @@ const mapConversationContactInboxes = (
     },
     adReferral: resolveAdReferral(contactInbox.referral),
     googleAdsClick: resolveGoogleAdsClick(contactInbox.referral),
+    tiktokAdReferral: resolveTiktokAdReferral(contactInbox.referral),
     // Conversation routing (thread control): the composer's standby lock and
     // the owner pill read these off the listed conversation, so the allow-list
     // mapper must carry them or the lock never engages on reload.

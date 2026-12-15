@@ -67,11 +67,35 @@ export const fulfillmentStatuses = z.enum([
 export type FulfillmentStatus = z.infer<typeof fulfillmentStatuses>
 
 /**
- * `cod` is cash on delivery; `stripe` and `paypal` are paid online on the
- * provider's own page, with the store's own connected account.
+ * Which ad an order's customer came from: an ad touch of that provider
+ * (`ContactReferralEvent`, type `ad`) at or before the order was placed.
+ * `none`: no ad touch before the order.
  */
-export const paymentMethods = z.enum(["cod", "stripe", "paypal"])
+export const orderAdSources = z.enum(["meta", "tiktok", "google", "none"])
+export type OrderAdSource = z.infer<typeof orderAdSources>
+
+/**
+ * The methods a store can offer at its web shop checkout: `cod` is cash on
+ * delivery; `stripe` and `paypal` are paid online on the provider's own page,
+ * with the store's own connected account.
+ */
+export const checkoutPaymentMethods = z.enum(["cod", "stripe", "paypal"])
+export type CheckoutPaymentMethod = z.infer<typeof checkoutPaymentMethods>
+
+/**
+ * How an order is paid: a checkout method, or `bankTransfer` — money the
+ * customer sent to the store's account, confirmed by a member (`markPaid`),
+ * never offered at the web shop checkout.
+ */
+export const paymentMethods = z.enum([
+  ...checkoutPaymentMethods.options,
+  "bankTransfer",
+])
 export type PaymentMethod = z.infer<typeof paymentMethods>
+
+/** A member confirms these were paid; nothing online settles them. */
+export const isManuallySettledPaymentMethod = (method: PaymentMethod) =>
+  method === "cod" || method === "bankTransfer"
 
 /** The payment methods paid online, each through its own provider. */
 export const onlinePaymentProviders = z.enum(["stripe", "paypal"])
@@ -382,7 +406,7 @@ export type EcommerceGeneralSettings = z.infer<
 
 export const ecommercePaymentSettingsSchema = z.object({
   paymentMethods: z
-    .array(paymentMethods)
+    .array(checkoutPaymentMethods)
     .min(1)
     .describe(
       "Payment methods offered at checkout: `cod` (cash on delivery), `stripe` (card) and `paypal`. Stripe and PayPal must be connected first (`paymentProviders.list`); PayPal only takes some currencies (not VND).",
@@ -579,3 +603,94 @@ export type DiscountCustomerFilter = {
   conditions: unknown[]
   timezone?: string
 }
+
+/**
+ * Order details a confirmation template can carry, one per template variable.
+ * Shared by WhatsApp templates and Zalo ZNS templates.
+ */
+export const orderMessageFields = z.enum([
+  "orderNumber",
+  "customerName",
+  "customerPhone",
+  "total",
+  "itemCount",
+  "itemsSummary",
+  "paymentMethod",
+  "paymentStatus",
+  "shippingAddress",
+  "orderDate",
+])
+export type OrderMessageField = z.infer<typeof orderMessageFields>
+
+/** One template variable: an order detail, or a fixed text. */
+export const orderMessageParamValueSchema = z.union([
+  z.object({ field: orderMessageFields }),
+  z.object({ text: z.string().trim().min(1).max(500) }),
+])
+export type OrderMessageParamValue = z.infer<
+  typeof orderMessageParamValueSchema
+>
+
+const MAX_ORDER_MESSAGE_TEMPLATES = 50
+
+export const orderMessageTemplateSchema = z.object({
+  templateId: z
+    .string()
+    .trim()
+    .regex(/^\d+$/)
+    .max(32)
+    .describe(
+      "The approved template: a WhatsApp template id (`whatsappTemplates.list`) or a Zalo ZNS template id (`zaloChannels.listZnsTemplates`).",
+    ),
+  params: z
+    .record(z.string().trim().min(1).max(64), orderMessageParamValueSchema)
+    .describe(
+      "Each template variable (the keys the template's parameters list gives) and what fills it: `{ field }` an order detail, or `{ text }` a fixed text.",
+    ),
+})
+export type OrderMessageTemplate = z.infer<typeof orderMessageTemplateSchema>
+
+const inboxIdKey = z.string().regex(/^\d+$/).max(32)
+
+/**
+ * Templates a member's order is confirmed with, per channel inbox (`inboxes.list`):
+ * an approved WhatsApp template (it reaches the customer outside the 24-hour
+ * window) and a Zalo ZNS template (sent to the order's phone number).
+ */
+export const orderMessageTemplatesSchema = z.object({
+  whatsapp: z
+    .record(inboxIdKey, orderMessageTemplateSchema)
+    .refine(
+      (entries) => Object.keys(entries).length <= MAX_ORDER_MESSAGE_TEMPLATES,
+      { message: "Too many WhatsApp numbers" },
+    )
+    .optional()
+    .describe(
+      "Per WhatsApp inbox id: an approved template of that number and what fills each variable.",
+    ),
+  zaloZns: z
+    .record(inboxIdKey, orderMessageTemplateSchema)
+    .refine(
+      (entries) => Object.keys(entries).length <= MAX_ORDER_MESSAGE_TEMPLATES,
+      { message: "Too many Zalo Official Accounts" },
+    )
+    .optional()
+    .describe(
+      "Per Zalo inbox id: an approved ZNS template of that Official Account and what fills each parameter.",
+    ),
+})
+export type OrderMessageTemplates = z.infer<typeof orderMessageTemplatesSchema>
+
+/**
+ * Which ad platforms hear of a member's confirmed, paid Inbox order, for the
+ * platforms whose switch lives with the store (Meta). Google Ads keeps its
+ * switch in its settings document, TikTok on its connection.
+ */
+export const orderAdSignalsSchema = z.object({
+  /** The Meta `Purchase` (Conversions API for Business Messaging). */
+  meta: z.boolean(),
+})
+export type OrderAdSignals = z.infer<typeof orderAdSignalsSchema>
+
+/** Existing stores keep reporting to Meta, as before the switch existed. */
+export const ORDER_AD_SIGNALS_DEFAULTS: OrderAdSignals = { meta: true }

@@ -14,6 +14,7 @@ export const eventLabelKey: Record<string, string> = {
   orderReturned: "metaConversions.fields.eventType.orderReturned",
   custom: "conversions.event.custom",
   googleConversion: "conversions.event.googleConversion",
+  tiktokEvent: "conversions.event.tiktokEvent",
 }
 
 /** What the event's customer was matched by, in the detail's "Matched by" row. */
@@ -38,4 +39,5 @@ export const platformLabelKey = {
   all: "conversions.overview.filters.platformAll",
   meta: "conversions.overview.filters.platformMeta",
   google: "conversions.kind.google",
+  tiktok: "conversions.overview.filters.platformTiktok",
 } as const

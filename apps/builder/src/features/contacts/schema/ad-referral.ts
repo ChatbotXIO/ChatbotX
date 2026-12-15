@@ -16,7 +16,7 @@ export const contactAdReferralResource = z.object({
   channel: z.string().describe("Channel the contact arrived on."),
   provider: contactReferralEventProviderSchema
     .nullable()
-    .describe("Ad network: `meta` or `google`."),
+    .describe("Ad network: `meta`, `google` or `tiktok`."),
   campaignId: z.string().nullable(),
   adGroupId: z.string().nullable(),
   source: z.string().nullable(),
@@ -24,7 +24,11 @@ export const contactAdReferralResource = z.object({
     .string()
     .nullable()
     .describe("The ad or post the contact clicked."),
-  occurredAt: z.date().describe("When the message carrying the click arrived."),
+  occurredAt: z
+    .date()
+    .describe(
+      "When the message carrying the click arrived. For a TikTok ad, when the customer clicked it (to the second).",
+    ),
 })
 export type ContactAdReferralResource = z.infer<
   typeof contactAdReferralResource

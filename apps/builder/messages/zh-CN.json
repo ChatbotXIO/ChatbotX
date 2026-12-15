@@ -1563,6 +1563,7 @@
       "followsBusinessOnInstagram": "关注 Instagram 上的商家",
       "fromCtwaAd": "来自广告",
       "fromGoogleAd": "来自 Google Ads",
+      "fromTiktokAd": "来自 TikTok 广告",
       "clickedAd": "点击过广告",
       "clickedAdProvider": "点击过的广告平台",
       "visitedWebPage": "访问过的网页",
@@ -1574,7 +1575,8 @@
       "originatedFromWebParam": "来源于广告系列参数",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "fullName": "全名",
       "gender": "性别",
@@ -4144,7 +4146,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4425,7 +4428,8 @@
       "sendChannelPost": "发送帖子",
       "zaloPersonal": "Zalo 个人号",
       "zaloPersonalFindUser": "查找/添加 Zalo 用户",
-      "zaloPersonalFriendRequest": "发送 Zalo 好友请求"
+      "zaloPersonalFriendRequest": "发送 Zalo 好友请求",
+      "sendTiktokEvent": "发送 TikTok 事件"
     },
     "externalRequest": {
       "errors": {
@@ -4851,6 +4855,24 @@
     },
     "getUserData": {
       "voiceHint": "来电者通过语音或以 # 结尾的按键输入作答。电子邮件和链接常被误听。"
+    },
+    "adEventChannel": {
+      "unsupported": "此渠道不支持该步骤，该步骤将被跳过。",
+      "partial": "仅对 {channels} 联系人运行。其他渠道的联系人会被跳过。"
+    },
+    "sendTiktokEvent": {
+      "description": "将此联系人上报到你的 TikTok Pixel。通过电话或邮箱匹配；两者都没有的联系人不会发送。",
+      "connectLink": "连接 TikTok Events",
+      "eventName": "事件",
+      "orderId": "订单 ID",
+      "orderIdHint": "可选。同一 ID 只上报一次。留空则每次运行都上报。",
+      "validation": {
+        "valueInvalid": "请输入数字，例如 49.90",
+        "currencyInvalid": "请输入 3 位货币代码，例如 VND",
+        "orderIdTooLong": "最多 64 个字符",
+        "currencyRequired": "请同时填写货币",
+        "valueRequired": "请同时填写金额"
+      }
     }
   },
   "folders": {
@@ -6109,7 +6131,12 @@
     "sendChannelPostPostRequired": "请选择要发送的帖子。",
     "mediaCaptionUnsupported": "此渠道无法随媒体发送说明文字。请删除说明文字，或将此节点改为支持说明文字的渠道。",
     "mediaCaptionTooLongForChannel": "说明文字超过了此渠道允许的长度，请缩短。",
-    "mediaNoteUnsupported": "此渠道无法发送语音消息或圆形视频消息。请关闭以笔记形式发送的选项。"
+    "mediaNoteUnsupported": "此渠道无法发送语音消息或圆形视频消息。请关闭以笔记形式发送的选项。",
+    "tiktokAd": {
+      "cameFrom": "来自 TikTok 广告：",
+      "adId": "广告 ID：{adId}",
+      "watchVideo": "观看视频"
+    }
   },
   "messenger": {
     "botProfile": "机器人个人数据",
@@ -6543,7 +6570,8 @@
     "paymentMethods": {
       "cod": "货到付款",
       "stripe": "银行卡",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "银行转账"
     },
     "shippingTypes": {
       "delivery": "送货上门",
@@ -6606,6 +6634,64 @@
       "loading": "加载中...",
       "loadError": "无法加载订单详情",
       "close": "关闭"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "信息",
+        "createOrder": "创建订单"
+      },
+      "customer": "客户",
+      "products": "商品",
+      "quantityShort": "数量 ({count})",
+      "unitPrice": "单价",
+      "noProducts": "还没有商品。搜索以添加。",
+      "payment": "付款",
+      "freeShipping": "免运费",
+      "bankTransferPaid": "银行转账（已付）",
+      "orderValue": "订单金额",
+      "due": "待收金额",
+      "confirmHint": "确认后，客户会收到订单确认。",
+      "reset": "重置",
+      "create": "创建订单",
+      "created": "订单 #{number} 已创建",
+      "createError": "无法创建订单",
+      "phoneUsed": "该手机号已有订单 #{number}，创建于 {date}",
+      "removeLine": "删除行",
+      "chooseVariant": "选择规格",
+      "searchProducts": "搜索商品",
+      "stock": "库存：{count}",
+      "productUnavailable": "缺货或不可售",
+      "ordersTitle": "订单 ({count})",
+      "noOrders": "暂无订单。",
+      "confirm": "确认",
+      "confirmed": "订单已确认",
+      "markPaid": "标记为已付款",
+      "paidMarked": "已标记为已付款",
+      "paidAndPurchaseSent": "已标记为已付款，并已将购买事件发送到 Meta",
+      "markPaidError": "无法将订单标记为已付款",
+      "phoneRequired": "订单没有收件人电话号码",
+      "noPhone": "无电话",
+      "edit": "编辑",
+      "editTitle": "编辑订单 #{number}",
+      "save": "保存",
+      "saved": "订单 #{number} 已更新",
+      "saveError": "无法保存订单",
+      "createdAt": "创建时间",
+      "shipTo": "收货地址",
+      "viewOrder": "打开订单",
+      "moreActions": "更多操作",
+      "quoteError": "无法计算订单金额。请检查商品后重试。",
+      "discountTooLarge": "折扣超过了商品金额。",
+      "productDiscount": "商品折扣"
+    },
+    "adSource": {
+      "label": "广告来源",
+      "options": {
+        "meta": "Facebook / Instagram 广告",
+        "tiktok": "TikTok 广告",
+        "google": "Google 广告",
+        "none": "非广告来源"
+      }
     }
   },
   "placesNearMe": {
@@ -7230,7 +7316,8 @@
     },
     "event": {
       "custom": "自定义事件",
-      "googleConversion": "Google Ads 转化"
+      "googleConversion": "Google Ads 转化",
+      "tiktokEvent": "TikTok 事件"
     },
     "fix": {
       "addRule": "添加规则",
@@ -7245,7 +7332,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger 主页",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok 像素"
     },
     "outcome": {
       "channelUnsupported": "此登录类型不可用",
@@ -7274,7 +7362,8 @@
         "platform": "平台",
         "platformAll": "所有平台",
         "platformMeta": "Meta",
-        "range": "时间段"
+        "range": "时间段",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "按事件",
@@ -7585,7 +7674,8 @@
           "testEvent": "测试事件无法重新发送。",
           "tooOld": "Meta 不再接受这么久以前的事件。",
           "contactNotAccessible": "您无权访问此客户。请联系工作区管理员。",
-          "assignedContactsOnly": "仅限访问已分配联系人的成员无法重新发送店内事件。"
+          "assignedContactsOnly": "仅限访问已分配联系人的成员无法重新发送店内事件。",
+          "superAdminOnly": "只有工作区超级管理员可以重试 Google Ads 转化。"
         }
       },
       "detail": {
@@ -7621,7 +7711,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "商品",
         "matchedByChat": "聊天",
-        "matchedByInStore": "电话或邮箱"
+        "matchedByInStore": "电话或邮箱",
+        "receivedTiktok": "TikTok 收到的内容"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok 已接收",
+        "failed": "TikTok 未接受"
       }
     },
     "send": {
@@ -10635,6 +10730,11 @@
         "note": "Google 更新报告可能需要数小时，且计数遵循操作自身的设置，因此出现小幅差异属正常现象。",
         "unavailable": "Google Ads 报告目前不可用。"
       }
+    },
+    "orderPurchase": {
+      "title": "收件箱订单",
+      "description": "将收件箱中已确认且已付款的订单报告给 Google Ads,需在商店设置中与其他广告平台一起开启。",
+      "openAdSignals": "打开 向广告报告订单"
     }
   },
   "appointments": {
@@ -12375,6 +12475,7 @@
       "payments": "支付",
       "shipping": "配送",
       "checkout": "结账",
+      "adSignals": "向广告报告订单",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "上次同步成功",
           "failed": "上次同步失败"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "通过 WhatsApp 确认订单",
+      "whatsappDescription": "使用每个 WhatsApp 号码的已批准模板确认收件箱中创建的订单。即使距客户最后一条消息已超过 24 小时，模板也能送达。没有模板的号码会收到确认文本。",
+      "noWhatsappInboxes": "尚未连接 WhatsApp 号码。",
+      "template": "模板",
+      "templatePlaceholder": "选择已批准的模板",
+      "noTemplates": "没有已批准的模板",
+      "templateMissing": "此模板已不再获批。请选择其他模板。",
+      "fieldPlaceholder": "选择填入的内容",
+      "fixedText": "固定文本",
+      "remove": "移除模板",
+      "fields": {
+        "orderNumber": "订单号",
+        "customerName": "客户姓名",
+        "customerPhone": "电话号码",
+        "total": "订单总额",
+        "itemCount": "商品数量",
+        "itemsSummary": "商品",
+        "paymentMethod": "付款方式",
+        "paymentStatus": "付款状态",
+        "shippingAddress": "收货地址",
+        "orderDate": "下单日期"
+      },
+      "zaloTitle": "通过 Zalo ZNS 确认订单",
+      "zaloDescription": "在 Zalo 官方账号上使用已批准的 ZNS 模板确认收件箱中创建的订单，发送到订单的电话号码。Zalo 按每条消息收费。Zalo 拒绝发送时，客户会收到确认文本。",
+      "znsNoPermission": "没有 ZNS 权限",
+      "znsPermissionDenied": "Zalo 尚未授予此官方账号发送 ZNS 的权限。请在 Zalo 的 ZBS Account 中为该账号开通 ZNS，然后重新加载此页面。",
+      "znsTag": {
+        "transaction": "标签 1 – 交易",
+        "customerCare": "标签 2 – 客户关怀",
+        "promotion": "标签 3 – 促销"
+      },
+      "znsTagHoursWarning": "Zalo 仅在 7:00 至 22:00 发送标签 2 和标签 3 的模板。在此时间以外确认的订单将改为收到确认文字。请选择标签 1 – 交易的模板。"
+    },
+    "adSignals": {
+      "description": "选择在收件箱中创建、已确认且已付款的订单要报告给哪些广告平台。每个订单在每个平台只报告一次。",
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "eventsHint": "已发送的事件、错误和重试位于",
+      "eventsLink": "转化 → 事件",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "向订单所在渠道(Messenger、Instagram 或 WhatsApp)的数据集发送 Purchase。其他渠道的订单不会发送。",
+        "destinations": "{count, plural, one {已连接 # 个目标} other {已连接 # 个目标}}",
+        "connect": "在 转化 → 目标 中连接数据集",
+        "orderEvents": {
+          "title": "按订单状态发送的事件",
+          "description": "购买按上面的设置发送。其他事件在订单进入该状态时自动发送，仅针对来自 Meta 广告的客户，并附带订单总额。",
+          "purchase": "购买",
+          "events": {
+            "orderCreated": "订单已创建",
+            "orderShipped": "订单已发货",
+            "orderDelivered": "订单已送达",
+            "orderCanceled": "订单已取消",
+            "orderReturned": "订单已退货"
+          },
+          "partial": "{count, plural, one {仅在 # 个渠道} other {仅在 # 个渠道}}",
+          "hint": "每个勾选的事件都会在每个已连接渠道上成为一条自动发送规则。你可以在 Conversions → 来源 中查看和编辑。"
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "将订单总额发送到所选的转化操作。只报告来自 Google 广告的客户。",
+        "conversionAction": "转化操作",
+        "conversionActionPlaceholder": "选择转化操作",
+        "hint": "订单总额和币种作为转化价值发送。",
+        "connect": "在 设置 → 集成 中连接 Google Ads"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "向你的 TikTok 像素发送 Purchase。TikTok 通过电话号码或邮箱匹配买家。",
+        "sendAllOrders": "同时报告其他渠道的订单",
+        "connect": "在 设置 → 集成 中连接 TikTok Events",
+        "reconnectNeeded": "需要重新连接",
+        "testMode": "测试模式"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}：仅 {styles}",
       "none": "{channel} 按原样显示符号"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "连接 TikTok 像素,即可将已确认且已付款的订单报告为 Purchase 事件,让 TikTok 广告针对买家优化。",
+    "pixelCode": "像素代码",
+    "accessToken": "访问令牌",
+    "accessTokenSaved": "已保存 — 粘贴新令牌即可替换",
+    "accessTokenHint": "Events Manager → 你的像素 → 设置 → Events API → 生成访问令牌。",
+    "testEventCode": "测试事件代码",
+    "testEventCodeHint": "Events Manager → 测试事件。设置后所有事件都作为测试事件发送；清空后发送真实事件。",
+    "matchingNote": "TikTok 通过哈希后的电话和邮箱匹配购买者，而不是广告点击。没有电话或邮箱的订单不会上报。",
+    "connect": "连接",
+    "save": "保存",
+    "saved": "已保存",
+    "saveFailed": "保存失败",
+    "disconnect": "断开连接",
+    "disconnected": "已断开",
+    "sendTest": "发送测试事件",
+    "testSent": "测试事件已发送。请在 Events Manager → 测试事件中查看。",
+    "testRefused": "TikTok 拒绝了该事件：{message}",
+    "eventsTitle": "已发送的事件",
+    "eventsDescription": "最近发送到 TikTok 的事件，每个订单一次。",
+    "noEvents": "暂无事件。",
+    "columns": {
+      "time": "时间",
+      "event": "事件",
+      "value": "金额",
+      "status": "状态"
+    },
+    "status": {
+      "pending": "等待中",
+      "sent": "已发送",
+      "failed": "失败",
+      "skipped": "已跳过"
+    },
+    "connectionStatus": {
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "testMode": "测试模式",
+      "reconnectNeeded": "需要重新连接"
+    },
+    "reconnectTitle": "TikTok 拒绝了访问令牌",
+    "reconnectDescription": "令牌已被撤销或不再有权访问此像素,因此不会发送任何事件。请在 Events Manager 中生成新令牌并粘贴到下方。",
+    "tokenUnverified": "已保存,但无法连接 TikTok 来检查令牌。请发送测试事件确认它可以使用。",
+    "ordersHint": "在商店设置中开启或关闭订单报告:",
+    "openAdSignals": "打开 向广告报告订单"
   },
   "inboxFilters": {
     "rail": {

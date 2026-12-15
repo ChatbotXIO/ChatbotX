@@ -373,6 +373,7 @@ describe("x-mcp outbound policy", () => {
       "miniApps.pushWhatsappDraft",
       "postFeeds.resume",
       "socialPosts.publish",
+      "tiktokEvents.sendTestEvent",
       "whatsappChannels.sendCapiTestEvent",
       "zaloPersonal.sendFriendRequest",
     ])
@@ -704,15 +705,17 @@ describe("default tool set", () => {
     )
   })
 
-  test("the read-only Google Ads operations are hidden, not default", () => {
+  test("the Google Ads operations are hidden, not default", () => {
     const googleAds = operations.filter((op) =>
       op.operationId.startsWith("googleAds."),
     )
 
     expect(googleAds.map((op) => op.operationId).sort()).toEqual([
       "googleAds.getConnection",
+      "googleAds.getOrderSettings",
       "googleAds.getStats",
       "googleAds.listEvents",
+      "googleAds.updateOrderSettings",
     ])
     expect(googleAds.map((op) => op["x-mcp"]?.visibility)).not.toContain(
       "default",

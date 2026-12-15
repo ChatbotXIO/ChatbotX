@@ -718,7 +718,8 @@ describe.each(SURFACES)("$name: boundaries", ({ name, parse }) => {
     test("adProviders accepts each platform and rejects others", () => {
       accepts({ adProviders: ["meta"] })
       accepts({ adProviders: ["meta", "google"], adMatch: "all" })
-      rejects({ adProviders: ["tiktok"] }, "adProviders")
+      accepts({ adProviders: ["tiktok"] })
+      rejects({ adProviders: ["snapchat"] }, "adProviders")
       rejects({ adProviders: ["Meta"] }, "adProviders")
     })
 

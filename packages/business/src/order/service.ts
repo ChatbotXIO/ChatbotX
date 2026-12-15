@@ -9,6 +9,7 @@ import {
   getOrderStatusesAllowedBefore,
   isAwaitingOnlinePayment,
   isExternalStoreSource,
+  isManuallySettledPaymentMethod,
   isOnlinePaymentMethod,
   type OrderActorType,
   type OrderShippingAddress,
@@ -78,6 +79,14 @@ import {
 import { paymentMethodUnavailableException } from "../payment-provider/errors"
 import { workspaceService } from "../workspace/service"
 import {
+  ALL_ORDERS,
+  assertAllOrdersScope,
+  assertContactInOrderScope,
+  findOrderInScope,
+  maskOrderForScope,
+  type OrderAccessScope,
+} from "./access"
+import {
   conversionEventsOf,
   mirroredPlacementEvents,
   ORDER_STATUS_EVENTS,
@@ -85,21 +94,38 @@ import {
 } from "./conversion-events"
 import {
   buildOrderConfirmationText,
+  buildOrderMessageValues,
+  buildOrderReceipt,
   buildOrderStatusText,
+  type CustomerOrderSummary,
+  type OrderMessageContext,
 } from "./customer-messages"
 import {
+  orderAlreadyPaidException,
   orderAwaitingPaymentException,
   orderBelowMinimumException,
   orderBelowVendorMinimumException,
+  orderDiscountTooLargeException,
   orderEmptyException,
   orderInvalidStatusTransitionException,
   orderingUnavailableException,
+  orderManualFieldsNotAllowedException,
+  orderNotConfirmedException,
+  orderNotEditableException,
   orderOutOfStockException,
   orderPaymentContactRequiredException,
+  orderPaymentNotManualException,
+  orderPhoneRequiredException,
   orderProductUnavailableException,
   orderShippingTypeUnavailableException,
 } from "./errors"
 import { resolveCustomerMessageLanguage } from "./message-language"
+import {
+  getOrderMessageTemplates,
+  sendWhatsappOrderTemplate,
+} from "./message-templates"
+import { type OrderSignals, sendOrderSignals } from "./purchase-signal"
+import { buildZnsOrderAttributes } from "./zns-order-message"
 
 /** Who placed or moved an order, for its timeline. */
 export type OrderActor = {
@@ -121,6 +147,11 @@ export type PlaceOrderItem = {
   /** Required for a product with variants, forbidden for one without. */
   variantId?: string | null
   quantity: number
+  /**
+   * The price per unit agreed with the customer, in place of the product's
+   * price and discount. Only for an order a member or an API caller places.
+   */
+  unitPrice?: number | null
 }
 
 export type PlaceOrderInput = {
@@ -152,6 +183,21 @@ export type PlaceOrderInput = {
    * (`paymentExpiresAt`) before anything about it is announced.
    */
   paymentMethod?: PaymentMethod
+  /**
+   * The delivery cost agreed with the customer (0 for free delivery), in place
+   * of the store's. Only for an order a member or an API caller places.
+   */
+  shippingTotal?: number | null
+  /**
+   * An amount taken off the goods, on top of the line and code discounts
+   * (`couponDiscount`). Only for an order a member or an API caller places.
+   */
+  discountAmount?: number | null
+  /**
+   * The customer already paid (a bank transfer that came in, cash taken):
+   * the order is placed paid. Cash on delivery and bank transfer only.
+   */
+  markPaid?: boolean
   /**
    * Runs inside the order's transaction once the order is written — the web
    * shop empties the cart here, so a failed order never loses it.
@@ -225,7 +271,8 @@ const variantLabel = (combination: Record<string, string>): string =>
 const mergeItems = (items: PlaceOrderItem[]): PlaceOrderItem[] => {
   const merged = new Map<string, PlaceOrderItem>()
   for (const item of items) {
-    const key = `${item.productId}\u0000${item.variantId ?? ""}`
+    // Two lines at different agreed prices stay two lines.
+    const key = `${item.productId}\u0000${item.variantId ?? ""}\u0000${item.unitPrice ?? ""}`
     const existing = merged.get(key)
     merged.set(key, {
       ...item,
@@ -288,11 +335,16 @@ const priceLine = (input: {
     )
   }
 
-  const unitPrice = variant?.price ?? product.price
-  const discountPercent = stackDiscountPercents(
-    product.discount,
-    product.vendor?.discountPercent ?? 0,
-  )
+  const agreedPrice = item.unitPrice ?? null
+  const unitPrice = agreedPrice ?? variant?.price ?? product.price
+  // A price agreed with the customer is final: no product discount on top.
+  const discountPercent =
+    agreedPrice === null
+      ? stackDiscountPercents(
+          product.discount,
+          product.vendor?.discountPercent ?? 0,
+        )
+      : 0
   const line = computeLinePrice({
     unitPrice,
     quantity: item.quantity,
@@ -512,20 +564,27 @@ const resolvePayment = (input: {
   settings: EcommerceSettings
   hasContact: boolean
   total: number
+  /** The customer already paid a cash or bank transfer order. */
+  markPaid: boolean
   now: Date
 }) => {
   const paymentMethod = input.method ?? "cod"
   const online = isOnlinePaymentMethod(paymentMethod)
-  const offered = input.settings.payments.paymentMethods.includes(paymentMethod)
+  const offered = (
+    input.settings.payments.paymentMethods as readonly PaymentMethod[]
+  ).includes(paymentMethod)
   if (!offered && (online || input.source === "webshop")) {
     throw paymentMethodUnavailableException(paymentMethod)
+  }
+  if (input.markPaid && !isManuallySettledPaymentMethod(paymentMethod)) {
+    throw orderPaymentNotManualException()
   }
   if (!online) {
     return {
       paymentMethod,
-      paymentStatus: "unpaid" as const,
+      paymentStatus: input.markPaid ? ("paid" as const) : ("unpaid" as const),
       paymentExpiresAt: null,
-      paidAt: null,
+      paidAt: input.markPaid ? input.now : null,
     }
   }
   // The provider sends the customer back to their own order page.
@@ -587,18 +646,81 @@ const allocateStockTaken = (
   })
 }
 
+/** Whether an order carries terms typed in by a member or an API caller, not the store's. */
+const hasTypedInTerms = (input: PlaceOrderInput) =>
+  input.items.some((item) => item.unitPrice != null) ||
+  input.shippingTotal != null ||
+  input.discountAmount != null ||
+  Boolean(input.markPaid) ||
+  input.paymentMethod === "bankTransfer"
+
 class OrderService extends BaseService {
   /**
    * Orders of the store's current source unless `source` names some: the
    * Shopify ones while the store mirrors Shopify, all of ours otherwise.
    */
-  async list(input: OrderListInput) {
-    return await orderRepository.list({
-      ...input,
-      source: input.source?.length
-        ? input.source
-        : await this.defaultSources(input.workspaceId),
+  async list(input: OrderListInput & { scope?: OrderAccessScope }) {
+    const { scope = ALL_ORDERS, ...filters } = input
+    await this.assertListScope(filters, scope)
+    const result = await orderRepository.list({
+      ...filters,
+      source: filters.source?.length
+        ? filters.source
+        : await this.defaultSources(filters.workspaceId),
     })
+    return {
+      ...result,
+      data: result.data.map((order) => maskOrderForScope(scope, order)),
+    }
+  }
+
+  /**
+   * Every order needs `all`; a member limited to their contacts may list the
+   * orders of one contact they may see.
+   */
+  private async assertListScope(
+    input: { workspaceId: string; contactId?: string | null },
+    scope: OrderAccessScope,
+  ) {
+    if (scope.kind === "all") {
+      return
+    }
+    if (!input.contactId) {
+      assertAllOrdersScope(scope)
+    }
+    await assertContactInOrderScope({
+      workspaceId: input.workspaceId,
+      contactId: input.contactId ?? null,
+      scope,
+    })
+  }
+
+  /**
+   * The newest order placed with this phone number — the Inbox's "this phone
+   * already ordered" warning — as its number and date only, so a member
+   * limited to some contacts learns nothing else about another customer's
+   * order. None for a caller who may not see phone numbers.
+   */
+  async findLatestByPhone(input: {
+    workspaceId: string
+    phone: string
+    scope?: OrderAccessScope
+  }): Promise<{ number: number; createdAt: Date } | null> {
+    const scope = input.scope ?? ALL_ORDERS
+    if (!scope.canViewEmailAndPhone) {
+      return null
+    }
+    const { data } = await orderRepository.list({
+      workspaceId: input.workspaceId,
+      keyword: input.phone,
+      source: await this.defaultSources(input.workspaceId),
+      page: 1,
+      perPage: 1,
+    })
+    const latest = data[0]
+    return latest
+      ? { number: latest.number, createdAt: latest.createdAt }
+      : null
   }
 
   private async defaultSources(workspaceId: string): Promise<OrderSource[]> {
@@ -612,8 +734,16 @@ class OrderService extends BaseService {
    * The orders `list` would show, newest first, as CSV rows for a
    * spreadsheet. Capped at `ORDER_EXPORT_LIMIT` rows.
    */
-  async exportCsv(input: Omit<OrderListInput, "page" | "perPage">) {
-    const { data, truncated } = await this.listForExport(input)
+  async exportCsv(
+    input: Omit<OrderListInput, "page" | "perPage"> & {
+      scope?: OrderAccessScope
+    },
+  ) {
+    const { scope = ALL_ORDERS, ...filters } = input
+    assertAllOrdersScope(scope)
+    const exported = await this.listForExport(filters)
+    const data = exported.data.map((order) => maskOrderForScope(scope, order))
+    const { truncated } = exported
     const header = [
       "Order",
       "Created at",
@@ -674,12 +804,31 @@ class OrderService extends BaseService {
     }
   }
 
-  async getDetail(input: { workspaceId: string; orderId: string }) {
-    const order = await orderRepository.findDetail(input)
+  async getDetail(input: {
+    workspaceId: string
+    orderId: string
+    scope?: OrderAccessScope
+  }) {
+    const { scope = ALL_ORDERS, ...ref } = input
+    const order = await orderRepository.findDetail(ref)
     if (!order) {
       throw notFoundException("Order does not exist.")
     }
-    return order
+    await assertContactInOrderScope({
+      workspaceId: ref.workspaceId,
+      contactId: order.contactId,
+      scope,
+    })
+    return maskOrderForScope(scope, order)
+  }
+
+  /** Proves the scope reaches the order (the 404 a missing one gets otherwise). */
+  async assertInScope(input: {
+    workspaceId: string
+    orderId: string
+    scope: OrderAccessScope
+  }): Promise<void> {
+    await findOrderInScope(input)
   }
 
   /**
@@ -691,6 +840,9 @@ class OrderService extends BaseService {
     const items = mergeItems(input.items)
     if (items.length === 0) {
       throw orderEmptyException()
+    }
+    if (input.source === "webshop" && hasTypedInTerms(input)) {
+      throw orderManualFieldsNotAllowedException()
     }
     const contact = await this.resolveConversation(
       input.workspaceId,
@@ -713,6 +865,8 @@ class OrderService extends BaseService {
         contactId: contact?.contactId ?? null,
         discountCode: input.discountCode,
         autoApplyDiscount: input.autoApplyDiscount,
+        shippingTotal: input.shippingTotal,
+        discountAmount: input.discountAmount,
         tx,
       })
       if (input.source === "webshop" && !settings.general.orderingAvailable) {
@@ -734,6 +888,7 @@ class OrderService extends BaseService {
         settings,
         hasContact: Boolean(contact?.contactId),
         total: totals.total,
+        markPaid: input.markPaid ?? false,
         now: new Date(),
       })
 
@@ -817,7 +972,10 @@ class OrderService extends BaseService {
       )
       const recorded = await adsConversionService.recordOrderOccurrences(tx, {
         order: created,
-        events: conversionEventsOf({ order: created, from: null }),
+        events: [
+          ...conversionEventsOf({ order: created, from: null }),
+          ...(input.markPaid ? (["orderPaid"] as const) : []),
+        ],
       })
       await input.onPlaced?.(created, tx)
       return { created, recorded }
@@ -825,6 +983,9 @@ class OrderService extends BaseService {
 
     await adsConversionService.enqueuePendingConversionEvents(recorded)
     await this.afterStatusChange({ order, from: null })
+    if (input.markPaid && order.contactId) {
+      await this.announceOrderEvents(order, "orderPaid")
+    }
     return await this.getDetail({
       workspaceId: input.workspaceId,
       orderId: order.id,
@@ -847,6 +1008,10 @@ class OrderService extends BaseService {
     autoApplyDiscount?: boolean
     /** Also price the typed codes the cart can offer (`availableDiscounts`). */
     listAvailableDiscounts?: boolean
+    /** As `place`: a delivery cost agreed with the customer. */
+    shippingTotal?: number | null
+    /** As `place`: an amount typed in off the goods. */
+    discountAmount?: number | null
   }) {
     const items = mergeItems(input.items)
     // Read once: the availability check and both pricing attempts below
@@ -875,6 +1040,8 @@ class OrderService extends BaseService {
         discountCode: input.discountCode,
         autoApplyDiscount: input.autoApplyDiscount,
         listAvailableDiscounts: input.listAvailableDiscounts,
+        shippingTotal: input.shippingTotal,
+        discountAmount: input.discountAmount,
         loaded: { products, settings },
       })
     } catch (error) {
@@ -895,6 +1062,8 @@ class OrderService extends BaseService {
         contactId: input.contactId ?? null,
         autoApplyDiscount: input.autoApplyDiscount,
         listAvailableDiscounts: input.listAvailableDiscounts,
+        shippingTotal: input.shippingTotal,
+        discountAmount: input.discountAmount,
         loaded: { products, settings },
       })
     }
@@ -936,6 +1105,10 @@ class OrderService extends BaseService {
     discountCode?: string | null
     autoApplyDiscount?: boolean
     listAvailableDiscounts?: boolean
+    /** A delivery cost agreed with the customer, in place of the store's. */
+    shippingTotal?: number | null
+    /** Taken off the goods on top of the discounts (`couponDiscount`). */
+    discountAmount?: number | null
     /** Inside an order's transaction: the code is locked to be redeemed. */
     tx?: DatabaseClient
     /**
@@ -971,7 +1144,10 @@ class OrderService extends BaseService {
     const shippingType = resolveShippingType(settings, input.shippingType)
     const shippingTotal =
       shippingType === "delivery"
-        ? roundMoney(settings.shipping.deliveryCost, currency)
+        ? roundMoney(
+            input.shippingTotal ?? settings.shipping.deliveryCost,
+            currency,
+          )
         : 0
     const couponContext: DiscountOrderContext = {
       workspaceId: input.workspaceId,
@@ -995,18 +1171,35 @@ class OrderService extends BaseService {
       input.listAvailableDiscounts && lines.length > 0
         ? await discountCodeService.listAvailable(couponContext)
         : []
+    const typedDiscount = roundMoney(input.discountAmount ?? 0, currency)
+    const coupon =
+      discount || typedDiscount > 0
+        ? {
+            amount: sumMoney([discount?.amount ?? 0, typedDiscount], currency),
+            freeShipping:
+              typedDiscount === 0 &&
+              discount?.discountCode.discountType === "freeShipping",
+          }
+        : null
     const totals = computeTotals({
       lines,
       currency,
       shippingTotal,
       serviceFeePercent: settings.payments.serviceFeePercent,
-      coupon: discount
-        ? {
-            amount: discount.amount,
-            freeShipping: discount.discountCode.discountType === "freeShipping",
-          }
-        : null,
+      coupon,
     })
+    // The discounts may take the goods to zero, never below: a larger one
+    // would make the service fee negative and eat into the delivery cost.
+    const goodsCoupon = coupon && !coupon.freeShipping ? coupon.amount : 0
+    if (
+      totals.total < 0 ||
+      sumMoney(
+        [totals.subtotal, -totals.discountTotal, -goodsCoupon],
+        currency,
+      ) < 0
+    ) {
+      throw orderDiscountTooLargeException()
+    }
     return {
       settings,
       currency,
@@ -1034,8 +1227,12 @@ class OrderService extends BaseService {
     message?: string | null
     /** The expiry scan's cancel: the online payment never came. */
     reason?: "paymentExpired"
+    scope?: OrderAccessScope
   }) {
     const { workspaceId, orderId, to } = input
+    if (input.scope) {
+      await findOrderInScope({ workspaceId, orderId, scope: input.scope })
+    }
     const message = input.message?.trim() || null
     const paymentExpired = input.reason === "paymentExpired"
     const result = await db.transaction(async (tx) => {
@@ -1060,6 +1257,14 @@ class OrderService extends BaseService {
       }
       if (to === "accepted" && isAwaitingOnlinePayment(current)) {
         throw orderAwaitingPaymentException()
+      }
+      // A member's order is confirmed to a customer who can be called about it.
+      if (
+        to === "accepted" &&
+        current.source === "manual" &&
+        !current.customerPhone?.trim()
+      ) {
+        throw orderPhoneRequiredException()
       }
       const values: OrderUpdateValues = {
         [STATUS_TIMESTAMP_COLUMNS[to]]: new Date(),
@@ -1140,7 +1345,7 @@ class OrderService extends BaseService {
 
     await adsConversionService.enqueuePendingConversionEvents(result.recorded)
     await this.afterStatusChange({ ...result, message, paymentExpired })
-    return await this.getDetail({ workspaceId, orderId })
+    return await this.getDetail({ workspaceId, orderId, scope: input.scope })
   }
 
   /**
@@ -1413,13 +1618,127 @@ class OrderService extends BaseService {
   }
 
   /**
+   * Records that the customer paid a cash-on-delivery or bank transfer order
+   * (the transfer came in, the cash was taken). Only a confirmed order: a
+   * pending one is confirmed first (`orderNotConfirmed`). One guarded update, so of two
+   * concurrent marks only one lands. Fires `orderPaid` (triggers, webhooks,
+   * Auto send rules) and, for a member's confirmed order, sends the Purchase
+   * to Meta and the conversion to Google Ads (`sendOrderSignals`); `purchase`
+   * and `googleAds` say what became of them.
+   */
+  async markPaid(input: {
+    workspaceId: string
+    orderId: string
+    scope?: OrderAccessScope
+  }): Promise<
+    {
+      order: Awaited<ReturnType<OrderService["getDetail"]>>
+    } & OrderSignals
+  > {
+    const { workspaceId, orderId, scope = ALL_ORDERS } = input
+    await findOrderInScope({ workspaceId, orderId, scope })
+    const result = await db.transaction(async (tx) => {
+      const current = await orderRepository.findForUpdate(
+        { workspaceId, orderId },
+        tx,
+      )
+      if (!current) {
+        throw notFoundException("Order does not exist.")
+      }
+      if (isExternalStoreSource(current.source)) {
+        throw externalStoreManagedException(current.source)
+      }
+      if (!isManuallySettledPaymentMethod(current.paymentMethod)) {
+        throw orderPaymentNotManualException()
+      }
+      if (current.paymentStatus === "paid") {
+        throw orderAlreadyPaidException()
+      }
+      if (current.status === "cancelled") {
+        throw orderNotEditableException()
+      }
+      if (current.status === "pending") {
+        throw orderNotConfirmedException()
+      }
+      const paid = await orderRepository.markPaid(
+        { workspaceId, orderId, paidAt: new Date() },
+        tx,
+      )
+      if (!paid) {
+        throw orderAlreadyPaidException()
+      }
+      const recorded = await adsConversionService.recordOrderOccurrences(tx, {
+        order: paid,
+        events: ["orderPaid"],
+      })
+      return { order: paid, recorded }
+    })
+
+    await adsConversionService.enqueuePendingConversionEvents(result.recorded)
+    await this.invalidateCacheTags(`orders:${workspaceId}`)
+    if (result.order.contactId) {
+      await this.announceOrderEvents(result.order, "orderPaid")
+    }
+    const signals = await sendOrderSignals(result.order)
+    return {
+      order: await this.getDetail({ workspaceId, orderId, scope }),
+      ...signals,
+    }
+  }
+
+  /**
+   * Corrects who an open order is for and where it goes: the customer's name,
+   * email and phone, the delivery address and the note. Lines, prices and
+   * payment are not changed here. A completed or cancelled order is closed.
+   */
+  async updateCustomerDetails(input: {
+    workspaceId: string
+    orderId: string
+    customerName?: string | null
+    customerEmail?: string | null
+    customerPhone?: string | null
+    shippingAddress?: OrderShippingAddress | null
+    note?: string | null
+    scope?: OrderAccessScope
+  }) {
+    const { workspaceId, orderId, scope = ALL_ORDERS, ...details } = input
+    const current = await findOrderInScope({ workspaceId, orderId, scope })
+    if (isExternalStoreSource(current.source)) {
+      throw externalStoreManagedException(current.source)
+    }
+    if (current.status === "concluded" || current.status === "cancelled") {
+      throw orderNotEditableException()
+    }
+    const values: OrderUpdateValues = Object.fromEntries(
+      Object.entries(details).filter(([, value]) => value !== undefined),
+    )
+    if (
+      values.shippingAddress !== undefined &&
+      current.shippingType !== "delivery"
+    ) {
+      values.shippingAddress = null
+    }
+    if (Object.keys(values).length > 0) {
+      await orderRepository.update({ workspaceId, orderId, values })
+      await this.invalidateCacheTags(`orders:${workspaceId}`)
+    }
+    return await this.getDetail({ workspaceId, orderId, scope })
+  }
+
+  /**
    * Deletes an order with its lines and history. An order that still holds
    * stock (not yet completed or cancelled) gives it back first.
    */
-  async delete(input: { workspaceId: string; orderId: string }) {
+  async delete(input: {
+    workspaceId: string
+    orderId: string
+    scope?: OrderAccessScope
+  }) {
+    assertAllOrdersScope(input.scope ?? ALL_ORDERS)
+    const ref = { workspaceId: input.workspaceId, orderId: input.orderId }
     await db.transaction(async (tx) => {
       // Locked, so a concurrent cancel cannot also give the stock back.
-      const current = await orderRepository.findForUpdate(input, tx)
+      const current = await orderRepository.findForUpdate(ref, tx)
       if (!current) {
         throw notFoundException("Order does not exist.")
       }
@@ -1430,11 +1749,11 @@ class OrderService extends BaseService {
       // the money kept; an unpaid one's payment pages are closed first.
       await assertDeletableWithPayments(current, tx)
       // The code before the products, as when placing an order.
-      await discountCodeService.release(input, tx)
+      await discountCodeService.release(ref, tx)
       if (STOCK_HOLDING_STATUSES.includes(current.status)) {
-        await this.returnStock({ ...input, tx })
+        await this.returnStock({ ...ref, tx })
       }
-      await orderRepository.delete(input, tx)
+      await orderRepository.delete(ref, tx)
     })
     await this.invalidateCacheTags(`orders:${input.workspaceId}`)
   }
@@ -1501,13 +1820,20 @@ class OrderService extends BaseService {
     if (input.refunded) {
       await this.announceOrderEvents(order, "orderRefunded")
     }
+    // A member's order is confirmed to the customer when it is accepted,
+    // not when it is typed in: the confirmation stands in for the status note.
+    const confirmsManualOrder =
+      order.source === "manual" && order.status === "accepted"
     try {
       const settings = await ecommerceSettingsService.get(order.workspaceId)
+      if (confirmsManualOrder) {
+        await this.confirmToCustomer(order, settings)
+      }
       const language = await resolveCustomerMessageLanguage(order)
       const alwaysNotified =
         order.status === "cancelled" || order.status === "concluded"
       if (
-        settings.general.notifyOnCartStatusChange ||
+        (settings.general.notifyOnCartStatusChange && !confirmsManualOrder) ||
         alwaysNotified ||
         input.message
       ) {
@@ -1530,6 +1856,9 @@ class OrderService extends BaseService {
         "[order] could not tell the customer about the order",
       )
     }
+    // Confirmed and paid (paid when typed in, or cash taken on delivery): the
+    // ad platforms (Meta, Google Ads) hear of the sale once.
+    await sendOrderSignals(order)
   }
 
   /**
@@ -1565,7 +1894,10 @@ class OrderService extends BaseService {
     })
     try {
       const settings = await ecommerceSettingsService.get(order.workspaceId)
-      await this.confirmToCustomer(order, settings)
+      // A member's order is confirmed when they accept it (`afterStatusChange`).
+      if (order.source !== "manual") {
+        await this.confirmToCustomer(order, settings)
+      }
       await this.startCheckoutFlow(order, settings)
     } catch (err) {
       logger.warn(
@@ -1650,7 +1982,9 @@ class OrderService extends BaseService {
     if (orderConfirmationMode === "none") {
       return
     }
-    if (orderConfirmationMode === "flow") {
+    // A member's order always gets the built-in confirmation (the receipt card
+    // on Messenger): the store's confirmation flow is written for its checkout.
+    if (orderConfirmationMode === "flow" && order.source !== "manual") {
       if (orderConfirmationFlowId) {
         await this.runFlowForCustomer(order, orderConfirmationFlowId)
       }
@@ -1661,15 +1995,62 @@ class OrderService extends BaseService {
       workspaceService.findById({ id: order.workspaceId }),
       resolveCustomerMessageLanguage(order),
     ])
+    const context = {
+      language,
+      payments: settings.payments,
+      storeAddress: settings.shipping.storeAddress,
+      timeZone: workspace.timezone,
+    }
+    if (
+      order.source === "manual" &&
+      (await this.sendTemplatedConfirmation(order, detail, context))
+    ) {
+      return
+    }
+    // On Messenger a member's order goes as the native receipt card, with the
+    // text kept on the message for the inbox and any channel without one.
+    const receipt =
+      order.source === "manual" && order.channel === "messenger"
+        ? { orderReceipt: buildOrderReceipt(detail, { language }) }
+        : null
     await this.messageCustomer(
       order,
-      buildOrderConfirmationText(detail, {
-        language,
-        payments: settings.payments,
-        storeAddress: settings.shipping.storeAddress,
-        timeZone: workspace.timezone,
-      }),
+      buildOrderConfirmationText(detail, context),
+      receipt,
     )
+  }
+
+  /**
+   * A member's order confirmed with the template chosen for its channel inbox
+   * (`ecommerceSettings.updateOrderMessageTemplates`): an approved WhatsApp
+   * template, or a Zalo ZNS template sent to the order's phone. `false`
+   * when there is none or it could not be sent: the text goes instead.
+   */
+  private async sendTemplatedConfirmation(
+    order: OrderModel,
+    detail: CustomerOrderSummary,
+    context: OrderMessageContext,
+  ): Promise<boolean> {
+    if (order.channel !== "whatsapp" && order.channel !== "zalo") {
+      return false
+    }
+    const templates = await getOrderMessageTemplates(order.workspaceId)
+    const values = buildOrderMessageValues(detail, context)
+    if (order.channel === "whatsapp") {
+      return await sendWhatsappOrderTemplate({ order, templates, values })
+    }
+    // Zalo OA: the message carries the ZNS template; the channel sends it to
+    // the order's phone, or the text when Zalo refuses it.
+    const zns = await buildZnsOrderAttributes({ order, templates, values })
+    if (!zns) {
+      return false
+    }
+    await this.messageCustomer(
+      order,
+      buildOrderConfirmationText(detail, context),
+      zns,
+    )
+    return true
   }
 
   /**
@@ -1836,7 +2217,11 @@ class OrderService extends BaseService {
    * Best effort: the status has already changed, so a send that fails (no
    * conversation, a closed messaging window) is logged, not thrown.
    */
-  private async messageCustomer(order: OrderModel, text: string) {
+  private async messageCustomer(
+    order: OrderModel,
+    text: string,
+    contentAttributes: Record<string, unknown> | null = null,
+  ) {
     if (!order.contactId) {
       return
     }
@@ -1850,7 +2235,7 @@ class OrderService extends BaseService {
       await messageService.createOutgoing({
         conversation,
         contactInbox,
-        input: { text },
+        input: contentAttributes ? { text, contentAttributes } : { text },
         // A system notification: a failed one is removed, not kept.
         sendFrom: "api",
       })
@@ -1945,6 +2330,7 @@ type TransitionShortcutInput = {
   orderId: string
   actor: OrderActor
   message?: string | null
+  scope?: OrderAccessScope
 }
 
 export const orderService = new OrderService()

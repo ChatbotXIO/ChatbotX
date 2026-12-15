@@ -252,6 +252,7 @@ export const STEP_PRODUCES_MESSAGE: Record<StepType, boolean> = {
   facebookCustomAudience: false,
   sendMetaCapiEvent: false,
   sendGoogleAdsConversion: false,
+  sendTiktokEvent: false,
   setMessengerUserPersistentMenu: false,
   enableMessengerComposer: false,
   disableMessengerComposer: false,

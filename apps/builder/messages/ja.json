@@ -1191,6 +1191,7 @@
       "contactCreatedAt": "連絡先の作成日時",
       "fromCtwaAd": "広告経由",
       "fromGoogleAd": "Google 広告経由",
+      "fromTiktokAd": "TikTok広告から",
       "clickedAd": "広告をクリック",
       "clickedAdProvider": "クリックした広告プラットフォーム",
       "visitedWebPage": "訪問したウェブページ",
@@ -1202,7 +1203,8 @@
       "originatedFromWebParam": "流入元のキャンペーンパラメータ",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "広告コンバージョン",
       "lastUserInputTypes": {
@@ -2949,7 +2951,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3265,7 +3268,8 @@
       "sendChannelPost": "投稿を送信",
       "zaloPersonal": "Zalo 個人",
       "zaloPersonalFindUser": "Zaloユーザーを検索/追加",
-      "zaloPersonalFriendRequest": "Zaloの友達リクエストを送信"
+      "zaloPersonalFriendRequest": "Zaloの友達リクエストを送信",
+      "sendTiktokEvent": "TikTokイベントを送信"
     },
     "externalRequest": {
       "errors": {
@@ -3643,6 +3647,24 @@
     },
     "getUserData": {
       "voiceHint": "発信者は音声またはキーパッドで回答し、最後に#を押します。メールアドレスやリンクは聞き間違えられやすいです。"
+    },
+    "adEventChannel": {
+      "unsupported": "このチャネルには対応していません。このステップはスキップされます。",
+      "partial": "{channels} の連絡先でのみ実行されます。他のチャネルの連絡先はスキップされます。"
+    },
+    "sendTiktokEvent": {
+      "description": "この連絡先をTikTokピクセルに送信します。電話番号またはメールで照合し、どちらもない連絡先は送信されません。",
+      "connectLink": "TikTok Eventsを接続",
+      "eventName": "イベント",
+      "orderId": "注文ID",
+      "orderIdHint": "任意。同じIDは1回だけ送信されます。空欄にすると実行ごとに送信します。",
+      "validation": {
+        "valueInvalid": "数値を入力（例：49.90）",
+        "currencyInvalid": "3文字の通貨コードを入力（例：VND）",
+        "orderIdTooLong": "64文字以内",
+        "currencyRequired": "通貨も入力してください",
+        "valueRequired": "値も入力してください"
+      }
     }
   },
   "folders": {
@@ -4894,7 +4916,12 @@
     "sendChannelPostPostRequired": "送信する投稿を選択してください。",
     "mediaCaptionUnsupported": "このチャネルではメディアにキャプションを付けて送信できません。キャプションを削除するか、キャプションに対応したチャネルにこのノードを向けてください。",
     "mediaCaptionTooLongForChannel": "キャプションがこのチャネルの上限を超えています。短くしてください。",
-    "mediaNoteUnsupported": "このチャネルではボイスメッセージや丸いビデオメッセージを送信できません。ノートとして送信する設定をオフにしてください。"
+    "mediaNoteUnsupported": "このチャネルではボイスメッセージや丸いビデオメッセージを送信できません。ノートとして送信する設定をオフにしてください。",
+    "tiktokAd": {
+      "cameFrom": "TikTok広告から来ました：",
+      "adId": "広告ID：{adId}",
+      "watchVideo": "動画を見る"
+    }
   },
   "instagram": {
     "description": "この連携を使用すると、Instagramボットを作成できます。",
@@ -8590,7 +8617,8 @@
     "paymentMethods": {
       "cod": "代金引換",
       "stripe": "カード",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "銀行振込"
     },
     "shippingTypes": {
       "delivery": "お客様へ配送",
@@ -8653,6 +8681,64 @@
       "loading": "読み込み中...",
       "loadError": "注文の詳細を読み込めませんでした",
       "close": "閉じる"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "情報",
+        "createOrder": "注文を作成"
+      },
+      "customer": "顧客",
+      "products": "商品",
+      "quantityShort": "数量 ({count})",
+      "unitPrice": "単価",
+      "noProducts": "商品がまだありません。検索して追加してください。",
+      "payment": "支払い",
+      "freeShipping": "送料無料",
+      "bankTransferPaid": "銀行振込（支払い済み）",
+      "orderValue": "注文金額",
+      "due": "未回収額",
+      "confirmHint": "確認すると、顧客に注文確認が送信されます。",
+      "reset": "リセット",
+      "create": "注文を作成",
+      "created": "注文 #{number} を作成しました",
+      "createError": "注文を作成できませんでした",
+      "phoneUsed": "この電話番号には {date} に作成された注文 #{number} があります",
+      "removeLine": "行を削除",
+      "chooseVariant": "バリエーションを選択",
+      "searchProducts": "商品を検索",
+      "stock": "在庫: {count}",
+      "productUnavailable": "在庫切れまたは販売不可",
+      "ordersTitle": "注文 ({count})",
+      "noOrders": "注文はまだありません。",
+      "confirm": "確認",
+      "confirmed": "注文を確認しました",
+      "markPaid": "支払い済みにする",
+      "paidMarked": "支払い済みにしました",
+      "paidAndPurchaseSent": "支払い済みにし、購入を Meta に送信しました",
+      "markPaidError": "注文を支払い済みにできませんでした",
+      "phoneRequired": "注文に受取人の電話番号がありません",
+      "noPhone": "電話番号なし",
+      "edit": "編集",
+      "editTitle": "注文 #{number} を編集",
+      "save": "保存",
+      "saved": "注文 #{number} を更新しました",
+      "saveError": "注文を保存できませんでした",
+      "createdAt": "作成日時",
+      "shipTo": "配送先",
+      "viewOrder": "注文を開く",
+      "moreActions": "その他の操作",
+      "quoteError": "注文の金額を計算できませんでした。商品を確認して、もう一度お試しください。",
+      "discountTooLarge": "割引が商品の金額を超えています。",
+      "productDiscount": "商品割引"
+    },
+    "adSource": {
+      "label": "広告ソース",
+      "options": {
+        "meta": "Facebook / Instagram 広告",
+        "tiktok": "TikTok 広告",
+        "google": "Google 広告",
+        "none": "広告経由ではない"
+      }
     }
   },
   "products": {
@@ -9105,7 +9191,8 @@
     },
     "event": {
       "custom": "カスタムイベント",
-      "googleConversion": "Google広告コンバージョン"
+      "googleConversion": "Google広告コンバージョン",
+      "tiktokEvent": "TikTok イベント"
     },
     "fix": {
       "addRule": "ルールを追加",
@@ -9120,7 +9207,8 @@
       "google": "Google広告",
       "instagram": "Instagram",
       "messenger": "Messengerページ",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok ピクセル"
     },
     "outcome": {
       "channelUnsupported": "このログイン方式では利用できません",
@@ -9149,7 +9237,8 @@
         "platform": "プラットフォーム",
         "platformAll": "すべてのプラットフォーム",
         "platformMeta": "Meta",
-        "range": "期間"
+        "range": "期間",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "イベント別",
@@ -9460,7 +9549,8 @@
           "testEvent": "テストイベントは再送信できません。",
           "tooOld": "Meta はこれほど古いイベントをもう受け付けません。",
           "contactNotAccessible": "この顧客へのアクセス権がありません。ワークスペース管理者に依頼してください。",
-          "assignedContactsOnly": "割り当てられた連絡先のみに制限されたメンバーは、店頭イベントを再送信できません。"
+          "assignedContactsOnly": "割り当てられた連絡先のみに制限されたメンバーは、店頭イベントを再送信できません。",
+          "superAdminOnly": "Google 広告のコンバージョンを再試行できるのはワークスペースのスーパー管理者だけです。"
         }
       },
       "detail": {
@@ -9496,7 +9586,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "商品",
         "matchedByChat": "チャット",
-        "matchedByInStore": "電話またはメール"
+        "matchedByInStore": "電話またはメール",
+        "receivedTiktok": "TikTok が受け取った内容"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok が受信済み",
+        "failed": "TikTok が受け付けませんでした"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "Googleのレポートが更新されるまで数時間かかることがあり、件数はアクション自体の設定に従うため、わずかな差異は正常です。",
         "unavailable": "現在、Google広告のレポートは利用できません。"
       }
+    },
+    "orderPurchase": {
+      "title": "受信トレイの注文",
+      "description": "確定・支払い済みの受信トレイ注文を Google 広告に報告する設定は、ストア設定で他の広告プラットフォームと一緒にオンにします。",
+      "openAdSignals": "注文を広告に報告を開く"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "支払い",
       "shipping": "配送",
       "checkout": "チェックアウト",
+      "adSignals": "注文を広告に報告",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "前回の同期は成功しました",
           "failed": "前回の同期に失敗しました"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp での注文確認",
+      "whatsappDescription": "受信トレイで作成した注文を、各 WhatsApp 番号の承認済みテンプレートで確認します。テンプレートは顧客の最後のメッセージから 24 時間が過ぎても届きます。テンプレートのない番号には確認テキストが送られます。",
+      "noWhatsappInboxes": "接続された WhatsApp 番号がありません。",
+      "template": "テンプレート",
+      "templatePlaceholder": "承認済みテンプレートを選択",
+      "noTemplates": "承認済みテンプレートがありません",
+      "templateMissing": "このテンプレートは承認されなくなりました。別のものを選んでください。",
+      "fieldPlaceholder": "入れる内容を選択",
+      "fixedText": "固定テキスト",
+      "remove": "テンプレートを外す",
+      "fields": {
+        "orderNumber": "注文番号",
+        "customerName": "顧客名",
+        "customerPhone": "電話番号",
+        "total": "注文合計",
+        "itemCount": "商品数",
+        "itemsSummary": "商品",
+        "paymentMethod": "支払方法",
+        "paymentStatus": "支払状況",
+        "shippingAddress": "配送先住所",
+        "orderDate": "注文日"
+      },
+      "zaloTitle": "Zalo ZNS での注文確認",
+      "zaloDescription": "受信トレイで作成した注文を、Zalo 公式アカウントの承認済み ZNS テンプレートで、注文の電話番号宛てに確認します。Zalo はメッセージごとに課金します。Zalo が拒否した場合、顧客には確認テキストが送られます。",
+      "znsNoPermission": "ZNSの権限がありません",
+      "znsPermissionDenied": "Zalo はこの公式アカウントに ZNS の送信を許可していません。Zalo の ZBS Account でアカウントを ZNS に登録してから、このページを再読み込みしてください。",
+      "znsTag": {
+        "transaction": "タグ1 – 取引",
+        "customerCare": "タグ2 – カスタマーケア",
+        "promotion": "タグ3 – プロモーション"
+      },
+      "znsTagHoursWarning": "Zalo はタグ2とタグ3のテンプレートを7:00〜22:00の間だけ送信します。この時間外に確定した注文には、代わりに確認テキストが届きます。タグ1 – 取引のテンプレートを選んでください。"
+    },
+    "adSignals": {
+      "description": "受信トレイで作成され、確定・支払い済みになった注文をどの広告プラットフォームに報告するか選びます。注文はプラットフォームごとに1回だけ報告されます。",
+      "connected": "接続済み",
+      "notConnected": "未接続",
+      "eventsHint": "送信済みイベント、エラー、再試行は次の場所にあります:",
+      "eventsLink": "コンバージョン → イベント",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "注文のチャネル(Messenger、Instagram、WhatsApp)のデータセットにPurchaseを送信します。他のチャネルの注文は送信されません。",
+        "destinations": "{count, plural, one {#件の送信先が接続済み} other {#件の送信先が接続済み}}",
+        "connect": "コンバージョン → 送信先でデータセットを接続",
+        "orderEvents": {
+          "title": "注文ステータスで送信するイベント",
+          "description": "購入は上の設定どおりに送信されます。その他は注文がそのステータスになると自動で送信されます。Meta広告から来たお客様のみ、注文合計付きです。",
+          "purchase": "購入",
+          "events": {
+            "orderCreated": "注文作成",
+            "orderShipped": "発送済み",
+            "orderDelivered": "配達済み",
+            "orderCanceled": "注文キャンセル",
+            "orderReturned": "返品"
+          },
+          "partial": "{count, plural, one {#チャネルのみ} other {#チャネルのみ}}",
+          "hint": "チェックした各イベントは、接続済みの全チャネルで自動送信ルールになります。Conversions → ソースで確認・編集できます。"
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "注文の合計を選択したコンバージョンアクションに送信します。Google広告から来た顧客のみ報告されます。",
+        "conversionAction": "コンバージョンアクション",
+        "conversionActionPlaceholder": "コンバージョンアクションを選択",
+        "hint": "注文の合計と通貨がコンバージョン値として送信されます。",
+        "connect": "設定 → 連携 で Google 広告を接続"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "TikTokピクセルにPurchaseを送信します。TikTokは電話番号またはメールで購入者を照合します。",
+        "sendAllOrders": "他のチャネルの注文も報告する",
+        "connect": "設定 → 連携 で TikTok Events を接続",
+        "reconnectNeeded": "再接続が必要",
+        "testMode": "テストモード"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: {styles} のみ",
       "none": "{channel} では記号がそのまま表示されます"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "TikTokピクセルを接続すると、確定・支払い済みの注文をPurchaseとして報告でき、TikTok広告が購入者向けに最適化されます。",
+    "pixelCode": "ピクセルコード",
+    "accessToken": "アクセストークン",
+    "accessTokenSaved": "保存済み — 置き換えるには新しいものを貼り付けます",
+    "accessTokenHint": "Events Manager → ピクセル → 設定 → Events API → アクセストークンを生成。",
+    "testEventCode": "テストイベントコード",
+    "testEventCodeHint": "Events Manager → テストイベント。設定中はすべてのイベントがテストとして送信されます。実際のイベントを送るには消去してください。",
+    "matchingNote": "TikTok は広告クリックではなく、ハッシュ化した電話番号とメールで購入者を照合します。電話もメールもない注文は送信されません。",
+    "connect": "接続",
+    "save": "保存",
+    "saved": "保存しました",
+    "saveFailed": "保存できませんでした",
+    "disconnect": "接続解除",
+    "disconnected": "接続を解除しました",
+    "sendTest": "テストイベントを送信",
+    "testSent": "テストイベントを送信しました。Events Manager → テストイベントで確認してください。",
+    "testRefused": "TikTok がイベントを拒否しました: {message}",
+    "eventsTitle": "送信済みイベント",
+    "eventsDescription": "TikTok に送信した最新のイベント（注文ごとに 1 回）。",
+    "noEvents": "イベントはまだありません。",
+    "columns": {
+      "time": "時刻",
+      "event": "イベント",
+      "value": "金額",
+      "status": "ステータス"
+    },
+    "status": {
+      "pending": "保留中",
+      "sent": "送信済み",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    },
+    "connectionStatus": {
+      "connected": "接続済み",
+      "notConnected": "未接続",
+      "testMode": "テストモード",
+      "reconnectNeeded": "再接続が必要"
+    },
+    "reconnectTitle": "TikTokがアクセストークンを拒否しました",
+    "reconnectDescription": "トークンが取り消されたか、このピクセルへのアクセス権がなくなったため、イベントは送信されません。Events Managerで新しいトークンを作成し、下に貼り付けてください。",
+    "tokenUnverified": "保存しましたが、TikTokに接続できずトークンを確認できませんでした。テストイベントを送信して確認してください。",
+    "ordersHint": "注文の報告はストア設定でオン・オフします:",
+    "openAdSignals": "注文を広告に報告を開く"
   },
   "inboxFilters": {
     "rail": {

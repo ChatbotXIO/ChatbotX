@@ -146,6 +146,7 @@ export const stepTypes = z.enum([
   "facebookCustomAudience",
   "sendMetaCapiEvent",
   "sendGoogleAdsConversion",
+  "sendTiktokEvent",
   "setMessengerUserPersistentMenu",
   "enableMessengerComposer",
   "disableMessengerComposer",

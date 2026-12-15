@@ -134,6 +134,14 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "translation/settings",
   // GET and PATCH would both derive `conversions:settings`.
   "conversions/settings",
+  // GET and PATCH would both derive `google-ads:order-settings`.
+  "google-ads/order-settings",
+  // GET and PUT would both derive `ecommerce:order-message-templates`.
+  "ecommerce/order-message-templates",
+  // GET and PATCH would both derive `ecommerce:ad-signals`.
+  "ecommerce/ad-signals",
+  // GET, POST (connect), PATCH and DELETE on one connection.
+  "tiktok-events/connection",
 ])
 // Collections under a resource that take both a list (GET) and a create (POST)
 // on the same path, which the generic naming would collapse into one command.
@@ -292,6 +300,7 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/orders/{id}/ship": "orders:ship",
   "POST /v1/orders/{id}/conclude": "orders:conclude",
   "POST /v1/orders/{id}/cancel": "orders:cancel",
+  "POST /v1/orders/{id}/mark-paid": "orders:mark-paid",
   // Cancelling a contact sync run is a verb on the run, not a sub-resource.
   "POST /v1/contact-syncs/{runId}/cancel": "contact-syncs:cancel",
   "GET /v1/marketing-messages/campaigns": "marketing-messages:list-campaigns",

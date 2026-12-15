@@ -117,3 +117,51 @@ export const orderShippingTypeUnavailableException = (shippingType: string) => {
   error.data = { shippingType }
   return error
 }
+
+/** A member's order is confirmed only with a phone the customer can be reached on. */
+export const orderPhoneRequiredException = () =>
+  new ChatbotXException(
+    "The order has no customer phone number; add one before confirming it.",
+    "orderPhoneRequired",
+  )
+
+/** Prices, delivery cost, discounts and payment are typed in only for an order a member or an API caller places. */
+export const orderManualFieldsNotAllowedException = () =>
+  new ChatbotXException(
+    "A web shop order takes its prices, delivery cost and payment from the store.",
+    "orderManualFieldsNotAllowed",
+  )
+
+/** A typed discount cannot take the goods below zero. */
+export const orderDiscountTooLargeException = () =>
+  new ChatbotXException(
+    "The discount is larger than the order's goods.",
+    "orderDiscountTooLarge",
+  )
+
+/** Only cash on delivery and bank transfer are marked paid by hand; an online payment settles itself. */
+export const orderPaymentNotManualException = () =>
+  new ChatbotXException(
+    "This order is paid online; its payment is recorded when it comes in.",
+    "orderPaymentNotManual",
+    409,
+  )
+
+/** Money is taken for an order the store has confirmed: a pending order is confirmed first. */
+export const orderNotConfirmedException = () =>
+  new ChatbotXException(
+    "Confirm the order before marking it paid.",
+    "orderNotConfirmed",
+    409,
+  )
+
+export const orderAlreadyPaidException = () =>
+  new ChatbotXException("The order is already paid.", "orderAlreadyPaid", 409)
+
+/** A completed or cancelled order keeps the customer details it was closed with. */
+export const orderNotEditableException = () =>
+  new ChatbotXException(
+    "A completed or cancelled order can no longer be edited.",
+    "orderNotEditable",
+    409,
+  )

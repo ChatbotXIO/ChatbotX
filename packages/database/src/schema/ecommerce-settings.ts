@@ -13,12 +13,14 @@ import {
 } from "drizzle-orm/pg-core"
 import {
   type CheckoutMode,
+  type CheckoutPaymentMethod,
   type CurrencyPosition,
   checkoutModes,
   currencyPositions,
+  type OrderAdSignals,
   type OrderConfirmationMode,
+  type OrderMessageTemplates,
   orderConfirmationModes,
-  type PaymentMethod,
   type ProductButtonType,
   type ProductImageSize,
   productImageSizes,
@@ -103,7 +105,7 @@ export const ecommerceSettingsModel = pgTable(
     notifyOnCartStatusChange: boolean().notNull(),
 
     // Payments
-    paymentMethods: jsonb().$type<PaymentMethod[]>().notNull(),
+    paymentMethods: jsonb().$type<CheckoutPaymentMethod[]>().notNull(),
     /** ISO 4217. Every order is charged in this currency. */
     currency: text().notNull(),
     currencyPosition: currencyPosition().notNull(),
@@ -133,6 +135,22 @@ export const ecommerceSettingsModel = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    /**
+     * Templates a member's order is confirmed with, per inbox (WhatsApp, Zalo
+     * ZNS). See `orderMessageTemplatesSchema`; `{}` = the confirmation text.
+     */
+    orderMessageTemplates: jsonb()
+      .$type<OrderMessageTemplates>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    /**
+     * Which ad platforms a member's paid order is reported to, for those whose
+     * switch is the store's (Meta). See `orderAdSignalsSchema`.
+     */
+    adSignals: jsonb()
+      .$type<OrderAdSignals>()
+      .notNull()
+      .default(sql`'{"meta":true}'::jsonb`),
     requireName: boolean().notNull(),
     requireEmail: boolean().notNull(),
     requirePhone: boolean().notNull(),

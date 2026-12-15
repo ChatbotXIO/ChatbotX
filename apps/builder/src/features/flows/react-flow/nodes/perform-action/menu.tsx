@@ -61,6 +61,7 @@ import {
   ZapIcon,
 } from "lucide-react"
 import { OpenAIIcon } from "@/icons/openai"
+import { isAdEventStepAvailable } from "../../lib/ad-event-step-channels"
 import type { MenuItem, TranslationFn } from "../types"
 
 const sheetsMenus = (t: TranslationFn): MenuItem[] => [
@@ -738,6 +739,11 @@ const allActionMenus = (t: TranslationFn): MenuItem[] => [
     stepType: stepTypes.enum.sendGoogleAdsConversion,
   },
   {
+    label: t("flows.actions.sendTiktokEvent"),
+    icon: MegaphoneIcon,
+    stepType: stepTypes.enum.sendTiktokEvent,
+  },
+  {
     label: t("flows.actions.triggers"),
     icon: WebhookIcon,
     stepType: null,
@@ -817,4 +823,9 @@ export const performActionMenus = (
   t: TranslationFn,
   channel?: ChannelType | string | null,
 ): MenuItem[] =>
-  channel === channelTypes.enum.voice ? voiceActionMenus(t) : allActionMenus(t)
+  channel === channelTypes.enum.voice
+    ? voiceActionMenus(t)
+    : // Ad-event steps only where they can run (a Meta step is never offered on Zalo).
+      allActionMenus(t).filter((item) =>
+        isAdEventStepAvailable(item.stepType, channel),
+      )

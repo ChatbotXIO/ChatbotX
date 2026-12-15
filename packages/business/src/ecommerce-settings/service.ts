@@ -1,5 +1,6 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
 import {
+  type CheckoutPaymentMethod,
   ECOMMERCE_SETTINGS_DEFAULTS,
   type EcommerceCheckoutSettings,
   type EcommerceGeneralSettings,
@@ -12,7 +13,8 @@ import {
   ecommerceSettingsSchema,
   isExternalStoreSource,
   isOnlinePaymentMethod,
-  type PaymentMethod,
+  type OrderAdSignals,
+  type OrderMessageTemplates,
   type StoreSource,
 } from "@chatbotx.io/database/partials"
 import {
@@ -414,7 +416,7 @@ class EcommerceSettingsService extends BaseService {
    * some payment. Inside the caller's transaction.
    */
   async dropPaymentMethod(
-    input: { workspaceId: string; method: PaymentMethod },
+    input: { workspaceId: string; method: CheckoutPaymentMethod },
     tx: DatabaseClient,
   ): Promise<void> {
     const row = await ecommerceSettingsRepository.findForUpdate(
@@ -441,6 +443,44 @@ class EcommerceSettingsService extends BaseService {
       },
       tx,
     )
+  }
+
+  /** The templates a member's order is confirmed with (`{}` = the confirmation text). */
+  async getOrderMessageTemplates(workspaceId: string) {
+    return await ecommerceSettingsRepository.findOrderMessageTemplates(
+      workspaceId,
+    )
+  }
+
+  /** Saves the order confirmation templates; the caller validated them. */
+  async setOrderMessageTemplates(
+    workspaceId: string,
+    templates: OrderMessageTemplates,
+  ): Promise<void> {
+    await ecommerceSettingsRepository.setOrderMessageTemplates({
+      workspaceId,
+      templates,
+      defaults: toValues(ECOMMERCE_SETTINGS_DEFAULTS),
+    })
+    await this.invalidate(workspaceId)
+  }
+
+  /** Which ad platforms whose switch is the store's hear of a paid order. */
+  async getAdSignals(workspaceId: string): Promise<OrderAdSignals> {
+    return await ecommerceSettingsRepository.findAdSignals(workspaceId)
+  }
+
+  /** Saves the store's ad-signal switches. */
+  async setAdSignals(
+    workspaceId: string,
+    adSignals: OrderAdSignals,
+  ): Promise<void> {
+    await ecommerceSettingsRepository.setAdSignals({
+      workspaceId,
+      adSignals,
+      defaults: toValues(ECOMMERCE_SETTINGS_DEFAULTS),
+    })
+    await this.invalidate(workspaceId)
   }
 
   /** Drops the cached settings after a write made outside `update`. */

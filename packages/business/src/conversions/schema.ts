@@ -2,9 +2,9 @@ import {
   type ChannelType,
   CONVERSION_RAW_RETENTION_MONTHS,
   channelTypes,
+  conversionEventPlatforms,
   conversionFilterSources,
   conversionMatchedAsSchema,
-  conversionPlatforms,
   conversionSources,
   conversionStatuses,
 } from "@chatbotx.io/database/partials"
@@ -58,7 +58,7 @@ export const listConversionEventsInput = z.object({
   rangeDays: z.number().int().min(1).max(MAX_RANGE_DAYS).optional(),
   /** Inclusive upper bound of `occurredAt`; default now. */
   to: z.date().optional(),
-  platform: conversionPlatforms.optional(),
+  platform: conversionEventPlatforms.optional(),
   destinationKey: destinationKeySchema.optional(),
   /** Several destinations at once; with `destinationKey` the union of both. */
   destinationKeys: z
@@ -99,9 +99,9 @@ export type ListConversionEventsInput = z.input<
  * values, no names. Internal; `conversionEventItemSchema` is what callers get.
  */
 export type ConversionEventRecord = {
-  /** `mc_<id>`, `ac_<id>` or `ga_<id>`. */
+  /** `mc_<id>`, `ac_<id>`, `ga_<id>` or `tt_<id>`. */
   id: string
-  platform: z.infer<typeof conversionPlatforms>
+  platform: z.infer<typeof conversionEventPlatforms>
   destinationKey: string
   channel: ChannelType
   event: string
@@ -141,12 +141,14 @@ export type ConversionEventRecord = {
 /**
  * The events of Meta and Auto send are the internal events or a free-named
  * `custom` one; a Google Ads conversion is `googleConversion` (its own action
- * name is `eventName`).
+ * name is `eventName`), and a TikTok event `tiktokEvent` (TikTok's event name,
+ * such as `Purchase`, is `eventName`).
  */
 export const conversionEventNameSchema = z.enum([
   ...adsConversionEventTypeValues,
   "custom",
   "googleConversion",
+  "tiktokEvent",
 ])
 
 /** Why an event did not go out; the code is stable, the message says how to fix it. */
@@ -168,9 +170,9 @@ export type ConversionDestinationRef = z.infer<
 
 /** One event, described by itself: names instead of ids, no email or phone. */
 export const conversionEventItemSchema = z.object({
-  /** `mc_<id>`, `ac_<id>` or `ga_<id>`. */
+  /** `mc_<id>`, `ac_<id>`, `ga_<id>` or `tt_<id>`. */
   id: z.string(),
-  platform: conversionPlatforms,
+  platform: conversionEventPlatforms,
   destination: conversionDestinationRefSchema,
   channel: channelTypes,
   event: conversionEventNameSchema,
@@ -230,6 +232,7 @@ export const conversionEventActionRefusals = [
   "copyGone",
   "contactNotAccessible",
   "assignedContactsOnly",
+  "superAdminOnly",
   "notFound",
 ] as const
 export const conversionEventActionRefusalSchema = z.enum(
@@ -316,7 +319,7 @@ export type ConversionEventsCursor = z.infer<
 
 /** Which part of an aggregate answered, and how. */
 export const conversionReadSourceSchema = z.object({
-  part: z.enum(["history", "inFlight", "googleAds", "destinations"]),
+  part: z.enum(["history", "inFlight", "googleAds", "tiktok", "destinations"]),
   status: z.enum(["ok", "error"]),
   errorCode: z.string().optional(),
 })

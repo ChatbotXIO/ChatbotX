@@ -1,5 +1,6 @@
 "use client"
 
+import { orderAdSources } from "@chatbotx.io/database/partials"
 import { DataTableColumnHeader } from "@chatbotx.io/ui/components/data-table/data-table-column-header"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
@@ -29,6 +30,30 @@ import { OrderPaymentBadge } from "./components/order-payment-badge"
 import { OrderStatusBadge } from "./components/order-status-badge"
 import { formatOrderMoney, type StoreCurrencyFormat } from "./lib/order-money"
 import type { OrderListItem } from "./schema/resource"
+
+/**
+ * Hidden: only carries the "Ad source" filter (an order whose customer came
+ * from that ad before ordering), the same as `orders.list`'s `adSource`.
+ */
+const adSourceFilterColumn = (
+  t: ReturnType<typeof useTranslations>,
+): ColumnDef<OrderListItem> => ({
+  id: "adSource",
+  header: () => null,
+  cell: () => null,
+  meta: {
+    label: t("orders.adSource.label"),
+    placeholder: t("orders.adSource.label"),
+    variant: "multiSelect",
+    options: orderAdSources.options.map((source) => ({
+      label: t(`orders.adSource.options.${source}`),
+      value: source,
+    })),
+  },
+  enableColumnFilter: true,
+  enableSorting: false,
+  enableHiding: false,
+})
 
 export type OrderRowAction = {
   row: Row<OrderListItem>
@@ -191,6 +216,7 @@ export function getOrderColumns({
       ),
       enableSorting: false,
     },
+    adSourceFilterColumn(t),
     {
       id: "actions",
       header: t("actions.actions"),
@@ -361,6 +387,7 @@ function getExternalStoreOrderColumns({
       ),
       enableSorting: false,
     },
+    adSourceFilterColumn(t),
     {
       id: "actions",
       header: t("actions.actions"),

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest"
 import {
   computeLinePrice,
+  discountedUnitPrice,
   formatMoney,
+  formatMoneyInput,
   getCurrencyFractionDigits,
+  parseMoneyInput,
   percentOf,
   roundMoney,
   sumMoney,
@@ -154,5 +157,43 @@ describe("formatMoney", () => {
     expect(
       formatMoney(-0.4, { currency: "VND", symbol: "₫", position: "right" }),
     ).toBe("0₫")
+  })
+})
+
+describe("parseMoneyInput", () => {
+  it.each([
+    ["2.400.000", "VND", 2_400_000],
+    ["2,400,000 ₫", "VND", 2_400_000],
+    ["1.99", "VND", 199],
+    ["1.99", "USD", 1.99],
+    ["$1,234.5", "USD", 1234.5],
+    ["1,234", "USD", 1234],
+    ["12,50", "EUR", 12.5],
+    ["0.01", "USD", 0.01],
+    ["1.", "USD", 1],
+    [".5", "USD", 0.5],
+    ["1.005", "KWD", 1.005],
+    ["1.2345", "KWD", 12_345],
+  ])("reads %s %s as %d", (text, currency, expected) => {
+    expect(parseMoneyInput(text, currency)).toBe(expected)
+  })
+
+  it("answers null when no digit was typed", () => {
+    expect(parseMoneyInput("", "USD")).toBeNull()
+    expect(parseMoneyInput(" $ ", "USD")).toBeNull()
+  })
+})
+
+describe("formatMoneyInput and discountedUnitPrice", () => {
+  it("shows the currency's decimals, grouped, and reads back the same", () => {
+    expect(formatMoneyInput(2_400_000, "VND")).toBe("2,400,000")
+    expect(formatMoneyInput(1234.5, "USD")).toBe("1,234.50")
+    expect(parseMoneyInput(formatMoneyInput(1234.5, "USD"), "USD")).toBe(1234.5)
+  })
+
+  it("keeps a decimal price's cents after its discount", () => {
+    expect(discountedUnitPrice(1.99, 0, "USD")).toBe(1.99)
+    expect(discountedUnitPrice(10, 15, "USD")).toBe(8.5)
+    expect(discountedUnitPrice(99_000, 10, "VND")).toBe(89_100)
   })
 })

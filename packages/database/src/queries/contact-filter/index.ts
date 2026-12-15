@@ -151,7 +151,10 @@ export {
   valueContainsVariablePlaceholder,
 } from "./value-format"
 
-import { anyChannelAdConversationPredicate } from "../ad-referral"
+import {
+  anyChannelAdConversationPredicate,
+  tiktokAdConversationPredicate,
+} from "../ad-referral"
 import { googleClickPredicate } from "../google-click"
 
 const hasWhereParts = (where: ContactWhere): boolean =>
@@ -697,6 +700,14 @@ function buildConditionWhere(
       return buildExistsBooleanWhere(
         contactInboxExists,
         googleClickPredicate(),
+        operator,
+        value,
+      )
+
+    case "fromTiktokAd":
+      return buildExistsBooleanWhere(
+        contactInboxExists,
+        tiktokAdConversationPredicate(),
         operator,
         value,
       )

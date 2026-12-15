@@ -38,9 +38,12 @@ export type CustomerMessageStrings = {
   date: string
   payment: string
   cod: string
+  /** Money the customer sent to the store's bank account. */
+  bankTransfer: string
   /** Paid online with a card, through Stripe. */
   card: string
   paid: string
+  unpaid: string
   /** Sent when a cancelled order's online payment went back to the customer. */
   refunded: string
   /** Sent when an online order is cancelled because its payment never came. */
@@ -79,8 +82,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Date",
     payment: "Payment",
     cod: "Cash on delivery",
+    bankTransfer: "Bank transfer",
     card: "Card",
     paid: "Paid",
+    unpaid: "Not paid",
     refunded: "Your payment has been refunded.",
     paymentExpired:
       "We did not receive your payment in time, so the order was cancelled.",
@@ -120,8 +125,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Ngày",
     payment: "Thanh toán",
     cod: "Thanh toán khi nhận hàng",
+    bankTransfer: "Chuyển khoản",
     card: "Thẻ",
     paid: "Đã thanh toán",
+    unpaid: "Chưa thanh toán",
     refunded: "Khoản thanh toán của bạn đã được hoàn lại.",
     paymentExpired:
       "Chúng tôi chưa nhận được thanh toán đúng hạn nên đơn hàng đã bị hủy.",
@@ -162,8 +169,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "التاريخ",
     payment: "الدفع",
     cod: "الدفع عند الاستلام",
+    bankTransfer: "تحويل بنكي",
     card: "بطاقة",
     paid: "مدفوع",
+    unpaid: "غير مدفوع",
     refunded: "تم استرداد المبلغ الذي دفعته.",
     paymentExpired: "لم نتلقَّ دفعتك في الوقت المحدد، لذلك تم إلغاء الطلب.",
     total: "الإجمالي",
@@ -200,8 +209,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Tarix",
     payment: "Ödəniş",
     cod: "Çatdırılmada nağd ödəniş",
+    bankTransfer: "Bank köçürməsi",
     card: "Kart",
     paid: "Ödənilib",
+    unpaid: "Ödənilməyib",
     refunded: "Ödənişiniz geri qaytarıldı.",
     paymentExpired:
       "Ödənişinizi vaxtında almadığımız üçün sifariş ləğv edildi.",
@@ -239,8 +250,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Dato",
     payment: "Betaling",
     cod: "Betaling ved levering",
+    bankTransfer: "Bankoverførsel",
     card: "Kort",
     paid: "Betalt",
+    unpaid: "Ikke betalt",
     refunded: "Din betaling er blevet refunderet.",
     paymentExpired:
       "Vi modtog ikke din betaling i tide, så ordren blev annulleret.",
@@ -278,8 +291,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Datum",
     payment: "Zahlung",
     cod: "Zahlung bei Lieferung",
+    bankTransfer: "Banküberweisung",
     card: "Karte",
     paid: "Bezahlt",
+    unpaid: "Nicht bezahlt",
     refunded: "Deine Zahlung wurde erstattet.",
     paymentExpired:
       "Wir haben deine Zahlung nicht rechtzeitig erhalten, daher wurde die Bestellung storniert.",
@@ -320,8 +335,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Fecha",
     payment: "Pago",
     cod: "Pago contra entrega",
+    bankTransfer: "Transferencia bancaria",
     card: "Tarjeta",
     paid: "Pagado",
+    unpaid: "No pagado",
     refunded: "Tu pago ha sido reembolsado.",
     paymentExpired:
       "No recibimos tu pago a tiempo, así que el pedido fue cancelado.",
@@ -362,8 +379,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Päivämäärä",
     payment: "Maksu",
     cod: "Maksu toimituksen yhteydessä",
+    bankTransfer: "Tilisiirto",
     card: "Kortti",
     paid: "Maksettu",
+    unpaid: "Maksamatta",
     refunded: "Maksusi on palautettu.",
     paymentExpired: "Emme saaneet maksuasi ajoissa, joten tilaus peruttiin.",
     total: "Yhteensä",
@@ -400,8 +419,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Date",
     payment: "Paiement",
     cod: "Paiement à la livraison",
+    bankTransfer: "Virement bancaire",
     card: "Carte",
     paid: "Payé",
+    unpaid: "Non payé",
     refunded: "Votre paiement a été remboursé.",
     paymentExpired:
       "Nous n'avons pas reçu votre paiement à temps, la commande a donc été annulée.",
@@ -442,8 +463,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "תאריך",
     payment: "תשלום",
     cod: "תשלום במסירה",
+    bankTransfer: "העברה בנקאית",
     card: "כרטיס",
     paid: "שולם",
+    unpaid: "לא שולם",
     refunded: "התשלום שלך הוחזר.",
     paymentExpired: "לא קיבלנו את התשלום שלך בזמן, ולכן ההזמנה בוטלה.",
     total: "סה״כ",
@@ -479,8 +502,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Tanggal",
     payment: "Pembayaran",
     cod: "Bayar di tempat",
+    bankTransfer: "Transfer bank",
     card: "Kartu",
     paid: "Lunas",
+    unpaid: "Belum dibayar",
     refunded: "Pembayaran Anda telah dikembalikan.",
     paymentExpired:
       "Kami tidak menerima pembayaran Anda tepat waktu, jadi pesanan dibatalkan.",
@@ -518,8 +543,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Data",
     payment: "Pagamento",
     cod: "Pagamento alla consegna",
+    bankTransfer: "Bonifico bancario",
     card: "Carta",
     paid: "Pagato",
+    unpaid: "Non pagato",
     refunded: "Il tuo pagamento è stato rimborsato.",
     paymentExpired:
       "Non abbiamo ricevuto il tuo pagamento in tempo, quindi l'ordine è stato annullato.",
@@ -560,8 +587,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "日時",
     payment: "お支払い",
     cod: "代金引換",
+    bankTransfer: "銀行振込",
     card: "カード",
     paid: "支払い済み",
+    unpaid: "未払い",
     refunded: "お支払いは返金されました。",
     paymentExpired:
       "期限内にお支払いを確認できなかったため、ご注文はキャンセルされました。",
@@ -599,8 +628,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Datum",
     payment: "Betaling",
     cod: "Betalen bij levering",
+    bankTransfer: "Bankoverschrijving",
     card: "Kaart",
     paid: "Betaald",
+    unpaid: "Niet betaald",
     refunded: "Je betaling is terugbetaald.",
     paymentExpired:
       "We hebben je betaling niet op tijd ontvangen, daarom is de bestelling geannuleerd.",
@@ -641,8 +672,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Data",
     payment: "Pagamento",
     cod: "Pagamento na entrega",
+    bankTransfer: "Transferência bancária",
     card: "Cartão",
     paid: "Pago",
+    unpaid: "Não pago",
     refunded: "Seu pagamento foi reembolsado.",
     paymentExpired:
       "Não recebemos seu pagamento a tempo, então o pedido foi cancelado.",
@@ -683,8 +716,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Data",
     payment: "Pagamento",
     cod: "Pagamento na entrega",
+    bankTransfer: "Transferência bancária",
     card: "Cartão",
     paid: "Pago",
+    unpaid: "Não pago",
     refunded: "O seu pagamento foi reembolsado.",
     paymentExpired:
       "Não recebemos o seu pagamento a tempo, por isso a encomenda foi cancelada.",
@@ -725,8 +760,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Data",
     payment: "Plată",
     cod: "Plata la livrare",
+    bankTransfer: "Transfer bancar",
     card: "Card",
     paid: "Plătit",
+    unpaid: "Neplătit",
     refunded: "Plata ta a fost rambursată.",
     paymentExpired:
       "Nu am primit plata ta la timp, așa că comanda a fost anulată.",
@@ -764,8 +801,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Datum",
     payment: "Betalning",
     cod: "Betalning vid leverans",
+    bankTransfer: "Banköverföring",
     card: "Kort",
     paid: "Betald",
+    unpaid: "Ej betald",
     refunded: "Din betalning har återbetalats.",
     paymentExpired:
       "Vi fick inte din betalning i tid, så beställningen avbröts.",
@@ -803,8 +842,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "Tarih",
     payment: "Ödeme",
     cod: "Kapıda ödeme",
+    bankTransfer: "Banka havalesi",
     card: "Kart",
     paid: "Ödendi",
+    unpaid: "Ödenmedi",
     refunded: "Ödemeniz iade edildi.",
     paymentExpired:
       "Ödemenizi zamanında alamadığımız için sipariş iptal edildi.",
@@ -841,8 +882,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "日期",
     payment: "支付方式",
     cod: "货到付款",
+    bankTransfer: "银行转账",
     card: "银行卡",
     paid: "已付款",
+    unpaid: "未付款",
     refunded: "您的付款已退还。",
     paymentExpired: "我们未能按时收到您的付款，因此订单已取消。",
     total: "总计",
@@ -877,8 +920,10 @@ export const CUSTOMER_MESSAGE_STRINGS: Record<
     date: "日期",
     payment: "付款方式",
     cod: "貨到付款",
+    bankTransfer: "銀行轉帳",
     card: "信用卡",
     paid: "已付款",
+    unpaid: "未付款",
     refunded: "您的付款已退還。",
     paymentExpired: "我們未能及時收到您的付款，因此訂單已取消。",
     total: "總計",

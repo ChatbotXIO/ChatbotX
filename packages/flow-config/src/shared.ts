@@ -51,6 +51,7 @@ import { questionnairesStepSchema } from "./steps/questionnaires"
 import { removeContactTagStepSchema } from "./steps/remove-contact-tag"
 import { sendGoogleAdsConversionSchema } from "./steps/send-google-ads-conversion"
 import { sendMetaCapiEventSchema } from "./steps/send-meta-capi-event"
+import { sendTiktokEventSchema } from "./steps/send-tiktok-event"
 import { sendGridAddContactSchema } from "./steps/sendgrid-add-contact"
 import { setCustomFieldStepSchema } from "./steps/set-custom-field"
 import { setMessengerPersonaStepSchema } from "./steps/set-messenger-persona"
@@ -180,6 +181,8 @@ const voiceSteps = [voiceHangUpStepSchema, voiceTransferCallStepSchema]
 
 const googleAdsSteps = [sendGoogleAdsConversionSchema]
 
+const tiktokEventSteps = [sendTiktokEventSchema]
+
 const moreOptionsSteps = [findPlacesNearMeStepSchema]
 
 const zaloPersonalSteps = [
@@ -208,6 +211,7 @@ export const actionSteps = [
   ...messengerSteps,
   ...voiceSteps,
   ...googleAdsSteps,
+  ...tiktokEventSteps,
   ...triggerSteps,
   ...moreOptionsSteps,
   ...zaloPersonalSteps,

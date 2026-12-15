@@ -5,6 +5,7 @@ import {
   SiMeta,
   SiPaypal,
   SiStripe,
+  SiTiktok,
 } from "@icons-pack/react-simple-icons"
 import { BotIcon, CodeIcon, MailIcon, PlugIcon, TableIcon } from "lucide-react"
 import type { ComponentType } from "react"
@@ -58,6 +59,11 @@ export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] 
     { slug: "google-sheets", titleKey: "googleSheets.title", icon: TableIcon },
     { slug: "facebook-ads", titleKey: "facebookAds.title", icon: SiFacebook },
     { slug: "google-ads", titleKey: "googleAds.title", icon: SiGoogleads },
+    {
+      slug: "tiktok-events",
+      titleKey: "tiktokEvents.title",
+      icon: SiTiktok,
+    },
     { slug: "make", titleKey: "make.title", icon: SiMake },
     { slug: "stripe", titleKey: "stripe.title", icon: SiStripe },
     { slug: "paypal", titleKey: "paypal.title", icon: SiPaypal },

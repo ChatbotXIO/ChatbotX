@@ -158,7 +158,7 @@ const NO_REFERENCE: ContactActivityReference = {
 }
 
 /** The ad platforms an ad touch can come from, by their public value. */
-export const contactActivityAdProviders = z.enum(["meta", "google"])
+export const contactActivityAdProviders = z.enum(["meta", "google", "tiktok"])
 export type ContactActivityAdProvider = z.infer<
   typeof contactActivityAdProviders
 >
@@ -170,6 +170,7 @@ export type ContactActivityAdProvider = z.infer<
 const AD_PROVIDER_FIXED_REFERENCES = {
   meta: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "1" },
   google: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "2" },
+  tiktok: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "3" },
 } as const satisfies Record<ContactActivityAdProvider, ContactActivityReference>
 
 /**

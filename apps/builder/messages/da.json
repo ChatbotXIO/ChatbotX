@@ -1191,6 +1191,7 @@
       "contactCreatedAt": "Kontakt oprettet den",
       "fromCtwaAd": "Fra annonce",
       "fromGoogleAd": "Fra Google Ads",
+      "fromTiktokAd": "Fra TikTok-annonce",
       "clickedAd": "Klikkede på annonce",
       "clickedAdProvider": "Klikkede på annonceplatform",
       "visitedWebPage": "Besøgt webside",
@@ -1202,7 +1203,8 @@
       "originatedFromWebParam": "Stammer fra kampagneparameter",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "Annoncekonvertering",
       "lastUserInputTypes": {
@@ -2949,7 +2951,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3265,7 +3268,8 @@
       "sendChannelPost": "Send et opslag",
       "zaloPersonal": "Zalo Personlig",
       "zaloPersonalFindUser": "Find/tilføj Zalo-bruger",
-      "zaloPersonalFriendRequest": "Send venneanmodning på Zalo"
+      "zaloPersonalFriendRequest": "Send venneanmodning på Zalo",
+      "sendTiktokEvent": "Send TikTok-hændelse"
     },
     "externalRequest": {
       "errors": {
@@ -3643,6 +3647,24 @@
     },
     "getUserData": {
       "voiceHint": "Opkaldere svarer ved at tale eller via tastatur efterfulgt af #. E-mail og links bliver ofte misforstået."
+    },
+    "adEventChannel": {
+      "unsupported": "Denne kanal understøttes ikke. Trinnet springes over.",
+      "partial": "Kører kun for {channels}-kontakter. Kontakter på andre kanaler springes over."
+    },
+    "sendTiktokEvent": {
+      "description": "Rapporterer denne kontakt til din TikTok-pixel. Kontakter matches på telefon eller e-mail; en kontakt uden nogen af dem sendes ikke.",
+      "connectLink": "Forbind TikTok Events",
+      "eventName": "Hændelse",
+      "orderId": "Ordre-ID",
+      "orderIdHint": "Valgfrit. Samme ID rapporteres én gang. Lad stå tomt for at rapportere hver kørsel.",
+      "validation": {
+        "valueInvalid": "Indtast et tal, fx 49.90",
+        "currencyInvalid": "Indtast en valutakode på 3 bogstaver, fx VND",
+        "orderIdTooLong": "Op til 64 tegn",
+        "currencyRequired": "Indtast også valutaen",
+        "valueRequired": "Indtast også værdien"
+      }
     }
   },
   "folders": {
@@ -4917,7 +4939,12 @@
     "sendChannelPostPostRequired": "Vælg et opslag at sende.",
     "mediaCaptionUnsupported": "Denne kanal kan ikke sende en billedtekst med medier. Fjern billedteksten, eller peg denne node mod en kanal, der understøtter billedtekster.",
     "mediaCaptionTooLongForChannel": "Billedteksten er længere, end denne kanal tillader. Gør den kortere.",
-    "mediaNoteUnsupported": "Denne kanal kan ikke sende talebeskeder eller runde videobeskeder. Slå note-indstillingen fra."
+    "mediaNoteUnsupported": "Denne kanal kan ikke sende talebeskeder eller runde videobeskeder. Slå note-indstillingen fra.",
+    "tiktokAd": {
+      "cameFrom": "Kom fra TikTok-annonce:",
+      "adId": "Annonce-ID: {adId}",
+      "watchVideo": "Se video"
+    }
   },
   "instagram": {
     "description": "Denne integration lets du opret Instagram bots.",
@@ -8590,7 +8617,8 @@
     "paymentMethods": {
       "cod": "Efterkrav",
       "stripe": "Kort",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bankoverførsel"
     },
     "shippingTypes": {
       "delivery": "Levering til kunden",
@@ -8653,6 +8681,64 @@
       "loading": "Indlæser...",
       "loadError": "Kunne ikke indlæse ordredetaljerne",
       "close": "Luk"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Opret ordre"
+      },
+      "customer": "Kunde",
+      "products": "Produkter",
+      "quantityShort": "Antal ({count})",
+      "unitPrice": "Stykpris",
+      "noProducts": "Ingen produkter endnu. Søg for at tilføje.",
+      "payment": "Betaling",
+      "freeShipping": "Gratis levering",
+      "bankTransferPaid": "Bankoverførsel (betalt)",
+      "orderValue": "Ordreværdi",
+      "due": "Mangler at blive opkrævet",
+      "confirmHint": "Ved bekræftelse modtager kunden ordrebekræftelsen.",
+      "reset": "Nulstil",
+      "create": "Opret ordre",
+      "created": "Ordre #{number} blev oprettet",
+      "createError": "Kunne ikke oprette ordren",
+      "phoneUsed": "Dette telefonnummer har allerede ordre #{number}, oprettet {date}",
+      "removeLine": "Fjern linje",
+      "chooseVariant": "Vælg en variant",
+      "searchProducts": "Søg efter produkter",
+      "stock": "Lager: {count}",
+      "productUnavailable": "Udsolgt eller utilgængelig",
+      "ordersTitle": "Ordrer ({count})",
+      "noOrders": "Ingen ordrer endnu.",
+      "confirm": "Bekræft",
+      "confirmed": "Ordre bekræftet",
+      "markPaid": "Markér som betalt",
+      "paidMarked": "Markeret som betalt",
+      "paidAndPurchaseSent": "Markeret som betalt, og købet blev sendt til Meta",
+      "markPaidError": "Kunne ikke markere ordren som betalt",
+      "phoneRequired": "Ordren har intet telefonnummer til modtageren",
+      "noPhone": "Intet telefonnummer",
+      "edit": "Rediger",
+      "editTitle": "Rediger ordre #{number}",
+      "save": "Gem",
+      "saved": "Ordre #{number} blev opdateret",
+      "saveError": "Kunne ikke gemme ordren",
+      "createdAt": "Oprettet",
+      "shipTo": "Leveres til",
+      "viewOrder": "Åbn ordre",
+      "moreActions": "Flere handlinger",
+      "quoteError": "Ordren kunne ikke prissættes. Tjek produkterne, og prøv igen.",
+      "discountTooLarge": "Rabatten er større end produkterne.",
+      "productDiscount": "Produktrabat"
+    },
+    "adSource": {
+      "label": "Annoncekilde",
+      "options": {
+        "meta": "Facebook / Instagram-annonce",
+        "tiktok": "TikTok-annonce",
+        "google": "Google-annonce",
+        "none": "Ikke fra en annonce"
+      }
     }
   },
   "products": {
@@ -9105,7 +9191,8 @@
     },
     "event": {
       "custom": "Brugerdefineret hændelse",
-      "googleConversion": "Google Ads-konvertering"
+      "googleConversion": "Google Ads-konvertering",
+      "tiktokEvent": "TikTok-hændelse"
     },
     "fix": {
       "addRule": "Tilføj en regel",
@@ -9120,7 +9207,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-side",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pixel"
     },
     "outcome": {
       "channelUnsupported": "Ikke tilgængelig for denne loginmetode",
@@ -9149,7 +9237,8 @@
         "platform": "Platform",
         "platformAll": "Alle platforme",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Efter hændelse",
@@ -9460,7 +9549,8 @@
           "testEvent": "En testhændelse kan ikke sendes igen.",
           "tooOld": "Meta accepterer ikke længere en så gammel hændelse.",
           "contactNotAccessible": "Du har ikke adgang til denne kunde. Spørg en arbejdsområdeadministrator.",
-          "assignedContactsOnly": "Medlemmer, der er begrænset til deres tildelte kontakter, kan ikke gensende butikshændelser."
+          "assignedContactsOnly": "Medlemmer, der er begrænset til deres tildelte kontakter, kan ikke gensende butikshændelser.",
+          "superAdminOnly": "Kun en superadministrator for arbejdsområdet kan prøve en Google Ads-konvertering igen."
         }
       },
       "detail": {
@@ -9496,7 +9586,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produkter",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefon eller e-mail"
+        "matchedByInStore": "Telefon eller e-mail",
+        "receivedTiktok": "Hvad TikTok modtog"
+      },
+      "tiktokStatus": {
+        "sent": "Modtaget af TikTok",
+        "failed": "TikTok accepterede den ikke"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "Google kan bruge flere timer på at opdatere sine rapporter, og tallene følger handlingens egne indstillinger, så små forskelle er normale.",
         "unavailable": "Google Ads-rapportering er ikke tilgængelig lige nu."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-ordrer",
+      "description": "Rapportering af bekræftede, betalte indbakke-ordrer til Google Ads slås til sammen med de andre annonceplatforme i butiksindstillingerne.",
+      "openAdSignals": "Åbn Rapportér ordrer til annoncer"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "Betalinger",
       "shipping": "Levering",
       "checkout": "Kasse",
+      "adSignals": "Rapportér ordrer til annoncer",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "Seneste synkronisering lykkedes",
           "failed": "Seneste synkronisering mislykkedes"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Ordrebekræftelse via WhatsApp",
+      "whatsappDescription": "Bekræft ordrer oprettet i Inbox med en godkendt skabelon for hvert WhatsApp-nummer. En skabelon når kunden, selv 24 timer efter deres seneste besked. Et nummer uden skabelon får bekræftelsesteksten.",
+      "noWhatsappInboxes": "Intet WhatsApp-nummer er forbundet.",
+      "template": "Skabelon",
+      "templatePlaceholder": "Vælg en godkendt skabelon",
+      "noTemplates": "Ingen godkendt skabelon",
+      "templateMissing": "Denne skabelon er ikke længere godkendt. Vælg en anden.",
+      "fieldPlaceholder": "Vælg hvad der udfylder den",
+      "fixedText": "Fast tekst",
+      "remove": "Fjern skabelon",
+      "fields": {
+        "orderNumber": "Ordrenummer",
+        "customerName": "Kundens navn",
+        "customerPhone": "Telefonnummer",
+        "total": "Ordretotal",
+        "itemCount": "Antal varer",
+        "itemsSummary": "Varer",
+        "paymentMethod": "Betalingsmetode",
+        "paymentStatus": "Betalingsstatus",
+        "shippingAddress": "Leveringsadresse",
+        "orderDate": "Ordredato"
+      },
+      "zaloTitle": "Ordrebekræftelse via Zalo ZNS",
+      "zaloDescription": "Bekræft ordrer oprettet i Inbox på en officiel Zalo-konto med en godkendt ZNS-skabelon, sendt til ordrens telefonnummer. Zalo tager betaling for hver besked. Når Zalo afviser en, får kunden bekræftelsesteksten.",
+      "znsNoPermission": "Ingen ZNS-tilladelse",
+      "znsPermissionDenied": "Zalo har ikke givet denne officielle konto tilladelse til at sende ZNS. Tilmeld kontoen til ZNS i Zalos ZBS Account, og genindlæs derefter siden.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaktion",
+        "customerCare": "Tag 2 – Kundepleje",
+        "promotion": "Tag 3 – Kampagne"
+      },
+      "znsTagHoursWarning": "Zalo sender kun skabeloner med Tag 2 og Tag 3 fra kl. 7:00 til 22:00. En ordre, der bekræftes uden for dette tidsrum, får bekræftelsesteksten i stedet. Vælg en skabelon med Tag 1 – Transaktion."
+    },
+    "adSignals": {
+      "description": "Vælg hvilke annonceplatforme der får besked om en bekræftet, betalt ordre oprettet i indbakken. Hver ordre rapporteres én gang pr. platform.",
+      "connected": "Forbundet",
+      "notConnected": "Ikke forbundet",
+      "eventsHint": "Sendte hændelser, fejl og genforsøg findes i",
+      "eventsLink": "Konverteringer → Hændelser",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sender et Purchase til datasættet for ordrens kanal (Messenger, Instagram eller WhatsApp). Ordrer fra andre kanaler sendes ikke.",
+        "destinations": "{count, plural, one {# destination forbundet} other {# destinationer forbundet}}",
+        "connect": "Forbind et datasæt under Konverteringer → Destinationer",
+        "orderEvents": {
+          "title": "Hændelser sendt efter ordrestatus",
+          "description": "Køb sendes som angivet ovenfor. De andre sendes automatisk, når en ordre når den status, kun for kunder der kom fra en Meta-annonce, med ordrens total.",
+          "purchase": "Køb",
+          "events": {
+            "orderCreated": "Ordre oprettet",
+            "orderShipped": "Ordre afsendt",
+            "orderDelivered": "Ordre leveret",
+            "orderCanceled": "Ordre annulleret",
+            "orderReturned": "Ordre returneret"
+          },
+          "partial": "{count, plural, one {kun på # kanal} other {kun på # kanaler}}",
+          "hint": "Hver valgt hændelse bliver en automatisk afsendelsesregel på hver tilsluttet kanal. Du kan se og redigere dem under Conversions → Kilder."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sender ordrens total til den valgte konverteringshandling. Kun kunder, der kom fra en Google-annonce, rapporteres.",
+        "conversionAction": "Konverteringshandling",
+        "conversionActionPlaceholder": "Vælg en konverteringshandling",
+        "hint": "Ordrens total og valuta sendes som konverteringsværdi.",
+        "connect": "Forbind Google Ads under Indstillinger → Integrationer"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Sender et Purchase til din TikTok-pixel. TikTok matcher købere via telefonnummer eller e-mail.",
+        "sendAllOrders": "Rapportér også ordrer fra andre kanaler",
+        "connect": "Forbind TikTok Events under Indstillinger → Integrationer",
+        "reconnectNeeded": "Skal forbindes igen",
+        "testMode": "Testtilstand"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: kun {styles}",
       "none": "{channel} viser symbolerne som skrevet"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Forbind en TikTok-pixel, så bekræftede, betalte ordrer kan rapporteres som Purchase, og TikTok-annoncer kan optimere til købere.",
+    "pixelCode": "Pixelkode",
+    "accessToken": "Adgangstoken",
+    "accessTokenSaved": "Gemt — indsæt et nyt for at erstatte det",
+    "accessTokenHint": "Events Manager → din pixel → Indstillinger → Events API → Generér adgangstoken.",
+    "testEventCode": "Testhændelseskode",
+    "testEventCodeHint": "Events Manager → Testhændelser. Mens den er sat, sendes alle hændelser som test; ryd den for at sende rigtige hændelser.",
+    "matchingNote": "TikTok matcher købere via hashet telefonnummer og e-mail, ikke via annonceklik. Ordrer uden telefon eller e-mail sendes ikke.",
+    "connect": "Forbind",
+    "save": "Gem",
+    "saved": "Gemt",
+    "saveFailed": "Kunne ikke gemme",
+    "disconnect": "Afbryd",
+    "disconnected": "Afbrudt",
+    "sendTest": "Send testhændelse",
+    "testSent": "Testhændelse sendt. Se Events Manager → Testhændelser.",
+    "testRefused": "TikTok afviste hændelsen: {message}",
+    "eventsTitle": "Sendte hændelser",
+    "eventsDescription": "De seneste hændelser sendt til TikTok, én gang pr. ordre.",
+    "noEvents": "Ingen hændelser endnu.",
+    "columns": {
+      "time": "Tid",
+      "event": "Hændelse",
+      "value": "Værdi",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Afventer",
+      "sent": "Sendt",
+      "failed": "Mislykket",
+      "skipped": "Sprunget over"
+    },
+    "connectionStatus": {
+      "connected": "Forbundet",
+      "notConnected": "Ikke forbundet",
+      "testMode": "Testtilstand",
+      "reconnectNeeded": "Skal forbindes igen"
+    },
+    "reconnectTitle": "TikTok afviste adgangstokenet",
+    "reconnectDescription": "Tokenet er tilbagekaldt eller har ikke længere adgang til denne pixel, så der sendes ingen hændelser. Generér et nyt token i Events Manager, og indsæt det nedenfor.",
+    "tokenUnverified": "Gemt, men TikTok kunne ikke nås for at tjekke tokenet. Send en testhændelse for at sikre, at det virker.",
+    "ordersHint": "Slå ordrerapportering til eller fra i butiksindstillingerne:",
+    "openAdSignals": "Åbn Rapportér ordrer til annoncer"
   },
   "inboxFilters": {
     "rail": {

@@ -5,12 +5,19 @@ export const TOKEN_EXPIRED_CODE = -1001
 // API Base URLs
 export const ZALO_OAUTH_BASE_URL = "https://oauth.zaloapp.com"
 export const ZALO_API_BASE_URL = "https://openapi.zalo.me"
+/** Zalo Notification Service (ZNS): template messages sent to a phone number. */
+export const ZALO_BUSINESS_API_BASE_URL = "https://business.openapi.zalo.me"
 
 /** Most articles one `article/getslice` call returns. */
 export const ZALO_ARTICLE_PAGE_MAX = 10
 
 // API Endpoints
 export const ZALO_API_ENDPOINTS = {
+  ZNS: {
+    SEND_TEMPLATE: "message/template",
+    LIST_TEMPLATES: "template/all",
+    TEMPLATE_INFO: "template/info/v2",
+  },
   AUTH: {
     PERMISSION: "/v4/oa/permission",
     ACCESS_TOKEN: "v4/oa/access_token",

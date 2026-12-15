@@ -321,6 +321,46 @@ describe("pathAndMethodToCommandName — conversions", () => {
     ],
     ["/v1/conversions/settings", "GET", "conversions:settings:get"],
     ["/v1/conversions/settings", "PATCH", "conversions:settings:update"],
+    ["/v1/google-ads/order-settings", "GET", "google-ads:order-settings:get"],
+    [
+      "/v1/google-ads/order-settings",
+      "PATCH",
+      "google-ads:order-settings:update",
+    ],
+    [
+      "/v1/zalo-channels/{id}/zns-templates",
+      "GET",
+      "zalo-channels:zns-templates:list",
+    ],
+    [
+      "/v1/zalo-channels/{id}/zns-templates/{templateId}",
+      "GET",
+      "zalo-channels:zns-template:get",
+    ],
+    [
+      "/v1/ecommerce/order-message-templates",
+      "GET",
+      "ecommerce:order-message-templates:get",
+    ],
+    [
+      "/v1/ecommerce/order-message-templates",
+      "PUT",
+      "ecommerce:order-message-templates:update",
+    ],
+    ["/v1/tiktok-events/connection", "GET", "tiktok-events:connection:get"],
+    ["/v1/tiktok-events/connection", "POST", "tiktok-events:connection:create"],
+    [
+      "/v1/tiktok-events/connection",
+      "PATCH",
+      "tiktok-events:connection:update",
+    ],
+    [
+      "/v1/tiktok-events/connection",
+      "DELETE",
+      "tiktok-events:connection:delete",
+    ],
+    ["/v1/tiktok-events/test-event", "POST", "tiktok-events:test-event"],
+    ["/v1/tiktok-events/events", "GET", "tiktok-events:events"],
     ["/v1/conversion-events", "GET", "conversion-events:list"],
     ["/v1/conversion-events", "POST", "conversion-events:create"],
     ["/v1/conversion-events/{id}", "GET", "conversion-events:get"],
@@ -545,6 +585,9 @@ describe("pathAndMethodToCommandName — ecommerce", () => {
       pathAndMethodToCommandName("/v1/orders/{id}/conclude", "POST"),
       pathAndMethodToCommandName("/v1/orders/{id}/cancel", "POST"),
       pathAndMethodToCommandName("/v1/orders/{id}", "DELETE"),
+      pathAndMethodToCommandName("/v1/orders/{id}", "PATCH"),
+      pathAndMethodToCommandName("/v1/orders/{id}/mark-paid", "POST"),
+      pathAndMethodToCommandName("/v1/orders/quote", "POST"),
       pathAndMethodToCommandName("/v1/open-hours", "GET"),
       pathAndMethodToCommandName("/v1/open-hours", "POST"),
       pathAndMethodToCommandName("/v1/open-hours/{id}", "PATCH"),
@@ -580,6 +623,9 @@ describe("pathAndMethodToCommandName — ecommerce", () => {
       "orders:conclude",
       "orders:cancel",
       "orders:delete",
+      "orders:update",
+      "orders:mark-paid",
+      "orders:quote",
       "open-hours:list",
       "open-hours:create",
       "open-hours:update",
@@ -957,5 +1003,16 @@ describe("pathAndMethodToCommandName — reviews", () => {
       pathAndMethodToCommandName("/v1/reviews/{id}", "GET"),
       pathAndMethodToCommandName("/v1/reviews/{id}/reply", "POST"),
     ]).toEqual(["reviews:list", "reviews:get", "reviews:reply"])
+  })
+})
+
+describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
+  test("reading and changing the ad signals are two commands", () => {
+    expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(
+      "ecommerce:ad-signals:get",
+    )
+    expect(
+      pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "PATCH"),
+    ).toBe("ecommerce:ad-signals:update")
   })
 })

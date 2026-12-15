@@ -127,7 +127,7 @@ type DeliveryContext = {
 }
 
 /** Ends the lease; null means the lease was lost and nothing was written. */
-const finish = (
+const finish = async (
   lease: MetaCapiLease,
   to: MetaCapiFinishStatus,
   extra: {
@@ -136,7 +136,25 @@ const finish = (
     datasetId?: string
     carriedTestCode?: boolean
   } = {},
-) => metaCapiTerminalTransition({ ...lease, to, ...extra })
+) => {
+  const finished = await metaCapiTerminalTransition({ ...lease, to, ...extra })
+  // One line per event with how it ended (sent, skipped_*, failed), so a test
+  // send can be followed in the logs without reading the database.
+  if (finished) {
+    logger.info(
+      {
+        metaCapiEventId: lease.id,
+        workspaceId: lease.workspaceId,
+        capiStatus: to,
+        capiError: extra.capiError,
+        datasetId: extra.datasetId,
+        carriedTestCode: extra.carriedTestCode,
+      },
+      `Meta CAPI event ended ${to}`,
+    )
+  }
+  return finished
+}
 
 const integrationResolvers = {
   messenger: (input) => messengerIntegrationService.findByIdForWorkspace(input),
@@ -565,7 +583,23 @@ async function sendClaimed(
     return false
   }
   context.sendStarted = true
-  await sendConversionEvent({
+  logger.info(
+    {
+      metaCapiEventId: event.id,
+      workspaceId: event.workspaceId,
+      channel: event.channel,
+      source: event.source,
+      eventName: event.eventName,
+      eventId: event.sourceKey,
+      orderId: event.orderId,
+      value: event.value,
+      currency: event.currency,
+      datasetId,
+      hasTestEventCode: Boolean(testEventCode),
+    },
+    "Meta CAPI sending event",
+  )
+  const receipt = await sendConversionEvent({
     testEventCode,
     ...(policy.sendTimeoutMs ? { timeoutMs: policy.sendTimeoutMs } : {}),
     ...buildEventPayload({
@@ -591,6 +625,18 @@ async function sendClaimed(
       integration: integrationForSend,
     }),
   })
+  logger.info(
+    {
+      metaCapiEventId: event.id,
+      workspaceId: event.workspaceId,
+      eventName: event.eventName,
+      datasetId,
+      eventsReceived: receipt?.eventsReceived,
+      fbtraceId: receipt?.fbtraceId,
+      messages: receipt?.messages,
+    },
+    "Meta CAPI accepted event",
+  )
 
   return true
 }

@@ -1387,6 +1387,7 @@
       "contactCreatedAt": "Kontakten skapades",
       "fromCtwaAd": "Från annons",
       "fromGoogleAd": "Från Google Ads",
+      "fromTiktokAd": "Från TikTok-annons",
       "clickedAd": "Klickade på annons",
       "clickedAdProvider": "Klickad annonsplattform",
       "visitedWebPage": "Besökt webbsida",
@@ -1398,7 +1399,8 @@
       "originatedFromWebParam": "Härstammar från kampanjparameter",
       "adProviders": {
         "meta": "Meta",
-        "google": "Google"
+        "google": "Google",
+        "tiktok": "TikTok"
       },
       "ctwaConversion": "Annonskonvertering",
       "contactCreatedDate": "Datum då kontakten skapades",
@@ -4144,7 +4146,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4425,7 +4428,8 @@
       "sendChannelPost": "Skicka ett inlägg",
       "zaloPersonal": "Zalo Personlig",
       "zaloPersonalFindUser": "Hitta/lägg till Zalo-användare",
-      "zaloPersonalFriendRequest": "Skicka vänförfrågan på Zalo"
+      "zaloPersonalFriendRequest": "Skicka vänförfrågan på Zalo",
+      "sendTiktokEvent": "Skicka TikTok-händelse"
     },
     "externalRequest": {
       "errors": {
@@ -4851,6 +4855,24 @@
     },
     "getUserData": {
       "voiceHint": "Uppringare svarar genom att tala eller med knappsatsen avslutat med #. E-postadresser och länkar uppfattas ofta fel."
+    },
+    "adEventChannel": {
+      "unsupported": "Den här kanalen stöds inte. Steget hoppas över.",
+      "partial": "Körs bara för {channels}-kontakter. Kontakter i andra kanaler hoppas över."
+    },
+    "sendTiktokEvent": {
+      "description": "Rapporterar kontakten till din TikTok-pixel. Matchning sker via telefon eller e-post; en kontakt utan något av dem skickas inte.",
+      "connectLink": "Anslut TikTok Events",
+      "eventName": "Händelse",
+      "orderId": "Order-ID",
+      "orderIdHint": "Valfritt. Samma ID rapporteras en gång. Lämna tomt för att rapportera varje körning.",
+      "validation": {
+        "valueInvalid": "Ange ett tal, t.ex. 49.90",
+        "currencyInvalid": "Ange en valutakod på 3 bokstäver, t.ex. VND",
+        "orderIdTooLong": "Högst 64 tecken",
+        "currencyRequired": "Ange även valutan",
+        "valueRequired": "Ange även värdet"
+      }
     }
   },
   "folders": {
@@ -6109,7 +6131,12 @@
     "sendChannelPostPostRequired": "Välj ett inlägg att skicka.",
     "mediaCaptionUnsupported": "Den här kanalen kan inte skicka bildtext med media. Ta bort bildtexten eller rikta den här noden mot en kanal som stöder bildtexter.",
     "mediaCaptionTooLongForChannel": "Bildtexten är längre än den här kanalen tillåter. Korta ner den.",
-    "mediaNoteUnsupported": "Den här kanalen kan inte skicka röstmeddelanden eller runda videomeddelanden. Stäng av anteckningsalternativet."
+    "mediaNoteUnsupported": "Den här kanalen kan inte skicka röstmeddelanden eller runda videomeddelanden. Stäng av anteckningsalternativet.",
+    "tiktokAd": {
+      "cameFrom": "Kom från TikTok-annons:",
+      "adId": "Annons-ID: {adId}",
+      "watchVideo": "Se video"
+    }
   },
   "messenger": {
     "botProfile": "Botprofil",
@@ -6543,7 +6570,8 @@
     "paymentMethods": {
       "cod": "Postförskott",
       "stripe": "Kort",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Banköverföring"
     },
     "shippingTypes": {
       "delivery": "Leverans till kunden",
@@ -6606,6 +6634,64 @@
       "loading": "Läser in...",
       "loadError": "Det gick inte att läsa in beställningsdetaljerna",
       "close": "Stäng"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Skapa order"
+      },
+      "customer": "Kund",
+      "products": "Produkter",
+      "quantityShort": "Antal ({count})",
+      "unitPrice": "Styckpris",
+      "noProducts": "Inga produkter än. Sök för att lägga till.",
+      "payment": "Betalning",
+      "freeShipping": "Fri frakt",
+      "bankTransferPaid": "Banköverföring (betald)",
+      "orderValue": "Ordervärde",
+      "due": "Kvar att ta betalt",
+      "confirmHint": "Vid bekräftelse får kunden orderbekräftelsen.",
+      "reset": "Återställ",
+      "create": "Skapa order",
+      "created": "Order #{number} skapades",
+      "createError": "Det gick inte att skapa ordern",
+      "phoneUsed": "Det här telefonnumret har redan order #{number}, skapad {date}",
+      "removeLine": "Ta bort rad",
+      "chooseVariant": "Välj en variant",
+      "searchProducts": "Sök produkter",
+      "stock": "Lager: {count}",
+      "productUnavailable": "Slut i lager eller ej tillgänglig",
+      "ordersTitle": "Ordrar ({count})",
+      "noOrders": "Inga ordrar än.",
+      "confirm": "Bekräfta",
+      "confirmed": "Ordern bekräftad",
+      "markPaid": "Markera som betald",
+      "paidMarked": "Markerad som betald",
+      "paidAndPurchaseSent": "Markerad som betald och köpet skickades till Meta",
+      "markPaidError": "Det gick inte att markera ordern som betald",
+      "phoneRequired": "Ordern saknar mottagarens telefonnummer",
+      "noPhone": "Inget telefonnummer",
+      "edit": "Redigera",
+      "editTitle": "Redigera order #{number}",
+      "save": "Spara",
+      "saved": "Order #{number} uppdaterades",
+      "saveError": "Det gick inte att spara ordern",
+      "createdAt": "Skapad",
+      "shipTo": "Leverera till",
+      "viewOrder": "Öppna order",
+      "moreActions": "Fler åtgärder",
+      "quoteError": "Det gick inte att räkna ut orderns pris. Kontrollera produkterna och försök igen.",
+      "discountTooLarge": "Rabatten är större än produkternas värde.",
+      "productDiscount": "Produktrabatt"
+    },
+    "adSource": {
+      "label": "Annonskälla",
+      "options": {
+        "meta": "Facebook-/Instagram-annons",
+        "tiktok": "TikTok-annons",
+        "google": "Google-annons",
+        "none": "Inte från en annons"
+      }
     }
   },
   "placesNearMe": {
@@ -7230,7 +7316,8 @@
     },
     "event": {
       "custom": "Anpassad händelse",
-      "googleConversion": "Google Ads-konvertering"
+      "googleConversion": "Google Ads-konvertering",
+      "tiktokEvent": "TikTok-händelse"
     },
     "fix": {
       "addRule": "Lägg till en regel",
@@ -7245,7 +7332,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-sida",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pixel"
     },
     "outcome": {
       "channelUnsupported": "Inte tillgängligt för den här inloggningstypen",
@@ -7274,7 +7362,8 @@
         "platform": "Plattform",
         "platformAll": "Alla plattformar",
         "platformMeta": "Meta",
-        "range": "Period"
+        "range": "Period",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Per händelse",
@@ -7585,7 +7674,8 @@
           "testEvent": "En testhändelse kan inte skickas igen.",
           "tooOld": "Meta tar inte längre emot en så gammal händelse.",
           "contactNotAccessible": "Du har inte åtkomst till den här kunden. Fråga en administratör för arbetsytan.",
-          "assignedContactsOnly": "Medlemmar som är begränsade till sina tilldelade kontakter kan inte skicka om butikshändelser."
+          "assignedContactsOnly": "Medlemmar som är begränsade till sina tilldelade kontakter kan inte skicka om butikshändelser.",
+          "superAdminOnly": "Bara en superadministratör för arbetsytan kan försöka igen med en Google Ads-konvertering."
         }
       },
       "detail": {
@@ -7621,7 +7711,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produkter",
         "matchedByChat": "Chatt",
-        "matchedByInStore": "Telefon eller e-post"
+        "matchedByInStore": "Telefon eller e-post",
+        "receivedTiktok": "Vad TikTok tog emot"
+      },
+      "tiktokStatus": {
+        "sent": "Mottagen av TikTok",
+        "failed": "TikTok godtog den inte"
       }
     },
     "send": {
@@ -10932,6 +11027,11 @@
         "note": "Google kan behöva flera timmar för att uppdatera sina rapporter, och antalen följer åtgärdens egna inställningar, så små avvikelser är normala.",
         "unavailable": "Google Ads-rapportering är inte tillgänglig just nu."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-ordrar",
+      "description": "Rapportering av bekräftade, betalda inkorgsordrar till Google Ads slås på tillsammans med de andra annonsplattformarna i butiksinställningarna.",
+      "openAdSignals": "Öppna Rapportera ordrar till annonser"
     }
   },
   "minigames": {
@@ -12375,6 +12475,7 @@
       "payments": "Betalningar",
       "shipping": "Frakt",
       "checkout": "Kassa",
+      "adSignals": "Rapportera ordrar till annonser",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12703,6 +12804,83 @@
           "succeeded": "Senaste synkroniseringen lyckades",
           "failed": "Senaste synkroniseringen misslyckades"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Orderbekräftelse via WhatsApp",
+      "whatsappDescription": "Bekräfta ordrar skapade i Inbox med en godkänd mall för varje WhatsApp-nummer. En mall når kunden även 24 timmar efter deras senaste meddelande. Ett nummer utan mall får bekräftelsetexten.",
+      "noWhatsappInboxes": "Inget WhatsApp-nummer är anslutet.",
+      "template": "Mall",
+      "templatePlaceholder": "Välj en godkänd mall",
+      "noTemplates": "Ingen godkänd mall",
+      "templateMissing": "Den här mallen är inte längre godkänd. Välj en annan.",
+      "fieldPlaceholder": "Välj vad som fyller den",
+      "fixedText": "Fast text",
+      "remove": "Ta bort mall",
+      "fields": {
+        "orderNumber": "Ordernummer",
+        "customerName": "Kundens namn",
+        "customerPhone": "Telefonnummer",
+        "total": "Ordersumma",
+        "itemCount": "Antal artiklar",
+        "itemsSummary": "Artiklar",
+        "paymentMethod": "Betalningsmetod",
+        "paymentStatus": "Betalningsstatus",
+        "shippingAddress": "Leveransadress",
+        "orderDate": "Orderdatum"
+      },
+      "zaloTitle": "Orderbekräftelse via Zalo ZNS",
+      "zaloDescription": "Bekräfta ordrar skapade i Inbox på ett officiellt Zalo-konto med en godkänd ZNS-mall, skickad till orderns telefonnummer. Zalo tar betalt för varje meddelande. När Zalo avvisar ett får kunden bekräftelsetexten.",
+      "znsNoPermission": "Ingen ZNS-behörighet",
+      "znsPermissionDenied": "Zalo har inte gett det här officiella kontot behörighet att skicka ZNS. Registrera kontot för ZNS i Zalos ZBS Account och ladda sedan om sidan.",
+      "znsTag": {
+        "transaction": "Tagg 1 – Transaktion",
+        "customerCare": "Tagg 2 – Kundvård",
+        "promotion": "Tagg 3 – Kampanj"
+      },
+      "znsTagHoursWarning": "Zalo skickar mallar med tagg 2 och tagg 3 bara mellan 7.00 och 22.00. En order som bekräftas utanför dessa tider får bekräftelsetexten i stället. Välj en mall med tagg 1 – Transaktion."
+    },
+    "adSignals": {
+      "description": "Välj vilka annonsplattformar som får veta om en bekräftad, betald order som skapats i inkorgen. Varje order rapporteras en gång per plattform.",
+      "connected": "Ansluten",
+      "notConnected": "Inte ansluten",
+      "eventsHint": "Skickade händelser, fel och nya försök finns i",
+      "eventsLink": "Konverteringar → Händelser",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Skickar ett Purchase till datasetet för orderns kanal (Messenger, Instagram eller WhatsApp). Ordrar från andra kanaler skickas inte.",
+        "destinations": "{count, plural, one {# destination ansluten} other {# destinationer anslutna}}",
+        "connect": "Anslut ett dataset under Konverteringar → Destinationer",
+        "orderEvents": {
+          "title": "Händelser som skickas efter orderstatus",
+          "description": "Köp skickas enligt inställningen ovan. De andra skickas automatiskt när en order når den statusen, bara för kunder som kom från en Meta-annons, med orderns totalsumma.",
+          "purchase": "Köp",
+          "events": {
+            "orderCreated": "Order skapad",
+            "orderShipped": "Order skickad",
+            "orderDelivered": "Order levererad",
+            "orderCanceled": "Order avbruten",
+            "orderReturned": "Order returnerad"
+          },
+          "partial": "{count, plural, one {bara på # kanal} other {bara på # kanaler}}",
+          "hint": "Varje markerad händelse blir en regel för automatisk sändning på varje ansluten kanal. Du kan se och ändra dem under Conversions → Källor."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Skickar orderns summa till den valda konverteringsåtgärden. Endast kunder som kom från en Google-annons rapporteras.",
+        "conversionAction": "Konverteringsåtgärd",
+        "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
+        "hint": "Orderns summa och valuta skickas som konverteringsvärde.",
+        "connect": "Anslut Google Ads under Inställningar → Integrationer"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Skickar ett Purchase till din TikTok-pixel. TikTok matchar köpare via telefonnummer eller e-post.",
+        "sendAllOrders": "Rapportera även ordrar från andra kanaler",
+        "connect": "Anslut TikTok Events under Inställningar → Integrationer",
+        "reconnectNeeded": "Måste anslutas igen",
+        "testMode": "Testläge"
       }
     }
   },
@@ -16071,6 +16249,52 @@
       "some": "{channel}: endast {styles}",
       "none": "{channel} visar symbolerna som de skrivs"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Anslut en TikTok-pixel så att bekräftade, betalda ordrar kan rapporteras som Purchase och TikTok-annonser kan optimera för köpare.",
+    "pixelCode": "Pixelkod",
+    "accessToken": "Åtkomsttoken",
+    "accessTokenSaved": "Sparad — klistra in en ny för att ersätta den",
+    "accessTokenHint": "Events Manager → din pixel → Inställningar → Events API → Generera åtkomsttoken.",
+    "testEventCode": "Testhändelsekod",
+    "testEventCodeHint": "Events Manager → Testhändelser. Medan den är satt skickas varje händelse som test; töm den för att skicka riktiga händelser.",
+    "matchingNote": "TikTok matchar köpare via hashat telefonnummer och e-post, inte via annonsklick. Ordrar utan telefon eller e-post skickas inte.",
+    "connect": "Anslut",
+    "save": "Spara",
+    "saved": "Sparat",
+    "saveFailed": "Kunde inte spara",
+    "disconnect": "Koppla från",
+    "disconnected": "Frånkopplad",
+    "sendTest": "Skicka testhändelse",
+    "testSent": "Testhändelse skickad. Se Events Manager → Testhändelser.",
+    "testRefused": "TikTok avvisade händelsen: {message}",
+    "eventsTitle": "Skickade händelser",
+    "eventsDescription": "De senaste händelserna skickade till TikTok, en gång per order.",
+    "noEvents": "Inga händelser ännu.",
+    "columns": {
+      "time": "Tid",
+      "event": "Händelse",
+      "value": "Värde",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Väntar",
+      "sent": "Skickad",
+      "failed": "Misslyckad",
+      "skipped": "Hoppades över"
+    },
+    "connectionStatus": {
+      "connected": "Ansluten",
+      "notConnected": "Inte ansluten",
+      "testMode": "Testläge",
+      "reconnectNeeded": "Måste anslutas igen"
+    },
+    "reconnectTitle": "TikTok nekade åtkomsttoken",
+    "reconnectDescription": "Token har återkallats eller har inte längre åtkomst till pixeln, så inga händelser skickas. Skapa ett nytt token i Events Manager och klistra in det nedan.",
+    "tokenUnverified": "Sparat, men TikTok kunde inte nås för att kontrollera token. Skicka en testhändelse för att vara säker.",
+    "ordersHint": "Slå på eller av orderrapportering i butiksinställningarna:",
+    "openAdSignals": "Öppna Rapportera ordrar till annonser"
   },
   "inboxFilters": {
     "rail": {

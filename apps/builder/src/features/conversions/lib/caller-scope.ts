@@ -25,7 +25,25 @@ export type ConversionsActionCaller = {
   workspace: Pick<WorkspaceModel, "id">
   workspaceMember: Member
   user: Pick<UserModel, "id">
+  /** A platform support session: its membership is synthetic (invariant 19). */
+  isSupportSession?: boolean
 }
+
+const GOOGLE_EVENT_ID_PREFIX = "ga_"
+
+/**
+ * A Google Ads conversion is retried only by a workspace super admin, the
+ * member who manages the Google Ads connection, and never by a support
+ * session (as Settings → Integrations → Google Ads decides). Any other event
+ * needs nothing more than the `conversions` permission.
+ */
+export const mayRetryGoogleEvent = (
+  caller: Pick<ConversionsActionCaller, "workspaceMember" | "isSupportSession">,
+  eventId: string,
+): boolean =>
+  !eventId.startsWith(GOOGLE_EVENT_ID_PREFIX) ||
+  (hasWorkspacePermission(caller.workspaceMember.permissions, "superAdmin") &&
+    !caller.isSupportSession)
 
 /** The caller as the member-scope helpers read it; build it once per request so its scope lookup is memoized. */
 export const memberScopeOf = (
@@ -145,8 +163,18 @@ async function assertMayResendFor(
  */
 export async function limitActionsToCallerScope(
   caller: ConversionsActionCaller,
-  detail: ConversionEventDetail,
+  scoped: ConversionEventDetail,
 ): Promise<ConversionEventDetail> {
+  const detail =
+    scoped.actions.retry.allowed && !mayRetryGoogleEvent(caller, scoped.id)
+      ? {
+          ...scoped,
+          actions: {
+            ...scoped.actions,
+            retry: { allowed: false, reason: "superAdminOnly" as const },
+          },
+        }
+      : scoped
   if (!(detail.actions.retry.allowed || detail.actions.resend.allowed)) {
     return detail
   }

@@ -1,5 +1,6 @@
 import {
   fulfillmentStatuses,
+  orderAdSources,
   paymentStatuses,
 } from "@chatbotx.io/database/partials"
 import {
@@ -22,4 +23,5 @@ export const listOrdersSearchParams = createSearchParamsCache({
     parseAsStringLiteral(fulfillmentStatuses.options),
     ",",
   ),
+  adSource: parseAsArrayOf(parseAsStringLiteral(orderAdSources.options), ","),
 })

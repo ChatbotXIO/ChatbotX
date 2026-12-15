@@ -1,4 +1,5 @@
 import type { ContactInboxReferral } from "@chatbotx.io/database/schema"
+import { isTiktokAdReferral } from "@chatbotx.io/utils/referral"
 import { resolveAdReferral } from "./channel-fields"
 
 // Pure module: no database or service imports, so it stays safe to load from
@@ -107,7 +108,7 @@ function hasUsableCopy(creative: AdCreative): boolean {
 /**
  * The cheap, in-memory gate on `ContactInbox.referral`, run before any touch
  * lookup: the contact came from a paid ad (the same test as ads attribution:
- * `resolveAdReferral`) and that referral carries a headline, text or link.
+ * `resolveAdReferral`, or a TikTok Click-to-Message ad) and that referral carries a headline, text or link.
  * The rendered copy itself comes from the logged touch, not from this merged
  * snapshot.
  */
@@ -116,9 +117,16 @@ export function isAdContextCandidate(
 ): boolean {
   return (
     referral != null &&
-    resolveAdReferral(referral) !== null &&
+    (resolveAdReferral(referral) !== null || isTiktokAdReferral(referral)) &&
     hasUsableCopy(referral)
   )
+}
+
+/** Which touch log holds the ad's copy: a TikTok ad's own, else Meta's. */
+export function adContextProvider(
+  referral: ContactInboxReferral | null | undefined,
+): "meta" | "tiktok" {
+  return isTiktokAdReferral(referral) ? "tiktok" : "meta"
 }
 
 /**

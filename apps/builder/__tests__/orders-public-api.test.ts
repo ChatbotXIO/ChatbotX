@@ -40,9 +40,22 @@ const orderService = {
   conclude: vi.fn(),
   cancel: vi.fn(),
   delete: vi.fn(),
+  quote: vi.fn(),
+  markPaid: vi.fn(),
 }
 const contactService = { resolveIdByIdentifier: vi.fn() }
-vi.mock("@chatbotx.io/business", () => ({ orderService, contactService }))
+const ALL_ORDERS = { kind: "all", canViewEmailAndPhone: true }
+vi.mock("@chatbotx.io/business", () => ({
+  orderService,
+  contactService,
+  ALL_ORDERS,
+}))
+vi.mock("@/lib/public-api/member-scope", async (original) => ({
+  ...(await original<typeof import("@/lib/public-api/member-scope")>()),
+  contactAccessScopeForCaller: vi.fn(async () => ({
+    restrictToAssignedUserId: "u1",
+  })),
+}))
 
 await import("@/features/orders/api/public")
 
@@ -151,6 +164,7 @@ describe("status moves", () => {
       orderId: "o1",
       actor: { type: "apiToken" },
       message: "Thanks",
+      scope: ALL_ORDERS,
     })
   })
 
@@ -162,6 +176,105 @@ describe("status moves", () => {
     expect(orderService.delete).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       orderId: "o1",
+      scope: ALL_ORDERS,
     })
+  })
+})
+
+describe("order scope", () => {
+  const member = (permissions: Record<string, boolean>) => ({
+    workspace: { id: "ws-1" },
+    member: { userId: "u1", permissions },
+    user: { id: "u1" },
+  })
+
+  test("a member with the ecommerce permission reaches every order", async () => {
+    await handlerOf(
+      "POST",
+      "/v1/orders/{id}/mark-paid",
+    )({ context: member({ ecommerce: true }), input: { id: "o1" } })
+    expect(orderService.markPaid).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      orderId: "o1",
+      scope: ALL_ORDERS,
+    })
+  })
+
+  test("any other member reaches only the orders of contacts they may see, email and phone hidden", async () => {
+    await handlerOf(
+      "POST",
+      "/v1/orders/{id}/mark-paid",
+    )({
+      context: member({ onlyAssignedContacts: true }),
+      input: { id: "o1" },
+    })
+    expect(orderService.markPaid).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      orderId: "o1",
+      scope: {
+        kind: "contacts",
+        contactAccess: { restrictToAssignedUserId: "u1" },
+        canViewEmailAndPhone: false,
+      },
+    })
+  })
+})
+
+describe("POST /v1/orders/quote", () => {
+  test("prices the terms with orderService.quote and answers the public shape", async () => {
+    orderService.quote.mockResolvedValue({
+      currency: "USD",
+      shippingType: "delivery",
+      lines: [
+        {
+          productId: "1",
+          variantId: null,
+          name: "Shirt",
+          variantLabel: null,
+          unitPrice: 1.99,
+          quantity: 2,
+          discountTotal: 0,
+          taxTotal: 0,
+          lineTotal: 3.98,
+          vendorId: null,
+        },
+      ],
+      totals: {
+        subtotal: 3.98,
+        discountTotal: 0,
+        taxTotal: 0,
+        serviceFeeTotal: 0.4,
+        shippingTotal: 5,
+        couponDiscount: 1,
+        total: 8.38,
+      },
+      discount: null,
+      discountError: { code: "discountCodeExpired", data: { x: 1 } },
+      availableDiscounts: [],
+      unavailable: [],
+      belowMinimum: null,
+    })
+    const result = await handlerOf(
+      "POST",
+      "/v1/orders/quote",
+    )({
+      context,
+      input: {
+        items: [{ productId: "1", quantity: 2 }],
+        shippingTotal: 5,
+        discountAmount: 1,
+      },
+    })
+    expect(orderService.quote).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      items: [{ productId: "1", quantity: 2 }],
+      shippingType: undefined,
+      shippingTotal: 5,
+      discountAmount: 1,
+      discountCode: undefined,
+    })
+    expect(result.totals.total).toBe(8.38)
+    expect(result.lines[0]).not.toHaveProperty("vendorId")
+    expect(result.discountError).toEqual({ code: "discountCodeExpired" })
   })
 })

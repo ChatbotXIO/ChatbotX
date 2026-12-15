@@ -114,7 +114,20 @@ type SendConversionEventInput = {
   timeoutMs?: number
 }
 
-const conversionEventsResponseSchema = z.object({}).passthrough()
+const conversionEventsResponseSchema = z
+  .object({
+    events_received: z.number().optional(),
+    fbtrace_id: z.string().optional(),
+    messages: z.array(z.unknown()).optional(),
+  })
+  .passthrough()
+
+/** What Meta answered for an accepted send: how many events it took, and its trace id. */
+export type ConversionEventsReceipt = {
+  eventsReceived?: number
+  fbtraceId?: string
+  messages?: unknown[]
+}
 
 // Verified against Meta Conversions API for Business Messaging docs:
 // https://developers.facebook.com/docs/marketing-api/conversions-api/business-messaging
@@ -282,7 +295,7 @@ export const sendConversionEvent = ({
   event,
   testEventCode,
   timeoutMs,
-}: SendConversionEventInput): Promise<void> =>
+}: SendConversionEventInput): Promise<ConversionEventsReceipt> =>
   rescueMetaConversions(async () => {
     const response = await metaConversionsGraphClient.post<unknown>(
       `${version}/${datasetId}/events`,
@@ -297,5 +310,10 @@ export const sendConversionEvent = ({
       },
     )
 
-    conversionEventsResponseSchema.parse(response.data)
+    const body = conversionEventsResponseSchema.parse(response.data)
+    return {
+      eventsReceived: body.events_received,
+      fbtraceId: body.fbtrace_id,
+      messages: body.messages,
+    }
   })

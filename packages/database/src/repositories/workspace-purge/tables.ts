@@ -12,6 +12,7 @@ export const HEAVY_WORKSPACE_TABLES = [
   "MetaCapiEvent",
   "AdsConversionEvent",
   "GoogleAdsConversionEvent",
+  "TiktokConversionEvent",
   // Ordinary rollup tables of the conversion history (the raw rows are a
   // hypertable, purged below): keyset-drained like the tables above.
   "ConversionDailyStat",

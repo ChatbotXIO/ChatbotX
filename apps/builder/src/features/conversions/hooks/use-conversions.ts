@@ -19,7 +19,7 @@ import type { ListConversionEventsInput } from "../schema/event"
 export const useConversionsOverview = (
   input: {
     rangeDays?: number
-    platform?: "meta" | "google"
+    platform?: "meta" | "google" | "tiktok"
     destinationKeys?: string[]
   } = {},
 ) => {
