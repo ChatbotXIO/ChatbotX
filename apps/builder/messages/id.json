@@ -15455,7 +15455,7 @@
       "inProgress": "Sebuah permintaan AI sedang berjalan.",
       "blocked": "Paket atau masa percobaan ruang kerja ini telah berakhir.",
       "generic": "Tidak dapat menulis teks. Coba lagi.",
-      "notConnected": "Hubungkan integrasi AI di Pengaturan untuk menulis dengan AI.",
+      "notConnected": "Hubungkan AI untuk menulis dengan AI.",
       "dailyLimit": "Batas AI hari ini sudah habis. Coba lagi besok."
     },
     "snippets": "Cuplikan",

@@ -15455,7 +15455,7 @@
       "inProgress": "Er loopt al een AI-verzoek.",
       "blocked": "Het abonnement of de proefperiode van deze werkruimte is verlopen.",
       "generic": "De tekst kon niet worden geschreven. Probeer het opnieuw.",
-      "notConnected": "Verbind een AI-integratie in Instellingen om met AI te schrijven.",
+      "notConnected": "Verbind een AI om met AI te schrijven.",
       "dailyLimit": "De AI-limiet van vandaag is op. Probeer het morgen opnieuw."
     },
     "snippets": "Tekstblokken",

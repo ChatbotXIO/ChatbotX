@@ -1,13 +1,13 @@
 "use client"
 
-import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
-import Link from "next/link"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { useTranslations } from "next-intl"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
 import {
   useAiConnectLink,
   usePostsAiErrorMessage,
 } from "../hooks/use-posts-ai-error-message"
+import { AiConnectLink } from "./ai-connect-link"
 
 /** Why an AI call failed, in plain words, with the one action that can help: try again, or reconnect the AI. */
 export const AiFailureAlert = ({
@@ -23,26 +23,15 @@ export const AiFailureAlert = ({
   const t = useTranslations()
   const errorMessage = usePostsAiErrorMessage()
   const code = errorCodeOf(error)
-  const link = useAiConnectLink(workspaceId)(code)
+  const needsConnection = useAiConnectLink(workspaceId)(code) !== null
   return (
     <p
       className="flex flex-wrap items-center gap-2 text-destructive text-sm"
       role="alert"
     >
       {errorMessage(code)}
-      {link ? (
-        <Link
-          className={buttonVariants({
-            className: "min-h-8 pointer-coarse:min-h-11",
-            size: "sm",
-            variant: "outline",
-          })}
-          href={link.href}
-        >
-          {link.label}
-        </Link>
-      ) : null}
-      {onRetry && !link ? (
+      <AiConnectLink code={code} workspaceId={workspaceId} />
+      {onRetry && !needsConnection ? (
         <Button
           className="pointer-coarse:min-h-11"
           onClick={onRetry}

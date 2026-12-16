@@ -6,6 +6,7 @@ import { Loader2Icon } from "lucide-react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import type { PlanLine } from "../lib/plan-lines"
+import { AiConnectLink } from "./ai-connect-link"
 import { NeedsInputNote } from "./needs-input-note"
 
 /** What a line says about what the post is made of and where its idea came from. */
@@ -106,8 +107,15 @@ export const PlanLineCard = ({
           </span>
         ) : null}
         {line.status === "failed" ? (
-          <span className="block text-destructive text-xs" role="alert">
+          <span
+            className="flex flex-wrap items-center gap-2 text-destructive text-xs"
+            role="alert"
+          >
             {labels.failure(line.errorCode)}
+            <AiConnectLink
+              code={line.errorCode ?? ""}
+              workspaceId={workspaceId}
+            />
           </span>
         ) : null}
       </div>

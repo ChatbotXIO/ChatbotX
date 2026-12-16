@@ -15455,7 +15455,7 @@
       "inProgress": "En AI-förfrågan pågår redan.",
       "blocked": "Planen eller provperioden för den här arbetsytan har gått ut.",
       "generic": "Det gick inte att skriva texten. Försök igen.",
-      "notConnected": "Anslut en AI-integration i Inställningar för att skriva med AI.",
+      "notConnected": "Anslut en AI för att skriva med AI.",
       "dailyLimit": "Dagens AI-gräns är nådd. Försök igen i morgon."
     },
     "snippets": "Textmallar",

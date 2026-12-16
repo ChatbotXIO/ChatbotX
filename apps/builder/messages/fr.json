@@ -15455,7 +15455,7 @@
       "inProgress": "Une requête d’IA est déjà en cours.",
       "blocked": "L’abonnement ou l’essai de cet espace de travail a expiré.",
       "generic": "Impossible de rédiger le texte. Réessayez.",
-      "notConnected": "Connectez une intégration IA dans les paramètres pour écrire avec l'IA.",
+      "notConnected": "Connectez une IA pour écrire avec l'IA.",
       "dailyLimit": "La limite d'IA du jour est atteinte. Réessayez demain."
     },
     "snippets": "Extraits",

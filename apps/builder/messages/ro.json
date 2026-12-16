@@ -15455,7 +15455,7 @@
       "inProgress": "O cerere AI rulează deja.",
       "blocked": "Planul sau perioada de probă a acestui spațiu de lucru a expirat.",
       "generic": "Textul nu a putut fi scris. Încearcă din nou.",
-      "notConnected": "Conectează o integrare IA în setări pentru a scrie cu IA.",
+      "notConnected": "Conectează o IA pentru a scrie cu IA.",
       "dailyLimit": "Limita de AI de astăzi a fost atinsă. Încearcă din nou mâine."
     },
     "snippets": "Fragmente",

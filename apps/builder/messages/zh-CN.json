@@ -15455,7 +15455,7 @@
       "inProgress": "已有一个 AI 请求正在运行。",
       "blocked": "此工作区的套餐或试用已到期。",
       "generic": "无法撰写文本，请重试。",
-      "notConnected": "请在设置中连接 AI 集成，以使用 AI 撰写。",
+      "notConnected": "请连接 AI，以使用 AI 撰写。",
       "dailyLimit": "今天的 AI 额度已用完，请明天再试。"
     },
     "snippets": "文本片段",

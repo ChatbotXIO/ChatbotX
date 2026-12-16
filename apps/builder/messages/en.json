@@ -15472,7 +15472,7 @@
       "inProgress": "An AI request is already running.",
       "blocked": "The plan or trial of this workspace has expired.",
       "generic": "Could not write the text. Try again.",
-      "notConnected": "Connect an AI integration in Settings to write with AI.",
+      "notConnected": "Connect an AI to write with AI.",
       "dailyLimit": "The AI limit for today is used up. Try again tomorrow."
     },
     "snippets": "Snippets",
