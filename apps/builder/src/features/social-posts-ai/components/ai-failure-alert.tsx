@@ -5,10 +5,9 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
 import {
-  needsAiConnection,
+  useAiConnectLink,
   usePostsAiErrorMessage,
 } from "../hooks/use-posts-ai-error-message"
-import { integrationsPath } from "../lib/integrations-path"
 
 /** Why an AI call failed, in plain words, with the one action that can help: try again, or reconnect the AI. */
 export const AiFailureAlert = ({
@@ -24,25 +23,26 @@ export const AiFailureAlert = ({
   const t = useTranslations()
   const errorMessage = usePostsAiErrorMessage()
   const code = errorCodeOf(error)
+  const link = useAiConnectLink(workspaceId)(code)
   return (
     <p
       className="flex flex-wrap items-center gap-2 text-destructive text-sm"
       role="alert"
     >
       {errorMessage(code)}
-      {needsAiConnection(code) ? (
+      {link ? (
         <Link
           className={buttonVariants({
             className: "min-h-8 pointer-coarse:min-h-11",
             size: "sm",
             variant: "outline",
           })}
-          href={integrationsPath(workspaceId)}
+          href={link.href}
         >
-          {t("socialPostsAi.errors.reconnectAi")}
+          {link.label}
         </Link>
       ) : null}
-      {onRetry && !needsAiConnection(code) ? (
+      {onRetry && !link ? (
         <Button
           className="pointer-coarse:min-h-11"
           onClick={onRetry}

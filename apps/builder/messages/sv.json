@@ -17415,7 +17415,7 @@
       "confirmBody": "Den debiteras ditt eget Seedance-konto. En längre video kostar mer, och att filma igen debiteras igen.",
       "confirmKeep": "Inte än",
       "confirmGo": "Ja, filma",
-      "connect": "Anslut Seedance under Integrationer för att filma videor med AI. Videor debiteras ditt eget Seedance-konto. “Sätt ihop från bilder” fungerar även utan.",
+      "connect": "Anslut Seedance under AI-inställningar för att filma videor med AI. Videor debiteras ditt eget Seedance-konto. “Sätt ihop från bilder” fungerar även utan.",
       "connectLink": "Anslut Seedance",
       "unavailable": "AI-video är inte tillgänglig just nu. “Sätt ihop från bilder” fungerar fortfarande.",
       "working": "AI filmar…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Du har nått dagens gräns för AI-videor. Försök igen i morgon eller sätt ihop en video från bilder. Inget har debiterats.",
         "aiVideoDisabled": "AI-video är avstängt på den här servern. Inget har debiterats.",
-        "aiVideoNotConnected": "Seedance är inte anslutet. Anslut det under Integrationer. Inget har debiterats.",
+        "aiVideoNotConnected": "Seedance är inte anslutet. Anslut det under AI-inställningar. Inget har debiterats.",
         "integrationUnavailable": "Seedance godkände inte din nyckel. Anslut igen under Integrationer. Om videon redan hade startat, kontrollera ditt Seedance-konto efter en debitering.",
         "rateLimited": "Seedance är upptaget. Försök igen om en stund. Inget har debiterats.",
         "resultUnknown": "Vi vet inte om Seedance tog emot begäran. Den kan ha debiterats: kontrollera ditt Seedance-konto innan du försöker igen.",

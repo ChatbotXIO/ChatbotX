@@ -17415,7 +17415,7 @@
       "confirmBody": "費用會計入你自己的 Seedance 帳戶。影片越長費用越高，重新拍攝會再次計費。",
       "confirmKeep": "暫不",
       "confirmGo": "確定，開始拍攝",
-      "connect": "請在「整合」中連接 Seedance，即可用 AI 拍攝影片。影片費用會計入你自己的 Seedance 帳戶。未連接時仍可使用「用圖片合成」。",
+      "connect": "請在「AI 設定」中連接 Seedance，即可用 AI 拍攝影片。影片費用會計入你自己的 Seedance 帳戶。未連接時仍可使用「用圖片合成」。",
       "connectLink": "連接 Seedance",
       "unavailable": "AI 影片目前無法使用。仍可使用「用圖片合成」。",
       "working": "AI 正在拍攝…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "你已達到今天的 AI 影片上限。請明天再試，或用圖片合成影片。未產生費用。",
         "aiVideoDisabled": "此伺服器已關閉 AI 影片。未產生費用。",
-        "aiVideoNotConnected": "尚未連接 Seedance。請在「整合」中連接。未產生費用。",
+        "aiVideoNotConnected": "尚未連接 Seedance。請在「AI 設定」中連接。未產生費用。",
         "integrationUnavailable": "Seedance 不接受你的金鑰。請在「整合」中重新連接。如果影片已開始拍攝，請檢查 Seedance 帳戶是否已扣款。",
         "rateLimited": "Seedance 正忙。請稍後再試。未產生費用。",
         "resultUnknown": "無法確定 Seedance 是否收到請求。可能已扣款：重試前請檢查你的 Seedance 帳戶。",

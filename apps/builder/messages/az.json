@@ -17415,7 +17415,7 @@
       "confirmBody": "Öz Seedance hesabınızdan tutulur. Daha uzun video daha bahadır, yenidən çəkiliş isə təkrar tutulur.",
       "confirmKeep": "Hələ yox",
       "confirmGo": "Bəli, çək",
-      "connect": "Süni intellektlə video çəkmək üçün İnteqrasiyalar bölməsində Seedance-i qoşun. Videolar öz Seedance hesabınızdan tutulur. “Şəkillərdən birləşdir” qoşulmadan da işləyir.",
+      "connect": "Süni intellektlə video çəkmək üçün AI ayarlarında Seedance-i qoşun. Videolar öz Seedance hesabınızdan tutulur. “Şəkillərdən birləşdir” qoşulmadan da işləyir.",
       "connectLink": "Seedance-i qoş",
       "unavailable": "Süni intellekt videosu hazırda əlçatan deyil. “Şəkillərdən birləşdir” hələ də işləyir.",
       "working": "Süni intellekt çəkir…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Bugünkü süni intellekt videosu limitinə çatdınız. Sabah yenidən cəhd edin və ya şəkillərdən video birləşdirin. Heç nə tutulmadı.",
         "aiVideoDisabled": "Süni intellekt videosu bu serverdə söndürülüb. Heç nə tutulmadı.",
-        "aiVideoNotConnected": "Seedance qoşulmayıb. İnteqrasiyalar bölməsində qoşun. Heç nə tutulmadı.",
+        "aiVideoNotConnected": "Seedance qoşulmayıb. AI ayarlarında qoşun. Heç nə tutulmadı.",
         "integrationUnavailable": "Seedance açarınızı qəbul etmədi. İnteqrasiyalar bölməsində yenidən qoşun. Video artıq başlamışdısa, Seedance hesabınızda ödəniş olub-olmadığını yoxlayın.",
         "rateLimited": "Seedance məşğuldur. Bir az sonra yenidən cəhd edin. Heç nə tutulmadı.",
         "resultUnknown": "Seedance sorğunu alıb-almadığını bilmirik. Ödəniş tutulmuş ola bilər: yenidən cəhd etməzdən əvvəl Seedance hesabınızı yoxlayın.",

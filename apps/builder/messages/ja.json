@@ -17415,7 +17415,7 @@
       "confirmBody": "あなた自身の Seedance アカウントに課金されます。長い動画ほど費用が高く、撮り直すと再度課金されます。",
       "confirmKeep": "まだしない",
       "confirmGo": "はい、撮影する",
-      "connect": "「連携」で Seedance を接続すると、AI で動画を撮影できます。動画はあなた自身の Seedance アカウントに課金されます。「画像から組み立てる」は接続なしでも使えます。",
+      "connect": "「AI設定」で Seedance を接続すると、AI で動画を撮影できます。動画はあなた自身の Seedance アカウントに課金されます。「画像から組み立てる」は接続なしでも使えます。",
       "connectLink": "Seedance を接続",
       "unavailable": "AI 動画は現在利用できません。「画像から組み立てる」は引き続き使えます。",
       "working": "AI が撮影中…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "本日の AI 動画の上限に達しました。明日もう一度お試しいただくか、画像から動画を組み立ててください。課金はされていません。",
         "aiVideoDisabled": "このサーバーでは AI 動画がオフになっています。課金はされていません。",
-        "aiVideoNotConnected": "Seedance が接続されていません。「連携」で接続してください。課金はされていません。",
+        "aiVideoNotConnected": "Seedance が接続されていません。「AI設定」で接続してください。課金はされていません。",
         "integrationUnavailable": "Seedance がキーを受け付けませんでした。「連携」で再接続してください。動画がすでに開始されていた場合は、Seedance アカウントに課金がないか確認してください。",
         "rateLimited": "Seedance が混み合っています。しばらくしてからもう一度お試しください。課金はされていません。",
         "resultUnknown": "Seedance がリクエストを受け取ったか確認できません。課金された可能性があります。再試行する前に Seedance アカウントを確認してください。",

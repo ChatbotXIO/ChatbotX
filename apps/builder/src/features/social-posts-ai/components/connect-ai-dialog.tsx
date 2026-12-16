@@ -14,11 +14,11 @@ import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useCanManageWorkspaceSettings } from "@/features/workspaces/provider/workspace-settings-access-provider"
 import { useAiChoices } from "../hooks/use-ai-choices"
-import { integrationsPath } from "../lib/integrations-path"
+import { aiSettingsPath } from "../lib/integrations-path"
 
 /**
  * What an AI button opens while no AI that writes is connected: what is missing
- * and the way to the Integrations page. A member who cannot connect one is told
+ * and the way to the AI settings. A member who cannot connect one is told
  * who can.
  */
 export const ConnectAiDialog = ({
@@ -54,9 +54,9 @@ export const ConnectAiDialog = ({
           {canConnect ? (
             <Link
               className={buttonVariants()}
-              href={integrationsPath(workspaceId)}
+              href={aiSettingsPath(workspaceId)}
             >
-              {t("socialPostsAi.errors.reconnectAi")}
+              {t("socialPostsAi.prompt.connectAi")}
             </Link>
           ) : null}
         </DialogFooter>

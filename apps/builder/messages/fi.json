@@ -17415,7 +17415,7 @@
       "confirmBody": "Se veloitetaan omalta Seedance-tililtäsi. Pidempi video maksaa enemmän, ja uusi kuvaus veloitetaan uudelleen.",
       "confirmKeep": "Ei vielä",
       "confirmGo": "Kyllä, kuvaa",
-      "connect": "Yhdistä Seedance kohdassa Integraatiot kuvataksesi videoita tekoälyllä. Videot veloitetaan omalta Seedance-tililtäsi. “Kokoa kuvista” toimii ilman sitä.",
+      "connect": "Yhdistä Seedance kohdassa Tekoälyasetukset kuvataksesi videoita tekoälyllä. Videot veloitetaan omalta Seedance-tililtäsi. “Kokoa kuvista” toimii ilman sitä.",
       "connectLink": "Yhdistä Seedance",
       "unavailable": "Tekoälyvideo ei ole nyt käytettävissä. “Kokoa kuvista” toimii edelleen.",
       "working": "Tekoäly kuvaa…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Olet saavuttanut tämän päivän tekoälyvideoiden rajan. Yritä huomenna uudelleen tai kokoa video kuvista. Mitään ei veloitettu.",
         "aiVideoDisabled": "Tekoälyvideo on pois päältä tällä palvelimella. Mitään ei veloitettu.",
-        "aiVideoNotConnected": "Seedancea ei ole yhdistetty. Yhdistä se kohdassa Integraatiot. Mitään ei veloitettu.",
+        "aiVideoNotConnected": "Seedancea ei ole yhdistetty. Yhdistä se kohdassa Tekoälyasetukset. Mitään ei veloitettu.",
         "integrationUnavailable": "Seedance ei hyväksynyt avaintasi. Yhdistä uudelleen kohdassa Integraatiot. Jos video oli jo alkanut, tarkista Seedance-tilisi veloituksen varalta.",
         "rateLimited": "Seedance on kiireinen. Yritä hetken kuluttua uudelleen. Mitään ei veloitettu.",
         "resultUnknown": "Emme tiedä, vastaanottiko Seedance pyynnön. Se on voitu veloittaa: tarkista Seedance-tilisi ennen uutta yritystä.",

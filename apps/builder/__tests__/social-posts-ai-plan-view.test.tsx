@@ -869,7 +869,7 @@ describe("PlanView: making a plan", () => {
 
     expect((find("Create plan")[0] as HTMLButtonElement).disabled).toBe(true)
     expect(
-      document.body.querySelector('a[href$="/settings/integrations"]'),
+      document.body.querySelector('a[href$="/posts/ai-in-use"]'),
     ).not.toBeNull()
   })
 

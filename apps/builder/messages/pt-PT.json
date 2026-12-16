@@ -17415,7 +17415,7 @@
       "confirmBody": "É cobrado na sua própria conta Seedance. Um vídeo mais longo custa mais, e gravar de novo é cobrado de novo.",
       "confirmKeep": "Ainda não",
       "confirmGo": "Sim, gravar",
-      "connect": "Ligue o Seedance em Integrações para gravar vídeos com IA. Os vídeos são cobrados na sua própria conta Seedance. «Montar com imagens» funciona sem ele.",
+      "connect": "Ligue o Seedance em Definições de IA para gravar vídeos com IA. Os vídeos são cobrados na sua própria conta Seedance. «Montar com imagens» funciona sem ele.",
       "connectLink": "Ligar o Seedance",
       "unavailable": "O vídeo com IA não está disponível neste momento. «Montar com imagens» continua a funcionar.",
       "working": "A IA está a gravar…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Atingiu o limite de vídeos com IA de hoje. Tente amanhã ou monte um vídeo com imagens. Nada foi cobrado.",
         "aiVideoDisabled": "O vídeo com IA está desativado neste servidor. Nada foi cobrado.",
-        "aiVideoNotConnected": "O Seedance não está ligado. Ligue-o em Integrações. Nada foi cobrado.",
+        "aiVideoNotConnected": "O Seedance não está ligado. Ligue-o em Definições de IA. Nada foi cobrado.",
         "integrationUnavailable": "O Seedance não aceitou a sua chave. Volte a ligá-lo em Integrações. Se o vídeo já tinha começado, verifique a sua conta Seedance para ver se houve cobrança.",
         "rateLimited": "O Seedance está ocupado. Tente novamente dentro de instantes. Nada foi cobrado.",
         "resultUnknown": "Não sabemos se o Seedance recebeu o pedido. Pode ter sido cobrado: verifique a sua conta Seedance antes de tentar de novo.",

@@ -17415,7 +17415,7 @@
       "confirmBody": "费用会计入你自己的 Seedance 账户。视频越长费用越高，重新拍摄会再次计费。",
       "confirmKeep": "暂不",
       "confirmGo": "确定，开始拍摄",
-      "connect": "请在“集成”中连接 Seedance，即可用 AI 拍摄视频。视频费用会计入你自己的 Seedance 账户。未连接时仍可使用“用图片合成”。",
+      "connect": "请在“AI 设置”中连接 Seedance，即可用 AI 拍摄视频。视频费用会计入你自己的 Seedance 账户。未连接时仍可使用“用图片合成”。",
       "connectLink": "连接 Seedance",
       "unavailable": "AI 视频目前不可用。仍可使用“用图片合成”。",
       "working": "AI 正在拍摄…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "你已达到今天的 AI 视频上限。请明天再试，或用图片合成视频。未产生费用。",
         "aiVideoDisabled": "此服务器已关闭 AI 视频。未产生费用。",
-        "aiVideoNotConnected": "尚未连接 Seedance。请在“集成”中连接。未产生费用。",
+        "aiVideoNotConnected": "尚未连接 Seedance。请在“AI 设置”中连接。未产生费用。",
         "integrationUnavailable": "Seedance 不接受你的密钥。请在“集成”中重新连接。如果视频已开始拍摄，请检查 Seedance 账户是否已扣费。",
         "rateLimited": "Seedance 正忙。请稍后再试。未产生费用。",
         "resultUnknown": "无法确定 Seedance 是否收到请求。可能已扣费：重试前请检查你的 Seedance 账户。",

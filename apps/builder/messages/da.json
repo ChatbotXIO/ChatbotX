@@ -17415,7 +17415,7 @@
       "confirmBody": "Den opkræves på din egen Seedance-konto. En længere video koster mere, og at filme igen opkræves igen.",
       "confirmKeep": "Ikke endnu",
       "confirmGo": "Ja, film",
-      "connect": "Forbind Seedance under Integrationer for at filme videoer med AI. Videoer opkræves på din egen Seedance-konto. “Sammensæt af billeder” virker også uden.",
+      "connect": "Forbind Seedance under AI-indstillinger for at filme videoer med AI. Videoer opkræves på din egen Seedance-konto. “Sammensæt af billeder” virker også uden.",
       "connectLink": "Forbind Seedance",
       "unavailable": "AI-video er ikke tilgængelig lige nu. “Sammensæt af billeder” virker stadig.",
       "working": "AI filmer…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Du har nået dagens grænse for AI-videoer. Prøv igen i morgen, eller sammensæt en video af billeder. Der er ikke opkrævet noget.",
         "aiVideoDisabled": "AI-video er slået fra på denne server. Der er ikke opkrævet noget.",
-        "aiVideoNotConnected": "Seedance er ikke forbundet. Forbind det under Integrationer. Der er ikke opkrævet noget.",
+        "aiVideoNotConnected": "Seedance er ikke forbundet. Forbind det under AI-indstillinger. Der er ikke opkrævet noget.",
         "integrationUnavailable": "Seedance accepterede ikke din nøgle. Forbind igen under Integrationer. Hvis videoen allerede var startet, så tjek din Seedance-konto for en opkrævning.",
         "rateLimited": "Seedance har travlt. Prøv igen om lidt. Der er ikke opkrævet noget.",
         "resultUnknown": "Vi ved ikke, om Seedance modtog anmodningen. Den kan være opkrævet: tjek din Seedance-konto, før du prøver igen.",

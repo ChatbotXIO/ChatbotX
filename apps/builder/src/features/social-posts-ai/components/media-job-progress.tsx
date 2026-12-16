@@ -18,16 +18,16 @@ import { type ReactNode, useState } from "react"
 import type { MediaCreation } from "../hooks/use-media-creation"
 import { useMediaErrorMessage } from "../hooks/use-media-error-message"
 import {
+  aiSettingsPath,
   integrationsPath,
   seedanceIntegrationPath,
 } from "../lib/integrations-path"
 import { NeedsInputNote } from "./needs-input-note"
 
-const NEEDS_AI = new Set([
-  "aiVideoNotConnected",
-  "imageModelUnavailable",
-  "integrationUnavailable",
-])
+/** No AI can do the job: one is connected or chosen in the Posts AI settings. */
+const NO_AI_CODES = new Set(["aiVideoNotConnected", "imageModelUnavailable"])
+/** The connected AI refused the key, which is fixed in Integrations. */
+const BROKEN_AI_CODE = "integrationUnavailable"
 
 /**
  * The one progress block of every AI image and video: what is happening while
@@ -62,11 +62,29 @@ export const MediaJobProgress = ({
   // An AI video may already be charged: stopping it asks first.
   const [confirmingStop, setConfirmingStop] = useState(false)
   const { errorCode, errorDetail, phase, progress } = creation
+  const connectLink = (() => {
+    if (NO_AI_CODES.has(errorCode)) {
+      return {
+        href: aiSettingsPath(workspaceId),
+        label: t("socialPostsAi.prompt.connectAi"),
+      }
+    }
+    if (errorCode === BROKEN_AI_CODE) {
+      return {
+        href:
+          kind === "aiVideo"
+            ? seedanceIntegrationPath(workspaceId)
+            : integrationsPath(workspaceId),
+        label: t("socialPostsAi.errors.reconnectAi"),
+      }
+    }
+    return null
+  })()
   if (phase === "failed") {
     return (
       <NeedsInputNote
         action={
-          NEEDS_AI.has(errorCode)
+          connectLink
             ? undefined
             : { label: t("composer.retry"), onClick: onRetry }
         }
@@ -77,20 +95,16 @@ export const MediaJobProgress = ({
             {t("socialPostsAi.aiVideo.errorDetailLabel")} {errorDetail}
           </span>
         ) : null}
-        {NEEDS_AI.has(errorCode) ? (
+        {connectLink ? (
           <Link
             className={buttonVariants({
               className: "ms-2 min-h-8 pointer-coarse:min-h-11",
               size: "sm",
               variant: "outline",
             })}
-            href={
-              kind === "aiVideo"
-                ? seedanceIntegrationPath(workspaceId)
-                : integrationsPath(workspaceId)
-            }
+            href={connectLink.href}
           >
-            {t("socialPostsAi.errors.reconnectAi")}
+            {connectLink.label}
           </Link>
         ) : null}
       </NeedsInputNote>

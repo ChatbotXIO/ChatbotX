@@ -961,7 +961,7 @@ describe("working screen", () => {
     expect(onStop).toHaveBeenCalledTimes(1)
   })
 
-  test("an AI disconnected meanwhile leads to Integrations, not to another try", async () => {
+  test("an AI disconnected meanwhile leads to the AI settings, not to another try", async () => {
     await mount(
       <WorkingScreen
         error={new ORPCError("aiNotConnected")}
@@ -972,9 +972,7 @@ describe("working screen", () => {
     )
     expect(button("Try again")).toBeUndefined()
     expect(
-      document.body.querySelector(
-        `a[href="/space/${W}/settings/integrations"]`,
-      ),
+      document.body.querySelector(`a[href="/space/${W}/posts/ai-in-use"]`),
     ).not.toBeNull()
   })
 

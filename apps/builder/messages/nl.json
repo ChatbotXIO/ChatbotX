@@ -17415,7 +17415,7 @@
       "confirmBody": "Het wordt in rekening gebracht op je eigen Seedance-account. Een langere video kost meer en opnieuw filmen wordt opnieuw in rekening gebracht.",
       "confirmKeep": "Nog niet",
       "confirmGo": "Ja, filmen",
-      "connect": "Koppel Seedance onder Integraties om video’s met AI te filmen. Video’s worden in rekening gebracht op je eigen Seedance-account. “Samenstellen uit afbeeldingen” werkt ook zonder.",
+      "connect": "Koppel Seedance onder AI-instellingen om video’s met AI te filmen. Video’s worden in rekening gebracht op je eigen Seedance-account. “Samenstellen uit afbeeldingen” werkt ook zonder.",
       "connectLink": "Seedance koppelen",
       "unavailable": "AI-video is nu niet beschikbaar. “Samenstellen uit afbeeldingen” werkt nog steeds.",
       "working": "AI is aan het filmen…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Je hebt de limiet voor AI-video’s van vandaag bereikt. Probeer het morgen opnieuw of stel een video samen uit afbeeldingen. Er is niets in rekening gebracht.",
         "aiVideoDisabled": "AI-video is uitgeschakeld op deze server. Er is niets in rekening gebracht.",
-        "aiVideoNotConnected": "Seedance is niet gekoppeld. Koppel het onder Integraties. Er is niets in rekening gebracht.",
+        "aiVideoNotConnected": "Seedance is niet gekoppeld. Koppel het onder AI-instellingen. Er is niets in rekening gebracht.",
         "integrationUnavailable": "Seedance heeft je sleutel niet geaccepteerd. Koppel opnieuw onder Integraties. Als de video al was gestart, controleer dan je Seedance-account op een afschrijving.",
         "rateLimited": "Seedance is druk bezig. Probeer het zo opnieuw. Er is niets in rekening gebracht.",
         "resultUnknown": "We weten niet of Seedance het verzoek heeft ontvangen. Het is mogelijk in rekening gebracht: controleer je Seedance-account voordat je het opnieuw probeert.",

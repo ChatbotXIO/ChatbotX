@@ -17415,7 +17415,7 @@
       "confirmBody": "Elle est facturée sur votre propre compte Seedance. Une vidéo plus longue coûte plus cher, et filmer de nouveau est facturé de nouveau.",
       "confirmKeep": "Pas encore",
       "confirmGo": "Oui, filmer",
-      "connect": "Connectez Seedance dans Intégrations pour filmer des vidéos avec l’IA. Les vidéos sont facturées sur votre propre compte Seedance. « Assembler à partir d’images » fonctionne sans.",
+      "connect": "Connectez Seedance dans Paramètres IA pour filmer des vidéos avec l’IA. Les vidéos sont facturées sur votre propre compte Seedance. « Assembler à partir d’images » fonctionne sans.",
       "connectLink": "Connecter Seedance",
       "unavailable": "La vidéo IA n’est pas disponible pour le moment. « Assembler à partir d’images » fonctionne toujours.",
       "working": "L’IA filme…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Vous avez atteint la limite de vidéos IA d’aujourd’hui. Réessayez demain ou assemblez une vidéo à partir d’images. Rien n’a été facturé.",
         "aiVideoDisabled": "La vidéo IA est désactivée sur ce serveur. Rien n’a été facturé.",
-        "aiVideoNotConnected": "Seedance n’est pas connecté. Connectez-le dans Intégrations. Rien n’a été facturé.",
+        "aiVideoNotConnected": "Seedance n’est pas connecté. Connectez-le dans Paramètres IA. Rien n’a été facturé.",
         "integrationUnavailable": "Seedance n’a pas accepté votre clé. Reconnectez-le dans Intégrations. Si la vidéo avait déjà démarré, vérifiez si votre compte Seedance a été débité.",
         "rateLimited": "Seedance est occupé. Réessayez dans un instant. Rien n’a été facturé.",
         "resultUnknown": "Nous ne savons pas si Seedance a reçu la demande. Elle a peut-être été facturée : vérifiez votre compte Seedance avant de réessayer.",

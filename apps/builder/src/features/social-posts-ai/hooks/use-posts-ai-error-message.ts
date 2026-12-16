@@ -1,13 +1,35 @@
 import { useTranslations } from "next-intl"
 import { useAiErrorMessage } from "@/features/social-posts/hooks/use-ai-assist-labels"
+import { aiSettingsPath, integrationsPath } from "../lib/integrations-path"
 
 const AI_BROKEN_CODE = "aiNeedsReconfiguration"
 /** No AI is connected (any more). */
 export const AI_NOT_CONNECTED_CODE = "aiNotConnected"
 
-/** Trying again cannot help: the AI has to be connected, or connected again, first. */
-export const needsAiConnection = (code: string): boolean =>
-  code === AI_BROKEN_CODE || code === AI_NOT_CONNECTED_CODE
+/**
+ * Where a failure that trying again cannot help is fixed: no AI is connected
+ * in the Posts AI settings, a refused key in Integrations. `null` for the others.
+ */
+export const useAiConnectLink = (
+  workspaceId: string,
+): ((code: string) => { href: string; label: string } | null) => {
+  const t = useTranslations("socialPostsAi")
+  return (code) => {
+    if (code === AI_NOT_CONNECTED_CODE) {
+      return {
+        href: aiSettingsPath(workspaceId),
+        label: t("prompt.connectAi"),
+      }
+    }
+    if (code === AI_BROKEN_CODE) {
+      return {
+        href: integrationsPath(workspaceId),
+        label: t("errors.reconnectAi"),
+      }
+    }
+    return null
+  }
+}
 
 /** Codes whose usual message names an integration, a model or a provider. */
 const TECHNICAL_CODES = new Set([

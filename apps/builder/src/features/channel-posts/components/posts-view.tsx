@@ -144,12 +144,6 @@ export const PostsView = ({
       topicIds: composedNarrowing.topicIds,
     },
   )
-  // Without filters this is the same query as `counts`, so it costs nothing.
-  const totals = usePostCounts(
-    workspaceId,
-    { destinationId: null, provider: null },
-    true,
-  )
   const awaiting = useAwaitingTotal(workspaceId)
   const destinations = usePublishDestinations(workspaceId)
   const countsReady = !(counts.isPending || awaiting.isPending)
@@ -326,7 +320,6 @@ export const PostsView = ({
             counts={{ ...composedCounts, awaiting: awaiting.count }}
             onChange={(next) => setFilters({ show: next })}
             show={show}
-            totals={{ ...totals.data, awaiting: awaiting.count }}
           />
           {show === "awaiting" ? (
             <PendingApprovalList

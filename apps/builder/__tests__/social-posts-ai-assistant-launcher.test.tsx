@@ -80,7 +80,7 @@ describe("AssistantLauncher", () => {
       messages.composer.aiErrors.notConnected,
     )
     expect(
-      document.body.querySelector('a[href="/space/1/settings/integrations"]'),
+      document.body.querySelector('a[href="/space/1/posts/ai-in-use"]'),
     ).not.toBeNull()
   })
 })

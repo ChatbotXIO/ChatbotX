@@ -17415,7 +17415,7 @@
       "confirmBody": "It is charged to your own Seedance account. A longer video costs more, and filming again is charged again.",
       "confirmKeep": "Not yet",
       "confirmGo": "Yes, film it",
-      "connect": "Connect Seedance in Integrations to film videos with AI. Videos are charged to your own Seedance account. “Assemble from images” works without it.",
+      "connect": "Connect Seedance in AI settings to film videos with AI. Videos are charged to your own Seedance account. “Assemble from images” works without it.",
       "connectLink": "Connect Seedance",
       "unavailable": "AI video is not available right now. “Assemble from images” still works.",
       "working": "AI is filming…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "You reached today’s limit of AI videos. Try again tomorrow, or assemble a video from images. Nothing was charged.",
         "aiVideoDisabled": "AI video is turned off on this server. Nothing was charged.",
-        "aiVideoNotConnected": "Seedance is not connected. Connect it in Integrations. Nothing was charged.",
+        "aiVideoNotConnected": "Seedance is not connected. Connect it in AI settings. Nothing was charged.",
         "integrationUnavailable": "Seedance did not accept your key. Reconnect it in Integrations. If the video had already started, check your Seedance account for a charge.",
         "rateLimited": "Seedance is busy. Try again in a moment. Nothing was charged.",
         "resultUnknown": "We cannot tell whether Seedance received the request. It may have been charged: check your Seedance account before trying again.",

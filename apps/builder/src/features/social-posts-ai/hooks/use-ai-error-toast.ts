@@ -2,14 +2,12 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
-import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
-import { integrationsPath } from "../lib/integrations-path"
 import { invalidateAiStatus } from "./use-ai-status"
 import {
   AI_NOT_CONNECTED_CODE,
-  needsAiConnection,
+  useAiConnectLink,
   usePostsAiErrorMessage,
 } from "./use-posts-ai-error-message"
 
@@ -22,19 +20,20 @@ export const useAiErrorToast = (
   workspaceId: string,
   ownMessages: Record<string, string> = {},
 ) => {
-  const t = useTranslations()
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = usePostsAiErrorMessage()
+  const connectLink = useAiConnectLink(workspaceId)
   return (error: unknown) => {
     const code = errorCodeOf(error)
+    const link = connectLink(code)
     toast.error(
       ownMessages[code] ?? errorMessage(code),
-      needsAiConnection(code)
+      link
         ? {
             action: {
-              label: t("socialPostsAi.errors.reconnectAi"),
-              onClick: () => router.push(integrationsPath(workspaceId)),
+              label: link.label,
+              onClick: () => router.push(link.href),
             },
           }
         : undefined,

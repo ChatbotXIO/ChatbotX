@@ -17415,7 +17415,7 @@
       "confirmBody": "Este taxat pe propriul tău cont Seedance. Un videoclip mai lung costă mai mult, iar o nouă filmare este taxată din nou.",
       "confirmKeep": "Încă nu",
       "confirmGo": "Da, filmează",
-      "connect": "Conectează Seedance în Integrări pentru a filma videoclipuri cu AI. Videoclipurile sunt taxate pe propriul tău cont Seedance. „Asamblează din imagini” funcționează și fără el.",
+      "connect": "Conectează Seedance în Setări AI pentru a filma videoclipuri cu AI. Videoclipurile sunt taxate pe propriul tău cont Seedance. „Asamblează din imagini” funcționează și fără el.",
       "connectLink": "Conectează Seedance",
       "unavailable": "Videoclipul AI nu este disponibil acum. „Asamblează din imagini” funcționează în continuare.",
       "working": "AI filmează…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Ai atins limita de videoclipuri AI de azi. Încearcă mâine sau asamblează un videoclip din imagini. Nu s-a taxat nimic.",
         "aiVideoDisabled": "Videoclipul AI este dezactivat pe acest server. Nu s-a taxat nimic.",
-        "aiVideoNotConnected": "Seedance nu este conectat. Conectează-l în Integrări. Nu s-a taxat nimic.",
+        "aiVideoNotConnected": "Seedance nu este conectat. Conectează-l în Setări AI. Nu s-a taxat nimic.",
         "integrationUnavailable": "Seedance nu ți-a acceptat cheia. Reconectează-l în Integrări. Dacă videoclipul începuse deja, verifică în contul Seedance dacă s-a făcut o taxare.",
         "rateLimited": "Seedance este ocupat. Încearcă din nou peste puțin timp. Nu s-a taxat nimic.",
         "resultUnknown": "Nu știm dacă Seedance a primit cererea. Este posibil să fi fost taxată: verifică contul Seedance înainte de a încerca din nou.",
