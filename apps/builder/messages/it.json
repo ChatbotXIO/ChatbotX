@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Fotogramma di copertina (millisecondi)",
       "topicTag": "Argomento (fino a 50 caratteri, senza . o &)",
       "replyControl": "Chi può rispondere",
-      "collaborators": "Collaboratori (fino a 3 nomi utente Instagram, separati da virgole)"
+      "collaborators": "Collaboratori (fino a 3 nomi utente Instagram, separati da virgole)",
+      "paidPartnership": "Etichetta di partnership pubblicizzata",
+      "paidPartnershipHint": "L’account deve avere gli strumenti per i contenuti brandizzati attivi su Instagram",
+      "trialReel": "Reel di prova",
+      "trialReelHint": "Mostrato prima a chi non ti segue"
     },
     "contentTypes": {
       "text": "Testo",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Amici",
       "FOLLOWER_OF_CREATOR": "Follower",
       "SELF_ONLY": "Solo io"
+    },
+    "trialReel": {
+      "off": "Disattivato",
+      "MANUAL": "Lo condivido io con i follower nell’app Instagram",
+      "SS_PERFORMANCE": "Condividilo automaticamente con i follower se va bene"
     },
     "threadsReplyControl": {
       "everyone": "Tutti",

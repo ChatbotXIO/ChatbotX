@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Forsidebillede (millisekunder)",
       "topicTag": "Emne (op til 50 tegn, uden . eller &)",
       "replyControl": "Hvem kan svare",
-      "collaborators": "Samarbejdspartnere (op til 3 Instagram-brugernavne, adskilt af kommaer)"
+      "collaborators": "Samarbejdspartnere (op til 3 Instagram-brugernavne, adskilt af kommaer)",
+      "paidPartnership": "Mærkat for betalt partnerskab",
+      "paidPartnershipHint": "Kontoen skal have værktøjer til brandet indhold slået til i Instagram",
+      "trialReel": "Prøve-reel",
+      "trialReelHint": "Vises først til ikke-følgere"
     },
     "contentTypes": {
       "text": "Tekst",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Venner",
       "FOLLOWER_OF_CREATOR": "Følgere",
       "SELF_ONLY": "Kun mig"
+    },
+    "trialReel": {
+      "off": "Fra",
+      "MANUAL": "Jeg deler den selv med følgere i Instagram-appen",
+      "SS_PERFORMANCE": "Del den automatisk med følgere, hvis den klarer sig godt"
     },
     "threadsReplyControl": {
       "everyone": "Alle",

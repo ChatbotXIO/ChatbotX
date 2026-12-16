@@ -75,12 +75,10 @@ const reviewCodeOf = (
   if (isIn(TOO_LONG_CODES, code)) {
     return "tooLong"
   }
-  if (
-    target.mediaCount === 0 &&
-    isIn(MEDIA_COUNT_CODES, code) &&
-    acceptsImages(target.provider)
-  ) {
-    return "mediaRequired"
+  if (target.mediaCount === 0 && isIn(MEDIA_COUNT_CODES, code)) {
+    return acceptsImages(target.provider)
+      ? "mediaRequired"
+      : "channelUnsupported"
   }
   return isIn(UNSUPPORTED_CODES, code) ? "channelUnsupported" : null
 }
@@ -88,7 +86,8 @@ const reviewCodeOf = (
 /**
  * The preview's issues of each destination, in the review's kinds: `tooLong`,
  * `mediaRequired` (no files and the network takes images) and
- * `channelUnsupported`. Others (options, schedule) are not a review matter.
+ * `channelUnsupported` (also no files on a network that takes only videos).
+ * Others (options, schedule) are not a review matter.
  * The one rule behind `reviewDraft` and the composer's per-destination fixes.
  */
 export const reviewIssuesOf = (

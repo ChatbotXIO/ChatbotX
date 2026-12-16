@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "תמונת שער (באלפיות שנייה)",
       "topicTag": "נושא (עד 50 תווים, ללא . או &)",
       "replyControl": "מי יכול להגיב",
-      "collaborators": "משתפי פעולה (עד 3 שמות משתמש באינסטגרם, מופרדים בפסיקים)"
+      "collaborators": "משתפי פעולה (עד 3 שמות משתמש באינסטגרם, מופרדים בפסיקים)",
+      "paidPartnership": "תווית שותפות בתשלום",
+      "paidPartnershipHint": "יש להפעיל בחשבון את כלי התוכן הממותג ב-Instagram",
+      "trialReel": "ריל ניסיון",
+      "trialReelHint": "מוצג תחילה למי שאינם עוקבים"
     },
     "contentTypes": {
       "text": "טקסט",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "חברים",
       "FOLLOWER_OF_CREATOR": "עוקבים",
       "SELF_ONLY": "רק אני"
+    },
+    "trialReel": {
+      "off": "כבוי",
+      "MANUAL": "אשתף אותו בעצמי עם העוקבים באפליקציית Instagram",
+      "SS_PERFORMANCE": "לשתף אותו אוטומטית עם העוקבים אם הביצועים טובים"
     },
     "threadsReplyControl": {
       "everyone": "כולם",

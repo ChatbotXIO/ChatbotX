@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Omslagframe (milliseconden)",
       "topicTag": "Onderwerp (max. 50 tekens, zonder . of &)",
       "replyControl": "Wie kan reageren",
-      "collaborators": "Samenwerkers (max. 3 Instagram-gebruikersnamen, gescheiden door komma's)"
+      "collaborators": "Samenwerkers (max. 3 Instagram-gebruikersnamen, gescheiden door komma's)",
+      "paidPartnership": "Label voor betaald partnerschap",
+      "paidPartnershipHint": "Het account moet tools voor branded content in Instagram hebben ingeschakeld",
+      "trialReel": "Proefreel",
+      "trialReelHint": "Eerst getoond aan niet-volgers"
     },
     "contentTypes": {
       "text": "Tekst",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Vrienden",
       "FOLLOWER_OF_CREATOR": "Volgers",
       "SELF_ONLY": "Alleen ik"
+    },
+    "trialReel": {
+      "off": "Uit",
+      "MANUAL": "Ik deel hem zelf met volgers in de Instagram-app",
+      "SS_PERFORMANCE": "Automatisch delen met volgers als hij goed presteert"
     },
     "threadsReplyControl": {
       "everyone": "Iedereen",

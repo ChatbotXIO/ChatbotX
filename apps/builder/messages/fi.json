@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Kansikuva (millisekuntia)",
       "topicTag": "Aihe (enintään 50 merkkiä, ei . tai &)",
       "replyControl": "Kuka voi vastata",
-      "collaborators": "Yhteistyökumppanit (enintään 3 Instagram-käyttäjänimeä pilkuilla erotettuna)"
+      "collaborators": "Yhteistyökumppanit (enintään 3 Instagram-käyttäjänimeä pilkuilla erotettuna)",
+      "paidPartnership": "Maksetun kumppanuuden merkintä",
+      "paidPartnershipHint": "Tilillä on oltava brändätyn sisällön työkalut käytössä Instagramissa",
+      "trialReel": "Kokeilu-reel",
+      "trialReelHint": "Näytetään ensin muille kuin seuraajille"
     },
     "contentTypes": {
       "text": "Teksti",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Ystävät",
       "FOLLOWER_OF_CREATOR": "Seuraajat",
       "SELF_ONLY": "Vain minä"
+    },
+    "trialReel": {
+      "off": "Pois",
+      "MANUAL": "Jaan sen itse seuraajille Instagram-sovelluksessa",
+      "SS_PERFORMANCE": "Jaa se seuraajille automaattisesti, jos se menestyy"
     },
     "threadsReplyControl": {
       "everyone": "Kaikki",

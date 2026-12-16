@@ -1,9 +1,9 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { Switch } from "@chatbotx.io/ui/components/ui/switch"
 import { ImagePlusIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import {
   type ComposerMedia,
@@ -11,6 +11,7 @@ import {
   type LibraryFile,
 } from "../lib/composer-state"
 import { MediaStatusNotes } from "./media-status-notes"
+import { SettingSwitch } from "./setting-row"
 
 /**
  * "Different files for this channel": the destination publishes its own files
@@ -18,12 +19,15 @@ import { MediaStatusNotes } from "./media-status-notes"
  * publishes without files.
  */
 export const TargetMediaOverride = ({
+  children,
   disabled,
   maxMedia,
   media,
   onChange,
   workspaceId,
 }: {
+  /** Other ways to fill the files (AI tools, the cover), under them. */
+  children?: ReactNode
   disabled: boolean
   /** The most files this destination's content type takes; `undefined` = no known limit. */
   maxMedia: number | undefined
@@ -45,16 +49,12 @@ export const TargetMediaOverride = ({
   }
 
   return (
-    <div className="space-y-2">
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch renders the control */}
-      <label className="flex items-center gap-2 text-sm">
-        <Switch
-          checked={media !== null}
-          disabled={disabled}
-          onCheckedChange={(enabled) => onChange(enabled ? [] : null)}
-        />
-        {t("targetMediaOwn")}
-      </label>
+    <SettingSwitch
+      checked={media !== null}
+      disabled={disabled}
+      label={t("targetMediaOwn")}
+      onCheckedChange={(enabled) => onChange(enabled ? [] : null)}
+    >
       {media === null ? null : (
         <div className="space-y-2">
           {media.length === 0 ? (
@@ -124,6 +124,7 @@ export const TargetMediaOverride = ({
           </MediaLibraryTrigger>
         </div>
       )}
-    </div>
+      {children}
+    </SettingSwitch>
   )
 }

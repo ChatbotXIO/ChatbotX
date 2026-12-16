@@ -49,7 +49,7 @@ export const FeedSignatureField = ({
     !items.some((item) => item.id === signatureId)
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <Label htmlFor="feed-signature">{t("posts.feeds.form.signature")}</Label>
       <select
         className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"

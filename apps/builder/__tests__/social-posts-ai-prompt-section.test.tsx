@@ -124,9 +124,8 @@ const Host = ({
   return (
     <PromptDraftSection
       aiFilled={aiFilled}
-      destinationName={() => "Page"}
+      blockedNames={[]}
       isRepeating={repeating}
-      issues={[]}
       isTimeMode
       language={null}
       locked={false}

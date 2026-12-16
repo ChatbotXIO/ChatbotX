@@ -117,6 +117,18 @@ const isBelowMinSize = (file: MediaSpec, minSize: MediaMinSize): boolean => {
   )
 }
 
+/**
+ * The type of a post with no files yet. A network that takes no text post
+ * (Instagram, TikTok) gets the type it still needs a file for, so the issue is
+ * "add a file" and the post can be kept as a draft meanwhile.
+ */
+const typeWithoutFiles = (provider: SocialProvider): SocialContentType => {
+  if (ruleFor(provider, "text")?.enabled) {
+    return "text"
+  }
+  return ruleFor(provider, "image")?.enabled ? "image" : "video"
+}
+
 /** Content type a target gets when the caller names none: what the files and link suggest. */
 export const inferContentType = (input: {
   hasLink: boolean
@@ -125,7 +137,9 @@ export const inferContentType = (input: {
 }): SocialContentType => {
   const [first] = input.media
   if (!first) {
-    return input.hasLink && input.provider === "facebook" ? "link" : "text"
+    return input.hasLink && input.provider === "facebook"
+      ? "link"
+      : typeWithoutFiles(input.provider)
   }
   if (input.media.length > 1) {
     return "carousel"
@@ -137,6 +151,32 @@ export const inferContentType = (input: {
 }
 
 /** One destination's effective content, after its own overrides are applied. */
+/**
+ * Whether a stored type is only what its files and link make. It then follows
+ * new files; any other type was chosen and stays.
+ */
+export const isInferredContentType = (
+  contentType: SocialContentType,
+  from: Parameters<typeof inferContentType>[0],
+): boolean => contentType === inferContentType(from)
+
+/**
+ * The settings another content type also has. The others are dropped: a type
+ * refuses a setting it does not know.
+ */
+export const optionsForContentType = <T>(
+  provider: SocialProvider,
+  contentType: SocialContentType,
+  options: Record<string, T>,
+): Record<string, T> => {
+  const known = new Set(
+    ruleFor(provider, contentType)?.optionFields.map((field) => field.key),
+  )
+  return Object.fromEntries(
+    Object.entries(options).filter(([key]) => known.has(key)),
+  )
+}
+
 export type PublishTargetInput = {
   contentType: SocialContentType
   linkUrl: string | null
@@ -144,6 +184,8 @@ export type PublishTargetInput = {
   options: unknown
   provider: SocialProvider
   text: string | null
+  /** Instagram: connected through a Facebook Page. Absent = not known, so not checked. */
+  viaFacebook?: boolean
 }
 
 export type NormalisedTarget = {
@@ -637,6 +679,18 @@ export const normalisePublishTarget = (
       issues.push(
         issue("optionsInvalid", "options", `The setting "${key}" is invalid.`),
       )
+    }
+  } else if (input.viaFacebook === false) {
+    for (const field of rule.optionFields) {
+      if (field.viaFacebookOnly && parsed.data[field.key]) {
+        issues.push(
+          issue(
+            "optionsInvalid",
+            "options",
+            `The setting "${field.key}" needs an account connected through a Facebook Page.`,
+          ),
+        )
+      }
     }
   }
   return {

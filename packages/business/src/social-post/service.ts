@@ -9,7 +9,11 @@ import {
 import { createId } from "@chatbotx.io/utils"
 import {
   describePublishingRules,
+  inferContentType,
+  isInferredContentType,
   measureText,
+  optionsForContentType,
+  ruleFor,
 } from "@chatbotx.io/utils/post-publishing"
 import { BaseService } from "../base.service"
 import {
@@ -505,6 +509,17 @@ class SocialPostService extends BaseService {
       throw notEditable()
     }
     if (shared) {
+      if (!resolved) {
+        await this.retypeForNewFiles(tx, {
+          hadLink: Boolean(locked.linkUrl),
+          hasLink: Boolean(
+            linkPatch === undefined ? locked.linkUrl : linkPatch,
+          ),
+          shared,
+          socialPostId: id,
+          workspaceId,
+        })
+      }
       await socialPostRepository.deletePostMedia(
         { socialPostId: id, workspaceId },
         tx,
@@ -551,6 +566,66 @@ class SocialPostService extends BaseService {
       tx,
     )
     return written?.updatedAt
+  }
+
+  /**
+   * New shared files without a new set of destinations: a destination whose
+   * type only followed the old files follows the new ones (an Instagram draft
+   * saved before its video becomes a reel). A type the network does not publish
+   * is not taken over. Runs before the old files go.
+   */
+  private async retypeForNewFiles(
+    tx: DatabaseClient,
+    input: {
+      hadLink: boolean
+      hasLink: boolean
+      shared: Parameters<typeof specsOfRows>[0]
+      socialPostId: string
+      workspaceId: string
+    },
+  ): Promise<void> {
+    const { hadLink, hasLink, shared, socialPostId, workspaceId } = input
+    const scope = { postIds: [socialPostId], workspaceId }
+    const before = specsOfRows(
+      await socialPostRepository.listPostMedia(scope, tx),
+    )
+    const after = specsOfRows(shared)
+    for (const target of await socialPostRepository.listTargets(scope, tx)) {
+      const { provider } = target
+      const contentType = inferContentType({
+        hasLink,
+        media: after,
+        provider,
+      })
+      const follows =
+        !target.overridesMedia &&
+        isInferredContentType(target.contentType, {
+          hasLink: hadLink,
+          media: before,
+          provider,
+        })
+      if (
+        follows &&
+        contentType !== target.contentType &&
+        ruleFor(provider, contentType)?.enabled
+      ) {
+        await socialPostRepository.updateTarget(
+          {
+            id: target.id,
+            patch: {
+              contentType,
+              options: optionsForContentType(
+                provider,
+                contentType,
+                target.options,
+              ),
+            },
+            workspaceId,
+          },
+          tx,
+        )
+      }
+    }
   }
 
   /** The shared files an edit's destinations are checked against: the ones it names, else the stored ones. */

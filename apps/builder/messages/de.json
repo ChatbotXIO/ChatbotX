@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Titelbild-Frame (Millisekunden)",
       "topicTag": "Thema (bis zu 50 Zeichen, ohne . oder &)",
       "replyControl": "Wer antworten darf",
-      "collaborators": "Mitwirkende (bis zu 3 Instagram-Benutzernamen, durch Kommas getrennt)"
+      "collaborators": "Mitwirkende (bis zu 3 Instagram-Benutzernamen, durch Kommas getrennt)",
+      "paidPartnership": "Label „Bezahlte Partnerschaft“",
+      "paidPartnershipHint": "Im Konto müssen die Tools für Branded Content in Instagram aktiviert sein",
+      "trialReel": "Test-Reel",
+      "trialReelHint": "Zuerst nur für Nicht-Follower sichtbar"
     },
     "contentTypes": {
       "text": "Text",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Freunde",
       "FOLLOWER_OF_CREATOR": "Follower",
       "SELF_ONLY": "Nur ich"
+    },
+    "trialReel": {
+      "off": "Aus",
+      "MANUAL": "Ich teile es selbst in der Instagram-App mit Followern",
+      "SS_PERFORMANCE": "Bei guter Leistung automatisch mit Followern teilen"
     },
     "threadsReplyControl": {
       "everyone": "Alle",

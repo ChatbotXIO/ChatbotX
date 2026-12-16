@@ -214,6 +214,7 @@ class SocialPostPublishService extends BaseService {
         options: target.options,
         provider: target.provider,
         text: target.textOverride ?? post.text,
+        viaFacebook: byDestination.get(target.destinationId)?.viaFacebook,
       })
       const cover = await resolveCoverImage({
         contentType: target.contentType,

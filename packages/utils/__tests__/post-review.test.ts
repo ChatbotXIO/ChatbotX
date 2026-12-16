@@ -26,6 +26,12 @@ describe("reviewIssuesOf", () => {
 
     expect(needsFile.map((issue) => issue.code)).toEqual(["mediaRequired"])
     expect(hasFile).toEqual([])
+    // A network that takes only videos: a picture would not help.
+    expect(
+      reviewIssuesOf([target("tiktok", "mediaTooFew")]).map(
+        (issue) => issue.code,
+      ),
+    ).toEqual(["channelUnsupported"])
     expect(acceptsImages("tiktok")).toBe(
       reviewIssuesOf([target("tiktok", "mediaTooFew")]).some(
         (issue) => issue.code === "mediaRequired",

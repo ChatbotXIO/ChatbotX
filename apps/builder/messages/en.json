@@ -15115,7 +15115,11 @@
       "coverTimestampMs": "Cover frame (milliseconds)",
       "topicTag": "Topic (up to 50 characters, no . or &)",
       "replyControl": "Who can reply",
-      "collaborators": "Collaborators (up to 3 Instagram usernames, separated by commas)"
+      "collaborators": "Collaborators (up to 3 Instagram usernames, separated by commas)",
+      "paidPartnership": "Paid partnership label",
+      "paidPartnershipHint": "The account must have branded content tools turned on in Instagram",
+      "trialReel": "Trial reel",
+      "trialReelHint": "Shown to non-followers first"
     },
     "contentTypes": {
       "text": "Text",
@@ -15234,6 +15238,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Friends",
       "FOLLOWER_OF_CREATOR": "Followers",
       "SELF_ONLY": "Only me"
+    },
+    "trialReel": {
+      "off": "Off",
+      "MANUAL": "I share it with followers myself, in the Instagram app",
+      "SS_PERFORMANCE": "Share it with followers automatically if it performs well"
     },
     "threadsReplyControl": {
       "everyone": "Everyone",

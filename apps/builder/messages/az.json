@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Üz qabığı kadrı (millisaniyə)",
       "topicTag": "Mövzu (50 simvola qədər, . və ya & olmadan)",
       "replyControl": "Kim cavab verə bilər",
-      "collaborators": "Əməkdaşlar (vergüllə ayrılmış ən çox 3 Instagram istifadəçi adı)"
+      "collaborators": "Əməkdaşlar (vergüllə ayrılmış ən çox 3 Instagram istifadəçi adı)",
+      "paidPartnership": "Ödənişli tərəfdaşlıq etiketi",
+      "paidPartnershipHint": "Hesabda Instagram-ın brendli məzmun alətləri aktiv olmalıdır",
+      "trialReel": "Sınaq reel",
+      "trialReelHint": "Əvvəlcə izləməyənlərə göstərilir"
     },
     "contentTypes": {
       "text": "Mətn",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Dostlar",
       "FOLLOWER_OF_CREATOR": "İzləyicilər",
       "SELF_ONLY": "Yalnız mən"
+    },
+    "trialReel": {
+      "off": "Söndürülüb",
+      "MANUAL": "İzləyicilərlə Instagram tətbiqində özüm paylaşıram",
+      "SS_PERFORMANCE": "Yaxşı nəticə göstərsə, izləyicilərlə avtomatik paylaşılsın"
     },
     "threadsReplyControl": {
       "everyone": "Hamı",

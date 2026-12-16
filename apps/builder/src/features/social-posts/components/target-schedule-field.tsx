@@ -1,13 +1,13 @@
 "use client"
 
 import { DateTimePicker } from "@chatbotx.io/ui/components/ui/date-picker"
-import { Switch } from "@chatbotx.io/ui/components/ui/switch"
 import { useTranslations } from "next-intl"
 import {
   instantToWallClock,
   wallClockToInstant,
 } from "@/components/calendar/calendar-grid"
 import { isTargetTimeValid } from "../lib/composer-state"
+import { SettingSwitch } from "./setting-row"
 
 const PICKER_FORMAT = "yyyy-MM-dd HH:mm"
 const DEFAULT_LEAD_MS = 60 * 60 * 1000
@@ -31,18 +31,14 @@ export const TargetScheduleField = ({
   const t = useTranslations("composer")
   const isInvalid = value !== null && !isTargetTimeValid(value)
   return (
-    <div className="space-y-2">
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch renders the control */}
-      <label className="flex items-center gap-2 text-sm">
-        <Switch
-          checked={value !== null}
-          disabled={disabled}
-          onCheckedChange={(own) =>
-            onChange(own ? new Date(Date.now() + DEFAULT_LEAD_MS) : null)
-          }
-        />
-        {t("targetOwnTime")}
-      </label>
+    <SettingSwitch
+      checked={value !== null}
+      disabled={disabled}
+      label={t("targetOwnTime")}
+      onCheckedChange={(own) =>
+        onChange(own ? new Date(Date.now() + DEFAULT_LEAD_MS) : null)
+      }
+    >
       {value ? (
         <div className="flex flex-wrap items-center gap-2">
           <DateTimePicker
@@ -65,6 +61,6 @@ export const TargetScheduleField = ({
           {t("targetTimeInvalid")}
         </p>
       ) : null}
-    </div>
+    </SettingSwitch>
   )
 }

@@ -204,6 +204,7 @@ test("a saved post's parts and first comment come back into the editor in order"
         contentType: "text",
         destination: { id: "d1" },
         media: [],
+        provider: "threads",
         options: {},
         overridesMedia: false,
         parts: [
@@ -287,7 +288,7 @@ test("a saved carousel follows its files, which the server infers again", () => 
 })
 
 test("a saved post whose type follows its files stays unpinned, so adding a file can change it", () => {
-  const state = stateFromPost(savedPost({ contentType: "text" }))
+  const state = stateFromPost(savedPost({ contentType: "image" }))
   expect(state.targets[0]).toMatchObject({
     contentType: null,
     customised: false,

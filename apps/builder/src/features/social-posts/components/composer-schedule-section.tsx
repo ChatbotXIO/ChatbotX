@@ -13,6 +13,7 @@ import {
 } from "./queue-control"
 import { isRepeatValid, RepeatControl } from "./repeat-control"
 import { ScheduleControl } from "./schedule-control"
+import { SettingBlock, SettingList } from "./setting-row"
 
 /** Repeat rule and one-off schedule: a repeating post is a template and is never scheduled itself. */
 export const ComposerScheduleSection = ({
@@ -53,24 +54,9 @@ export const ComposerScheduleSection = ({
   const t = useTranslations()
 
   return (
-    <>
-      {awaitingApproval || socialPost?.parentSocialPostId ? null : (
-        <RepeatControl
-          disabled={disabled}
-          onChange={onRepeatChange}
-          repeat={repeat}
-          series={socialPost?.recurrence}
-          socialPostId={socialPost?.id}
-          timezone={timezone}
-          workspaceId={workspaceId}
-        />
-      )}
-      {repeat ? (
-        <p className="text-muted-foreground text-sm">
-          {t("composer.repeatScheduleOff")}
-        </p>
-      ) : (
-        <div className="space-y-3">
+    <SettingList>
+      {repeat ? null : (
+        <SettingBlock>
           {awaitingApproval ? null : (
             <ScheduleModeToggle
               disabled={disabled}
@@ -95,13 +81,31 @@ export const ComposerScheduleSection = ({
               workspaceId={workspaceId}
             />
           )}
-        </div>
+        </SettingBlock>
       )}
-      {repeat && !isRepeatValid(repeat) ? (
-        <p className="text-destructive text-sm" role="alert">
-          {t("composer.repeatInvalid")}
-        </p>
+      {awaitingApproval || socialPost?.parentSocialPostId ? null : (
+        <RepeatControl
+          disabled={disabled}
+          onChange={onRepeatChange}
+          repeat={repeat}
+          series={socialPost?.recurrence}
+          socialPostId={socialPost?.id}
+          timezone={timezone}
+          workspaceId={workspaceId}
+        />
+      )}
+      {repeat ? (
+        <SettingBlock>
+          <p className="text-muted-foreground text-sm">
+            {t("composer.repeatScheduleOff")}
+          </p>
+          {isRepeatValid(repeat) ? null : (
+            <p className="text-destructive text-sm" role="alert">
+              {t("composer.repeatInvalid")}
+            </p>
+          )}
+        </SettingBlock>
       ) : null}
-    </>
+    </SettingList>
   )
 }

@@ -138,6 +138,7 @@ describe("socialPostService", () => {
       Promise.resolve(rows.map((row: { id: string }) => dto(row.id))),
     )
     mocks.listPostMedia.mockResolvedValue([])
+    mocks.listTargets.mockResolvedValue([])
     mocks.listParts.mockResolvedValue([])
   })
 
@@ -227,6 +228,19 @@ describe("socialPostService", () => {
         ids: ["t1"],
         workspaceId: WORKSPACE,
       })
+    })
+
+    test.each([
+      ["instagram", "image"],
+      ["tiktok", "video"],
+    ] as const)("a %s draft without a file yet is saved as %s", async (provider, contentType) => {
+      mocks.findDestinations.mockResolvedValue([destination("d1", provider)])
+
+      await socialPostService.create(input)
+
+      expect(mocks.insertTargets.mock.calls.at(-1)?.[0]).toEqual([
+        expect.objectContaining({ contentType, provider }),
+      ])
     })
 
     test("a content type the network does not publish is refused even for a draft", async () => {
@@ -651,6 +665,57 @@ describe("socialPostService", () => {
       expect(mocks.sessionCleanup).not.toHaveBeenCalled()
     })
 
+    test("new shared files alone retype only the destinations that followed the old ones", async () => {
+      mocks.findForWorkspace.mockResolvedValue(editable)
+      mocks.lockForUpdate.mockResolvedValue(editable)
+      mocks.updateEditable.mockResolvedValue(true)
+      mocks.sessionResolve.mockResolvedValue([
+        { durationMs: null, kind: "image", mimeType: "image/jpeg", size: 1 },
+      ])
+      mocks.listPostMedia.mockResolvedValue([
+        { durationMs: 5000, kind: "video", mimeType: "video/mp4", size: 1 },
+      ])
+      const target = (
+        id: string,
+        provider: string,
+        contentType: string,
+        overridesMedia = false,
+      ) => ({
+        contentType,
+        id,
+        options: { paidPartnership: true, trialReel: "MANUAL" },
+        overridesMedia,
+        provider,
+      })
+      mocks.listTargets.mockResolvedValue([
+        target("follows", "instagram", "reel"),
+        target("chosen", "instagram", "story"),
+        target("own-files", "instagram", "reel", true),
+        target("same", "instagram", "image"),
+        target("no-images", "tiktok", "video"),
+      ])
+
+      await socialPostService.update({
+        id: "p1",
+        media: [{ mediaLibraryFileId: "f1" }],
+        workspaceId: WORKSPACE,
+      })
+
+      expect(mocks.updateTarget.mock.calls).toEqual([
+        [
+          {
+            id: "follows",
+            patch: {
+              contentType: "image",
+              options: { paidPartnership: true },
+            },
+            workspaceId: WORKSPACE,
+          },
+          tx,
+        ],
+      ])
+    })
+
     test("locks the post first, then edits fields, targets and topics together", async () => {
       const order: string[] = []
       mocks.lockForUpdate.mockImplementation(() => {
@@ -969,7 +1034,7 @@ describe("socialPostService", () => {
             targetIndex: 0,
           }),
           expect.objectContaining({
-            code: "contentTypeNotSupported",
+            code: "mediaTooFew",
             destinationId: "d2",
             targetIndex: 1,
           }),

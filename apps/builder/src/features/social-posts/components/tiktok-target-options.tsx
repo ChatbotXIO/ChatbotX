@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@chatbotx.io/ui/components/ui/select"
-import { Switch } from "@chatbotx.io/ui/components/ui/switch"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
@@ -16,6 +16,7 @@ import type {
   ComposerContentTypeRule,
   ComposerOptions,
 } from "../lib/composer-state"
+import { SettingBlock, SettingList, SettingSwitch } from "./setting-row"
 
 /** TikTok's own pages the consent line must link to (content sharing guidelines). */
 const MUSIC_USAGE_URL =
@@ -132,109 +133,112 @@ export const TikTokTargetOptions = ({
   }
 
   return (
-    <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
-      <p className="font-medium text-sm">
-        {t("composer.tiktokCreator", {
-          nickname: creator.creatorNickname ?? "",
-        })}
-      </p>
-      {creator.canPostNow ? null : (
-        <p className="text-destructive text-sm" role="alert">
-          {t("composer.tiktokCannotPost")}
+    <SettingList>
+      <SettingBlock>
+        <p className="font-medium text-sm">
+          {t("composer.tiktokCreator", {
+            nickname: creator.creatorNickname ?? "",
+          })}
         </p>
-      )}
+        {creator.canPostNow ? null : (
+          <p className="text-destructive text-sm" role="alert">
+            {t("composer.tiktokCannotPost")}
+          </p>
+        )}
 
-      <div className="space-y-1">
-        <p className="text-muted-foreground text-xs">
-          {t("composer.options.privacyLevel")}
-        </p>
-        <Select
-          disabled={disabled || !creator.canPostNow}
-          onValueChange={(value) =>
-            typeof value === "string" && set({ privacyLevel: value })
-          }
-          value={privacy || null}
-        >
-          <SelectTrigger
-            aria-label={t("composer.options.privacyLevel")}
-            className="w-full"
+        <div className="space-y-1">
+          <p className="text-muted-foreground text-xs">
+            {t("composer.options.privacyLevel")}
+          </p>
+          <Select
+            disabled={disabled || !creator.canPostNow}
+            onValueChange={(value) =>
+              typeof value === "string" && set({ privacyLevel: value })
+            }
+            value={privacy || null}
           >
-            <SelectValue placeholder={t("composer.tiktokPrivacyPlaceholder")}>
-              {privacy ? t(`composer.tiktokPrivacy.${privacy}`) : undefined}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {choices.map((choice) => (
-              <SelectItem
-                disabled={branded && choice.value === PRIVATE_LEVEL}
-                key={choice.value}
+            <SelectTrigger
+              aria-label={t("composer.options.privacyLevel")}
+              className="w-full"
+            >
+              <SelectValue placeholder={t("composer.tiktokPrivacyPlaceholder")}>
+                {privacy ? t(`composer.tiktokPrivacy.${privacy}`) : undefined}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {choices.map((choice) => (
+                <SelectItem
+                  disabled={branded && choice.value === PRIVATE_LEVEL}
+                  key={choice.value}
+                  title={
+                    branded && choice.value === PRIVATE_LEVEL
+                      ? t("composer.tiktokBrandedNotPrivate")
+                      : undefined
+                  }
+                  value={choice.value}
+                >
+                  {t(choice.labelKey)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </SettingBlock>
+
+      <SettingBlock>
+        <fieldset className="space-y-2">
+          <legend className="font-medium text-sm">
+            {t("composer.tiktokInteractions")}
+          </legend>
+          <div className="flex flex-wrap gap-4">
+            {interactions.map((interaction) => (
+              // biome-ignore lint/a11y/noLabelWithoutControl: the Checkbox renders the control
+              <label
+                className={cn(
+                  "flex items-center gap-2 text-sm",
+                  interaction.disabled && "text-muted-foreground",
+                )}
+                key={interaction.key}
                 title={
-                  branded && choice.value === PRIVATE_LEVEL
-                    ? t("composer.tiktokBrandedNotPrivate")
+                  interaction.disabled
+                    ? t("composer.tiktokInteractionDisabled")
                     : undefined
                 }
-                value={choice.value}
               >
-                {t(choice.labelKey)}
-              </SelectItem>
+                <Checkbox
+                  checked={
+                    !interaction.disabled && options[interaction.key] === true
+                  }
+                  disabled={disabled || interaction.disabled}
+                  onCheckedChange={(checked) =>
+                    set({ [interaction.key]: checked === true })
+                  }
+                />
+                {interaction.label}
+              </label>
             ))}
-          </SelectContent>
-        </Select>
-      </div>
+          </div>
+        </fieldset>
+      </SettingBlock>
 
-      <fieldset className="space-y-1">
-        <legend className="text-muted-foreground text-xs">
-          {t("composer.tiktokInteractions")}
-        </legend>
-        <div className="flex flex-wrap gap-4">
-          {interactions.map((interaction) => (
-            // biome-ignore lint/a11y/noLabelWithoutControl: the Checkbox renders the control
-            <label
-              className="flex items-center gap-2 text-sm"
-              key={interaction.key}
-              title={
-                interaction.disabled
-                  ? t("composer.tiktokInteractionDisabled")
-                  : undefined
-              }
-            >
-              <Checkbox
-                checked={
-                  !interaction.disabled && options[interaction.key] === true
-                }
-                disabled={disabled || interaction.disabled}
-                onCheckedChange={(checked) =>
-                  set({ [interaction.key]: checked === true })
-                }
-              />
-              {interaction.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="space-y-2">
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch renders the control */}
-        <label className="flex items-center gap-2 text-sm">
-          <Switch
-            checked={commercial}
-            disabled={disabled}
-            onCheckedChange={(checked) =>
-              set(
-                checked
-                  ? { commercialContent: true }
-                  : {
-                      brandContent: false,
-                      brandOrganic: false,
-                      commercialContent: false,
-                    },
-              )
-            }
-          />
-          {t("composer.options.commercialContent")}
-        </label>
+      <SettingSwitch
+        checked={commercial}
+        disabled={disabled}
+        label={t("composer.options.commercialContent")}
+        onCheckedChange={(checked) =>
+          set(
+            checked
+              ? { commercialContent: true }
+              : {
+                  brandContent: false,
+                  brandOrganic: false,
+                  commercialContent: false,
+                },
+          )
+        }
+      >
         {commercial ? (
-          <div className="space-y-2 ps-6">
+          <div className="space-y-2">
             <div className="flex flex-wrap gap-4">
               {/* biome-ignore lint/a11y/noLabelWithoutControl: the Checkbox renders the control */}
               <label className="flex items-center gap-2 text-sm">
@@ -249,7 +253,10 @@ export const TikTokTargetOptions = ({
               </label>
               {/* biome-ignore lint/a11y/noLabelWithoutControl: the Checkbox renders the control */}
               <label
-                className="flex items-center gap-2 text-sm"
+                className={cn(
+                  "flex items-center gap-2 text-sm",
+                  privacy === PRIVATE_LEVEL && "text-muted-foreground",
+                )}
                 title={
                   privacy === PRIVATE_LEVEL
                     ? t("composer.tiktokBrandedNotPrivate")
@@ -279,33 +286,32 @@ export const TikTokTargetOptions = ({
             )}
           </div>
         ) : null}
-      </div>
+      </SettingSwitch>
 
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch renders the control */}
-      <label className="flex items-center gap-2 text-sm">
-        <Switch
-          checked={options.isAigc === true}
-          disabled={disabled}
-          onCheckedChange={(checked) => set({ isAigc: checked })}
-        />
-        {t("composer.options.isAigc")}
-      </label>
+      <SettingSwitch
+        checked={options.isAigc === true}
+        disabled={disabled}
+        label={t("composer.options.isAigc")}
+        onCheckedChange={(checked) => set({ isAigc: checked })}
+      />
 
-      {creator.maxVideoPostDurationSec === null ? null : (
+      <SettingBlock>
+        {creator.maxVideoPostDurationSec === null ? null : (
+          <p className="text-muted-foreground text-xs">
+            {t("composer.tiktokMaxDuration", {
+              seconds: creator.maxVideoPostDurationSec,
+            })}
+          </p>
+        )}
         <p className="text-muted-foreground text-xs">
-          {t("composer.tiktokMaxDuration", {
-            seconds: creator.maxVideoPostDurationSec,
-          })}
+          {branded
+            ? t.rich("composer.tiktokConsentBranded", consentLinks)
+            : t.rich("composer.tiktokConsentMusic", consentLinks)}
         </p>
-      )}
-      <p className="text-muted-foreground text-xs">
-        {branded
-          ? t.rich("composer.tiktokConsentBranded", consentLinks)
-          : t.rich("composer.tiktokConsentMusic", consentLinks)}
-      </p>
-      <p className="text-muted-foreground text-xs">
-        {t("composer.tiktokProcessingNote")}
-      </p>
-    </div>
+        <p className="text-muted-foreground text-xs">
+          {t("composer.tiktokProcessingNote")}
+        </p>
+      </SettingBlock>
+    </SettingList>
   )
 }

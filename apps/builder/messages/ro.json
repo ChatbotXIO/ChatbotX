@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Cadru de copertă (milisecunde)",
       "topicTag": "Subiect (până la 50 de caractere, fără . sau &)",
       "replyControl": "Cine poate răspunde",
-      "collaborators": "Colaboratori (până la 3 nume de utilizator Instagram, separate prin virgulă)"
+      "collaborators": "Colaboratori (până la 3 nume de utilizator Instagram, separate prin virgulă)",
+      "paidPartnership": "Etichetă de parteneriat plătit",
+      "paidPartnershipHint": "Contul trebuie să aibă activate instrumentele de conținut de brand în Instagram",
+      "trialReel": "Reel de probă",
+      "trialReelHint": "Afișat mai întâi celor care nu te urmăresc"
     },
     "contentTypes": {
       "text": "Text",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Prieteni",
       "FOLLOWER_OF_CREATOR": "Urmăritori",
       "SELF_ONLY": "Doar eu"
+    },
+    "trialReel": {
+      "off": "Dezactivat",
+      "MANUAL": "Îl distribui eu urmăritorilor în aplicația Instagram",
+      "SS_PERFORMANCE": "Distribuie-l automat urmăritorilor dacă are rezultate bune"
     },
     "threadsReplyControl": {
       "everyone": "Toată lumea",

@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Omslagsbild (millisekunder)",
       "topicTag": "Ämne (högst 50 tecken, utan . eller &)",
       "replyControl": "Vem kan svara",
-      "collaborators": "Medarbetare (högst 3 Instagram-användarnamn, åtskilda med kommatecken)"
+      "collaborators": "Medarbetare (högst 3 Instagram-användarnamn, åtskilda med kommatecken)",
+      "paidPartnership": "Etikett för betalt samarbete",
+      "paidPartnershipHint": "Kontot måste ha verktyg för varumärkesinnehåll aktiverade i Instagram",
+      "trialReel": "Testreel",
+      "trialReelHint": "Visas först för icke-följare"
     },
     "contentTypes": {
       "text": "Text",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Vänner",
       "FOLLOWER_OF_CREATOR": "Följare",
       "SELF_ONLY": "Bara jag"
+    },
+    "trialReel": {
+      "off": "Av",
+      "MANUAL": "Jag delar den själv med följare i Instagram-appen",
+      "SS_PERFORMANCE": "Dela den automatiskt med följare om den går bra"
     },
     "threadsReplyControl": {
       "everyone": "Alla",

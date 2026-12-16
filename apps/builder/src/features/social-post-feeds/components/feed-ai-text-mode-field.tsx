@@ -20,7 +20,7 @@ export const FeedAiTextModeField = ({
   const name = useId()
 
   return (
-    <fieldset className="space-y-1">
+    <fieldset className="space-y-2">
       <legend className="font-medium text-sm">{t("label")}</legend>
       {socialPostFeedAiTextModes.options.map((mode) => (
         <label className="flex items-start gap-2 text-sm" key={mode}>

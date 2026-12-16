@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Kapak karesi (milisaniye)",
       "topicTag": "Konu (en fazla 50 karakter, . veya & olmadan)",
       "replyControl": "Kimler yanıtlayabilir",
-      "collaborators": "Ortak çalışanlar (virgülle ayrılmış en fazla 3 Instagram kullanıcı adı)"
+      "collaborators": "Ortak çalışanlar (virgülle ayrılmış en fazla 3 Instagram kullanıcı adı)",
+      "paidPartnership": "Ücretli ortaklık etiketi",
+      "paidPartnershipHint": "Hesapta Instagram’daki markalı içerik araçları açık olmalıdır",
+      "trialReel": "Deneme reels videosu",
+      "trialReelHint": "Önce takip etmeyenlere gösterilir"
     },
     "contentTypes": {
       "text": "Metin",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Arkadaşlar",
       "FOLLOWER_OF_CREATOR": "Takipçiler",
       "SELF_ONLY": "Sadece ben"
+    },
+    "trialReel": {
+      "off": "Kapalı",
+      "MANUAL": "Takipçilerle Instagram uygulamasında kendim paylaşırım",
+      "SS_PERFORMANCE": "İyi performans gösterirse takipçilerle otomatik paylaş"
     },
     "threadsReplyControl": {
       "everyone": "Herkes",

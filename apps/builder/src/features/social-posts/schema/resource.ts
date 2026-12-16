@@ -347,9 +347,26 @@ export const listSocialPostContentTypesResponse = z.object({
                   "The values a `select` offers. TikTok's `privacyLevel` is narrowed to the creator's own options (`publishDestinations.getPublishingSettings`).",
                 ),
               control: postOptionControls,
+              excludes: z
+                .array(z.string())
+                .optional()
+                .describe(
+                  "Keys of the settings the network does not take while this one is used.",
+                ),
+              hintKey: z.string().optional(),
               key: z.string(),
               labelKey: z.string(),
+              offValue: z
+                .string()
+                .optional()
+                .describe("The choice of a `select` that means not used."),
               order: z.number().int(),
+              viaFacebookOnly: z
+                .boolean()
+                .optional()
+                .describe(
+                  "`true`: only an Instagram account connected through a Facebook Page (`viaFacebook` of the destination) takes this setting.",
+                ),
             }),
           ),
           supportsLink: z.boolean(),

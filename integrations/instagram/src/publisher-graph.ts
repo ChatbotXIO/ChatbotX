@@ -34,6 +34,13 @@ const RETRYABLE_SUBCODES: ReadonlySet<number> = new Set([
 const QUOTA_SUBCODE = 2_207_042
 const CAPTION_SUBCODE = 2_207_010
 const RESTRICTED_SUBCODES: ReadonlySet<number> = new Set([2_207_050, 2_207_051])
+/**
+ * A trial reel the account cannot publish: its own limit of trial reels is
+ * reached (2207078), or it is not eligible for them (2207081). Not in the
+ * error-codes reference. Only that post fails: a limit category would count
+ * toward pausing the account, which can still publish normal posts.
+ */
+const TRIAL_REEL_SUBCODES: ReadonlySet<number> = new Set([2_207_078, 2_207_081])
 const MEDIA_NOT_READY_SUBCODE = 2_207_027
 
 const categoryForSubcode = (
@@ -52,7 +59,7 @@ const categoryForSubcode = (
     // Code 9 / 2207042: the daily publishing limit (official: retry next day).
     return "rateLimited"
   }
-  if (subCode === CAPTION_SUBCODE) {
+  if (subCode === CAPTION_SUBCODE || TRIAL_REEL_SUBCODES.has(subCode)) {
     return "payloadInvalid"
   }
   if (RESTRICTED_SUBCODES.has(subCode)) {

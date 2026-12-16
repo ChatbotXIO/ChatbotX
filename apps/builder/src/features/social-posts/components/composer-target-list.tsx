@@ -162,6 +162,7 @@ export const ComposerTargetList = ({
                         onChange={(media) =>
                           change(target.destinationId, { media })
                         }
+                        provider={provider}
                         scope={mediaJobs.scope}
                         text={sourceText}
                         unsaved={mediaJobs.unsaved}

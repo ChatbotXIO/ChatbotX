@@ -121,6 +121,7 @@ export const evaluateContent = async (
           options: target.options,
           provider,
           text: target.text ?? content.text ?? null,
+          viaFacebook: destination?.viaFacebook,
         })
       : {
           issues: [],

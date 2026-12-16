@@ -1359,7 +1359,7 @@ describe("attachFinishedMediaToDraft", () => {
         draft({
           targets: [
             target("instagram", "story", "story"),
-            target("instagram", "feed"),
+            target("instagram", "feed", "image"),
           ],
         }),
       )

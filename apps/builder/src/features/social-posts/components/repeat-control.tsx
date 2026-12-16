@@ -1,9 +1,7 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
-import { Label } from "@chatbotx.io/ui/components/ui/label"
 import {
   type RecurrenceRule,
   recurrenceRuleSchema,
@@ -11,7 +9,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useFormatter, useTranslations } from "next-intl"
-import { useEffect, useId } from "react"
+import { useEffect } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -21,6 +19,7 @@ import { orpc } from "@/lib/orpc/query"
 import type { ComposerPost } from "../lib/composer-state"
 import { invalidateSocialPost } from "../lib/invalidate-social-post"
 import { RecurrenceOccurrences } from "./recurrence-occurrences"
+import { SettingSwitch } from "./setting-row"
 
 const formSchema = z.object({ recurrence: recurrenceRuleSchema })
 
@@ -216,28 +215,22 @@ export const RepeatControl = ({
   workspaceId: string
 }) => {
   const t = useTranslations("composer")
-  const id = useId()
   const open = isOpenSeries(series)
+  const endedHint =
+    series?.state === "ended" ? t("repeatStateEnded") : undefined
+  const repeatHint = repeat ? t("repeatHint") : endedHint
   return (
-    <section className="space-y-3 rounded-xl border p-3">
-      <div className="flex items-center gap-2">
-        <Checkbox
-          checked={repeat !== null}
-          disabled={disabled || open}
-          id={id}
-          onCheckedChange={(checked) =>
-            onChange(
-              checked ? buildDefaultRecurrenceRule(timezone, new Date()) : null,
-            )
-          }
-        />
-        <Label htmlFor={id}>{t("repeatLabel")}</Label>
-        {series?.state === "ended" ? (
-          <span className="text-muted-foreground text-xs">
-            {t("repeatStateEnded")}
-          </span>
-        ) : null}
-      </div>
+    <SettingSwitch
+      checked={repeat !== null}
+      disabled={disabled || open}
+      hint={repeatHint}
+      label={t("repeatLabel")}
+      onCheckedChange={(checked) =>
+        onChange(
+          checked ? buildDefaultRecurrenceRule(timezone, new Date()) : null,
+        )
+      }
+    >
       {open && socialPostId ? (
         <SeriesStatus
           disabled={disabled}
@@ -256,13 +249,10 @@ export const RepeatControl = ({
         />
       ) : null}
       {repeat ? (
-        <>
-          <p className="text-muted-foreground text-xs">{t("repeatHint")}</p>
-          <fieldset className="border-0 p-0" disabled={disabled}>
-            <RepeatFields onChange={onChange} value={repeat} />
-          </fieldset>
-        </>
+        <fieldset className="border-0 p-0" disabled={disabled}>
+          <RepeatFields onChange={onChange} value={repeat} />
+        </fieldset>
       ) : null}
-    </section>
+    </SettingSwitch>
   )
 }

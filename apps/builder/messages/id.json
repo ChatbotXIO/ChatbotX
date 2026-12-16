@@ -15098,7 +15098,11 @@
       "coverTimestampMs": "Bingkai sampul (milidetik)",
       "topicTag": "Topik (maksimal 50 karakter, tanpa . atau &)",
       "replyControl": "Siapa yang bisa membalas",
-      "collaborators": "Kolaborator (maksimal 3 nama pengguna Instagram, dipisahkan koma)"
+      "collaborators": "Kolaborator (maksimal 3 nama pengguna Instagram, dipisahkan koma)",
+      "paidPartnership": "Label kemitraan berbayar",
+      "paidPartnershipHint": "Akun harus mengaktifkan alat konten bermerek di Instagram",
+      "trialReel": "Reel uji coba",
+      "trialReelHint": "Ditampilkan ke non-pengikut dahulu"
     },
     "contentTypes": {
       "text": "Teks",
@@ -15217,6 +15221,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Teman",
       "FOLLOWER_OF_CREATOR": "Pengikut",
       "SELF_ONLY": "Hanya saya"
+    },
+    "trialReel": {
+      "off": "Nonaktif",
+      "MANUAL": "Saya bagikan sendiri ke pengikut di aplikasi Instagram",
+      "SS_PERFORMANCE": "Bagikan otomatis ke pengikut jika performanya bagus"
     },
     "threadsReplyControl": {
       "everyone": "Semua orang",

@@ -74,7 +74,7 @@ const socialPostTargetInput = z
     contentType: socialContentTypes
       .optional()
       .describe(
-        "Omit to derive it from the files: none → `text` (or `link` on Facebook), one image → `image`, one video → `video` (`reel` on Instagram), several → `carousel`.",
+        "Omit to derive it from the files: none → `text` (`link` on Facebook with a link; `image` on Instagram and `video` on TikTok, which take no text post), one image → `image`, one video → `video` (`reel` on Instagram), several → `carousel`.",
       ),
     destinationId: postId
       .optional()

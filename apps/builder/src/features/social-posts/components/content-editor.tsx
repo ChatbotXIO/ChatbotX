@@ -126,7 +126,7 @@ export const ContentEditor = ({
     })
 
   return (
-    <section aria-labelledby="composer-shared" className="space-y-3">
+    <section aria-labelledby="composer-shared" className="space-y-4">
       <h2 className="font-semibold text-sm" id="composer-shared">
         {t("composer.sharedContent")}
       </h2>
