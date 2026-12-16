@@ -48,7 +48,7 @@ const { facebookMarketingMessageAudienceService: service } = await import(
 const { facebookMarketingMessageAudienceUploadService: uploadService } =
   await import("../src/facebook-marketing-message-audience/upload.service")
 
-const grant = { accessToken: "T", version: "v25.0", facebookUserId: "asuid" }
+const grant = { accessToken: "T", facebookUserId: "asuid" }
 const csv = (text: string) => ({
   fileName: "list.csv",
   buffer: Buffer.from(text, "utf8"),
@@ -116,7 +116,6 @@ describe("create", () => {
       pageId: "page_1",
       name: "VIP",
       description: null,
-      version: "v25.0",
     })
     expect(repository.create).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -16,14 +16,12 @@ import type {
   FacebookMarketingMessageModel,
   FacebookMarketingMessagesAuthModel,
 } from "@chatbotx.io/database/types"
-import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
-import {
-  type FacebookAdsAuthValue,
-  facebookAdsAuthSchema,
-} from "@chatbotx.io/integration-facebook-ads"
+import { encryptUtils } from "@chatbotx.io/encryption"
+import type { FacebookAdsAuthValue } from "@chatbotx.io/integration-facebook-ads"
 import { createId } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
 import { mmDeliveryError } from "../facebook-marketing-message-delivery/errors"
+import { decryptFacebookAdsAuth } from "../integration-facebook-ads/connection-handle"
 
 export type CreateMarketingMessageInput = {
   workspaceId: string
@@ -170,12 +168,7 @@ class FacebookMarketingMessagesService extends BaseService {
     row: FacebookMarketingMessagesAuthModel,
   ): Promise<FacebookAdsAuthValue | null> {
     try {
-      // `decryptObject` validates against a schema rather than casting —
-      // same call shape as `messaging-ads-connection/context.ts`.
-      return await encryptUtils.decryptObject(
-        encryptedDataSchema.parse(row.auth),
-        facebookAdsAuthSchema,
-      )
+      return await decryptFacebookAdsAuth(row.auth)
     } catch {
       return null
     }

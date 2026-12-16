@@ -42,7 +42,7 @@ export const connectLeadAdsAction = workspaceActionClient
       )
       const baseUrl = await getOriginUrlFromHeader()
       const referer = new URL(
-        `/space/${ctx.workspace.id}/fb-lead-ads`,
+        `/space/${ctx.workspace.id}/ads/leads`,
         baseUrl,
       ).toString()
 

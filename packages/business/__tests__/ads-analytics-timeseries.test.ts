@@ -60,13 +60,16 @@ vi.mock("../src/integration-facebook-ads/graph-reads", () => ({
     const ctx = await mocks.buildFacebookAdsContext(workspaceId)
     return mocks.runAction("getAdAccounts", { ctx })
   },
-  getCachedAdInsights: async () => [],
-  getCachedDailyAdInsights: async (input: {
+  getCachedAdInsights: async (input: {
     workspaceId: string
     adAccountId: string
     since: string
     until: string
+    timeIncrement?: 1
   }) => {
+    if (!input.timeIncrement) {
+      return []
+    }
     const ctx = await mocks.buildFacebookAdsContext(input.workspaceId)
     mocks.dailyInsightAccountIds.push(input.adAccountId)
     return mocks.runAction("getAdInsights", {
@@ -325,24 +328,6 @@ describe("adsAnalyticsService.getTimeseries", () => {
       purchases: 0,
       spend: null,
     })
-  })
-
-  test("an explicit selection that matches no integration yields zero days with no funnel query and no spend", async () => {
-    const result = await adsAnalyticsService.getTimeseries({
-      ...RANGE,
-      channel: "messenger",
-      matchesNoIntegration: true,
-    })
-
-    expect(mocks.getCtwaFunnelTimeseries).not.toHaveBeenCalled()
-    expect(mocks.listForChannel).not.toHaveBeenCalled()
-    expect(result.map((row) => row.date)).toEqual([
-      "2026-08-01",
-      "2026-08-02",
-      "2026-08-03",
-    ])
-    expect(result.every((row) => row.conversations === 0)).toBe(true)
-    expect(result.every((row) => row.spend === null)).toBe(true)
   })
 
   test("conflicting single id and list: the funnel and the spend both use the list", async () => {

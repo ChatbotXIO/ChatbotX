@@ -384,22 +384,6 @@ describe.skipIf(!databaseUrl)("GoogleAdsConversionEvent stats", () => {
       ])
     }))
 
-  test("existsForWorkspace is true only for a workspace with events, whatever their date", () =>
-    withRolledBackTransaction(db, async (tx) => {
-      const withEvents = await seedWorkspace(tx)
-      const empty = await seedWorkspace(tx)
-      await insertEvent(tx, withEvents, {
-        occurredAt: new Date("2020-01-01T00:00:00Z"),
-      })
-
-      await expect(repository.existsForWorkspace(withEvents, tx)).resolves.toBe(
-        true,
-      )
-      await expect(repository.existsForWorkspace(empty, tx)).resolves.toBe(
-        false,
-      )
-    }))
-
   test("listByWorkspace filters by conversion action", () =>
     withRolledBackTransaction(db, async (tx) => {
       const workspaceId = await seedWorkspace(tx)

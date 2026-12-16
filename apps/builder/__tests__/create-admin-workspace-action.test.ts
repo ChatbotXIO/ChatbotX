@@ -149,7 +149,8 @@ describe("createAdminWorkspaceAction", () => {
       name: "New Workspace",
       ownerEmail: "owner@example.com",
       memberEmails: ["member@example.com"],
-      permissions: validInput.permissions,
+      // An omitted `ads` is stored as false, never derived from `analytics`.
+      permissions: { ...validInput.permissions, ads: false },
     })
   })
 })

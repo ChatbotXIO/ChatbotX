@@ -21,9 +21,8 @@ export function uploadAdImage({
   fileName,
   bytes,
   mimeType,
-  version = DEFAULT_API_VERSION,
 }: UploadAdImageInput): Promise<{ imageHash: string }> {
-  const endpoint = `${version}/${adAccountId}/adimages`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/adimages`
 
   return rescue(endpoint, async () => {
     const form = new FormData()

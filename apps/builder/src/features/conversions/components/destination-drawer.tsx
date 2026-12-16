@@ -13,6 +13,7 @@ import { ExternalLinkIcon, ListPlusIcon, Settings2Icon } from "lucide-react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import type { ReactNode } from "react"
+import { googleAdsSettingsPath } from "@/features/integration-google-ads/lib/constants"
 import { useWorkspaceId } from "@/hooks/routing"
 import {
   useConversionDestination,
@@ -300,25 +301,22 @@ export function DestinationDrawer({
             ) : null}
           </div>
           <DisabledReasonHint reason={writeReason} />
-          {destination.platform === "google" ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  href={`/space/${workspaceId}/settings/integrations/google-ads`}
-                />
-              }
-              variant="outline"
-            >
-              {t("conversions.destinations.openGoogleSettings")}
-              <ExternalLinkIcon aria-hidden="true" />
-            </Button>
-          ) : (
+          {destination.platform === "google" ? null : (
             <>
               <StepList destination={destination} onOpenWizard={onOpenWizard} />
               <AutoSend destination={destination} onOpenWizard={onOpenWizard} />
             </>
           )}
+          {destination.platform === "google" && access.canManageAds ? (
+            <Button
+              nativeButton={false}
+              render={<Link href={googleAdsSettingsPath(workspaceId)} />}
+              variant="outline"
+            >
+              {t("conversions.destinations.openGoogleSettings")}
+              <ExternalLinkIcon aria-hidden="true" />
+            </Button>
+          ) : null}
         </>
       ) : null}
     </ConversionsDrawer>

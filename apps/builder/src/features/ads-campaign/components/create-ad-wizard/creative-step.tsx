@@ -270,7 +270,7 @@ export function CreativeStep({ workspaceId, channel, integrationId }: Props) {
               maxLength={500}
               name="imageMessage"
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <InputField
                 label={t("adsCampaign.creative.headline")}
                 maxLength={40}

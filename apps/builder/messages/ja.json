@@ -2405,9 +2405,11 @@
       "triggers": "トリガー",
       "webhooks": "Webhook",
       "conversions": "Conversions",
+      "ads": "広告",
       "triggersDescription": "トリガーの作成、編集、削除ができます。",
       "webhooksDescription": "Webhookの作成、編集、削除ができます。",
-      "conversionsDescription": "コンバージョンの送信、インポート、自動化ができます。分析の権限を持つメンバーは閲覧できます。"
+      "conversionsDescription": "コンバージョンの送信、インポート、自動化ができます。分析の権限を持つメンバーは閲覧できます。",
+      "adsDescription": "広告を管理します。広告アカウントの接続、Click to Message 広告の実行、広告操作(リターゲティング、エクスポート)ができます。アナリティクス権限のあるメンバーは引き続き広告レポートを閲覧できます。"
     },
     "member": {
       "label": "メンバー"
@@ -2943,7 +2945,8 @@
       "places": "場所",
       "templates": "テンプレート",
       "polls": "Polls",
-      "posts": "投稿"
+      "posts": "投稿",
+      "adsAdmin": "広告管理"
     },
     "adReferral": {
       "label": "Ads",
@@ -3934,21 +3937,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebookアプリの設定が無効です"
+    },
+    "connectError": {
+      "title": "Meta 広告に接続できませんでした",
+      "dismiss": "閉じる",
+      "stateMismatch": "接続の試行を確認できなかったか、有効期限が切れました。続行するにはもう一度接続してください。",
+      "permissionDenied": "Meta Ads を接続できるのは、広告権限を持つワークスペース管理者のみです。",
+      "providerDenied": "Meta へのアクセスが許可されませんでした。もう一度接続し、要求された権限を許可してください。",
+      "exchangeFailed": "Meta のサインインを完了できませんでした。続行するにはもう一度接続してください。",
+      "providerUnavailable": "Meta が一時的に利用できないため、接続を完了できませんでした。しばらくしてからもう一度お試しください。",
+      "generic": "接続中に問題が発生しました。もう一度お試しください。"
     }
   },
   "ads": {
     "title": "広告",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp広告",
-      "messenger": "Click-to-Messenger広告",
-      "instagram": "Click-to-Instagram広告",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "概要",
+      "adPerformance": "広告",
+      "clickToMessage": "Click-to-Message広告",
+      "leads": "リード",
+      "conversions": "コンバージョン",
+      "connections": "接続",
+      "groupTracking": "トラッキング",
+      "groupSettings": "設定",
+      "campaigns": "キャンペーン",
+      "creatives": "クリエイティブ",
+      "audiences": "オーディエンス",
+      "automationRules": "自動化ルール",
+      "groupResources": "リソース",
+      "soon": "近日",
+      "backToMainMenu": "メインメニュー"
+    },
+    "soon": {
+      "campaigns": "キャンペーン、広告セット、広告を1つのツリーで確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
+      "creatives": "画像、動画、広告クリエイティブのライブラリ。配置ごとのプレビュー付きです。",
+      "audiences": "作成したオーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
+      "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりすると通知します。"
     },
     "connectAccounts": {
-      "connectAdAccount": "広告アカウントを接続",
       "adAccountName": "広告アカウント名",
       "adAccountsReconnectBanner": "Meta広告アカウントのトークンが期限切れ、または権限が失われました。広告レポートを利用できる状態に保つには、Facebook広告を再接続してください。",
-      "adAccountsNotConnected": "Meta広告アカウントはまだ接続されていません。",
       "adAccountsEmpty": "このFacebook広告の接続では、Meta広告アカウントが見つかりませんでした。",
       "reconnect": "再接続",
       "reconnectSuccess": "WhatsAppアカウントを再接続しました。",
@@ -3966,57 +3994,17 @@
       }
     },
     "analytics": {
-      "title": "広告分析",
-      "funnelOverview": "ファネル概要",
-      "conversationsStarted": "開始された会話",
-      "qualifiedLeads": "有効リード",
-      "purchases": "購入",
-      "adSpend": "広告費",
-      "spendAccountLevelNote": "広告費はMeta広告アカウント単位で集計されます。アカウントを選択している場合、そのアカウントでファネル上の動きがなく広告費のみ発生した広告は非表示になります。",
-      "revenue": "収益",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "収益は単一通貨（USD）を前提としています。複数通貨の広告アカウントはまだ集計対象外です。",
-      "costPerLead": "リード獲得単価",
-      "costPerPurchase": "購入獲得単価",
-      "impressions": "インプレッション",
-      "clicks": "クリック",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "会話獲得単価",
-      "costCurrencyNote": "コスト指標は広告費と同様に単一通貨（USD）を前提としています。",
-      "performanceChart": {
-        "title": "期間別パフォーマンス",
-        "empty": "この期間には会話、リード、購入、広告費のデータがまだありません。"
-      },
-      "dateRange": {
-        "oneDay": "1日",
-        "oneWeek": "1週間",
-        "oneMonth": "1か月",
-        "threeMonths": "3か月",
-        "custom": "カスタム",
-        "apply": "適用"
-      },
       "allAds": "すべての広告",
       "adAccountFilter": {
-        "all": "すべての広告アカウント",
         "label": "広告アカウント",
-        "unavailable": "広告アカウントを読み込めませんでした。この連携のAds接続、またはワークスペースのFacebook Ads接続を設定で確認してください。",
-        "note": "広告アカウントで絞り込む場合、選択した期間内でコンバージョンはあるが広告費または配信が0の広告は非表示になります。"
+        "allAccounts": "すべての広告アカウント · {currency}"
       },
       "channelFilter": {
         "label": "チャネル",
         "allChannels": "すべてのチャネル"
       },
       "retarget": "リターゲット",
-      "thoseWhoPurchased": "購入したユーザー",
       "thoseWhoStartedConversation": "会話を開始したユーザー",
-      "sendWhatsappBroadcast": "WhatsApp一斉配信を送信",
-      "singleInboxActionsHint": "エクスポートとリターゲティングは一度に1つの受信トレイが対象です。使用するには受信トレイを1つ選択してください。",
-      "retargetOnChannel": "{channel}でリターゲット",
-      "from": "開始",
-      "to": "終了",
-      "unattributed": "帰属先不明",
       "retargetDialog": {
         "title": "広告連絡先をリターゲット",
         "createAudience": "オーディエンスを作成",
@@ -4025,23 +4013,18 @@
         "audiencePrefix": "広告",
         "confirm": "同期を開始",
         "success": "リターゲットオーディエンスの同期をキューに追加しました。",
-        "error": "リターゲットオーディエンスの同期をキューに追加できませんでした。"
+        "error": "リターゲットオーディエンスの同期をキューに追加できませんでした。",
+        "pickChannel": "チャネルを選択",
+        "pickInbox": "受信トレイを選択"
       },
       "delivery": {
         "title": "コンバージョンの配信状況",
         "sent": "送信済み",
         "pending": "保留中",
-        "failed": "失敗",
-        "skippedNoScope": "スキップ（権限なし）",
-        "skippedRegion": "スキップ（地域）",
-        "noScopeWarning": "このアカウントにイベント権限がないため、一部のコンバージョンが送信されませんでした。自動イベントレポートを有効にするには、再接続してください。",
-        "reconnectCta": "アカウントを再接続",
-        "empty": "この期間のコンバージョンイベントはまだありません。"
+        "failed": "失敗"
       },
       "export": {
-        "conversations": "会話をエクスポート",
-        "leads": "リードをエクスポート",
-        "purchases": "購入をエクスポート"
+        "conversations": "会話をエクスポート"
       },
       "csv": {
         "contactName": "連絡先名",
@@ -4050,7 +4033,13 @@
         "occurredAt": "発生日時",
         "channel": "チャネル"
       },
-      "empty": "データはまだありません。広告アカウントを接続してコンバージョンの追跡を開始しましょう。"
+      "inboxFilter": {
+        "label": "受信トレイ",
+        "chooseChannel": "先にチャンネルを選択してください",
+        "dropped": "{count, plural, one {リンク内の # 件の受信トレイは利用できないため無視されました。} other {リンク内の # 件の受信トレイは利用できないため無視されました。}}",
+        "clear": "受信トレイのフィルターを解除",
+        "more": "受信トレイ：{count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4059,7 +4048,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "連携",
       "templates": "テンプレート",
       "selectTemplates": "テンプレートを選択",
       "noTemplates": "承認済みのテンプレートが見つかりません。",
@@ -4072,6 +4060,189 @@
       "replyOptions": "返信オプション",
       "firstReplyOnly": "最初のメッセージのみ",
       "dedupeNote": "1つの会話・ルールにつき、1日最大1件のイベントのみ記録されます。"
+    },
+    "overview": {
+      "lastUpdated": "最終更新 {time}",
+      "rangeClamped": "直近366日を表示しています",
+      "conversationsOnly": "すべての広告からの会話を、受信ボックスから集計しています。",
+      "otherAds": "その他の広告からの会話",
+      "groups": {
+        "facebook": "Facebookのデータ",
+        "conversations": "会話のデータ"
+      },
+      "chart": {
+        "title": "期間ごとのパフォーマンス",
+        "perAdLink": "広告ごとの統計を見る →",
+        "spend": "費用（{currency}、左軸）",
+        "conversations": "広告からの会話（右軸）",
+        "description": "広告費と広告からの会話の日別推移、{from} – {to}。",
+        "inboxSpendCaption": "費用は広告アカウント全体の値で、会話は選択した受信トレイの値です。"
+      },
+      "actions": {
+        "connectMeta": "Metaを接続",
+        "reconnect": "再接続"
+      },
+      "warnings": {
+        "throttled": "Facebookがこの広告アカウントへの呼び出しを制限しています。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
+        "providerUnavailable": "Facebook に接続できませんでした。{time} 時点のデータを表示しています。Facebook が再び利用可能になると更新されます。",
+        "rateLimited": "このワークスペースで要求されたレポートが多すぎます。{time} 時点のデータを表示しています。約 {minutes} 分後に更新されます。",
+        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントは含まれていません。"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Metaを接続して広告の統計を表示",
+          "body": "統計は広告アカウントから読み取られ、広告がChatbotXにもたらした会話と並べて表示されます。"
+        },
+        "notConnectedMember": {
+          "title": "Metaが接続されていません",
+          "body": "広告の統計を表示するには、広告権限を持つワークスペース管理者に Meta の接続を依頼してください。"
+        },
+        "reconnectRequired": {
+          "title": "Metaを再接続",
+          "body": "統計の読み取りに使用していたすべての接続が期限切れ、またはFacebookでの権限を失っています。続行するには再接続してください。"
+        },
+        "adAccountNotFound": {
+          "title": "広告アカウントが見つかりません",
+          "body": "選択した広告アカウントには、現在の接続からアクセスできなくなりました。別のアカウントを選択してください。"
+        },
+        "tooLarge": {
+          "title": "レポートが大きすぎます",
+          "body": "より短い期間を選択してください。",
+          "action": "過去7日間を表示",
+          "tooManyAdsAllAccounts": "広告が多すぎるため、すべてをまとめて表示できません。広告アカウントを1つ選択してください。",
+          "tooManyAdsOneAccount": "この広告アカウントは広告が多すぎるため表示できません。"
+        },
+        "unavailable": {
+          "title": "統計を一時的に利用できません",
+          "body": "Facebookがこの広告アカウントへの呼び出しを制限しています。約{minutes}分後にもう一度お試しください。",
+          "providerUnavailable": "Facebookのデータを読み込めませんでした。もう一度お試しください。",
+          "rateLimited": "このワークスペースで直近1分間に作成されたレポートが多すぎます。しばらくしてからもう一度お試しください。"
+        },
+        "rangeTooOld": {
+          "title": "期間の開始が早すぎます",
+          "body": "期間が保存されている履歴より前から始まっています。開始日をもっと後の日付にしてください。"
+        },
+        "failed": {
+          "title": "統計を読み込めませんでした",
+          "body": "レポートの読み込み中に問題が発生しました。フィルターは保持されています。"
+        },
+        "noAds": {
+          "title": "この広告アカウントにはまだ広告がありません",
+          "body": "アカウントに広告ができると、その統計がここに表示されます。",
+          "action": "Click-to-Message広告を作成"
+        },
+        "noMatch": {
+          "title": "フィルターに一致する広告がありません",
+          "body": "フィルターを減らすか、検索を変更してください。"
+        },
+        "noInboxMatch": {
+          "title": "これらの受信トレイに会話のある広告はありません",
+          "body": "この期間、選択した受信トレイに会話のある広告はありません。フィルターを解除するか、より長い期間を選んでください。"
+        },
+        "inboxesUnavailable": {
+          "title": "これらの受信トレイは利用できません",
+          "body": "このリンクの受信トレイは存在しないか、別のチャンネルのものです。フィルターを解除すると広告を再び表示できます。"
+        }
+      },
+      "reach": {
+        "accounts": "複数の広告アカウントを合算する場合は利用できません",
+        "inbox": "受信トレイで絞り込む場合は利用できません"
+      },
+      "accounts": {
+        "excluded": "次の広告アカウントは合計に含まれていません:",
+        "incomplete": "広告アカウントの一覧が不完全な可能性があり、この合計にアカウントが欠けている場合があります。",
+        "reasons": {
+          "throttled": "Facebook が呼び出しを制限しています",
+          "providerUnavailable": "Facebook に接続できませんでした",
+          "reconnectRequired": "再接続が必要です",
+          "adAccountNotFound": "アクセスできなくなりました"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "費用",
+        "impressions": "インプレッション",
+        "reach": "リーチ",
+        "clicks": "クリック（すべて）",
+        "cpc": "CPC（すべて）",
+        "ctr": "CTR（すべて）",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "開始されたメッセージ会話",
+        "conversations": "広告からの会話",
+        "costPerConversation": "会話獲得単価"
+      },
+      "status": {
+        "active": "有効",
+        "paused": "一時停止中",
+        "inReview": "審査中",
+        "rejected": "却下",
+        "withIssues": "問題あり",
+        "archived": "アーカイブ済み",
+        "deleted": "削除済み",
+        "unknown": "不明"
+      },
+      "statusFilter": {
+        "all": "すべて（削除済みを除く）"
+      },
+      "onlyConversations": "会話がある広告のみ",
+      "clearFilters": "フィルターをクリア",
+      "search": {
+        "placeholder": "キャンペーン、広告セット、広告、IDを検索"
+      },
+      "table": {
+        "title": "広告ID別の統計",
+        "tooltip": "アカウント内のすべての広告（削除済みを除く）。まだ配信されていない広告も含みます。指標は選択した期間が対象です。",
+        "tooltipAria": "データの範囲",
+        "caption": "{count}件の広告 · {account}",
+        "adId": "広告ID",
+        "name": "名前",
+        "status": "ステータス",
+        "actions": "操作",
+        "unattributed": "広告に紐付けられていません",
+        "unattributedHint": "Facebookが広告IDを送信しなかった広告からの会話",
+        "account": "広告アカウント"
+      },
+      "pager": {
+        "range": "{total}件中{from}–{to}件の広告",
+        "perPage": "{count}行 / ページ",
+        "perPageAria": "ページあたりの行数",
+        "previous": "前へ",
+        "next": "次へ",
+        "page": "ページ {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "{name}の操作",
+        "openAdAria": "広告{id}を広告マネージャで開く",
+        "whatsappBroadcast": "WhatsAppブロードキャストを送信",
+        "viewOnMeta": "Metaで表示"
+      },
+      "otherAds": {
+        "title": "会話があるその他の広告",
+        "hint": "これらの広告は別の広告アカウントにあるか、アーカイブまたは削除されています。"
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} は、ChatbotX での統計の取得と広告の管理に使われなくなります。\nChatbotX はこの接続を削除します。Meta の ads_management と ads_read の権限は、他にそれらを使用している接続がない場合にのみ、その Facebook アカウントについて取り消されます。それ以外の権限が取り消されることはありません。\n同期済みの統計は保持されます。Meta で配信中の広告は停止されません。"
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "広告アカウントの接続、再接続、切断は、広告権限を持つワークスペース管理者に依頼してください。",
+      "status": {
+        "connected": "接続済み",
+        "reconnectRequired": "再接続が必要",
+        "notConnected": "未接続"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "広告アカウントの統計を読み取り、ワークスペース全体の広告を管理します。"
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "会話からのコンバージョンをGoogle広告に送信します。"
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7650,11 +7821,21 @@
     "title": "Click-to-Message広告",
     "description": "広告は、Messenger、Instagram、WhatsAppの会話にユーザーを直接誘導します。",
     "empty": {
-      "title": "このチャネルに接続されたアカウントがありません",
+      "title": "接続されたチャネルアカウントがありません",
       "description": "まずチャネルアカウントを接続してから、ここに戻って広告を作成してください。",
       "cta": "チャネル設定に移動"
     },
-    "dashboardCta": "広告ダッシュボードで表示"
+    "list": {
+      "search": "アカウントを検索",
+      "filterLabel": "チャネルで絞り込む",
+      "all": "すべて",
+      "account": "アカウント",
+      "manageAds": "広告を管理",
+      "unsupported": "Instagramログインで接続済み: 広告は配信できません",
+      "noMatch": "アカウントが見つかりません",
+      "backToList": "すべてのアカウント"
+    },
+    "dashboardCta": "広告の概要で見る"
   },
   "platformSettings": {
     "title": "プラットフォーム設定",
@@ -8331,6 +8512,13 @@
     "description": "チェックを入れると、このテナントのワークスペースはそのチャネルを作成できなくなります。",
     "hint": "すべてのチャネルを許可するには、どのチャネルにもチェックを入れないでください。",
     "hiddenByPlatform": "プラットフォーム管理者によって非表示にされています。このチャネルを再度有効にすることはできません。"
+  },
+  "platformFeatures": {
+    "title": "非表示の機能",
+    "description": "機能にチェックを入れると、このテナントのワークスペースから非表示になります。",
+    "hint": "すべての機能を表示するには、チェックをすべて外してください。",
+    "hiddenByPlatform": "プラットフォーム管理者が非表示にしています。この機能を再度有効にすることはできません。",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "デフォルトテンプレート",
@@ -11028,8 +11216,7 @@
         "description": "フローのステップまたはトリガーがコンバージョンを送信すると、ここに表示されます。"
       },
       "error": {
-        "title": "統計を読み込めませんでした",
-        "retry": "もう一度試す"
+        "title": "統計を読み込めませんでした"
       },
       "viewStatistics": "統計を見る",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "作成に失敗しました",
       "creating": "作成中...",
       "publish": "公開",
-      "pause": "一時停止"
+      "pause": "一時停止",
+      "deleting": "削除中"
     },
     "messages": {
       "created": "広告の下書きを作成しました。",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "この連携は再接続が必要です。",
       "refresh": "更新",
       "whatsappPageRequiredNote": "クリック・トゥ・WhatsApp広告には（Metaの要件として）リンクされたFacebookページが必要です。広告作成時に選択します。",
-      "emptyDashboardNote": "ここで作成した広告は、このチャネルの広告ダッシュボードに自動的に表示されるようになりました。アカウントと費用を確認するには、そこのフィルターでこの連携を選択してください。"
+      "emptyDashboardNote": "ここで作成した広告は、広告の概要と統計に自動的に表示されます。"
     },
     "insights": {
       "title": "パフォーマンス",
       "empty": "データはまだありません",
+      "partialFailure": "一部のパフォーマンス数値を読み込めませんでした。しばらくしてからもう一度お試しください。",
       "impressions": "インプレッション",
       "reach": "リーチ",
       "spend": "消化金額",
@@ -11413,6 +11602,10 @@
         "last_30d": "過去30日間",
         "last_7d": "過去7日間"
       }
+    },
+    "deleteConfirm": {
+      "title": "「{name}」を削除しますか？",
+      "description": "ChatbotX は Meta にこのキャンペーン、広告セット、広告の削除を依頼します。この操作は元に戻せません。\nChatbotX 内の記録は残り、「削除中」と表示されます。Meta が削除を拒否した場合はその理由が表示されます。"
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "注文の合計を選択したコンバージョンアクションに送信します。Google広告から来た顧客のみ報告されます。",
         "conversionAction": "コンバージョンアクション",
         "conversionActionPlaceholder": "コンバージョンアクションを選択",
-        "hint": "注文の合計と通貨がコンバージョン値として送信されます。",
-        "connect": "設定 → 連携 で Google 広告を接続"
+        "hint": "注文の合計と通貨がコンバージョン値として送信されます。"
       },
       "tiktok": {
         "title": "TikTok",

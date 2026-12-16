@@ -850,21 +850,46 @@
     },
     "errors": {
       "invalidAppSettings": "Setările aplicației Facebook nu sunt valide"
+    },
+    "connectError": {
+      "title": "Meta Ads nu a putut fi conectat",
+      "dismiss": "Respinge",
+      "stateMismatch": "Încercarea de conectare nu a putut fi verificată sau a expirat. Conectează din nou pentru a continua.",
+      "permissionDenied": "Doar un administrator al spațiului de lucru cu acces la Reclame poate conecta Meta Ads.",
+      "providerDenied": "Accesul la Meta nu a fost acordat. Conectează din nou și permite permisiunile solicitate.",
+      "exchangeFailed": "Autentificarea Meta nu a putut fi finalizată. Conectează din nou pentru a continua.",
+      "providerUnavailable": "Meta este temporar indisponibil, așa că conectarea nu a putut fi finalizată. Încearcă din nou într-un moment.",
+      "generic": "Ceva nu a funcționat la conectare. Încearcă din nou."
     }
   },
   "ads": {
     "title": "Anunțuri",
-    "dashboardNav": {
-      "whatsapp": "Reclame Click-to-WhatsApp",
-      "messenger": "Reclame Click-to-Messenger",
-      "instagram": "Reclame Click-to-Instagram",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Prezentare generală",
+      "adPerformance": "Anunțuri",
+      "clickToMessage": "Anunțuri Click-to-Message",
+      "leads": "Lead-uri",
+      "conversions": "Conversii",
+      "connections": "Conexiuni",
+      "groupTracking": "Monitorizare",
+      "groupSettings": "Setări",
+      "campaigns": "Campanii",
+      "creatives": "Creații",
+      "audiences": "Audiențe",
+      "automationRules": "Reguli de automatizare",
+      "groupResources": "Resurse",
+      "soon": "În curând",
+      "backToMainMenu": "Meniu principal"
+    },
+    "soon": {
+      "campaigns": "Vezi campaniile, seturile de anunțuri și anunțurile într-un singur arbore, pornește-le sau oprește-le și editează bugetele și programările.",
+      "creatives": "O bibliotecă de imagini, videoclipuri și creații publicitare, cu previzualizare pentru fiecare plasament.",
+      "audiences": "Gestionează audiențele create și construiește audiențe similare, de site web și de interacțiune.",
+      "automationRules": "Pune anunțuri pe pauză sau schimbă bugetele când o metrică depășește o limită și primește o alertă când un anunț este respins sau rămâne fără buget."
     },
     "connectAccounts": {
-      "connectAdAccount": "Conectează cont de anunțuri",
       "adAccountName": "Numele contului de anunțuri",
       "adAccountsReconnectBanner": "Tokenul contului tău de anunțuri Meta a expirat sau a pierdut permisiunile. Reconectează Facebook Ads pentru a păstra raportarea anunțurilor disponibilă.",
-      "adAccountsNotConnected": "Niciun cont de anunțuri Meta nu este conectat încă.",
       "adAccountsEmpty": "Nu a fost găsit niciun cont de anunțuri Meta pentru această conexiune Facebook Ads.",
       "reconnect": "Reconectează",
       "reconnectSuccess": "Contul de WhatsApp a fost reconectat.",
@@ -882,57 +907,17 @@
       }
     },
     "analytics": {
-      "title": "Analiză anunțuri",
-      "funnelOverview": "Prezentare generală a pâlniei",
-      "conversationsStarted": "Conversații începute",
-      "qualifiedLeads": "Leaduri calificate",
-      "purchases": "Achiziții",
-      "adSpend": "Cheltuieli publicitare",
-      "spendAccountLevelNote": "Cheltuielile sunt raportate la nivelul contului de anunțuri Meta; când este selectat un cont, anunțurile care au doar cheltuieli, fără activitate în pâlnie pentru acel cont, sunt ascunse.",
-      "revenue": "Venituri",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Veniturile presupun o singură monedă (USD). Conturile de anunțuri cu monede mixte nu sunt încă agregate.",
-      "costPerLead": "Cost/lead",
-      "costPerPurchase": "Cost/achiziție",
-      "impressions": "Afișări",
-      "clicks": "Clicuri",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Cost/conversație",
-      "costCurrencyNote": "Valorile de cost presupun o singură monedă (USD), în concordanță cu cheltuielile publicitare.",
-      "performanceChart": {
-        "title": "Performanță în timp",
-        "empty": "Încă nu există conversații, leaduri, achiziții sau cheltuieli în acest interval."
-      },
-      "dateRange": {
-        "oneDay": "1Z",
-        "oneWeek": "1S",
-        "oneMonth": "1L",
-        "threeMonths": "3L",
-        "custom": "Personalizat",
-        "apply": "Aplică"
-      },
       "allAds": "Toate anunțurile",
       "adAccountFilter": {
-        "all": "Toate conturile de anunțuri",
         "label": "Cont de anunțuri",
-        "unavailable": "Conturile de reclame nu au putut fi încărcate — verifică conexiunea Ads a acestei integrări sau conexiunea Facebook Ads a spațiului de lucru, din setări.",
-        "note": "Anunțurile cu conversii, dar cu cheltuieli zero sau livrare zero în intervalul de date selectat, sunt ascunse la filtrarea după contul de anunțuri."
+        "allAccounts": "Toate conturile de reclame · {currency}"
       },
       "channelFilter": {
         "label": "Canal",
         "allChannels": "Toate canalele"
       },
       "retarget": "Retargetare",
-      "thoseWhoPurchased": "Cei care au achiziționat",
       "thoseWhoStartedConversation": "Cei care au început o conversație",
-      "sendWhatsappBroadcast": "Trimite difuzare WhatsApp",
-      "singleInboxActionsHint": "Exportul și retargetingul acoperă o singură căsuță de mesaje pe rând. Selectați o singură căsuță pentru a le folosi.",
-      "retargetOnChannel": "Retargetare pe {channel}",
-      "from": "De la",
-      "to": "Până la",
-      "unattributed": "Neatribuit",
       "retargetDialog": {
         "title": "Retargetează contactele din anunțuri",
         "createAudience": "Creează audiență",
@@ -941,23 +926,18 @@
         "audiencePrefix": "Anunțuri",
         "confirm": "Începe sincronizarea",
         "success": "Sincronizarea audienței de retargetare a fost adăugată în coadă.",
-        "error": "Nu s-a putut adăuga în coadă sincronizarea audienței de retargetare."
+        "error": "Nu s-a putut adăuga în coadă sincronizarea audienței de retargetare.",
+        "pickChannel": "Selectează un canal",
+        "pickInbox": "Selectează un inbox"
       },
       "delivery": {
         "title": "Livrarea conversiei",
         "sent": "Trimis",
         "pending": "În așteptare",
-        "failed": "Eșuat",
-        "skippedNoScope": "Omis (fără domeniu de aplicare)",
-        "skippedRegion": "Omis (regiune)",
-        "noScopeWarning": "Unele conversii nu au fost trimise pentru că acest cont nu are permisiunea pentru evenimente. Reconectează-l pentru a activa raportarea Evenimentelor Automate.",
-        "reconnectCta": "Reconectează contul",
-        "empty": "Încă nu există evenimente de conversie în acest interval."
+        "failed": "Eșuat"
       },
       "export": {
-        "conversations": "Exportă conversații",
-        "leads": "Exportă leaduri",
-        "purchases": "Exportă achiziții"
+        "conversations": "Exportă conversații"
       },
       "csv": {
         "contactName": "Numele contactului",
@@ -966,7 +946,13 @@
         "occurredAt": "A avut loc la",
         "channel": "Canal"
       },
-      "empty": "Încă nu există date. Conectează un cont de anunțuri și începe să urmărești conversiile."
+      "inboxFilter": {
+        "label": "Inbox",
+        "chooseChannel": "Alege mai întâi un canal",
+        "dropped": "{count, plural, one {# inbox din link nu este disponibil și a fost ignorat.} other {# inbox-uri din link nu sunt disponibile și au fost ignorate.}}",
+        "clear": "Șterge filtrul de inbox",
+        "more": "Inboxuri: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -975,7 +961,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integrare",
       "templates": "Șabloane",
       "selectTemplates": "Selectează șabloane",
       "noTemplates": "Nu a fost găsit niciun șablon aprobat.",
@@ -988,6 +973,189 @@
       "replyOptions": "Opțiuni de răspuns",
       "firstReplyOnly": "Doar primul mesaj",
       "dedupeNote": "Cel mult 1 eveniment pe zi per conversație per regulă."
+    },
+    "overview": {
+      "lastUpdated": "Ultima actualizare {time}",
+      "rangeClamped": "Se afișează ultimele 366 de zile",
+      "conversationsOnly": "Conversații din toate anunțurile, numărate din căsuțele tale de mesaje.",
+      "otherAds": "Conversații din alte reclame",
+      "groups": {
+        "facebook": "Date Facebook",
+        "conversations": "Date despre conversații"
+      },
+      "chart": {
+        "title": "Performanță în timp",
+        "perAdLink": "Vezi statisticile fiecărui anunț →",
+        "spend": "Cheltuieli ({currency}, axa din stânga)",
+        "conversations": "Conversații din anunțuri (axa din dreapta)",
+        "description": "Cheltuieli și conversații din anunțuri pe zi, {from} – {to}.",
+        "inboxSpendCaption": "Cheltuiala este pentru întregul cont de reclame; conversațiile sunt pentru inbox-urile selectate."
+      },
+      "actions": {
+        "connectMeta": "Conectează Meta",
+        "reconnect": "Reconectează"
+      },
+      "warnings": {
+        "throttled": "Facebook limitează apelurile pentru acest cont de anunțuri. Se afișează datele de la {time}; se vor actualiza în aproximativ {minutes} minute.",
+        "providerUnavailable": "Facebook nu poate fi contactat. Se afișează datele de la {time}; se vor actualiza când Facebook va fi din nou disponibil.",
+        "rateLimited": "Au fost solicitate prea multe rapoarte pentru acest workspace. Se afișează datele de la {time}; se vor actualiza în aproximativ {minutes} minute.",
+        "someSourcesNeedReconnect": "{source} trebuie reconectat. Conturile de anunțuri pe care le poate citi doar această conexiune nu sunt incluse."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Conectează Meta pentru a vedea statisticile anunțurilor",
+          "body": "Statisticile sunt citite din contul tău de anunțuri și afișate lângă conversațiile pe care anunțurile tale le aduc în ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta nu este conectat",
+          "body": "Cere unui administrator al spațiului de lucru cu acces la Reclame să conecteze Meta pentru a vedea statisticile reclamelor."
+        },
+        "reconnectRequired": {
+          "title": "Reconectează Meta",
+          "body": "Toate conexiunile folosite pentru citirea statisticilor au expirat sau și-au pierdut permisiunile pe Facebook. Reconectează pentru a continua."
+        },
+        "adAccountNotFound": {
+          "title": "Contul de anunțuri nu a fost găsit",
+          "body": "Contul de anunțuri selectat nu mai poate fi accesat prin conexiunile actuale. Alege alt cont."
+        },
+        "tooLarge": {
+          "title": "Raport prea mare",
+          "body": "Alege un interval de date mai scurt.",
+          "action": "Vezi ultimele 7 zile",
+          "tooManyAdsAllAccounts": "Sunt prea multe anunțuri pentru a le afișa pe toate împreună. Alege un cont de anunțuri.",
+          "tooManyAdsOneAccount": "Acest cont de anunțuri are prea multe anunțuri pentru a fi afișate."
+        },
+        "unavailable": {
+          "title": "Statisticile sunt temporar indisponibile",
+          "body": "Facebook limitează apelurile pentru acest cont de anunțuri. Încearcă din nou în aproximativ {minutes} minute.",
+          "providerUnavailable": "Datele Facebook nu au putut fi încărcate. Încearcă din nou.",
+          "rateLimited": "Prea multe rapoarte au fost create în acest spațiu de lucru în ultimul minut. Încearcă din nou într-un moment."
+        },
+        "rangeTooOld": {
+          "title": "Intervalul începe prea devreme",
+          "body": "Intervalul începe înainte de istoricul stocat. Alege o dată de început mai recentă."
+        },
+        "failed": {
+          "title": "Statisticile nu au putut fi încărcate",
+          "body": "A apărut o problemă la încărcarea raportului. Filtrele tale au fost păstrate."
+        },
+        "noAds": {
+          "title": "Acest cont de anunțuri nu are încă anunțuri",
+          "body": "Când contul va avea anunțuri, statisticile lor vor apărea aici.",
+          "action": "Creează un anunț Click-to-Message"
+        },
+        "noMatch": {
+          "title": "Niciun anunț nu corespunde filtrelor",
+          "body": "Încearcă să elimini unele filtre sau să schimbi căutarea."
+        },
+        "noInboxMatch": {
+          "title": "Nicio reclamă cu conversații în aceste inbox-uri",
+          "body": "Nicio reclamă nu are conversații în inbox-urile alese în acest interval. Șterge filtrul sau alege un interval mai lung."
+        },
+        "inboxesUnavailable": {
+          "title": "Aceste inbox-uri nu sunt disponibile",
+          "body": "Inbox-urile din acest link nu mai există sau aparțin altui canal. Șterge filtrul pentru a vedea din nou reclamele."
+        }
+      },
+      "reach": {
+        "accounts": "Indisponibil la însumarea mai multor conturi de reclame",
+        "inbox": "Indisponibil la filtrarea după inbox"
+      },
+      "accounts": {
+        "excluded": "Aceste conturi de reclame nu sunt incluse în totaluri:",
+        "incomplete": "Lista conturilor de reclame poate fi incompletă, deci un cont poate lipsi din aceste totaluri.",
+        "reasons": {
+          "throttled": "Facebook limitează apelurile",
+          "providerUnavailable": "Facebook nu a putut fi contactat",
+          "reconnectRequired": "este necesară reconectarea",
+          "adAccountNotFound": "nu mai este accesibil"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Cheltuieli",
+        "impressions": "Afișări",
+        "reach": "Acoperire",
+        "clicks": "Clicuri (toate)",
+        "cpc": "CPC (toate)",
+        "ctr": "CTR (toate)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Conversații de mesagerie începute",
+        "conversations": "Conversații din anunțuri",
+        "costPerConversation": "Cost/conversație"
+      },
+      "status": {
+        "active": "Activ",
+        "paused": "În pauză",
+        "inReview": "În revizuire",
+        "rejected": "Respins",
+        "withIssues": "Cu probleme",
+        "archived": "Arhivat",
+        "deleted": "Șters",
+        "unknown": "Necunoscut"
+      },
+      "statusFilter": {
+        "all": "Toate, cu excepția celor șterse"
+      },
+      "onlyConversations": "Doar anunțuri cu conversații",
+      "clearFilters": "Șterge filtrele",
+      "search": {
+        "placeholder": "Caută campanii, seturi de anunțuri, anunțuri sau ID-uri"
+      },
+      "table": {
+        "title": "Statistici după ID anunț",
+        "tooltip": "Toate anunțurile din cont (cu excepția celor șterse), inclusiv cele fără livrare încă. Metricile acoperă intervalul de date selectat.",
+        "tooltipAria": "Domeniul datelor",
+        "caption": "{count} anunțuri · {account}",
+        "adId": "ID anunț",
+        "name": "Nume",
+        "status": "Stare",
+        "actions": "Acțiuni",
+        "unattributed": "Neatribuit unui anunț",
+        "unattributedHint": "Conversații din anunțuri pentru care Facebook nu a trimis un ID de anunț",
+        "account": "Cont de reclame"
+      },
+      "pager": {
+        "range": "{from}–{to} din {total} anunțuri",
+        "perPage": "{count} rânduri / pagină",
+        "perPageAria": "Rânduri pe pagină",
+        "previous": "Anterior",
+        "next": "Următoarea",
+        "page": "Pagina {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Acțiuni pentru {name}",
+        "openAdAria": "Deschide anunțul {id} în Managerul de reclame",
+        "whatsappBroadcast": "Trimite o transmisie WhatsApp",
+        "viewOnMeta": "Vezi pe Meta"
+      },
+      "otherAds": {
+        "title": "Alte reclame cu conversații",
+        "hint": "Aceste reclame sunt în alte conturi publicitare sau au fost arhivate ori șterse."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} nu va mai fi folosit pentru citirea statisticilor și gestionarea reclamelor în ChatbotX.\nChatbotX va elimina această conexiune. Permisiunile Meta ads_management și ads_read sunt revocate pentru acel cont Facebook doar dacă nicio altă conexiune nu le mai folosește; celelalte permisiuni nu sunt revocate niciodată.\nStatisticile deja sincronizate sunt păstrate. Reclamele care rulează pe Meta nu sunt oprite."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Cere unui administrator al spațiului de lucru cu acces la Reclame să conecteze, să reconecteze sau să deconecteze conturile publicitare.",
+      "status": {
+        "connected": "Conectat",
+        "reconnectRequired": "Reconectare necesară",
+        "notConnected": "Neconectat"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Citește statisticile conturilor tale de reclame și gestionează reclamele din întreg spațiul de lucru."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Trimite conversii din conversații către Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -3813,9 +3981,11 @@
       "triggers": "Declanșatoare",
       "webhooks": "Webhook-uri",
       "conversions": "Conversions",
+      "ads": "Reclame",
       "triggersDescription": "Creează, editează și șterge declanșatoare.",
       "webhooksDescription": "Creează, editează și șterge webhook-uri.",
-      "conversionsDescription": "Trimite, importă și automatizează conversii. Membrii cu Analize le pot vedea."
+      "conversionsDescription": "Trimite, importă și automatizează conversii. Membrii cu Analize le pot vedea.",
+      "adsDescription": "Gestionează reclamele: conectează conturi publicitare, rulează reclame Click to Message și folosește acțiunile pentru reclame (retargeting, export). Membrii cu Analiză pot vedea în continuare rapoartele de reclame."
     },
     "member": {
       "label": "Membru"
@@ -4351,7 +4521,8 @@
       "places": "Locuri",
       "templates": "Șabloane",
       "polls": "Polls",
-      "posts": "Postări"
+      "posts": "Postări",
+      "adsAdmin": "Administrare reclame"
     },
     "adReferral": {
       "label": "Ads",
@@ -7438,11 +7609,21 @@
     "title": "Reclame Click-to-Message",
     "description": "Reclamele trimit oamenii direct într-o conversație pe Messenger, Instagram sau WhatsApp.",
     "empty": {
-      "title": "Niciun cont conectat pentru acest canal",
+      "title": "Niciun cont de canal conectat",
       "description": "Conectează mai întâi un cont de canal, apoi revino aici pentru a crea reclame.",
       "cta": "Mergi la setările canalului"
     },
-    "dashboardCta": "Vezi în panoul de control Reclame"
+    "list": {
+      "search": "Caută conturi",
+      "filterLabel": "Filtrează după canal",
+      "all": "Toate",
+      "account": "Cont",
+      "manageAds": "Gestionează anunțurile",
+      "unsupported": "Conectat cu autentificarea Instagram: nu poate rula anunțuri",
+      "noMatch": "Nu s-au găsit conturi",
+      "backToList": "Toate conturile"
+    },
+    "dashboardCta": "Vezi în prezentarea generală a reclamelor"
   },
   "helpItems": {
     "addButton": "Adaugă link",
@@ -8463,6 +8644,13 @@
     "hint": "Lasă toate canalele nebifate pentru a permite toate canalele.",
     "title": "Canale ascunse",
     "hiddenByPlatform": "Ascuns de administratorul platformei — nu poți reactiva acest canal."
+  },
+  "platformFeatures": {
+    "title": "Funcții ascunse",
+    "description": "Bifează o funcție pentru a o ascunde din spațiile de lucru ale acestui tenant.",
+    "hint": "Lasă toate funcțiile nebifate pentru a le afișa pe toate.",
+    "hiddenByPlatform": "Ascunsă de administratorul platformei — nu poți reactiva această funcție.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Șablon implicit",
@@ -11028,8 +11216,7 @@
         "description": "Conversiile apar aici după ce un pas de flux sau un declanșator trimite una."
       },
       "error": {
-        "title": "Nu s-au putut încărca statisticile",
-        "retry": "Încearcă din nou"
+        "title": "Nu s-au putut încărca statisticile"
       },
       "viewStatistics": "Vezi statisticile",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Creare eșuată",
       "creating": "Se creează...",
       "publish": "Publică",
-      "pause": "Pauză"
+      "pause": "Pauză",
+      "deleting": "Se șterge"
     },
     "messages": {
       "created": "Ciorna reclamei a fost creată.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Această conexiune trebuie reconectată.",
       "refresh": "Reîmprospătează",
       "whatsappPageRequiredNote": "Reclamele Click-to-WhatsApp necesită în continuare o Pagină Facebook conectată (o cerință Meta) — o vei alege la crearea unei reclame.",
-      "emptyDashboardNote": "Reclamele create aici apar acum automat în panoul de control Reclame al acestui canal — selectează această integrare din filtrul de acolo pentru a vedea conturile și cheltuielile ei."
+      "emptyDashboardNote": "Reclamele create aici apar automat în prezentarea generală a reclamelor și în statistici."
     },
     "insights": {
       "title": "Performanță",
       "empty": "Încă nu există date",
+      "partialFailure": "Unele cifre de performanță nu au putut fi încărcate. Încearcă din nou mai târziu.",
       "impressions": "Afișări",
       "reach": "Acoperire",
       "spend": "Cheltuieli",
@@ -11413,6 +11602,10 @@
         "last_30d": "Ultimele 30 de zile",
         "last_7d": "Ultimele 7 zile"
       }
+    },
+    "deleteConfirm": {
+      "title": "Ștergi „{name}”?",
+      "description": "ChatbotX va cere Meta să șteargă această campanie, acest set de reclame și această reclamă. Acțiunea nu poate fi anulată.\nÎnregistrarea din ChatbotX este păstrată: afișează „Se șterge” sau motivul, dacă Meta refuză ștergerea."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Trimite totalul comenzii către acțiunea de conversie aleasă. Sunt raportați doar clienții veniți dintr-o reclamă Google.",
         "conversionAction": "Acțiune de conversie",
         "conversionActionPlaceholder": "Alege o acțiune de conversie",
-        "hint": "Totalul și moneda comenzii sunt trimise ca valoare a conversiei.",
-        "connect": "Conectează Google Ads în Setări → Integrări"
+        "hint": "Totalul și moneda comenzii sunt trimise ca valoare a conversiei."
       },
       "tiktok": {
         "title": "TikTok",

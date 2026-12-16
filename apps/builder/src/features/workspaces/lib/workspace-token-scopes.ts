@@ -23,14 +23,15 @@ export const workspaceApiTokenScopeRegistry: Record<
   appointments: { labelKey: "fields.tokenScopes.appointments", order: 9 },
   media: { labelKey: "fields.tokenScopes.media", order: 10 },
   ads: { labelKey: "fields.tokenScopes.ads", order: 11 },
-  settings: { labelKey: "fields.tokenScopes.settings", order: 12 },
-  "mini-apps": { labelKey: "fields.tokenScopes.miniApps", order: 13 },
-  leaderboards: { labelKey: "fields.tokenScopes.leaderboards", order: 14 },
-  pipelines: { labelKey: "fields.tokenScopes.pipelines", order: 15 },
-  places: { labelKey: "fields.tokenScopes.places", order: 16 },
-  polls: { labelKey: "fields.tokenScopes.polls", order: 17 },
-  templates: { labelKey: "fields.tokenScopes.templates", order: 18 },
-  posts: { labelKey: "fields.tokenScopes.posts", order: 19 },
+  adsAdmin: { labelKey: "fields.tokenScopes.adsAdmin", order: 12 },
+  settings: { labelKey: "fields.tokenScopes.settings", order: 13 },
+  "mini-apps": { labelKey: "fields.tokenScopes.miniApps", order: 14 },
+  leaderboards: { labelKey: "fields.tokenScopes.leaderboards", order: 15 },
+  pipelines: { labelKey: "fields.tokenScopes.pipelines", order: 16 },
+  places: { labelKey: "fields.tokenScopes.places", order: 17 },
+  polls: { labelKey: "fields.tokenScopes.polls", order: 18 },
+  templates: { labelKey: "fields.tokenScopes.templates", order: 19 },
+  posts: { labelKey: "fields.tokenScopes.posts", order: 20 },
 }
 
 export const orderedWorkspaceApiTokenScopes = (

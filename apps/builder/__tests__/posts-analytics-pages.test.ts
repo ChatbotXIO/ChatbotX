@@ -42,7 +42,7 @@ vi.mock("@/features/post-analytics/components/analytics-view", () => ({
 }))
 
 const { default: PostsAnalyticsPage } = await import(
-  "../src/app/space/[workspaceId]/dashboard/posts/page"
+  "../src/app/space/[workspaceId]/dashboard/(analytics)/posts/page"
 )
 
 const params = Promise.resolve({ workspaceId: "ws-1" })

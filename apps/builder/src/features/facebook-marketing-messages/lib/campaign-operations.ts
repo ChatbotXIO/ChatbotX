@@ -90,7 +90,6 @@ export async function createMarketingMessage({
     pageId: input.pageId,
     budgetType: budget.budgetType,
     budgetMinorUnits: budget.budgetMinorUnits,
-    version: grant.version,
   })
 
   return await facebookMarketingMessagesService.create({
@@ -173,7 +172,6 @@ export async function updateMarketingMessage({
     name: input.name,
     budgetType: budget.budgetType,
     budgetMinorUnits: budget.budgetMinorUnits,
-    version: grant.version,
   })
 
   // The service writes a content change only while nothing has been sent,

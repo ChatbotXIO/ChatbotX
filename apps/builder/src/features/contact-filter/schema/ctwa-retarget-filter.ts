@@ -1,7 +1,7 @@
+import { MAX_ADS_ANALYTICS_RANGE_DAYS } from "@chatbotx.io/business/ads-analytics/date-range"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { z } from "zod"
-import { MAX_ADS_ANALYTICS_RANGE_DAYS } from "@/features/ads/schema/analytics"
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const MS_PER_DAY = 24 * 60 * 60 * 1000

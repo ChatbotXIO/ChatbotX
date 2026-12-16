@@ -15,8 +15,8 @@ import type { IntegrationType } from "@chatbotx.io/database/partials"
  *
  * - `line`: the generic connect path cannot register LINE's webhook URL, so it
  *   connects only through the dedicated LINE connect action / public API.
- * - `googleAds`: super admin only and never a platform support session
- *   (`assertCanManageGoogleAds`). v1 has no public API for Google Ads.
+ * - `googleAds`: the `ads` permission and never a platform support session
+ *   (`googleAdsActionClient`). v1 has no public API for Google Ads.
  * - `voice`: numbers connect and disconnect through `voiceChannels.*`, which
  *   configure/restore the Twilio number and own the `IntegrationVoice` row; a
  *   generic disconnect would leave the number pointing at a dead inbox.
@@ -36,11 +36,11 @@ export const assertGenericProviderAllowed = (
   }
 }
 
-/** Resolves the connection (workspace-scoped, 404 if missing) and applies the guard to its provider. */
+/** Resolves the connection (workspace-scoped, 404 if missing), applies the guard to its provider and returns it. */
 export const assertConnectionProviderAllowed = async (input: {
   connectionId: string
   workspaceId: string
-}): Promise<void> => {
+}) => {
   const connection = await connectionStateService.getForWorkspace({
     id: input.connectionId,
     workspaceId: input.workspaceId,
@@ -49,6 +49,7 @@ export const assertConnectionProviderAllowed = async (input: {
     throw notFoundException("Connection not found")
   }
   assertGenericProviderAllowed(connection.provider)
+  return connection
 }
 
 /**
@@ -71,11 +72,11 @@ export const assertGenericSessionVisible = (session: {
   }
 }
 
-/** Resolves the connect session (workspace-scoped, 404 if missing) and applies the guard to its provider. */
+/** Resolves the connect session (workspace-scoped, 404 if missing), applies the guard to its provider and returns it. */
 export const assertSessionProviderAllowed = async (input: {
   sessionId: string
   workspaceId: string
-}): Promise<void> => {
+}) => {
   const session = await connectSessionService.findByIdForWorkspace({
     id: input.sessionId,
     workspaceId: input.workspaceId,
@@ -85,4 +86,5 @@ export const assertSessionProviderAllowed = async (input: {
   }
   assertGenericSessionVisible(session)
   assertGenericProviderAllowed(session.provider)
+  return session
 }

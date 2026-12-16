@@ -1,8 +1,4 @@
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
-import {
-  type ConnectErrorQueryCode,
-  connectErrorQueryCodes,
-} from "@chatbotx.io/utils/connection"
 import { GOOGLE_ADS_PROVIDER } from "./constants"
 
 export type SettingsSession = { id: string; status: string } | null
@@ -56,18 +52,4 @@ export async function loadSettingsSession(input: {
   return inFlight && RESUMABLE_WITHOUT_PARAM.has(inFlight.status)
     ? { id: inFlight.id, status: inFlight.status }
     : null
-}
-
-/**
- * The `?connect_error=` value when it is one of the known codes, else `null`.
- * The parameter is attacker-controllable (anyone can craft the link), so an
- * unknown or repeated value is dropped rather than shown or echoed.
- */
-export const parseConnectErrorParam = (
-  raw: string | string[] | undefined,
-): ConnectErrorQueryCode | null => {
-  const parsed = connectErrorQueryCodes.safeParse(
-    Array.isArray(raw) ? raw[0] : raw,
-  )
-  return parsed.success ? parsed.data : null
 }

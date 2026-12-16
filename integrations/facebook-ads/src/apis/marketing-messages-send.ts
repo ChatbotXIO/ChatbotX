@@ -38,10 +38,8 @@ export function listNotificationMessageTokens(input: {
   pageAccessToken: string
   pageId: string
   customAudienceId?: string
-  version?: string
 }): Promise<NotificationMessageToken[]> {
-  const { version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${input.pageId}/notification_message_tokens`
+  const endpoint = `${DEFAULT_API_VERSION}/${input.pageId}/notification_message_tokens`
 
   return rescue(endpoint, async () => {
     const tokens: NotificationMessageToken[] = []
@@ -123,13 +121,11 @@ export async function sendMarketingMessage(input: {
   campaignId: string
   subscriptionToken: string
   message: Record<string, unknown>
-  version?: string
 }): Promise<SendMarketingMessageResult> {
-  const { version = DEFAULT_API_VERSION } = input
   const accountId = input.adAccountId.startsWith("act_")
     ? input.adAccountId
     : `act_${input.adAccountId}`
-  const endpoint = `${version}/${accountId}/messages`
+  const endpoint = `${DEFAULT_API_VERSION}/${accountId}/messages`
 
   try {
     const response = await facebookAdsGraphClient.postJsonFields<unknown>(
@@ -221,13 +217,11 @@ export function getMessageDeliveryEstimate(input: {
   adAccountId: string
   pageId: string
   dailyBudgetMinorUnits: number
-  version?: string
 }): Promise<{ deliveryLower: number; deliveryUpper: number }> {
-  const { version = DEFAULT_API_VERSION } = input
   const accountId = input.adAccountId.startsWith("act_")
     ? input.adAccountId
     : `act_${input.adAccountId}`
-  const endpoint = `${version}/${accountId}/message_delivery_estimate`
+  const endpoint = `${DEFAULT_API_VERSION}/${accountId}/message_delivery_estimate`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
@@ -263,10 +257,8 @@ const scheduleSchema = z.object({
 export function getMessageCampaignSchedule(input: {
   accessToken: string
   campaignId: string
-  version?: string
 }): Promise<{ adSetId: string; endTime: Date | null }> {
-  const { version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${input.campaignId}`
+  const endpoint = `${DEFAULT_API_VERSION}/${input.campaignId}`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
@@ -288,10 +280,8 @@ export function getMessageCampaignSchedule(input: {
 export function deleteMessageCampaign(input: {
   accessToken: string
   campaignId: string
-  version?: string
 }): Promise<void> {
-  const { version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${input.campaignId}`
+  const endpoint = `${DEFAULT_API_VERSION}/${input.campaignId}`
 
   return rescue(endpoint, async () => {
     await facebookAdsGraphClient.delete<unknown>(endpoint, {

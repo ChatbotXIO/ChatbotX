@@ -1,0 +1,292 @@
+import {
+  adsAnalyticsService,
+  integrationFacebookAdsService,
+} from "@chatbotx.io/business"
+import {
+  adPerformanceReportQuerySchema,
+  adPerformanceReportSchema,
+} from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
+import {
+  adConversationsReportQuerySchema,
+  adConversationsReportSchema,
+  connectionStatusesSchema,
+  dailyPerformanceReportQuerySchema,
+  dailyPerformanceReportSchema,
+  reportingAdAccountsSchema,
+} from "@chatbotx.io/business/ads-analytics/reporting-schema"
+import { z } from "zod"
+import {
+  possibleErrorsOnAdsConversationsReport,
+  possibleErrorsOnAdsReport,
+  possibleErrorsOnDeletingResource,
+  possibleErrorsOnListingResource,
+} from "@/lib/orpc/orpc-error-helper"
+import { workspaceTokenAuthAPIForScope } from "@/orpc"
+
+const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
+/** Connection and sync administration: its own scope, so a reporting token cannot disconnect. */
+const adminTokenAuthAPI = workspaceTokenAuthAPIForScope("adsAdmin")
+
+const REPORT_STATE_NOTE =
+  "The reply is always 200 with a `state`: `ready` carries the data; `notConnected` and `reconnectRequired` need the connection fixed in the builder (see `ads.listConnectionStatuses`); `adAccountNotFound` means no connection can see the account (see `ads.listReportingAdAccounts`); `tooLarge` says why (`reason`): `rangeTooLong` and `tooMuchData` need a shorter range, `tooManyAds` for an all-accounts report: pass one `adAccountId` (a single account over 10,000 ads has no workaround today); `unavailable` is temporary: retry after `retryAfterSeconds` when given. A range that starts before today minus 37 calendar months (Meta Insights limit) is a 4xx `rangeTooOld`. While Meta is rate limiting, a stale copy is served as `ready` with `isStale: true` and a warning."
+
+const adPerformanceExample = {
+  adAccountId: "act_1234567890",
+  from: "2026-12-01",
+  to: "2026-12-07",
+}
+
+const adPerformanceRequest = adPerformanceReportQuerySchema.meta({
+  examples: [
+    adPerformanceExample,
+    {
+      ...adPerformanceExample,
+      inboxIds: ["1234567890", "1234567891"],
+    },
+    { from: "2026-12-01", to: "2026-12-07" },
+    { from: "2026-12-01", to: "2026-12-07", currency: "EUR" },
+    {
+      ...adPerformanceExample,
+      conversationChannel: "whatsapp",
+      withConversationsOnly: true,
+      sortBy: "conversations",
+      page: 2,
+    },
+  ],
+})
+
+const dailyPerformanceRequest = dailyPerformanceReportQuerySchema.meta({
+  examples: [
+    adPerformanceExample,
+    { ...adPerformanceExample, inboxIds: ["1234567890"] },
+    { from: "2026-12-01", to: "2026-12-07", currency: "USD" },
+  ],
+})
+
+const adPerformanceResponse = adPerformanceReportSchema.meta({
+  examples: [
+    { state: "notConnected" },
+    { state: "tooLarge", reason: "rangeTooLong" },
+    {
+      state: "unavailable",
+      reason: "accountThrottled",
+      retryAfterSeconds: 300,
+    },
+  ],
+})
+
+const dailyPerformanceResponse = dailyPerformanceReportSchema.meta({
+  examples: [
+    {
+      state: "ready",
+      timezone: "Asia/Ho_Chi_Minh",
+      currency: "USD",
+      availableCurrencies: ["USD"],
+      points: [
+        {
+          date: "2026-12-01",
+          spend: 12.5,
+          conversations: 4,
+          leads: 1,
+          purchases: 0,
+          otherConversations: 2,
+        },
+        {
+          date: "2026-12-02",
+          spend: 0,
+          conversations: 1,
+          leads: 0,
+          purchases: 0,
+          otherConversations: 0,
+        },
+      ],
+      dataAsOf: 1_796_000_000_000,
+      isStale: false,
+      warnings: [],
+    },
+  ],
+})
+
+const adConversationsResponse = adConversationsReportSchema.meta({
+  examples: [
+    {
+      timezone: "Asia/Ho_Chi_Minh",
+      totals: { conversations: 5, leads: 1, purchases: 0 },
+      ads: [
+        { adId: "120210000000001", conversations: 3 },
+        { adId: null, conversations: 2 },
+      ],
+      points: [
+        { date: "2026-12-01", conversations: 4, leads: 1, purchases: 0 },
+        { date: "2026-12-02", conversations: 1, leads: 0, purchases: 0 },
+      ],
+    },
+  ],
+})
+
+const adAccountsResponse = reportingAdAccountsSchema.meta({
+  examples: [
+    {
+      data: [
+        {
+          id: "act_1234567890",
+          name: "Acme",
+          network: "meta",
+          currency: "USD",
+          timezone: "Asia/Ho_Chi_Minh",
+          status: "active",
+          providerStatus: 1,
+        },
+      ],
+      complete: true,
+      sources: [{ kind: "workspace", label: null, health: "connected" }],
+    },
+  ],
+})
+
+const connectionStatusesResponse = connectionStatusesSchema.meta({
+  examples: [
+    {
+      items: [
+        { kind: "adsWide", network: "meta", label: null, status: "connected" },
+        {
+          kind: "clickToMessage",
+          network: "meta",
+          channel: "messenger",
+          integrationId: "1234567890",
+          inboxId: "9876543210",
+          label: "Acme Page",
+          status: "reconnectRequired",
+        },
+        {
+          kind: "googleAds",
+          network: "google",
+          label: null,
+          status: "notConnected",
+        },
+      ],
+    },
+  ],
+})
+
+export const adsReportingPublicRouter = {
+  getAdPerformanceReport: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/ad-performance",
+      summary: "Get ad performance report",
+      description: `Every ad of one ad account with its spend, impressions, reach, clicks, conversations started on Meta and the conversations our data ties to the ad, for a range of at most 366 days (the Ads page). Find \`adAccountId\` with \`ads.listReportingAdAccounts\`. Omit \`adAccountId\` for one report over every ad account of one currency (\`currency\`, else the currency with the most accounts; amounts of different currencies are never added; \`availableCurrencies\` lists the choices, and a currency nobody uses is \`adAccountNotFound\`, or \`unavailable\` \`providerUnavailable\` when the account list was incomplete): rows are the union (each has its \`adAccountId\`), \`totals\` the sums with \`ctr\`, \`cpc\` and \`cpm\` recomputed and \`reach\` null, \`adAccount\` is null and \`adAccounts\` lists each account with \`included\`; an account that cannot be read is left out (\`included: false\` with its \`reason\`, plus a \`providerUnavailable\` warning, and the report is fresh for only 60 seconds); \`accountsComplete: false\` means the workspace's ad account list was itself incomplete (an account may be missing; same warning and 60 seconds), more than 50 accounts or 10,000 ads is \`tooLarge\` \`tooManyAds\`. Pass \`inboxIds\` (ids from \`inboxes.list\`, all of one WhatsApp, Messenger or Instagram channel) to count only conversations of those inboxes: the report then lists only the ads with conversations there, its totals are the sums of those rows (\`reach\` is null) and \`inboxes\` echoes the selection; ids that are not the workspace's, of mixed channels or off \`conversationChannel\` are a 400 \`invalidInboxIds\`. \`timezone\` is the timezone the days are read in (the account's, the shared one of the summed accounts, else the workspace's): pass it as \`tz\` to calls over the same days. Search, status filter, sort and paging run on one stored copy of the report: pass the returned \`snapshotId\` back to get another page or order without a new Meta call. \`unattributed.conversations\` counts conversations that cannot be tied to an ad. \`otherAds\` counts the conversations of ads outside the report's ad accounts (an agency's account, an account left out, another currency): their sum and the top 500 ads, never part of \`totals\` or the rows. ${REPORT_STATE_NOTE}`,
+      tags: ["Ads"],
+    })
+    .input(adPerformanceRequest)
+    .output(adPerformanceResponse)
+    .errors(possibleErrorsOnAdsReport)
+    .handler(({ context, input }) =>
+      adsAnalyticsService.getAdPerformanceReport({
+        ...input,
+        workspaceId: context.workspace.id,
+      }),
+    ),
+
+  getDailyPerformanceReport: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/daily-performance",
+      summary: "Get daily ad performance",
+      description: `Spend, conversations, leads, purchases and the conversations of other ads per day of one ad account for a range of at most 366 days (the Overview chart): one point per day, in the ad account's timezone and currency. Omit \`adAccountId\` to sum the spend of every ad account of one currency per day (\`currency\` as in \`ads.getAdPerformanceReport\`; \`adAccounts\` lists them; the timezone is the accounts' shared one, else the workspace's). Conversations are those started from an ad click, including clicks whose ad is unknown (counted for the whole workspace, not this account); organic conversations are not counted. \`leads\` and \`purchases\` are credited over the same ads (and only for the days of the conversion history we keep); \`otherConversations\` are the conversations of ads outside the report's ad accounts, never added to \`conversations\`. \`inboxIds\` (ids from \`inboxes.list\`, all of one channel) narrows every count except \`spend\` to those inboxes: \`spend\` stays the whole ad account's, and a bad selection is a 400 \`invalidInboxIds\`. This is Meta spend next to our conversation counts, not the workspace-timezone \`ads.getAnalyticsTimeseries\`. ${REPORT_STATE_NOTE}`,
+      tags: ["Ads"],
+    })
+    .input(dailyPerformanceRequest)
+    .output(dailyPerformanceResponse)
+    .errors(possibleErrorsOnAdsReport)
+    .handler(({ context, input }) =>
+      adsAnalyticsService.getDailyPerformanceReport({
+        ...input,
+        workspaceId: context.workspace.id,
+      }),
+    ),
+
+  getAdConversationsReport: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/conversations",
+      summary: "Get ad conversations report",
+      description:
+        "Conversations, leads and purchases from our own data for a range of at most 366 days, with no Meta call: `totals`, `ads` (the ads with conversations, most first, at most 500, with `adId: null` for conversations that cannot be tied to an ad, last) and one `points` entry per day in `timezone` (the one asked for, else the workspace's). Use it when no ad account is connected or Meta cannot be read; `ads.getAdPerformanceReport` adds spend per ad. Conversations have no history limit; leads and purchases come from the conversion events we keep, so days before that history have none and an old range still returns its conversations. `inboxIds` (ids from `inboxes.list`, all of one channel) narrows every count to those inboxes; a bad selection is a 400 `invalidInboxIds`.",
+      tags: ["Ads"],
+    })
+    .input(
+      adConversationsReportQuerySchema.meta({
+        examples: [
+          { from: "2026-12-01", to: "2026-12-07" },
+          {
+            from: "2026-12-01",
+            to: "2026-12-07",
+            conversationChannel: "whatsapp",
+            timezone: "Asia/Ho_Chi_Minh",
+          },
+        ],
+      }),
+    )
+    .output(adConversationsResponse)
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ context, input }) =>
+      adsAnalyticsService.getAdConversationsReport({
+        ...input,
+        workspaceId: context.workspace.id,
+      }),
+    ),
+
+  listReportingAdAccounts: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/ad-accounts",
+      summary: "List reporting ad accounts",
+      description:
+        "Every Meta ad account reachable through any of the workspace's connections (the Ads-wide connection and each channel's Click-to-Message connection), de-duplicated. Use an `id` as `adAccountId` of `ads.getAdPerformanceReport` and `ads.getDailyPerformanceReport`. `complete: false` means a connection failed or a list was cut short, so an account may be missing; `sources` shows each connection's health. Reads only; `ads.listChannelAdAccounts` lists the accounts of one channel instead.",
+      tags: ["Ads"],
+    })
+    .input(z.object({}))
+    .output(adAccountsResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context }) =>
+      adsAnalyticsService.listReportingAdAccounts({
+        workspaceId: context.workspace.id,
+      }),
+    ),
+
+  listConnectionStatuses: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/connection-statuses",
+      summary: "List ads connection statuses",
+      description:
+        "The state of every ads connection: the workspace's Meta Ads connection (`adsWide`), one `clickToMessage` item for every ads-eligible channel integration, connected or not (`notConnected` has no ads connection; `unsupported` is an Instagram account connected through native login, which cannot run these ads), and Google Ads (`googleAds`). `reconnectRequired` covers invalid and expired connections, which `ads.listConnections` omits; reconnecting happens in the builder. No Meta call is made.",
+      tags: ["Ads"],
+    })
+    .input(z.object({}))
+    .output(connectionStatusesResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context }) =>
+      adsAnalyticsService.listConnectionStatuses({
+        workspaceId: context.workspace.id,
+      }),
+    ),
+
+  disconnectReportingConnection: adminTokenAuthAPI
+    .route({
+      method: "DELETE",
+      path: "/v1/ads/reporting-connections/workspace",
+      summary: "Disconnect workspace Meta Ads connection",
+      description:
+        "Deletes the workspace's Meta Ads connection (`adsWide` in `ads.listConnectionStatuses`). Meta's `ads_management` and `ads_read` permissions are then revoked for that Facebook user only when no other connection still uses them; other permissions are never revoked. Click-to-Message connections are not touched (`ads.disconnectConnection`), so reports keep reading through them. Safe to repeat: 204 also when nothing is connected. Still allowed on a workspace whose plan has expired. Needs a full-access token with the `adsAdmin` scope.",
+      successStatus: 204,
+      tags: ["Ads"],
+    })
+    .errors(possibleErrorsOnDeletingResource)
+    .handler(async ({ context }) => {
+      await integrationFacebookAdsService.revokeAndDisconnect(
+        context.workspace.id,
+      )
+    }),
+}

@@ -125,14 +125,11 @@ export const startConnect = async (input: {
     throw connectionNotConfiguredException(input.provider)
   }
 
-  // `facebookAds` reconnects/connects by riding Messenger's existing OAuth
-  // grant — it only ever completes through the legacy case in
-  // `apps/builder/src/app/integrations/[...integration]/callback.ts`
-  // ("Facebook Ads OAuth is routed through this same Messenger callback"),
-  // never through this flow's own `ConnectSession`. Its registry entry
-  // still carries `strategy: "oauth_redirect"` + a `credentialType` (for
-  // that legacy callback's credential lookup), so without this explicit
-  // guard `startConnect` would mint a session nothing ever completes.
+  // Facebook Ads is not a generic connection flow: its connect runs on its own
+  // `facebook_ads` / `messaging_ads` ConnectSession (`features/ads-connect`),
+  // whose callback stores the token on an Ads row. Its registry entry still
+  // carries `strategy: "oauth_redirect"`, so without this explicit guard
+  // `startConnect` would mint a session nothing ever completes.
   if (input.provider === "facebookAds") {
     throw connectionNotOAuthException(input.provider)
   }
@@ -200,8 +197,8 @@ export const startReconnect = async (input: {
   ownerId: string
   actor: ConnectFlowActor
 }): Promise<{ session: ConnectSessionModel }> => {
-  // Same reason as `startConnect`: Facebook Ads only completes through the
-  // legacy Messenger callback, so a session minted here would never finish.
+  // Same reason as `startConnect`: Facebook Ads connects through its own Ads
+  // ConnectSession, so a session minted here would never finish.
   if (input.connection.provider === "facebookAds") {
     throw connectionNotOAuthException(input.connection.provider)
   }

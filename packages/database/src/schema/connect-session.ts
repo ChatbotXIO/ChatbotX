@@ -100,6 +100,10 @@ export const connectSessionModel = pgTable(
       .$type<ConnectSessionOutcome[]>()
       .default(sql`'[]'::jsonb`)
       .notNull(),
+    // Purpose-specific request bound at start and re-validated at the callback
+    // (`facebook_ads` / `messaging_ads`: `adsConnectRequestContextSchemas`).
+    // Null for every purpose that carries no extra context.
+    requestContext: jsonb().$type<unknown>(),
     // Client-safe provider-specific completion payload, never authorization material.
     providerResult: jsonb().$type<unknown>(),
     errorCode: text().$type<ConnectSessionErrorCode>(),

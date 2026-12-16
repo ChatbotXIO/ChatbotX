@@ -227,33 +227,16 @@
     "adminActivityLogs": "管理员活动日志"
   },
   "ads": {
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp广告",
-      "messenger": "Click-to-Messenger广告",
-      "instagram": "Click-to-Instagram广告",
-      "google": "Google Ads"
-    },
     "analytics": {
       "adAccountFilter": {
-        "all": "所有广告账号",
         "label": "广告账号",
-        "unavailable": "无法加载广告账户——请在设置中检查此集成的 Ads 连接，或工作区的 Facebook Ads 连接。",
-        "note": "按广告账号筛选时，在所选日期范围内有转化但花费为 0 或投放为 0 的广告会被隐藏。"
+        "allAccounts": "所有广告账户 · {currency}"
       },
       "channelFilter": {
         "label": "渠道",
         "allChannels": "所有渠道"
       },
-      "adSpend": "广告花费",
       "allAds": "所有广告",
-      "clicks": "点击次数",
-      "conversationsStarted": "已开始对话",
-      "costCurrencyNote": "成本指标默认按单一币种（USD）计算，并与广告花费保持一致。",
-      "costPerConversation": "每次对话成本",
-      "costPerLead": "每位潜在客户成本",
-      "costPerPurchase": "每次购买成本",
-      "cpc": "CPC",
-      "cpm": "CPM",
       "csv": {
         "adId": "广告 ID",
         "contactName": "联系人名称",
@@ -261,41 +244,15 @@
         "phone": "电话",
         "channel": "渠道"
       },
-      "ctr": "CTR",
-      "dateRange": {
-        "apply": "应用",
-        "custom": "自定义",
-        "oneDay": "1D",
-        "oneMonth": "1M",
-        "oneWeek": "1W",
-        "threeMonths": "3M"
-      },
       "delivery": {
-        "empty": "此范围内还没有转化事件。",
         "failed": "失败",
-        "noScopeWarning": "部分转化未发送，因为此账号缺少事件权限。请重新连接以启用 Automatic Events 报表。",
         "pending": "待处理",
-        "reconnectCta": "重新连接账号",
         "sent": "已发送",
-        "skippedNoScope": "已跳过（无权限范围）",
-        "skippedRegion": "已跳过（地区）",
         "title": "转化传送"
       },
-      "empty": "暂无数据。请连接广告账号并开始跟踪转化。",
       "export": {
-        "conversations": "导出对话",
-        "leads": "导出潜在客户",
-        "purchases": "导出购买"
+        "conversations": "导出对话"
       },
-      "from": "从",
-      "funnelOverview": "漏斗概览",
-      "impressions": "展示次数",
-      "performanceChart": {
-        "empty": "此范围内还没有对话、潜在客户、购买或花费。",
-        "title": "一段时间内的表现"
-      },
-      "purchases": "购买",
-      "qualifiedLeads": "合格潜在客户",
       "retarget": "再营销",
       "retargetDialog": {
         "audienceName": "受众名称",
@@ -305,27 +262,23 @@
         "error": "无法加入再营销受众同步队列。",
         "success": "已加入再营销受众同步队列。",
         "title": "再营销广告联系人",
-        "useExistingAudience": "使用现有受众"
+        "useExistingAudience": "使用现有受众",
+        "pickChannel": "选择渠道",
+        "pickInbox": "选择收件箱"
       },
-      "revenue": "营收",
-      "revenueCurrencyNote": "营收默认按单一币种（USD）计算。混合币种广告账号目前还无法汇总。",
-      "roas": "ROAS",
-      "sendWhatsappBroadcast": "发送 WhatsApp 广播",
-      "singleInboxActionsHint": "导出和再营销一次只针对一个收件箱。请选择单个收件箱后再使用。",
-      "retargetOnChannel": "在{channel}上重新定向",
-      "spendAccountLevelNote": "花费按 Meta 广告账号层级统计；选择账号后，该账号下只有花费但没有漏斗活动的广告会被隐藏。",
-      "thoseWhoPurchased": "已购买的人",
       "thoseWhoStartedConversation": "已开始对话的人",
-      "title": "广告分析",
-      "to": "到",
-      "unattributed": "未归因"
+      "inboxFilter": {
+        "label": "收件箱",
+        "chooseChannel": "请先选择渠道",
+        "dropped": "{count, plural, one {链接中的 # 个收件箱不可用，已被忽略。} other {链接中的 # 个收件箱不可用，已被忽略。}}",
+        "clear": "清除收件箱筛选",
+        "more": "收件箱：{count}"
+      }
     },
     "connectAccounts": {
       "adAccountName": "广告账号名称",
       "adAccountsEmpty": "此 Facebook Ads 连接中未找到任何 Meta 广告账号。",
-      "adAccountsNotConnected": "尚未连接任何 Meta 广告账号。",
       "adAccountsReconnectBanner": "您的 Meta 广告账号令牌已过期或权限已丢失。请重新连接 Facebook Ads 以继续使用广告报表功能。",
-      "connectAdAccount": "连接广告账号",
       "connectWhatsapp": {
         "cta": "连接 WhatsApp 账号"
       },
@@ -342,6 +295,29 @@
       }
     },
     "title": "广告",
+    "nav": {
+      "overview": "概览",
+      "adPerformance": "广告",
+      "clickToMessage": "点击发消息广告",
+      "leads": "潜在客户",
+      "conversions": "转化",
+      "connections": "连接",
+      "groupTracking": "跟踪",
+      "groupSettings": "设置",
+      "campaigns": "营销活动",
+      "creatives": "广告素材",
+      "audiences": "受众",
+      "automationRules": "自动化规则",
+      "groupResources": "资源",
+      "soon": "即将推出",
+      "backToMainMenu": "主菜单"
+    },
+    "soon": {
+      "campaigns": "在一棵树中查看营销活动、广告组和广告，可开关各级并编辑预算和排期。",
+      "creatives": "图片、视频和广告素材库，可按展示位置预览。",
+      "audiences": "管理已创建的受众，并创建相似受众、网站受众和互动受众。",
+      "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
+    },
     "conversionEvents": {
       "dedupeNote": "每个会话每条规则每天最多 1 个事件。",
       "firstReplyOnly": "仅第一条消息",
@@ -353,7 +329,6 @@
       "selectKeywordRules": "选择关键字规则",
       "selectTags": "选择标签",
       "selectTemplates": "选择模板",
-      "selectIntegration": "集成",
       "tabs": {
         "facebook": "Facebook",
         "instagram": "Instagram",
@@ -362,6 +337,189 @@
       },
       "tags": "标签",
       "templates": "模板"
+    },
+    "overview": {
+      "lastUpdated": "最后更新于 {time}",
+      "rangeClamped": "正在显示最近 366 天",
+      "conversationsOnly": "来自所有广告的会话，按您的收件箱统计。",
+      "otherAds": "来自其他广告的对话",
+      "groups": {
+        "facebook": "Facebook 数据",
+        "conversations": "对话数据"
+      },
+      "chart": {
+        "title": "随时间变化的表现",
+        "perAdLink": "查看每条广告的统计 →",
+        "spend": "花费（{currency}，左轴）",
+        "conversations": "来自广告的对话（右轴）",
+        "description": "按天统计的花费和来自广告的对话，{from} – {to}。",
+        "inboxSpendCaption": "花费为整个广告账户的数据；对话为所选收件箱的数据。"
+      },
+      "actions": {
+        "connectMeta": "连接 Meta",
+        "reconnect": "重新连接"
+      },
+      "warnings": {
+        "throttled": "Facebook 正在限制此广告账号的调用。当前显示 {time} 的数据，约 {minutes} 分钟后刷新。",
+        "providerUnavailable": "无法连接到 Facebook。正在显示 {time} 的数据;Facebook 恢复可用后将自动刷新。",
+        "rateLimited": "此工作区请求的报告过多。正在显示 {time} 的数据;约 {minutes} 分钟后刷新。",
+        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不包含在内。"
+      },
+      "states": {
+        "notConnected": {
+          "title": "连接 Meta 以查看广告统计",
+          "body": "统计数据从你的广告账号读取，并与广告为 ChatbotX 带来的对话并排显示。"
+        },
+        "notConnectedMember": {
+          "title": "Meta 未连接",
+          "body": "请让拥有广告权限的工作区管理员连接 Meta,以查看广告统计数据。"
+        },
+        "reconnectRequired": {
+          "title": "重新连接 Meta",
+          "body": "用于读取统计的所有连接均已过期或在 Facebook 上失去权限。请重新连接以继续。"
+        },
+        "adAccountNotFound": {
+          "title": "未找到广告账号",
+          "body": "当前连接已无法访问所选广告账号。请选择其他账号。"
+        },
+        "tooLarge": {
+          "title": "报表过大",
+          "body": "请选择更短的日期范围。",
+          "action": "查看最近 7 天",
+          "tooManyAdsAllAccounts": "广告数量过多，无法一并显示。请选择一个广告账号。",
+          "tooManyAdsOneAccount": "此广告账号的广告数量过多，无法显示。"
+        },
+        "unavailable": {
+          "title": "统计暂时不可用",
+          "body": "Facebook 正在限制此广告账号的调用。请在约 {minutes} 分钟后重试。",
+          "providerUnavailable": "无法加载 Facebook 数据。请重试。",
+          "rateLimited": "过去一分钟内此工作区生成的报表过多。请稍后重试。"
+        },
+        "rangeTooOld": {
+          "title": "时间范围起点过早",
+          "body": "该时间范围早于已存储的历史记录。请选择更晚的开始日期。"
+        },
+        "failed": {
+          "title": "无法加载统计",
+          "body": "加载报表时出错。你的筛选条件已保留。"
+        },
+        "noAds": {
+          "title": "此广告账号还没有广告",
+          "body": "账号有广告后，其统计数据将显示在这里。",
+          "action": "创建点击发消息广告"
+        },
+        "noMatch": {
+          "title": "没有符合筛选条件的广告",
+          "body": "请尝试移除部分筛选条件或更改搜索。"
+        },
+        "noInboxMatch": {
+          "title": "这些收件箱中没有带对话的广告",
+          "body": "在此范围内，所选收件箱中没有任何广告有对话。请清除收件箱筛选或选择更长的范围。"
+        },
+        "inboxesUnavailable": {
+          "title": "这些收件箱不可用",
+          "body": "此链接中的收件箱已不存在或属于其他渠道。请清除收件箱筛选以重新查看广告。"
+        }
+      },
+      "reach": {
+        "accounts": "合并多个广告账户时不可用",
+        "inbox": "按收件箱筛选时不可用"
+      },
+      "accounts": {
+        "excluded": "以下广告账户未计入合计：",
+        "incomplete": "广告账户列表可能不完整，因此这些合计中可能缺少某个账户。",
+        "reasons": {
+          "throttled": "Facebook 正在限制调用",
+          "providerUnavailable": "无法连接 Facebook",
+          "reconnectRequired": "需要重新连接",
+          "adAccountNotFound": "已无法访问"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "花费",
+        "impressions": "展示次数",
+        "reach": "覆盖人数",
+        "clicks": "点击次数（全部）",
+        "cpc": "CPC（全部）",
+        "ctr": "CTR（全部）",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "已开始的消息对话",
+        "conversations": "来自广告的对话",
+        "costPerConversation": "每次对话成本"
+      },
+      "status": {
+        "active": "投放中",
+        "paused": "已暂停",
+        "inReview": "审核中",
+        "rejected": "已拒绝",
+        "withIssues": "有问题",
+        "archived": "已归档",
+        "deleted": "已删除",
+        "unknown": "未知"
+      },
+      "statusFilter": {
+        "all": "全部（不含已删除）"
+      },
+      "onlyConversations": "仅有对话的广告",
+      "clearFilters": "清除筛选",
+      "search": {
+        "placeholder": "搜索广告系列、广告组、广告或 ID"
+      },
+      "table": {
+        "title": "按广告 ID 统计",
+        "tooltip": "账号中的所有广告（不含已删除），包括尚未投放的广告。指标涵盖所选日期范围。",
+        "tooltipAria": "数据范围",
+        "caption": "{count} 条广告 · {account}",
+        "adId": "广告 ID",
+        "name": "名称",
+        "status": "状态",
+        "actions": "操作",
+        "unattributed": "未归属到广告",
+        "unattributedHint": "Facebook 未发送广告 ID 的广告对话",
+        "account": "广告账户"
+      },
+      "pager": {
+        "range": "第 {from}–{to} 条，共 {total} 条广告",
+        "perPage": "{count} 行 / 页",
+        "perPageAria": "每页行数",
+        "previous": "上一页",
+        "next": "下一页",
+        "page": "第 {page} / {pages} 页"
+      },
+      "rowActions": {
+        "menuAria": "{name} 的操作",
+        "openAdAria": "在广告管理工具中打开广告 {id}",
+        "whatsappBroadcast": "发送 WhatsApp 群发",
+        "viewOnMeta": "在 Meta 上查看"
+      },
+      "otherAds": {
+        "title": "有对话的其他广告",
+        "hint": "这些广告属于其他广告账户，或已归档或删除。"
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} 将不再用于在 ChatbotX 中读取统计数据和管理广告。\nChatbotX 将移除此连接。仅当没有其他连接仍在使用时，才会为该 Facebook 账号撤销 Meta 的 ads_management 和 ads_read 权限；其他权限绝不会被撤销。\n已同步的统计数据会保留。Meta 上正在投放的广告不会停止。"
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "请让拥有广告权限的工作区管理员连接、重新连接或断开广告账户。",
+      "status": {
+        "connected": "已连接",
+        "reconnectRequired": "需要重新连接",
+        "notConnected": "未连接"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "读取广告账户的统计数据，并管理整个工作区的广告。"
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "将会话产生的转化发送到 Google Ads。"
+        }
+      }
     }
   },
   "aiAgent": {
@@ -2404,7 +2562,17 @@
       "label": "Facebook 广告",
       "reconnect": "重新连接"
     },
-    "title": "Facebook 广告"
+    "title": "Facebook 广告",
+    "connectError": {
+      "title": "无法连接 Meta 广告",
+      "dismiss": "关闭",
+      "stateMismatch": "无法验证此次连接尝试，或已过期。请重新连接以继续。",
+      "permissionDenied": "只有拥有广告权限的工作区管理员才能连接 Meta Ads。",
+      "providerDenied": "未授予 Meta 访问权限。请重新连接并允许所请求的权限。",
+      "exchangeFailed": "无法完成 Meta 登录。请重新连接以继续。",
+      "providerUnavailable": "Meta 暂时不可用，因此无法完成连接。请稍后重试。",
+      "generic": "连接时出错。请重试。"
+    }
   },
   "facebookCommentAutomation": {
     "activated": "自动化已激活",
@@ -2534,11 +2702,21 @@
     "title": "Click-to-Message广告",
     "description": "广告会将用户直接引导至 Messenger、Instagram 或 WhatsApp 上的对话。",
     "empty": {
-      "title": "此渠道尚未连接账户",
+      "title": "尚未连接任何渠道账号",
       "description": "请先连接一个渠道账户，然后返回此处创建广告。",
       "cta": "前往渠道设置"
     },
-    "dashboardCta": "在广告仪表盘中查看"
+    "list": {
+      "search": "搜索账号",
+      "filterLabel": "按渠道筛选",
+      "all": "全部",
+      "account": "账号",
+      "manageAds": "管理广告",
+      "unsupported": "已通过 Instagram 登录连接：无法投放广告",
+      "noMatch": "未找到账号",
+      "backToList": "所有账号"
+    },
+    "dashboardCta": "在广告概览中查看"
   },
   "fields": {
     "optionalHint": "(可选)",
@@ -3553,9 +3731,11 @@
       "triggers": "触发器",
       "webhooks": "Webhook",
       "conversions": "Conversions",
+      "ads": "广告",
       "triggersDescription": "创建、编辑和删除触发器。",
       "webhooksDescription": "创建、编辑和删除 Webhook。",
-      "conversionsDescription": "发送、导入并自动化转化。拥有分析权限的成员可查看。"
+      "conversionsDescription": "发送、导入并自动化转化。拥有分析权限的成员可查看。",
+      "adsDescription": "管理广告:连接广告账户、投放 Click to Message 广告并使用广告操作(再营销、导出)。拥有分析权限的成员仍可查看广告报告。"
     },
     "persistentMenu": {
       "description": "持久菜单用于启动与用户的对话。",
@@ -4144,7 +4324,8 @@
       "places": "地点",
       "templates": "模板",
       "polls": "Polls",
-      "posts": "帖子"
+      "posts": "帖子",
+      "adsAdmin": "广告管理"
     },
     "adReferral": {
       "label": "Ads",
@@ -7018,6 +7199,13 @@
     "hiddenByPlatform": "已由平台管理员隐藏，您无法重新激活此频道。",
     "hint": "取消选取每个频道以允许所有频道。",
     "title": "允许频道"
+  },
+  "platformFeatures": {
+    "title": "隐藏的功能",
+    "description": "勾选某项功能，即可对该租户下的工作区隐藏它。",
+    "hint": "不勾选任何功能则显示全部功能。",
+    "hiddenByPlatform": "已被平台管理员隐藏——你无法重新启用此功能。",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "默认模板",
@@ -10731,8 +10919,7 @@
         "description": "当流程步骤或触发器发送转化后，会显示在这里。"
       },
       "error": {
-        "title": "无法加载统计数据",
-        "retry": "重试"
+        "title": "无法加载统计数据"
       },
       "viewStatistics": "查看统计",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "创建失败",
       "creating": "正在创建...",
       "publish": "发布",
-      "pause": "暂停"
+      "pause": "暂停",
+      "deleting": "正在删除"
     },
     "messages": {
       "created": "广告草稿已创建。",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "此连接需要重新连接。",
       "refresh": "刷新",
       "whatsappPageRequiredNote": "点击进入 WhatsApp 的广告仍需绑定一个 Facebook 主页（Meta 的强制要求）——您可在创建广告时选择。",
-      "emptyDashboardNote": "在此创建的广告现在会自动显示在此渠道的广告仪表盘中——在那里的筛选器中选择此集成即可查看其账户和花费。"
+      "emptyDashboardNote": "在此创建的广告会自动显示在广告概览和统计中。"
     },
     "insights": {
       "title": "效果",
       "empty": "暂无数据",
+      "partialFailure": "部分效果数据无法加载，请稍后重试。",
       "impressions": "展示次数",
       "reach": "覆盖人数",
       "spend": "花费",
@@ -11413,6 +11602,10 @@
         "last_30d": "最近30天",
         "last_7d": "最近7天"
       }
+    },
+    "deleteConfirm": {
+      "title": "删除“{name}”？",
+      "description": "ChatbotX 将请求 Meta 删除此广告系列、广告组和广告。此操作无法撤销。\nChatbotX 中的记录会保留：显示“正在删除”，如果 Meta 拒绝删除则显示原因。"
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "将订单总额发送到所选的转化操作。只报告来自 Google 广告的客户。",
         "conversionAction": "转化操作",
         "conversionActionPlaceholder": "选择转化操作",
-        "hint": "订单总额和币种作为转化价值发送。",
-        "connect": "在 设置 → 集成 中连接 Google Ads"
+        "hint": "订单总额和币种作为转化价值发送。"
       },
       "tiktok": {
         "title": "TikTok",

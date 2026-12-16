@@ -20,7 +20,6 @@ export type MarketingMessagesGrant =
   | {
       state: "valid"
       accessToken: string
-      version?: string
       facebookUserId: string | null
     }
 
@@ -71,7 +70,7 @@ export async function resolveMarketingMessagesGrant(
     const data = await debugToken({
       inputToken: auth.accessToken,
       appAccessToken: toAppAccessToken(credential.config),
-      version: auth.version ?? credential.config.version,
+      version: credential.config.version,
     })
     if (data.is_valid === false || !hasMarketingMessages(data.scopes)) {
       await facebookMarketingMessagesService.markAuthInvalid(workspace.id)
@@ -86,7 +85,6 @@ export async function resolveMarketingMessagesGrant(
   return {
     state: "valid",
     accessToken: auth.accessToken,
-    version: auth.version ?? credential.config.version,
     facebookUserId: row.facebookUserId,
   }
 }

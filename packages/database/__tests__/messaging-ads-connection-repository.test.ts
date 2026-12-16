@@ -171,7 +171,7 @@ describe("messagingAdsConnectionRepository.create", () => {
 })
 
 describe("messagingAdsConnectionRepository.updateAuth", () => {
-  test("scopes the update by id AND workspaceId, and resets status to active", async () => {
+  test("scopes the update by id AND workspaceId, resets status to active and overwrites the Facebook user", async () => {
     const row = { id: "conn_1", status: "active" }
     const builder = chain([row])
     mocks.update.mockReturnValue(builder)
@@ -180,12 +180,14 @@ describe("messagingAdsConnectionRepository.updateAuth", () => {
       id: "conn_1",
       workspaceId: "ws_1",
       auth: { accessToken: "new-token" },
+      facebookUserId: "fb_2",
     })
 
     expect(result).toEqual(row)
     expect(builder.set).toHaveBeenCalledWith({
       auth: { accessToken: "new-token" },
       status: "active",
+      facebookUserId: "fb_2",
     })
     expect(mocks.and).toHaveBeenCalled()
   })
@@ -203,45 +205,39 @@ describe("messagingAdsConnectionRepository.updateAuth", () => {
   })
 })
 
-describe("messagingAdsConnectionRepository.updateStatus", () => {
-  test("is a no-op when no connection exists for the integration", async () => {
-    mocks.findFirst.mockResolvedValue(null)
+describe("messagingAdsConnectionRepository.removeForIntegration", () => {
+  test("deletes scoped by workspace AND the integration FK and returns the deleted row", async () => {
+    const deleted = { id: "conn_1", auth: { a: 1 } }
+    mocks.delete.mockReturnValue(chain([deleted]))
 
-    await messagingAdsConnectionRepository.updateStatus({
+    const result = await messagingAdsConnectionRepository.removeForIntegration({
       workspaceId: "ws_1",
-      integrationWhatsappId: "iw_missing",
-      status: "invalid",
+      integrationMessengerId: "im_1",
     })
 
-    expect(mocks.update).not.toHaveBeenCalled()
+    expect(result).toBe(deleted)
+    expect(mocks.eq).toHaveBeenCalledWith("workspaceId", "ws_1")
+    expect(mocks.eq).toHaveBeenCalledWith("integrationMessengerId", "im_1")
   })
 
-  test("updates the status of the resolved connection", async () => {
-    mocks.findFirst.mockResolvedValue({ id: "conn_1" })
-    const builder = chain([{ id: "conn_1", status: "invalid" }])
-    mocks.update.mockReturnValue(builder)
-
-    await messagingAdsConnectionRepository.updateStatus({
-      workspaceId: "ws_1",
-      integrationWhatsappId: "iw_1",
-      status: "invalid",
-    })
-
-    expect(builder.set).toHaveBeenCalledWith({ status: "invalid" })
-  })
-})
-
-describe("messagingAdsConnectionRepository.remove", () => {
-  test("deletes scoped by id AND workspaceId", async () => {
+  test("returns null when no row matched", async () => {
     mocks.delete.mockReturnValue(chain([]))
 
-    await messagingAdsConnectionRepository.remove({
-      id: "conn_1",
-      workspaceId: "ws_1",
-    })
+    await expect(
+      messagingAdsConnectionRepository.removeForIntegration({
+        workspaceId: "ws_1",
+        integrationWhatsappId: "iw_1",
+      }),
+    ).resolves.toBeNull()
+  })
 
-    expect(mocks.and).toHaveBeenCalled()
-    expect(mocks.eq).toHaveBeenCalledWith("id", "conn_1")
-    expect(mocks.eq).toHaveBeenCalledWith("workspaceId", "ws_1")
+  test("refuses to delete without an integration id", async () => {
+    mocks.delete.mockClear()
+    await expect(
+      messagingAdsConnectionRepository.removeForIntegration({
+        workspaceId: "ws_1",
+      }),
+    ).rejects.toThrow()
+    expect(mocks.delete).not.toHaveBeenCalled()
   })
 })

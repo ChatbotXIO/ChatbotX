@@ -200,6 +200,46 @@ function findModuleSpecifierRefs(
   return refs
 }
 
+type ModuleLinks = {
+  /** The denylisted barrel this module value-imports itself, if any. */
+  denylisted: string | null
+  /** First-party modules its runtime-value imports pull into the same bundle. */
+  next: string[]
+}
+
+/** One entry per module: client files share most of their imports, so each module is read and parsed once. */
+const linksByFile = new Map<string, ModuleLinks>()
+
+function moduleLinks(filePath: string): ModuleLinks {
+  const cached = linksByFile.get(filePath)
+  if (cached) {
+    return cached
+  }
+
+  const source = readFileSync(filePath, "utf8")
+  const links: ModuleLinks = { denylisted: null, next: [] }
+  // A "use server" boundary: its exports are network-invokable RPC
+  // references from the client's point of view, not inlined module code,
+  // so its own imports never reach the client bundle.
+  const refs = isServerFile(source)
+    ? []
+    : findModuleSpecifierRefs(filePath, source).filter((ref) => ref.isValue)
+
+  for (const { specifier } of refs) {
+    if (isFirstPartySpecifier(specifier)) {
+      const resolved = resolveModuleSpecifier(filePath, specifier)
+      if (resolved) {
+        links.next.push(resolved)
+      }
+    } else if (DENYLISTED_BARREL_SPECIFIERS.has(specifier)) {
+      links.denylisted ??= specifier
+    }
+  }
+
+  linksByFile.set(filePath, links)
+  return links
+}
+
 /**
  * Whether `filePath` reaches a denylisted backend-package barrel through a
  * chain of runtime-value imports/re-exports across first-party modules
@@ -209,7 +249,6 @@ function findModuleSpecifierRefs(
  */
 function reachesDenylistedBarrel(
   filePath: string,
-  source: string,
   visited: Set<string>,
 ): string | null {
   if (visited.has(filePath)) {
@@ -217,31 +256,12 @@ function reachesDenylistedBarrel(
   }
   visited.add(filePath)
 
-  for (const ref of findModuleSpecifierRefs(filePath, source)) {
-    if (!ref.isValue) {
-      continue
-    }
-
-    if (!isFirstPartySpecifier(ref.specifier)) {
-      if (DENYLISTED_BARREL_SPECIFIERS.has(ref.specifier)) {
-        return ref.specifier
-      }
-      continue
-    }
-
-    const resolved = resolveModuleSpecifier(filePath, ref.specifier)
-    if (!resolved) {
-      continue
-    }
-
-    const nestedSource = readFileSync(resolved, "utf8")
-    if (isServerFile(nestedSource)) {
-      // A "use server" boundary: its exports are network-invokable RPC
-      // references from the client's point of view, not inlined module code,
-      // so its own imports never reach the client bundle. Stop here.
-      continue
-    }
-    const hit = reachesDenylistedBarrel(resolved, nestedSource, visited)
+  const { denylisted, next } = moduleLinks(filePath)
+  if (denylisted) {
+    return denylisted
+  }
+  for (const nested of next) {
+    const hit = reachesDenylistedBarrel(nested, visited)
     if (hit) {
       return hit
     }
@@ -258,7 +278,7 @@ describe("client components do not reach denylisted backend package barrels", ()
         return []
       }
 
-      const hit = reachesDenylistedBarrel(filePath, source, new Set())
+      const hit = reachesDenylistedBarrel(filePath, new Set())
       return hit ? [`${filePath} -> "${hit}"`] : []
     })
 

@@ -45,6 +45,7 @@ import {
 } from "@/lib/auth/utils"
 import { buildWorkspaceQuotaMetrics } from "@/lib/quota-metrics"
 import { enforceWorkspaceNotScheduledForDeletionFromRequest } from "@/lib/workspace/require-not-scheduled-for-deletion"
+import { resolveHiddenFeatures } from "@/lib/workspace/resolve-hidden-features"
 import { resolveWorkspaceRealtimeGates } from "@/lib/workspace/resolve-workspace-realtime-gates"
 import { getWorkspaceBlockStateForRender } from "@/lib/workspace-quota"
 
@@ -84,13 +85,19 @@ export default async function WorkspaceLayout({
   const cloud = isCloud()
   const billing = await isBillingEnabled()
 
-  const [{ storageUrl }, canAccessManage, superAdmin, consentRequired] =
-    await Promise.all([
-      getTenantSettings(),
-      cloud ? canUseOwnCredentials(user.id) : false,
-      isSuperAdmin(user),
-      isSupportConsentRequired(),
-    ])
+  const [
+    { storageUrl },
+    canAccessManage,
+    superAdmin,
+    consentRequired,
+    hiddenFeatures,
+  ] = await Promise.all([
+    getTenantSettings(),
+    cloud ? canUseOwnCredentials(user.id) : false,
+    isSuperAdmin(user),
+    isSupportConsentRequired(),
+    resolveHiddenFeatures(workspaceId),
+  ])
 
   const [
     { blocked, blockReason, quota, trialEndsAt },
@@ -176,6 +183,7 @@ export default async function WorkspaceLayout({
           allWorkspaces={allWorkspaces}
           callHistoryNavVisible={realtimeGates.callHistoryNavVisible}
           canAccessManage={canAccessManage}
+          hiddenFeatures={hiddenFeatures}
           isSuperAdmin={superAdmin}
           permissions={targetWorkspaceMember.permissions}
           quota={quotaSummary}

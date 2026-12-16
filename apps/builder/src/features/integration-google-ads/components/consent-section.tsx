@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
+import { NoticeAlert } from "@/components/notice-alert"
 import { updateGoogleAdsConsentAction } from "../actions/update-consent.action"
 import { useInvalidateGoogleAds } from "../hooks/use-invalidate-google-ads"
 import type {
@@ -22,7 +23,6 @@ import type {
   GoogleAdsConsentView,
 } from "../schema/integration"
 import { ConsentSourceField } from "./consent-source-field"
-import { NoticeAlert } from "./notice-alert"
 import { SettingsSection } from "./settings-section"
 
 /** Google Ads Data Manager help: "Manage consent settings". */

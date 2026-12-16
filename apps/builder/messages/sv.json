@@ -2266,21 +2266,46 @@
       "label": "Facebook Ads",
       "reconnect": "Anslut igen"
     },
-    "title": "Facebook Ads"
+    "title": "Facebook Ads",
+    "connectError": {
+      "title": "Det gick inte att ansluta Meta Ads",
+      "dismiss": "Avvisa",
+      "stateMismatch": "Anslutningsförsöket kunde inte verifieras eller har gått ut. Anslut igen för att fortsätta.",
+      "permissionDenied": "Endast en arbetsyteadministratör med åtkomst till Annonser kan ansluta Meta Ads.",
+      "providerDenied": "Åtkomst till Meta beviljades inte. Anslut igen och tillåt de begärda behörigheterna.",
+      "exchangeFailed": "Det gick inte att slutföra Meta-inloggningen. Anslut igen för att fortsätta.",
+      "providerUnavailable": "Meta är tillfälligt otillgängligt, så anslutningen kunde inte slutföras. Försök igen om en stund.",
+      "generic": "Något gick fel vid anslutningen. Försök igen."
+    }
   },
   "ads": {
     "title": "Annonser",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp-annonser",
-      "messenger": "Click-to-Messenger-annonser",
-      "instagram": "Click-to-Instagram-annonser",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Översikt",
+      "adPerformance": "Annonser",
+      "clickToMessage": "Click-to-Message-annonser",
+      "leads": "Leads",
+      "conversions": "Konverteringar",
+      "connections": "Anslutningar",
+      "groupTracking": "Uppföljning",
+      "groupSettings": "Inställningar",
+      "campaigns": "Kampanjer",
+      "creatives": "Annonsmaterial",
+      "audiences": "Målgrupper",
+      "automationRules": "Automatiseringsregler",
+      "groupResources": "Resurser",
+      "soon": "Snart",
+      "backToMainMenu": "Huvudmeny"
+    },
+    "soon": {
+      "campaigns": "Se dina kampanjer, annonsuppsättningar och annonser i ett träd, slå på eller av dem och redigera budgetar och scheman.",
+      "creatives": "Ett bibliotek med bilder, videor och annonsmaterial med förhandsvisning för varje placering.",
+      "audiences": "Hantera de målgrupper du har skapat och bygg lookalike-, webbplats- och engagemangsmålgrupper.",
+      "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en varning när en annons avvisas eller får slut på budget."
     },
     "connectAccounts": {
-      "connectAdAccount": "Anslut annonskonto",
       "adAccountName": "Namn på annonskonto",
       "adAccountsReconnectBanner": "Tokenet för ditt Meta-annonskonto har gått ut eller förlorat behörigheter. Anslut Facebook Ads igen för att fortsätta ha annonsrapportering tillgänglig.",
-      "adAccountsNotConnected": "Inga Meta-annonskonton är anslutna ännu.",
       "adAccountsEmpty": "Inga Meta-annonskonton hittades för denna Facebook Ads-anslutning.",
       "reconnect": "Anslut igen",
       "reconnectSuccess": "WhatsApp-kontot är återanslutet.",
@@ -2298,57 +2323,17 @@
       }
     },
     "analytics": {
-      "title": "Annonsanalys",
-      "funnelOverview": "Tratt-översikt",
-      "conversationsStarted": "Startade konversationer",
-      "qualifiedLeads": "Kvalificerade leads",
-      "purchases": "Köp",
-      "adSpend": "Annonsutgifter",
-      "spendAccountLevelNote": "Utgifter rapporteras på Meta-annonskontonivå; med ett valt konto döljs annonser med enbart utgifter och ingen tratt-aktivitet för det kontot.",
-      "revenue": "Intäkter",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Intäkter förutsätter en enda valuta (USD). Annonskonton med blandade valutor sammanställs inte ännu.",
-      "costPerLead": "Kostnad/lead",
-      "costPerPurchase": "Kostnad/köp",
-      "impressions": "Visningar",
-      "clicks": "Klick",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Kostnad/konversation",
-      "costCurrencyNote": "Kostnadsmått förutsätter en enda valuta (USD), i linje med annonsutgifterna.",
-      "performanceChart": {
-        "title": "Resultat över tid",
-        "empty": "Inga konversationer, leads, köp eller utgifter i detta intervall ännu."
-      },
-      "dateRange": {
-        "oneDay": "1D",
-        "oneWeek": "1V",
-        "oneMonth": "1M",
-        "threeMonths": "3M",
-        "custom": "Anpassad",
-        "apply": "Tillämpa"
-      },
       "allAds": "Alla annonser",
       "adAccountFilter": {
-        "all": "Alla annonskonton",
         "label": "Annonskonto",
-        "unavailable": "Det gick inte att läsa in annonskonton — kontrollera den här integrationens Ads-anslutning, eller arbetsytans Facebook Ads-anslutning, i inställningarna.",
-        "note": "Annonser med konverteringar men noll utgifter eller noll leverans i det valda datumintervallet döljs vid filtrering efter annonskonto."
+        "allAccounts": "Alla annonskonton · {currency}"
       },
       "channelFilter": {
         "label": "Kanal",
         "allChannels": "Alla kanaler"
       },
       "retarget": "Retargeting",
-      "thoseWhoPurchased": "De som har köpt",
       "thoseWhoStartedConversation": "De som startade en konversation",
-      "sendWhatsappBroadcast": "Skicka WhatsApp-utskick",
-      "singleInboxActionsHint": "Export och retargeting gäller en inkorg i taget. Välj en enda inkorg för att använda dem.",
-      "retargetOnChannel": "Retargeting på {channel}",
-      "from": "Från",
-      "to": "Till",
-      "unattributed": "Ej attribuerat",
       "retargetDialog": {
         "title": "Retargeta annonskontakter",
         "createAudience": "Skapa målgrupp",
@@ -2357,23 +2342,18 @@
         "audiencePrefix": "Annonser",
         "confirm": "Starta synkronisering",
         "success": "Synkronisering av retargeting-målgrupp har lagts i kö.",
-        "error": "Det gick inte att köa synkronisering av retargeting-målgrupp."
+        "error": "Det gick inte att köa synkronisering av retargeting-målgrupp.",
+        "pickChannel": "Välj en kanal",
+        "pickInbox": "Välj en inkorg"
       },
       "delivery": {
         "title": "Konverteringsleverans",
         "sent": "Skickat",
         "pending": "Väntande",
-        "failed": "Misslyckades",
-        "skippedNoScope": "Hoppades över (ingen behörighetsomfattning)",
-        "skippedRegion": "Hoppades över (region)",
-        "noScopeWarning": "Vissa konverteringar skickades inte eftersom detta konto saknar behörigheten för händelser. Anslut det igen för att aktivera rapportering av automatiska händelser.",
-        "reconnectCta": "Anslut konto igen",
-        "empty": "Inga konverteringshändelser i detta intervall ännu."
+        "failed": "Misslyckades"
       },
       "export": {
-        "conversations": "Exportera konversationer",
-        "leads": "Exportera leads",
-        "purchases": "Exportera köp"
+        "conversations": "Exportera konversationer"
       },
       "csv": {
         "contactName": "Kontaktens namn",
@@ -2382,7 +2362,13 @@
         "occurredAt": "Skedde vid",
         "channel": "Kanal"
       },
-      "empty": "Inga data ännu. Anslut ett annonskonto och börja spåra konverteringar."
+      "inboxFilter": {
+        "label": "Inkorg",
+        "chooseChannel": "Välj en kanal först",
+        "dropped": "{count, plural, one {# inkorg i länken är inte tillgänglig och ignorerades.} other {# inkorgar i länken är inte tillgängliga och ignorerades.}}",
+        "clear": "Rensa inkorgsfilter",
+        "more": "Inkorgar: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -2391,7 +2377,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integration",
       "templates": "Mallar",
       "selectTemplates": "Välj mallar",
       "noTemplates": "Inga godkända mallar hittades.",
@@ -2404,6 +2389,189 @@
       "replyOptions": "Svarsalternativ",
       "firstReplyOnly": "Endast det första meddelandet",
       "dedupeNote": "Högst 1 händelse per dag per konversation per regel."
+    },
+    "overview": {
+      "lastUpdated": "Senast uppdaterad {time}",
+      "rangeClamped": "Visar de senaste 366 dagarna",
+      "conversationsOnly": "Konversationer från alla annonser, räknade från dina inkorgar.",
+      "otherAds": "Konversationer från andra annonser",
+      "groups": {
+        "facebook": "Facebook-data",
+        "conversations": "Konversationsdata"
+      },
+      "chart": {
+        "title": "Prestanda över tid",
+        "perAdLink": "Visa statistik för varje annons →",
+        "spend": "Utgifter ({currency}, vänster axel)",
+        "conversations": "Konversationer från annonser (höger axel)",
+        "description": "Utgifter och konversationer från annonser per dag, {from} – {to}.",
+        "inboxSpendCaption": "Kostnaden gäller hela annonskontot; konversationerna gäller de valda inkorgarna."
+      },
+      "actions": {
+        "connectMeta": "Anslut Meta",
+        "reconnect": "Anslut igen"
+      },
+      "warnings": {
+        "throttled": "Facebook begränsar anropen för det här annonskontot. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
+        "providerUnavailable": "Det gick inte att nå Facebook. Visar data från {time}; de uppdateras när Facebook är tillgängligt igen.",
+        "rateLimited": "För många rapporter har begärts för den här arbetsytan. Visar data från {time}; de uppdateras om cirka {minutes} minuter.",
+        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa ingår inte."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Anslut Meta för att se annonsstatistik",
+          "body": "Statistiken läses från ditt annonskonto och visas bredvid de konversationer som dina annonser ger i ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta är inte anslutet",
+          "body": "Be en arbetsyteadministratör med åtkomst till Annonser att ansluta Meta för att se annonsstatistik."
+        },
+        "reconnectRequired": {
+          "title": "Anslut Meta igen",
+          "body": "Alla anslutningar som används för att läsa statistik har gått ut eller förlorat sina behörigheter på Facebook. Anslut igen för att fortsätta."
+        },
+        "adAccountNotFound": {
+          "title": "Annonskontot hittades inte",
+          "body": "Det valda annonskontot kan inte längre nås via de nuvarande anslutningarna. Välj ett annat konto."
+        },
+        "tooLarge": {
+          "title": "Rapporten är för stor",
+          "body": "Välj ett kortare datumintervall.",
+          "action": "Visa de senaste 7 dagarna",
+          "tooManyAdsAllAccounts": "Det finns för många annonser för att visa alla tillsammans. Välj ett annonskonto.",
+          "tooManyAdsOneAccount": "Det här annonskontot har för många annonser för att visas."
+        },
+        "unavailable": {
+          "title": "Statistiken är tillfälligt otillgänglig",
+          "body": "Facebook begränsar anropen för det här annonskontot. Försök igen om ungefär {minutes} minuter.",
+          "providerUnavailable": "Facebook-data kunde inte läsas in. Försök igen.",
+          "rateLimited": "För många rapporter skapades i det här arbetsutrymmet den senaste minuten. Försök igen om en stund."
+        },
+        "rangeTooOld": {
+          "title": "Perioden börjar för tidigt",
+          "body": "Perioden börjar före den lagrade historiken. Välj ett senare startdatum."
+        },
+        "failed": {
+          "title": "Det gick inte att läsa in statistiken",
+          "body": "Något gick fel när rapporten lästes in. Dina filter har behållits."
+        },
+        "noAds": {
+          "title": "Det här annonskontot har inga annonser än",
+          "body": "När kontot har annonser visas deras statistik här.",
+          "action": "Skapa en Click-to-Message-annons"
+        },
+        "noMatch": {
+          "title": "Inga annonser matchar filtren",
+          "body": "Testa att ta bort några filter eller ändra sökningen."
+        },
+        "noInboxMatch": {
+          "title": "Inga annonser med konversationer i dessa inkorgar",
+          "body": "Ingen annons har konversationer i de valda inkorgarna under perioden. Rensa filtret eller välj en längre period."
+        },
+        "inboxesUnavailable": {
+          "title": "Dessa inkorgar är inte tillgängliga",
+          "body": "Inkorgarna i den här länken finns inte längre eller tillhör en annan kanal. Rensa inkorgsfiltret för att se annonser igen."
+        }
+      },
+      "reach": {
+        "accounts": "Inte tillgängligt när flera annonskonton summeras",
+        "inbox": "Inte tillgängligt vid filtrering på inkorg"
+      },
+      "accounts": {
+        "excluded": "Dessa annonskonton ingår inte i summorna:",
+        "incomplete": "Listan över annonskonton kan vara ofullständig, så ett konto kan saknas i dessa summor.",
+        "reasons": {
+          "throttled": "Facebook begränsar anropen",
+          "providerUnavailable": "Facebook kunde inte nås",
+          "reconnectRequired": "kräver ny anslutning",
+          "adAccountNotFound": "kan inte längre nås"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Utgifter",
+        "impressions": "Visningar",
+        "reach": "Räckvidd",
+        "clicks": "Klick (alla)",
+        "cpc": "CPC (alla)",
+        "ctr": "CTR (alla)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Påbörjade meddelandekonversationer",
+        "conversations": "Konversationer från annonser",
+        "costPerConversation": "Kostnad/konversation"
+      },
+      "status": {
+        "active": "Aktiv",
+        "paused": "Pausad",
+        "inReview": "Under granskning",
+        "rejected": "Avvisad",
+        "withIssues": "Med problem",
+        "archived": "Arkiverad",
+        "deleted": "Borttagen",
+        "unknown": "Okänd"
+      },
+      "statusFilter": {
+        "all": "Alla utom borttagna"
+      },
+      "onlyConversations": "Endast annonser med konversationer",
+      "clearFilters": "Rensa filter",
+      "search": {
+        "placeholder": "Sök kampanjer, annonsuppsättningar, annonser eller ID"
+      },
+      "table": {
+        "title": "Statistik per annons-ID",
+        "tooltip": "Alla annonser i kontot (utom borttagna), även annonser som inte visats än. Måtten gäller det valda datumintervallet.",
+        "tooltipAria": "Datans omfattning",
+        "caption": "{count} annonser · {account}",
+        "adId": "Annons-ID",
+        "name": "Namn",
+        "status": "Status",
+        "actions": "Åtgärder",
+        "unattributed": "Inte kopplad till en annons",
+        "unattributedHint": "Konversationer från annonser där Facebook inte skickade något annons-ID",
+        "account": "Annonskonto"
+      },
+      "pager": {
+        "range": "{from}–{to} av {total} annonser",
+        "perPage": "{count} rader / sida",
+        "perPageAria": "Rader per sida",
+        "previous": "Föregående",
+        "next": "Nästa",
+        "page": "Sida {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Åtgärder för {name}",
+        "openAdAria": "Öppna annons {id} i Annonshanteraren",
+        "whatsappBroadcast": "Skicka WhatsApp-utskick",
+        "viewOnMeta": "Visa på Meta"
+      },
+      "otherAds": {
+        "title": "Andra annonser med konversationer",
+        "hint": "De här annonserna finns i andra annonskonton, eller har arkiverats eller raderats."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} används inte längre för att läsa statistik och hantera annonser i ChatbotX.\nChatbotX tar bort den här anslutningen. Metas behörigheter ads_management och ads_read återkallas för det Facebook-kontot endast när ingen annan anslutning längre använder dem; andra behörigheter återkallas aldrig.\nRedan synkroniserad statistik behålls. Annonser som körs på Meta stoppas inte."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Be en arbetsyteadministratör med åtkomst till Annonser att ansluta, återansluta eller koppla från annonskonton.",
+      "status": {
+        "connected": "Ansluten",
+        "reconnectRequired": "Återanslutning krävs",
+        "notConnected": "Inte ansluten"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Läser statistik från dina annonskonton och hanterar annonser i hela arbetsytan."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Skickar konverteringar från konversationer till Google Ads."
+        }
+      }
     }
   },
   "facebookCommentAutomation": {
@@ -2534,11 +2702,21 @@
     "title": "Click-to-Message-annonser",
     "description": "Annonser skickar personer direkt till en konversation på Messenger, Instagram eller WhatsApp.",
     "empty": {
-      "title": "Inget konto anslutet för den här kanalen",
+      "title": "Inget kanalkonto anslutet",
       "description": "Anslut ett kanalkonto först och kom sedan tillbaka hit för att skapa annonser.",
       "cta": "Gå till kanalinställningar"
     },
-    "dashboardCta": "Visa i annonspanelen"
+    "list": {
+      "search": "Sök konton",
+      "filterLabel": "Filtrera efter kanal",
+      "all": "Alla",
+      "account": "Konto",
+      "manageAds": "Hantera annonser",
+      "unsupported": "Ansluten med Instagram-inloggning: kan inte köra annonser",
+      "noMatch": "Inga konton hittades",
+      "backToList": "Alla konton"
+    },
+    "dashboardCta": "Visa i annonsöversikten"
   },
   "fields": {
     "optionalHint": "(valfritt)",
@@ -3553,9 +3731,11 @@
       "triggers": "Utlösare",
       "webhooks": "Webhookar",
       "conversions": "Conversions",
+      "ads": "Annonser",
       "triggersDescription": "Skapa, redigera och ta bort utlösare.",
       "webhooksDescription": "Skapa, redigera och ta bort webhookar.",
-      "conversionsDescription": "Skicka, importera och automatisera konverteringar. Medlemmar med Analys kan se dem."
+      "conversionsDescription": "Skicka, importera och automatisera konverteringar. Medlemmar med Analys kan se dem.",
+      "adsDescription": "Hantera annonser: anslut annonskonton, kör Click to Message-annonser och använd annonsåtgärderna (retargeting, export). Medlemmar med Analys kan fortfarande se annonsrapporterna."
     },
     "persistentMenu": {
       "description": "De beständiga menyerna används för att inleda en konversation med en användare.",
@@ -4144,7 +4324,8 @@
       "places": "Platser",
       "templates": "Mallar",
       "polls": "Polls",
-      "posts": "Inlägg"
+      "posts": "Inlägg",
+      "adsAdmin": "Annonsadministration"
     },
     "adReferral": {
       "label": "Ads",
@@ -7018,6 +7199,13 @@
     "hint": "Lämna alla kanaler omarkerade för att tillåta samtliga kanaler.",
     "title": "Dolda kanaler",
     "hiddenByPlatform": "Dold av plattformsadministratören — du kan inte återaktivera den här kanalen."
+  },
+  "platformFeatures": {
+    "title": "Dolda funktioner",
+    "description": "Markera en funktion för att dölja den för arbetsytor i den här tenanten.",
+    "hint": "Lämna alla funktioner omarkerade för att visa dem alla.",
+    "hiddenByPlatform": "Dold av plattformsadministratören – du kan inte aktivera funktionen igen.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Standardmall",
@@ -11028,8 +11216,7 @@
         "description": "Konverteringar visas här när ett flödessteg eller en trigger skickar en."
       },
       "error": {
-        "title": "Det gick inte att läsa in statistiken",
-        "retry": "Försök igen"
+        "title": "Det gick inte att läsa in statistiken"
       },
       "viewStatistics": "Visa statistik",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Det gick inte att skapa",
       "creating": "Skapar...",
       "publish": "Publicera",
-      "pause": "Pausa"
+      "pause": "Pausa",
+      "deleting": "Tar bort"
     },
     "messages": {
       "created": "Annonsutkast skapat.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Den här anslutningen behöver återanslutas.",
       "refresh": "Uppdatera",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-annonser kräver fortfarande en länkad Facebook-sida (ett krav från Meta) — du väljer den när du skapar en annons.",
-      "emptyDashboardNote": "Annonser som skapas här visas nu automatiskt på den här kanalens annonspanel — välj den här integrationen i filtret där för att se dess konton och kostnader."
+      "emptyDashboardNote": "Annonser som skapas här visas automatiskt i annonsöversikten och statistiken."
     },
     "insights": {
       "title": "Prestanda",
       "empty": "Inga data ännu",
+      "partialFailure": "Vissa resultatsiffror kunde inte läsas in. Försök igen senare.",
       "impressions": "Visningar",
       "reach": "Räckvidd",
       "spend": "Spendering",
@@ -11413,6 +11602,10 @@
         "last_30d": "Senaste 30 dagarna",
         "last_7d": "Senaste 7 dagarna"
       }
+    },
+    "deleteConfirm": {
+      "title": "Ta bort “{name}”?",
+      "description": "ChatbotX ber Meta ta bort den här kampanjen, annonsgruppen och annonsen. Det går inte att ångra.\nPosten i ChatbotX behålls: den visar “Tar bort”, eller orsaken om Meta vägrar ta bort."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Skickar orderns summa till den valda konverteringsåtgärden. Endast kunder som kom från en Google-annons rapporteras.",
         "conversionAction": "Konverteringsåtgärd",
         "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
-        "hint": "Orderns summa och valuta skickas som konverteringsvärde.",
-        "connect": "Anslut Google Ads under Inställningar → Integrationer"
+        "hint": "Orderns summa och valuta skickas som konverteringsvärde."
       },
       "tiktok": {
         "title": "TikTok",

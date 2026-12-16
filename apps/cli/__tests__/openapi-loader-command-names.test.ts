@@ -1088,6 +1088,30 @@ describe("pathAndMethodToCommandName — reviews", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads reporting", () => {
+  test("the all-accounts read does not collide with the per-channel ad-accounts group", () => {
+    const names = [
+      ["/v1/ads/ad-accounts", "GET"],
+      ["/v1/ads/{channel}/ad-accounts", "GET"],
+      ["/v1/ads/reports/ad-performance", "GET"],
+      ["/v1/ads/reports/daily-performance", "GET"],
+      ["/v1/ads/reports/conversations", "GET"],
+      ["/v1/ads/connection-statuses", "GET"],
+      ["/v1/ads/reporting-connections/workspace", "DELETE"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+
+    expect(names).toEqual([
+      "ads:reporting-ad-accounts",
+      "ads:ad-accounts:list",
+      "ads:reports-ad-performance",
+      "ads:reports-daily-performance",
+      "ads:reports-conversations",
+      "ads:connection-statuses",
+      "ads:disconnect-reporting-connection",
+    ])
+  })
+})
+
 describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
   test("reading and changing the ad signals are two commands", () => {
     expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(

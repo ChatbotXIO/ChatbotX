@@ -5,7 +5,6 @@ const repository = vi.hoisted(() => ({
   statsByDayAndChannel: vi.fn(),
   statsByAction: vi.fn(),
   confirmedValueByCurrency: vi.fn(),
-  existsForWorkspace: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -461,24 +460,5 @@ describe("googleAdsConversionService.getStats", () => {
 
       expect(stats.byAction[0]).toMatchObject({ name: null, category: null })
     })
-  })
-})
-
-describe("googleAdsConversionService.hasAnyEvent", () => {
-  beforeEach(() => {
-    repository.existsForWorkspace.mockReset()
-  })
-
-  test("wraps the workspace existence probe", async () => {
-    repository.existsForWorkspace.mockResolvedValueOnce(true)
-    await expect(googleAdsConversionService.hasAnyEvent("ws-1")).resolves.toBe(
-      true,
-    )
-    expect(repository.existsForWorkspace).toHaveBeenCalledWith("ws-1")
-
-    repository.existsForWorkspace.mockResolvedValueOnce(false)
-    await expect(googleAdsConversionService.hasAnyEvent("ws-2")).resolves.toBe(
-      false,
-    )
   })
 })

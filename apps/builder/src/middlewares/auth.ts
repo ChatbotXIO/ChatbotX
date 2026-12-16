@@ -5,6 +5,8 @@ import {
 } from "@chatbotx.io/business"
 import { withAuditContext } from "@chatbotx.io/business/audit"
 import {
+  hasAdsReadAccess,
+  hasAnyWorkspacePermission,
   hasConversionsReadAccess,
   hasWorkspacePermission,
   type PermissionsInput,
@@ -155,13 +157,17 @@ export const workspaceAnyPermissionMiddleware = (
   keys: readonly WorkspacePermissionKey[],
 ) =>
   workspaceAccessMiddleware((permissions) =>
-    keys.some((key) => hasWorkspacePermission(permissions, key)),
+    hasAnyWorkspacePermission(permissions, keys),
   )
 
 /** The Conversions section's read gate: `hasConversionsReadAccess`. */
 export const workspaceConversionsReadMiddleware = workspaceAccessMiddleware(
   hasConversionsReadAccess,
 )
+
+/** The Ads section's report read gate: `hasAdsReadAccess`. */
+export const workspaceAdsReadMiddleware =
+  workspaceAccessMiddleware(hasAdsReadAccess)
 
 /**
  * Shared core: `canAccess` is one pure predicate from

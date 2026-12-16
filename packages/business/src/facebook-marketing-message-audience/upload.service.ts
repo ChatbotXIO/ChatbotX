@@ -121,7 +121,6 @@ class FacebookMarketingMessageAudienceUploadService extends BaseService {
         pageId: input.pageId,
         name: input.name,
         description: input.description,
-        version: input.grant.version,
       })
     } catch (error) {
       // A numeric Graph `code` means Meta answered with an HTTP error, so no
@@ -202,7 +201,6 @@ class FacebookMarketingMessageAudienceUploadService extends BaseService {
         customAudienceId: row.customAudienceId,
         schema: payload.schema,
         data: payload.data,
-        version: grant.version,
       })
       await facebookMarketingMessageAudienceRepository.incrementRowsUploaded({
         id: row.id,

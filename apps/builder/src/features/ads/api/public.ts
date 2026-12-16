@@ -81,6 +81,8 @@ import {
   referralStatsResponse,
 } from "../schema/referral-stats"
 
+import { adsReportingPublicRouter } from "./public-reporting"
+
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
 
 /** These routes are workspace-token only (none is in the mobile member allowlist), so every edit is made by the API token. */
@@ -603,6 +605,7 @@ const adsReferralPublicRouter = {
 }
 
 export const adsPublicRouter = {
+  ...adsReportingPublicRouter,
   ...adsReferralPublicRouter,
   ...adsConversionRulesPublicRouter,
   ...adsAnalyticsPublicRouter,

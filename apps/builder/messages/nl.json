@@ -2141,9 +2141,11 @@
       "triggers": "Triggers",
       "webhooks": "Webhooks",
       "conversions": "Conversions",
+      "ads": "Advertenties",
       "triggersDescription": "Triggers maken, bewerken en verwijderen.",
       "webhooksDescription": "Webhooks maken, bewerken en verwijderen.",
-      "conversionsDescription": "Conversies verzenden, importeren en automatiseren. Leden met Analyse kunnen ze bekijken."
+      "conversionsDescription": "Conversies verzenden, importeren en automatiseren. Leden met Analyse kunnen ze bekijken.",
+      "adsDescription": "Beheer advertenties: koppel advertentieaccounts, voer Click to Message-advertenties uit en gebruik de advertentieacties (retargeting, export). Leden met Analyse kunnen de advertentierapporten nog steeds bekijken."
     },
     "member": {
       "label": "Lid"
@@ -2679,7 +2681,8 @@
       "places": "Plaatsen",
       "templates": "Sjablonen",
       "polls": "Polls",
-      "posts": "Berichten"
+      "posts": "Berichten",
+      "adsAdmin": "Advertentiebeheer"
     },
     "adReferral": {
       "label": "Ads",
@@ -3934,21 +3937,46 @@
     },
     "errors": {
       "invalidAppSettings": "De instellingen van de Facebook-app zijn ongeldig"
+    },
+    "connectError": {
+      "title": "Meta Ads kon niet worden gekoppeld",
+      "dismiss": "Sluiten",
+      "stateMismatch": "De koppelpoging kon niet worden geverifieerd of is verlopen. Koppel opnieuw om door te gaan.",
+      "permissionDenied": "Alleen een werkruimtebeheerder met toegang tot Advertenties kan Meta Ads koppelen.",
+      "providerDenied": "Toegang tot Meta is niet verleend. Koppel opnieuw en sta de gevraagde machtigingen toe.",
+      "exchangeFailed": "De Meta-aanmelding kon niet worden voltooid. Koppel opnieuw om door te gaan.",
+      "providerUnavailable": "Meta is tijdelijk niet beschikbaar, dus de koppeling kon niet worden voltooid. Probeer het zo meteen opnieuw.",
+      "generic": "Er ging iets mis bij het koppelen. Probeer het opnieuw."
     }
   },
   "ads": {
     "title": "Advertenties",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp-advertenties",
-      "messenger": "Click-to-Messenger-advertenties",
-      "instagram": "Click-to-Instagram-advertenties",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Overzicht",
+      "adPerformance": "Advertenties",
+      "clickToMessage": "Click-to-Message-advertenties",
+      "leads": "Leads",
+      "conversions": "Conversies",
+      "connections": "Verbindingen",
+      "groupTracking": "Tracking",
+      "groupSettings": "Instellingen",
+      "campaigns": "Campagnes",
+      "creatives": "Advertentiemateriaal",
+      "audiences": "Doelgroepen",
+      "automationRules": "Automatiseringsregels",
+      "groupResources": "Bronnen",
+      "soon": "Binnenkort",
+      "backToMainMenu": "Hoofdmenu"
+    },
+    "soon": {
+      "campaigns": "Bekijk je campagnes, advertentiesets en advertenties in één boom, zet ze aan of uit en bewerk budgetten en schema's.",
+      "creatives": "Een bibliotheek met afbeeldingen, video's en advertentiemateriaal, met een voorbeeld voor elke plaatsing.",
+      "audiences": "Beheer de doelgroepen die je hebt gemaakt en bouw lookalike-, website- en betrokkenheidsdoelgroepen.",
+      "automationRules": "Pauzeer advertenties of wijzig budgetten wanneer een waarde een grens overschrijdt, en krijg een melding wanneer een advertentie wordt afgewezen of geen budget meer heeft."
     },
     "connectAccounts": {
-      "connectAdAccount": "Advertentieaccount koppelen",
       "adAccountName": "Naam advertentieaccount",
       "adAccountsReconnectBanner": "Het token van je Meta-advertentieaccount is verlopen of heeft rechten verloren. Koppel Facebook Ads opnieuw om advertentierapportage beschikbaar te houden.",
-      "adAccountsNotConnected": "Er zijn nog geen Meta-advertentieaccounts gekoppeld.",
       "adAccountsEmpty": "Er zijn geen Meta-advertentieaccounts gevonden voor deze Facebook Ads-koppeling.",
       "reconnect": "Opnieuw verbinden",
       "reconnectSuccess": "WhatsApp-account opnieuw gekoppeld.",
@@ -3966,57 +3994,17 @@
       }
     },
     "analytics": {
-      "title": "Advertentieanalyse",
-      "funnelOverview": "Funneloverzicht",
-      "conversationsStarted": "Gestarte gesprekken",
-      "qualifiedLeads": "Gekwalificeerde leads",
-      "purchases": "Aankopen",
-      "adSpend": "Advertentie-uitgaven",
-      "spendAccountLevelNote": "Uitgaven worden gerapporteerd op het niveau van het Meta-advertentieaccount; met een geselecteerd account worden advertenties met alleen uitgaven maar zonder funnelactiviteit voor dat account verborgen.",
-      "revenue": "Omzet",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Omzet gaat uit van één valuta (USD). Advertentieaccounts met meerdere valuta's worden nog niet samengevoegd.",
-      "costPerLead": "Kosten/lead",
-      "costPerPurchase": "Kosten/aankoop",
-      "impressions": "Vertoningen",
-      "clicks": "Klikken",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Kosten/gesprek",
-      "costCurrencyNote": "Kostenstatistieken gaan uit van één valuta (USD), consistent met de advertentie-uitgaven.",
-      "performanceChart": {
-        "title": "Prestaties in de tijd",
-        "empty": "Nog geen gesprekken, leads, aankopen of uitgaven in deze periode."
-      },
-      "dateRange": {
-        "oneDay": "1D",
-        "oneWeek": "1W",
-        "oneMonth": "1M",
-        "threeMonths": "3M",
-        "custom": "Aangepast",
-        "apply": "Toepassen"
-      },
       "allAds": "Alle advertenties",
       "adAccountFilter": {
-        "all": "Alle advertentieaccounts",
         "label": "Advertentieaccount",
-        "unavailable": "Kan advertentieaccounts niet laden — controleer de Ads-koppeling van deze integratie, of de Facebook Ads-koppeling van de workspace, in de instellingen.",
-        "note": "Advertenties met conversies maar zonder uitgaven of levering in de geselecteerde periode worden verborgen bij filteren op advertentieaccount."
+        "allAccounts": "Alle advertentieaccounts · {currency}"
       },
       "channelFilter": {
         "label": "Kanaal",
         "allChannels": "Alle kanalen"
       },
       "retarget": "Retargeten",
-      "thoseWhoPurchased": "Degenen die hebben gekocht",
       "thoseWhoStartedConversation": "Degenen die een gesprek zijn gestart",
-      "sendWhatsappBroadcast": "WhatsApp-broadcast versturen",
-      "singleInboxActionsHint": "Export en retargeting gelden voor één inbox tegelijk. Selecteer één inbox om ze te gebruiken.",
-      "retargetOnChannel": "Retargeten op {channel}",
-      "from": "Van",
-      "to": "Tot",
-      "unattributed": "Niet toegewezen",
       "retargetDialog": {
         "title": "Advertentiecontacten retargeten",
         "createAudience": "Doelgroep aanmaken",
@@ -4025,23 +4013,18 @@
         "audiencePrefix": "Advertenties",
         "confirm": "Synchronisatie starten",
         "success": "Synchronisatie van retargetingdoelgroep staat in de wachtrij.",
-        "error": "Synchronisatie van retargetingdoelgroep kon niet in de wachtrij worden geplaatst."
+        "error": "Synchronisatie van retargetingdoelgroep kon niet in de wachtrij worden geplaatst.",
+        "pickChannel": "Kies een kanaal",
+        "pickInbox": "Kies een inbox"
       },
       "delivery": {
         "title": "Conversielevering",
         "sent": "Verzonden",
         "pending": "In behandeling",
-        "failed": "Mislukt",
-        "skippedNoScope": "Overgeslagen (geen bereik)",
-        "skippedRegion": "Overgeslagen (regio)",
-        "noScopeWarning": "Sommige conversies zijn niet verzonden omdat dit account de rechten voor events mist. Koppel het opnieuw om rapportage van automatische events in te schakelen.",
-        "reconnectCta": "Account opnieuw koppelen",
-        "empty": "Nog geen conversie-events in deze periode."
+        "failed": "Mislukt"
       },
       "export": {
-        "conversations": "Gesprekken exporteren",
-        "leads": "Leads exporteren",
-        "purchases": "Aankopen exporteren"
+        "conversations": "Gesprekken exporteren"
       },
       "csv": {
         "contactName": "Naam contact",
@@ -4050,7 +4033,13 @@
         "occurredAt": "Opgetreden op",
         "channel": "Kanaal"
       },
-      "empty": "Nog geen gegevens. Koppel een advertentieaccount en begin met het bijhouden van conversies."
+      "inboxFilter": {
+        "label": "Inbox",
+        "chooseChannel": "Kies eerst een kanaal",
+        "dropped": "{count, plural, one {# inbox in de link is niet beschikbaar en is genegeerd.} other {# inboxen in de link zijn niet beschikbaar en zijn genegeerd.}}",
+        "clear": "Inboxfilter wissen",
+        "more": "Inboxen: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4059,7 +4048,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integratie",
       "templates": "Sjablonen",
       "selectTemplates": "Sjablonen selecteren",
       "noTemplates": "Geen goedgekeurde sjablonen gevonden.",
@@ -4072,6 +4060,189 @@
       "replyOptions": "Antwoordopties",
       "firstReplyOnly": "Alleen het eerste bericht",
       "dedupeNote": "Maximaal 1 event per dag per gesprek per regel."
+    },
+    "overview": {
+      "lastUpdated": "Laatst bijgewerkt {time}",
+      "rangeClamped": "De laatste 366 dagen worden getoond",
+      "conversationsOnly": "Gesprekken van alle advertenties, geteld vanuit je inboxen.",
+      "otherAds": "Gesprekken van andere advertenties",
+      "groups": {
+        "facebook": "Facebook-gegevens",
+        "conversations": "Gespreksgegevens"
+      },
+      "chart": {
+        "title": "Prestaties in de tijd",
+        "perAdLink": "Statistieken per advertentie bekijken →",
+        "spend": "Uitgaven ({currency}, linkeras)",
+        "conversations": "Gesprekken uit advertenties (rechteras)",
+        "description": "Uitgaven en gesprekken uit advertenties per dag, {from} – {to}.",
+        "inboxSpendCaption": "De uitgaven gelden voor het hele advertentieaccount; gesprekken voor de gekozen inboxen."
+      },
+      "actions": {
+        "connectMeta": "Meta koppelen",
+        "reconnect": "Opnieuw koppelen"
+      },
+      "warnings": {
+        "throttled": "Facebook beperkt de aanvragen voor dit advertentieaccount. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten vernieuwd.",
+        "providerUnavailable": "Facebook is niet bereikbaar. Gegevens van {time} worden getoond; ze worden vernieuwd zodra Facebook weer beschikbaar is.",
+        "rateLimited": "Er zijn te veel rapporten aangevraagd voor deze workspace. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten vernieuwd.",
+        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, zijn niet opgenomen."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Koppel Meta om advertentiestatistieken te zien",
+          "body": "De statistieken worden uit je advertentieaccount gelezen en getoond naast de gesprekken die je advertenties in ChatbotX opleveren."
+        },
+        "notConnectedMember": {
+          "title": "Meta is niet gekoppeld",
+          "body": "Vraag een werkruimtebeheerder met toegang tot Advertenties om Meta te koppelen om advertentiestatistieken te zien."
+        },
+        "reconnectRequired": {
+          "title": "Meta opnieuw koppelen",
+          "body": "Alle koppelingen waarmee statistieken worden gelezen zijn verlopen of hebben hun rechten op Facebook verloren. Koppel opnieuw om door te gaan."
+        },
+        "adAccountNotFound": {
+          "title": "Advertentieaccount niet gevonden",
+          "body": "Het geselecteerde advertentieaccount is niet meer bereikbaar via de huidige koppelingen. Kies een ander account."
+        },
+        "tooLarge": {
+          "title": "Rapport te groot",
+          "body": "Kies een kortere periode.",
+          "action": "Laatste 7 dagen bekijken",
+          "tooManyAdsAllAccounts": "Er zijn te veel advertenties om ze allemaal samen te tonen. Kies één advertentieaccount.",
+          "tooManyAdsOneAccount": "Dit advertentieaccount heeft te veel advertenties om te tonen."
+        },
+        "unavailable": {
+          "title": "Statistieken tijdelijk niet beschikbaar",
+          "body": "Facebook beperkt de aanvragen voor dit advertentieaccount. Probeer het over ongeveer {minutes} minuten opnieuw.",
+          "providerUnavailable": "De Facebook-gegevens konden niet worden geladen. Probeer het opnieuw.",
+          "rateLimited": "In deze werkruimte zijn de laatste minuut te veel rapporten gemaakt. Probeer het zo meteen opnieuw."
+        },
+        "rangeTooOld": {
+          "title": "Het bereik begint te vroeg",
+          "body": "Het bereik begint vóór de bewaarde geschiedenis. Kies een latere startdatum."
+        },
+        "failed": {
+          "title": "Statistieken laden mislukt",
+          "body": "Er ging iets mis bij het laden van het rapport. Je filters blijven behouden."
+        },
+        "noAds": {
+          "title": "Dit advertentieaccount heeft nog geen advertenties",
+          "body": "Zodra het account advertenties heeft, verschijnen hun statistieken hier.",
+          "action": "Een Click-to-Message-advertentie maken"
+        },
+        "noMatch": {
+          "title": "Geen advertenties komen overeen met de filters",
+          "body": "Probeer enkele filters te verwijderen of de zoekopdracht te wijzigen."
+        },
+        "noInboxMatch": {
+          "title": "Geen advertenties met gesprekken in deze inboxen",
+          "body": "Geen enkele advertentie heeft in dit bereik gesprekken in de gekozen inboxen. Wis het filter of kies een langer bereik."
+        },
+        "inboxesUnavailable": {
+          "title": "Deze inboxen zijn niet beschikbaar",
+          "body": "De inboxen in deze link bestaan niet meer of horen bij een ander kanaal. Wis het inboxfilter om advertenties weer te zien."
+        }
+      },
+      "reach": {
+        "accounts": "Niet beschikbaar bij het optellen van meerdere advertentieaccounts",
+        "inbox": "Niet beschikbaar bij filteren op inbox"
+      },
+      "accounts": {
+        "excluded": "Deze advertentieaccounts zijn niet opgenomen in de totalen:",
+        "incomplete": "De lijst met advertentieaccounts is mogelijk onvolledig, dus een account kan in deze totalen ontbreken.",
+        "reasons": {
+          "throttled": "Facebook beperkt de aanroepen",
+          "providerUnavailable": "Facebook was niet bereikbaar",
+          "reconnectRequired": "opnieuw verbinden vereist",
+          "adAccountNotFound": "niet langer bereikbaar"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Uitgaven",
+        "impressions": "Vertoningen",
+        "reach": "Bereik",
+        "clicks": "Klikken (alle)",
+        "cpc": "CPC (alle)",
+        "ctr": "CTR (alle)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Gestarte berichtgesprekken",
+        "conversations": "Gesprekken uit advertenties",
+        "costPerConversation": "Kosten/gesprek"
+      },
+      "status": {
+        "active": "Actief",
+        "paused": "Gepauzeerd",
+        "inReview": "In beoordeling",
+        "rejected": "Afgewezen",
+        "withIssues": "Met problemen",
+        "archived": "Gearchiveerd",
+        "deleted": "Verwijderd",
+        "unknown": "Onbekend"
+      },
+      "statusFilter": {
+        "all": "Alles, behalve verwijderd"
+      },
+      "onlyConversations": "Alleen advertenties met gesprekken",
+      "clearFilters": "Filters wissen",
+      "search": {
+        "placeholder": "Zoek campagnes, advertentiesets, advertenties of ID's"
+      },
+      "table": {
+        "title": "Statistieken per advertentie-ID",
+        "tooltip": "Alle advertenties in het account (behalve verwijderde), ook advertenties die nog niet zijn getoond. De cijfers gelden voor de geselecteerde periode.",
+        "tooltipAria": "Bereik van de gegevens",
+        "caption": "{count} advertenties · {account}",
+        "adId": "Advertentie-ID",
+        "name": "Naam",
+        "status": "Status",
+        "actions": "Acties",
+        "unattributed": "Niet toegewezen aan een advertentie",
+        "unattributedHint": "Gesprekken uit advertenties waarbij Facebook geen advertentie-ID heeft verzonden",
+        "account": "Advertentieaccount"
+      },
+      "pager": {
+        "range": "{from}–{to} van {total} advertenties",
+        "perPage": "{count} rijen / pagina",
+        "perPageAria": "Rijen per pagina",
+        "previous": "Vorige",
+        "next": "Volgende",
+        "page": "Pagina {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Acties voor {name}",
+        "openAdAria": "Advertentie {id} openen in Advertentiebeheer",
+        "whatsappBroadcast": "WhatsApp-broadcast verzenden",
+        "viewOnMeta": "Bekijken op Meta"
+      },
+      "otherAds": {
+        "title": "Andere advertenties met gesprekken",
+        "hint": "Deze advertenties staan in andere advertentieaccounts, of zijn gearchiveerd of verwijderd."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} wordt niet meer gebruikt om statistieken te lezen en advertenties te beheren in ChatbotX.\nChatbotX verwijdert deze koppeling. De Meta-rechten ads_management en ads_read worden voor dat Facebook-account alleen ingetrokken als geen enkele andere koppeling ze nog gebruikt; andere rechten worden nooit ingetrokken.\nAl gesynchroniseerde statistieken blijven bewaard. Advertenties die op Meta lopen, worden niet gestopt."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Vraag een werkruimtebeheerder met toegang tot Advertenties om advertentieaccounts te koppelen, opnieuw te koppelen of los te koppelen.",
+      "status": {
+        "connected": "Gekoppeld",
+        "reconnectRequired": "Opnieuw koppelen vereist",
+        "notConnected": "Niet gekoppeld"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Leest statistieken van je advertentieaccounts en beheert advertenties in de hele werkruimte."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Stuurt conversies uit gesprekken naar Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7673,11 +7844,21 @@
     "title": "Click-to-Message-advertenties",
     "description": "Advertenties sturen mensen rechtstreeks naar een gesprek op Messenger, Instagram of WhatsApp.",
     "empty": {
-      "title": "Geen account gekoppeld voor dit kanaal",
+      "title": "Geen kanaalaccount gekoppeld",
       "description": "Koppel eerst een kanaalaccount en kom daarna hier terug om advertenties te maken.",
       "cta": "Ga naar kanaalinstellingen"
     },
-    "dashboardCta": "Bekijk in het advertentiedashboard"
+    "list": {
+      "search": "Accounts zoeken",
+      "filterLabel": "Filteren op kanaal",
+      "all": "Alle",
+      "account": "Account",
+      "manageAds": "Advertenties beheren",
+      "unsupported": "Gekoppeld met Instagram-login: kan geen advertenties draaien",
+      "noMatch": "Geen accounts gevonden",
+      "backToList": "Alle accounts"
+    },
+    "dashboardCta": "Bekijk in het advertentieoverzicht"
   },
   "ecommerce": {
     "title": "E-commerce",
@@ -8331,6 +8512,13 @@
     "description": "Vink een kanaal aan om te voorkomen dat werkruimten in deze tenant het kunnen maken.",
     "hint": "Laat alle kanalen uitgevinkt om alle kanalen toe te staan.",
     "hiddenByPlatform": "Verborgen door de platformbeheerder — je kunt dit kanaal niet opnieuw inschakelen."
+  },
+  "platformFeatures": {
+    "title": "Verborgen functies",
+    "description": "Vink een functie aan om die te verbergen voor werkruimtes in deze tenant.",
+    "hint": "Laat alle functies uitgevinkt om ze allemaal te tonen.",
+    "hiddenByPlatform": "Verborgen door de platformbeheerder — je kunt deze functie niet opnieuw inschakelen.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Standaardsjabloon",
@@ -11028,8 +11216,7 @@
         "description": "Conversies verschijnen hier zodra een flowstap of trigger er een verzendt."
       },
       "error": {
-        "title": "Statistieken konden niet worden geladen",
-        "retry": "Opnieuw proberen"
+        "title": "Statistieken konden niet worden geladen"
       },
       "viewStatistics": "Statistieken bekijken",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Aanmaken mislukt",
       "creating": "Bezig met maken...",
       "publish": "Publiceren",
-      "pause": "Pauzeren"
+      "pause": "Pauzeren",
+      "deleting": "Verwijderen"
     },
     "messages": {
       "created": "Advertentieconcept gemaakt.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Deze verbinding moet opnieuw tot stand worden gebracht.",
       "refresh": "Vernieuwen",
       "whatsappPageRequiredNote": "Voor click-to-WhatsApp-advertenties is nog steeds een gekoppelde Facebook-pagina vereist (een vereiste van Meta) — u kiest deze bij het maken van een advertentie.",
-      "emptyDashboardNote": "Advertenties die hier worden gemaakt, verschijnen nu automatisch op het advertentiedashboard van dit kanaal — selecteer deze integratie in het filter daar om de accounts en uitgaven te zien."
+      "emptyDashboardNote": "Hier gemaakte advertenties verschijnen automatisch in het advertentieoverzicht en de statistieken."
     },
     "insights": {
       "title": "Prestaties",
       "empty": "Nog geen gegevens",
+      "partialFailure": "Sommige prestatiecijfers konden niet worden geladen. Probeer het later opnieuw.",
       "impressions": "Vertoningen",
       "reach": "Bereik",
       "spend": "Uitgaven",
@@ -11413,6 +11602,10 @@
         "last_30d": "Laatste 30 dagen",
         "last_7d": "Laatste 7 dagen"
       }
+    },
+    "deleteConfirm": {
+      "title": "“{name}” verwijderen?",
+      "description": "ChatbotX vraagt Meta om deze campagne, advertentieset en advertentie te verwijderen. Dit kan niet ongedaan worden gemaakt.\nHet record in ChatbotX blijft bewaard: het toont “Verwijderen”, of de reden als Meta het verwijderen weigert."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Stuurt het totaal van de bestelling naar de gekozen conversieactie. Alleen klanten die via een Google-advertentie kwamen, worden gemeld.",
         "conversionAction": "Conversieactie",
         "conversionActionPlaceholder": "Kies een conversieactie",
-        "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden.",
-        "connect": "Verbind Google Ads in Instellingen → Integraties"
+        "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden."
       },
       "tiktok": {
         "title": "TikTok",

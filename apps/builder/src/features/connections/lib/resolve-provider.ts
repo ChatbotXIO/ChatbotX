@@ -80,12 +80,8 @@ export const listConnectionProviderResources = async (input: {
 
   const resources = await Promise.all(
     integrationTypes.options
-      // `facebookAds` is registered with `credentialType: "messenger"` (reuses
-      // the Messenger OAuth app) but resolves its own `/integrations/
-      // facebook-ads/callback` redirect_uri (`resolve-connect-credential.ts`'s
-      // `OAUTH_CALLBACK_SLUG`), which has not been confirmed allow-listed with
-      // Meta. Excluded from the public catalog until that's verified or the
-      // callback is relayed through Messenger's already-registered redirect_uri.
+      // `facebookAds` connects only through the Ads section's own connect
+      // sessions (`features/ads-connect`), so it is not offered here.
       .filter((provider) => provider !== "facebookAds")
       .filter(
         (provider) =>

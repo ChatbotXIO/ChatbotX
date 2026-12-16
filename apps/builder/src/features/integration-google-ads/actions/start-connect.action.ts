@@ -6,26 +6,19 @@ import { redirect } from "next/navigation"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { startConnect } from "@/features/connections/lib/connect-flow"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
-import { workspaceActionClient } from "@/lib/safe-action"
-import {
-  assertCanManageGoogleAds,
-  googleAdsException,
-} from "../lib/assert-can-manage-google-ads"
+import { googleAdsActionClient } from "../lib/action-clients"
 import {
   buildSettingsReturnUrl,
   pointReturnUrlAtSession,
   requireConsentUrl,
 } from "../lib/connect-session"
 import { GOOGLE_ADS_PROVIDER } from "../lib/constants"
+import { googleAdsException } from "../lib/google-ads-exception"
 
 /** Starts the Google OAuth consent for a first connect, then sends the user to Google. */
-export const startGoogleAdsConnectAction = workspaceActionClient
+export const startGoogleAdsConnectAction = googleAdsActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .action(async ({ bindArgsParsedInputs: [workspaceId], ctx }) => {
-    await assertCanManageGoogleAds({
-      workspaceId,
-      isSupportSession: ctx.isSupportSession,
-    })
     if (!(await integrationGoogleAdsService.isConfigured(workspaceId))) {
       throw await googleAdsException("developerTokenMissing", 409)
     }

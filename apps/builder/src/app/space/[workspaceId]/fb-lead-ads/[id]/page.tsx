@@ -1,47 +1,14 @@
-import { notFound } from "next/navigation"
-import { getTranslations } from "next-intl/server"
-import { AppBreadcrumb } from "@/components/app-breadcrumb"
+import { redirect } from "next/navigation"
+import type { SearchParams } from "nuqs/server"
+import { buildRedirectSearch } from "@/lib/build-redirect-search"
 
-import { EditFacebookLeadAdAutomationForm } from "@/features/facebook-lead-ad-automation/components/edit-facebook-lead-ad-automation-form"
-import { getFacebookLeadAdAutomation } from "@/features/facebook-lead-ad-automation/queries"
-
-import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
-
-export default async function EditFacebookLeadAdPage(props: {
+// Lead Ads moved to `/ads/leads`; old links keep their query.
+export default async function EditFacebookLeadAdRedirectPage(props: {
   params: Promise<{ workspaceId: string; id: string }>
+  searchParams: Promise<SearchParams>
 }) {
-  const { data } = withWorkspaceIdAndIdSchema.safeParse(await props.params)
-  if (!data) {
-    return notFound()
-  }
-
-  const { workspaceId, id } = data
-  const t = await getTranslations()
-  const automation = await getFacebookLeadAdAutomation(workspaceId, id)
-
-  return (
-    <div className="flex flex-col gap-4">
-      <AppBreadcrumb
-        items={[
-          { label: t("tools.title"), href: `/space/${workspaceId}/tools` },
-          {
-            label: t("facebookLeadAdsAutomation.title"),
-            href: `/space/${workspaceId}/fb-lead-ads`,
-          },
-          { label: automation.name, href: "" },
-        ]}
-      />
-      <EditFacebookLeadAdAutomationForm
-        initialData={{
-          id: automation.id,
-          name: automation.name,
-          pageName: automation.pageName,
-          formId: automation.formId,
-          formName: automation.formName,
-          fieldMapping: automation.fieldMapping,
-        }}
-        workspaceId={workspaceId}
-      />
-    </div>
+  const { workspaceId, id } = await props.params
+  redirect(
+    `/space/${workspaceId}/ads/leads/${encodeURIComponent(id)}${buildRedirectSearch(await props.searchParams)}`,
   )
 }

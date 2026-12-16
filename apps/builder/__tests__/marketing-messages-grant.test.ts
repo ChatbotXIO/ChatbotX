@@ -38,7 +38,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   service.decryptAuth.mockResolvedValue({
     accessToken: "TOKEN",
-    version: "v25.0",
+    // Legacy stored version: parsed, never used for a request.
+    version: "v23.0",
   })
   debugToken.mockResolvedValue({
     is_valid: true,
@@ -90,9 +91,11 @@ describe("resolveMarketingMessagesGrant", () => {
     expect(await resolveMarketingMessagesGrant(workspace)).toEqual({
       state: "valid",
       accessToken: "TOKEN",
-      version: "v25.0",
       facebookUserId: "u1",
     })
+    expect(debugToken).toHaveBeenCalledWith(
+      expect.objectContaining({ version: "v25.0" }),
+    )
   })
 
   test("is expired and flips the row when the scope was revoked", async () => {

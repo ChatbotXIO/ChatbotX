@@ -203,9 +203,8 @@ export async function buildBulkHashedAudiencePayload(
 export function getAudienceMarketingMessagesPage(
   accessToken: string,
   customAudienceId: string,
-  version: string = DEFAULT_API_VERSION,
 ): Promise<string | null> {
-  const endpoint = `${version}/${customAudienceId}`
+  const endpoint = `${DEFAULT_API_VERSION}/${customAudienceId}`
 
   return rescue(endpoint, async () => {
     const res: { messenger_marketing_messages_page?: { id?: string } | null } =
@@ -224,15 +223,13 @@ export function mutateAudienceUsers({
   customAudienceId,
   operation,
   payload,
-  version = DEFAULT_API_VERSION,
 }: {
   accessToken: string
   customAudienceId: string
   operation: CustomAudienceOperation
   payload: AudienceUsersPayload
-  version?: string
 }): Promise<void> {
-  const endpoint = `${version}/${customAudienceId}/users`
+  const endpoint = `${DEFAULT_API_VERSION}/${customAudienceId}/users`
   const options = {
     searchParams: { access_token: accessToken },
     json: { payload },
@@ -253,14 +250,12 @@ export async function bulkSyncHashedAudienceUsers({
   contacts,
   operation,
   fallbackCountry,
-  version = DEFAULT_API_VERSION,
 }: {
   accessToken: string
   customAudienceId: string
   contacts: AudienceContact[]
   operation: CustomAudienceOperation
   fallbackCountry?: string | null
-  version?: string
 }): Promise<{ received: number; batches: number }> {
   let received = 0
   let batches = 0
@@ -283,7 +278,6 @@ export async function bulkSyncHashedAudienceUsers({
       customAudienceId,
       operation,
       payload,
-      version,
     })
     received += payload.data.length
     batches += 1

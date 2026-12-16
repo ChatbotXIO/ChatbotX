@@ -61,13 +61,8 @@ function buildObjectStorySpec(input: CreateAdCreativeInput) {
 export function createAdCreative(
   input: CreateAdCreativeInput,
 ): Promise<MetaAdCreative> {
-  const {
-    accessToken,
-    adAccountId,
-    name,
-    version = DEFAULT_API_VERSION,
-  } = input
-  const endpoint = `${version}/${adAccountId}/adcreatives`
+  const { accessToken, adAccountId, name } = input
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/adcreatives`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.postJsonFields<unknown>(

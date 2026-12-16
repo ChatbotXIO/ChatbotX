@@ -1,48 +1,36 @@
-import type { MessagingAdChannel } from "@chatbotx.io/database/partials"
 import {
   type AdAccountDetails,
   type FacebookAdAccount,
   integration as facebookAdsIntegration,
-  getGraphErrorCode,
   type MessagingAdInsight,
   type MetaAd,
 } from "@chatbotx.io/integration-facebook-ads"
+import {
+  type FacebookAdsContext,
+  withTokenInvalidation,
+} from "../integration-facebook-ads/graph-reads"
+import { getOrRevalidate, type SwrReadInput } from "../swr-cache"
 import { buildMessagingAdsContext } from "./context"
-import { getOrRevalidate, messagingAdsCacheTag } from "./graph-cache"
-import { messagingAdsConnectionService } from "./service"
-
-const GRAPH_TOKEN_EXPIRED_ERROR_CODE = 190
+import {
+  currentMessagingAdsGeneration,
+  messagingAdsCacheTag,
+} from "./graph-cache"
+import { type MessagingAdsIntegrationRef, messagingAdsScope } from "./scope"
 
 /**
- * Runs a cached Graph read and, on a Graph 190 (expired/invalidated token),
- * flips the connection to `invalid` so the box transitions to
+ * Builds the connection's context and runs a Graph read with it; a token error
+ * conditionally flips the connection to `invalid` so the box transitions to
  * "reconnect needed" instead of silently serving stale data until the (long)
  * cache TTL elapses. Works on both the cold-miss path (error propagates to the
  * caller) AND the stale background refresh (getOrRevalidate swallows+logs the
- * throw, but this markInvalid has already fired). See Codex impl-review.
+ * throw, but the invalidation has already fired).
  */
-async function withTokenInvalidation<T>(
-  ref: {
-    workspaceId: string
-    channel: MessagingAdChannel
-    integrationId: string
-  },
-  fetch: () => Promise<T>,
+async function readWithTokenInvalidation<T>(
+  ref: MessagingAdsIntegrationRef,
+  read: (ctx: FacebookAdsContext) => Promise<T>,
 ): Promise<T> {
-  try {
-    return await fetch()
-  } catch (error) {
-    if (getGraphErrorCode(error) === GRAPH_TOKEN_EXPIRED_ERROR_CODE) {
-      // Pass only the identity fields — callers hand in the full read input
-      // (adIds/adAccountId/forceRefresh), which markInvalid must not receive.
-      await messagingAdsConnectionService.markInvalid({
-        workspaceId: ref.workspaceId,
-        channel: ref.channel,
-        integrationId: ref.integrationId,
-      })
-    }
-    throw error
-  }
+  const ctx = await buildMessagingAdsContext(ref)
+  return withTokenInvalidation(ctx, () => read(ctx))
 }
 
 // Ad-account identity/currency/status changes rarely — cache generously and
@@ -62,85 +50,79 @@ const ADS_INSIGHTS_TTL_SECONDS = 10 * 60
 const ADS_INSIGHTS_STALE_AFTER_SECONDS = 60
 const DEFAULT_INSIGHTS_DATE_PRESET = "maximum"
 
-type MessagingAdsIntegrationRef = {
-  workspaceId: string
-  channel: MessagingAdChannel
-  integrationId: string
+type MessagingAdsReadInput = MessagingAdsIntegrationRef & {
   forceRefresh?: boolean
 }
 
-// Scope INCLUDES workspaceId: the shared Redis cache must never serve one
-// workspace's Graph reads to another workspace that guesses (or reuses) the
-// same channel+integrationId — the key itself is the tenancy boundary.
-const scopeOf = (input: {
-  workspaceId: string
-  channel: MessagingAdChannel
-  integrationId: string
-}) => `${input.workspaceId}:${input.channel}:${input.integrationId}`
+/** One cached Graph resource of a connection scope: tagged and generation-guarded so `invalidateMessagingAdsCache(scope)` clears it and discards racing refreshes. */
+async function readCached<T>(
+  scope: string,
+  input: Pick<
+    SwrReadInput<T>,
+    "key" | "ttlSeconds" | "staleAfterSeconds" | "forceRefresh" | "fetch"
+  >,
+): Promise<T> {
+  return await getOrRevalidate({
+    ...input,
+    tags: [messagingAdsCacheTag(scope)],
+    readGeneration: () => currentMessagingAdsGeneration(scope),
+  })
+}
 
 /** Cached ad-account list for one integration's connection — through the SWR cache described in out/plan/ctwa-ctm-ctid-box-merge.md Phase 2/v3 correction #7. */
 export function listCachedMessagingAdAccounts(
-  input: MessagingAdsIntegrationRef,
+  input: MessagingAdsReadInput,
 ): Promise<FacebookAdAccount[]> {
-  const scope = scopeOf(input)
-  return getOrRevalidate({
+  const scope = messagingAdsScope(input)
+  return readCached(scope, {
     key: `msgads:ad-accounts:${scope}`,
-    scope,
     ttlSeconds: AD_ACCOUNTS_TTL_SECONDS,
     staleAfterSeconds: AD_ACCOUNTS_STALE_AFTER_SECONDS,
-    tags: [messagingAdsCacheTag(scope)],
     forceRefresh: input.forceRefresh,
     fetch: () =>
-      withTokenInvalidation(input, async () => {
-        const ctx = await buildMessagingAdsContext(input)
-        return facebookAdsIntegration.runAction("getAdAccounts", { ctx })
-      }),
+      readWithTokenInvalidation(input, async (ctx) =>
+        facebookAdsIntegration.runAction("getAdAccounts", { ctx }),
+      ),
   })
 }
 
 export function getCachedMessagingAdAccountDetails(
-  input: MessagingAdsIntegrationRef & { adAccountId: string },
+  input: MessagingAdsReadInput & { adAccountId: string },
 ): Promise<AdAccountDetails> {
-  const scope = scopeOf(input)
-  return getOrRevalidate({
+  const scope = messagingAdsScope(input)
+  return readCached(scope, {
     key: `msgads:ad-account-details:${scope}:${input.adAccountId}`,
-    scope,
     ttlSeconds: AD_ACCOUNT_DETAILS_TTL_SECONDS,
     staleAfterSeconds: AD_ACCOUNT_DETAILS_STALE_AFTER_SECONDS,
-    tags: [messagingAdsCacheTag(scope)],
     forceRefresh: input.forceRefresh,
     fetch: () =>
-      withTokenInvalidation(input, async () => {
-        const ctx = await buildMessagingAdsContext(input)
-        return facebookAdsIntegration.runAction("getAdAccountDetails", {
+      readWithTokenInvalidation(input, async (ctx) =>
+        facebookAdsIntegration.runAction("getAdAccountDetails", {
           ctx,
           props: { adAccountId: input.adAccountId },
-        })
-      }),
+        }),
+      ),
   })
 }
 
-/** Cached `effective_status` batch read for the list view — keyed by a STABLE SORTED ad-id list (v3 correction #7) so the same set of ads always resolves to the same cache key regardless of DB row order. */
+/** Cached `effective_status` batch read for the list view — keyed by a STABLE SORTED ad-id list per ad account (the Graph read is account-scoped) so the same set of ads always resolves to the same cache key regardless of DB row order. */
 export function listCachedMessagingAdsEffectiveStatus(
-  input: MessagingAdsIntegrationRef & { adIds: string[] },
+  input: MessagingAdsReadInput & { adAccountId: string; adIds: string[] },
 ): Promise<MetaAd[]> {
-  const scope = scopeOf(input)
+  const scope = messagingAdsScope(input)
   const sortedAdIds = [...input.adIds].sort()
-  return getOrRevalidate({
-    key: `msgads:ads-status:${scope}:${sortedAdIds.join(",")}`,
-    scope,
+  return readCached(scope, {
+    key: `msgads:ads-status:${scope}:${input.adAccountId}:${sortedAdIds.join(",")}`,
     ttlSeconds: ADS_STATUS_TTL_SECONDS,
     staleAfterSeconds: ADS_STATUS_STALE_AFTER_SECONDS,
-    tags: [messagingAdsCacheTag(scope)],
     forceRefresh: input.forceRefresh,
     fetch: () =>
-      withTokenInvalidation(input, async () => {
-        const ctx = await buildMessagingAdsContext(input)
-        return facebookAdsIntegration.runAction("listMessagingAdsByIds", {
+      readWithTokenInvalidation(input, async (ctx) =>
+        facebookAdsIntegration.runAction("listMessagingAdsByIds", {
           ctx,
-          props: { adIds: input.adIds },
-        })
-      }),
+          props: { adAccountId: input.adAccountId, adIds: input.adIds },
+        }),
+      ),
   })
 }
 
@@ -164,7 +146,7 @@ export function listCachedMessagingAdsEffectiveStatus(
  * still never once per AD, so the "no N+1" guarantee holds per ad account.
  */
 export function listCachedMessagingAdsInsights(
-  input: MessagingAdsIntegrationRef & {
+  input: MessagingAdsReadInput & {
     adAccountId: string
     adIds: string[]
     datePreset?: string
@@ -173,28 +155,24 @@ export function listCachedMessagingAdsInsights(
   if (input.adIds.length === 0) {
     return Promise.resolve([])
   }
-  const scope = scopeOf(input)
+  const scope = messagingAdsScope(input)
   const sortedAdIds = [...input.adIds].sort()
   const datePreset = input.datePreset ?? DEFAULT_INSIGHTS_DATE_PRESET
-  return getOrRevalidate({
+  return readCached(scope, {
     key: `msgads:ads-insights:${scope}:${input.adAccountId}:${datePreset}:${sortedAdIds.join(",")}`,
-    scope,
     ttlSeconds: ADS_INSIGHTS_TTL_SECONDS,
     staleAfterSeconds: ADS_INSIGHTS_STALE_AFTER_SECONDS,
-    tags: [messagingAdsCacheTag(scope)],
     forceRefresh: input.forceRefresh,
     fetch: () =>
-      withTokenInvalidation(input, async () => {
-        const ctx = await buildMessagingAdsContext(input)
-        return facebookAdsIntegration.runAction("getMessagingAdsInsights", {
+      readWithTokenInvalidation(input, async (ctx) =>
+        facebookAdsIntegration.runAction("getMessagingAdsInsights", {
           ctx,
           props: {
             adAccountId: input.adAccountId,
             adIds: input.adIds,
-            channel: input.channel,
             datePreset,
           },
-        })
-      }),
+        }),
+      ),
   })
 }

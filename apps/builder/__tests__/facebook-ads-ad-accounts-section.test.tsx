@@ -36,11 +36,6 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
-type FacebookAdsStatus = {
-  connected: boolean
-  needsReconnect: boolean
-}
-
 describe("AdAccountsSection", () => {
   let container: HTMLDivElement
   let root: Root
@@ -67,11 +62,14 @@ describe("AdAccountsSection", () => {
     container.remove()
   })
 
-  async function renderSection(facebookAds: FacebookAdsStatus) {
+  async function renderSection(needsReconnect: boolean) {
     act(() => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <AdAccountsSection facebookAds={facebookAds} workspaceId="ws-1" />
+          <AdAccountsSection
+            needsReconnect={needsReconnect}
+            workspaceId="ws-1"
+          />
         </QueryClientProvider>,
       )
     })
@@ -80,27 +78,13 @@ describe("AdAccountsSection", () => {
     })
   }
 
-  test("shows the connect state without rendering an ad accounts table", async () => {
-    await renderSection({ connected: false, needsReconnect: false })
-
-    expect(container.textContent).toContain(
-      "ads.connectAccounts.adAccountsNotConnected",
-    )
-    expect(container.textContent).toContain(
-      "ads.connectAccounts.connectAdAccount",
-    )
-    expect(container.querySelector("table")).toBeNull()
-  })
-
   test("shows the reconnect state without the connect CTA", async () => {
-    await renderSection({ connected: true, needsReconnect: true })
+    await renderSection(true)
 
     expect(container.textContent).toContain(
       "ads.connectAccounts.adAccountsReconnectBanner",
     )
-    expect(container.textContent).not.toContain(
-      "ads.connectAccounts.connectAdAccount",
-    )
+    expect(container.querySelector("table")).toBeNull()
   })
 
   test("shows connected ad accounts from the query without the reconnect banner", async () => {
@@ -108,7 +92,7 @@ describe("AdAccountsSection", () => {
       data: [{ id: "act_1", name: "Acme Ads" }],
     })
 
-    await renderSection({ connected: true, needsReconnect: false })
+    await renderSection(false)
 
     await vi.waitFor(() => {
       expect(container.textContent).toContain("Acme Ads")
@@ -122,7 +106,7 @@ describe("AdAccountsSection", () => {
   test("shows the empty state when connected without ad accounts", async () => {
     listAdAccounts.mockResolvedValue({ data: [] })
 
-    await renderSection({ connected: true, needsReconnect: false })
+    await renderSection(false)
 
     await vi.waitFor(() => {
       expect(container.textContent).toContain(

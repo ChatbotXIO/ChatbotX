@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 import { PlatformChannelsSettings } from "@/features/platform-channels/platform-channels-settings"
+import { PlatformFeaturesSettings } from "@/features/platform-channels/platform-features-settings"
 import { getCurrentUserId } from "@/lib/auth/utils"
 import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
 
@@ -31,6 +32,10 @@ export default async function ManagePlatformChannelsPage() {
           hiddenChannels={owned?.hiddenChannels ?? []}
           offeredChannels={offeredChannels}
           platformHiddenChannels={root?.hiddenChannels ?? []}
+        />
+        <PlatformFeaturesSettings
+          hiddenFeatures={owned?.hiddenFeatures ?? []}
+          platformHiddenFeatures={root?.hiddenFeatures ?? []}
         />
       </Suspense>
     </div>

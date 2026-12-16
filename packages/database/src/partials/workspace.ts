@@ -37,6 +37,8 @@ export type TimeDisplayFormat = z.infer<typeof timeDisplayFormats>
  * `triggers` / `webhooks` / `conversions` were added after members existed (the
  * first two were `superAdmin`-only before): a stored row without them parses
  * with them off, so no backfill is needed and no existing member gains access.
+ * `ads` was added later still and follows the same rule: absent = off, the
+ * stored key is the value (it is not derived from `analytics`).
  */
 export const workspaceMemberPermissionsSchema = z.object({
   superAdmin: z.boolean(),
@@ -50,6 +52,7 @@ export const workspaceMemberPermissionsSchema = z.object({
   triggers: z.boolean().default(false),
   webhooks: z.boolean().default(false),
   conversions: z.boolean().default(false),
+  ads: z.boolean().default(false),
 })
 export type WorkspaceMemberPermissions = z.infer<
   typeof workspaceMemberPermissionsSchema

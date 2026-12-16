@@ -162,13 +162,13 @@ describe("bulkSyncHashedAudienceUsers", () => {
 })
 
 describe("generateAdsAuthUrl", () => {
-  test("requests the ads scopes and encodes state", () => {
+  test("requests the ads scopes and passes the raw state through", () => {
     const url = new URL(
       generateAdsAuthUrl({
         clientId: "client-1",
         redirectUrl:
           "https://app.example.com/integrations/facebook-ads/callback",
-        stateParams: { workspaceId: "ws-1" },
+        state: "123.abcDEF_-",
       }),
     )
 
@@ -177,10 +177,6 @@ describe("generateAdsAuthUrl", () => {
       "ads_read,ads_management,pages_manage_ads,pages_read_engagement,pages_show_list",
     )
     expect(url.searchParams.get("client_id")).toBe("client-1")
-    expect(
-      JSON.parse(
-        Buffer.from(url.searchParams.get("state") ?? "", "base64").toString(),
-      ),
-    ).toEqual({ workspaceId: "ws-1" })
+    expect(url.searchParams.get("state")).toBe("123.abcDEF_-")
   })
 })

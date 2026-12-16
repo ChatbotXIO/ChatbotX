@@ -52,7 +52,6 @@ const {
   mockRedirect,
   mockAuditRecord,
   mockWithAuditContext,
-  mockAssertSuperAdmin,
   mockFindConnectionByProviderSourceId,
   mockConnectionInsert,
   mockConnectionUpdate,
@@ -110,20 +109,32 @@ const {
   mockWithAuditContext: vi.fn(
     async (_ctx: unknown, fn: () => Promise<unknown>) => await fn(),
   ),
-  mockAssertSuperAdmin: vi.fn(async () => undefined),
   mockFindConnectionByProviderSourceId: vi.fn(),
   mockConnectionInsert: vi.fn(),
   mockConnectionUpdate: vi.fn(),
   mockConnectionTransition: vi.fn(),
 }))
 
+const leadAds = vi.hoisted(() => ({
+  enableLeadgen: vi.fn(async () => undefined),
+  findMembership: vi.fn(),
+  resolveWorkspaceAccess: vi.fn(),
+}))
+
+vi.mock("@/features/facebook-lead-ad-automation/lib/pages", () => ({
+  enableLeadgenForWorkspacePages: leadAds.enableLeadgen,
+}))
+
+// Ads connects run on a ConnectSession (`ads-connect-callback.test.ts`); this
+// file only needs the purpose guard to say "not an Ads session".
+vi.mock("@chatbotx.io/business/ads-connect", () => ({
+  isAdsConnectSession: vi.fn(() => false),
+  adsConnectService: { completeAdsAuthorization: vi.fn() },
+}))
+
 vi.mock("@chatbotx.io/business/audit", () => ({
   auditService: { record: mockAuditRecord },
   withAuditContext: mockWithAuditContext,
-}))
-
-vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
-  assertWorkspaceSuperAdmin: mockAssertSuperAdmin,
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -157,6 +168,8 @@ vi.mock("@chatbotx.io/business", () => ({
   integrationService: { create: mockIntegrationCreate },
   platformCredentialService: { resolveForOwner: mockResolveForOwner },
   hasWorkspaceAccess: mockHasWorkspaceAccess,
+  resolveWorkspaceAccess: leadAds.resolveWorkspaceAccess,
+  workspaceMemberService: { findMembership: leadAds.findMembership },
   workspaceService: {
     findById: mockFindWorkspaceById,
     create: vi.fn(),
@@ -472,6 +485,34 @@ describe("handleCallback OAuth reconnect", () => {
     })
   })
 
+  describe("Lead Ads re-auth", () => {
+    const run = () =>
+      handleCallback(
+        "messenger",
+        buildCallbackRequest("messenger", {
+          workspaceId: "1",
+          referer: REFERER,
+          flow: "facebookLeadAds",
+        }),
+      )
+
+    // Lead Ads is membership-only:
+    // any member may re-subscribe the pages, whatever section permissions they hold.
+    test.each([
+      ["ads", { ads: true }],
+      ["flows", { flows: true }],
+      ["neither ads nor flows", { broadcast: true }],
+    ])("subscribes the pages for a member holding %s", async (_name, permissions) => {
+      leadAds.resolveWorkspaceAccess.mockResolvedValue({
+        member: { permissions },
+      })
+
+      await run()
+
+      expect(leadAds.enableLeadgen).toHaveBeenCalledWith("1")
+    })
+  })
+
   test("messenger reconnect skips the page-select flow and redirects with the result", async () => {
     mockReconnectMessengerHandler.mockResolvedValue({ status: "success" })
 
@@ -654,6 +695,47 @@ describe("handleCallback OAuth reconnect", () => {
     )
   })
 
+  test.each([
+    { flow: "facebookAds" },
+    {
+      flow: "messagingAds",
+      messagingAdsChannel: "whatsapp",
+      messagingAdsIntegrationId: "9",
+    },
+  ])("retired legacy Ads state $flow no longer completes and falls to the expired-link redirect", async (legacyState) => {
+    await handleCallback(
+      "messenger",
+      buildCallbackRequest("messenger", {
+        workspaceId: "1",
+        referer: REFERER,
+        ...legacyState,
+      }),
+    )
+
+    expect(mockExchangeFacebookAdsCode).not.toHaveBeenCalled()
+    expect(mockUpsertFacebookAds).not.toHaveBeenCalled()
+    expect(mockUpsertMessagingAdsConnection).not.toHaveBeenCalled()
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/channels/create?workspaceId=1&error=sessionExpired",
+    )
+  })
+
+  test("a legacy facebook-ads callback state no longer exchanges or stores anything", async () => {
+    await expect(
+      handleCallback(
+        "facebookAds",
+        buildCallbackRequest("facebook-ads", {
+          workspaceId: "1",
+          referer: REFERER,
+        }),
+      ),
+    ).rejects.toThrow("not found")
+
+    expect(mockExchangeFacebookAdsCode).not.toHaveBeenCalled()
+    expect(mockUpsertFacebookAds).not.toHaveBeenCalled()
+    expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+  })
+
   test("instagram legacy callback with no reconnectIntegrationId redirects with an error and never exchanges the single-use code", async () => {
     await handleCallback(
       "instagram",
@@ -797,243 +879,6 @@ describe("handleCallback OAuth reconnect", () => {
     expect(redirectTarget.searchParams.get("externalCalendarConnect")).toBe(
       "success",
     )
-  })
-
-  test("facebook ads flow is not affected by reconnect handling", async () => {
-    mockExchangeFacebookAdsCode.mockResolvedValue("short-token")
-    mockExchangeFacebookAdsLongLivedToken.mockResolvedValue({
-      accessToken: "ads-token",
-      expiresIn: 3600,
-    })
-
-    await handleCallback(
-      "messenger",
-      buildCallbackRequest("messenger", {
-        workspaceId: "1",
-        referer: REFERER,
-        flow: "facebookAds",
-      }),
-    )
-
-    expect(mockUpsertFacebookAds).toHaveBeenCalled()
-    expect(mockRecordConnectionAuthorization).toHaveBeenCalledTimes(1)
-    expect(mockRecordConnectionAuthorization).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: "user-1",
-        provider: "facebookAds",
-        phase: "authorizationObtained",
-      }),
-    )
-    expect(mockWithAuditContext).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: "user-1",
-        workspaceId: "1",
-      }),
-      expect.any(Function),
-    )
-    expect(mockReconnectMessengerHandler).not.toHaveBeenCalled()
-    expect(mockRedirect).toHaveBeenCalledWith(REFERER)
-  })
-
-  test("standalone facebook ads callback stores the token inside audit context", async () => {
-    mockExchangeFacebookAdsCode.mockResolvedValue("short-token")
-    mockExchangeFacebookAdsLongLivedToken.mockResolvedValue({
-      accessToken: "ads-token",
-      expiresIn: 3600,
-    })
-
-    await handleCallback(
-      "facebookAds",
-      buildCallbackRequest("facebook-ads", {
-        workspaceId: "1",
-        referer: REFERER,
-      }),
-    )
-
-    expect(mockResolveForOwner).toHaveBeenCalledWith({
-      ownerId: "platform-owner-1",
-      type: "messenger",
-    })
-    expect(mockUpsertFacebookAds).toHaveBeenCalledWith({
-      workspaceId: "1",
-      auth: expect.objectContaining({
-        authType: "custom",
-        accessToken: "ads-token",
-        version: "v23.0",
-      }),
-      tokenExpiresAt: expect.any(Date),
-    })
-    expect(mockRecordConnectionAuthorization).toHaveBeenCalledTimes(1)
-    expect(mockRecordConnectionAuthorization).toHaveBeenCalledWith({
-      userId: "user-1",
-      provider: "facebookAds",
-      auth: expect.objectContaining({
-        authType: "custom",
-        accessToken: "ads-token",
-      }),
-      phase: "authorizationObtained",
-      workspaceId: "1",
-    })
-    expect(mockWithAuditContext).toHaveBeenCalledWith(
-      {
-        userId: "user-1",
-        workspaceId: "1",
-        ipAddress: "unknown",
-        userAgent: undefined,
-      },
-      expect.any(Function),
-    )
-    expect(mockRedirect).toHaveBeenCalledWith(REFERER)
-  })
-
-  test("standalone facebook ads callback also creates a Connection row for the workspace integration", async () => {
-    mockExchangeFacebookAdsCode.mockResolvedValue("short-token")
-    mockExchangeFacebookAdsLongLivedToken.mockResolvedValue({
-      accessToken: "ads-token",
-      expiresIn: 3600,
-    })
-
-    await handleCallback(
-      "facebookAds",
-      buildCallbackRequest("facebook-ads", {
-        workspaceId: "1",
-        referer: REFERER,
-      }),
-    )
-
-    expect(mockFindFacebookAdsByWorkspaceId).toHaveBeenCalledWith("1")
-    expect(mockFindConnectionByProviderSourceId).toHaveBeenCalledWith(
-      { workspaceId: "1", provider: "facebookAds", sourceId: "workspace" },
-      expect.anything(),
-    )
-    expect(mockConnectionInsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: "1",
-        provider: "facebookAds",
-        kind: "integration",
-        sourceId: "workspace",
-        displayName: "Facebook Ads",
-        integrationId: "fb-ads-integration-1",
-        status: "disconnected",
-      }),
-      expect.anything(),
-    )
-    expect(mockConnectionTransition).toHaveBeenCalledWith(
-      expect.objectContaining({
-        connectionId: "conn-new-1",
-        event: "connect.completed",
-        ownerId: "owner-1",
-      }),
-    )
-    expect(mockRedirect).toHaveBeenCalledWith(REFERER)
-  })
-
-  test("messagingAds flow stores the token on the per-integration connection after verifying ownership", async () => {
-    mockExchangeFacebookAdsCode.mockResolvedValue("short-token")
-    mockExchangeFacebookAdsLongLivedToken.mockResolvedValue({
-      accessToken: "ads-token",
-      expiresIn: 3600,
-    })
-    mockFindWhatsappIntegration.mockResolvedValue({
-      id: "9",
-      workspaceId: "1",
-    })
-
-    await handleCallback(
-      "messenger",
-      buildCallbackRequest("messenger", {
-        workspaceId: "1",
-        referer: REFERER,
-        flow: "messagingAds",
-        messagingAdsChannel: "whatsapp",
-        messagingAdsIntegrationId: "9",
-      }),
-    )
-
-    expect(mockFindWhatsappIntegration).toHaveBeenCalledWith({
-      id: "9",
-      workspaceId: "1",
-    })
-    expect(mockUpsertMessagingAdsConnection).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "9",
-        auth: expect.objectContaining({ accessToken: "ads-token" }),
-      }),
-    )
-    expect(mockUpsertFacebookAds).not.toHaveBeenCalled()
-    // A per-integration ads grant is not a provider connection of its own, so
-    // it must not take the user's backup slot for the channel provider.
-    expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
-    expect(mockRedirect).toHaveBeenCalledWith(REFERER)
-  })
-
-  test("messagingAds flow rejects state missing channel/integrationId without storing a token", async () => {
-    await expect(
-      handleCallback(
-        "messenger",
-        buildCallbackRequest("messenger", {
-          workspaceId: "1",
-          referer: REFERER,
-          flow: "messagingAds",
-        }),
-      ),
-    ).rejects.toThrow("not found")
-
-    expect(mockUpsertMessagingAdsConnection).not.toHaveBeenCalled()
-  })
-
-  test("messagingAds flow rejects an integration that does not belong to the workspace/channel", async () => {
-    mockFindWhatsappIntegration.mockResolvedValue(undefined)
-
-    await expect(
-      handleCallback(
-        "messenger",
-        buildCallbackRequest("messenger", {
-          workspaceId: "1",
-          referer: REFERER,
-          flow: "messagingAds",
-          messagingAdsChannel: "whatsapp",
-          // Forged/foreign id — the ownership lookup returns nothing.
-          messagingAdsIntegrationId: "999",
-        }),
-      ),
-    ).rejects.toThrow("not found")
-
-    expect(mockFindWhatsappIntegration).toHaveBeenCalledWith({
-      id: "999",
-      workspaceId: "1",
-    })
-    expect(mockUpsertMessagingAdsConnection).not.toHaveBeenCalled()
-    expect(mockExchangeFacebookAdsCode).not.toHaveBeenCalled()
-  })
-
-  test("messagingAds flow blocks a non-super-admin before storing any token", async () => {
-    // Connecting an ads token is a super-admin action; a bare member who
-    // round-trips a crafted OAuth state must be rejected at the callback.
-    mockAssertSuperAdmin.mockRejectedValueOnce(
-      new Error("super admin required"),
-    )
-    mockFindWhatsappIntegration.mockResolvedValue({ id: "9", workspaceId: "1" })
-
-    await expect(
-      handleCallback(
-        "messenger",
-        buildCallbackRequest("messenger", {
-          workspaceId: "1",
-          referer: REFERER,
-          flow: "messagingAds",
-          messagingAdsChannel: "whatsapp",
-          messagingAdsIntegrationId: "9",
-        }),
-      ),
-    ).rejects.toThrow("not found")
-
-    // Blocked BEFORE ownership lookup + token exchange + storage.
-    expect(mockFindWhatsappIntegration).not.toHaveBeenCalled()
-    expect(mockExchangeFacebookAdsCode).not.toHaveBeenCalled()
-    expect(mockUpsertMessagingAdsConnection).not.toHaveBeenCalled()
   })
 
   test("zalo reconnect dispatches to the handler and skips the connect flow", async () => {

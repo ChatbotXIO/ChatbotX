@@ -1,7 +1,17 @@
 "use client"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@chatbotx.io/ui/components/ui/alert-dialog"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
-import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +44,7 @@ import {
 import { useLocale, useTranslations } from "next-intl"
 import { type ReactNode, useState } from "react"
 import { toast } from "sonner"
+import { formatCount, formatMoney } from "@/features/ads/lib/format-ads-metric"
 import { client } from "@/lib/orpc/orpc"
 import type {
   MessagingAdInsightResource,
@@ -48,26 +59,6 @@ type Props = {
   /** `undefined` while the box's separate Ads Insights SWR hasn't resolved yet — see `insightsLoading` for the loading-vs-empty distinction. */
   insightsByAdId: Map<string, MessagingAdInsightResource> | undefined
   insightsLoading: boolean
-}
-
-// Ads Insights formatting. Currency comes from Meta's `account_currency` on
-// each insights row (falling back to USD only when Meta omits it), so a
-// non-USD ad account displays its real currency rather than a hard-coded one.
-const FALLBACK_CURRENCY = "USD"
-function formatMoney(
-  locale: string,
-  value: number,
-  currency: string | null,
-): string {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: currency ?? FALLBACK_CURRENCY,
-    maximumFractionDigits: 2,
-  }).format(value)
-}
-
-function formatCount(locale: string, value: number): string {
-  return value.toLocaleString(locale)
 }
 
 /** Whether an ad has ANY reported delivery yet — distinguishes "ad exists on Meta but hasn't delivered" (draft/paused → every metric 0) from real zero-conversion delivery, which still has impressions/spend/clicks. */
@@ -128,6 +119,20 @@ const EFFECTIVE_STATUS_VARIANT: Record<
 function StatusCell({ row }: { row: MessagingAdOperationResource }) {
   const t = useTranslations()
 
+  // A delete Meta has not fully accepted keeps the record: it shows "Deleting"
+  // with the reason Meta gave, until the next delete attempt settles it.
+  if (row.publishState === "deleting") {
+    return (
+      <div className="flex flex-col items-start gap-1">
+        <Badge variant="secondary">{t("adsCampaign.list.deleting")}</Badge>
+        {row.cleanupError ? (
+          <p className="max-w-64 text-muted-foreground text-xs">
+            {row.cleanupError}
+          </p>
+        ) : null}
+      </div>
+    )
+  }
   if (row.createState === "failed") {
     return (
       <Badge variant="destructive">{t("adsCampaign.list.createFailed")}</Badge>
@@ -173,6 +178,8 @@ export function CampaignListTable({
   const locale = useLocale()
   const [pendingAction, setPendingAction] = useState<string | null>(null)
   const [publishTarget, setPublishTarget] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] =
+    useState<MessagingAdOperationResource | null>(null)
 
   const runAction = async (
     operationId: string,
@@ -368,7 +375,7 @@ export function CampaignListTable({
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem
-                        onClick={() => runAction(row.id, "delete")}
+                        onClick={() => setDeleteTarget(row)}
                         variant="destructive"
                       >
                         <Trash2Icon className="size-3.5" />
@@ -382,6 +389,37 @@ export function CampaignListTable({
           </TableBody>
         </Table>
       </div>
+
+      <AlertDialog
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        open={deleteTarget !== null}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("adsCampaign.deleteConfirm.title", {
+                name: deleteTarget?.name ?? "",
+              })}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="whitespace-pre-line">
+              {t("adsCampaign.deleteConfirm.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("actions.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
+              onClick={() => {
+                if (deleteTarget) {
+                  runAction(deleteTarget.id, "delete")
+                }
+              }}
+            >
+              {t("actions.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <PublishConfirmDialog
         isPending={pendingAction === publishTarget}

@@ -2405,9 +2405,11 @@
       "triggers": "Pemicu",
       "webhooks": "Webhook",
       "conversions": "Conversions",
+      "ads": "Iklan",
       "triggersDescription": "Buat, ubah, dan hapus Pemicu.",
       "webhooksDescription": "Buat, ubah, dan hapus Webhook.",
-      "conversionsDescription": "Kirim, impor, dan otomatiskan konversi. Anggota dengan izin Analitik dapat melihatnya."
+      "conversionsDescription": "Kirim, impor, dan otomatiskan konversi. Anggota dengan izin Analitik dapat melihatnya.",
+      "adsDescription": "Kelola iklan: hubungkan akun iklan, jalankan iklan Click to Message, dan gunakan tindakan iklan (retarget, ekspor). Anggota dengan izin Analitik tetap dapat melihat laporan iklan."
     },
     "member": {
       "label": "Anggota"
@@ -2943,7 +2945,8 @@
       "places": "Tempat",
       "templates": "Templat",
       "polls": "Polls",
-      "posts": "Postingan"
+      "posts": "Postingan",
+      "adsAdmin": "Administrasi iklan"
     },
     "adReferral": {
       "label": "Ads",
@@ -3934,21 +3937,46 @@
     },
     "errors": {
       "invalidAppSettings": "Pengaturan Aplikasi Facebook tidak valid"
+    },
+    "connectError": {
+      "title": "Tidak dapat menghubungkan Meta Ads",
+      "dismiss": "Tutup",
+      "stateMismatch": "Upaya koneksi tidak dapat diverifikasi atau sudah kedaluwarsa. Hubungkan lagi untuk melanjutkan.",
+      "permissionDenied": "Hanya admin ruang kerja dengan akses Iklan yang dapat menghubungkan Meta Ads.",
+      "providerDenied": "Akses Meta tidak diberikan. Hubungkan lagi dan izinkan izin yang diminta.",
+      "exchangeFailed": "Tidak dapat menyelesaikan proses masuk Meta. Hubungkan lagi untuk melanjutkan.",
+      "providerUnavailable": "Meta sedang tidak tersedia sementara, sehingga koneksi tidak dapat diselesaikan. Coba lagi sebentar lagi.",
+      "generic": "Terjadi kesalahan saat menghubungkan. Coba lagi."
     }
   },
   "ads": {
     "title": "Iklan",
-    "dashboardNav": {
-      "whatsapp": "Iklan Click-to-WhatsApp",
-      "messenger": "Iklan Click-to-Messenger",
-      "instagram": "Iklan Click-to-Instagram",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Ringkasan",
+      "adPerformance": "Iklan",
+      "clickToMessage": "Iklan Click-to-Message",
+      "leads": "Prospek",
+      "conversions": "Konversi",
+      "connections": "Koneksi",
+      "groupTracking": "Pelacakan",
+      "groupSettings": "Pengaturan",
+      "campaigns": "Kampanye",
+      "creatives": "Materi iklan",
+      "audiences": "Audiens",
+      "automationRules": "Aturan otomatisasi",
+      "groupResources": "Sumber daya",
+      "soon": "Segera",
+      "backToMainMenu": "Menu utama"
+    },
+    "soon": {
+      "campaigns": "Lihat kampanye, set iklan, dan iklan dalam satu pohon, nyalakan atau matikan, serta ubah anggaran dan jadwal.",
+      "creatives": "Pustaka gambar, video, dan materi iklan, dengan pratinjau untuk setiap penempatan.",
+      "audiences": "Kelola audiens yang sudah dibuat dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
+      "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
     },
     "connectAccounts": {
-      "connectAdAccount": "Hubungkan Akun Iklan",
       "adAccountName": "Nama Akun Iklan",
       "adAccountsReconnectBanner": "Token akun iklan Meta Anda telah berakhir atau kehilangan izin. Hubungkan kembali Iklan Facebook agar pelaporan iklan tetap tersedia.",
-      "adAccountsNotConnected": "Belum ada akun iklan Meta yang terhubung.",
       "adAccountsEmpty": "Tidak ditemukan akun iklan Meta untuk koneksi Iklan Facebook ini.",
       "reconnect": "Hubungkan Kembali",
       "reconnectSuccess": "Akun WhatsApp berhasil dihubungkan kembali.",
@@ -3966,57 +3994,17 @@
       }
     },
     "analytics": {
-      "title": "Analitik Iklan",
-      "funnelOverview": "Ringkasan funnel",
-      "conversationsStarted": "Percakapan dimulai",
-      "qualifiedLeads": "Lead terkualifikasi",
-      "purchases": "Pembelian",
-      "adSpend": "Pengeluaran iklan",
-      "spendAccountLevelNote": "Pengeluaran dilaporkan pada tingkat akun iklan Meta; ketika sebuah akun dipilih, iklan yang hanya memiliki pengeluaran tanpa aktivitas funnel untuk akun tersebut akan disembunyikan.",
-      "revenue": "Pendapatan",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Pendapatan mengasumsikan satu mata uang (USD). Akun iklan dengan mata uang campuran belum dapat diagregasi.",
-      "costPerLead": "Biaya/lead",
-      "costPerPurchase": "Biaya/pembelian",
-      "impressions": "Impresi",
-      "clicks": "Klik",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Biaya/percakapan",
-      "costCurrencyNote": "Metrik biaya mengasumsikan satu mata uang (USD), konsisten dengan pengeluaran iklan.",
-      "performanceChart": {
-        "title": "Performa dari waktu ke waktu",
-        "empty": "Belum ada percakapan, lead, pembelian, atau pengeluaran dalam rentang ini."
-      },
-      "dateRange": {
-        "oneDay": "1H",
-        "oneWeek": "1M",
-        "oneMonth": "1B",
-        "threeMonths": "3B",
-        "custom": "Kustom",
-        "apply": "Terapkan"
-      },
       "allAds": "Semua Iklan",
       "adAccountFilter": {
-        "all": "Semua akun iklan",
         "label": "Akun iklan",
-        "unavailable": "Tidak dapat memuat akun iklan — periksa koneksi Ads integrasi ini, atau koneksi Facebook Ads workspace, di pengaturan.",
-        "note": "Iklan dengan konversi tetapi nol pengeluaran atau nol pengiriman dalam rentang tanggal yang dipilih akan disembunyikan saat memfilter berdasarkan akun iklan."
+        "allAccounts": "Semua akun iklan · {currency}"
       },
       "channelFilter": {
         "label": "Saluran",
         "allChannels": "Semua saluran"
       },
       "retarget": "Retarget",
-      "thoseWhoPurchased": "Mereka yang membeli",
       "thoseWhoStartedConversation": "Mereka yang memulai percakapan",
-      "sendWhatsappBroadcast": "Kirim broadcast WhatsApp",
-      "singleInboxActionsHint": "Ekspor dan retargeting hanya mencakup satu kotak masuk dalam satu waktu. Pilih satu kotak masuk untuk menggunakannya.",
-      "retargetOnChannel": "Retarget di {channel}",
-      "from": "Dari",
-      "to": "Hingga",
-      "unattributed": "Tidak teratribusi",
       "retargetDialog": {
         "title": "Retarget kontak iklan",
         "createAudience": "Buat audiens",
@@ -4025,23 +4013,18 @@
         "audiencePrefix": "Iklan",
         "confirm": "Mulai sinkronisasi",
         "success": "Sinkronisasi audiens retarget dimasukkan ke antrean.",
-        "error": "Gagal memasukkan sinkronisasi audiens retarget ke antrean."
+        "error": "Gagal memasukkan sinkronisasi audiens retarget ke antrean.",
+        "pickChannel": "Pilih saluran",
+        "pickInbox": "Pilih kotak masuk"
       },
       "delivery": {
         "title": "Pengiriman konversi",
         "sent": "Terkirim",
         "pending": "Menunggu",
-        "failed": "Gagal",
-        "skippedNoScope": "Dilewati (tidak ada scope)",
-        "skippedRegion": "Dilewati (wilayah)",
-        "noScopeWarning": "Beberapa konversi tidak terkirim karena akun ini tidak memiliki izin peristiwa. Hubungkan kembali untuk mengaktifkan pelaporan Peristiwa Otomatis.",
-        "reconnectCta": "Hubungkan kembali akun",
-        "empty": "Belum ada peristiwa konversi dalam rentang ini."
+        "failed": "Gagal"
       },
       "export": {
-        "conversations": "Ekspor percakapan",
-        "leads": "Ekspor lead",
-        "purchases": "Ekspor pembelian"
+        "conversations": "Ekspor percakapan"
       },
       "csv": {
         "contactName": "Nama kontak",
@@ -4050,7 +4033,13 @@
         "occurredAt": "Terjadi pada",
         "channel": "Saluran"
       },
-      "empty": "Belum ada data. Hubungkan akun iklan dan mulai lacak konversi."
+      "inboxFilter": {
+        "label": "Kotak masuk",
+        "chooseChannel": "Pilih saluran terlebih dahulu",
+        "dropped": "{count, plural, one {# kotak masuk di tautan tidak tersedia dan diabaikan.} other {# kotak masuk di tautan tidak tersedia dan diabaikan.}}",
+        "clear": "Hapus filter kotak masuk",
+        "more": "Kotak masuk: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4059,7 +4048,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integrasi",
       "templates": "Template",
       "selectTemplates": "Pilih template",
       "noTemplates": "Tidak ditemukan template yang disetujui.",
@@ -4072,6 +4060,189 @@
       "replyOptions": "Opsi balasan",
       "firstReplyOnly": "Hanya pesan pertama",
       "dedupeNote": "Maksimal 1 peristiwa per hari untuk setiap percakapan per aturan."
+    },
+    "overview": {
+      "lastUpdated": "Terakhir diperbarui {time}",
+      "rangeClamped": "Menampilkan 366 hari terakhir",
+      "conversationsOnly": "Percakapan dari semua iklan, dihitung dari kotak masuk Anda.",
+      "otherAds": "Percakapan dari iklan lain",
+      "groups": {
+        "facebook": "Data Facebook",
+        "conversations": "Data percakapan"
+      },
+      "chart": {
+        "title": "Performa dari waktu ke waktu",
+        "perAdLink": "Lihat statistik tiap iklan →",
+        "spend": "Pengeluaran ({currency}, sumbu kiri)",
+        "conversations": "Percakapan dari iklan (sumbu kanan)",
+        "description": "Pengeluaran dan percakapan dari iklan per hari, {from} – {to}.",
+        "inboxSpendCaption": "Biaya untuk seluruh akun iklan; percakapan untuk kotak masuk yang dipilih."
+      },
+      "actions": {
+        "connectMeta": "Hubungkan Meta",
+        "reconnect": "Hubungkan kembali"
+      },
+      "warnings": {
+        "throttled": "Facebook membatasi panggilan untuk akun iklan ini. Menampilkan data dari {time}; akan diperbarui sekitar {minutes} menit lagi.",
+        "providerUnavailable": "Facebook tidak dapat dijangkau. Menampilkan data dari {time}; data akan diperbarui saat Facebook tersedia kembali.",
+        "rateLimited": "Terlalu banyak laporan diminta untuk workspace ini. Menampilkan data dari {time}; data akan diperbarui dalam sekitar {minutes} menit.",
+        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca oleh koneksi ini tidak disertakan."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Hubungkan Meta untuk melihat statistik iklan",
+          "body": "Statistik dibaca dari akun iklan Anda dan ditampilkan di samping percakapan yang dibawa iklan Anda ke ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta belum terhubung",
+          "body": "Minta admin ruang kerja dengan akses Iklan untuk menghubungkan Meta agar statistik iklan dapat dilihat."
+        },
+        "reconnectRequired": {
+          "title": "Hubungkan kembali Meta",
+          "body": "Semua koneksi yang digunakan untuk membaca statistik telah kedaluwarsa atau kehilangan izin di Facebook. Hubungkan kembali untuk melanjutkan."
+        },
+        "adAccountNotFound": {
+          "title": "Akun iklan tidak ditemukan",
+          "body": "Akun iklan yang dipilih tidak lagi dapat dijangkau melalui koneksi saat ini. Pilih akun lain."
+        },
+        "tooLarge": {
+          "title": "Laporan terlalu besar",
+          "body": "Pilih rentang tanggal yang lebih singkat.",
+          "action": "Lihat 7 hari terakhir",
+          "tooManyAdsAllAccounts": "Terlalu banyak iklan untuk ditampilkan sekaligus. Pilih satu akun iklan.",
+          "tooManyAdsOneAccount": "Akun iklan ini memiliki terlalu banyak iklan untuk ditampilkan."
+        },
+        "unavailable": {
+          "title": "Statistik sementara tidak tersedia",
+          "body": "Facebook membatasi panggilan untuk akun iklan ini. Coba lagi sekitar {minutes} menit lagi.",
+          "providerUnavailable": "Data Facebook tidak dapat dimuat. Coba lagi.",
+          "rateLimited": "Terlalu banyak laporan dibuat di ruang kerja ini dalam satu menit terakhir. Coba lagi sebentar lagi."
+        },
+        "rangeTooOld": {
+          "title": "Rentang dimulai terlalu awal",
+          "body": "Rentang dimulai sebelum riwayat yang tersimpan. Pilih tanggal mulai yang lebih akhir."
+        },
+        "failed": {
+          "title": "Gagal memuat statistik",
+          "body": "Terjadi kesalahan saat memuat laporan. Filter Anda tetap tersimpan."
+        },
+        "noAds": {
+          "title": "Akun iklan ini belum memiliki iklan",
+          "body": "Setelah akun memiliki iklan, statistiknya akan muncul di sini.",
+          "action": "Buat iklan Click-to-Message"
+        },
+        "noMatch": {
+          "title": "Tidak ada iklan yang cocok dengan filter",
+          "body": "Coba hapus beberapa filter atau ubah pencarian."
+        },
+        "noInboxMatch": {
+          "title": "Tidak ada iklan dengan percakapan di kotak masuk ini",
+          "body": "Tidak ada iklan yang memiliki percakapan di kotak masuk terpilih pada rentang ini. Hapus filter atau pilih rentang lebih panjang."
+        },
+        "inboxesUnavailable": {
+          "title": "Kotak masuk ini tidak tersedia",
+          "body": "Kotak masuk di tautan ini sudah tidak ada atau milik saluran lain. Hapus filter kotak masuk untuk melihat iklan lagi."
+        }
+      },
+      "reach": {
+        "accounts": "Tidak tersedia saat menjumlahkan beberapa akun iklan",
+        "inbox": "Tidak tersedia saat memfilter menurut kotak masuk"
+      },
+      "accounts": {
+        "excluded": "Akun iklan ini tidak termasuk dalam total:",
+        "incomplete": "Daftar akun iklan mungkin tidak lengkap, sehingga ada akun yang mungkin hilang dari total ini.",
+        "reasons": {
+          "throttled": "Facebook membatasi panggilan",
+          "providerUnavailable": "Facebook tidak dapat dijangkau",
+          "reconnectRequired": "perlu dihubungkan ulang",
+          "adAccountNotFound": "tidak dapat dijangkau lagi"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Pengeluaran",
+        "impressions": "Impresi",
+        "reach": "Jangkauan",
+        "clicks": "Klik (semua)",
+        "cpc": "CPC (semua)",
+        "ctr": "CTR (semua)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Percakapan pesan dimulai",
+        "conversations": "Percakapan dari iklan",
+        "costPerConversation": "Biaya/percakapan"
+      },
+      "status": {
+        "active": "Aktif",
+        "paused": "Dijeda",
+        "inReview": "Dalam peninjauan",
+        "rejected": "Ditolak",
+        "withIssues": "Bermasalah",
+        "archived": "Diarsipkan",
+        "deleted": "Dihapus",
+        "unknown": "Tidak diketahui"
+      },
+      "statusFilter": {
+        "all": "Semua, kecuali dihapus"
+      },
+      "onlyConversations": "Hanya iklan dengan percakapan",
+      "clearFilters": "Hapus filter",
+      "search": {
+        "placeholder": "Cari kampanye, set iklan, iklan, atau ID"
+      },
+      "table": {
+        "title": "Statistik per ID iklan",
+        "tooltip": "Semua iklan di akun (kecuali yang dihapus), termasuk iklan yang belum tayang. Metrik mencakup rentang tanggal yang dipilih.",
+        "tooltipAria": "Cakupan data",
+        "caption": "{count} iklan · {account}",
+        "adId": "ID iklan",
+        "name": "Nama",
+        "status": "Status",
+        "actions": "Tindakan",
+        "unattributed": "Tidak dikaitkan dengan iklan",
+        "unattributedHint": "Percakapan dari iklan yang ID iklannya tidak dikirim Facebook",
+        "account": "Akun iklan"
+      },
+      "pager": {
+        "range": "{from}–{to} dari {total} iklan",
+        "perPage": "{count} baris / halaman",
+        "perPageAria": "Baris per halaman",
+        "previous": "Sebelumnya",
+        "next": "Berikutnya",
+        "page": "Halaman {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Tindakan untuk {name}",
+        "openAdAria": "Buka iklan {id} di Pengelola Iklan",
+        "whatsappBroadcast": "Kirim siaran WhatsApp",
+        "viewOnMeta": "Lihat di Meta"
+      },
+      "otherAds": {
+        "title": "Iklan lain dengan percakapan",
+        "hint": "Iklan ini berada di akun iklan lain, atau sudah diarsipkan atau dihapus."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} tidak akan lagi dipakai untuk membaca statistik dan mengelola iklan di ChatbotX.\nChatbotX akan menghapus koneksi ini. Izin ads_management dan ads_read Meta dicabut untuk akun Facebook tersebut hanya jika tidak ada koneksi lain yang masih menggunakannya; izin lainnya tidak pernah dicabut.\nStatistik yang sudah disinkronkan tetap disimpan. Iklan yang berjalan di Meta tidak dihentikan."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Minta admin ruang kerja dengan akses Iklan untuk menghubungkan, menghubungkan ulang, atau memutuskan akun iklan.",
+      "status": {
+        "connected": "Terhubung",
+        "reconnectRequired": "Perlu dihubungkan ulang",
+        "notConnected": "Belum terhubung"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Membaca statistik akun iklan Anda dan mengelola iklan di seluruh workspace."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Mengirim konversi dari percakapan ke Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7673,11 +7844,21 @@
     "title": "Iklan Click-to-Message",
     "description": "Iklan mengirim orang langsung ke percakapan di Messenger, Instagram, atau WhatsApp.",
     "empty": {
-      "title": "Tidak ada akun yang terhubung untuk channel ini",
+      "title": "Belum ada akun kanal yang terhubung",
       "description": "Hubungkan akun channel terlebih dahulu, lalu kembali ke sini untuk membuat iklan.",
       "cta": "Buka pengaturan channel"
     },
-    "dashboardCta": "Lihat di dasbor Iklan"
+    "list": {
+      "search": "Cari akun",
+      "filterLabel": "Filter berdasarkan kanal",
+      "all": "Semua",
+      "account": "Akun",
+      "manageAds": "Kelola iklan",
+      "unsupported": "Terhubung dengan login Instagram: tidak dapat menjalankan iklan",
+      "noMatch": "Akun tidak ditemukan",
+      "backToList": "Semua akun"
+    },
+    "dashboardCta": "Lihat di ringkasan iklan"
   },
   "ecommerce": {
     "title": "E-commerce",
@@ -8331,6 +8512,13 @@
     "description": "Centang saluran untuk mencegah ruang kerja dalam tenant ini membuatnya.",
     "hint": "Biarkan semua saluran tidak dicentang untuk mengizinkan semua saluran.",
     "hiddenByPlatform": "Disembunyikan oleh admin platform — Anda tidak dapat mengaktifkan kembali saluran ini."
+  },
+  "platformFeatures": {
+    "title": "Fitur yang disembunyikan",
+    "description": "Centang fitur untuk menyembunyikannya dari workspace di tenant ini.",
+    "hint": "Biarkan semua fitur tidak dicentang untuk menampilkan semuanya.",
+    "hiddenByPlatform": "Disembunyikan oleh admin platform — Anda tidak dapat mengaktifkan kembali fitur ini.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Template default",
@@ -11028,8 +11216,7 @@
         "description": "Konversi muncul di sini setelah langkah alur atau pemicu mengirimkannya."
       },
       "error": {
-        "title": "Statistik tidak dapat dimuat",
-        "retry": "Coba lagi"
+        "title": "Statistik tidak dapat dimuat"
       },
       "viewStatistics": "Lihat statistik",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Pembuatan gagal",
       "creating": "Membuat...",
       "publish": "Publikasikan",
-      "pause": "Jeda"
+      "pause": "Jeda",
+      "deleting": "Menghapus"
     },
     "messages": {
       "created": "Draf iklan dibuat.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Koneksi ini perlu dihubungkan ulang.",
       "refresh": "Segarkan",
       "whatsappPageRequiredNote": "Iklan Click-to-WhatsApp tetap memerlukan Halaman Facebook yang tertaut (persyaratan Meta) — Anda akan memilihnya saat membuat iklan.",
-      "emptyDashboardNote": "Iklan yang dibuat di sini sekarang otomatis muncul di dasbor Iklan channel ini — pilih integrasi ini dari filter di sana untuk melihat akun dan pengeluarannya."
+      "emptyDashboardNote": "Iklan yang dibuat di sini otomatis muncul di ringkasan iklan dan statistik."
     },
     "insights": {
       "title": "Performa",
       "empty": "Belum ada data",
+      "partialFailure": "Beberapa angka performa tidak dapat dimuat. Coba lagi nanti.",
       "impressions": "Tayangan",
       "reach": "Jangkauan",
       "spend": "Pengeluaran",
@@ -11413,6 +11602,10 @@
         "last_30d": "30 hari terakhir",
         "last_7d": "7 hari terakhir"
       }
+    },
+    "deleteConfirm": {
+      "title": "Hapus “{name}”?",
+      "description": "ChatbotX akan meminta Meta menghapus kampanye, set iklan, dan iklan ini. Tindakan ini tidak dapat dibatalkan.\nCatatan di ChatbotX tetap disimpan: menampilkan “Menghapus”, atau alasannya jika Meta menolak penghapusan."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Mengirim total pesanan ke tindakan konversi yang dipilih. Hanya pelanggan yang datang dari iklan Google yang dilaporkan.",
         "conversionAction": "Tindakan konversi",
         "conversionActionPlaceholder": "Pilih tindakan konversi",
-        "hint": "Total dan mata uang pesanan dikirim sebagai nilai konversi.",
-        "connect": "Hubungkan Google Ads di Pengaturan → Integrasi"
+        "hint": "Total dan mata uang pesanan dikirim sebagai nilai konversi."
       },
       "tiktok": {
         "title": "TikTok",

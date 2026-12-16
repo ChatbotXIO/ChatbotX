@@ -2669,9 +2669,11 @@
       "triggers": "Triggers",
       "webhooks": "Webhooks",
       "conversions": "Conversions",
+      "ads": "Ads",
       "triggersDescription": "Create, edit and delete Triggers.",
       "webhooksDescription": "Create, edit and delete Webhooks.",
-      "conversionsDescription": "Send, import and automate conversions. Members with Analytics can view them."
+      "conversionsDescription": "Send, import and automate conversions. Members with Analytics can view them.",
+      "adsDescription": "Manage ads: connect ad accounts, run Click to Message ads and use the ad actions (retarget, export). Members with Analytics can still view the ad reports."
     },
     "member": {
       "label": "Member"
@@ -3198,7 +3200,8 @@
       "places": "Places",
       "templates": "Templates",
       "polls": "Polls",
-      "posts": "Posts"
+      "posts": "Posts",
+      "adsAdmin": "Ads administration"
     },
     "adReferral": {
       "label": "Ads",
@@ -4009,8 +4012,7 @@
         "description": "Conversions appear here once a flow step or trigger sends one."
       },
       "error": {
-        "title": "Couldn't load statistics",
-        "retry": "Try again"
+        "title": "Couldn't load statistics"
       },
       "viewStatistics": "View statistics",
       "deliveryRateNone": "—",
@@ -4886,21 +4888,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebook App settings are not valid"
+    },
+    "connectError": {
+      "title": "Couldn't connect Meta Ads",
+      "dismiss": "Dismiss",
+      "stateMismatch": "The connection attempt couldn't be verified or has expired. Connect again to continue.",
+      "permissionDenied": "Only a workspace admin with Ads access can connect Meta Ads.",
+      "providerDenied": "Meta access was not granted. Connect again and allow the requested permissions.",
+      "exchangeFailed": "Couldn't complete the Meta sign-in. Connect again to continue.",
+      "providerUnavailable": "Meta is temporarily unavailable, so the connection couldn't be finished. Try again in a moment.",
+      "generic": "Something went wrong while connecting. Try again."
     }
   },
   "ads": {
     "title": "Ads",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp Ads",
-      "messenger": "Click-to-Messenger Ads",
-      "instagram": "Click-to-Instagram Ads",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Overview",
+      "adPerformance": "Ads",
+      "clickToMessage": "Click-to-Message Ads",
+      "leads": "Leads",
+      "conversions": "Conversions",
+      "connections": "Connections",
+      "groupTracking": "Tracking",
+      "groupSettings": "Settings",
+      "campaigns": "Campaigns",
+      "creatives": "Creatives",
+      "audiences": "Audiences",
+      "automationRules": "Automation rules",
+      "groupResources": "Resources",
+      "soon": "Soon",
+      "backToMainMenu": "Main menu"
+    },
+    "soon": {
+      "campaigns": "See your campaigns, ad sets and ads in one tree, turn them on or off, and edit budgets and schedules.",
+      "creatives": "A library of images, videos and ad creatives, with a preview for each placement.",
+      "audiences": "Manage the audiences you have created and build lookalike, website and engagement audiences.",
+      "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get warned when an ad is rejected or out of budget."
     },
     "connectAccounts": {
-      "connectAdAccount": "Connect Ad Account",
       "adAccountName": "Ad Account Name",
       "adAccountsReconnectBanner": "Your Meta ad account token has expired or lost permissions. Reconnect Facebook Ads to keep ads reporting available.",
-      "adAccountsNotConnected": "No Meta ad accounts are connected yet.",
       "adAccountsEmpty": "No Meta ad accounts were found for this Facebook Ads connection.",
       "reconnect": "Reconnect",
       "reconnectSuccess": "WhatsApp account reconnected.",
@@ -4918,57 +4945,17 @@
       }
     },
     "analytics": {
-      "title": "Ads Analytics",
-      "funnelOverview": "Funnel overview",
-      "conversationsStarted": "Conversations started",
-      "qualifiedLeads": "Qualified leads",
-      "purchases": "Purchases",
-      "adSpend": "Ad spend",
-      "spendAccountLevelNote": "Spend is reported at the Meta ad account level; with an account selected, spend-only ads without funnel activity for that account are hidden.",
-      "revenue": "Revenue",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Revenue assumes a single currency (USD). Mixed-currency ad accounts are not yet aggregated.",
-      "costPerLead": "Cost/lead",
-      "costPerPurchase": "Cost/purchase",
-      "impressions": "Impressions",
-      "clicks": "Clicks",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Cost/conversation",
-      "costCurrencyNote": "Cost metrics assume a single currency (USD), consistent with ad spend.",
-      "performanceChart": {
-        "title": "Performance over time",
-        "empty": "No conversations, leads, purchases, or spend in this range yet."
-      },
-      "dateRange": {
-        "oneDay": "1D",
-        "oneWeek": "1W",
-        "oneMonth": "1M",
-        "threeMonths": "3M",
-        "custom": "Custom",
-        "apply": "Apply"
-      },
       "allAds": "All Ads",
       "adAccountFilter": {
-        "all": "All ad accounts",
         "label": "Ad account",
-        "unavailable": "Couldn't load ad accounts — check this integration's Ads connection, or the workspace's Facebook Ads connection, in settings.",
-        "note": "Ads with conversions but zero spend or zero delivery in the selected date range are hidden while filtering by ad account."
+        "allAccounts": "All ad accounts · {currency}"
       },
       "channelFilter": {
         "label": "Channel",
         "allChannels": "All channels"
       },
       "retarget": "Retarget",
-      "thoseWhoPurchased": "Those who purchased",
       "thoseWhoStartedConversation": "Those who started a conversation",
-      "sendWhatsappBroadcast": "Send WhatsApp broadcast",
-      "singleInboxActionsHint": "Export and retargeting cover one inbox at a time. Select a single inbox to use them.",
-      "retargetOnChannel": "Retarget on {channel}",
-      "from": "From",
-      "to": "To",
-      "unattributed": "Unattributed",
       "retargetDialog": {
         "title": "Retarget ad contacts",
         "createAudience": "Create audience",
@@ -4977,23 +4964,18 @@
         "audiencePrefix": "Ads",
         "confirm": "Start sync",
         "success": "Retarget audience sync queued.",
-        "error": "Failed to queue retarget audience sync."
+        "error": "Failed to queue retarget audience sync.",
+        "pickChannel": "Select a channel",
+        "pickInbox": "Select an inbox"
       },
       "delivery": {
         "title": "Conversion delivery",
         "sent": "Sent",
         "pending": "Pending",
-        "failed": "Failed",
-        "skippedNoScope": "Skipped (no scope)",
-        "skippedRegion": "Skipped (region)",
-        "noScopeWarning": "Some conversions were not sent because this account is missing the events permission. Reconnect it to enable Automatic Events reporting.",
-        "reconnectCta": "Reconnect account",
-        "empty": "No conversion events in this range yet."
+        "failed": "Failed"
       },
       "export": {
-        "conversations": "Export conversations",
-        "leads": "Export leads",
-        "purchases": "Export purchases"
+        "conversations": "Export conversations"
       },
       "csv": {
         "contactName": "Contact name",
@@ -5002,7 +4984,13 @@
         "occurredAt": "Occurred at",
         "channel": "Channel"
       },
-      "empty": "No data yet. Connect an ad account and start tracking conversions."
+      "inboxFilter": {
+        "label": "Inbox",
+        "chooseChannel": "Choose a channel first",
+        "dropped": "{count, plural, one {# inbox in the link is not available and was ignored.} other {# inboxes in the link are not available and were ignored.}}",
+        "clear": "Clear inbox filter",
+        "more": "Inboxes: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -5011,7 +4999,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integration",
       "templates": "Templates",
       "selectTemplates": "Select templates",
       "noTemplates": "No approved templates found.",
@@ -5024,6 +5011,189 @@
       "replyOptions": "Reply options",
       "firstReplyOnly": "Only the first message",
       "dedupeNote": "At most 1 event per day per conversation per rule."
+    },
+    "overview": {
+      "lastUpdated": "Last updated {time}",
+      "rangeClamped": "Showing the latest 366 days",
+      "conversationsOnly": "Conversations from all ads, counted from your inboxes.",
+      "otherAds": "Conversations from other ads",
+      "groups": {
+        "facebook": "Facebook data",
+        "conversations": "Conversation data"
+      },
+      "chart": {
+        "title": "Performance over time",
+        "perAdLink": "View stats for each ad →",
+        "spend": "Spend ({currency}, left axis)",
+        "conversations": "Conversations from ads (right axis)",
+        "description": "Spend and conversations from ads per day, {from} – {to}.",
+        "inboxSpendCaption": "Spend is for the whole ad account; conversations are for the selected inboxes."
+      },
+      "actions": {
+        "connectMeta": "Connect Meta",
+        "reconnect": "Reconnect"
+      },
+      "warnings": {
+        "throttled": "Facebook is limiting calls for this ad account. Showing data from {time}; it will refresh in about {minutes} minutes.",
+        "providerUnavailable": "Facebook could not be reached. Showing data from {time}; it will refresh when Facebook is available again.",
+        "rateLimited": "Too many reports were requested for this workspace. Showing data from {time}; it will refresh in about {minutes} minutes.",
+        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts that only this connection can read are not included."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Connect Meta to see ad statistics",
+          "body": "Statistics are read from your ad account and shown next to the conversations your ads bring in ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta is not connected",
+          "body": "Ask a workspace admin with Ads access to connect Meta to see ad statistics."
+        },
+        "reconnectRequired": {
+          "title": "Reconnect Meta",
+          "body": "Every connection used to read statistics has expired or lost its permissions on Facebook. Reconnect to continue."
+        },
+        "adAccountNotFound": {
+          "title": "Ad account not found",
+          "body": "The selected ad account can no longer be reached through the current connections. Choose another account."
+        },
+        "tooLarge": {
+          "title": "Report too large",
+          "body": "Choose a shorter date range.",
+          "action": "View the last 7 days",
+          "tooManyAdsAllAccounts": "There are too many ads to show them all together. Choose one ad account.",
+          "tooManyAdsOneAccount": "This ad account has too many ads to show."
+        },
+        "unavailable": {
+          "title": "Statistics are temporarily unavailable",
+          "body": "Facebook is limiting calls for this ad account. Try again in about {minutes} minutes.",
+          "providerUnavailable": "Facebook data could not be loaded. Try again.",
+          "rateLimited": "Too many reports were built in this workspace in the last minute. Try again in a moment."
+        },
+        "rangeTooOld": {
+          "title": "This range starts too early",
+          "body": "This range starts before the stored history. Choose a later start date."
+        },
+        "failed": {
+          "title": "Couldn't load statistics",
+          "body": "Something went wrong while loading the report. Your filters are kept."
+        },
+        "noAds": {
+          "title": "This ad account has no ads yet",
+          "body": "Once the account has ads, their statistics will appear here.",
+          "action": "Create a Click-to-Message ad"
+        },
+        "noMatch": {
+          "title": "No ads match the filters",
+          "body": "Try removing some filters or changing the search."
+        },
+        "noInboxMatch": {
+          "title": "No ads with conversations in these inboxes",
+          "body": "No ad has conversations in the chosen inboxes in this range. Clear the inbox filter or choose a longer range."
+        },
+        "inboxesUnavailable": {
+          "title": "These inboxes are not available",
+          "body": "The inboxes in this link no longer exist or belong to another channel. Clear the inbox filter to see ads again."
+        }
+      },
+      "reach": {
+        "accounts": "Not available when summing several ad accounts",
+        "inbox": "Not available when filtering by inbox"
+      },
+      "accounts": {
+        "excluded": "These ad accounts are not included in the totals:",
+        "incomplete": "The list of ad accounts may be incomplete, so an account may be missing from these totals.",
+        "reasons": {
+          "throttled": "Facebook is limiting calls",
+          "providerUnavailable": "Facebook could not be reached",
+          "reconnectRequired": "reconnect required",
+          "adAccountNotFound": "no longer reachable"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Spend",
+        "impressions": "Impressions",
+        "reach": "Reach",
+        "clicks": "Clicks (all)",
+        "cpc": "CPC (all)",
+        "ctr": "CTR (all)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Messaging conversations started",
+        "conversations": "Conversations from ads",
+        "costPerConversation": "Cost per conversation"
+      },
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "inReview": "In review",
+        "rejected": "Rejected",
+        "withIssues": "With issues",
+        "archived": "Archived",
+        "deleted": "Deleted",
+        "unknown": "Unknown"
+      },
+      "statusFilter": {
+        "all": "All, except deleted"
+      },
+      "onlyConversations": "Only ads with conversations",
+      "clearFilters": "Clear filters",
+      "search": {
+        "placeholder": "Search campaigns, ad sets, ads or IDs"
+      },
+      "table": {
+        "title": "Statistics by ad ID",
+        "tooltip": "Every ad in the account (except deleted ads), including ads with no delivery yet. Metrics cover the selected date range.",
+        "tooltipAria": "Scope of the data",
+        "caption": "{count} ads · {account}",
+        "adId": "Ad ID",
+        "name": "Name",
+        "status": "Status",
+        "actions": "Actions",
+        "unattributed": "Not attributed to an ad",
+        "unattributedHint": "Conversations from ads where Facebook did not send an ad ID",
+        "account": "Ad account"
+      },
+      "pager": {
+        "range": "{from}–{to} of {total} ads",
+        "perPage": "{count} rows / page",
+        "perPageAria": "Rows per page",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Actions for {name}",
+        "openAdAria": "Open ad {id} in Ads Manager",
+        "whatsappBroadcast": "Send WhatsApp broadcast",
+        "viewOnMeta": "View on Meta"
+      },
+      "otherAds": {
+        "title": "Other ads with conversations",
+        "hint": "These ads are in other ad accounts, or were archived or deleted."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} will no longer be used to read statistics and manage ads in ChatbotX.\nChatbotX will remove this connection. Meta's ads_management and ads_read permissions are revoked for that Facebook account only when no other connection still uses them; other permissions are never revoked.\nStatistics already synced are kept. Ads running on Meta are not stopped."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Ask a workspace admin with Ads access to connect, reconnect or disconnect ad accounts.",
+      "status": {
+        "connected": "Connected",
+        "reconnectRequired": "Reconnect required",
+        "notConnected": "Not connected"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Reads statistics of your ad accounts and manages ads across the whole workspace."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Sends conversions from conversations to Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -8464,11 +8634,21 @@
     "title": "Click to Message Ads",
     "description": "Ads send people directly into a conversation on Messenger, Instagram, or WhatsApp.",
     "empty": {
-      "title": "No account connected for this channel",
+      "title": "No channel account connected",
       "description": "Connect a channel account first, then come back here to create ads.",
       "cta": "Go to channel settings"
     },
-    "dashboardCta": "View on Ads dashboard"
+    "list": {
+      "search": "Search accounts",
+      "filterLabel": "Filter by channel",
+      "all": "All",
+      "account": "Account",
+      "manageAds": "Manage ads",
+      "unsupported": "Connected with Instagram login: cannot run ads",
+      "noMatch": "No accounts found",
+      "backToList": "All accounts"
+    },
+    "dashboardCta": "View in Ads overview"
   },
   "ecommerce": {
     "title": "Ecommerce",
@@ -9266,6 +9446,13 @@
     "description": "Check a channel to stop workspaces in this tenant from creating it.",
     "hint": "Leave every channel unchecked to allow all channels.",
     "hiddenByPlatform": "Hidden by the platform admin — you can't re-enable this channel."
+  },
+  "platformFeatures": {
+    "title": "Hidden Features",
+    "description": "Check a feature to hide it from workspaces in this tenant.",
+    "hint": "Leave every feature unchecked to show them all.",
+    "hiddenByPlatform": "Hidden by the platform admin — you can't re-enable this feature.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Default Template",
@@ -11429,7 +11616,8 @@
       "createFailed": "Creation failed",
       "creating": "Creating...",
       "publish": "Publish",
-      "pause": "Pause"
+      "pause": "Pause",
+      "deleting": "Deleting"
     },
     "messages": {
       "created": "Ad draft created.",
@@ -11453,11 +11641,12 @@
       "reconnectNeeded": "This connection needs to be reconnected.",
       "refresh": "Refresh",
       "whatsappPageRequiredNote": "Click-to-WhatsApp ads still require a linked Facebook Page (a Meta requirement) — you'll choose it when creating an ad.",
-      "emptyDashboardNote": "Ads created here now appear on this channel's Ads dashboard automatically — select this integration from its filter there to see its accounts and spend."
+      "emptyDashboardNote": "Ads created here appear in the Ads overview and statistics automatically."
     },
     "insights": {
       "title": "Performance",
       "empty": "No data yet",
+      "partialFailure": "Some performance figures couldn't be loaded. Try again later.",
       "impressions": "Impressions",
       "reach": "Reach",
       "spend": "Spend",
@@ -11471,6 +11660,10 @@
         "last_30d": "Last 30 days",
         "last_7d": "Last 7 days"
       }
+    },
+    "deleteConfirm": {
+      "title": "Delete “{name}”?",
+      "description": "ChatbotX will ask Meta to delete this campaign, ad set and ad. This cannot be undone.\nThe record in ChatbotX is kept: it shows “Deleting”, or the reason if Meta refuses to delete."
     }
   },
   "accountFields": {
@@ -12907,8 +13100,7 @@
         "description": "Sends the order's total to the chosen conversion action. Only customers who came from a Google ad are reported.",
         "conversionAction": "Conversion action",
         "conversionActionPlaceholder": "Choose a conversion action",
-        "hint": "The order's total and currency are sent as the conversion value.",
-        "connect": "Connect Google Ads in Settings → Integrations"
+        "hint": "The order's total and currency are sent as the conversion value."
       },
       "tiktok": {
         "title": "TikTok",

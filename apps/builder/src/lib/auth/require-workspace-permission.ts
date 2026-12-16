@@ -77,6 +77,13 @@ export async function requireWorkspacePermission(
   )
 }
 
+/** 404s unless the current user is a member of the workspace (any permission). */
+export async function requireWorkspaceMembership(
+  workspaceId: string,
+): Promise<WorkspaceAccess> {
+  return await requireWorkspaceAccess(workspaceId, () => true)
+}
+
 /** Conversions pages: `analytics` or `conversions` (or `superAdmin`) reads. */
 export async function requireConversionsReadAccess(
   workspaceId: string,

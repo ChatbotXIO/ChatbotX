@@ -5,7 +5,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./admin-workspace/constants": "./src/admin-workspace/constants.ts",
+    "./ads-connect": "./src/ads-connect/index.ts",
+    "./ads-analytics/ad-performance-report-schema": "./src/ads-analytics/ad-performance-report-schema.ts",
     "./ads-analytics/date-range": "./src/ads-analytics/date-range.ts",
+    "./ads-analytics/reporting-schema": "./src/ads-analytics/reporting-schema.ts",
     "./ads-conversion/ad-context-prompt": "./src/ads-conversion/ad-context-prompt.ts",
     "./ads-conversion/channel-fields": "./src/ads-conversion/channel-fields.ts",
     "./ads-conversion/pending-redrive": "./src/ads-conversion/pending-redrive.ts",
@@ -61,6 +64,7 @@
     "./license/public-keys": "./src/enterprise/license/public-keys.ts",
     "./license/schema": "./src/enterprise/license/schema.ts",
     "./license/service": "./src/enterprise/license/service.ts",
+    "./meta-ads-grant/backfill": "./src/meta-ads-grant/backfill.ts",
     "./mobile-auth": "./src/mobile-auth/index.ts",
     "./platform/settings": "./src/platform/settings.ts",
     "./platform/smtp": "./src/platform/smtp.ts",

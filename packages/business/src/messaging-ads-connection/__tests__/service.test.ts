@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // messagingAdsConnectionService — the per-integration Facebook Ads
 // connection backing the messaging-ads boxes (CTWA/CTM/CTID). Mocks the
 // repository, encryption, and the cache-invalidation module at the module
-// boundary so upsert/markInvalid/disconnect and workspace+integration
+// boundary so upsert/markInvalidIfUnchanged and workspace+integration
 // scoping are asserted without touching a real DB or Redis.
 // ---------------------------------------------------------------------------
 
@@ -13,8 +13,7 @@ const mocks = vi.hoisted(() => ({
   listForChannel: vi.fn(),
   create: vi.fn(),
   updateAuth: vi.fn(),
-  updateStatus: vi.fn(),
-  remove: vi.fn(),
+  markInvalidIfUnchanged: vi.fn(),
   encryptObject: vi.fn(async (value: unknown) => ({ encrypted: value })),
   createId: vi.fn(() => "conn_generated"),
   invalidateMessagingAdsCache: vi.fn(),
@@ -27,8 +26,9 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listForChannel: mocks.listForChannel,
     create: mocks.create,
     updateAuth: mocks.updateAuth,
-    updateStatus: mocks.updateStatus,
-    remove: mocks.remove,
+  },
+  metaAdsGrantRepository: {
+    markInvalidIfUnchanged: mocks.markInvalidIfUnchanged,
   },
 }))
 
@@ -191,53 +191,38 @@ describe("upsertFromOAuth", () => {
   })
 })
 
-describe("markInvalid", () => {
-  test("flags the resolved integration's connection as invalid", async () => {
-    await messagingAdsConnectionService.markInvalid({
-      workspaceId: "ws_1",
-      channel: "messenger",
-      integrationId: "im_1",
-    })
+describe("markInvalidIfUnchanged", () => {
+  const input = {
+    id: "conn_1",
+    workspaceId: "ws_1",
+    channel: "messenger" as const,
+    integrationId: "im_1",
+    authSnapshot: { ciphertext: "read-before-graph-call" },
+  }
 
-    expect(mocks.updateStatus).toHaveBeenCalledWith({
-      workspaceId: "ws_1",
-      integrationWhatsappId: null,
-      integrationMessengerId: "im_1",
-      integrationInstagramId: null,
-      status: "invalid",
-    })
-  })
-})
+  test("passes the connection id and the exact auth snapshot to the repository and drops the cache when updated", async () => {
+    mocks.markInvalidIfUnchanged.mockResolvedValue(true)
 
-describe("disconnect", () => {
-  test("is a no-op when there is no connection for the integration", async () => {
-    mocks.findForIntegration.mockResolvedValue(null)
+    await messagingAdsConnectionService.markInvalidIfUnchanged(input)
 
-    await messagingAdsConnectionService.disconnect({
-      workspaceId: "ws_1",
-      channel: "whatsapp",
-      integrationId: "iw_1",
-    })
-
-    expect(mocks.remove).not.toHaveBeenCalled()
-    expect(mocks.invalidateMessagingAdsCache).not.toHaveBeenCalled()
-  })
-
-  test("removes the connection and invalidates its cache", async () => {
-    mocks.findForIntegration.mockResolvedValue({ id: "conn_1" })
-
-    await messagingAdsConnectionService.disconnect({
-      workspaceId: "ws_1",
-      channel: "whatsapp",
-      integrationId: "iw_1",
-    })
-
-    expect(mocks.remove).toHaveBeenCalledWith({
-      id: "conn_1",
-      workspaceId: "ws_1",
-    })
-    expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalledWith(
-      "ws_1:whatsapp:iw_1",
+    expect(mocks.markInvalidIfUnchanged).toHaveBeenCalledWith(
+      "messagingAdsConnection",
+      {
+        id: "conn_1",
+        workspaceId: "ws_1",
+        authSnapshot: input.authSnapshot,
+      },
     )
+    expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalledWith(
+      "ws_1:messenger:im_1",
+    )
+  })
+
+  test("leaves the cache alone when the auth changed in the meantime (reconnect won)", async () => {
+    mocks.markInvalidIfUnchanged.mockResolvedValue(false)
+
+    await messagingAdsConnectionService.markInvalidIfUnchanged(input)
+
+    expect(mocks.invalidateMessagingAdsCache).not.toHaveBeenCalled()
   })
 })

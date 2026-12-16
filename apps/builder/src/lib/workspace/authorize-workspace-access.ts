@@ -86,9 +86,9 @@ const READ_ONLY_TOKEN_ALLOWED_METHODS = new Set<HTTPMethod>(["GET", "HEAD"])
  *   `messagingAdCampaignService.listInsights` performs no writes on any
  *   success path — it only reads (optionally refreshing a Graph-backed
  *   cache). On a Graph-190 expired-token error, though,
- *   `withTokenInvalidation` (`messaging-ads-connection/graph-reads.ts`)
+ *   `withTokenInvalidation` (`integration-facebook-ads/graph-reads.ts`)
  *   transitively writes `MessagingAdsConnection.status = "invalid"` via
- *   `markInvalid` — the same cache-refresh write path every cached Graph
+ *   `markInvalidIfUnchanged` — the same cache-refresh write path every cached Graph
  *   read (including plain GETs) already shares, not a hole specific to this
  *   POST-for-read route. Allow-listed for read_only tokens only — it has
  *   never been reviewed against the trial/MAC-limit gate, so it stays out of

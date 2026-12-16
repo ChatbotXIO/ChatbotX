@@ -493,13 +493,14 @@ export const adsCampaignPublicRouter = {
       }
     }),
 
-  disconnectConnection: workspaceTokenAuthAPI
+  // `adsAdmin` is the connection-administration scope; `ads` keeps working.
+  disconnectConnection: workspaceTokenAuthAPIForScope(["ads", "adsAdmin"])
     .route({
       method: "DELETE",
       path: "/v1/ads/connections/{channel}/{integrationId}",
       summary: "Disconnect messaging ads connection",
       description:
-        "Permanently disconnects a messaging-ads connection for a channel integration. Use `ads.listConnections` to find it first.",
+        "Permanently disconnects a messaging-ads connection for a channel integration. Meta's `ads_management` and `ads_read` permissions are then revoked for that Facebook user only when no other connection still uses them; other permissions are never revoked. Use `ads.listConnections` to find it first. Accepts a token with the `ads` or the `adsAdmin` scope.",
       successStatus: 204,
       tags: ["Ads"],
     })

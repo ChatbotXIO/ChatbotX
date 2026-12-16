@@ -66,6 +66,7 @@ export const disconnect = async (input: {
   let withinTransactionTeardown:
     | ((tx: DatabaseClient) => Promise<void>)
     | null = null
+  let afterCommitTeardown: (() => Promise<void>) | undefined
 
   if (adapter.store && foreignKey) {
     let auth: AuthValue | null = null
@@ -89,6 +90,7 @@ export const disconnect = async (input: {
         try {
           const result = await adapter.teardown({ connection, auth })
           withinTransactionTeardown = result.withinTransaction
+          afterCommitTeardown = result.afterCommit
           skipGenericRemoteTeardown = result.skipGenericRemoteTeardown
           teardownErrors.push(...(result.remoteErrors ?? []))
         } catch (err) {
@@ -194,6 +196,12 @@ export const disconnect = async (input: {
     })
     // The transaction above just committed — safe to release now.
     await connectionStateService.releasePendingQuota(pendingRelease.current)
+    await afterCommitTeardown?.().catch((err) => {
+      logger.error(
+        { err, connectionId: connection.id, provider: connection.provider },
+        "connection disconnect: post-commit teardown failed",
+      )
+    })
     return updated
   } catch (err) {
     const lastError = [

@@ -12,8 +12,8 @@ import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { resolveOAuthCredential } from "@/features/connections/lib/resolve-connect-credential"
 
 /**
- * Providers whose OAuth round trip does not go through `ConnectSession`
- * (Facebook Ads rides Messenger's callback; WhatsApp uses embedded signup).
+ * Providers that never connect through the generic `ConnectSession` path
+ * (Facebook Ads uses its own Ads session in `features/ads-connect`).
  */
 const NOT_SESSION_OAUTH: ReadonlySet<IntegrationType> = new Set([
   "facebookAds",

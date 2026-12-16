@@ -40,6 +40,7 @@ describe("exportFileOwnerFilter", () => {
     triggers: false,
     webhooks: false,
     conversions: false,
+    ads: false,
   }
 
   test("the workspace owner sees every member's exports", () => {

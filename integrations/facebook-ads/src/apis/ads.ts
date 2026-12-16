@@ -1,8 +1,20 @@
 import { z } from "zod"
-import { DEFAULT_API_VERSION } from "../constants"
+import {
+  ADS_PAGE_LIMIT,
+  DEFAULT_API_VERSION,
+  REPORTING_MAX_ROWS,
+} from "../constants"
 import { rescue } from "../exception"
+import {
+  type BoundedPages,
+  fetchAllPages,
+  fetchGraphPages,
+} from "../lib/graph-pagination"
 import { facebookAdsGraphClient } from "../lib/http-client"
-import { META_STATUS } from "../messaging-ads/constants"
+import {
+  ALL_ADS_EFFECTIVE_STATUSES,
+  META_STATUS,
+} from "../messaging-ads/constants"
 import type { CreateAdInput, MetaAd } from "../messaging-ads/types"
 
 const AD_FIELDS = "id,name,status,effective_status"
@@ -24,9 +36,8 @@ export function createAd({
   name,
   adSetId,
   creativeId,
-  version = DEFAULT_API_VERSION,
 }: CreateAdInput): Promise<MetaAd> {
-  const endpoint = `${version}/${adAccountId}/ads`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/ads`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.postJsonFields<unknown>(
@@ -47,10 +58,9 @@ export function updateAdStatus(input: {
   accessToken: string
   adId: string
   status: (typeof META_STATUS)[keyof typeof META_STATUS]
-  version?: string
 }): Promise<void> {
-  const { accessToken, adId, status, version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${adId}`
+  const { accessToken, adId, status } = input
+  const endpoint = `${DEFAULT_API_VERSION}/${adId}`
 
   return rescue(endpoint, async () => {
     await facebookAdsGraphClient.postJsonFields<unknown>(endpoint, {
@@ -60,29 +70,96 @@ export function updateAdStatus(input: {
   })
 }
 
-/** Batch-reads `effective_status` for the ads list view (Meta is the source of truth, never the DB's configured status). */
+/** Meta's `id IN` filter keeps each request within its per-request limit. */
+const ID_FILTER_CHUNK = 50
+
+/**
+ * Batch-reads `effective_status` for the ads list view (Meta is the source of
+ * truth, never the DB's configured status).
+ *
+ * Meta removed the root multi-id read (`GET /?ids=a,b`, removed from v26.0), so
+ * ads are read from their ad account's edge with an `id IN` filter, chunked and
+ * never one call per id. A filtered read drops non-ACTIVE ads unless
+ * `effective_status` widens it.
+ */
 export function listAdsByIds(input: {
   accessToken: string
+  adAccountId: string
   adIds: string[]
-  version?: string
+  /** Asked before every request (each chunk and page); true aborts the lookup with `GraphReadStoppedError`. */
+  shouldStop?: () => Promise<boolean>
 }): Promise<MetaAd[]> {
-  const { accessToken, adIds, version = DEFAULT_API_VERSION } = input
+  const { accessToken, adAccountId, adIds, shouldStop } = input
   if (adIds.length === 0) {
     return Promise.resolve([])
   }
-  const endpoint = `${version}`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/ads`
 
   return rescue(endpoint, async () => {
-    const response = await facebookAdsGraphClient.get<Record<string, unknown>>(
-      endpoint,
-      {
-        searchParams: {
-          ids: adIds.join(","),
+    const ads: MetaAd[] = []
+    for (let i = 0; i < adIds.length; i += ID_FILTER_CHUNK) {
+      const chunk = adIds.slice(i, i + ID_FILTER_CHUNK)
+      const rows = await fetchAllPages<unknown>(
+        endpoint,
+        {
           fields: AD_FIELDS,
+          filtering: JSON.stringify([
+            { field: "id", operator: "IN", value: chunk },
+          ]),
+          effective_status: JSON.stringify(ALL_ADS_EFFECTIVE_STATUSES),
+          limit: String(ADS_PAGE_LIMIT),
           access_token: accessToken,
         },
+        { shouldStop },
+      )
+      ads.push(...rows.map((row) => adSchema.parse(row)))
+    }
+    return ads
+  })
+}
+
+const ACCOUNT_AD_FIELDS =
+  "id,name,effective_status,campaign{id,name},adset{id,name}"
+
+const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
+
+const accountAdSchema = adSchema.omit({ status: true }).extend({
+  campaign: idNameSchema.optional(),
+  adset: idNameSchema.optional(),
+})
+export type AccountAd = z.infer<typeof accountAdSchema>
+
+const EXCLUDED_INVENTORY_STATUSES = ["ARCHIVED", "DELETED"]
+
+const INVENTORY_EFFECTIVE_STATUSES = ALL_ADS_EFFECTIVE_STATUSES.filter(
+  (status) => !EXCLUDED_INVENTORY_STATUSES.includes(status),
+)
+
+/** Every ad of the account except archived and deleted ones, in one cursor-paged read. */
+export function listAccountAds({
+  accessToken,
+  adAccountId,
+  maxRows = REPORTING_MAX_ROWS,
+  shouldStop,
+}: {
+  accessToken: string
+  adAccountId: string
+  maxRows?: number
+  shouldStop?: () => Promise<boolean>
+}): Promise<BoundedPages<AccountAd>> {
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/ads`
+
+  return rescue(endpoint, async () => {
+    const { data, truncated } = await fetchGraphPages<unknown>(
+      endpoint,
+      {
+        fields: ACCOUNT_AD_FIELDS,
+        effective_status: JSON.stringify(INVENTORY_EFFECTIVE_STATUSES),
+        limit: String(ADS_PAGE_LIMIT),
+        access_token: accessToken,
       },
+      { maxRows, shouldStop },
     )
-    return Object.values(response).map((row) => adSchema.parse(row))
+    return { data: z.array(accountAdSchema).parse(data), truncated }
   })
 }

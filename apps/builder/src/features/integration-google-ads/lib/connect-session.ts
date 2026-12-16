@@ -2,11 +2,15 @@ import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import { env } from "@/env"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { googleAdsException } from "./assert-can-manage-google-ads"
-import { GOOGLE_ADS_PROVIDER, SESSION_QUERY_PARAM } from "./constants"
+import {
+  GOOGLE_ADS_PROVIDER,
+  googleAdsSettingsPath,
+  SESSION_QUERY_PARAM,
+} from "./constants"
+import { googleAdsException } from "./google-ads-exception"
 
 /**
- * Absolute settings URL the OAuth round-trip returns to. The engine accepts
+ * Absolute Google Ads page URL the OAuth round-trip returns to. The engine accepts
  * only an absolute URL on an allow-listed origin (`sanitizeOptionalReturnUrl`
  * in `lib/oauth-referer.ts`) and stores it as a relative path. The callback
  * never appends the session id, so `pointReturnUrlAtSession` adds it once the
@@ -17,10 +21,7 @@ export async function buildSettingsReturnUrl(
 ): Promise<string> {
   const requestUrl = await getOriginUrlFromHeader()
   const base = requestUrl || env.NEXT_PUBLIC_BUILDER_URL
-  return new URL(
-    `/space/${workspaceId}/settings/integrations/google-ads`,
-    base,
-  ).toString()
+  return new URL(googleAdsSettingsPath(workspaceId), base).toString()
 }
 
 /**
@@ -35,9 +36,7 @@ export async function pointReturnUrlAtSession(
   if (!session) {
     return
   }
-  const base =
-    session.returnUrl ??
-    `/space/${session.workspaceId}/settings/integrations/google-ads`
+  const base = session.returnUrl ?? googleAdsSettingsPath(session.workspaceId)
   const url = new URL(base, "http://x.invalid")
   url.searchParams.set(SESSION_QUERY_PARAM, session.id)
   await connectSessionService.updateReturnUrl({

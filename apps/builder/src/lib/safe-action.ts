@@ -350,3 +350,15 @@ export const conversionsActionClient = workspaceActionClient.use(
 /** Cleanup that must still work on an expired trial (invariant 14): delete a rule, cancel an import. */
 export const conversionsActionClientAllowExpired =
   workspaceActionClientAllowExpired.use(requireMemberPermission("conversions"))
+
+/**
+ * Ads writes (connect, retarget, Google Ads settings and sends): the `ads`
+ * permission. `…AllowExpired` is for disconnecting and abandoning a connect
+ * (invariant 14).
+ */
+export const adsActionClient = workspaceActionClient.use(
+  requireMemberPermission("ads"),
+)
+
+export const adsActionClientAllowExpired =
+  workspaceActionClientAllowExpired.use(requireMemberPermission("ads"))

@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({
     replace: (url: string) => mocks.calls.push(`replace:${url}`),
   }),
+  usePathname: () => "/space/ws-1/ads/connections/google-ads",
   useSearchParams: () => new URLSearchParams(mocks.search),
 }))
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }))
@@ -34,7 +35,7 @@ const renderAlert = async (code: string) => {
   const { ConnectErrorAlert } = await import(
     "@/features/integration-google-ads/components/connect-error-alert"
   )
-  ui.render(<ConnectErrorAlert code={code as never} workspaceId="ws-1" />)
+  ui.render(<ConnectErrorAlert code={code as never} />)
 }
 
 const ERROR_KEY_PREFIX = "googleAds.picker.errors."
@@ -104,7 +105,7 @@ describe("ConnectErrorAlert", () => {
     act(() => undefined)
     expect(ui.container.querySelector('[role="alert"]')).toBeNull()
     expect(mocks.calls).toEqual([
-      "replace:/space/ws-1/settings/integrations/google-ads",
+      "replace:/space/ws-1/ads/connections/google-ads",
     ])
   })
 

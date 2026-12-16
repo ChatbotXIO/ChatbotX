@@ -105,6 +105,14 @@ export function WorkspaceMemberPermissionFields<
             name="permissions.conversions"
             required
           />
+          <SwitchField
+            description={t("fields.permissions.adsDescription")}
+            descriptionType="tooltip"
+            formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
+            label={t("fields.permissions.ads")}
+            name="permissions.ads"
+            required
+          />
         </>
       )}
     </>

@@ -1,12 +1,13 @@
-import type { MessagingAdChannel } from "@chatbotx.io/database/partials"
-import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
-import {
-  type FacebookAdsAuthValue,
-  facebookAdsAuthSchema,
-} from "@chatbotx.io/integration-facebook-ads"
+import type { FacebookAdsAuthValue } from "@chatbotx.io/integration-facebook-ads"
 import { ChatbotXException } from "../errors"
 import { makeAuthStoreForTable } from "../integration-context/auth-store"
 import { buildContextWithAuthStore } from "../integration-context/build-context"
+import {
+  adsConnectionHandle,
+  decryptFacebookAdsAuth,
+} from "../integration-facebook-ads/connection-handle"
+import type { FacebookAdsContext } from "../integration-facebook-ads/graph-reads"
+import type { MessagingAdsIntegrationRef } from "./scope"
 import { messagingAdsConnectionService } from "./service"
 
 // Deliberately NOT re-exported here as `facebookAdsIntegration` — `../
@@ -25,12 +26,6 @@ export class MessagingAdsReconnectRequiredException extends ChatbotXException {
   }
 }
 
-export type BuildMessagingAdsContextInput = {
-  workspaceId: string
-  channel: MessagingAdChannel
-  integrationId: string
-}
-
 /**
  * Resolves the decrypted `IntegrationContext` for ONE channel integration's
  * messaging-ads connection — the per-integration counterpart to
@@ -45,24 +40,29 @@ export type BuildMessagingAdsContextInput = {
  * `MessagingAdsConnection` table via `makeAuthStoreForTable`.
  */
 export async function buildMessagingAdsContext(
-  input: BuildMessagingAdsContextInput,
-) {
+  input: MessagingAdsIntegrationRef,
+): Promise<FacebookAdsContext> {
   const row = await messagingAdsConnectionService.findForIntegration(input)
   if (row?.status !== "active") {
     throw new MessagingAdsReconnectRequiredException()
   }
 
+  const connection = adsConnectionHandle(() =>
+    messagingAdsConnectionService.markInvalidIfUnchanged({
+      ...input,
+      id: row.id,
+      authSnapshot: row.auth,
+    }),
+  )
+
   let auth: FacebookAdsAuthValue
   try {
-    auth = await encryptUtils.decryptObject(
-      encryptedDataSchema.parse(row.auth),
-      facebookAdsAuthSchema,
-    )
+    auth = await decryptFacebookAdsAuth(row.auth)
   } catch {
     // A stored auth blob that fails to decode is unrecoverable the same way
     // an expired token is — surface the same "reconnect needed" outcome and
     // flag the connection so the box doesn't keep silently failing.
-    await messagingAdsConnectionService.markInvalid(input)
+    await connection.markInvalidIfUnchanged()
     throw new MessagingAdsReconnectRequiredException()
   }
 
@@ -72,10 +72,11 @@ export async function buildMessagingAdsContext(
     { id: row.id },
   )
 
-  return buildContextWithAuthStore({
+  const ctx = await buildContextWithAuthStore({
     workspaceId: input.workspaceId,
     auth,
     authStore,
     integrationDetail: { ...row, auth },
   })
+  return { ...ctx, connection }
 }

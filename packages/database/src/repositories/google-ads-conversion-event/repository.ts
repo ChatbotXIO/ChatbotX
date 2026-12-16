@@ -689,20 +689,6 @@ export const googleAdsConversionEventRepository = {
       .orderBy(asc(googleAdsConversionEventModel.currency))
   },
 
-  /** Whether the workspace has ever recorded an event (any date). */
-  async existsForWorkspace(
-    workspaceId: string,
-    tx: DatabaseClient = db,
-  ): Promise<boolean> {
-    const rows = await tx
-      .select({ one: sql`1` })
-      .from(googleAdsConversionEventModel)
-      .where(eq(googleAdsConversionEventModel.workspaceId, workspaceId))
-      .limit(1)
-
-    return rows.length > 0
-  },
-
   /** `sent` events whose Data Manager request is due for a status poll (oldest due first). */
   async listDueForProcessingCheck(
     input: { now: Date; limit: number },

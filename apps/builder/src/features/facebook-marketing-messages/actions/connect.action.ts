@@ -3,6 +3,7 @@
 import { platformCredentialService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { UserModel, WorkspaceModel } from "@chatbotx.io/database/types"
+import { DEFAULT_API_VERSION } from "@chatbotx.io/integration-facebook-ads"
 import { generateMarketingMessagesAuthUrl } from "@chatbotx.io/integration-messenger"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
@@ -51,7 +52,7 @@ export const connectMarketingMessagesAction = workspaceActionClient
         generateMarketingMessagesAuthUrl({
           clientId: messengerCredential.config.clientId,
           configId,
-          version: messengerCredential.config.version,
+          version: DEFAULT_API_VERSION,
           redirectUrl,
           stateParams: {
             workspaceId: ctx.workspace.id,

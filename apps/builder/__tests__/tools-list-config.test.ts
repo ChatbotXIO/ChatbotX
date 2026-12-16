@@ -1,6 +1,5 @@
 import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
-import { buildMessagingAdsToolPath } from "@/features/ads-campaign/lib/tool-path"
 import { canShowTool, TOOLS_CONFIG } from "@/features/tools/tools-list"
 
 /**
@@ -15,14 +14,6 @@ const permissions = (
 ): WorkspaceMemberPermissions => value as WorkspaceMemberPermissions
 
 describe("TOOLS_CONFIG — click-to-message-ads entry", () => {
-  test("exists in the config", () => {
-    const entry = TOOLS_CONFIG.find(
-      (config) => config.id === "click-to-message-ads",
-    )
-
-    expect(entry).toBeDefined()
-  })
-
   test("sits two after facebook-lead-ads", () => {
     const leadAdsIndex = TOOLS_CONFIG.findIndex(
       (config) => config.id === "facebook-lead-ads",
@@ -35,13 +26,13 @@ describe("TOOLS_CONFIG — click-to-message-ads entry", () => {
     expect(clickToMessageAdsIndex).toBe(leadAdsIndex + 2)
   })
 
-  test("has permission: superAdmin", () => {
+  test("is gated by the ads permission", () => {
     const entry = TOOLS_CONFIG.find(
       (config) => config.id === "click-to-message-ads",
     )
 
     expect(entry && "permission" in entry ? entry.permission : undefined).toBe(
-      "superAdmin",
+      "ads",
     )
   })
 
@@ -53,20 +44,28 @@ describe("TOOLS_CONFIG — click-to-message-ads entry", () => {
     expect(entry?.labelKey).toBe("clickToMessageAds.title")
     expect(entry?.descriptionKey).toBe("clickToMessageAds.description")
   })
+})
 
-  test("getLink(workspaceId) equals buildMessagingAdsToolPath({ workspaceId })", () => {
+describe("TOOLS_CONFIG — Ads section links", () => {
+  test("the Lead Ads card opens the Leads page of the Ads section", () => {
+    const entry = TOOLS_CONFIG.find(
+      (config) => config.id === "facebook-lead-ads",
+    )
+
+    expect(entry?.getLink("ws_1")).toBe("/space/ws_1/ads/leads")
+  })
+
+  test("the Click to Message Ads card opens the Click to Message Ads page of the Ads section", () => {
     const entry = TOOLS_CONFIG.find(
       (config) => config.id === "click-to-message-ads",
     )
 
-    expect(entry?.getLink("ws_1")).toBe(
-      buildMessagingAdsToolPath({ workspaceId: "ws_1" }),
-    )
+    expect(entry?.getLink("ws_1")).toBe("/space/ws_1/ads/click-to-message")
   })
 })
 
 describe("TOOLS_CONFIG — permission gating", () => {
-  test("only click-to-message-ads, decision-profiles, and inbound-webhooks declare a permission", () => {
+  test("only click-to-message-ads, decision-profiles, and inbound-webhooks declare permissions", () => {
     const gatedEntries = TOOLS_CONFIG.filter(
       (config) => "permission" in config,
     ).map((config) => config.id)
@@ -99,6 +98,11 @@ describe("canShowTool", () => {
   test("is hidden (fail-closed) for a superAdmin permission when permissions is an empty partial object", () => {
     expect(canShowTool("superAdmin", permissions({}))).toBe(false)
   })
+
+  test("an absent ads key is false, whatever analytics holds", () => {
+    expect(canShowTool("ads", permissions({ analytics: true }))).toBe(false)
+    expect(canShowTool("ads", permissions({ ads: true }))).toBe(true)
+  })
 })
 
 describe("TOOLS_CONFIG — facebook-marketing-messages entry", () => {
@@ -129,18 +133,6 @@ describe("TOOLS_CONFIG — facebook-marketing-messages entry", () => {
     expect(entry && "getLink" in entry && entry.getLink?.("42")).toBe(
       "/space/42/fb-marketing-messages",
     )
-  })
-
-  test("is visible to a member with no permissions set", () => {
-    const entry = TOOLS_CONFIG.find(
-      (config) => config.id === "facebook-marketing-messages",
-    )
-    const permission =
-      entry && "permission" in entry
-        ? (entry.permission as Parameters<typeof canShowTool>[0])
-        : undefined
-
-    expect(canShowTool(permission, permissions({}))).toBe(true)
   })
 })
 
@@ -219,10 +211,5 @@ describe("TOOLS_CONFIG — places-near-me entry", () => {
     expect(
       (entry as { getLink?: (id: string) => string }).getLink?.("42"),
     ).toBe("/space/42/places-near-me")
-  })
-
-  test("has no permission", () => {
-    expect(entry).toBeDefined()
-    expect("permission" in (entry as object)).toBe(false)
   })
 })

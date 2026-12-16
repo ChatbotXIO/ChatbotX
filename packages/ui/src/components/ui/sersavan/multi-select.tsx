@@ -903,12 +903,21 @@ export const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
                 ref={buttonRef}
                 {...props}
                 aria-controls={isPopoverOpen ? listboxId : undefined}
-                aria-describedby={`${triggerDescriptionId} ${selectedCountId}`}
+                aria-describedby={[
+                  triggerDescriptionId,
+                  selectedCountId,
+                  props["aria-describedby"],
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 aria-expanded={isPopoverOpen}
                 aria-haspopup="listbox"
-                aria-label={`Multi-select: ${selectedValues.length} of ${
-                  getAllOptions().length
-                } options selected. ${placeholder}`}
+                aria-label={
+                  props["aria-label"] ??
+                  `Multi-select: ${selectedValues.length} of ${
+                    getAllOptions().length
+                  } options selected. ${placeholder}`
+                }
                 className={cn(
                   "flex h-auto min-h-9 items-center justify-between rounded-md border bg-inherit p-1 hover:bg-inherit [&_svg]:pointer-events-auto",
                   autoSize ? "w-auto" : "w-full",

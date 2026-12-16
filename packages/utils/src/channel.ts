@@ -599,3 +599,17 @@ export const supportsArchiveRelease = (
 ): channel is ThreadControlChannel =>
   channel != null &&
   (ARCHIVE_RELEASE_CHANNELS as readonly string[]).includes(channel)
+
+/**
+ * Display label for a WhatsApp integration in account selects: "name — phone"
+ * when the number is known, since a workspace commonly connects several numbers
+ * under similar names. One rule for the builder's selects and the Ads reports.
+ */
+export function formatWhatsappIntegrationLabel(integration: {
+  name: string
+  displayPhoneNumber: string | null
+}): string {
+  return integration.displayPhoneNumber
+    ? `${integration.name} — ${integration.displayPhoneNumber}`
+    : integration.name
+}

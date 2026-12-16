@@ -109,7 +109,7 @@ const sessionData = (overrides: Record<string, unknown>) => ({
   ...overrides,
 })
 
-const WORKSPACE_SETTINGS = "/space/ws-1/settings/integrations/google-ads"
+const WORKSPACE_SETTINGS = "/space/ws-1/ads/connections/google-ads"
 const POLL_TIMEOUT_MS = 20_000
 
 const renderPicker = async (

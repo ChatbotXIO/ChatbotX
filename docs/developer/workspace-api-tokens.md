@@ -307,6 +307,15 @@ each feature's scope assignment at compile/test time. The 20
 store settings), `email-topics`, `error-logs`, `integrations`, `media`,
 `minigames`, `pipelines`, `product-categories`, `products` and `sequences`.
 
+The `adsAdmin` scope is connection administration for Ads: `DELETE /v1/ads/reporting-connections/workspace`
+(`ads.disconnectReportingConnection`, revokes and deletes the workspace's Meta Ads
+connection; idempotent, `204`, allowed after the plan expires, refused for a read-only
+token) and, besides `ads`, `DELETE /v1/ads/connections/{channel}/{integrationId}`
+(`requireTokenScope` takes a list and passes when the token holds any of them). The
+reporting reads (`ads.getAdPerformanceReport`, `ads.getDailyPerformanceReport`, `ads.getAdConversationsReport`,
+`ads.listReportingAdAccounts`, `ads.listConnectionStatuses`) stay on `ads`. Like every scope
+it is an enum value only, never a migration; a token with `scopes: null` has it.
+
 The `polls` scope covers the Poll Manager routes
 (`apps/builder/src/features/polls/api/public.ts`, router key `polls`:
 `GET/POST /v1/polls`, `GET/PATCH/DELETE /v1/polls/{id}`,
@@ -1083,6 +1092,8 @@ approved as UI-only.
 - `apps/builder/__tests__/ads-public-scope.test.ts` — real-router scope
   wiring for both `features/ads/api/public.ts` and
   `features/ads-campaign/api/public.ts` (merged into one `ads` router)
+- `apps/builder/__tests__/ads-reporting-public-api.test.ts` — the five Ads reporting
+  procedures (`features/ads/api/public-reporting.ts`, `docs/ads.md`), including the `adsAdmin` scope
 - `apps/builder/__tests__/ads-public-api.test.ts`,
   `ads-campaign-public-api.test.ts` — handler-behavior tests; the latter
   asserts a campaign mutation succeeds with no session user in context (the

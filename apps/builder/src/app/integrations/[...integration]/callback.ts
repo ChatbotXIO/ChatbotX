@@ -2,7 +2,6 @@ import {
   appointmentExternalCalendarService,
   hasWorkspaceAccess,
   instagramIntegrationService,
-  integrationFacebookAdsService,
   integrationService,
   integrationThreadsService,
   platformCredentialService,
@@ -10,6 +9,7 @@ import {
   userService,
   workspaceService,
 } from "@chatbotx.io/business"
+import { isAdsConnectSession } from "@chatbotx.io/business/ads-connect"
 import { auditService, withAuditContext } from "@chatbotx.io/business/audit"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
@@ -20,7 +20,6 @@ import {
 } from "@chatbotx.io/connections"
 import {
   type IntegrationType,
-  messagingAdChannelTypes,
   socialProviders,
 } from "@chatbotx.io/database/partials"
 import type { ConnectSessionModel } from "@chatbotx.io/database/types"
@@ -72,7 +71,6 @@ import {
 } from "@/features/meta-conversions/lib/capi-connect-result"
 import { buildSocialConnectRedirectUrl } from "@/features/social-accounts/lib/social-connect-result"
 import { integrations } from "@/integration"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { getCurrentUser } from "@/lib/auth/utils"
 import {
   buildChannelErrorRedirectUrl,
@@ -80,7 +78,10 @@ import {
 } from "@/lib/channel-reconnect"
 import { logger } from "@/lib/log"
 import { resolveRelayTarget, sanitizeReferer } from "@/lib/oauth-referer"
-import { decodeOAuthState } from "@/lib/oauth-state"
+import {
+  CONNECT_SESSION_STATE_PATTERN,
+  decodeOAuthState,
+} from "@/lib/oauth-state"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { getGuestClientIp } from "@/lib/rate-limit/guest-rate-limit"
@@ -88,6 +89,7 @@ import {
   createChannelPath,
   createFirstWorkspace,
 } from "@/lib/workspace/create-first-workspace"
+import { completeAdsConnectCallback } from "./callback-ads"
 import { completeMetaCapiConnect } from "./callback-meta-capi"
 import {
   cancelSocialAccountConnect,
@@ -96,20 +98,20 @@ import {
   type SocialConnectOutcome,
 } from "./callback-social-account"
 import {
-  messagingAdsIntegrationBelongsToWorkspace,
-  storeFacebookAdsConnection,
   storeMarketingMessagesConnection,
-  storeMessagingAdsConnection,
   storeMetaCatalogConnection,
 } from "./callback-stores"
 
 const stateValidationSchema = z.object({
   workspaceId: zodBigintAsString().optional(),
   referer: z.url(),
-  // Facebook Ads and Lead Ads reuse the Messenger OAuth callback (the only
-  // redirect_uri registered with the Facebook app); the connect action sets
-  // this flag so the Messenger branch dispatches to the right token-storage /
-  // webhook-subscription logic instead of the page picker.
+  // Lead Ads and the other Meta grants reuse the Messenger OAuth callback (the
+  // only redirect_uri registered with the Facebook app); the connect action
+  // sets this flag so the Messenger branch dispatches to the right
+  // token-storage / webhook-subscription logic instead of the page picker.
+  // `facebookAds` / `messagingAds` are retired: Ads connects run on a
+  // `ConnectSession` (`callback-ads.ts`), so an old in-flight state of either
+  // kind falls through to the expired-link redirect.
   flow: z
     .enum([
       "facebookAds",
@@ -125,12 +127,6 @@ const stateValidationSchema = z.object({
   // of this existing integration row (matched against its stored page/account
   // identity) instead of running the connect/page-select flow.
   reconnectIntegrationId: zodBigintAsString().optional(),
-  // `flow: "messagingAds"` only — the per-integration messaging-ads box
-  // (CTWA/CTM/CTID) this connect targets. Both required together and
-  // re-validated against `workspaceId` (ownership + channel match) before
-  // any token is stored — see the `messagingAds` branch below.
-  messagingAdsChannel: messagingAdChannelTypes.optional(),
-  messagingAdsIntegrationId: zodBigintAsString().optional(),
   // `flow: "metaCapi"` only — the dedicated Conversions API connect of one
   // integration. The nonce must match the httpOnly cookie set when Connect was
   // pressed; both it and the integration are re-validated before any token is
@@ -165,8 +161,6 @@ const redirectWithSocialConnectOutcome = (
   outcome.notFound
     ? notFound()
     : redirect(buildSocialConnectRedirectUrl(safeReferer, outcome.result))
-
-const CONNECT_SESSION_STATE_PATTERN = /^\d+\.[A-Za-z0-9_-]+$/
 
 type ConnectCallbackOutcome =
   | { kind: "redirect"; target: string }
@@ -223,6 +217,7 @@ const handleConnectSessionCallback = async (
   url: URL,
   rawState: string,
   integrationType: IntegrationType,
+  headers: Headers,
 ) => {
   const [sessionId, nonce] = rawState.split(".")
   if (!(sessionId && nonce)) {
@@ -244,7 +239,12 @@ const handleConnectSessionCallback = async (
 
   let outcome: ConnectCallbackOutcome
   try {
-    outcome = await runConnectSessionCallback({ url, session, nonce })
+    outcome = await runConnectSessionCallback({
+      url,
+      session,
+      nonce,
+      headers,
+    })
   } catch (err) {
     logger.error(
       { err, sessionId: session.id, provider: session.provider },
@@ -301,10 +301,12 @@ const runConnectSessionCallback = async ({
   url,
   session,
   nonce,
+  headers,
 }: {
   url: URL
   session: ConnectSessionModel
   nonce: string
+  headers: Headers
 }): Promise<ConnectCallbackOutcome> => {
   // Mirrors the legacy flow's relay (see `handleCallback` below): OAuth
   // `redirect_uri`s are pinned per-credential (broker host for an inherited
@@ -341,12 +343,29 @@ const runConnectSessionCallback = async ({
     // that already advanced (e.g. to `awaiting_selection`) must not
     // terminalize the in-flight session out from under the request that's
     // actually progressing it.
-    await failSession(
-      session,
-      oauthError === "access_denied" ? "provider_denied" : "provider_error",
-      ["pending"],
+    const failure =
+      oauthError === "access_denied" ? "provider_denied" : "provider_error"
+    await failSession(session, failure, ["pending"])
+    // Ads return pages have no `?session=` to read the failure from, so they
+    // are told through `?connect_error=`.
+    return redirectTo(
+      isAdsConnectSession(session)
+        ? appendConnectError(returnUrl, failure)
+        : returnUrl,
     )
-    return redirectTo(returnUrl)
+  }
+
+  // Ads connects store a token on an Ads row instead of a `Connection`, so
+  // they never reach the generic `connectionService.completeAuthorization`.
+  if (isAdsConnectSession(session)) {
+    return redirectTo(
+      await completeAdsConnectCallback({
+        session,
+        returnUrl,
+        code: url.searchParams.get("code") ?? "",
+        headers,
+      }),
+    )
   }
 
   const adapter = CONNECTION_REGISTRY[session.provider]
@@ -497,7 +516,7 @@ export const handleCallback = async (
   // /v1/connections/{id}/reconnect`) carry a raw "{sessionId}.{nonce}"
   // state — never JSON/base64-encoded — dispatched here before the legacy
   // parse below, which would otherwise throw trying to decode/JSON.parse it.
-  // Once every legacy JSON-state caller (builder pickers, ads/lead-ads/
+  // Once every legacy JSON-state caller (builder pickers, lead-ads/
   // meta-catalog connect flows) moves onto sessions, this early branch
   // becomes the only path and the switch below can be deleted.
   if (CONNECT_SESSION_STATE_PATTERN.test(rawStateParam)) {
@@ -505,6 +524,7 @@ export const handleCallback = async (
       url,
       rawStateParam,
       integrationType,
+      req.headers,
     )
   }
 
@@ -666,95 +686,6 @@ export const handleCallback = async (
         return redirect(setupUrl.toString())
       }
 
-      // Facebook Ads OAuth is routed through this same Messenger callback; the
-      // state `flow` flag marks it. Store the Ads token and return the user to
-      // the referer (the integrations settings page) instead of the Messenger
-      // page picker.
-      if (stateParams.flow === "facebookAds") {
-        // storeFacebookAdsConnection -> integrationFacebookAdsService.upsert()
-        // calls this.audit(), which resolves userId/workspaceId from the ALS
-        // actor context. This raw OAuth route never populates it (unlike
-        // workspace-scoped action clients), so the audit call would silently
-        // no-op without this wrap.
-        await withAuditContext(
-          {
-            userId,
-            workspaceId: workspace.id,
-            ipAddress: getGuestClientIp(req.headers),
-            userAgent: req.headers.get("user-agent") ?? undefined,
-          },
-          () =>
-            storeFacebookAdsConnection({
-              credentialConfig: messengerCredential.config,
-              code,
-              callbackUrl,
-              workspaceId: workspace.id,
-              userId,
-            }),
-        )
-        return redirect(safeReferer)
-      }
-
-      // Per-integration messaging-ads box connect (CTWA/CTM/CTID). An API
-      // boundary: re-validate the target integration belongs to THIS
-      // workspace and matches the claimed channel before storing anything —
-      // `stateParams` is attacker-controlled (round-tripped through the
-      // Facebook OAuth `state` param).
-      if (stateParams.flow === "messagingAds") {
-        if (
-          !(
-            stateParams.messagingAdsChannel &&
-            stateParams.messagingAdsIntegrationId
-          )
-        ) {
-          logger.debug(
-            { workspaceId: workspace.id },
-            "messagingAds OAuth state is missing channel/integrationId",
-          )
-          return notFound()
-        }
-        // Connecting an ads token is a super-admin action (the connect action
-        // asserts it too). The OAuth `state` is attacker-forgeable, so a bare
-        // workspace member could otherwise round-trip a crafted state and bind
-        // their own Facebook token to a workspace integration — re-assert
-        // super-admin here at the storage boundary.
-        try {
-          await assertWorkspaceSuperAdmin(workspace.id)
-        } catch {
-          logger.info(
-            { workspaceId: workspace.id, userId },
-            "messagingAds OAuth callback: non-super-admin blocked",
-          )
-          return notFound()
-        }
-        const belongsToWorkspace =
-          await messagingAdsIntegrationBelongsToWorkspace({
-            workspaceId: workspace.id,
-            channel: stateParams.messagingAdsChannel,
-            integrationId: stateParams.messagingAdsIntegrationId,
-          })
-        if (!belongsToWorkspace) {
-          logger.info(
-            {
-              workspaceId: workspace.id,
-              channel: stateParams.messagingAdsChannel,
-              integrationId: stateParams.messagingAdsIntegrationId,
-            },
-            "messagingAds OAuth target integration does not belong to this workspace/channel",
-          )
-          return notFound()
-        }
-        await storeMessagingAdsConnection({
-          credentialConfig: messengerCredential.config,
-          code,
-          callbackUrl,
-          workspaceId: workspace.id,
-          channel: stateParams.messagingAdsChannel,
-          integrationId: stateParams.messagingAdsIntegrationId,
-        })
-        return redirect(safeReferer)
-      }
-
       // Lead Ads re-auth: the grant just added `leads_retrieval` to the user↔app
       // permissions (so existing page tokens gain it). Subscribe eligible pages
       // to the `leadgen` webhook field, then return to the Lead Ads list — no
@@ -764,10 +695,9 @@ export const handleCallback = async (
         return redirect(safeReferer)
       }
 
-      // Marketing Messages grant. `withAuditContext` is required for the same
-      // reason the facebookAds branch uses it: this raw OAuth route never
-      // populates the ALS actor context, so `BaseService.audit()` would
-      // silently no-op.
+      // Marketing Messages grant. `withAuditContext` is required because this
+      // raw OAuth route never populates the ALS actor context, so
+      // `BaseService.audit()` would silently no-op.
       if (stateParams.flow === "facebookMarketingMessages") {
         await withAuditContext(
           {
@@ -1265,66 +1195,6 @@ export const handleCallback = async (
         req,
         redirectUrl: zaloRedirectUrl,
       })
-
-      return redirect(safeReferer)
-    }
-
-    case "facebookAds": {
-      // Facebook Ads reuses the Messenger Facebook app credential; only the
-      // requested scopes differ (see `connect.action.ts`).
-      const facebookAdsCredential =
-        await platformCredentialService.resolveForOwner({
-          ownerId: platformOwnerId,
-          type: "messenger",
-        })
-      if (!facebookAdsCredential) {
-        return notFound()
-      }
-
-      // Must match the redirect_uri used at authorize time — the tenant's
-      // custom domain for a tenant-owned credential, else the broker.
-      const callbackUrl = await buildProviderCallbackUrl(
-        facebookAdsCredential,
-        "/integrations/facebook-ads/callback",
-      )
-
-      await withAuditContext(
-        {
-          userId,
-          workspaceId: workspace.id,
-          ipAddress: getGuestClientIp(req.headers),
-          userAgent: req.headers.get("user-agent") ?? undefined,
-        },
-        () =>
-          storeFacebookAdsConnection({
-            credentialConfig: facebookAdsCredential.config,
-            code,
-            callbackUrl,
-            workspaceId: workspace.id,
-            userId,
-          }),
-      )
-
-      const facebookAdsIntegration =
-        await integrationFacebookAdsService.findByWorkspaceId(workspace.id)
-      if (facebookAdsIntegration) {
-        try {
-          await connectionService.attachIntegrationConnectionRow({
-            workspaceId: workspace.id,
-            provider: "facebookAds",
-            sourceId: "workspace",
-            displayName: "Facebook Ads",
-            integrationId: facebookAdsIntegration.integrationId,
-            ownerId: workspace.ownerId,
-            actorUserId: userId,
-          })
-        } catch (error) {
-          logger.error(
-            { err: normalizeError(error), workspaceId: workspace.id },
-            "Failed to attach Facebook Ads connection after OAuth callback",
-          )
-        }
-      }
 
       return redirect(safeReferer)
     }

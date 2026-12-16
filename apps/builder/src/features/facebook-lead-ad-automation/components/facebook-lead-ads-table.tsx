@@ -87,9 +87,7 @@ export function FacebookLeadAdsTable({
           <button
             className="inline-block max-w-[240px] cursor-pointer truncate text-start hover:underline"
             onClick={() =>
-              router.push(
-                `/space/${workspaceId}/fb-lead-ads/${row.original.id}`,
-              )
+              router.push(`/space/${workspaceId}/ads/leads/${row.original.id}`)
             }
             type="button"
           >
@@ -138,7 +136,7 @@ export function FacebookLeadAdsTable({
               <DropdownMenuItem
                 onClick={() =>
                   router.push(
-                    `/space/${workspaceId}/fb-lead-ads/${row.original.id}`,
+                    `/space/${workspaceId}/ads/leads/${row.original.id}`,
                   )
                 }
               >

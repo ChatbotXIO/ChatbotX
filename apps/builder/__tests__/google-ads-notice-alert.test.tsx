@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { NoticeAlert } from "@/features/integration-google-ads/components/notice-alert"
+import { NoticeAlert } from "@/components/notice-alert"
 import { click, type Mounted, mount } from "./helpers/google-ads-ui"
 
 let ui: Mounted

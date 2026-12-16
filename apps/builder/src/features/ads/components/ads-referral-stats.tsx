@@ -18,28 +18,18 @@ import {
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
 import type { AdsEligibleChannelType } from "@chatbotx.io/utils/channel"
-import { ORPCError } from "@orpc/client"
 import { type UseQueryResult, useQuery } from "@tanstack/react-query"
+import { Loader2Icon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { formatCurrencyValue } from "@/features/integration-google-ads/lib/stats-format"
 import { orpc } from "@/lib/orpc/query"
+import { isReportTimeout, retryReportQuery } from "../lib/report-outcome"
 import type { ReferralStatsResponse } from "../schema/referral-stats"
 
 const AD_ROWS_LIMIT = 50
-/** `reportTimeoutException` in `@chatbotx.io/business`: retrying cannot help. */
-const REPORT_TIMEOUT_CODE = "reportTimeout"
-/** TanStack Query's default, kept for every failure except a timeout. */
-const MAX_REPORT_RETRIES = 3
 const SKELETON_ROW_KEYS = ["a", "b", "c"] as const
 
 type AdReferralStat = ReferralStatsResponse["data"][number]
-
-const isReportTimeout = (error: unknown): boolean =>
-  error instanceof ORPCError && error.code === REPORT_TIMEOUT_CODE
-
-/** A report that hit its 15s limit would hit it again, so it is not retried. */
-const shouldRetryReport = (failureCount: number, error: unknown): boolean =>
-  !isReportTimeout(error) && failureCount < MAX_REPORT_RETRIES
 
 function formatRevenue(
   locale: string,
@@ -81,17 +71,19 @@ function AdStatsTable({
   )
 
   return (
-    <Table>
+    // The card has no side padding so the row lines reach its edges: the outer
+    // cells take the header's padding instead.
+    <Table className="[&_:is(th,td):first-child]:ps-6 [&_:is(th,td):last-child]:pe-6">
       <TableHeader>
         <TableRow>
           <TableHead>{t("ad")}</TableHead>
-          <TableHead className="text-right">{t("contacts")}</TableHead>
-          <TableHead className="text-right">{t("firstTouch")}</TableHead>
+          <TableHead className="text-end">{t("contacts")}</TableHead>
+          <TableHead className="text-end">{t("firstTouch")}</TableHead>
           {hasConversions ? (
             <>
-              <TableHead className="text-right">{t("leads")}</TableHead>
-              <TableHead className="text-right">{t("purchases")}</TableHead>
-              <TableHead className="text-right">{t("revenue")}</TableHead>
+              <TableHead className="text-end">{t("leads")}</TableHead>
+              <TableHead className="text-end">{t("purchases")}</TableHead>
+              <TableHead className="text-end">{t("revenue")}</TableHead>
             </>
           ) : null}
         </TableRow>
@@ -107,21 +99,21 @@ function AdStatsTable({
                 </div>
               ) : null}
             </TableCell>
-            <TableCell className="text-right tabular-nums">
+            <TableCell className="text-end tabular-nums">
               {ad.anyTouchContacts.toLocaleString(locale)}
             </TableCell>
-            <TableCell className="text-right tabular-nums">
+            <TableCell className="text-end tabular-nums">
               {ad.firstTouchContacts.toLocaleString(locale)}
             </TableCell>
             {hasConversions ? (
               <>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-end tabular-nums">
                   {ad.leads.toLocaleString(locale)}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-end tabular-nums">
                   {ad.purchases.toLocaleString(locale)}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-end tabular-nums">
                   {formatRevenue(locale, ad.revenue)}
                 </TableCell>
               </>
@@ -164,11 +156,13 @@ function StatsBody({
           {tCommon("messages.errorLoadingData")}
         </p>
         <Button
+          disabled={stats.isFetching}
           onClick={() => stats.refetch()}
           size="sm"
           type="button"
           variant="outline"
         >
+          {stats.isFetching ? <Loader2Icon className="animate-spin" /> : null}
           {tCommon("actions.retry")}
         </Button>
       </div>
@@ -193,8 +187,8 @@ export function AdsReferralStats({
   range,
 }: {
   workspaceId: string
-  channel: AdsEligibleChannelType
-  range: { from: string; to: string; tz: string }
+  channel?: AdsEligibleChannelType
+  range: { from: string; to: string; tz?: string }
 }) {
   const t = useTranslations("adsReferralStats")
   const locale = useLocale()
@@ -209,7 +203,7 @@ export function AdsReferralStats({
         limit: AD_ROWS_LIMIT,
       },
     }),
-    retry: shouldRetryReport,
+    retry: retryReportQuery,
   })
 
   return (

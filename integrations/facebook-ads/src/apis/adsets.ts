@@ -30,9 +30,8 @@ export function createAdSet({
   targeting,
   startTime,
   endTime,
-  version = DEFAULT_API_VERSION,
 }: CreateAdSetInput): Promise<MetaAdSet> {
-  const endpoint = `${version}/${adAccountId}/adsets`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/adsets`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.postJsonFields<unknown>(
@@ -61,10 +60,9 @@ export function updateAdSetStatus(input: {
   accessToken: string
   adSetId: string
   status: (typeof META_STATUS)[keyof typeof META_STATUS]
-  version?: string
 }): Promise<void> {
-  const { accessToken, adSetId, status, version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${adSetId}`
+  const { accessToken, adSetId, status } = input
+  const endpoint = `${DEFAULT_API_VERSION}/${adSetId}`
 
   return rescue(endpoint, async () => {
     await facebookAdsGraphClient.postJsonFields<unknown>(endpoint, {

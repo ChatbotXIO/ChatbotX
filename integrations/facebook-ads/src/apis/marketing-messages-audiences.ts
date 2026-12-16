@@ -1,8 +1,8 @@
 import { z } from "zod"
 import { ADS_PAGE_LIMIT, DEFAULT_API_VERSION } from "../constants"
 import { FacebookAdsException, rescue } from "../exception"
+import { fetchAllPages } from "../lib/graph-pagination"
 import { facebookAdsGraphClient } from "../lib/http-client"
-import { fetchAllPages } from "./ad-accounts"
 
 /** `data_source.subtype` of a Messenger Marketing Messages audience. */
 export const MARKETING_MESSAGES_AUDIENCE_SUBTYPE = 1010
@@ -26,16 +26,14 @@ export function createMarketingMessagesAudience({
   pageId,
   name,
   description,
-  version = DEFAULT_API_VERSION,
 }: {
   accessToken: string
   adAccountId: string
   pageId: string
   name: string
   description?: string | null
-  version?: string
 }): Promise<{ id: string }> {
-  const endpoint = `${version}/${adAccountId}/customaudiences`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/customaudiences`
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.post<unknown>(endpoint, {
       searchParams: { access_token: accessToken },
@@ -82,17 +80,15 @@ export async function uploadAudienceUsersSession({
   customAudienceId,
   schema,
   data,
-  version = DEFAULT_API_VERSION,
   sessionId = randomSessionId(),
 }: {
   accessToken: string
   customAudienceId: string
   schema: readonly string[]
   data: string[][]
-  version?: string
   sessionId?: number
 }): Promise<{ received: number; invalid: number }> {
-  const endpoint = `${version}/${customAudienceId}/users`
+  const endpoint = `${DEFAULT_API_VERSION}/${customAudienceId}/users`
   const batchCount = Math.ceil(data.length / AUDIENCE_UPLOAD_BATCH_SIZE)
   let received = 0
   let invalid = 0
@@ -166,13 +162,11 @@ const toStatus = (value?: {
 export function getMarketingMessagesAudiences({
   accessToken,
   adAccountId,
-  version = DEFAULT_API_VERSION,
 }: {
   accessToken: string
   adAccountId: string
-  version?: string
 }): Promise<MarketingMessagesAudience[]> {
-  const endpoint = `${version}/${adAccountId}/customaudiences`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/customaudiences`
   return rescue(endpoint, async () => {
     const rows = await fetchAllPages<GraphAudience>(endpoint, {
       fields:
@@ -209,13 +203,11 @@ const isObjectMissing = (error: unknown) =>
 export async function deleteCustomAudience({
   accessToken,
   customAudienceId,
-  version = DEFAULT_API_VERSION,
 }: {
   accessToken: string
   customAudienceId: string
-  version?: string
 }): Promise<{ status: "deleted" | "notFound" }> {
-  const endpoint = `${version}/${customAudienceId}`
+  const endpoint = `${DEFAULT_API_VERSION}/${customAudienceId}`
   try {
     await rescue(endpoint, () =>
       facebookAdsGraphClient.delete<unknown>(endpoint, {
@@ -252,14 +244,12 @@ export function getNotificationMessageTokenAudienceIds({
   pageAccessToken,
   pageId,
   customAudienceId,
-  version = DEFAULT_API_VERSION,
 }: {
   pageAccessToken: string
   pageId: string
   customAudienceId: string
-  version?: string
 }): Promise<string[]> {
-  const endpoint = `${version}/${pageId}/notification_message_tokens`
+  const endpoint = `${DEFAULT_API_VERSION}/${pageId}/notification_message_tokens`
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
       searchParams: {

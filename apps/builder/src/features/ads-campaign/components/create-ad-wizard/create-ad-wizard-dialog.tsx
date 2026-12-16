@@ -165,7 +165,7 @@ export function CreateAdWizardDialog({
       }}
       open={open}
     >
-      <DialogContent className="max-h-[90vh] w-[92vw] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {t(STEP_TITLE_KEYS[step] ?? STEP_TITLE_KEYS[0])}

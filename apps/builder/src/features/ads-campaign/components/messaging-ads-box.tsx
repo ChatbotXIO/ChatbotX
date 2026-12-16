@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@chatbotx.io/ui/components/ui/select"
+import { mapWithConcurrency } from "@chatbotx.io/utils"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   AlertTriangleIcon,
@@ -27,16 +28,13 @@ import {
   PlusIcon,
   UnplugIcon,
 } from "lucide-react"
-import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useAction } from "next-safe-action/hooks"
-import { type ReactNode, useMemo, useState } from "react"
-import { toast } from "sonner"
+import { useMemo, useState } from "react"
 import { DisconnectIntegrationDialog } from "@/features/common/components/disconnect-integration-dialog"
 import { client } from "@/lib/orpc/orpc"
 import { orpc } from "@/lib/orpc/query"
-import { connectMessagingAdsAction } from "../actions/connect.action"
-import { disconnectMessagingAdsAction } from "../actions/disconnect.action"
+import { useMessagingAdsConnection } from "../hooks/use-messaging-ads-connection"
+import { MESSAGING_ADS_TOOL_CHANNEL_LABEL_KEY } from "../lib/tool-channels"
 import type { MessagingAdInsightResource } from "../schema/resource"
 import type { MessagingAdsInsightsDatePreset } from "../schema/wizard"
 import { CampaignListTable } from "./campaign-list-table"
@@ -58,6 +56,17 @@ type AdAccountAdIdsGroup = { adAccountId: string; adIds: string[] }
 // the automatic insights load never fails input validation (which would
 // silently blank every performance cell).
 const MAX_INSIGHTS_AD_IDS_PER_REQUEST = 500
+
+// Insights requests in flight at once: one per ad account (chunk), each a
+// Meta call on the same token, so a box spanning many accounts never fans out
+// unbounded against Meta's per-token rate limits.
+const INSIGHTS_REQUEST_CONCURRENCY = 3
+
+type MessagingAdsInsights = {
+  byAdId: Map<string, MessagingAdInsightResource>
+  /** Some (not all) insights requests failed: their ads show no figures. */
+  isPartial: boolean
+}
 
 function chunk<T>(items: T[], size: number): T[][] {
   const chunks: T[][] = []
@@ -106,16 +115,8 @@ type Props = {
   workspaceId: string
   channel: WizardMessagingAdChannel
   integrationId: string
-  /** Server-fetched initial connection state — resolved by the Click to Message Ads tool page (`messaging-ads/[channel]/page.tsx`). */
+  /** Server-fetched initial connection state — resolved by the Click to Message Ads page (`ads/(section)/click-to-message/page.tsx`). */
   initialConnectionState: ConnectionState
-  /**
-   * Optional control rendered on the box's toolbar row (left, opposite the
-   * insights date range) — the tool page injects its integration select
-   * here so switching Page / account / number happens inside the box it
-   * drives. A slot (not a channel-aware prop) keeps this box agnostic of how
-   * its host picks an integration.
-   */
-  integrationSelector?: ReactNode
 }
 
 const CHANNEL_LABEL_KEY: Record<
@@ -141,16 +142,18 @@ export function MessagingAdsBox({
   channel,
   integrationId,
   initialConnectionState,
-  integrationSelector,
 }: Props) {
   const t = useTranslations()
-  const router = useRouter()
   const [wizardOpen, setWizardOpen] = useState(false)
   const [disconnectOpen, setDisconnectOpen] = useState(false)
   const [datePreset, setDatePreset] = useState<MessagingAdsInsightsDatePreset>(
     DEFAULT_INSIGHTS_DATE_PRESET,
   )
   const labelKeys = CHANNEL_LABEL_KEY[channel]
+  const connectionLabel = t("ads.connections.joinedLabel", {
+    first: t("clickToMessageAds.title"),
+    second: t(MESSAGING_ADS_TOOL_CHANNEL_LABEL_KEY[channel]),
+  })
   const queryClient = useQueryClient()
 
   const listInput = { workspaceId, channel, integrationId }
@@ -178,9 +181,11 @@ export function MessagingAdsBox({
       ...orpc.adsCampaignAPI.getMessagingAdsInsights.key(),
       { workspaceId, channel, integrationId, datePreset, insightGroupsKey },
     ],
-    queryFn: async (): Promise<Map<string, MessagingAdInsightResource>> => {
-      const results = await Promise.all(
-        insightGroups.map((group) =>
+    queryFn: async (): Promise<MessagingAdsInsights> => {
+      const results = await mapWithConcurrency(
+        insightGroups,
+        INSIGHTS_REQUEST_CONCURRENCY,
+        (group) =>
           client.adsCampaignAPI.getMessagingAdsInsights({
             workspaceId,
             channel,
@@ -189,15 +194,25 @@ export function MessagingAdsBox({
             adIds: group.adIds,
             datePreset,
           }),
-        ),
       )
+      const failed = results.filter(
+        (result): result is PromiseRejectedResult =>
+          result.status === "rejected",
+      )
+      // Every request failed: fail the query so TanStack retries it.
+      const [firstFailure] = failed
+      if (firstFailure && failed.length === results.length) {
+        throw firstFailure.reason
+      }
       const byAdId = new Map<string, MessagingAdInsightResource>()
       for (const result of results) {
-        for (const item of result.data) {
-          byAdId.set(item.adId, item)
+        if (result.status === "fulfilled") {
+          for (const item of result.value.data) {
+            byAdId.set(item.adId, item)
+          }
         }
       }
-      return byAdId
+      return { byAdId, isPartial: failed.length > 0 }
     },
     enabled: insightGroups.length > 0,
   })
@@ -208,30 +223,13 @@ export function MessagingAdsBox({
       }),
     })
 
-  const { executeAsync: onConnect, isPending: isConnecting } = useAction(
-    connectMessagingAdsAction.bind(null, workspaceId, integrationId),
-    {
-      onError: ({ error }) => {
-        if (error.serverError) {
-          toast.error(error.serverError)
-        }
-      },
-    },
-  )
-  const { executeAsync: onDisconnect, isPending: isDisconnecting } = useAction(
-    disconnectMessagingAdsAction.bind(null, workspaceId, integrationId),
-    {
-      onSuccess: () => {
-        setDisconnectOpen(false)
-        router.refresh()
-      },
-      onError: ({ error }) => {
-        if (error.serverError) {
-          toast.error(error.serverError)
-        }
-      },
-    },
-  )
+  const { connect, isConnecting, disconnect, isDisconnecting } =
+    useMessagingAdsConnection({
+      workspaceId,
+      channel,
+      integrationId,
+      onDisconnected: () => setDisconnectOpen(false),
+    })
 
   // Show a spinner ONLY during a genuine load — the first list/insights fetch,
   // or a date-preset change (a fresh insights key with no cache). Never on
@@ -241,6 +239,9 @@ export function MessagingAdsBox({
   // create/publish/pause/delete invalidates the list query explicitly
   // (`invalidateList`).
   const isLoading = list.isLoading || insights.isLoading
+  // A connection that must be reconnected can still be removed.
+  const hasConnection =
+    initialConnectionState.connected || initialConnectionState.reconnectNeeded
   // The insights date range only means something once at least one ad
   // exists on Meta (same gate as the insights query above).
   const showDatePreset =
@@ -254,7 +255,7 @@ export function MessagingAdsBox({
             <CardTitle>{t(labelKeys.title)}</CardTitle>
             <CardDescription>{t(labelKeys.description)}</CardDescription>
           </div>
-          {initialConnectionState.connected && (
+          {hasConnection && (
             <div className="flex items-center gap-2">
               {isLoading && (
                 <Loader2Icon
@@ -263,26 +264,35 @@ export function MessagingAdsBox({
                   role="status"
                 />
               )}
+              {initialConnectionState.connected && (
+                <Button
+                  onClick={() => setWizardOpen(true)}
+                  size="sm"
+                  type="button"
+                >
+                  <PlusIcon className="size-4" />
+                  {t("adsCampaign.createCta")}
+                </Button>
+              )}
               <Button
-                onClick={() => setWizardOpen(true)}
+                onClick={() => setDisconnectOpen(true)}
                 size="sm"
                 type="button"
+                variant="destructive"
               >
-                <PlusIcon className="size-4" />
-                {t("adsCampaign.createCta")}
+                <UnplugIcon className="size-4" />
+                {t("actions.disconnect")}
               </Button>
               <DisconnectIntegrationDialog
-                featureLabel={t(labelKeys.title)}
+                description={t("ads.connections.disconnect.description", {
+                  connection: connectionLabel,
+                })}
+                featureLabel={connectionLabel}
                 isPending={isDisconnecting}
-                onConfirm={() => onDisconnect({ channel })}
+                onConfirm={disconnect}
                 onOpenChange={setDisconnectOpen}
                 open={disconnectOpen}
-                trigger={
-                  <Button size="sm" type="button" variant="destructive">
-                    <UnplugIcon className="size-4" />
-                    {t("actions.disconnect")}
-                  </Button>
-                }
+                showTrigger={false}
               />
             </div>
           )}
@@ -290,40 +300,33 @@ export function MessagingAdsBox({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
-        {/* Toolbar: which integration this box drives (left) and, once ads
-            exist on Meta, the insights date range (right) — mirrors the Ads
-            dashboard's filter row rather than crowding the header. */}
-        {(integrationSelector || showDatePreset) && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>{integrationSelector}</div>
-            {showDatePreset && (
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground text-xs">
-                  {t("adsCampaign.insights.datePresetLabel")}
-                </span>
-                <Select
-                  items={INSIGHTS_DATE_PRESETS.map((preset) => ({
-                    label: t(`adsCampaign.insights.datePreset.${preset}`),
-                    value: preset,
-                  }))}
-                  onValueChange={(value) =>
-                    setDatePreset(value as MessagingAdsInsightsDatePreset)
-                  }
-                  value={datePreset}
-                >
-                  <SelectTrigger className="w-auto" size="sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {INSIGHTS_DATE_PRESETS.map((preset) => (
-                      <SelectItem key={preset} value={preset}>
-                        {t(`adsCampaign.insights.datePreset.${preset}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+        {/* Once ads exist on Meta: the insights date range. */}
+        {showDatePreset && (
+          <div className="flex items-center justify-end gap-2">
+            <span className="text-muted-foreground text-xs">
+              {t("adsCampaign.insights.datePresetLabel")}
+            </span>
+            <Select
+              items={INSIGHTS_DATE_PRESETS.map((preset) => ({
+                label: t(`adsCampaign.insights.datePreset.${preset}`),
+                value: preset,
+              }))}
+              onValueChange={(value) =>
+                setDatePreset(value as MessagingAdsInsightsDatePreset)
+              }
+              value={datePreset}
+            >
+              <SelectTrigger className="w-auto" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {INSIGHTS_DATE_PRESETS.map((preset) => (
+                  <SelectItem key={preset} value={preset}>
+                    {t(`adsCampaign.insights.datePreset.${preset}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
 
@@ -334,10 +337,7 @@ export function MessagingAdsBox({
             <AlertDescription>
               <Button
                 disabled={isConnecting}
-                onClick={async (event) => {
-                  event.preventDefault()
-                  await onConnect({ channel })
-                }}
+                onClick={connect}
                 size="sm"
                 variant="secondary"
               >
@@ -348,17 +348,11 @@ export function MessagingAdsBox({
           </Alert>
         )}
 
-        {!(
-          initialConnectionState.connected ||
-          initialConnectionState.reconnectNeeded
-        ) && (
+        {!hasConnection && (
           <Button
             className="self-start"
             disabled={isConnecting}
-            onClick={async (event) => {
-              event.preventDefault()
-              await onConnect({ channel })
-            }}
+            onClick={connect}
             type="button"
           >
             {isConnecting && <Loader2Icon className="animate-spin" />}
@@ -366,9 +360,19 @@ export function MessagingAdsBox({
           </Button>
         )}
 
+        {initialConnectionState.connected &&
+          (insights.isError || insights.data?.isPartial) && (
+            <Alert variant="warning">
+              <AlertTriangleIcon />
+              <AlertDescription>
+                {t("adsCampaign.insights.partialFailure")}
+              </AlertDescription>
+            </Alert>
+          )}
+
         {initialConnectionState.connected && (
           <CampaignListTable
-            insightsByAdId={insights.data}
+            insightsByAdId={insights.data?.byAdId}
             insightsLoading={insights.isLoading}
             onChanged={invalidateList}
             rows={list.data?.data ?? []}

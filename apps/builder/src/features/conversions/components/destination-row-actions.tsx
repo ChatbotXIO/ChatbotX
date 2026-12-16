@@ -29,6 +29,7 @@ import {
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useState } from "react"
+import { googleAdsSettingsPath } from "@/features/integration-google-ads/lib/constants"
 import { CapiDisconnectDialog } from "@/features/meta-conversions/components/capi-disconnect-dialog"
 import { useWorkspaceId } from "@/hooks/routing"
 import {
@@ -124,13 +125,9 @@ export function DestinationRowActions({
           }
         />
         <DropdownMenuContent align="end" className="min-w-56">
-          {isGoogle ? (
+          {isGoogle && access.canManageAds ? (
             <DropdownMenuItem
-              render={
-                <Link
-                  href={`/space/${workspaceId}/settings/integrations/google-ads`}
-                />
-              }
+              render={<Link href={googleAdsSettingsPath(workspaceId)} />}
             >
               <ExternalLinkIcon />
               {t("conversions.destinations.openGoogleSettings")}

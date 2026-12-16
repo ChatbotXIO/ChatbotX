@@ -4,30 +4,14 @@ import {
   type ChannelType,
   CREATABLE_CHANNELS,
 } from "@chatbotx.io/database/partials"
-import { Button } from "@chatbotx.io/ui/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@chatbotx.io/ui/components/ui/card"
-import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
-import { Label } from "@chatbotx.io/ui/components/ui/label"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@chatbotx.io/ui/components/ui/tooltip"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
-import { Loader2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { InboxIcon } from "@/features/inboxes/components/inbox-icon"
+import { PlatformHiddenListCard } from "./platform-hidden-list-card"
 import { updatePlatformChannelsSchema } from "./schema"
 import {
   updatePlatformChannelsAction,
@@ -113,65 +97,24 @@ export function PlatformChannelsSettings({
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("platformChannels.title")}</CardTitle>
-          <CardDescription>{t("platformChannels.description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <ul className="flex flex-col gap-3">
-            {offeredChannels.map((channel) => {
-              const forcedByPlatform =
-                scope === "tenant" && platformHiddenSet.has(channel)
-              const checked =
-                forcedByPlatform || selectedHidden.includes(channel)
-              const item = (
-                <li className="flex items-center gap-3" key={channel}>
-                  <Checkbox
-                    checked={checked}
-                    disabled={forcedByPlatform}
-                    id={`hide-channel-${channel}`}
-                    onCheckedChange={(value) =>
-                      toggleChannel(channel, value === true)
-                    }
-                  />
-                  <Label
-                    className="flex flex-1 cursor-pointer items-center gap-2 font-normal"
-                    htmlFor={`hide-channel-${channel}`}
-                  >
-                    <InboxIcon channel={channel} />
-                  </Label>
-                </li>
-              )
-
-              if (!forcedByPlatform) {
-                return item
-              }
-
-              return (
-                <Tooltip key={channel}>
-                  <TooltipTrigger render={item} />
-                  <TooltipContent>
-                    {t("platformChannels.hiddenByPlatform")}
-                  </TooltipContent>
-                </Tooltip>
-              )
-            })}
-          </ul>
-          <p className="text-muted-foreground text-xs">
-            {t("platformChannels.hint")}
-          </p>
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button disabled={form.formState.isSubmitting} type="submit">
-            {form.formState.isSubmitting && (
-              <Loader2Icon className="size-4 animate-spin" />
-            )}
-            {t("actions.save")}
-          </Button>
-        </CardFooter>
-      </Card>
-    </form>
+    <PlatformHiddenListCard
+      description={t("platformChannels.description")}
+      hiddenByPlatformLabel={t("platformChannels.hiddenByPlatform")}
+      hint={t("platformChannels.hint")}
+      isSubmitting={form.formState.isSubmitting}
+      items={offeredChannels.map((channel) => {
+        const forcedByPlatform =
+          scope === "tenant" && platformHiddenSet.has(channel)
+        return {
+          checked: forcedByPlatform || selectedHidden.includes(channel),
+          forcedByPlatform,
+          id: `hide-channel-${channel}`,
+          label: <InboxIcon channel={channel} />,
+          onCheckedChange: (checked) => toggleChannel(channel, checked),
+        }
+      })}
+      onSubmit={handleSubmitWithAction}
+      title={t("platformChannels.title")}
+    />
   )
 }

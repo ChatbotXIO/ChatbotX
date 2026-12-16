@@ -1,6 +1,9 @@
 "use client"
 
-import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
+import type {
+  HiddenFeature,
+  WorkspaceMemberPermissions,
+} from "@chatbotx.io/database/partials"
 import {
   Sidebar,
   SidebarContent,
@@ -15,6 +18,7 @@ import {
   CrosshairIcon,
   LightbulbIcon,
   type LucideIcon,
+  MegaphoneIcon,
   MessageCircleMoreIcon,
   NewspaperIcon,
   PhoneCallIcon,
@@ -28,6 +32,7 @@ import {
 } from "lucide-react"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import type { ComponentProps } from "react"
 import { BrandIcon } from "@/components/brand-icon"
@@ -35,7 +40,9 @@ import { NavHelp } from "@/components/nav-help"
 import { NavMain } from "@/components/nav-main"
 import { NavUsage, type QuotaSummary } from "@/components/nav-usage"
 import { NavUser } from "@/components/nav-user"
+import { SidebarSectionMenu } from "@/components/sidebar-section-menu"
 import { WorkspaceSwitcher } from "@/components/workspace-switcher"
+import { buildAdsMenu } from "@/features/ads/lib/ads-menu"
 import type { WorkspaceResource } from "@/features/workspaces/schema/resource"
 import { authClient } from "@/lib/auth/auth-client"
 import {
@@ -52,6 +59,8 @@ type SidebarNavItem = {
   icon: LucideIcon
   /** A short tag after the title, e.g. "Beta" for a section still in progress. */
   badge?: string
+  /** Highlights the item on routes its `url` does not prefix (a section menu's pages). */
+  isActive?: boolean
 } & (
   | {
       permission: WorkspacePermissionKey
@@ -69,6 +78,7 @@ export function AppSidebar({
   allWorkspaces,
   callHistoryNavVisible,
   canAccessManage,
+  hiddenFeatures,
   isSuperAdmin,
   permissions,
   quota,
@@ -81,6 +91,8 @@ export function AppSidebar({
    * call-capable channel. */
   callHistoryNavVisible: boolean
   canAccessManage?: boolean
+  /** Feature keys the tenant's white-label policy hides (section menus follow). */
+  hiddenFeatures: ReadonlySet<HiddenFeature>
   isSuperAdmin?: boolean
   // Runtime may be a partial object (the jsonb column defaults to `{}`);
   // `hasWorkspacePermission` fails closed on any missing flag.
@@ -90,6 +102,25 @@ export function AppSidebar({
 }) {
   const t = useTranslations()
   const { data: session } = authClient.useSession()
+  const pathname = usePathname()
+
+  const adsMenu = buildAdsMenu(workspaceId, permissions, hiddenFeatures)
+  const sectionMenus = [
+    {
+      routePrefix: adsMenu.routePrefix,
+      title: t("ads.title"),
+      backLabel: t("ads.nav.backToMainMenu"),
+      groups: adsMenu.groups.map((group) => ({
+        label: group.labelKey ? t(group.labelKey) : undefined,
+        items: group.items.map((item) => ({
+          title: t(item.labelKey),
+          url: item.url,
+          icon: item.icon,
+          badge: item.soon ? t("ads.nav.soon") : undefined,
+        })),
+      })),
+    },
+  ].filter((menu) => menu.groups.length > 0)
 
   const data = {
     user: {
@@ -147,6 +178,15 @@ export function AppSidebar({
         url: `/space/${workspaceId}/conversions`,
         icon: CrosshairIcon,
         visible: hasConversionsReadAccess(permissions),
+      },
+      {
+        title: t("ads.title"),
+        // The section's first visible page.
+        url: adsMenu.firstUrl ?? "",
+        icon: MegaphoneIcon,
+        badge: t("fields.beta"),
+        isActive: pathname.startsWith(adsMenu.routePrefix),
+        visible: adsMenu.firstUrl !== undefined,
       },
       {
         title: t("keywords.title"),
@@ -236,10 +276,16 @@ export function AppSidebar({
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain
+        <SidebarSectionMenu
+          disabled={scheduledForDeletion}
           disabledTooltip={t("workspace.deletion.navDisabledTooltip")}
-          items={navMain}
-        />
+          menus={sectionMenus}
+        >
+          <NavMain
+            disabledTooltip={t("workspace.deletion.navDisabledTooltip")}
+            items={navMain}
+          />
+        </SidebarSectionMenu>
       </SidebarContent>
       <SidebarFooter>
         <NavUsage

@@ -183,11 +183,12 @@ describe("Destination drawer", () => {
     onEdit = vi.fn(),
     onSendEvent = vi.fn(),
     onOpenWizard = vi.fn(),
+    memberAccess = access,
   ) => {
     act(() => {
       root.render(
         <QueryClientProvider client={new QueryClient()}>
-          <ConversionsAccessProvider access={access}>
+          <ConversionsAccessProvider access={memberAccess}>
             <DestinationDrawer
               destinationKey="meta:messenger:1"
               onClose={onClose}
@@ -234,6 +235,30 @@ describe("Destination drawer", () => {
     })
 
     expect(onEdit).toHaveBeenCalledWith("meta:messenger:1")
+  })
+
+  test.each([
+    [true, 1],
+    [false, 0],
+  ])("a Google destination links to the Google Ads settings only for ads managers (canManageAds %s)", async (canManageAds, links) => {
+    mocks.getDestination.mockResolvedValue({
+      ...destination(null, null),
+      platform: "google",
+      channel: null,
+      lifetime: null,
+    })
+
+    await render(undefined, undefined, undefined, undefined, {
+      ...access,
+      canManageAds,
+    })
+
+    expect(document.body.textContent).toContain("conversions.events.viewAll")
+    expect(
+      document.body.querySelectorAll(
+        'a[href="/space/ws-1/ads/connections/google-ads"]',
+      ),
+    ).toHaveLength(links)
   })
 
   test("View events opens the Events page on this destination", async () => {

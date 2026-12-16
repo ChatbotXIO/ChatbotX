@@ -6,8 +6,11 @@ const mocks = vi.hoisted(() => ({
   decryptObject: vi.fn(),
   findByWorkspaceIdOrFail: vi.fn(),
   runAction: vi.fn(),
+  classifyAdsProviderError: vi.fn(() => ({ category: "invalidRequest" })),
+  markInvalidIfUnchanged: vi.fn(() => Promise.resolve()),
   cache: new Map<string, unknown>(),
   cacheKeys: [] as string[],
+  tagsByKey: new Map<string, string[] | undefined>(),
 }))
 
 vi.mock("../src/integration-context", () => ({
@@ -15,8 +18,13 @@ vi.mock("../src/integration-context", () => ({
 }))
 
 vi.mock("../src/integration-facebook-ads/service", () => ({
+  facebookAdsCacheTags: (workspaceId: string) => ({
+    lists: `fb-ads:lists:${workspaceId}`,
+    insights: `fb-ads:insights:${workspaceId}`,
+  }),
   integrationFacebookAdsService: {
     findByWorkspaceIdOrFail: mocks.findByWorkspaceIdOrFail,
+    markInvalidIfUnchanged: mocks.markInvalidIfUnchanged,
   },
 }))
 
@@ -31,6 +39,7 @@ vi.mock("@chatbotx.io/encryption", () => ({
 
 vi.mock("@chatbotx.io/integration-facebook-ads", () => ({
   facebookAdsAuthSchema: {},
+  classifyAdsProviderError: mocks.classifyAdsProviderError,
   integration: {
     runAction: mocks.runAction,
   },
@@ -40,9 +49,10 @@ vi.mock("@chatbotx.io/redis", () => ({
   withCache: async <T>(
     key: string,
     loader: () => Promise<T>,
-    _options: { ttl: number },
+    _options: { ttl: number; tags?: string[] },
   ) => {
     mocks.cacheKeys.push(key)
+    mocks.tagsByKey.set(key, _options.tags)
     if (mocks.cache.has(key)) {
       return mocks.cache.get(key) as T
     }
@@ -57,7 +67,6 @@ const {
   getCachedAdAccounts,
   getCachedAdInsights,
   getCachedCustomAudiences,
-  getCachedDailyAdInsights,
   buildFacebookAdsContext,
 } = await import("../src/integration-facebook-ads/graph-reads")
 
@@ -143,11 +152,12 @@ describe("Facebook Ads cached queries", () => {
       until: "2026-08-11",
       getContext: () => buildFacebookAdsContext("ws-1"),
     })
-    await getCachedDailyAdInsights({
+    await getCachedAdInsights({
       workspaceId: "ws-1",
       adAccountId: "act_1",
       since: "2026-08-01",
       until: "2026-08-11",
+      timeIncrement: 1,
       getContext: () => buildFacebookAdsContext("ws-1"),
     })
 
@@ -218,5 +228,104 @@ describe("Facebook Ads cached queries", () => {
       "fb-ads:custom-audiences:ws-1:act_2",
     ])
     expect(mocks.runAction).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe("Facebook Ads token invalidation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.cache.clear()
+    mocks.buildContext.mockImplementation((input) => ({ ctx: input }))
+    mocks.decryptObject.mockResolvedValue({ accessToken: "token" })
+    mocks.findByWorkspaceIdOrFail.mockResolvedValue({
+      id: "fb-ads-row",
+      workspaceId: "ws-1",
+      auth: { encrypted: "as-read" },
+    })
+    mocks.classifyAdsProviderError.mockReturnValue({
+      category: "invalidRequest",
+    })
+  })
+
+  test("a token error flags the row it read, conditioned on the auth it read, and rethrows", async () => {
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
+    mocks.runAction.mockRejectedValue(new Error("expired"))
+
+    await expect(getCachedAdAccounts("ws-1")).rejects.toThrow("expired")
+
+    expect(mocks.markInvalidIfUnchanged).toHaveBeenCalledWith({
+      id: "fb-ads-row",
+      workspaceId: "ws-1",
+      authSnapshot: { encrypted: "as-read" },
+    })
+  })
+
+  test("a permission or throttle error never invalidates", async () => {
+    mocks.classifyAdsProviderError.mockReturnValue({
+      category: "permissionMissing",
+    })
+    mocks.runAction.mockRejectedValue(new Error("no access"))
+
+    await expect(getCachedAdAccounts("ws-1")).rejects.toThrow("no access")
+
+    expect(mocks.markInvalidIfUnchanged).not.toHaveBeenCalled()
+  })
+
+  test("an undecryptable auth blob flags the row it read and rethrows", async () => {
+    mocks.decryptObject.mockRejectedValue(new Error("bad auth tag"))
+
+    await expect(buildFacebookAdsContext("ws-1")).rejects.toThrow(
+      "bad auth tag",
+    )
+
+    expect(mocks.markInvalidIfUnchanged).toHaveBeenCalledWith({
+      id: "fb-ads-row",
+      workspaceId: "ws-1",
+      authSnapshot: { encrypted: "as-read" },
+    })
+  })
+
+  test("an invalidation failure never replaces the original provider error", async () => {
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
+    mocks.markInvalidIfUnchanged.mockRejectedValue(new Error("db down"))
+    mocks.runAction.mockRejectedValue(new Error("expired"))
+
+    await expect(getCachedAdAccounts("ws-1")).rejects.toThrow("expired")
+  })
+
+  test("an invalidation failure never replaces the decrypt error", async () => {
+    mocks.decryptObject.mockRejectedValue(new Error("bad auth tag"))
+    mocks.markInvalidIfUnchanged.mockRejectedValue(new Error("redis down"))
+
+    await expect(buildFacebookAdsContext("ws-1")).rejects.toThrow(
+      "bad auth tag",
+    )
+  })
+})
+
+describe("Facebook Ads cache tags", () => {
+  test("short-TTL lists and long-TTL insights use different tag sets, so a list write cannot shorten the insights index", async () => {
+    mocks.tagsByKey.clear()
+    mocks.cache.clear()
+    mocks.runAction.mockResolvedValue([])
+    mocks.findByWorkspaceIdOrFail.mockResolvedValue({
+      id: "fb-ads-row",
+      workspaceId: "ws-1",
+      auth: {},
+    })
+    mocks.decryptObject.mockResolvedValue({ accessToken: "token" })
+    mocks.buildContext.mockImplementation((input) => ({ ctx: input }))
+    await getCachedAdAccounts("ws-1")
+    await getCachedAdInsights({
+      workspaceId: "ws-1",
+      adAccountId: "act_1",
+      since: "2026-01-01",
+      until: "2026-01-02",
+      getContext: () => buildFacebookAdsContext("ws-1"),
+    })
+
+    const [listTags, insightTags] = [...mocks.tagsByKey.values()]
+    expect(listTags).toEqual(["fb-ads:lists:ws-1"])
+    expect(insightTags).toEqual(["fb-ads:insights:ws-1"])
   })
 })

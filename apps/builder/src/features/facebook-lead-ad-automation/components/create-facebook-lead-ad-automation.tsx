@@ -8,12 +8,7 @@ import {
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import type { SelectOption } from "@chatbotx.io/ui/components/form/select-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@chatbotx.io/ui/components/ui/card"
+import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
@@ -77,9 +72,9 @@ export function CreateFacebookLeadAdAutomationForm({
             }),
           )
           if (data?.id) {
-            router.push(`/space/${workspaceId}/fb-lead-ads/${data.id}`)
+            router.push(`/space/${workspaceId}/ads/leads/${data.id}`)
           } else {
-            router.push(`/space/${workspaceId}/fb-lead-ads`)
+            router.push(`/space/${workspaceId}/ads/leads`)
           }
         },
         onError: ({ error }) => {
@@ -182,9 +177,6 @@ export function CreateFacebookLeadAdAutomationForm({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{t("facebookLeadAdsAutomation.create")}</CardTitle>
-      </CardHeader>
       <CardContent>
         <Form {...form}>
           <form className="space-y-6" onSubmit={handleSubmitWithAction}>
@@ -242,7 +234,7 @@ export function CreateFacebookLeadAdAutomationForm({
 
             <div className="flex justify-end gap-2">
               <Button
-                onClick={() => router.push(`/space/${workspaceId}/fb-lead-ads`)}
+                onClick={() => router.push(`/space/${workspaceId}/ads/leads`)}
                 type="button"
                 variant="ghost"
               >

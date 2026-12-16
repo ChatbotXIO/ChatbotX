@@ -7,6 +7,9 @@ export type {
   CtwaFunnelTimeseriesRow,
 } from "./ctwa-analytics"
 export {
+  countConversationsByAd,
+  countConversationsByDayAndAd,
+  countConversionEventsByDayAndAd,
   getCapiDeliverySummary,
   getCtwaFunnel,
   getCtwaFunnelTimeseries,

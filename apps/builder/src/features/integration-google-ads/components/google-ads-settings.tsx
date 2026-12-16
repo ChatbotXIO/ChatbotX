@@ -22,6 +22,8 @@ type GoogleAdsSettingsProps = {
   initialSession: { id: string; status: string } | null
   /** Why the connect attempt that just returned did not finish (`?connect_error=`), already validated. */
   connectError?: ConnectErrorQueryCode | null
+  /** See `EventsHistorySection`. */
+  showStatisticsLink: boolean
 }
 
 export const GoogleAdsSettings = ({
@@ -31,12 +33,13 @@ export const GoogleAdsSettings = ({
   consent,
   initialSession,
   connectError = null,
+  showStatisticsLink,
 }: GoogleAdsSettingsProps) => {
   return (
     <div className="flex min-w-0 flex-col divide-y *:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {connectError ? (
         <div className="pb-4">
-          <ConnectErrorAlert code={connectError} workspaceId={workspaceId} />
+          <ConnectErrorAlert code={connectError} />
         </div>
       ) : null}
       <ConnectionRow
@@ -63,6 +66,7 @@ export const GoogleAdsSettings = ({
       {/* Events outlive the connection (the FKs are set null on disconnect), so history never depends on `setup`. */}
       <EventsHistorySection
         isConnected={setup !== null}
+        showStatisticsLink={showStatisticsLink}
         workspaceId={workspaceId}
       />
     </div>

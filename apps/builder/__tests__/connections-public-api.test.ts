@@ -311,6 +311,26 @@ describe("GET /v1/connection-providers", () => {
   })
 })
 
+describe("DELETE /v1/connections/{id} of the workspace Meta Ads connection", () => {
+  test("uses the same service call as every provider (the registry's facebookAds teardown releases the grant)", async () => {
+    mocks.getForWorkspace.mockResolvedValueOnce({
+      id: "conn-ads",
+      provider: "facebookAds",
+    })
+    connectionServiceMocks.disconnect.mockResolvedValueOnce({ id: "conn-ads" })
+
+    await findProcedure("DELETE", "/v1/connections/{id}").handler?.({
+      context,
+      input: { id: "conn-ads" },
+    } as never)
+
+    expect(connectionServiceMocks.disconnect).toHaveBeenCalledWith({
+      connectionId: "conn-ads",
+      workspaceId: context.workspace.id,
+    })
+  })
+})
+
 describe.each([
   {
     httpMethod: "DELETE",

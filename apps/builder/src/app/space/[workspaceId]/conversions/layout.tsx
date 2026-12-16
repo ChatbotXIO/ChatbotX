@@ -36,6 +36,7 @@ export default async function ConversionsLayout({
     <ConversionsAccessProvider
       access={{
         isSuperAdmin,
+        canManageAds: hasWorkspacePermission(permissions, "ads"),
         canSearchContacts: hasContactsAccess(permissions),
         mustPickContact: !hasUnrestrictedContactScope(targetWorkspaceMember),
         canSend: hasWorkspacePermission(permissions, "conversions"),

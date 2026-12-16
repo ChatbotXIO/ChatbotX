@@ -3,6 +3,8 @@ export type ConversionsAccess = {
   /** Holds `conversions` (or super admin): send, test, rules. */
   canSend: boolean
   isSuperAdmin: boolean
+  /** Holds `ads` (or super admin): may open the Google Ads settings page, a 404 for everyone else. */
+  canManageAds: boolean
   /** Reaches only some contacts: no bulk import (it matches against all of them). */
   mustPickContact: boolean
   /** Holds `ecommerce` (or super admin): may read the workspace's orders, so an order can fill an event. */

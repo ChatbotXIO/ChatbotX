@@ -123,7 +123,7 @@ beforeEach(() => {
   mm.findAuth.mockResolvedValue({ status: "active" })
   mm.decryptAuth.mockResolvedValue({ accessToken: "GRANT" })
   messenger.findByPageId.mockResolvedValue({
-    auth: { tokens: { accessToken: "PAGE" }, metadata: { version: "v25.0" } },
+    auth: { tokens: { accessToken: "PAGE" } },
   })
   recipientRepo.failRemaining.mockResolvedValue(3)
   // The claimed row as the DB returns it: attempts already incremented.
@@ -175,7 +175,6 @@ describe("dispatchBatch", () => {
       adAccountId: "act_1",
       campaignId: "meta1",
       subscriptionToken: "tok-r1",
-      version: "v25.0",
     })
     expect(campaignRepo.setFirstSentAt).toHaveBeenCalledWith("c1")
     expect(campaignRepo.incrementDaySent).toHaveBeenCalledWith({

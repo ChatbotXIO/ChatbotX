@@ -20,6 +20,7 @@ const NEW_SCOPES = [
   "polls",
   "templates",
   "posts",
+  "adsAdmin",
 ] as const
 
 describe("workspaceApiTokenScopes", () => {
@@ -28,13 +29,13 @@ describe("workspaceApiTokenScopes", () => {
       expect(workspaceApiTokenScopes.options).toContain(scope)
     }
     expect(workspaceApiTokenScopes.options).not.toContain("connections")
-    expect(workspaceApiTokenScopes.options).toHaveLength(20)
+    expect(workspaceApiTokenScopes.options).toHaveLength(21)
   })
 })
 
 describe("orderedWorkspaceApiTokenScopes", () => {
-  test("has 20 entries with unique, contiguous orders", () => {
-    expect(orderedWorkspaceApiTokenScopes).toHaveLength(20)
+  test("has 21 entries with unique, contiguous orders", () => {
+    expect(orderedWorkspaceApiTokenScopes).toHaveLength(21)
 
     const orders = orderedWorkspaceApiTokenScopes
       .map((scope) => workspaceApiTokenScopeRegistry[scope].order)

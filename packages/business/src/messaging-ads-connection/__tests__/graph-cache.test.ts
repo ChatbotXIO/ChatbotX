@@ -104,8 +104,12 @@ vi.mock("../../logger", () => ({
   logger: { error: vi.fn() },
 }))
 
-const { getOrRevalidate, invalidateMessagingAdsCache, messagingAdsCacheTag } =
-  await import("../graph-cache")
+const {
+  currentMessagingAdsGeneration,
+  invalidateMessagingAdsCache,
+  messagingAdsCacheTag,
+} = await import("../graph-cache")
+const { getOrRevalidate } = await import("../../swr-cache")
 
 beforeEach(() => {
   mocks.store.clear()
@@ -116,86 +120,12 @@ beforeEach(() => {
 
 const baseInput = {
   key: "msgads:ad-accounts:whatsapp:iw_1",
-  scope: "whatsapp:iw_1",
   ttlSeconds: 3600,
   staleAfterSeconds: 60,
   tags: [messagingAdsCacheTag("whatsapp:iw_1")],
+  readGeneration: () => currentMessagingAdsGeneration("whatsapp:iw_1"),
 }
-
-describe("getOrRevalidate", () => {
-  test("cold miss fetches synchronously and caches the result", async () => {
-    const fetch = vi.fn(async () => ({ accounts: ["act_1"] }))
-
-    const result = await getOrRevalidate({ ...baseInput, fetch })
-
-    expect(result).toEqual({ accounts: ["act_1"] })
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-
-  test("serves the cached value on a fresh (not-yet-stale) hit without refetching", async () => {
-    const fetch = vi.fn(async () => ({ accounts: ["act_1"] }))
-    await getOrRevalidate({ ...baseInput, fetch })
-
-    const result = await getOrRevalidate({ ...baseInput, fetch })
-
-    expect(result).toEqual({ accounts: ["act_1"] })
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-
-  test("near-expiry: serves the stale cached value immediately and refreshes in the background", async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce({ accounts: ["act_1"] })
-      .mockResolvedValueOnce({ accounts: ["act_1", "act_2"] })
-    // staleAfterSeconds: 0 — the entry is "stale" the instant it's read back.
-    const input = { ...baseInput, staleAfterSeconds: 0, fetch }
-    await getOrRevalidate(input)
-
-    const result = await getOrRevalidate(input)
-
-    // Still the FIRST value — the refresh is fired but not awaited.
-    expect(result).toEqual({ accounts: ["act_1"] })
-    // Let the detached background refresh's microtasks settle.
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(mocks.store.get(baseInput.key)).toMatchObject({
-      value: { accounts: ["act_1", "act_2"] },
-    })
-  })
-
-  test("a failed background refresh is caught and logged, never thrown into the request path", async () => {
-    const { logger } = await import("../../logger")
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce({ accounts: ["act_1"] })
-      .mockRejectedValueOnce(new Error("Graph timeout"))
-    const input = { ...baseInput, staleAfterSeconds: 0, fetch }
-    await getOrRevalidate(input)
-
-    const result = await getOrRevalidate(input)
-    expect(result).toEqual({ accounts: ["act_1"] })
-
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(logger.error).toHaveBeenCalled()
-  })
-
-  test("forceRefresh always re-fetches even when the cache is fresh", async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce({ accounts: ["act_1"] })
-      .mockResolvedValueOnce({ accounts: ["act_1", "act_2"] })
-    await getOrRevalidate({ ...baseInput, fetch })
-
-    const result = await getOrRevalidate({
-      ...baseInput,
-      fetch,
-      forceRefresh: true,
-    })
-
-    expect(result).toEqual({ accounts: ["act_1", "act_2"] })
-    expect(fetch).toHaveBeenCalledTimes(2)
-  })
-})
+const scope = "whatsapp:iw_1"
 
 describe("invalidateMessagingAdsCache", () => {
   test("clears every tagged entry for the scope and bumps the generation", async () => {
@@ -205,10 +135,10 @@ describe("invalidateMessagingAdsCache", () => {
       .mockResolvedValueOnce({ accounts: ["act_2"] })
     await getOrRevalidate({ ...baseInput, fetch })
 
-    await invalidateMessagingAdsCache(baseInput.scope)
+    await invalidateMessagingAdsCache(scope)
 
     expect(mocks.store.has(baseInput.key)).toBe(false)
-    const generationKey = `msgads:gen:${baseInput.scope}`
+    const generationKey = `msgads:gen:${scope}`
     expect(mocks.generationStore.get(generationKey)).toBe(1)
 
     const result = await getOrRevalidate({ ...baseInput, fetch })
@@ -238,7 +168,7 @@ describe("invalidateMessagingAdsCache", () => {
 
     // An invalidation (e.g. a mutation) lands WHILE the background refresh's
     // Graph call is still in flight.
-    await invalidateMessagingAdsCache(baseInput.scope)
+    await invalidateMessagingAdsCache(scope)
     expect(mocks.store.has(baseInput.key)).toBe(false)
 
     // Now the in-flight refresh's Graph call finally resolves with data

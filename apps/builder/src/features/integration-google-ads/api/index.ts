@@ -1,6 +1,9 @@
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
-import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
+import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
+import {
+  workspaceAuthorizedMidddleware,
+  workspacePermissionMiddleware,
+} from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import { GOOGLE_ADS_PROVIDER } from "../lib/constants"
 import { listGoogleAdsEventResources } from "../lib/list-google-ads-events"
@@ -13,7 +16,7 @@ import {
 } from "../schema/events"
 import {
   getGoogleAdsIntegrationRequest,
-  googleAdsIntegrationResource,
+  googleAdsEditorIntegrationResource,
 } from "../schema/integration"
 
 export const googleAdsAPI = {
@@ -30,10 +33,16 @@ export const googleAdsAPI = {
     })
     .input(getGoogleAdsIntegrationRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
-    .output(googleAdsIntegrationResource)
-    .handler(({ input }) => loadGoogleAdsIntegration(input.workspaceId)),
+    .output(googleAdsEditorIntegrationResource)
+    .handler(async ({ context, input }) => ({
+      ...(await loadGoogleAdsIntegration(input.workspaceId)),
+      canManage: hasWorkspacePermission(
+        context.workspaceMember.permissions,
+        "ads",
+      ),
+    })),
 
-  // Super admin only: the settings page resumes the account picker from this
+  // `ads` only: the Google Ads page resumes the account picker from this
   // after the OAuth round-trip. Returns id + status only; the picker then
   // reads the session through the generic connections API.
   getInFlightConnectSession: authorizedAPI
@@ -46,9 +55,9 @@ export const googleAdsAPI = {
     })
     .input(getInFlightConnectSessionRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(inFlightConnectSessionResource)
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const session = await connectSessionService.findLatestInFlightByProvider({
         workspaceId: input.workspaceId,
         provider: GOOGLE_ADS_PROVIDER,
@@ -68,9 +77,9 @@ export const googleAdsAPI = {
     })
     .input(listGoogleAdsEventsRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(listGoogleAdsEventsResponse)
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const { data, total, perPage } = await listGoogleAdsEventResources(input)
       return { data, total, page: input.page, perPage }
     }),

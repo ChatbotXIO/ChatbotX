@@ -3,8 +3,6 @@ import type { AdsConversionChannel } from "@chatbotx.io/database/schema"
 import { mapWithConcurrency } from "@chatbotx.io/utils"
 import {
   type AdsEligibleChannel,
-  type CapiDeliverySummary,
-  getCapiDeliverySummary,
   getCtwaFunnel,
   getCtwaFunnelTimeseries,
   isAdsEligibleChannel,
@@ -12,22 +10,33 @@ import {
 import {
   buildFacebookAdsContext,
   getCachedAdInsights,
-  getCachedDailyAdInsights,
 } from "../integration-facebook-ads/graph-reads"
 import { filterAdAccountsByIds } from "../integration-facebook-ads/selection"
 import { logger } from "../logger"
 import { buildMessagingAdsContext } from "../messaging-ads-connection/context"
+import { getAdConversationsReport } from "./ad-conversations-report"
+import { getAdPerformanceReport } from "./ad-performance-report"
 import {
   type AdAccountSource,
   type ChannelAdAccount,
   resolveChannelAdAccountSources,
 } from "./channel-ad-accounts"
+import { getDailyPerformanceReport } from "./daily-performance-report"
 import { enumerateDateKeys, parseAnalyticsDateRange } from "./date-range"
 import {
   type AdsAnalyticsData,
   type InsightSpendRow,
   mergeAdsAnalytics,
 } from "./merge"
+import {
+  listInboxIdsOfIntegrations,
+  listInboxIntegrations,
+} from "./report-inbox-scope"
+import {
+  listConnectionStatuses,
+  listMessagingAdsIntegrations,
+  listReportingAdAccounts,
+} from "./reporting-connections"
 
 export type AdsAnalyticsScope = {
   workspaceId: string
@@ -54,13 +63,6 @@ export type AdsAnalyticsScope = {
    * `channel`; omitted or empty keeps the single-id / all-accounts behavior.
    */
   integrationIds?: string[]
-  /**
-   * An explicit integration selection that matches no current integration (a
-   * bookmarked inbox that was disconnected): the result is empty, with no
-   * funnel or spend query, instead of falling back to "all accounts". Set by
-   * the dashboard only; `integrationIds` stays absent then.
-   */
-  matchesNoIntegration?: boolean
   // "All channels" (Ads Analytics default) — the caller resolves `channel ===
   // "all"` into this SEPARATE flag before ever building this scope, so
   // `channel`/every integration id above are always undefined when this is
@@ -72,8 +74,7 @@ const AD_ACCOUNT_ID_RE = /^act_\d+$/
 
 /**
  * Channel/integration scoping fields shared by every `adsConversionService`
- * call in this file (`getCtwaFunnel`, `getCapiDeliverySummary`,
- * `getCtwaFunnelTimeseries`) — lifted straight off `scope` unchanged.
+ * call in this file (`getCtwaFunnel`, `getCtwaFunnelTimeseries`) — lifted straight off `scope` unchanged.
  */
 function channelScope(scope: AdsAnalyticsScope) {
   return {
@@ -184,9 +185,8 @@ async function resolveSelectedAdAccounts(input: {
  * every source, but the first listing source wins for routing), and
  * memoizes ONE context resolution per distinct source — a full cache hit
  * across every account in a source never re-resolves that source's context.
- * Returns a per-account `getContext` for `getCachedAdInsights`/
- * `getCachedDailyAdInsights`, which both accept any resolver of the shared
- * `IntegrationContext<FacebookAdsAuthValue>` shape (workspace
+ * Returns a per-account `getContext` for `getCachedAdInsights`, which accepts
+ * any resolver of the shared `IntegrationContext<FacebookAdsAuthValue>` shape (workspace
  * `buildFacebookAdsContext` and box `buildMessagingAdsContext` both produce
  * it) — never resolved here eagerly, only handed through.
  */
@@ -321,11 +321,12 @@ async function listDailyInsightsForConnectedAdAccounts(input: {
     selectedAdAccounts,
     AD_INSIGHTS_FETCH_CONCURRENCY,
     (account) =>
-      getCachedDailyAdInsights({
+      getCachedAdInsights({
         workspaceId: input.workspaceId,
         adAccountId: account.id,
         since: input.since,
         until: input.until,
+        timeIncrement: 1,
         getContext: resolveContext(account.sources[0]),
       }),
   )
@@ -357,33 +358,28 @@ export type AdsAnalyticsTimeseriesRow = {
   spend: number | null
 }
 
-type FunnelTimeseriesRows = Awaited<ReturnType<typeof getCtwaFunnelTimeseries>>
-
-const EMPTY_DAILY_INSIGHTS: {
-  insights: DailyInsightRow[]
-  adAccountFilterApplied: boolean
-} = { insights: [], adAccountFilterApplied: false }
-
-const EMPTY_FUNNEL = {
-  totals: { conversations: 0, leads: 0, purchases: 0, revenue: 0 },
-  perAd: [],
-}
-
 class AdsAnalyticsService {
+  getAdPerformanceReport = getAdPerformanceReport
+
+  getDailyPerformanceReport = getDailyPerformanceReport
+
+  getAdConversationsReport = getAdConversationsReport
+
+  listReportingAdAccounts = listReportingAdAccounts
+
+  listConnectionStatuses = listConnectionStatuses
+
+  listMessagingAdsIntegrations = listMessagingAdsIntegrations
+
+  listInboxIntegrations = listInboxIntegrations
+
+  listInboxIdsOfIntegrations = listInboxIdsOfIntegrations
+
   async getOverview(scope: AdsAnalyticsScope): Promise<AdsAnalyticsData> {
     const { since, until, from, to } = parseAnalyticsDateRange(scope)
     const adAccountId = AD_ACCOUNT_ID_RE.test(scope.adAccountId ?? "")
       ? scope.adAccountId
       : undefined
-
-    if (scope.matchesNoIntegration) {
-      return mergeAdsAnalytics({
-        funnel: EMPTY_FUNNEL,
-        insights: [],
-        integrationFilterActive: true,
-        adAccountFilterActive: false,
-      })
-    }
 
     const [funnel, insightsResult] = await Promise.all([
       getCtwaFunnel({
@@ -415,17 +411,6 @@ class AdsAnalyticsService {
     })
   }
 
-  getCapiDelivery(scope: AdsAnalyticsScope): Promise<CapiDeliverySummary> {
-    const { since, until } = parseAnalyticsDateRange(scope)
-
-    return getCapiDeliverySummary({
-      workspaceId: scope.workspaceId,
-      since: clampToRawHistory(since),
-      until,
-      ...channelScope(scope),
-    })
-  }
-
   async getTimeseries(
     scope: AdsAnalyticsScope,
   ): Promise<AdsAnalyticsTimeseriesRow[]> {
@@ -434,29 +419,24 @@ class AdsAnalyticsService {
       ? scope.adAccountId
       : undefined
 
-    const noMatch = Boolean(scope.matchesNoIntegration)
     const [funnelRows, dailyInsightsResult] = await Promise.all([
-      noMatch
-        ? Promise.resolve<FunnelTimeseriesRows>([])
-        : getCtwaFunnelTimeseries({
-            workspaceId: scope.workspaceId,
-            since: clampToRawHistory(since),
-            until,
-            timezone,
-            ...channelScope(scope),
-          }),
+      getCtwaFunnelTimeseries({
+        workspaceId: scope.workspaceId,
+        since: clampToRawHistory(since),
+        until,
+        timezone,
+        ...channelScope(scope),
+      }),
       // `from`/`to` date-KEYS, interpreted by Meta in the ad account's own
       // reporting timezone — see the comment in `getOverview` above.
-      noMatch
-        ? Promise.resolve(EMPTY_DAILY_INSIGHTS)
-        : listDailyInsightsForConnectedAdAccounts({
-            workspaceId: scope.workspaceId,
-            channel: scope.channel,
-            integrationIds: selectedIntegrationIds(scope),
-            since: from,
-            until: to,
-            adAccountId,
-          }),
+      listDailyInsightsForConnectedAdAccounts({
+        workspaceId: scope.workspaceId,
+        channel: scope.channel,
+        integrationIds: selectedIntegrationIds(scope),
+        since: from,
+        until: to,
+        adAccountId,
+      }),
     ])
 
     // Same survivor semantics as mergeAdsAnalytics: when an ad-account filter

@@ -94,18 +94,10 @@ describe("shared Analytics filter row", () => {
     "/space/ws-1/dashboard/contacts",
     "/space/ws-1/dashboard/conversations",
     "/space/ws-1/dashboard/posts",
-    "/space/ws-1/dashboard/ads/whatsapp",
-    "/space/ws-1/dashboard/ads/google",
   ])("renders the same row, with the section select, on %s", async (path) => {
     mocks.pathname.current = path
 
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
+    await render(<AnalyticsChannelFilter options={options} />)
 
     expect(
       container.querySelector("[data-package-filter] [data-trailing]"),
@@ -115,13 +107,7 @@ describe("shared Analytics filter row", () => {
   test("takes its selection from the URL", async () => {
     mocks.urlFilters.current = { channels: ["messenger"], inboxIds: ["1"] }
 
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
+    await render(<AnalyticsChannelFilter options={options} />)
 
     expect(mocks.viewProps.current?.value).toEqual({
       channels: ["messenger"],
@@ -130,86 +116,40 @@ describe("shared Analytics filter row", () => {
   })
 
   test("writes a changed selection to the URL", async () => {
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
+    await render(<AnalyticsChannelFilter options={options} />)
 
     const onChange = mocks.viewProps.current?.onChange as (
       value: FilterValue,
     ) => void
     onChange({ channels: ["messenger"], inboxIds: [] })
 
-    expect(mocks.setUrlFilters).toHaveBeenCalledWith(
-      { channels: ["messenger"], inboxIds: [] },
-      { shallow: true },
-    )
-  })
-
-  test.each([
-    "/space/ws-1/dashboard/ads/whatsapp",
-    "/space/ws-1/dashboard/ads/messenger",
-    "/space/ws-1/dashboard/ads/instagram",
-    "/space/ws-1/dashboard/ads/google",
-  ])("on %s a change re-renders the server page and drops the legacy link params", async (path) => {
-    mocks.pathname.current = path
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
-
-    const onChange = mocks.viewProps.current?.onChange as (
-      value: FilterValue,
-    ) => void
-    onChange({ channels: [], inboxIds: ["1"] })
-
-    expect(mocks.setUrlFilters).toHaveBeenCalledWith(
-      {
-        channels: [],
-        inboxIds: ["1"],
-        channelAccount: null,
-        account: null,
-        channel: null,
-      },
-      { shallow: false },
-    )
+    expect(mocks.setUrlFilters).toHaveBeenCalledWith({
+      channels: ["messenger"],
+      inboxIds: [],
+    })
   })
 
   test.each([
     "/space/ws-1/dashboard/contacts",
     "/space/ws-1/dashboard/conversations",
     "/space/ws-1/dashboard/posts",
-  ])("on %s a change stays client-side and leaves other params alone", async (path) => {
+  ])("on %s a change stays client-side and writes only the shared selection", async (path) => {
     mocks.pathname.current = path
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
+    await render(<AnalyticsChannelFilter options={options} />)
 
     const onChange = mocks.viewProps.current?.onChange as (
       value: FilterValue,
     ) => void
     onChange({ channels: [], inboxIds: ["1"] })
 
-    expect(mocks.setUrlFilters).toHaveBeenCalledWith(
-      { channels: [], inboxIds: ["1"] },
-      { shallow: true },
-    )
+    expect(mocks.setUrlFilters).toHaveBeenCalledWith({
+      channels: [],
+      inboxIds: ["1"],
+    })
   })
 
   test("with zero inboxes it still renders the full row (the pickers disabled by the view)", async () => {
-    await render(
-      <AnalyticsChannelFilter canAppendUnlisted options={[]} sections={[]} />,
-    )
+    await render(<AnalyticsChannelFilter options={[]} />)
 
     expect(
       container.querySelector("[data-package-filter] [data-trailing]"),
@@ -220,13 +160,7 @@ describe("shared Analytics filter row", () => {
   test("Conversions hides the unrelated Channel and Inbox controls but keeps the section select", async () => {
     mocks.pathname.current = "/space/ws-1/dashboard/conversions"
 
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
+    await render(<AnalyticsChannelFilter options={options} />)
 
     expect(container.querySelector("[data-package-filter]")).toBeNull()
     expect(container.querySelector("[data-trailing]")).not.toBeNull()
@@ -235,13 +169,7 @@ describe("shared Analytics filter row", () => {
   test("renders nothing on a page that is not a section", async () => {
     mocks.pathname.current = "/space/ws-1/dashboard/ads/conversion-events"
 
-    await render(
-      <AnalyticsChannelFilter
-        canAppendUnlisted
-        options={options}
-        sections={[]}
-      />,
-    )
+    await render(<AnalyticsChannelFilter options={options} />)
 
     expect(container.innerHTML).toBe("")
   })

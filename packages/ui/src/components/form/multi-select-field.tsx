@@ -17,7 +17,6 @@ export function MultiSelectField<T extends FieldValues>({
   name,
   label,
   required,
-  placeholder,
   description,
   descriptionType = "inline",
   options,

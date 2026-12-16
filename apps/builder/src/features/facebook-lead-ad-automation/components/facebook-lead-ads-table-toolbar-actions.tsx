@@ -33,7 +33,7 @@ export function FacebookLeadAdsTableToolbarActions({
 
       <Link
         className={buttonVariants({ size: "sm" })}
-        href={`/space/${workspaceId}/fb-lead-ads/create`}
+        href={`/space/${workspaceId}/ads/leads/create`}
       >
         <PlusIcon />
         {t("facebookLeadAdsAutomation.create")}

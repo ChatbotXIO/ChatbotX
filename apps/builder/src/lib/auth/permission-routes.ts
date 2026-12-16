@@ -11,6 +11,8 @@ import {
 import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 
 export {
+  hasAdsReadAccess,
+  hasAnyWorkspacePermission,
   hasContactsAccess,
   hasConversionsReadAccess,
   hasFolderTypeAccess,
@@ -21,6 +23,7 @@ export {
 
 export const PERMISSION_NAV = {
   dashboard: "analytics",
+  ads: "ads",
   flows: "flows",
   contacts: "contacts",
   pipelines: "contacts",
@@ -50,6 +53,9 @@ const WORKSPACE_LANDING_SEGMENTS = [
   "webhooks",
   "posts",
   "products",
+  // Last: `/ads` is a narrower destination than the sections above, so a
+  // member who holds several permissions lands on one of those first.
+  "ads",
 ] as const satisfies ReadonlyArray<
   keyof typeof PERMISSION_NAV | "inbox" | "conversions"
 >

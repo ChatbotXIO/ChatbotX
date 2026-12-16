@@ -1,8 +1,6 @@
-export type CtwaRetargetSegment = "conversations" | "leads" | "purchases"
-
 /**
  * Deep-links Ads Analytics' per-ad "Retarget → Send WhatsApp broadcast →
- * {segment}" into the broadcast create page with the WhatsApp channel +
+ * conversations" into the broadcast create page with the WhatsApp channel +
  * integration preselected and the contact filter prefilled to exactly that
  * ad's segment + selected date range — the same recipient set as the
  * Facebook custom-audience path (`RetargetAudienceDialog`), resolved
@@ -22,7 +20,6 @@ export type CtwaRetargetSegment = "conversations" | "leads" | "purchases"
  */
 export function buildWhatsappRetargetHref(input: {
   workspaceId: string
-  segment: CtwaRetargetSegment
   adId?: string | null
   range: { from: string; to: string }
   integrationWhatsappId?: string | null
@@ -32,7 +29,7 @@ export function buildWhatsappRetargetHref(input: {
     conditions: [
       {
         field: "ctwaRetarget" as const,
-        segment: input.segment,
+        segment: "conversations" as const,
         ...(input.adId ? { adId: input.adId } : {}),
         channel: "whatsapp" as const,
         ...(input.integrationWhatsappId

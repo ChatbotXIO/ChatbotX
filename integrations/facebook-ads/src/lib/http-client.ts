@@ -1,4 +1,4 @@
-import ky, { type KyInstance } from "ky"
+import ky, { type KyInstance, replaceOption } from "ky"
 import { GRAPH_API_URL } from "../constants"
 import { facebookAdsLogger } from "../logger"
 
@@ -7,6 +7,19 @@ type RequestOptions = {
   searchParams?: Record<string, string>
   json?: unknown
 }
+
+type GetOptions = RequestOptions & {
+  /**
+   * Default true: a GET answered 429 is retried. Bulk reporting reads pass false
+   * so a throttled account is not hit again; the caller's throttle gate decides.
+   */
+  retryRateLimited?: boolean
+}
+
+const RETRY_STATUS_CODES = [408, 429, 500, 502, 503, 504]
+const RETRY_STATUS_CODES_WITHOUT_429 = RETRY_STATUS_CODES.filter(
+  (status) => status !== 429,
+)
 
 /** Safe diagnostic fields only; creative payloads may contain user-provided PII. */
 const WIRE_DEBUG_FIELD_NAMES = new Set([
@@ -90,14 +103,30 @@ class FacebookAdsHttpClient {
       retry: {
         limit: 3,
         methods: ["get"],
-        statusCodes: [408, 429, 500, 502, 503, 504],
+        statusCodes: RETRY_STATUS_CODES,
         backoffLimit: 1000,
       },
     })
   }
 
-  get<T>(url: string, options?: RequestOptions): Promise<T> {
-    return this.client.get(url, options).json<T>()
+  get<T>(
+    url: string,
+    { retryRateLimited = true, ...options }: GetOptions = {},
+  ): Promise<T> {
+    // ky deep-merges arrays, so the instance list is replaced rather than extended.
+    return this.client
+      .get(
+        url,
+        retryRateLimited
+          ? options
+          : {
+              ...options,
+              retry: {
+                statusCodes: replaceOption(RETRY_STATUS_CODES_WITHOUT_429),
+              },
+            },
+      )
+      .json<T>()
   }
 
   post<T>(url: string, options?: RequestOptions): Promise<T> {

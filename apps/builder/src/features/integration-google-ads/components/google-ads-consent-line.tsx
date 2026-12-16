@@ -12,7 +12,8 @@ import { useTranslations } from "next-intl"
 export const GoogleAdsConsentLine = ({
   settingsHref,
 }: {
-  settingsHref: string
+  /** Null when the member may not open the settings: the warning shows without the link. */
+  settingsHref: string | null
 }) => {
   const t = useTranslations()
 
@@ -27,18 +28,20 @@ export const GoogleAdsConsentLine = ({
       />
       <span>
         {t("googleAds.conversionFields.consentInvalid")}{" "}
-        <Link
-          className="inline-flex items-center gap-0.5 underline underline-offset-2"
-          href={settingsHref}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          {t("googleAds.conversionFields.consentFixLink")}
-          <ExternalLinkIcon
-            aria-hidden="true"
-            className="size-3 rtl:-scale-x-100"
-          />
-        </Link>
+        {settingsHref ? (
+          <Link
+            className="inline-flex items-center gap-0.5 underline underline-offset-2"
+            href={settingsHref}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {t("googleAds.conversionFields.consentFixLink")}
+            <ExternalLinkIcon
+              aria-hidden="true"
+              className="size-3 rtl:-scale-x-100"
+            />
+          </Link>
+        ) : null}
       </span>
     </p>
   )

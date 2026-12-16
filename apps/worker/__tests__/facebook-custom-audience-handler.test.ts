@@ -16,44 +16,28 @@ const state = {
 }
 
 const runAction = vi.fn(async () => undefined)
-const markInvalid = vi.fn(async () => undefined)
+const withTokenInvalidation = vi.fn(
+  async (_ctx: unknown, run: () => Promise<unknown>) => await run(),
+)
+const buildFacebookAdsContext = vi.fn(async () => ({ auth: state.auth }))
 const findByInboxId = vi.fn(async () => ({
   pageId: "page-99",
 }))
 const errorLog = vi.fn()
 
 vi.mock("@chatbotx.io/business", () => ({
-  buildContext: vi.fn(async ({ integration }: { integration: unknown }) => ({
-    auth: state.auth,
-    integration,
-  })),
+  buildFacebookAdsContext,
+  withTokenInvalidation,
   contactService: {
     findByIdOrFail: vi.fn(async () => state.contact),
   },
   messengerIntegrationService: { findByInboxId },
-  integrationFacebookAdsService: {
-    findByWorkspaceIdOrFail: vi.fn(async () => ({ auth: "encrypted" })),
-    markInvalid,
-  },
   workspaceService: {
     findById: vi.fn(async () => ({ targetCountry: "VN" })),
   },
 }))
 
-vi.mock("@chatbotx.io/encryption", () => ({
-  encryptedDataSchema: { parse: vi.fn((value: unknown) => value) },
-  encryptUtils: {
-    decryptObject: vi.fn(async () => state.auth),
-  },
-}))
-
 vi.mock("@chatbotx.io/integration-facebook-ads", () => ({
-  GRAPH_ERROR_CODE_INVALID_TOKEN: 190,
-  facebookAdsAuthSchema: {},
-  getGraphErrorCode: (error: unknown) =>
-    typeof (error as { code?: unknown })?.code === "number"
-      ? (error as { code: number }).code
-      : undefined,
   integration: { runAction },
 }))
 
@@ -135,22 +119,29 @@ describe("handleFacebookCustomAudience", () => {
     await expect(
       handleFacebookCustomAudience(createProps()),
     ).resolves.toBeUndefined()
-    expect(markInvalid).not.toHaveBeenCalled()
     expect(errorLog).toHaveBeenCalled()
 
     const logs = JSON.stringify(errorLog.mock.calls)
     expect(logs).not.toContain("secret-token")
   })
 
-  test("marks the integration invalid on Graph error 190", async () => {
-    const expiredError = Object.assign(new Error("token expired"), {
-      code: 190,
-    })
-    runAction.mockRejectedValueOnce(expiredError)
+  test("runs the Graph call under token invalidation with the context it built", async () => {
+    await handleFacebookCustomAudience(createProps())
+
+    expect(buildFacebookAdsContext).toHaveBeenCalledWith("workspace-1")
+    expect(withTokenInvalidation).toHaveBeenCalledWith(
+      await buildFacebookAdsContext.mock.results[0]?.value,
+      expect.any(Function),
+    )
+  })
+
+  test("logs and continues when the context cannot be built (e.g. undecryptable auth)", async () => {
+    buildFacebookAdsContext.mockRejectedValueOnce(new Error("bad auth tag"))
 
     await expect(
       handleFacebookCustomAudience(createProps()),
     ).resolves.toBeUndefined()
-    expect(markInvalid).toHaveBeenCalledWith("workspace-1")
+    expect(runAction).not.toHaveBeenCalled()
+    expect(errorLog).toHaveBeenCalled()
   })
 })

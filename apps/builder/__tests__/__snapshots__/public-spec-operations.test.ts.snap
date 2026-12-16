@@ -43,6 +43,21 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/connections/{channel}/{integrationId}",
   },
   {
+    "method": "DELETE",
+    "operationId": "ads.disconnectReportingConnection",
+    "path": "/v1/ads/reporting-connections/workspace",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getAdConversationsReport",
+    "path": "/v1/ads/reports/conversations",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getAdPerformanceReport",
+    "path": "/v1/ads/reports/ad-performance",
+  },
+  {
     "method": "GET",
     "operationId": "ads.getAnalyticsOverview",
     "path": "/v1/ads/analytics/overview",
@@ -76,6 +91,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.getConversion",
     "path": "/v1/ads/conversions/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getDailyPerformanceReport",
+    "path": "/v1/ads/reports/daily-performance",
   },
   {
     "method": "GET",
@@ -119,6 +139,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listConnectionStatuses",
+    "path": "/v1/ads/connection-statuses",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listConversionExportRows",
     "path": "/v1/ads/conversions/export",
   },
@@ -131,6 +156,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.listReferralAds",
     "path": "/v1/ads/referral-ads",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listReportingAdAccounts",
+    "path": "/v1/ads/ad-accounts",
   },
   {
     "method": "GET",

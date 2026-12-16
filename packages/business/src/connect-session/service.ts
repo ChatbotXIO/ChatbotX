@@ -153,6 +153,8 @@ class ConnectSessionService extends BaseService {
       platformOwnerId?: string | null
       originHost?: string | null
       returnUrl?: string | null
+      /** Purpose-specific request bound at start (see `ConnectSession.requestContext`). */
+      requestContext?: unknown
       /** Durable connect link this session was started from. */
       connectLinkId?: string | null
     } & ConnectSessionActor,
@@ -185,6 +187,7 @@ class ConnectSessionService extends BaseService {
         platformOwnerId: input.platformOwnerId ?? null,
         originHost: input.originHost ?? null,
         returnUrl,
+        requestContext: input.requestContext ?? null,
         stateNonceHash,
         status: "pending",
         step: "authorize",
@@ -379,10 +382,10 @@ class ConnectSessionService extends BaseService {
   }
 
   /**
-   * `claimAuthorization` for a provider that completes in the callback itself
-   * and never releases the claim back to `pending`. The claim gets the
-   * authorized lifetime, so a code exchanged just before the pending deadline
-   * can still record its result through `completeAuthorization`.
+   * `claimAuthorization` for a provider that completes in the callback itself.
+   * The claim gets the authorized lifetime, so a code exchanged just before the
+   * pending deadline can still record its result through
+   * `completeAuthorization` (or give the claim back with `releaseAuthorization`).
    */
   async claimCompletion(input: {
     id: string

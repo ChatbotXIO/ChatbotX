@@ -11,6 +11,7 @@ import { RefreshCwIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
+import { adAccountItems } from "@/features/ads/lib/ad-account-items"
 import { client } from "@/lib/orpc/orpc"
 import { orpc } from "@/lib/orpc/query"
 import { messagingAdCountryOptions } from "../../lib/country-options"
@@ -80,10 +81,7 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
     [specialAdCategories],
   )
 
-  const adAccountOptions = (adAccounts.data?.data ?? []).map((account) => ({
-    value: account.id,
-    label: account.name ?? account.id,
-  }))
+  const adAccountOptions = adAccountItems(adAccounts.data?.data ?? [])
   const messengerPageOptions = (messengerPages.data?.data ?? []).map(
     (page) => ({
       value: page.id,
@@ -157,17 +155,19 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
         label={t("adsCampaign.fields.countries.label")}
         name="countries"
         options={messagingAdCountryOptions}
+        placeholder={t("adsCampaign.fields.countries.label")}
         required
         searchable
       />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           allowClear
           disabled={isRestricted}
           label={t("adsCampaign.fields.ageRange.min")}
           name="ageMin"
           options={ageOptions}
+          placeholder={t("adsCampaign.fields.ageRange.min")}
         />
         <SelectField
           allowClear
@@ -175,6 +175,7 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
           label={t("adsCampaign.fields.ageRange.max")}
           name="ageMax"
           options={ageOptions}
+          placeholder={t("adsCampaign.fields.ageRange.max")}
         />
       </div>
 
@@ -186,6 +187,7 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
           value: option.value,
           label: t(option.label),
         }))}
+        placeholder={t("adsCampaign.fields.gender.label")}
       />
       {isRestricted && (
         <p className="text-muted-foreground text-xs">
@@ -193,7 +195,7 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="ads-campaign-start-time">
             {t("adsCampaign.fields.schedule.start")}

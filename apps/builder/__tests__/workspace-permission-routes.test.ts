@@ -2,6 +2,8 @@
 
 import { describe, expect, test } from "vitest"
 import {
+  hasAdsReadAccess,
+  hasAnyWorkspacePermission,
   hasContactsAccess,
   hasWorkspacePermission,
   PERMISSION_NAV,
@@ -38,6 +40,43 @@ describe("workspace permission routes", () => {
 
   test("denies missing jsonb permission keys by default", () => {
     expect(hasWorkspacePermission({}, "broadcast")).toBe(false)
+  })
+})
+
+describe("the ads permission", () => {
+  test("the stored key is the value: an absent key is false, whatever analytics holds", () => {
+    expect(hasWorkspacePermission({ analytics: true }, "ads")).toBe(false)
+    expect(hasWorkspacePermission({}, "ads")).toBe(false)
+    expect(hasWorkspacePermission({ analytics: true, ads: true }, "ads")).toBe(
+      true,
+    )
+    expect(hasWorkspacePermission({ analytics: false, ads: true }, "ads")).toBe(
+      true,
+    )
+  })
+
+  test("a super admin holds it without the key", () => {
+    expect(hasWorkspacePermission({ superAdmin: true }, "ads")).toBe(true)
+  })
+
+  test("hasAdsReadAccess passes for ads or analytics and denies the rest", () => {
+    expect(hasAdsReadAccess({ ads: true })).toBe(true)
+    expect(hasAdsReadAccess({ analytics: true })).toBe(true)
+    expect(hasAdsReadAccess({ superAdmin: true })).toBe(true)
+    expect(hasAdsReadAccess({ conversions: true, flows: true })).toBe(false)
+    expect(hasAdsReadAccess({})).toBe(false)
+  })
+
+  test("hasAnyWorkspacePermission passes on any one key and denies none", () => {
+    expect(hasAnyWorkspacePermission({ flows: true }, ["ads", "flows"])).toBe(
+      true,
+    )
+    expect(
+      hasAnyWorkspacePermission({ broadcast: true }, ["ads", "flows"]),
+    ).toBe(false)
+    expect(
+      hasAnyWorkspacePermission({ superAdmin: true }, ["ads", "flows"]),
+    ).toBe(true)
   })
 })
 
@@ -134,6 +173,22 @@ describe("resolveWorkspaceLandingSegment", () => {
     expect(
       resolveWorkspaceLandingSegment({ conversions: true, analytics: true }),
     ).toBe("dashboard")
+  })
+
+  test("lands an ads-only member on /ads, after every other section in nav order", () => {
+    expect(
+      resolveWorkspaceLandingSegment({ analytics: false, ads: true }),
+    ).toBe("ads")
+    expect(
+      resolveWorkspaceLandingSegment({ ads: true, conversions: true }),
+    ).toBe("conversions")
+    expect(
+      resolveWorkspaceLandingSegment({
+        analytics: false,
+        ads: true,
+        broadcast: true,
+      }),
+    ).toBe("broadcasts")
   })
 
   test("returns null when no section is granted", () => {

@@ -170,6 +170,7 @@ import { GoogleAdsConversionFields } from "@/features/integration-google-ads/com
 
 const connected = (overrides: Record<string, unknown> = {}) => ({
   connected: true,
+  canManage: true,
   readiness: "ready",
   customerId: "1112223333",
   descriptiveName: "Acme",
@@ -315,6 +316,7 @@ describe("GoogleAdsConversionFields", () => {
       isError: false,
       data: {
         connected: false,
+        canManage: true,
         conversionActions: [],
         uploadMethod: null,
         consent: {
@@ -330,9 +332,37 @@ describe("GoogleAdsConversionFields", () => {
       "googleAds.conversionFields.notConnected",
     )
     expect(container.querySelector("a")?.getAttribute("href")).toBe(
-      "/space/ws-1/settings/integrations/google-ads",
+      "/space/ws-1/ads/connections/google-ads",
     )
     expect(container.querySelector("select")).toBeNull()
+  })
+
+  test.each([
+    ["not connected", { connected: false, conversionActions: [] }],
+    ["no actions", { conversionActions: [] }],
+    [
+      "invalid consent",
+      {
+        consent: {
+          status: "invalid",
+          adUserData: null,
+          adPersonalization: null,
+        },
+      },
+    ],
+  ])("a member who may not manage ads gets no settings link (%s)", (_state, overrides) => {
+    mocks.query.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: connected({ ...overrides, canManage: false }),
+    })
+    render()
+
+    expect(
+      container.querySelector(
+        'a[href="/space/ws-1/ads/connections/google-ads"]',
+      ),
+    ).toBeNull()
   })
 
   test("shows the empty state when connected without any actions", () => {
@@ -347,7 +377,7 @@ describe("GoogleAdsConversionFields", () => {
       "googleAds.conversionFields.noActions",
     )
     expect(container.querySelector("a")?.getAttribute("href")).toBe(
-      "/space/ws-1/settings/integrations/google-ads",
+      "/space/ws-1/ads/connections/google-ads",
     )
   })
 

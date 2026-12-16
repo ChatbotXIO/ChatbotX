@@ -12,9 +12,11 @@ vi.mock("@/lib/auth/utils", () => ({
   getCurrentUserAndTargetWorkspace: mockGetCurrentUserAndTargetWorkspace,
 }))
 
-const { assertSuperAdminPermission, assertWorkspaceSuperAdmin } = await import(
-  "../assert-workspace-super-admin"
-)
+const {
+  assertSuperAdminPermission,
+  assertWorkspacePermission,
+  assertWorkspaceSuperAdmin,
+} = await import("../assert-workspace-super-admin")
 
 const SUPER_ADMIN_ERROR = "t:errors.superAdminRequired"
 
@@ -75,5 +77,43 @@ describe("assertWorkspaceSuperAdmin", () => {
 
     await expect(assertWorkspaceSuperAdmin("ws-1")).resolves.toBeUndefined()
     expect(mockGetCurrentUserAndTargetWorkspace).toHaveBeenCalledWith("ws-1")
+  })
+})
+
+describe("assertWorkspacePermission(ads): the one manage rule of every Ads action", () => {
+  const asMember = (permissions: Record<string, boolean>) =>
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+      targetWorkspaceMember: { permissions },
+    })
+
+  test.each([
+    ["analytics only (view, never manage)", { analytics: true }],
+    ["ads key absent", {}],
+    ["ads stored off", { analytics: true, ads: false }],
+  ])("refuses a member with %s", async (_label, permissions) => {
+    asMember(permissions)
+
+    await expect(assertWorkspacePermission("ws-1", "ads")).rejects.toThrow(
+      "t:errors.permissionRequired",
+    )
+  })
+
+  test("refuses with the 403 permissionRequired every action throws", async () => {
+    asMember({ analytics: true })
+
+    await expect(
+      assertWorkspacePermission("ws-1", "ads"),
+    ).rejects.toMatchObject({ code: "permissionRequired", httpStatusCode: 403 })
+  })
+
+  test.each([
+    ["ads", { ads: true }],
+    ["super admin", { superAdmin: true }],
+  ])("passes a member with %s", async (_label, permissions) => {
+    asMember(permissions)
+
+    await expect(
+      assertWorkspacePermission("ws-1", "ads"),
+    ).resolves.toBeUndefined()
   })
 })

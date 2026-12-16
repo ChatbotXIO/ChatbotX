@@ -121,7 +121,7 @@ export async function getMarketingMessagesStatistics(
   // degrades to the stored timezone and id-only labels instead of failing.
   const metaAccounts = await withCache(
     `mm-stats:accounts:${workspace.id}`,
-    () => getMarketingMessagesAdAccounts(grant.accessToken, grant.version),
+    () => getMarketingMessagesAdAccounts(grant.accessToken),
     { ttl: INSIGHTS_CACHE_TTL_SECONDS },
   ).catch((err: unknown) => {
     logger.warn(
@@ -168,7 +168,6 @@ export async function getMarketingMessagesStatistics(
   if (adIds.length > 0) {
     const graphInput = {
       accessToken: grant.accessToken,
-      version: grant.version,
       adAccountId: selected.adAccountId,
       adIds,
       since,

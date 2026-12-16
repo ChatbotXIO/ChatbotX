@@ -1,3 +1,4 @@
+import { rawHistoryStart } from "@chatbotx.io/database/partials"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -43,8 +44,12 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueIntegrationJob: vi.fn(),
 }))
 
-const { getCapiDeliverySummary, getCtwaFunnel, getCtwaFunnelTimeseries } =
-  await import("../src/ads-conversion/ctwa-analytics")
+const {
+  countConversionEventsByDayAndAd,
+  getCapiDeliverySummary,
+  getCtwaFunnel,
+  getCtwaFunnelTimeseries,
+} = await import("../src/ads-conversion/ctwa-analytics")
 const { resetHistoryReadiness } = await import(
   "../src/conversions/history-readiness"
 )
@@ -575,5 +580,47 @@ describe("AdsConversionService.getCtwaFunnel — facebook channel conversations"
         }),
       ]),
     )
+  })
+})
+
+describe("countConversionEventsByDayAndAd", () => {
+  const until = new Date()
+  const rawStart = () => rawHistoryStart().getTime()
+
+  test("an old range reads its events from the start of the raw history instead of failing", async () => {
+    mocks.countFunnelByDayAndAd.mockResolvedValue([
+      { date: "2026-08-10", adId: "ad-1", event: "lead", count: 2 },
+      { date: "2026-08-10", adId: "ad-1", event: "purchase", count: 1 },
+      { date: "2026-08-10", adId: null, event: "lead", count: 1 },
+    ])
+
+    const rows = await countConversionEventsByDayAndAd({
+      workspaceId: "1",
+      since: new Date("2020-01-01T00:00:00.000Z"),
+      until,
+      allChannels: true,
+    })
+
+    expect(
+      mocks.countFunnelByDayAndAd.mock.calls[0]?.[0].since.getTime(),
+    ).toBeGreaterThanOrEqual(rawStart() - 1000)
+    expect(rows).toEqual([
+      { date: "2026-08-10", adId: "ad-1", leads: 2, purchases: 0 },
+      { date: "2026-08-10", adId: "ad-1", leads: 0, purchases: 1 },
+      { date: "2026-08-10", adId: null, leads: 1, purchases: 0 },
+    ])
+  })
+
+  test("a range that ends before the raw history reads nothing", async () => {
+    const rows = await countConversionEventsByDayAndAd({
+      workspaceId: "1",
+      since: new Date("2020-01-01T00:00:00.000Z"),
+      until: new Date("2020-02-01T00:00:00.000Z"),
+      allChannels: true,
+    })
+
+    expect(rows).toEqual([])
+    expect(mocks.countFunnelByDayAndAd).not.toHaveBeenCalled()
+    expect(mocks.countConversionEventsByDayAndAd).not.toHaveBeenCalled()
   })
 })

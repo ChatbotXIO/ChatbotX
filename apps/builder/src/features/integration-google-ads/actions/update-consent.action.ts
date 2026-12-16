@@ -3,8 +3,7 @@
 import { googleAdsSettingsService } from "@chatbotx.io/business"
 import { googleAdsConsentSchema } from "@chatbotx.io/database/partials"
 import { workspaceIdrequestParams } from "@/features/common/schema"
-import { workspaceActionClient } from "@/lib/safe-action"
-import { assertCanManageGoogleAds } from "../lib/assert-can-manage-google-ads"
+import { googleAdsActionClient } from "../lib/action-clients"
 
 /**
  * Saves the workspace's conversion data consent. The workspace comes from the
@@ -13,16 +12,10 @@ import { assertCanManageGoogleAds } from "../lib/assert-can-manage-google-ads"
  * trial expiry (AGENTS.md invariant 14): it edits settings, it is not a
  * delete / disconnect.
  */
-export const updateGoogleAdsConsentAction = workspaceActionClient
+export const updateGoogleAdsConsentAction = googleAdsActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(googleAdsConsentSchema)
-  .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput, ctx }) => {
-    await assertCanManageGoogleAds({
-      workspaceId,
-      isSupportSession: ctx.isSupportSession,
-    })
-    return await googleAdsSettingsService.updateConsent(
-      workspaceId,
-      parsedInput,
-    )
-  })
+  .action(
+    async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) =>
+      await googleAdsSettingsService.updateConsent(workspaceId, parsedInput),
+  )

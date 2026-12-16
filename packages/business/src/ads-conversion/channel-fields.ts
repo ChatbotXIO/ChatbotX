@@ -16,7 +16,7 @@ import {
 // build time — zero runtime import). This file is also published as its own
 // package subpath (`@chatbotx.io/business/ads-conversion/channel-fields`,
 // see package.json `exports`) specifically so `"use client"` builder
-// components (e.g. `ads-analytics-view.tsx`)
+// components (e.g. the Ads report views)
 // can pull these maps/helpers WITHOUT importing the root `@chatbotx.io/
 // business` barrel — that barrel re-exports `service.ts`, which eagerly
 // loads `@chatbotx.io/database/repositories` and, transitively, the DB
@@ -219,4 +219,23 @@ export function resolveAdReferral(
     adTitle: referral.adTitle ?? null,
     sourceUrl: referral.sourceUrl ?? null,
   }
+}
+
+/** Upper bound for a list of integration (inbox) ids sent to the funnel and the reports — the dashboard's inbox selection is capped here. */
+export const MAX_FUNNEL_INTEGRATION_IDS = 200
+
+/**
+ * A list as a query string or an MCP client sends it: one value, a comma list
+ * (`1,2`) or an array. A blank string is no list at all; an empty array stays
+ * empty, so the schema's `min(1)` rejects it instead of reading it as "all".
+ */
+export const splitCommaList = (value: unknown): unknown => {
+  if (typeof value !== "string") {
+    return value
+  }
+  const parts = value
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+  return parts.length > 0 ? parts : undefined
 }

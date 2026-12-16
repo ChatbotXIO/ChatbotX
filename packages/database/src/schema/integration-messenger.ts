@@ -105,6 +105,11 @@ export const integrationMessengerModel = pgTable(
     index("IntegrationMessenger_capiSettingsUpdatedById_idx")
       .on(table.capiSettingsUpdatedById)
       .where(sql`${table.capiSettingsUpdatedById} IS NOT NULL`),
+    // The Meta ads grant holder check finds Lead Ads Pages by the Facebook user
+    // that authorized the Messenger integration.
+    index("IntegrationMessenger_userInfoUserId_idx")
+      .using("btree", sql`(${table.userInfo}->>'userId')`)
+      .where(sql`${table.userInfo} IS NOT NULL`),
     index("IntegrationMessenger_workspaceId_idx").using(
       "btree",
       table.workspaceId.asc().nullsLast(),

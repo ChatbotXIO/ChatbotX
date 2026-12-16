@@ -1,5 +1,6 @@
 "use client"
 
+import { hasWorkspacePermission } from "@chatbotx.io/business/workspace-member/permissions"
 import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 import { DataTable } from "@chatbotx.io/ui/components/data-table/data-table"
 import { DataTableColumnHeader } from "@chatbotx.io/ui/components/data-table/data-table-column-header"
@@ -82,6 +83,7 @@ const SECTION_PERMISSION_KEYS = [
   "triggers",
   "webhooks",
   "conversions",
+  "ads",
 ] as const satisfies readonly (keyof WorkspaceMemberPermissions)[]
 
 const renderPermissionCell = (enabled: boolean) =>
@@ -244,7 +246,10 @@ export function WorkspaceMembersTable({
             />
           ),
           cell: ({ row }) =>
-            renderPermissionCell(row.original.permissions[key]),
+            // Not the raw key: a super admin's older row never stored it.
+            renderPermissionCell(
+              hasWorkspacePermission(row.original.permissions, key),
+            ),
           enableHiding: false,
         }),
       ),

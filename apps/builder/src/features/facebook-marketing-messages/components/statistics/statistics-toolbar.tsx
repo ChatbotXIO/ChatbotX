@@ -20,6 +20,7 @@ import { ArrowRightIcon, CalendarIcon, SearchIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import type { DateRange } from "react-day-picker"
+import { adAccountItems } from "@/features/ads/lib/ad-account-items"
 import {
   DAY_FORMAT,
   parseDay,
@@ -51,6 +52,7 @@ export function StatisticsToolbar({
   onSearchChange: (search: string) => void
 }) {
   const t = useTranslations()
+  const adAccountOptions = adAccountItems(adAccounts)
   const [searchDraft, setSearchDraft] = useState(search)
   const [draftRange, setDraftRange] = useState<DateRange | undefined>()
 
@@ -90,10 +92,7 @@ export function StatisticsToolbar({
       <div className="flex flex-wrap items-center gap-2">
         {adAccounts.length > 1 && adAccountId && (
           <Select
-            items={adAccounts.map((account) => ({
-              label: account.name ?? account.id,
-              value: account.id,
-            }))}
+            items={adAccountOptions}
             onValueChange={(value) => value && onAdAccountChange(String(value))}
             value={adAccountId}
           >
@@ -104,9 +103,9 @@ export function StatisticsToolbar({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {adAccounts.map((account) => (
-                <SelectItem key={account.id} value={account.id}>
-                  {account.name ?? account.id}
+              {adAccountOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>

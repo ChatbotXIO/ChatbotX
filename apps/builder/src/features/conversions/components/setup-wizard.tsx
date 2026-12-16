@@ -27,6 +27,7 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
+import { FilterSelect } from "@/components/filter-select"
 import {
   useConversionDestination,
   useInvalidateConversions,
@@ -41,7 +42,6 @@ import {
 import { destinationKindLabelKey } from "../lib/event-display"
 import { isDestinationNotFound } from "../lib/event-errors"
 import type { WhatsappConnectData } from "./destination-connect-button"
-import { FilterSelect } from "./filter-select"
 import { SectionError } from "./section-error"
 import { ConnectStep } from "./wizard-connect-step"
 import { RulesStep } from "./wizard-rules-step"

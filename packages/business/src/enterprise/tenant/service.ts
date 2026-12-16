@@ -2,6 +2,7 @@ import { db } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   CREATABLE_CHANNELS,
+  type HiddenFeature,
   ROOT_TENANT_ID,
 } from "@chatbotx.io/database/partials"
 import {
@@ -29,6 +30,7 @@ type TenantBrandingData = {
   faviconPath?: string | null
   forgotPasswordEmailTemplate?: EmailTemplate | null
   hiddenChannels?: ChannelType[] | null
+  hiddenFeatures?: HiddenFeature[] | null
   logoDarkPath?: string | null
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
@@ -113,6 +115,29 @@ export const tenantService = {
       (channel) =>
         !(platformHidden.has(channel) || resellerHidden.has(channel)),
     )
+  },
+
+  /**
+   * Product features hidden for `ownerId`'s users: the platform's set unioned
+   * with the owner's own active tenant's set (a reseller only narrows, never
+   * widens; a suspended tenant contributes nothing). Same two-tier rule and
+   * tenant-aware owner requirement as `resolveVisibleChannels`; `null` columns
+   * mean nothing hidden. Both reads reuse the cached `findById`/`findByOwner`.
+   *
+   * Pure UI-visibility policy: sync, CAPI and conversions of an already
+   * connected account are unaffected.
+   */
+  async resolveHiddenFeatures(
+    ownerId: string,
+  ): Promise<ReadonlySet<HiddenFeature>> {
+    const [root, owned] = await Promise.all([
+      this.findById(ROOT_TENANT_ID),
+      this.findByOwner(ownerId),
+    ])
+    return new Set([
+      ...(root?.hiddenFeatures ?? []),
+      ...(owned?.status === "active" ? (owned.hiddenFeatures ?? []) : []),
+    ])
   },
 
   /**

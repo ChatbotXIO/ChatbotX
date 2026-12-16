@@ -2,9 +2,9 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useTransition } from "react"
-import { useAdsRangeUrl } from "@/features/ads/hooks/use-ads-range-url"
+import { toLocalDateKey } from "@/features/ads/lib/ads-date-key"
 
-type StatsFilterParam = "action"
+export type StatsFilterParam = "action" | "channel"
 
 /**
  * URL-driven filters of the statistics page. Every change is a navigation
@@ -18,16 +18,23 @@ export function useStatsFilters(resolvedTz: string) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
-  const pushAdsRange = useAdsRangeUrl()
   const hasReplacedTz = useRef(false)
 
-  const pushRange = (range: { from: Date; to: Date }) =>
-    startTransition(() => pushAdsRange(range))
+  // The range comes from `DateRangePresetFilter` as Date objects at LOCAL day
+  // boundaries: `toLocalDateKey` keeps the day the user picked (never
+  // UTC-shifted) and `tz` tells the server which zone those days are in.
+  const pushRange = (range: { from: Date; to: Date }) => {
+    const params = new URLSearchParams(searchParams)
+    params.set("from", toLocalDateKey(range.from))
+    params.set("to", toLocalDateKey(range.to))
+    params.set("tz", Intl.DateTimeFormat().resolvedOptions().timeZone)
+    startTransition(() => router.push(`${pathname}?${params.toString()}`))
+  }
 
   const setParam = (param: StatsFilterParam, value: string) => {
     const params = new URLSearchParams(searchParams)
     // A filter change can land before the one-time tz replace settles; carry the
-    // browser zone so it is never dropped (as `useAdsRangeUrl` does).
+    // browser zone so it is never dropped (as `pushRange` does).
     if (!params.has("tz")) {
       params.set("tz", Intl.DateTimeFormat().resolvedOptions().timeZone)
     }

@@ -62,4 +62,45 @@ describe("SectionErrorBoundary", () => {
     expect(el.querySelector('[data-testid="fallback"]')).not.toBeNull()
     expect(el.querySelector('[data-testid="rest-of-page"]')).not.toBeNull()
   })
+
+  test("with a retry label the fallback offers a button that renders the section again", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
+    let fails = true
+    function FlakySection() {
+      if (fails) {
+        throw new Error("reading the section failed")
+      }
+      return <p data-testid="section">section</p>
+    }
+
+    const el = render(
+      <SectionErrorBoundary
+        fallback={<p data-testid="fallback">failed</p>}
+        retryLabel="Retry"
+      >
+        <FlakySection />
+      </SectionErrorBoundary>,
+    )
+    expect(el.querySelector('[data-testid="fallback"]')).not.toBeNull()
+
+    fails = false
+    act(() => {
+      el.querySelector("button")?.click()
+    })
+
+    expect(el.querySelector('[data-testid="section"]')).not.toBeNull()
+    expect(el.querySelector('[data-testid="fallback"]')).toBeNull()
+  })
+
+  test("without a retry label the fallback has no button", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
+
+    const el = render(
+      <SectionErrorBoundary fallback={<p>failed</p>}>
+        <FailingSection />
+      </SectionErrorBoundary>,
+    )
+
+    expect(el.querySelector("button")).toBeNull()
+  })
 })

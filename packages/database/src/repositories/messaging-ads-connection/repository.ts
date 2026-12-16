@@ -1,6 +1,5 @@
 import { and, type DatabaseClient, db, eq } from "../../client"
 import type { MessagingAdChannel } from "../../partials/messaging-ad"
-import type { MessagingAdsConnectionStatus } from "../../partials/messaging-ads-connection"
 import { messagingAdsConnectionModel } from "../../schema"
 import type { MessagingAdsConnectionModel } from "../../types"
 
@@ -25,6 +24,7 @@ type CreateMessagingAdsConnectionInput = WorkspaceIntegrationFkRef & {
   id: string
   channel: MessagingAdChannel
   auth: unknown
+  facebookUserId?: string | null
 }
 
 type WorkspaceConnectionRef = {
@@ -82,6 +82,28 @@ export const messagingAdsConnectionRepository = {
     })
   },
 
+  /**
+   * Every connection of the workspace (invalid ones included: reporting lists
+   * them as "reconnect required" but never calls them) with the label source of
+   * its channel integration, in ONE statement — Drizzle joins the three
+   * relations laterally. Only the label columns of the integration are read.
+   */
+  async listForWorkspaceWithLabels(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ) {
+    return await tx.query.messagingAdsConnectionModel.findMany({
+      where: { workspaceId },
+      with: {
+        integrationWhatsapp: {
+          columns: { name: true, displayPhoneNumber: true },
+        },
+        integrationMessenger: { columns: { name: true } },
+        integrationInstagram: { columns: { name: true, username: true } },
+      },
+    })
+  },
+
   async create(
     input: CreateMessagingAdsConnectionInput,
     tx: DatabaseClient = db,
@@ -96,6 +118,7 @@ export const messagingAdsConnectionRepository = {
         integrationMessengerId: input.integrationMessengerId ?? null,
         integrationInstagramId: input.integrationInstagramId ?? null,
         auth: input.auth,
+        facebookUserId: input.facebookUserId ?? null,
         status: "active",
       })
       .returning()
@@ -107,12 +130,21 @@ export const messagingAdsConnectionRepository = {
 
   /** Reconnect: replaces the stored token and clears any `invalid` status left by a prior Graph 190 error. */
   async updateAuth(
-    input: WorkspaceConnectionRef & { auth: unknown },
+    input: WorkspaceConnectionRef & {
+      auth: unknown
+      facebookUserId?: string | null
+    },
     tx: DatabaseClient = db,
   ): Promise<MessagingAdsConnectionModel | null> {
     const [row] = await tx
       .update(messagingAdsConnectionModel)
-      .set({ auth: input.auth, status: "active" })
+      // A reconnect may authorize a different Facebook user (or fail to
+      // resolve one), so the previous value is always overwritten.
+      .set({
+        auth: input.auth,
+        facebookUserId: input.facebookUserId ?? null,
+        status: "active",
+      })
       .where(
         and(
           eq(messagingAdsConnectionModel.id, input.id),
@@ -123,31 +155,55 @@ export const messagingAdsConnectionRepository = {
     return row ?? null
   },
 
-  async updateStatus(
-    input: WorkspaceIntegrationFkRef & { status: MessagingAdsConnectionStatus },
+  /**
+   * Deletes the workspace's connection of one channel integration and returns
+   * the deleted row (null when there was none). Never deletes without an
+   * integration FK: that would match every connection of the workspace.
+   */
+  async removeForIntegration(
+    input: WorkspaceIntegrationFkRef,
     tx: DatabaseClient = db,
-  ): Promise<void> {
-    const existing = await this.findForIntegration(input, tx)
-    if (!existing) {
-      return
+  ): Promise<MessagingAdsConnectionModel | null> {
+    const {
+      integrationWhatsappId,
+      integrationMessengerId,
+      integrationInstagramId,
+    } = input
+    if (
+      !(
+        integrationWhatsappId ||
+        integrationMessengerId ||
+        integrationInstagramId
+      )
+    ) {
+      throw new Error("removeForIntegration needs an integration id")
     }
-    await tx
-      .update(messagingAdsConnectionModel)
-      .set({ status: input.status })
-      .where(eq(messagingAdsConnectionModel.id, existing.id))
-  },
-
-  async remove(
-    input: WorkspaceConnectionRef,
-    tx: DatabaseClient = db,
-  ): Promise<void> {
-    await tx
+    const [row] = await tx
       .delete(messagingAdsConnectionModel)
       .where(
         and(
-          eq(messagingAdsConnectionModel.id, input.id),
           eq(messagingAdsConnectionModel.workspaceId, input.workspaceId),
+          integrationWhatsappId
+            ? eq(
+                messagingAdsConnectionModel.integrationWhatsappId,
+                integrationWhatsappId,
+              )
+            : undefined,
+          integrationMessengerId
+            ? eq(
+                messagingAdsConnectionModel.integrationMessengerId,
+                integrationMessengerId,
+              )
+            : undefined,
+          integrationInstagramId
+            ? eq(
+                messagingAdsConnectionModel.integrationInstagramId,
+                integrationInstagramId,
+              )
+            : undefined,
         ),
       )
+      .returning()
+    return row ?? null
   },
 }

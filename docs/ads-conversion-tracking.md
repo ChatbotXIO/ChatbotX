@@ -6,6 +6,8 @@ Instagram Direct) — and reports Leads/Purchases/Revenue on the Ads dashboard, 
 delivery back to Meta via the Conversions API (CAPI) so ad platforms can optimize
 against real chatbot outcomes.
 
+The Ads section that shows these numbers (pages, permissions, reporting API) is documented in `docs/ads.md`.
+
 Managing it day to day (Overview, Events, Sources, Destinations, imports, the
 public API for all of it, storage and retention) is documented in
 `docs/conversions.md`. This file keeps the engines: attribution, Auto send rules,
@@ -669,31 +671,13 @@ call the same `tiktokEventsService` methods.
 
 ## Where Ads dashboard metrics come from
 
-**Scope of a per-channel Ads section.** The section's channel is fixed by its route; the
-Analytics dashboard's shared Inbox filter (`inboxIds` URL param) narrows it: each selected
-inbox is mapped to this channel's integration bound to it
-(`resolveSelectedIntegrationIds`), inboxes of other channels are ignored, and none
-selected means every connected integration ("All accounts"). Totals, the daily series and
-the ad-account list aggregate exactly the selected integrations (`integrationIds` on the
-ads analytics scope; the single `integration*Id` inputs still work for the public API and
-CLI). The "All ad accounts" filter has no shared equivalent and stays in the section. The
-older `channelAccount` / `account` link params apply only while no inbox is selected and are
-dropped when the shared selection changes. The CSV export and retarget follow the
-integration only when exactly one is selected; with several they cover the whole channel.
-Changing the shared selection re-renders the server page (`shallow: false`).
+The Ads Overview (`/ads/overview`) and Ads page (`/ads/ad-performance`), their filters and the
+redirects from the old `/dashboard/ads/*` URLs are described in `docs/ads.md`. In short:
 
-The Ads dashboard (`apps/builder/src/features/ads/components/ads-analytics-view.tsx`)
-merges two sources per request, not one:
+- **Conversations, leads, purchases** are our own data (`AdsConversionEvent` for leads and purchases,
+  all `source` values together).
+- **Spend, impressions, clicks** come from the Meta Marketing API through cached report snapshots.
 
-- **Leads / Purchases / Revenue / CAPI delivery status** — read straight from the
-  `AdsConversionEvent` table (all three `source` values combined; the funnel and
-  export queries do not filter by `source`).
-- **Spend / impressions / clicks** — fetched live from the Meta Graph API
-  (`getCachedAdAccounts` / `getCachedAdInsights` / `getCachedDailyAdInsights`,
-  `apps/builder/src/features/integration-facebook-ads/queries`), short-lived-cached
-  to stay under Graph API rate limits, never persisted to our own tables.
-
-`mergeAdsAnalytics` (`apps/builder/src/features/ads/lib/merge-analytics.ts`) joins
-the two by ad id/date so a single dashboard row shows both "what we recorded" and
-"what Meta reports," even though they come from different systems on different
-freshness guarantees.
+The public analytics endpoints and the CSV export keep their per-integration inputs
+(`integration*Id`). `mergeAdsAnalytics` (`packages/business/src/ads-analytics/merge.ts`) joins our
+counts with Meta's numbers by ad id and date for them.

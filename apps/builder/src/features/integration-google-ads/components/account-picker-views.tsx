@@ -7,8 +7,8 @@ import type { ConnectSessionErrorCode } from "@chatbotx.io/utils/connection"
 import { Loader2Icon, TriangleAlertIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
+import { NoticeAlert } from "@/components/notice-alert"
 import { connectSessionErrorKey } from "../lib/status"
-import { NoticeAlert } from "./notice-alert"
 
 /** A settings row whose content needs more than the control column (a status line or a list). */
 export const PickerRow = ({ children }: { children: ReactNode }) => {

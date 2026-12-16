@@ -1,8 +1,10 @@
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { getTranslations } from "next-intl/server"
+import { permissionRequiredException } from "@/lib/auth/permission-required-exception"
 import {
   hasWorkspacePermission,
   type PermissionsInput,
+  type WorkspacePermissionKey,
 } from "@/lib/auth/permission-routes"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 
@@ -29,4 +31,22 @@ export async function assertWorkspaceSuperAdmin(
   await assertSuperAdminPermission(
     currentUserAndTargetWorkspace?.targetWorkspaceMember.permissions ?? {},
   )
+}
+
+/** The member must hold `key` (a super admin always does); for a permission that depends on the input, which a safe-action or oRPC middleware cannot see. */
+export async function assertWorkspacePermission(
+  workspaceId: string,
+  key: WorkspacePermissionKey,
+): Promise<void> {
+  const currentUserAndTargetWorkspace =
+    await getCurrentUserAndTargetWorkspace(workspaceId)
+
+  if (
+    !hasWorkspacePermission(
+      currentUserAndTargetWorkspace?.targetWorkspaceMember.permissions ?? {},
+      key,
+    )
+  ) {
+    throw await permissionRequiredException()
+  }
 }

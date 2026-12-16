@@ -13,10 +13,14 @@ type ExportRow = {
   occurredAt: Date
 }
 
-type ResolveGuardedWorkspaceIdMock = (
-  params: Promise<{ workspaceId: string }>,
-  permission: "superAdmin",
-) => Promise<string>
+type Permissions = Record<string, boolean>
+
+type RequireWorkspacePermissionMock = (
+  workspaceId: string,
+  permission: "ads",
+) => Promise<{
+  targetWorkspaceMember: { userId: string; permissions: Permissions }
+}>
 
 type ListExportRowsMock = (input: {
   workspaceId: string
@@ -44,23 +48,31 @@ type ListAllChannelExportRowsMock = (input: {
 const {
   mockListExportRows,
   mockListAllChannelExportRows,
-  mockResolveGuardedWorkspaceId,
+  mockRequireWorkspacePermission,
 } = vi.hoisted(() => ({
   mockListExportRows: vi.fn<ListExportRowsMock>(),
   mockListAllChannelExportRows: vi.fn<ListAllChannelExportRowsMock>(),
-  mockResolveGuardedWorkspaceId: vi.fn<ResolveGuardedWorkspaceIdMock>(
-    async () => "ws-1",
-  ),
+  mockRequireWorkspacePermission: vi.fn<RequireWorkspacePermissionMock>(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
   listExportRows: mockListExportRows,
   listAllChannelExportRows: mockListAllChannelExportRows,
 }))
 
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
-  resolveGuardedWorkspaceId: mockResolveGuardedWorkspaceId,
+  requireWorkspacePermission: mockRequireWorkspacePermission,
 }))
+
+// Only the member scope's auth-bound lookups are cut; the permission rules run for real.
+vi.mock("@/lib/auth/utils", () => ({}))
+vi.mock("@/lib/public-api/member-scope", () => ({}))
+
+const asMember = (permissions: Permissions) =>
+  mockRequireWorkspacePermission.mockResolvedValue({
+    targetWorkspaceMember: { userId: "user-1", permissions },
+  })
 
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
@@ -77,27 +89,97 @@ const callRoute = (query: string) =>
 describe("ads analytics export route", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockResolveGuardedWorkspaceId.mockResolvedValue("ws-1")
+    asMember({ ads: true, emailAndPhone: true })
     mockListExportRows.mockResolvedValue({ rows: [], hasMore: false })
     mockListAllChannelExportRows.mockResolvedValue({ rows: [], hasMore: false })
   })
 
   test("propagates workspace guard rejection without exporting rows", async () => {
-    mockResolveGuardedWorkspaceId.mockRejectedValue(new Error("not found"))
+    mockRequireWorkspacePermission.mockRejectedValue(new Error("not found"))
 
     await expect(
       callRoute("segment=conversations&from=2026-08-01&to=2026-08-10"),
     ).rejects.toThrow("not found")
 
-    expect(mockResolveGuardedWorkspaceId).toHaveBeenCalledTimes(1)
-    const guardCall = mockResolveGuardedWorkspaceId.mock.calls[0]
-    if (!guardCall) {
-      throw new Error("workspace guard was not called")
-    }
-    const [params, permission] = guardCall
-    await expect(params).resolves.toEqual({ workspaceId: "ws-1" })
-    expect(permission).toBe("superAdmin")
+    expect(mockRequireWorkspacePermission).toHaveBeenCalledWith("ws-1", "ads")
     expect(mockListExportRows).not.toHaveBeenCalled()
+  })
+
+  test("blanks the phone cell, keeping the column, for a member without emailAndPhone", async () => {
+    asMember({ ads: true })
+    mockListExportRows.mockResolvedValueOnce({
+      rows: [
+        {
+          id: "row-1",
+          contactId: "contact-1",
+          contactName: "Ada Lovelace",
+          phoneNumber: "+12025550101",
+          email: null,
+          adId: "ad-1",
+          occurredAt: new Date("2026-08-05T09:30:00.000Z"),
+        },
+      ],
+      hasMore: false,
+    })
+
+    const response = await callRoute(
+      "segment=leads&channel=whatsapp&from=2026-08-01&to=2026-08-10",
+    )
+
+    const text = await response.text()
+    expect(text).toContain("Ada Lovelace,,ad-1,")
+    expect(text).not.toContain("2025550101")
+  })
+
+  test("blanks the phone cell of the all-channels export for a member without emailAndPhone", async () => {
+    asMember({ ads: true })
+    mockListAllChannelExportRows.mockResolvedValueOnce({
+      rows: [
+        {
+          id: "row-1",
+          contactId: "contact-1",
+          contactName: "Ada Lovelace",
+          phoneNumber: "+12025550101",
+          email: null,
+          adId: "ad-1",
+          occurredAt: new Date("2026-08-05T09:30:00.000Z"),
+          channel: "whatsapp",
+        },
+      ],
+      hasMore: false,
+    })
+
+    const response = await callRoute(
+      "segment=leads&channel=all&from=2026-08-01&to=2026-08-10",
+    )
+
+    const text = await response.text()
+    expect(text).toContain("Ada Lovelace,,ad-1,")
+    expect(text).not.toContain("2025550101")
+  })
+
+  test("refuses a member limited to their assigned contacts, without exporting rows", async () => {
+    asMember({ ads: true, onlyAssignedContacts: true, emailAndPhone: true })
+
+    const response = await callRoute(
+      "segment=leads&channel=whatsapp&from=2026-08-01&to=2026-08-10",
+    )
+
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toEqual({
+      code: "permissionRequired",
+    })
+    expect(mockListExportRows).not.toHaveBeenCalled()
+  })
+
+  test("a super admin is never limited to assigned contacts", async () => {
+    asMember({ superAdmin: true, onlyAssignedContacts: true })
+
+    const response = await callRoute(
+      "segment=leads&channel=whatsapp&from=2026-08-01&to=2026-08-10",
+    )
+
+    expect(response.status).toBe(200)
   })
 
   test("returns invalidRequest for an invalid query without exporting rows", async () => {
@@ -352,8 +434,11 @@ describe("ads analytics export route", () => {
   test("an export range that starts before the 13-month history is moved up to its start, never rejected mid-stream", async () => {
     mockListExportRows.mockResolvedValueOnce({ rows: [], hasMore: false })
 
+    const start = new Date()
+    start.setUTCMonth(start.getUTCMonth() - 20)
+    const today = new Date().toISOString().slice(0, 10)
     const response = await callRoute(
-      "segment=leads&from=2020-01-01&to=2020-01-10",
+      `segment=leads&from=${start.toISOString().slice(0, 10)}&to=${today}`,
     )
     await response.text()
 
@@ -362,6 +447,30 @@ describe("ads analytics export route", () => {
     floor.setUTCMonth(floor.getUTCMonth() - 14)
     expect(response.status).toBe(200)
     expect(since.getTime()).toBeGreaterThan(floor.getTime())
+  })
+
+  test("a leads range wholly before the 13-month history is an empty CSV, never a query", async () => {
+    const response = await callRoute(
+      "segment=leads&channel=all&from=2020-01-01&to=2020-01-10",
+    )
+    const body = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(body.trim().split("\n")).toHaveLength(1)
+    expect(mockListAllChannelExportRows).not.toHaveBeenCalled()
+  })
+
+  test("conversations are not clamped to the 13-month history", async () => {
+    const response = await callRoute(
+      "segment=conversations&from=2020-01-01&to=2020-01-10",
+    )
+    await response.text()
+
+    expect(mockListExportRows).toHaveBeenCalledWith(
+      expect.objectContaining({
+        since: new Date("2020-01-01T00:00:00.000Z"),
+      }),
+    )
   })
 
   test("explicit channel=whatsapp gets the 5-column ads-whatsapp-* format", async () => {

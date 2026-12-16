@@ -181,6 +181,29 @@ describe("disconnect", () => {
     expect(mocks.withinTransaction).toHaveBeenCalledWith(mocks.tx)
   })
 
+  test("runs the hook's afterCommit only after the transaction committed, and its failure never fails the disconnect", async () => {
+    const order: string[] = []
+    mocks.releasePendingQuota.mockImplementation(() => {
+      order.push("committed")
+      return Promise.resolve()
+    })
+    const afterCommit = vi.fn(() => {
+      order.push("afterCommit")
+      return Promise.reject(new Error("meta down"))
+    })
+    mocks.teardown.mockResolvedValue({
+      skipGenericRemoteTeardown: false,
+      withinTransaction: mocks.withinTransaction,
+      afterCommit,
+    })
+
+    await expect(
+      disconnect({ connectionId: "conn-1", workspaceId: "ws-1" }),
+    ).resolves.toBe(connection)
+
+    expect(order).toEqual(["committed", "afterCommit"])
+  })
+
   test("persists a provider-side teardown failure to Connection.lastError instead of failing the disconnect", async () => {
     mocks.teardown.mockRejectedValue(new Error("Graph API down"))
 

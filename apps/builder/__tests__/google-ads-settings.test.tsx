@@ -87,6 +87,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured
         setup={setup}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -102,6 +103,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured
         setup={setup}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -125,6 +127,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured={false}
         setup={null}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -138,6 +141,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured
         setup={{ ...setup, uploadMethod: "legacy" }}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -151,6 +155,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured
         setup={null}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -170,6 +175,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured={false}
         setup={null}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -185,6 +191,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured
         setup={null}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )
@@ -209,6 +216,7 @@ describe("GoogleAdsSettings", () => {
         initialSession={null}
         isConfigured
         setup={null}
+        showStatisticsLink
         workspaceId="ws-1"
       />,
     )

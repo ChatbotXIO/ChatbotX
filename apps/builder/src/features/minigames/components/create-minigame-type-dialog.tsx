@@ -44,7 +44,7 @@ export function CreateMinigameTypeDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       {/* 5 cards (144px) + 4 gaps (16px) + dialog padding (16px each side) = 816px minimum;
           sized wider (w-220 = 880px) so it isn't a knife-edge fit against rounding. */}
-      <DialogContent className="w-220 sm:max-w-none">
+      <DialogContent className="w-[calc(100%-2rem)] sm:w-220 sm:max-w-[calc(100%-2rem)]">
         <DialogHeader>
           <DialogTitle>{t("minigames.createDialog.title")}</DialogTitle>
         </DialogHeader>

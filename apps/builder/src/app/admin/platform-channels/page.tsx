@@ -4,6 +4,7 @@ import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 import { PlatformChannelsSettings } from "@/features/platform-channels/platform-channels-settings"
+import { PlatformFeaturesSettings } from "@/features/platform-channels/platform-features-settings"
 import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
 
 export default async function AdminPlatformChannelsPage() {
@@ -21,6 +22,10 @@ export default async function AdminPlatformChannelsPage() {
         <PlatformChannelsSettings
           hiddenChannels={root?.hiddenChannels ?? []}
           offeredChannels={offeredChannels}
+          scope="platform"
+        />
+        <PlatformFeaturesSettings
+          hiddenFeatures={root?.hiddenFeatures ?? []}
           scope="platform"
         />
       </Suspense>

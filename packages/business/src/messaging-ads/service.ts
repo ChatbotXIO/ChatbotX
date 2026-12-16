@@ -14,9 +14,7 @@ import type { MessagingAdOperationModel } from "@chatbotx.io/database/types"
 import { uploader } from "@chatbotx.io/filesystem"
 import {
   buildPromotedObject,
-  type FacebookAdsAuthValue,
   integration as facebookAdsIntegration,
-  getGraphErrorCode,
   META_STATUS,
   type MessagingAdInsight,
   type MetaAd,
@@ -32,14 +30,17 @@ import {
   notFoundException,
   toPublicErrorMessage,
 } from "../errors"
-import type { IntegrationContext } from "../integration-context/build-context"
+import {
+  type FacebookAdsContext,
+  withTokenInvalidation,
+} from "../integration-facebook-ads/graph-reads"
 import {
   buildMessagingAdsContext,
   invalidateMessagingAdsCache,
   listCachedMessagingAdsEffectiveStatus,
   listCachedMessagingAdsInsights,
-  messagingAdsConnectionService,
 } from "../messaging-ads-connection"
+import { messagingAdsScope } from "../messaging-ads-connection/scope"
 import { mapCreativeMedia, mapTargeting, mapWelcomeMessage } from "./mappers"
 import {
   type ResolvedStoredImage,
@@ -50,11 +51,7 @@ import {
   resolveMessagingAdChannelAssets,
 } from "./resolve-channel-assets"
 
-const GRAPH_TOKEN_EXPIRED_ERROR_CODE = 190
-
 const GENERIC_ERROR = "Could not create the ad. Please try again."
-
-type MessagingAdsCtx = IntegrationContext<FacebookAdsAuthValue>
 
 export type CreateMessagingAdDraftInput = {
   workspaceId: string
@@ -152,23 +149,13 @@ class MessagingAdCampaignService {
       channel: input.channel,
       integrationId: input.integrationId,
     })
-    try {
+    // Rethrow raw: the oRPC error boundary maps SdkException/FacebookAdsException
+    // to the provider's public message centrally (apps/builder/src/orpc.ts).
+    return await withTokenInvalidation(ctx, async () => {
       const result = await this.runCreateSteps(record, ctx, assets)
-      await invalidateMessagingAdsCache(
-        this.cacheScope(input.workspaceId, input.channel, input.integrationId),
-      )
+      await invalidateMessagingAdsCache(messagingAdsScope(input))
       return result
-    } catch (error) {
-      await this.markInvalidOnTokenError(
-        error,
-        input.workspaceId,
-        input.channel,
-        input.integrationId,
-      )
-      // Rethrow raw: the oRPC error boundary maps SdkException/FacebookAdsException
-      // to the provider's public message centrally (apps/builder/src/orpc.ts).
-      throw error
-    }
+    })
   }
 
   /** Resumes a partially-created draft using the SAME operationId — `ensureX` skips any step whose Meta id is already persisted on the record, so a resume never re-creates an already-created object. */
@@ -210,50 +197,20 @@ class MessagingAdCampaignService {
         409,
       )
     }
-    try {
+    return await withTokenInvalidation(ctx, async () => {
       const result = await this.runCreateSteps(record, ctx, assets)
       // v3 correction #8: retryDraft must invalidate the cache too — a
       // resumed create can produce a NEW metaAdId, so a previously-cached
       // effective-status batch (keyed by the OLD ad-id set) must not keep
       // serving after this operation joins the list.
       await invalidateMessagingAdsCache(
-        this.cacheScope(record.workspaceId, channel, integrationId),
+        messagingAdsScope({
+          workspaceId: record.workspaceId,
+          channel,
+          integrationId,
+        }),
       )
       return result
-    } catch (error) {
-      await this.markInvalidOnTokenError(
-        error,
-        record.workspaceId,
-        channel,
-        integrationId,
-      )
-      throw error
-    }
-  }
-
-  private cacheScope(
-    workspaceId: string,
-    channel: MessagingAdChannel,
-    integrationId: string,
-  ): string {
-    // Mirrors `messaging-ads-connection/graph-reads.ts` scopeOf — the cache
-    // key is workspace-scoped so invalidation must be too.
-    return `${workspaceId}:${channel}:${integrationId}`
-  }
-
-  private async markInvalidOnTokenError(
-    error: unknown,
-    workspaceId: string,
-    channel: MessagingAdChannel,
-    integrationId: string,
-  ): Promise<void> {
-    if (getGraphErrorCode(error) !== GRAPH_TOKEN_EXPIRED_ERROR_CODE) {
-      return
-    }
-    await messagingAdsConnectionService.markInvalid({
-      workspaceId,
-      channel,
-      integrationId,
     })
   }
 
@@ -284,7 +241,7 @@ class MessagingAdCampaignService {
 
   private async runCreateSteps(
     initial: MessagingAdOperationModel,
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
     assets: MessagingAdChannelAssets,
   ): Promise<MessagingAdOperationModel> {
     let record = initial
@@ -333,7 +290,7 @@ class MessagingAdCampaignService {
 
   private async ensureCampaign(
     record: MessagingAdOperationModel,
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
   ): Promise<MessagingAdOperationModel> {
     if (record.metaCampaignId) {
       return record
@@ -370,7 +327,7 @@ class MessagingAdCampaignService {
 
   private async ensureAdSet(
     record: MessagingAdOperationModel,
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
     config: (typeof messagingAdConfigByChannel)[MessagingAdChannel],
     assets: MessagingAdChannelAssets,
   ): Promise<MessagingAdOperationModel> {
@@ -421,7 +378,7 @@ class MessagingAdCampaignService {
 
   private async ensureAdCreative(
     record: MessagingAdOperationModel,
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
     config: (typeof messagingAdConfigByChannel)[MessagingAdChannel],
     assets: MessagingAdChannelAssets,
     resolvedImage: ResolvedStoredImage | undefined,
@@ -483,7 +440,7 @@ class MessagingAdCampaignService {
    */
   private async resolveImageHash(
     record: MessagingAdOperationModel,
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
     media: MessagingAdCreativeMediaInput,
     resolvedImage: ResolvedStoredImage | undefined,
   ): Promise<string | undefined> {
@@ -515,7 +472,7 @@ class MessagingAdCampaignService {
 
   private async ensureAd(
     record: MessagingAdOperationModel,
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
   ): Promise<MessagingAdOperationModel> {
     if (record.metaAdId) {
       return record
@@ -593,41 +550,27 @@ class MessagingAdCampaignService {
     // observable, never silently swallowed.
     const compensationErrors: string[] = []
     try {
-      await this.setStatus(
-        ctx,
-        "campaign",
-        record.metaCampaignId,
-        "active",
-        identity,
-      )
+      await this.setStatus(ctx, "campaign", record.metaCampaignId, "active")
       try {
-        await this.setStatus(
-          ctx,
-          "adSet",
-          record.metaAdSetId,
-          "active",
-          identity,
-        )
+        await this.setStatus(ctx, "adSet", record.metaAdSetId, "active")
       } catch (error) {
         await this.safeSetStatus(
           ctx,
           "campaign",
           record.metaCampaignId,
           "paused",
-          identity,
           compensationErrors,
         )
         throw error
       }
       try {
-        await this.setStatus(ctx, "ad", record.metaAdId, "active", identity)
+        await this.setStatus(ctx, "ad", record.metaAdId, "active")
       } catch (error) {
         await this.safeSetStatus(
           ctx,
           "adSet",
           record.metaAdSetId,
           "paused",
-          identity,
           compensationErrors,
         )
         await this.safeSetStatus(
@@ -635,7 +578,6 @@ class MessagingAdCampaignService {
           "campaign",
           record.metaCampaignId,
           "paused",
-          identity,
           compensationErrors,
         )
         throw error
@@ -654,9 +596,7 @@ class MessagingAdCampaignService {
         publishState: "publishFailed",
         lastError: toPublicErrorMessage(error, GENERIC_ERROR),
       })
-      await invalidateMessagingAdsCache(
-        this.cacheScope(record.workspaceId, channel, integrationId),
-      )
+      await invalidateMessagingAdsCache(messagingAdsScope(identity))
       return updated ?? record
     }
 
@@ -675,9 +615,7 @@ class MessagingAdCampaignService {
       workspaceId: record.workspaceId,
       publishState: "published",
     })
-    await invalidateMessagingAdsCache(
-      this.cacheScope(record.workspaceId, channel, integrationId),
-    )
+    await invalidateMessagingAdsCache(messagingAdsScope(identity))
     return updated ?? record
   }
 
@@ -700,14 +638,7 @@ class MessagingAdCampaignService {
 
     const errors: string[] = []
     if (record.metaAdId) {
-      await this.safeSetStatus(
-        ctx,
-        "ad",
-        record.metaAdId,
-        "paused",
-        identity,
-        errors,
-      )
+      await this.safeSetStatus(ctx, "ad", record.metaAdId, "paused", errors)
     }
     if (record.metaAdSetId) {
       await this.safeSetStatus(
@@ -715,7 +646,6 @@ class MessagingAdCampaignService {
         "adSet",
         record.metaAdSetId,
         "paused",
-        identity,
         errors,
       )
     }
@@ -725,7 +655,6 @@ class MessagingAdCampaignService {
         "campaign",
         record.metaCampaignId,
         "paused",
-        identity,
         errors,
       )
     }
@@ -749,9 +678,7 @@ class MessagingAdCampaignService {
       publishState: "paused",
       lastError: errors.length ? errors.join("; ") : null,
     })
-    await invalidateMessagingAdsCache(
-      this.cacheScope(record.workspaceId, channel, integrationId),
-    )
+    await invalidateMessagingAdsCache(messagingAdsScope(identity))
     return updated ?? record
   }
 
@@ -774,14 +701,7 @@ class MessagingAdCampaignService {
 
     const errors: string[] = []
     if (record.metaAdId) {
-      await this.safeSetStatus(
-        ctx,
-        "ad",
-        record.metaAdId,
-        "deleted",
-        identity,
-        errors,
-      )
+      await this.safeSetStatus(ctx, "ad", record.metaAdId, "deleted", errors)
     }
     if (record.metaAdSetId) {
       await this.safeSetStatus(
@@ -789,7 +709,6 @@ class MessagingAdCampaignService {
         "adSet",
         record.metaAdSetId,
         "deleted",
-        identity,
         errors,
       )
     }
@@ -799,7 +718,6 @@ class MessagingAdCampaignService {
         "campaign",
         record.metaCampaignId,
         "deleted",
-        identity,
         errors,
       )
     }
@@ -829,9 +747,7 @@ class MessagingAdCampaignService {
       workspaceId: record.workspaceId,
       publishState: errors.length ? "deleting" : "deleted",
     })
-    await invalidateMessagingAdsCache(
-      this.cacheScope(record.workspaceId, channel, integrationId),
-    )
+    await invalidateMessagingAdsCache(messagingAdsScope(identity))
     return updated ?? record
   }
 
@@ -858,22 +774,30 @@ class MessagingAdCampaignService {
       channel: input.channel,
       ...perChannelIntegrationIdsOrNull(input.channel, input.integrationId),
     })
-    const adIds = rows
-      .map((row) => row.metaAdId)
-      .filter((id): id is string => Boolean(id))
-    if (adIds.length === 0) {
+    // Meta's id-list read is scoped to one ad account, so group the ad ids by
+    // the account each operation was created in (one read per account).
+    const operationsByAccount = Map.groupBy(
+      rows.filter((row) => row.metaAdId),
+      (row) => row.adAccountId,
+    )
+    if (operationsByAccount.size === 0) {
       return rows.map((row) => ({ ...row, effectiveStatus: null }))
     }
 
     try {
-      const ads = await listCachedMessagingAdsEffectiveStatus({
-        workspaceId: input.workspaceId,
-        channel: input.channel,
-        integrationId: input.integrationId,
-        adIds,
-        forceRefresh: input.forceRefresh,
-      })
-      const byId = new Map(ads.map((ad) => [ad.id, ad]))
+      const adLists = await Promise.all(
+        [...operationsByAccount].map(([adAccountId, operations]) =>
+          listCachedMessagingAdsEffectiveStatus({
+            workspaceId: input.workspaceId,
+            channel: input.channel,
+            integrationId: input.integrationId,
+            adAccountId,
+            adIds: operations.flatMap((operation) => operation.metaAdId ?? []),
+            forceRefresh: input.forceRefresh,
+          }),
+        ),
+      )
+      const byId = new Map(adLists.flat().map((ad) => [ad.id, ad]))
       return rows.map((row) => ({
         ...row,
         effectiveStatus: row.metaAdId
@@ -944,18 +868,13 @@ class MessagingAdCampaignService {
    * mutation path.
    */
   private async setStatus(
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
     level: "campaign" | "adSet" | "ad",
     id: string,
     state: "active" | "paused" | "deleted",
-    identity: {
-      workspaceId: string
-      channel: MessagingAdChannel
-      integrationId: string
-    },
   ): Promise<void> {
     const status = META_STATUS[state]
-    try {
+    await withTokenInvalidation(ctx, async () => {
       if (level === "campaign") {
         await facebookAdsIntegration.runAction<"updateMessagingCampaignStatus">(
           "updateMessagingCampaignStatus",
@@ -974,31 +893,18 @@ class MessagingAdCampaignService {
         "updateMessagingAdStatus",
         { ctx, props: { adId: id, status } },
       )
-    } catch (error) {
-      await this.markInvalidOnTokenError(
-        error,
-        identity.workspaceId,
-        identity.channel,
-        identity.integrationId,
-      )
-      throw error
-    }
+    })
   }
 
   private async safeSetStatus(
-    ctx: MessagingAdsCtx,
+    ctx: FacebookAdsContext,
     level: "campaign" | "adSet" | "ad",
     id: string,
     state: "active" | "paused" | "deleted",
-    identity: {
-      workspaceId: string
-      channel: MessagingAdChannel
-      integrationId: string
-    },
     errors?: string[],
   ): Promise<void> {
     try {
-      await this.setStatus(ctx, level, id, state, identity)
+      await this.setStatus(ctx, level, id, state)
     } catch (error) {
       errors?.push(
         `${level}(${id}): ${toPublicErrorMessage(error, GENERIC_ERROR)}`,

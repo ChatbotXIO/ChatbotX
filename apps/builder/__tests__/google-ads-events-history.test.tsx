@@ -107,9 +107,29 @@ const loaded = (data: unknown[], total = data.length) => ({
 })
 
 describe("EventsHistorySection", () => {
+  test("no statistics link when showStatisticsLink is false", () => {
+    mocks.query.mockReturnValue(loaded([]))
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink={false}
+        workspaceId="ws-1"
+      />,
+    )
+    expect(
+      ui.container.querySelectorAll('a[href="/space/ws-1/ads/conversions"]'),
+    ).toHaveLength(0)
+  })
+
   test("loading state", () => {
     mocks.query.mockReturnValue({ isPending: true })
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(
       ui.container.querySelector("[data-testid=google-ads-events-loading]"),
     ).not.toBeNull()
@@ -118,14 +138,26 @@ describe("EventsHistorySection", () => {
   test("error state offers a retry that refetches", () => {
     const refetch = vi.fn()
     mocks.query.mockReturnValue({ isPending: false, isError: true, refetch })
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     click(buttonByText(ui.container, "actions.retry"))
     expect(refetch).toHaveBeenCalled()
   })
 
   test("connected with no events: one muted line and no status filter", () => {
     mocks.query.mockReturnValue(loaded([]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.textContent).toContain("googleAds.events.empty")
     expect(ui.container.querySelector("table")).toBeNull()
     expect(ui.container.querySelector("select")).toBeNull()
@@ -136,10 +168,16 @@ describe("EventsHistorySection", () => {
 
   test("links to the statistics dashboard from the section header", () => {
     mocks.query.mockReturnValue(loaded([]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
 
     const links = ui.container.querySelectorAll(
-      'a[href="/space/ws-1/dashboard/ads/google"]',
+      'a[href="/space/ws-1/ads/conversions"]',
     )
     expect(links).toHaveLength(1)
     expect(links[0].textContent).toBe("googleAds.stats.viewStatistics")
@@ -147,43 +185,77 @@ describe("EventsHistorySection", () => {
 
   test("the statistics link stays when the status filter appears", () => {
     mocks.query.mockReturnValue(loaded([event("1", "failed")]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
 
     expect(
-      ui.container.querySelectorAll(
-        'a[href="/space/ws-1/dashboard/ads/google"]',
-      ),
+      ui.container.querySelectorAll('a[href="/space/ws-1/ads/conversions"]'),
     ).toHaveLength(1)
     expect(ui.container.querySelector("select")).not.toBeNull()
   })
 
   test("disconnected with no events: the section is not shown at all", () => {
     mocks.query.mockReturnValue(loaded([]))
-    ui.render(<EventsHistorySection isConnected={false} workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected={false}
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.textContent).toBe("")
   })
 
   test("disconnected while loading or failing: keeps its loading and error states", () => {
     mocks.query.mockReturnValue({ isPending: true })
-    ui.render(<EventsHistorySection isConnected={false} workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected={false}
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(
       ui.container.querySelector("[data-testid=google-ads-events-loading]"),
     ).not.toBeNull()
     mocks.query.mockReturnValue({ isPending: false, isError: true })
-    ui.render(<EventsHistorySection isConnected={false} workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected={false}
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.textContent).toContain("googleAds.events.loadError")
   })
 
   test("disconnected but events exist: history survives with its filter", () => {
     mocks.query.mockReturnValue(loaded([event("1", "sent")]))
-    ui.render(<EventsHistorySection isConnected={false} workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected={false}
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.querySelector("table")).not.toBeNull()
     expect(ui.container.querySelector("select")).not.toBeNull()
   })
 
   test("the status filter stays reachable when a filter yields no rows", () => {
     mocks.query.mockReturnValue(loaded([event("1", "sent")]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     mocks.query.mockReturnValue(loaded([]))
     const select = ui.container.querySelector<HTMLSelectElement>("select")
     act(() => {
@@ -204,7 +276,13 @@ describe("EventsHistorySection", () => {
     mocks.query.mockReturnValue(
       loaded([event("1", "failed"), event("2", "sent")]),
     )
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     const retry = buttonByText(ui.container, "actions.retry")
     expect(retry?.querySelector("svg")).not.toBeNull()
     expect(ui.container.querySelectorAll("tbody button")).toHaveLength(1)
@@ -212,7 +290,13 @@ describe("EventsHistorySection", () => {
 
   test("has a caption and scoped column headers", () => {
     mocks.query.mockReturnValue(loaded([event("1", "sent")]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.querySelector("caption")).not.toBeNull()
     expect(
       ui.container.querySelectorAll('th[scope="col"]').length,
@@ -221,7 +305,13 @@ describe("EventsHistorySection", () => {
 
   test("does not paginate when everything fits one page", () => {
     mocks.query.mockReturnValue(loaded([event("1", "sent")]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.textContent).not.toContain("googleAds.events.page")
   })
 
@@ -235,7 +325,13 @@ describe("EventsHistorySection", () => {
         }),
       ]),
     )
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     const text = ui.container.textContent ?? ""
     expect(text).toContain("abcd…wxyz")
     expect(text).toContain("googleAds.events.status.failed")
@@ -255,7 +351,13 @@ describe("EventsHistorySection", () => {
         event("3", "skipped_expired"),
       ]),
     )
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     const retries = Array.from(
       ui.container.querySelectorAll("tbody button"),
     ).filter((button) => button.textContent === "actions.retry")
@@ -266,7 +368,13 @@ describe("EventsHistorySection", () => {
 
   test("retry success invalidates before refreshing", async () => {
     mocks.query.mockReturnValue(loaded([event("1", "failed")]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     await act(async () => {
       await mocks.onSuccess?.()
     })
@@ -275,7 +383,13 @@ describe("EventsHistorySection", () => {
 
   test("status filter feeds the query, resets the page and caps perPage at 100", () => {
     mocks.query.mockReturnValue(loaded([event("1", "sent")]))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(mocks.queryInput?.status).toBeUndefined()
     const select = ui.container.querySelector<HTMLSelectElement>("select")
     act(() => {
@@ -294,7 +408,13 @@ describe("EventsHistorySection", () => {
 
   test("paginates when there are more rows than one page", () => {
     mocks.query.mockReturnValue(loaded([event("1", "sent")], 45))
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     expect(ui.container.textContent).toContain("googleAds.events.page:1,3")
     click(buttonByText(ui.container, "actions.next"))
     expect(mocks.queryInput?.page).toBe(2)
@@ -310,7 +430,13 @@ describe("EventsHistorySection", () => {
         event("2", "processed", { processingStatus: "success" }),
       ]),
     )
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     const text = ui.container.querySelector("table")?.textContent ?? ""
     expect(text.split("googleAds.uploadMethods.legacy")).toHaveLength(2)
     expect(text).not.toContain("googleAds.uploadMethods.dataManager")
@@ -325,7 +451,13 @@ describe("EventsHistorySection", () => {
         }),
       ]),
     )
-    ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+    ui.render(
+      <EventsHistorySection
+        isConnected
+        showStatisticsLink
+        workspaceId="ws-1"
+      />,
+    )
     const text = ui.container.querySelector("table")?.textContent ?? ""
     expect(text).toContain("googleAds.events.status.processed")
     expect(text).toContain("googleAds.events.processing.success")
@@ -338,7 +470,13 @@ describe("EventsHistorySection", () => {
       ui.container.querySelector("table")?.textContent ?? ""
     const render = (data: unknown[]) => {
       mocks.query.mockReturnValue(loaded(data))
-      ui.render(<EventsHistorySection isConnected workspaceId="ws-1" />)
+      ui.render(
+        <EventsHistorySection
+          isConnected
+          showStatisticsLink
+          workspaceId="ws-1"
+        />,
+      )
     }
 
     test("Dedup column shows per click, the ID, every run, and a dash without options", () => {

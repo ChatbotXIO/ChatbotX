@@ -139,7 +139,7 @@ describe("POST /v1/ads/campaigns", () => {
 
     // No `context.user` at all — the token auth stack never sets one. This
     // must NOT throw `errors.superAdminRequired` (the private handler's
-    // `assertWorkspaceSuperAdmin` guard, deliberately omitted here).
+    // `assertWorkspacePermission` guard, deliberately omitted here).
     const result = await procedure.handler?.({
       context: { workspace: { id: "1001" } },
       input: {

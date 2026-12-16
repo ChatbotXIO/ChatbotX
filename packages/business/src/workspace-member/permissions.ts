@@ -22,6 +22,7 @@ export const FULL_WORKSPACE_MEMBER_PERMISSIONS: WorkspaceMemberPermissions =
     triggers: true,
     webhooks: true,
     conversions: true,
+    ads: true,
   })
 
 /**
@@ -41,6 +42,14 @@ export function hasWorkspacePermission(
   key: WorkspacePermissionKey,
 ): boolean {
   return permissions.superAdmin === true || permissions[key] === true
+}
+
+/** True when the member holds at least one of `keys` (`superAdmin` always does). */
+export function hasAnyWorkspacePermission(
+  permissions: PermissionsInput,
+  keys: readonly WorkspacePermissionKey[],
+): boolean {
+  return keys.some((key) => hasWorkspacePermission(permissions, key))
 }
 
 /** Shared "Contacts / Inbox" access rule: full contacts access OR
@@ -64,6 +73,16 @@ export function hasConversionsReadAccess(
     hasWorkspacePermission(permissions, "analytics") ||
     hasWorkspacePermission(permissions, "conversions")
   )
+}
+
+/**
+ * Who may read the Ads section's reports (Overview, Ads, Conversions,
+ * Connections): the members who manage ads (`ads`) and the ones who read
+ * analytics. Every Ads action (connect, create, retarget, export) needs the
+ * `ads` key itself; `superAdmin` passes both.
+ */
+export function hasAdsReadAccess(permissions: PermissionsInput): boolean {
+  return hasAnyWorkspacePermission(permissions, ["ads", "analytics"])
 }
 
 /**

@@ -84,7 +84,6 @@ describe("Facebook Ads connection.exchangeCode", () => {
     expect(auth).toEqual({
       authType: "custom",
       accessToken: "long-lived-token",
-      version: "v23.0",
       expiresAt: "1970-01-01T01:00:01.000Z",
     })
   })

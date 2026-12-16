@@ -226,6 +226,69 @@ describe("DateRangePresetFilter", () => {
     })
   })
 
+  test("without onRefresh, the refresh button resets to the last 7 days as before", async () => {
+    const onChange = vi.fn()
+    await act(async () => {
+      root.render(
+        <DateRangePresetFilter defaultPreset="last30" onChange={onChange} />,
+      )
+      await flush()
+    })
+
+    await act(async () => {
+      container.querySelectorAll<HTMLButtonElement>("form > button")[0]?.click()
+      await flush()
+    })
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      from: startOfDay(subDays(new Date(), 6)),
+      to: endOfDay(new Date()),
+    })
+  })
+
+  test("with onRefresh, the refresh button re-applies the current preset", async () => {
+    const onChange = vi.fn()
+    await act(async () => {
+      root.render(
+        <DateRangePresetFilter
+          defaultPreset="last30"
+          onChange={onChange}
+          onRefresh={vi.fn()}
+        />,
+      )
+      await flush()
+    })
+
+    await act(async () => {
+      container.querySelectorAll<HTMLButtonElement>("form > button")[0]?.click()
+      await flush()
+    })
+
+    expect(onChange).toHaveBeenCalledWith({
+      from: startOfDay(subDays(new Date(), 29)),
+      to: endOfDay(new Date()),
+    })
+  })
+
+  test("the refresh button calls onRefresh after re-applying the range", async () => {
+    const onChange = vi.fn()
+    const onRefresh = vi.fn()
+    await act(async () => {
+      root.render(
+        <DateRangePresetFilter onChange={onChange} onRefresh={onRefresh} />,
+      )
+      await flush()
+    })
+
+    await act(async () => {
+      container.querySelectorAll<HTMLButtonElement>("form > button")[0]?.click()
+      await flush()
+    })
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onRefresh).toHaveBeenCalledTimes(1)
+  })
+
   test("the custom-range dialog applies the selected range via onChange", async () => {
     const onChange = vi.fn()
     await act(async () => {

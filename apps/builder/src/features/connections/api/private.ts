@@ -1,8 +1,12 @@
 import { connectionStateService } from "@chatbotx.io/business"
+import { isAdsConnectSession } from "@chatbotx.io/business/ads-connect"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import { connectionService } from "@chatbotx.io/connections"
+import type { IntegrationType } from "@chatbotx.io/database/partials"
+import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
+import { assertWorkspacePermission } from "@/lib/auth/assert-workspace-super-admin"
 import {
   possibleErrorsOnCancelingConnectSession,
   possibleErrorsOnConnectingSessionTargets,
@@ -54,6 +58,26 @@ import {
   connectSessionResource,
   connectSessionTargetsResource,
 } from "../schema/resource"
+
+/** Renaming, refreshing or disconnecting a Facebook Ads connection needs `ads` (the generic path checks membership alone), as its dedicated actions do. Create and reconnect never reach it: `startConnect`/`startReconnect` refuse these providers. */
+const assertCanChangeProvider = async (
+  provider: IntegrationType,
+  workspaceId: string,
+): Promise<void> => {
+  if (provider === "facebookAds") {
+    await assertWorkspacePermission(workspaceId, "ads")
+  }
+}
+
+/** Ads connect sessions are stored under `messenger`; acting on one needs `ads`, as starting it did. */
+const assertCanChangeSession = async (
+  session: ConnectSessionModel,
+  workspaceId: string,
+): Promise<void> => {
+  if (isAdsConnectSession(session)) {
+    await assertWorkspacePermission(workspaceId, "ads")
+  }
+}
 
 const listConnectionsAPI = authorizedAPI
   .route({
@@ -174,10 +198,11 @@ const updateConnectionAPI = authorizedAPI
   .errors(possibleErrorsOnUpdatingConnection)
   .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
   .handler(async ({ input }) => {
-    await assertConnectionProviderAllowed({
+    const existing = await assertConnectionProviderAllowed({
       connectionId: input.id,
       workspaceId: input.workspaceId,
     })
+    await assertCanChangeProvider(existing.provider, input.workspaceId)
     const connection = await connectionStateService.updateDisplayName({
       id: input.id,
       workspaceId: input.workspaceId,
@@ -201,10 +226,11 @@ const disconnectConnectionAPI = authorizedAPI
   .errors(possibleErrorsOnDisconnectingConnection)
   .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
   .handler(async ({ input }) => {
-    await assertConnectionProviderAllowed({
+    const existing = await assertConnectionProviderAllowed({
       connectionId: input.id,
       workspaceId: input.workspaceId,
     })
+    await assertCanChangeProvider(existing.provider, input.workspaceId)
     const connection = await connectionService.disconnect({
       connectionId: input.id,
       workspaceId: input.workspaceId,
@@ -224,10 +250,11 @@ const refreshConnectionAPI = authorizedAPI
   .errors(possibleErrorsOnRefreshingConnection)
   .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
   .handler(async ({ input }) => {
-    await assertConnectionProviderAllowed({
+    const existing = await assertConnectionProviderAllowed({
       connectionId: input.id,
       workspaceId: input.workspaceId,
     })
+    await assertCanChangeProvider(existing.provider, input.workspaceId)
     const connection = await connectionService.refresh({
       connectionId: input.id,
       workspaceId: input.workspaceId,
@@ -308,10 +335,11 @@ const connectSessionTargetsAPI = authorizedAPI
   .errors(possibleErrorsOnConnectingSessionTargets)
   .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
   .handler(async ({ context, input }) => {
-    await assertSessionProviderAllowed({
+    const existing = await assertSessionProviderAllowed({
       sessionId: input.id,
       workspaceId: input.workspaceId,
     })
+    await assertCanChangeSession(existing, input.workspaceId)
     const result = await connectionService.connectTargets({
       sessionId: input.id,
       workspaceId: input.workspaceId,
@@ -333,10 +361,11 @@ const cancelConnectSessionAPI = authorizedAPI
   .errors(possibleErrorsOnCancelingConnectSession)
   .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
   .handler(async ({ input }) => {
-    await assertSessionProviderAllowed({
+    const existing = await assertSessionProviderAllowed({
       sessionId: input.id,
       workspaceId: input.workspaceId,
     })
+    await assertCanChangeSession(existing, input.workspaceId)
     const session = await connectSessionService.cancel({
       id: input.id,
       workspaceId: input.workspaceId,

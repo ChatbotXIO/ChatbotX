@@ -2,12 +2,14 @@ import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { describe, expect, test } from "vitest"
 import { getMessagingAdsInsightsByAdIds } from "../src/apis/insights"
 import { DEFAULT_API_VERSION } from "../src/constants"
-import { MESSAGING_CONVERSATION_STARTED_ACTION_TYPE_BY_CHANNEL } from "../src/messaging-ads/constants"
+import {
+  ALL_ADS_EFFECTIVE_STATUSES,
+  MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
+} from "../src/messaging-ads/constants"
 
 const BASE = "https://graph.facebook.com"
 const ACCESS_TOKEN = "ADS_TOKEN"
-const ACTION_TYPE =
-  MESSAGING_CONVERSATION_STARTED_ACTION_TYPE_BY_CHANNEL.messenger
+const ACTION_TYPE = MESSAGING_CONVERSATION_STARTED_ACTION_TYPE
 
 describe("getMessagingAdsInsightsByAdIds", () => {
   test("returns [] without calling Graph when adIds is empty", async () => {
@@ -21,7 +23,6 @@ describe("getMessagingAdsInsightsByAdIds", () => {
       accessToken: ACCESS_TOKEN,
       adAccountId: "act_9",
       adIds: [],
-      channel: "messenger",
     })
 
     expect(result).toEqual([])
@@ -45,7 +46,6 @@ describe("getMessagingAdsInsightsByAdIds", () => {
       accessToken: ACCESS_TOKEN,
       adAccountId: "act_9",
       adIds: ["ad_1", "ad_2", "ad_3"],
-      channel: "messenger",
     })
 
     expect(callCount).toBe(1)
@@ -53,6 +53,11 @@ describe("getMessagingAdsInsightsByAdIds", () => {
     expect(capturedParams?.get("date_preset")).toBe("maximum")
     expect(JSON.parse(capturedParams?.get("filtering") ?? "[]")).toEqual([
       { field: "ad.id", operator: "IN", value: ["ad_1", "ad_2", "ad_3"] },
+      {
+        field: "ad.effective_status",
+        operator: "IN",
+        value: ALL_ADS_EFFECTIVE_STATUSES,
+      },
     ])
   })
 
@@ -72,7 +77,6 @@ describe("getMessagingAdsInsightsByAdIds", () => {
       accessToken: ACCESS_TOKEN,
       adAccountId: "act_9",
       adIds: ["ad_1"],
-      channel: "messenger",
       datePreset: "last_7d",
     })
 
@@ -108,7 +112,6 @@ describe("getMessagingAdsInsightsByAdIds", () => {
       accessToken: ACCESS_TOKEN,
       adAccountId: "act_9",
       adIds: ["ad_1"],
-      channel: "messenger",
     })
 
     expect(result).toEqual([
@@ -146,7 +149,6 @@ describe("getMessagingAdsInsightsByAdIds", () => {
       accessToken: ACCESS_TOKEN,
       adAccountId: "act_9",
       adIds: ["ad_1"],
-      channel: "messenger",
     })
 
     expect(result).toEqual([
@@ -174,7 +176,6 @@ describe("getMessagingAdsInsightsByAdIds", () => {
       accessToken: ACCESS_TOKEN,
       adAccountId: "act_9",
       adIds: ["ad_1"],
-      channel: "messenger",
     })
 
     expect(result).toEqual([
@@ -189,34 +190,5 @@ describe("getMessagingAdsInsightsByAdIds", () => {
         costPerConversation: null,
       },
     ])
-  })
-
-  test("uses the per-channel action_type override", async () => {
-    server.use(
-      http.get(`${BASE}/${DEFAULT_API_VERSION}/act_9/insights`, () =>
-        HttpResponse.json({
-          data: [
-            {
-              ad_id: "ad_1",
-              actions: [
-                {
-                  action_type:
-                    MESSAGING_CONVERSATION_STARTED_ACTION_TYPE_BY_CHANNEL.whatsapp,
-                  value: "3",
-                },
-              ],
-            },
-          ],
-        }),
-      ),
-    )
-
-    const result = await getMessagingAdsInsightsByAdIds({
-      accessToken: ACCESS_TOKEN,
-      adAccountId: "act_9",
-      adIds: ["ad_1"],
-      channel: "whatsapp",
-    })
-    expect(result[0]?.conversations).toBe(3)
   })
 })

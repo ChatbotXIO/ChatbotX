@@ -446,8 +446,8 @@ Settings "Connect Google Ads" (startGoogleAdsConnectAction)
 ### Dedicated actions, permissions, support sessions
 
 All Google Ads mutations live in `apps/builder/src/features/integration-google-ads/actions/`
-and go through `assertCanManageGoogleAds`: **workspace super admin only, and
-never a platform support session** (`isSupportSession`; a support session carries
+and go through `googleAdsActionClient` (`lib/action-clients.ts`): **the member permission `ads` (a super admin always
+holds it), and never a platform support session** (`isSupportSession`; a support session carries
 a synthetic `superAdmin: true` membership, AGENTS.md invariant 19, so it is
 rejected explicitly). Rejected for support sessions: start connect, reconnect,
 pick account, cancel connect, disconnect, retry event (also from Conversions →
@@ -455,7 +455,7 @@ Events, where the refusal is `superAdminOnly`; the public `conversionEvents.retr
 takes a `ga_…` id with the `conversions` token scope), validate request. The one
 exception is `syncGoogleAdsConversionActionsAction`, which only reads from Google
 and refreshes our cache and stays available to a support session (it still
-requires super admin).
+requires `ads`).
 
 `disconnect` and `cancel` use `workspaceActionClientAllowExpired` (AGENTS.md
 invariant 14): they must remain available when a trial-expired workspace is
@@ -1021,14 +1021,14 @@ never asked), but once it is more than 7 days past `sentAt` it is still failed a
 
 | Surface | Where |
 |---------|-------|
-| Settings page | Settings → Integrations → **Google Ads** (`apps/builder/src/app/space/[workspaceId]/(settings)/settings/integrations/google-ads/page.tsx`, `features/integration-google-ads/components/*`): connection row, account picker (resumes the in-flight session after the OAuth round trip), conversion customer, readiness and `setupError`, conversion actions, **Conversion data consent** section (Ad user data / Ad personalization: Not provided, Always granted, Always denied, From a contact field; the "Learn more" link points to Google's Data Manager consent help, `support.google.com/google-ads-data-manager/answer/13944739`), event history table with Retry, "Validate request" dialog, disconnect. |
-| Statistics dashboard | Dashboard → Ads → **Google Ads** (`dashboard/ads/google`, super admin only), linked from the settings history header ("View statistics"); see "Statistics and public API". |
+| Settings page | Ads → Connections → **Google Ads** (`/ads/connections/google-ads`, `apps/builder/src/app/space/[workspaceId]/ads/connections/google-ads/page.tsx`, outside the `(section)` route group; guarded by membership plus `ads` only, so hiding the `ads` feature for a white-label tenant does not make the connection unmanageable; the old Settings → Integrations → Google Ads URL redirects there), `features/integration-google-ads/components/*`): connection row, account picker (resumes the in-flight session after the OAuth round trip), conversion customer, readiness and `setupError`, conversion actions, **Conversion data consent** section (Ad user data / Ad personalization: Not provided, Always granted, Always denied, From a contact field; the "Learn more" link points to Google's Data Manager consent help, `support.google.com/google-ads-data-manager/answer/13944739`), event history table with Retry, "Validate request" dialog, disconnect. |
+| Statistics dashboard | Ads → **Conversions** → Google Ads statistics (`/ads/conversions`, members with `ads` or `analytics`; the old `dashboard/ads/google` URL redirects there), linked from the settings history header ("View statistics"); see "Statistics and public API". |
 | Conversation badge | A separate "Google Ads" pill in `conversation-item.tsx` (`selectGoogleAdsBadge`, first inbox of the conversation with a click). Carries the click id *type* only, never the id. |
 | Contact filter | `fromGoogleAd` (boolean) in the contact filter: an `EXISTS` over the contact's inboxes using `googleClickPredicate()`. |
 | Flow step / trigger action | `sendGoogleAdsConversion`, with a shared field component (`google-ads-conversion-fields.tsx`) reading the credential-free `googleAdsAPI.getIntegration`: the conversion action select, a dedup mode select ("Once per ad click" / "Once per order ID" / "Every time it runs") with a one-line hint below it, the ID field in `id` mode, Value / Currency, Customer type / Customer value (Data Manager only; a note on legacy), a collapsed "Customer matching" section, an "Additional options" disclosure holding Conversion time (date picker plus `{{variable}}` input), and a footer line: a link to Google's send-events documentation, or an amber consent warning with a fix link when the saved consent is unreadable. Template inputs use `GoogleAdsTemplateField`. |
 | Event history | `events-table.tsx`: **Dedup** ("Per click" / "Every run" / "ID: {id}" cut to 16 characters, full value as the tooltip and accessible name; "—" for rows without `options`), a "Provided time" marker on the Occurred cell when the conversion time came from the step, and a **Matching** and a **Properties** column (what was configured, never the values), and a **Consent snapshot** column (short labels in the cell, full labels as tooltip / accessible text; "To send", "Not sent", "Not confirmed" lead when it is not a normal sent row). |
 | Platform credentials | Admin → Platform credentials → Google Ads (own card, `googleAds` credential): client ID, client secret, an **Upload method** select (Data Manager recommended / Legacy upload API) and an optional developer token (secrets are password fields with a "set / not set" indicator; blank keeps the stored value) and the Google Ads callback URL. |
-| API (private oRPC) | `googleAdsAPI`: `getIntegration` (any workspace member; credential-free projection built field by field, plus the workspace `consent` and the connection's `uploadMethod`), `getInFlightConnectSession` and `listEvents` (super admin; click ids masked via `maskClickId`; each row carries `identity`, `conversionTimeProvided`, `customerMatching`, `customerProperties` and a derived `consentSnapshot`, never the raw `options`). The snapshot's `delivery` is `sent` for sent / processed / failed(processing | timeout), `toSend` for pending / sending, `notSent` for skipped, `unknown` for failed(delivery); a legacy row reports ad personalization as `notSupported`. |
+| API (private oRPC) | `googleAdsAPI`: `getIntegration` (any workspace member; credential-free projection built field by field, plus the workspace `consent` and the connection's `uploadMethod`), `getInFlightConnectSession` and `listEvents` (`ads`; click ids masked via `maskClickId`; each row carries `identity`, `conversionTimeProvided`, `customerMatching`, `customerProperties` and a derived `consentSnapshot`, never the raw `options`). The snapshot's `delivery` is `sent` for sent / processed / failed(processing | timeout), `toSend` for pending / sending, `notSent` for skipped, `unknown` for failed(delivery); a legacy row reports ad personalization as `notSupported`. |
 
 All strings are i18n keys under `googleAds.*` plus `flows.actions.sendGoogleAdsConversion`,
 `trigger.actions.sendGoogleAdsConversion`, `fields.adReferral.googleAds` and the
@@ -1075,35 +1075,28 @@ so both show the same numbers. No migration, no worker change.
 
 ### Dashboard
 
-Dashboard → Ads → Google Ads (`apps/builder/src/app/space/[workspaceId]/dashboard/ads/google/`:
-`page.tsx`, `loading.tsx`, `error.tsx`), super admin only (`resolveGuardedWorkspaceId(…,
-"superAdmin")`; a support session reads as a synthetic super admin). The route is static,
-so it wins over the dynamic `ads/[channel]`. The page runs on the server, reads search
-params (`from`, `to`, `tz`, `channel`, `action`), calls `getStats` and renders the client
-view `GoogleAdsStatsView`; a filter change is a `useTransition`-wrapped navigation
-(content dimmed and `aria-busy`), with no client fetch and no private oRPC procedure. An
-unknown `channel` or non-numeric `action` parses to `null` ("all") instead of reaching the
-service.
+Ads → Conversions → Google Ads statistics (`apps/builder/src/app/space/[workspaceId]/ads/(section)/conversions/`:
+`page.tsx`). The page applies the Ads section rule (`requireAdsPage(…,
+"conversions")`): members with `ads` or `analytics` while `ads.google` is visible, otherwise a 404. It has
+no other card (Meta Conversions is its own section). The server component `GoogleAdsStatsSection`
+reads search params (`from`, `to`, `tz`, `channel`, `action`), calls `getStats` and renders
+the client view `GoogleAdsStatsView`; a filter change is a `useTransition`-wrapped
+navigation (content dimmed and `aria-busy`), with no client fetch and no private oRPC
+procedure. An unknown `channel` or non-numeric `action` parses to `null` ("all") instead of
+reaching the service. The view has its own Channel and Conversion action selects (`channel`
+and `action` URL params).
 
-The section has no channel control of its own: the channel comes from the Analytics
-dashboard's shared Channel filter (`channels` URL param). The service filters by one
-channel, so the page applies the selection only when exactly one channel is selected and
-it is a Google channel (`resolveGoogleStatsChannel`); several channels, or a channel Google
-has no conversions for, show every channel. The older `channel` link param is used only
-while `channels` is absent, and is dropped when the user changes the shared selection.
-Changing the shared selection re-renders this server page (`shallow: false`).
+The old `/dashboard/ads/google` URL redirects to `/ads/conversions` and keeps `from`, `to`,
+`tz`, `channel` and `action`. The Analytics dashboard's shared Channel filter (`channels`),
+which used to drive the channel, becomes `channel` when it names exactly one Google channel
+(`resolveGoogleStatsChannel`) and the link has no `channel`; several channels, or a channel
+Google has no conversions for, show every channel.
 
-The Analytics nav shows the "Google Ads" entry only when
-`resolveGoogleAdsDashboardEntry` (`features/analytics/lib/google-ads-dashboard-entry.ts`)
-is true: the caller is a super admin and the workspace has a Google Ads connection or any
-conversion event at all (history survives a disconnect; the date range is ignored). The
-contacts, conversations, Meta `[channel]` and Google pages all pass the result as
-`showGoogleAds`, so a workspace that never connected Google Ads and has no history does not
-see the entry (the URL still opens, with a not-connected box that links to the settings).
-A connected workspace (or one with history) always gets the full dashboard: tiles, chart,
-the per-action table (its synced actions) and the per-channel list show zeros when the
-range is empty, under one short hint line, instead of a single empty box. The settings page
-links to the dashboard with "View statistics" in the history section header.
+Analytics no longer lists Ads or Google Ads sections. A connected workspace (or one with
+history) always gets the full dashboard: tiles, chart, the per-action table (its synced
+actions) and the per-channel list show zeros when the range is empty, under one short hint
+line, instead of a single empty box. The settings page links to the dashboard with "View
+statistics" in the history section header.
 
 ### Stats query shape
 
@@ -1375,7 +1368,7 @@ LIMIT 50;
 - **The design document sent to Google describes a different UI** (an "AdsManager"
   area, a "GA CTWA" label, the attributes `google_ad`, `google_ad_qualified_lead`
   and `google_ad_purchased`, pre-built templates, a funnel report). None of these
-  exist; the integration is Settings → Integrations → Google Ads, a "From Google
+  exist; the integration is Ads → Connections → Google Ads, a "From Google
   Ads" contact filter, and the flow step / trigger action.
 - **Not implemented from the partner documents:** website-to-message click capture (SOW 5.5.2), a connect or
   disconnect report for the SOW's notification duties, a retention policy for

@@ -32,12 +32,14 @@ export const navItemTooltip = (
 function NavItemContent({
   item,
   className,
+  isActive,
   isDisabled,
   isCrossZone,
   onNavigate,
 }: {
   item: NavItem
   className: string
+  isActive: boolean
   isDisabled: boolean
   isCrossZone: boolean
   onNavigate: () => void
@@ -77,7 +79,12 @@ function NavItemContent({
   }
 
   return (
-    <Link className={className} href={item.url} onClick={onNavigate}>
+    <Link
+      aria-current={isActive ? "page" : undefined}
+      className={className}
+      href={item.url}
+      onClick={onNavigate}
+    >
       {label}
     </Link>
   )
@@ -120,6 +127,7 @@ export function NavMain({
               >
                 <NavItemContent
                   className={linkClass}
+                  isActive={Boolean(isActive)}
                   isCrossZone={crossZone || Boolean(item.crossZone)}
                   isDisabled={isDisabled}
                   item={item}

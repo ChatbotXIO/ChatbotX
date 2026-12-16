@@ -2,50 +2,19 @@
 
 import { DateRangePresetFilter } from "@chatbotx.io/analytics-nextjs/components/date-range-preset-filter"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@chatbotx.io/ui/components/ui/select"
+  GOOGLE_ADS_CHANNEL_VALUES,
+  type GoogleAdsChannel,
+} from "@chatbotx.io/utils/google-click"
 import { useTranslations } from "next-intl"
+import { FilterSelect } from "@/components/filter-select"
 import { parseLocalDateKey } from "@/features/ads/lib/ads-date-key"
+import type { StatsFilterParam } from "../../hooks/use-stats-filters"
 import { resolveRangePreset } from "../../lib/stats-preset"
+import { channelLabel } from "../../lib/status"
 
 const ALL = ""
 
 export type StatsActionOption = { id: string; name: string | null }
-
-type FilterSelectProps = {
-  label: string
-  options: { value: string; label: string }[]
-  value: string
-  onChange: (value: string) => void
-}
-
-const FilterSelect = ({
-  label,
-  options,
-  value,
-  onChange,
-}: FilterSelectProps) => (
-  <Select
-    items={options}
-    onValueChange={(next) => onChange(String(next ?? ALL))}
-    value={value}
-  >
-    <SelectTrigger aria-label={label} className="min-w-44">
-      <SelectValue />
-    </SelectTrigger>
-    <SelectContent>
-      {options.map((option) => (
-        <SelectItem key={option.value} value={option.value}>
-          {option.label}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-)
 
 type StatsFiltersProps = {
   range: { from: string; to: string; tz: string }
@@ -54,8 +23,9 @@ type StatsFiltersProps = {
   referenceNow: string
   action: string | null
   actions: readonly StatsActionOption[]
+  channel: GoogleAdsChannel | null
   onRangeChange: (range: { from: Date; to: Date }) => void
-  onParamChange: (param: "action", value: string) => void
+  onParamChange: (param: StatsFilterParam, value: string) => void
 }
 
 export function StatsFilters({
@@ -64,6 +34,7 @@ export function StatsFilters({
   referenceNow,
   action,
   actions,
+  channel,
   onRangeChange,
   onParamChange,
 }: StatsFiltersProps) {
@@ -87,8 +58,16 @@ export function StatsFilters({
     })),
   ]
 
+  const channelOptions = [
+    { value: ALL, label: t("googleAds.stats.filters.allChannels") },
+    ...GOOGLE_ADS_CHANNEL_VALUES.map((value) => ({
+      value,
+      label: channelLabel(value),
+    })),
+  ]
+
   return (
-    <div className="flex flex-col items-end gap-3">
+    <div className="flex flex-wrap items-center justify-end gap-2">
       {/* `key` re-syncs the control on back/forward and deep links, as on the Meta dashboard. */}
       <DateRangePresetFilter
         defaultPreset={resolveRangePreset({
@@ -103,14 +82,22 @@ export function StatsFilters({
         onChange={onRangeChange}
         workspaceCreatedAt={workspaceCreatedAt}
       />
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <FilterSelect
-          label={t("googleAds.stats.filters.actionLabel")}
-          onChange={(value) => onParamChange("action", value)}
-          options={actionOptions}
-          value={action ?? ALL}
-        />
-      </div>
+      <FilterSelect
+        className="min-w-44"
+        label={t("googleAds.stats.filters.actionLabel")}
+        onChange={(value) => onParamChange("action", value)}
+        options={actionOptions}
+        size="default"
+        value={action ?? ALL}
+      />
+      <FilterSelect
+        className="min-w-44"
+        label={t("googleAds.stats.filters.channelLabel")}
+        onChange={(value) => onParamChange("channel", value)}
+        options={channelOptions}
+        size="default"
+        value={channel ?? ALL}
+      />
     </div>
   )
 }
