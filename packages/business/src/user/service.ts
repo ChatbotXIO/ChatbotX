@@ -46,6 +46,7 @@ import { ChatbotXException, notFoundException } from "../errors"
 import { isEnterprise } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
+import { userQuotaService } from "../user-quota/service"
 import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
 import { workspaceService } from "../workspace/service"
@@ -453,7 +454,9 @@ class UserService extends BaseService {
     await workspaceMemberService.finalizeAccountDeletionMembershipRemovals(
       result.removedMembers,
     )
-    await this.requestBillingClosure(props.userId)
+    if (await this.mayHaveBilling(props.userId)) {
+      await this.requestBillingClosure(props.userId)
+    }
     return {
       scheduledDeletionAt: result.scheduledDeletionAt,
     }
@@ -506,26 +509,20 @@ class UserService extends BaseService {
     if (!isEnterprise()) {
       return false
     }
-    const quota = await db.query.userQuotaModel.findFirst({
-      where: { userId },
-      columns: { planStatus: true },
-    })
-    return Boolean(quota?.planStatus)
+    return Boolean(await userQuotaService.getPlanStatus(userId))
   }
 
   /**
    * Asks the enterprise quota-worker to cancel the user's
    * subscription (immediately, no refund). With `purgeDue` (the purge gate
    * only) the worker also stamps `billingClosedAt`. Best effort: the purge
-   * gate re-requests it until the stamp exists.
+   * gate re-requests it until the stamp exists. Callers check
+   * {@link mayHaveBilling} first, so it runs once per pass.
    */
   private async requestBillingClosure(
     userId: string,
     { purgeDue = false }: { purgeDue?: boolean } = {},
   ): Promise<void> {
-    if (!(await this.mayHaveBilling(userId))) {
-      return
-    }
     try {
       // One pending job per user: the purge retry re-requests every hour and
       // must not pile up duplicates. Removed on finish so a later retry can

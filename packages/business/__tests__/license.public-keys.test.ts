@@ -23,6 +23,16 @@ describe("LICENSE_PUBLIC_KEYS", () => {
     expect(kids).not.toHaveLength(0)
   })
 
+  it("does not trust the dev key when NODE_ENV is unset", async () => {
+    vi.stubEnv("NODE_ENV", "")
+    vi.resetModules()
+    const { LICENSE_PUBLIC_KEYS } = await import(
+      "../src/enterprise/license/public-keys"
+    )
+
+    expect(Object.keys(LICENSE_PUBLIC_KEYS)).not.toContain(DEV_KID)
+  })
+
   it("trusts the dev key in development and tests", async () => {
     await expect(loadKids("development")).resolves.toContain(DEV_KID)
   })

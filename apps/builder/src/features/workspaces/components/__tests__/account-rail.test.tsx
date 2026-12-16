@@ -109,6 +109,7 @@ describe("account rail", () => {
   ) {
     isCloud.mockReturnValue(props.cloud ?? false)
     const element = await AccountRail({
+      billing: props.cloud ?? false,
       user: BASE_USER,
       isSuperAdmin: props.isSuperAdmin,
       canAccessManage: props.canAccessManage,

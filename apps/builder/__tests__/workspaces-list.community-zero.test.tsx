@@ -55,6 +55,7 @@ async function renderWorkspacesList(
   const ui = await WorkspacesList({
     user: { name: "Test User", email: "test@example.com", image: null },
     workspaces,
+    billing: false,
   })
   container = document.createElement("div")
   document.body.appendChild(container)

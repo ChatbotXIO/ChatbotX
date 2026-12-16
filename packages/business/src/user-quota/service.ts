@@ -245,6 +245,15 @@ class UserQuotaService extends BaseService {
     return null
   }
 
+  /** The billing-worker-published plan status, or `null` when never synced. */
+  async getPlanStatus(userId: string): Promise<string | null> {
+    const quota = await db.query.userQuotaModel.findFirst({
+      where: { userId },
+      columns: { planStatus: true },
+    })
+    return quota?.planStatus ?? null
+  }
+
   async getPlanIdentity(
     userId: string,
   ): Promise<{ isOnTrial: boolean; planName: string | null }> {

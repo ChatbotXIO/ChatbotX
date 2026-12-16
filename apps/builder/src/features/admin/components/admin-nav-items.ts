@@ -15,14 +15,14 @@ import {
   StoreIcon,
 } from "lucide-react"
 
-export type AdminNavItem = {
+type AdminNavItem = {
   title: string
   url: string
   icon: typeof KeyRoundIcon
   crossZone?: boolean
 }
 
-export type AdminNavGroup = {
+type AdminNavGroup = {
   /** Key under `manageSidebar`. */
   labelKey: string
   items: AdminNavItem[]
@@ -40,7 +40,7 @@ export function buildAdminNavGroups({
   licenseFeatures,
   cloud,
   enterprise,
-  billing = false,
+  billing,
 }: {
   t: (key: string) => string
   entitled: boolean
@@ -48,7 +48,7 @@ export function buildAdminNavGroups({
   cloud: boolean
   enterprise: boolean
   /** `isBillingEnabled()`: the licensed plans/top-up portal is mounted. */
-  billing?: boolean
+  billing: boolean
 }): AdminNavGroup[] {
   const selfHostedEntitled = !cloud && entitled
 

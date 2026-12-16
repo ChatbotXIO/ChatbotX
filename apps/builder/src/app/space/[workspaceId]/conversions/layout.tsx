@@ -1,7 +1,4 @@
-import {
-  isBillingEnabled,
-  readSendDefaultCurrencies,
-} from "@chatbotx.io/business"
+import { readSendDefaultCurrencies } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
@@ -31,9 +28,9 @@ export default async function ConversionsLayout({
     await requireConversionsReadAccess(workspaceId)
   const { permissions } = targetWorkspaceMember
   const isSuperAdmin = hasWorkspacePermission(permissions, "superAdmin")
-  const blockState = (await isBillingEnabled())
-    ? await getWorkspaceBlockStateForRender(targetWorkspace.ownerId)
-    : null
+  const blockState = await getWorkspaceBlockStateForRender(
+    targetWorkspace.ownerId,
+  )
 
   return (
     <ConversionsAccessProvider
@@ -45,7 +42,7 @@ export default async function ConversionsLayout({
         canUseOrders: hasWorkspacePermission(permissions, "ecommerce"),
         targetCountry: targetWorkspace.targetCountry ?? null,
         defaultCurrency: await readSendDefaultCurrencies(targetWorkspace),
-        isExpired: blockState?.blocked ?? false,
+        isExpired: blockState.blocked,
       }}
     >
       <ConversionsTabs workspaceId={workspaceId} />

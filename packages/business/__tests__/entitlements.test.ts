@@ -120,6 +120,17 @@ describe("isBillingEnabled", () => {
     await expect(isBillingEnabled()).resolves.toBe(false)
   })
 
+  test.each([
+    "invalid",
+    "missing",
+  ])("is off for enterprise with a %s license", async (state) => {
+    mocks.isEnterprise.mockReturnValue(true)
+    licensed(state, [])
+    const { isBillingEnabled } = await import("../src/user/entitlements")
+
+    await expect(isBillingEnabled()).resolves.toBe(false)
+  })
+
   test("is off for community even with a billing license", async () => {
     licensed("valid", ["billing"])
     const { isBillingEnabled } = await import("../src/user/entitlements")

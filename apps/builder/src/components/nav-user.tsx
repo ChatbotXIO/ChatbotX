@@ -155,10 +155,10 @@ export function NavUser({
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     render={
-                      <Link href="/portal/billing">
+                      <a href="/portal/billing">
                         <CreditCard className="me-2 h-4 w-4" />
                         {t("billing.title")}
-                      </Link>
+                      </a>
                     }
                   />
                 </DropdownMenuGroup>
@@ -194,14 +194,15 @@ export function NavUser({
                       }
                     />
                   )}
-                  {/* Self-hosted enterprise admin: jump to the plans portal. */}
+                  {/* Self-hosted enterprise admin: jump to the plans portal (another
+                      Next.js zone, so a plain anchor). */}
                   {isSuperAdmin && billingEnabled && !isCloud() && (
                     <DropdownMenuItem
                       render={
-                        <Link href="/portal">
+                        <a href="/portal">
                           <Package className="h-4 w-4" />
                           {t("manageSidebar.portalBilling")}
-                        </Link>
+                        </a>
                       }
                     />
                   )}

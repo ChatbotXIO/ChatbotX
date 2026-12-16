@@ -9286,6 +9286,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Sub-accounts",
     "portalWorkspaces": "Workspaces",
+    "portalPlans": "Plans",
     "portalBilling": "Billing setup",
     "portalTopUpPacks": "Top-up packs",
     "portalUsage": "Usage",

@@ -61,6 +61,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.mocked(releaseSubAccountSlot).mockClear()
+  vi.mocked(isBillingEnabled).mockReset()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
@@ -966,9 +967,7 @@ describe("account deletion billing closure", () => {
 
   test("on enterprise with billing, waits for billingClosedAt before purging", async () => {
     vi.stubEnv("NEXT_PUBLIC_EDITION", "enterprise")
-    vi.mocked(isBillingEnabled)
-      .mockResolvedValueOnce(true)
-      .mockResolvedValueOnce(true)
+    vi.mocked(isBillingEnabled).mockResolvedValue(true)
     vi.spyOn(userService, "findById").mockResolvedValue({
       ...dueUser,
       billingClosedAt: null,

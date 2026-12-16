@@ -1,7 +1,4 @@
-import {
-  isBillingEnabled,
-  isWorkspaceScheduledForDeletion,
-} from "@chatbotx.io/business"
+import { isWorkspaceScheduledForDeletion } from "@chatbotx.io/business"
 import {
   Avatar,
   AvatarFallback,
@@ -27,6 +24,8 @@ import { HomeTabs, homeTabLinkId } from "./home-tabs"
 import { WorkspaceStatusSwitch } from "./workspace-status-switch"
 
 type WorkspacesListProps = {
+  /** `isBillingEnabled()`, resolved once by the page. */
+  billing: boolean
   user: {
     name: string | null
     email: string
@@ -201,6 +200,7 @@ const WorkspaceCard = ({
 }
 
 const WorkspacesList = async ({
+  billing,
   user,
   workspaces,
   isAtLimit = false,
@@ -213,10 +213,7 @@ const WorkspacesList = async ({
   templateCount = 0,
   templatesPanel,
 }: WorkspacesListProps) => {
-  const [t, billingEnabled] = await Promise.all([
-    getTranslations(),
-    isBillingEnabled(),
-  ])
+  const t = await getTranslations()
   const createLabel = t("actions.createFeature", {
     feature: t("fields.workspace.label"),
   })
@@ -316,7 +313,7 @@ const WorkspacesList = async ({
             </span>
           </>
         )}
-        {openTab === "workspaces" && isAtLimit && billingEnabled && (
+        {openTab === "workspaces" && isAtLimit && billing && (
           <UpgradePlanButton className="ms-auto" size="sm" variant="outline">
             <CrownIcon aria-hidden className="size-3.5" />
             {t("actions.upgradePlan")}

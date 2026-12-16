@@ -15,7 +15,7 @@ export type WorkspaceRealtimeGates = {
   /**
    * Call control (ringing, answering, dialing, permission requests, calling
    * configuration) — off during a support session, scheduled deletion, or a
-   * blocked owner on a billing deployment.
+   * blocked owner (never blocked when the deployment does not bill).
    */
   callingEnabled: boolean
   /** The Calls page / call history and artifacts. */
@@ -33,8 +33,6 @@ export type ResolveWorkspaceRealtimeGatesInput = {
   permissions: PermissionsInput
   isSupportSession: boolean
   scheduledForDeletion: boolean
-  /** `isBillingEnabled()`: only then can an owner be blocked. */
-  billing: boolean
   blocked: boolean
   /**
    * Whether the workspace has ever connected a channel that can produce calls
@@ -53,7 +51,6 @@ export function resolveWorkspaceRealtimeGates({
   permissions,
   isSupportSession,
   scheduledForDeletion,
-  billing,
   blocked,
   hasCallCapableChannel,
 }: ResolveWorkspaceRealtimeGatesInput): WorkspaceRealtimeGates {
@@ -67,7 +64,7 @@ export function resolveWorkspaceRealtimeGates({
       hasContactsAccess(permissions) &&
       !isSupportSession &&
       !scheduledForDeletion &&
-      !(billing && blocked),
+      !blocked,
     callHistoryEnabled,
     callHistoryNavVisible: callHistoryEnabled && hasCallCapableChannel,
   }

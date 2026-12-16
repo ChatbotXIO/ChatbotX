@@ -1,4 +1,3 @@
-import { isBillingEnabled } from "@chatbotx.io/business"
 import {
   Avatar,
   AvatarFallback,
@@ -28,6 +27,8 @@ import { resolveTrialMessage, trialMessageClassName } from "@/lib/trial-message"
 import { RefreshAllChannelTokensButton } from "./refresh-all-channel-tokens-button"
 
 type AccountRailProps = {
+  /** `isBillingEnabled()`, resolved once by the page. */
+  billing: boolean
   user: {
     name: string | null
     email: string
@@ -57,6 +58,7 @@ const railMenuItemClassName =
   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0"
 
 export const AccountRail = async ({
+  billing,
   user,
   planName,
   metrics = [],
@@ -66,10 +68,9 @@ export const AccountRail = async ({
   canAccessManage = false,
   isPlatformContext = false,
 }: AccountRailProps) => {
-  const [t, { storageUrl }, billing] = await Promise.all([
+  const [t, { storageUrl }] = await Promise.all([
     getTranslations(),
     getTenantSettings(),
-    isBillingEnabled(),
   ])
   const cloud = isCloud()
   const notice = buildPlanNotice(planStatus, trialEndsAt)

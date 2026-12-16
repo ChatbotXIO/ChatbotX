@@ -60,10 +60,12 @@ type Props = {
 export default async function RootLayout({ children }: Props) {
   const locale = await getLocale()
   const dir = getDirection(locale)
-  const tenantSettings = await getTenantSettings()
-  const timezone = await getUserTimezone()
-  const billingEnabled = await isBillingEnabled()
-  const domain = await getDomainFromHeader()
+  const [tenantSettings, timezone, billingEnabled, domain] = await Promise.all([
+    getTenantSettings(),
+    getUserTimezone(),
+    isBillingEnabled(),
+    getDomainFromHeader(),
+  ])
   const isBuilderDomain =
     domain === new URL(env.NEXT_PUBLIC_BUILDER_URL).hostname
   const pancakeChatPageId = env.NEXT_PUBLIC_PANCAKE_CHAT_PAGE_ID

@@ -1,4 +1,4 @@
-import { inboxService, isBillingEnabled } from "@chatbotx.io/business"
+import { inboxService } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
@@ -39,7 +39,6 @@ export default async function DashboardLayout({
   }
   enforcePasswordCurrent(userAndWorkspace.user)
 
-  const billing = await isBillingEnabled()
   const { targetWorkspace } = userAndWorkspace
   const isSuperAdmin = hasWorkspacePermission(
     userAndWorkspace.targetWorkspaceMember.permissions,
@@ -63,9 +62,9 @@ export default async function DashboardLayout({
           all Analytics sections and stay above each section's own content. */}
       <InboxCardList
         allowAddNew={isSuperAdmin}
-        blocked={billing && blocked}
+        blocked={blocked}
         inboxes={inboxes}
-        reason={billing ? blockReason : null}
+        reason={blockReason}
         workspaceId={workspaceId}
       />
       <AnalyticsChannelFilter

@@ -29,12 +29,17 @@ const PORTAL_ROUTES = [
 const DEV_PORTAL_URL = "http://localhost:3201"
 const TRAILING_SLASH = /\/$/
 
-/** Where the portal is, or `undefined` when this builder forwards nothing. */
+/**
+ * Where the portal is, or `undefined` when this builder forwards nothing. A
+ * malformed `PORTAL_INTERNAL_URL` counts as unset, so callers can pass the
+ * result to `new URL` without throwing.
+ */
 export const portalInternalUrl = (): string | undefined => {
   const url =
     process.env.PORTAL_INTERNAL_URL ||
     (process.env.NODE_ENV === "development" ? DEV_PORTAL_URL : undefined)
-  return url?.replace(TRAILING_SLASH, "")
+  const trimmed = url?.replace(TRAILING_SLASH, "")
+  return trimmed && URL.canParse(trimmed) ? trimmed : undefined
 }
 
 /** The same routes in `next.config.ts` rewrite form. */

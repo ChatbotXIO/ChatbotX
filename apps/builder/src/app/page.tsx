@@ -135,9 +135,10 @@ export default async function MainPage({
       className={`mx-auto w-full px-6 ${HOME_CONTAINER_WIDTH_CLASS[templatesView.activeTab]}`}
     >
       <WorkspaceDeletionPendingToast />
-      <ExpiredBanner blocked={billing && blocked} reason={blockReason} />
+      <ExpiredBanner blocked={blocked} reason={blockReason} />
       <div className="flex flex-col gap-8 py-8 md:flex-row md:items-start">
         <AccountRail
+          billing={billing}
           canAccessManage={canAccessManage}
           isPlatformContext={isPlatformContext}
           isSuperAdmin={superAdmin}
@@ -151,7 +152,8 @@ export default async function MainPage({
         <div className="min-w-0 flex-1 space-y-8">
           <WorkspacesList
             activeTab={templatesView.activeTab}
-            blocked={billing && blocked}
+            billing={billing}
+            blocked={blocked}
             isAtLimit={atLimit?.workspaces ?? false}
             ownerWorkspaceIds={ownerWorkspaceIds}
             reason={blockReason}

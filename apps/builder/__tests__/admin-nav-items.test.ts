@@ -4,13 +4,15 @@ import { buildAdminNavGroups } from "@/features/admin/components/admin-nav-items
 const t = (key: string) => key
 const all = { auditLog: true, customBranding: true }
 const none = { auditLog: false, customBranding: false }
-type Opts = Parameters<typeof buildAdminNavGroups>[0]
+type Opts = Omit<Parameters<typeof buildAdminNavGroups>[0], "billing"> & {
+  billing?: boolean
+}
+const build = (o: Opts) => buildAdminNavGroups({ billing: false, ...o })
 const groups = (o: Opts) =>
   Object.fromEntries(
-    buildAdminNavGroups(o).map((g) => [g.labelKey, g.items.map((i) => i.url)]),
+    build(o).map((g) => [g.labelKey, g.items.map((i) => i.url)]),
   )
-const urls = (o: Opts) =>
-  buildAdminNavGroups(o).flatMap((g) => g.items.map((i) => i.url))
+const urls = (o: Opts) => build(o).flatMap((g) => g.items.map((i) => i.url))
 
 describe("buildAdminNavGroups", () => {
   it("enterprise unlicensed shows no gated item, only License", () => {
@@ -87,7 +89,7 @@ describe("buildAdminNavGroups", () => {
       "/admin/license",
       "/portal",
     ])
-    const item = buildAdminNavGroups({ ...base, entitled: true })
+    const item = build({ ...base, entitled: true })
       .flatMap((g) => g.items)
       .find((i) => i.url === "/portal")
     expect(item?.crossZone).toBe(true)

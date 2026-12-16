@@ -55,6 +55,7 @@ async function renderList(options: RenderOptions = {}): Promise<HTMLElement> {
   const ui = await WorkspacesList({
     user: { name: "Test User", email: "test@example.com", image: null },
     workspaces: [workspace],
+    billing: mockIsCloud(),
     activeTab: options.activeTab,
     showTemplatesTab: options.showTemplatesTab,
     templateCount: options.templateCount,

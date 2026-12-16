@@ -150,7 +150,6 @@ export default async function WorkspaceLayout({
     permissions: targetWorkspaceMember.permissions,
     isSupportSession,
     scheduledForDeletion,
-    billing,
     blocked,
     hasCallCapableChannel,
   })
@@ -199,7 +198,7 @@ export default async function WorkspaceLayout({
             {!scheduledForDeletion && (
               <RefreshOnNavigation workspaceId={workspaceId} />
             )}
-            <ExpiredBanner blocked={billing && blocked} reason={blockReason} />
+            <ExpiredBanner blocked={blocked} reason={blockReason} />
             <TokenRefreshErrorDialog
               errors={tokenRefreshErrors}
               workspaceId={workspaceId}

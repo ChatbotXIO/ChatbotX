@@ -31,7 +31,7 @@ export type PortalSaasNavKey =
   | "portalSmtp"
 
 /** Sidebar group an item belongs to: reseller admin, what is sold, or configuration. */
-export type PortalNavGroup = "saas" | "billing" | "settings"
+type PortalNavGroup = "saas" | "billing" | "settings"
 
 export type PortalSaasNavConfig = {
   key: PortalSaasNavKey
@@ -116,9 +116,11 @@ export const portalSaasNavConfigs: PortalSaasNavConfig[] = [
 export function groupPortalNav<T extends { group: PortalNavGroup }>(
   items: T[],
 ): Record<PortalNavGroup, T[]> {
-  return {
-    saas: items.filter((i) => i.group === "saas"),
-    billing: items.filter((i) => i.group === "billing"),
-    settings: items.filter((i) => i.group === "settings"),
-  }
+  return items.reduce<Record<PortalNavGroup, T[]>>(
+    (groups, item) => {
+      groups[item.group].push(item)
+      return groups
+    },
+    { saas: [], billing: [], settings: [] },
+  )
 }

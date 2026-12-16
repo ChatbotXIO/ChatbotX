@@ -22,12 +22,12 @@ import { buildAdminNavGroups } from "./admin-nav-items"
 export function AdminSidebar({
   licenseFeatures,
   showEnterpriseItems,
-  billingEnabled = false,
+  billingEnabled,
 }: {
   /** Per-feature license flags; a page whose feature is off would 404. */
   licenseFeatures: { auditLog: boolean; customBranding: boolean }
   showEnterpriseItems: boolean
-  billingEnabled?: boolean
+  billingEnabled: boolean
 }) {
   const t = useTranslations()
   const tManage = useTranslations("manageSidebar")
