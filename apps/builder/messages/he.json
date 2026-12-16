@@ -5874,12 +5874,18 @@
     "portalUsers": "חשבונות משנה",
     "portalWorkspaces": "סביבות עבודה",
     "portalPlans": "תוכניות",
+    "portalBilling": "הגדרות חיוב",
     "portalTopUpPacks": "חבילות טעינה",
     "portalUsage": "שימוש",
     "portalCustomDomain": "דומיין מותאם אישית",
     "portalPaymentProcessor": "מעבד תשלומים",
     "portalSmtp": "הגדרות SMTP",
-    "portalPricingPage": "תמחור"
+    "portalPricingPage": "תמחור",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "ההרשמה שלכם בוטלה.",

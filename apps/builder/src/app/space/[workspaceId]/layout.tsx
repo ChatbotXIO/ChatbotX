@@ -2,6 +2,7 @@ import {
   canUseOwnCredentials,
   inboxService,
   integrationService,
+  isBillingEnabled,
   isSuperAdmin,
   isSupportConsentRequired,
   isWorkspaceScheduledForDeletion,
@@ -77,9 +78,10 @@ export default async function WorkspaceLayout({
     allWorkspaces: memberWorkspaces,
   } = userAndWorkspace
 
-  // Plan + usage limits only apply to the hosted cloud edition. Self-hosted
-  // community/enterprise installs use every feature freely — no quota gating.
+  // Plan + usage limits apply only where the deployment bills its users (cloud,
+  // or a licensed Enterprise). The reseller surfaces stay cloud-only.
   const cloud = isCloud()
+  const billing = await isBillingEnabled()
 
   const [{ storageUrl }, canAccessManage, superAdmin, consentRequired] =
     await Promise.all([
@@ -96,7 +98,7 @@ export default async function WorkspaceLayout({
     hasCallCapableChannel,
   ] = await Promise.all([
     getWorkspaceBlockStateForRender(targetWorkspace.ownerId),
-    cloud
+    billing
       ? quotaEnforcementService.getWorkspaceUsageSummary({
           userId: targetWorkspace.ownerId,
           workspaceId,
@@ -148,7 +150,6 @@ export default async function WorkspaceLayout({
     permissions: targetWorkspaceMember.permissions,
     isSupportSession,
     scheduledForDeletion,
-    cloud,
     blocked,
     hasCallCapableChannel,
   })
@@ -197,7 +198,7 @@ export default async function WorkspaceLayout({
             {!scheduledForDeletion && (
               <RefreshOnNavigation workspaceId={workspaceId} />
             )}
-            <ExpiredBanner blocked={cloud && blocked} reason={blockReason} />
+            <ExpiredBanner blocked={blocked} reason={blockReason} />
             <TokenRefreshErrorDialog
               errors={tokenRefreshErrors}
               workspaceId={workspaceId}

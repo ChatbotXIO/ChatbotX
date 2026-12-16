@@ -103,7 +103,7 @@ Compact JWS, header `{ alg: "EdDSA", kid, typ: "JWT" }`. Payload
 | `customerName` | Human-readable customer name.                                    |
 | `licenseId`    | Vendor's internal license id.                                    |
 | `tier`         | `"enterprise"` or `"cloud"`.                                     |
-| `features`     | Subset of `sso`, `customBranding`, `customDomain`, `auditLog`, `prioritySupport`. |
+| `features`     | Subset of `sso`, `customBranding`, `customDomain`, `auditLog`, `prioritySupport`, `billing`. |
 | `limits`       | `maxWorkspaces`, `maxSeats`, `maxChannels` — positive int or `null` (unlimited). |
 
 Verification (`service.ts`) rejects non-`EdDSA` algorithms *before* verifying
@@ -283,6 +283,41 @@ if (max !== null && currentCount >= max) {
 }
 ```
 
+## Billing feature
+
+The `billing` flag lets a self-hosted Enterprise deployment sell its own plans
+to its own root-tenant users. `isBillingEnabled()`
+(`packages/business/src/user/entitlements.ts`) is true on cloud, and on
+`enterprise` with an entitled license (`valid`, `grace`) listing `billing`.
+Everything else stays as before. The billing portal and worker that sell the
+plans are separate private images; their setup is in the self-host billing
+install doc that ships with them.
+
+| Gated by `isBillingEnabled()` | Where |
+|---|---|
+| Default-plan provisioning, bootstrap plan, default-plan overlay | `billingService.provisionDefaultPlan`, `userQuotaService.ensureBootstrapPlan` / `applyDefaultPlan` |
+| Sign-up entitlement publish | `onUserCreated` |
+| Workspace block state and expired-plan refusal | `resolveWorkspaceBlockState`, `checkWorkspaceOwnerAccess`, `withBlockedOwnerGuard` |
+| Broadcast plan policy | `broadcastPlanPolicyService.resolveForWorkspace` |
+| Billing closure on account deletion | `userService` (closure request and purge gate) |
+| Expired-trial teardown | `unsubscribeExpiredTrials`, checked on every run |
+| Plan, usage, expired banner and "Upgrade plan" in the builder | server pages; client components through `BillingEnabledProvider` |
+
+Reseller features (tenants, sub-accounts, `/manage`, `reconcileTenants`) stay
+cloud-only. The `syncUserQuota` and `unsubscribeExpiredTrials` schedulers are
+registered on every `enterprise` worker, so a license gaining or losing
+`billing` needs no restart.
+
+The builder forwards `/portal/*`, `/pricing`, `/checkout/*`,
+`/api/checkout/*`, `/api/top-ups/*`, `/api/billing/webhook` and
+`/api/billing/custom/*` to `PORTAL_INTERNAL_URL` when it is set.
+
+The license is checked before the plan for every metric: a customer's plan
+never raises a deployment cap.
+
+**Losing `billing` does not unwind state.** The gates close again, but stored
+`UserQuota` rows keep enforcing their limits under the license ceiling.
+
 ## Accepted tradeoffs
 
 - **Clock trust.** Offline `exp` relies on the server clock; a customer could
@@ -410,5 +445,7 @@ update".
   to the MAC ledger under its owner's own billing period when the owner has a
   `UserQuota` period, and the deployment sums the ledger by UTC month. An owner
   whose period does not start on the 1st is therefore under-counted at the
-  deployment level (fail-open). The fix is a UTC-month deployment ledger,
-  tracked as a follow-up.
+  deployment level (fail-open). With the `billing` feature this is the normal
+  case, not an edge: every signed-up owner gets a `UserQuota` period anchored
+  at sign-up. Monthly bot messages are affected the same way. The fix is a
+  UTC-month deployment ledger, tracked as a follow-up.

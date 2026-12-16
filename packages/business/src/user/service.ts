@@ -43,13 +43,15 @@ import { accountApiTokenService } from "../account-api-token/service"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
-import { isCloud } from "../keys"
+import { isEnterprise } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
+import { userQuotaService } from "../user-quota/service"
 import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
 import { workspaceService } from "../workspace/service"
 import { workspaceMemberService } from "../workspace-member/service"
+import { isBillingEnabled } from "./entitlements"
 
 const accountDeletionTarget = (user: Pick<UserModel, "id">) => ({
   type: "user" as const,
@@ -452,7 +454,9 @@ class UserService extends BaseService {
     await workspaceMemberService.finalizeAccountDeletionMembershipRemovals(
       result.removedMembers,
     )
-    await this.requestBillingClosure(props.userId)
+    if (await this.mayHaveBilling(props.userId)) {
+      await this.requestBillingClosure(props.userId)
+    }
     return {
       scheduledDeletionAt: result.scheduledDeletionAt,
     }
@@ -493,18 +497,32 @@ class UserService extends BaseService {
   }
 
   /**
-   * On cloud, asks the enterprise quota-worker to cancel the user's
+   * Whether deleting this user must wait for billing to close. A self-hosted
+   * Enterprise whose license lost `billing` still has the subscriptions it
+   * sold, so a quota row the billing worker published (`planStatus`) counts
+   * as billed too.
+   */
+  private async mayHaveBilling(userId: string): Promise<boolean> {
+    if (await isBillingEnabled()) {
+      return true
+    }
+    if (!isEnterprise()) {
+      return false
+    }
+    return Boolean(await userQuotaService.getPlanStatus(userId))
+  }
+
+  /**
+   * Asks the enterprise quota-worker to cancel the user's
    * subscription (immediately, no refund). With `purgeDue` (the purge gate
    * only) the worker also stamps `billingClosedAt`. Best effort: the purge
-   * gate re-requests it until the stamp exists.
+   * gate re-requests it until the stamp exists. Callers check
+   * {@link mayHaveBilling} first, so it runs once per pass.
    */
   private async requestBillingClosure(
     userId: string,
     { purgeDue = false }: { purgeDue?: boolean } = {},
   ): Promise<void> {
-    if (!isCloud()) {
-      return
-    }
     try {
       // One pending job per user: the purge retry re-requests every hour and
       // must not pile up duplicates. Removed on finish so a later retry can
@@ -667,7 +685,7 @@ class UserService extends BaseService {
       // after every other gate: the stamp is kept once written, so stamping
       // earlier would let a subscription created while those gates postpone
       // the purge (hours or days) survive the delete.
-      if (isCloud() && !user.billingClosedAt) {
+      if (!user.billingClosedAt && (await this.mayHaveBilling(userId))) {
         await this.requestBillingClosure(userId, { purgeDue: true })
         await userRepository.postponePurge({
           userId,

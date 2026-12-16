@@ -23,6 +23,7 @@ import {
 import {
   CreditCard,
   Crown,
+  Package,
   Settings2,
   ShieldCheck,
   UserCog,
@@ -35,6 +36,7 @@ import { isCloud } from "@/env"
 import { SignOut } from "@/features/auth/sign-out"
 import { RefreshAllChannelTokensButton } from "@/features/workspaces/components/refresh-all-channel-tokens-button"
 import { useUserAvatarUrl } from "@/lib/auth/avatar"
+import { useBillingEnabled } from "./billing-enabled-provider"
 import { LangSelector } from "./lang-selector"
 import { ThemeSwitcher } from "./theme-switcher"
 
@@ -57,11 +59,12 @@ export function NavUser({
   const t = useTranslations()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const avatarUrl = useUserAvatarUrl(user.avatar)
+  const billingEnabled = useBillingEnabled()
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        {isCloud() && (
+        {billingEnabled && (
           <UpgradePlanDialog onOpenChange={setUpgradeOpen} open={upgradeOpen} />
         )}
         <DropdownMenu>
@@ -130,8 +133,8 @@ export function NavUser({
               />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            {/* Plan + upgrade is cloud-only; self-hosted editions get everything free. */}
-            {isCloud() && (
+            {/* Plan + upgrade only where the deployment bills its users. */}
+            {billingEnabled && (
               <>
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
@@ -152,10 +155,10 @@ export function NavUser({
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     render={
-                      <Link href="/portal/billing">
+                      <a href="/portal/billing">
                         <CreditCard className="me-2 h-4 w-4" />
                         {t("billing.title")}
-                      </Link>
+                      </a>
                     }
                   />
                 </DropdownMenuGroup>
@@ -188,6 +191,18 @@ export function NavUser({
                           <ShieldCheck className="h-4 w-4" />
                           {t("actions.admin")}
                         </Link>
+                      }
+                    />
+                  )}
+                  {/* Self-hosted enterprise admin: jump to the plans portal (another
+                      Next.js zone, so a plain anchor). */}
+                  {isSuperAdmin && billingEnabled && !isCloud() && (
+                    <DropdownMenuItem
+                      render={
+                        <a href="/portal">
+                          <Package className="h-4 w-4" />
+                          {t("manageSidebar.portalBilling")}
+                        </a>
                       }
                     />
                   )}

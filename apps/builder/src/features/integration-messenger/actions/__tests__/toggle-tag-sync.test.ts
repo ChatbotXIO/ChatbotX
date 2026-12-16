@@ -61,6 +61,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
 const updateTagSync = vi.fn()
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => false,
   isPlatformAdmin: vi.fn(async () => false),
   isWorkspaceScheduledForDeletion: vi.fn(() => false),
   resolveWorkspaceAccess: vi.fn(({ realMember, workspaceId }) => {

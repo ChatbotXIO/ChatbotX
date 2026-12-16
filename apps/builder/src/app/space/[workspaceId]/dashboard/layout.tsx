@@ -2,7 +2,6 @@ import { inboxService } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
-import { isCloud } from "@/env"
 import { AnalyticsChannelFilter } from "@/features/analytics/components/analytics-channel-filter"
 import { resolveAnalyticsSections } from "@/features/analytics/lib/resolve-analytics-sections"
 import { InboxCardList } from "@/features/inboxes/components/inbox-card-list"
@@ -40,7 +39,6 @@ export default async function DashboardLayout({
   }
   enforcePasswordCurrent(userAndWorkspace.user)
 
-  const cloud = isCloud()
   const { targetWorkspace } = userAndWorkspace
   const isSuperAdmin = hasWorkspacePermission(
     userAndWorkspace.targetWorkspaceMember.permissions,
@@ -64,9 +62,9 @@ export default async function DashboardLayout({
           all Analytics sections and stay above each section's own content. */}
       <InboxCardList
         allowAddNew={isSuperAdmin}
-        blocked={cloud && blocked}
+        blocked={blocked}
         inboxes={inboxes}
-        reason={cloud ? blockReason : null}
+        reason={blockReason}
         workspaceId={workspaceId}
       />
       <AnalyticsChannelFilter

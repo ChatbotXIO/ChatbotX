@@ -8392,12 +8392,18 @@
     "portalUsers": "Sotto-account",
     "portalWorkspaces": "Aree di lavoro",
     "portalPlans": "Piani",
+    "portalBilling": "Configurazione fatturazione",
     "portalTopUpPacks": "Pacchetti di ricarica",
     "portalUsage": "Utilizzo",
     "portalCustomDomain": "Dominio personalizzato",
     "portalPaymentProcessor": "Gestore dei pagamenti",
     "portalSmtp": "Impostazioni SMTP",
-    "portalPricingPage": "Prezzi"
+    "portalPricingPage": "Prezzi",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "La tua iscrizione è stata annullata.",

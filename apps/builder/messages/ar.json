@@ -7996,12 +7996,18 @@
     "portalUsers": "الحسابات الفرعية",
     "portalWorkspaces": "مساحات العمل",
     "portalPlans": "الخطط",
+    "portalBilling": "إعداد الفوترة",
     "portalTopUpPacks": "حزم الشحن",
     "portalUsage": "الاستخدام",
     "portalCustomDomain": "النطاق المخصص",
     "portalPaymentProcessor": "معالج الدفع",
     "portalSmtp": "إعدادات SMTP",
-    "portalPricingPage": "التسعير"
+    "portalPricingPage": "التسعير",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "تم إلغاء اشتراكك.",

@@ -8392,12 +8392,18 @@
     "portalUsers": "Sub-accounts",
     "portalWorkspaces": "Arbejdsområder",
     "portalPlans": "Plans",
+    "portalBilling": "Faktureringsopsætning",
     "portalTopUpPacks": "Opladningspakker",
     "portalUsage": "Usage",
     "portalCustomDomain": "Brugerdefineret Domain",
     "portalPaymentProcessor": "Payment Processor",
     "portalSmtp": "SMTP Indstillinger",
-    "portalPricingPage": "Pricing"
+    "portalPricingPage": "Pricing",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Du har been unsubscribed.",

@@ -8392,12 +8392,18 @@
     "portalUsers": "Sub-cuentas",
     "portalWorkspaces": "Espacios de trabajo",
     "portalPlans": "Planes",
+    "portalBilling": "Configuración de facturación",
     "portalTopUpPacks": "Paquetes de recarga",
     "portalUsage": "Uso",
     "portalCustomDomain": "Personalizado Domain",
     "portalPaymentProcessor": "Procesador de pagos",
     "portalSmtp": "SMTP Ajustes",
-    "portalPricingPage": "Precios"
+    "portalPricingPage": "Precios",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "You tiene been unsubscribed.",

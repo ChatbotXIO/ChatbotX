@@ -24,8 +24,8 @@ import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 import { useCopyToClipboard } from "usehooks-ts"
+import { useBillingEnabled } from "@/components/billing-enabled-provider"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
-import { isCloud } from "@/env"
 import { useInvalidateUsers } from "@/features/users/provider/user-hook"
 import { useWorkspaceId } from "@/hooks/routing"
 import { inviteWorkspaceMemberAction } from "../actions/invite-workspace-member.action"
@@ -43,6 +43,7 @@ export function InviteWorkspaceMemberDialog({
   const [invitationUrl, setInvitationUrl] = useState<string | null>(null)
 
   const [_, copy] = useCopyToClipboard()
+  const billingEnabled = useBillingEnabled()
   const handleCopy = () => {
     copy(invitationUrl ?? "").then(() => {
       toast.success(t("messages.copiedToClipboard"))
@@ -77,7 +78,7 @@ export function InviteWorkspaceMemberDialog({
               {t("billing.limitReached.teamMembers")}
             </TooltipContent>
           </Tooltip>
-          {isCloud() && (
+          {billingEnabled && (
             <UpgradePlanButton size="sm" variant="outline">
               <CrownIcon aria-hidden className="size-4" />
               {t("actions.upgradePlan")}

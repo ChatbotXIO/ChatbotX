@@ -54,6 +54,7 @@ vi.mock("@chatbotx.io/redis", async (importOriginal) => {
 })
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => true,
   workspaceApiTokenService: {
     findWorkspaceByTokenHash: mocks.findWorkspaceByTokenHash,
   },

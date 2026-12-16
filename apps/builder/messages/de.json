@@ -8392,12 +8392,18 @@
     "portalUsers": "Unterkonten",
     "portalWorkspaces": "Arbeitsbereiche",
     "portalPlans": "Tarife",
+    "portalBilling": "Abrechnungseinrichtung",
     "portalTopUpPacks": "Aufladepakete",
     "portalUsage": "Nutzung",
     "portalCustomDomain": "Benutzerdefinierte Domain",
     "portalPaymentProcessor": "Zahlungsdienstleister",
     "portalSmtp": "SMTP-Einstellungen",
-    "portalPricingPage": "Preise"
+    "portalPricingPage": "Preise",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Sie wurden abgemeldet.",

@@ -335,3 +335,39 @@ describe("MacTrackingService owner quota context", () => {
     ])
   })
 })
+
+describe("MacTrackingService billing owner on a self-hosted deployment", () => {
+  const edition = process.env.NEXT_PUBLIC_EDITION
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    hashes.clear()
+    distributedStore.getAll.mockResolvedValue({})
+  })
+
+  afterEach(() => {
+    process.env.NEXT_PUBLIC_EDITION = edition
+  })
+
+  test("an owner with a UserQuota period counts on the deployment and their own counter", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    ownerRows.rows = [
+      { workspaceId: "ws-1", userId: "user-1", periodStart: new Date() },
+    ]
+    const contexts = await getQuotaContexts(["ws-1"])
+
+    await (
+      new MacTrackingService() as unknown as {
+        incrementCaches: IncrementCaches
+      }
+    ).incrementCaches(
+      [{ workspaceMacId: "m-1", count: 2 }],
+      new Map([["m-1", "ws-1"]]),
+      contexts,
+    )
+
+    expect(contexts.get("ws-1")?.ownerMetered).toBe(true)
+    expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("42")
+    expect(hashOf("user-quota-live:user-1").get("mac")).toBe("3")
+  })
+})

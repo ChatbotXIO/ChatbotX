@@ -27,7 +27,6 @@ import type { UserQuotaModel } from "@chatbotx.io/database/types"
 import { cacheConnections, distributedStore } from "@chatbotx.io/redis"
 import { USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
-import { isCloud } from "../keys"
 import { logger } from "../logger"
 import {
   type QuotaLevelStore,
@@ -39,6 +38,7 @@ import {
   LiveCounterStore,
   type QuotaMetric,
 } from "../quota-shared/live-counter-store"
+import { isBillingEnabled } from "../user/entitlements"
 
 export type { QuotaMetric } from "../quota-shared/live-counter-store"
 
@@ -245,6 +245,15 @@ class UserQuotaService extends BaseService {
     return null
   }
 
+  /** The billing-worker-published plan status, or `null` when never synced. */
+  async getPlanStatus(userId: string): Promise<string | null> {
+    const quota = await db.query.userQuotaModel.findFirst({
+      where: { userId },
+      columns: { planStatus: true },
+    })
+    return quota?.planStatus ?? null
+  }
+
   async getPlanIdentity(
     userId: string,
   ): Promise<{ isOnTrial: boolean; planName: string | null }> {
@@ -301,7 +310,7 @@ class UserQuotaService extends BaseService {
     tenantId?: string | null
     userId: string
   }): Promise<void> {
-    if (!isCloud()) {
+    if (!(await isBillingEnabled())) {
       return
     }
 
@@ -404,10 +413,10 @@ class UserQuotaService extends BaseService {
     userId: string,
     quota: UserQuotaModel | null,
   ): Promise<UserQuotaModel | null> {
-    // Default-plan snapshots are a cloud concept. Off-cloud, a shared or
-    // stale Redis carrying `entitlements:default-plan` must never impose
-    // cloud limits on a self-hosted install.
-    if (!isCloud()) {
+    // Default-plan snapshots are a billing concept. Without billing (community,
+    // or enterprise with no `billing` license feature), a shared or stale Redis
+    // carrying `entitlements:default-plan` must never impose plan limits.
+    if (!(await isBillingEnabled())) {
       return null
     }
 

@@ -9327,12 +9327,18 @@
     "portalUsers": "Alt hesablar",
     "portalWorkspaces": "İş sahələri",
     "portalPlans": "Tariflər",
+    "portalBilling": "Faktura ayarları",
     "portalTopUpPacks": "Əlavə istifadə paketləri",
     "portalUsage": "İstifadə",
     "portalCustomDomain": "Fərdi domen",
     "portalPaymentProcessor": "Ödəniş emalçısı",
     "portalSmtp": "SMTP parametrləri",
-    "portalPricingPage": "Qiymətlər"
+    "portalPricingPage": "Qiymətlər",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "deleteAccountPage": {
     "title": "ChatbotX hesabınızı silin",

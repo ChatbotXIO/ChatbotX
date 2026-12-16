@@ -11,17 +11,21 @@ import { env } from "../../env"
 import { conversionSchedules } from "../conversion-schedules"
 import { everyMinuteAtOffset } from "../every-minute-offsets"
 
-/**
- * Quota/billing schedulers only make sense on the cloud edition. The trial
- * teardown is the dangerous one: it disconnects every channel of an expired
- * trial owner, and off-cloud there is no billing path to recover from that.
- */
 /** Scheduler names of jobs that no longer exist (the AhaChat import sweeper). */
 const RETIRED_SCHEDULERS = ["scanAhachatImportRuns"] as const
 
-const CLOUD_ONLY_SCHEDULERS = [
+/** Reseller tenants only exist on cloud. */
+const CLOUD_ONLY_SCHEDULERS = [ScheduleJobData.reconcileTenants] as const
+
+/**
+ * Quota/billing schedulers: cloud, and self-hosted Enterprise (which may hold a
+ * `billing` license feature). The trial teardown is the dangerous one: it
+ * disconnects every channel of an expired trial owner, so its handler checks
+ * `isBillingEnabled()` on every run — a license gaining or losing `billing`
+ * needs no worker restart.
+ */
+const BILLING_SCHEDULERS = [
   ScheduleJobData.syncUserQuota,
-  ScheduleJobData.reconcileTenants,
   ScheduleJobData.unsubscribeExpiredTrials,
 ] as const
 
@@ -33,10 +37,17 @@ export const registerSchedules = async () => {
   }
 
   const isCloud = env.NEXT_PUBLIC_EDITION === "cloud"
+  const canBill = isCloud || env.NEXT_PUBLIC_EDITION === "enterprise"
+  // upsertJobScheduler persists in Redis: a scheduler registered by an
+  // earlier boot of another edition (or a shared Redis) keeps firing until
+  // removed.
   if (!isCloud) {
-    // upsertJobScheduler persists in Redis: a scheduler registered by an
-    // earlier cloud boot (or a shared Redis) keeps firing until removed.
     for (const name of CLOUD_ONLY_SCHEDULERS) {
+      await scheduleQueue.removeJobScheduler(name)
+    }
+  }
+  if (!canBill) {
+    for (const name of BILLING_SCHEDULERS) {
       await scheduleQueue.removeJobScheduler(name)
     }
   }
@@ -292,7 +303,7 @@ export const registerSchedules = async () => {
     await scheduleQueue.removeJobScheduler(ScheduleJobData.syncDeploymentQuota)
   }
 
-  if (isCloud) {
+  if (canBill) {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.syncUserQuota,
       { every: env.QUOTA_SYNC_INTERVAL_SECONDS * 1000 },
@@ -301,7 +312,9 @@ export const registerSchedules = async () => {
         data: { type: ScheduleJobData.syncUserQuota, data: {} },
       },
     )
+  }
 
+  if (isCloud) {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.reconcileTenants,
       { every: env.QUOTA_SYNC_INTERVAL_SECONDS * 1000 },
@@ -879,7 +892,7 @@ export const registerSchedules = async () => {
     await scheduleQueue.removeJobScheduler(ScheduleJobData.refreshLicense)
   }
 
-  if (isCloud) {
+  if (canBill) {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.unsubscribeExpiredTrials,
       {

@@ -41,6 +41,9 @@ vi.mock("@/features/tenant/utils", () => ({
 }))
 
 const isCloud: Mock<() => boolean> = vi.fn(() => false)
+vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => isCloud(),
+}))
 vi.mock("@/env", () => ({
   isCloud: () => isCloud(),
 }))
@@ -106,6 +109,7 @@ describe("account rail", () => {
   ) {
     isCloud.mockReturnValue(props.cloud ?? false)
     const element = await AccountRail({
+      billing: props.cloud ?? false,
       user: BASE_USER,
       isSuperAdmin: props.isSuperAdmin,
       canAccessManage: props.canAccessManage,

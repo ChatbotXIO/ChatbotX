@@ -9327,12 +9327,18 @@
     "portalUsers": "Sub-accounts",
     "portalWorkspaces": "Workspaces",
     "portalPlans": "Plans",
+    "portalBilling": "Billing setup",
     "portalTopUpPacks": "Top-up packs",
     "portalUsage": "Usage",
     "portalCustomDomain": "Custom Domain",
     "portalPaymentProcessor": "Payment Processor",
     "portalSmtp": "SMTP Settings",
-    "portalPricingPage": "Pricing"
+    "portalPricingPage": "Pricing",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "deleteAccountPage": {
     "title": "Delete your ChatbotX account",

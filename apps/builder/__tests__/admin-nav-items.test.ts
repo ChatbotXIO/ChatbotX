@@ -1,87 +1,105 @@
 import { describe, expect, it } from "vitest"
-import { buildAdministrationItems } from "@/features/admin/components/admin-nav-items"
+import { buildAdminNavGroups } from "@/features/admin/components/admin-nav-items"
 
 const t = (key: string) => key
 const all = { auditLog: true, customBranding: true }
 const none = { auditLog: false, customBranding: false }
-const urls = (o: Parameters<typeof buildAdministrationItems>[0]) =>
-  buildAdministrationItems(o).map((i) => i.url)
+type Opts = Omit<Parameters<typeof buildAdminNavGroups>[0], "billing"> & {
+  billing?: boolean
+}
+const build = (o: Opts) => buildAdminNavGroups({ billing: false, ...o })
+const groups = (o: Opts) =>
+  Object.fromEntries(
+    build(o).map((g) => [g.labelKey, g.items.map((i) => i.url)]),
+  )
+const urls = (o: Opts) => build(o).flatMap((g) => g.items.map((i) => i.url))
 
-describe("buildAdministrationItems", () => {
-  it("enterprise unlicensed shows only License", () => {
-    expect(
-      urls({
-        t,
-        entitled: false,
-        licenseFeatures: none,
-        cloud: false,
-        enterprise: true,
-      }),
-    ).toEqual(["/admin/license"])
+describe("buildAdminNavGroups", () => {
+  it("enterprise unlicensed shows no gated item, only License", () => {
+    const g = groups({
+      t,
+      entitled: false,
+      licenseFeatures: none,
+      cloud: false,
+      enterprise: true,
+    })
+    expect(g.licensingGroup).toEqual(["/admin/license"])
+    expect(g.administrationGroup).toBeUndefined()
+    expect(g.configurationGroup).toEqual(["/admin/platform-credentials"])
   })
 
-  it("enterprise expired (not entitled) shows only License", () => {
+  it("entitled self-hosted with all features groups by function", () => {
     expect(
-      urls({
-        t,
-        entitled: false,
-        licenseFeatures: all,
-        cloud: false,
-        enterprise: true,
-      }),
-    ).toEqual(["/admin/license"])
-  })
-
-  it("enterprise entitled with all features shows the full list in order", () => {
-    expect(
-      urls({
+      groups({
         t,
         entitled: true,
         licenseFeatures: all,
         cloud: false,
         enterprise: true,
       }),
-    ).toEqual([
-      "/admin/admins",
-      "/admin/audit-logs",
+    ).toEqual({
+      workspacesGroup: [
+        "/admin/workspaces",
+        "/admin/workspaces/deleted",
+        "/admin/platform-channels",
+        "/admin/default-template",
+        "/admin/template-store",
+      ],
+      configurationGroup: [
+        "/admin/platform-credentials",
+        "/admin/smtp",
+        "/admin/branding",
+        "/admin/email-templates",
+        "/admin/help-items",
+      ],
+      administrationGroup: ["/admin/admins", "/admin/audit-logs"],
+      licensingGroup: ["/admin/license"],
+      toolsGroup: ["/developer/queues"],
+    })
+  })
+
+  it("cloud has no License, SMTP or branding", () => {
+    const u = urls({
+      t,
+      entitled: true,
+      licenseFeatures: all,
+      cloud: true,
+      enterprise: true,
+    })
+    for (const x of [
       "/admin/license",
       "/admin/smtp",
       "/admin/branding",
-      "/admin/email-templates",
-      "/admin/help-items",
+      "/portal",
+    ]) {
+      expect(u).not.toContain(x)
+    }
+    expect(u).toContain("/admin/help-items")
+  })
+
+  it("plans portal item sits after License, cross-zone, only when entitled, non-cloud and billing on", () => {
+    const base = {
+      t,
+      licenseFeatures: all,
+      cloud: false,
+      enterprise: true,
+      billing: true,
+    }
+    expect(groups({ ...base, entitled: true }).licensingGroup).toEqual([
+      "/admin/license",
+      "/portal",
     ])
-  })
-
-  it("cloud entitled has no License, SMTP or branding", () => {
-    expect(
-      urls({
-        t,
-        entitled: true,
-        licenseFeatures: all,
-        cloud: true,
-        enterprise: true,
-      }),
-    ).toEqual(["/admin/admins", "/admin/audit-logs", "/admin/help-items"])
-  })
-
-  it("cloud or community unentitled is empty", () => {
-    expect(
-      urls({
-        t,
-        entitled: false,
-        licenseFeatures: none,
-        cloud: true,
-        enterprise: true,
-      }),
-    ).toEqual([])
-    expect(
-      urls({
-        t,
-        entitled: false,
-        licenseFeatures: none,
-        cloud: false,
-        enterprise: false,
-      }),
-    ).toEqual([])
+    const item = build({ ...base, entitled: true })
+      .flatMap((g) => g.items)
+      .find((i) => i.url === "/portal")
+    expect(item?.crossZone).toBe(true)
+    expect(item?.title).toBe("manageSidebar.portalBilling")
+    expect(urls({ ...base, entitled: false })).not.toContain("/portal")
+    expect(urls({ ...base, entitled: true, cloud: true })).not.toContain(
+      "/portal",
+    )
+    expect(urls({ ...base, entitled: true, billing: false })).not.toContain(
+      "/portal",
+    )
   })
 })

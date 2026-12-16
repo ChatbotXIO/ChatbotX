@@ -16,6 +16,9 @@ import { NavUser } from "../nav-user"
 
 const isCloud: Mock<() => boolean> = vi.fn(() => false)
 
+vi.mock("@/components/billing-enabled-provider", () => ({
+  useBillingEnabled: () => isCloud(),
+}))
 vi.mock("@/env", () => ({
   isCloud: () => isCloud(),
 }))

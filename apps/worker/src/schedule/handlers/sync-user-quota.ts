@@ -1,5 +1,6 @@
 import { anchoredPeriod, macRepository } from "@chatbotx.io/analytics"
 import {
+  isBillingEnabled,
   parseLiveCount,
   tenantService,
   userQuotaService,
@@ -29,6 +30,12 @@ const MAC_PERIOD_FIELD = "macPeriodStart"
 type CacheClient = Awaited<ReturnType<typeof cacheConnections.useExisting>>
 
 export const syncUserQuota = async (): Promise<void> => {
+  // Quota reconciliation only matters when billing is on.
+  if (!(await isBillingEnabled())) {
+    logger.debug("user-quota: billing disabled, skipping sync")
+    return
+  }
+
   const client = await cacheConnections.useExisting()
 
   await reconcileWorkspaceUsage(client)

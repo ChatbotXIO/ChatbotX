@@ -5,6 +5,7 @@ import {
 } from "../enterprise/license/service"
 import { ChatbotXException } from "../errors"
 import { isCloud, isEnterprise } from "../keys"
+import { logger } from "../logger"
 
 /**
  * Whether the current edition unlocks branding, email templates, and platform
@@ -73,6 +74,33 @@ export const hasLicenseFeature = async (
   }
   const license = await getLicenseStatus()
   return isLicenseEntitled(license.state) && license.features.includes(feature)
+}
+
+/**
+ * Whether this deployment bills its own users: always on cloud, and on a
+ * self-hosted Enterprise deployment only with an entitled license listing
+ * `billing`. It gates every server-side billing path; reseller features stay
+ * on `isCloud()`.
+ */
+export const isBillingEnabled = async (): Promise<boolean> => {
+  if (isCloud()) {
+    return true
+  }
+  if (!isEnterprise()) {
+    return false
+  }
+  const license = await getLicenseStatus()
+  const enabled =
+    isLicenseEntitled(license.state) && license.features.includes("billing")
+  // A deployment with no license at all is a normal community install; any
+  // other non-entitled state is a license problem the operator should see.
+  if (!enabled && license.state !== "missing") {
+    logger.warn(
+      { state: license.state, error: license.error },
+      "billing is off: the license is not entitled to the billing feature",
+    )
+  }
+  return enabled
 }
 
 /** {@link hasLicenseFeature} as a guard: throws the same 403 as `assertEnterpriseFeatures`. */

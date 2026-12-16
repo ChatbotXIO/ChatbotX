@@ -1,6 +1,7 @@
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
 import { env } from "@/env"
+import { portalInternalUrl, portalRewrites } from "@/lib/portal-rewrites"
 
 const withNextIntl = createNextIntlPlugin({
   experimental: {
@@ -90,7 +91,7 @@ const nextConfig: NextConfig = {
     const realtimeProxyUrl = env.REALTIME_PROXY_URL
     const s3Bucket = process.env.S3_BUCKET ?? "chatbotx"
     const s3Endpoint = process.env.S3_ENDPOINT ?? "http://localhost:9000"
-    const portalUrl = process.env.PORTAL_INTERNAL_URL ?? "http://localhost:3201"
+    const portalUrl = portalInternalUrl() as string
 
     // afterFiles: checked after filesystem routes, so builder's own /manage/* pages
     // (platform-credentials, branding, email-templates) are served first;
@@ -107,40 +108,14 @@ const nextConfig: NextConfig = {
           source: "/storage/:path*",
           destination: `${s3Endpoint}/${s3Bucket}/:path*`,
         },
-        { source: "/portal/:path*", destination: `${portalUrl}/portal/:path*` },
-        // { source: "/pricing", destination: `${portalUrl}/portal/pricing` },
-        // {
-        //   source: "/checkout/:path*",
-        //   destination: `${portalUrl}/portal/checkout/:path*`,
-        // },
-        {
-          source: "/api/checkout/:path*",
-          destination: `${portalUrl}/portal/api/checkout/:path*`,
-        },
-        {
-          // Top-up-pack checkout (buy more botMessages credit) — same public
-          // authenticated-buyer surface as /api/checkout/*, kept as its own
-          // path so it isn't mistaken for a plan checkout by anything reading
-          // the URL (the request body/session metadata is what actually
-          // disambiguates server-side, but the path stays self-describing).
-          source: "/api/top-ups/:path*",
-          destination: `${portalUrl}/portal/api/top-ups/:path*`,
-        },
+        // Production forwards these in `src/proxy.ts`, at request time.
+        ...portalRewrites(portalUrl),
         {
           // Self-host license refresh / top-up session / code redeem: deployments
-          // call these server-to-server with their signed token.
+          // call these server-to-server with their signed token. Vendor
+          // endpoints, so development only.
           source: "/api/licenses/:path*",
           destination: `${portalUrl}/portal/api/licenses/:path*`,
-        },
-        {
-          source: "/api/billing/webhook",
-          destination: `${portalUrl}/portal/api/billing/webhook`,
-        },
-        {
-          // Custom payment provider inbound API (reseller server reports paid
-          // orders with a Bearer API key) — public, authenticated in the portal.
-          source: "/api/billing/custom/:path*",
-          destination: `${portalUrl}/portal/api/billing/custom/:path*`,
         },
       ],
     }

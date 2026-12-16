@@ -17,6 +17,7 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => true,
   workspaceMemberService: { findMembership },
   resolveWorkspaceAccess,
   isWorkspaceScheduledForDeletion,

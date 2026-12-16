@@ -23,6 +23,8 @@ export default defineConfig({
     "src/low/worker.ts",
     "src/marketing-message/worker.ts",
   ],
+  // Inline NODE_ENV so the license dev key is dropped from the bundle.
+  define: { "process.env.NODE_ENV": JSON.stringify("production") },
   dts: false,
   shims: true,
   deps: {

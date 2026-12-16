@@ -8392,12 +8392,18 @@
     "portalUsers": "Subakun",
     "portalWorkspaces": "Ruang Kerja",
     "portalPlans": "Paket",
+    "portalBilling": "Pengaturan penagihan",
     "portalTopUpPacks": "Paket top-up",
     "portalUsage": "Penggunaan",
     "portalCustomDomain": "Domain Khusus",
     "portalPaymentProcessor": "Pemroses Pembayaran",
     "portalSmtp": "Pengaturan SMTP",
-    "portalPricingPage": "Harga"
+    "portalPricingPage": "Harga",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Anda telah berhenti berlangganan.",

@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   inboxService: { listAnalyticsFilterOptions: mocks.filterOptions },
+  isBillingEnabled: async () => false,
 }))
 vi.mock("@/features/analytics/components/analytics-channel-filter", () => ({
   AnalyticsChannelFilter: mocks.filter,

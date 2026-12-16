@@ -1,5 +1,6 @@
-import { isCloud, keys } from "../../keys"
+import { keys } from "../../keys"
 import { logger } from "../../logger"
+import { isBillingEnabled } from "../../user/entitlements"
 
 /** How long to wait on the portal before giving up, so sign-up never hangs. */
 const PROVISION_TIMEOUT_MS = 5000
@@ -39,7 +40,7 @@ export const billingService = {
     userId,
     tenantId,
   }: ProvisionDefaultPlanInput): Promise<void> {
-    if (!isCloud()) {
+    if (!(await isBillingEnabled())) {
       return
     }
 

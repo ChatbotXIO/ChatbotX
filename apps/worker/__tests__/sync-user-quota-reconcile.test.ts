@@ -11,6 +11,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const state = {
+  // Result of the (mocked) `isBillingEnabled()` gate; on by default.
+  billingEnabled: true,
   // Markers reconcileUserSelfUsage reports back to the handler. The counts and
   // the direct-assignment upsert itself now live inside the service — see
   // packages/business/__tests__/user-quota-reconcile-self.test.ts.
@@ -47,6 +49,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
 // (which would require the full real DB schema, incompatible with the partial
 // schema mock below). The helpers are pure, so re-implementing them is exact.
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: vi.fn(async () => state.billingEnabled),
   parseLiveCount: (value: string | null) => {
     if (value === null) {
       return null
@@ -146,7 +149,7 @@ vi.mock("@chatbotx.io/database/repositories/workspace-mac", () => ({
 }))
 
 vi.mock("../src/lib/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
 const { reconcileUser, syncUserQuota } = await import(
@@ -389,6 +392,21 @@ describe("syncUserQuota — cold reseller owners are included via DB fallback", 
       "owner-warm",
       "tenant-warm",
     )
+  })
+
+  test("does nothing when billing is disabled", async () => {
+    state.billingEnabled = false
+    try {
+      tenantService.listActiveOwnerIds.mockResolvedValue(["owner-cold"])
+
+      await syncUserQuota()
+
+      expect(redisClient.scan).not.toHaveBeenCalled()
+      expect(tenantService.listActiveOwnerIds).not.toHaveBeenCalled()
+      expect(userQuotaService.reconcileOwnerPoolUsage).not.toHaveBeenCalled()
+    } finally {
+      state.billingEnabled = true
+    }
   })
 
   test("returns early without DB queries when Redis and listActiveOwnerIds are both empty", async () => {

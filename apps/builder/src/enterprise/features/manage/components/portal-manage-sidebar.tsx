@@ -4,6 +4,7 @@ import type { PortalNavItem } from "@chatbotx.io/ui/components/portal/nav-main"
 import { PortalSideNav } from "@chatbotx.io/ui/components/portal/portal-side-nav"
 import type { PortalPricingState } from "@chatbotx.io/ui/components/portal/pricing-nav-item"
 import {
+  groupPortalNav,
   type PortalSaasFlags,
   type PortalSaasNavKey,
   portalSaasNavConfigs,
@@ -102,18 +103,25 @@ export function PortalManageSidebar({
       : []),
   ]
 
-  const saasItems: PortalNavItem[] = canManageReseller
-    ? portalSaasNavConfigs
-        .filter((item) => flags[item.requires])
-        .map((item) => ({
-          title: tManage(item.key satisfies PortalSaasNavKey),
-          url: `${PORTAL_PREFIX}${item.pathSuffix}`,
-          icon: item.icon,
-        }))
-    : []
+  const grouped = groupPortalNav(
+    canManageReseller
+      ? portalSaasNavConfigs
+          .filter((item) => flags[item.requires])
+          .map((item) => ({
+            group: item.group,
+            title: tManage(item.key satisfies PortalSaasNavKey),
+            url: `${PORTAL_PREFIX}${item.pathSuffix}`,
+            icon: item.icon,
+          }))
+      : [],
+  )
+  const toNavItems = (items: typeof grouped.saas): PortalNavItem[] =>
+    items.map(({ title, url, icon }) => ({ title, url, icon }))
 
   return (
     <PortalSideNav
+      billingItems={toNavItems(grouped.billing)}
+      billingLabel={tManage("billingGroup")}
       crossZoneSaas
       customDomainHref={`${PORTAL_PREFIX}/custom-domain`}
       footer={<NavUser user={user} />}
@@ -122,8 +130,10 @@ export function PortalManageSidebar({
       platformLabel={tManage("platformGroup")}
       pricing={pricing}
       pricingTitle={tManage("portalPricingPage")}
-      saasItems={saasItems}
+      saasItems={toNavItems(grouped.saas)}
       saasLabel={tManage("saasGroup")}
+      settingsItems={toNavItems(grouped.settings)}
+      settingsLabel={tManage("settingsGroup")}
     />
   )
 }

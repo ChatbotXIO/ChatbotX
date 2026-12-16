@@ -27,6 +27,8 @@ import { resolveTrialMessage, trialMessageClassName } from "@/lib/trial-message"
 import { RefreshAllChannelTokensButton } from "./refresh-all-channel-tokens-button"
 
 type AccountRailProps = {
+  /** `isBillingEnabled()`, resolved once by the page. */
+  billing: boolean
   user: {
     name: string | null
     email: string
@@ -56,6 +58,7 @@ const railMenuItemClassName =
   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0"
 
 export const AccountRail = async ({
+  billing,
   user,
   planName,
   metrics = [],
@@ -76,7 +79,7 @@ export const AccountRail = async ({
   const avatarUrl = getUserAvatarUrl(user.image, storageUrl)
 
   const usageLabels = buildUsageLabels(t)
-  const hasMenu = isSuperAdmin || cloud
+  const hasMenu = isSuperAdmin || billing
 
   return (
     // `md:top-8` must match the host page's row padding (page.tsx's
@@ -107,7 +110,7 @@ export const AccountRail = async ({
           </div>
         </Link>
 
-        {cloud && (
+        {billing && (
           <div className="flex flex-col gap-4 border-t pt-5">
             <div className="flex flex-col gap-3">
               <div className="grid gap-0.5">
@@ -199,7 +202,7 @@ export const AccountRail = async ({
                 client-side navigation would fail. Mirrors the portal, where the
                 cross-zone dashboard link is a plain anchor.
               */}
-              {cloud && (
+              {billing && (
                 <a className={railMenuItemClassName} href="/portal/billing">
                   <CreditCardIcon aria-hidden className="size-4" />
                   {t("actions.billing")}

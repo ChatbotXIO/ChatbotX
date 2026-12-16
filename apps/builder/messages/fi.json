@@ -8392,12 +8392,18 @@
     "portalUsers": "Alatilit",
     "portalWorkspaces": "Työtilat",
     "portalPlans": "Tilaukset",
+    "portalBilling": "Laskutuksen asetukset",
     "portalTopUpPacks": "Lisäpaketit",
     "portalUsage": "Käyttö",
     "portalCustomDomain": "Mukautettu verkkotunnus",
     "portalPaymentProcessor": "Maksunkäsittelijä",
     "portalSmtp": "SMTP-asetukset",
-    "portalPricingPage": "Hinnoittelu"
+    "portalPricingPage": "Hinnoittelu",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Tilauksesi on peruttu.",

@@ -8392,12 +8392,18 @@
     "portalUsers": "サブアカウント",
     "portalWorkspaces": "ワークスペース",
     "portalPlans": "プラン",
+    "portalBilling": "課金設定",
     "portalTopUpPacks": "追加チャージパック",
     "portalUsage": "使用状況",
     "portalCustomDomain": "カスタムドメイン",
     "portalPaymentProcessor": "決済サービス",
     "portalSmtp": "SMTP設定",
-    "portalPricingPage": "料金"
+    "portalPricingPage": "料金",
+    "billingGroup": "Billing",
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "配信を停止しました。",

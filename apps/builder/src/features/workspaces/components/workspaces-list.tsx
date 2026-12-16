@@ -16,7 +16,7 @@ import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
-import { isCloud, isCommunity } from "@/env"
+import { isCommunity } from "@/env"
 import { formatScheduleTime } from "../helpers"
 import type { HomeTab } from "../schema/home-search-params"
 import type { WorkspaceResource } from "../schema/resource"
@@ -24,6 +24,8 @@ import { HomeTabs, homeTabLinkId } from "./home-tabs"
 import { WorkspaceStatusSwitch } from "./workspace-status-switch"
 
 type WorkspacesListProps = {
+  /** `isBillingEnabled()`, resolved once by the page. */
+  billing: boolean
   user: {
     name: string | null
     email: string
@@ -198,6 +200,7 @@ const WorkspaceCard = ({
 }
 
 const WorkspacesList = async ({
+  billing,
   user,
   workspaces,
   isAtLimit = false,
@@ -310,7 +313,7 @@ const WorkspacesList = async ({
             </span>
           </>
         )}
-        {openTab === "workspaces" && isAtLimit && isCloud() && (
+        {openTab === "workspaces" && isAtLimit && billing && (
           <UpgradePlanButton className="ms-auto" size="sm" variant="outline">
             <CrownIcon aria-hidden className="size-3.5" />
             {t("actions.upgradePlan")}

@@ -29,6 +29,7 @@ const pipelineAnalyticsService = { getStats: vi.fn() }
 const contactService = { resolveIdByIdentifier: vi.fn() }
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => true,
   workspaceApiTokenService: { findWorkspaceByTokenHash },
   isWorkspaceScheduledForDeletion,
   userQuotaService: { getAccessState },

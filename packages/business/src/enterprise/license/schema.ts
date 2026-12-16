@@ -6,6 +6,7 @@ export const LICENSE_FEATURES = [
   "customDomain",
   "auditLog",
   "prioritySupport",
+  "billing",
 ] as const
 
 const licenseFeatureSchema = z.enum(LICENSE_FEATURES)
