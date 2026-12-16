@@ -2664,7 +2664,13 @@ const handleComment = async (
       ? await resolveLiveComment({
           integrationId: integrationRow.id,
           postId: commentData.postId,
-          lookupIsLive: messengerCommentLookup?.isLive,
+          lookupLiveState: messengerCommentLookup?.liveState,
+          loadStoredLiveStatus: () =>
+            channelPostService.findLiveStatus({
+              channel: inbox.channel,
+              externalPostId: commentData.postId,
+              workspaceId: inbox.workspaceId,
+            }),
         })
       : commentData.isLive === true
 

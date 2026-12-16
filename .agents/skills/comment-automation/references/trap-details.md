@@ -265,8 +265,10 @@ Condensed one-liners live in SKILL.md; read the matching entry here before chang
 17. **Live and post automations are disjoint.** `post.type: "live"` answers only
     live-broadcast comments and `all` skips them (`matchPost(post, postId, isLive)`);
     only an explicit `postIds` list matches either. A comment's live-ness comes from
-    Instagram's `live_comments` field or Facebook's `live_broadcast_timestamp` +
-    Redis post memory (`resolveLiveComment`). Never infer it from `post_id` shape.
+    Instagram's `live_comments` field or Facebook's `live_broadcast_timestamp`
+    confirmed by the video's `live_status` + Redis post memory (`resolveLiveComment`).
+    Never infer it from `post_id` shape, and never treat or remember an `unknown`
+    state as live: reel comments produce it.
     What a Live automation may do is `liveCommentCapabilities(type)` — IG Live is
     private-reply-only and only while broadcasting — enforced in three places that
     must agree: the form, `withLiveCapabilities` (service) and

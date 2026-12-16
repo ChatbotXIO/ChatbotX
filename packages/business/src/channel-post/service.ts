@@ -384,6 +384,16 @@ class ChannelPostService extends BaseService {
     }
   }
 
+  /** The stored broadcast status of a post, `null` when it has none or is not stored. */
+  async findLiveStatus(input: {
+    channel: string
+    externalPostId: string
+    workspaceId: string
+  }): Promise<ChannelPostLiveStatus | null> {
+    const post = await channelPostRepository.findByExternalId(input)
+    return post?.liveStatus ?? null
+  }
+
   /**
    * Records what a live signal says about a broadcast (see
    * `channelPostRepository.recordLiveObservation`): an older observation never

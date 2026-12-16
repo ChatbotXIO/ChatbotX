@@ -1,4 +1,8 @@
 import { distributedStore } from "@chatbotx.io/redis"
+import type {
+  ChannelPostLiveState,
+  ChannelPostLiveStatus,
+} from "@chatbotx.io/utils/channel-post"
 import { logger } from "../../../lib/logger"
 
 /**
@@ -8,34 +12,53 @@ import { logger } from "../../../lib/logger"
  */
 const LIVE_POST_TTL_SECONDS = 7 * 24 * 60 * 60
 
+/**
+ * Holds only broadcasts Facebook confirmed. The earlier `comment-live-post:`
+ * keys also held unconfirmed guesses (reels), so they must never be read again.
+ */
 const livePostKey = (integrationId: string, postId: string) =>
-  `comment-live-post:${integrationId}:${postId}`
+  `comment-confirmed-live-post:${integrationId}:${postId}`
+
+const CONFIRMED_LIVE_STATES = new Set<ChannelPostLiveState | null | undefined>([
+  "live",
+  "ended",
+])
+
+/** Whether the stored post is a broadcast, on the air or over. */
+const isStoredBroadcast = (status: ChannelPostLiveStatus | null): boolean =>
+  status === "live" || status === "ended"
 
 /**
  * Decides whether a Facebook comment was made on a live broadcast.
  *
  * Instagram needs none of this — its `live_comments` webhook field says so.
  * Facebook delivers a live comment as an ordinary `feed` comment, so the
- * answer comes from the comment's `live_broadcast_timestamp`, read by the
- * attachment lookup `receiveComment` already makes (`lookupIsLive`).
+ * answer comes from the attachment lookup `receiveComment` already makes
+ * (`lookupLiveState`).
  *
- * The post is remembered once any of its comments is known live. That keeps
- * the answer right when a lookup fails mid-burst (`lookupIsLive` undefined —
- * Graph rate limits hit hardest exactly during a busy live) and for a comment
- * left on the replay, which may carry no broadcast timestamp. Getting this
- * wrong is not harmless either way: a live comment read as ordinary is
- * answered by the `all` automations instead of the Live ones.
+ * The post is remembered once Facebook confirms the broadcast (`live` or
+ * `ended`). That keeps the answer right when a later lookup cannot say (Graph
+ * rate limits hit hardest exactly during a busy live) and for a comment left
+ * on the replay, which may carry no broadcast timestamp.
+ *
+ * An unconfirmed state is never remembered and never read as live on its own:
+ * reel comments produce it too, and one wrong guess would turn every comment
+ * of that reel away from the `all` automations for a week. The post's stored
+ * broadcast status decides it instead.
  */
 export async function resolveLiveComment(params: {
   integrationId: string
   postId: string
-  /** Undefined when the Graph lookup failed. */
-  lookupIsLive: boolean | undefined
+  /** `null` is an ordinary post; `undefined` when the Graph lookup failed. */
+  lookupLiveState: ChannelPostLiveState | null | undefined
+  /** Read only when the lookup could not say and the post is not remembered. */
+  loadStoredLiveStatus: () => Promise<ChannelPostLiveStatus | null>
 }): Promise<boolean> {
-  const { integrationId, postId, lookupIsLive } = params
+  const { integrationId, postId, lookupLiveState, loadStoredLiveStatus } =
+    params
   const key = livePostKey(integrationId, postId)
 
-  if (lookupIsLive) {
+  if (CONFIRMED_LIVE_STATES.has(lookupLiveState)) {
     await distributedStore
       .put(key, true, LIVE_POST_TTL_SECONDS)
       .catch((err: unknown) => {
@@ -59,12 +82,25 @@ export async function resolveLiveComment(params: {
   if (known) {
     return true
   }
-
-  if (lookupIsLive === undefined) {
-    logger.warn(
-      { integrationId, postId },
-      "resolveLiveComment: live status unknown, treating comment as a regular post comment",
-    )
+  if (lookupLiveState === null) {
+    return false
   }
+
+  const storedLiveStatus = await loadStoredLiveStatus().catch(
+    (err: unknown) => {
+      logger.warn(
+        { err, integrationId, postId },
+        "resolveLiveComment: failed to read the stored live status",
+      )
+      return null
+    },
+  )
+  if (isStoredBroadcast(storedLiveStatus)) {
+    return true
+  }
+  logger.warn(
+    { integrationId, postId, lookupLiveState },
+    "resolveLiveComment: live status unknown, treating comment as a regular post comment",
+  )
   return false
 }
