@@ -785,7 +785,7 @@ Posts & Reels) that passes `?postType=live` to the create page.
 | Channel | Signal | Where |
 |---|---|---|
 | Instagram (both variants) | Its own webhook field, `live_comments` (same value shape as `comments`) | `integrations/instagram{,-facebook}/src/handlers/webhook.ts` → `commentData.isLive` |
-| Facebook | None on `feed` — a live comment is an ordinary `item: "comment"`. The comment's `live_broadcast_timestamp` is read on the attachment lookup `receiveComment` already makes (no extra Graph call), and the post is remembered live in Redis for 7 days so a failed lookup mid-burst, or a replay comment with no timestamp, still resolves | `getCommentAttachment` (`integrations/messenger/src/apis/comment.ts`), `resolveLiveComment` (`apps/worker/.../comment-automation/live-comment.ts`) |
+| Facebook | None on `feed` — a live comment is an ordinary `item: "comment"`. The comment's `live_broadcast_timestamp` is read on the attachment lookup `receiveComment` already makes (no extra Graph call), then confirmed by the video's `live_status` (a reel comment can carry the timestamp too). Only a confirmed broadcast (`LIVE` / `LIVE_STOPPED`) is live and remembered in Redis for 7 days, so a failed lookup mid-burst, or a replay comment with no timestamp, still resolves. When Facebook cannot say and the post is not remembered, `ChannelPost.liveStatus` decides; without one the comment is an ordinary post comment | `getCommentAttachment` (`integrations/messenger/src/apis/comment.ts`), `resolveLiveComment` (`apps/worker/.../comment-automation/live-comment.ts`) |
 
 The flag rides `processCommentAutomation.data.isLive` and is stamped on the
 comment message as `contentAttributes.isLiveComment`.

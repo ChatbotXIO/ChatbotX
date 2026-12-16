@@ -93,7 +93,6 @@ export type MessengerActions<
   }) => Promise<{
     type: string | null
     attachment?: IncomingAttachment
-    isLive: boolean
     liveState: ChannelPostLiveState | null
   }>
   getCommentMessageTags: (props: {

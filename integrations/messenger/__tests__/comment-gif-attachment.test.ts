@@ -151,7 +151,6 @@ describe("getCommentAttachment GIF comments", () => {
     expect(result).toEqual({
       type: "animated_image_share",
       attachment: undefined,
-      isLive: false,
       liveState: null,
     })
   })
@@ -207,7 +206,7 @@ describe("getCommentAttachment live comments", () => {
 
     expect(requestedFields[0]).toContain("live_broadcast_timestamp")
     expect(requestedFields).toContain(LIVE_VIDEO_FIELDS)
-    expect(result).toEqual({ type: null, isLive: true, liveState: "live" })
+    expect(result).toEqual({ type: null, liveState: "live" })
   })
 
   test("a comment on an ended live broadcast is still live, and the read says the broadcast is over", async () => {
@@ -218,7 +217,6 @@ describe("getCommentAttachment live comments", () => {
 
     expect(await lookup()).toEqual({
       type: null,
-      isLive: true,
       liveState: "ended",
     })
   })
@@ -233,7 +231,6 @@ describe("getCommentAttachment live comments", () => {
 
     expect(await lookup()).toEqual({
       type: null,
-      isLive: false,
       liveState: null,
     })
     expect(requestedFields).not.toContain(LIVE_VIDEO_FIELDS)
@@ -247,12 +244,11 @@ describe("getCommentAttachment live comments", () => {
 
     expect(await lookup()).toEqual({
       type: null,
-      isLive: false,
       liveState: null,
     })
   })
 
-  test("trusts the broadcast timestamp when the video lookup fails", async () => {
+  test("reports an unknown state when the video lookup fails", async () => {
     mockGraphComment({
       comment: { live_broadcast_timestamp: 42 },
       video: "error",
@@ -260,9 +256,17 @@ describe("getCommentAttachment live comments", () => {
 
     expect(await lookup()).toEqual({
       type: null,
-      isLive: true,
       liveState: "unknown",
     })
+  })
+
+  test("reports an unknown state when Facebook names no video for a timestamped comment", async () => {
+    mockGraphComment({
+      comment: { live_broadcast_timestamp: 42 },
+      video: {},
+    })
+
+    expect(await lookup()).toEqual({ type: null, liveState: "unknown" })
   })
 
   test("a comment without live_broadcast_timestamp is not live", async () => {
@@ -279,7 +283,6 @@ describe("getCommentAttachment live comments", () => {
 
     expect(result).toEqual({
       type: null,
-      isLive: false,
       liveState: null,
     })
   })

@@ -271,8 +271,8 @@ function hasLiveBroadcastTimestamp(timestamp: number | null | undefined) {
  * video comment is never answered as live, and reports the broadcast's state
  * from the same read. Only runs when the timestamp already says live, so
  * ordinary comments pay no extra Graph call. `null` means not a live video;
- * when Facebook names no video, or the lookup fails, the timestamp stands and
- * the state is `unknown`.
+ * when Facebook names no video, or the lookup fails, the state is `unknown`:
+ * reel comments reach this point too, so the timestamp alone proves nothing.
  */
 async function liveStateOfComment(
   ctx: Context<MessengerAuthValue>,
@@ -296,7 +296,7 @@ async function liveStateOfComment(
   } catch (error) {
     logger.warn(
       { err: error, commentId },
-      "Failed to confirm the comment's live video, trusting its broadcast timestamp",
+      "Failed to confirm the comment's live video, its live state is unknown",
     )
     return "unknown"
   }
@@ -305,8 +305,6 @@ async function liveStateOfComment(
 export type CommentAttachmentLookup = {
   type: string | null
   attachment?: IncomingAttachment
-  /** The comment was made on a live broadcast. */
-  isLive: boolean
   /**
    * The broadcast's state as the same read reported it; `null` when the comment
    * is not a live comment, `unknown` when the read could not say.
@@ -434,7 +432,6 @@ export const getCommentAttachment = async (props: {
   const liveState = hasLiveBroadcastTimestamp(res.live_broadcast_timestamp)
     ? await liveStateOfComment(ctx, input.commentId)
     : null
-  const isLive = liveState !== null
   const imageUrl = res.attachment?.media?.image?.src
 
   if (type === "photo" && imageUrl) {
@@ -445,15 +442,15 @@ export const getCommentAttachment = async (props: {
       logger.error(error, "Failed to download comment attachment")
       return
     })
-    return { type, attachment, isLive, liveState }
+    return { type, attachment, liveState }
   }
 
   if (res.attachment && type?.startsWith("animated_image")) {
     const attachment = await downloadFirstGifCandidate(ctx, res.attachment)
-    return { type, attachment, isLive, liveState }
+    return { type, attachment, liveState }
   }
 
-  return { type, isLive, liveState }
+  return { type, liveState }
 }
 
 /**

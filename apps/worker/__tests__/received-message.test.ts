@@ -416,6 +416,7 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   channelPostService: {
     existsByExternalId: mockChannelPostExists,
+    findLiveStatus: vi.fn().mockResolvedValue(null),
     resolveForCommentWithSettings: mockResolveChannelPostForComment,
     recordPhoneComment: mockRecordPhoneComment,
     recordWebhookComment: mockRecordWebhookComment,
@@ -6667,7 +6668,7 @@ describe("contact source taxonomy", () => {
       (action: string) =>
         Promise.resolve(
           action === "getCommentAttachment"
-            ? { isLive: true }
+            ? { liveState: "live" }
             : { created_time: "2026-01-01T00:00:00.000Z" },
         ),
     )
@@ -6745,14 +6746,10 @@ describe("contact source taxonomy", () => {
       mockRecordInboundActivity.mock.calls[0]?.[0].sourcePostLiveState
 
     test.each([
-      ["a live broadcast", { isLive: true, liveState: "live" }, "live"],
-      ["an ended live broadcast", { isLive: true, liveState: "ended" }, "live"],
-      ["an ordinary post", { isLive: false, liveState: null }, "notLive"],
-      [
-        "a lookup that could not say",
-        { isLive: true, liveState: "unknown" },
-        undefined,
-      ],
+      ["a live broadcast", { liveState: "live" }, "live"],
+      ["an ended live broadcast", { liveState: "ended" }, "live"],
+      ["an ordinary post", { liveState: null }, "notLive"],
+      ["a lookup that could not say", { liveState: "unknown" }, undefined],
       ["a failed lookup", new Error("graph down"), undefined],
     ])("a Facebook comment whose lookup read %s records %s", async (_name, result, expected) => {
       lookup(result)
@@ -7265,6 +7262,35 @@ describe("contact source taxonomy", () => {
         delay: 400,
       },
     )
+  })
+
+  test("a reel comment whose live state Facebook cannot confirm reaches the automations as a post comment", async () => {
+    vi.mocked(allIntegrations.messenger?.runAction)?.mockImplementation(
+      (action: string) =>
+        Promise.resolve(
+          action === "getCommentAttachment"
+            ? { type: null, liveState: "unknown" }
+            : { created_time: "2026-01-01T00:00:00.000Z" },
+        ),
+    )
+
+    await receiveComment({
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-reel-1",
+        fromId: "commenter-1",
+        message: "price?",
+        postId: "page_reel-1",
+        createdTime: 1_783_674_105,
+      },
+    })
+
+    const job = mockIntegrationQueueAdd.mock.calls.find(
+      ([name]) => name === "processCommentAutomation",
+    )
+    expect(job?.[1].data.commentId).toBe("comment-reel-1")
+    expect(job?.[1].data.isLive).toBeUndefined()
   })
 
   test("a pacing failure processes the live comment immediately", async () => {
