@@ -119,24 +119,12 @@ describe("facebookPublisher.publish", () => {
     [400, { code: 4 }, "rateLimited", true],
     [400, { code: 100, error_subcode: 1_366_046 }, "payloadInvalid", true],
     [400, { code: 100, error_subcode: 33 }, "notFound", true],
-    [500, { code: 1 }, "unknown", false],
-    [500, { code: 100 }, "payloadInvalid", false],
   ])("maps HTTP %i %j to %s (provablyNotCreated=%s)", async (status, error, category, provable) => {
     mockFetch(() => respond(status, { error: { message: "boom", ...error } }))
     const result = await facebookPublisher.publish(request({}))
     expect(result).toMatchObject({
       category,
       provablyNotCreated: provable,
-      status: "failed",
-    })
-  })
-
-  test("a network error after the request was sent is not provablyNotCreated", async () => {
-    mockFetch(() => new Error(`fetch failed ${TOKEN}`))
-    const result = await facebookPublisher.publish(request({}))
-    expect(result).toMatchObject({
-      category: "networkError",
-      provablyNotCreated: false,
       status: "failed",
     })
   })
@@ -158,15 +146,6 @@ describe("facebookPublisher.publish", () => {
       `Bearer ${TOKEN}`,
     )
   })
-
-  test("a success without an id is an unknown, possibly created failure", async () => {
-    mockFetch(() => respond(200, {}))
-    const result = await facebookPublisher.publish(request({}))
-    expect(result).toMatchObject({
-      provablyNotCreated: false,
-      status: "failed",
-    })
-  })
 })
 
 describe("facebookPublisher.delete / checkStatus", () => {
@@ -174,11 +153,43 @@ describe("facebookPublisher.delete / checkStatus", () => {
     mockFetch(() => respond(200, { success: true }))
     const result = await facebookPublisher.delete({
       accessToken: TOKEN,
+      contentType: "image",
       externalPostId: "page1_99",
     })
     expect(result).toEqual({ deleted: true })
     expect(calls[0]).toMatchObject({ method: "DELETE" })
     expect(calls[0]?.url).toContain("/page1_99")
+  })
+
+  test.each([
+    "video",
+    "reel",
+  ] as const)("a %s is deleted by the id of the video its post carries", async (contentType) => {
+    mockFetch(() =>
+      calls.length > 1
+        ? respond(200, { success: true })
+        : respond(200, { attachments: { data: [{ target: { id: "v7" } }] } }),
+    )
+    const result = await facebookPublisher.delete({
+      accessToken: TOKEN,
+      contentType,
+      externalPostId: "page1_99",
+    })
+    expect(result).toEqual({ deleted: true })
+    expect(calls.map((call) => call.method)).toEqual(["GET", "DELETE"])
+    expect(calls[0]?.url).toContain("/page1_99")
+    expect(calls[1]?.url).toContain("/v7")
+  })
+
+  test("a video post that does not name its video is not deleted", async () => {
+    mockFetch(() => respond(200, { id: "page1_99" }))
+    const result = await facebookPublisher.delete({
+      accessToken: TOKEN,
+      contentType: "video",
+      externalPostId: "page1_99",
+    })
+    expect(result).toMatchObject({ status: "failed" })
+    expect(calls).toHaveLength(1)
   })
 
   test.each([
@@ -189,6 +200,7 @@ describe("facebookPublisher.delete / checkStatus", () => {
     mockFetch(() => respond(status, { error: { message: "x", ...error } }))
     const result = await facebookPublisher.delete({
       accessToken: TOKEN,
+      contentType: "text",
       externalPostId: "x",
     })
     expect(result).toMatchObject({ category, status: "failed" })
@@ -261,7 +273,7 @@ describe("facebookPublisher multi-photo and stories", () => {
     expect(calls.some((call) => call.url.includes("/feed"))).toBe(false)
   })
 
-  test("a feed call that fails ambiguously ends in review, not a retry", async () => {
+  test("a feed call that fails ambiguously looks for the post, never a blind retry", async () => {
     mockFetch((call) =>
       call.url.includes("/photos")
         ? respond(200, { id: "p1" })
@@ -271,8 +283,8 @@ describe("facebookPublisher multi-photo and stories", () => {
       request({ contentType: "carousel", media: [photo(1), photo(2)] }),
     )
     expect(result).toMatchObject({
-      provablyNotCreated: false,
-      status: "failed",
+      continuation: { lookupSince: expect.any(String) },
+      status: "pending",
     })
     expect(JSON.stringify(result)).not.toContain(TOKEN)
   })
@@ -326,6 +338,95 @@ describe("facebookPublisher video, reel and video story", () => {
     expect(body.get("file_url")).toBe(clip.url)
     expect(body.get("description")).toBe("desc")
     expect(body.get("title")).toBe("T")
+  })
+
+  test("a video with an uploaded cover sends it as a multipart thumb", async () => {
+    mockFetch((call) =>
+      call.url.includes("cdn.example.com")
+        ? new Response(new Uint8Array([1, 2, 3]), {
+            headers: { "content-type": "image/jpeg" },
+          })
+        : respond(200, { id: "vid2" }),
+    )
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+        options: { title: "T" },
+        text: "desc",
+      }),
+    )
+    expect(result).toMatchObject({ status: "pending" })
+    const form = calls[1]?.body as unknown as FormData
+    expect(calls[1]?.url).toContain("/page1/videos")
+    expect(form).toBeInstanceOf(FormData)
+    expect(form.get("file_url")).toBe(clip.url)
+    expect(form.get("title")).toBe("T")
+    const thumb = form.get("thumb")
+    expect(thumb).toBeInstanceOf(Blob)
+    expect((thumb as File).name).toBe("cover.jpg")
+  })
+
+  test("a cover over 8 MB is refused while streaming, even without a content-length", async () => {
+    const chunk = new Uint8Array(1024 * 1024)
+    let pulled = 0
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1
+        controller.enqueue(chunk)
+      },
+    })
+    mockFetch(() => new Response(body))
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+      }),
+    )
+    expect(result).toMatchObject({
+      code: "cover_unavailable",
+      provablyNotCreated: true,
+      status: "failed",
+    })
+    expect(calls).toHaveLength(1)
+    expect(pulled).toBeLessThan(12)
+  })
+
+  test("a cover whose content-length is over 8 MB is refused without reading it", async () => {
+    mockFetch(
+      () =>
+        new Response(new Uint8Array([1]), {
+          headers: { "content-length": String(9 * 1024 * 1024) },
+        }),
+    )
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+      }),
+    )
+    expect(result).toMatchObject({ code: "cover_unavailable" })
+    expect(calls).toHaveLength(1)
+  })
+
+  test("a cover that cannot be downloaded fails before anything is sent", async () => {
+    mockFetch(() => new Response("gone", { status: 404 }))
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+      }),
+    )
+    expect(result).toMatchObject({
+      code: "cover_unavailable",
+      provablyNotCreated: true,
+      status: "failed",
+    })
+    expect(calls).toHaveLength(1)
   })
 
   test("a reel starts a session, hands over the hosted file and returns the video id", async () => {
@@ -439,10 +540,11 @@ describe("facebookPublisher video, reel and video story", () => {
     expect(calls.every((call) => call.method === "GET")).toBe(true)
   })
 
-  test("a finishing reel is published once the publishing phase says so", async () => {
+  test("a finishing reel is published once the publishing phase says so, under the id of its feed post", async () => {
     mockFetch(() =>
       respond(200, {
         permalink_url: "/reel/vr1",
+        post_id: "1141",
         status: {
           publishing_phase: { publish_status: "published", status: "complete" },
         },
@@ -454,7 +556,7 @@ describe("facebookPublisher video, reel and video story", () => {
       }),
     )
     expect(result).toEqual({
-      externalPostId: "vr1",
+      externalPostId: "page1_1141",
       permalink: "https://www.facebook.com/reel/vr1",
       status: "published",
     })
@@ -718,5 +820,46 @@ describe("facebookPublisher upload_url and story permalink", () => {
       permalink: null,
       status: "published",
     })
+  })
+})
+
+describe("facebookPublisher.publishPart", () => {
+  const part = {
+    accessToken: TOKEN,
+    destinationExternalId: "page1",
+    kind: "firstComment" as const,
+    replyToExternalPostId: "page1_99",
+    text: " Giá 99k, inbox để đặt ",
+  }
+
+  test("the page comments under its post with the trimmed text", async () => {
+    mockFetch(() => respond(200, { id: "page1_99_5" }))
+
+    const result = await facebookPublisher.publishPart?.(part)
+
+    expect(result).toEqual({
+      externalPostId: "page1_99_5",
+      permalink: null,
+      status: "published",
+    })
+    expect(calls[0]?.method).toBe("POST")
+    expect(calls[0]?.url).toContain("/page1_99/comments")
+    expect(new URLSearchParams(calls[0]?.body).get("message")).toBe(
+      "Giá 99k, inbox để đặt",
+    )
+  })
+
+  test("a thread part or an empty comment is refused before any call", async () => {
+    mockFetch(() => respond(200, { id: "x" }))
+
+    const thread = await facebookPublisher.publishPart?.({
+      ...part,
+      kind: "threadPart",
+    })
+    const empty = await facebookPublisher.publishPart?.({ ...part, text: " " })
+
+    expect(thread).toMatchObject({ status: "failed" })
+    expect(empty).toMatchObject({ status: "failed" })
+    expect(calls).toHaveLength(0)
   })
 })

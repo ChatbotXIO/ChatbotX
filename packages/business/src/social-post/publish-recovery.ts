@@ -4,11 +4,14 @@ import {
   type SocialTargetOutcome,
   socialPostPublishRepository,
 } from "@chatbotx.io/database/repositories"
+import { distributedStore } from "@chatbotx.io/redis"
 import { normalisePublishTarget } from "@chatbotx.io/utils/post-publishing"
 import {
   FINAL_CALL_KEY,
+  LOOKUP_SINCE_KEY,
   type SocialPublisherMap,
   type SocialPublishResult,
+  startPostLookup,
 } from "@chatbotx.io/utils/social-publisher"
 import { logger } from "../logger"
 import {
@@ -45,6 +48,35 @@ const recoveryText = (target: SocialTargetForPublish): string | null =>
     text: target.textOverride ?? target.postText,
   }).text
 
+const FOUND_POST_CLAIM_SECONDS = 60 * 60
+
+/**
+ * Whether a post found on the network is this target's to adopt. Two lost posts
+ * with the same text may find the same one at the same moment: the claim lets
+ * one of them have it until its result is stored, then the row itself tells.
+ */
+const ownsFoundPost = async (
+  target: SocialTargetForPublish,
+  externalPostId: string,
+): Promise<boolean> => {
+  const key = `social-post:found:${target.destinationId}:${externalPostId}`
+  const claimed =
+    (await distributedStore.claimKey(
+      key,
+      target.id,
+      FOUND_POST_CLAIM_SECONDS,
+    )) || (await distributedStore.getKeyOwner(key)) === target.id
+  return (
+    claimed &&
+    !(await socialPostPublishRepository.isExternalPostRecorded({
+      exceptId: target.id,
+      externalPostId,
+      publishDestinationId: target.destinationId,
+      workspaceId: target.workspaceId,
+    }))
+  )
+}
+
 /** What recovery needs from the publish service: it stores results the same way a live attempt does. */
 export type TargetRecoveryHooks = {
   applyResult: (
@@ -72,7 +104,8 @@ const failedOutcome = (
 /**
  * A provider-side identity that publishes on its own once the network has
  * finished: a TikTok `publish_id` (Direct Post posts after the upload), a
- * Facebook feed video, a reel after `finish`, and any continuation that holds
+ * Facebook feed video, a reel after `finish`, a post being looked up after its
+ * answer was lost, and any continuation that holds
  * the final-call marker (the post-creating call, such as an Instagram or
  * Threads publish or a Facebook finish, was possibly sent). A failed target
  * with one of these can be retried by a person, which would start a second
@@ -86,6 +119,7 @@ const publishesOnItsOwn = (
   continuation !== null &&
   (typeof continuation.publishId === "string" ||
     typeof continuation[FINAL_CALL_KEY] === "string" ||
+    typeof continuation[LOOKUP_SINCE_KEY] === "string" ||
     continuation.flow === "video" ||
     continuation.phase === "finishing")
 
@@ -110,12 +144,10 @@ const stalledOutcome = (
 const OUTCOME_UNKNOWN_RETRIED_CODE = "outcomeUnknownRetried"
 
 /**
- * The outcome of a lease that ran out before any network-side identity was
- * stored. With the marker written the request may have reached the network and
- * there is nothing to read back (a direct publish leaves no provider-side
- * identity), so it is retried like a provably uncreated failure: the attempt is
- * spent, the retry ladder waits, and after the last attempt the target fails.
- * The destination may get the post twice.
+ * The outcome of a lease that ran out with nothing to read back: the request
+ * was never sent, or the network's first call only makes a container, so a
+ * lost one published nothing. The attempt is spent, the retry ladder waits, and
+ * after the last attempt the target fails.
  */
 const outcomeWithoutContinuation = (
   expired: ExpiredSocialTarget,
@@ -127,7 +159,7 @@ const outcomeWithoutContinuation = (
       "unknown",
       "attemptsExhausted",
       sent
-        ? "The attempt stopped after the request was sent, five times; the post may exist on the network."
+        ? "The attempt stopped after the request was sent, five times."
         : "The attempt stopped before reaching the network.",
     )
   }
@@ -140,7 +172,7 @@ const outcomeWithoutContinuation = (
       category: "unknown",
       code: OUTCOME_UNKNOWN_RETRIED_CODE,
       message:
-        "The attempt stopped after the request was sent and its result is unknown; it is retried and the post may appear twice.",
+        "The attempt stopped after the request was sent, before anything was public; it is retried.",
     },
     kind: "retry",
     nextAttemptAt: new Date(now.getTime() + wait),
@@ -155,14 +187,17 @@ const recoverOne = async (
   const settleExpired = (outcome: SocialTargetOutcome) =>
     hooks.settle(expired, expired.leaseUntil, outcome)
   const now = new Date()
-  const identity = hasNoIdentity(expired.continuation)
+  const stored = hasNoIdentity(expired.continuation)
     ? null
     : expired.continuation
-  if (!identity) {
+  if (!(stored || expired.publishStartedAt)) {
     await settleExpired(outcomeWithoutContinuation(expired, now))
     return
   }
+  // Sent, and nothing stored: the post is looked for among the Page's own.
+  const identity = stored ?? startPostLookup(expired.publishStartedAt ?? now)
   const timedOut =
+    stored &&
     expired.publishStartedAt &&
     now.getTime() - expired.publishStartedAt.getTime() >
       SOCIAL_POST_PROCESSING_TIMEOUT_MS
@@ -190,6 +225,10 @@ const recoverOne = async (
         "The destination of this target is gone.",
       ),
     )
+    return
+  }
+  if (!(stored || publishers[target.provider]?.looksUpLostPosts)) {
+    await settleExpired(outcomeWithoutContinuation(expired, now))
     return
   }
   const loaded = await loadPublishCredentials({
@@ -262,6 +301,22 @@ const recoverOne = async (
     options: target.options,
     text: recoveryText(target),
   })
+  if (
+    result.status === "published" &&
+    LOOKUP_SINCE_KEY in identity &&
+    !(await ownsFoundPost(target, result.externalPostId))
+  ) {
+    // The post found is another one of ours with the same text.
+    await hooks.settle(expired, fence, {
+      error: {
+        category: "unknown",
+        code: "post_lookup_unclear",
+        message: `The network did not confirm the post, and the one with this text belongs to another post here.${REVIEW_HINT}`,
+      },
+      kind: "needsReview",
+    })
+    return
+  }
   await hooks.applyResult(
     // The continuation read back is the provider-side identity of this publish.
     {
@@ -318,8 +373,8 @@ export const claimDueTarget = async (input: {
 /**
  * One recovery job: a container is read again; an attempt that never reached the
  * network goes back to the queue; one that did and left no provider-side
- * identity is retried too (it may post twice). Acts only while `leaseUntil` is still the stored
- * lease; otherwise another worker owns the target and nothing changes. Returns
+ * identity is looked up on the network, or retried where nothing can be public
+ * yet. Acts only while `leaseUntil` is still the stored lease; otherwise another worker owns the target and nothing changes. Returns
  * whether the claim was still held.
  */
 export const recoverClaimedTarget = async (

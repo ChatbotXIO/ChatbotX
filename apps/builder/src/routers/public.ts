@@ -69,6 +69,7 @@ import {
 import { inboxesPublicRouter } from "@/features/inboxes/api/public"
 import { aiHandoverPublicRouter } from "@/features/integration-ai-handover/api/public"
 import { channelsPublicRouter } from "@/features/integration-api/api/public"
+import { elevenlabsPublicRouter } from "@/features/integration-elevenlabs/api/public"
 import { googleAdsPublicRouter } from "@/features/integration-google-ads/api/public"
 import { instagramChannelsPublicRouter } from "@/features/integration-instagram/api/public"
 import { lineChannelsPublicRouter } from "@/features/integration-line/api/public"
@@ -128,6 +129,7 @@ import {
   postSnippetsPublicRouter,
   postTargetSetsPublicRouter,
 } from "@/features/social-post-snippets/api/public"
+import { socialPostsAiSeriesPublicRouter } from "@/features/social-posts/api/ai-series-public"
 import { socialPostsPublicRouter } from "@/features/social-posts/api/public"
 import { socialPostsAiPublicRouter } from "@/features/social-posts-ai/api/public"
 import { spreadsheetsPublicRouter } from "@/features/spreadsheets/api/public"
@@ -179,7 +181,10 @@ export const publicRouter = {
   publishDestinations: publishDestinationsPublicRouter,
   socialAccounts: socialAccountsPublicRouter,
   socialPostsAi: socialPostsAiPublicRouter,
-  socialPosts: socialPostsPublicRouter,
+  socialPosts: {
+    ...socialPostsPublicRouter,
+    ...socialPostsAiSeriesPublicRouter,
+  },
   postFeeds: postFeedsPublicRouter,
   postSnippets: postSnippetsPublicRouter,
   postTargetSets: postTargetSetsPublicRouter,
@@ -268,6 +273,7 @@ export const publicRouter = {
   schemas: schemasPublicRouter,
   sequences: sequencesPublicRouter,
   shopify: shopifyPublicRouter,
+  elevenlabs: elevenlabsPublicRouter,
   smtpIntegrations: smtpIntegrationsPublicRouter,
   spreadsheets: spreadsheetsPublicRouter,
   tags: tagsPublicRouter,

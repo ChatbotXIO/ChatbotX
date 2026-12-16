@@ -64,6 +64,7 @@ describe("templatesByProvider in the feed requests", () => {
       aiInstructions: null,
       aiIntegrationId: null,
       aiModel: null,
+      aiTextMode: "shared",
       aiWrite: false,
       consecutiveFailures: 0,
       createdAt: new Date(),

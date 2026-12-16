@@ -2,6 +2,7 @@ import {
   mediaLibraryFileService,
   mediaLibraryService,
 } from "@chatbotx.io/business"
+import { z } from "zod"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import {
@@ -10,12 +11,14 @@ import {
   createFolderResponse,
   deleteFileRequest,
   deleteFolderRequest,
+  getFileRequest,
   listFilesRequest,
   listFilesResponse,
   listFoldersRequest,
   listFoldersResponse,
   mediaLibraryFileResource,
   renameFolderRequest,
+  retryFileProcessingRequest,
   toggleFavouriteRequest,
 } from "../schema"
 
@@ -92,7 +95,9 @@ export const mediaLibraryAuthenticatedAPI = {
     .input(createFileRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(mediaLibraryFileResource)
-    .handler(async ({ input }) => mediaLibraryService.createFile(input)),
+    .handler(async ({ input }) =>
+      mediaLibraryService.createFile(input, { verifyContent: true }),
+    ),
 
   deleteMediaLibraryFile: authorizedAPI
     .route({
@@ -104,6 +109,30 @@ export const mediaLibraryAuthenticatedAPI = {
     .input(deleteFileRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .handler(async ({ input }) => mediaLibraryService.deleteFile(input)),
+
+  getMediaLibraryFile: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/media-library/files/{fileId}",
+      summary: "Get one media library file",
+      tags: ["Media Library"],
+    })
+    .input(getFileRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(mediaLibraryFileResource.extend({ url: z.string() }))
+    .handler(async ({ input }) => mediaLibraryService.findFile(input)),
+
+  retryMediaLibraryFileProcessing: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/media-library/files/{fileId}/retry-processing",
+      summary: "Retry media file optimization",
+      tags: ["Media Library"],
+    })
+    .input(retryFileProcessingRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(mediaLibraryFileResource)
+    .handler(async ({ input }) => mediaLibraryService.retryProcessing(input)),
 
   toggleMediaLibraryFavourite: authorizedAPI
     .route({

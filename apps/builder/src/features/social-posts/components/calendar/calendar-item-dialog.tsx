@@ -21,8 +21,12 @@ import {
 } from "@/components/calendar/calendar-grid"
 import { ProviderNetworkIcon } from "@/features/social-accounts/components/provider-avatar"
 import { useStatusLabel } from "../../hooks/use-status-label"
+import { isWaitingForApproval } from "../../lib/approval"
 import type { CalendarItem, RescheduleChange } from "../../lib/calendar-items"
-import { MIN_SCHEDULE_LEAD_MS } from "../../lib/calendar-items"
+import {
+  MIN_SCHEDULE_LEAD_MINUTES,
+  MIN_SCHEDULE_LEAD_MS,
+} from "../../lib/calendar-items"
 import { STATUS_TONES } from "../../lib/calendar-tones"
 import { PROVIDER_LABELS } from "../../lib/composer-state"
 
@@ -90,8 +94,11 @@ const ItemDetails = ({
   )
   const [pastError, setPastError] = useState(false)
   // A draft is scheduled on purpose here, even when it was planned for a day already.
+  // A post waiting for a person is approved in the composer, never scheduled here.
   const canSchedule =
-    canReschedule && (item.isMovable || item.status === "draft")
+    canReschedule &&
+    !isWaitingForApproval(item.approvalState) &&
+    (item.isMovable || item.status === "draft")
   const isRescheduling = item.at !== null && item.status !== "draft"
 
   const save = () => {
@@ -113,7 +120,7 @@ const ItemDetails = ({
   }
 
   return (
-    <DialogContent className="sm:max-w-md">
+    <DialogContent className="sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <ProviderNetworkIcon
@@ -170,7 +177,9 @@ const ItemDetails = ({
           />
           {pastError ? (
             <p className="text-destructive text-sm" role="alert">
-              {t("posts.calendar.errors.past")}
+              {t("posts.calendar.errors.past", {
+                minutes: MIN_SCHEDULE_LEAD_MINUTES,
+              })}
             </p>
           ) : null}
         </div>
@@ -209,7 +218,9 @@ const ItemDetails = ({
               type="button"
               variant="outline"
             >
-              {t("posts.calendar.moveToDrafts")}
+              {item.hasOtherDestinations
+                ? t("posts.calendar.moveWholePostToDrafts")
+                : t("posts.calendar.moveToDrafts")}
             </Button>
           ) : null}
         </div>

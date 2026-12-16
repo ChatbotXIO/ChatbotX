@@ -60,6 +60,7 @@ describe("feed draft network texts", () => {
       aiInstructions: null,
       aiIntegrationId: null,
       aiModel: null,
+      aiTextMode: "shared" as const,
       aiWrite: false,
       dailyCap: 10,
       destinationIds: [],

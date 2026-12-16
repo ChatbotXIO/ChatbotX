@@ -14,6 +14,7 @@ const filters = (overrides: Partial<PostsFilters> = {}): PostsFilters => ({
   allPosts: false,
   authorIds: [],
   channels: [],
+  creatorIds: [],
   from: null,
   hideComments: null,
   hidePhoneComments: null,

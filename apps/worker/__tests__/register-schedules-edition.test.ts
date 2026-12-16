@@ -59,6 +59,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     scanCoexistRuns: "scanCoexistRuns",
     reconcileMetaCatalogSyncs: "reconcileMetaCatalogSyncs",
     purgeCoexistStaging: "purgeCoexistStaging",
+    requeueStuckMediaNormalize: "requeueStuckMediaNormalize",
     purgeWhatsappSignupSessions: "purgeWhatsappSignupSessions",
     purgeExpiredConnectSessions: "purgeExpiredConnectSessions",
     purgeWorkspaces: "purgeWorkspaces",

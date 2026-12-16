@@ -200,7 +200,8 @@ describe("listPagePosts", () => {
           description: "My reel",
           id: "video-1",
           picture: "https://cdn.example/r.jpg",
-          post_id: "page-1_reel",
+          // The edge answers the post id without the page part.
+          post_id: "reel",
         },
       ],
     })

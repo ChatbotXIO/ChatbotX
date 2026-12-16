@@ -7,6 +7,7 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import { measureText } from "@chatbotx.io/utils/post-publishing"
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { useIssueMessages } from "../hooks/use-composer-labels"
 import type {
   ComposerIssue,
@@ -77,16 +78,22 @@ const issuesFor = (
 export const PartsEditor = ({
   disabled,
   firstComment,
+  firstCommentHint,
   issues,
   onChange,
+  onFirstCommentOpen,
   parts,
   provider,
   rule,
 }: {
   disabled: boolean
   firstComment: string
+  /** Shown under the first-comment field (a suggestion). */
+  firstCommentHint?: ReactNode
   issues: readonly ComposerIssue[]
   onChange: (changes: PartsChange) => void
+  /** The seller opened (focused) the first-comment field. */
+  onFirstCommentOpen?: () => void
   parts: readonly string[]
   provider: SocialProvider
   rule: ComposerPartsRule
@@ -100,101 +107,105 @@ export const PartsEditor = ({
 
   return (
     <div className="space-y-3">
-      <div className="space-y-1">
-        <p className="font-medium text-sm">{t("composer.partsTitle")}</p>
-        <p className="text-muted-foreground text-xs">
-          {t("composer.partsHint")}
-        </p>
-      </div>
-      <ol className="space-y-2">
-        {parts.map((text, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: parts have no id until saved; the field is controlled
-          <li className="space-y-1" key={index}>
-            <div className="flex items-center gap-1">
-              <p className="flex-1 text-muted-foreground text-xs">
-                {t("composer.partLabel", { number: index + 1 })}
-              </p>
-              <Button
-                aria-label={t("composer.partMoveUp")}
-                disabled={disabled || index === 0}
-                onClick={() => emit({ parts: moved(parts, index, -1) })}
-                size="icon"
-                type="button"
-                variant="ghost"
-              >
-                <ArrowUpIcon />
-              </Button>
-              <Button
-                aria-label={t("composer.partMoveDown")}
-                disabled={disabled || index === parts.length - 1}
-                onClick={() => emit({ parts: moved(parts, index, 1) })}
-                size="icon"
-                type="button"
-                variant="ghost"
-              >
-                <ArrowDownIcon />
-              </Button>
-              <Button
-                aria-label={t("composer.partRemove")}
-                disabled={disabled}
-                onClick={() =>
-                  emit({ parts: parts.filter((_, at) => at !== index) })
-                }
-                size="icon"
-                type="button"
-                variant="ghost"
-              >
-                <Trash2Icon />
-              </Button>
-            </div>
-            <Textarea
-              aria-label={t("composer.partLabel", { number: index + 1 })}
-              disabled={disabled}
-              onChange={(event) =>
-                emit({
-                  parts: parts.map((part, at) =>
-                    at === index ? event.target.value : part,
-                  ),
-                })
-              }
-              placeholder={t("composer.partPlaceholder")}
-              rows={3}
-              value={text}
-            />
-            <div className="flex items-start justify-between gap-2">
-              <ul className="space-y-0.5 text-destructive text-xs">
-                {issuesFor(issues, `parts[${index}].text`, index).map(
-                  (issue) => (
-                    <li key={issue.code}>{issueMessages[issue.code]}</li>
-                  ),
-                )}
-              </ul>
-              {rule.maxPartChars === null ? null : (
-                <PartCounter
-                  max={rule.maxPartChars}
-                  provider={provider}
+      {rule.threadParts ? (
+        <>
+          <div className="space-y-1">
+            <p className="font-medium text-sm">{t("composer.partsTitle")}</p>
+            <p className="text-muted-foreground text-xs">
+              {t("composer.partsHint")}
+            </p>
+          </div>
+          <ol className="space-y-2">
+            {parts.map((text, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: parts have no id until saved; the field is controlled
+              <li className="space-y-1" key={index}>
+                <div className="flex items-center gap-1">
+                  <p className="flex-1 text-muted-foreground text-xs">
+                    {t("composer.partLabel", { number: index + 1 })}
+                  </p>
+                  <Button
+                    aria-label={t("composer.partMoveUp")}
+                    disabled={disabled || index === 0}
+                    onClick={() => emit({ parts: moved(parts, index, -1) })}
+                    size="icon"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <ArrowUpIcon />
+                  </Button>
+                  <Button
+                    aria-label={t("composer.partMoveDown")}
+                    disabled={disabled || index === parts.length - 1}
+                    onClick={() => emit({ parts: moved(parts, index, 1) })}
+                    size="icon"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <ArrowDownIcon />
+                  </Button>
+                  <Button
+                    aria-label={t("composer.partRemove")}
+                    disabled={disabled}
+                    onClick={() =>
+                      emit({ parts: parts.filter((_, at) => at !== index) })
+                    }
+                    size="icon"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Trash2Icon />
+                  </Button>
+                </div>
+                <Textarea
+                  aria-label={t("composer.partLabel", { number: index + 1 })}
+                  disabled={disabled}
+                  onChange={(event) =>
+                    emit({
+                      parts: parts.map((part, at) =>
+                        at === index ? event.target.value : part,
+                      ),
+                    })
+                  }
+                  placeholder={t("composer.partPlaceholder")}
+                  rows={3}
                   value={text}
                 />
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          disabled={disabled || remaining === 0}
-          onClick={() => emit({ parts: [...parts, ""] })}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          <PlusIcon />
-          {t("composer.partsAdd")}
-        </Button>
-        <span className="text-muted-foreground text-xs">
-          {t("composer.partsRemaining", { count: remaining })}
-        </span>
-      </div>
+                <div className="flex items-start justify-between gap-2">
+                  <ul className="space-y-0.5 text-destructive text-xs">
+                    {issuesFor(issues, `parts[${index}].text`, index).map(
+                      (issue) => (
+                        <li key={issue.code}>{issueMessages[issue.code]}</li>
+                      ),
+                    )}
+                  </ul>
+                  {rule.maxPartChars === null ? null : (
+                    <PartCounter
+                      max={rule.maxPartChars}
+                      provider={provider}
+                      value={text}
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              disabled={disabled || remaining === 0}
+              onClick={() => emit({ parts: [...parts, ""] })}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <PlusIcon />
+              {t("composer.partsAdd")}
+            </Button>
+            <span className="text-muted-foreground text-xs">
+              {t("composer.partsRemaining", { count: remaining })}
+            </span>
+          </div>
+        </>
+      ) : null}
       {rule.firstComment ? (
         <div className="space-y-1">
           <p className="font-medium text-sm">
@@ -204,10 +215,12 @@ export const PartsEditor = ({
             aria-label={t("composer.firstCommentTitle")}
             disabled={disabled}
             onChange={(event) => emit({ firstComment: event.target.value })}
+            onFocus={onFirstCommentOpen}
             placeholder={t("composer.firstCommentPlaceholder")}
             rows={2}
             value={firstComment}
           />
+          {firstCommentHint}
           <div className="flex items-start justify-between gap-2">
             <ul className="space-y-0.5 text-destructive text-xs">
               {issues

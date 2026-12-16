@@ -1,6 +1,12 @@
+import type {
+  AiSeriesMemory,
+  AiSeriesRunFacts,
+  AiSeriesSchedule,
+} from "@chatbotx.io/utils/ai-series-schedule"
 import type { RecurrenceRule } from "@chatbotx.io/utils/recurrence"
 import { sql } from "drizzle-orm"
 import {
+  check,
   index,
   integer,
   jsonb,
@@ -16,17 +22,27 @@ import {
   timestampConfig,
 } from "../partials/shared"
 import {
-  type SocialPostRecurrenceOutcome,
-  socialPostRecurrenceOutcomes,
+  type SocialPostLedgerOutcome,
+  type SocialPostRecurrenceMode,
+  socialPostLedgerOutcomes,
+  socialPostRecurrenceModes,
 } from "../partials/social-post"
 import { socialPostModel } from "./social-post"
 import { workspaceModel } from "./workspace"
 
 export const socialPostRecurrenceOutcome = pgEnum(
   "socialPostRecurrenceOutcome",
-  socialPostRecurrenceOutcomes.options as [
-    SocialPostRecurrenceOutcome,
-    ...SocialPostRecurrenceOutcome[],
+  socialPostLedgerOutcomes.options as [
+    SocialPostLedgerOutcome,
+    ...SocialPostLedgerOutcome[],
+  ],
+)
+
+export const socialPostRecurrenceMode = pgEnum(
+  "socialPostRecurrenceMode",
+  socialPostRecurrenceModes.options as [
+    SocialPostRecurrenceMode,
+    ...SocialPostRecurrenceMode[],
   ],
 )
 
@@ -34,6 +50,16 @@ export const socialPostRecurrenceOutcome = pgEnum(
  * The schedule of a repeating post, 1-1 with its template `SocialPost` (a
  * draft that is never published itself). Each due slot spawns a child post
  * (`parentSocialPostId`) that is scheduled for that slot.
+ *
+ * `mode = 'ai'` is a different series on the same table: its template post only
+ * holds the destinations, each run is written by AI `AI_SERIES_PREPARE_LEAD_HOURS` ahead
+ * of its slot and waits for a person to approve it. `nextRunAt` is the slot of
+ * the next run to prepare. `rule` is required by the column but is not the AI
+ * series' schedule (that is `aiSchedule`): it only carries the series' time
+ * zone, and nothing reads it as a recurrence.
+ *
+ * Template decision: NOT copied by templates (neither is its template post):
+ * a series is bound to one workspace's connected destinations.
  */
 export const socialPostRecurrenceModel = pgTable(
   "SocialPostRecurrence",
@@ -61,14 +87,47 @@ export const socialPostRecurrenceModel = pgTable(
     occurrenceCount: integer().notNull().default(0),
     pausedAt: timestamp(timestampConfig),
     endedAt: timestamp(timestampConfig),
+    mode: socialPostRecurrenceMode().notNull().default("copy"),
+    /** AI series only: what the posts are about, written by the seller (untrusted text for the model). */
+    aiTopic: text(),
+    /** AI series only: the language its runs are written in (a BCP-47 code such as `ja`); null: the page's. Carried onto each run's draft (`aiStudio.language`). */
+    language: text(),
+    /** AI series only: validated with `aiSeriesScheduleSchema` at every write. */
+    aiSchedule: jsonb().$type<AiSeriesSchedule>(),
+    /** AI series only: what the last runs used, so the next run does not repeat them. */
+    aiMemory: jsonb().$type<AiSeriesMemory>(),
+    /** AI series only: the claim on the run at `nextRunAt`, compared with the database clock. */
+    aiPrepareLeaseExpiresAt: timestamp(timestampConfig),
+    /** AI series only: claims of the run at `nextRunAt` so far (the retry count of that slot); back to 0 when the slot changes. */
+    aiPrepareAttempts: integer().notNull().default(0),
+    /**
+     * AI series only: the fence a claim holder settles under. It only goes up:
+     * every claim and every edit (topic, schedule, destinations, pause, resume,
+     * end) adds one, so a worker holding an older number can no longer settle.
+     */
+    aiPrepareFence: integer().notNull().default(0),
   },
   (table) => [
     uniqueIndex("SocialPostRecurrence_socialPostId_key").on(table.socialPostId),
+    check(
+      "SocialPostRecurrence_ai_fields_check",
+      sql`${table.mode} = 'copy' OR (${table.aiTopic} IS NOT NULL AND char_length(${table.aiTopic}) <= 300 AND ${table.aiSchedule} IS NOT NULL)`,
+    ),
     index("SocialPostRecurrence_workspaceId_idx").on(table.workspaceId),
     // Serves the per-minute due scan: a running series ordered by its next slot.
     index("SocialPostRecurrence_due_idx")
       .on(table.nextRunAt, table.id)
       .where(sql`${table.endedAt} IS NULL AND ${table.pausedAt} IS NULL`),
+    // Serves the AI series' preparation scan: the running AI series by slot.
+    index("SocialPostRecurrence_aiDue_idx")
+      .on(table.nextRunAt, table.id)
+      .where(
+        sql`${table.mode} = 'ai' AND ${table.endedAt} IS NULL AND ${table.pausedAt} IS NULL`,
+      ),
+    // The per-workspace cap on live AI series.
+    index("SocialPostRecurrence_aiWorkspace_idx")
+      .on(table.workspaceId)
+      .where(sql`${table.mode} = 'ai' AND ${table.endedAt} IS NULL`),
   ],
 )
 
@@ -97,7 +156,11 @@ export const socialPostRecurrenceOccurrenceModel = pgTable(
     localSlot: text().notNull(),
     occurrenceAt: timestamp(timestampConfig).notNull(),
     outcome: socialPostRecurrenceOutcome().notNull(),
-    /** The occurrence post, when `outcome` is `created`; kept as history if it is deleted. */
+    /** AI series only: why the run could not be prepared (`prepareFailed`); a code, never a provider message. */
+    errorCode: text(),
+    /** AI series only: the product facts the run's post was written from (name, price), for the approval's "facts changed" check. */
+    writtenFacts: jsonb().$type<AiSeriesRunFacts>(),
+    /** The occurrence post, when `outcome` is `created` or an AI run's; kept as history if it is deleted. */
     socialPostId: bigintAsString().references(() => socialPostModel.id, {
       onDelete: "set null",
       onUpdate: "cascade",

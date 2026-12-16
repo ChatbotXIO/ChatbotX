@@ -74,6 +74,8 @@ const idOf = (value: unknown): string | undefined =>
 const PHASE_KEY = "phase"
 const CHILDREN_PHASE = "children"
 const CHILDREN_KEY = "childIds"
+/** Set when a carousel file is AI-made: the parent is created in a later call, which only has the continuation. */
+const AI_MADE_KEY = "aiMade"
 const CHILD_ID_SEPARATOR = ","
 const CHILD_POLL_MS = 60_000
 
@@ -90,6 +92,36 @@ const mediaParams = (
     : { image_url: file.url, media_type: "IMAGE" }),
   ...(file.altText ? { alt_text: file.altText } : {}),
 })
+
+/**
+ * Settings of the post itself, sent on the container that becomes the post
+ * (never on a carousel item, never on a reply part):
+ * - `topic_tag` (1 to 50 characters) and `is_made_with_ai` ("Supported for
+ *   TEXT, IMAGE, VIDEO, and CAROUSEL posts", on the carousel parent only — a
+ *   carousel item with it "returns an error"):
+ *   https://developers.facebook.com/docs/threads/posts,
+ *   https://developers.facebook.com/docs/threads/reference/publishing
+ * - `reply_control` (who can reply), absent = everyone:
+ *   https://developers.facebook.com/docs/threads/reply-management
+ * The AI label follows the files, like Instagram's `is_ai_generated`.
+ */
+const postSettingsOf = (
+  options: SocialPublishRequest["options"],
+  aiMade: boolean,
+): Record<string, string> => {
+  const { replyControl, topicTag } = options
+  const topic = typeof topicTag === "string" ? topicTag.trim() : ""
+  return {
+    ...(topic ? { topic_tag: topic } : {}),
+    ...(typeof replyControl === "string" && replyControl !== "everyone"
+      ? { reply_control: replyControl }
+      : {}),
+    ...(aiMade ? { is_made_with_ai: "true" } : {}),
+  }
+}
+
+const isAiMade = (media: readonly SocialPublishMedia[]): boolean =>
+  media.some((file) => file.aiGenerated === true)
 
 type ContainerOutcome =
   | { containerId: string; ok: true }
@@ -192,6 +224,7 @@ const publishCarousel = async (
         .flatMap((entry) => (entry.ok ? [entry.containerId] : []))
         .join(CHILD_ID_SEPARATOR),
       [PHASE_KEY]: CHILDREN_PHASE,
+      ...(isAiMade(request.media) ? { [AI_MADE_KEY]: "true" } : {}),
       ...pollClockOf(Date.now()),
     },
     retryAfterMs: PUBLISH_WAIT_MS,
@@ -230,7 +263,10 @@ const publish = async (
       `Threads publishing does not support the ${request.contentType} content type yet.`,
     )
   }
-  const created = await createContainer(request, params)
+  const created = await createContainer(request, {
+    ...params,
+    ...postSettingsOf(request.options, isAiMade(request.media)),
+  })
   if (!created.ok) {
     return created.failure
   }
@@ -307,6 +343,10 @@ const advanceChildren = async (
     children: childIds.join(CHILD_ID_SEPARATOR),
     media_type: "CAROUSEL",
     ...(text.length > 0 ? { text } : {}),
+    ...postSettingsOf(
+      request.options,
+      request.continuation[AI_MADE_KEY] === "true",
+    ),
   })
   if (!created.ok) {
     return created.failure

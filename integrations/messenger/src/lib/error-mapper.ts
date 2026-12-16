@@ -34,6 +34,10 @@ const AUTH_FAILED_CODES = new Set([
   492, // Invalid session / user has no role on page
 ])
 
+/** The token or its session is refused, by code; `AUTH_FAILED` alone also covers any uncoded `OAuthException`. */
+export const isTokenError = (error: ChannelError): boolean =>
+  AUTH_FAILED_CODES.has(Number(error.code))
+
 const PERMISSION_DENIED_CODES = new Set([
   3, // Missing capability or permissions
   10, // Permission denied

@@ -5,12 +5,14 @@ import { useDraggable } from "@dnd-kit/core"
 import { useFormatter, useTranslations } from "next-intl"
 import { ProviderNetworkIcon } from "@/features/social-accounts/components/provider-avatar"
 import { useStatusLabel } from "../../hooks/use-status-label"
+import { isAwaitingDecision } from "../../lib/approval"
 import type { CalendarItem } from "../../lib/calendar-items"
 import { STATUS_TONES } from "../../lib/calendar-tones"
 import { PROVIDER_LABELS } from "../../lib/composer-state"
 
 /**
- * The word a chip carries before its text. A draft that has a date says
+ * The word a chip carries before its text. A post an AI series wrote says
+ * "Waiting for your approval"; a draft that has a date says
  * "Draft" (so it is not read as scheduled); a failed or unconfirmed destination
  * says "Failed" in red. Other states are told by the chip's colour alone.
  */
@@ -18,6 +20,9 @@ const chipLabelOf = (
   item: CalendarItem,
 ): { className: string; key: ChipLabelKey } | null => {
   if (item.status === "draft") {
+    if (isAwaitingDecision(item.approvalState)) {
+      return { className: "font-semibold", key: "awaitingApproval" }
+    }
     return item.at ? { className: "font-semibold", key: "draft" } : null
   }
   if (item.status === "failed" || item.status === "needsReview") {
@@ -29,7 +34,7 @@ const chipLabelOf = (
   return null
 }
 
-type ChipLabelKey = "draft" | "failed"
+type ChipLabelKey = "awaitingApproval" | "draft" | "failed"
 
 export const itemKey = (item: CalendarItem): string =>
   `${item.postId}:${item.targetId ?? "post"}`
@@ -55,6 +60,7 @@ export const CalendarChip = ({
   const statusLabel = useStatusLabel()
   const chipLabel = chipLabelOf(item)
   const chipLabelText = {
+    awaitingApproval: t("posts.calendar.status.awaitingApproval"),
     draft: t("posts.calendar.status.draft"),
     failed: t("composer.status.failed"),
   } satisfies Record<ChipLabelKey, string>
@@ -63,6 +69,9 @@ export const CalendarChip = ({
     disabled: !(dragEnabled && item.isMovable),
     id: itemKey(item),
   })
+  // dnd-kit marks a chip it cannot drag `aria-disabled`, but a chip that cannot
+  // move is still a button: it opens the item dialog to view the post.
+  const { "aria-disabled": _notDraggable, ...dragAttributes } = attributes
 
   return (
     <button
@@ -77,7 +86,7 @@ export const CalendarChip = ({
       ref={setNodeRef}
       type="button"
       {...listeners}
-      {...attributes}
+      {...dragAttributes}
     >
       <ProviderNetworkIcon decorative provider={item.provider} />
       <span className="sr-only">

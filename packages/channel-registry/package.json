@@ -13,6 +13,7 @@
     "./post-author-avatar-ops": "./src/post-author-avatar-ops.ts",
     "./publish-avatar-ops": "./src/publish-avatar-ops.ts",
     "./publish-fan-out-ops": "./src/publish-fan-out-ops.ts",
+    "./publish-profile-ops": "./src/publish-profile-ops.ts",
     "./publish-scope-ops": "./src/publish-scope-ops.ts",
     "./registry": "./src/registry.ts",
     "./social-account": "./src/social-account.ts",

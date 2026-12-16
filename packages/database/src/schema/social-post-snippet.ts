@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm"
 import {
+  boolean,
   integer,
   pgEnum,
   pgTable,
@@ -40,11 +42,16 @@ export const socialPostSnippetModel = pgTable(
     content: text().notNull(),
     // Display order in the picker; the lowest comes first.
     position: integer().notNull().default(0),
+    // The signature a new post starts with; at most one per workspace.
+    isDefault: boolean().notNull().default(false),
   },
   (table) => [
     uniqueIndex("SocialPostSnippet_workspaceId_name_key").on(
       table.workspaceId,
       table.name,
     ),
+    uniqueIndex("SocialPostSnippet_workspaceId_default_key")
+      .on(table.workspaceId)
+      .where(sql`${table.isDefault}`),
   ],
 )

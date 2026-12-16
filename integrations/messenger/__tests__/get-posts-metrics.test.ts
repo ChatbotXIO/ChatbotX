@@ -136,6 +136,25 @@ describe("getPostsMetrics", () => {
     ])
   })
 
+  test.each([
+    [100, "(#100) Tried accessing nonexisting field (shares)"],
+    [12, "(#12) singular statuses API is deprecated"],
+  ])("a post refused for itself (code %i) is left out, though Graph types it OAuthException, and the other posts are still read", async (code, message) => {
+    answer([
+      {
+        body: JSON.stringify({
+          error: { code, message, type: "OAuthException" },
+        }),
+        code: 400,
+      },
+      node("p_2"),
+    ])
+
+    const items = await getPostsMetrics({ auth, postIds: ["p_1", "p_2"] })
+
+    expect(items.map((item) => item.externalPostId)).toEqual(["p_2"])
+  })
+
   test("when no post of the batch can be read for a permission error, the permission error is thrown", async () => {
     answer([objectGone, objectGone])
 

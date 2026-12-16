@@ -10,6 +10,7 @@ import type {
   SocialPublisher,
   SocialPublishFailed,
   SocialPublishMedia,
+  SocialPublishPartRequest,
   SocialPublishRequest,
   SocialPublishResult,
   SocialPublishStatusRequest,
@@ -18,8 +19,11 @@ import {
   checkpointFinalCall,
   FINAL_CALL_KEY,
   finalCallUnconfirmed,
+  LOOKUP_SINCE_KEY,
 } from "@chatbotx.io/utils/social-publisher"
+import { z } from "zod"
 import { logger } from "./lib/logger"
+import { pagePostId } from "./lib/page-post-id"
 import {
   callGraph,
   type GraphOutcome,
@@ -27,6 +31,7 @@ import {
   uploadHostedVideo,
   VIDEO_HOST_URL,
 } from "./publisher-graph"
+import { lookUpPost, lookUpWhenUnanswered } from "./publisher-lookup"
 
 /**
  * Facebook Page publisher. Verified against the official docs:
@@ -53,8 +58,11 @@ import {
  *   unpublished photo) -> {post_id}; video story `POST /{page-id}/video_stories`
  *   with the same start / upload / finish phases -> {post_id}:
  *   https://developers.facebook.com/documentation/video-api/page-stories-api
- * Direct feed/photo calls have no provider-side identity to query, so an
- * ambiguous failure after the request was sent is never `provablyNotCreated`.
+ * - First comment: `POST /{object-id}/comments` with `message` on the post,
+ *   photo or video id, Page token with `pages_manage_engagement` -> {id}:
+ *   https://developers.facebook.com/docs/graph-api/reference/object/comments/
+ * Direct feed/photo calls have no provider-side identity to query, so after an
+ * ambiguous failure the post is looked up on the Page (`publisher-lookup.ts`).
  * UNVERIFIED: that `finish` may be sent as soon as the upload phase reports
  * `complete` (the guide shows it right after the upload), the permalink of a
  * video or reel, and that DELETE works on a story post id.
@@ -156,9 +164,8 @@ const uploadUnpublishedPhotos = async (
 
 /**
  * The photos and the feed call run in ONE attempt: the marker was written
- * before it, and the feed call leaves no provider-side identity, so an
- * ambiguous failure of that call is retried like any other unknown outcome
- * without an identity (the owner accepts a possible duplicate post).
+ * before it. The feed call leaves no provider-side identity, so its ambiguous
+ * failure is settled by looking for the post on the Page.
  */
 const publishMultiPhoto = async (
   request: SocialPublishRequest,
@@ -299,7 +306,86 @@ const optionTitle = (
     ? { title: options.title }
     : {}
 
-/** Feed video: one call with a hosted file; the returned video id is the identity. */
+/** The cover image is downloaded whole before it is uploaded; the cap protects the worker's memory. */
+const COVER_IMAGE_MAX_BYTES = 8 * 1024 * 1024
+const COVER_DOWNLOAD_TIMEOUT_MS = 30_000
+
+/** Reads a body until the end, or `null` as soon as it passes the cap (the rest is never buffered). */
+const readCapped = async (
+  response: Response,
+  maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer> | null> => {
+  const declared = Number(response.headers.get("content-length"))
+  if (declared > maxBytes || !response.body) {
+    await response.body?.cancel()
+    return null
+  }
+  const chunks: Uint8Array[] = []
+  let total = 0
+  const reader = response.body.getReader()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) {
+      break
+    }
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
+}
+
+/**
+ * Downloads the uploaded cover so it can be sent as `thumb`. Nothing was sent to
+ * Facebook yet, so a failure is safe to retry.
+ */
+const downloadCover = async (
+  url: string,
+): Promise<{ blob: Blob; filename: string } | SocialPublishFailed> => {
+  const unavailable = () =>
+    failure(
+      "mediaInvalid",
+      "cover_unavailable",
+      "The cover image could not be downloaded.",
+      true,
+    )
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(COVER_DOWNLOAD_TIMEOUT_MS),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      return unavailable()
+    }
+    const bytes = await readCapped(response, COVER_IMAGE_MAX_BYTES)
+    if (bytes === null || bytes.byteLength === 0) {
+      return unavailable()
+    }
+    const type = response.headers.get("content-type") ?? ""
+    return {
+      blob: new Blob([bytes], type ? { type } : undefined),
+      filename: new URL(url).pathname.split("/").pop() || "cover",
+    }
+  } catch {
+    return unavailable()
+  }
+}
+
+/**
+ * Feed video: one call with a hosted file; the returned video id is the identity.
+ * An uploaded cover is sent as `thumb` in a multipart form. Docs (Page Videos
+ * reference, https://developers.facebook.com/docs/graph-api/reference/page/videos/):
+ * `thumb` "The video thumbnail raw data to be uploaded and associated with a video."
+ */
 const publishVideo = async (
   request: SocialPublishRequest,
 ): Promise<SocialPublishResult> => {
@@ -308,9 +394,14 @@ const publishVideo = async (
     return invalidPayload("A Facebook video post needs exactly one video.")
   }
   const text = request.text?.trim() ?? ""
+  const cover = request.coverUrl ? await downloadCover(request.coverUrl) : null
+  if (cover && "status" in cover) {
+    return cover
+  }
   const outcome = await callGraph({
     accessToken: request.accessToken,
     baseUrl: VIDEO_HOST_URL,
+    ...(cover ? { files: { thumb: cover } } : {}),
     method: "POST",
     params: {
       file_url: file.url,
@@ -402,7 +493,7 @@ const startUpload = async (
   }
 }
 
-const publish = async (
+const publishOnce = async (
   request: SocialPublishRequest,
 ): Promise<SocialPublishResult> => {
   const { accessToken, destinationExternalId: pageId } = request
@@ -479,6 +570,13 @@ const publish = async (
   )
 }
 
+const publish = async (
+  request: SocialPublishRequest,
+): Promise<SocialPublishResult> => {
+  const startedAt = new Date()
+  return lookUpWhenUnanswered(await publishOnce(request), startedAt)
+}
+
 type VideoStatus = {
   error: string | null
   publishStatus: string | null
@@ -535,14 +633,25 @@ const absolutePermalink = (value: unknown): string | null => {
   return link.startsWith("http") ? link : `${PERMALINK_BASE}${link}`
 }
 
+/**
+ * A published video is known by the post it lives in, like every other post:
+ * its comments, counts and feed entry all carry that id, not the video's. The
+ * video id is only a fallback for a video Facebook returns without a post.
+ */
 const publishedVideo = (
+  request: SocialPublishStatusRequest,
   videoId: string,
   data: Record<string, unknown>,
-): SocialPublishResult => ({
-  externalPostId: videoId,
-  permalink: absolutePermalink(data.permalink_url),
-  status: "published",
-})
+): SocialPublishResult => {
+  const postId = idOf(data.post_id)
+  return {
+    externalPostId: postId
+      ? pagePostId(request.destinationExternalId, postId)
+      : videoId,
+    permalink: absolutePermalink(data.permalink_url),
+    status: "published",
+  }
+}
 
 const pendingVideo = (
   continuation: Record<string, string>,
@@ -620,6 +729,9 @@ const statusReadFailure = (
 const checkStatus = async (
   request: SocialPublishStatusRequest,
 ): Promise<SocialPublishResult> => {
+  if (request.continuation[LOOKUP_SINCE_KEY] !== undefined) {
+    return await lookUpPost(request)
+  }
   const flow = request.continuation[FLOW_KEY]
   const videoId = request.continuation[VIDEO_ID_KEY]
   if (
@@ -641,7 +753,7 @@ const checkStatus = async (
   const read = await callGraph({
     accessToken: request.accessToken,
     method: "GET",
-    params: { fields: "status,permalink_url" },
+    params: { fields: "status,permalink_url,post_id" },
     path: videoId,
   })
   if (!read.ok) {
@@ -669,12 +781,12 @@ const checkStatus = async (
   }
   if (flow === "video") {
     return status.videoStatus === "ready"
-      ? publishedVideo(videoId, read.data)
+      ? publishedVideo(request, videoId, read.data)
       : pendingVideo(request.continuation, PROCESSING_POLL_MS)
   }
   if (request.continuation[PHASE_KEY] === FINISHING_PHASE) {
     return status.publishStatus === "published"
-      ? publishedVideo(videoId, read.data)
+      ? publishedVideo(request, videoId, read.data)
       : pendingVideo(request.continuation, PROCESSING_POLL_MS)
   }
   if (
@@ -686,14 +798,61 @@ const checkStatus = async (
   return pendingVideo(request.continuation, UPLOAD_POLL_MS)
 }
 
+const attachedVideoSchema = z.object({
+  attachments: z.object({
+    data: z.array(z.object({ target: z.object({ id: z.string() }) })).min(1),
+  }),
+})
+
+/**
+ * What to delete. Meta documents deleting a video by its own id, so the post of
+ * a video or reel is first asked which video it carries.
+ */
+const deletePathOf = async (
+  request: SocialDeleteRequest,
+): Promise<{ path: string } | { refused: SocialPublishFailed }> => {
+  const { contentType, externalPostId } = request
+  const isVideoPost =
+    (contentType === "video" || contentType === "reel") &&
+    externalPostId.includes("_")
+  if (!isVideoPost) {
+    return { path: externalPostId }
+  }
+  const read = await callGraph({
+    accessToken: request.accessToken,
+    method: "GET",
+    params: { fields: "attachments{target{id}}" },
+    path: externalPostId,
+  })
+  if (!read.ok) {
+    return { refused: read.failure }
+  }
+  const post = attachedVideoSchema.safeParse(read.data)
+  const videoId = post.data?.attachments.data[0]?.target.id
+  return videoId
+    ? { path: videoId }
+    : {
+        refused: failure(
+          "unknown",
+          "invalid_response",
+          "Facebook did not say which video the post carries.",
+          false,
+        ),
+      }
+}
+
 const deletePost = async (
   request: SocialDeleteRequest,
 ): Promise<SocialDeleteResult> => {
+  const target = await deletePathOf(request)
+  if ("refused" in target) {
+    return asDeleteFailure(target.refused)
+  }
   const outcome = await callGraph({
     accessToken: request.accessToken,
     method: "DELETE",
     params: {},
-    path: request.externalPostId,
+    path: target.path,
   })
   if (!outcome.ok) {
     return asDeleteFailure(outcome.failure)
@@ -708,8 +867,40 @@ const deletePost = async (
     : { deleted: true }
 }
 
+/**
+ * The first comment, written by the Page under its own post. A direct call with
+ * no provider-side identity to query, like a feed post: an ambiguous failure is
+ * never `provablyNotCreated`.
+ */
+const publishPart = async (
+  request: SocialPublishPartRequest,
+): Promise<SocialPublishResult> => {
+  const text = request.text.trim()
+  if (request.kind !== "firstComment") {
+    return invalidPayload("Facebook publishes a first comment only.")
+  }
+  if (text.length === 0) {
+    return invalidPayload("A Facebook comment needs text.")
+  }
+  const published = toPublished(
+    await callGraph({
+      accessToken: request.accessToken,
+      method: "POST",
+      params: { message: text },
+      path: `${request.replyToExternalPostId}/comments`,
+    }),
+    "id",
+  )
+  // A comment's web address is not documented: none is made up.
+  return published.status === "published"
+    ? { ...published, permalink: null }
+    : published
+}
+
 export const facebookPublisher: SocialPublisher = {
   checkStatus,
   delete: deletePost,
+  looksUpLostPosts: true,
   publish,
+  publishPart,
 }

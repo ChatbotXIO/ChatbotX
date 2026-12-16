@@ -1,19 +1,17 @@
 import {
   type FeedAiModelChecker,
   type FeedPostWriter,
-  inboxTranslationSettingsService,
-  PostAiProviderFailure,
+  isAiIntegrationId,
+  modelConfigFromChoice,
+  resolvePostAiModel,
   shortestLimit,
   socialPostAiService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
-import {
-  type AIAgentModelConfig,
-  aiAgentProviders,
-} from "@chatbotx.io/database/partials"
 import { briefOf } from "./feed-post-brief"
+import { asProviderFailure } from "./post-studio/shared"
 import type { PostWriterRequest } from "./post-writer"
-import { generatePostText, PostWriterProviderError } from "./post-writer"
+import { generatePostText } from "./post-writer"
 import {
   resolveTranslationModel,
   TranslationIntegrationUnavailableError,
@@ -21,25 +19,6 @@ import {
 
 /** The provider call aborts after this; a slow model never holds a feed check. */
 const PROVIDER_TIMEOUT_MS = 20_000
-const OPENAI_COMPATIBLE_ID = /^\d{1,30}$/
-
-const modelConfigFromChoice = (
-  integrationId: string,
-  model: string,
-): AIAgentModelConfig => {
-  const provider = aiAgentProviders.safeParse(integrationId)
-  if (provider.success) {
-    return { model, provider: provider.data }
-  }
-  if (!OPENAI_COMPATIBLE_ID.test(integrationId)) {
-    throw new ChatbotXException(
-      "The AI integration is not valid.",
-      "aiNeedsReconfiguration",
-      409,
-    )
-  }
-  return { integrationId, kind: "openaiCompatible", model }
-}
 
 /**
  * Whether `integrationId` + `model` name a usable integration of THIS
@@ -48,9 +27,12 @@ const modelConfigFromChoice = (
  * other failure (database, network) is thrown, not reported as "not found".
  */
 export const isFeedAiModelUsable: FeedAiModelChecker = async (input) => {
+  if (!isAiIntegrationId(input.integrationId)) {
+    return false
+  }
   try {
     await resolveTranslationModel({
-      modelConfig: modelConfigFromChoice(input.integrationId, input.model),
+      modelConfig: modelConfigFromChoice(input),
       workspaceId: input.workspaceId,
     })
     return true
@@ -70,15 +52,20 @@ export const isFeedAiModelUsable: FeedAiModelChecker = async (input) => {
  * one chosen for Inbox translation) through the same guarded path as the
  * composer's "Write with AI": the workspace's AI rate limits apply, a repeat
  * of the same item is replayed instead of paid twice, and the answer is cut to
- * the shortest limit of the feed's networks. One shared text for every network.
+ * the shortest limit of the feed's networks. One shared text for every
+ * network, or, with `provider`, one text in that network's style and limit.
  * Throws when it cannot write; the caller falls back to the text template.
  */
 export const writeFeedPost: FeedPostWriter = async (input) => {
-  const limits = await socialPostAiService.limitsForDestinations({
+  const targets = await socialPostAiService.textTargetsForDestinations({
     destinationIds: [...new Set(input.destinationIds)].sort(),
     workspaceId: input.workspaceId,
   })
-  const providers = [...new Set(limits.map((item) => item.provider))].sort()
+  const { provider } = input
+  const providers = provider ? [provider] : targets.providers
+  const limits = provider
+    ? targets.limits.filter((item) => item.provider === provider)
+    : targets.limits
   const brief = briefOf(input)
   const request: PostWriterRequest = {
     brief,
@@ -89,6 +76,7 @@ export const writeFeedPost: FeedPostWriter = async (input) => {
     languageName: null,
     limit: shortestLimit(limits),
     mode: "write",
+    ownerInstructions: input.instructions,
     perNetwork: false,
     providerLimits: limits,
     providers,
@@ -96,48 +84,34 @@ export const writeFeedPost: FeedPostWriter = async (input) => {
     tone: null,
     variants: 1,
   }
-  const resolveModel = async () => {
-    let config: AIAgentModelConfig | undefined
-    if (input.integrationId && input.model) {
-      config = modelConfigFromChoice(input.integrationId, input.model)
-    } else {
-      config =
-        (await inboxTranslationSettingsService.get(input.workspaceId))
-          ?.modelConfig ?? undefined
-    }
-    if (!config) {
-      throw new ChatbotXException(
-        "Choose an AI integration and model to write with AI.",
-        "aiModelNotChosen",
-        409,
-      )
-    }
-    return await resolveTranslationModel({
-      modelConfig: config,
+  const resolveModel = async () =>
+    await resolveTranslationModel({
+      modelConfig: await resolvePostAiModel({
+        integrationId: input.integrationId ?? undefined,
+        model: input.model ?? undefined,
+        workspaceId: input.workspaceId,
+      }),
       workspaceId: input.workspaceId,
     })
-  }
   const result = await socialPostAiService.generate({
     actorId: `feed-${input.actorId}`,
     idempotencyKey: input.idempotencyKey,
     inputChars: brief.length,
     limits,
     prepare: resolveModel,
-    produce: async (resolved) => {
-      try {
-        return await generatePostText({
+    produce: (resolved) =>
+      asProviderFailure(() =>
+        generatePostText({
           model: resolved.model,
           request,
           signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-        })
-      } catch (error) {
-        if (error instanceof PostWriterProviderError) {
-          throw new PostAiProviderFailure(error.code, error)
-        }
-        throw error
-      }
+        }),
+      ),
+    request: {
+      ...request,
+      destinationIds: input.destinationIds,
+      ...(provider ? { provider } : {}),
     },
-    request: { ...request, destinationIds: input.destinationIds },
     workspaceId: input.workspaceId,
   })
   return result.text

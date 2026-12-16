@@ -119,6 +119,7 @@ test("registers each media-library route", () => {
     ["GET", "/v1/media-library/files"],
     ["GET", "/v1/media-library/files/{fileId}"],
     ["POST", "/v1/media-library/files"],
+    ["POST", "/v1/media-library/files/{fileId}/retry-processing"],
     ["DELETE", "/v1/media-library/files/{fileId}"],
     ["PUT", "/v1/media-library/files/{fileId}/favourite"],
     ["POST", "/v1/media-library/files/{fileId}/access"],
@@ -280,10 +281,10 @@ describe("file routes", () => {
     await expect(
       procedure.handler?.({ context: workspaceContext, input }),
     ).resolves.toEqual(file)
-    expect(mediaLibraryService.createFile).toHaveBeenCalledWith({
-      workspaceId: "workspace-1",
-      ...input,
-    })
+    expect(mediaLibraryService.createFile).toHaveBeenCalledWith(
+      { workspaceId: "workspace-1", ...input },
+      { verifyContent: true },
+    )
   })
 
   test("deletes a workspace file", async () => {

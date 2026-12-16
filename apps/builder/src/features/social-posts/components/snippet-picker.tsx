@@ -10,7 +10,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { Loader2Icon, SettingsIcon, TextIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { useSnippetKindLabels } from "../hooks/use-snippet-kind-labels"
 import { SnippetManagerDialog } from "./snippet-manager-dialog"
@@ -49,6 +49,25 @@ export const SnippetPicker = ({
   const signatures = items.filter((item) => item.kind === "signature")
   const insertable = items.filter((item) => item.kind !== "signature")
   const chosen = signatures.find((item) => item.id === signatureId)
+  // A new post starts with the workspace's default signature, once: a seller
+  // who clears it keeps it cleared.
+  const preselected = useRef(false)
+  const fallback = signatures.find((item) => item.isDefault)
+  useEffect(() => {
+    if (preselected.current || !(signatureEnabled && snippets.data)) {
+      return
+    }
+    preselected.current = true
+    if (fallback && signatureId === null) {
+      onSignatureChange(fallback.id)
+    }
+  }, [
+    fallback,
+    onSignatureChange,
+    signatureEnabled,
+    signatureId,
+    snippets.data,
+  ])
 
   return (
     <>

@@ -42,6 +42,8 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   EDITABLE_POST_STATUSES: ["draft", "scheduled"],
+  // Update, delete and duplicate refuse an AI series' template; these posts are ordinary.
+  socialPostAiSeriesRepository: { isTemplate: () => Promise.resolve(false) },
   socialPostPartRepository: {
     deleteForTarget: mocks.deleteParts,
     insertMany: mocks.insertParts,
@@ -106,6 +108,9 @@ vi.mock("../src/channel-post/management.service", () => ({
   MAX_TOPICS_PER_POST: 20,
 }))
 vi.mock("@chatbotx.io/redis", () => ({ invalidateCacheByTags: vi.fn() }))
+vi.mock("../src/social-post/cover", () => ({
+  resolveCoverImage: vi.fn(async () => ({})),
+}))
 
 const { socialPostService } = await import("../src/social-post/service")
 
@@ -672,7 +677,8 @@ describe("socialPostService", () => {
         workspaceId: WORKSPACE,
       })
 
-      expect(order).toEqual(["lock", "edit", "topics"])
+      // The last one reads the version this edit wrote.
+      expect(order).toEqual(["lock", "edit", "topics", "lock"])
       expect(mocks.deleteTargetsExcept).toHaveBeenCalledWith(
         {
           keepDestinationIds: ["d1"],
@@ -681,6 +687,25 @@ describe("socialPostService", () => {
         },
         tx,
       )
+    })
+
+    test("returns the version this edit wrote, not one a later edit made before the answer was read", async () => {
+      const mine = new Date("2026-12-15T10:00:00Z")
+      const later = new Date("2026-12-15T10:00:01Z")
+      mocks.findForWorkspace.mockResolvedValue({
+        ...editable,
+        updatedAt: later,
+      })
+      mocks.lockForUpdate.mockResolvedValue({ ...editable, updatedAt: mine })
+      mocks.updateEditable.mockResolvedValue(true)
+
+      const post = await socialPostService.update({
+        id: "p1",
+        text: "new",
+        workspaceId: WORKSPACE,
+      })
+
+      expect(post.updatedAt).toEqual(mine)
     })
 
     test("a duplicate topic id is neither a false 'not found' nor extra rows", async () => {

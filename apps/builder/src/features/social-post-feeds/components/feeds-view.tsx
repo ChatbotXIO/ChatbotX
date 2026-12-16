@@ -203,6 +203,38 @@ const FeedRow = ({
     })
   }
 
+  // On a phone the status sits under the name: its own column has no room there.
+  const status = (
+    <>
+      <Badge className={cn("border-0", STATUS_TONES[feed.status])}>
+        {t(`posts.feeds.status.${feed.status}`)}
+      </Badge>
+      {errorCode ? (
+        <p
+          className="mt-1 flex items-start gap-1 text-destructive text-xs"
+          role="alert"
+        >
+          <AlertTriangleIcon className="mt-0.5 size-3 shrink-0" />
+          {t(`posts.feeds.error.${errorCode}`)}
+        </p>
+      ) : null}
+      {runLines.some((line) => line.key === "stale") ? (
+        <p className="mt-1 max-w-56 whitespace-normal text-muted-foreground text-xs">
+          {t(FEED_RUN_MESSAGES.stale)}
+        </p>
+      ) : null}
+      {feed.primed ? null : (
+        <p className="mt-1 max-w-56 whitespace-normal text-muted-foreground text-xs">
+          {t(
+            feed.postLatestOnFirstCheck
+              ? "posts.feeds.firstCheckPendingLatest"
+              : "posts.feeds.firstCheckPending",
+          )}
+        </p>
+      )}
+    </>
+  )
+
   return (
     <>
       <TableRow data-state={selected ? "selected" : undefined}>
@@ -239,30 +271,10 @@ const FeedRow = ({
               onClick={onShowDestinations}
             />
           </p>
+          <div className="mt-1 md:hidden">{status}</div>
         </TableCell>
-        <TableCell className="min-w-28">
-          <Badge className={cn("border-0", STATUS_TONES[feed.status])}>
-            {t(`posts.feeds.status.${feed.status}`)}
-          </Badge>
-          {errorCode ? (
-            <p
-              className="mt-1 flex items-start gap-1 text-destructive text-xs"
-              role="alert"
-            >
-              <AlertTriangleIcon className="mt-0.5 size-3 shrink-0" />
-              {t(`posts.feeds.error.${errorCode}`)}
-            </p>
-          ) : null}
-          {runLines.some((line) => line.key === "stale") ? (
-            <p className="mt-1 max-w-56 text-muted-foreground text-xs">
-              {t(FEED_RUN_MESSAGES.stale)}
-            </p>
-          ) : null}
-          {feed.primed ? null : (
-            <p className="mt-1 max-w-56 text-muted-foreground text-xs">
-              {t("posts.feeds.firstCheckPending")}
-            </p>
-          )}
+        <TableCell className="hidden min-w-28 md:table-cell">
+          {status}
         </TableCell>
         <TableCell className="hidden lg:table-cell">
           <Badge variant="outline">{t(`posts.feeds.mode.${feed.mode}`)}</Badge>
@@ -303,7 +315,7 @@ const FeedRow = ({
                 </Button>
               }
             />
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuItem
                 disabled={readOnly || busy || feed.status !== "active"}
                 onClick={() => check.mutate(key)}
@@ -514,12 +526,15 @@ export const FeedsView = ({
 
   return (
     <section aria-labelledby="feeds-heading" className="space-y-4">
-      <header className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-5">
-        <div className="me-auto">
-          <h1 className="font-semibold text-lg" id="feeds-heading">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1
+            className="font-bold text-[22px] tracking-tight"
+            id="feeds-heading"
+          >
             {t("posts.feeds.title")}
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-[13px] text-muted-foreground">
             {t("posts.feeds.description")}
           </p>
         </div>
@@ -615,7 +630,9 @@ export const FeedsView = ({
                   </TableHead>
                 )}
                 <TableHead>{t("posts.feeds.columns.name")}</TableHead>
-                <TableHead>{t("posts.feeds.columns.status")}</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("posts.feeds.columns.status")}
+                </TableHead>
                 <TableHead className="hidden lg:table-cell">
                   {t("posts.feeds.columns.mode")}
                 </TableHead>

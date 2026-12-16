@@ -4,16 +4,41 @@ import type { DynamicTool } from "./openapi-loader"
 /** A CLI argument: one value, or the values of a repeated array flag. */
 export type CliParamValue = string | string[]
 
+/** The fields of a JSON object flag (a paging cursor), or `null` for any other text. */
+const jsonFieldsOf = (value: string): [string, unknown][] | null => {
+  if (!value.startsWith("{")) {
+    return null
+  }
+  try {
+    return Object.entries(JSON.parse(value))
+  } catch {
+    return null
+  }
+}
+
 /**
- * Array members use the indexed bracket form (`channels[0]=a&channels[1]=b`),
- * the same encoding the MCP server sends and the builder's oRPC decodes.
+ * Array members use the indexed bracket form (`channels[0]=a&channels[1]=b`) and
+ * object fields the named one (`cursor[id]=1`), the same encoding the MCP server
+ * sends and the builder's oRPC decodes.
  */
-function buildQueryString(params: Record<string, CliParamValue>): string {
+function buildQueryString(
+  params: Record<string, CliParamValue>,
+  schemas: DynamicTool["inputSchema"]["properties"],
+): string {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (Array.isArray(value)) {
       for (const [index, item] of value.entries()) {
         search.append(`${key}[${index}]`, item)
+      }
+      continue
+    }
+    const fields = takesJson(schemas[key] as BodyPropertySchema | undefined)
+      ? jsonFieldsOf(value)
+      : null
+    if (fields) {
+      for (const [name, field] of fields) {
+        search.append(`${key}[${name}]`, String(field))
       }
       continue
     }
@@ -118,7 +143,7 @@ export async function executeDynamicCommand(
   const baseUrl = tool.baseUrl.startsWith("http")
     ? tool.baseUrl
     : `${config.apiUrl}${tool.baseUrl}`
-  const url = `${baseUrl}${path}${buildQueryString(queryArgs)}`
+  const url = `${baseUrl}${path}${buildQueryString(queryArgs, tool.inputSchema.properties)}`
   const sendBody =
     !NO_BODY_METHODS.has(tool.method) && tool.bodyParamNames.length > 0
 

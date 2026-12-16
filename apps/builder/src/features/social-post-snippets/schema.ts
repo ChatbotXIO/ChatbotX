@@ -19,9 +19,26 @@ const destinationIds = z
 export const postSnippetResource = z.object({
   content: z.string(),
   id: z.string(),
+  isDefault: z
+    .boolean()
+    .describe(
+      "The signature new posts start with (set by `postSnippets.setDefault`); at most one per workspace.",
+    ),
   kind: socialPostSnippetKinds,
   name: z.string(),
   position: z.number(),
+})
+
+export const setDefaultSignatureRequest = z.object({
+  snippetId: zodBigintIdAsString()
+    .nullable()
+    .describe(
+      "A `signature` snippet id from `postSnippets.list`, or `null` for no default.",
+    ),
+})
+
+export const setDefaultSignatureResponse = z.object({
+  snippetId: z.string().nullable(),
 })
 
 export const postSnippetIdRequest = z.object({

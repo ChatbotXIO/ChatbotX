@@ -19,6 +19,10 @@ export async function register() {
     const { bootstrapPlatformAdminAtStartup } = await import(
       "@chatbotx.io/business/platform-admin/startup"
     )
+    // Stops the server when the Posts AI video limits cannot both hold (scenes
+    // against seconds); each bound is already checked by `env.ts`.
+    const { postAiLimits } = await import("@chatbotx.io/utils/post-ai-limits")
+    postAiLimits()
     await assertLicenseAtStartup()
     await bootstrapPlatformAdminAtStartup()
   }

@@ -8,6 +8,7 @@ import {
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
+  possibleErrorsOnRetryingMediaProcessing,
 } from "@/lib/orpc/orpc-error-helper"
 import { paginateInMemory } from "@/lib/public-api/list"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
@@ -28,6 +29,7 @@ import {
   moveMediaLibraryFilesPublicRequest,
   recordMediaLibraryFileAccessPublicRequest,
   renameMediaLibraryFolderPublicRequest,
+  retryMediaLibraryFileProcessingPublicRequest,
   setMediaLibraryFavouritePublicRequest,
 } from "../schema/public"
 
@@ -186,7 +188,7 @@ export const mediaLibraryPublicRouter = {
       path: "/v1/media-library/files",
       summary: "Register uploaded file in media library",
       description:
-        "Registers a file already uploaded to the storage path from `mediaLibrary.createUploadUrl`, making it appear in `mediaLibrary.listFiles`.",
+        'Registers a file already uploaded to the storage path from `mediaLibrary.createUploadUrl`, making it appear in `mediaLibrary.listFiles`. A file declared as a JPEG, PNG, GIF, WebP, MP4, QuickTime or WebM must start with that format\'s own bytes: the `mimeType` and the extension are not trusted, and a file whose content is another type answers 422 and is deleted. An image or video is returned with `status: "processing"`: the server checks it for Instagram, TikTok and Facebook and may replace it with a converted copy (watch `status` with `mediaLibrary.getFile` until `ready`).',
       successStatus: 201,
       tags,
     })
@@ -195,9 +197,29 @@ export const mediaLibraryPublicRouter = {
     .errors(possibleErrorsOnCreatingResource)
     .handler(
       async ({ context, input }) =>
-        await mediaLibraryService.createFile({
-          ...input,
+        await mediaLibraryService.createFile(
+          { ...input, workspaceId: context.workspace.id },
+          { verifyContent: true },
+        ),
+    ),
+
+  retryProcessing: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/media-library/files/{fileId}/retry-processing",
+      summary: "Retry media file optimization",
+      description:
+        "Images and videos are checked and, when a network would refuse them (HEVC, over 60 fps, variable frame rate, a large PNG, too wide), converted in the background: `status` is `processing`, then `ready` or `failed`. This starts a `failed` file again when its `statusReason` is `timeout` or `processingFailed`; any other reason is the file's own fault and answers 409 `mediaNotRetryable` (upload another file). A file that is `processing` or `ready` is returned as it is. Poll `mediaLibrary.getFile` for the new status.",
+      tags,
+    })
+    .input(retryMediaLibraryFileProcessingPublicRequest)
+    .output(mediaLibraryFileListItemPublicResource)
+    .errors(possibleErrorsOnRetryingMediaProcessing)
+    .handler(
+      async ({ context, input }) =>
+        await mediaLibraryService.retryProcessing({
           workspaceId: context.workspace.id,
+          fileId: input.fileId,
         }),
     ),
 

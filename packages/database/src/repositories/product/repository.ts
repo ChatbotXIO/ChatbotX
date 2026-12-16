@@ -19,6 +19,8 @@ import {
   type StoreSource,
 } from "@chatbotx.io/database/partials"
 import {
+  integrationMetaCatalogModel,
+  metaCatalogItemModel,
   productCategoryModel,
   productModel,
   productVariantModel,
@@ -117,6 +119,49 @@ const shopVisibleWhere = (input: {
     or(isNull(productModel.vendorId), eq(vendorModel.isActive, true)),
   )
 
+/**
+ * The Meta catalog each product was imported from (its name, else its id).
+ * An imported product's images are links Meta signs with an end date: the
+ * screens name the catalog when one stops loading.
+ */
+async function importedCatalogNames(
+  productIds: string[],
+  tx: DatabaseClient,
+): Promise<Map<string, string>> {
+  if (productIds.length === 0) {
+    return new Map()
+  }
+  const rows = await tx
+    .select({
+      // The catalog the product came from; the connection may name another now.
+      catalogId: metaCatalogItemModel.catalogId,
+      currentCatalogId: integrationMetaCatalogModel.catalogId,
+      catalogName: integrationMetaCatalogModel.catalogName,
+      productId: metaCatalogItemModel.productId,
+    })
+    .from(metaCatalogItemModel)
+    .innerJoin(
+      integrationMetaCatalogModel,
+      eq(
+        integrationMetaCatalogModel.id,
+        metaCatalogItemModel.integrationMetaCatalogId,
+      ),
+    )
+    .where(
+      and(
+        inArray(metaCatalogItemModel.productId, productIds),
+        eq(metaCatalogItemModel.direction, "import"),
+      ),
+    )
+  return new Map(
+    rows.map((row) => [
+      row.productId,
+      (row.catalogId === row.currentCatalogId && row.catalogName) ||
+        row.catalogId,
+    ]),
+  )
+}
+
 export const productRepository = {
   async list(input: ProductListInput, tx: DatabaseClient = db) {
     const where = {
@@ -143,6 +188,10 @@ export const productRepository = {
       }),
       tx.$count(productModel, relationsFilterToSQL(productModel, where)),
     ])
+    const catalogs = await importedCatalogNames(
+      rows.map((row) => row.id),
+      tx,
+    )
 
     return {
       data: rows.map(
@@ -161,6 +210,7 @@ export const productRepository = {
             category: category?.name ?? null,
             subcategory: subcategory?.name ?? null,
             vendor: vendor?.name ?? null,
+            importedFromCatalog: catalogs.get(product.id) ?? null,
             variantCount: enabled.length,
             /**
              * Stock summed over variants stocked one by one (Shopify);

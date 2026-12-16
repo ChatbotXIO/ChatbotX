@@ -1,5 +1,6 @@
 import type {
   SocialPostBucket,
+  SocialPostMediaFilter,
   SocialProvider,
 } from "@chatbotx.io/database/partials"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
@@ -20,12 +21,19 @@ type Filters = {
   provider: SocialProvider | null
 }
 
-type Window = {
-  bucket?: SocialPostBucket
-  from?: Date
+/** What narrows both a list and its counts. */
+type CountNarrowing = {
+  createdByIds?: string[]
   inboxIds?: string[]
+  mediaKinds?: SocialPostMediaFilter[]
   /** Networks; when given they replace the single `provider` filter. */
   providers?: SocialProvider[]
+  topicIds?: string[]
+}
+
+type Window = CountNarrowing & {
+  bucket?: SocialPostBucket
+  from?: Date
   search?: string
   to?: Date
 }
@@ -36,6 +44,7 @@ const listOptions = (workspaceId: string, filters: Filters, window: Window) =>
     initialPageParam: undefined as PostsCursor | undefined,
     input: (cursor: PostsCursor | undefined) => ({
       bucket: window.bucket,
+      createdByIds: window.createdByIds,
       cursor,
       destinationIds: filters.destinationId
         ? [filters.destinationId]
@@ -43,10 +52,12 @@ const listOptions = (workspaceId: string, filters: Filters, window: Window) =>
       from: window.from,
       inboxIds: window.inboxIds,
       limit: PAGE_SIZE,
+      mediaKinds: window.mediaKinds,
       providers:
         window.providers ?? (filters.provider ? [filters.provider] : undefined),
       search: window.search,
       to: window.to,
+      topicIds: window.topicIds,
       workspaceId,
     }),
   })
@@ -131,19 +142,22 @@ export const usePostCounts = (
   workspaceId: string,
   filters: Filters,
   enabled: boolean,
-  narrowing: { inboxIds?: string[]; providers?: SocialProvider[] } = {},
+  narrowing: CountNarrowing = {},
 ) =>
   useQuery(
     orpc.socialPostsAPIs.privateCountSocialPostsAPI.queryOptions({
       enabled,
       input: {
+        createdByIds: narrowing.createdByIds,
         destinationIds: filters.destinationId
           ? [filters.destinationId]
           : undefined,
         inboxIds: narrowing.inboxIds,
+        mediaKinds: narrowing.mediaKinds,
         providers:
           narrowing.providers ??
           (filters.provider ? [filters.provider] : undefined),
+        topicIds: narrowing.topicIds,
         workspaceId,
       },
     }),

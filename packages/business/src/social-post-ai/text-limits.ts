@@ -31,6 +31,21 @@ export const postTextLimitsFor = (
     return limits.length > 0 ? [{ limit: Math.min(...limits), provider }] : []
   })
 
+/**
+ * The most characters one thread piece may have: the smallest part limit of
+ * the networks that take parts; `null` when none of them does (the pieces are
+ * then joined into one post per network).
+ */
+export const threadPieceLimitFor = (
+  providers: readonly SocialProvider[],
+): number | null => {
+  const limits = providers.flatMap((provider) => {
+    const max = POST_PUBLISHING_RULES[provider].parts?.maxPartChars
+    return max ? [max] : []
+  })
+  return limits.length > 0 ? Math.min(...limits) : null
+}
+
 /** The shortest limit over the networks, or `null` when none documents one. */
 export const shortestLimit = (
   limits: readonly ProviderTextLimit[],

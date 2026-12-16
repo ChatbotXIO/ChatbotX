@@ -40,6 +40,9 @@ export const UNBATCHED_PROCEDURE_PATHS: ReadonlySet<ProcedurePath> =
     "integrationInstagramAPIs.connectInstagramFacebookAccountAPI",
     "integrationInstagramAPIs.connectInstagramAccountAPI",
     "integrationWhatsappAPIs.connectWhatsappNumberAPI",
+    // "Stop" on the guided flow aborts this call; a batch only aborts once
+    // every item in it does.
+    "socialPostsAiAPIs.privateAutoDraftAPI",
   ])
 
 /**

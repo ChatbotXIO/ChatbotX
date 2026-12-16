@@ -6,6 +6,8 @@
  * every post from the feed's text template.
  */
 
+import type { SocialProvider } from "@chatbotx.io/database/partials"
+
 /** What the writer receives about one item; all of it is untrusted text. */
 export type FeedWriterItem = {
   link: string | null
@@ -28,6 +30,8 @@ export type FeedWriterInput = {
   integrationId: string | null
   item: FeedWriterItem
   model: string | null
+  /** Write for this network only (its style and limit); `null`: one text for every network. */
+  provider: SocialProvider | null
   /** One call at a time per actor; the feed id. */
   actorId: string
   workspaceId: string

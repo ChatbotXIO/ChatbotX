@@ -1,4 +1,4 @@
-import { APICallError, NoObjectGeneratedError } from "ai"
+import { APICallError, NoObjectGeneratedError, RetryError } from "ai"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ generateText: vi.fn() }))
@@ -13,7 +13,10 @@ const {
   toTranslationFailureCode,
   translateBatch,
   translateSentence,
-  translationProviderOptions,
+  answerTokenBudget,
+  MEDIUM_THINKING_HEADROOM_TOKENS,
+  quickAnswerSettings,
+  THINKING_HEADROOM_TOKENS,
 } = await import("../src/server/services/translator")
 
 const entry = (id: string, translatedText = `vi:${id}`) => ({
@@ -47,6 +50,15 @@ const apiError = (statusCode: number) =>
     url: "https://api.example.com",
     requestBodyValues: {},
     statusCode,
+  })
+
+const billingError = (code: string) =>
+  new APICallError({
+    message: "provider error",
+    url: "https://api.example.com",
+    requestBodyValues: {},
+    statusCode: 429,
+    responseBody: JSON.stringify({ error: { code } }),
   })
 
 beforeEach(() => {
@@ -223,6 +235,24 @@ describe("translateBatch call timeout", () => {
 describe("toTranslationFailureCode", () => {
   test.each([
     [apiError(429), "rateLimited"],
+    [billingError("insufficient_quota"), "integrationUnavailable"],
+    [
+      new RetryError({
+        errors: [billingError("insufficient_quota")],
+        message: "Failed after 3 attempts",
+        reason: "maxRetriesExceeded",
+      }),
+      "integrationUnavailable",
+    ],
+    [
+      new RetryError({
+        errors: [apiError(401)],
+        message: "Failed after 3 attempts",
+        reason: "maxRetriesExceeded",
+      }),
+      "integrationUnavailable",
+    ],
+    [billingError("credit_balance_exhausted"), "integrationUnavailable"],
     [apiError(401), "integrationUnavailable"],
     [apiError(403), "integrationUnavailable"],
     [apiError(500), "providerError"],
@@ -279,49 +309,85 @@ describe("translateSentence", () => {
   })
 })
 
-describe("translationProviderOptions", () => {
+describe("answerTokenBudget", () => {
   const model = (provider: string, modelId: string) =>
     ({ provider, modelId }) as never
 
-  test("always asks OpenAI not to store the response", () => {
+  test.each([
+    ["deepseek.chat", "deepseek-v4-pro"],
+    ["openrouter", "deepseek/deepseek-v4-pro"],
+    ["openai.responses", "gpt-4.1"],
+    ["muse.chat", "muse-spark-1.3"],
+  ])("%s %s thinks not at all here (or adds its own room): the answer's budget", (provider, modelId) => {
+    expect(answerTokenBudget(model(provider, modelId), 800)).toBe(800)
+  })
+
+  test.each([
+    ["openai.responses", "gpt-5.4"],
+    ["anthropic.messages", "claude-opus-5-5"],
+    ["google.generative-ai", "gemini-3.5-flash"],
+    ["openrouter", "openai/gpt-6-astra"],
+  ])("%s %s may still think: room on top", (provider, modelId) => {
+    expect(answerTokenBudget(model(provider, modelId), 800)).toBe(
+      800 + THINKING_HEADROOM_TOKENS,
+    )
+  })
+
+  test("an OpenAI pro model thinks at medium: more room", () => {
     expect(
-      translationProviderOptions(model("openai.responses", "gpt-4.1")),
-    ).toEqual({
-      openai: { store: false },
+      answerTokenBudget(model("openai.responses", "gpt-5.5-pro"), 800),
+    ).toBe(800 + MEDIUM_THINKING_HEADROOM_TOKENS)
+  })
+})
+
+describe("quickAnswerSettings", () => {
+  const model = (provider: string, modelId: string) =>
+    ({ provider, modelId }) as never
+
+  test.each([
+    ["openai.responses", "gpt-5.5"],
+    ["anthropic.messages", "claude-opus-5-5"],
+    ["google.generative-ai", "gemini-3.7-flash"],
+    ["deepseek.chat", "deepseek-v4-pro"],
+  ])("%s asks for the least thinking the model allows", (provider, modelId) => {
+    expect(quickAnswerSettings(model(provider, modelId))).toEqual({
+      providerOptions: { openai: { store: false } },
+      reasoning: "none",
     })
-    expect(translationProviderOptions("some-model" as never)).toEqual({
-      openai: { store: false },
+  })
+
+  test("an OpenAI pro model gets its lowest accepted effort, not `none`", () => {
+    expect(
+      quickAnswerSettings(model("openai.responses", "gpt-5.5-pro")),
+    ).toEqual({
+      providerOptions: { openai: { reasoningEffort: "medium", store: false } },
+    })
+  })
+
+  test("DeepSeek through OpenRouter stops thinking", () => {
+    expect(
+      quickAnswerSettings(model("openrouter", "deepseek/deepseek-v4-pro")),
+    ).toEqual({
+      providerOptions: {
+        openai: { store: false },
+        openrouter: { reasoning: { effort: "none" } },
+      },
     })
   })
 
   test.each([
-    ["gemini-3.5-flash", "minimal"],
-    ["gemini-3.6-flash", "minimal"],
-    ["gemini-3.7-flash", "low"],
-    ["gemini-3.8-flash", "low"],
-  ])("%s thinks at its lowest accepted level (%s)", (modelId, level) => {
-    expect(
-      translationProviderOptions(model("google.generative-ai", modelId)),
-    ).toEqual({
-      openai: { store: false },
-      google: { thinkingConfig: { thinkingLevel: level } },
+    ["openrouter", "anthropic/claude-opus-5.5"],
+    ["muse.chat", "muse-spark-1.3"],
+    ["openai-compatible.chat", "some-model"],
+  ])("%s gets no reasoning setting (it would ignore or reject it)", (provider, modelId) => {
+    expect(quickAnswerSettings(model(provider, modelId))).toEqual({
+      providerOptions: { openai: { store: false } },
     })
   })
 
-  test.each([
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-    "gemini-3.1-pro-preview",
-    "gemini-9-flash",
-  ])("%s gets no thinking option (it would be rejected or is not needed)", (modelId) => {
-    expect(
-      translationProviderOptions(model("google.generative-ai", modelId)),
-    ).toEqual({ openai: { store: false } })
-  })
-
-  test("another provider's model with a Gemini-looking id is left alone", () => {
-    expect(
-      translationProviderOptions(model("openrouter", "gemini-3.5-flash")),
-    ).toEqual({ openai: { store: false } })
+  test("a model given by id only gets no reasoning setting", () => {
+    expect(quickAnswerSettings("some-model" as never)).toEqual({
+      providerOptions: { openai: { store: false } },
+    })
   })
 })

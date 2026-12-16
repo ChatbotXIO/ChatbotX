@@ -42,8 +42,29 @@ import type { PublisherKey } from "./social-publisher"
 const MEGABYTE = 1024 * 1024
 const GIGABYTE = 1024 * MEGABYTE
 
+/**
+ * The smallest picture a network accepts, by side so one rule holds for a
+ * portrait and a landscape file: the short side and the long side each at
+ * least this many pixels.
+ */
+export type MediaMinSize = {
+  longSide: number
+  shortSide: number
+}
+
+/**
+ * The picture shapes a network accepts, as width divided by height (4:5 =
+ * 0.8, 1.91:1 = 1.91), both ends included.
+ */
+export type MediaAspectRatio = {
+  max: number
+  min: number
+}
+
 /** One kind of media file a content type accepts. */
 export type MediaRule = {
+  /** Accepted width/height range; `null` = not documented, any shape is accepted. */
+  aspectRatio: MediaAspectRatio | null
   kind: SocialMediaKind
   /** Accepted MIME types; `null` = not documented, anything is accepted here. */
   mimeTypes: readonly string[] | null
@@ -51,6 +72,8 @@ export type MediaRule = {
   /** Video length bounds in seconds; `null` = not documented. */
   minDurationSeconds: number | null
   maxDurationSeconds: number | null
+  /** Smallest picture size; `null` = not documented. */
+  minSize: MediaMinSize | null
 }
 
 /** How a setting is edited in the composer. */
@@ -75,6 +98,14 @@ export type PostOptionField = {
 }
 
 export type ContentTypeRule = {
+  /**
+   * The key of this type's setting that discloses AI-made content, when the
+   * network has one the seller sets (TikTok `isAigc`). It is on by default
+   * while a file of the post is AI-made (the file's own label), and the seller
+   * can turn it off. A network that reads the label itself (Instagram, from the
+   * file) declares nothing.
+   */
+  aiDisclosureOption?: string
   /** `false` while the publish path of this type is not verified. */
   enabled: boolean
   /** Media files allowed, by kind; a file of another kind is rejected. */
@@ -108,6 +139,10 @@ export type PartsRule = {
   maxParts: number
   /** Characters per part, in the provider's text unit; `null` = not documented. */
   maxPartChars: number | null
+  /** Content types that take no first comment (a story has no comments). */
+  noFirstCommentOn: readonly SocialContentType[]
+  /** Thread parts (replies chained after the head) are offered, not only a first comment. */
+  threadParts: boolean
 }
 
 /** Hard cap on follow-up parts of one target, whatever the network allows. */
@@ -139,11 +174,13 @@ const mediaRule = (
   kind: SocialMediaKind,
   limits: Partial<Omit<MediaRule, "kind">> = {},
 ): MediaRule => ({
+  aspectRatio: null,
   kind,
   maxBytes: null,
   maxDurationSeconds: null,
   mimeTypes: null,
   minDurationSeconds: null,
+  minSize: null,
   ...limits,
 })
 
@@ -151,6 +188,14 @@ const instagramImage = mediaRule("image", {
   maxBytes: 8 * MEGABYTE,
   mimeTypes: ["image/jpeg"],
 })
+// An image post: "Aspect ratio: Must be within a 4:5 to 1.91:1 range" (Image
+// Specifications, https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media).
+// Not on a carousel ("cropped based on the first image ... default being a 1:1
+// aspect ratio", content-publishing guide) nor a story, which have their own shape.
+const instagramFeedImage: MediaRule = {
+  ...instagramImage,
+  aspectRatio: { max: 1.91, min: 4 / 5 },
+}
 const reelVideo = mediaRule("video", {
   maxBytes: 300 * MEGABYTE,
   maxDurationSeconds: 15 * 60,
@@ -173,10 +218,14 @@ const threadsVideo = mediaRule("video", {
   mimeTypes: ["video/mp4", "video/quicktime"],
 })
 // The Reels guide lists `.mp4` as "recommended", not as the only accepted type,
-// so the format is not checked.
+// so the format is not checked. Its resolution is "1080 x 1920 pixels is
+// recommended. Minimum of 540 x 960 pixels" for a 9:16 (vertical) reel; the
+// guide gives only these vertical numbers, so they are applied as short side
+// >= 540 and long side >= 960.
 const facebookReelVideo = mediaRule("video", {
   maxDurationSeconds: 90,
   minDurationSeconds: 3,
+  minSize: { longSide: 960, shortSide: 540 },
 })
 
 const FACEBOOK_PHOTO_MIME_TYPES: readonly string[] = [
@@ -209,6 +258,8 @@ const tiktokVideo = mediaRule("video", {
   // creator info at publish time.
   maxDurationSeconds: 10 * 60,
   mimeTypes: ["video/mp4", "video/quicktime", "video/webm"],
+  // Media transfer guide: "Minimum of 360 pixels for both height and width".
+  minSize: { longSide: 360, shortSide: 360 },
 })
 
 const INSTAGRAM_MAX_CAPTION = 2200
@@ -253,8 +304,58 @@ const optionalText = (maxLength: number | null): ContentTypeRule["text"] => ({
   required: false,
 })
 
+/** An uploaded cover image is a library file's id; empty = none. See `VIDEO_COVER_IMAGE_RULES`. */
+const coverImageOption = z.string().default("")
+
+/**
+ * Instagram `collaborators`: "A list of up to 3 instagram usernames as
+ * collaborators on an ig media", "For Feed image, Reels and Carousels only",
+ * "Not supported for Stories" (IG User Media reference,
+ * https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media).
+ * Typed as usernames separated by commas or spaces, a leading "@" allowed.
+ */
+export const INSTAGRAM_MAX_COLLABORATORS = 3
+const USERNAME_SEPARATORS = /[\s,]+/
+const LEADING_AT = /^@/
+
+/** The usernames a `collaborators` setting names, without "@", in order, without repeats. */
+export const collaboratorUsernames = (value: unknown): string[] =>
+  typeof value === "string"
+    ? [
+        ...new Set(
+          value
+            .split(USERNAME_SEPARATORS)
+            .map((name) => name.replace(LEADING_AT, ""))
+            .filter((name) => name.length > 0),
+        ),
+      ]
+    : []
+
+const collaboratorsOption = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      collaboratorUsernames(value).length <= INSTAGRAM_MAX_COLLABORATORS,
+    { message: `At most ${INSTAGRAM_MAX_COLLABORATORS} collaborators.` },
+  )
+  .default("")
+
+const collaboratorsField: PostOptionField = {
+  control: "text",
+  key: "collaborators",
+  labelKey: "composer.options.collaborators",
+  order: 3,
+}
+
+const instagramFeedOptions = z
+  .object({ collaborators: collaboratorsOption })
+  .strict()
+
 const instagramReelOptions = z
   .object({
+    collaborators: collaboratorsOption,
+    coverMediaFileId: coverImageOption,
     shareToFeed: z.boolean().default(true),
     // Documented default 0 = the first frame.
     thumbOffsetMs: z.number().int().min(0).default(0),
@@ -263,6 +364,10 @@ const instagramReelOptions = z
 
 const facebookVideoOptions = z
   .object({ title: z.string().default("") })
+  .strict()
+
+const facebookFeedVideoOptions = z
+  .object({ coverMediaFileId: coverImageOption, title: z.string().default("") })
   .strict()
 
 /** Privacy levels of `post_info.privacy_level`; the creator's own list narrows them at publish time. */
@@ -328,8 +433,76 @@ const titleField: PostOptionField = {
   order: 1,
 }
 
+/**
+ * Who may reply to a Threads post (`reply_control`; documented values
+ * everyone, accounts_you_follow, mentioned_only, parent_post_author_only,
+ * followers_only). `parent_post_author_only` is left out: it only fits a reply,
+ * and a destination publishes a new post.
+ * https://developers.facebook.com/docs/threads/reply-management
+ */
+export const threadsReplyControlSchema = z.enum([
+  "everyone",
+  "accounts_you_follow",
+  "followers_only",
+  "mentioned_only",
+])
+
+/** "Topic tags must be at least 1 character and no more than 50 characters long" and may not hold "Periods (.)" or "Ampersands (&)". */
+const THREADS_TOPIC_MAX = 50
+const THREADS_TOPIC_FORBIDDEN = /[.&]/
+
+const threadsOptions = z
+  .object({
+    replyControl: threadsReplyControlSchema.default("everyone"),
+    // Empty = no topic. https://developers.facebook.com/docs/threads/posts (Topic tags)
+    topicTag: z
+      .string()
+      .trim()
+      .max(THREADS_TOPIC_MAX)
+      .refine((topic) => !THREADS_TOPIC_FORBIDDEN.test(topic), {
+        message: "A topic cannot contain a period (.) or an ampersand (&).",
+      })
+      .default(""),
+  })
+  .strict()
+
+const threadsOptionFields: readonly PostOptionField[] = [
+  {
+    control: "text",
+    key: "topicTag",
+    labelKey: "composer.options.topicTag",
+    order: 1,
+  },
+  {
+    choices: threadsReplyControlSchema.options.map((value) => ({
+      labelKey: `composer.threadsReplyControl.${value}`,
+      value,
+    })),
+    control: "select",
+    key: "replyControl",
+    labelKey: "composer.options.replyControl",
+    order: 2,
+  },
+]
+
+/** Every Threads post type takes a topic and who may reply. */
+const withThreadsOptions = (rule: ContentTypeRule): ContentTypeRule => ({
+  ...rule,
+  optionFields: threadsOptionFields,
+  optionsSchema: threadsOptions,
+})
+
 /** A type that takes no text (a story carries none). */
 const noText: ContentTypeRule["text"] = { maxLength: 0, required: false }
+
+/** A network that publishes one comment under the post and no thread. */
+const FIRST_COMMENT_ONLY: PartsRule = {
+  firstComment: true,
+  maxParts: 1,
+  maxPartChars: null,
+  noFirstCommentOn: ["story"],
+  threadParts: false,
+}
 
 const DISABLED_TYPE: ContentTypeRule = {
   enabled: false,
@@ -351,7 +524,11 @@ export const POST_PUBLISHING_RULES: Record<
     // The Pages API documents no per-day post limit for feed posts.
     dailyPostLimit: null,
     maxLinks: null,
-    parts: null,
+    // The Page comments on its own post: `POST /{object-id}/comments` with
+    // `message` (a post, photo or video id), Page token with
+    // `pages_manage_engagement`, answers `{id}`; no length is documented:
+    // https://developers.facebook.com/docs/graph-api/reference/object/comments/
+    parts: FIRST_COMMENT_ONLY,
     textUnit: "characters",
     contentTypes: {
       text: textOnly(null),
@@ -371,7 +548,7 @@ export const POST_PUBLISHING_RULES: Record<
       video: {
         ...singleMedia([mediaRule("video")], optionalText(null)),
         optionFields: [titleField],
-        optionsSchema: facebookVideoOptions,
+        optionsSchema: facebookFeedVideoOptions,
       },
       reel: {
         ...singleMedia([facebookReelVideo], optionalText(null)),
@@ -385,17 +562,28 @@ export const POST_PUBLISHING_RULES: Record<
     canRemove: true,
     dailyPostLimit: 100,
     maxLinks: null,
-    parts: null,
+    // `POST /{ig-media-id}/comments` with `message`, answers `{id}`. Both
+    // logins: `instagram_manage_comments` (Facebook Login) and
+    // `instagram_business_manage_comments` (Instagram Login):
+    // https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-media/comments
+    parts: FIRST_COMMENT_ONLY,
     textUnit: "characters",
     contentTypes: {
-      image: singleMedia([instagramImage], optionalText(INSTAGRAM_MAX_CAPTION)),
+      image: {
+        ...singleMedia(
+          [instagramFeedImage],
+          optionalText(INSTAGRAM_MAX_CAPTION),
+        ),
+        optionFields: [collaboratorsField],
+        optionsSchema: instagramFeedOptions,
+      },
       carousel: {
         enabled: true,
         maxMedia: CAROUSEL_MAX_ITEMS,
         media: [instagramImage, mediaRule("video")],
         minMedia: INSTAGRAM_CAROUSEL_MIN_ITEMS,
-        optionFields: [],
-        optionsSchema: noOptions,
+        optionFields: [collaboratorsField],
+        optionsSchema: instagramFeedOptions,
         supportsLink: false,
         text: optionalText(INSTAGRAM_MAX_CAPTION),
       },
@@ -414,6 +602,7 @@ export const POST_PUBLISHING_RULES: Record<
             labelKey: "composer.options.thumbOffsetMs",
             order: 2,
           },
+          collaboratorsField,
         ],
         optionsSchema: instagramReelOptions,
       },
@@ -433,13 +622,19 @@ export const POST_PUBLISHING_RULES: Record<
       firstComment: true,
       maxParts: MAX_POST_PARTS,
       maxPartChars: THREADS_MAX_TEXT,
+      noFirstCommentOn: [],
+      threadParts: true,
     },
     textUnit: "threadsUtf8Emoji",
     contentTypes: {
-      text: textOnly(THREADS_MAX_TEXT),
-      image: singleMedia([threadsImage], optionalText(THREADS_MAX_TEXT)),
-      video: singleMedia([threadsVideo], optionalText(THREADS_MAX_TEXT)),
-      carousel: {
+      text: withThreadsOptions(textOnly(THREADS_MAX_TEXT)),
+      image: withThreadsOptions(
+        singleMedia([threadsImage], optionalText(THREADS_MAX_TEXT)),
+      ),
+      video: withThreadsOptions(
+        singleMedia([threadsVideo], optionalText(THREADS_MAX_TEXT)),
+      ),
+      carousel: withThreadsOptions({
         enabled: true,
         maxMedia: CAROUSEL_MAX_ITEMS,
         media: [threadsImage, threadsVideo],
@@ -448,7 +643,7 @@ export const POST_PUBLISHING_RULES: Record<
         optionsSchema: noOptions,
         supportsLink: false,
         text: optionalText(THREADS_MAX_TEXT),
-      },
+      }),
     },
   },
   tiktok: {
@@ -466,6 +661,7 @@ export const POST_PUBLISHING_RULES: Record<
       image: DISABLED_TYPE,
       video: {
         ...singleMedia([tiktokVideo], optionalText(TIKTOK_MAX_CAPTION)),
+        aiDisclosureOption: "isAigc",
         optionFields: [
           {
             choices: tiktokPrivacyLevelSchema.options.map((value) => ({
@@ -494,6 +690,57 @@ export const POST_PUBLISHING_RULES: Record<
         optionsSchema: tiktokVideoOptions,
       },
     },
+  },
+}
+
+/**
+ * The setting that picks the cover frame (a position in the video, in
+ * milliseconds) per provider and content type. Only networks whose publish API
+ * documents it appear: Instagram `thumb_offset` (reels) and TikTok
+ * `video_cover_timestamp_ms`. Facebook (a `thumb` image upload only, see
+ * `VIDEO_COVER_IMAGE_RULES`) and Threads (no parameter) have no frame choice.
+ */
+export const VIDEO_COVER_OPTION_KEYS: Partial<
+  Record<SocialProvider, Partial<Record<SocialContentType, string>>>
+> = {
+  instagram: { reel: "thumbOffsetMs" },
+  tiktok: { video: "coverTimestampMs" },
+}
+
+/** The option that holds an uploaded cover image (a Media Library file id). */
+export const COVER_IMAGE_OPTION_KEY = "coverMediaFileId"
+
+/** What a network documents about an uploaded cover image; `null` = not documented, so not checked. */
+export type CoverImageRule = {
+  maxBytes: number | null
+  mimeTypes: readonly string[] | null
+}
+
+const COVER_IMAGE_8_MB = 8 * 1024 * 1024
+
+/**
+ * The networks that take an uploaded cover image, per content type.
+ * - Instagram reel `cover_url` ("The path to an image to use as the cover image
+ *   for the Reels tab. We will cURL the image using the URL that you specify so
+ *   the image must be on a public server. If you specify both `cover_url` and
+ *   `thumb_offset`, we use `cover_url`"), and "the specifications for a Reels
+ *   cover photo": Format JPEG, File size 8MB maximum, sRGB (converted when
+ *   not), aspect ratio recommended 9:16 and cropped to the middle when not (so
+ *   not a rejection). Source:
+ *   https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media
+ * - Facebook page video `thumb` ("The video thumbnail raw data to be uploaded
+ *   and associated with a video.", Page Videos reference,
+ *   https://developers.facebook.com/docs/graph-api/reference/page/videos/).
+ *   The reference documents no format, size or aspect, so none is checked.
+ * TikTok has no upload (only `video_cover_timestamp_ms`); Threads has no cover
+ * parameter.
+ */
+export const VIDEO_COVER_IMAGE_RULES: Partial<
+  Record<SocialProvider, Partial<Record<SocialContentType, CoverImageRule>>>
+> = {
+  facebook: { video: { maxBytes: null, mimeTypes: null } },
+  instagram: {
+    reel: { maxBytes: COVER_IMAGE_8_MB, mimeTypes: ["image/jpeg"] },
   },
 }
 
@@ -527,6 +774,8 @@ export type PostOptionFieldDescription = Omit<PostOptionField, "choices"> & {
 }
 
 export type ContentTypeDescription = {
+  /** See `ContentTypeRule.aiDisclosureOption`: the composer shows the setting on while a file is AI-made. */
+  aiDisclosureOption?: string
   contentType: SocialContentType
   maxMedia: number
   media: MediaRuleDescription[]
@@ -538,7 +787,7 @@ export type ContentTypeDescription = {
 
 export type ProviderRulesDescription = {
   canRemove: boolean
-  parts: PartsRule | null
+  parts: PartsRuleDescription | null
   textUnit: TextUnit
   contentTypes: ContentTypeDescription[]
   dailyPostLimit: number | null
@@ -553,6 +802,39 @@ export type ProviderRulesDescription = {
 export const publisherCanRemove = (publisherKey: PublisherKey): boolean =>
   publisherKey === "instagram" ? false : publisherKey !== "tiktok"
 
+/**
+ * The follow-up parts one target gets: its network's rule, without the first
+ * comment when its content type takes none; `null` when nothing
+ * is left. The composer and the server validation both read this.
+ */
+export const effectivePartsRule = <
+  Rule extends Pick<PartsRule, "firstComment" | "threadParts"> & {
+    noFirstCommentOn: readonly SocialContentType[]
+  },
+>(
+  rule: Rule | null,
+  context: { contentType?: SocialContentType | null },
+): Rule | null => {
+  if (!rule) {
+    return null
+  }
+  const firstComment =
+    rule.firstComment &&
+    !(
+      context.contentType && rule.noFirstCommentOn.includes(context.contentType)
+    )
+  return firstComment || rule.threadParts ? { ...rule, firstComment } : null
+}
+
+export type PartsRuleDescription = Omit<PartsRule, "noFirstCommentOn"> & {
+  noFirstCommentOn: SocialContentType[]
+}
+
+const partsDescription = (
+  parts: PartsRule | null,
+): PartsRuleDescription | null =>
+  parts ? { ...parts, noFirstCommentOn: [...parts.noFirstCommentOn] } : null
+
 /** The offered content types of every network as plain data (no schemas), for the API and the composer. */
 export const describePublishingRules = (): ProviderRulesDescription[] =>
   (Object.keys(POST_PUBLISHING_RULES) as SocialProvider[]).map((provider) => ({
@@ -561,11 +843,18 @@ export const describePublishingRules = (): ProviderRulesDescription[] =>
       return rule
         ? [
             {
+              ...(rule.aiDisclosureOption
+                ? { aiDisclosureOption: rule.aiDisclosureOption }
+                : {}),
               contentType,
               maxMedia: rule.maxMedia,
               media: rule.media.map((media) => ({
                 ...media,
+                aspectRatio: media.aspectRatio
+                  ? { ...media.aspectRatio }
+                  : null,
                 mimeTypes: media.mimeTypes ? [...media.mimeTypes] : null,
+                minSize: media.minSize ? { ...media.minSize } : null,
               })),
               minMedia: rule.minMedia,
               optionFields: rule.optionFields.map((field) => ({
@@ -579,9 +868,7 @@ export const describePublishingRules = (): ProviderRulesDescription[] =>
         : []
     }),
     canRemove: POST_PUBLISHING_RULES[provider].canRemove,
-    parts: POST_PUBLISHING_RULES[provider].parts
-      ? { ...POST_PUBLISHING_RULES[provider].parts }
-      : null,
+    parts: partsDescription(POST_PUBLISHING_RULES[provider].parts),
     textUnit: POST_PUBLISHING_RULES[provider].textUnit,
     dailyPostLimit: POST_PUBLISHING_RULES[provider].dailyPostLimit,
     provider,

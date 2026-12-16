@@ -38,13 +38,14 @@ const buttonWithText = (text: string): HTMLButtonElement | undefined =>
     (button) => button.textContent === text,
   )
 
-const render = (canResolve: boolean) => {
+const render = (needsReview: boolean, canResolve = needsReview) => {
   const onRetry = vi.fn()
   act(() => {
     root.render(
       <RetryResolveActions
         busy={false}
         canResolve={canResolve}
+        needsReview={needsReview}
         onResolve={vi.fn()}
         onRetry={onRetry}
       />,
@@ -70,6 +71,13 @@ describe("RetryResolveActions", () => {
 
     click(buttonWithText("composer.retryReviewConfirm"))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  test("a target that cannot be marked as published still asks before retrying", () => {
+    const onRetry = render(true, false)
+    expect(buttonWithText("composer.markPublished")).toBeUndefined()
+    click(buttonWithText("composer.retryTarget"))
+    expect(onRetry).not.toHaveBeenCalled()
   })
 
   test("cancelling the confirmation never retries", () => {

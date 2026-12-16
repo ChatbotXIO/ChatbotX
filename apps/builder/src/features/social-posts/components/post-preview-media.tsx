@@ -3,7 +3,7 @@
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import type { ComposerMedia } from "../lib/composer-state"
 import { type PreviewMediaLayout, stepSlide } from "../lib/preview-media-layout"
 
@@ -25,6 +25,8 @@ const MediaTile = ({
 }) => {
   const t = useTranslations()
   const [duration, setDuration] = useState<number | null>(null)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const video = useRef<HTMLVideoElement>(null)
   const alt = t("composer.previewMediaAlt", { index: index + 1 })
 
   return (
@@ -35,8 +37,14 @@ const MediaTile = ({
         <>
           <video
             aria-label={alt}
-            className="size-full object-cover"
-            muted
+            // Watched whole, with sound, before it is published; a tile until then.
+            className={cn(
+              "size-full",
+              isPlaying ? "bg-black object-contain" : "object-cover",
+            )}
+            controls={isPlaying}
+            muted={!isPlaying}
+            onEnded={() => setIsPlaying(false)}
             onLoadedMetadata={(event) =>
               setDuration(
                 Number.isFinite(event.currentTarget.duration)
@@ -46,14 +54,25 @@ const MediaTile = ({
             }
             playsInline
             preload="metadata"
+            ref={video}
             src={media.url}
           />
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex size-10 items-center justify-center rounded-full bg-black/55 text-white">
-              <PlayIcon aria-hidden="true" className="size-5 fill-current" />
-            </span>
-          </span>
-          {duration === null ? null : (
+          {isPlaying ? null : (
+            <button
+              aria-label={t("composer.previewPlay")}
+              className="absolute inset-0 flex items-center justify-center"
+              onClick={() => {
+                setIsPlaying(true)
+                video.current?.play().catch(() => setIsPlaying(false))
+              }}
+              type="button"
+            >
+              <span className="flex size-10 items-center justify-center rounded-full bg-black/55 text-white">
+                <PlayIcon aria-hidden="true" className="size-5 fill-current" />
+              </span>
+            </button>
+          )}
+          {duration === null || isPlaying ? null : (
             <span className="absolute right-1.5 bottom-1.5 rounded bg-black/65 px-1 text-[10px] text-white tabular-nums">
               {formatDuration(duration)}
             </span>

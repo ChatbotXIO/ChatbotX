@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import {
   composedPostBadge,
   composedPostTime,
+  waitingTurnUntil,
 } from "@/features/social-posts/lib/composed-post-row"
 import type { ComposerPost } from "@/features/social-posts/lib/composer-state"
 
@@ -21,10 +22,41 @@ describe("composedPostBadge", () => {
     expect(composedPostBadge(post("partiallyPublished"))).toBe("failed")
   })
 
-  test("a failing or unconfirmed destination makes the post Failed", () => {
+  test("a failed destination makes the post Failed, one that may be out makes it Needs review", () => {
     expect(
-      composedPostBadge(post("scheduled", [{ status: "needsReview" }])),
+      composedPostBadge(
+        post("scheduled", [{ status: "needsReview" }, { status: "failed" }]),
+      ),
     ).toBe("failed")
+    expect(
+      composedPostBadge(post("publishing", [{ status: "needsReview" }])),
+    ).toBe("needsReview")
+  })
+})
+
+describe("waitingTurnUntil", () => {
+  const asked = new Date("2026-09-01T07:27:57Z")
+  const turn = new Date("2026-09-01T07:31:39Z")
+
+  test("a post held back by the page's pace says when it goes out", () => {
+    expect(
+      waitingTurnUntil(
+        post("publishing", [
+          { nextAttemptAt: turn, scheduledAt: asked, status: "pending" },
+        ]),
+      ),
+    ).toEqual(turn)
+  })
+
+  test("a post that waits for its own time, or is out, says nothing", () => {
+    expect(
+      waitingTurnUntil(
+        post("scheduled", [
+          { nextAttemptAt: asked, scheduledAt: asked, status: "pending" },
+          { nextAttemptAt: turn, scheduledAt: asked, status: "published" },
+        ]),
+      ),
+    ).toBeNull()
   })
 })
 

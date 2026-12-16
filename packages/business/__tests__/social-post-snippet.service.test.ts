@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  clearDefault: vi.fn(),
   countByWorkspace: vi.fn(),
+  findDefault: vi.fn(),
   delete: vi.fn(),
   findById: vi.fn(),
   insert: vi.fn(),
@@ -9,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   lockWorkspaceSnippets: vi.fn(),
   nextPosition: vi.fn(),
+  setDefault: vi.fn(),
   update: vi.fn(),
 }))
 
@@ -23,13 +26,16 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   socialPostSnippetRepository: {
+    clearDefault: mocks.clearDefault,
     countByWorkspace: mocks.countByWorkspace,
+    findDefault: mocks.findDefault,
     delete: mocks.delete,
     findById: mocks.findById,
     insert: mocks.insert,
     list: mocks.list,
     lockWorkspaceSnippets: mocks.lockWorkspaceSnippets,
     nextPosition: mocks.nextPosition,
+    setDefault: mocks.setDefault,
     update: mocks.update,
   },
 }))
@@ -44,6 +50,7 @@ const {
 const snippet = {
   content: "— The Acme team",
   id: "1",
+  isDefault: false,
   kind: "signature" as const,
   name: "Sign-off",
   position: 0,
@@ -195,5 +202,109 @@ describe("signature append", () => {
         workspaceId: "ws-1",
       }),
     ).rejects.toMatchObject({ field: "text" })
+  })
+})
+
+describe("default signature", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("setting a default clears the previous one in one transaction", async () => {
+    mocks.setDefault.mockResolvedValue(true)
+
+    await expect(
+      socialPostSnippetService.setDefaultSignature({
+        snippetId: "1",
+        workspaceId: "ws-1",
+      }),
+    ).resolves.toEqual({ snippetId: "1" })
+
+    expect(mocks.lockWorkspaceSnippets).toHaveBeenCalledWith("ws-1", tx)
+    expect(mocks.clearDefault).toHaveBeenCalledWith("ws-1", tx)
+    expect(mocks.setDefault).toHaveBeenCalledWith(
+      { id: "1", workspaceId: "ws-1" },
+      tx,
+    )
+    expect(mocks.clearDefault.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.setDefault.mock.invocationCallOrder[0] ?? 0,
+    )
+  })
+
+  test("null clears the default and sets none", async () => {
+    await socialPostSnippetService.setDefaultSignature({
+      snippetId: null,
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.clearDefault).toHaveBeenCalledWith("ws-1", tx)
+    expect(mocks.setDefault).not.toHaveBeenCalled()
+  })
+
+  test("only a signature can be the default", async () => {
+    mocks.setDefault.mockResolvedValue(false)
+    mocks.findById.mockResolvedValue({ ...snippet, kind: "hashtags" })
+
+    await expect(
+      socialPostSnippetService.setDefaultSignature({
+        snippetId: "1",
+        workspaceId: "ws-1",
+      }),
+    ).rejects.toMatchObject({ field: "snippetId", httpStatusCode: 422 })
+  })
+
+  test("another workspace's snippet is not found", async () => {
+    mocks.setDefault.mockResolvedValue(false)
+    mocks.findById.mockResolvedValue(null)
+
+    await expect(
+      socialPostSnippetService.setDefaultSignature({
+        snippetId: "1",
+        workspaceId: "ws-2",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 404 })
+  })
+
+  test("a signature changed to another kind stops being the default", async () => {
+    mocks.update.mockResolvedValue({ ...snippet, kind: "text" })
+
+    await socialPostSnippetService.update({
+      id: "1",
+      kind: "text",
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.update).toHaveBeenCalledWith(
+      expect.objectContaining({ isDefault: false, kind: "text" }),
+    )
+  })
+
+  test("a new AI post gets the default when the caller sent none, and none for null", async () => {
+    mocks.findDefault.mockResolvedValue({ ...snippet, isDefault: true })
+
+    await expect(
+      socialPostSnippetService.signatureForNewPost({
+        signatureId: undefined,
+        workspaceId: "ws-1",
+      }),
+    ).resolves.toBe(snippet.content)
+    await expect(
+      socialPostSnippetService.signatureForNewPost({
+        signatureId: null,
+        workspaceId: "ws-1",
+      }),
+    ).resolves.toBeNull()
+    expect(mocks.findDefault).toHaveBeenCalledTimes(1)
+  })
+
+  test("deleting the default signature leaves no default", async () => {
+    mocks.findDefault.mockResolvedValue(null)
+
+    await expect(
+      socialPostSnippetService.signatureForNewPost({
+        signatureId: undefined,
+        workspaceId: "ws-1",
+      }),
+    ).resolves.toBeNull()
   })
 })

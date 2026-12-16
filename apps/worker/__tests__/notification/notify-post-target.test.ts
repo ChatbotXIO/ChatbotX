@@ -43,18 +43,23 @@ const failedJob = {
   data: { workspaceId: "ws-1", socialPostId: "p1", targetId: "t1", attempt: 2 },
 } as const
 const reviewJob = { ...failedJob, type: "notifyPostNeedsReview" } as const
+const draftJob = { ...failedJob, type: "notifyPostReturnedToDraft" } as const
 
-const postWith = (status: string) => ({
+const postWith = (status: string, extra: object = {}) => ({
   id: "p1",
   targets: [
     {
       id: "t1",
       status,
+      errorCode: null,
       errorMessage: "Token rejected",
+      scheduledAt: null,
       destination: { name: "Page A" },
+      ...extra,
     },
   ],
 })
+const sentBack = { errorCode: "postMessageQuotaExceeded" }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -120,6 +125,26 @@ describe("notifyPostTarget content", () => {
       socialPostId: "p1",
       targetId: "t1",
     })
+  })
+
+  test("a destination sent back to draft for lack of messages says so, to those who want failures", async () => {
+    get.mockResolvedValue(postWith("pending", sentBack))
+    await notifyPostTarget(draftJob)
+    const [[message]] = sendPushNotificationsAsync.mock.calls[0] as [
+      Array<{ title: string; body: string }>,
+    ]
+    expect(message.title).toBe("Bài chưa được đăng: không đủ tin nhắn")
+    expect(findByUserIds).toHaveBeenCalledWith({
+      userIds: ["u-wants", "u-admin"],
+    })
+  })
+
+  test("sends nothing for a send-back the seller already rescheduled", async () => {
+    get.mockResolvedValue(
+      postWith("pending", { ...sentBack, scheduledAt: new Date() }),
+    )
+    await notifyPostTarget(draftJob)
+    expect(sendPushNotificationsAsync).not.toHaveBeenCalled()
   })
 
   test("sends nothing when the target moved on before the job ran", async () => {

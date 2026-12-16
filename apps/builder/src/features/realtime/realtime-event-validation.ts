@@ -1,7 +1,10 @@
 import {
+  aiMediaJobChangedSchema,
   contactInboxThreadControlUpdatedSchema,
   contactTagsChangedSchema,
+  mediaLibraryFileChangedSchema,
   messageTranslationUpdatedSchema,
+  pageProfileChangedSchema,
   pipelineItemChangedSchema,
   RealtimeEventType,
   realtimeCallTransportEndedSchema,
@@ -9,6 +12,7 @@ import {
   realtimeCallTransportOutboundAnswerVoipSchema,
   realtimeCallTransportOutboundStatusVoipSchema,
   socialPostChangedSchema,
+  socialPostPlanChangedSchema,
   whatsappCallClaimedElsewhereSchema,
   whatsappCallPermissionUpdatedSchema,
 } from "@chatbotx.io/realtime-protocol"
@@ -42,6 +46,10 @@ export const REALTIME_EVENT_SCHEMAS: {
   [RealtimeEventType.pipelineItemChanged]: pipelineItemChangedSchema,
   [RealtimeEventType.socialPostChanged]: socialPostChangedSchema,
   [RealtimeEventType.contactTagsChanged]: contactTagsChangedSchema,
+  [RealtimeEventType.aiMediaJobChanged]: aiMediaJobChangedSchema,
+  [RealtimeEventType.mediaLibraryFileChanged]: mediaLibraryFileChangedSchema,
+  [RealtimeEventType.pageProfileChanged]: pageProfileChangedSchema,
+  [RealtimeEventType.socialPostPlanChanged]: socialPostPlanChangedSchema,
   [RealtimeEventType.messageTranslationUpdated]:
     messageTranslationUpdatedSchema,
 }

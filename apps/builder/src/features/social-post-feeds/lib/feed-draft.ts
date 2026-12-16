@@ -1,4 +1,5 @@
 import type {
+  SocialPostFeedAiTextMode,
   SocialPostFeedFilters,
   SocialPostFeedMediaMode,
   SocialPostFeedMode,
@@ -20,8 +21,7 @@ export type Feed = z.infer<typeof postFeedResource>
 /** The form's state: one field per setting, text where an input needs text. */
 export type FeedDraft = {
   aiInstructions: string
-  aiIntegrationId: string | null
-  aiModel: string | null
+  aiTextMode: SocialPostFeedAiTextMode
   aiWrite: boolean
   categoriesAny: string[]
   dailyCap: number
@@ -41,6 +41,8 @@ export type FeedDraft = {
   postAs: SocialPostFeedPostAs
   postLatestOnFirstCheck: boolean
   requireImage: boolean
+  /** A signature snippet appended to every post of the feed; null: none. */
+  signatureId: string | null
   templateSyntax: SocialPostFeedTemplateSyntax
   /** Text per network; a missing or blank entry means the network uses `textTemplate`. */
   templatesByProvider: SocialPostFeedTemplatesByProvider
@@ -49,8 +51,7 @@ export type FeedDraft = {
 
 export const EMPTY_FEED_DRAFT: FeedDraft = {
   aiInstructions: "",
-  aiIntegrationId: null,
-  aiModel: null,
+  aiTextMode: "shared",
   aiWrite: false,
   categoriesAny: [],
   dailyCap: FEED_DEFAULT_DAILY_CAP,
@@ -70,6 +71,7 @@ export const EMPTY_FEED_DRAFT: FeedDraft = {
   postAs: "photo",
   postLatestOnFirstCheck: false,
   requireImage: false,
+  signatureId: null,
   templateSyntax: "v2",
   templatesByProvider: {},
   textTemplate: FEED_DEFAULT_TEMPLATE,
@@ -79,8 +81,7 @@ export const draftOfFeed = (feed: Feed | null): FeedDraft =>
   feed
     ? {
         aiInstructions: feed.aiInstructions ?? "",
-        aiIntegrationId: feed.aiIntegrationId,
-        aiModel: feed.aiModel,
+        aiTextMode: feed.aiTextMode,
         aiWrite: feed.aiWrite,
         categoriesAny: feed.filters?.categoriesAny ?? [],
         dailyCap: feed.dailyCap,
@@ -100,6 +101,7 @@ export const draftOfFeed = (feed: Feed | null): FeedDraft =>
         postAs: feed.postAs,
         postLatestOnFirstCheck: feed.postLatestOnFirstCheck,
         requireImage: feed.filters?.requireImage ?? false,
+        signatureId: feed.signatureId,
         templateSyntax: feed.templateSyntax,
         templatesByProvider: feed.templatesByProvider,
         textTemplate: feed.textTemplate,

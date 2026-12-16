@@ -114,6 +114,7 @@ export const PostTopicPicker = ({
           }}
         >
           <Input
+            className="h-8"
             maxLength={100}
             onChange={(event) => setName(event.target.value)}
             placeholder={t("posts.topics.newPlaceholder")}

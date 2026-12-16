@@ -4,7 +4,6 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query"
-import { useRef } from "react"
 import { toast } from "sonner"
 import type { z } from "zod"
 import { orpc } from "@/lib/orpc/query"
@@ -14,6 +13,8 @@ import type { listSocialPostsResponse } from "../schema"
 
 type ListPage = z.infer<typeof listSocialPostsResponse>
 type ListData = InfiniteData<ListPage>
+/** What the lists held before a move, to put back when the server refuses it. */
+type ListSnapshot = [QueryKey, ListData | undefined][]
 
 /**
  * Moves a post, or one of its destinations, to another time (or back to
@@ -22,19 +23,24 @@ type ListData = InfiniteData<ListPage>
  */
 export const useReschedule = (workspaceId: string, timezone: string) => {
   const queryClient = useQueryClient()
-  // What the lists held before the move, to put back when the server refuses it.
-  const snapshots = useRef<[QueryKey, ListData | undefined][]>([])
   const listKey = orpc.socialPostsAPIs.privateListSocialPostsAPI.key()
-  const rollback = (error: { message: string }): void => {
-    for (const [key, data] of snapshots.current) {
+  // Each move undoes its own change: two quick moves never share a snapshot.
+  const rollback = (
+    error: { message: string },
+    _input: unknown,
+    snapshot: ListSnapshot | undefined,
+  ): void => {
+    for (const [key, data] of snapshot ?? []) {
       queryClient.setQueryData(key, data)
     }
     toast.error(error.message)
   }
   // Show the move in the lists at once, keeping what they held for a rollback.
-  const applyOptimistically = async (change: RescheduleChange) => {
+  const applyOptimistically = async (
+    change: RescheduleChange,
+  ): Promise<ListSnapshot> => {
     await queryClient.cancelQueries({ queryKey: listKey })
-    snapshots.current = queryClient.getQueriesData<ListData>({
+    const snapshot = queryClient.getQueriesData<ListData>({
       queryKey: listKey,
     })
     queryClient.setQueriesData<ListData>({ queryKey: listKey }, (data) =>
@@ -48,6 +54,7 @@ export const useReschedule = (workspaceId: string, timezone: string) => {
           }
         : data,
     )
+    return snapshot
   }
   const refreshLists = () =>
     Promise.all(

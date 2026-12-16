@@ -1,7 +1,9 @@
 "use client"
 
+import type { DateTimePickerRef } from "@chatbotx.io/ui/components/ui/date-picker"
 import type { RecurrenceRule } from "@chatbotx.io/utils/recurrence"
 import { useTranslations } from "next-intl"
+import type { Ref } from "react"
 import type { DestinationFreeSlots } from "../hooks/use-free-slots"
 import type { ComposerPost } from "../lib/composer-state"
 import {
@@ -14,6 +16,7 @@ import { ScheduleControl } from "./schedule-control"
 
 /** Repeat rule and one-off schedule: a repeating post is a template and is never scheduled itself. */
 export const ComposerScheduleSection = ({
+  awaitingApproval = false,
   disabled,
   destinationNames,
   freeSlots,
@@ -22,12 +25,15 @@ export const ComposerScheduleSection = ({
   onModeChange,
   onRepeatChange,
   onScheduleChange,
+  pickerRef,
   repeat,
   scheduleAt,
   socialPost,
   timezone,
   workspaceId,
 }: {
+  /** A post waiting for a person: only its time is edited; repeating and queueing would schedule it, which only "Approve" may. */
+  awaitingApproval?: boolean
   disabled: boolean
   /** The selected destinations' names by id, for the queue preview. */
   destinationNames: ReadonlyMap<string, string>
@@ -37,6 +43,7 @@ export const ComposerScheduleSection = ({
   onModeChange: (mode: ScheduleMode) => void
   onRepeatChange: (repeat: RecurrenceRule | null) => void
   onScheduleChange: (value: Date | undefined) => void
+  pickerRef?: Ref<Partial<DateTimePickerRef>>
   repeat: RecurrenceRule | null
   scheduleAt: Date | undefined
   socialPost: ComposerPost | undefined
@@ -47,7 +54,7 @@ export const ComposerScheduleSection = ({
 
   return (
     <>
-      {socialPost?.parentSocialPostId ? null : (
+      {awaitingApproval || socialPost?.parentSocialPostId ? null : (
         <RepeatControl
           disabled={disabled}
           onChange={onRepeatChange}
@@ -64,16 +71,19 @@ export const ComposerScheduleSection = ({
         </p>
       ) : (
         <div className="space-y-3">
-          <ScheduleModeToggle
-            disabled={disabled}
-            mode={mode}
-            onChange={onModeChange}
-          />
-          {mode === "time" ? (
+          {awaitingApproval ? null : (
+            <ScheduleModeToggle
+              disabled={disabled}
+              mode={mode}
+              onChange={onModeChange}
+            />
+          )}
+          {mode === "time" || awaitingApproval ? (
             <ScheduleControl
               disabled={disabled}
               isTooSoon={isTooSoon}
               onChange={onScheduleChange}
+              pickerRef={pickerRef}
               timezone={timezone}
               value={scheduleAt}
             />

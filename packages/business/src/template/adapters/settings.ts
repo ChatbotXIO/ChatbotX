@@ -37,6 +37,9 @@ type TemplateSavedReplyImage = {
   name: string
   mimeType: string
   size: number
+  // Absent on templates saved before media was normalized.
+  width?: number | null
+  height?: number | null
 }
 
 type TemplateSavedReplyEntry = {
@@ -157,6 +160,11 @@ const installSavedReplyImages = async (
         path: staged.targetPath,
         mimeType: image.mimeType,
         size: image.size,
+        // The copy is the already-normalized object (a file still processing
+        // is left out of the snapshot); `originalPath` is never copied.
+        status: "ready",
+        width: image.width ?? null,
+        height: image.height ?? null,
       },
       ctx.tx,
     )
@@ -489,13 +497,18 @@ export const settingsAdapter: ResourceAdapter<TemplateSettingsEntry> = {
         shortcut: row.shortcut,
         text: row.text,
         images: savedReplyImages
-          .filter((image) => image.savedReplyId === row.id)
+          .filter(
+            (image) =>
+              image.savedReplyId === row.id && image.file.status === "ready",
+          )
           .map(
             (image): TemplateSavedReplyImage => ({
               path: image.file.path,
               name: image.file.name,
               mimeType: image.file.mimeType,
               size: image.file.size,
+              width: image.file.width,
+              height: image.file.height,
             }),
           ),
       }))

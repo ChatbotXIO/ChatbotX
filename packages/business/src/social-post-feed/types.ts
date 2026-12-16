@@ -1,4 +1,5 @@
 import type {
+  SocialPostFeedAiTextMode,
   SocialPostFeedErrorCode,
   SocialPostFeedFilters,
   SocialPostFeedImageSource,
@@ -22,6 +23,7 @@ export type PostFeedDto = {
   aiInstructions: string | null
   aiIntegrationId: string | null
   aiModel: string | null
+  aiTextMode: SocialPostFeedAiTextMode
   aiWrite: boolean
   consecutiveFailures: number
   createdAt: Date
@@ -176,6 +178,10 @@ export type PostFeedTestResult = {
 export type PostFeedItemDraftContent = {
   imageUrl: string | null
   linkUrl: string | null
+  /** The feed's signature, appended when the post is created; `null` = none. */
+  signatureId: string | null
+  /** The feed's destinations; `text` is the one its network has of its own (signed). */
+  targets: { destinationId: string; text: string | null }[]
   text: string
   title: string | null
 }
@@ -184,6 +190,7 @@ export type CreatePostFeedInput = {
   aiInstructions?: string | null
   aiIntegrationId?: string | null
   aiModel?: string | null
+  aiTextMode?: SocialPostFeedAiTextMode
   aiWrite?: boolean
   createdById: string | null
   dailyCap?: number
@@ -212,6 +219,7 @@ export type UpdatePostFeedInput = {
   aiInstructions?: string | null
   aiIntegrationId?: string | null
   aiModel?: string | null
+  aiTextMode?: SocialPostFeedAiTextMode
   aiWrite?: boolean
   dailyCap?: number
   destinationIds?: string[]

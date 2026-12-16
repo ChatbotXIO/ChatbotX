@@ -16,7 +16,7 @@ import { useTranslations } from "next-intl"
 import { useQueryStates } from "nuqs"
 import { useMemo } from "react"
 import { buildInboxOptions } from "@/features/channel-posts/lib/post-filter-options"
-import { channelLabel } from "@/features/inboxes/lib/channel-label"
+import { postChannelLabel } from "@/features/channel-posts/lib/post-provider"
 import { useInboxList } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
 import {
@@ -59,7 +59,7 @@ export const AnalyticsFilters = ({
   )
 
   const channelOptions = POST_MANAGEMENT_CHANNELS.map((channel) => ({
-    label: channelLabel(channel),
+    label: postChannelLabel(channel),
     value: channel,
   }))
   const inboxOptions = buildInboxOptions(inboxes, filters.channels)
@@ -101,6 +101,7 @@ export const AnalyticsFilters = ({
         <>
           <div className="w-full sm:w-52">
             <MultiSelect
+              className="min-h-9 text-sm"
               defaultValue={filters.channels}
               hideSelectAll
               maxCount={2}
@@ -118,6 +119,7 @@ export const AnalyticsFilters = ({
           </div>
           <div className="w-full sm:w-56">
             <MultiSelect
+              className="min-h-9 text-sm"
               defaultValue={filters.inboxIds}
               hideSelectAll
               key={filters.channels.join(",")}
@@ -131,6 +133,7 @@ export const AnalyticsFilters = ({
       ) : null}
       <div className="w-full sm:w-52">
         <MultiSelect
+          className="min-h-9 text-sm"
           defaultValue={filters.contentTypes}
           hideSelectAll
           maxCount={2}
@@ -148,6 +151,7 @@ export const AnalyticsFilters = ({
       {topicOptions.length > 0 ? (
         <div className="w-full sm:w-52">
           <MultiSelect
+            className="min-h-9 text-sm"
             defaultValue={filters.topicIds}
             hideSelectAll
             maxCount={2}

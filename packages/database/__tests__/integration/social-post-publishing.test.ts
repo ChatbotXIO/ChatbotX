@@ -662,6 +662,214 @@ describe.skipIf(!databaseUrl)("publishing against a real database", () => {
       expect(stored.quotaChargePending).toBe(false)
     })
   })
+  describe("sending a destination back to draft", () => {
+    const quotaError = {
+      category: "quotaExceeded" as const,
+      code: "postMessageQuotaExceeded",
+      message: "not enough messages",
+    }
+    /** A due target that already spent an attempt, claimed and sent back to draft. */
+    const sentBack = async () => {
+      const { postId, targetId } = await dueTarget()
+      await client.query(
+        `UPDATE "SocialPostTarget" SET "attemptCount" = 1, "rateLimitAttempts" = 2 WHERE id = $1`,
+        [targetId],
+      )
+      const fence = new Date(Date.now() + 10 * MINUTE)
+      await repo.claim({
+        id: targetId,
+        lateCutoff: new Date(0),
+        leaseUntil: fence,
+        now: new Date(),
+        workspaceId,
+      })
+      await repo.settle({
+        fence,
+        id: targetId,
+        outcome: { error: quotaError, kind: "returnedToDraft" },
+        workspaceId,
+      })
+      return { postId, targetId }
+    }
+
+    test("a returned draft starts its counters over, so it can be scheduled again, and the new time drops the reason", async () => {
+      const { targetId } = await sentBack()
+      expect(await row(targetId)).toMatchObject({
+        attemptCount: 0,
+        rateLimitAttempts: 0,
+      })
+
+      const at = new Date(Date.now() + 60 * MINUTE)
+      const written = await socialPostSchedulingRepository.setTargetSchedule(
+        {
+          dueAfter: new Date(),
+          id: targetId,
+          values: {
+            queueSlotAt: null,
+            scheduleMode: "custom",
+            scheduledAt: at,
+            timezone: null,
+          },
+          workspaceId,
+        },
+        database() as never,
+      )
+
+      expect(written).toBe(true)
+      expect(await row(targetId)).toMatchObject({
+        errorCode: null,
+        errorMessage: null,
+        nextAttemptAt: at,
+      })
+    })
+
+    test("taking the time away from a returned draft keeps its reason", async () => {
+      const { targetId } = await sentBack()
+
+      const written = await socialPostSchedulingRepository.setTargetSchedule(
+        {
+          dueAfter: new Date(),
+          id: targetId,
+          values: {
+            queueSlotAt: null,
+            scheduleMode: "custom",
+            scheduledAt: null,
+            timezone: null,
+          },
+          workspaceId,
+        },
+        database() as never,
+      )
+
+      expect(written).toBe(true)
+      expect((await row(targetId)).errorCode).toBe("postMessageQuotaExceeded")
+    })
+
+    test("a time planned for a returned draft drops its reason; forgetting a time keeps it", async () => {
+      const { postId, targetId } = await sentBack()
+
+      await socialPostSchedulingRepository.setPlannedTime(
+        { plannedAt: null, socialPostId: postId, timezone: null, workspaceId },
+        database() as never,
+      )
+      expect((await row(targetId)).errorCode).toBe("postMessageQuotaExceeded")
+
+      await socialPostSchedulingRepository.setPlannedTime(
+        {
+          plannedAt: new Date(Date.now() + 60 * MINUTE),
+          socialPostId: postId,
+          timezone: null,
+          workspaceId,
+        },
+        database() as never,
+      )
+      const stored = await row(targetId)
+      expect(stored.errorCode).toBeNull()
+      expect(stored.nextAttemptAt).toBeNull()
+    })
+
+    test("retry takes a returned draft, never a plain draft", async () => {
+      const { targetId } = await sentBack()
+      const plain = await dueTarget(null)
+
+      const retried = await repo.resetForRetry(
+        { id: targetId, now: new Date(), workspaceId },
+        database() as never,
+      )
+      const refused = await repo.resetForRetry(
+        { id: plain.targetId, now: new Date(), workspaceId },
+        database() as never,
+      )
+
+      expect(retried).not.toBeNull()
+      expect(refused).toBeNull()
+      const stored = await row(targetId)
+      expect(stored.errorCode).toBeNull()
+      // It has a time again, so a later automatic retry is never a draft.
+      expect(stored.scheduledAt).not.toBeNull()
+    })
+
+    test("returnedToDraft leaves it pending with no time, slot or lease, and the reason kept", async () => {
+      const { postId, targetId } = await dueTarget()
+      const fence = new Date(Date.now() + 10 * MINUTE)
+      await repo.claim({
+        id: targetId,
+        lateCutoff: new Date(0),
+        leaseUntil: fence,
+        now: new Date(),
+        workspaceId,
+      })
+
+      const settledPost = await repo.settle({
+        fence,
+        id: targetId,
+        outcome: {
+          error: {
+            category: "quotaExceeded",
+            code: "postMessageQuotaExceeded",
+            message: "not enough messages",
+          },
+          kind: "returnedToDraft",
+        },
+        workspaceId,
+      })
+
+      expect(settledPost).toBe(postId)
+      const stored = await row(targetId)
+      expect(stored).toMatchObject({
+        attemptCount: 0,
+        errorCode: "postMessageQuotaExceeded",
+        leaseExpiresAt: null,
+        nextAttemptAt: null,
+        queueSlotAt: null,
+        scheduledAt: null,
+        scheduleMode: "custom",
+        status: "pending",
+        timezone: null,
+      })
+      expect(
+        await repo.listTargetStates(
+          { socialPostId: postId, workspaceId },
+          database() as never,
+        ),
+      ).toEqual([{ attemptCount: 0, nextAttemptAt: null, status: "pending" }])
+    })
+
+    test("listTargetStates reads every target's state and clock in one read", async () => {
+      const due = new Date(Date.now() - MINUTE)
+      const { postId } = await dueTarget(due)
+      // One target per destination: each more target gets its own page.
+      const insert = async (nextAttemptAt: Date | null) =>
+        await client.query(
+          `INSERT INTO "SocialPostTarget" ("id","socialPostId","workspaceId","publishDestinationId","provider","contentType","nextAttemptAt")
+           VALUES ($1,$2,$3,$4,'facebook','text',$5)`,
+          [
+            nextId(),
+            postId,
+            workspaceId,
+            await insertPublishDestination(database(), {
+              label: `pub-${nextId()}`,
+              workspaceId,
+            }),
+            nextAttemptAt,
+          ],
+        )
+      const later = new Date(Date.now() + 60 * MINUTE)
+      await insert(later)
+      await insert(null)
+
+      const states = await repo.listTargetStates(
+        { socialPostId: postId, workspaceId },
+        database() as never,
+      )
+
+      expect(
+        states.map((state) => state.nextAttemptAt?.getTime() ?? null).sort(),
+      ).toEqual([due.getTime(), later.getTime(), null].sort())
+      expect(states.every((state) => state.status === "pending")).toBe(true)
+    })
+  })
+
   describe("the fenced attempt marker", () => {
     test("the marker stores no continuation: a direct publish leaves no provider-side identity", async () => {
       const { targetId } = await dueTarget()

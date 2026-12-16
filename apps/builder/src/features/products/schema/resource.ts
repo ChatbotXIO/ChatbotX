@@ -23,6 +23,12 @@ export const productResource = createSelectSchema(productModel, {
   category: z.string().nullable(),
   subcategory: z.string().nullable(),
   vendor: z.string().nullable(),
+  /**
+   * The Meta catalog the product was imported from (its name, else its id);
+   * its images are Meta's links, which stop loading after a while. Only on
+   * list rows.
+   */
+  importedFromCatalog: z.string().nullable().optional(),
   /** Enabled variants; only on list rows. */
   variantCount: z.number().optional(),
   /**

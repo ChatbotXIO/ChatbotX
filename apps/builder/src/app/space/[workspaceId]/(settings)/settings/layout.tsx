@@ -13,7 +13,10 @@ export default async function SettingLayout({
   children,
   params,
 }: LayoutSettingProps) {
-  const workspaceId = await resolveGuardedWorkspaceId(params, "superAdmin")
+  // A member without admin rights is told so (403), not shown a 404.
+  const workspaceId = await resolveGuardedWorkspaceId(params, "superAdmin", {
+    denied: "forbidden",
+  })
   const result = await getCurrentUserAndTargetWorkspace(workspaceId)
   const scheduledForDeletion = result?.targetWorkspace
     ? isWorkspaceScheduledForDeletion(result.targetWorkspace)

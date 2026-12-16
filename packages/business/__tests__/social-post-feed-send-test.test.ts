@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   findById: vi.fn(),
   findDestinations: vi.fn(),
   findItem: vi.fn(),
+  findSnippet: vi.fn(),
   incr: vi.fn(),
   insertItem: vi.fn(),
   insertItems: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listDestinations: mocks.listDestinations,
   },
   socialPostRepository: { findDestinations: mocks.findDestinations },
-  socialPostSnippetRepository: { findById: vi.fn() },
+  socialPostSnippetRepository: { findById: mocks.findSnippet },
 }))
 vi.mock("@chatbotx.io/redis", () => ({
   distributedStore: { incrWithWindow: mocks.incr },
@@ -184,8 +185,37 @@ describe("socialPostFeedService.itemDraftContent", () => {
     expect(await socialPostFeedService.itemDraftContent(input)).toEqual({
       imageUrl: "https://example.com/n.jpg",
       linkUrl: "https://example.com/new",
+      signatureId: null,
+      targets: [{ destinationId: "d1", text: null }],
       text: "Newest https://example.com/new",
       title: "Newest",
+    })
+  })
+
+  test("carries the feed's signature and the text of a network with its own template, signed", async () => {
+    mocks.findItem.mockResolvedValue({ itemKey: "new", link: null, title: "x" })
+    mocks.findDestinations.mockResolvedValue([
+      { id: "d1", provider: "facebook" },
+      { id: "d2", provider: "threads" },
+    ])
+    mocks.findSnippet.mockResolvedValue({ content: "-- Us", kind: "signature" })
+    mocks.findById.mockResolvedValue({
+      feedUrl: "https://example.com/feed.xml",
+      id: "f1",
+      signatureId: "s1",
+      templateSyntax: "v2",
+      templatesByProvider: { threads: "Short: {{ title }}" },
+      textTemplate: "{{ title }}",
+      workspaceId: "ws-1",
+    })
+
+    expect(await socialPostFeedService.itemDraftContent(input)).toMatchObject({
+      signatureId: "s1",
+      targets: [
+        { destinationId: "d1", text: null },
+        { destinationId: "d2", text: "Short: Newest\n\n-- Us" },
+      ],
+      text: "Newest",
     })
   })
 

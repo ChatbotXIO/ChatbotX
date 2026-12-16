@@ -13,6 +13,7 @@ import {
   COMPOSER_TAG_SEARCH_DEBOUNCE_MS,
   nextTagPageParam,
 } from "@/features/messages/lib/composer-tag-grid"
+import { TOUCH_HEIGHT } from "@/features/social-posts/lib/segment-styles"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { orpc } from "@/lib/orpc/query"
 
@@ -83,7 +84,7 @@ export const PostDownloadTagPicker = ({
             <li key={tag.id}>
               <Button
                 aria-pressed
-                className="h-7 gap-1 px-2 text-xs"
+                className={TOUCH_HEIGHT}
                 onClick={() => toggle(tag)}
                 size="sm"
                 type="button"
@@ -99,6 +100,7 @@ export const PostDownloadTagPicker = ({
 
       <Input
         aria-label={t("composerTags.searchLabel")}
+        className="h-8"
         id={searchId}
         onChange={(event) => setSearchText(event.target.value)}
         placeholder={t("composerTags.searchPlaceholder")}
@@ -116,7 +118,7 @@ export const PostDownloadTagPicker = ({
         <div className="flex items-center gap-2 text-destructive text-xs">
           <span>{t("composerTags.loadError")}</span>
           <Button
-            className="h-6 px-2 text-xs"
+            className={TOUCH_HEIGHT}
             onClick={() => query.refetch()}
             size="sm"
             type="button"
@@ -140,7 +142,7 @@ export const PostDownloadTagPicker = ({
               <li key={tag.id}>
                 <Button
                   aria-pressed={isPicked}
-                  className="h-7 gap-1 px-2 text-xs"
+                  className={TOUCH_HEIGHT}
                   disabled={isAtCap && !isPicked}
                   onClick={() => toggle(tag)}
                   size="sm"
@@ -160,6 +162,7 @@ export const PostDownloadTagPicker = ({
 
       {query.hasNextPage ? (
         <Button
+          className={TOUCH_HEIGHT}
           disabled={query.isFetchingNextPage}
           onClick={() => query.fetchNextPage()}
           size="sm"

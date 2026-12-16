@@ -194,6 +194,21 @@ export const router = {
       default: m.socialPostsAPIs,
     })),
   ),
+  socialPostsApprovalAPIs: lazy(() =>
+    import("@/features/social-posts/api/approval-private").then((m) => ({
+      default: m.socialPostsApprovalAPIs,
+    })),
+  ),
+  socialPostsAiSeriesAPIs: lazy(() =>
+    import("@/features/social-posts/api/ai-series-private").then((m) => ({
+      default: m.socialPostsAiSeriesAPIs,
+    })),
+  ),
+  elevenlabsAPIs: lazy(() =>
+    import("@/features/integration-elevenlabs/api/private").then((m) => ({
+      default: m.elevenlabsAPIs,
+    })),
+  ),
   socialPostsAiAPIs: lazy(() =>
     import("@/features/social-posts-ai/api/private").then((m) => ({
       default: m.socialPostsAiAPIs,

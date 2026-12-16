@@ -3,7 +3,6 @@
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -13,6 +12,7 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import { AlertCircleIcon, RefreshCwIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
+import { SEGMENT_SELECTED } from "@/features/social-posts/lib/segment-styles"
 
 /** A titled card; `action` sits at the end of the header (a selector, a toggle). */
 export const AnalyticsSection = ({
@@ -27,10 +27,13 @@ export const AnalyticsSection = ({
   title: string
 }) => (
   <Card>
-    <CardHeader>
-      <CardTitle>{title}</CardTitle>
-      {description ? <CardDescription>{description}</CardDescription> : null}
-      {action ? <CardAction>{action}</CardAction> : null}
+    {/* The action wraps under the title when the card is too narrow for both. */}
+    <CardHeader className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="min-w-0 grow basis-60 space-y-1.5">
+        <CardTitle>{title}</CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
     </CardHeader>
     <CardContent>{children}</CardContent>
   </Card>
@@ -103,9 +106,10 @@ export const ChoiceButtons = <Value extends string>({
         aria-pressed={choice.value === value}
         className={cn(
           "rounded-md px-2.5 py-1 text-xs outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-          choice.value === value &&
-            "bg-background font-medium shadow-sm hover:bg-background",
+          SEGMENT_SELECTED,
+          choice.value === value && "font-medium",
         )}
+        data-pressed={choice.value === value ? "" : undefined}
         key={choice.value}
         onClick={() => onChange(choice.value)}
         type="button"

@@ -102,4 +102,53 @@ describe("loadOpenApiSpecForCli body params", () => {
       enum: ["24-hour", "12-hour"],
     })
   })
+
+  test("a body that is one of several shapes registers every field, and requires what all of them do", async () => {
+    const schema = {
+      oneOf: [
+        {
+          properties: {
+            kind: { const: "image" },
+            postText: { type: "string" },
+          },
+          required: ["kind", "postText"],
+        },
+        {
+          properties: {
+            kind: { const: "aiVideo" },
+            prompt: { type: "string" },
+          },
+          required: ["kind", "prompt"],
+        },
+      ],
+    }
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        json: async () => ({
+          paths: {
+            "/v1/posts/ai/media": {
+              post: {
+                operationId: "socialPostsAi.createMedia",
+                requestBody: { content: { "application/json": { schema } } },
+              },
+            },
+          },
+        }),
+        ok: true,
+      }),
+    )
+
+    const [created] = await loadOpenApiSpecForCli(
+      "https://api.example.com/api",
+      true,
+    )
+
+    expect(created?.bodyParamNames).toEqual(["kind", "postText", "prompt"])
+    expect(created?.inputSchema.required).toEqual(["kind"])
+    expect(created?.inputSchema.properties.kind).toEqual({
+      anyOf: [{ const: "image" }, { const: "aiVideo" }],
+    })
+    vi.unstubAllGlobals()
+  })
 })

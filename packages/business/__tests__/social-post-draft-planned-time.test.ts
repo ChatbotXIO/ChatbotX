@@ -9,7 +9,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
-  socialPostPublishRepository: { requestPublishNow: mocks.requestPublishNow },
+  socialPostPublishRepository: {
+    // The hook reads the post's approval state under its lock: an ordinary post has none.
+    lockPost: async () => ({ approvalState: null, status: "draft" }),
+    requestPublishNow: mocks.requestPublishNow,
+  },
   socialPostRepository: {},
   socialPostSchedulingRepository: {
     findWorkspaceTimezone: mocks.findWorkspaceTimezone,

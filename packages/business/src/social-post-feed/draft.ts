@@ -1,3 +1,4 @@
+import type { SocialProvider } from "@chatbotx.io/database/partials"
 import {
   type SocialPostFeedRow,
   socialPostFeedRepository,
@@ -13,6 +14,7 @@ import {
 } from "../errors"
 import { emitSocialPostChanged } from "../social-post/notify"
 import { socialPostService } from "../social-post/service"
+import { composeSignedText } from "../social-post-snippet/service"
 import { POST_FEED_NO_ITEMS_CODE, POST_FEED_TEST_RATE_CODE } from "./codes"
 import { renderFeedTemplate } from "./compose"
 import { discardImportedFile, ImageBudget } from "./feed-media"
@@ -145,7 +147,8 @@ export async function draftContext(feed: SocialPostFeedRow) {
 
 /**
  * What the composer is prefilled with for one ledger item: the feed's text
- * template applied to it (no AI, nothing is spent), its link and its picture.
+ * template applied to it (no AI, nothing is spent), its link and its picture,
+ * and the feed's destinations, per-network texts and signature.
  * The item is read again from the feed (the ledger keeps no summary or
  * picture); an item that has left the feed keeps its stored title and link.
  */
@@ -175,8 +178,7 @@ export async function itemDraftContent(input: {
   } catch {
     // A feed that is down now (or a workspace over its fetch budget) still lets the stored title and link through.
   }
-  const timeZone =
-    await socialPostFeedRepository.findWorkspaceTimezone(workspaceId)
+  const { destinations, signature, timeZone } = await draftContext(feed)
   const item = live ?? {
     author: null,
     categories: [],
@@ -191,23 +193,37 @@ export async function itemDraftContent(input: {
     summary: null,
     title: stored.title,
   }
-  let text = ""
-  try {
-    text = renderFeedTemplate({
-      item,
-      syntax: feed.templateSyntax,
-      template: feed.textTemplate,
-      timeZone,
-    })
-  } catch (error) {
-    if (!(error instanceof FeedTemplateError)) {
-      throw error
+  const render = (template: string): string => {
+    try {
+      return renderFeedTemplate({
+        item,
+        syntax: feed.templateSyntax,
+        template,
+        timeZone,
+      })
+    } catch (error) {
+      if (!(error instanceof FeedTemplateError)) {
+        throw error
+      }
+      return ""
     }
+  }
+  const ownTextOf = (provider: SocialProvider): string | null => {
+    const template =
+      feed.templateSyntax === "v2" ? feed.templatesByProvider?.[provider] : null
+    const own = template ? render(template) : ""
+    // A created post signs its shared text only, so an own text comes signed.
+    return own && signature ? composeSignedText(own, signature) : own || null
   }
   return {
     imageUrl: stored.imageUrl ?? item.image,
     linkUrl: item.link,
-    text,
+    signatureId: signature === null ? null : feed.signatureId,
+    targets: destinations.map(({ id: destinationId, provider }) => ({
+      destinationId,
+      text: ownTextOf(provider),
+    })),
+    text: render(feed.textTemplate),
     title: item.title,
   }
 }

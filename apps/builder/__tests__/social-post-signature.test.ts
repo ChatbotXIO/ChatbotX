@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   appendSignature: vi.fn(),
   assertNotBlocked: vi.fn(),
   create: vi.fn(),
+  preview: vi.fn(),
   prepare: vi.fn(),
   publishNow: vi.fn(),
   schedule: vi.fn(),
@@ -13,7 +14,7 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  messageUsageService: { assertRoom: vi.fn() },
+  assertRoomToPublish: vi.fn(),
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: vi.fn(),
   socialPostIssuesException: () => new Error("invalid"),
@@ -23,12 +24,17 @@ vi.mock("@chatbotx.io/business", () => ({
         Promise.resolve(refs.map((ref) => ref.destinationId)),
     ),
   },
+  socialPostApprovalService: {
+    assertCallerMay: vi.fn(),
+    refreshReminder: vi.fn(),
+  },
   socialPostPublishService: { publishNow: h.publishNow },
   socialPostRecurrenceService: { assertNotTemplate: vi.fn() },
   socialPostRemoveService: {},
   socialPostScheduleService: { prepare: h.prepare, schedule: h.schedule },
   socialPostService: {
     create: h.create,
+    preview: h.preview,
     update: h.update,
     validate: vi.fn().mockResolvedValue({ issues: [] }),
   },
@@ -85,12 +91,42 @@ describe("signature on create", () => {
   test("an update never appends a signature", async () => {
     h.update.mockResolvedValue({ id: "1", status: "draft" })
 
-    await socialPostOperations.update(workspace, {
-      id: "1",
-      text: "Edited",
-    } as never)
+    await socialPostOperations.update(
+      workspace,
+      {
+        id: "1",
+        text: "Edited",
+      },
+      { createdById: "u-1", createdVia: "ui" } as never,
+    )
 
     expect(h.appendSignature).not.toHaveBeenCalled()
+  })
+})
+
+describe("signature on preview", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    h.preview.mockResolvedValue([])
+    h.appendSignature.mockResolvedValue("Sale today\n\n— Acme")
+  })
+
+  test("previews the text the create will store", async () => {
+    await socialPostOperations.preview("ws-1", {
+      ...base,
+      signatureId: "7",
+    } as never)
+
+    const previewed = h.preview.mock.calls[0]?.[0].content
+    expect(previewed.text).toBe("Sale today\n\n— Acme")
+    expect(previewed).not.toHaveProperty("signatureId")
+  })
+
+  test("leaves the text alone without a signature", async () => {
+    await socialPostOperations.preview("ws-1", base as never)
+
+    expect(h.appendSignature).not.toHaveBeenCalled()
+    expect(h.preview.mock.calls[0]?.[0].content.text).toBe("Sale today")
   })
 })
 
@@ -129,6 +165,7 @@ describe("idempotent create replay", () => {
       status: "publishing",
     })
     expect(h.publishNow).toHaveBeenCalledWith({
+      caller: { kind: "apiToken" },
       id: "1",
       workspaceId: "ws-1",
     })

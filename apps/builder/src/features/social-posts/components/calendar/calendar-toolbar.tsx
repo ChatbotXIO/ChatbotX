@@ -13,6 +13,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@chatbotx.io/ui/components/ui/toggle-group"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { socialProviders } from "@chatbotx.io/utils/social-account"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -21,6 +22,7 @@ import {
   type PostsCalendarView,
 } from "../../lib/calendar-view-state"
 import { PROVIDER_LABELS } from "../../lib/composer-state"
+import { SEGMENT_SELECTED } from "../../lib/segment-styles"
 
 const ALL = "all"
 
@@ -81,7 +83,8 @@ export const CalendarFilters = ({
       >
         <SelectTrigger
           aria-label={t("posts.calendar.network")}
-          className="h-8 w-44"
+          className="w-44"
+          size="sm"
         >
           <SelectValue />
         </SelectTrigger>
@@ -103,7 +106,8 @@ export const CalendarFilters = ({
       >
         <SelectTrigger
           aria-label={t("posts.calendar.destination")}
-          className="h-8 w-52"
+          className="w-52"
+          size="sm"
         >
           <SelectValue />
         </SelectTrigger>
@@ -165,7 +169,7 @@ export const CalendarToolbar = ({
             <Button
               aria-label={t("posts.calendar.previous")}
               onClick={onPrevious}
-              size="icon"
+              size="icon-sm"
               variant="outline"
             >
               <ChevronLeftIcon />
@@ -176,7 +180,7 @@ export const CalendarToolbar = ({
             <Button
               aria-label={t("posts.calendar.next")}
               onClick={onNext}
-              size="icon"
+              size="icon-sm"
               variant="outline"
             >
               <ChevronRightIcon />
@@ -194,11 +198,19 @@ export const CalendarToolbar = ({
               onViewChange(next)
             }
           }}
+          size="sm"
           value={[view]}
           variant="outline"
         >
           {POSTS_CALENDAR_VIEWS.map((value) => (
-            <ToggleGroupItem className="px-3" key={value} value={value}>
+            <ToggleGroupItem
+              className={cn(
+                "w-auto flex-none whitespace-nowrap px-3",
+                SEGMENT_SELECTED,
+              )}
+              key={value}
+              value={value}
+            >
               {viewLabels[value]}
             </ToggleGroupItem>
           ))}

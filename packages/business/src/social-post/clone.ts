@@ -6,6 +6,11 @@ import {
 } from "@chatbotx.io/database/repositories"
 import { createId } from "@chatbotx.io/utils"
 import { conflictException, notFoundException } from "../errors"
+import {
+  API_TOKEN_CALLER,
+  assertApprovalAllowsPublishing,
+  type PostCaller,
+} from "./approval-transitions"
 import { loadPostGraph } from "./post-graph"
 import type { CreateSocialPostInput } from "./types"
 
@@ -26,6 +31,8 @@ export const CLONE_FAILED_CODE = "duplicateFailed"
 export const cloneSocialPostInTx = async (
   tx: DatabaseClient,
   input: {
+    /** Who asks. Left out, an API token (the series materialiser copies a template, which has no approval state). */
+    caller?: PostCaller
     createdById: string | null
     createdVia: CreateSocialPostInput["createdVia"]
     newId: string
@@ -41,6 +48,11 @@ export const cloneSocialPostInTx = async (
   )
   if (!source) {
     throw notFoundException("Post not found")
+  }
+  // A copy is an ordinary draft, which a token could then schedule: a post
+  // that waits for a person's approval is not copied by one.
+  if ((input.caller ?? API_TOKEN_CALLER).kind === "apiToken") {
+    assertApprovalAllowsPublishing(source)
   }
   const [graph, topics] = await Promise.all([
     loadPostGraph(tx, { postIds: [sourceId], workspaceId }),

@@ -380,6 +380,57 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // Suggested post text; a static path, so the generic rule would name it after
   // the `ai` segment.
   "POST /v1/posts/ai/generate": "social-posts:write-with-ai",
+  // AI studio (ideas, openings, drafts, times, review): same reason; the
+  // generic rule would file them under a `posts` group of their own.
+  "POST /v1/posts/ai/ideas": "social-posts:suggest-ideas",
+  "POST /v1/posts/ai/openings": "social-posts:suggest-openings",
+  "POST /v1/posts/ai/research": "social-posts:research",
+  "POST /v1/posts/ai/assistant": "social-posts:ask-assistant",
+  "POST /v1/posts/ai/draft": "social-posts:draft-from-idea",
+  "GET /v1/posts/ai/time-suggestions": "social-posts:suggest-times",
+  "POST /v1/posts/ai/review": "social-posts:review-draft",
+  "POST /v1/posts/ai/auto-draft": "social-posts:auto-draft",
+  // One sentence to a saved draft, and the check an agent runs first.
+  "POST /v1/posts/ai/draft-post": "social-posts:create-draft-post",
+  "GET /v1/posts/ai/status": "social-posts:ai-status",
+  // Which AI each Posts job uses, read and changed (one path, two methods).
+  "GET /v1/posts/ai/choices": "social-posts:get-ai-choices",
+  "PUT /v1/posts/ai/choices": "social-posts:update-ai-choices",
+  // The shop's own dates (one path, two methods, plus delete by id): same reason.
+  "GET /v1/posts/ai/occasions": "social-posts:list-occasions",
+  "POST /v1/posts/ai/occasions": "social-posts:save-occasion",
+  "DELETE /v1/posts/ai/occasions/{id}": "social-posts:delete-occasion",
+  // Content plans (a calendar of ideas, then drafts): same reason.
+  "POST /v1/posts/ai/plans": "social-posts:create-plan",
+  "GET /v1/posts/ai/plans": "social-posts:list-plans",
+  "GET /v1/posts/ai/plans/{id}": "social-posts:get-plan",
+  "POST /v1/posts/ai/plans/{id}/items/{itemId}/skip":
+    "social-posts:skip-plan-item",
+  "POST /v1/posts/ai/plans/{id}/items/{itemId}/restore":
+    "social-posts:restore-plan-item",
+  "POST /v1/posts/ai/plans/{id}/items/{itemId}/replace":
+    "social-posts:replace-plan-item",
+  "POST /v1/posts/ai/plans/{id}/drafts": "social-posts:start-plan-drafts",
+  // AI image and video jobs: same reason, and `ai-media` would read as a group.
+  "POST /v1/posts/ai/media": "social-posts:create-media",
+  "GET /v1/posts/ai/media/{id}": "social-posts:get-media",
+  "POST /v1/posts/ai/media/{id}/cancel": "social-posts:cancel-media",
+  // Recurring AI-written posts: one path carries several methods, and `ai-series`
+  // alone would read as a group.
+  "POST /v1/posts/ai/series": "social-posts:create-ai-series",
+  "GET /v1/posts/ai/series": "social-posts:list-ai-series",
+  "GET /v1/posts/ai/series/{id}": "social-posts:get-ai-series",
+  "PATCH /v1/posts/ai/series/{id}": "social-posts:update-ai-series",
+  "DELETE /v1/posts/ai/series/{id}": "social-posts:end-ai-series",
+  "POST /v1/posts/ai/series/{id}/pause": "social-posts:pause-ai-series",
+  "POST /v1/posts/ai/series/{id}/resume": "social-posts:resume-ai-series",
+  "GET /v1/posts/ai/series/{id}/runs": "social-posts:list-ai-series-runs",
+  "GET /v1/posts/ai/waiting": "social-posts:list-awaiting-approval",
+  // What the AI understands about a page, read, corrected and read again (one
+  // path, two methods, plus its `rebuild` action).
+  "GET /v1/posts/ai/page-profile": "social-posts:get-page-profile",
+  "PATCH /v1/posts/ai/page-profile": "social-posts:update-page-profile",
+  "POST /v1/posts/ai/page-profile/rebuild": "social-posts:rebuild-page-profile",
   // Social accounts are the logins a workspace publishes through, separate
   // from the inbox channels.
   "GET /v1/social-accounts": "social-accounts:list",
@@ -414,6 +465,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/post-feeds/{id}/items/{itemId}/draft-content":
     "post-feeds:item-draft-content",
   // Replying to a review is a verb on one review, not an `add` on a `reply` sub-resource.
+  // Choosing the default signature is a verb on the snippets, not a `default` sub-resource.
+  "PUT /v1/post-snippets/default": "post-snippets:set-default",
   "POST /v1/reviews/{id}/reply": "reviews:reply",
 }
 
@@ -508,6 +561,38 @@ export function pathAndMethodToCommandName(
   return `${group}:${subResource}:${m}`
 }
 
+/**
+ * The fields of a body that is one of several shapes (a `kind` picks which), as
+ * one flat list. A field the shapes describe differently takes any of them; only
+ * a field every shape requires is required.
+ */
+const mergeUnionFields = (
+  variants: readonly OpenAPISchemaObject[],
+): { properties: Record<string, OpenAPISchemaObject>; required: string[] } => {
+  const byName = new Map<string, OpenAPISchemaObject[]>()
+  for (const variant of variants) {
+    for (const [name, schema] of Object.entries(variant.properties ?? {})) {
+      const known = byName.get(name) ?? []
+      const isKnown = known.some(
+        (item) => JSON.stringify(item) === JSON.stringify(schema),
+      )
+      byName.set(name, isKnown ? known : [...known, schema])
+    }
+  }
+  const [first, ...others] = variants
+  return {
+    properties: Object.fromEntries(
+      [...byName].map(([name, schemas]) => [
+        name,
+        schemas.length === 1 ? schemas[0] : { anyOf: schemas },
+      ]),
+    ),
+    required: (first?.required ?? []).filter((name) =>
+      others.every((variant) => variant.required?.includes(name)),
+    ),
+  }
+}
+
 function buildInputSchema(operation: OpenAPIOperation): {
   schema: DynamicTool["inputSchema"]
   bodyParamNames: string[]
@@ -539,12 +624,18 @@ function buildInputSchema(operation: OpenAPIOperation): {
 
   const bodySchema =
     operation.requestBody?.content?.["application/json"]?.schema
-  if (bodySchema?.properties) {
-    for (const [key, value] of Object.entries(bodySchema.properties)) {
+  const body = bodySchema?.properties
+    ? bodySchema
+    : mergeUnionFields([
+        ...(bodySchema?.anyOf ?? []),
+        ...(bodySchema?.oneOf ?? []),
+      ])
+  if (body.properties) {
+    for (const [key, value] of Object.entries(body.properties)) {
       properties[key] = value
       bodyParamNames.push(key)
     }
-    for (const key of bodySchema.required ?? []) {
+    for (const key of body.required ?? []) {
       if (!required.includes(key)) {
         required.push(key)
       }

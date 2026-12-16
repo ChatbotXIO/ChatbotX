@@ -1,5 +1,6 @@
 import {
   socialPostBuckets,
+  socialPostMediaFilters,
   socialPostStatuses,
   socialProviders,
 } from "@chatbotx.io/database/partials"
@@ -35,10 +36,21 @@ export const socialPostCursor = z.object({
 })
 
 export const listSocialPostsRequest = z.strictObject({
+  aiStudio: z
+    .enum(["guided"])
+    .optional()
+    .describe(
+      '`guided`: only drafts the guided AI flow left half-made (their `aiStudio.guided` is set): its "In progress" list.',
+    ),
   bucket: socialPostBuckets
     .optional()
     .describe(
       "Only posts in this group, the same groups `socialPosts.counts` counts: `drafts`, `scheduled` (scheduled or publishing), `published`, or `needsAttention` (failed, partially published, or a destination that failed or needs review). A post is in exactly one group; a cancelled post is in none.",
+    ),
+  createdByIds: queryArray(postId, MAX_FILTER_VALUES)
+    .optional()
+    .describe(
+      "Only posts written by these members (user ids, `workspaceMembers.list`). A post made by a feed, a recurring series or an API token has no author.",
     ),
   cursor: socialPostCursor
     .optional()
@@ -66,6 +78,14 @@ export const listSocialPostsRequest = z.strictObject({
     .max(100)
     .default(30)
     .describe("Maximum number of posts to return (1-100, default 30)."),
+  mediaKinds: queryArray(
+    z.enum(socialPostMediaFilters),
+    socialPostMediaFilters.length,
+  )
+    .optional()
+    .describe(
+      "Only posts that show a `video`, pictures (`image`) or only text (`none`), by the files every destination shares. A post is in exactly one group.",
+    ),
   providers: queryArray(socialProviders, socialProviders.options.length)
     .optional()
     .describe("Only posts with a destination on these networks."),
@@ -91,9 +111,12 @@ export const listSocialPostsRequest = z.strictObject({
 })
 
 export const countSocialPostsRequest = z.strictObject({
+  createdByIds: listSocialPostsRequest.shape.createdByIds,
   destinationIds: listSocialPostsRequest.shape.destinationIds,
   inboxIds: listSocialPostsRequest.shape.inboxIds,
+  mediaKinds: listSocialPostsRequest.shape.mediaKinds,
   providers: listSocialPostsRequest.shape.providers,
+  topicIds: listSocialPostsRequest.shape.topicIds,
 })
 
 export const countSocialPostsResponse = z.object({

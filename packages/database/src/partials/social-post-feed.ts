@@ -9,6 +9,10 @@ export type SocialPostFeedStatus = z.infer<typeof socialPostFeedStatuses>
 export const socialPostFeedModes = z.enum(["draft", "queue"])
 export type SocialPostFeedMode = z.infer<typeof socialPostFeedModes>
 
+/** With `aiWrite`: one text for every network, or one AI text per network (one call per network). */
+export const socialPostFeedAiTextModes = z.enum(["shared", "perNetwork"])
+export type SocialPostFeedAiTextMode = z.infer<typeof socialPostFeedAiTextModes>
+
 /** What happened to one feed item, recorded once in the ledger. */
 export const socialPostFeedItemOutcomes = z.enum([
   "created",

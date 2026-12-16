@@ -146,7 +146,7 @@ export const MergePostsDialog = ({
       }}
       open={open}
     >
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("posts.merge.title")}</DialogTitle>
         </DialogHeader>

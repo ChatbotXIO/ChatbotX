@@ -69,6 +69,12 @@ export type SocialTargetOutcome =
       kind: "failed"
     }
   | { error: SocialTargetError; kind: "needsReview" }
+  | {
+      // Nothing was sent (the owner lacks the messages it costs): the target is
+      // a draft again, with no time and its attempt returned; `error` says why.
+      error: SocialTargetError
+      kind: "returnedToDraft"
+    }
 
 /** A target taken by a worker: the lease is the proof every later write presents. */
 export type ClaimedSocialTarget = {
@@ -91,6 +97,8 @@ export type ExpiredSocialTarget = {
 export type SocialTargetForPublish = {
   /** Rate-limit retries already used (their own budget). */
   rateLimitAttempts: number
+  /** The time the person asked for; a file still being optimized is waited for from here. */
+  scheduledAt: Date | null
   /** The TikTok publishing login; `null` for a destination published with an inbox token. */
   accountId: string | null
   accountProvider: SocialProvider

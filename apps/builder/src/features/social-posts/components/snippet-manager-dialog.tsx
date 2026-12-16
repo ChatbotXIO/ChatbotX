@@ -13,7 +13,7 @@ import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { ORPCError } from "@orpc/client"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PencilIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, StarIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -86,6 +86,12 @@ export const SnippetManagerDialog = ({
       },
     }),
   )
+  const setDefault = useMutation(
+    orpc.postSnippetsAPIs.privateSetDefaultSignatureAPI.mutationOptions({
+      onError,
+      onSuccess: refresh,
+    }),
+  )
   const remove = useMutation(
     orpc.postSnippetsAPIs.privateDeletePostSnippetAPI.mutationOptions({
       onError,
@@ -111,7 +117,7 @@ export const SnippetManagerDialog = ({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("composer.snippetsManage")}</DialogTitle>
         </DialogHeader>
@@ -209,11 +215,47 @@ export const SnippetManagerDialog = ({
                   <span className="font-normal text-muted-foreground text-xs">
                     {kindLabels[item.kind]}
                   </span>
+                  {item.isDefault ? (
+                    <span className="ml-1 rounded bg-primary/10 px-1.5 py-0.5 font-normal text-primary text-xs">
+                      {t("composer.snippetsDefault")}
+                    </span>
+                  ) : null}
                 </p>
                 <p className="line-clamp-1 text-muted-foreground text-xs">
                   {item.content}
                 </p>
               </div>
+              {item.kind === "signature" ? (
+                <Button
+                  aria-label={
+                    item.isDefault
+                      ? t("composer.snippetsClearDefault")
+                      : t("composer.snippetsMakeDefault")
+                  }
+                  aria-pressed={item.isDefault}
+                  disabled={setDefault.isPending}
+                  onClick={() =>
+                    setDefault.mutate({
+                      snippetId: item.isDefault ? null : item.id,
+                      workspaceId,
+                    })
+                  }
+                  size="icon"
+                  title={
+                    item.isDefault
+                      ? t("composer.snippetsClearDefault")
+                      : t("composer.snippetsMakeDefault")
+                  }
+                  type="button"
+                  variant="ghost"
+                >
+                  <StarIcon
+                    className={
+                      item.isDefault ? "fill-current text-primary" : ""
+                    }
+                  />
+                </Button>
+              ) : null}
               <Button
                 aria-label={t("actions.edit")}
                 onClick={() =>

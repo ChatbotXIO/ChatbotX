@@ -5,6 +5,7 @@ import {
   integrationClaudeModel,
   integrationDeepseekModel,
   integrationDripModel,
+  integrationElevenLabsModel,
   integrationFacebookAdsModel,
   integrationGeminiModel,
   integrationGetResponseModel,
@@ -22,6 +23,7 @@ import {
   integrationOpenaiCompatibleModel,
   integrationOpenaiModel,
   integrationOpenrouterModel,
+  integrationSeedanceModel,
   integrationSendGridModel,
   integrationSmtpModel,
   integrationTelegramModel,
@@ -262,6 +264,19 @@ export const buildConnectionStoreBindings = (
     duplicateConstraint: "IntegrationMuse_workspaceId_key",
     configColumns: AI_KEY_PROVIDER_CONFIG_COLUMNS,
     defaultConfigValues: () => AI_KEY_PROVIDER_DEFAULTS.muse,
+  }),
+  // A new key needs no cache drop here: the voice list is cached per key.
+  elevenlabs: makeWorkspaceIntegrationBinding({
+    table: integrationElevenLabsModel,
+    tableName: "IntegrationElevenLabs",
+    integrationType: "elevenlabs",
+    duplicateConstraint: "IntegrationElevenLabs_workspaceId_key",
+  }),
+  seedance: makeWorkspaceIntegrationBinding({
+    table: integrationSeedanceModel,
+    tableName: "IntegrationSeedance",
+    integrationType: "seedance",
+    duplicateConstraint: "IntegrationSeedance_workspaceId_key",
   }),
   openai: makeWorkspaceIntegrationBinding({
     table: integrationOpenaiModel,
