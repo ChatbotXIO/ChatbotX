@@ -538,7 +538,7 @@ describe("PostPromptBox", () => {
     expect(box()).toBeNull()
     expect(
       (buttonByText("Connect AI") as HTMLAnchorElement).getAttribute("href"),
-    ).toBe("/space/ws-1/settings/integrations")
+    ).toBe("/space/ws-1/posts/ai-in-use")
     expect(
       (buttonByText("Write a post myself") as HTMLAnchorElement).getAttribute(
         "href",

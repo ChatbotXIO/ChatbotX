@@ -23,21 +23,15 @@ const SHOW_MARKS: Partial<Record<PostsShow, ReactNode>> = {
   ),
 }
 
-/** Always offered, even when empty: where finished posts and the channel's own posts live. */
-const ALWAYS_SHOWN: readonly PostsShow[] = ["channels", "published"]
-
 /**
- * The Posts tab's status tabs, each with its count. A tab with nothing in it
- * is hidden, except the post list, Published and the tab that is open; a filter
- * changes the numbers but never hides a tab. On a phone the strip scrolls
- * sideways.
+ * The Posts tab's status tabs, always all of them, each with its count; an
+ * empty one shows no number. On a phone the strip scrolls sideways.
  */
 export const PostsShowBar = ({
   awaitingHasMore,
   counts,
   onChange,
   show,
-  totals,
 }: {
   /** The waiting list has another page: its count reads "n+". */
   awaitingHasMore: boolean
@@ -45,22 +39,18 @@ export const PostsShowBar = ({
   counts: Partial<Record<PostsShow, number>>
   onChange: (show: PostsShow) => void
   show: PostsShow
-  /** Items per tab without any filter: decides which tabs show. */
-  totals: Partial<Record<PostsShow, number>>
 }) => {
   const t = useTranslations()
-  const options = POSTS_SHOW_OPTIONS.filter(
-    (value) =>
-      value === show ||
-      ALWAYS_SHOWN.includes(value) ||
-      (totals[value] ?? 0) > 0,
-  ).map((value) => ({
-    count: counts[value],
-    hasMore: value === "awaiting" && awaitingHasMore,
-    icon: (counts[value] ?? 0) > 0 ? SHOW_MARKS[value] : null,
-    label: t(SHOW_LABEL_KEYS[value]),
-    value,
-  }))
+  const options = POSTS_SHOW_OPTIONS.map((value) => {
+    const count = counts[value] || undefined
+    return {
+      count,
+      hasMore: value === "awaiting" && awaitingHasMore,
+      icon: count ? SHOW_MARKS[value] : null,
+      label: t(SHOW_LABEL_KEYS[value]),
+      value,
+    }
+  })
   return (
     <div className="max-sm:overflow-x-auto">
       <CountedToggleGroup

@@ -17415,7 +17415,7 @@
       "confirmBody": "Viene addebitato sul tuo account Seedance. Un video più lungo costa di più e girare di nuovo viene addebitato di nuovo.",
       "confirmKeep": "Non ancora",
       "confirmGo": "Sì, gira",
-      "connect": "Collega Seedance in Integrazioni per girare video con l’IA. I video vengono addebitati sul tuo account Seedance. “Componi da immagini” funziona anche senza.",
+      "connect": "Collega Seedance in Impostazioni IA per girare video con l’IA. I video vengono addebitati sul tuo account Seedance. “Componi da immagini” funziona anche senza.",
       "connectLink": "Collega Seedance",
       "unavailable": "Il video IA al momento non è disponibile. “Componi da immagini” funziona ancora.",
       "working": "L’IA sta girando…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Hai raggiunto il limite di video IA di oggi. Riprova domani oppure componi un video da immagini. Non è stato addebitato nulla.",
         "aiVideoDisabled": "Il video IA è disattivato su questo server. Non è stato addebitato nulla.",
-        "aiVideoNotConnected": "Seedance non è collegato. Collegalo in Integrazioni. Non è stato addebitato nulla.",
+        "aiVideoNotConnected": "Seedance non è collegato. Collegalo in Impostazioni IA. Non è stato addebitato nulla.",
         "integrationUnavailable": "Seedance non ha accettato la tua chiave. Ricollegalo in Integrazioni. Se il video era già iniziato, controlla il tuo account Seedance per un addebito.",
         "rateLimited": "Seedance è occupato. Riprova tra un momento. Non è stato addebitato nulla.",
         "resultUnknown": "Non sappiamo se Seedance ha ricevuto la richiesta. Potrebbe essere stata addebitata: controlla il tuo account Seedance prima di riprovare.",

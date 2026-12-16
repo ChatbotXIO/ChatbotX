@@ -29,7 +29,7 @@ import { useAiStatus } from "../hooks/use-ai-status"
 import { useAutoPickLanguage } from "../hooks/use-auto-pick-language"
 import { useDefaultDestinations } from "../hooks/use-default-destinations"
 import { isSettledFailure } from "../lib/client-error"
-import { integrationsPath } from "../lib/integrations-path"
+import { aiSettingsPath } from "../lib/integrations-path"
 import { MAX_AI_INPUT_CHARS } from "../lib/limits"
 import { readTypedPrompt, rememberTypedPrompt } from "../lib/prompt-draft"
 import { IdeaCards } from "./idea-cards"
@@ -230,7 +230,7 @@ export const PostPromptBox = ({
             <>
               <Link
                 className={buttonVariants({ size: "sm", variant: "outline" })}
-                href={integrationsPath(workspaceId)}
+                href={aiSettingsPath(workspaceId)}
               >
                 {t("socialPostsAi.prompt.connectAi")}
               </Link>

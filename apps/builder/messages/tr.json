@@ -17415,7 +17415,7 @@
       "confirmBody": "Kendi Seedance hesabınızdan tahsil edilir. Daha uzun video daha pahalıdır ve yeniden çekim tekrar tahsil edilir.",
       "confirmKeep": "Henüz değil",
       "confirmGo": "Evet, çek",
-      "connect": "Yapay zekayla video çekmek için Entegrasyonlar’dan Seedance’i bağlayın. Videolar kendi Seedance hesabınızdan tahsil edilir. “Görsellerden birleştir” bağlamadan da çalışır.",
+      "connect": "Yapay zekayla video çekmek için Yapay zeka ayarlarından Seedance’i bağlayın. Videolar kendi Seedance hesabınızdan tahsil edilir. “Görsellerden birleştir” bağlamadan da çalışır.",
       "connectLink": "Seedance’i bağla",
       "unavailable": "Yapay zeka videosu şu anda kullanılamıyor. “Görsellerden birleştir” çalışmaya devam ediyor.",
       "working": "Yapay zeka çekiyor…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Bugünkü yapay zeka videosu sınırına ulaştınız. Yarın tekrar deneyin veya görsellerden bir video birleştirin. Ücret alınmadı.",
         "aiVideoDisabled": "Yapay zeka videosu bu sunucuda kapalı. Ücret alınmadı.",
-        "aiVideoNotConnected": "Seedance bağlı değil. Entegrasyonlar’dan bağlayın. Ücret alınmadı.",
+        "aiVideoNotConnected": "Seedance bağlı değil. Yapay zeka ayarlarından bağlayın. Ücret alınmadı.",
         "integrationUnavailable": "Seedance anahtarınızı kabul etmedi. Entegrasyonlar’dan yeniden bağlayın. Video zaten başlamışsa Seedance hesabınızda tahsilat olup olmadığını kontrol edin.",
         "rateLimited": "Seedance meşgul. Birazdan tekrar deneyin. Ücret alınmadı.",
         "resultUnknown": "Seedance’in isteği alıp almadığını bilemiyoruz. Ücret alınmış olabilir: tekrar denemeden önce Seedance hesabınızı kontrol edin.",

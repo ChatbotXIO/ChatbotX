@@ -511,9 +511,7 @@ describe("Seedance is not connected", () => {
 
     expect(document.body.textContent).toContain("Connect Seedance")
     const link = button("Connect Seedance") as HTMLAnchorElement
-    expect(link.getAttribute("href")).toBe(
-      "/space/ws-1/settings/integrations/seedance",
-    )
+    expect(link.getAttribute("href")).toBe("/space/ws-1/posts/ai-in-use")
     expect(createButton()).toBeUndefined()
     expect(h.writePrompt).not.toHaveBeenCalled()
     expect(pressed("Assemble from images")).toBe(false)
@@ -737,12 +735,12 @@ describe("failures that need a connection", () => {
     await flush()
   }
 
-  test("a missing account links to Seedance instead of offering Try again", async () => {
+  test("a missing account links to the AI settings instead of offering Try again", async () => {
     await failWith("aiVideoNotConnected")
 
     expect(button("Try again")).toBeUndefined()
     const link = Array.from(document.body.querySelectorAll("a")).find((a) =>
-      a.getAttribute("href")?.endsWith("/integrations/seedance"),
+      a.getAttribute("href")?.endsWith("/posts/ai-in-use"),
     )
     expect(link).toBeDefined()
   })

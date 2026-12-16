@@ -17415,7 +17415,7 @@
       "confirmBody": "Es wird Ihrem eigenen Seedance-Konto berechnet. Ein längeres Video kostet mehr, und erneutes Filmen wird erneut berechnet.",
       "confirmKeep": "Noch nicht",
       "confirmGo": "Ja, filmen",
-      "connect": "Verbinden Sie Seedance unter Integrationen, um Videos mit KI zu filmen. Videos werden Ihrem eigenen Seedance-Konto berechnet. „Aus Bildern zusammenstellen“ funktioniert auch ohne.",
+      "connect": "Verbinden Sie Seedance in den KI-Einstellungen, um Videos mit KI zu filmen. Videos werden Ihrem eigenen Seedance-Konto berechnet. „Aus Bildern zusammenstellen“ funktioniert auch ohne.",
       "connectLink": "Seedance verbinden",
       "unavailable": "KI-Video ist gerade nicht verfügbar. „Aus Bildern zusammenstellen“ funktioniert weiterhin.",
       "working": "KI filmt…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Sie haben das heutige Limit für KI-Videos erreicht. Versuchen Sie es morgen erneut oder stellen Sie ein Video aus Bildern zusammen. Es wurde nichts berechnet.",
         "aiVideoDisabled": "KI-Video ist auf diesem Server ausgeschaltet. Es wurde nichts berechnet.",
-        "aiVideoNotConnected": "Seedance ist nicht verbunden. Verbinden Sie es unter Integrationen. Es wurde nichts berechnet.",
+        "aiVideoNotConnected": "Seedance ist nicht verbunden. Verbinden Sie es in den KI-Einstellungen. Es wurde nichts berechnet.",
         "integrationUnavailable": "Seedance hat Ihren Schlüssel nicht akzeptiert. Verbinden Sie es unter Integrationen neu. Falls das Video schon gestartet war, prüfen Sie Ihr Seedance-Konto auf eine Abbuchung.",
         "rateLimited": "Seedance ist ausgelastet. Versuchen Sie es gleich erneut. Es wurde nichts berechnet.",
         "resultUnknown": "Wir wissen nicht, ob Seedance die Anfrage erhalten hat. Sie wurde möglicherweise berechnet: Prüfen Sie Ihr Seedance-Konto, bevor Sie es erneut versuchen.",

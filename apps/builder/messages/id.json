@@ -17415,7 +17415,7 @@
       "confirmBody": "Ditagih ke akun Seedance Anda sendiri. Video yang lebih panjang lebih mahal, dan merekam ulang ditagih lagi.",
       "confirmKeep": "Belum",
       "confirmGo": "Ya, rekam",
-      "connect": "Hubungkan Seedance di Integrasi untuk merekam video dengan AI. Video ditagih ke akun Seedance Anda sendiri. “Susun dari gambar” tetap bisa dipakai tanpa itu.",
+      "connect": "Hubungkan Seedance di Pengaturan AI untuk merekam video dengan AI. Video ditagih ke akun Seedance Anda sendiri. “Susun dari gambar” tetap bisa dipakai tanpa itu.",
       "connectLink": "Hubungkan Seedance",
       "unavailable": "Video AI sedang tidak tersedia. “Susun dari gambar” tetap bisa dipakai.",
       "working": "AI sedang merekam…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Anda mencapai batas video AI hari ini. Coba lagi besok, atau susun video dari gambar. Tidak ada biaya yang ditagih.",
         "aiVideoDisabled": "Video AI dimatikan di server ini. Tidak ada biaya yang ditagih.",
-        "aiVideoNotConnected": "Seedance belum terhubung. Hubungkan di Integrasi. Tidak ada biaya yang ditagih.",
+        "aiVideoNotConnected": "Seedance belum terhubung. Hubungkan di Pengaturan AI. Tidak ada biaya yang ditagih.",
         "integrationUnavailable": "Seedance tidak menerima kunci Anda. Hubungkan ulang di Integrasi. Jika video sudah mulai dibuat, periksa akun Seedance Anda untuk melihat apakah ada tagihan.",
         "rateLimited": "Seedance sedang sibuk. Coba lagi sebentar lagi. Tidak ada biaya yang ditagih.",
         "resultUnknown": "Kami tidak tahu apakah Seedance menerima permintaan. Mungkin sudah ditagih: periksa akun Seedance Anda sebelum mencoba lagi.",

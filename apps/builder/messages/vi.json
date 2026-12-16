@@ -17415,7 +17415,7 @@
       "confirmBody": "Video được tính vào tài khoản Seedance của chính bạn. Video dài hơn tốn hơn, quay lại là tính thêm.",
       "confirmKeep": "Chưa",
       "confirmGo": "Đồng ý, quay",
-      "connect": "Hãy kết nối Seedance trong Tích hợp để quay video bằng AI. Video được tính vào tài khoản Seedance của chính bạn. “Ghép từ ảnh” vẫn dùng được khi chưa kết nối.",
+      "connect": "Hãy kết nối Seedance trong Cài đặt AI để quay video bằng AI. Video được tính vào tài khoản Seedance của chính bạn. “Ghép từ ảnh” vẫn dùng được khi chưa kết nối.",
       "connectLink": "Kết nối Seedance",
       "unavailable": "Video AI hiện chưa dùng được. “Ghép từ ảnh” vẫn dùng được.",
       "working": "AI đang quay…",
@@ -17424,7 +17424,7 @@
       "errors": {
         "aiVideoDailyLimit": "Bạn đã dùng hết số video AI của hôm nay. Thử lại vào ngày mai, hoặc ghép video từ ảnh. Chưa bị tính phí.",
         "aiVideoDisabled": "Máy chủ này đã tắt video AI. Chưa bị tính phí.",
-        "aiVideoNotConnected": "Chưa kết nối Seedance. Hãy kết nối trong Tích hợp. Chưa bị tính phí.",
+        "aiVideoNotConnected": "Chưa kết nối Seedance. Hãy kết nối trong Cài đặt AI. Chưa bị tính phí.",
         "integrationUnavailable": "Seedance không nhận khóa của bạn. Hãy kết nối lại trong Tích hợp. Nếu video đã bắt đầu quay, hãy kiểm tra tài khoản Seedance xem có bị tính phí không.",
         "rateLimited": "Seedance đang bận. Thử lại sau giây lát. Chưa bị tính phí.",
         "resultUnknown": "Chưa rõ Seedance có nhận yêu cầu hay không. Có thể đã bị tính phí: hãy kiểm tra tài khoản Seedance trước khi thử lại.",

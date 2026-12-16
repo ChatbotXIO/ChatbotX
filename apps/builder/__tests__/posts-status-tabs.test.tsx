@@ -366,7 +366,7 @@ describe("the status tabs of the Posts page", () => {
     expect(tabs()).toHaveLength(0)
   })
 
-  test("a tab with a zero count is hidden, except the post list and Published", async () => {
+  test("every tab is shown, and one with nothing in it has no number", async () => {
     h.awaiting = {
       count: 2,
       hasMore: false,
@@ -380,18 +380,11 @@ describe("the status tabs of the Posts page", () => {
     expect(tabs().map((tab) => tab.textContent)).toEqual([
       "Post list",
       "Waiting for approval2",
+      "Needs attention",
       "Drafts5",
-      "Published0",
-    ])
-  })
-
-  test("the open tab stays even when its count is zero", async () => {
-    h.counts.data = { ...ZERO, drafts: 1 }
-    await render("?show=scheduled")
-
-    expect(tabs().map((tab) => tab.textContent?.replace(/\d/g, ""))).toContain(
       "Scheduled",
-    )
+      "Published",
+    ])
   })
 
   test("the waiting count reads n+ when the list has another page", async () => {
@@ -451,7 +444,7 @@ describe("the marks on the tabs", () => {
     h.filteredCounts = { ...h.counts, data: { ...ZERO } }
     await render("?show=drafts&creatorIds=7")
 
-    expect(tabs().map((tab) => tab.textContent)).toContain("Needs attention0")
+    expect(tabs().map((tab) => tab.textContent)).toContain("Needs attention")
     expect(marked()).toEqual([])
   })
 })
@@ -624,11 +617,13 @@ describe("read-only and sizes", () => {
     ).toBe(false)
   })
 
-  test("the more-actions button is as tall as the small buttons", async () => {
+  test("the more-actions and refresh buttons are as tall as the small buttons", async () => {
     h.counts.data = { ...ZERO, drafts: 1 }
     await render()
 
-    const more = container.querySelector('[aria-label="More actions"]')
-    expect(more?.className).toContain("size-8")
+    for (const label of ["More actions", "Refresh posts"]) {
+      const button = container.querySelector(`[aria-label="${label}"]`)
+      expect(button?.className).toContain("size-8")
+    }
   })
 })

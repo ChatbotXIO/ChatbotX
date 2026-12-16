@@ -27,7 +27,10 @@ import {
   type MediaCreation,
   READ_FAILED_CODE,
 } from "../../hooks/use-media-creation"
-import { seedanceIntegrationPath } from "../../lib/integrations-path"
+import {
+  aiSettingsPath,
+  seedanceIntegrationPath,
+} from "../../lib/integrations-path"
 import type { MediaCreationRequest } from "../../lib/media-job-memory"
 import type { getStatusResource } from "../../schema"
 import { AiChip } from "../ai-chip"
@@ -136,7 +139,7 @@ export const StepAiVideo = ({
                 size: "sm",
                 variant: "outline",
               })}
-              href={seedanceIntegrationPath(workspaceId)}
+              href={aiSettingsPath(workspaceId)}
             >
               {t("socialPostsAi.aiVideo.connectLink")}
             </Link>

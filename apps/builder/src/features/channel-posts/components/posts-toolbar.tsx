@@ -23,7 +23,7 @@ import { useTranslations } from "next-intl"
 import type { useExportFilteredComments } from "../hooks/use-export-filtered-comments"
 import { MAX_EXPORT_POSTS } from "../lib/posts-list-input"
 
-/** Search box, the "more actions" menu (merge, exports, refresh) and the date range. */
+/** Search box, the "more actions" menu (merge, exports), the refresh button and the date range. */
 export const PostsToolbar = ({
   exportComments,
   exportDisabled,
@@ -79,7 +79,7 @@ export const PostsToolbar = ({
                   title={t("posts.moreActions")}
                   variant="ghost"
                 >
-                  {exportComments.isExporting || isSyncing ? (
+                  {exportComments.isExporting ? (
                     <Loader2Icon className="animate-spin" />
                   ) : (
                     <EllipsisIcon />
@@ -112,15 +112,23 @@ export const PostsToolbar = ({
                 <ListIcon />
                 {t("posts.export.rowsTitle")}
               </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={isSyncing || readOnly || noChannel}
-                onClick={() => onSync()}
-              >
-                <RefreshCwIcon />
-                {t("posts.sync.refresh")}
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button
+            aria-label={t("posts.sync.refresh")}
+            className="rounded-lg bg-muted"
+            disabled={isSyncing || readOnly || noChannel}
+            onClick={onSync}
+            size="icon-sm"
+            title={t("posts.sync.refresh")}
+            variant="ghost"
+          >
+            {isSyncing ? (
+              <Loader2Icon className="animate-spin" />
+            ) : (
+              <RefreshCwIcon />
+            )}
+          </Button>
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-2 sm:h-8 sm:flex-none sm:flex-nowrap sm:py-0">
             <CalendarDaysIcon className="size-4 text-muted-foreground" />
             <input

@@ -396,7 +396,7 @@ describe("the schedule form", () => {
     const link = Array.from(document.querySelectorAll("a")).find((a) =>
       a.textContent?.includes("Connect AI"),
     )
-    expect(link?.getAttribute("href")).toBe(`/space/${W}/settings/integrations`)
+    expect(link?.getAttribute("href")).toBe(`/space/${W}/posts/ai-in-use`)
     expect(buttonNamed("Turn this schedule on").disabled).toBe(true)
   })
 

@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl"
 import { type ReactNode, useState } from "react"
 import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import type { MediaCreation } from "../hooks/use-media-creation"
-import { integrationsPath } from "../lib/integrations-path"
+import { aiSettingsPath } from "../lib/integrations-path"
 import type { ImageDrawOptions } from "../lib/media-job-memory"
 import { AiChip } from "./ai-chip"
 import { FieldName } from "./field-name"
@@ -154,9 +154,9 @@ export const AiImageRow = ({
               size: "sm",
               variant: "outline",
             })}
-            href={integrationsPath(workspaceId)}
+            href={aiSettingsPath(workspaceId)}
           >
-            {t("socialPostsAi.errors.reconnectAi")}
+            {t("socialPostsAi.prompt.connectAi")}
           </Link>
         </p>
       )}

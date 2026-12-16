@@ -16,7 +16,7 @@ import {
 import { orpc } from "@/lib/orpc/query"
 import { useAutoPickLanguage } from "../../hooks/use-auto-pick-language"
 import { answeredIdea, ownIdea, productIdea } from "../../lib/guided-idea"
-import { integrationsPath } from "../../lib/integrations-path"
+import { aiSettingsPath } from "../../lib/integrations-path"
 import { MAX_AI_INPUT_CHARS } from "../../lib/limits"
 import { IdeaCards } from "../idea-cards"
 import { PostLanguageChips } from "../post-language-chips"
@@ -140,7 +140,7 @@ export const StepIdeas = ({
           </p>
           <Link
             className={buttonVariants({ size: "sm" })}
-            href={integrationsPath(workspaceId)}
+            href={aiSettingsPath(workspaceId)}
           >
             {t("socialPostsAi.prompt.connectAi")}
           </Link>
