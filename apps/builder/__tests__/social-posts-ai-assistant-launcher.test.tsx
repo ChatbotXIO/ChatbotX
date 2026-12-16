@@ -79,8 +79,13 @@ describe("AssistantLauncher", () => {
     expect(document.body.textContent).toContain(
       messages.composer.aiErrors.notConnected,
     )
-    expect(
-      document.body.querySelector('a[href="/space/1/posts/ai-in-use"]'),
-    ).not.toBeNull()
+    const link = document.body.querySelector<HTMLElement>(
+      'a[href="/space/1/posts/ai-in-use"]',
+    )
+    expect(link).not.toBeNull()
+
+    // The launcher outlives the page, so the dialog must close by itself.
+    await act(() => link?.click())
+    expect(document.body.querySelector('[role="dialog"][data-open]')).toBeNull()
   })
 })

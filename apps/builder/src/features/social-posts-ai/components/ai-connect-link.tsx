@@ -7,10 +7,13 @@ import { useAiConnectLink } from "../hooks/use-posts-ai-error-message"
 /** The button beside a failed AI call that leads to where its AI is connected or fixed; nothing for other failures. */
 export const AiConnectLink = ({
   code,
+  onClick,
   workspaceId,
 }: {
   /** The failure's error code. */
   code: string
+  /** Closes what the button is in, when that outlives the page. */
+  onClick?: () => void
   workspaceId: string
 }) => {
   const link = useAiConnectLink(workspaceId)(code)
@@ -22,6 +25,7 @@ export const AiConnectLink = ({
         variant: "outline",
       })}
       href={link.href}
+      onClick={onClick}
     >
       {link.label}
     </Link>

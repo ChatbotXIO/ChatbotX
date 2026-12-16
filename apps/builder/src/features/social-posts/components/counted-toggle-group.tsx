@@ -70,13 +70,16 @@ export const CountedToggleGroup = <Value extends string>({
           value={option.value}
         >
           {option.icon}
-          {option.label}
-          {option.count === undefined ? null : (
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {formatter.number(option.count)}
-              {option.hasMore ? "+" : null}
-            </span>
-          )}
+          {/* One text line: the smaller count stands on the label's baseline. */}
+          <span className="inline-flex items-baseline gap-1.5">
+            {option.label}
+            {option.count === undefined ? null : (
+              <span className="text-muted-foreground text-xs tabular-nums">
+                {formatter.number(option.count)}
+                {option.hasMore ? "+" : null}
+              </span>
+            )}
+          </span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
