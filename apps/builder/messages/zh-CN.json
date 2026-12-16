@@ -5856,7 +5856,7 @@
     "platformGroup": "平台",
     "portalCustomDomain": "自订网域",
     "portalPaymentProcessor": "支付处理器",
-    "portalPlans": "方案",
+    "portalBilling": "计费设置",
     "portalPricingPage": "定价",
     "portalSmtp": "SMTP设置",
     "portalTopUpPacks": "储值包",
@@ -5866,7 +5866,10 @@
     "saasGroup": "SaaS",
     "toolsGroup": "工具",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "messages": {
     "timeAgo": {

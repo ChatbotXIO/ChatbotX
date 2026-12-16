@@ -5843,7 +5843,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "חשבונות משנה",
     "portalWorkspaces": "סביבות עבודה",
-    "portalPlans": "תוכניות",
+    "portalBilling": "הגדרות חיוב",
     "portalTopUpPacks": "חבילות טעינה",
     "portalUsage": "שימוש",
     "portalCustomDomain": "דומיין מותאם אישית",
@@ -5851,7 +5851,10 @@
     "portalSmtp": "הגדרות SMTP",
     "portalPricingPage": "תמחור",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "ההרשמה שלכם בוטלה.",

@@ -8356,7 +8356,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Alatilit",
     "portalWorkspaces": "Työtilat",
-    "portalPlans": "Tilaukset",
+    "portalBilling": "Laskutuksen asetukset",
     "portalTopUpPacks": "Lisäpaketit",
     "portalUsage": "Käyttö",
     "portalCustomDomain": "Mukautettu verkkotunnus",
@@ -8364,7 +8364,10 @@
     "portalSmtp": "SMTP-asetukset",
     "portalPricingPage": "Hinnoittelu",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Tilauksesi on peruttu.",

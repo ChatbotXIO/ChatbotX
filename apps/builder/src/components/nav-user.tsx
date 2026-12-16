@@ -23,6 +23,7 @@ import {
 import {
   CreditCard,
   Crown,
+  Package,
   Settings2,
   ShieldCheck,
   UserCog,
@@ -189,6 +190,17 @@ export function NavUser({
                         <Link href="/admin">
                           <ShieldCheck className="h-4 w-4" />
                           {t("actions.admin")}
+                        </Link>
+                      }
+                    />
+                  )}
+                  {/* Self-hosted enterprise admin: jump to the plans portal. */}
+                  {isSuperAdmin && billingEnabled && !isCloud() && (
+                    <DropdownMenuItem
+                      render={
+                        <Link href="/portal">
+                          <Package className="h-4 w-4" />
+                          {t("manageSidebar.portalBilling")}
                         </Link>
                       }
                     />

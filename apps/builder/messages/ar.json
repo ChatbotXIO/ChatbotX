@@ -7960,7 +7960,7 @@
     "saasGroup": "البرمجيات كخدمة",
     "portalUsers": "الحسابات الفرعية",
     "portalWorkspaces": "مساحات العمل",
-    "portalPlans": "الخطط",
+    "portalBilling": "إعداد الفوترة",
     "portalTopUpPacks": "حزم الشحن",
     "portalUsage": "الاستخدام",
     "portalCustomDomain": "النطاق المخصص",
@@ -7968,7 +7968,10 @@
     "portalSmtp": "إعدادات SMTP",
     "portalPricingPage": "التسعير",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "تم إلغاء اشتراكك.",

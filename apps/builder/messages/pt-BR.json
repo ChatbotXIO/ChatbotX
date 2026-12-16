@@ -8356,7 +8356,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Subcontas",
     "portalWorkspaces": "Espaços de trabalho",
-    "portalPlans": "Planos",
+    "portalBilling": "Configuração de cobrança",
     "portalTopUpPacks": "Pacotes de recarga",
     "portalUsage": "Uso",
     "portalCustomDomain": "Domínio personalizado",
@@ -8364,7 +8364,10 @@
     "portalSmtp": "Configurações de SMTP",
     "portalPricingPage": "Preços",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Sua inscrição foi cancelada.",

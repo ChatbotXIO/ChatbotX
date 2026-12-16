@@ -8402,7 +8402,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "子帳戶",
     "portalWorkspaces": "工作區",
-    "portalPlans": "方案",
+    "portalBilling": "計費設定",
     "portalTopUpPacks": "儲值包",
     "portalUsage": "用法",
     "portalCustomDomain": "自訂網域",
@@ -8410,7 +8410,10 @@
     "portalSmtp": "SMTP設定",
     "portalPricingPage": "定價",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "您已取消訂閱。",

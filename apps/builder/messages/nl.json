@@ -8356,7 +8356,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Subaccounts",
     "portalWorkspaces": "Werkruimten",
-    "portalPlans": "Abonnementen",
+    "portalBilling": "Factureringsinstellingen",
     "portalTopUpPacks": "Oplaadpakketten",
     "portalUsage": "Gebruik",
     "portalCustomDomain": "Aangepast domein",
@@ -8364,7 +8364,10 @@
     "portalSmtp": "SMTP-instellingen",
     "portalPricingPage": "Prijzen",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Je bent afgemeld.",

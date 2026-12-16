@@ -7825,7 +7825,7 @@
     "platformGroup": "Platformă",
     "portalCustomDomain": "Domeniu personalizat",
     "portalPaymentProcessor": "Procesator de plăți",
-    "portalPlans": "Planuri",
+    "portalBilling": "Configurare facturare",
     "portalTopUpPacks": "Pachete de reîncărcare",
     "portalPricingPage": "Prețuri",
     "portalSmtp": "Setări SMTP",
@@ -7835,7 +7835,10 @@
     "saasGroup": "SaaS",
     "toolsGroup": "Instrumente",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "metaCatalog": {
     "catalogId": "ID catalog Meta",

@@ -8356,7 +8356,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Sous-comptes",
     "portalWorkspaces": "Espaces de travail",
-    "portalPlans": "Forfaits",
+    "portalBilling": "Configuration de la facturation",
     "portalTopUpPacks": "Packs de recharge",
     "portalUsage": "Utilisation",
     "portalCustomDomain": "Domaine personnalisé",
@@ -8364,7 +8364,10 @@
     "portalSmtp": "Paramètres SMTP",
     "portalPricingPage": "Tarification",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Vous avez été désabonné.",

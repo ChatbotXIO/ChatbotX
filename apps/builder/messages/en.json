@@ -9286,7 +9286,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Sub-accounts",
     "portalWorkspaces": "Workspaces",
-    "portalPlans": "Plans",
+    "portalBilling": "Billing setup",
     "portalTopUpPacks": "Top-up packs",
     "portalUsage": "Usage",
     "portalCustomDomain": "Custom Domain",
@@ -9294,7 +9294,10 @@
     "portalSmtp": "SMTP Settings",
     "portalPricingPage": "Pricing",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "deleteAccountPage": {
     "title": "Delete your ChatbotX account",

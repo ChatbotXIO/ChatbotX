@@ -8594,7 +8594,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Tài khoản con",
     "portalWorkspaces": "Workspace",
-    "portalPlans": "Gói dịch vụ",
+    "portalBilling": "Thiết lập thanh toán",
     "portalTopUpPacks": "Gói nạp thêm",
     "portalUsage": "Mức sử dụng",
     "portalCustomDomain": "Tên miền tùy chỉnh",
@@ -8602,7 +8602,10 @@
     "portalSmtp": "Cài đặt SMTP",
     "portalPricingPage": "Bảng giá",
     "billingGroup": "Thanh toán",
-    "settingsGroup": "Cài đặt"
+    "settingsGroup": "Cài đặt",
+    "workspacesGroup": "Workspace & nội dung",
+    "configurationGroup": "Cấu hình",
+    "licensingGroup": "Giấy phép & gói"
   },
   "deleteAccountPage": {
     "title": "Xóa tài khoản ChatbotX của bạn",

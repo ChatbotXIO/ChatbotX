@@ -5856,7 +5856,7 @@
     "platformGroup": "Plattform",
     "portalCustomDomain": "Anpassad domän",
     "portalPaymentProcessor": "Betalningsleverantör",
-    "portalPlans": "Abonnemang",
+    "portalBilling": "Faktureringsinställningar",
     "portalTopUpPacks": "Påfyllnadspaket",
     "portalPricingPage": "Prissättning",
     "portalSmtp": "SMTP-inställningar",
@@ -5866,7 +5866,10 @@
     "saasGroup": "SaaS",
     "toolsGroup": "Verktyg",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "messages": {
     "timeAgo": {

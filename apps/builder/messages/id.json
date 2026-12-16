@@ -8356,7 +8356,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Subakun",
     "portalWorkspaces": "Ruang Kerja",
-    "portalPlans": "Paket",
+    "portalBilling": "Pengaturan penagihan",
     "portalTopUpPacks": "Paket top-up",
     "portalUsage": "Penggunaan",
     "portalCustomDomain": "Domain Khusus",
@@ -8364,7 +8364,10 @@
     "portalSmtp": "Pengaturan SMTP",
     "portalPricingPage": "Harga",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Anda telah berhenti berlangganan.",

@@ -8356,7 +8356,7 @@
     "saasGroup": "SaaS",
     "portalUsers": "Alt Hesaplar",
     "portalWorkspaces": "Çalışma Alanları",
-    "portalPlans": "Planlar",
+    "portalBilling": "Faturalandırma ayarları",
     "portalTopUpPacks": "Yükleme paketleri",
     "portalUsage": "Kullanım",
     "portalCustomDomain": "Özel Alan Adı",
@@ -8364,7 +8364,10 @@
     "portalSmtp": "SMTP Ayarları",
     "portalPricingPage": "Fiyatlandırma",
     "billingGroup": "Billing",
-    "settingsGroup": "Settings"
+    "settingsGroup": "Settings",
+    "workspacesGroup": "Workspaces & content",
+    "configurationGroup": "Configuration",
+    "licensingGroup": "License & plans"
   },
   "unsubscribePage": {
     "title": "Abonelikten çıkarıldınız.",
