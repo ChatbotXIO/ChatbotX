@@ -49,9 +49,11 @@ type Turn =
  * (`onlyIfUnchangedSince`), so a newer edit is never overwritten.
  */
 const ProposalCard = ({
+  onLeave,
   proposal,
   workspaceId,
 }: {
+  onLeave: () => void
   proposal: Proposal
   workspaceId: string
 }) => {
@@ -113,6 +115,7 @@ const ProposalCard = ({
         <Link
           className="text-primary text-xs underline-offset-2 hover:underline"
           href={`/space/${workspaceId}/posts/${proposal.socialPostId}/edit`}
+          onClick={onLeave}
         >
           {t("openPost")}
         </Link>
@@ -198,6 +201,9 @@ export const AssistantPanel = ({
       },
     }),
   )
+  // The panel lives in the Posts layout: a link to another Posts page would
+  // leave it open over that page. The conversation is kept.
+  const close = () => onOpenChange(false)
   const send = () => {
     const text = draft.trim()
     if (!text || ask.isPending) {
@@ -243,6 +249,7 @@ export const AssistantPanel = ({
                       className="block text-primary underline-offset-2 hover:underline"
                       href={`/space/${workspaceId}/posts/${id}/edit`}
                       key={id}
+                      onClick={close}
                     >
                       {t("openDraft")}
                     </Link>
@@ -252,6 +259,7 @@ export const AssistantPanel = ({
                 ? turn.proposals.map((proposal) => (
                     <ProposalCard
                       key={`${proposal.socialPostId}-${proposal.kind}`}
+                      onLeave={close}
                       proposal={proposal}
                       workspaceId={workspaceId}
                     />
@@ -276,6 +284,7 @@ export const AssistantPanel = ({
               : errorMessage(errorCodeOf(ask.error))}
             <AiConnectLink
               code={errorCodeOf(ask.error)}
+              onClick={close}
               workspaceId={workspaceId}
             />
             <Button

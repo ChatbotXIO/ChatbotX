@@ -9,7 +9,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import messages from "../messages/en.json"
 import { makeQueryClient } from "./query-test-utils"
 
-const h = vi.hoisted(() => ({ ask: vi.fn(), update: vi.fn() }))
+const h = vi.hoisted(() => ({
+  ask: vi.fn(),
+  onOpenChange: vi.fn(),
+  update: vi.fn(),
+}))
 
 const mutation = (run: (input: unknown) => unknown) => ({
   mutationOptions: (options: Record<string, unknown>) => ({
@@ -72,7 +76,7 @@ const render = async () => {
     root.render(
       <QueryClientProvider client={makeQueryClient()}>
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-          <AssistantPanel onOpenChange={vi.fn()} open workspaceId={W} />
+          <AssistantPanel onOpenChange={h.onOpenChange} open workspaceId={W} />
         </NextIntlClientProvider>
       </QueryClientProvider>,
     )
@@ -205,6 +209,23 @@ describe("AssistantPanel", () => {
       (a) => a.textContent === label,
     )
     expect(link?.getAttribute("href")).toBe(href)
+
+    act(() => link?.click())
+    expect(h.onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  test.each([
+    "Open the draft",
+    "Open the post",
+  ])("%s closes the panel, which would cover the page it opens", async (label) => {
+    await render()
+    await ask("Write a post")
+
+    const link = Array.from(container.querySelectorAll("a")).find((a) =>
+      a.textContent?.includes(label),
+    )
+    act(() => link?.click())
+    expect(h.onOpenChange).toHaveBeenCalledWith(false)
   })
 
   test("a follow-up sends the earlier turns too", async () => {

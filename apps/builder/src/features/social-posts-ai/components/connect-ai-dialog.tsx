@@ -55,6 +55,9 @@ export const ConnectAiDialog = ({
             <Link
               className={buttonVariants()}
               href={aiSettingsPath(workspaceId)}
+              // The assistant's dialog lives in the Posts layout, which stays
+              // mounted on the AI settings page.
+              onClick={() => onOpenChange(false)}
             >
               {t("socialPostsAi.prompt.connectAi")}
             </Link>
