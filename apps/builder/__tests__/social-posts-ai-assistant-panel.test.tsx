@@ -189,6 +189,24 @@ describe("AssistantPanel", () => {
     expect(second.idempotencyKey).toBe(first.idempotencyKey)
   })
 
+  test.each([
+    ["aiNotConnected", "Connect AI", "/space/ws-1/posts/ai-in-use"],
+    [
+      "aiNeedsReconfiguration",
+      "Open Integrations",
+      "/space/ws-1/settings/integrations",
+    ],
+  ])("an answer refused with %s offers %s", async (code, label, href) => {
+    h.ask.mockRejectedValueOnce(new ORPCError(code, { status: 409 }))
+    await render()
+    await ask("Write a post")
+
+    const link = Array.from(container.querySelectorAll("a")).find(
+      (a) => a.textContent === label,
+    )
+    expect(link?.getAttribute("href")).toBe(href)
+  })
+
   test("a follow-up sends the earlier turns too", async () => {
     await render()
     await ask("First")

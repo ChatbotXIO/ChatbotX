@@ -15455,7 +15455,7 @@
       "inProgress": "Artıq işləyən bir süni intellekt sorğusu var.",
       "blocked": "Bu iş sahəsinin planı və ya sınaq müddəti başa çatıb.",
       "generic": "Mətn yazıla bilmədi. Yenidən cəhd et.",
-      "notConnected": "Süni intellektlə yazmaq üçün Parametrlərdə süni intellekt inteqrasiyası qoşun.",
+      "notConnected": "Süni intellektlə yazmaq üçün süni intellekt qoşun.",
       "dailyLimit": "Bugünkü süni intellekt limiti bitdi. Sabah yenidən cəhd edin."
     },
     "snippets": "Mətn parçaları",

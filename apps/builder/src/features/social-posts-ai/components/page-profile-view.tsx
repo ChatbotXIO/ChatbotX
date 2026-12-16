@@ -382,6 +382,7 @@ export const PageProfileView = ({
             isPending={rebuild.isPending}
             onRead={askRebuild}
             readOnly={readOnly || needsAi}
+            workspaceId={workspaceId}
           />
         ) : null}
         {body}
@@ -399,6 +400,7 @@ export const PageProfileView = ({
           readOnly={readOnly || needsAi}
           refreshFailed={refreshFailed}
           slow={slow}
+          workspaceId={workspaceId}
         />
       ) : null}
     </div>

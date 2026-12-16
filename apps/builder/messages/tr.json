@@ -15455,7 +15455,7 @@
       "inProgress": "Zaten çalışan bir yapay zekâ isteği var.",
       "blocked": "Bu çalışma alanının planı veya deneme süresi sona erdi.",
       "generic": "Metin yazılamadı. Tekrar dene.",
-      "notConnected": "Yapay zekâ ile yazmak için Ayarlar'da bir yapay zekâ entegrasyonu bağlayın.",
+      "notConnected": "Yapay zekâ ile yazmak için bir yapay zekâ bağlayın.",
       "dailyLimit": "Bugünkü yapay zeka sınırı doldu. Yarın tekrar dene."
     },
     "snippets": "Metin parçaları",

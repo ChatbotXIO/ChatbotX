@@ -15455,7 +15455,7 @@
       "inProgress": "Já existe um pedido de IA em curso.",
       "blocked": "O plano ou o período de teste deste espaço de trabalho expirou.",
       "generic": "Não foi possível escrever o texto. Tente novamente.",
-      "notConnected": "Ligue uma integração de IA nas definições para escrever com IA.",
+      "notConnected": "Ligue uma IA para escrever com IA.",
       "dailyLimit": "O limite de IA de hoje esgotou-se. Tente de novo amanhã."
     },
     "snippets": "Excertos",

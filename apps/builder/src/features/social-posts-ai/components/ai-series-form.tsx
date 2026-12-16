@@ -46,6 +46,7 @@ import {
   WEEK_ORDER,
   weekdayLabel,
 } from "../lib/ai-series-form"
+import { AiConnectLink } from "./ai-connect-link"
 import { AiInUseLine } from "./ai-in-use-line"
 import { LoadError } from "./load-error"
 import { NeedsAiNote } from "./needs-ai-note"
@@ -450,8 +451,12 @@ export const AiSeriesForm = ({
         </NeedsAiNote>
       )}
       {createError ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p
+          className="flex flex-wrap items-center gap-2 text-destructive text-sm"
+          role="alert"
+        >
           {createError}
+          <AiConnectLink code={failureCode} workspaceId={workspaceId} />
         </p>
       ) : null}
 

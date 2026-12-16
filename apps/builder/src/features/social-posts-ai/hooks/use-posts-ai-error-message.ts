@@ -3,6 +3,8 @@ import { useAiErrorMessage } from "@/features/social-posts/hooks/use-ai-assist-l
 import { aiSettingsPath, integrationsPath } from "../lib/integrations-path"
 
 const AI_BROKEN_CODE = "aiNeedsReconfiguration"
+/** The same refusal, as a background job reports it. */
+const JOB_AI_BROKEN_CODE = "integrationUnavailable"
 /** No AI is connected (any more). */
 export const AI_NOT_CONNECTED_CODE = "aiNotConnected"
 
@@ -21,7 +23,7 @@ export const useAiConnectLink = (
         label: t("prompt.connectAi"),
       }
     }
-    if (code === AI_BROKEN_CODE) {
+    if (code === AI_BROKEN_CODE || code === JOB_AI_BROKEN_CODE) {
       return {
         href: integrationsPath(workspaceId),
         label: t("errors.reconnectAi"),

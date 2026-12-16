@@ -15455,7 +15455,7 @@
       "inProgress": "Tekoälypyyntö on jo käynnissä.",
       "blocked": "Tämän työtilan tilaus tai kokeilujakso on päättynyt.",
       "generic": "Tekstiä ei voitu kirjoittaa. Yritä uudelleen.",
-      "notConnected": "Yhdistä tekoälyintegraatio asetuksissa kirjoittaaksesi tekoälyllä.",
+      "notConnected": "Yhdistä tekoäly kirjoittaaksesi tekoälyllä.",
       "dailyLimit": "Päivän tekoälyraja on täynnä. Yritä huomenna uudelleen."
     },
     "snippets": "Tekstipohjat",

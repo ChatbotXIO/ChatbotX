@@ -15455,7 +15455,7 @@
       "inProgress": "Eine KI-Anfrage läuft bereits.",
       "blocked": "Der Tarif oder die Testphase dieses Arbeitsbereichs ist abgelaufen.",
       "generic": "Der Text konnte nicht geschrieben werden. Versuche es erneut.",
-      "notConnected": "Verbinde in den Einstellungen eine KI-Integration, um mit KI zu schreiben.",
+      "notConnected": "Verbinde eine KI, um mit KI zu schreiben.",
       "dailyLimit": "Das KI-Limit für heute ist aufgebraucht. Versuche es morgen erneut."
     },
     "snippets": "Textbausteine",

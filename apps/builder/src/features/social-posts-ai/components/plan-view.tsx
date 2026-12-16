@@ -26,6 +26,7 @@ import {
 import { useDefaultDestinations } from "../hooks/use-default-destinations"
 import { usePostsAiErrorMessage } from "../hooks/use-posts-ai-error-message"
 import { countLines, groupByWeek, type PlanLine } from "../lib/plan-lines"
+import { AiConnectLink } from "./ai-connect-link"
 import { LoadError } from "./load-error"
 import { NeedsAiNote } from "./needs-ai-note"
 import { NeedsInputNote } from "./needs-input-note"
@@ -193,8 +194,15 @@ export const PlanView = ({
     </>
   )
   const createError = create.isError ? (
-    <p className="text-destructive text-sm" role="alert">
+    <p
+      className="flex flex-wrap items-center gap-2 text-destructive text-sm"
+      role="alert"
+    >
       {messageOf(create.error)}
+      <AiConnectLink
+        code={errorCodeOf(create.error)}
+        workspaceId={workspaceId}
+      />
     </p>
   ) : null
   const thin = needsDescription ? (
@@ -398,8 +406,15 @@ export const PlanView = ({
           </NeedsInputNote>
         ) : null}
         {start.isError ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p
+            className="flex flex-wrap items-center gap-2 text-destructive text-sm"
+            role="alert"
+          >
             {messageOf(start.error)}
+            <AiConnectLink
+              code={errorCodeOf(start.error)}
+              workspaceId={workspaceId}
+            />
           </p>
         ) : null}
         {skip.isError || restore.isError ? (

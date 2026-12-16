@@ -23,6 +23,7 @@ import { socialPostListQueryKeys } from "@/features/social-posts/lib/social-post
 import { orpc } from "@/lib/orpc/query"
 import { usePostsAiErrorMessage } from "../hooks/use-posts-ai-error-message"
 import { isSettledFailure } from "../lib/client-error"
+import { AiConnectLink } from "./ai-connect-link"
 
 const CHANGED_MEANWHILE_CODE = "socialPostChangedMeanwhile"
 
@@ -273,6 +274,10 @@ export const AssistantPanel = ({
             {errorCodeOf(ask.error) === NO_MESSAGES_CODE
               ? t("noMessages")
               : errorMessage(errorCodeOf(ask.error))}
+            <AiConnectLink
+              code={errorCodeOf(ask.error)}
+              workspaceId={workspaceId}
+            />
             <Button
               disabled={!draft.trim()}
               onClick={send}

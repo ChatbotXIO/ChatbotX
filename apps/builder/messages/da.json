@@ -15455,7 +15455,7 @@
       "inProgress": "En AI-anmodning kører allerede.",
       "blocked": "Abonnementet eller prøveperioden for dette arbejdsområde er udløbet.",
       "generic": "Teksten kunne ikke skrives. Prøv igen.",
-      "notConnected": "Forbind en AI-integration i Indstillinger for at skrive med AI.",
+      "notConnected": "Forbind en AI for at skrive med AI.",
       "dailyLimit": "Dagens AI-grænse er nået. Prøv igen i morgen."
     },
     "snippets": "Tekstblokke",

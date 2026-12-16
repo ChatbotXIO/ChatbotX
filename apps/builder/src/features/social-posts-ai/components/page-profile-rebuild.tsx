@@ -8,6 +8,7 @@ import { useEffect, useState } from "react"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
 import { useNow } from "@/hooks/use-now"
 import { usePostsAiErrorMessage } from "../hooks/use-posts-ai-error-message"
+import { AiConnectLink } from "./ai-connect-link"
 
 const MS_PER_MINUTE = 60_000
 
@@ -29,11 +30,13 @@ export const NotReadBanner = ({
   isPending,
   onRead,
   readOnly,
+  workspaceId,
 }: {
   error: unknown
   isPending: boolean
   onRead: () => void
   readOnly: boolean
+  workspaceId: string
 }) => {
   const t = useTranslations()
   const rebuildErrorMessage = useRebuildErrorMessage()
@@ -54,8 +57,12 @@ export const NotReadBanner = ({
         {t("socialPostsAi.pageProfile.readNow")}
       </Button>
       {error ? (
-        <p className="basis-full text-muted-foreground text-xs" role="alert">
+        <p
+          className="flex basis-full flex-wrap items-center gap-2 text-muted-foreground text-xs"
+          role="alert"
+        >
           {rebuildErrorMessage(error)}
+          <AiConnectLink code={errorCodeOf(error)} workspaceId={workspaceId} />
         </p>
       ) : null}
     </div>
@@ -72,6 +79,7 @@ export const RebuildFooter = ({
   readOnly,
   refreshFailed,
   slow,
+  workspaceId,
 }: {
   builtAt: Date | null | undefined
   error: unknown
@@ -81,6 +89,7 @@ export const RebuildFooter = ({
   readOnly: boolean
   refreshFailed: boolean
   slow: boolean
+  workspaceId: string
 }) => {
   const t = useTranslations()
   const format = useFormatter()
@@ -146,10 +155,11 @@ export const RebuildFooter = ({
       </span>
       {note ? (
         <p
-          className="basis-full text-muted-foreground text-xs"
+          className="flex basis-full flex-wrap items-center gap-2 text-muted-foreground text-xs"
           role={error || refreshFailed ? "alert" : undefined}
         >
           {note}
+          <AiConnectLink code={errorCodeOf(error)} workspaceId={workspaceId} />
         </p>
       ) : null}
     </footer>

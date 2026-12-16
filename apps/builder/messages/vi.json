@@ -15455,7 +15455,7 @@
       "inProgress": "Một yêu cầu AI đang chạy.",
       "blocked": "Gói hoặc thời gian dùng thử của không gian làm việc này đã hết hạn.",
       "generic": "Không viết được nội dung. Hãy thử lại.",
-      "notConnected": "Hãy kết nối một tích hợp AI trong Cài đặt để viết bằng AI.",
+      "notConnected": "Hãy kết nối một AI để viết bằng AI.",
       "dailyLimit": "Đã hết lượt dùng AI hôm nay. Hãy thử lại vào ngày mai."
     },
     "snippets": "Mẫu văn bản",
