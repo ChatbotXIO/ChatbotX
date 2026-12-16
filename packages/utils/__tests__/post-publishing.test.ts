@@ -4,6 +4,7 @@ import {
   coverImageIssue,
   describePublishingRules,
   enabledContentTypes,
+  inferContentType,
   type MediaSpec,
   normalisePublishTarget,
   type PostIssueCode,
@@ -350,9 +351,66 @@ describe("normalisePublishTarget", () => {
     expect(result.options).toEqual({
       collaborators: "",
       coverMediaFileId: "",
+      paidPartnership: false,
       shareToFeed: true,
       thumbOffsetMs: 0,
+      trialReel: "off",
     })
+  })
+
+  test.each([
+    ["facebook", "text", "textRequired"],
+    ["threads", "text", "textRequired"],
+    ["instagram", "image", "mediaTooFew"],
+    ["tiktok", "video", "mediaTooFew"],
+  ] as const)("a %s post without files is a %s post that misses %s", (provider, contentType, code) => {
+    const inferred = inferContentType({ hasLink: false, media: [], provider })
+    expect(inferred).toBe(contentType)
+    expect(
+      normalisePublishTarget({
+        contentType: inferred,
+        linkUrl: null,
+        media: [],
+        options:
+          provider === "tiktok" ? { privacyLevel: "PUBLIC_TO_EVERYONE" } : {},
+        provider,
+        text: null,
+      }).issues.map((found) => found.code),
+    ).toEqual([code])
+  })
+
+  test("a trial reel takes no collaborators", () => {
+    const issuesOf = (options: Record<string, unknown>) =>
+      normalisePublishTarget({
+        contentType: "reel",
+        linkUrl: null,
+        media: [video()],
+        options,
+        provider: "instagram",
+        text: null,
+      }).issues.map((found) => found.message)
+    expect(issuesOf({ collaborators: "shop", trialReel: "MANUAL" })).toEqual([
+      'The setting "collaborators" is invalid.',
+    ])
+    expect(issuesOf({ collaborators: "", trialReel: "MANUAL" })).toEqual([])
+    expect(issuesOf({ collaborators: "shop", trialReel: "off" })).toEqual([])
+  })
+
+  test("the paid partnership label needs an account connected through Facebook", () => {
+    const issuesOf = (viaFacebook: boolean | undefined, on = true) =>
+      normalisePublishTarget({
+        contentType: "reel",
+        linkUrl: null,
+        media: [video()],
+        options: { paidPartnership: on },
+        provider: "instagram",
+        text: null,
+        viaFacebook,
+      }).issues.map((found) => found.code)
+    expect(issuesOf(false)).toEqual(["optionsInvalid"])
+    expect(issuesOf(true)).toEqual([])
+    expect(issuesOf(undefined)).toEqual([])
+    expect(issuesOf(false, false)).toEqual([])
   })
 
   test("reports every issue at once, not just the first", () => {
@@ -506,6 +564,27 @@ describe("the registry as data", () => {
         key: "collaborators",
         labelKey: "composer.options.collaborators",
         order: 3,
+      },
+      {
+        control: "switch",
+        hintKey: "composer.options.paidPartnershipHint",
+        key: "paidPartnership",
+        labelKey: "composer.options.paidPartnership",
+        order: 4,
+        viaFacebookOnly: true,
+      },
+      {
+        choices: ["off", "MANUAL", "SS_PERFORMANCE"].map((value) => ({
+          labelKey: `composer.trialReel.${value}`,
+          value,
+        })),
+        control: "select",
+        excludes: ["collaborators", "shareToFeed"],
+        hintKey: "composer.options.trialReelHint",
+        key: "trialReel",
+        labelKey: "composer.options.trialReel",
+        offValue: "off",
+        order: 5,
       },
     ])
   })

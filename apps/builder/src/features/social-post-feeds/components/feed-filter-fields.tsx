@@ -35,7 +35,7 @@ const TermsInput = ({
     setText("")
   }
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
@@ -91,11 +91,11 @@ export const FeedFilterFields = ({
 }) => {
   const t = useTranslations()
   return (
-    <fieldset className="space-y-3 rounded-lg border p-3">
+    <fieldset className="space-y-4 rounded-lg border p-4">
       <legend className="px-1 font-medium text-sm">
         {t("posts.feeds.form.filtersTitle")}
       </legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {TERM_FIELDS.map(({ key, label }) => (
           <TermsInput
             id={`feed-${key}`}
@@ -105,7 +105,7 @@ export const FeedFilterFields = ({
             terms={draft[key]}
           />
         ))}
-        <div className="space-y-1">
+        <div className="space-y-2">
           <Label htmlFor="feed-max-age">
             {t("posts.feeds.form.filterMaxAge")}
           </Label>

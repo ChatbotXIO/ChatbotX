@@ -755,7 +755,11 @@ export const socialPostRepository = {
   },
 
   async updateTarget(
-    input: { id: string; patch: SocialPostTargetPatch; workspaceId: string },
+    input: {
+      id: string
+      patch: Partial<SocialPostTargetPatch>
+      workspaceId: string
+    },
     tx: DatabaseClient,
   ) {
     await tx

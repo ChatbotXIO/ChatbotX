@@ -1,5 +1,5 @@
 import type { SocialProvider } from "@chatbotx.io/database/partials"
-import { inferContentType } from "@chatbotx.io/utils/post-publishing"
+import { isInferredContentType } from "@chatbotx.io/utils/post-publishing"
 import type { SocialContentType } from "@chatbotx.io/utils/social-account"
 import type { z } from "zod"
 import type { ListFilesResponse } from "@/features/media-library/schema"
@@ -144,8 +144,7 @@ const pinnedContentType = (
   post: ComposerPost,
   target: ComposerPost["targets"][number],
 ): SocialContentType | null =>
-  target.contentType ===
-  inferContentType({
+  isInferredContentType(target.contentType, {
     hasLink: Boolean(post.linkUrl),
     media: target.media.map((media) => ({
       durationMs: null,

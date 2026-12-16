@@ -15290,7 +15290,11 @@
       "coverTimestampMs": "封面影格（毫秒）",
       "topicTag": "主題（最多 50 個字元，不能含 . 或 &）",
       "replyControl": "誰可以回覆",
-      "collaborators": "協作者（最多 3 個 Instagram 使用者名稱，以逗號分隔）"
+      "collaborators": "協作者（最多 3 個 Instagram 使用者名稱，以逗號分隔）",
+      "paidPartnership": "付費合作標籤",
+      "paidPartnershipHint": "帳號需要在 Instagram 中開啟品牌置入內容工具",
+      "trialReel": "試播 Reels",
+      "trialReelHint": "先顯示給非粉絲"
     },
     "contentTypes": {
       "text": "文字",
@@ -15409,6 +15413,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "朋友",
       "FOLLOWER_OF_CREATOR": "粉絲",
       "SELF_ONLY": "僅限自己"
+    },
+    "trialReel": {
+      "off": "關閉",
+      "MANUAL": "由我在 Instagram 應用程式中手動分享給粉絲",
+      "SS_PERFORMANCE": "表現良好時自動分享給粉絲"
     },
     "threadsReplyControl": {
       "everyone": "所有人",

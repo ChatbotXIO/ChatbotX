@@ -3,7 +3,7 @@
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import type { DateTimePickerRef } from "@chatbotx.io/ui/components/ui/date-picker"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
-import { isVideoOnly } from "@chatbotx.io/utils/post-review"
+import { acceptsImages, isVideoOnly } from "@chatbotx.io/utils/post-review"
 import type { RecurrenceRule } from "@chatbotx.io/utils/recurrence"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "next/navigation"
@@ -339,9 +339,15 @@ const ComposerForm = ({
   return (
     <PromptDraftSection
       aiFilled={aiFilled.aiFilled}
-      destinationName={(id) => destinations.get(id)?.name ?? ""}
+      blockedNames={issues.flatMap(({ code, destinationId }) => {
+        const destination = destinations.get(destinationId)
+        return code === "mediaTooFew" &&
+          destination &&
+          acceptsImages(destination.provider)
+          ? [destination.name ?? ""]
+          : []
+      })}
       isRepeating={repeat !== null}
-      issues={issues}
       isTimeMode={mode === "time"}
       language={language}
       locked={locked}
@@ -382,7 +388,7 @@ const ComposerForm = ({
             />
             {prompt.banner}
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-              <div className="space-y-6">
+              <div className="min-w-0 space-y-6">
                 <DestinationPicker
                   disabled={locked}
                   groups={groups}

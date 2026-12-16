@@ -91,10 +91,21 @@ export type PostOptionField = {
   /** The values a `select` offers; a network may narrow them at runtime (TikTok: the creator's own options). */
   choices?: readonly PostOptionChoice[]
   control: PostOptionControl
+  /** Settings the network does not take together with this one: hidden and dropped while this one is used. */
+  excludes?: readonly string[]
+  /** Translation key of a short explanation under the label. */
+  hintKey?: string
   /** Translation key of the label, under the composer's namespace. */
   labelKey: string
   key: string
+  /** The choice of a `select` that means "not used": the composer shows a switch, and the other choices once it is on. */
+  offValue?: string
   order: number
+  /**
+   * Instagram only: the network takes this setting from an account connected
+   * through a Facebook Page, not from Instagram Login. Absent = both.
+   */
+  viaFacebookOnly?: boolean
 }
 
 export type ContentTypeRule = {
@@ -348,19 +359,61 @@ const collaboratorsField: PostOptionField = {
   order: 3,
 }
 
-const instagramFeedOptions = z
-  .object({ collaborators: collaboratorsOption })
-  .strict()
+/**
+ * Instagram `is_paid_partnership`: "Enables the "Paid partnership" label on the
+ * published post", "Available for Instagram API with Facebook Login only".
+ * Sent on the image, reel or carousel container; a story is not offered it.
+ * https://developers.facebook.com/documentation/instagram-platform/content-publishing#partnership-ads-label
+ */
+export const PAID_PARTNERSHIP_OPTION_KEY = "paidPartnership"
 
-const instagramReelOptions = z
+const paidPartnershipField: PostOptionField = {
+  control: "switch",
+  hintKey: "composer.options.paidPartnershipHint",
+  key: PAID_PARTNERSHIP_OPTION_KEY,
+  labelKey: "composer.options.paidPartnership",
+  order: 4,
+  viaFacebookOnly: true,
+}
+
+/**
+ * Instagram `trial_params.graduation_strategy`: a trial reel is "only shared to
+ * non-followers" until it graduates, by hand in the app (`MANUAL`) or when it
+ * performs well (`SS_PERFORMANCE`). `off` = a normal reel. Both logins.
+ * Instagram takes no collaborators on a trial reel, and `share_to_feed` is not
+ * sent with one: followers do not see it in the feed until it graduates.
+ * https://developers.facebook.com/documentation/instagram-platform/content-publishing#trial-reels-posts
+ */
+export const instagramTrialReelSchema = z.enum([
+  "off",
+  "MANUAL",
+  "SS_PERFORMANCE",
+])
+
+const instagramFeedOptions = z
   .object({
     collaborators: collaboratorsOption,
+    [PAID_PARTNERSHIP_OPTION_KEY]: z.boolean().default(false),
+  })
+  .strict()
+
+const instagramReelOptions = instagramFeedOptions
+  .extend({
     coverMediaFileId: coverImageOption,
     shareToFeed: z.boolean().default(true),
     // Documented default 0 = the first frame.
     thumbOffsetMs: z.number().int().min(0).default(0),
+    trialReel: instagramTrialReelSchema.default("off"),
   })
-  .strict()
+  .refine(
+    (options) =>
+      options.trialReel === "off" ||
+      collaboratorUsernames(options.collaborators).length === 0,
+    {
+      message: "A trial reel takes no collaborators.",
+      path: ["collaborators"],
+    },
+  )
 
 const facebookVideoOptions = z
   .object({ title: z.string().default("") })
@@ -574,7 +627,7 @@ export const POST_PUBLISHING_RULES: Record<
           [instagramFeedImage],
           optionalText(INSTAGRAM_MAX_CAPTION),
         ),
-        optionFields: [collaboratorsField],
+        optionFields: [collaboratorsField, paidPartnershipField],
         optionsSchema: instagramFeedOptions,
       },
       carousel: {
@@ -582,7 +635,7 @@ export const POST_PUBLISHING_RULES: Record<
         maxMedia: CAROUSEL_MAX_ITEMS,
         media: [instagramImage, mediaRule("video")],
         minMedia: INSTAGRAM_CAROUSEL_MIN_ITEMS,
-        optionFields: [collaboratorsField],
+        optionFields: [collaboratorsField, paidPartnershipField],
         optionsSchema: instagramFeedOptions,
         supportsLink: false,
         text: optionalText(INSTAGRAM_MAX_CAPTION),
@@ -603,6 +656,20 @@ export const POST_PUBLISHING_RULES: Record<
             order: 2,
           },
           collaboratorsField,
+          paidPartnershipField,
+          {
+            choices: instagramTrialReelSchema.options.map((value) => ({
+              labelKey: `composer.trialReel.${value}`,
+              value,
+            })),
+            control: "select",
+            excludes: ["collaborators", "shareToFeed"],
+            hintKey: "composer.options.trialReelHint",
+            key: "trialReel",
+            labelKey: "composer.options.trialReel",
+            offValue: "off",
+            order: 5,
+          },
         ],
         optionsSchema: instagramReelOptions,
       },
@@ -769,8 +836,12 @@ export type MediaRuleDescription = Omit<MediaRule, "mimeTypes"> & {
   mimeTypes: string[] | null
 }
 
-export type PostOptionFieldDescription = Omit<PostOptionField, "choices"> & {
+export type PostOptionFieldDescription = Omit<
+  PostOptionField,
+  "choices" | "excludes"
+> & {
   choices?: PostOptionChoice[]
+  excludes?: string[]
 }
 
 export type ContentTypeDescription = {
@@ -860,6 +931,7 @@ export const describePublishingRules = (): ProviderRulesDescription[] =>
               optionFields: rule.optionFields.map((field) => ({
                 ...field,
                 choices: field.choices?.map((choice) => ({ ...choice })),
+                excludes: field.excludes ? [...field.excludes] : undefined,
               })),
               supportsLink: rule.supportsLink,
               text: { ...rule.text },

@@ -15290,7 +15290,11 @@
       "coverTimestampMs": "إطار الغلاف (بالمللي ثانية)",
       "topicTag": "الموضوع (حتى 50 حرفًا، بدون . أو &)",
       "replyControl": "من يمكنه الرد",
-      "collaborators": "المتعاونون (حتى 3 أسماء مستخدمين على Instagram، مفصولة بفواصل)"
+      "collaborators": "المتعاونون (حتى 3 أسماء مستخدمين على Instagram، مفصولة بفواصل)",
+      "paidPartnership": "تصنيف الشراكة المدفوعة",
+      "paidPartnershipHint": "يجب تفعيل أدوات المحتوى ذي العلامة التجارية للحساب في Instagram",
+      "trialReel": "ريل تجريبي",
+      "trialReelHint": "يظهر لغير المتابعين أولاً"
     },
     "contentTypes": {
       "text": "نص",
@@ -15409,6 +15413,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "الأصدقاء",
       "FOLLOWER_OF_CREATOR": "المتابعون",
       "SELF_ONLY": "أنا فقط"
+    },
+    "trialReel": {
+      "off": "إيقاف",
+      "MANUAL": "سأشاركه مع المتابعين بنفسي في تطبيق Instagram",
+      "SS_PERFORMANCE": "مشاركته تلقائيًا مع المتابعين إذا كان أداؤه جيدًا"
     },
     "threadsReplyControl": {
       "everyone": "الجميع",

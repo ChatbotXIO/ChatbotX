@@ -202,7 +202,7 @@ export const FeedFormDialog = ({
           </DialogTitle>
         </DialogHeader>
         <form
-          className="space-y-4"
+          className="space-y-5"
           onSubmit={(event) => {
             event.preventDefault()
             if (canSave) {
@@ -210,7 +210,7 @@ export const FeedFormDialog = ({
             }
           }}
         >
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="feed-name">{t("posts.feeds.form.name")}</Label>
             <Input
               id="feed-name"
@@ -221,7 +221,7 @@ export const FeedFormDialog = ({
               value={draft.name}
             />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="feed-url">{t("posts.feeds.form.url")}</Label>
             <div className="flex gap-2">
               <Input
@@ -286,7 +286,7 @@ export const FeedFormDialog = ({
               </p>
             ) : null}
           </div>
-          <fieldset className="space-y-1">
+          <fieldset className="space-y-2">
             <legend className="font-medium text-sm">
               {t("posts.feeds.form.destinations")}
             </legend>
@@ -295,7 +295,7 @@ export const FeedFormDialog = ({
                 {t("posts.feeds.form.noDestinations")}
               </p>
             ) : (
-              <div className="grid gap-1 sm:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {destinations.map((destination) => (
                   <label
                     className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm"
@@ -326,8 +326,8 @@ export const FeedFormDialog = ({
               </div>
             )}
           </fieldset>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
               <Label htmlFor="feed-interval">
                 {t("posts.feeds.form.interval")}
               </Label>
@@ -349,7 +349,7 @@ export const FeedFormDialog = ({
                 ))}
               </select>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label htmlFor="feed-cap">{t("posts.feeds.form.dailyCap")}</Label>
               <Input
                 id="feed-cap"
@@ -366,7 +366,7 @@ export const FeedFormDialog = ({
               />
             </div>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="feed-mode">{t("posts.feeds.form.mode")}</Label>
             <select
               className={selectClass}
@@ -415,7 +415,7 @@ export const FeedFormDialog = ({
             workspaceId={workspaceId}
           />
           <FeedFilterFields draft={draft} onChange={patchDraft} />
-          <fieldset className="space-y-2 rounded-lg border p-3">
+          <fieldset className="space-y-3 rounded-lg border p-4">
             <label className="flex items-center gap-2 text-sm">
               <input
                 checked={draft.aiWrite}

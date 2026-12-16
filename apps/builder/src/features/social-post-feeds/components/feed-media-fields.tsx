@@ -74,12 +74,12 @@ export const FeedMediaFields = ({
   const wantsPicture = draft.postAs === "photo"
   const postAsHelp = getPostAsHelp(draft.postAs, providers)
   return (
-    <fieldset className="space-y-3 rounded-lg border p-3">
+    <fieldset className="space-y-4 rounded-lg border p-4">
       <legend className="px-1 font-medium text-sm">
         {t("posts.feeds.form.mediaTitle")}
       </legend>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
           <Label htmlFor="feed-post-as">{t("posts.feeds.form.postAs")}</Label>
           <select
             aria-describedby="feed-post-as-help"
@@ -98,7 +98,7 @@ export const FeedMediaFields = ({
               </option>
             ))}
           </select>
-          <div className="space-y-1" id="feed-post-as-help">
+          <div className="space-y-2" id="feed-post-as-help">
             <p className="text-muted-foreground text-xs">
               {t(postAsHelp.effectKey)}
             </p>
@@ -113,7 +113,7 @@ export const FeedMediaFields = ({
           </div>
         </div>
         {wantsPicture ? (
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="feed-no-image">
               {t("posts.feeds.form.noImageFallback")}
             </Label>
@@ -140,7 +140,7 @@ export const FeedMediaFields = ({
       </div>
       {wantsPicture ? (
         <>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="feed-media-mode">
               {t("posts.feeds.form.mediaMode")}
             </Label>
@@ -162,7 +162,7 @@ export const FeedMediaFields = ({
             </select>
           </div>
           {draft.mediaMode === "field" ? (
-            <div className="space-y-1">
+            <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label htmlFor="feed-media-field">
                   {t("posts.feeds.form.mediaField")}

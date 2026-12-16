@@ -14,7 +14,6 @@ import { useFormatter, useTranslations } from "next-intl"
 import { type ReactNode, useCallback, useState } from "react"
 import { instantToWallClock } from "@/components/calendar/calendar-grid"
 import {
-  type ComposerIssue,
   type ComposerPost,
   type ComposerState,
   postTextOf,
@@ -62,9 +61,8 @@ export type PromptDraftParts = {
 export const PromptDraftSection = ({
   aiFilled,
   children,
-  destinationName,
+  blockedNames,
   isRepeating,
-  issues,
   isTimeMode,
   language,
   locked,
@@ -85,9 +83,9 @@ export const PromptDraftSection = ({
    */
   aiFilled: boolean
   children: (parts: PromptDraftParts) => ReactNode
-  destinationName: (destinationId: string) => string
+  /** The destinations that cannot publish until the post has an image. */
+  blockedNames: string[]
   isRepeating: boolean
-  issues: readonly ComposerIssue[]
   locked: boolean
   /** Where this post's image job is remembered while it is not saved (its own key). */
   mediaScope?: string
@@ -176,11 +174,7 @@ export const PromptDraftSection = ({
 
   const mediaBlock = (
     <MediaPendingBlock
-      blockedNames={issues.flatMap((issue) =>
-        issue.code === "mediaTooFew"
-          ? [destinationName(issue.destinationId)]
-          : [],
-      )}
+      blockedNames={blockedNames}
       creation={media.creation}
       disabled={locked}
       onChooseOwn={media.chooseOwn}

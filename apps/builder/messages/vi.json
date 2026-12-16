@@ -15290,7 +15290,11 @@
       "coverTimestampMs": "Vị trí lấy ảnh bìa (mili giây, 1000 = 1 giây)",
       "topicTag": "Chủ đề (tối đa 50 ký tự, không có dấu . hoặc &)",
       "replyControl": "Ai được trả lời",
-      "collaborators": "Cộng tác viên (tối đa 3 tên người dùng Instagram, cách nhau bằng dấu phẩy)"
+      "collaborators": "Cộng tác viên (tối đa 3 tên người dùng Instagram, cách nhau bằng dấu phẩy)",
+      "paidPartnership": "Nhãn hợp tác trả phí",
+      "paidPartnershipHint": "Tài khoản cần bật công cụ nội dung có thương hiệu trong Instagram",
+      "trialReel": "Reel thử nghiệm",
+      "trialReelHint": "Chỉ hiện cho người chưa theo dõi trước"
     },
     "contentTypes": {
       "text": "Văn bản",
@@ -15409,6 +15413,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Bạn bè",
       "FOLLOWER_OF_CREATOR": "Người theo dõi",
       "SELF_ONLY": "Chỉ mình tôi"
+    },
+    "trialReel": {
+      "off": "Tắt",
+      "MANUAL": "Tôi tự chia sẻ cho người theo dõi trong ứng dụng Instagram",
+      "SS_PERFORMANCE": "Tự động chia sẻ cho người theo dõi nếu đạt kết quả tốt"
     },
     "threadsReplyControl": {
       "everyone": "Mọi người",

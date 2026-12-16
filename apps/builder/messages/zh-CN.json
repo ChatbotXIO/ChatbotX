@@ -15290,7 +15290,11 @@
       "coverTimestampMs": "封面帧（毫秒）",
       "topicTag": "话题（最多 50 个字符，不能含 . 或 &）",
       "replyControl": "谁可以回复",
-      "collaborators": "协作者（最多 3 个 Instagram 用户名，用逗号分隔）"
+      "collaborators": "协作者（最多 3 个 Instagram 用户名，用逗号分隔）",
+      "paidPartnership": "付费合作标签",
+      "paidPartnershipHint": "账号需要在 Instagram 中开启品牌内容工具",
+      "trialReel": "试播 Reels",
+      "trialReelHint": "先展示给非粉丝"
     },
     "contentTypes": {
       "text": "文字",
@@ -15409,6 +15413,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "好友",
       "FOLLOWER_OF_CREATOR": "粉丝",
       "SELF_ONLY": "仅自己"
+    },
+    "trialReel": {
+      "off": "关闭",
+      "MANUAL": "由我在 Instagram 应用中手动分享给粉丝",
+      "SS_PERFORMANCE": "表现良好时自动分享给粉丝"
     },
     "threadsReplyControl": {
       "everyone": "所有人",

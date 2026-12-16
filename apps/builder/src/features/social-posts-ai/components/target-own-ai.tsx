@@ -1,6 +1,7 @@
 "use client"
 
 import type { SocialProvider } from "@chatbotx.io/database/partials"
+import { acceptsImages } from "@chatbotx.io/utils/post-review"
 import { useTranslations } from "next-intl"
 import { useRef } from "react"
 import type { ComposerMedia } from "@/features/social-posts/lib/composer-state"
@@ -108,6 +109,7 @@ export const TargetAiMedia = ({
   language,
   media,
   onChange,
+  provider,
   scope,
   text,
   unsaved,
@@ -119,6 +121,7 @@ export const TargetAiMedia = ({
   /** The page's own files. */
   media: readonly ComposerMedia[]
   onChange: (media: ComposerMedia[]) => void
+  provider: SocialProvider
   /** The composer's job key (the post id, or the unsaved post's own key). */
   scope: string
   /** The words the AI draws from: this page's own, else the shared ones. */
@@ -158,10 +161,20 @@ export const TargetAiMedia = ({
     unsaved,
     workspaceId,
   })
+  const actions = maker.actionsFor(job)
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <ComposerAiMediaRow disabled={disabled} media={maker.actionsFor(job)} />
+        <ComposerAiMediaRow
+          disabled={disabled}
+          // An image of its own is no use to a page that takes only videos.
+          media={
+            actions && {
+              ...actions,
+              canDrawImages: actions.canDrawImages && acceptsImages(provider),
+            }
+          }
+        />
       </div>
       <MediaJobProgress
         creation={image.creation}

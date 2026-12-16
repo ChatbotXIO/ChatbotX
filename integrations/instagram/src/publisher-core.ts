@@ -3,7 +3,10 @@ import {
   failure,
   invalidPayload,
 } from "@chatbotx.io/utils/meta-graph-errors"
-import { collaboratorUsernames } from "@chatbotx.io/utils/post-publishing"
+import {
+  collaboratorUsernames,
+  PAID_PARTNERSHIP_OPTION_KEY,
+} from "@chatbotx.io/utils/post-publishing"
 import { parsePublishingLimit } from "@chatbotx.io/utils/publish-limits"
 import type {
   PublisherKey,
@@ -103,6 +106,43 @@ const collaboratorsOf = (
 ): Record<string, string> => {
   const names = collaboratorUsernames(options.collaborators)
   return names.length > 0 ? { collaborators: JSON.stringify(names) } : {}
+}
+
+/** The "Paid partnership" label; on a carousel only the parent carries it. */
+const paidPartnershipOf = (
+  options: SocialPublishRequest["options"],
+): Record<string, string> =>
+  options[PAID_PARTNERSHIP_OPTION_KEY] === true
+    ? { is_paid_partnership: "true" }
+    : {}
+
+/**
+ * A refusal of a post with the "Paid partnership" label. Instagram answers a
+ * permission error when branded content tools are off on the account ("Creator
+ * is not eligible for branded content"). That is about this post: passed on as
+ * `permissionDenied` it would mark the whole account as unable to publish.
+ */
+const paidPartnershipRefusal = (
+  options: SocialPublishRequest["options"],
+  result: SocialPublishResult,
+): SocialPublishResult =>
+  options[PAID_PARTNERSHIP_OPTION_KEY] === true &&
+  result.status === "failed" &&
+  result.category === "permissionDenied"
+    ? { ...result, category: "payloadInvalid" }
+    : result
+
+/**
+ * Who sees a reel: `trial_params` (a JSON object) for a trial reel, else
+ * `share_to_feed`, which a trial reel does not carry.
+ */
+const reelAudienceOf = (
+  options: SocialPublishRequest["options"],
+): Record<string, string> => {
+  const strategy = options.trialReel
+  return typeof strategy === "string" && strategy !== "off"
+    ? { trial_params: JSON.stringify({ graduation_strategy: strategy }) }
+    : { share_to_feed: String(options.shareToFeed ?? true) }
 }
 
 const isVideo = (media: SocialPublishMedia): boolean =>
@@ -266,6 +306,7 @@ export const createInstagramPublisher = (
               ...params,
               ...aiFlagOf(request.media),
               ...collaboratorsOf(request.options),
+              ...paidPartnershipOf(request.options),
             },
             request.text,
           ),
@@ -274,7 +315,7 @@ export const createInstagramPublisher = (
       case "reel": {
         const params: Record<string, string> = {
           media_type: "REELS",
-          share_to_feed: String(request.options.shareToFeed ?? true),
+          ...reelAudienceOf(request.options),
           video_url: file.url,
         }
         const thumbOffset = request.options.thumbOffsetMs
@@ -293,6 +334,7 @@ export const createInstagramPublisher = (
               ...params,
               ...aiFlagOf(request.media),
               ...collaboratorsOf(request.options),
+              ...paidPartnershipOf(request.options),
             },
             request.text,
           ),
@@ -367,6 +409,16 @@ export const createInstagramPublisher = (
   const publish = async (
     request: SocialPublishRequest,
   ): Promise<SocialPublishResult> => {
+    // Never published without the label the seller asked for: the account may
+    // have been reconnected through Instagram Login after the post was written.
+    if (
+      via === "instagram" &&
+      request.options[PAID_PARTNERSHIP_OPTION_KEY] === true
+    ) {
+      return invalidPayload(
+        "The paid partnership label needs an Instagram account connected through a Facebook Page.",
+      )
+    }
     if (request.contentType === "carousel") {
       return await publishCarousel(request)
     }
@@ -443,6 +495,7 @@ export const createInstagramPublisher = (
             ? { [AI_GENERATED_PARAM]: "true" }
             : {}),
           ...collaboratorsOf(request.options),
+          ...paidPartnershipOf(request.options),
         },
         request.text,
       ),
@@ -720,10 +773,12 @@ export const createInstagramPublisher = (
   }
 
   return {
-    checkStatus,
+    checkStatus: async (request) =>
+      paidPartnershipRefusal(request.options, await checkStatus(request)),
     delete: deletePost,
     getPublishingLimit,
-    publish,
+    publish: async (request) =>
+      paidPartnershipRefusal(request.options, await publish(request)),
     publishPart,
   }
 }

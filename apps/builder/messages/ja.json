@@ -15290,7 +15290,11 @@
       "coverTimestampMs": "カバーフレーム（ミリ秒）",
       "topicTag": "トピック（50文字以内、. と & は使用不可）",
       "replyControl": "返信できる人",
-      "collaborators": "コラボレーター（Instagramのユーザーネームを最大3つ、カンマ区切り）"
+      "collaborators": "コラボレーター（Instagramのユーザーネームを最大3つ、カンマ区切り）",
+      "paidPartnership": "タイアップ投稿ラベル",
+      "paidPartnershipHint": "Instagramでブランドコンテンツツールをオンにしたアカウントが必要です",
+      "trialReel": "お試しリール",
+      "trialReelHint": "最初はフォロワー以外に表示"
     },
     "contentTypes": {
       "text": "テキスト",
@@ -15409,6 +15413,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "友達",
       "FOLLOWER_OF_CREATOR": "フォロワー",
       "SELF_ONLY": "自分のみ"
+    },
+    "trialReel": {
+      "off": "オフ",
+      "MANUAL": "Instagramアプリで自分でフォロワーにシェアする",
+      "SS_PERFORMANCE": "反応が良ければ自動でフォロワーにシェアする"
     },
     "threadsReplyControl": {
       "everyone": "全員",

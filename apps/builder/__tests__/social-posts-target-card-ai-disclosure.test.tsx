@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import messages from "../messages/en.json"
 
 const h = vi.hoisted(() => ({
+  privacyField: undefined as { choices?: unknown[] } | undefined,
   tiktokOptions: [] as Record<string, unknown>[],
   tiktokRaw: [] as Record<string, unknown>[],
 }))
@@ -18,8 +19,10 @@ vi.mock(
   () => ({
     TikTokTargetOptions: (props: {
       options: Record<string, unknown>
+      privacyField?: { choices?: unknown[] }
       rawOptions: Record<string, unknown>
     }) => {
+      h.privacyField = props.privacyField
       h.tiktokOptions.push(props.options)
       h.tiktokRaw.push(props.rawOptions)
       return null
@@ -55,6 +58,8 @@ let container: HTMLDivElement
 let root: Root
 
 const renderCard = async (props: {
+  contentType?: "image" | "video"
+  issues?: { code: string; field: string }[]
   hasAiMedia?: boolean
   options?: Record<string, unknown>
   previewOptions?: Record<string, unknown>
@@ -73,14 +78,14 @@ const renderCard = async (props: {
           disabled={false}
           hasAiMedia={props.hasAiMedia}
           hasLink={false}
-          issues={[]}
+          issues={(props.issues ?? []) as never}
           onChange={vi.fn()}
           onRemove={vi.fn()}
           partsRule={null}
           preview={
             {
               charactersUsed: 0,
-              contentType: "video",
+              contentType: props.contentType ?? "video",
               destinationId: "d1",
               issues: [],
               linkUrl: null,
@@ -161,5 +166,22 @@ describe("TikTok AI disclosure in the composer", () => {
 
     expect(h.tiktokOptions.at(-1)?.isAigc).toBe(true)
     expect(h.tiktokRaw.at(-1)).toEqual({ privacyLevel: "SELF_ONLY" })
+  })
+
+  test("who can view is offered while the post holds an image", async () => {
+    await renderCard({ contentType: "image" })
+    expect(h.privacyField?.choices).toHaveLength(4)
+  })
+
+  test("a missing choice of who can view is named, not called an invalid setting", async () => {
+    const issues = [{ code: "optionsInvalid", field: "options" }]
+    await renderCard({ issues })
+    expect(container.textContent).toContain(
+      messages.composer.tiktokPrivacyPlaceholder,
+    )
+    await renderCard({ issues, options: { privacyLevel: "SELF_ONLY" } })
+    expect(container.textContent).toContain(
+      messages.composer.issues.optionsInvalid,
+    )
   })
 })

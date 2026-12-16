@@ -11,7 +11,7 @@ import {
   resolvePostLanguage,
 } from "@chatbotx.io/utils/post-language"
 import { findPlaceholders } from "@chatbotx.io/utils/post-placeholders"
-import { inferContentType } from "@chatbotx.io/utils/post-publishing"
+import { isInferredContentType } from "@chatbotx.io/utils/post-publishing"
 import { acceptsImages, isVideoOnly } from "@chatbotx.io/utils/post-review"
 import { resolveZonedInstant } from "@chatbotx.io/utils/recurrence"
 import type { SocialProvider } from "@chatbotx.io/utils/social-account"
@@ -914,8 +914,7 @@ export async function attachFinishedMediaToDraft(
     // current files and link make; it stays. One that only followed them is
     // left out, so it follows the attached file.
     const chosenContentType = (item: (typeof post.targets)[number]) =>
-      item.contentType ===
-      inferContentType({
+      isInferredContentType(item.contentType, {
         hasLink: Boolean(post.linkUrl),
         media: post.media,
         provider: item.provider,

@@ -15290,7 +15290,11 @@
       "coverTimestampMs": "Image de couverture (millisecondes)",
       "topicTag": "Sujet (50 caractères max., sans . ni &)",
       "replyControl": "Qui peut répondre",
-      "collaborators": "Collaborateurs (jusqu'à 3 noms d'utilisateur Instagram, séparés par des virgules)"
+      "collaborators": "Collaborateurs (jusqu'à 3 noms d'utilisateur Instagram, séparés par des virgules)",
+      "paidPartnership": "Libellé de partenariat rémunéré",
+      "paidPartnershipHint": "Les outils de contenu de marque doivent être activés sur le compte dans Instagram",
+      "trialReel": "Reel d’essai",
+      "trialReelHint": "Montré d’abord aux non-abonnés"
     },
     "contentTypes": {
       "text": "Texte",
@@ -15409,6 +15413,11 @@
       "MUTUAL_FOLLOW_FRIENDS": "Amis",
       "FOLLOWER_OF_CREATOR": "Abonnés",
       "SELF_ONLY": "Moi uniquement"
+    },
+    "trialReel": {
+      "off": "Désactivé",
+      "MANUAL": "Je le partage moi-même aux abonnés dans l’application Instagram",
+      "SS_PERFORMANCE": "Le partager automatiquement aux abonnés s’il fonctionne bien"
     },
     "threadsReplyControl": {
       "everyone": "Tout le monde",
