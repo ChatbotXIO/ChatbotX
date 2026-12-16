@@ -248,3 +248,50 @@ describe("scopes", () => {
     )
   })
 })
+
+describe("first comment", () => {
+  const part = {
+    accessToken: TOKEN,
+    destinationExternalId: "ig1",
+    kind: "firstComment" as const,
+    replyToExternalPostId: "media9",
+    text: " Link trong bio ",
+  }
+
+  test.each([
+    {
+      host: "https://graph.facebook.com/v23.0",
+      login: "Facebook Login",
+      publisher: instagramFacebookPublisher,
+    },
+    {
+      host: "https://graph.instagram.com/v22.0",
+      login: "Instagram Login",
+      publisher: instagramPublisher,
+    },
+  ])("$login comments on the media on its own host", async ({
+    host,
+    publisher,
+  }) => {
+    mockFetch(() => respond(200, { id: "c1" }))
+
+    const result = await publisher.publishPart?.(part)
+
+    expect(result).toEqual({
+      externalPostId: "c1",
+      permalink: null,
+      status: "published",
+    })
+    expect(calls[0]?.method).toBe("POST")
+    expect(calls[0]?.url).toContain(`${host}/media9/comments`)
+    expect(new URLSearchParams(calls[0]?.body).get("message")).toBe(
+      "Link trong bio",
+    )
+  })
+
+  test("Instagram Login asks for the permission a comment needs", () => {
+    expect(INSTAGRAM_BUSINESS_SCOPES).toContain(
+      "instagram_business_manage_comments",
+    )
+  })
+})

@@ -16,6 +16,7 @@ import {
   timestampConfig,
 } from "../partials/shared"
 import {
+  type SocialPostFeedAiTextMode,
   type SocialPostFeedFilters,
   type SocialPostFeedItemOutcome,
   type SocialPostFeedMediaMode,
@@ -166,6 +167,11 @@ export const socialPostFeedModel = pgTable(
     }),
     /** Write each new item's post with the AI model below instead of the text template. */
     aiWrite: boolean().notNull().default(false),
+    /** With `aiWrite`: `shared` (one text) or `perNetwork` (one AI text per network); old feeds stay `shared`. */
+    aiTextMode: text()
+      .$type<SocialPostFeedAiTextMode>()
+      .notNull()
+      .default("shared"),
     /** Extra wording for the writer; untrusted text, at most 300 characters. */
     aiInstructions: text(),
     /** The AI integration picked for writing; with `aiModel`, else the Inbox translation model is used. */

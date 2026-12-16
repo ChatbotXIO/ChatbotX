@@ -9,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   eq: vi.fn((column: unknown, value: unknown) => ({ eq: [column, value] })),
   desc: vi.fn((column: unknown) => ({ desc: column })),
   isNull: vi.fn((column: unknown) => ({ isNull: column })),
+  sql: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => ({
+    sql: String.raw({ raw: strings }, ...values),
+  })),
   ilike: vi.fn((column: unknown, value: unknown) => ({
     ilike: [column, value],
   })),
@@ -27,6 +30,7 @@ vi.mock("../src/client", () => ({
   desc: mocks.desc,
   isNull: mocks.isNull,
   ilike: mocks.ilike,
+  sql: mocks.sql,
   db: {
     select: mocks.select,
     delete: mocks.delete,
@@ -83,7 +87,7 @@ function createListSelectChain(result: unknown[]) {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.delete.mockReturnValue({ where: mocks.deleteWhere })
-  mocks.deleteWhere.mockResolvedValue(undefined)
+  mocks.deleteWhere.mockReturnValue({ returning: async () => [] })
   mocks.update.mockReturnValue({ set: mocks.updateSet })
   mocks.updateSet.mockReturnValue({ where: mocks.updateWhere })
   mocks.updateWhere.mockResolvedValue(undefined)
@@ -254,6 +258,24 @@ describe("mediaLibraryFileRepository.list", () => {
       "mediaLibraryFileModel.folderId",
       "folder-1",
     )
+  })
+
+  test("filter 'recent' puts a file never opened at the time it was added, not above every file in use", async () => {
+    const chain = createListSelectChain([])
+    mocks.select.mockReturnValue(chain)
+    mocks.count.mockResolvedValue(0)
+
+    await mediaLibraryFileRepository.list({
+      workspaceId: "ws-1",
+      filter: "recent",
+      perPage: 50,
+    })
+
+    expect(chain.orderBy).toHaveBeenCalledWith({
+      desc: {
+        sql: "COALESCE(mediaLibraryFileModel.lastAccessedAt, mediaLibraryFileModel.createdAt)",
+      },
+    })
   })
 
   test("filter 'all' spans every folder with no folder condition", async () => {

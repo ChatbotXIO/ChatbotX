@@ -1,6 +1,7 @@
 import { keys as database } from "@chatbotx.io/database/keys"
 import { keys as mail } from "@chatbotx.io/mail/keys"
 import { keys as realtime } from "@chatbotx.io/realtime-protocol/keys"
+import { postAiLimitsEnvShape } from "@chatbotx.io/utils/post-ai-limits"
 import { createEnv } from "@t3-oss/env-nextjs"
 import { z } from "zod"
 import { clientEnv } from "./lib/client-env"
@@ -37,6 +38,12 @@ export const env = createEnv({
     // Exact plain-text token supplied by the OpenAI Plugins portal when it
     // verifies control of the public MCP domain. Keep it server-only.
     OPENAI_APPS_DOMAIN_CHALLENGE: z.string().min(1).optional(),
+    // Posts AI limits (AI calls per minute and day, AI videos per day, video
+    // length, scenes): the defaults and bounds are shared with the worker, and a
+    // value outside its bounds stops the builder at startup. The pair of video
+    // limits is checked at server start, in `instrumentation.ts` (this file
+    // also ships to the client bundle).
+    ...postAiLimitsEnvShape,
   },
   client: {
     NEXT_PUBLIC_BUILDER_URL: z.url(),

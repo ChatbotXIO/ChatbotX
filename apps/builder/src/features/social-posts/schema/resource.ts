@@ -1,11 +1,13 @@
 import {
   socialContentTypes,
+  socialPostApprovalStates,
   socialPostPartKinds,
   socialPostPartStatuses,
   socialPostRecurrenceOutcomes,
   socialPostStatuses,
   socialProviders,
 } from "@chatbotx.io/database/partials"
+import { socialPostAiStudioSchema } from "@chatbotx.io/utils/post-ai-studio"
 import {
   postIssueCodes,
   postIssueFields,
@@ -43,6 +45,11 @@ export const deleteSocialPostResponse = z.object({
 })
 
 export const socialPostMediaResource = z.object({
+  aiGenerated: z
+    .boolean()
+    .describe(
+      "The file was made by AI (Instagram is told so when it publishes).",
+    ),
   altText: z.string().nullable(),
   durationMs: z.number().int().nullable(),
   height: z.number().int().nullable(),
@@ -52,6 +59,17 @@ export const socialPostMediaResource = z.object({
   mimeType: z.string(),
   position: z.number().int(),
   size: z.number().int(),
+  status: z
+    .enum(["processing", "ready", "failed"])
+    .describe(
+      "The library file's state. `processing`: the server is checking or converting it for the networks (a post that carries it cannot be published now: 409 `mediaProcessing`; a scheduled one waits for it, up to 2 hours after its time). `failed`: it cannot be used, `statusReason` says why and the post is refused as `mediaProcessingFailed`. `ready`: usable.",
+    ),
+  statusReason: z
+    .string()
+    .nullable()
+    .describe(
+      "Why a `failed` file failed: `unreadable`, `noVideoStream`, `tooLarge`, `tooLong`, `hdrUnsupported`, `timeout` or `processingFailed`. Only the last two can be tried again with `mediaLibrary.retryProcessing`.",
+    ),
   url: z.string(),
   width: z.number().int().nullable(),
 })
@@ -109,6 +127,12 @@ const socialPostTargetResource = z.object({
   permalink: z.string().nullable(),
   provider: socialProviders,
   publishedAt: z.date().nullable(),
+  nextAttemptAt: z
+    .date()
+    .nullable()
+    .describe(
+      "While the destination is `pending`: when it is tried next. Later than `scheduledAt` when the page published a moment ago (posts of one page are spaced a few minutes apart) or an attempt failed for a while; nothing needs to be done.",
+    ),
   queueSlotAt: z
     .date()
     .nullable()
@@ -165,6 +189,22 @@ export const socialPostRecurrenceResource = z.object({
 })
 
 export const socialPostResource = z.object({
+  aiStudio: socialPostAiStudioSchema
+    .nullable()
+    .describe(
+      "What the Posts AI screens keep about a draft (the guided flow's step, the sentence it was written from, its product and media jobs). Read by `socialPosts.get` and the `aiStudio=guided` list only: `null` in every other list. `null` for most posts; cleared when the post is scheduled or published. Change it with `socialPosts.updateAiStudio`.",
+    ),
+  approvalSlotAt: z
+    .date()
+    .nullable()
+    .describe(
+      "For a post an AI series wrote: the time it is planned for and must be approved before. `null` for any other post. Read-only.",
+    ),
+  approvalState: socialPostApprovalStates
+    .nullable()
+    .describe(
+      "`null` for a post that needs no approval. An AI series post is `pending` until a member approves it in the Posts page, then `approved`; it becomes `expired` when its time passes unapproved and `rejected` when discarded. While it is `pending`, `expired` or `rejected` an API token cannot schedule or publish it (403 `needsHumanApproval`); once `approved` it cannot change it either. Read-only.",
+    ),
   completedAt: z.date().nullable(),
   createdAt: z.date(),
   createdById: z.string().nullable(),
@@ -202,6 +242,10 @@ export const socialPostResource = z.object({
     }),
   ),
   updatedAt: z.date(),
+})
+
+export const socialPostAiStudioResponse = z.object({
+  aiStudio: socialPostResource.shape.aiStudio,
 })
 
 export const listSocialPostsResponse = z.object({
@@ -260,11 +304,23 @@ export const previewSocialPostResponse = z.object({
 })
 
 const mediaRuleResource = z.object({
+  aspectRatio: z
+    .object({ max: z.number(), min: z.number() })
+    .nullable()
+    .describe(
+      "The picture shapes accepted, as width divided by height, both ends included (Instagram image post: 0.8 to 1.91, i.e. 4:5 to 1.91:1); null when the network documents none. A file outside it is refused with the issue `mediaAspectRatioNotSupported`.",
+    ),
   kind: z.enum(["image", "video"]),
   maxBytes: z.number().int().nullable(),
   maxDurationSeconds: z.number().nullable(),
   mimeTypes: z.array(z.string()).nullable(),
   minDurationSeconds: z.number().nullable(),
+  minSize: z
+    .object({ longSide: z.number().int(), shortSide: z.number().int() })
+    .nullable()
+    .describe(
+      "The smallest picture accepted, in pixels: the short side and the long side each at least this; null when the network documents none. A file below it is refused with the issue `mediaResolutionTooLow`.",
+    ),
 })
 
 export const listSocialPostContentTypesResponse = z.object({
@@ -272,6 +328,12 @@ export const listSocialPostContentTypesResponse = z.object({
     z.object({
       contentTypes: z.array(
         z.object({
+          aiDisclosureOption: z
+            .string()
+            .optional()
+            .describe(
+              "The key of the setting that tells the network the content is AI-made (TikTok `isAigc`). It is on by default while a file of the post is AI-made (`media[].aiGenerated`); send `false` to turn it off.",
+            ),
           contentType: socialContentTypes,
           maxMedia: z.number().int(),
           media: z.array(mediaRuleResource),
@@ -313,10 +375,20 @@ export const listSocialPostContentTypesResponse = z.object({
             .number()
             .int()
             .describe("Thread parts and the first comment together."),
+          noFirstCommentOn: z
+            .array(socialContentTypes)
+            .describe(
+              "Content types that take no first comment (a story has no comments).",
+            ),
+          threadParts: z
+            .boolean()
+            .describe(
+              "Thread parts (`targets[].parts`) are published; `false` = only the first comment.",
+            ),
         })
         .nullable()
         .describe(
-          "Follow-up parts the network publishes; `null` = none (Facebook, Instagram and TikTok: the official comment endpoint is not verified, so first comments are off).",
+          "Follow-up parts the network publishes; `null` = none (TikTok). Threads: thread parts and a first comment. Facebook and Instagram: a first comment only, written by the page under the post, never on a story (422 `firstCommentNotSupported`).",
         ),
       provider: socialProviders,
       textUnit: z

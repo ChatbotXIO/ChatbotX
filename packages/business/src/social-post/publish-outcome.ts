@@ -116,11 +116,10 @@ export const toTargetError = (
  * - retry later: only when the error proves nothing was created (or the network
  *   rate-limited the call), up to five attempts with growing waits;
  * - needs a person: the call may have created the post and nothing proves it
- *   did not, so it is never retried automatically, except when the publish has
- *   no provider-side identity at all (`retryUnknownOutcome`, a direct publish
- *   such as a Facebook text, link or photo post): nothing could be read or
- *   adopted later, so an unknown outcome is retried like a provably uncreated
- *   one and the destination may get a duplicate post;
+ *   did not, so it is never retried automatically, except when the network
+ *   stored no identity at all (`retryUnknownOutcome`): its first call only makes
+ *   a container, so nothing is public. A network that publishes in one call
+ *   never reports that here: it looks the post up first (`looksUpLostPosts`);
  * - failed: nothing was created and trying again would not help.
  */
 export const classifyFailure = (

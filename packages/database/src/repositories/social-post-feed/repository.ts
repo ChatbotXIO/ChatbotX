@@ -18,6 +18,7 @@ import {
   sql,
 } from "../../client"
 import type {
+  SocialPostFeedAiTextMode,
   SocialPostFeedFilters,
   SocialPostFeedItemOutcome,
   SocialPostFeedMediaMode,
@@ -47,6 +48,7 @@ const feedColumns = () => ({
   aiInstructions: socialPostFeedModel.aiInstructions,
   aiIntegrationId: socialPostFeedModel.aiIntegrationId,
   aiModel: socialPostFeedModel.aiModel,
+  aiTextMode: socialPostFeedModel.aiTextMode,
   aiWrite: socialPostFeedModel.aiWrite,
   consecutiveFailures: socialPostFeedModel.consecutiveFailures,
   createdAt: socialPostFeedModel.createdAt,
@@ -107,6 +109,7 @@ export type SocialPostFeedInsert = {
   aiInstructions?: string | null
   aiIntegrationId?: string | null
   aiModel?: string | null
+  aiTextMode?: SocialPostFeedAiTextMode
   aiWrite?: boolean
   createdById: string | null
   dailyCap: number
@@ -137,6 +140,7 @@ export type SocialPostFeedPatch = Partial<
     | "aiInstructions"
     | "aiIntegrationId"
     | "aiModel"
+    | "aiTextMode"
     | "aiWrite"
     | "dailyCap"
     | "feedUrl"

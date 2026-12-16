@@ -335,6 +335,12 @@ export type GraphRequest = {
   accessToken: string
   /** Host override for one call, e.g. the video host; the transport's own host when absent. */
   baseUrl?: string
+  /**
+   * Files sent with a POST as a multipart form (together with `params` as
+   * fields), e.g. the `thumb` of a Page video. When present the request is
+   * `multipart/form-data` instead of urlencoded.
+   */
+  files?: Record<string, { blob: Blob; filename: string }>
   method: "DELETE" | "GET" | "POST"
   /** Path after the version segment, e.g. `123/feed`. */
   path: string
@@ -379,13 +385,22 @@ export const createGraphTransport =
     if (!inParam) {
       headers.Authorization = `Bearer ${request.accessToken}`
     }
-    if (!inParam || isPost) {
+    // A multipart body gets its boundary from fetch: no Content-Type of ours.
+    const form = isPost && request.files ? new FormData() : undefined
+    if (form) {
+      for (const [name, value] of params) {
+        form.append(name, value)
+      }
+      for (const [name, file] of Object.entries(request.files ?? {})) {
+        form.append(name, file.blob, file.filename)
+      }
+    } else if (!inParam || isPost) {
       headers["Content-Type"] = "application/x-www-form-urlencoded"
     }
     let response: Response
     try {
       response = await fetch(url, {
-        body: isPost ? params.toString() : undefined,
+        body: form ?? (isPost ? params.toString() : undefined),
         headers,
         method: request.method,
         signal: AbortSignal.timeout(GRAPH_REQUEST_TIMEOUT_MS),

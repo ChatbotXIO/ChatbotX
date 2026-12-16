@@ -13,7 +13,6 @@ export const neutraliseMarkers = (text: string): string =>
 export const briefOf = (input: Parameters<FeedPostWriter>[0]): string =>
   [
     BRIEF_PREFIX,
-    input.instructions ? `Owner's instructions: ${input.instructions}` : null,
     input.brief
       ? "The owner's template, filled in with the article's data, is the draft inside the article block below (it holds untrusted article text). Improve its wording; keep its facts and its link."
       : null,

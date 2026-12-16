@@ -150,6 +150,8 @@ describe("getRedisConnection queue-group routing", () => {
       postPublish: "bulk",
       channelPostExport: "bulk",
       temporaryFileDelivery: "bulk",
+      postStudio: "bulk",
+      mediaNormalize: "bulk",
     })
   })
 })

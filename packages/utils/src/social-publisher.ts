@@ -27,6 +27,12 @@ export type SocialPublishErrorCategory = z.infer<
 >
 
 export type SocialPublishMedia = {
+  /**
+   * The file was made by an AI (the library file's label, which travels with
+   * the file). A publisher whose network accepts a self-disclosure sends it;
+   * the rest ignore it.
+   */
+  aiGenerated?: boolean
   altText: string | null
   /** Length of a video in milliseconds when the media row knows it. */
   durationMs?: number | null
@@ -38,6 +44,12 @@ export type SocialPublishMedia = {
 export type SocialPublishRequest = {
   accessToken: string
   contentType: SocialContentType
+  /**
+   * Public URL of the uploaded cover image (the `coverMediaFileId` option
+   * resolved by the service); absent = none. Instagram reels send it as
+   * `cover_url`; a Facebook page video downloads it and uploads it as `thumb`.
+   */
+  coverUrl?: string
   /** Id of the page / profile on the network (the destination's `externalId`). */
   destinationExternalId: string
   linkUrl: string | null
@@ -129,6 +141,17 @@ export type SocialPublishStatusRequest = {
  */
 export const FINAL_CALL_KEY = "finalCallAt"
 
+/**
+ * Continuation key (epoch milliseconds) of a publish that left no provider-side
+ * id and whose answer was lost: `checkStatus` then looks for the post on the
+ * network, among the posts made since that moment, instead of reading an id.
+ */
+export const LOOKUP_SINCE_KEY = "lookupSince"
+
+export const startPostLookup = (startedAt: Date): Record<string, string> => ({
+  [LOOKUP_SINCE_KEY]: String(startedAt.getTime()),
+})
+
 /** What a publisher returns when it meets a continuation whose final call may already have been sent. */
 export const finalCallUnconfirmed = (): SocialPublishFailed => ({
   category: "unknown",
@@ -156,6 +179,7 @@ export const checkpointFinalCall = async (
 
 export type SocialDeleteRequest = {
   accessToken: string
+  contentType: SocialContentType
   externalPostId: string
 }
 
@@ -196,6 +220,13 @@ export type SocialPublisher = {
     accessToken: string
     destinationExternalId: string
   }) => Promise<SocialPublishingLimit | null>
+  /**
+   * `publish` makes the post public in one call, so a lost answer may hide a
+   * live post: `checkStatus` can look for it (`startPostLookup`). Absent on a
+   * network whose `publish` only makes a container, where a lost answer means
+   * nothing is public yet.
+   */
+  looksUpLostPosts?: true
   checkStatus: (
     request: SocialPublishStatusRequest,
   ) => Promise<SocialPublishResult>

@@ -65,11 +65,14 @@ export const RetryReviewConfirmDialog = ({
 export const RetryResolveActions = ({
   busy,
   canResolve,
+  needsReview,
   onResolve,
   onRetry,
 }: {
   busy: boolean
+  /** It can be marked as published: waiting for review, and nothing has to follow a post whose id is unknown. */
   canResolve: boolean
+  needsReview: boolean
   onResolve: () => void
   onRetry: () => void
 }) => {
@@ -79,31 +82,31 @@ export const RetryResolveActions = ({
     <div className="flex w-full flex-wrap gap-2">
       <Button
         disabled={busy}
-        onClick={canResolve ? () => setConfirmOpen(true) : onRetry}
+        onClick={needsReview ? () => setConfirmOpen(true) : onRetry}
         size="sm"
         type="button"
         variant="outline"
       >
         {t("composer.retryTarget")}
       </Button>
+      {needsReview ? (
+        <RetryReviewConfirmDialog
+          busy={busy}
+          onConfirm={onRetry}
+          onOpenChange={setConfirmOpen}
+          open={confirmOpen}
+        />
+      ) : null}
       {canResolve ? (
-        <>
-          <RetryReviewConfirmDialog
-            busy={busy}
-            onConfirm={onRetry}
-            onOpenChange={setConfirmOpen}
-            open={confirmOpen}
-          />
-          <Button
-            disabled={busy}
-            onClick={onResolve}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {t("composer.markPublished")}
-          </Button>
-        </>
+        <Button
+          disabled={busy}
+          onClick={onResolve}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {t("composer.markPublished")}
+        </Button>
       ) : null}
     </div>
   )

@@ -4,7 +4,7 @@ import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
-import { channelLabel } from "@/features/inboxes/lib/channel-label"
+import { postChannelLabel } from "@/features/channel-posts/lib/post-provider"
 import { orpc } from "@/lib/orpc/query"
 import type { PostMetricNameValue, SocialPostMetricReason } from "../schema"
 import { SectionError } from "./analytics-section"
@@ -57,7 +57,7 @@ export const SocialPostPerformance = ({
           <li className="space-y-2" key={target.targetId}>
             <h4 className="font-medium text-sm">
               {[
-                target.channel ? channelLabel(target.channel) : null,
+                target.channel ? postChannelLabel(target.channel) : null,
                 target.inboxName,
               ]
                 .filter(Boolean)

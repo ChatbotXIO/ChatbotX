@@ -128,7 +128,13 @@ export const TargetSetPicker = ({
     >
       <PopoverTrigger
         render={
-          <Button disabled={disabled} size="sm" type="button" variant="outline">
+          <Button
+            className="text-muted-foreground"
+            disabled={disabled}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
             <UsersIcon />
             {t("composer.targetSets")}
           </Button>
@@ -178,7 +184,7 @@ export const TargetSetPicker = ({
                   <Button
                     aria-label={t("actions.edit")}
                     onClick={() => setEditingId(set.id)}
-                    size="icon"
+                    size="icon-sm"
                     type="button"
                     variant="ghost"
                   >
@@ -188,7 +194,7 @@ export const TargetSetPicker = ({
                     aria-label={t("actions.delete")}
                     disabled={remove.isPending}
                     onClick={() => remove.mutate({ id: set.id, workspaceId })}
-                    size="icon"
+                    size="icon-sm"
                     type="button"
                     variant="ghost"
                   >
@@ -212,6 +218,7 @@ export const TargetSetPicker = ({
             >
               <Input
                 aria-label={t("composer.targetSetsName")}
+                className="h-8"
                 maxLength={100}
                 onChange={(event) => setName(event.target.value)}
                 placeholder={t("composer.targetSetsNamePlaceholder")}

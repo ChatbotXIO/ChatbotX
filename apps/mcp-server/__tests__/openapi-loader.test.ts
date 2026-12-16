@@ -250,6 +250,49 @@ describe("loadOpenApiSpec", () => {
     )
   })
 
+  test("a field the shapes of a body describe differently takes any of them", async () => {
+    const schema = {
+      oneOf: [
+        {
+          properties: {
+            kind: { const: "image" },
+            postText: { type: "string" },
+          },
+          required: ["kind", "postText"],
+        },
+        {
+          properties: {
+            kind: { const: "aiVideo" },
+            prompt: { type: "string" },
+          },
+          required: ["kind", "prompt"],
+        },
+      ],
+    }
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      headers: { get: () => null },
+      json: async () => ({
+        paths: {
+          "/v1/posts/ai/media": {
+            post: {
+              operationId: "socialPostsAi.createMedia",
+              requestBody: { content: { "application/json": { schema } } },
+            },
+          },
+        },
+      }),
+      ok: true,
+    }) as unknown as typeof fetch
+
+    const { loadOpenApiSpec } = await import("../src/openapi-loader")
+    const [tool] = await loadOpenApiSpec()
+
+    expect(tool?.inputSchema.properties.kind).toEqual({
+      anyOf: [{ const: "image" }, { const: "aiVideo" }],
+    })
+    expect(tool?.inputSchema.required).toEqual(["kind"])
+  })
+
   test("merges allOf request body properties and requirements", async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       headers: { get: () => null },

@@ -53,6 +53,14 @@ export const postSnippetOperations = {
   delete: async (workspaceId: string, id: string) => {
     await socialPostSnippetService.delete({ id, workspaceId })
   },
+
+  setDefault: async (workspace: Workspace, snippetId: string | null) => {
+    await assertWorkspaceNotBlocked(workspace.ownerId)
+    return await socialPostSnippetService.setDefaultSignature({
+      snippetId,
+      workspaceId: workspace.id,
+    })
+  },
 }
 
 export const postTargetSetOperations = {

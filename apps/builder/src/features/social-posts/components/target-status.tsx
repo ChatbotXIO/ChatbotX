@@ -1,17 +1,22 @@
 "use client"
 
+import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { POST_PUBLISHING_RULES } from "@chatbotx.io/utils/post-publishing"
+import { isSentBackToDraft } from "@chatbotx.io/utils/social-post"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ExternalLinkIcon, Loader2Icon } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import { toast } from "sonner"
-import { ProviderNetworkIcon } from "@/features/social-accounts/components/provider-avatar"
+import { ProviderAvatar } from "@/features/social-accounts/components/provider-avatar"
 import { orpc } from "@/lib/orpc/query"
 import { useRemovalTracker } from "../hooks/use-removal-tracker"
 import { useRemoveFromChannels } from "../hooks/use-remove-from-channels"
+import { STATUS_TONES } from "../lib/calendar-tones"
 import { type ComposerPost, PROVIDER_LABELS } from "../lib/composer-state"
 import { invalidateSocialPost } from "../lib/invalidate-social-post"
-import { failureText, postActionErrorMessage } from "../lib/quota-message"
+import { postActionErrorMessage } from "../lib/quota-message"
+import { FailureNote } from "./failure-note"
 import { PartStatusList } from "./part-status-list"
 import { RemoveDialog } from "./remove-dialog"
 import { RetryResolveActions } from "./retry-resolve-actions"
@@ -20,11 +25,53 @@ type TargetStatus = ComposerPost["targets"][number]["status"]
 
 type PostTarget = ComposerPost["targets"][number]
 
+/**
+ * Whether the post's destinations show their states: one moved on, or one is
+ * pending with a reason (sent back to draft for lack of messages, or waiting
+ * to retry after an error).
+ */
+export const hasTargetStates = (targets: readonly PostTarget[]): boolean =>
+  targets.some(
+    (target) => target.status !== "pending" || Boolean(target.errorCode),
+  )
+
 /** A published destination on a network with a delete function, not yet taken down. */
 const isRemovable = (target: PostTarget): boolean =>
   target.status === "published" &&
   !target.removedAt &&
   POST_PUBLISHING_RULES[target.provider].canRemove
+
+/** Whether a row has a button of its own: the post to look at, or one to take down. */
+const hasActions = (target: PostTarget): boolean =>
+  Boolean(target.permalink && !target.removedAt) || isRemovable(target)
+
+/** One state per page, the last thing that happened to it: a post taken down no longer reads "Published". */
+const TargetBadge = ({
+  label,
+  target,
+}: {
+  label: string
+  target: PostTarget
+}) => {
+  const t = useTranslations()
+  const isDraft = target.status === "pending" && !target.scheduledAt
+  const shown = (() => {
+    if (target.removedAt) {
+      return {
+        label: t("composer.removedFromChannel"),
+        tone: STATUS_TONES.cancelled,
+      }
+    }
+    return isDraft
+      ? { label: t("posts.calendar.status.draft"), tone: STATUS_TONES.draft }
+      : { label, tone: STATUS_TONES[target.status] }
+  })()
+  return (
+    <span className={cn("rounded px-2 py-0.5 font-medium text-xs", shown.tone)}>
+      {shown.label}
+    </span>
+  )
+}
 
 const useStatusLabels = (): Record<TargetStatus, string> => {
   const t = useTranslations()
@@ -46,14 +93,34 @@ const useStatusLabels = (): Record<TargetStatus, string> => {
 export const TargetStatusList = ({
   disabled,
   post,
+  retryLocked = false,
   workspaceId,
 }: {
   disabled: boolean
   post: ComposerPost
+  /** An unsaved edit: Retry would publish the saved post, not what is shown. */
+  retryLocked?: boolean
   workspaceId: string
 }) => {
   const t = useTranslations()
+  const format = useFormatter()
   const labels = useStatusLabels()
+  const at = (date: Date) =>
+    format.dateTime(date, { dateStyle: "short", timeStyle: "short" })
+  /** When it went out and was taken down, else when it is due. */
+  const timesOf = (target: PostTarget): string[] => {
+    if (target.publishedAt) {
+      return [
+        t("composer.publishedOn", { time: at(target.publishedAt) }),
+        ...(target.removedAt
+          ? [t("composer.removedOn", { time: at(target.removedAt) })]
+          : []),
+      ]
+    }
+    return target.status === "pending" && target.scheduledAt
+      ? [t("composer.dueOn", { time: at(target.scheduledAt) })]
+      : []
+  }
   const queryClient = useQueryClient()
   const refresh = () => invalidateSocialPost(queryClient, workspaceId, post.id)
   const mutationOptions = {
@@ -113,58 +180,71 @@ export const TargetStatusList = ({
       <ul className="space-y-2">
         {post.targets.map((target) => (
           <li
-            className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 text-sm"
+            className="space-y-2.5 rounded-xl border bg-card p-4 text-sm"
             key={target.id}
           >
-            <ProviderNetworkIcon decorative provider={target.provider} />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {PROVIDER_LABELS[target.provider]} · {target.destination.name}
-            </span>
-            <span className="text-muted-foreground">
-              {labels[target.status]}
-            </span>
-            {target.removedAt ? (
-              <span className="text-muted-foreground">
-                {t("composer.removedFromChannel")}
-              </span>
-            ) : null}
-            {target.permalink && !target.removedAt ? (
-              <a
-                className="inline-flex items-center gap-1 text-primary underline"
-                href={target.permalink}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {t("composer.viewPost")}
-                <ExternalLinkIcon className="size-3" />
-              </a>
-            ) : null}
-            {removing.has(target.id) ? (
-              <span className="inline-flex items-center gap-1 text-muted-foreground">
-                <Loader2Icon aria-hidden className="size-3 animate-spin" />
-                {t("composer.removing")}
-              </span>
-            ) : null}
-            {isRemovable(target) ? (
-              <RemoveDialog
-                busy={busy || removing.has(target.id)}
-                confirmLabel={t("composer.removeTargetConfirm")}
-                description={t("composer.removeTargetDescription", {
-                  destination: target.destination.name,
-                  network: PROVIDER_LABELS[target.provider],
-                })}
-                onConfirm={() => removal.removeOne(target.id)}
-                title={t("composer.removeTargetTitle", {
-                  destination: target.destination.name,
-                })}
-                triggerLabel={t("composer.removeTarget")}
+            <div className="flex items-start gap-3">
+              <ProviderAvatar
+                avatar={target.destination.avatar}
+                className="size-10"
+                provider={target.provider}
               />
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="truncate font-semibold">
+                    {target.destination.name}
+                  </span>
+                  <TargetBadge label={labels[target.status]} target={target} />
+                </div>
+                <p className="text-muted-foreground text-xs">
+                  {[PROVIDER_LABELS[target.provider], ...timesOf(target)].join(
+                    " · ",
+                  )}
+                </p>
+              </div>
+            </div>
+            {hasActions(target) || removing.has(target.id) ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {target.permalink && !target.removedAt ? (
+                  <a
+                    className={buttonVariants({
+                      size: "sm",
+                      variant: "outline",
+                    })}
+                    href={target.permalink}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    {t("composer.viewOnNetwork", {
+                      network: PROVIDER_LABELS[target.provider],
+                    })}
+                    <ExternalLinkIcon aria-hidden />
+                  </a>
+                ) : null}
+                {isRemovable(target) ? (
+                  <RemoveDialog
+                    busy={busy || removing.has(target.id)}
+                    confirmLabel={t("composer.removeTargetConfirm")}
+                    description={t("composer.removeTargetDescription", {
+                      destination: target.destination.name,
+                      network: PROVIDER_LABELS[target.provider],
+                    })}
+                    onConfirm={() => removal.removeOne(target.id)}
+                    title={t("composer.removeTargetTitle", {
+                      destination: target.destination.name,
+                    })}
+                    triggerLabel={t("composer.removeTarget")}
+                  />
+                ) : null}
+                {removing.has(target.id) ? (
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    <Loader2Icon aria-hidden className="size-3 animate-spin" />
+                    {t("composer.removing")}
+                  </span>
+                ) : null}
+              </div>
             ) : null}
-            {failureText(target, t) ? (
-              <p className="w-full text-destructive">
-                {failureText(target, t)}
-              </p>
-            ) : null}
+            <FailureNote failure={target} />
             {target.parts.length > 0 ? (
               <PartStatusList
                 busy={busy}
@@ -189,11 +269,16 @@ export const TargetStatusList = ({
                 parts={target.parts}
               />
             ) : null}
-            {(target.status === "failed" || target.status === "needsReview") &&
+            {(target.status === "failed" ||
+              target.status === "needsReview" ||
+              isSentBackToDraft(target)) &&
             !(target.externalPostId && target.parts.length > 0) ? (
               <RetryResolveActions
-                busy={busy}
-                canResolve={target.status === "needsReview"}
+                busy={busy || retryLocked}
+                canResolve={
+                  target.status === "needsReview" && target.parts.length === 0
+                }
+                needsReview={target.status === "needsReview"}
                 onResolve={() =>
                   resolve.mutate({
                     id: post.id,

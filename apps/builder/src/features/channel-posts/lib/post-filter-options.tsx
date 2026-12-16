@@ -2,7 +2,7 @@ import { channelTypes } from "@chatbotx.io/database/partials"
 import type { MultiSelectOption } from "@chatbotx.io/ui/components/ui/sersavan/multi-select"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { INBOX_ICON_CONFIG } from "@/features/inboxes/components/inbox-icon"
-import { channelLabel } from "@/features/inboxes/lib/channel-label"
+import { postChannelLabel } from "./post-provider"
 
 type OptionIcon = NonNullable<MultiSelectOption["icon"]>
 
@@ -59,7 +59,7 @@ export const buildInboxOptions = (
     .map((inbox) => ({
       channel: inbox.channel,
       icon: getChannelOptionIcon(inbox.channel),
-      keywords: [channelLabel(inbox.channel)],
+      keywords: [postChannelLabel(inbox.channel)],
       label: inbox.name,
       value: inbox.id,
     }))
@@ -77,7 +77,7 @@ export const buildAuthorOptions = (
     return {
       channel: author.channel,
       icon: getChannelOptionIcon(author.channel),
-      keywords: [author.inboxName, channelLabel(author.channel)],
+      keywords: [author.inboxName, postChannelLabel(author.channel)],
       label: `${name}${AUTHOR_LABEL_SEPARATOR}${author.inboxName}`,
       value: author.authorKey,
     }

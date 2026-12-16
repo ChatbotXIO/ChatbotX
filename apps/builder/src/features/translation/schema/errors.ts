@@ -36,7 +36,7 @@ export const TRANSLATION_API_ERRORS = {
     code: "translationIntegrationUnavailable",
     status: 422,
     message:
-      "The AI integration chosen for translation is missing, disabled or its credentials are invalid.",
+      "The AI integration chosen for translation was refused: it is missing or disabled, its key is invalid, or its account has no credit or reached a spend limit.",
   },
   unknownLanguage: {
     code: "translationUnknownLanguage",

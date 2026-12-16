@@ -10,6 +10,7 @@ import {
   fromLibraryFile,
   type LibraryFile,
 } from "../lib/composer-state"
+import { MediaStatusNotes } from "./media-status-notes"
 
 /**
  * "Different files for this channel": the destination publishes its own files
@@ -99,6 +100,12 @@ export const TargetMediaOverride = ({
               ))}
             </ul>
           )}
+          <MediaStatusNotes
+            disabled={disabled}
+            media={media}
+            onChange={onChange}
+            workspaceId={workspaceId}
+          />
           <MediaLibraryTrigger
             multiple
             onSelect={(file) => add([file])}

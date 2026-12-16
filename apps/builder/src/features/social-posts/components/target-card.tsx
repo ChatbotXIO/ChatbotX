@@ -13,8 +13,10 @@ import {
 import { Switch } from "@chatbotx.io/ui/components/ui/switch"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { cn } from "@chatbotx.io/ui/lib/utils"
+import { withAiDisclosureDefault } from "@chatbotx.io/utils/post-publishing"
 import { AlertTriangleIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { type ReactNode, useState } from "react"
 import { CharacterCounter } from "@/components/character-counter"
 import { ProviderAvatar } from "@/features/social-accounts/components/provider-avatar"
 import {
@@ -27,8 +29,10 @@ import {
   type ComposerOptions,
   type ComposerPreviewItem,
   type ComposerTarget,
+  maxMediaOf,
   PROVIDER_LABELS,
 } from "../lib/composer-state"
+import { COVER_OPTION_KEYS, coverOptionsOf } from "../lib/video-cover"
 import { type ComposerPartsRule, PartsEditor } from "./parts-editor"
 import { TargetMediaOverride } from "./target-media-override"
 import { TargetScheduleField } from "./target-schedule-field"
@@ -136,6 +140,10 @@ const OptionControl = ({
 }
 
 export const TargetCard = ({
+  aiFix,
+  ownAi,
+  coverPicker,
+  hasAiMedia = false,
   destination,
   disabled,
   hasLink,
@@ -144,13 +152,22 @@ export const TargetCard = ({
   onRemove,
   partsRule,
   preview,
+  renderFirstCommentHint,
   rules,
   target,
   timezone,
   workspaceId,
 }: {
+  /** Fixes next to this destination's problems (AI). */
+  aiFix?: ReactNode
+  /** The AI tools of a page's own content (shown once it is customised): for its text, and for its files. */
+  ownAi?: { media: ReactNode; text: ReactNode }
+  /** The cover picker for this destination's own video; shown under its own files. */
+  coverPicker?: ReactNode
   destination: TargetDestination
   disabled: boolean
+  /** A file this destination publishes was made by AI: the rules' AI-disclosure setting is then on by default. */
+  hasAiMedia?: boolean
   /** The post has a valid shared link. */
   hasLink: boolean
   issues: ComposerIssue[]
@@ -159,6 +176,8 @@ export const TargetCard = ({
   /** Follow-up parts the network offers; `null` hides the editor. */
   partsRule: ComposerPartsRule | null
   preview: ComposerPreviewItem | undefined
+  /** A suggestion for the first comment, built once the seller opens the field; `isEmpty` is whether the field is still empty. */
+  renderFirstCommentHint?: (isEmpty: boolean) => ReactNode
   /** The content types this destination's network offers. */
   rules: ComposerContentTypeRule[]
   target: ComposerTarget
@@ -167,6 +186,7 @@ export const TargetCard = ({
   workspaceId: string
 }) => {
   const t = useTranslations()
+  const [commentOpened, setCommentOpened] = useState(false)
   const issueMessages = useIssueMessages()
   const contentTypeLabels = useContentTypeLabels()
   const effectiveType = target.contentType ?? preview?.contentType ?? null
@@ -226,10 +246,15 @@ export const TargetCard = ({
           destinationId={target.destinationId}
           disabled={disabled}
           onChange={(options) => onChange({ options })}
-          options={{ ...preview?.options, ...target.options }}
+          options={withAiDisclosureDefault(
+            effectiveRule?.aiDisclosureOption,
+            { ...preview?.options, ...target.options },
+            hasAiMedia,
+          )}
           privacyField={optionFields.find(
             (field) => field.key === "privacyLevel",
           )}
+          rawOptions={target.options}
           workspaceId={workspaceId}
         />
       ) : null}
@@ -250,13 +275,16 @@ export const TargetCard = ({
               options:
                 customised || destination.provider === "tiktok"
                   ? target.options
-                  : {},
+                  : coverOptionsOf(target.options),
             })
           }
         />
-        {target.customised
-          ? t("composer.customise")
-          : t("composer.usesSharedContent")}
+        {t("composer.customise")}
+        {target.customised ? null : (
+          <span className="text-muted-foreground">
+            · {t("composer.usesSharedContent")}
+          </span>
+        )}
       </label>
 
       {target.customised ? (
@@ -270,6 +298,7 @@ export const TargetCard = ({
               rows={4}
               value={target.text}
             />
+            {ownAi?.text}
             {preview?.maxCharacters == null ? null : (
               <div className="flex justify-end">
                 <CharacterCounter
@@ -313,13 +342,19 @@ export const TargetCard = ({
           ) : null}
           <TargetMediaOverride
             disabled={disabled}
-            maxMedia={effectiveRule?.maxMedia}
+            maxMedia={maxMediaOf(rules, target.contentType)}
             media={target.media}
             onChange={(media) => onChange({ media })}
             workspaceId={workspaceId}
           />
+          {ownAi?.media}
+          {coverPicker}
           {optionFields
-            .filter(() => destination.provider !== "tiktok")
+            .filter(
+              (field) =>
+                destination.provider !== "tiktok" &&
+                !COVER_OPTION_KEYS.has(field.key),
+            )
             .map((field) => (
               <OptionControl
                 disabled={disabled}
@@ -347,8 +382,19 @@ export const TargetCard = ({
         <PartsEditor
           disabled={disabled}
           firstComment={target.firstComment}
+          firstCommentHint={
+            commentOpened
+              ? renderFirstCommentHint?.(target.firstComment === "")
+              : null
+          }
           issues={issues}
           onChange={onChange}
+          onFirstCommentOpen={() => {
+            // Only an empty, editable field gets a suggestion.
+            if (target.firstComment === "" && !disabled) {
+              setCommentOpened(true)
+            }
+          }}
           parts={target.parts}
           provider={destination.provider}
           rule={partsRule}
@@ -376,6 +422,7 @@ export const TargetCard = ({
             ))}
         </ul>
       ) : null}
+      {aiFix}
     </li>
   )
 }

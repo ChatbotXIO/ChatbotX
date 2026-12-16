@@ -3,7 +3,7 @@
 import { ExternalLinkIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ComposerPost } from "../lib/composer-state"
-import { failureText } from "../lib/quota-message"
+import { FailureNote } from "./failure-note"
 import { RetryResolveActions } from "./retry-resolve-actions"
 
 type ComposerPart = ComposerPost["targets"][number]["parts"][number]
@@ -49,14 +49,13 @@ export const PartStatusList = ({
               <ExternalLinkIcon className="size-3" />
             </a>
           ) : null}
-          {failureText(part, t) ? (
-            <p className="w-full text-destructive">{failureText(part, t)}</p>
-          ) : null}
+          <FailureNote failure={part} />
           {part.id === resumable?.id &&
           (part.status === "failed" || part.status === "needsReview") ? (
             <RetryResolveActions
               busy={busy}
               canResolve={part.status === "needsReview"}
+              needsReview={part.status === "needsReview"}
               onResolve={() => onResolve(part.id)}
               onRetry={() => onRetry(part.id)}
             />

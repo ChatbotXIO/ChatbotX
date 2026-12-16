@@ -18,7 +18,6 @@ import {
   CopyIcon,
   ExternalLinkIcon,
   EyeOffIcon,
-  ImageIcon,
   InfoIcon,
   MessageCircleIcon,
   MoreHorizontalIcon,
@@ -29,6 +28,7 @@ import {
 } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import type { z } from "zod"
+import { PostThumbnail } from "@/features/post-analytics/components/post-thumbnail"
 import { ProviderNetworkIcon } from "@/features/social-accounts/components/provider-avatar"
 import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
 import { useClipboard } from "@/hooks/use-clipboard"
@@ -133,7 +133,7 @@ export const PostRow = ({
     <div
       className={cn(
         POST_GRID,
-        "border-b px-5 py-4 transition-colors last:border-b-0 focus-within:bg-muted/40 hover:bg-muted/40",
+        "border-b px-5 py-4 transition-colors last:border-b-0 focus-within:bg-muted/40 hover:bg-muted/40 max-sm:mx-3 max-sm:my-2 max-sm:rounded-xl max-sm:border max-sm:last:border-b",
       )}
     >
       <div className="flex min-w-0 gap-4">
@@ -143,30 +143,22 @@ export const PostRow = ({
           onClick={() => onOpenDetail(post)}
           type="button"
         >
-          {post.thumbnailUrl ? (
-            // biome-ignore lint/performance/noImgElement: external platform thumbnail
-            <img
-              alt=""
-              className="size-16 rounded-lg object-cover"
-              height={64}
-              loading="lazy"
-              src={post.thumbnailUrl}
-              width={64}
-            />
-          ) : (
-            <span className="flex size-16 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <ImageIcon className="size-6" />
-            </span>
-          )}
+          <PostThumbnail
+            className="size-16 rounded-lg"
+            height={64}
+            iconClassName="size-6"
+            src={post.thumbnailUrl}
+            width={64}
+          />
           {display ? (
             <span
               className={cn(
-                "absolute -end-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-md text-white ring-2 ring-card",
+                "absolute -end-1 -bottom-1 flex size-6 items-center justify-center rounded-md ring-2 ring-card",
                 display.tile.tone,
               )}
               title={t(`posts.${display.labelKey}`)}
             >
-              <display.tile.icon className="size-3" />
+              <display.tile.icon className="size-3.5" />
             </span>
           ) : null}
         </button>
@@ -239,10 +231,8 @@ export const PostRow = ({
         </div>
       </div>
 
-      <div className="flex min-w-0 items-center gap-1 px-0 md:px-4">
-        <div className="flex min-w-0 flex-wrap gap-1">
-          <PostTopicBadges topics={post.topics.slice(0, MAX_VISIBLE_TOPICS)} />
-        </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-1 px-0 md:px-4">
+        <PostTopicBadges topics={post.topics.slice(0, MAX_VISIBLE_TOPICS)} />
         {post.topics.length > MAX_VISIBLE_TOPICS ? (
           <span className="shrink-0 text-muted-foreground text-xs">
             +{post.topics.length - MAX_VISIBLE_TOPICS}

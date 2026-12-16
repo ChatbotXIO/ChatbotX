@@ -200,6 +200,7 @@ class SocialPostRemoveService extends BaseService {
     try {
       result = await publisher.delete({
         accessToken: credentials.accessToken,
+        contentType: target.contentType,
         externalPostId: target.externalPostId,
       })
     } catch (err) {

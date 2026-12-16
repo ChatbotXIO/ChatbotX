@@ -51,6 +51,8 @@ const PER_MINUTE_POST_JOBS = [
   "enqueueSocialPostTargets",
   "recoverSocialPostTargets",
   "materializeSocialPostRecurrences",
+  "scanAiSeriesRuns",
+  "expireAiSeriesApprovals",
   "scanSocialPostFeeds",
   "refreshSocialAccountTokens",
 ] as const

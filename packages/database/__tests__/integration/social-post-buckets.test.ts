@@ -170,6 +170,46 @@ describe.skipIf(!databaseUrl)("post buckets and draft planned time", () => {
     )
   })
 
+  test("creator and media filters narrow the list and its counts alike", async () => {
+    const text = await post({ postStatus: "draft", targetStatus: "pending" })
+    const image = await post({ postStatus: "draft", targetStatus: "pending" })
+    const mixed = await post({ postStatus: "draft", targetStatus: "pending" })
+    const addFile = (postId: string, position: number, kind: string) =>
+      client.query(
+        `INSERT INTO "SocialPostMedia" ("id","socialPostId","workspaceId","position","kind","mimeType","path","size")
+         VALUES ($1,$2,$3,$4,$5,$6,'p',1)`,
+        [nextId(), postId, workspaceId, position, kind, `${kind}/x`],
+      )
+    await addFile(image.postId, 0, "image")
+    await addFile(mixed.postId, 0, "image")
+    await addFile(mixed.postId, 1, "video")
+    await client.query(
+      `UPDATE "SocialPost" SET "createdById" = $2 WHERE id = $1`,
+      [image.postId, userId],
+    )
+    const created = [text.postId, image.postId, mixed.postId]
+    const idsOf = async (
+      filters: Parameters<typeof socialPostRepository.list>[0]["filters"],
+    ) =>
+      (await socialPostRepository.list({ filters, limit: 100, workspaceId }))
+        .map((row) => row.id)
+        .filter((id) => created.includes(id))
+
+    expect(await idsOf({ mediaKinds: ["video"] })).toEqual([mixed.postId])
+    expect(await idsOf({ mediaKinds: ["image"] })).toEqual([image.postId])
+    expect(await idsOf({ mediaKinds: ["none"] })).toEqual([text.postId])
+    expect((await idsOf({ mediaKinds: ["image", "video"] })).sort()).toEqual(
+      [image.postId, mixed.postId].sort(),
+    )
+    expect(await idsOf({ createdByIds: [userId] })).toEqual([image.postId])
+    expect(
+      await socialPostRepository.countByBucket({
+        filters: { createdByIds: [userId], mediaKinds: ["image"] },
+        workspaceId,
+      }),
+    ).toMatchObject({ all: 1, drafts: 1 })
+  })
+
   test("counts never include another workspace's posts", async () => {
     const counts = await socialPostRepository.countByBucket({
       filters: {},

@@ -6,6 +6,7 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingPostSnippet,
   possibleErrorsOnMutatingPostTargetSet,
+  possibleErrorsOnSettingDefaultSignature,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
@@ -22,6 +23,8 @@ import {
   postSnippetResource,
   postTargetSetIdRequest,
   postTargetSetResource,
+  setDefaultSignatureRequest,
+  setDefaultSignatureResponse,
   updatePostSnippetRequest,
   updatePostTargetSetRequest,
 } from "../schema"
@@ -64,6 +67,26 @@ export const postSnippetsPublicRouter = {
     .handler(
       async ({ context, input }) =>
         await postSnippetOperations.create(context.workspace, input),
+    ),
+
+  setDefault: workspaceTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/post-snippets/default",
+      summary: "Set default signature",
+      description:
+        "Makes a `signature` snippet the one new posts start with, or clears it with `null`; the previous default is unset. The composer preselects it for a new post, and `socialPostsAi.createDraftPost` and plan drafts append it unless the caller sends `signatureId: null`. It is never added on update, to copies of a recurring post, or to feed posts (a feed has its own `signatureId`). A snippet that is not a signature answers 422. Not allowed in a workspace whose plan has expired.",
+      tags,
+    })
+    .input(setDefaultSignatureRequest)
+    .output(setDefaultSignatureResponse)
+    .errors(possibleErrorsOnSettingDefaultSignature)
+    .handler(
+      async ({ context, input }) =>
+        await postSnippetOperations.setDefault(
+          context.workspace,
+          input.snippetId,
+        ),
     ),
 
   get: workspaceTokenAuthAPI

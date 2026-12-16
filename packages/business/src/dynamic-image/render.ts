@@ -198,7 +198,8 @@ function buildFont(element: {
     parts.push("bold")
   }
   parts.push(`${element.fontSize}px`)
-  parts.push(`"${resolveDynamicImageFontFamily(element.fontFamily)}"`)
+  // A list of families: quoting the whole would name one that does not exist.
+  parts.push(resolveDynamicImageFontFamily(element.fontFamily))
   return parts.join(" ")
 }
 

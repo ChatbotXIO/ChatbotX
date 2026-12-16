@@ -247,6 +247,18 @@ describe("builder Edge instrumentation graph", () => {
     expect(report).toBe("")
   })
 
+  test.each([
+    "packages/utils/src/post-studio-catalog.ts",
+    "packages/utils/src/post-occasions.ts",
+    "packages/utils/src/post-ai-limits.ts",
+  ])("the pure Posts AI module %s reaches no Node built-in", (file) => {
+    const report = auditEdgeGraph(join(REPO_ROOT, file))
+      .map((v) => `${v.builtin} in\n    ${v.chain.reverse().join("\n    ← ")}`)
+      .join("\n\n")
+
+    expect(report).toBe("")
+  })
+
   test("the audit follows lazy router imports into workspace packages", () => {
     // Guards the walker itself: if `import()` or subpath resolution broke, the
     // first test would pass vacuously.

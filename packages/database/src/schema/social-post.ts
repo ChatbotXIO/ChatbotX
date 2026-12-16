@@ -1,3 +1,4 @@
+import type { SocialPostAiStudio } from "@chatbotx.io/utils/post-ai-studio"
 import { sql } from "drizzle-orm"
 import {
   type AnyPgColumn,
@@ -20,6 +21,7 @@ import {
 import {
   type SocialContentType,
   type SocialMediaKind,
+  type SocialPostApprovalState,
   type SocialPostCreatedVia,
   type SocialPostPartKind,
   type SocialPostPartStatus,
@@ -28,6 +30,7 @@ import {
   type SocialPostTargetStatus,
   socialContentTypes,
   socialMediaKinds,
+  socialPostApprovalStates,
   socialPostCreatedVia,
   socialPostPartKinds,
   socialPostPartStatuses,
@@ -79,6 +82,13 @@ export const socialPostCreatedViaType = pgEnum(
     ...SocialPostCreatedVia[],
   ],
 )
+export const socialPostApprovalState = pgEnum(
+  "socialPostApprovalState",
+  socialPostApprovalStates.options as [
+    SocialPostApprovalState,
+    ...SocialPostApprovalState[],
+  ],
+)
 export const socialContentType = pgEnum(
   "socialContentType",
   socialContentTypes.options as [SocialContentType, ...SocialContentType[]],
@@ -124,6 +134,15 @@ export const socialPostModel = pgTable(
       { onDelete: "set null", onUpdate: "cascade" },
     ),
     occurrenceAt: timestamp(timestampConfig),
+    // AI series runs: `null` is an ordinary post. A post waiting for a person is
+    // `pending` until `approvalSlotAt`.
+    approvalState: socialPostApprovalState(),
+    /** The slot of the run this post was written for: the time to approve it by. */
+    approvalSlotAt: timestamp(timestampConfig),
+    // What the Posts AI screens keep about a draft (the guided flow's step, the
+    // sentence it was written from, ...): `null` for most posts, cleared when
+    // the post leaves `draft`. Shape and size cap: `@chatbotx.io/utils/post-ai-studio`.
+    aiStudio: jsonb().$type<SocialPostAiStudio>(),
   },
   (table) => [
     // The list order: newest first, keyset on (createdAt, id).
@@ -149,6 +168,26 @@ export const socialPostModel = pgTable(
     uniqueIndex("SocialPost_parentSocialPostId_occurrenceAt_key")
       .on(table.parentSocialPostId, table.occurrenceAt)
       .where(sql`${table.parentSocialPostId} IS NOT NULL`),
+    // The waiting-for-approval list (keyset on slot, id) of one workspace.
+    // Two small partial indexes, one per state the list reads: a post leaves
+    // the pending one when it is decided or expires, and the expired one when a
+    // person approves or discards it. Kept apart (not one index over both
+    // states) so the expiry job's scan stays on the pending rows alone.
+    index("SocialPost_approvalPending_idx")
+      .on(table.workspaceId, table.approvalSlotAt, table.id)
+      .where(sql`${table.approvalState} = 'pending'`),
+    // The expiry sweep (`lockOverdue`) reads every workspace's overdue
+    // pending posts by slot: the per-workspace index above cannot serve it.
+    index("SocialPost_approvalOverdue_idx")
+      .on(table.approvalSlotAt, table.id)
+      .where(sql`${table.approvalState} = 'pending'`),
+    index("SocialPost_approvalExpired_idx")
+      .on(table.workspaceId, table.approvalSlotAt, table.id)
+      .where(sql`${table.approvalState} = 'expired'`),
+    // The guided flow's "In progress" list: the few drafts it left half-made.
+    index("SocialPost_aiStudioGuided_idx")
+      .on(table.workspaceId, table.createdAt, table.id)
+      .where(sql`(${table.aiStudio} -> 'guided') IS NOT NULL`),
   ],
 )
 

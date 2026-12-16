@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
   captionWithLink,
+  coverImageIssue,
   describePublishingRules,
   enabledContentTypes,
   type MediaSpec,
@@ -8,6 +9,7 @@ import {
   type PostIssueCode,
   publisherCanRemove,
   ruleFor,
+  VIDEO_COVER_IMAGE_RULES,
 } from "../src/post-publishing"
 import type { SocialContentType, SocialProvider } from "../src/social-account"
 
@@ -345,7 +347,12 @@ describe("normalisePublishTarget", () => {
       provider: "instagram",
       text: null,
     })
-    expect(result.options).toEqual({ shareToFeed: true, thumbOffsetMs: 0 })
+    expect(result.options).toEqual({
+      collaborators: "",
+      coverMediaFileId: "",
+      shareToFeed: true,
+      thumbOffsetMs: 0,
+    })
   })
 
   test("reports every issue at once, not just the first", () => {
@@ -494,6 +501,12 @@ describe("the registry as data", () => {
         labelKey: "composer.options.thumbOffsetMs",
         order: 2,
       },
+      {
+        control: "text",
+        key: "collaborators",
+        labelKey: "composer.options.collaborators",
+        order: 3,
+      },
     ])
   })
 
@@ -551,6 +564,122 @@ const issuesOf = (
   }).issues.map((issue) => issue.code)
 
 describe("rich media limits (documented values only)", () => {
+  const sized = (width: number, height: number): MediaSpec => ({
+    ...vid(),
+    height,
+    width,
+  })
+
+  const tiktokOptions = {
+    options: {
+      allowComment: false,
+      brandContent: false,
+      brandOrganic: false,
+      commercialContent: false,
+      privacyLevel: "PUBLIC_TO_EVERYONE",
+    },
+  }
+
+  test("an Instagram image post takes 4:5 to 1.91:1; a carousel and a story do not check it", () => {
+    const picture = (width: number, height: number): MediaSpec => ({
+      ...img(),
+      height,
+      width,
+    })
+    for (const [width, height] of [
+      [1080, 1350],
+      [1080, 1080],
+      [1080, 566],
+      [1080, 565],
+    ]) {
+      expect(issuesOf("instagram", "image", [picture(width, height)])).toEqual(
+        [],
+      )
+    }
+    expect(issuesOf("instagram", "image", [picture(1080, 1920)])).toEqual([
+      "mediaAspectRatioNotSupported",
+    ])
+    expect(issuesOf("instagram", "image", [picture(2000, 1000)])).toEqual([
+      "mediaAspectRatioNotSupported",
+    ])
+    expect(issuesOf("instagram", "image", [img()])).toEqual([])
+    expect(
+      issuesOf("instagram", "carousel", [
+        picture(1080, 1920),
+        picture(1080, 1920),
+      ]),
+    ).toEqual([])
+    expect(issuesOf("instagram", "story", [picture(1080, 1920)])).toEqual([])
+  })
+
+  test("a Threads topic is 50 characters at most, without a period or an ampersand", () => {
+    const topic = (topicTag: string) =>
+      issuesOf("threads", "text", [], { options: { topicTag }, text: "hi" })
+    expect(topic("")).toEqual([])
+    expect(topic("Summer sale")).toEqual([])
+    expect(topic("x".repeat(50))).toEqual([])
+    expect(topic("x".repeat(51))).toEqual(["optionsInvalid"])
+    expect(topic("a.b")).toEqual(["optionsInvalid"])
+    expect(topic("salt & pepper")).toEqual(["optionsInvalid"])
+  })
+
+  test("who may reply to a Threads post is one of the documented values", () => {
+    const reply = (replyControl: string) =>
+      issuesOf("threads", "text", [], {
+        options: { replyControl },
+        text: "hi",
+      })
+    expect(reply("followers_only")).toEqual([])
+    expect(reply("parent_post_author_only")).toEqual(["optionsInvalid"])
+  })
+
+  test("an Instagram post names at most 3 collaborators, and a story none", () => {
+    const named = (contentType: SocialContentType, collaborators: string) =>
+      issuesOf(
+        "instagram",
+        contentType,
+        contentType === "reel" ? [vid()] : [img()],
+        { options: { collaborators } },
+      )
+    expect(named("image", "@a, b c")).toEqual([])
+    expect(named("reel", "a b c")).toEqual([])
+    expect(named("image", "a b c d")).toEqual(["optionsInvalid"])
+    expect(named("image", "a a a a")).toEqual([])
+    expect(named("story", "a")).toEqual(["optionsInvalid"])
+  })
+
+  test("TikTok refuses a video under 360 pixels on a side", () => {
+    expect(
+      issuesOf("tiktok", "video", [sized(320, 240)], tiktokOptions),
+    ).toEqual(["mediaResolutionTooLow"])
+    expect(
+      issuesOf("tiktok", "video", [sized(1080, 1920)], tiktokOptions),
+    ).toEqual([])
+    expect(
+      issuesOf("tiktok", "video", [sized(360, 360)], tiktokOptions),
+    ).toEqual([])
+  })
+
+  test("Facebook reel needs at least 540 on the short side and 960 on the long side", () => {
+    expect(issuesOf("facebook", "reel", [sized(480, 854)])).toEqual([
+      "mediaResolutionTooLow",
+    ])
+    expect(issuesOf("facebook", "reel", [sized(540, 960)])).toEqual([])
+    expect(issuesOf("facebook", "reel", [sized(960, 540)])).toEqual([])
+  })
+
+  test("a video whose size is not known yet is not refused for its size", () => {
+    expect(issuesOf("tiktok", "video", [vid()], tiktokOptions)).toEqual([])
+    expect(
+      issuesOf("facebook", "reel", [{ ...vid(), height: null, width: null }]),
+    ).toEqual([])
+    expect(issuesOf("facebook", "reel", [sized(0, 0)])).toEqual([])
+  })
+
+  test("a network that documents no minimum size accepts a small video", () => {
+    expect(issuesOf("instagram", "reel", [sized(320, 240)])).toEqual([])
+  })
+
   test("Instagram carousel takes up to 20 files, images and videos mixed", () => {
     const twenty = Array.from({ length: 20 }, (_, i) =>
       i % 2 === 0 ? img() : vid(),
@@ -878,5 +1007,120 @@ describe("link in the caption", () => {
         provider: "instagram",
       }),
     ).toContain("linkNotSupported")
+  })
+})
+
+describe("AI disclosure default (declared by the content type's rules)", () => {
+  const aiVideo = (aiGenerated: boolean): MediaSpec => ({
+    aiGenerated,
+    durationMs: 8000,
+    kind: "video",
+    mimeType: "video/mp4",
+    size: MEGABYTE,
+  })
+  const tiktok = (media: MediaSpec[], options: Record<string, unknown>) =>
+    normalisePublishTarget({
+      contentType: "video",
+      linkUrl: null,
+      media,
+      options: { privacyLevel: "PUBLIC_TO_EVERYONE", ...options } as never,
+      provider: "tiktok",
+      text: "caption",
+    })
+
+  test("TikTok declares isAigc as its disclosure setting; Instagram declares none", () => {
+    expect(ruleFor("tiktok", "video")?.aiDisclosureOption).toBe("isAigc")
+    expect(ruleFor("instagram", "reel")?.aiDisclosureOption).toBeUndefined()
+  })
+
+  test("a post with an AI file gets the setting on by default", () => {
+    expect(tiktok([aiVideo(true)], {}).options.isAigc).toBe(true)
+  })
+
+  test("a post without an AI file keeps it off", () => {
+    expect(tiktok([aiVideo(false)], {}).options.isAigc).toBe(false)
+  })
+
+  test("the seller can turn it off, and what they chose is never overridden", () => {
+    expect(tiktok([aiVideo(true)], { isAigc: false }).options.isAigc).toBe(
+      false,
+    )
+    expect(tiktok([aiVideo(false)], { isAigc: true }).options.isAigc).toBe(true)
+  })
+})
+
+describe("uploaded cover image", () => {
+  const instagramRule = VIDEO_COVER_IMAGE_RULES.instagram?.reel
+  const facebookRule = VIDEO_COVER_IMAGE_RULES.facebook?.video
+
+  test("only Instagram reels and Facebook page videos take one", () => {
+    expect(Object.keys(VIDEO_COVER_IMAGE_RULES).sort()).toEqual([
+      "facebook",
+      "instagram",
+    ])
+    expect(Object.keys(VIDEO_COVER_IMAGE_RULES.facebook ?? {})).toEqual([
+      "video",
+    ])
+    expect(Object.keys(VIDEO_COVER_IMAGE_RULES.instagram ?? {})).toEqual([
+      "reel",
+    ])
+  })
+
+  test.each([
+    ["instagram", "reel"],
+    ["facebook", "video"],
+  ] as const)("%s %s accepts the option, TikTok rejects it", (provider, contentType) => {
+    const accepted = normalisePublishTarget({
+      contentType,
+      linkUrl: null,
+      media: [vid()],
+      options: { coverMediaFileId: "file1" },
+      provider,
+      text: null,
+    })
+    expect(accepted.issues).toEqual([])
+    expect(accepted.options.coverMediaFileId).toBe("file1")
+    expect(
+      issuesOf("tiktok", "video", [vid()], {
+        options: { coverMediaFileId: "file1", privacyLevel: "SELF_ONLY" },
+      }),
+    ).toEqual(["optionsInvalid"])
+  })
+
+  test("Instagram wants a JPEG up to 8 MB", () => {
+    if (!instagramRule) {
+      throw new Error("missing rule")
+    }
+    expect(
+      coverImageIssue(instagramRule, {
+        mimeType: "image/jpeg",
+        size: MEGABYTE,
+      }),
+    ).toBeNull()
+    expect(
+      coverImageIssue(instagramRule, { mimeType: "image/png", size: MEGABYTE })
+        ?.code,
+    ).toBe("coverImageInvalid")
+    expect(
+      coverImageIssue(instagramRule, {
+        mimeType: "image/jpeg",
+        size: 8 * MEGABYTE + 1,
+      })?.code,
+    ).toBe("coverImageInvalid")
+    expect(
+      coverImageIssue(instagramRule, { mimeType: "video/mp4", size: 1 })?.code,
+    ).toBe("coverImageInvalid")
+  })
+
+  test("Facebook documents no format or size, so any image passes", () => {
+    if (!facebookRule) {
+      throw new Error("missing rule")
+    }
+    expect(
+      coverImageIssue(facebookRule, {
+        mimeType: "image/webp",
+        size: 50 * MEGABYTE,
+      }),
+    ).toBeNull()
   })
 })

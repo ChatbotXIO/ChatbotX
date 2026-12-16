@@ -175,6 +175,20 @@ export class Uploader {
     })
   }
 
+  /** The first `length` bytes of an object (a ranged read), to check what a file really is without downloading it. */
+  async getObjectHead(path: string, length: number): Promise<Buffer> {
+    const command = new GetObjectCommand({
+      Bucket: env.S3_BUCKET,
+      Key: path,
+      Range: `bytes=0-${length - 1}`,
+    })
+    const response = await this.#client.send(command)
+    if (!response.Body) {
+      throw new Error(`No body found for object: ${path}`)
+    }
+    return Buffer.from(await response.Body.transformToByteArray())
+  }
+
   /**
    * `ifMatch` reads the object only while its ETag is still that value; any
    * other object state fails with S3's `PreconditionFailed` (412), so a file

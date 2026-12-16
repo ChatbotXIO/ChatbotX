@@ -1,6 +1,8 @@
+import { describePublishingRules } from "@chatbotx.io/utils/post-publishing"
 import { describe, expect, test } from "vitest"
 import {
   createSocialPostRequest,
+  listSocialPostContentTypesResponse,
   updateSocialPostRequest,
 } from "@/features/social-posts/schema"
 
@@ -71,5 +73,27 @@ describe("composed post request schemas", () => {
         withTarget({ firstComment: { extra: 1, text: "x" } }).success,
       ).toBe(false)
     })
+  })
+})
+
+describe("content types response", () => {
+  test("returns each media rule's smallest picture size", () => {
+    const { items } = listSocialPostContentTypesResponse.parse({
+      items: describePublishingRules(),
+    })
+    const mediaOf = (provider: string, contentType: string) =>
+      items
+        .find((item) => item.provider === provider)
+        ?.contentTypes.find((type) => type.contentType === contentType)?.media
+
+    expect(mediaOf("tiktok", "video")?.[0]?.minSize).toEqual({
+      longSide: 360,
+      shortSide: 360,
+    })
+    expect(mediaOf("facebook", "reel")?.[0]?.minSize).toEqual({
+      longSide: 960,
+      shortSide: 540,
+    })
+    expect(mediaOf("instagram", "reel")?.[0]?.minSize).toBeNull()
   })
 })

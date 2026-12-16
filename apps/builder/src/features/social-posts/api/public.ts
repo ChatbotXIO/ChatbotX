@@ -5,6 +5,7 @@ import {
 } from "@/features/post-analytics/schema"
 import {
   possibleErrorsOnChangingSocialPost,
+  possibleErrorsOnChangingSocialPostAiStudio,
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
 } from "@/lib/orpc/orpc-error-helper"
@@ -33,11 +34,13 @@ import {
   resolveSocialPostTargetRequest,
   setSocialPostOccurrencesSkippedRequest,
   setSocialPostRecurrenceRequest,
+  socialPostAiStudioResponse,
   socialPostIdRequest,
   socialPostRecurrenceResource,
   socialPostResource,
   socialPostTargetIdRequest,
   unscheduleSocialPostRequest,
+  updateSocialPostAiStudioRequest,
   updateSocialPostRequest,
   validateSocialPostRequest,
   validateSocialPostResponse,
@@ -59,7 +62,7 @@ export const socialPostsPublicRouter = {
       path: "/v1/posts",
       summary: "Create post",
       description:
-        'Creates a draft to publish on one or more destinations (`publishDestinations.list`): Facebook Pages, Instagram and Threads publish with their connected inbox, TikTok with its publishing login. Name each target with exactly one of `destinationId` or `inboxId` (the destination of the inbox is created when missing). Give the shared `text`, `linkUrl` and `media` (a Media Library file id or a public URL to import), and per destination an optional `contentType`, `text`, `media` override and `options`. `publish: "draft"` (default) saves a draft; `publish: "now"` saves and publishes every destination at once, refusing the whole post (422 `socialPostContentInvalid`, every issue listed) when any destination cannot publish it as composed. To schedule, give `scheduledAt` (ISO 8601 with an offset, at least 2 minutes ahead, within one year; optional `timezone`, default the workspace\'s), or `queue: "next" | "top"` / `publish: "queue"` to take a posting time from each destination\'s queue (set it with `publishDestinations.updatePostingSlots`), or a `scheduledAt` per target; the post becomes `scheduled` and each destination publishes at its time (late by up to 6 hours: published late; later: `failed` with `missedSchedule`). The post and all its children are written in one transaction. Send `idempotencyKey` to make the call safe to repeat: the same key and request return the post already made, a different request answers 409 `socialPostKeyConflict`. Check content against each network with `socialPosts.validate` first. Not allowed in a workspace whose plan has expired. Example: `{"text":"Sale starts today","targets":[{"inboxId":"123"}],"idempotencyKey":"sale-2026-11-23"}`. Publishing consumes 1 message of the account\'s message quota per destination published (parts and first comment included); with `publish: "now"` answers 429 `postMessageQuotaExceeded` when none is left, creating nothing. Scheduling consumes none.',
+        'Creates a draft to publish on one or more destinations (`publishDestinations.list`): Facebook Pages, Instagram and Threads publish with their connected inbox, TikTok with its publishing login. Name each target with exactly one of `destinationId` or `inboxId` (the destination of the inbox is created when missing). Give the shared `text`, `linkUrl` and `media` (a Media Library file id or a public URL to import), and per destination an optional `contentType`, `text`, `media` override and `options`. `publish: "draft"` (default) saves a draft; `publish: "now"` saves and publishes every destination at once, refusing the whole post (422 `socialPostContentInvalid`, every issue listed) when any destination cannot publish it as composed. To schedule, give `scheduledAt` (ISO 8601 with an offset, at least 2 minutes ahead, within one year; optional `timezone`, default the workspace\'s), or `queue: "next" | "top"` / `publish: "queue"` to take a posting time from each destination\'s queue (set it with `publishDestinations.updatePostingSlots`), or a `scheduledAt` per target; the post becomes `scheduled` and each destination publishes at its time (late by up to 6 hours: published late; later: `failed` with `missedSchedule`). The post and all its children are written in one transaction. Send `idempotencyKey` to make the call safe to repeat: the same key and request return the post already made, a different request answers 409 `socialPostKeyConflict`. Check content against each network with `socialPosts.validate` first. Not allowed in a workspace whose plan has expired. Example: `{"text":"Sale starts today","targets":[{"inboxId":"123"}],"idempotencyKey":"sale-2026-11-23"}`. Publishing consumes 50 messages of the account\'s message quota per destination published (two pages: 100; parts and first comment included); with `publish: "now"` answers 429 `postMessageQuotaExceeded` when fewer than 50 messages per destination are left, creating nothing. Scheduling consumes none.',
       successStatus: 201,
       tags,
     })
@@ -145,7 +148,7 @@ export const socialPostsPublicRouter = {
       path: "/v1/posts/content-types",
       summary: "List post content types",
       description:
-        "Lists, per network, the content types it accepts (text, link, image, video, reel, carousel, story), the file limits of each (count, formats, size, duration), the text limit, whether a link is allowed, the per-type settings (`optionFields`) and the network's daily post limit. A limit the platform does not document is `null`.",
+        "Lists, per network, the content types it accepts (text, link, image, video, reel, carousel, story), the file limits of each (count, formats, size, duration, smallest picture `minSize`), the text limit, whether a link is allowed, the per-type settings (`optionFields`) and the network's daily post limit. A limit the platform does not document is `null`.",
       tags,
     })
     .output(listSocialPostContentTypesResponse)
@@ -195,7 +198,7 @@ export const socialPostsPublicRouter = {
       path: "/v1/posts/{id}",
       summary: "Update post",
       description:
-        'Changes a draft or scheduled post. `targets`, when given, is the complete new set of destinations (one added to a scheduled post takes the time of its earliest waiting destination); `media` replaces the shared files; `topicIds` replaces the topics; `scheduledAt` / `queue` / `timezone` schedule it as in `socialPosts.create`. Anything omitted is kept. A post that is publishing or already published, or any of whose destinations is already publishing or done, answers 409 `socialPostNotEditable`. Not allowed in a workspace whose plan has expired. With `publish: "now"`, publishing consumes 1 message of the account\'s message quota per destination published; answers 429 `postMessageQuotaExceeded` when none is left.',
+        'Changes a draft or scheduled post. `targets`, when given, is the complete new set of destinations (one added to a scheduled post takes the time of its earliest waiting destination); `media` replaces the shared files; `topicIds` replaces the topics; `scheduledAt` / `queue` / `timezone` schedule it as in `socialPosts.create`. Anything omitted is kept. Send `onlyIfUnchangedSince` (the `updatedAt` you last read) to refuse with 409 `socialPostChangedMeanwhile` when someone changed it since. A post that is publishing or already published, or any of whose destinations is already publishing or done, answers 409 `socialPostNotEditable`. Not allowed in a workspace whose plan has expired. With `publish: "now"`, publishing consumes 50 messages of the account\'s message quota per destination published; answers 429 `postMessageQuotaExceeded` when fewer than 50 messages per destination are left.',
       tags,
     })
     .input(updateSocialPostRequest)
@@ -203,7 +206,24 @@ export const socialPostsPublicRouter = {
     .errors(possibleErrorsOnChangingSocialPost)
     .handler(
       async ({ context, input }) =>
-        await socialPostOperations.update(context.workspace, input),
+        await socialPostOperations.update(context.workspace, input, apiAuthor),
+    ),
+
+  updateAiStudio: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/posts/{id}/ai-studio",
+      summary: "Update post AI studio state",
+      description:
+        "Changes what the Posts AI screens keep about a draft (`aiStudio` on the post): `guided` (the guided flow's step and choices; set means the draft shows under \"In progress\", list them with `socialPosts.list` and `aiStudio=guided`), `prompt` (the sentence it was written from), `productId`, the ids of the media jobs it waits on (`mediaJobId` for the image, `carouselJobId`, `videoJobId`, `aiVideoJobId`; see `socialPostsAi.getMedia`) and `aiFilled`. A key left out is kept, `null` removes it (`guided: null` with `expectGuidedSavedAt` removes it only while its `savedAt` still equals that; a job id set to `null` with `expectJobIds` removes it only while it is still that id). Only a draft keeps this state and it is cleared when the post is scheduled or published: setting a key on any other post answers 409 `socialPostNotDraft`, removing keys is a no-op. The stored state is at most 64 KB and every text and list in `guided` is bounded (422). Does not change the post's `updatedAt`. Get the post id from `socialPosts.list`.",
+      tags,
+    })
+    .input(updateSocialPostAiStudioRequest)
+    .output(socialPostAiStudioResponse)
+    .errors(possibleErrorsOnChangingSocialPostAiStudio)
+    .handler(
+      async ({ context, input }) =>
+        await socialPostOperations.updateAiStudio(context.workspace.id, input),
     ),
 
   delete: workspaceTokenAuthAPI
@@ -256,7 +276,7 @@ export const socialPostsPublicRouter = {
       path: "/v1/posts/{id}/publish",
       summary: "Publish post now",
       description:
-        "Publishes a draft or scheduled post on every destination now. Each destination becomes `pending` and a worker publishes it within seconds: poll `socialPosts.get` until each `targets[].status` is `published` (with `externalPostId` and `permalink`), `failed` (with `errorCategory`/`errorCode`/`errorMessage`), or `needsReview`. Instagram and Threads pass through `processing` while the network prepares the files. The post is refused whole (422 `socialPostContentInvalid`) when any destination cannot publish it as composed (check with `socialPosts.validate`). A post already publishing or published answers 409 `socialPostNotPublishable`. A request that fails before the network is reached is retried automatically (up to 5 attempts); so is a direct Facebook publish (text, link, photo, multi-photo, photo story, or a feed video that never returned its id) whose result is unknown (timeout, lost response, crashed worker), because it leaves nothing on the network to check: the page may then receive the post twice. A publish that created an upload or container on the network (Instagram, Threads, TikTok, Facebook video or reel) whose final call may have created the post is never repeated automatically and waits in `needsReview`. Publishing is paced: two posts on one destination start at least 5 to 15 minutes apart (Instagram 10, TikTok 15), a destination over its daily limit waits (the target stays `pending`, never fails), a network rate limit is retried after 1 h, 2 h and 4 h without spending an attempt and then fails with `errorCode` `publishRateLimitExhausted`, and a destination the network keeps limiting is paused (`pausedUntil` / `pauseReason` on `publishDestinations.list`); its due posts wait and publish after the pause. Not allowed in a workspace whose plan has expired. Publishing consumes 1 message of the account's message quota per destination published (parts and first comment included); answers 429 `postMessageQuotaExceeded` when none is left. A scheduled post that reaches its time with no message left fails that destination with `postMessageQuotaExceeded`; retry it after a top-up.",
+        "Publishes a draft or scheduled post on every destination now. Each destination becomes `pending` and a worker publishes it within seconds: poll `socialPosts.get` until each `targets[].status` is `published` (with `externalPostId` and `permalink`), `failed` (with `errorCategory`/`errorCode`/`errorMessage`), or `needsReview`. Instagram and Threads pass through `processing` while the network prepares the files. The post is refused whole (422 `socialPostContentInvalid`) when any destination cannot publish it as composed (check with `socialPosts.validate`). A post already publishing or published answers 409 `socialPostNotPublishable`. A file of the post still `processing` (the server is converting an image or video for the networks: `media[].status`, `mediaLibrary.getFile`) answers 409 `mediaProcessing` with `data.fileIds` (the ids, comma separated): wait for the files to be `ready` and publish again, or schedule the post; a scheduled destination waits for its file (checked every minute, up to 2 hours after its time, then `failed` with `mediaNotReady`). A `failed` file refuses the post (422 `socialPostContentInvalid`, issue `mediaProcessingFailed`), publish and schedule alike. A request that fails before the network is reached is retried automatically (up to 5 attempts); so is a direct Facebook publish (text, link, photo, multi-photo, photo story, or a feed video that never returned its id) whose result is unknown (timeout, lost response, crashed worker), because it leaves nothing on the network to check: the page may then receive the post twice. A publish that created an upload or container on the network (Instagram, Threads, TikTok, Facebook video or reel) whose final call may have created the post is never repeated automatically and waits in `needsReview`. Publishing is paced: two posts on one destination start at least 5 to 15 minutes apart (Instagram 10, TikTok 15), a destination over its daily limit waits (the target stays `pending`, never fails), a network rate limit is retried after 1 h, 2 h and 4 h without spending an attempt and then fails with `errorCode` `publishRateLimitExhausted`, and a destination the network keeps limiting is paused (`pausedUntil` / `pauseReason` on `publishDestinations.list`); its due posts wait and publish after the pause. Not allowed in a workspace whose plan has expired. Publishing consumes 50 messages of the account's message quota per destination published (two pages: 100; parts and first comment included); answers 429 `postMessageQuotaExceeded` when fewer than 50 messages per destination are left. A destination that reaches its time with fewer than 50 messages left is not published: it goes back to draft (no time) with `errorCode` `postMessageQuotaExceeded`; publish it again after a top-up.",
       tags,
     })
     .input(socialPostIdRequest)
@@ -264,7 +284,11 @@ export const socialPostsPublicRouter = {
     .errors(possibleErrorsOnChangingSocialPost)
     .handler(
       async ({ context, input }) =>
-        await socialPostOperations.publish(context.workspace, input.id),
+        await socialPostOperations.publish(
+          context.workspace,
+          input.id,
+          apiAuthor,
+        ),
     ),
 
   reschedule: workspaceTokenAuthAPI
@@ -281,7 +305,11 @@ export const socialPostsPublicRouter = {
     .errors(possibleErrorsOnChangingSocialPost)
     .handler(
       async ({ context, input }) =>
-        await socialPostOperations.reschedule(context.workspace, input),
+        await socialPostOperations.reschedule(
+          context.workspace,
+          input,
+          apiAuthor,
+        ),
     ),
 
   unschedule: workspaceTokenAuthAPI
@@ -307,7 +335,7 @@ export const socialPostsPublicRouter = {
       path: "/v1/posts/{id}/targets/{targetId}/retry",
       summary: "Retry post target",
       description:
-        "Publishes one destination again: for a `failed` target, or a `needsReview` one when you accept the risk of a second post on the network. The attempt count restarts. When the destination's first post is already published and a follow-up part failed or needs review, only that part is retried (the first post is never posted again; `partId` is optional and must name that part, else 409 `socialPostPartNotResumable`). Any other state answers 409 `socialPostTargetNotRetryable`. Not allowed in a workspace whose plan has expired. Publishing again consumes 1 message of the account's message quota when the destination is published; answers 429 `postMessageQuotaExceeded` when none is left.",
+        "Publishes one destination again: for a `failed` target, a `needsReview` one when you accept the risk of a second post on the network, or one sent back to draft for lack of messages (`pending` with no time and `errorCode` `postMessageQuotaExceeded`). The attempt count restarts. When the destination's first post is already published and a follow-up part failed or needs review, only that part is retried (the first post is never posted again; `partId` is optional and must name that part, else 409 `socialPostPartNotResumable`). Any other state answers 409 `socialPostTargetNotRetryable`. Not allowed in a workspace whose plan has expired. Publishing again consumes 50 messages of the account's message quota when the destination is published; answers 429 `postMessageQuotaExceeded` when fewer than 50 messages per destination are left.",
       tags,
     })
     .input(socialPostTargetIdRequest)
@@ -342,7 +370,7 @@ export const socialPostsPublicRouter = {
       path: "/v1/posts/{id}/targets/{targetId}/resolve",
       summary: "Resolve post target waiting for review",
       description:
-        'Settles a `needsReview` target (the request was sent but the result was not confirmed). `outcome: "published"`: you saw the post on the network, mark it published. `outcome: "retry"`: it is not there, publish again. For a destination whose first post is published, both act on its first part that is not published; `published` for a destination whose first post is itself unconfirmed and that has parts answers 409 `socialPostHeadUnconfirmed`. Any other state answers 409 `socialPostTargetNotReviewable`. Not allowed in a workspace whose plan has expired. `outcome: "retry"` consumes 1 message once the destination is published and answers 429 `postMessageQuotaExceeded` when none is left; `published` consumes 1 message too (the destination is on the network).',
+        'Settles a `needsReview` target (the request was sent but the result was not confirmed). `outcome: "published"`: you saw the post on the network, mark it published. `outcome: "retry"`: it is not there, publish again. For a destination whose first post is published, both act on its first part that is not published; `published` for a destination whose first post is itself unconfirmed and that has parts answers 409 `socialPostHeadUnconfirmed`. Any other state answers 409 `socialPostTargetNotReviewable`. Not allowed in a workspace whose plan has expired. `outcome: "retry"` consumes 50 messages once the destination is published and answers 429 `postMessageQuotaExceeded` when fewer than 50 messages per destination are left; `published` consumes 50 messages too (the destination is on the network).',
       tags,
     })
     .input(resolveSocialPostTargetRequest)

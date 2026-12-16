@@ -209,6 +209,76 @@ describe("threadsPublisher.publish", () => {
   })
 })
 
+describe("threadsPublisher post settings", () => {
+  const settings = { replyControl: "followers_only", topicTag: "  Sale " }
+
+  test("a post carries its topic, who may reply and the AI label of its file", async () => {
+    mockFetch(() => respond(200, { id: "c1" }))
+    await threadsPublisher.publish(
+      request({
+        contentType: "image",
+        media: [{ ...photo, aiGenerated: true }],
+        options: settings,
+      }),
+    )
+    const body = new URLSearchParams(calls[0]?.body)
+    expect(body.get("topic_tag")).toBe("Sale")
+    expect(body.get("reply_control")).toBe("followers_only")
+    expect(body.get("is_made_with_ai")).toBe("true")
+  })
+
+  test("the defaults send nothing", async () => {
+    mockFetch(() => respond(200, { id: "c1" }))
+    await threadsPublisher.publish(
+      request({ options: { replyControl: "everyone", topicTag: "" } }),
+    )
+    const body = new URLSearchParams(calls[0]?.body)
+    expect(body.has("topic_tag")).toBe(false)
+    expect(body.has("reply_control")).toBe(false)
+    expect(body.has("is_made_with_ai")).toBe(false)
+  })
+
+  test("a carousel sends them on the parent only, the AI label carried by the continuation", async () => {
+    let next = 0
+    mockFetch(() => respond(200, { id: `i${++next}` }))
+    const started = await threadsPublisher.publish(
+      request({
+        contentType: "carousel",
+        media: [{ ...photo, aiGenerated: true }, video],
+        options: settings,
+      }),
+    )
+    for (const call of calls) {
+      const item = new URLSearchParams(call.body)
+      expect(item.has("is_made_with_ai")).toBe(false)
+      expect(item.has("topic_tag")).toBe(false)
+      expect(item.has("reply_control")).toBe(false)
+    }
+    expect(started).toMatchObject({ continuation: { aiMade: "true" } })
+
+    mockFetch((call) =>
+      call.method === "GET"
+        ? respond(200, { status: "FINISHED" })
+        : respond(200, { id: "car1" }),
+    )
+    await threadsPublisher.checkStatus({
+      ...statusRequest,
+      contentType: "carousel",
+      continuation: (started as { continuation: Record<string, string> })
+        .continuation,
+      options: settings,
+      text: "hello",
+    })
+    const parent = new URLSearchParams(
+      calls.find((call) => call.method === "POST")?.body,
+    )
+    expect(parent.get("media_type")).toBe("CAROUSEL")
+    expect(parent.get("topic_tag")).toBe("Sale")
+    expect(parent.get("reply_control")).toBe("followers_only")
+    expect(parent.get("is_made_with_ai")).toBe("true")
+  })
+})
+
 describe("threadsPublisher.checkStatus", () => {
   test("FINISHED publishes and reads the permalink", async () => {
     mockFetch((call) => {
@@ -336,6 +406,7 @@ describe("threadsPublisher.delete", () => {
     mockFetch(() => respond(200, { success: true }))
     const result = await threadsPublisher.delete({
       accessToken: TOKEN,
+      contentType: "text",
       externalPostId: "m1",
     })
     expect(result).toEqual({ deleted: true })
@@ -347,6 +418,7 @@ describe("threadsPublisher.delete", () => {
     mockFetch(() => respond(403, { error: { code: 10, message: "no" } }))
     const result = await threadsPublisher.delete({
       accessToken: TOKEN,
+      contentType: "text",
       externalPostId: "m1",
     })
     expect(result).toMatchObject({ category: "permissionDenied" })
@@ -360,6 +432,7 @@ describe("threadsPublisher.delete", () => {
     mockFetch(() => respond(status, { error: { message: "x", ...error } }))
     const result = await threadsPublisher.delete({
       accessToken: TOKEN,
+      contentType: "text",
       externalPostId: "m1",
     })
     expect(result).toMatchObject({ category })

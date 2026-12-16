@@ -27,7 +27,6 @@ import {
 import { BaseService } from "../base.service"
 import { conflictException, notFoundException } from "../errors"
 import { logger } from "../logger"
-import { messageUsageService } from "../message-usage/service"
 import {
   loadPublishCredentials,
   type PublishCredentials,
@@ -49,7 +48,11 @@ import {
   toTargetError,
 } from "./publish-outcome"
 import { replyQuotaDeferral } from "./publish-pace"
-import { chargePublishedTarget, SOCIAL_POST_QUOTA_ERROR } from "./publish-quota"
+import {
+  chargePublishedTarget,
+  hasRoomToPublish,
+  SOCIAL_POST_QUOTA_ERROR,
+} from "./publish-quota"
 import { socialPostService } from "./service"
 import type { SocialPostDto } from "./types"
 
@@ -193,7 +196,7 @@ class SocialPostPartPublishService extends BaseService {
     // The authoritative message-quota gate, before the marker: nothing was sent,
     // so the attempt is not spent. The head is out, so the part fails and a
     // person retries it after a top-up.
-    if (!(await messageUsageService.hasRoom(part.workspaceId))) {
+    if (!(await hasRoomToPublish(part.workspaceId))) {
       return (await this.settle(part, fence, {
         error: SOCIAL_POST_QUOTA_ERROR,
         giveAttemptBack: true,

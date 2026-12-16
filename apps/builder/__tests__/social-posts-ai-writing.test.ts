@@ -51,24 +51,20 @@ describe("defaultWritingToggles", () => {
 })
 
 describe("parseWritingPreferences", () => {
-  test("reads saved choices", () => {
+  // The sheet keeps only the tone and emoji; options the old popover stored are dropped.
+  test("reads saved choices and drops the ones nothing uses any more", () => {
     expect(
       parseWritingPreferences(
-        '{"hashtags":false,"emoji":true,"variants":2,"callToActionText":"Hi"}',
+        '{"emoji":false,"tone":"playful","hashtags":false,"variants":2,"callToActionText":"Hi"}',
       ),
-    ).toEqual({
-      callToActionText: "Hi",
-      emoji: true,
-      hashtags: false,
-      variants: 2,
-    })
+    ).toEqual({ emoji: false, tone: "playful" })
   })
 
   test("anything unreadable means nothing chosen yet", () => {
     expect(parseWritingPreferences(null)).toEqual({})
     expect(parseWritingPreferences("{not json")).toEqual({})
-    expect(parseWritingPreferences('{"variants":7}')).toEqual({})
-    expect(parseWritingPreferences('{"hashtags":"yes"}')).toEqual({})
+    expect(parseWritingPreferences('{"tone":5}')).toEqual({})
+    expect(parseWritingPreferences('{"emoji":"yes"}')).toEqual({})
   })
 
   test("is keyed per workspace", () => {

@@ -17,6 +17,8 @@ const SIGNATURE_SEPARATOR = "\n\n"
 export type PostSnippetItem = {
   content: string
   id: string
+  /** The signature a new post starts with; at most one per workspace. */
+  isDefault: boolean
   kind: SocialPostSnippetKind
   name: string
   position: number
@@ -39,6 +41,11 @@ export const composeSignedText = (
   const body = text?.trimEnd() ?? ""
   return body ? `${body}${SIGNATURE_SEPARATOR}${signature}` : signature
 }
+
+/** The characters a signature and its separator take from a text's limit (0 for none). */
+export const signatureReserve = (
+  signature: string | null | undefined,
+): number => (signature ? composeSignedText("x", signature).length - 1 : 0)
 
 class SocialPostSnippetService extends BaseService {
   async list(input: {
@@ -111,7 +118,12 @@ class SocialPostSnippetService extends BaseService {
     workspaceId: string
   }): Promise<PostSnippetItem> {
     try {
-      const updated = await socialPostSnippetRepository.update(input)
+      // A snippet that stops being a signature stops being the default.
+      const updated = await socialPostSnippetRepository.update(
+        input.kind && input.kind !== "signature"
+          ? { ...input, isDefault: false }
+          : input,
+      )
       if (!updated) {
         throw notFoundException("Snippet not found.")
       }
@@ -129,6 +141,65 @@ class SocialPostSnippetService extends BaseService {
     if (!deleted) {
       throw notFoundException("Snippet not found.")
     }
+  }
+
+  /**
+   * Makes a signature the one new posts start with, or clears it (`null`).
+   * The old default is unset and the new one set in one transaction under the
+   * workspace's snippet lock; the partial unique index refuses a second
+   * default if anything raced past it.
+   */
+  async setDefaultSignature(input: {
+    snippetId: string | null
+    workspaceId: string
+  }): Promise<{ snippetId: string | null }> {
+    return await db.transaction(async (tx) => {
+      await socialPostSnippetRepository.lockWorkspaceSnippets(
+        input.workspaceId,
+        tx,
+      )
+      await socialPostSnippetRepository.clearDefault(input.workspaceId, tx)
+      if (input.snippetId) {
+        const ref = { id: input.snippetId, workspaceId: input.workspaceId }
+        if (!(await socialPostSnippetRepository.setDefault(ref, tx))) {
+          const snippet = await socialPostSnippetRepository.findById(ref, tx)
+          throw snippet
+            ? validationException(
+                "snippetId",
+                "Only a signature can be the default.",
+              )
+            : notFoundException("Snippet not found.")
+        }
+      }
+      return { snippetId: input.snippetId }
+    })
+  }
+
+  /**
+   * The signature text an AI draft gets: the one the caller chose, none when
+   * it sent `null`, else the workspace's default (none when it has none).
+   */
+  async signatureForNewPost(input: {
+    signatureId: string | null | undefined
+    workspaceId: string
+  }): Promise<string | null> {
+    if (input.signatureId === null) {
+      return null
+    }
+    if (input.signatureId === undefined) {
+      const fallback = await socialPostSnippetRepository.findDefault(
+        input.workspaceId,
+      )
+      return fallback?.content ?? null
+    }
+    const snippet = await socialPostSnippetRepository.findById({
+      id: input.signatureId,
+      workspaceId: input.workspaceId,
+    })
+    if (snippet?.kind !== "signature") {
+      throw validationException("signatureId", "Signature not found.")
+    }
+    return snippet.content
   }
 
   /**

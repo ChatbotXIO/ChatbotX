@@ -1,6 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-const quota = vi.hoisted(() => ({ room: true }))
+/** A target as the post state reads it: no time, never tried. */
+const targetState = (status: string) => ({
+  attemptCount: 0,
+  nextAttemptAt: null,
+  status,
+})
+
+const quota = vi.hoisted(() => ({
+  asked: undefined as number | undefined,
+  room: true,
+}))
+const cover = vi.hoisted(() => ({ issue: undefined as object | undefined }))
 
 const mocks = vi.hoisted(() => ({
   announceAttention: vi.fn(),
@@ -26,6 +37,7 @@ const mocks = vi.hoisted(() => ({
   findDestinationInboxes: vi.fn(),
   findDestinations: vi.fn(),
   findForPublish: vi.fn(),
+  isExternalPostRecorded: vi.fn(),
   findForWorkspace: vi.fn(),
   findTargetStatus: vi.fn(),
   loadCredentials: vi.fn(),
@@ -36,7 +48,7 @@ const mocks = vi.hoisted(() => ({
   linkChannelPost: vi.fn(),
   listPostMedia: vi.fn(),
   listTargetMedia: vi.fn(),
-  listTargetStatuses: vi.fn(),
+  listTargetStates: vi.fn(),
   listTargets: vi.fn(),
   listTopics: vi.fn(),
   lockPost: vi.fn(),
@@ -62,6 +74,20 @@ vi.mock("@chatbotx.io/database/client", () => ({
       await run(tx),
   },
 }))
+const foundPosts = vi.hoisted(() => new Map<string, string>())
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
+  distributedStore: {
+    claimKey: (key: string, owner: string) => {
+      if (foundPosts.has(key)) {
+        return Promise.resolve(false)
+      }
+      foundPosts.set(key, owner)
+      return Promise.resolve(true)
+    },
+    getKeyOwner: (key: string) => Promise.resolve(foundPosts.get(key) ?? null),
+  },
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   channelPostRepository: {
     findByExternalId: mocks.findByExternalId,
@@ -79,9 +105,10 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     releaseQuotaCharge: mocks.releaseQuotaCharge,
     findDestinationInboxes: mocks.findDestinationInboxes,
     findForPublish: mocks.findForPublish,
+    isExternalPostRecorded: mocks.isExternalPostRecorded,
     findTargetStatus: mocks.findTargetStatus,
     linkChannelPost: mocks.linkChannelPost,
-    listTargetStatuses: mocks.listTargetStatuses,
+    listTargetStates: mocks.listTargetStates,
     lockPost: mocks.lockPost,
     markAttemptStarted: mocks.markAttemptStarted,
     releaseClaim: mocks.releaseClaim,
@@ -106,9 +133,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     resetForRetry: mocks.partReset,
     startFirst: mocks.partStartFirst,
   },
-  socialPostSchedulingRepository: {
-    countWaiting: async () => 0,
-  },
+  socialPostSchedulingRepository: {},
   socialPostRepository: {
     findDestinations: mocks.findDestinations,
     findForWorkspace: mocks.findForWorkspace,
@@ -142,7 +167,10 @@ vi.mock("../src/message-usage/service", () => ({
   MESSAGE_QUOTA_EXCEEDED: "postMessageQuotaExceeded",
   messageUsageService: {
     charge: mocks.charge,
-    hasRoom: async () => quota.room,
+    hasRoom: (_workspaceId: string, count?: number) => {
+      quota.asked = count
+      return Promise.resolve(quota.room)
+    },
   },
 }))
 vi.mock("../src/social-post/publish-pace", () => ({
@@ -176,6 +204,9 @@ vi.mock("../src/social-post/notify", () => ({
   announceSettledTarget: mocks.announce,
   emitSocialPostChanged: mocks.emit,
 }))
+vi.mock("../src/social-post/cover", () => ({
+  resolveCoverImage: async () => (cover.issue ? { issue: cover.issue } : {}),
+}))
 vi.mock("../src/social-post/service", () => ({
   socialPostService: { get: mocks.get },
 }))
@@ -192,6 +223,7 @@ const { MISSED_SCHEDULE_WINDOW_MS } = await import(
 
 beforeEach(() => {
   quota.room = true
+  cover.issue = undefined
 })
 
 const WS = "ws-1"
@@ -263,19 +295,65 @@ const publisher = () => ({
 const outcomeOf = (call = 0) => mocks.settle.mock.calls[call]?.[0].outcome
 
 describe("post status from targets", () => {
+  const TIMELESS = { hasTimedPending: false, hasWaitingSchedule: false }
+  const TIMED = { hasTimedPending: true, hasWaitingSchedule: false }
+  const WAITING = { hasTimedPending: true, hasWaitingSchedule: true }
+
   test.each([
-    [["published", "published"], "draft", "published", true],
-    [["published", "failed"], "publishing", "partiallyPublished", true],
-    [["failed", "failed"], "publishing", "failed", true],
-    [["cancelled", "cancelled"], "publishing", "cancelled", true],
-    [["published", "publishing"], "publishing", "publishing", false],
-    [["published", "needsReview"], "publishing", "publishing", false],
-    [["pending", "pending"], "draft", "draft", false],
-    [["published", "pending"], "publishing", "publishing", false],
-    [["pending", "pending"], "publishing", "publishing", false],
-    [["published", "published"], "publishing", "published", true],
-  ] as const)("%j (was %s) is %s", (statuses, current, status, completed) => {
-    expect(computePostStatus(statuses, current)).toEqual({
+    [["published", "published"], "draft", TIMELESS, "published", true],
+    [
+      ["published", "failed"],
+      "publishing",
+      TIMELESS,
+      "partiallyPublished",
+      true,
+    ],
+    [["failed", "failed"], "publishing", TIMELESS, "failed", true],
+    [["cancelled", "cancelled"], "publishing", TIMELESS, "cancelled", true],
+    [["published", "publishing"], "publishing", TIMELESS, "publishing", false],
+    [["published", "needsReview"], "publishing", TIMELESS, "publishing", false],
+    [["publishing", "pending"], "publishing", TIMELESS, "publishing", false],
+    [["pending", "pending"], "draft", TIMELESS, "draft", false],
+    [["published", "pending"], "publishing", TIMED, "publishing", false],
+    [["pending", "pending"], "publishing", TIMED, "publishing", false],
+    // Part of the post went out; another destination waits for its own time.
+    [["published", "pending"], "publishing", WAITING, "scheduled", false],
+    // A scheduled post keeps its state while a destination is due.
+    [["pending"], "scheduled", TIMED, "scheduled", false],
+    [["pending"], "scheduled", WAITING, "scheduled", false],
+    // Sent back to draft with nothing tried: a draft again.
+    [["pending", "pending"], "publishing", TIMELESS, "draft", false],
+    [["pending"], "scheduled", TIMELESS, "draft", false],
+    // Sent back once another destination settled: final, never a deletable draft.
+    [
+      ["published", "pending"],
+      "publishing",
+      TIMELESS,
+      "partiallyPublished",
+      true,
+    ],
+    [["failed", "pending"], "publishing", TIMELESS, "failed", true],
+    // Retry of a sent-back destination: the draft publishes, or waits for its time.
+    [["pending"], "draft", TIMED, "publishing", false],
+    [["pending"], "draft", WAITING, "scheduled", false],
+    // A sent-back destination scheduled again after another went out.
+    [
+      ["published", "pending"],
+      "partiallyPublished",
+      WAITING,
+      "scheduled",
+      false,
+    ],
+    // Retry reopens a finished post without changing its state.
+    [
+      ["published", "pending"],
+      "partiallyPublished",
+      TIMED,
+      "partiallyPublished",
+      false,
+    ],
+  ] as const)("%j (was %s, pending %j) is %s", (statuses, current, pending, status, completed) => {
+    expect(computePostStatus(statuses, current, pending)).toEqual({
       completed,
       status,
     })
@@ -496,7 +574,7 @@ describe("runTarget", () => {
     mocks.markAttemptStarted.mockResolvedValue("marked")
     mocks.settle.mockResolvedValue("p-1")
     mocks.lockPost.mockResolvedValue({ status: "publishing" })
-    mocks.listTargetStatuses.mockResolvedValue(["published"])
+    mocks.listTargetStates.mockResolvedValue([targetState("published")])
     mocks.findDestinationInboxes.mockResolvedValue([])
     mocks.listTopics.mockResolvedValue([])
   })
@@ -616,7 +694,7 @@ describe("runTarget", () => {
       mocks.charge.mockResolvedValue(undefined)
     })
 
-    test("a target that settles published is charged once, one message", async () => {
+    test("a target (one page) that settles published is charged once, 50 messages", async () => {
       const fake = publisher()
       fake.publish.mockResolvedValue(published)
 
@@ -630,7 +708,7 @@ describe("runTarget", () => {
         workspaceId: WS,
       })
       expect(mocks.charge).toHaveBeenCalledTimes(1)
-      expect(mocks.charge).toHaveBeenCalledWith({ count: 1, workspaceId: WS })
+      expect(mocks.charge).toHaveBeenCalledWith({ count: 50, workspaceId: WS })
     })
 
     test("a replayed settle whose claim was already taken does not charge again", async () => {
@@ -748,7 +826,7 @@ describe("runTarget", () => {
       expect(mocks.charge).toHaveBeenCalledTimes(1)
     })
 
-    test("at the limit the target fails quotaExceeded before the marker and any call, with the attempt given back", async () => {
+    test("without the messages a page costs the target goes back to draft before the marker and any call, saying why", async () => {
       const fake = publisher()
       quota.room = false
 
@@ -758,6 +836,8 @@ describe("runTarget", () => {
       )
 
       expect(result).toBe("settled")
+      // A page needs the 50 messages it costs, not just one left.
+      expect(quota.asked).toBe(50)
       expect(fake.publish).not.toHaveBeenCalled()
       expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
       // Refused before the pace gate: no spacing slot is reserved for it.
@@ -767,8 +847,7 @@ describe("runTarget", () => {
           category: "quotaExceeded",
           code: "postMessageQuotaExceeded",
         },
-        giveAttemptBack: true,
-        kind: "failed",
+        kind: "returnedToDraft",
       })
       expect(mocks.charge).not.toHaveBeenCalled()
     })
@@ -805,6 +884,27 @@ describe("runTarget", () => {
 
       expect(fake.publish).toHaveBeenCalledWith(
         expect.objectContaining({ linkUrl: null, text: `hello\n\n${LINK}` }),
+      )
+    })
+
+    test.each([
+      true,
+      false,
+    ])("the publisher gets the file's AI label (%s) from the row the media query returned", async (aiGenerated) => {
+      mocks.findForPublish.mockResolvedValue(target({ contentType: "image" }))
+      mocks.listPostMedia.mockResolvedValue([{ ...photo, aiGenerated }])
+      const fake = publisher()
+      fake.publish.mockResolvedValue(published)
+
+      await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(fake.publish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          media: [expect.objectContaining({ aiGenerated })],
+        }),
       )
     })
 
@@ -920,6 +1020,21 @@ describe("runTarget", () => {
     )
 
     expect(outcomeOf()).toMatchObject({ kind: "failed" })
+  })
+
+  test("a crash after the marker on a network that publishes in one call starts the lookup", async () => {
+    const fake = { ...publisher(), looksUpLostPosts: true as const }
+    fake.publish.mockRejectedValue(new Error("crashed"))
+
+    await socialPostPublishService.runTarget(
+      { id: "t-1", workspaceId: WS },
+      { facebook: fake },
+    )
+
+    expect(outcomeOf()).toMatchObject({
+      continuation: { lookupSince: expect.any(String) },
+      kind: "processing",
+    })
   })
 
   test("a crash before the marker is safe to retry", async () => {
@@ -1120,6 +1235,91 @@ describe("runTarget", () => {
     expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
     expect(fake.publish).not.toHaveBeenCalled()
     expect(mocks.settle).not.toHaveBeenCalled()
+  })
+
+  describe("a file the server is still optimizing", () => {
+    const fileRow = (fileStatus: string) => ({
+      aiGenerated: false,
+      altText: null,
+      durationMs: 5000,
+      fileStatus,
+      fileStatusReason: null,
+      height: 720,
+      id: "m-1",
+      kind: "video",
+      mediaLibraryFileId: "f-1",
+      mimeType: "video/mp4",
+      path: "public/space/ws-1/media-library/f-1",
+      position: 0,
+      size: 1000,
+      width: 1280,
+    })
+
+    test("waits a minute without spending an attempt and sends nothing", async () => {
+      const fake = publisher()
+      mocks.findForPublish.mockResolvedValue(
+        target({
+          contentType: "image",
+          scheduledAt: new Date(Date.now() - 60_000),
+        }),
+      )
+      mocks.listPostMedia.mockResolvedValue([fileRow("processing")])
+      mocks.releaseClaim.mockResolvedValue(true)
+      const before = Date.now()
+
+      const result = await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(result).toBe("deferred")
+      const release = mocks.releaseClaim.mock.calls[0]?.[0]
+      expect(release.nextAttemptAt.getTime()).toBeGreaterThanOrEqual(
+        before + 60_000,
+      )
+      expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
+      expect(fake.publish).not.toHaveBeenCalled()
+      expect(mocks.settle).not.toHaveBeenCalled()
+    })
+
+    test("fails with mediaNotReady once it waited 2 hours from its time", async () => {
+      const fake = publisher()
+      mocks.findForPublish.mockResolvedValue(
+        target({ scheduledAt: new Date(Date.now() - 2 * 3_600_000 - 1000) }),
+      )
+      mocks.listPostMedia.mockResolvedValue([fileRow("processing")])
+      mocks.settle.mockResolvedValue("p-1")
+
+      const result = await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(result).toBe("settled")
+      expect(outcomeOf()).toMatchObject({
+        error: { code: "mediaNotReady" },
+        kind: "failed",
+      })
+      expect(fake.publish).not.toHaveBeenCalled()
+    })
+
+    test("a failed file fails the target as mediaProcessingFailed", async () => {
+      const fake = publisher()
+      mocks.findForPublish.mockResolvedValue(target())
+      mocks.listPostMedia.mockResolvedValue([fileRow("failed")])
+      mocks.settle.mockResolvedValue("p-1")
+
+      await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(outcomeOf()).toMatchObject({
+        error: { code: "mediaProcessingFailed" },
+        kind: "failed",
+      })
+      expect(fake.publish).not.toHaveBeenCalled()
+    })
   })
 
   test("the provider slot taken by the gate is given back when the attempt ends", async () => {
@@ -1426,7 +1626,10 @@ describe("runTarget", () => {
   })
 
   test("the parent post's status is recomputed under its lock in the same transaction as the result", async () => {
-    mocks.listTargetStatuses.mockResolvedValue(["published", "failed"])
+    mocks.listTargetStates.mockResolvedValue([
+      targetState("published"),
+      targetState("failed"),
+    ])
     const fake = publisher()
     fake.publish.mockResolvedValue({
       externalPostId: "x",
@@ -1672,7 +1875,7 @@ describe("recoverExpired", () => {
     mocks.partListForTargets.mockResolvedValue([])
     mocks.settle.mockResolvedValue("p-1")
     mocks.lockPost.mockResolvedValue({ status: "publishing" })
-    mocks.listTargetStatuses.mockResolvedValue(["pending"])
+    mocks.listTargetStates.mockResolvedValue([targetState("pending")])
     mocks.findDestinationInboxes.mockResolvedValue([])
     mocks.listTopics.mockResolvedValue([])
   })
@@ -1861,9 +2064,10 @@ describe("recoverExpired", () => {
     mocks.claimExpired.mockResolvedValue([
       expired({ attemptCount: 1, publishStartedAt: started }),
     ])
+    mocks.findForPublish.mockResolvedValue(target({ provider: "threads" }))
     const fake = publisher()
 
-    await recoverInline({ facebook: fake })
+    await recoverInline({ threads: fake })
 
     const outcome = outcomeOf()
     expect(outcome).toMatchObject({
@@ -1884,8 +2088,9 @@ describe("recoverExpired", () => {
     mocks.claimExpired.mockResolvedValue([
       expired({ attemptCount: 4, publishStartedAt: new Date() }),
     ])
+    mocks.findForPublish.mockResolvedValue(target({ provider: "threads" }))
 
-    await recoverInline({ facebook: publisher() })
+    await recoverInline({ threads: publisher() })
 
     const outcome = outcomeOf()
     expect(outcome.kind).toBe("retry")
@@ -1898,12 +2103,129 @@ describe("recoverExpired", () => {
     mocks.claimExpired.mockResolvedValue([
       expired({ attemptCount: 5, publishStartedAt: new Date() }),
     ])
+    mocks.findForPublish.mockResolvedValue(target({ provider: "threads" }))
 
-    await recoverInline({ facebook: publisher() })
+    await recoverInline({ threads: publisher() })
 
     expect(outcomeOf()).toMatchObject({
       error: { code: "attemptsExhausted" },
       kind: "failed",
+    })
+  })
+
+  describe("a network that publishes in one call", () => {
+    const startedAt = new Date("2026-01-01T00:00:00Z")
+    const lookup = { lookupSince: String(startedAt.getTime()) }
+    const direct = () => ({ ...publisher(), looksUpLostPosts: true as const })
+
+    beforeEach(() => {
+      foundPosts.clear()
+      mocks.claimExpired.mockResolvedValue([
+        expired({ publishStartedAt: startedAt }),
+      ])
+      mocks.findForPublish.mockResolvedValue(target())
+      mocks.loadCredentials.mockResolvedValue(credentials())
+    })
+
+    test("a sent attempt is looked up, never published again blindly, and adopted when found", async () => {
+      const fake = direct()
+      fake.checkStatus.mockResolvedValue({
+        externalPostId: "page-1_9",
+        permalink: "https://www.facebook.com/page-1_9",
+        status: "published",
+      })
+
+      await recoverInline({ facebook: fake })
+
+      expect(fake.checkStatus).toHaveBeenCalledWith(
+        expect.objectContaining({ continuation: lookup, text: "hello" }),
+      )
+      expect(outcomeOf()).toMatchObject({
+        externalPostId: "page-1_9",
+        kind: "published",
+      })
+      expect(fake.publish).not.toHaveBeenCalled()
+    })
+
+    test("a post found that another post here already stands for is not adopted", async () => {
+      mocks.isExternalPostRecorded.mockResolvedValue(true)
+      const fake = direct()
+      fake.checkStatus.mockResolvedValue({
+        externalPostId: "page-1_9",
+        permalink: null,
+        status: "published",
+      })
+
+      await recoverInline({ facebook: fake })
+
+      expect(outcomeOf()).toMatchObject({
+        error: { code: "post_lookup_unclear" },
+        kind: "needsReview",
+      })
+    })
+
+    test("two lost posts that find the same one: the second waits for a person, the first may look again", async () => {
+      const found = {
+        externalPostId: "page-1_9",
+        permalink: null,
+        status: "published",
+      }
+      const fake = direct()
+      fake.checkStatus.mockResolvedValue(found)
+
+      await recoverInline({ facebook: fake })
+      expect(outcomeOf(0)).toMatchObject({ kind: "published" })
+      await recoverInline({ facebook: fake })
+      expect(outcomeOf(1)).toMatchObject({ kind: "published" })
+
+      mocks.findForPublish.mockResolvedValue(target({ id: "other-target" }))
+      await recoverInline({ facebook: fake })
+      expect(outcomeOf(2)).toMatchObject({ kind: "needsReview" })
+    })
+
+    test.each([
+      ["missing from the page is published again", true, "retry"],
+      ["that cannot be confirmed waits for a person", false, "needsReview"],
+    ])("a post %s", async (_name, provablyNotCreated, kind) => {
+      const fake = direct()
+      fake.checkStatus.mockResolvedValue({
+        category: "networkError",
+        code: "c",
+        message: "m",
+        provablyNotCreated,
+        status: "failed",
+      })
+
+      await recoverInline({ facebook: fake })
+
+      expect(outcomeOf()).toMatchObject({ kind })
+    })
+
+    test("a page whose token is gone waits for a person", async () => {
+      mocks.loadCredentials.mockResolvedValue(blocker("inboxNeedsReconnect"))
+
+      await recoverInline({ facebook: direct() })
+
+      expect(outcomeOf()).toMatchObject({ kind: "needsReview" })
+    })
+
+    test("a lookup that never gets an answer waits for a person", async () => {
+      mocks.claimExpired.mockResolvedValue([
+        expired({
+          continuation: lookup,
+          publishStartedAt: startedAt,
+          status: "processing",
+        }),
+      ])
+      const fake = direct()
+
+      await recoverInline({ facebook: fake })
+
+      expect(outcomeOf()).toMatchObject({
+        error: { code: "processingTimeout" },
+        kind: "needsReview",
+      })
+      expect(fake.checkStatus).not.toHaveBeenCalled()
     })
   })
 
@@ -2316,7 +2638,7 @@ describe("publishing and the scan", () => {
     ])
     mocks.lockPost.mockResolvedValue({ status: "draft" })
     mocks.requestPublishNow.mockResolvedValue(["t-1"])
-    mocks.listTargetStatuses.mockResolvedValue(["pending"])
+    mocks.listTargetStates.mockResolvedValue([targetState("pending")])
     mocks.get.mockResolvedValue({
       id: "p-1",
       status: "publishing",
@@ -2365,6 +2687,95 @@ describe("publishing and the scan", () => {
       socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
     ).rejects.toMatchObject({ code: "socialPostNotPublishable" })
     expect(mocks.requestPublishNow).toHaveBeenCalledTimes(1)
+  })
+
+  const libraryFileRow = (fileStatus: string) => ({
+    aiGenerated: false,
+    altText: null,
+    durationMs: 5000,
+    fileStatus,
+    fileStatusReason: null,
+    height: 720,
+    id: "m-1",
+    kind: "image",
+    mediaLibraryFileId: "f-1",
+    mimeType: "image/jpeg",
+    path: "p",
+    position: 0,
+    size: 1000,
+    width: 1280,
+  })
+  const imageTarget = {
+    contentType: "image",
+    destinationId: "dest-1",
+    id: "t-1",
+    options: {},
+    overridesMedia: false,
+    provider: "facebook",
+    textOverride: null,
+  }
+
+  test("publish now is refused with 409 mediaProcessing while a file is optimized, and changes nothing", async () => {
+    mocks.listTargets.mockResolvedValue([imageTarget])
+    mocks.listPostMedia.mockResolvedValue([libraryFileRow("processing")])
+
+    await expect(
+      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
+    ).rejects.toMatchObject({
+      code: "mediaProcessing",
+      data: { fileIds: "f-1" },
+      httpStatusCode: 409,
+    })
+    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
+    expect(mocks.enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a failed file is an issue that blocks publishing", async () => {
+    mocks.listTargets.mockResolvedValue([imageTarget])
+    mocks.listPostMedia.mockResolvedValue([libraryFileRow("failed")])
+
+    await expect(
+      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
+    ).rejects.toMatchObject({
+      code: "socialPostContentInvalid",
+      data: { issues: expect.stringContaining("mediaProcessingFailed") },
+    })
+    expect(
+      await socialPostPublishService.storedIssues({
+        id: "p-1",
+        workspaceId: WS,
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "mediaProcessingFailed",
+          field: "media",
+        }),
+      ]),
+    )
+    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
+  })
+
+  test("an invalid stored cover is a coverImageInvalid issue that blocks publishing", async () => {
+    mocks.listTargets.mockResolvedValue([imageTarget])
+    mocks.listPostMedia.mockResolvedValue([libraryFileRow("ready")])
+    cover.issue = {
+      code: "coverImageInvalid",
+      field: "options",
+      message: "bad cover",
+    }
+
+    await expect(
+      socialPostPublishService.storedIssues({ id: "p-1", workspaceId: WS }),
+    ).resolves.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "coverImageInvalid" }),
+      ]),
+    )
+    await expect(
+      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
+    ).rejects.toMatchObject({ code: "socialPostContentInvalid" })
+    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
   })
 
   test("a second publish of the same post is refused and enqueues nothing", async () => {
@@ -2540,7 +2951,7 @@ describe("publishing and the scan", () => {
       mocks.listPostMedia.mockResolvedValue([])
       mocks.markAttemptStarted.mockResolvedValue("marked")
       mocks.settle.mockResolvedValue("p-1")
-      mocks.listTargetStatuses.mockResolvedValue(["processing"])
+      mocks.listTargetStates.mockResolvedValue([targetState("processing")])
       mocks.partStartFirst.mockResolvedValue("part-1")
       const fake = publisher()
       fake.publish.mockResolvedValue({
@@ -2637,7 +3048,7 @@ describe("publishing and the scan", () => {
       order.length = 0
       mocks.lockPost.mockImplementation(record("lockPost"))
       mocks.settle.mockImplementation(record("settle"))
-      mocks.listTargetStatuses.mockResolvedValue(["published"])
+      mocks.listTargetStates.mockResolvedValue([targetState("published")])
       mocks.listTopics.mockResolvedValue([])
 
       await (
@@ -2679,7 +3090,7 @@ describe("publishing and the scan", () => {
           order.push(name)
           return Promise.resolve("p-1")
         })
-        mocks.listTargetStatuses.mockResolvedValue(["published"])
+        mocks.listTargetStates.mockResolvedValue([targetState("published")])
         mocks.get.mockResolvedValue({
           id: "p-1",
           status: "publishing",
@@ -2714,7 +3125,7 @@ describe("announcing what settled", () => {
     mocks.markAttemptStarted.mockResolvedValue("marked")
     mocks.settle.mockResolvedValue("p-1")
     mocks.lockPost.mockResolvedValue({ status: "publishing" })
-    mocks.listTargetStatuses.mockResolvedValue(["published"])
+    mocks.listTargetStates.mockResolvedValue([targetState("published")])
     mocks.findDestinationInboxes.mockResolvedValue([])
     mocks.listTopics.mockResolvedValue([])
   })

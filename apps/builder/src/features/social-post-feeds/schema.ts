@@ -12,6 +12,7 @@ import {
   MAX_POST_FEED_TEMPLATE_LENGTH as MAX_TEMPLATE_LENGTH,
   MAX_POST_FEED_URL_LENGTH as MAX_URL_LENGTH,
   MIN_POST_FEED_INTERVAL_MINUTES as MIN_INTERVAL_MINUTES,
+  socialPostFeedAiTextModes,
   socialPostFeedErrorCodes,
   socialPostFeedFilters,
   socialPostFeedImageSources,
@@ -41,6 +42,7 @@ export const postFeedResource = z.object({
   aiInstructions: z.string().nullable(),
   aiIntegrationId: z.string().nullable(),
   aiModel: z.string().nullable(),
+  aiTextMode: socialPostFeedAiTextModes,
   aiWrite: z.boolean(),
   consecutiveFailures: z.number(),
   createdAt: z.date(),
@@ -166,8 +168,11 @@ const feedSettings = {
   aiWrite: z
     .boolean()
     .describe(
-      "When true, each new item's post text is written by AI from its title, summary and link (one shared text for every network, cut to the shortest network limit; counts against the workspace's AI limits). If the AI cannot write it the text template is used and the item's `reason` is `aiFallback`; the feed is never blocked. Default false.",
+      "When true, each new item's post text is written by AI from its title, summary and link (one shared text for every network, cut to the shortest network limit, unless `aiTextMode` is `perNetwork`; counts against the workspace's AI limits). If the AI cannot write it the text template is used and the item's `reason` is `aiFallback`; the feed is never blocked. Default false.",
     ),
+  aiTextMode: socialPostFeedAiTextModes.describe(
+    "With `aiWrite`: `shared` (default) writes ONE text for every network; `perNetwork` writes one text per network of the destinations, in that network's style and within its limit, starting from that network's own template (`templatesByProvider`) when it has one. At most one AI call per network per item, each replayed (never paid twice) on a retry; a network whose call fails gets its template, the others keep their AI text, and the item's `reason` is `aiFallback`.",
+  ),
   postLatestOnFirstCheck: z
     .boolean()
     .describe(
@@ -208,7 +213,7 @@ const feedSettings = {
     '`v2` (default for new feeds) is the template language above; `legacy` is the old `{title}`/`{link}`/`{summary}` replacement, kept for feeds created before it existed. A `legacy` feed keeps rendering as before until you send a converted `textTemplate` together with `templateSyntax: "v2"`.',
   ),
   templatesByProvider: socialPostFeedTemplatesByProvider.describe(
-    "Text per network instead of `textTemplate`: an object keyed by `facebook`, `instagram`, `threads`, `tiktok` (no other key), each value a `v2` template of at most 5000 characters written in the same language, with the same fields and filters. A network without an entry uses `textTemplate`. Needs `templateSyntax: \"v2\"` (422 `validation` on `templatesByProvider` for a `legacy` feed); a template that does not parse answers 422 `templateInvalid` with `data.field` `templatesByProvider.<network>`. The platform's publishing rules stay the authority: a text a network refuses is recorded as `skippedInvalid`, never shortened. A network's text is stored as that target's own text only when it differs from the shared text. AI writing (`aiWrite`) stays ONE shared text for every network, so network templates are not used for AI-written posts (the rendered shared template is the AI brief). `{}` = none.",
+    'Text per network instead of `textTemplate`: an object keyed by `facebook`, `instagram`, `threads`, `tiktok` (no other key), each value a `v2` template of at most 5000 characters written in the same language, with the same fields and filters. A network without an entry uses `textTemplate`. Needs `templateSyntax: "v2"` (422 `validation` on `templatesByProvider` for a `legacy` feed); a template that does not parse answers 422 `templateInvalid` with `data.field` `templatesByProvider.<network>`. The platform\'s publishing rules stay the authority: a text a network refuses is recorded as `skippedInvalid`, never shortened. A network\'s text is stored as that target\'s own text only when it differs from the shared text. With `aiWrite` and `aiTextMode: "shared"` the AI writes ONE text from the rendered shared template, so network templates are not used; with `aiTextMode: "perNetwork"` each network\'s template is that network\'s AI brief. `{}` = none.',
   ),
   fetchArticleImage: z
     .boolean()
@@ -249,6 +254,7 @@ export const createPostFeedRequest = z
     aiInstructions: feedSettings.aiInstructions.optional(),
     aiIntegrationId: feedSettings.aiIntegrationId.optional(),
     aiModel: feedSettings.aiModel.optional(),
+    aiTextMode: feedSettings.aiTextMode.optional(),
     aiWrite: feedSettings.aiWrite.optional(),
     postLatestOnFirstCheck: feedSettings.postLatestOnFirstCheck.optional(),
     dailyCap: feedSettings.dailyCap.optional(),
@@ -281,6 +287,7 @@ export const updatePostFeedRequest = postFeedIdRequest
     aiInstructions: feedSettings.aiInstructions.optional(),
     aiIntegrationId: feedSettings.aiIntegrationId.optional(),
     aiModel: feedSettings.aiModel.optional(),
+    aiTextMode: feedSettings.aiTextMode.optional(),
     aiWrite: feedSettings.aiWrite.optional(),
     postLatestOnFirstCheck: feedSettings.postLatestOnFirstCheck.optional(),
     dailyCap: feedSettings.dailyCap.optional(),
@@ -492,6 +499,25 @@ export const postFeedItemDraftContentResponse = z.object({
       "The item's picture (http(s)). Add it to a post as a file with `url`: it is imported with the same address checks as any media URL.",
     ),
   linkUrl: z.string().nullable(),
+  signatureId: z
+    .string()
+    .nullable()
+    .describe(
+      "The feed's signature: give it to `socialPosts.create`, which appends it to `text`.",
+    ),
+  targets: z
+    .array(
+      z.object({
+        destinationId: z.string(),
+        text: z
+          .string()
+          .nullable()
+          .describe(
+            "The text of the feed's own template for this network, signature included; `null` = the shared `text`.",
+          ),
+      }),
+    )
+    .describe("The feed's destinations."),
   text: z.string().describe("The feed's text template applied to the item."),
   title: z.string().nullable(),
 })

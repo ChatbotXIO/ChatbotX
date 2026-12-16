@@ -16,12 +16,27 @@ const threadPart = (text: string): PartInput => ({ kind: "threadPart", text })
 const comment = (text: string): PartInput => ({ kind: "firstComment", text })
 
 describe("parts capability per network", () => {
+  const firstCommentOnly = {
+    firstComment: true,
+    maxPartChars: null,
+    maxParts: 1,
+    noFirstCommentOn: ["story"],
+    threadParts: false,
+  }
   test.each([
-    ["threads", { firstComment: true, maxPartChars: 500, maxParts: 10 }],
-    // The comment endpoints of these networks are not verified in the official
-    // docs: parts stay off rather than guessed.
-    ["facebook", null],
-    ["instagram", null],
+    [
+      "threads",
+      {
+        firstComment: true,
+        maxPartChars: 500,
+        maxParts: 10,
+        noFirstCommentOn: [],
+        threadParts: true,
+      },
+    ],
+    // The page comments under its own post (`POST /{id}/comments`).
+    ["facebook", firstCommentOnly],
+    ["instagram", firstCommentOnly],
     ["tiktok", null],
   ] as const)("%s", (provider, expected) => {
     expect(partsRuleFor(provider)).toEqual(expected)
@@ -82,8 +97,8 @@ describe("validateParts", () => {
     }
   })
 
-  test("a network without thread parts or a first comment says so, naming the field", () => {
-    expect(validateParts("facebook", [threadPart("a"), comment("c")])).toEqual([
+  test("a network without parts says so, naming the field", () => {
+    expect(validateParts("tiktok", [threadPart("a"), comment("c")])).toEqual([
       expect.objectContaining({ code: "partsNotSupported", field: "parts" }),
       expect.objectContaining({
         code: "firstCommentNotSupported",
@@ -91,6 +106,23 @@ describe("validateParts", () => {
         partIndex: 1,
       }),
     ])
+  })
+
+  test("Facebook and Instagram take one first comment and no thread part", () => {
+    for (const provider of ["facebook", "instagram"] as SocialProvider[]) {
+      expect(validateParts(provider, [comment("Giá 99k")])).toEqual([])
+      expect(
+        validateParts(provider, [threadPart("a")]).map((i) => i.code),
+      ).toEqual(["partsNotSupported"])
+    }
+  })
+
+  test("a story takes no first comment", () => {
+    expect(
+      validateParts("facebook", [comment("c")], { contentType: "story" }).map(
+        (i) => i.code,
+      ),
+    ).toEqual(["firstCommentNotSupported"])
   })
 
   test("Threads accepts ten follow-ups, the eleventh is too many", () => {

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   listPublishedSince: vi.fn(),
   lockPost: vi.fn(),
   lockPostDestinations: vi.fn(),
+  recomputePostInTx: vi.fn(),
   releaseQueueSlots: vi.fn(),
   setPostScheduleStatus: vi.fn(),
   setTargetSchedule: vi.fn(),
@@ -51,7 +52,7 @@ vi.mock("../src/social-post/service", () => ({
   socialPostService: { get: mocks.get },
 }))
 vi.mock("../src/social-post/post-state", () => ({
-  recomputePostInTx: vi.fn(),
+  recomputePostInTx: mocks.recomputePostInTx,
 }))
 vi.mock("../src/logger", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
@@ -231,5 +232,47 @@ describe("queue placement for a destination with no posting schedule", () => {
     expect(mocks.setTargetSchedule.mock.calls[0]?.[0].values.timezone).toBe(
       "UTC",
     )
+  })
+})
+
+describe("the post's state after a scheduling change", () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    mocks.findWorkspaceTimezone.mockResolvedValue("Asia/Ho_Chi_Minh")
+    mocks.lockPost.mockResolvedValue({ status: "scheduled" })
+    mocks.setTargetSchedule.mockResolvedValue(true)
+    mocks.get.mockResolvedValue({ id: "p-1" })
+  })
+
+  test("unscheduling a sent-back destination of a post with a published one recomputes the post: never a deletable draft", async () => {
+    const target = (
+      id: string,
+      status: string,
+      nextAttemptAt: Date | null,
+    ) => ({
+      attemptCount: 0,
+      id,
+      nextAttemptAt,
+      publishDestinationId: `d-${id}`,
+      queueSlotAt: null,
+      scheduleMode: "custom",
+      scheduledAt: nextAttemptAt,
+      status,
+      timezone: null,
+    })
+    mocks.listForSchedule.mockResolvedValue([
+      target("t-1", "published", null),
+      target("t-2", "pending", new Date(Date.now() + 60 * MINUTE)),
+    ])
+
+    await socialPostScheduleService.reschedule({
+      change: { kind: "unschedule" },
+      id: "p-1",
+      targetId: "t-2",
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.recomputePostInTx).toHaveBeenCalledWith(tx, "p-1", "ws-1")
+    expect(mocks.setPostScheduleStatus).not.toHaveBeenCalled()
   })
 })

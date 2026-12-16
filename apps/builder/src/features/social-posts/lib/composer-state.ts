@@ -34,10 +34,15 @@ type ComposerMediaResource = z.infer<typeof socialPostMediaResource>
 
 /** A file attached to the post. `id` is its Media Library id; `null` for a file only known by URL. */
 export type ComposerMedia = {
+  /** Made by AI: the library file's own label, shown wherever the file is. */
+  aiGenerated?: boolean
   id: string | null
   kind: ComposerMediaResource["kind"]
   mimeType: string
   name: string
+  /** The library file's state while the server converts it for the networks; absent = ready. */
+  status?: ComposerMediaResource["status"]
+  statusReason?: string | null
   url: string
 }
 
@@ -87,6 +92,8 @@ export const fromLibraryFile = (file: LibraryFile): ComposerMedia => ({
   kind: file.mimeType.startsWith("video/") ? "video" : "image",
   mimeType: file.mimeType,
   name: file.name,
+  status: file.status,
+  statusReason: file.statusReason,
   url: file.url,
 })
 
@@ -95,11 +102,16 @@ type MediaInput = NonNullable<ComposerContent["media"]>[number]
 const toMediaInput = (media: ComposerMedia): MediaInput =>
   media.id ? { mediaLibraryFileId: media.id } : { url: media.url }
 
-const fromMediaResource = (media: ComposerMediaResource): ComposerMedia => ({
+export const fromMediaResource = (
+  media: ComposerMediaResource,
+): ComposerMedia => ({
+  aiGenerated: media.aiGenerated,
   id: media.mediaLibraryFileId,
   kind: media.kind,
   mimeType: media.mimeType,
   name: media.url.split("/").pop() ?? media.url,
+  status: media.status,
+  statusReason: media.statusReason,
   url: media.url,
 })
 
@@ -238,11 +250,27 @@ export const updateTarget = (
   ),
 })
 
+/** Whether a destination carries files, settings or a content type of its own (`customised` gates those too). */
+const hasOwnFilesOrOptions = (target: ComposerTarget): boolean =>
+  target.media !== null ||
+  target.contentType !== null ||
+  Object.keys(target.options).length > 0
+
+/** The target without words of its own: it publishes the shared text again. */
+export const followingSharedText = (
+  target: ComposerTarget,
+): ComposerTarget => ({
+  ...target,
+  customised: target.customised && hasOwnFilesOrOptions(target),
+  text: "",
+})
+
 /**
  * Writes each network's version into the "Customise for this channel" text of
- * that network's targets, turning customise on for them. Targets of other
- * networks, and the shared text, are left as they are. The shared text is the
- * fallback for any network without a version.
+ * that network's targets, turning customise on for them. A version that is the
+ * shared text is not copied: the target follows the shared text, so a later
+ * edit of it reaches the target too. Targets of other networks, and the shared
+ * text, are left as they are: it is the fallback for a network without a version.
  */
 export const applyTextPerProvider = (
   state: ComposerState,
@@ -253,13 +281,25 @@ export const applyTextPerProvider = (
   targets: state.targets.map((target) => {
     const provider = providerOf(target.destinationId)
     const version = versions.find((item) => item.provider === provider)
-    return version
-      ? { ...target, customised: true, text: version.text }
-      : target
+    if (!version) {
+      return target
+    }
+    return version.text === state.text
+      ? followingSharedText(target)
+      : { ...target, customised: true, text: version.text }
   }),
 })
 
 /** Appends a hashtag to the shared text, on the same line when there is text. */
+/**
+ * The words the post is about, for the AI that makes its image or video: the
+ * shared text, else the first page's own (a seller may write only per page).
+ */
+export const postTextOf = (state: ComposerState): string =>
+  [state.text, ...state.targets.map((target) => target.text)].find(
+    (text) => text.trim() !== "",
+  ) ?? ""
+
 export const appendHashtag = (text: string, tag: string): string =>
   text.trim() ? `${text.trimEnd()} ${tag}` : tag
 
@@ -272,6 +312,20 @@ export const strictestMaxCharacters = (
   )
   return limits.length > 0 ? Math.min(...limits) : null
 }
+
+/**
+ * How many files a destination accepts. With no type chosen the files decide
+ * the type (one picture is an image, two are a carousel), so the limit is the
+ * network's largest: the type inferred so far must not stop the next file.
+ */
+export const maxMediaOf = (
+  rules: readonly Pick<ComposerContentTypeRule, "contentType" | "maxMedia">[],
+  chosenType: SocialContentType | null,
+): number | undefined =>
+  rules
+    .filter((rule) => chosenType === null || rule.contentType === chosenType)
+    .map((rule) => rule.maxMedia)
+    .sort((a, b) => b - a)[0]
 
 /**
  * The largest file count any selected destination's content type accepts, or
@@ -365,22 +419,3 @@ export const preselectSingleDestination = (
     ? toggleDestination(EMPTY_COMPOSER_STATE, only.id)
     : EMPTY_COMPOSER_STATE
 }
-
-/**
- * What is locked on the post page. The content is read-only when the post can
- * no longer be edited (published, failed...) or the workspace is blocked. The
- * per-target actions (retry, mark published, remove from channels) are only
- * locked by the blocked workspace: they exist precisely for posts whose
- * content is no longer editable, and the server refuses them with 402
- * `workspaceBlocked` on an expired plan.
- */
-export const resolveComposerLocks = ({
-  editable,
-  workspaceReadOnly,
-}: {
-  editable: boolean
-  workspaceReadOnly: boolean
-}): { actionsDisabled: boolean; contentReadOnly: boolean } => ({
-  actionsDisabled: workspaceReadOnly,
-  contentReadOnly: workspaceReadOnly || !editable,
-})

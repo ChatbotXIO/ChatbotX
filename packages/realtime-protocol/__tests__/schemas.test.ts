@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest"
 import {
+  aiMediaJobChangedSchema,
   CONTACT_TAGS_CHANGED_MAX_CONTACT_IDS,
   contactTagsChangedSchema,
   EVENT_DELIVERY,
   messageTranslationUpdatedSchema,
+  pageProfileChangedSchema,
   pipelineItemChangedSchema,
   RealtimeEventType,
   realtimeBatchEnvelopeSchema,
@@ -18,6 +20,7 @@ import {
   routeForAssignment,
   routeForConversation,
   socialPostChangedSchema,
+  socialPostPlanChangedSchema,
   whatsappCallClaimedElsewhereSchema,
 } from "../src/schemas"
 
@@ -417,6 +420,92 @@ describe("contactTagsChanged event", () => {
       contactTagsChangedSchema.safeParse({
         contactIds: ids(CONTACT_TAGS_CHANGED_MAX_CONTACT_IDS + 1),
       }).success,
+    ).toBe(false)
+  })
+})
+
+describe("aiMediaJobChanged event", () => {
+  test("is a workspace-broadcast event that needs no route", () => {
+    const parsed = realtimeWorkspaceEventEnvelopeSchema.safeParse({
+      eventType: RealtimeEventType.aiMediaJobChanged,
+      data: { jobId: "j1", status: "ready" },
+    })
+
+    expect(parsed.success).toBe(true)
+    expect(EVENT_DELIVERY[RealtimeEventType.aiMediaJobChanged]).toBe(
+      "workspace",
+    )
+  })
+
+  test("needs a job id and a status", () => {
+    expect(
+      aiMediaJobChangedSchema.safeParse({ jobId: "j1", status: "queued" })
+        .success,
+    ).toBe(true)
+    expect(aiMediaJobChangedSchema.safeParse({ jobId: "j1" }).success).toBe(
+      false,
+    )
+  })
+})
+
+describe("pageProfileChanged event", () => {
+  test("is a workspace-broadcast event that needs no route", () => {
+    const parsed = realtimeWorkspaceEventEnvelopeSchema.safeParse({
+      eventType: RealtimeEventType.pageProfileChanged,
+      data: { destinationId: "d1", status: "ready" },
+    })
+
+    expect(parsed.success).toBe(true)
+    expect(EVENT_DELIVERY[RealtimeEventType.pageProfileChanged]).toBe(
+      "workspace",
+    )
+  })
+
+  test("needs a destination id and a status", () => {
+    expect(
+      pageProfileChangedSchema.safeParse({
+        destinationId: "d1",
+        status: "failed",
+      }).success,
+    ).toBe(true)
+    expect(
+      pageProfileChangedSchema.safeParse({ destinationId: "d1" }).success,
+    ).toBe(false)
+  })
+})
+
+describe("socialPostPlanChanged event", () => {
+  test("is a workspace-broadcast event that needs no route", () => {
+    const parsed = realtimeWorkspaceEventEnvelopeSchema.safeParse({
+      eventType: RealtimeEventType.socialPostPlanChanged,
+      data: { planId: "p1", status: "drafting" },
+    })
+
+    expect(parsed.success).toBe(true)
+    expect(EVENT_DELIVERY[RealtimeEventType.socialPostPlanChanged]).toBe(
+      "workspace",
+    )
+  })
+
+  test("needs a plan id and a status", () => {
+    expect(
+      socialPostPlanChangedSchema.safeParse({ planId: "p1", status: "done" })
+        .success,
+    ).toBe(true)
+    expect(
+      socialPostPlanChangedSchema.safeParse({ planId: "p1" }).success,
+    ).toBe(false)
+  })
+
+  test("takes only the plan's own statuses", () => {
+    for (const status of ["ready", "drafting", "done"]) {
+      expect(
+        socialPostPlanChangedSchema.safeParse({ planId: "p1", status }).success,
+      ).toBe(true)
+    }
+    expect(
+      socialPostPlanChangedSchema.safeParse({ planId: "p1", status: "oops" })
+        .success,
     ).toBe(false)
   })
 })

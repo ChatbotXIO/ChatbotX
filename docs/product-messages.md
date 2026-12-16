@@ -37,6 +37,10 @@ flow step (productIds) ──► send-flow-step ──► productMessageService.
   catalog) are dropped; the message is sent with what is left and one ErrorLog
   entry lists the dropped ids (not written for broadcast/sequence sends, like
   every other failure there). If too few remain for the display, the step fails.
+- Product pictures that Meta hosts come as signed links that stop working after
+  a few days. A catalog import copies them to the workspace's storage
+  (`storeMetaHostedImages`); a picture that could not be copied keeps Meta's
+  link until the next import. Products imported before this need one new import.
 - The message stores a **snapshot** of what was sent, so the inbox stays correct
   after products change or are deleted.
 

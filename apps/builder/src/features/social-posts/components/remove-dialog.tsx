@@ -20,16 +20,18 @@ type RemoveDialogProps = {
   description: string
   onConfirm: () => void
   title: string
+  triggerClassName?: string
   triggerLabel: string
 }
 
-/** A confirmation before taking published post(s) down from a network. */
+/** A confirmation before a destructive post action: taking published post(s) down from a network, or deleting a draft. */
 export const RemoveDialog = ({
   busy,
   confirmLabel,
   description,
   onConfirm,
   title,
+  triggerClassName,
   triggerLabel,
 }: RemoveDialogProps) => {
   const t = useTranslations()
@@ -43,7 +45,13 @@ export const RemoveDialog = ({
     <AlertDialog onOpenChange={setOpen} open={open}>
       <AlertDialogTrigger
         render={
-          <Button disabled={busy} size="sm" type="button" variant="outline" />
+          <Button
+            className={triggerClassName}
+            disabled={busy}
+            size="sm"
+            type="button"
+            variant="outline"
+          />
         }
       >
         {triggerLabel}

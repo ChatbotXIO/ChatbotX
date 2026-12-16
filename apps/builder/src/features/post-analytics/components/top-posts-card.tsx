@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query"
 import { ExternalLinkIcon } from "lucide-react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { getChannelOptionIcon } from "@/features/channel-posts/lib/post-filter-options"
-import { channelLabel } from "@/features/inboxes/lib/channel-label"
+import { postChannelLabel } from "@/features/channel-posts/lib/post-provider"
 import { orpc } from "@/lib/orpc/query"
 import { formatCount, formatGain } from "../lib/analytics-format"
 import {
@@ -97,10 +97,10 @@ export const TopPostsCard = ({
                 {t("topPosts.rank")}
               </TableHead>
               <TableHead scope="col">{t("topPosts.post")}</TableHead>
-              <TableHead className="w-20 text-end" scope="col">
+              <TableHead className="w-16 text-end sm:w-20" scope="col">
                 {t("topPosts.gained")}
               </TableHead>
-              <TableHead className="w-20 text-end" scope="col">
+              <TableHead className="w-16 text-end sm:w-20" scope="col">
                 {t("topPosts.total")}
               </TableHead>
               <TableHead className="hidden w-28 xl:table-cell" scope="col">
@@ -118,10 +118,13 @@ export const TopPostsCard = ({
                   </TableCell>
                   <TableCell className="min-w-0">
                     <div className="flex min-w-0 items-center gap-3">
-                      <PostThumbnail src={post.thumbnail ?? null} />
+                      {/* No room on a phone: the words tell the post. */}
+                      <div className="hidden sm:block">
+                        <PostThumbnail src={post.thumbnail ?? null} />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p
-                          className="truncate text-sm"
+                          className="line-clamp-2 whitespace-normal text-sm sm:line-clamp-1"
                           title={post.caption || undefined}
                         >
                           {post.caption || t("topPosts.noCaption")}
@@ -134,7 +137,7 @@ export const TopPostsCard = ({
                             />
                           ) : null}
                           <span className="sr-only">
-                            {channelLabel(post.channel)}
+                            {postChannelLabel(post.channel)}
                           </span>
                           <span className="truncate">{post.inboxName}</span>
                         </p>

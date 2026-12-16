@@ -15,26 +15,32 @@ import {
   TableHeader,
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useLocale, useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { formatCount, formatGain } from "../lib/analytics-format"
 import { type MergedSeries, OTHER_SERIES_KEY } from "../lib/series"
 
-const SERIES_COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-]
+/**
+ * Lines compared with each other: told apart on both themes, also by a
+ * color-blind reader. The theme's own chart colors may be shades of one hue.
+ */
+const SERIES_COLORS = ["#338ced", "#a16207", "#6a4ce2", "#0e9f9a", "#eb6263"]
+const SINGLE_SERIES_COLOR = "var(--chart-1)"
 const OTHER_COLOR = "var(--muted-foreground)"
 const CHART_HEIGHT_CLASS = "h-64 w-full"
 
-const colorOf = (key: string, index: number): string =>
-  key === OTHER_SERIES_KEY
+const colorOf = (keys: readonly string[], index: number): string => {
+  if (keys.length === 1) {
+    return SINGLE_SERIES_COLOR
+  }
+  return keys[index] === OTHER_SERIES_KEY
     ? OTHER_COLOR
-    : (SERIES_COLORS[index % SERIES_COLORS.length] ?? OTHER_COLOR)
+    : (SERIES_COLORS[index] ?? OTHER_COLOR)
+}
+/** Every second line is dashed, in the chart and in its legend. */
+const isDashed = (index: number): boolean => index % 2 === 1
 
 const toLocalDate = (day: string): Date => new Date(`${day}T00:00:00`)
 
@@ -60,7 +66,7 @@ export const DailyGainChart = ({
       Object.fromEntries(
         merged.keys.map((key, index) => [
           key,
-          { color: colorOf(key, index), label: labelOf(key) },
+          { color: colorOf(merged.keys, index), label: labelOf(key) },
         ]),
       ),
     [labelOf, merged.keys],
@@ -82,17 +88,19 @@ export const DailyGainChart = ({
             tickMargin={8}
           />
           <YAxis
+            allowDecimals={false}
             tickFormatter={(value: number) => formatCount(value, locale)}
             width="auto"
           />
           {merged.keys.map((key, index) => (
             <Area
               dataKey={key}
-              fill={colorOf(key, index)}
-              fillOpacity={0.18}
+              fill={colorOf(merged.keys, index)}
+              // Filled areas of several lines would cover each other.
+              fillOpacity={merged.keys.length === 1 ? 0.18 : 0}
               key={key}
-              stroke={colorOf(key, index)}
-              strokeDasharray={index % 2 === 1 ? "5 3" : undefined}
+              stroke={colorOf(merged.keys, index)}
+              strokeDasharray={isDashed(index) ? "5 3" : undefined}
               strokeWidth={2}
               type="monotone"
             />
@@ -117,11 +125,11 @@ export const DailyGainChart = ({
             <li className="flex items-center gap-1.5" key={key}>
               <span
                 aria-hidden="true"
-                className="inline-block h-0.5 w-4"
-                style={{
-                  background: colorOf(key, index),
-                  opacity: index % 2 === 1 ? 0.6 : 1,
-                }}
+                className={cn(
+                  "inline-block w-5 border-t-2",
+                  isDashed(index) && "border-dashed",
+                )}
+                style={{ borderColor: colorOf(merged.keys, index) }}
               />
               {labelOf(key)}
             </li>

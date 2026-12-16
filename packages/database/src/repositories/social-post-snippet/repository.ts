@@ -7,6 +7,7 @@ import { socialPostSnippetModel } from "../../schema"
 const snippetColumns = () => ({
   content: socialPostSnippetModel.content,
   id: socialPostSnippetModel.id,
+  isDefault: socialPostSnippetModel.isDefault,
   kind: socialPostSnippetModel.kind,
   name: socialPostSnippetModel.name,
   position: socialPostSnippetModel.position,
@@ -117,6 +118,7 @@ export const socialPostSnippetRepository = {
     input: {
       content?: string
       id: string
+      isDefault?: boolean
       kind?: SocialPostSnippetKind
       name?: string
       position?: number
@@ -137,6 +139,54 @@ export const socialPostSnippetRepository = {
       .returning(snippetColumns())
 
     return row ?? null
+  },
+
+  /** The workspace's default signature, if it has one. */
+  async findDefault(workspaceId: string, tx: DatabaseClient = db) {
+    const [row] = await tx
+      .select(snippetColumns())
+      .from(socialPostSnippetModel)
+      .where(
+        and(
+          eq(socialPostSnippetModel.workspaceId, workspaceId),
+          eq(socialPostSnippetModel.isDefault, true),
+        ),
+      )
+      .limit(1)
+
+    return row ?? null
+  },
+
+  /** Marks a signature as the default; `false` when the snippet is gone or not a signature (checked by the write itself, so a concurrent edit cannot slip in). */
+  async setDefault(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await tx
+      .update(socialPostSnippetModel)
+      .set({ isDefault: true, updatedAt: new Date() })
+      .where(
+        and(
+          eq(socialPostSnippetModel.id, input.id),
+          eq(socialPostSnippetModel.workspaceId, input.workspaceId),
+          eq(socialPostSnippetModel.kind, "signature"),
+        ),
+      )
+      .returning({ id: socialPostSnippetModel.id })
+    return rows.length > 0
+  },
+
+  /** Unsets the workspace's default, if any. */
+  async clearDefault(workspaceId: string, tx: DatabaseClient = db) {
+    await tx
+      .update(socialPostSnippetModel)
+      .set({ isDefault: false, updatedAt: new Date() })
+      .where(
+        and(
+          eq(socialPostSnippetModel.workspaceId, workspaceId),
+          eq(socialPostSnippetModel.isDefault, true),
+        ),
+      )
   },
 
   async delete(

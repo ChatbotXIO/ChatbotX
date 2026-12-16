@@ -15,6 +15,12 @@ import {
   type WorkspaceIdRequestParams,
   workspaceIdrequestParams,
 } from "@/features/common/schema"
+import { permissionRequiredException } from "@/lib/auth/permission-required-exception"
+import {
+  hasWorkspacePermission,
+  type PermissionsInput,
+  type WorkspacePermissionKey,
+} from "@/lib/auth/permission-routes"
 import { logger } from "@/lib/log"
 import {
   workspaceActionClient,
@@ -25,6 +31,26 @@ interface DisconnectService {
   disconnect(workspaceId: string): Promise<void>
 }
 
+type MemberContext = { workspaceMemberPermissions: PermissionsInput }
+
+/**
+ * Refuses (403) a member who lacks `permission`. Membership alone is what the
+ * action client checks; an integration whose page is gated tighter (a paid
+ * provider key on the super-admin settings page) must gate its action too, or
+ * any member could call it directly.
+ */
+const assertMemberPermission = async (
+  ctx: MemberContext,
+  permission: WorkspacePermissionKey | undefined,
+): Promise<void> => {
+  if (
+    permission &&
+    !hasWorkspacePermission(ctx.workspaceMemberPermissions, permission)
+  ) {
+    throw await permissionRequiredException()
+  }
+}
+
 interface CreateDisconnectActionOptions {
   /** Optional side effect after a successful disconnect (e.g. AI cache invalidation). */
   afterDisconnect?: (workspaceId: string) => Promise<void>
@@ -32,6 +58,8 @@ interface CreateDisconnectActionOptions {
   log?: boolean
   /** Human-readable integration name for the error log, e.g. "ActiveCampaign". */
   name: string
+  /** The member permission the action needs on top of membership, e.g. `superAdmin`. */
+  permission?: WorkspacePermissionKey
   /**
    * The `Connection` registry key for this integration — workspace-level
    * integrations are singletons (`sourceId = "workspace"`). When a
@@ -54,16 +82,19 @@ export function createDisconnectAction(
   service: DisconnectService,
   options: CreateDisconnectActionOptions,
 ) {
-  const { name, log = true, afterDisconnect, provider } = options
+  const { name, log = true, afterDisconnect, permission, provider } = options
 
   return workspaceActionClientAllowExpired
     .bindArgsSchemas(workspaceIdrequestParams)
     .action(
       async ({
         bindArgsParsedInputs: [workspaceId],
+        ctx,
       }: {
         bindArgsParsedInputs: WorkspaceIdRequestParams
+        ctx: MemberContext
       }) => {
+        await assertMemberPermission(ctx, permission)
         try {
           const connection =
             await connectionStateService.findByProviderSourceId({
@@ -119,11 +150,13 @@ export function createDisconnectAction(
 type CredentialConnectProvider =
   | "activeCampaign"
   | "drip"
+  | "elevenlabs"
   | "getResponse"
   | "klaviyo"
   | "mailchimp"
   | "mailerLite"
   | "moosend"
+  | "seedance"
   | "sendGrid"
 
 interface CreateCredentialConnectActionOptions<
@@ -131,6 +164,8 @@ interface CreateCredentialConnectActionOptions<
 > {
   /** Human-readable integration name for the error log, e.g. "ActiveCampaign". */
   name: string
+  /** The member permission the action needs on top of membership, e.g. `superAdmin`. */
+  permission?: WorkspacePermissionKey
   /**
    * The `Connection` registry key for this integration — see
    * `createDisconnectAction`'s `provider` doc for the full contract.
@@ -155,27 +190,30 @@ interface CreateCredentialConnectActionOptions<
 export function createCredentialConnectAction<
   TSchema extends z.ZodType<Record<string, unknown>>,
 >(options: CreateCredentialConnectActionOptions<TSchema>) {
-  const { name, provider, schema } = options
+  const { name, permission, provider, schema } = options
 
   return workspaceActionClient
     .bindArgsSchemas(workspaceIdrequestParams)
     .inputSchema(schema)
-    .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
-      try {
-        await connectionService.connectFromCredentials({
-          workspaceId,
-          provider,
-          config: parsedInput,
-          allowUpdate: true,
-        })
-      } catch (error) {
-        logger.error(
-          { err: normalizeError(error), workspaceId },
-          `Failed to connect ${name}`,
-        )
-        throw error
-      }
-    })
+    .action(
+      async ({ bindArgsParsedInputs: [workspaceId], ctx, parsedInput }) => {
+        await assertMemberPermission(ctx, permission)
+        try {
+          await connectionService.connectFromCredentials({
+            workspaceId,
+            provider,
+            config: parsedInput,
+            allowUpdate: true,
+          })
+        } catch (error) {
+          logger.error(
+            { err: normalizeError(error), workspaceId },
+            `Failed to connect ${name}`,
+          )
+          throw error
+        }
+      },
+    )
 }
 
 /** The shared config shape every AI-key provider's schema parses down to. */

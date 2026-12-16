@@ -18,6 +18,8 @@ import {
   postSnippetResource,
   postTargetSetIdRequest,
   postTargetSetResource,
+  setDefaultSignatureRequest,
+  setDefaultSignatureResponse,
   updatePostSnippetRequest,
   updatePostTargetSetRequest,
 } from "../schema"
@@ -106,6 +108,28 @@ export const postSnippetsAPIs = {
     .handler(async ({ input }) => {
       await postSnippetOperations.delete(input.workspaceId, input.id)
     }),
+
+  privateSetDefaultSignatureAPI: authorizedAPI
+    .route({
+      method: "PUT",
+      path: `${base}/post-snippets/default`,
+      summary: "Set default signature",
+      tags,
+    })
+    .input(setDefaultSignatureRequest.extend(inWorkspace))
+    .output(setDefaultSignatureResponse)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspacePermissionMiddleware("broadcast"),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ context, input }) =>
+        await postSnippetOperations.setDefault(
+          context.workspace,
+          input.snippetId,
+        ),
+    ),
 
   privateListPostTargetSetsAPI: authorizedAPI
     .route({

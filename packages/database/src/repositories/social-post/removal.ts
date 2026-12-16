@@ -5,7 +5,10 @@ import {
 import type { PublisherKey } from "@chatbotx.io/utils/social-publisher"
 import { and, type DatabaseClient, db, eq, sql } from "../../client"
 import type { SocialProvider } from "../../partials/social-account"
-import type { SocialPostTargetStatus } from "../../partials/social-post"
+import type {
+  SocialContentType,
+  SocialPostTargetStatus,
+} from "../../partials/social-post"
 import {
   integrationInstagramModel,
   publishDestinationModel,
@@ -22,6 +25,7 @@ export type SocialTargetForRemoval = {
   accountId: string | null
   accountStatus: "connected" | "needsReauth" | "disconnected" | null
   channelPostId: string | null
+  contentType: SocialContentType
   destinationId: string
   externalPostId: string | null
   id: string
@@ -111,6 +115,7 @@ export const socialPostRemovalRepository = {
         accountId: socialAccountDestinationModel.socialAccountId,
         accountStatus: socialAccountModel.status,
         channelPostId: socialPostTargetModel.channelPostId,
+        contentType: socialPostTargetModel.contentType,
         destinationId: socialPostTargetModel.publishDestinationId,
         inboxId: publishDestinationModel.inboxId,
         externalPostId: socialPostTargetModel.externalPostId,

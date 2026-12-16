@@ -7,7 +7,17 @@ export type SavedReplyImageWithFile = {
   savedReplyId: string
   mediaLibraryFileId: string
   position: number
-  file: Pick<MediaLibraryFileModel, "name" | "path" | "mimeType" | "size">
+  file: Pick<
+    MediaLibraryFileModel,
+    | "durationMs"
+    | "height"
+    | "mimeType"
+    | "name"
+    | "path"
+    | "size"
+    | "status"
+    | "width"
+  >
 }
 
 export const savedReplyImageRepository = {
@@ -40,6 +50,10 @@ export const savedReplyImageRepository = {
         path: mediaLibraryFileModel.path,
         mimeType: mediaLibraryFileModel.mimeType,
         size: mediaLibraryFileModel.size,
+        status: mediaLibraryFileModel.status,
+        width: mediaLibraryFileModel.width,
+        height: mediaLibraryFileModel.height,
+        durationMs: mediaLibraryFileModel.durationMs,
       })
       .from(savedReplyImageModel)
       .innerJoin(
@@ -54,10 +68,22 @@ export const savedReplyImageRepository = {
       )
       .orderBy(asc(savedReplyImageModel.position))
 
-    return rows.map(({ name, path, mimeType, size, ...image }) => ({
-      ...image,
-      file: { name, path, mimeType, size },
-    }))
+    return rows.map(
+      ({
+        name,
+        path,
+        mimeType,
+        size,
+        status,
+        width,
+        height,
+        durationMs,
+        ...image
+      }) => ({
+        ...image,
+        file: { name, path, mimeType, size, status, width, height, durationMs },
+      }),
+    )
   },
 
   countBySavedReplyId(

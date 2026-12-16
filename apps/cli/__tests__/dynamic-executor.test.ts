@@ -206,4 +206,32 @@ describe("executeDynamicCommand", () => {
       expect(fetchMock).not.toHaveBeenCalled()
     })
   })
+
+  test("an object query flag (a paging cursor) goes out field by field", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(successfulResponse)
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+
+    await executeDynamicCommand(
+      {
+        ...tool,
+        inputSchema: {
+          properties: {
+            cursor: { type: "object" },
+            search: { type: "string" },
+          },
+          type: "object",
+        },
+        queryParamNames: ["cursor", "search"],
+      },
+      { cursor: '{"id":"9","occurrenceAt":"2026-01-01"}', search: "{x}" },
+      { apiKey: "api-key", apiUrl: "https://api.example.com" },
+    )
+
+    const url = new URL(fetchMock.mock.calls[0]?.[0])
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      "cursor[id]": "9",
+      "cursor[occurrenceAt]": "2026-01-01",
+      search: "{x}",
+    })
+  })
 })

@@ -10,9 +10,17 @@
 
 /** A URL import the importer refused, with a message that is safe to show the caller. */
 export class MediaImportRefusedError extends Error {
-  constructor(message: string) {
+  /**
+   * The same URL may work later (a reset connection, a timeout, a 429 or 5xx
+   * answer, a failed upload). False for a definite refusal: an unsafe address,
+   * a type or size not allowed, any other 4xx.
+   */
+  readonly retryable: boolean
+
+  constructor(message: string, options: { retryable?: boolean } = {}) {
     super(message)
     this.name = "MediaImportRefusedError"
+    this.retryable = options.retryable ?? false
   }
 }
 
@@ -21,6 +29,15 @@ export type MediaUrlImportInput = {
   maxBytes: number
   /** The MIME types that may be stored; any other `Content-Type` is refused. */
   allowedMimeTypes: readonly string[]
+  /**
+   * Called with the first bytes of the body (up to 16) before anything is
+   * stored; `false` refuses the file. For a type whose `Content-Type` an
+   * object store cannot be trusted to send (it says `octet-stream`): the check
+   * is the file's own signature.
+   */
+  verifyHead?: (head: Buffer) => boolean
+  /** Stored and reported as this type instead of the `Content-Type` header (use with `verifyHead`). */
+  storeMimeType?: string
   /** Where the file is stored. */
   path: string
   /** Aborts the download (the request's total deadline). */

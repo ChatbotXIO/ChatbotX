@@ -52,3 +52,16 @@ describe("the connect procedures are never batched", () => {
     expect(isUnbatchedProcedure({ path: procedurePath.split(".") })).toBe(true)
   })
 })
+
+/** "Stop" on the guided flow aborts this one call; a batch only aborts once every item in it does. */
+describe("the AI draft the guided flow can stop is never batched", () => {
+  const path = "socialPostsAiAPIs.privateAutoDraftAPI" as const
+
+  test("is listed in UNBATCHED_PROCEDURE_PATHS", () => {
+    expect(UNBATCHED_PROCEDURE_PATHS.has(path)).toBe(true)
+  })
+
+  test("is excluded from batching", () => {
+    expect(isUnbatchedProcedure({ path: path.split(".") })).toBe(true)
+  })
+})

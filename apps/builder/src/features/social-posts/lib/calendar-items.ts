@@ -1,9 +1,13 @@
-import type { SocialProvider } from "@chatbotx.io/database/partials"
+import type {
+  SocialPostApprovalState,
+  SocialProvider,
+} from "@chatbotx.io/database/partials"
 import {
   zonedDayKey,
   zonedDayTimeToInstant,
   zonedTimeOfDay,
 } from "@/components/calendar/calendar-grid"
+import { isWaitingForApproval } from "./approval"
 import type { ComposerPost } from "./composer-state"
 
 type PostTarget = ComposerPost["targets"][number]
@@ -11,9 +15,13 @@ type CalendarTargetStatus = PostTarget["status"]
 
 /** What a chip stands for: a destination's slot in time, or a draft that has none yet. */
 export type CalendarItem = {
+  /** An AI series post's approval state; absent or `null` for any other post. */
+  approvalState?: SocialPostApprovalState | null
   destinationName: string
   /** When it is, or was, published. `null` for an undated draft. */
   at: Date | null
+  /** The post also goes to other destinations, which move to drafts together with this one. */
+  hasOtherDestinations: boolean
   /** A scheduled post can go back to drafts as a whole. */
   canUnschedule: boolean
   isMovable: boolean
@@ -38,6 +46,7 @@ const MOVABLE_TARGET_STATUSES: readonly CalendarTargetStatus[] = ["pending"]
 export const DEFAULT_DRAFT_TIME = "09:00:00.000"
 /** The least lead the server accepts for a scheduled time (docs/posts.md: at least 2 minutes ahead). */
 export const MIN_SCHEDULE_LEAD_MS = 2 * 60 * 1000
+export const MIN_SCHEDULE_LEAD_MINUTES = MIN_SCHEDULE_LEAD_MS / 60_000
 
 const toItem = (post: ComposerPost, target: PostTarget): CalendarItem => {
   const at = target.publishedAt ?? target.scheduledAt
@@ -45,6 +54,7 @@ const toItem = (post: ComposerPost, target: PostTarget): CalendarItem => {
     destinationName: target.destination.name,
     at,
     canUnschedule: post.status === "scheduled",
+    hasOtherDestinations: post.targets.length > 1,
     isMovable: at !== null && MOVABLE_TARGET_STATUSES.includes(target.status),
     permalink: target.permalink,
     postId: post.id,
@@ -77,8 +87,12 @@ const toDraftItem = (post: ComposerPost): CalendarItem | null => {
   return {
     destinationName: post.targets.map((t) => t.destination.name).join(", "),
     at,
+    approvalState: post.approvalState,
     canUnschedule: false,
-    isMovable: at === null,
+    hasOtherDestinations: false,
+    // A post waiting for a person is never dragged: a drop would schedule it,
+    // which only the approve procedure may do.
+    isMovable: at === null && !isWaitingForApproval(post.approvalState),
     permalink: null,
     postId: post.id,
     provider: first.provider,

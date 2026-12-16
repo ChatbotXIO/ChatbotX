@@ -183,7 +183,6 @@ export function AppSidebar({
         url: `/space/${workspaceId}/posts`,
         icon: NewspaperIcon,
         permission: PERMISSION_NAV.posts,
-        badge: t("fields.beta"),
       },
       {
         title: t("tools.title"),

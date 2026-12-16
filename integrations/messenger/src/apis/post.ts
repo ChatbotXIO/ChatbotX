@@ -13,9 +13,10 @@ import type { ChannelPostContentType } from "@chatbotx.io/utils/channel-post"
 import { z } from "zod"
 import { DEFAULT_API_VERSION } from "../constants"
 import { MessengerException, rescue } from "../exception"
-import { mapToChannelError } from "../lib/error-mapper"
+import { isTokenError, mapToChannelError } from "../lib/error-mapper"
 import { facebookGraphClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
+import { pagePostId } from "../lib/page-post-id"
 import type { MessengerAuthValue } from "../schema"
 import { sendGraphBatch } from "./batch"
 import {
@@ -338,13 +339,16 @@ export const toFeedPostListItem = (
  * A reel is addressed by its post id: the `feed` webhook reports a reel's
  * comments by that id, never by the video id. The listing carries no counts.
  */
-export const toReelListItem = (reel: FacebookReel): ChannelPostListItem => ({
+export const toReelListItem = (
+  pageId: string,
+  reel: FacebookReel,
+): ChannelPostListItem => ({
   authorExternalId: null,
   authorName: null,
   caption: reel.description ?? null,
   commentsCount: null,
   contentType: "reel",
-  externalPostId: reel.post_id ?? reel.id,
+  externalPostId: reel.post_id ? pagePostId(pageId, reel.post_id) : reel.id,
   liveStatus: null,
   mediaType: "reel",
   permalink: reel.permalink_url ?? null,
@@ -451,7 +455,9 @@ export const listPagePosts = async (props: {
         })
         const next = nextCursor("live", page.paging)
         return {
-          items: page.data.flatMap((video) => toLiveListItem(video) ?? []),
+          items: page.data.flatMap(
+            (video) => toLiveListItem(auth.metadata.pageId, video) ?? [],
+          ),
           nextCursor: next ? encodeCursor(next) : null,
         }
       } catch (err) {
@@ -468,7 +474,9 @@ export const listPagePosts = async (props: {
     )
     const next = nextCursor("reels", page.paging)
     return {
-      items: page.data.map(toReelListItem),
+      items: page.data.map((reel) =>
+        toReelListItem(auth.metadata.pageId, reel),
+      ),
       nextCursor: next ? encodeCursor(next) : null,
     }
   })
@@ -515,12 +523,16 @@ const metricsNodeSchema = z.object({
   shares: z.object({ count: z.number() }).partial().optional(),
 })
 
-/** The error categories that end the whole batch: every sub-request shares the Page token. */
-const ACCOUNT_WIDE_CATEGORIES: ReadonlySet<string> = new Set([
-  ChannelErrorCategory.AUTH_FAILED,
-  ChannelErrorCategory.RATE_LIMITED,
-  ChannelErrorCategory.QUOTA_EXCEEDED,
-])
+/**
+ * Whether an error ends the whole batch: every sub-request shares the Page
+ * token and its limits. Judged by the code: Graph types nearly every refusal
+ * `OAuthException`, one post's own (`#100` a field it lacks, `#12`) included.
+ */
+const isAccountWide = (error: ChannelError): boolean =>
+  isTokenError(error) ||
+  isRateLimited(error) ||
+  error.category === ChannelErrorCategory.RATE_LIMITED ||
+  error.category === ChannelErrorCategory.QUOTA_EXCEEDED
 
 /**
  * The counts of up to 50 feed posts in ONE Graph call: a Graph batch of
@@ -558,7 +570,7 @@ export const getPostsMetrics = async (props: {
         errorBody: result.errorBody,
         httpStatus: result.httpStatus,
       })
-      if (ACCOUNT_WIDE_CATEGORIES.has(error.category) || isRateLimited(error)) {
+      if (isAccountWide(error)) {
         throw error
       }
       if (error.category === ChannelErrorCategory.PERMISSION_DENIED) {

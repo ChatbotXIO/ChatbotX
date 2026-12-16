@@ -16,6 +16,7 @@ const feed = {
   aiInstructions: "friendly",
   aiIntegrationId: "openai",
   aiModel: "gpt",
+  aiTextMode: "shared" as "shared" | "perNetwork",
   aiWrite: true,
   id: "feed-1",
   templateSyntax: "legacy" as const,
@@ -168,5 +169,115 @@ describe("composeFeedText with the template language", () => {
         timeZone: "UTC",
       }),
     ).rejects.toMatchObject({ code: "unknownFilter" })
+  })
+})
+
+describe("composeFeedText per network", () => {
+  const perNetwork = (
+    providers: ("facebook" | "instagram" | "threads")[],
+    signature: string | null = null,
+  ) =>
+    composeFeedText({
+      destinationIds: ["d1", "d2", "d3"],
+      feed: {
+        ...feed,
+        aiTextMode: "perNetwork",
+        templateSyntax: "v2",
+        templatesByProvider: { threads: "{{ title }} 🧵" },
+        textTemplate: "{{ title }}",
+      },
+      item,
+      providers,
+      purpose: "post",
+      signature,
+      timeZone: "UTC",
+    })
+
+  test("makes one call per distinct network, not per destination, each with its own key and brief", async () => {
+    writer.mockImplementation(
+      async (input: { provider: string }) => `AI ${input.provider}`,
+    )
+
+    const result = await perNetwork(["facebook", "threads", "facebook"])
+
+    expect(writer).toHaveBeenCalledTimes(2)
+    expect(writer.mock.calls.map((call) => call[0].idempotencyKey)).toEqual([
+      "feed-post:feed-1:k1:facebook",
+      "feed-post:feed-1:k1:threads",
+    ])
+    expect(writer.mock.calls[1]?.[0].brief).toBe("Hello 🧵")
+    expect(result.providerTexts).toEqual({
+      facebook: "AI facebook\nhttps://example.com/a",
+      threads: "AI threads\nhttps://example.com/a",
+    })
+    expect(result.note).toBeNull()
+  })
+
+  test("one network failing falls back to its own template only", async () => {
+    writer.mockImplementation((input: { provider: string }) =>
+      input.provider === "threads"
+        ? Promise.reject(new Error("provider down"))
+        : Promise.resolve("AI fb"),
+    )
+
+    const result = await perNetwork(["facebook", "threads"])
+
+    expect(result.providerTexts).toEqual({
+      facebook: "AI fb\nhttps://example.com/a",
+      threads: "Hello 🧵",
+    })
+    expect(result.note).toBe(FEED_AI_FALLBACK_NOTE)
+  })
+
+  test("the link and the signature are added exactly once per network", async () => {
+    writer.mockResolvedValue("AI text https://example.com/a")
+
+    const result = await perNetwork(["facebook"], "— Shop")
+
+    expect(result.providerTexts.facebook).toBe(
+      "AI text https://example.com/a\n\n— Shop",
+    )
+  })
+
+  test("a shared feed still makes one call for every network", async () => {
+    writer.mockResolvedValue("AI shared")
+
+    await composeFeedText({
+      destinationIds: ["d1", "d2"],
+      feed,
+      item,
+      providers: ["facebook", "threads"],
+      purpose: "post",
+      signature: null,
+      timeZone: "UTC",
+    })
+
+    expect(writer).toHaveBeenCalledTimes(1)
+    expect(writer.mock.calls[0]?.[0]).toMatchObject({
+      idempotencyKey: "feed-post:feed-1:k1",
+      provider: null,
+    })
+  })
+
+  test("with one AI text for all, a network's own template that cannot be rendered does not stop the post", async () => {
+    writer.mockResolvedValue("Fresh news!")
+    const content = "x".repeat(5000)
+
+    const result = await composeFeedText({
+      destinationIds: ["d1"],
+      feed: {
+        ...feed,
+        templateSyntax: "v2",
+        templatesByProvider: { threads: "{{ content }}".repeat(5) },
+        textTemplate: "{{ title }}",
+      },
+      item: { ...item, content },
+      providers: ["threads"],
+      purpose: "post",
+      signature: null,
+      timeZone: "UTC",
+    })
+
+    expect(result).toMatchObject({ note: null, providerTexts: {} })
   })
 })

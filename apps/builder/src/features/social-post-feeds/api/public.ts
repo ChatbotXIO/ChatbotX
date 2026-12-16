@@ -247,7 +247,7 @@ export const postFeedsPublicRouter = {
       path: "/v1/post-feeds/{id}/items/{itemId}/draft-content",
       summary: "Get feed item post content",
       description:
-        "Returns what a post made by hand from one feed item would start with: the feed's text template applied to the item (no AI, nothing is spent), its link and its picture. Create the post with `socialPosts.create` (`text`, `linkUrl`, and the picture as a `media` file with `url`). The item is read again from the feed; one that has left the feed keeps only its stored title and link. Not allowed in a workspace whose plan has expired.",
+        "Returns what a post made by hand from one feed item would start with: the feed's text template applied to the item (no AI, nothing is spent), its link, its picture, and the feed's destinations (with the text of a network that has its own template) and signature. Create the post with `socialPosts.create` (`text`, `linkUrl`, `targets`, `signatureId`, and the picture as a `media` file with `url`). The item is read again from the feed; one that has left the feed keeps only its stored title and link. Not allowed in a workspace whose plan has expired.",
       tags,
     })
     .input(postFeedItemIdRequest)

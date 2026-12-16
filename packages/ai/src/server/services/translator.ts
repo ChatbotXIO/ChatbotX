@@ -1,6 +1,5 @@
 import type { MessageTranslationFailureCode } from "@chatbotx.io/database/partials"
 import {
-  APICallError,
   generateText,
   type LanguageModel,
   NoObjectGeneratedError,
@@ -8,46 +7,125 @@ import {
 } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
-import { isInvalidApiKeyError } from "../../core/provider-errors"
+import {
+  isBillingError,
+  isInvalidApiKeyError,
+  isRateLimitError,
+} from "../../core/provider-errors"
 
-type TranslationProviderOptions = NonNullable<
-  Parameters<typeof generateText>[0]["providerOptions"]
+type CallSettings = Pick<
+  Parameters<typeof generateText>[0],
+  "providerOptions" | "reasoning"
 >
 
 /**
- * Per-call provider options that cut latency without changing the answer.
- * Measured on a one-sentence translation (median of several calls):
+ * Providers that read the AI SDK's portable `reasoning` setting and map it, per
+ * model, onto that model's own lowest thinking level (a model that cannot stop
+ * thinking gets its lowest level, never a rejected value). The OpenAI-compatible
+ * providers (Muse, presets) are left out: an endpoint would get a raw
+ * `reasoning_effort: "none"` it may reject (Muse sets its own effort in
+ * `transformMuseRequestBody`).
+ */
+const MAPS_PORTABLE_REASONING = /^(openai|anthropic|google|deepseek)\./
+const OPENAI_PRO_MODEL = /^gpt-[\d.]+-pro$/
+/**
+ * OpenRouter ignores the portable setting and rejects `effort: "none"` for a
+ * model whose reasoning is mandatory, and it has no per-model list here; only
+ * DeepSeek, which can always stop thinking, gets it.
+ */
+const OPENROUTER_CAN_STOP_THINKING = /^deepseek\//
+
+/**
+ * Per-call settings for a short answer (a translation, a post): as little
+ * thinking as the model allows, and no stored response. Measured:
  *
  * - OpenAI: the Responses API (the AI SDK's default for `openai(model)`) stores
  *   each response unless told not to. gpt-4.1: ~1.6 s with the default, ~1.0 s
  *   with `store: false`; customer chat text should not be kept by the provider
  *   either. Other providers ignore this namespace.
  * - Gemini: the 3.5+ Flash models think before answering. `gemini-3.5-flash`
- *   spent ~510 reasoning tokens (3.4 s) on a one-line translation and ~1.2 s with
- *   thinking at its minimum; 3.6 Flash 3.7 s -> 1.2 s; 3.7 and 3.8 Flash (which
- *   reject `minimal`) 5-6 s -> 2-3 s with `low`. The pro model cannot turn
- *   thinking down, and models not listed here (the Lite ones already do not
- *   think) get no option: a level a model rejects fails the whole call.
+ *   spent ~510 reasoning tokens (3.4 s) on a one-line translation and ~1.2 s
+ *   with thinking at its minimum; 3.7 and 3.8 Flash 5-6 s -> 2-3 s at `low`.
+ * - DeepSeek: the V4 models think by default. A one-post rewrite on
+ *   `deepseek-v4-pro` spent all 800 output tokens thinking (12.9 s) and
+ *   returned no text; with thinking off it answered in 4.4 s.
  */
-const GEMINI_MINIMAL_THINKING = /^gemini-3\.(5|6)-flash$/
-const GEMINI_LOW_THINKING = /^gemini-3\.[78]-flash$/
+export function quickAnswerSettings(model: LanguageModel): CallSettings {
+  const providerOptions = { openai: { store: false } }
+  if (typeof model === "string") {
+    return { providerOptions }
+  }
+  if (model.provider === "openrouter") {
+    return OPENROUTER_CAN_STOP_THINKING.test(model.modelId)
+      ? {
+          providerOptions: {
+            ...providerOptions,
+            openrouter: { reasoning: { effort: "none" } },
+          },
+        }
+      : { providerOptions }
+  }
+  if (!MAPS_PORTABLE_REASONING.test(model.provider)) {
+    return { providerOptions }
+  }
+  // The AI SDK has no effort list for OpenAI's pro models, so `none` would go
+  // out as is; they accept only medium, high and xhigh (OpenAI's model pages).
+  if (
+    model.provider.startsWith("openai.") &&
+    OPENAI_PRO_MODEL.test(model.modelId)
+  ) {
+    return {
+      providerOptions: { openai: { reasoningEffort: "medium", store: false } },
+    }
+  }
+  return { providerOptions, reasoning: "none" }
+}
 
-export function translationProviderOptions(
+/**
+ * Extra output tokens for a model that may still think after
+ * `quickAnswerSettings` turned thinking down: its thinking counts against the
+ * same limit as the answer, so a short budget can be spent before any text
+ * (finish reason `length`, a paid call with nothing usable). It is a ceiling,
+ * not a charge: providers bill the tokens produced, so a model that does not
+ * think pays nothing for it. Same size as Muse's own headroom
+ * (`MUSE_REASONING_HEADROOM_TOKENS`); OpenAI's pro models think at `medium`,
+ * the lowest they accept, so they get more.
+ */
+export const THINKING_HEADROOM_TOKENS = 1024
+export const MEDIUM_THINKING_HEADROOM_TOKENS = 4096
+
+/** Models whose thinking `quickAnswerSettings` turns fully off, or (Muse) whose factory adds its own headroom. */
+const NEVER_THINKS_HERE = /^(deepseek|muse)\./
+const OPENAI_NO_REASONING_MODEL = /^gpt-4/
+
+/**
+ * The `maxOutputTokens` to send for an answer of `answerTokens`: the answer's
+ * own budget, plus room for the thinking a model may still do. Use it with
+ * `quickAnswerSettings`, which decides that thinking.
+ */
+export function answerTokenBudget(
   model: LanguageModel,
-): TranslationProviderOptions {
-  const options: TranslationProviderOptions = { openai: { store: false } }
-  if (typeof model === "string" || !model.provider.startsWith("google")) {
-    return options
+  answerTokens: number,
+): number {
+  if (typeof model === "string") {
+    return answerTokens + THINKING_HEADROOM_TOKENS
   }
-  let level: "minimal" | "low" | null = null
-  if (GEMINI_MINIMAL_THINKING.test(model.modelId)) {
-    level = "minimal"
-  } else if (GEMINI_LOW_THINKING.test(model.modelId)) {
-    level = "low"
+  if (
+    NEVER_THINKS_HERE.test(model.provider) ||
+    (model.provider === "openrouter" &&
+      OPENROUTER_CAN_STOP_THINKING.test(model.modelId)) ||
+    (model.provider.startsWith("openai.") &&
+      OPENAI_NO_REASONING_MODEL.test(model.modelId))
+  ) {
+    return answerTokens
   }
-  return level
-    ? { ...options, google: { thinkingConfig: { thinkingLevel: level } } }
-    : options
+  if (
+    model.provider.startsWith("openai.") &&
+    OPENAI_PRO_MODEL.test(model.modelId)
+  ) {
+    return answerTokens + MEDIUM_THINKING_HEADROOM_TOKENS
+  }
+  return answerTokens + THINKING_HEADROOM_TOKENS
 }
 
 /** Provider calls carry at most this many messages; the caller batches. */
@@ -166,10 +244,13 @@ export function toTranslationFailureCode(
   ) {
     return "timeout"
   }
-  if (isInvalidApiKeyError(error)) {
+  // A rejected key and an account out of credit both need the owner to act,
+  // so both read as an integration that cannot be used (before the 429 branch).
+  // The checks look through the SDK's `RetryError` (a retried 429) and other wrappers.
+  if (isInvalidApiKeyError(error) || isBillingError(error)) {
     return "integrationUnavailable"
   }
-  if (APICallError.isInstance(error) && error.statusCode === 429) {
+  if (isRateLimitError(error)) {
     return "rateLimited"
   }
 
@@ -222,7 +303,7 @@ async function callProvider(props: {
       output: Output.object({ schema: batchSchema }),
       temperature: 0,
       maxRetries: 0,
-      providerOptions: translationProviderOptions(props.model),
+      ...quickAnswerSettings(props.model),
       abortSignal,
     })
     return output
@@ -344,7 +425,7 @@ export async function translateSentence(props: {
       prompt: `Target language: ${props.targetLanguageName ?? props.targetLanguage} (${props.targetLanguage})\n\n${props.maskedText}`,
       temperature: 0,
       maxRetries: 0,
-      providerOptions: translationProviderOptions(props.model),
+      ...quickAnswerSettings(props.model),
       abortSignal: props.signal,
     })
     return text.trim()

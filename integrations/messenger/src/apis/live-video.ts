@@ -9,6 +9,7 @@ import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
 import { facebookGraphClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
+import { pagePostId } from "../lib/page-post-id"
 import type { MessengerAuthValue } from "../schema"
 
 /**
@@ -97,18 +98,20 @@ type LiveVideoPost = {
 }
 
 /**
- * The post a LiveVideo lives in. The id is the video's `post_id` as the Graph
- * API returns it, the id the `feed` webhook reports comments by and the one the
- * Page feed lists, so a broadcast that is also in the feed is one post. A
+ * The post a LiveVideo lives in. The id is the video's `post_id` in the
+ * form the Page feed lists and the `feed` webhook reports comments by, so a broadcast that is also in the feed is one post. A
  * broadcast without one is skipped (never rebuilt from other ids).
  */
-const toLiveVideoPost = (video: FacebookLiveVideo): LiveVideoPost | null => {
+const toLiveVideoPost = (
+  pageId: string,
+  video: FacebookLiveVideo,
+): LiveVideoPost | null => {
   const liveStatus = liveVideoBroadcastStatus(video)
   if (!liveStatus) {
     return null
   }
-  const externalPostId = video.video?.post_id
-  if (!externalPostId) {
+  const postId = video.video?.post_id
+  if (!postId) {
     logger.warn(
       { liveVideoId: video.id },
       "Facebook live video has no post_id, skipping it",
@@ -117,7 +120,7 @@ const toLiveVideoPost = (video: FacebookLiveVideo): LiveVideoPost | null => {
   }
   return {
     caption: video.description ?? video.title ?? null,
-    externalPostId,
+    externalPostId: pagePostId(pageId, postId),
     liveStatus,
     permalink: video.permalink_url ?? null,
     publishedAt: toDate(video.broadcast_start_time ?? video.creation_time),
@@ -126,9 +129,10 @@ const toLiveVideoPost = (video: FacebookLiveVideo): LiveVideoPost | null => {
 
 /** A LiveVideo as one entry of the Posts listing, or `null` when it is not a broadcast to track. */
 export const toLiveListItem = (
+  pageId: string,
   video: FacebookLiveVideo,
 ): ChannelPostListItem | null => {
-  const post = toLiveVideoPost(video)
+  const post = toLiveVideoPost(pageId, video)
   return post
     ? {
         authorExternalId: null,
@@ -161,7 +165,7 @@ export const readLiveBroadcast = (props: {
       headers: { Authorization: `Bearer ${auth.tokens.accessToken}` },
       searchParams: { fields: LIVE_VIDEO_FIELDS },
     })
-    return toLiveVideoPost(video)
+    return toLiveVideoPost(auth.metadata.pageId, video)
   })
 }
 
@@ -203,7 +207,7 @@ export const getLiveState = (props: {
         },
       })
       const match = result.data
-        .map(toLiveVideoPost)
+        .map((video) => toLiveVideoPost(auth.metadata.pageId, video))
         .find((post) => post?.externalPostId === postId)
       if (match) {
         return match.liveStatus

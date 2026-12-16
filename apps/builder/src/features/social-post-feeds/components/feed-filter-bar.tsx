@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@chatbotx.io/ui/components/ui/select"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { ChevronDownIcon, SearchIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
@@ -63,7 +64,10 @@ const DestinationFilter = ({
         render={
           <Button
             aria-label={t("posts.feeds.filters.destination")}
-            className="h-8 justify-between gap-2"
+            className={cn(
+              "h-8 justify-between gap-2 font-normal",
+              selectedIds.length === 0 && "text-muted-foreground",
+            )}
             variant="outline"
           />
         }
@@ -168,7 +172,7 @@ export const FeedFilterBar = ({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative w-full sm:w-64">
+      <div className="relative w-full sm:w-auto sm:min-w-72 sm:flex-1">
         <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           aria-label={t("posts.feeds.filters.search")}
@@ -189,7 +193,8 @@ export const FeedFilterBar = ({
       >
         <SelectTrigger
           aria-label={t("posts.feeds.filters.status")}
-          className="h-8 w-44"
+          className="w-44"
+          size="sm"
         >
           <SelectValue />
         </SelectTrigger>
@@ -211,7 +216,8 @@ export const FeedFilterBar = ({
       >
         <SelectTrigger
           aria-label={t("posts.feeds.filters.mode")}
-          className="h-8 w-48"
+          className="w-48"
+          size="sm"
         >
           <SelectValue />
         </SelectTrigger>

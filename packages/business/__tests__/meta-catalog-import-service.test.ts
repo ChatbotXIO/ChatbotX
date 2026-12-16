@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   lockCatalogAssignments: vi.fn(),
   resolveCategoryPaths: vi.fn(),
   resolveVendorNames: vi.fn(),
+  storeImages: vi.fn(),
   transaction: vi.fn(),
   updateProduct: vi.fn(),
 }))
@@ -57,6 +58,10 @@ vi.mock("../src/vendor/service", () => ({
   },
 }))
 
+vi.mock("../src/meta-catalog/product-images", () => ({
+  storeMetaHostedImages: (...args: unknown[]) => mocks.storeImages(...args),
+}))
+
 const { metaCatalogImportService } = await import(
   "../src/meta-catalog/import.service"
 )
@@ -88,6 +93,9 @@ beforeEach(() => {
   mocks.createFromImport.mockResolvedValue([])
   mocks.listLockedIds.mockResolvedValue([])
   mocks.updateProduct.mockResolvedValue({ id: "updated-product" })
+  mocks.storeImages.mockImplementation(
+    async (_workspaceId: string, products: unknown[]) => products,
+  )
   mocks.transaction.mockImplementation(
     async (callback: (client: typeof transactionClient) => unknown) =>
       await callback(transactionClient),
@@ -95,6 +103,30 @@ beforeEach(() => {
 })
 
 describe("metaCatalogImportService", () => {
+  test("saves the stored copies of the pictures, copied before the transaction opens", async () => {
+    const stored = [{ type: "link", url: "https://files.example.com/a" }]
+    mocks.findByRetailerIds.mockResolvedValue([
+      { productId: "product-existing", retailerId: "existing" },
+    ])
+    mocks.storeImages.mockImplementation(
+      (_workspaceId: string, products: object[]) => {
+        expect(mocks.transaction).not.toHaveBeenCalled()
+        return Promise.resolve(
+          products.map((product) => ({ ...product, images: stored })),
+        )
+      },
+    )
+
+    await metaCatalogImportService.importPage({
+      catalogId: "catalog-1",
+      integrationMetaCatalogId: "connection-1",
+      products: [createProduct("existing")],
+      workspaceId: "workspace-1",
+    })
+
+    expect(mocks.updateProduct.mock.calls[0]?.[0].values.images).toEqual(stored)
+  })
+
   test("skips a template-locked product instead of updating it", async () => {
     mocks.findByRetailerIds.mockResolvedValue([
       { retailerId: "existing", productId: "product-existing" },

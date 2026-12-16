@@ -289,7 +289,7 @@ export const PostCommentsDialog = ({
       }}
       open={open}
     >
-      <DialogContent className="flex h-[85vh] flex-col gap-3 sm:max-w-2xl">
+      <DialogContent className="flex h-[85vh] flex-col gap-3 sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
             {single
@@ -299,9 +299,9 @@ export const PostCommentsDialog = ({
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-40 flex-1">
-            <SearchIcon className="absolute start-3 top-2.5 size-4 text-muted-foreground" />
+            <SearchIcon className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="ps-9"
+              className="h-8 ps-9"
               onChange={(event) => setSearchText(event.target.value)}
               placeholder={t("posts.comments.searchPlaceholder")}
               value={searchText}

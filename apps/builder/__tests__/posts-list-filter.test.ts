@@ -3,7 +3,6 @@ import { postsSearchParsers } from "@/features/channel-posts/lib/posts-search-pa
 import {
   bucketOfShow,
   composedNarrowingOf,
-  POSTS_SHOW_OPTIONS,
 } from "@/features/channel-posts/lib/posts-show"
 import type { CalendarItem } from "@/features/social-posts/lib/calendar-items"
 import {
@@ -27,6 +26,7 @@ const HCM = "Asia/Ho_Chi_Minh"
 const item = (postId: string, at: Date | null): CalendarItem => ({
   at,
   canUnschedule: false,
+  hasOtherDestinations: false,
   destinationName: "Page A",
   isMovable: false,
   permalink: null,
@@ -145,12 +145,10 @@ describe("groupListItems", () => {
 })
 
 describe("the toast's View action", () => {
-  test("opens the calendar's list on the matching state", () => {
-    expect(postsListUrl("ws1", "drafts")).toBe(
-      "/space/ws1/posts/calendar?view=list&status=drafts",
-    )
+  test("opens the post list on the matching state", () => {
+    expect(postsListUrl("ws1", "drafts")).toBe("/space/ws1/posts?show=drafts")
     expect(postsListUrl("ws1", "scheduled")).toBe(
-      "/space/ws1/posts/calendar?view=list&status=scheduled",
+      "/space/ws1/posts?show=scheduled",
     )
   })
 
@@ -162,28 +160,20 @@ describe("the toast's View action", () => {
 })
 
 describe("the Posts tab's show param", () => {
-  test("channels is the table, every other choice lists one bucket", () => {
+  test("channels is the table and awaiting the waiting list, every other choice lists one bucket", () => {
     expect(bucketOfShow("channels")).toBeUndefined()
+    expect(bucketOfShow("awaiting")).toBeUndefined()
     expect(bucketOfShow("drafts")).toBe("drafts")
     expect(bucketOfShow("scheduled")).toBe("scheduled")
     expect(bucketOfShow("needsAttention")).toBe("needsAttention")
     expect(bucketOfShow("published")).toBe("published")
   })
 
-  test("the bar runs On channels, Drafts, Scheduled, Needs attention, Published", () => {
-    expect([...POSTS_SHOW_OPTIONS]).toEqual([
-      "channels",
-      "drafts",
-      "scheduled",
-      "needsAttention",
-      "published",
-    ])
-  })
-
-  test("the URL param defaults to channels and accepts only the enum", () => {
+  test("the URL param has no default and accepts only the enum", () => {
     const parser = postsSearchParsers.show
-    expect(parser.defaultValue).toBe("channels")
+    expect("defaultValue" in parser).toBe(false)
     expect(parser.parse("drafts")).toBe("drafts")
+    expect(parser.parse("awaiting")).toBe("awaiting")
     expect(parser.parse("nonsense")).toBeNull()
   })
 })
@@ -191,10 +181,13 @@ describe("the Posts tab's show param", () => {
 describe("composedNarrowingOf", () => {
   const base = {
     channels: [],
+    creatorIds: [],
     from: null,
     inboxIds: [],
+    postType: null,
     search: null,
     to: null,
+    topicIds: [],
   } as const
 
   test("no filter narrows nothing", () => {
@@ -218,6 +211,28 @@ describe("composedNarrowingOf", () => {
     expect(narrowing.providers).toEqual(["facebook", "threads"])
     expect(narrowing.inboxIds).toEqual(["7"])
     expect(narrowing.search).toBe("sale")
+  })
+
+  test.each([
+    ["photo", "image"],
+    ["video", "video"],
+    ["post", "none"],
+  ] as const)("the post type %s asks for media %s", (postType, kind) => {
+    expect(composedNarrowingOf({ ...base, postType }).mediaKinds).toEqual([
+      kind,
+    ])
+  })
+
+  test("a live type left over from the channels tab narrows nothing, instead of hiding every post", () => {
+    expect(
+      composedNarrowingOf({ ...base, postType: "pastLive" }).mediaKinds,
+    ).toBeUndefined()
+  })
+
+  test("creators and topics reach the list", () => {
+    expect(
+      composedNarrowingOf({ ...base, creatorIds: ["u1"], topicIds: ["t1"] }),
+    ).toMatchObject({ createdByIds: ["u1"], topicIds: ["t1"] })
   })
 
   test("the date range covers whole days", () => {

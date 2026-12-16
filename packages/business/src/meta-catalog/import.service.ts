@@ -10,6 +10,7 @@ import {
 } from "../product-category"
 import { listLockedIds } from "../template/installed-resource.service"
 import { vendorService } from "../vendor/service"
+import { storeMetaHostedImages } from "./product-images"
 
 export type MetaCatalogImportProduct = {
   retailerId: string
@@ -108,15 +109,17 @@ class MetaCatalogImportService {
     catalogId: string
     products: MetaCatalogImportProduct[]
   }): Promise<{ imported: number; existing: number }> {
-    const uniqueProducts = Array.from(
-      new Map(
-        input.products.map((product) => [product.retailerId, product]),
-      ).values(),
+    const productsByRetailerId = new Map(
+      input.products.map((product) => [product.retailerId, product]),
     )
-    const duplicateCount = input.products.length - uniqueProducts.length
-    if (uniqueProducts.length === 0) {
+    const duplicateCount = input.products.length - productsByRetailerId.size
+    if (productsByRetailerId.size === 0) {
       return { imported: 0, existing: 0 }
     }
+    // Before the transaction: no download while one is open.
+    const uniqueProducts = await storeMetaHostedImages(input.workspaceId, [
+      ...productsByRetailerId.values(),
+    ])
 
     return await db.transaction(async (tx) => {
       const scope = {

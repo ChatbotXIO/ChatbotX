@@ -81,11 +81,14 @@ export const groupListItems = ({
   }
 }
 
-/** The posts page address for a state, as the "View" action of a save toast opens it. */
+/**
+ * The post list opened on one state, where a saved post is found whatever its
+ * date (the calendar's list only shows the visible period).
+ */
 export const postsListUrl = (
   workspaceId: string,
-  filter: PostsListFilter,
-): string => `/space/${workspaceId}/posts/calendar?view=list&status=${filter}`
+  show: "drafts" | "scheduled",
+): string => `/space/${workspaceId}/posts?show=${show}`
 
 /** How a composer save ended: kept as a draft, published at once, or scheduled. */
 export type SubmitOutcome = "draft" | "now" | "scheduled"
@@ -93,7 +96,7 @@ export type SubmitOutcome = "draft" | "now" | "scheduled"
 /** The list filter the "View" action of a save toast opens; publishing now has none. */
 export const viewFilterAfterSave = (
   outcome: SubmitOutcome,
-): PostsListFilter | undefined => {
+): "drafts" | "scheduled" | undefined => {
   switch (outcome) {
     case "draft":
       return "drafts"

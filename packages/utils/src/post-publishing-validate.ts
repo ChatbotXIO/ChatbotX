@@ -1,6 +1,10 @@
 import { z } from "zod"
 import {
   type ContentTypeRule,
+  type CoverImageRule,
+  effectivePartsRule,
+  type MediaAspectRatio,
+  type MediaMinSize,
   type PartsRule,
   POST_PUBLISHING_RULES,
   ruleFor,
@@ -24,6 +28,8 @@ export const postIssueCodes = z.enum([
   "mediaTooLarge",
   "mediaTooShort",
   "mediaTooLong",
+  "mediaResolutionTooLow",
+  "mediaAspectRatioNotSupported",
   "optionsInvalid",
   "partsNotSupported",
   "firstCommentNotSupported",
@@ -39,6 +45,10 @@ export const postIssueCodes = z.enum([
   "inboxDisconnected",
   "inboxNeedsReconnect",
   "publishPermissionMissing",
+  // Added by the service from the file's own status: the optimizer could not read it.
+  "mediaProcessingFailed",
+  // Added by the service when the uploaded cover image is missing or unusable.
+  "coverImageInvalid",
 ])
 export type PostIssueCode = z.infer<typeof postIssueCodes>
 
@@ -67,10 +77,44 @@ export type PostIssue = {
 
 /** What the publisher knows about one media file. Unknown values are not checked. */
 export type MediaSpec = {
+  /** The file was made by an AI (the library file's label). See `ContentTypeRule.aiDisclosureOption`. */
+  aiGenerated?: boolean
   durationMs: number | null
+  /** The picture as a viewer sees it, in pixels (set by the media optimizer); absent or `null` while unknown. */
+  height?: number | null
   kind: SocialMediaKind
   mimeType: string | null
   size: number | null
+  width?: number | null
+}
+
+/** Whether a file's picture is known and its width/height falls outside `aspectRatio`. */
+const isOutsideAspectRatio = (
+  file: MediaSpec,
+  aspectRatio: MediaAspectRatio,
+): boolean => {
+  const { height, width } = file
+  // Unknown while processing (or unmeasured, 0): not refused for its shape.
+  if (!(width && height)) {
+    return false
+  }
+  // Rounded to 2 decimals like the documented ratios (1.91), so a 1080x566
+  // picture (1.908…) is not refused for a rounding difference.
+  const ratio = Math.round((width / height) * 100) / 100
+  return ratio < aspectRatio.min || ratio > aspectRatio.max
+}
+
+/** Whether a file's picture is known and smaller than `minSize` on its short or long side. */
+const isBelowMinSize = (file: MediaSpec, minSize: MediaMinSize): boolean => {
+  const { height, width } = file
+  // A file still processing (or one the optimizer could not measure, 0) is not refused for its size.
+  if (!(width && height)) {
+    return false
+  }
+  return (
+    Math.min(width, height) < minSize.shortSide ||
+    Math.max(width, height) < minSize.longSide
+  )
 }
 
 /** Content type a target gets when the caller names none: what the files and link suggest. */
@@ -116,6 +160,35 @@ const issue = (
   field: PostIssueField,
   message: string,
 ): PostIssue => ({ code, field, message })
+
+/**
+ * Checks an uploaded cover image against what the network documents
+ * (`VIDEO_COVER_IMAGE_RULES`). `null` = usable. A network that documents
+ * nothing about the format or size accepts any image.
+ */
+export const coverImageIssue = (
+  rule: CoverImageRule,
+  file: { mimeType: string; size: number },
+): PostIssue | null => {
+  if (!file.mimeType.startsWith("image/")) {
+    return issue("coverImageInvalid", "options", "The cover must be an image.")
+  }
+  if (rule.mimeTypes && !rule.mimeTypes.includes(file.mimeType)) {
+    return issue(
+      "coverImageInvalid",
+      "options",
+      `The cover image must be ${rule.mimeTypes.map((type) => type.replace("image/", "").toUpperCase()).join(" or ")}.`,
+    )
+  }
+  if (rule.maxBytes !== null && file.size > rule.maxBytes) {
+    return issue(
+      "coverImageInvalid",
+      "options",
+      `The cover image is larger than ${Math.floor(rule.maxBytes / (1024 * 1024))} MB.`,
+    )
+  }
+  return null
+}
 
 const SECONDS_PER_MILLISECOND = 1000
 
@@ -173,6 +246,27 @@ const validateMedia = (
           "mediaTooLarge",
           "media",
           "A file is larger than the network allows.",
+        ),
+      )
+    }
+    if (allowed.minSize && isBelowMinSize(file, allowed.minSize)) {
+      issues.push(
+        issue(
+          "mediaResolutionTooLow",
+          "media",
+          `A ${file.kind} is smaller than the network allows; it needs at least ${allowed.minSize.shortSide} pixels on its short side and ${allowed.minSize.longSide} on its long side.`,
+        ),
+      )
+    }
+    if (
+      allowed.aspectRatio &&
+      isOutsideAspectRatio(file, allowed.aspectRatio)
+    ) {
+      issues.push(
+        issue(
+          "mediaAspectRatioNotSupported",
+          "media",
+          `A ${file.kind}'s shape is not accepted; its width divided by its height must be between ${allowed.aspectRatio.min} and ${allowed.aspectRatio.max}.`,
         ),
       )
     }
@@ -257,11 +351,13 @@ export type PartIssue = {
 export const validateParts = (
   provider: SocialProvider,
   parts: readonly PartInput[],
+  /** The target's content type, when known: it can rule the first comment out. */
+  context: { contentType?: SocialContentType } = {},
 ): PartIssue[] => {
   if (parts.length === 0) {
     return []
   }
-  const rule = partsRuleFor(provider)
+  const rule = effectivePartsRule(partsRuleFor(provider), context)
   const threadParts = parts.filter((part) => part.kind === "threadPart")
   const hasComment = parts.some((part) => part.kind === "firstComment")
   const issues: PartIssue[] = []
@@ -291,6 +387,14 @@ export const validateParts = (
       )
     }
     return issues
+  }
+  if (threadParts.length > 0 && !rule.threadParts) {
+    add(
+      "partsNotSupported",
+      "parts",
+      `${provider} does not publish thread parts.`,
+      0,
+    )
   }
   if (hasComment && !rule.firstComment) {
     add(
@@ -396,6 +500,22 @@ export const linkGoesInCaption = (rule: ContentTypeRule): boolean =>
   !rule.supportsLink && rule.text.maxLength !== 0
 
 /**
+ * The options with a content type's AI-disclosure setting (`aiDisclosureOption`,
+ * `undefined` when the type has none) on when a file of the post was made by an
+ * AI. Only a setting the caller did not send is defaulted, so the seller can
+ * turn it off. The server (publish, preview) and the composer both call it, so
+ * what the seller sees is what is published.
+ */
+export const withAiDisclosureDefault = <T extends Record<string, unknown>>(
+  aiDisclosureOption: string | undefined,
+  options: T,
+  hasAiMedia: boolean,
+): T =>
+  aiDisclosureOption && hasAiMedia && options[aiDisclosureOption] === undefined
+    ? { ...options, [aiDisclosureOption]: true }
+    : options
+
+/**
  * Applies a content type's rules to one target and returns its normalised
  * content with every issue found. The composer, `validate`, `preview` and the
  * publisher all call this, so they cannot disagree.
@@ -495,7 +615,15 @@ export const normalisePublishTarget = (
   }
   issues.push(...validateMedia(rule, input.media))
 
-  const parsed = rule.optionsSchema.safeParse(input.options ?? {})
+  const parsed = rule.optionsSchema.safeParse(
+    withAiDisclosureDefault(
+      rule.aiDisclosureOption,
+      typeof input.options === "object" && input.options !== null
+        ? { ...input.options }
+        : {},
+      input.media.some((file) => file.aiGenerated === true),
+    ),
+  )
   if (!parsed.success) {
     // One issue per setting, named by its key, so the composer can point at it.
     const keys = [

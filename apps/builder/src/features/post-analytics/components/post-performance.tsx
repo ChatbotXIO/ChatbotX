@@ -35,12 +35,16 @@ export const PostMetricsView = ({
   const locale = useLocale()
   const format = useFormatter()
   const current = data.metrics[metric]
+  // A post just published has no figure at all until the first sync reads it.
+  const isMeasured = Object.values(data.metrics).some(
+    ({ available }) => available,
+  )
 
   const renderBody = () => {
     if (!current.available) {
       return (
         <p className="text-muted-foreground text-sm">
-          {t("perPost.notReported")}
+          {t(isMeasured ? "perPost.notReported" : "perPost.notTracked")}
         </p>
       )
     }
@@ -98,6 +102,7 @@ export const PostMetricsView = ({
               tickMargin={6}
             />
             <YAxis
+              allowDecimals={false}
               tickFormatter={(value: number) => formatCount(value, locale)}
               width="auto"
             />

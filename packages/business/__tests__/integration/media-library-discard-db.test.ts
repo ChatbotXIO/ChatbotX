@@ -110,7 +110,11 @@ describe.skipIf(!realDatabaseUrl())(
         id: first,
         workspaceId,
       })
-      expect(result).toEqual({ deleted: true, path })
+      expect(result).toEqual({
+        deleted: true,
+        originalPath: null,
+        path,
+      })
     })
 
     test("a file a post references is kept", async () => {

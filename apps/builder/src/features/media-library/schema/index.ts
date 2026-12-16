@@ -14,6 +14,8 @@ export const mediaLibraryFolderResource = createSelectSchema(
   },
 )
 
+// `originalPath` is the object a re-encode replaced: kept for flows and saved
+// replies that hold its URL, never shown to a client.
 export const mediaLibraryFileResource = createSelectSchema(
   mediaLibraryFileModel,
   {
@@ -21,7 +23,7 @@ export const mediaLibraryFileResource = createSelectSchema(
     workspaceId: zodBigintAsString(),
     folderId: zodBigintAsString().nullish(),
   },
-)
+).omit({ originalPath: true })
 
 // Folder requests
 export const listFoldersRequest = z.object({
@@ -112,6 +114,16 @@ export const moveFilesRequest = z.object({
   folderId: zodBigintAsString().nullish(),
 })
 export type MoveFilesRequest = z.infer<typeof moveFilesRequest>
+
+export const getFileRequest = z.object({
+  workspaceId: zodBigintAsString(),
+  fileId: zodBigintAsString(),
+})
+
+export const retryFileProcessingRequest = z.object({
+  workspaceId: zodBigintAsString(),
+  fileId: zodBigintAsString(),
+})
 
 export const toggleFavouriteRequest = z.object({
   workspaceId: zodBigintAsString(),

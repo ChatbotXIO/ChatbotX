@@ -2,6 +2,7 @@ import { generateText, Output } from "ai"
 import { z } from "zod"
 import { aiTimeouts } from "../../constants"
 import { logger } from "../../logger"
+import { aiProviderLabels } from "../../models/post-ai-catalog"
 import { type AIProvider, aiProviders } from "../../schemas/ai-model"
 import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
 
@@ -16,15 +17,6 @@ export type CallSummaryProviderOption = {
   id: string
   provider: AIProvider
   label: string
-}
-
-const PROVIDER_LABELS: Record<AIProvider, string> = {
-  openai: "OpenAI",
-  gemini: "Gemini",
-  claude: "Claude",
-  deepseek: "DeepSeek",
-  openrouter: "OpenRouter",
-  muse: "Muse",
 }
 
 /** Mirrors `defaultAIModels` (`packages/flow-config/src/steps/ai-generate-text.ts`) — kept as an independent copy since this feature has no flow-step context to read a model choice from. */
@@ -44,7 +36,7 @@ export async function listConnectedCallSummaryProviders(
     aiProviders.options.map(async (provider) => {
       const integration = await getAIIntegrationInDB({ workspaceId, provider })
       return integration
-        ? { id: integration.id, provider, label: PROVIDER_LABELS[provider] }
+        ? { id: integration.id, provider, label: aiProviderLabels[provider] }
         : null
     }),
   )

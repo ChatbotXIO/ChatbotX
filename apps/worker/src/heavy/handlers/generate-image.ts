@@ -1,24 +1,18 @@
 import { aiProviders, aiTimeouts } from "@chatbotx.io/ai"
-import {
-  aiIntegrationService,
-  createAIImageModelInstance,
-} from "@chatbotx.io/ai/server"
+import { aiIntegrationService } from "@chatbotx.io/ai/server"
 import { resolveTenantSettings } from "@chatbotx.io/business"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
   type AIGenerateImageSchema,
   getAIGeneratedImagePath,
   IMAGE_AUTO_VALUE,
-  IMAGE_BASE64_ENCODING,
   IMAGE_DEFAULT_EXTENSION,
-  IMAGE_DEFAULT_MIME_TYPE,
 } from "@chatbotx.io/flow-config"
-import { generateImage } from "ai"
 import { env } from "../../env"
 import type { HeavyStepComputeProps } from "../../integration/handlers/flow-utils"
 import { getIntegrationContext } from "../../integration/utils/contact"
 import { logger } from "../../lib/logger"
-import { toChannelSafeImage } from "./channel-safe-image"
+import { generateAiImage } from "../../shared/ai-image"
 import { ExpectedHeavyStepError } from "./errors"
 import { getOpenAIImageQuality } from "./image-options"
 
@@ -60,13 +54,7 @@ export async function generateImageOutput({
       throw new ExpectedHeavyStepError("Integration context not found")
     }
 
-    let rawBuffer: Buffer | null = null
     const modelId = step.model
-    const model = createAIImageModelInstance({
-      model: aiConfig,
-      provider: step.provider,
-      modelId,
-    })
 
     // Muse takes `size` only as an aspect-ratio hint and rejects
     // `quality`/`aspect_ratio`, so it shares the OpenAI size path only.
@@ -92,28 +80,15 @@ export async function generateImageOutput({
           }
         : undefined
 
-    const { image } = await generateImage({
-      model,
-      prompt: step.prompt,
-      size,
-      aspectRatio,
-      providerOptions,
+    const { buffer, contentType } = await generateAiImage({
       abortSignal: controller.signal,
-    })
-
-    if (image.uint8Array && image.uint8Array.byteLength > 0) {
-      rawBuffer = Buffer.from(image.uint8Array)
-    } else if (image.base64) {
-      rawBuffer = Buffer.from(image.base64, IMAGE_BASE64_ENCODING)
-    }
-
-    if (!rawBuffer || rawBuffer.length === 0) {
-      throw new Error("[ai-generate-image] Empty image payload from provider")
-    }
-
-    const { buffer, contentType } = await toChannelSafeImage({
-      buffer: rawBuffer,
-      contentType: image.mediaType || IMAGE_DEFAULT_MIME_TYPE,
+      aspectRatio,
+      integration: aiConfig,
+      modelId,
+      prompt: step.prompt,
+      provider: step.provider,
+      providerOptions,
+      size,
     })
 
     if (buffer.length > env.HEAVY_MAX_IMAGE_BYTES) {

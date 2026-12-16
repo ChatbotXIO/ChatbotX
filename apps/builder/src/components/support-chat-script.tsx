@@ -14,7 +14,7 @@ const WEBSHOP_PATH_PREFIX = "/shop/"
 // bubble covers.
 const INBOX_PATH_PATTERN = /^\/space\/[^/]+\/inbox(\/|$)/
 // Root element the Pancake plugin mounts its bubble into.
-const PANCAKE_ROOT_SELECTOR = "#pancake-chat-plugin-root"
+export const PANCAKE_ROOT_SELECTOR = "#pancake-chat-plugin-root"
 
 interface SupportChatScriptProps {
   pageId: string

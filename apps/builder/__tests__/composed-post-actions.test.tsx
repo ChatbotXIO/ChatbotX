@@ -32,6 +32,7 @@ const render = (
       <ComposedPostActions
         busy={false}
         canDelete
+        canEdit
         canRetry
         duplicating={false}
         editHref="/edit"
@@ -75,17 +76,30 @@ describe("ComposedPostActions", () => {
     }
   })
 
+  test("a post that is out is opened to look at, not to edit", () => {
+    const view = render({ canDelete: false, canEdit: false })
+
+    expect(view.querySelector("a")?.getAttribute("aria-label")).toBe(
+      "actions.view",
+    )
+  })
+
   test("hides retry and delete when they do not apply", () => {
     const view = render({ canDelete: false, canRetry: false })
 
     expect(view.querySelectorAll("a, button")).toHaveLength(2)
   })
 
-  test("a read-only workspace disables the mutating buttons but not edit", () => {
+  test("a read-only workspace locks duplicate and retry; edit and delete stay open", () => {
     const view = render({ readOnly: true })
-    const buttons = Array.from(view.querySelectorAll("button"))
+    const locked = Array.from(view.querySelectorAll("button")).filter(
+      (button) => button.disabled,
+    )
 
-    expect(buttons.every((button) => button.disabled)).toBe(true)
+    expect(locked.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "actions.duplicate",
+      "actions.retry",
+    ])
     expect(view.querySelector("a")).not.toBeNull()
   })
 })

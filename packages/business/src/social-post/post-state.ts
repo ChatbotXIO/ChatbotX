@@ -1,8 +1,5 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
-import {
-  socialPostPublishRepository,
-  socialPostSchedulingRepository,
-} from "@chatbotx.io/database/repositories"
+import { socialPostPublishRepository } from "@chatbotx.io/database/repositories"
 import { computePostStatus } from "./post-status"
 
 /**
@@ -23,15 +20,25 @@ export const recomputePostInTx = async (
   if (!post) {
     return false
   }
-  const statuses = await socialPostPublishRepository.listTargetStatuses(
+  const targets = await socialPostPublishRepository.listTargetStates(
     { socialPostId, workspaceId },
     tx,
   )
-  const waiting = await socialPostSchedulingRepository.countWaiting(
-    { now, socialPostId, workspaceId },
-    tx,
+  const pending = targets.filter((target) => target.status === "pending")
+  const next = computePostStatus(
+    targets.map((target) => target.status),
+    post.status,
+    {
+      hasTimedPending: pending.some((target) => target.nextAttemptAt !== null),
+      // A future time nothing tried yet: the post waits, it is scheduled.
+      hasWaitingSchedule: pending.some(
+        (target) =>
+          target.attemptCount === 0 &&
+          target.nextAttemptAt !== null &&
+          target.nextAttemptAt.getTime() > now.getTime(),
+      ),
+    },
   )
-  const next = computePostStatus(statuses, post.status, waiting > 0)
   await socialPostPublishRepository.setPostStatus(
     {
       completedAt: next.completed ? now : null,

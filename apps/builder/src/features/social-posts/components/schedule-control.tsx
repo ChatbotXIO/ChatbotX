@@ -1,7 +1,11 @@
 "use client"
 
-import { DateTimePicker } from "@chatbotx.io/ui/components/ui/date-picker"
+import {
+  DateTimePicker,
+  type DateTimePickerRef,
+} from "@chatbotx.io/ui/components/ui/date-picker"
 import { useTranslations } from "next-intl"
+import type { Ref } from "react"
 
 const PICKER_FORMAT = "yyyy-MM-dd HH:mm"
 
@@ -10,12 +14,15 @@ export const ScheduleControl = ({
   disabled,
   isTooSoon,
   onChange,
+  pickerRef,
   timezone,
   value,
 }: {
   disabled: boolean
   isTooSoon: boolean
   onChange: (value: Date | undefined) => void
+  /** Lets the composer focus the picker ("Pick my own"). */
+  pickerRef?: Ref<Partial<DateTimePickerRef>>
   timezone: string
   value: Date | undefined
 }) => {
@@ -30,6 +37,7 @@ export const ScheduleControl = ({
           granularity="minute"
           onChange={onChange}
           placeholder={t("composer.pickTime")}
+          ref={pickerRef}
           value={value}
         />
         <span className="text-muted-foreground text-xs">{timezone}</span>

@@ -38,6 +38,9 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   pollSmtpInboxes: 52,
   sweepConnectLinks: 54,
   adsConversionPendingRedrive: 56,
+  reconcileStaleAiMediaJobs: 58,
+  scanAiSeriesRuns: 6,
+  expireAiSeriesApprovals: 10,
 } as const satisfies Partial<Record<keyof typeof ScheduleJobData, number>>
 
 // Job names (the values call sites pass) that have an offset. Intersecting with

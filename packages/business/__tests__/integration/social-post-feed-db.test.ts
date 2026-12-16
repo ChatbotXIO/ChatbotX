@@ -43,7 +43,10 @@ vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
 }))
 vi.mock("@chatbotx.io/worker-config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/worker-config")>()),
-  postPublishQueue: { add: queueAdd },
+  postPublishQueue: {
+    add: queueAdd,
+    getJob: () => Promise.resolve(undefined),
+  },
 }))
 vi.mock("../../src/platform/settings", () => ({
   resolveTenantSettings: async () => ({ storageUrl: "https://files.test" }),
@@ -456,7 +459,7 @@ describe.skipIf(!databaseUrl)("feed auto-posting on a real database", () => {
     expect(row?.outcome).toBe("created")
   })
 
-  test("a feed without destinations records items as refused instead of throwing", async () => {
+  test("a feed without destinations fails its check and records nothing, so the item is retried", async () => {
     const fixture = await makeFixture()
     const feed = await primedFeed(fixture)
     await db.execute(
@@ -466,8 +469,8 @@ describe.skipIf(!databaseUrl)("feed auto-posting on a real database", () => {
 
     const result = await socialPostFeedRunner.runFeed(key(fixture, feed.id))
 
-    expect(result).toMatchObject({ created: 0, invalid: 1 })
-    expect((await ledger(feed.id))[0]?.reason).toBe("noDestination")
+    expect(result).toMatchObject({ code: "postRefused", kind: "failed" })
+    expect(await ledger(feed.id)).toEqual([])
   })
 
   test("a 304 keeps the validators and resets the failure counter", async () => {
@@ -568,7 +571,7 @@ describe.skipIf(!databaseUrl)("feed auto-posting on a real database", () => {
         data: { feedId: feed.id, workspaceId: fixture.workspaceId },
         type: "runFeed",
       },
-      { jobId: `social-post-feed-${feed.id}` },
+      expect.objectContaining({ jobId: `social-post-feed-${feed.id}` }),
     )
     const after = await socialPostFeedService.get(key(fixture, feed.id))
     expect(after.nextCheckAt.getTime()).toBeGreaterThan(

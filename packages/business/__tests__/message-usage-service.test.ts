@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   find: vi.fn(),
   findById: vi.fn(),
   incrementBy: vi.fn(),
-  isAtLimit: vi.fn(),
+  remaining: vi.fn(),
   ledgerIncrement: vi.fn(),
   usageIncrement: vi.fn(),
 }))
@@ -15,7 +15,7 @@ vi.mock("../src/workspace/service", () => ({
 vi.mock("../src/quota-enforcement/service", () => ({
   quotaEnforcementService: {
     incrementBy: mocks.incrementBy,
-    isAtLimit: mocks.isAtLimit,
+    getDualRemainingSlots: mocks.remaining,
   },
 }))
 vi.mock("../src/workspace-usage/service", () => ({
@@ -36,27 +36,39 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.find.mockResolvedValue(workspace)
   mocks.findById.mockResolvedValue(workspace)
-  mocks.isAtLimit.mockResolvedValue(false)
+  mocks.remaining.mockResolvedValue(null)
 })
 
 describe("messageUsageService", () => {
   test("has room unless the lifetime or the monthly limit is reached", async () => {
     expect(await messageUsageService.hasRoom("ws-1")).toBe(true)
-    mocks.isAtLimit.mockImplementation(
-      async ({ metric }: { metric: string }) => metric === "monthlyBotMessages",
+    mocks.remaining.mockImplementation(
+      async ({ metric }: { metric: string }) =>
+        metric === "monthlyBotMessages" ? 0 : null,
     )
     expect(await messageUsageService.hasRoom("ws-1")).toBe(false)
   })
 
-  test("a workspace without an owner is not attributed and never blocks", async () => {
-    mocks.find.mockResolvedValue(null)
-    expect(await messageUsageService.hasRoom("ws-1")).toBe(true)
-    expect(mocks.isAtLimit).not.toHaveBeenCalled()
+  test("has room for a count only when both limits have that many left", async () => {
+    mocks.remaining.mockImplementation(
+      async ({ metric }: { metric: string }) =>
+        metric === "monthlyBotMessages" ? 50 : 49,
+    )
+    expect(await messageUsageService.hasRoom("ws-1", 49)).toBe(true)
+    expect(await messageUsageService.hasRoom("ws-1", 50)).toBe(false)
   })
 
-  test("assertRoom throws a 429 postMessageQuotaExceeded at the limit", async () => {
-    mocks.isAtLimit.mockResolvedValue(true)
-    await expect(messageUsageService.assertRoom("ws-1")).rejects.toMatchObject({
+  test("a workspace without an owner is not attributed and never blocks", async () => {
+    mocks.find.mockResolvedValue(null)
+    expect(await messageUsageService.hasRoom("ws-1", 50)).toBe(true)
+    expect(mocks.remaining).not.toHaveBeenCalled()
+  })
+
+  test("assertRoom throws a 429 postMessageQuotaExceeded when fewer than count are left", async () => {
+    mocks.remaining.mockResolvedValue(99)
+    await expect(
+      messageUsageService.assertRoom("ws-1", 100),
+    ).rejects.toMatchObject({
       code: MESSAGE_QUOTA_EXCEEDED,
       httpStatusCode: 429,
     })
