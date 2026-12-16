@@ -35,10 +35,13 @@ import {
   integrationZaloModel,
   integrationZaloPersonalModel,
 } from "@chatbotx.io/database/schema"
+import { encryptUtils } from "@chatbotx.io/encryption"
+import { decryptFacebookAdsAuth } from "../integration-facebook-ads/connection-handle"
 import type {
   ConnectionStoreBinding,
   makeChannelBinding,
   makeWorkspaceIntegrationBinding,
+  WorkspaceAuthCodec,
 } from "./store-bindings"
 
 // Type-only aliases of the two binding factories — `buildConnectionStoreBindings`
@@ -47,6 +50,12 @@ import type {
 // value import running the other way would make the two files circular.
 type MakeChannelBinding = typeof makeChannelBinding
 type MakeWorkspaceIntegrationBinding = typeof makeWorkspaceIntegrationBinding
+
+/** `integrationFacebookAdsService.upsert` stores this auth encrypted; without the codec the engine cannot load it, so a disconnect skips its teardown. */
+const facebookAdsAuthCodec: WorkspaceAuthCodec = {
+  encode: (auth) => encryptUtils.encryptObject(auth),
+  decode: decryptFacebookAdsAuth,
+}
 
 /**
  * `model`/`maxOutputTokens` NOT NULL defaults for the five AI-key providers
@@ -164,6 +173,7 @@ export const buildConnectionStoreBindings = (
     tableName: "IntegrationFacebookAds",
     integrationType: "facebookAds",
     duplicateConstraint: "IntegrationFacebookAds_workspaceId_key",
+    authCodec: facebookAdsAuthCodec,
   }),
   gemini: makeWorkspaceIntegrationBinding({
     table: integrationGeminiModel,

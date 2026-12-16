@@ -208,6 +208,7 @@ const renderView = (
   ui.render(
     <GoogleAdsStatsView
       action={null}
+      canManage
       connected
       referenceNow="2026-09-02T12:00:00.000Z"
       stats={stats()}
@@ -516,9 +517,15 @@ describe("GoogleAdsStatsView states", () => {
 
     expect(
       ui.container.querySelector(
-        'a[href="/space/ws-1/settings/integrations/google-ads"]',
+        'a[href="/space/ws-1/ads/connections/google-ads"]',
       ),
     ).not.toBeNull()
+  })
+
+  test("empty and not connected: a view-only member sees no link to connect", () => {
+    renderView({ stats: empty(), connected: false, canManage: false })
+
+    expect(ui.container.querySelector("a")).toBeNull()
   })
 
   test("not connected but with history: still shows the history, with no extra note", () => {
@@ -557,13 +564,43 @@ describe("GoogleAdsStatsView states", () => {
 })
 
 describe("GoogleAdsStatsView filters", () => {
-  test("only the action select carries an accessible label: the channel comes from the shared filter", () => {
+  test("the action and channel selects carry accessible labels", () => {
     renderView()
 
     const labels = Array.from(
       ui.container.querySelectorAll('[data-testid="select-label"]'),
     ).map((label) => label.textContent)
-    expect(labels).toEqual(["googleAds.stats.filters.actionLabel"])
+    expect(labels).toEqual([
+      "googleAds.stats.filters.actionLabel",
+      "googleAds.stats.filters.channelLabel",
+    ])
+  })
+
+  test("the channel select offers every Google channel and shows the narrowed one", () => {
+    renderView({ channel: "messenger" })
+
+    const select = ui.container.querySelectorAll("select")[1]
+    expect(select.value).toBe("messenger")
+    expect(
+      Array.from(select.querySelectorAll("option")).map((o) => o.value),
+    ).toEqual(["", "whatsapp", "messenger", "zalo"])
+  })
+
+  test("choosing a channel sets the channel param and choosing All channels removes it", () => {
+    mocks.search = new URLSearchParams("tz=UTC&action=111")
+    renderView()
+
+    choose(ui.container.querySelectorAll("select")[1], "zalo")
+    expect(mocks.push).toHaveBeenLastCalledWith(
+      expect.stringContaining("channel=zalo"),
+    )
+
+    mocks.search = new URLSearchParams("tz=UTC&channel=zalo")
+    renderView({ channel: "zalo" })
+    choose(ui.container.querySelectorAll("select")[1], "")
+    expect(mocks.push).toHaveBeenLastCalledWith(
+      expect.not.stringContaining("channel="),
+    )
   })
 
   test("choosing All actions removes the action param", () => {
@@ -640,6 +677,7 @@ describe("GoogleAdsStatsView timezone", () => {
     const element = () => (
       <GoogleAdsStatsView
         action={null}
+        canManage
         connected
         referenceNow="2026-09-02T12:00:00.000Z"
         stats={stats({

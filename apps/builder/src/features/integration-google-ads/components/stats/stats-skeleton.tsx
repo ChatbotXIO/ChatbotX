@@ -6,7 +6,7 @@ const TILE_KEYS = ["a", "b", "c", "d", "e", "f"]
 export function StatsSkeleton() {
   return (
     <div aria-busy="true" className="flex min-w-0 flex-col gap-5">
-      <Skeleton className="h-12 w-full max-w-md" />
+      <Skeleton className="ms-auto h-9 w-full max-w-md" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {TILE_KEYS.map((key) => (
           <Skeleton className="h-24 w-full" key={key} />

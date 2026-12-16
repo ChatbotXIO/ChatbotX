@@ -1,4 +1,10 @@
 /**
+ * The OAuth `state` of a `ConnectSession` flow: `"{sessionId}.{nonce}"`, never
+ * JSON/base64 (see `decodeOAuthState` for the legacy encoding).
+ */
+export const CONNECT_SESSION_STATE_PATTERN = /^\d+\.[A-Za-z0-9_-]+$/
+
+/**
  * Decode the JSON `state` an OAuth provider hands back to the integrations
  * callback.
  *

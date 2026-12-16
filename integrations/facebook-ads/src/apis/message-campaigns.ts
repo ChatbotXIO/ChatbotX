@@ -35,11 +35,9 @@ export function createMessageCampaign(
     adAccountId: string
     name: string
     pageId: string
-    version?: string
   } & MessageCampaignBudget,
 ): Promise<{ id: string }> {
-  const { version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${input.adAccountId}/message_campaign`
+  const endpoint = `${DEFAULT_API_VERSION}/${input.adAccountId}/message_campaign`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.postJsonFields<unknown>(
@@ -75,10 +73,8 @@ const adSetLookupSchema = z.object({
 export function getMessageCampaignAdSetId(input: {
   accessToken: string
   campaignId: string
-  version?: string
 }): Promise<string> {
-  const { version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${input.campaignId}`
+  const endpoint = `${DEFAULT_API_VERSION}/${input.campaignId}`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
@@ -113,18 +109,14 @@ export async function updateMessageCampaign(
     accessToken: string
     campaignId: string
     name: string
-    version?: string
   } & MessageCampaignBudget,
 ): Promise<void> {
-  const { version = DEFAULT_API_VERSION } = input
-
   const adSetId = await getMessageCampaignAdSetId({
     accessToken: input.accessToken,
     campaignId: input.campaignId,
-    version,
   })
 
-  const adSetEndpoint = `${version}/${adSetId}`
+  const adSetEndpoint = `${DEFAULT_API_VERSION}/${adSetId}`
   await rescue(adSetEndpoint, async () => {
     await facebookAdsGraphClient.postJsonFields<unknown>(adSetEndpoint, {
       access_token: input.accessToken,
@@ -132,7 +124,7 @@ export async function updateMessageCampaign(
     })
   })
 
-  const nodeEndpoint = `${version}/${input.campaignId}`
+  const nodeEndpoint = `${DEFAULT_API_VERSION}/${input.campaignId}`
   await rescue(nodeEndpoint, async () => {
     await facebookAdsGraphClient.postJsonFields<unknown>(nodeEndpoint, {
       access_token: input.accessToken,

@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@ai-sdk/elevenlabs':
-      specifier: ^3.0.95
-      version: 3.0.95
+      specifier: 3.0.77
+      version: 3.0.77
     '@ai-sdk/openai':
       specifier: ^4.0.106
       version: 4.0.106
@@ -2464,7 +2464,7 @@ importers:
         version: 3.0.77(zod@4.6.7)
       '@ai-sdk/elevenlabs':
         specifier: 'catalog:'
-        version: 3.0.95(zod@4.6.7)
+        version: 3.0.77(zod@4.6.7)
       '@ai-sdk/google':
         specifier: ^4.0.109
         version: 4.0.109(zod@4.6.7)
@@ -4201,8 +4201,8 @@ packages:
     peerDependencies:
       zod: 4.6.7
 
-  '@ai-sdk/elevenlabs@3.0.95':
-    resolution: {integrity: sha512-zm38IODqbEBOkl+ht6Jp5CnBeVippY/YA7I1SyUHQBHQxtHiU6fnWQjsjy8JFsMNm+A/r5LeOAeYIFNDF7BM2w==}
+  '@ai-sdk/elevenlabs@3.0.77':
+    resolution: {integrity: sha512-DkAqf4lZ6vKBayZzgAQrvjc+ThBPmWg7GSDwZ5rRGFns+s/CpGFJ802eY345gUgR5C00gbggXHPmiZwG869EZw==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: 4.6.7
@@ -4243,18 +4243,8 @@ packages:
     peerDependencies:
       zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.90':
-    resolution: {integrity: sha512-09F//dlAwT+ButDMb4zRastvb1UOsTpZJqF8vlN4OSif12/nib624vhfGFrVqvsVeCBKAXkLYtYckEHXI/TqYQ==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      zod: 4.6.7
-
   '@ai-sdk/provider@4.0.35':
     resolution: {integrity: sha512-yBz6fmLS8MSCIzy7NiHEUAq56ZLD4ZA1GR6bpXBxgbwUacP1La7LuwAr/xy9jSzthem4F8Xu2OrhvU/JrE9fYA==}
-    engines: {node: '>=22'}
-
-  '@ai-sdk/provider@4.0.40':
-    resolution: {integrity: sha512-NtOF+ZFG6L1LIADoPAWy3yKMJgUOMlnB26eF/Qo9G5rMT6QkorqjJ03jX+i0t0Qm8fpC6ZkL7cInn92r6cmngA==}
     engines: {node: '>=22'}
 
   '@alloc/quick-lru@5.2.0':
@@ -11914,10 +11904,10 @@ snapshots:
       '@ai-sdk/provider-utils': 5.0.72(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/elevenlabs@3.0.95(zod@4.6.7)':
+  '@ai-sdk/elevenlabs@3.0.77(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/provider': 4.0.40
-      '@ai-sdk/provider-utils': 5.0.90(zod@4.6.7)
+      '@ai-sdk/provider': 4.0.35
+      '@ai-sdk/provider-utils': 5.0.72(zod@4.6.7)
       zod: 4.6.7
 
   '@ai-sdk/gateway@4.0.132(zod@4.6.7)':
@@ -11962,19 +11952,7 @@ snapshots:
       undici: 7.30.1
       zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.90(zod@4.6.7)':
-    dependencies:
-      '@ai-sdk/provider': 4.0.40
-      '@standard-schema/spec': 1.1.0
-      '@workflow/serde': 4.1.0
-      eventsource-parser: 3.1.1
-      zod: 4.6.7
-
   '@ai-sdk/provider@4.0.35':
-    dependencies:
-      json-schema: 0.4.0
-
-  '@ai-sdk/provider@4.0.40':
     dependencies:
       json-schema: 0.4.0
 

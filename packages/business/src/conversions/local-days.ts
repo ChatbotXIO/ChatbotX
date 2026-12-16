@@ -31,12 +31,16 @@ export const localDayStart = (date: string, timezone: string): Date =>
 export const localDayEnd = (date: string, timezone: string): Date =>
   fromZonedTime(`${date}T23:59:59.999`, timezone)
 
+/** Time between clamping a range to the raw history and checking it here: the start moves on with the clock. */
+const CLAMPED_RANGE_GRACE_MS = 60_000
+
 /**
  * Raw history keeps 13 months: a range that starts earlier would silently lose
  * its oldest part, so it is rejected (`rangeTooOld`, 400) instead. With a
  * `timezone` the comparison is by workspace-local day (the Overview's day
  * granularity: the day the history begins on is still allowed); without it, by
- * exact instant.
+ * exact instant, with a minute of grace so a range just moved up to the start
+ * (`clampToRawHistory`) always passes.
  */
 export function assertWithinRawHistory(
   since: Date,
@@ -46,7 +50,7 @@ export function assertWithinRawHistory(
   const start = rawHistoryStart(now)
   const isTooOld = timezone
     ? localDateOf(since, timezone) < localDateOf(start, timezone)
-    : since < start
+    : since.getTime() < start.getTime() - CLAMPED_RANGE_GRACE_MS
   if (isTooOld) {
     throw new ConversionsRequestError("rangeTooOld")
   }

@@ -631,21 +631,6 @@ describe("googleAdsConversionEventRepository stats", () => {
     expect(value).toContain("::text")
   })
 
-  test("existsForWorkspace is a workspace scoped LIMIT 1 probe", async () => {
-    const { tx, captured } = statsTx([{ one: 1 }])
-
-    await expect(
-      googleAdsConversionEventRepository.existsForWorkspace("ws-1", tx),
-    ).resolves.toBe(true)
-    expect(captured.whereSql).toContain('"workspaceId" = $')
-    expect(captured.limit).toBe(1)
-
-    const empty = statsTx([])
-    await expect(
-      googleAdsConversionEventRepository.existsForWorkspace("ws-2", empty.tx),
-    ).resolves.toBe(false)
-  })
-
   test("listByWorkspace accepts a conversionActionId filter", async () => {
     const { tx, captured } = readTx([])
 

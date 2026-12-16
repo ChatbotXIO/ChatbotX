@@ -1,0 +1,184 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "26733e83-9899-4ad8-b18f-1b1f4746d6f6",
+  "prevIds": [
+    "e5709369-9026-48d6-9c65-291ef1b9f27e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookMarketingMessagesAuth",
+        "FacebookMarketingMessagesAuth_facebookUserId_idx"
+      ],
+      "writes": [
+        "s|idx|public.FacebookMarketingMessagesAuth_facebookUserId_idx",
+        "n|idx|public.FacebookMarketingMessagesAuth_facebookUserId_idx",
+        "e|idx|public.FacebookMarketingMessagesAuth_facebookUserId_idx",
+        "n|rel|public.FacebookMarketingMessagesAuth_facebookUserId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookMarketingMessagesAuth",
+        "n|sch|public",
+        "n|col|public.FacebookMarketingMessagesAuth.facebookUserId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationFacebookAds",
+        "IntegrationFacebookAds_facebookUserId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationFacebookAds_facebookUserId_idx",
+        "n|idx|public.IntegrationFacebookAds_facebookUserId_idx",
+        "e|idx|public.IntegrationFacebookAds_facebookUserId_idx",
+        "n|rel|public.IntegrationFacebookAds_facebookUserId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationFacebookAds",
+        "n|sch|public",
+        "n|col|public.IntegrationFacebookAds.facebookUserId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationMessenger",
+        "IntegrationMessenger_userInfoUserId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationMessenger_userInfoUserId_idx",
+        "n|idx|public.IntegrationMessenger_userInfoUserId_idx",
+        "e|idx|public.IntegrationMessenger_userInfoUserId_idx",
+        "n|rel|public.IntegrationMessenger_userInfoUserId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationMessenger",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "MessagingAdsConnection",
+        "MessagingAdsConnection_facebookUserId_idx"
+      ],
+      "writes": [
+        "s|idx|public.MessagingAdsConnection_facebookUserId_idx",
+        "n|idx|public.MessagingAdsConnection_facebookUserId_idx",
+        "e|idx|public.MessagingAdsConnection_facebookUserId_idx",
+        "n|rel|public.MessagingAdsConnection_facebookUserId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdsConnection",
+        "n|sch|public",
+        "n|col|public.MessagingAdsConnection.facebookUserId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookMarketingMessagesAuth",
+        "name": "FacebookMarketingMessagesAuth_facebookUserId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "facebookUserId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"facebookUserId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationFacebookAds",
+        "name": "IntegrationFacebookAds_facebookUserId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "facebookUserId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"facebookUserId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationMessenger",
+        "name": "IntegrationMessenger_userInfoUserId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "(\"userInfo\"->>'userId')",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"userInfo\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdsConnection",
+        "name": "MessagingAdsConnection_facebookUserId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "facebookUserId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"facebookUserId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

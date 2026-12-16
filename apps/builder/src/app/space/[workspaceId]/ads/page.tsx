@@ -1,10 +1,15 @@
-import { redirect } from "next/navigation"
+import { getIdFromParams } from "@chatbotx.io/utils"
+import { notFound, redirect } from "next/navigation"
+import { loadAdsMenu } from "@/features/ads/lib/require-ads-page"
 
-// The standalone Ads section moved under Analytics (/dashboard/ads). These
-// redirect stubs keep old deep links and bookmarks working.
-export default async function AdsPage(props: {
+// `/ads` has no page of its own: it opens the first Ads page this member may
+// see (hidden Ads or no visible page is a 404).
+export default async function AdsIndexPage(props: {
   params: Promise<{ workspaceId: string }>
 }) {
-  const { workspaceId } = await props.params
-  redirect(`/space/${workspaceId}/dashboard/ads`)
+  const workspaceId = getIdFromParams(await props.params, "workspaceId")
+  if (!workspaceId) {
+    notFound()
+  }
+  redirect((await loadAdsMenu(workspaceId)).firstUrl)
 }

@@ -33,7 +33,7 @@ export type ChannelAdAccount = FacebookAdAccount & {
 
 type AccountEntry = { account: FacebookAdAccount; source: AdAccountSource }
 
-function connectionIntegrationId(connection: {
+export function connectionIntegrationId(connection: {
   integrationWhatsappId: string | null
   integrationMessengerId: string | null
   integrationInstagramId: string | null

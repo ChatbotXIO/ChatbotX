@@ -208,6 +208,13 @@ function extractPathParamNames(pathTemplate: string): string[] {
  * unambiguous verb here. Keyed by `METHOD path`.
  */
 const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+  // Ads reporting: `ads ad-accounts` is already the group of
+  // `GET /v1/ads/{channel}/ad-accounts` (`ads ad-accounts list <channel>`),
+  // which would swallow the all-accounts read; the DELETE is a verb on the
+  // workspace's reporting connection, not a sub-resource.
+  "GET /v1/ads/ad-accounts": "ads:reporting-ad-accounts",
+  "DELETE /v1/ads/reporting-connections/workspace":
+    "ads:disconnect-reporting-connection",
   // Zalo personal: verbs on an account / a QR login, not sub-resources (they
   // would derive `zalo-personal:reconnect:add`, `:find-by-qr-logins`, …).
   "POST /v1/zalo-personal/qr-logins": "zalo-personal:qr-login:start",

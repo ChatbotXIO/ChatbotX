@@ -59,6 +59,7 @@ describe("contactAccessGuardFor", () => {
             triggers: false,
             webhooks: false,
             conversions: true,
+            ads: true,
           },
         },
         user: { id: "u-1" },
@@ -86,6 +87,7 @@ const allPermissions = {
   triggers: false,
   webhooks: false,
   conversions: true,
+  ads: true,
 }
 const memberWith = (permissions: Partial<typeof allPermissions>) => ({
   workspace: { id: "ws-1" },

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const loadServableWorkspace = vi.fn()
 const assertCurrentUserCanAccessChatbot = vi.fn()
-const assertWorkspaceSuperAdmin = vi.fn()
+const assertWorkspacePermission = vi.fn()
 const getPresignedUpload = vi.fn()
 const createFile = vi.fn()
 
@@ -36,7 +36,7 @@ vi.mock("@chatbotx.io/utils", async (importActual) => ({
 }))
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
-  assertWorkspaceSuperAdmin,
+  assertWorkspacePermission,
 }))
 
 vi.mock("@/lib/auth/utils", () => ({
@@ -94,7 +94,7 @@ describe("POST /api/presigned-upload", () => {
     })
     getPresignedUpload.mockResolvedValue("https://upload.example.com/signed")
     createFile.mockResolvedValue({ id: "file-1" })
-    assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
+    assertWorkspacePermission.mockResolvedValue(undefined)
   })
 
   test("mints a presigned url for a servable workspace", async () => {
@@ -151,7 +151,7 @@ describe("POST /api/presigned-upload", () => {
     expect(getPresignedUpload).not.toHaveBeenCalled()
   })
 
-  describe("adsCampaignCreative uploads — super-admin gated", () => {
+  describe("adsCampaignCreative uploads — `ads` permission gated", () => {
     const adsCreativeBody = {
       ...validBody,
       type: "adsCampaignCreative",
@@ -159,33 +159,33 @@ describe("POST /api/presigned-upload", () => {
       path: "public/space/1/ads-campaign/creatives/abc123",
     }
 
-    test("mints a presigned url when the caller is a workspace super-admin", async () => {
+    test("mints a presigned url when the caller holds the `ads` permission", async () => {
       const response = await POST(asNextRequest(adsCreativeBody))
 
-      expect(assertWorkspaceSuperAdmin).toHaveBeenCalledWith("1")
+      expect(assertWorkspacePermission).toHaveBeenCalledWith("1", "ads")
       expect(response.status).toBe(200)
     })
 
-    test("rejects a workspace member who is not a super-admin", async () => {
-      assertWorkspaceSuperAdmin.mockRejectedValue(
-        new Error("Super admin permission required."),
+    test("rejects a workspace member without the `ads` permission", async () => {
+      assertWorkspacePermission.mockRejectedValue(
+        new Error("Permission required."),
       )
 
       await expect(POST(asNextRequest(adsCreativeBody))).rejects.toThrow(
-        "Super admin permission required.",
+        "Permission required.",
       )
       expect(getPresignedUpload).not.toHaveBeenCalled()
     })
 
-    test("does not gate a plain generic upload on super-admin", async () => {
+    test("does not gate a plain generic upload on the `ads` permission", async () => {
       await POST(asNextRequest(validBody))
 
-      expect(assertWorkspaceSuperAdmin).not.toHaveBeenCalled()
+      expect(assertWorkspacePermission).not.toHaveBeenCalled()
     })
 
-    test("gates on subType too — type:generic + subType:adsCampaignCreative still requires super-admin (authz-bypass guard)", async () => {
-      assertWorkspaceSuperAdmin.mockRejectedValue(
-        new Error("Super admin permission required."),
+    test("gates on subType too — type:generic + subType:adsCampaignCreative still requires the `ads` permission (authz-bypass guard)", async () => {
+      assertWorkspacePermission.mockRejectedValue(
+        new Error("Permission required."),
       )
 
       await expect(
@@ -196,7 +196,7 @@ describe("POST /api/presigned-upload", () => {
             subType: "adsCampaignCreative",
           }),
         ),
-      ).rejects.toThrow("Super admin permission required.")
+      ).rejects.toThrow("Permission required.")
       expect(getPresignedUpload).not.toHaveBeenCalled()
     })
   })

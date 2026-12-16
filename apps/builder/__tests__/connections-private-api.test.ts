@@ -86,6 +86,7 @@ const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
           id: row.id,
           sessionResource: true,
         })),
+        assertWorkspacePermission: vi.fn(),
         resolveChannelPolicy: vi.fn(),
         resolveOAuthCredential: vi.fn(),
         resolvePlatformOwnerId: vi.fn(async () => "owner-1"),
@@ -107,6 +108,10 @@ vi.mock("@chatbotx.io/business", () => ({
     getForWorkspace: mocks.getForWorkspace,
     updateDisplayName: mocks.updateDisplayName,
   },
+}))
+
+vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
+  assertWorkspacePermission: mocks.assertWorkspacePermission,
 }))
 
 vi.mock("@chatbotx.io/business/connect-session", () => ({
@@ -820,4 +825,149 @@ test.each([
     )({ context, input: { workspaceId: "ws-1", id: "session-1" } }),
   ).rejects.toMatchObject({ code: "notFound" })
   expect(mocks.cancel).not.toHaveBeenCalled()
+})
+
+describe("generic private connections API guards the Ads-wide Meta connection with the ads permission", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.getForWorkspace.mockResolvedValue({
+      id: "conn-ads",
+      provider: "facebookAds",
+      status: "connected",
+    })
+  })
+
+  const denied = () =>
+    mocks.assertWorkspacePermission.mockRejectedValueOnce(
+      new Error("errors.permissionRequired"),
+    )
+
+  test("disconnect refuses a member without ads before any teardown", async () => {
+    denied()
+
+    await expect(
+      getHandler(
+        "DELETE",
+        "/workspaces/{workspaceId}/connections/{id}",
+      )({ context, input: { workspaceId: "ws-1", id: "conn-ads" } }),
+    ).rejects.toThrow("errors.permissionRequired")
+    expect(mocks.assertWorkspacePermission).toHaveBeenCalledWith("ws-1", "ads")
+    expect(mocks.disconnect).not.toHaveBeenCalled()
+  })
+
+  test("disconnect by an ads member goes through the generic service (the public path's, which releases the Meta grant), answering with its row", async () => {
+    const disconnected = { id: "conn-ads", status: "disconnected" }
+    mocks.disconnect.mockResolvedValueOnce(disconnected)
+
+    await getHandler(
+      "DELETE",
+      "/workspaces/{workspaceId}/connections/{id}",
+    )({ context, input: { workspaceId: "ws-1", id: "conn-ads" } })
+
+    expect(mocks.disconnect).toHaveBeenCalledWith({
+      connectionId: "conn-ads",
+      workspaceId: "ws-1",
+    })
+    expect(mocks.toConnectionResource).toHaveBeenCalledWith(disconnected)
+  })
+
+  test.each([
+    [
+      "PUT",
+      "/workspaces/{workspaceId}/connections/{id}",
+      mocks.updateDisplayName,
+    ],
+    [
+      "POST",
+      "/workspaces/{workspaceId}/connections/{id}/refresh",
+      mocks.refresh,
+    ],
+  ])("%s %s refuses a member without ads", async (method, path, service) => {
+    denied()
+
+    await expect(
+      getHandler(
+        method,
+        path,
+      )({
+        context,
+        input: { workspaceId: "ws-1", id: "conn-ads", displayName: "x" },
+      }),
+    ).rejects.toThrow("errors.permissionRequired")
+    expect(service).not.toHaveBeenCalled()
+  })
+
+  test("other providers are not asked for the ads permission", async () => {
+    mocks.getForWorkspace.mockResolvedValue({ id: "c", provider: "claude" })
+    mocks.disconnect.mockResolvedValue({ id: "c", provider: "claude" })
+
+    await getHandler(
+      "DELETE",
+      "/workspaces/{workspaceId}/connections/{id}",
+    )({ context, input: { workspaceId: "ws-1", id: "c" } })
+
+    expect(mocks.assertWorkspacePermission).not.toHaveBeenCalled()
+  })
+})
+
+describe("cancelling an Ads connect session needs the ads permission", () => {
+  const cancel = () =>
+    getHandler(
+      "DELETE",
+      "/workspaces/{workspaceId}/connect-sessions/{id}",
+    )({
+      context,
+      input: { workspaceId: "ws-1", id: "session-ads" },
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.cancel.mockResolvedValue({ id: "session-ads" })
+  })
+
+  test.each([
+    "facebook_ads",
+    "messaging_ads",
+  ])("refuses a member without ads for a %s session, without cancelling", async (purpose) => {
+    mocks.findByIdForWorkspace.mockResolvedValueOnce({
+      id: "session-ads",
+      provider: "messenger",
+      purpose,
+    })
+    mocks.assertWorkspacePermission.mockRejectedValueOnce(
+      new Error("errors.permissionRequired"),
+    )
+
+    await expect(cancel()).rejects.toThrow("errors.permissionRequired")
+    expect(mocks.assertWorkspacePermission).toHaveBeenCalledWith("ws-1", "ads")
+    expect(mocks.cancel).not.toHaveBeenCalled()
+  })
+
+  test("an ads member cancels it", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValueOnce({
+      id: "session-ads",
+      provider: "messenger",
+      purpose: "facebook_ads",
+    })
+
+    await cancel()
+
+    expect(mocks.cancel).toHaveBeenCalledWith({
+      id: "session-ads",
+      workspaceId: "ws-1",
+    })
+  })
+
+  test("an ordinary Messenger session stays membership-only", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValueOnce({
+      id: "session-ads",
+      provider: "messenger",
+      purpose: "channel_connect",
+    })
+
+    await cancel()
+
+    expect(mocks.assertWorkspacePermission).not.toHaveBeenCalled()
+    expect(mocks.cancel).toHaveBeenCalled()
+  })
 })

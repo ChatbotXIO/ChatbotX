@@ -1,17 +1,18 @@
 import { isDatabaseError } from "@chatbotx.io/database/client"
 import type { MessagingAdChannel } from "@chatbotx.io/database/partials"
-import { messagingAdsConnectionRepository } from "@chatbotx.io/database/repositories"
-import type { MessagingAdsConnectionModel } from "@chatbotx.io/database/types"
-import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
 import {
-  type FacebookAdsAuthValue,
-  facebookAdsAuthSchema,
-  integration as facebookAdsIntegration,
-} from "@chatbotx.io/integration-facebook-ads"
+  messagingAdsConnectionRepository,
+  metaAdsGrantRepository,
+} from "@chatbotx.io/database/repositories"
+import type { MessagingAdsConnectionModel } from "@chatbotx.io/database/types"
+import { encryptUtils } from "@chatbotx.io/encryption"
+import type { FacebookAdsAuthValue } from "@chatbotx.io/integration-facebook-ads"
 import { createId } from "@chatbotx.io/utils"
 import { perChannelIntegrationIdsOrNull } from "../ads-conversion/channel-fields"
 import { logger } from "../logger"
+import { metaAdsGrantService } from "../meta-ads-grant"
 import { invalidateMessagingAdsCache } from "./graph-cache"
+import { type MessagingAdsIntegrationRef, messagingAdsScope } from "./scope"
 
 const UNIQUE_CONSTRAINTS = new Set([
   "MessagingAdsConnection_integrationWhatsappId_key",
@@ -29,20 +30,6 @@ const isIntegrationUniqueViolation = (error: unknown): boolean => {
     UNIQUE_CONSTRAINTS.has(error.cause.constraint)
   )
 }
-
-export type MessagingAdsIntegrationRef = {
-  workspaceId: string
-  channel: MessagingAdChannel
-  integrationId: string
-}
-
-// Mirrors `graph-reads.ts`'s workspace-scoped cache key — invalidation must
-// target the exact same scope string the reads are cached under.
-const scopeOf = (input: {
-  workspaceId: string
-  channel: MessagingAdChannel
-  integrationId: string
-}) => `${input.workspaceId}:${input.channel}:${input.integrationId}`
 
 /**
  * Per-integration Facebook Ads connection for the messaging-ads boxes
@@ -71,10 +58,17 @@ class MessagingAdsConnectionService {
     return messagingAdsConnectionRepository.listForChannel(input)
   }
 
+  /** Every connection of the workspace, invalid ones included, with its channel integration's label columns — one query (reporting sources). */
+  listForWorkspaceWithLabels(workspaceId: string) {
+    return messagingAdsConnectionRepository.listForWorkspaceWithLabels(
+      workspaceId,
+    )
+  }
+
   /**
    * Connect or reconnect ONE integration's messaging-ads connection.
    * Reconnecting replaces the stored token and clears any `invalid` status
-   * left by `markInvalid` (a prior Graph 190 error). Race-safe against a
+   * left by `markInvalidIfUnchanged` (a prior Graph 190 error). Race-safe against a
    * concurrent first-connect for the SAME integration (two callers racing
    * `findForIntegration` -> not-found -> insert both attempt an insert; the
    * loser's insert hits the per-integration unique index and falls back to
@@ -82,7 +76,11 @@ class MessagingAdsConnectionService {
    * `integrationFacebookAdsService.upsert`.
    */
   async upsertFromOAuth(
-    input: MessagingAdsIntegrationRef & { auth: FacebookAdsAuthValue },
+    input: MessagingAdsIntegrationRef & {
+      auth: FacebookAdsAuthValue
+      /** The token owner's Facebook user id; null when the lookup failed. */
+      facebookUserId?: string | null
+    },
   ): Promise<MessagingAdsConnectionModel> {
     const fk = perChannelIntegrationIdsOrNull(
       input.channel,
@@ -99,17 +97,18 @@ class MessagingAdsConnectionService {
           id: existing.id,
           workspaceId: input.workspaceId,
           auth: encryptedAuth,
+          facebookUserId: input.facebookUserId,
         })) ?? existing)
       : await this.createOrFallbackToUpdate(input, fk, encryptedAuth)
 
     // A reconnect may attach a token with different ad-account access —
     // never serve the previous grant's cached Graph reads after this.
-    await invalidateMessagingAdsCache(scopeOf(input))
+    await this.invalidateGraphReads(input)
     return connection
   }
 
   private async createOrFallbackToUpdate(
-    input: MessagingAdsIntegrationRef,
+    input: MessagingAdsIntegrationRef & { facebookUserId?: string | null },
     fk: ReturnType<typeof perChannelIntegrationIdsOrNull>,
     encryptedAuth: Awaited<ReturnType<typeof encryptUtils.encryptObject>>,
   ): Promise<MessagingAdsConnectionModel> {
@@ -120,6 +119,7 @@ class MessagingAdsConnectionService {
         channel: input.channel,
         ...fk,
         auth: encryptedAuth,
+        facebookUserId: input.facebookUserId,
       })
     } catch (error) {
       if (!isIntegrationUniqueViolation(error)) {
@@ -136,61 +136,79 @@ class MessagingAdsConnectionService {
         id: winner.id,
         workspaceId: input.workspaceId,
         auth: encryptedAuth,
+        facebookUserId: input.facebookUserId,
       })
       return updated ?? winner
     }
   }
 
-  /** Flags the connection as needing a reconnect — a Graph 190 (expired/invalidated token) error, or a decrypt/parse failure on the stored auth blob. */
-  async markInvalid(input: MessagingAdsIntegrationRef): Promise<void> {
-    await messagingAdsConnectionRepository.updateStatus({
-      workspaceId: input.workspaceId,
-      ...perChannelIntegrationIdsOrNull(input.channel, input.integrationId),
-      status: "invalid",
-    })
-  }
-
-  async disconnect(input: MessagingAdsIntegrationRef): Promise<void> {
-    const existing = await this.findForIntegration(input)
-    if (!existing) {
-      return
+  /**
+   * Flags the connection as needing a reconnect (a Graph token error, or a
+   * decrypt/parse failure on the stored auth blob) — only if it still holds the
+   * auth the caller read before its Graph call, so a reconnect in between wins.
+   * Drops the connection's cached Graph reads only when the row was updated.
+   */
+  async markInvalidIfUnchanged(
+    input: MessagingAdsIntegrationRef & { id: string; authSnapshot: unknown },
+  ): Promise<void> {
+    const updated = await metaAdsGrantRepository.markInvalidIfUnchanged(
+      "messagingAdsConnection",
+      {
+        id: input.id,
+        workspaceId: input.workspaceId,
+        authSnapshot: input.authSnapshot,
+      },
+    )
+    if (updated) {
+      await this.invalidateGraphReads(input)
     }
-    await messagingAdsConnectionRepository.remove({
-      id: existing.id,
-      workspaceId: input.workspaceId,
-    })
-    await invalidateMessagingAdsCache(scopeOf(input))
   }
 
   /**
-   * Best-effort revokes the connection's Graph token, then deletes the row
-   * and invalidates its cached Graph reads. The revoke failing (expired/
-   * already-revoked token, undecryptable auth) must never block the delete
-   * — otherwise a workspace whose token Meta already invalidated could
-   * never disconnect.
+   * Drops the connection's cached Graph reads. Always runs after a committed
+   * write, so a cache failure is logged, never thrown: the entries expire on
+   * their own, while throwing would skip what follows (releasing the Meta grant
+   * of a connection that is already gone).
+   */
+  private async invalidateGraphReads(
+    input: MessagingAdsIntegrationRef,
+  ): Promise<void> {
+    try {
+      await invalidateMessagingAdsCache(messagingAdsScope(input))
+    } catch (err) {
+      logger.error(
+        { err, workspaceId: input.workspaceId },
+        "Unable to drop messaging-ads cache",
+      )
+    }
+  }
+
+  /**
+   * Deletes the connection, then best-effort revokes `ads_management` /
+   * `ads_read` for its Facebook user when no other stored connection still
+   * needs them (delete first, so concurrent disconnects cannot both skip).
+   * Releases the credentials of the row the delete returned, which a reconnect
+   * in between may have replaced.
    */
   async revokeAndDisconnect(input: MessagingAdsIntegrationRef): Promise<void> {
-    const connection = await this.findForIntegration(input)
-    if (connection) {
-      try {
-        const auth = await encryptUtils.decryptObject(
-          encryptedDataSchema.parse(connection.auth),
-          facebookAdsAuthSchema,
-        )
-        await facebookAdsIntegration.disconnect?.(auth)
-      } catch (err) {
-        logger.error(
-          {
-            err,
-            workspaceId: input.workspaceId,
-            integrationId: input.integrationId,
-          },
-          "Unable to revoke messaging-ads token",
-        )
-      }
+    const connection =
+      await messagingAdsConnectionRepository.removeForIntegration({
+        workspaceId: input.workspaceId,
+        ...perChannelIntegrationIdsOrNull(input.channel, input.integrationId),
+      })
+    if (!connection) {
+      return
     }
-
-    await this.disconnect(input)
+    await this.invalidateGraphReads(input)
+    await metaAdsGrantService.releaseAdsPermissionsIfUnused({
+      facebookUserId: connection.facebookUserId,
+      auth: connection.auth,
+      exclude: {
+        table: "messagingAdsConnection",
+        id: connection.id,
+        workspaceId: input.workspaceId,
+      },
+    })
   }
 }
 

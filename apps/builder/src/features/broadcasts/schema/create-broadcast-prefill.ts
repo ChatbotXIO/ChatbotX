@@ -8,7 +8,7 @@ import { contactFilterCriteriaSchema } from "@/features/contact-filter/schema"
  * per-ad "Retarget → Send WhatsApp broadcast → {segment}" action to land the
  * user on a broadcast with the WhatsApp channel + integration preselected and
  * the contact filter prefilled to that ad's exact segment (see
- * `ads-analytics-view.tsx`'s deep-link builder). Mirrors the
+ * `ads/lib/build-whatsapp-retarget-href.ts`). Mirrors the
  * `?contactFilter=<JSON>` round-trip already used by the contacts page.
  */
 const parseContactFilterSearchParam = (value: unknown) => {

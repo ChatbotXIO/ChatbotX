@@ -15,10 +15,7 @@ export async function requireTosAcceptedAdAccount(
   grant: Extract<MarketingMessagesGrant, { state: "valid" }>,
   adAccountId: string,
 ) {
-  const accounts = await getMarketingMessagesAdAccounts(
-    grant.accessToken,
-    grant.version,
-  )
+  const accounts = await getMarketingMessagesAdAccounts(grant.accessToken)
   const account = accounts.find((row) => row.id === adAccountId)
   const t = await getTranslations()
   if (!account) {

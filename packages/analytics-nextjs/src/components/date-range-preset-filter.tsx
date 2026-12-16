@@ -69,6 +69,14 @@ export type DateRangePresetFilterProps = {
    */
   maxRangeDays?: number
   onChange: (range: DateRangeResult) => void
+  /**
+   * Makes the refresh button re-apply the current range and then call this.
+   * A URL-driven caller passes its query invalidation here: re-applying an
+   * unchanged range does not change its query keys, so nothing would refetch.
+   *
+   * Omitted (the default): refresh resets to the last 7 days, as it always has.
+   */
+  onRefresh?: () => void
 }
 
 function getTodayRange(): DateRangeResult {
@@ -205,6 +213,7 @@ export function DateRangePresetFilter({
   workspaceCreatedAt,
   maxRangeDays,
   onChange,
+  onRefresh,
 }: DateRangePresetFilterProps) {
   const t = useTranslations()
   const locale = useLocale()
@@ -273,6 +282,20 @@ export function DateRangePresetFilter({
 
   const canApplyCustom = !!(customRange?.from && customRange?.to)
 
+  /** With `onRefresh`, re-applies what is selected now (a preset recomputes against today). */
+  const handleRefresh = () => {
+    if (!onRefresh) {
+      handlePresetChange("last7")
+      return
+    }
+    if (preset !== "custom") {
+      applyRange(PRESET_RANGE_BUILDERS[preset](workspaceCreatedAt))
+    } else if (range) {
+      applyRange(range)
+    }
+    onRefresh()
+  }
+
   const earliestSelectableDay = useMemo(
     () => getEarliestSelectableDay(maxRangeDays),
     [maxRangeDays],
@@ -299,11 +322,7 @@ export function DateRangePresetFilter({
   return (
     <Form {...form}>
       <form className="flex flex-wrap items-end justify-end gap-2 sm:gap-3">
-        <Button
-          onClick={() => handlePresetChange("last7")}
-          type="button"
-          variant="outline"
-        >
+        <Button onClick={handleRefresh} type="button" variant="outline">
           <RotateCwIcon />
         </Button>
         <DropdownMenu>

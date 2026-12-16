@@ -17,6 +17,8 @@ export type ConnectionTeardownResult = {
   remoteErrors: string[]
   skipGenericRemoteTeardown: boolean
   withinTransaction: (tx: DatabaseClient) => Promise<void>
+  /** Runs once the disconnect transaction has committed; a failure is logged, never fails the disconnect. */
+  afterCommit?: () => Promise<void>
 }
 
 export type ConnectionTeardownHook = (input: {

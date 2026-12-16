@@ -27,6 +27,7 @@ import { type ReactNode, useState } from "react"
 import { toast } from "sonner"
 import { useInvalidateRules } from "@/features/conversions/hooks/use-conversions"
 import { useInvalidateGoogleAds } from "@/features/integration-google-ads/hooks/use-invalidate-google-ads"
+import { googleAdsSettingsPath } from "@/features/integration-google-ads/lib/constants"
 import { toastActionError } from "@/lib/errors/safe-action-error-handler"
 import { updateOrderAdSignalsAction } from "../actions/update-ad-signals.action"
 import type { UpdateOrderAdSignalsRequest } from "../schema/ad-signals"
@@ -225,6 +226,7 @@ export function AdSignalsSettingsForm({
 }) {
   const t = useTranslations("ecommerceSettings.adSignals")
   const tSettings = useTranslations("ecommerceSettings")
+  const tConnect = useTranslations("googleAds.connect")
   const router = useRouter()
   const invalidateGoogleAds = useInvalidateGoogleAds()
   const invalidateRules = useInvalidateRules()
@@ -356,8 +358,8 @@ export function AdSignalsSettingsForm({
           </div>
         ) : (
           <ConnectLink
-            href={`${integrationsHref}/google-ads`}
-            label={t("googleAds.connect")}
+            href={googleAdsSettingsPath(workspaceId)}
+            label={tConnect("button")}
           />
         )}
       </PlatformRow>

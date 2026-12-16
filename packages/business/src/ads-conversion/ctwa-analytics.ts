@@ -1,4 +1,8 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
+import {
+  clampToRawHistory,
+  rawHistoryStart,
+} from "@chatbotx.io/database/partials"
 import { adsConversionEventRepository } from "@chatbotx.io/database/repositories"
 import type { AdsConversionCapiStatus } from "@chatbotx.io/database/schema"
 import { adsConversionChannelSchema } from "@chatbotx.io/database/schema"
@@ -73,18 +77,20 @@ const capiDeliverySummaryKeyByStatus = {
 } satisfies Record<AdsConversionCapiStatus, keyof CapiDeliverySummary>
 
 /**
- * "conversations" channel dispatch shared by `getCtwaFunnel` and
- * `getCtwaFunnelTimeseries`: `allChannels` (checked FIRST — resolved
+ * "conversations" channel dispatch shared by `getCtwaFunnel`,
+ * `getCtwaFunnelTimeseries` and the ad reports (which count conversations
+ * only, with no conversion-event history read): `allChannels` (checked FIRST — resolved
  * before any per-channel branch, same containment as the builder page's
  * `channel === "all"` handling) switches to the OR-predicate aggregation;
  * otherwise whatsapp (channel omitted or `"whatsapp"`) keeps the
  * `ctwaClid`-based repository calls unchanged, and messenger/instagram
  * switch to the ad-referral-based siblings (Phase 2).
  */
-function countConversationsByAd(
-  parsed: ReturnType<typeof getCtwaFunnelInput.parse>,
+export function countConversationsByAd(
+  input: GetCtwaFunnelInput,
   tx?: DatabaseClient,
 ) {
+  const parsed = getCtwaFunnelInput.parse(input)
   if (parsed.channel === adsConversionChannelSchema.enum.facebook) {
     // See `buildConversationsPredicate` — facebook has no contact-scoped ad
     // conversation, so the count is 0, never WhatsApp's ctwaClid population.
@@ -121,10 +127,11 @@ function countConversationsByAd(
 }
 
 /** Day-bucketed sibling of `countConversationsByAd` — see its doc comment. */
-function countConversationsByDayAndAd(
-  parsed: ReturnType<typeof getCtwaFunnelInput.parse>,
+export function countConversationsByDayAndAd(
+  input: GetCtwaFunnelInput,
   tx?: DatabaseClient,
 ) {
+  const parsed = getCtwaFunnelInput.parse(input)
   if (parsed.channel === adsConversionChannelSchema.enum.facebook) {
     // See `buildConversationsPredicate` — facebook has no contact-scoped ad
     // conversation, so the count is 0, never WhatsApp's ctwaClid population.
@@ -170,7 +177,6 @@ export async function getCtwaFunnel(
   tx?: DatabaseClient,
 ): Promise<CtwaFunnel> {
   const parsed = getCtwaFunnelInput.parse(input)
-
   // Date semantics: conversations use ContactInbox.firstInteractionAt, while
   // leads/purchases use AdsConversionEvent.occurredAt. Both are compared with
   // the same closed [since, until] UTC range supplied by the caller.
@@ -179,7 +185,7 @@ export async function getCtwaFunnel(
   // predicate — ctwaClid for whatsapp (omitted defaults here too), ad-referral
   // for messenger/instagram.
   const [conversationRows, eventRows] = await Promise.all([
-    countConversationsByAd(parsed, tx),
+    countConversationsByAd(input, tx),
     readFunnelEvents(parsed, tx),
   ])
   verifyFunnelEvents(parsed, eventRows)
@@ -263,7 +269,7 @@ export async function getCtwaFunnelTimeseries(
 
   // Same date semantics as getCtwaFunnel, grouped additionally by day.
   const [conversationRows, eventRows] = await Promise.all([
-    countConversationsByDayAndAd(parsed, tx),
+    countConversationsByDayAndAd(input, tx),
     readFunnelEventsByDay(parsed, tx),
   ])
   verifyFunnelEventsByDay(parsed, eventRows)
@@ -303,6 +309,35 @@ export async function getCtwaFunnelTimeseries(
   }
 
   return [...perDayAd.values()]
+}
+
+/**
+ * Leads and purchases per day and ad, one row per event type (callers sum
+ * them). Conversion events only exist for the raw history, so `since` is moved
+ * up to its start and a range that ends before it reads nothing: the
+ * conversation counts have no such limit and never go through here. Never
+ * throws `rangeTooOld`.
+ */
+export async function countConversionEventsByDayAndAd(
+  input: GetCtwaFunnelInput,
+  tx?: DatabaseClient,
+): Promise<
+  { date: string; adId: string | null; leads: number; purchases: number }[]
+> {
+  const parsed = getCtwaFunnelInput.parse(input)
+  if (parsed.until < rawHistoryStart()) {
+    return []
+  }
+  const clamped = { ...parsed, since: clampToRawHistory(parsed.since) }
+  const eventRows = await readFunnelEventsByDay(clamped, tx)
+  verifyFunnelEventsByDay(clamped, eventRows)
+
+  return eventRows.map((row) => ({
+    date: row.date,
+    adId: row.adId,
+    leads: row.eventType === "lead" ? row.count : 0,
+    purchases: row.eventType === "purchase" ? row.count : 0,
+  }))
 }
 
 export async function getCapiDeliverySummary(

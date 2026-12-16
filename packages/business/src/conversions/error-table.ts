@@ -33,6 +33,12 @@ export const conversionsErrors = {
     message:
       "The date range starts more than 13 months ago. Conversion events are kept for 13 months: use a later start date.",
   },
+  invalidInboxIds: {
+    code: "invalidInboxIds",
+    status: 400,
+    message:
+      "inboxIds must be inboxes of this workspace on one ads channel (WhatsApp, Messenger or Instagram), all of the same channel and of conversationChannel when it is given. List the ids with inboxes.list.",
+  },
   invalidEventId: {
     code: "invalidEventId",
     status: 422,

@@ -17,7 +17,7 @@ export const HowItWorks = () => {
       <PopoverTrigger
         render={
           <Button
-            className="h-auto w-fit gap-1 p-0 text-xs"
+            className="h-auto w-fit gap-1 p-0 text-xs has-[>svg]:px-0"
             size="sm"
             type="button"
             variant="link"

@@ -33,8 +33,9 @@ type ProcedureHandler = (args: {
 
 type WorkspaceMapper = (input: InsightsInput) => string
 
-const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
-  () => {
+const { ADS_GATE, authorizedAPI, mocks, workspaceAuthorizedMidddleware } =
+  vi.hoisted(() => {
+    const ADS_GATE = "ads-gate"
     const state: {
       handlersByPath: Map<string, ProcedureHandler>
       routeConfigsByPath: Map<string, RouteConfig>
@@ -54,6 +55,11 @@ const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
         }),
         input: vi.fn(() => procedure),
         use: vi.fn((middleware: unknown, mapper: WorkspaceMapper) => {
+          // The ads permission gate follows the membership gate; this fake
+          // tracks the membership gate only.
+          if (middleware === ADS_GATE) {
+            return procedure
+          }
           state.lastMiddleware = middleware
           state.lastWorkspaceMapper = mapper
           return procedure
@@ -72,16 +78,16 @@ const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
     }
 
     return {
+      ADS_GATE,
       authorizedAPI: makeProcedure(),
       mocks: {
-        assertWorkspaceSuperAdmin: vi.fn(),
+        assertWorkspacePermission: vi.fn(),
         listInsights: vi.fn(),
         state,
       },
       workspaceAuthorizedMidddleware: vi.fn(),
     }
-  },
-)
+  })
 
 // Every call to `authorizedAPI.route(...)` reuses the SAME faked procedure
 // object (route/input/use/output/handler all return `this`), so each new
@@ -92,10 +98,11 @@ vi.mock("@/orpc", () => ({ authorizedAPI }))
 
 vi.mock("@/middlewares/auth", () => ({
   workspaceAuthorizedMidddleware,
+  workspacePermissionMiddleware: vi.fn(() => ADS_GATE),
 }))
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
-  assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
+  assertWorkspacePermission: mocks.assertWorkspacePermission,
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -205,6 +212,6 @@ describe("getMessagingAdsInsights", () => {
 
     await handler?.({ input: baseInput })
 
-    expect(mocks.assertWorkspaceSuperAdmin).not.toHaveBeenCalled()
+    expect(mocks.assertWorkspacePermission).not.toHaveBeenCalled()
   })
 })

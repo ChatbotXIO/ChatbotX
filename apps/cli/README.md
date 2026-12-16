@@ -917,6 +917,12 @@ chatbotx ads conversions-export                      # Export conversion rows [-
 chatbotx ads referral-ads                            # List ads contacts recently came from, each with its ad platform (`provider`: meta | google) [--search --provider --limit]
 chatbotx ads referral-stats                          # Contacts and conversions per ad [--from --to --tz --channel --limit]
 chatbotx ads ad-accounts list <channel>               # List channel ad accounts
+chatbotx ads reporting-ad-accounts                   # Every ad account reachable through any connection (`id` = `--adAccountId` below); complete=false means one may be missing
+chatbotx ads reports-ad-performance [--adAccountId <act_id>; omit for every ad account of one currency: --currency <ISO-3, default the currency with most accounts>; rows carry their adAccountId, `adAccounts` lists each account and whether it is included, reach null, ≤ 50 accounts] --from <YYYY-MM-DD> --to <YYYY-MM-DD>  # Every ad: spend, impressions, clicks, conversations; ≤ 366 days, `from` no older than 37 months (else 400 `rangeTooOld`); [--conversationChannel --inboxIds <ids from inboxes list; one channel, else 400 `invalidInboxIds`; only ads with conversations there, reach null> --withConversationsOnly --search --statuses --sortBy --sortDirection --page --perPage --snapshotId]; always 200 with a `state` (ready, notConnected, reconnectRequired, adAccountNotFound, tooLarge, unavailable)
+chatbotx ads reports-daily-performance [--adAccountId <act_id>; omit to sum the accounts of --currency <ISO-3>] --from <d> --to <d>  # Spend, conversations, leads, purchases and conversations of other ads per day in the account's timezone; same `state` values [--conversationChannel --inboxIds <ids from inboxes list; spend stays the account's>]
+chatbotx ads reports-conversations --from <d> --to <d>  # Conversations, leads and purchases from our own data, no Meta call (works without an ad account); ≤ 366 days; totals, ads most first, one point per day [--timezone <IANA> --conversationChannel --inboxIds <ids from inboxes list>]
+chatbotx ads connection-statuses                     # State of the Ads-wide and Google Ads connections and of every ads-eligible channel integration for Click-to-Message, expired ones included (connected | reconnectRequired | notConnected; channel items can also be unsupported)
+chatbotx ads disconnect-reporting-connection         # Revoke and delete the workspace's Meta Ads connection (needs the `adsAdmin` scope; idempotent, 204)
 chatbotx ads analytics-overview                      # Get ad analytics overview
 chatbotx ads analytics-timeseries                    # Get daily ad analytics
 chatbotx ads find-by-conversions <id>                # Get Ads conversion event
@@ -938,7 +944,7 @@ chatbotx ads campaigns-videos-status <videoId>       # Get campaign video status
 chatbotx ads campaigns-messenger-pages               # List Messenger pages (whatsapp channel only)
 chatbotx ads campaigns-prerequisites                 # Check messaging ads prerequisites
 chatbotx ads connections                             # List messaging-ads connections for channel
-chatbotx ads find-by-connections <channel> <integrationId>    # Disconnect messaging ads connection
+chatbotx ads find-by-connections <channel> <integrationId>    # Disconnect messaging ads connection (`ads` or `adsAdmin` scope)
 ```
 
 ---

@@ -575,6 +575,9 @@ describe("DestinationsView", () => {
       "conversions.destinations.openGoogleSettings",
       "conversions.events.viewAll",
     ])
+
+    render({ ...access, canManageAds: false })
+    expect(items("Name googleAds:1")).toEqual(["conversions.events.viewAll"])
   })
 
   test("a destination without rules shows — in Auto send, with no button in the cell", () => {
@@ -716,7 +719,7 @@ describe("DestinationsView", () => {
     expect(connectButton()).toBeUndefined()
     expect(
       container.querySelector(
-        'a[href="/space/ws-1/settings/integrations/google-ads"]',
+        'a[href="/space/ws-1/ads/connections/google-ads"]',
       ),
     ).not.toBeNull()
   })

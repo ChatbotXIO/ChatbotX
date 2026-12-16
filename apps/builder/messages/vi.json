@@ -2622,9 +2622,11 @@
       "triggers": "Kích hoạt",
       "webhooks": "Webhooks",
       "conversions": "Conversions",
+      "ads": "Quảng cáo",
       "triggersDescription": "Tạo, chỉnh sửa và xóa Kích hoạt.",
       "webhooksDescription": "Tạo, chỉnh sửa và xóa Webhooks.",
-      "conversionsDescription": "Gửi, nhập và tự động hóa chuyển đổi. Thành viên có quyền Phân tích có thể xem."
+      "conversionsDescription": "Gửi, nhập và tự động hóa chuyển đổi. Thành viên có quyền Phân tích có thể xem.",
+      "adsDescription": "Quản lý quảng cáo: kết nối tài khoản quảng cáo, chạy quảng cáo Click to Message và dùng các thao tác quảng cáo (retarget, xuất file). Thành viên có quyền Phân tích vẫn xem được báo cáo quảng cáo."
     },
     "member": {
       "label": "Thành viên"
@@ -2846,7 +2848,7 @@
       "appSecretDescription": "Để trống để giữ giá trị đã lưu."
     },
     "currency": {
-      "label": "Currency"
+      "label": "Tiền tệ"
     },
     "freeTrial": {
       "label": "Free Trial",
@@ -3198,7 +3200,8 @@
       "places": "Địa điểm",
       "templates": "Mẫu",
       "polls": "Polls",
-      "posts": "Bài viết"
+      "posts": "Bài viết",
+      "adsAdmin": "Quản trị quảng cáo"
     },
     "adReferral": {
       "label": "Ads",
@@ -4189,21 +4192,46 @@
     },
     "errors": {
       "invalidAppSettings": "Cấu hình Facebook App không hợp lệ"
+    },
+    "connectError": {
+      "title": "Không thể kết nối Meta Ads",
+      "dismiss": "Đóng",
+      "stateMismatch": "Không thể xác minh lượt kết nối hoặc lượt kết nối đã hết hạn. Hãy kết nối lại để tiếp tục.",
+      "permissionDenied": "Chỉ quản trị viên không gian làm việc có quyền Quảng cáo mới có thể kết nối Meta Ads.",
+      "providerDenied": "Meta chưa được cấp quyền truy cập. Hãy kết nối lại và cho phép các quyền được yêu cầu.",
+      "exchangeFailed": "Không thể hoàn tất đăng nhập Meta. Hãy kết nối lại để tiếp tục.",
+      "providerUnavailable": "Meta tạm thời không khả dụng nên chưa thể hoàn tất kết nối. Hãy thử lại sau giây lát.",
+      "generic": "Đã xảy ra lỗi khi kết nối. Hãy thử lại."
     }
   },
   "ads": {
     "title": "Quảng cáo",
-    "dashboardNav": {
-      "whatsapp": "Quảng cáo Click-to-WhatsApp",
-      "messenger": "Quảng cáo Click-to-Messenger",
-      "instagram": "Quảng cáo Click-to-Instagram",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Tổng quan",
+      "adPerformance": "Quảng cáo",
+      "clickToMessage": "Quảng cáo Click-to-Message",
+      "leads": "Khách hàng tiềm năng",
+      "conversions": "Chuyển đổi",
+      "connections": "Kết nối",
+      "groupTracking": "Theo dõi",
+      "groupSettings": "Cài đặt",
+      "campaigns": "Chiến dịch",
+      "creatives": "Mẫu quảng cáo",
+      "audiences": "Đối tượng",
+      "automationRules": "Quy tắc tự động",
+      "groupResources": "Tài nguyên",
+      "soon": "Sắp có",
+      "backToMainMenu": "Menu chính"
+    },
+    "soon": {
+      "campaigns": "Xem chiến dịch, nhóm quảng cáo và quảng cáo trong một cây, bật/tắt từng cấp, sửa ngân sách và lịch chạy.",
+      "creatives": "Thư viện ảnh, video và mẫu quảng cáo, có xem trước theo từng vị trí hiển thị.",
+      "audiences": "Quản lý các tệp đối tượng đã tạo và tạo đối tượng tương tự, theo website, theo tương tác.",
+      "automationRules": "Tạm dừng quảng cáo hoặc đổi ngân sách khi một chỉ số vượt ngưỡng, và cảnh báo khi quảng cáo bị từ chối hoặc hết ngân sách."
     },
     "connectAccounts": {
-      "connectAdAccount": "Kết nối tài khoản quảng cáo",
       "adAccountName": "Tên tài khoản quảng cáo",
       "adAccountsReconnectBanner": "Token tài khoản quảng cáo Meta đã hết hạn hoặc mất quyền. Hãy kết nối lại Facebook Ads để tiếp tục xem báo cáo quảng cáo.",
-      "adAccountsNotConnected": "Chưa có tài khoản quảng cáo Meta nào được kết nối.",
       "adAccountsEmpty": "Không tìm thấy tài khoản quảng cáo Meta nào cho kết nối Facebook Ads này.",
       "reconnect": "Kết nối lại",
       "reconnectSuccess": "Đã kết nối lại tài khoản WhatsApp.",
@@ -4221,57 +4249,17 @@
       }
     },
     "analytics": {
-      "title": "Phân tích quảng cáo",
-      "funnelOverview": "Tổng quan phễu",
-      "conversationsStarted": "Cuộc hội thoại đã bắt đầu",
-      "qualifiedLeads": "Khách hàng tiềm năng đạt chuẩn",
-      "purchases": "Lượt mua",
-      "adSpend": "Chi tiêu quảng cáo",
-      "spendAccountLevelNote": "Chi tiêu được báo cáo ở cấp tài khoản quảng cáo Meta; khi chọn tài khoản, các quảng cáo chỉ có chi tiêu nhưng không có hoạt động phễu cho tài khoản đó sẽ bị ẩn.",
-      "revenue": "Doanh thu",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Doanh thu giả định một loại tiền tệ duy nhất (USD). Các tài khoản quảng cáo đa tiền tệ chưa được tổng hợp.",
-      "costPerLead": "Chi phí/khách tiềm năng",
-      "costPerPurchase": "Chi phí/lượt mua",
-      "impressions": "Lượt hiển thị",
-      "clicks": "Lượt nhấp",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Chi phí/cuộc hội thoại",
-      "costCurrencyNote": "Các chỉ số chi phí giả định một loại tiền tệ duy nhất (USD), nhất quán với chi tiêu quảng cáo.",
-      "performanceChart": {
-        "title": "Hiệu suất theo thời gian",
-        "empty": "Chưa có cuộc hội thoại, khách tiềm năng, lượt mua hoặc chi tiêu nào trong khoảng thời gian này."
-      },
-      "dateRange": {
-        "oneDay": "1N",
-        "oneWeek": "1T",
-        "oneMonth": "1Th",
-        "threeMonths": "3Th",
-        "custom": "Tùy chỉnh",
-        "apply": "Áp dụng"
-      },
       "allAds": "Tất cả quảng cáo",
       "adAccountFilter": {
-        "all": "Tất cả tài khoản quảng cáo",
         "label": "Tài khoản quảng cáo",
-        "unavailable": "Không tải được tài khoản quảng cáo — hãy kiểm tra kết nối Ads của tích hợp này, hoặc kết nối Facebook Ads của workspace, trong phần cài đặt.",
-        "note": "Ads có chuyển đổi nhưng không có chi tiêu trong khoảng thời gian sẽ bị ẩn khi lọc theo tài khoản quảng cáo."
+        "allAccounts": "Tất cả tài khoản quảng cáo · {currency}"
       },
       "channelFilter": {
         "label": "Kênh",
         "allChannels": "Tất cả kênh"
       },
       "retarget": "Tiếp thị lại",
-      "thoseWhoPurchased": "Những người đã mua",
       "thoseWhoStartedConversation": "Những người đã bắt đầu cuộc hội thoại",
-      "sendWhatsappBroadcast": "Gửi broadcast WhatsApp",
-      "singleInboxActionsHint": "Xuất dữ liệu và retargeting chỉ áp dụng cho một hộp thư mỗi lần. Hãy chọn một hộp thư để dùng.",
-      "retargetOnChannel": "Tiếp thị lại trên {channel}",
-      "from": "Từ ngày",
-      "to": "Đến ngày",
-      "unattributed": "Không gán quảng cáo",
       "retargetDialog": {
         "title": "Tiếp thị lại liên hệ quảng cáo",
         "createAudience": "Tạo tệp đối tượng",
@@ -4280,23 +4268,18 @@
         "audiencePrefix": "Quảng cáo",
         "confirm": "Bắt đầu đồng bộ",
         "success": "Đã đưa tác vụ đồng bộ tệp tiếp thị lại vào hàng đợi.",
-        "error": "Không thể đưa tác vụ đồng bộ tệp tiếp thị lại vào hàng đợi."
+        "error": "Không thể đưa tác vụ đồng bộ tệp tiếp thị lại vào hàng đợi.",
+        "pickChannel": "Chọn một kênh",
+        "pickInbox": "Chọn một hộp thư"
       },
       "delivery": {
         "title": "Gửi chuyển đổi",
         "sent": "Đã gửi",
         "pending": "Đang chờ",
-        "failed": "Thất bại",
-        "skippedNoScope": "Bỏ qua (thiếu quyền)",
-        "skippedRegion": "Bỏ qua (khu vực)",
-        "noScopeWarning": "Một số chuyển đổi chưa được gửi vì tài khoản này thiếu quyền sự kiện. Kết nối lại để bật báo cáo Automatic Events.",
-        "reconnectCta": "Kết nối lại tài khoản",
-        "empty": "Chưa có sự kiện chuyển đổi nào trong khoảng thời gian này."
+        "failed": "Thất bại"
       },
       "export": {
-        "conversations": "Xuất cuộc hội thoại",
-        "leads": "Xuất khách tiềm năng",
-        "purchases": "Xuất lượt mua"
+        "conversations": "Xuất cuộc hội thoại"
       },
       "csv": {
         "contactName": "Tên liên hệ",
@@ -4305,7 +4288,13 @@
         "occurredAt": "Thời điểm xảy ra",
         "channel": "Kênh"
       },
-      "empty": "Chưa có dữ liệu. Hãy kết nối tài khoản quảng cáo và bắt đầu theo dõi chuyển đổi."
+      "inboxFilter": {
+        "label": "Hộp thư",
+        "chooseChannel": "Hãy chọn kênh trước",
+        "dropped": "{count, plural, one {# hộp thư trong liên kết không khả dụng và đã bị bỏ qua.} other {# hộp thư trong liên kết không khả dụng và đã bị bỏ qua.}}",
+        "clear": "Xoá bộ lọc hộp thư",
+        "more": "{count} hộp thư"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4314,7 +4303,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Tích hợp",
       "templates": "Mẫu tin nhắn",
       "selectTemplates": "Chọn mẫu tin nhắn",
       "noTemplates": "Không tìm thấy mẫu đã phê duyệt.",
@@ -4327,6 +4315,189 @@
       "replyOptions": "Tùy chọn trả lời",
       "firstReplyOnly": "Chỉ tin nhắn đầu tiên",
       "dedupeNote": "Tối đa 1 sự kiện mỗi ngày cho mỗi cuộc hội thoại theo từng quy tắc."
+    },
+    "overview": {
+      "lastUpdated": "Cập nhật lần cuối {time}",
+      "rangeClamped": "Đang hiện 366 ngày gần nhất",
+      "conversationsOnly": "Hội thoại từ tất cả quảng cáo, đếm từ hộp thư của bạn.",
+      "otherAds": "Hội thoại từ quảng cáo khác",
+      "groups": {
+        "facebook": "Dữ liệu từ Facebook",
+        "conversations": "Dữ liệu từ hội thoại"
+      },
+      "chart": {
+        "title": "Hiệu suất theo thời gian",
+        "perAdLink": "Xem số liệu từng quảng cáo →",
+        "spend": "Đã chi tiêu ({currency}, trục trái)",
+        "conversations": "Hội thoại từ quảng cáo (trục phải)",
+        "description": "Đã chi tiêu và Hội thoại từ quảng cáo theo ngày, {from} – {to}.",
+        "inboxSpendCaption": "Chi phí tính cho cả tài khoản quảng cáo; hội thoại tính theo các hộp thư đã chọn."
+      },
+      "actions": {
+        "connectMeta": "Kết nối Meta",
+        "reconnect": "Kết nối lại"
+      },
+      "warnings": {
+        "throttled": "Facebook đang giới hạn số lần gọi của tài khoản quảng cáo này. Đang hiện số liệu lúc {time}; sẽ cập nhật lại sau khoảng {minutes} phút.",
+        "providerUnavailable": "Không thể kết nối tới Facebook. Đang hiện số liệu lúc {time}; sẽ cập nhật lại khi Facebook hoạt động trở lại.",
+        "rateLimited": "Không gian làm việc này đã yêu cầu quá nhiều báo cáo. Đang hiện số liệu lúc {time}; sẽ cập nhật lại sau khoảng {minutes} phút.",
+        "someSourcesNeedReconnect": "{source} cần kết nối lại. Các tài khoản quảng cáo mà chỉ kết nối này đọc được sẽ không được tính vào."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Kết nối Meta để xem số liệu quảng cáo",
+          "body": "Số liệu được đọc từ tài khoản quảng cáo của bạn và đặt cạnh số hội thoại mà quảng cáo mang về trong ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Chưa kết nối Meta",
+          "body": "Hãy nhờ quản trị viên có quyền Quảng cáo kết nối Meta để xem số liệu quảng cáo."
+        },
+        "reconnectRequired": {
+          "title": "Cần kết nối lại Meta",
+          "body": "Tất cả kết nối dùng để lấy số liệu đã hết hạn hoặc bị thu hồi quyền trên Facebook. Kết nối lại để tiếp tục."
+        },
+        "adAccountNotFound": {
+          "title": "Không tìm thấy tài khoản quảng cáo",
+          "body": "Tài khoản quảng cáo đã chọn không còn truy cập được qua các kết nối hiện có. Hãy chọn tài khoản khác."
+        },
+        "tooLarge": {
+          "title": "Báo cáo quá lớn",
+          "body": "Hãy chọn khoảng thời gian ngắn hơn.",
+          "action": "Xem 7 ngày qua",
+          "tooManyAdsAllAccounts": "Có quá nhiều quảng cáo để hiển thị cùng lúc. Hãy chọn một tài khoản quảng cáo.",
+          "tooManyAdsOneAccount": "Tài khoản quảng cáo này có quá nhiều quảng cáo để hiển thị."
+        },
+        "unavailable": {
+          "title": "Tạm thời không lấy được số liệu",
+          "body": "Facebook đang giới hạn số lần gọi của tài khoản quảng cáo này. Hãy thử lại sau khoảng {minutes} phút.",
+          "providerUnavailable": "Không thể tải dữ liệu Facebook. Hãy thử lại.",
+          "rateLimited": "Không gian làm việc này đã tạo quá nhiều báo cáo trong phút vừa qua. Hãy thử lại sau ít phút."
+        },
+        "rangeTooOld": {
+          "title": "Khoảng thời gian bắt đầu quá sớm",
+          "body": "Khoảng thời gian bắt đầu trước lịch sử đã lưu. Hãy chọn ngày bắt đầu muộn hơn."
+        },
+        "failed": {
+          "title": "Không tải được số liệu",
+          "body": "Đã xảy ra lỗi khi tải báo cáo. Bộ lọc của bạn vẫn được giữ nguyên."
+        },
+        "noAds": {
+          "title": "Tài khoản quảng cáo này chưa có quảng cáo nào",
+          "body": "Khi tài khoản có quảng cáo, số liệu sẽ hiện ở đây.",
+          "action": "Tạo quảng cáo Click-to-Message"
+        },
+        "noMatch": {
+          "title": "Không có quảng cáo nào khớp bộ lọc",
+          "body": "Thử bỏ bớt bộ lọc hoặc đổi từ khoá tìm kiếm."
+        },
+        "noInboxMatch": {
+          "title": "Không có quảng cáo nào có hội thoại ở các hộp thư này",
+          "body": "Không quảng cáo nào có hội thoại ở các hộp thư đã chọn trong khoảng này. Hãy xoá bộ lọc hộp thư hoặc chọn khoảng dài hơn."
+        },
+        "inboxesUnavailable": {
+          "title": "Các hộp thư này không khả dụng",
+          "body": "Các hộp thư trong liên kết không còn tồn tại hoặc thuộc kênh khác. Hãy xoá bộ lọc hộp thư để xem lại quảng cáo."
+        }
+      },
+      "reach": {
+        "accounts": "Không có khi cộng nhiều tài khoản quảng cáo",
+        "inbox": "Không có khi lọc theo hộp thư"
+      },
+      "accounts": {
+        "excluded": "Các tài khoản quảng cáo này không nằm trong tổng:",
+        "incomplete": "Danh sách tài khoản quảng cáo có thể chưa đầy đủ, nên có thể thiếu một tài khoản trong tổng này.",
+        "reasons": {
+          "throttled": "Facebook đang giới hạn lượt gọi",
+          "providerUnavailable": "Không kết nối được Facebook",
+          "reconnectRequired": "cần kết nối lại",
+          "adAccountNotFound": "không còn truy cập được"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Đã chi tiêu",
+        "impressions": "Lượt hiển thị",
+        "reach": "Người tiếp cận",
+        "clicks": "Lượt click (Tất cả)",
+        "cpc": "CPC (Tất cả)",
+        "ctr": "CTR (Tất cả)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Lượt bắt đầu hội thoại",
+        "conversations": "Hội thoại từ quảng cáo",
+        "costPerConversation": "Chi phí trên mỗi hội thoại"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "paused": "Tạm dừng",
+        "inReview": "Đang xét duyệt",
+        "rejected": "Bị từ chối",
+        "withIssues": "Có vấn đề",
+        "archived": "Đã lưu trữ",
+        "deleted": "Đã xoá",
+        "unknown": "Không rõ"
+      },
+      "statusFilter": {
+        "all": "Tất cả, trừ đã xoá"
+      },
+      "onlyConversations": "Chỉ quảng cáo có hội thoại",
+      "clearFilters": "Xoá bộ lọc",
+      "search": {
+        "placeholder": "Tìm chiến dịch, nhóm quảng cáo, quảng cáo hoặc ID"
+      },
+      "table": {
+        "title": "Thống kê theo ID quảng cáo",
+        "tooltip": "Mọi quảng cáo của tài khoản (trừ quảng cáo đã xoá), kể cả quảng cáo chưa có lượt phân phối. Chỉ số tính trong khoảng thời gian đã chọn.",
+        "tooltipAria": "Phạm vi dữ liệu",
+        "caption": "{count} quảng cáo · {account}",
+        "adId": "ID Quảng cáo",
+        "name": "Tên",
+        "status": "Trạng thái",
+        "actions": "Hành động",
+        "unattributed": "Không gán quảng cáo",
+        "unattributedHint": "Hội thoại từ quảng cáo nhưng Facebook không gửi ID quảng cáo",
+        "account": "Tài khoản quảng cáo"
+      },
+      "pager": {
+        "range": "{from}–{to} trên {total} quảng cáo",
+        "perPage": "{count} dòng / trang",
+        "perPageAria": "Số dòng mỗi trang",
+        "previous": "Trước",
+        "next": "Sau",
+        "page": "Trang {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Hành động cho {name}",
+        "openAdAria": "Mở quảng cáo {id} trong Trình quản lý quảng cáo",
+        "whatsappBroadcast": "Gửi broadcast WhatsApp",
+        "viewOnMeta": "Xem trên Meta"
+      },
+      "otherAds": {
+        "title": "Quảng cáo khác có hội thoại",
+        "hint": "Các quảng cáo này thuộc tài khoản quảng cáo khác, hoặc đã bị lưu trữ hay xoá."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} sẽ ngừng được dùng để đọc số liệu và quản lý quảng cáo trong ChatbotX.\nChatbotX sẽ gỡ kết nối này. Quyền ads_management và ads_read của Meta chỉ bị thu hồi đối với tài khoản Facebook đó khi không còn kết nối nào khác sử dụng chúng; các quyền khác không bao giờ bị thu hồi.\nSố liệu đã đồng bộ vẫn được giữ. Quảng cáo đang chạy trên Meta không bị dừng."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Hãy nhờ quản trị viên có quyền Quảng cáo kết nối, kết nối lại hoặc ngắt kết nối tài khoản quảng cáo.",
+      "status": {
+        "connected": "Đã kết nối",
+        "reconnectRequired": "Cần kết nối lại",
+        "notConnected": "Chưa kết nối"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Đọc số liệu từ các tài khoản quảng cáo và quản lý quảng cáo trên toàn bộ workspace."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Gửi chuyển đổi từ các hội thoại sang Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7763,11 +7934,21 @@
     "title": "Quảng cáo Click-to-Message",
     "description": "Quảng cáo đưa mọi người trực tiếp vào một cuộc hội thoại trên Messenger, Instagram hoặc WhatsApp.",
     "empty": {
-      "title": "Chưa có tài khoản nào được kết nối cho kênh này",
+      "title": "Chưa kết nối tài khoản kênh nào",
       "description": "Hãy kết nối một tài khoản kênh trước, sau đó quay lại đây để tạo quảng cáo.",
       "cta": "Đi đến cài đặt kênh"
     },
-    "dashboardCta": "Xem trên bảng điều khiển Quảng cáo"
+    "list": {
+      "search": "Tìm tài khoản",
+      "filterLabel": "Lọc theo kênh",
+      "all": "Tất cả",
+      "account": "Tài khoản",
+      "manageAds": "Quản lý quảng cáo",
+      "unsupported": "Kết nối bằng đăng nhập Instagram: không chạy được quảng cáo",
+      "noMatch": "Không tìm thấy tài khoản nào",
+      "backToList": "Tất cả tài khoản"
+    },
+    "dashboardCta": "Xem trong Tổng quan quảng cáo"
   },
   "ecommerce": {
     "title": "Thương mại điện tử",
@@ -8569,6 +8750,13 @@
     "description": "Chọn kênh để chặn các workspace trong tenant này tạo kênh đó.",
     "hint": "Bỏ chọn tất cả kênh để cho phép mọi kênh.",
     "hiddenByPlatform": "Đã bị platform admin ẩn — bạn không thể tự bật lại kênh này."
+  },
+  "platformFeatures": {
+    "title": "Tính năng bị ẩn",
+    "description": "Chọn tính năng để ẩn khỏi các workspace trong tenant này.",
+    "hint": "Bỏ chọn tất cả tính năng để hiển thị mọi tính năng.",
+    "hiddenByPlatform": "Đã bị platform admin ẩn — bạn không thể tự bật lại tính năng này.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Mẫu mặc định",
@@ -11086,8 +11274,7 @@
         "description": "Chuyển đổi sẽ xuất hiện ở đây khi một bước luồng hoặc trigger gửi chuyển đổi."
       },
       "error": {
-        "title": "Không thể tải thống kê",
-        "retry": "Thử lại"
+        "title": "Không thể tải thống kê"
       },
       "viewStatistics": "Xem thống kê",
       "deliveryRateNone": "—",
@@ -11429,7 +11616,8 @@
       "createFailed": "Tạo thất bại",
       "creating": "Đang tạo...",
       "publish": "Xuất bản",
-      "pause": "Tạm dừng"
+      "pause": "Tạm dừng",
+      "deleting": "Đang xoá"
     },
     "messages": {
       "created": "Đã tạo bản nháp quảng cáo.",
@@ -11453,11 +11641,12 @@
       "reconnectNeeded": "Kết nối này cần được kết nối lại.",
       "refresh": "Làm mới",
       "whatsappPageRequiredNote": "Quảng cáo Click-to-WhatsApp vẫn yêu cầu một Trang Facebook được liên kết (yêu cầu của Meta) — bạn sẽ chọn Trang này khi tạo quảng cáo.",
-      "emptyDashboardNote": "Các quảng cáo được tạo tại đây giờ đây sẽ tự động xuất hiện trên bảng điều khiển Quảng cáo của kênh này — hãy chọn tích hợp này trong bộ lọc ở đó để xem tài khoản và chi tiêu của nó."
+      "emptyDashboardNote": "Quảng cáo tạo ở đây tự động xuất hiện trong Tổng quan và số liệu của mục Quảng cáo."
     },
     "insights": {
       "title": "Hiệu quả",
       "empty": "Chưa có dữ liệu",
+      "partialFailure": "Không tải được một số số liệu hiệu quả. Vui lòng thử lại sau.",
       "impressions": "Hiển thị",
       "reach": "Tiếp cận",
       "spend": "Chi tiêu",
@@ -11471,6 +11660,10 @@
         "last_30d": "30 ngày qua",
         "last_7d": "7 ngày qua"
       }
+    },
+    "deleteConfirm": {
+      "title": "Xoá “{name}”?",
+      "description": "ChatbotX sẽ yêu cầu Meta xoá chiến dịch, nhóm quảng cáo và quảng cáo này. Không thể hoàn tác.\nBản ghi trong ChatbotX vẫn được giữ, hiện “Đang xoá”, hoặc lý do nếu Meta từ chối xoá."
     }
   },
   "accountFields": {
@@ -12907,8 +13100,7 @@
         "description": "Gửi tổng tiền đơn vào hành động chuyển đổi đã chọn. Chỉ báo khách đến từ quảng cáo Google.",
         "conversionAction": "Hành động chuyển đổi",
         "conversionActionPlaceholder": "Chọn hành động chuyển đổi",
-        "hint": "Tổng tiền và loại tiền của đơn được gửi làm giá trị chuyển đổi.",
-        "connect": "Kết nối Google Ads ở Cài đặt → Tích hợp"
+        "hint": "Tổng tiền và loại tiền của đơn được gửi làm giá trị chuyển đổi."
       },
       "tiktok": {
         "title": "TikTok",

@@ -24,15 +24,16 @@ jsonb field and typed by `WorkspaceMemberPermissions` in
 | `triggers` | Triggers page, trigger actions and trigger folders. |
 | `webhooks` | Webhooks page, webhook actions and webhook folders. |
 | `conversions` | Conversions section: send, import, rules. Reading it also needs only `analytics` (see below). |
+| `ads` | Ads section: connect, create, retarget, export. Reading its reports also needs only `analytics` (see below). |
 
-`triggers`, `webhooks` and `conversions` were added after members existed. They
+`triggers`, `webhooks`, `conversions` and `ads` were added after members existed. They
 are `.default(false)` in `workspaceMemberPermissionsSchema`, so a stored row
 without them parses with them off and no existing member gains access. Triggers
 and webhooks used to be `superAdmin`-only; `superAdmin` still passes through
 `hasWorkspacePermission`, so everyone who had access keeps it. A member holding
 `triggers` does not get `webhooks` and the other way round.
 `FULL_WORKSPACE_MEMBER_PERMISSIONS` (super-admin invites, the platform-support
-synthetic membership, workspace owners) sets all three to `true`.
+synthetic membership, workspace owners) sets all four to `true`.
 
 Always use `hasWorkspacePermission()` (defined in
 `packages/business/src/workspace-member/permissions.ts`, re-exported by
@@ -51,13 +52,15 @@ guard that calls it; no surface re-derives the rule.
 | `hasWorkspacePermission(p, key)` | `superAdmin` or the key. |
 | `hasContactsAccess(p)` | `contacts` or `onlyAssignedContacts`. |
 | `hasConversionsReadAccess(p)` | `analytics` or `conversions` (or `superAdmin`): who may read the Conversions section. Writes need `conversions`. |
+| `hasAdsReadAccess(p)` | `ads` or `analytics` (or `superAdmin`): who may read the Ads reports. Every Ads action needs `ads`. Lead Ads is open to every member. |
+| `hasAnyWorkspacePermission(p, keys)` | At least one of the keys. |
 | `hasFolderTypeAccess(p, folderType)` | `trigger` folders need `triggers`, `webhook` folders need `webhooks`; every other folder type keeps its membership-only access. |
 
 | Surface | Guard | Denial |
 | --- | --- | --- |
-| Page / layout (RSC) | `requireWorkspacePermission(workspaceId, key)`, `resolveGuardedWorkspaceId(params, key)`, `requireConversionsReadAccess(workspaceId)` | `notFound()` (404) |
-| Server action | `requireMemberPermission(key)` middleware in `lib/safe-action.ts`; `triggersActionClient` and `webhooksActionClient` are ready-made clients | `ChatbotXException` 403 (`errors.permissionRequired`) |
-| Private oRPC | `workspacePermissionMiddleware(key)`, `workspaceAnyPermissionMiddleware(keys)`, `workspaceConversionsReadMiddleware` in `middlewares/auth.ts` | `FORBIDDEN` (403) |
+| Page / layout (RSC) | `requireWorkspacePermission(workspaceId, key)`, `resolveGuardedWorkspaceId(params, key)`, `requireConversionsReadAccess(workspaceId)`, `requireAdsPage(workspaceId, page)` (`features/ads/lib/require-ads-page.ts`) | `notFound()` (404) |
+| Server action | `requireMemberPermission(key)` middleware in `lib/safe-action.ts`; `triggersActionClient`, `webhooksActionClient`, `conversionsActionClient` and `adsActionClient` (each with an `…AllowExpired` variant where cleanup must survive a trial expiry) are ready-made clients | `ChatbotXException` 403 (`errors.permissionRequired`) |
+| Private oRPC | `workspacePermissionMiddleware(key)`, `workspaceAnyPermissionMiddleware(keys)`, `workspaceConversionsReadMiddleware`, `workspaceAdsReadMiddleware` in `middlewares/auth.ts` | `FORBIDDEN` (403) |
 | Folder actions | `assertCanManageFolderType`, `assertCanManageFoldersById` in `features/folders/lib/assert-folder-access.ts` (ids are resolved in one `folderService.listTypesByIds` query) | `ChatbotXException` 403 (`errors.permissionRequired`) |
 | Private `listFolders` | `hasFolderTypeAccess` in the handler | `ORPCError` `FORBIDDEN` |
 
@@ -101,7 +104,7 @@ await requireContactsAccess(workspaceId)
 
 Existing examples:
 
-- `apps/builder/src/app/space/[workspaceId]/dashboard/page.tsx` gates analytics
+- `apps/builder/src/app/space/[workspaceId]/dashboard/(analytics)/page.tsx` gates analytics
   access and additionally reads the member's raw `permissions` (via
   `getCurrentUserAndTargetWorkspace`) to decide whether to show the "add
   channel" card (`allowAddNew`, gated on `superAdmin`). Read the raw

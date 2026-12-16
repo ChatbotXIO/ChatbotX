@@ -5,13 +5,17 @@ import type {
   GoogleAdsStatsResponse,
 } from "@chatbotx.io/business"
 import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
-import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { GOOGLE_ADS_CHANNEL_VALUES } from "@chatbotx.io/utils/google-click"
+import {
+  GOOGLE_ADS_CHANNEL_VALUES,
+  type GoogleAdsChannel,
+} from "@chatbotx.io/utils/google-click"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { SetupCard } from "@/features/social-posts-ai/components/setup-card"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useStatsFilters } from "../../hooks/use-stats-filters"
+import { googleAdsSettingsPath } from "../../lib/constants"
 import { ConfirmedValueLine } from "./confirmed-value-line"
 import {
   ByActionTable,
@@ -25,6 +29,8 @@ import { StatsOutcomeChart } from "./stats-outcome-chart"
 import { StatsTiles } from "./stats-tiles"
 
 type GoogleAdsStatsViewProps = {
+  /** The member manages Google Ads (`ads`): only then is the way to connect offered. */
+  canManage: boolean
   stats: GoogleAdsStatsResponse
   /** A Google Ads account is connected (history shows either way). */
   connected: boolean
@@ -33,6 +39,8 @@ type GoogleAdsStatsViewProps = {
   /** One instant captured by the server for this request (ISO). */
   referenceNow: string
   action: string | null
+  /** The channel the statistics are narrowed to; absent for every channel. */
+  channel?: GoogleAdsChannel | null
   /** Synced conversion actions, so the select can switch away from a filtered action. */
   syncedActions: readonly StatsActionOption[]
   /** What Google reports for the same days; absent when no account is connected. */
@@ -86,40 +94,41 @@ const withZeroRows = (
         })),
 })
 
+/** Google Ads is not connected and nothing was ever recorded. */
 function EmptyState({
   workspaceId,
-  connected,
+  canManage,
 }: {
   workspaceId: string
-  connected: boolean
+  canManage: boolean
 }) {
   const t = useTranslations()
   return (
-    <Card>
-      <CardContent className="flex flex-col items-start gap-2 p-6">
-        <h3 className="font-medium">{t("googleAds.stats.empty.title")}</h3>
-        <p className="text-muted-foreground text-sm">
-          {t("googleAds.stats.empty.description")}
-        </p>
-        {connected ? null : (
+    <SetupCard
+      actions={
+        canManage ? (
           <Link
             className={buttonVariants({ size: "sm", variant: "outline" })}
-            href={`/space/${workspaceId}/settings/integrations/google-ads`}
+            href={googleAdsSettingsPath(workspaceId)}
           >
             {t("googleAds.stats.openSettings")}
           </Link>
-        )}
-      </CardContent>
-    </Card>
+        ) : null
+      }
+      hint={t("googleAds.stats.empty.description")}
+      title={t("googleAds.conversionFields.notConnected")}
+    />
   )
 }
 
 export function GoogleAdsStatsView({
+  canManage,
   stats,
   connected,
   workspaceCreatedAt,
   referenceNow,
   action,
+  channel,
   syncedActions,
   googleReport,
 }: GoogleAdsStatsViewProps) {
@@ -134,19 +143,16 @@ export function GoogleAdsStatsView({
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      {/* Same shape as the Click-to-WhatsApp / Messenger dashboards: no page
-          title, just the filters aligned to the end. */}
-      <div className="flex justify-end">
-        <StatsFilters
-          action={action}
-          actions={mergeActions(syncedActions, stats.byAction)}
-          onParamChange={setParam}
-          onRangeChange={pushRange}
-          range={stats.range}
-          referenceNow={referenceNow}
-          workspaceCreatedAt={workspaceCreatedAt}
-        />
-      </div>
+      <StatsFilters
+        action={action}
+        actions={mergeActions(syncedActions, stats.byAction)}
+        channel={channel ?? null}
+        onParamChange={setParam}
+        onRangeChange={pushRange}
+        range={stats.range}
+        referenceNow={referenceNow}
+        workspaceCreatedAt={workspaceCreatedAt}
+      />
 
       <div
         aria-busy={isPending}
@@ -183,7 +189,7 @@ export function GoogleAdsStatsView({
             </div>
           </>
         ) : (
-          <EmptyState connected={connected} workspaceId={workspaceId} />
+          <EmptyState canManage={canManage} workspaceId={workspaceId} />
         )}
       </div>
     </div>

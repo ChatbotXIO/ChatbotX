@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm"
 import {
+  index,
   jsonb,
   pgTable,
   text,
@@ -39,8 +41,14 @@ export const integrationFacebookAdsModel = pgTable(
       .$type<IntegrationFacebookAdsStatus>()
       .default("active")
       .notNull(),
+    // Facebook App-Scoped User ID of the token's owner. Nullable: the lookup
+    // at connect time is best-effort and rows from before it are backfilled.
+    facebookUserId: text(),
   },
   (table) => [
+    index("IntegrationFacebookAds_facebookUserId_idx")
+      .on(table.facebookUserId)
+      .where(sql`${table.facebookUserId} IS NOT NULL`),
     uniqueIndex("IntegrationFacebookAds_integrationId_key").using(
       "btree",
       table.integrationId.asc().nullsLast(),

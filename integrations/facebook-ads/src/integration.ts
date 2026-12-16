@@ -23,17 +23,8 @@ import {
   getAudienceMarketingMessagesPage,
   mutateAudienceUsers,
 } from "./apis/audience-users"
-import {
-  exchangeCodeForToken,
-  exchangeLongLivedToken,
-  revokeToken,
-} from "./apis/auth"
-import {
-  createCampaign,
-  getCampaign,
-  listCampaignsByIds,
-  updateCampaignStatus,
-} from "./apis/campaigns"
+import { exchangeCodeForToken, exchangeLongLivedToken } from "./apis/auth"
+import { createCampaign, updateCampaignStatus } from "./apis/campaigns"
 import { createCustomAudience } from "./apis/custom-audiences"
 import { getAdInsights, getMessagingAdsInsightsByAdIds } from "./apis/insights"
 import { DEFAULT_API_VERSION, FACEBOOK_ADS_SCOPES } from "./constants"
@@ -62,7 +53,7 @@ const config: IntegrationDefinition<
         callbackUrl,
         scopes: FACEBOOK_ADS_SCOPES,
         state,
-        version: config.version ?? DEFAULT_API_VERSION,
+        version: DEFAULT_API_VERSION,
       })
     },
     exchangeCode: async ({ code, callbackUrl, credential }) => {
@@ -79,7 +70,6 @@ const config: IntegrationDefinition<
       return {
         authType: AuthType.custom,
         accessToken: longLivedToken.accessToken,
-        version: config.version,
         expiresAt: longLivedToken.expiresIn
           ? new Date(Date.now() + longLivedToken.expiresIn * 1000).toISOString()
           : undefined,
@@ -92,7 +82,7 @@ const config: IntegrationDefinition<
       authExpiresAt: auth.expiresAt,
     }),
     verify: async ({ auth }) =>
-      await probeVerify(() => getAdAccounts(auth.accessToken, auth.version), {
+      await probeVerify(() => getAdAccounts(auth.accessToken), {
         label: "Facebook Ads credentials",
         expiresAt: auth.expiresAt,
         isRevoked: (error) => getGraphErrorCode(error) === 190,
@@ -100,21 +90,15 @@ const config: IntegrationDefinition<
     isRevokedTokenError: (error) => getGraphErrorCode(error) === 190,
   },
   actions: {
-    getAdAccounts: ({ ctx }) =>
-      getAdAccounts(ctx.auth.accessToken, ctx.auth.version),
+    getAdAccounts: ({ ctx }) => getAdAccounts(ctx.auth.accessToken),
     getCustomAudiences: ({ ctx, props }) =>
-      getCustomAudiences(
-        ctx.auth.accessToken,
-        props.adAccountId,
-        ctx.auth.version,
-      ),
+      getCustomAudiences(ctx.auth.accessToken, props.adAccountId),
     getAdInsights: ({ ctx, props }) =>
       getAdInsights({
         accessToken: ctx.auth.accessToken,
         adAccountId: props.adAccountId,
         since: props.since,
         until: props.until,
-        version: ctx.auth.version,
         timeIncrement: props.timeIncrement,
       }),
     createCustomAudience: ({ ctx, props }) =>
@@ -123,7 +107,6 @@ const config: IntegrationDefinition<
         adAccountId: props.adAccountId,
         name: props.name,
         description: props.description,
-        version: ctx.auth.version,
       }),
     bulkSyncHashedAudienceUsers: ({ ctx, props }) =>
       bulkSyncHashedAudienceUsers({
@@ -132,15 +115,13 @@ const config: IntegrationDefinition<
         contacts: props.contacts,
         operation: props.operation,
         fallbackCountry: props.fallbackCountry,
-        version: ctx.auth.version,
       }),
     syncAudienceUser: async ({ ctx, props }): Promise<void> => {
-      const { accessToken, version } = ctx.auth
+      const { accessToken } = ctx.auth
 
       const marketingPageId = await getAudienceMarketingMessagesPage(
         accessToken,
         props.customAudienceId,
-        version,
       )
 
       let payload: ReturnType<typeof buildPageUidPayload> | null
@@ -172,108 +153,82 @@ const config: IntegrationDefinition<
         customAudienceId: props.customAudienceId,
         operation: props.operation,
         payload,
-        version,
       })
     },
 
     // --- Messaging ads (CTM/CTID/CTWA) --------------------------------
     getAdAccountDetails: ({ ctx, props }) =>
-      getAdAccountDetails(
-        ctx.auth.accessToken,
-        props.adAccountId,
-        ctx.auth.version,
-      ),
+      getAdAccountDetails(ctx.auth.accessToken, props.adAccountId),
     createMessagingCampaign: ({ ctx, props }) =>
       createCampaign({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     updateMessagingCampaignStatus: ({ ctx, props }) =>
       updateCampaignStatus({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
-        ...props,
-      }),
-    getMessagingCampaign: ({ ctx, props }) =>
-      getCampaign({
-        accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
-        ...props,
-      }),
-    listMessagingCampaignsByIds: ({ ctx, props }) =>
-      listCampaignsByIds({
-        accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     createMessagingAdSet: ({ ctx, props }) =>
       createAdSet({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     updateMessagingAdSetStatus: ({ ctx, props }) =>
       updateAdSetStatus({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     createMessagingAdCreative: ({ ctx, props }) =>
       createAdCreative({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     createMessagingAd: ({ ctx, props }) =>
       createAd({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     updateMessagingAdStatus: ({ ctx, props }) =>
       updateAdStatus({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     listMessagingAdsByIds: ({ ctx, props }) =>
       listAdsByIds({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     getMessagingAdsInsights: ({ ctx, props }) =>
       getMessagingAdsInsightsByAdIds({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     uploadMessagingAdImage: ({ ctx, props }) =>
       uploadAdImage({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     uploadMessagingAdVideo: ({ ctx, props }) =>
       uploadAdVideo({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
     getMessagingAdVideoStatus: ({ ctx, props }) =>
       getAdVideoStatus({
         accessToken: ctx.auth.accessToken,
-        version: ctx.auth.version,
         ...props,
       }),
   },
   handleRequest: () => {
     throw SdkException.methodNotImplemented()
   },
-  disconnect: async (auth: FacebookAdsAuthValue): Promise<void> => {
-    await revokeToken(auth.accessToken, auth.version)
-  },
+  // The engine path must never de-authorize the Meta app. Revoking
+  // ads_management/ads_read is decided per Facebook user by
+  // `metaAdsGrantService.releaseAdsPermissionsIfUnused` (packages/business),
+  // which knows whether another stored connection still needs them; the
+  // connections registry runs it from the facebookAds `teardown` hook.
+  disconnect: (): Promise<void> => Promise.resolve(),
 }
 
 export const integration = new Integration(config)

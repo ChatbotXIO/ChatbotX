@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-type Handler = (args: { input: Record<string, unknown> }) => Promise<unknown>
+type Handler = (args: {
+  context?: { workspaceMember: { permissions: Record<string, boolean> } }
+  input: Record<string, unknown>
+}) => Promise<unknown>
 
 type Captured = {
   route?: { method: string; path: string; tags: string[] }
   middleware?: unknown
+  // A second `.use(...)`: the permission gate stacked after the workspace one.
+  gate?: unknown
   mapper?: (input: Record<string, unknown>) => string
   output?: { parse: (value: unknown) => Record<string, unknown> }
   handler?: Handler
@@ -18,8 +23,12 @@ const { routes, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(() => {
   const procedure = {
     input: vi.fn(() => procedure),
     use: vi.fn((middleware: unknown, mapper: never) => {
-      current.middleware = middleware
-      current.mapper = mapper
+      if (current.middleware === undefined) {
+        current.middleware = middleware
+        current.mapper = mapper
+      } else {
+        current.gate = middleware
+      }
       return procedure
     }),
     output: vi.fn((schema: never) => {
@@ -36,7 +45,6 @@ const { routes, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(() => {
     mocks: {
       getPublicSetup: vi.fn(),
       getConsent: vi.fn(),
-      assertWorkspaceSuperAdmin: vi.fn(),
       listEvents: vi.fn(),
       findLatestInFlightByProvider: vi.fn(),
       route: vi.fn((config: { path: string }) => {
@@ -51,9 +59,9 @@ const { routes, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(() => {
 })
 
 vi.mock("@/orpc", () => ({ authorizedAPI: { route: mocks.route } }))
-vi.mock("@/middlewares/auth", () => ({ workspaceAuthorizedMidddleware }))
-vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
-  assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
+vi.mock("@/middlewares/auth", () => ({
+  workspaceAuthorizedMidddleware,
+  workspacePermissionMiddleware: (permission: string) => ({ permission }),
 }))
 vi.mock("@chatbotx.io/business", () => ({
   integrationGoogleAdsService: { getPublicSetup: mocks.getPublicSetup },
@@ -104,6 +112,10 @@ const absentConsent = {
 }
 const notProvidedView = { type: "notProvided", template: null }
 
+const asMember = (permissions: Record<string, boolean>) => ({
+  workspaceMember: { permissions },
+})
+
 describe("googleAdsAPI.getIntegration", () => {
   beforeEach(() => {
     mocks.getPublicSetup.mockReset()
@@ -121,19 +133,41 @@ describe("googleAdsAPI.getIntegration", () => {
     expect(state.mapper?.({ workspaceId: "ws-1" })).toBe("ws-1")
 
     mocks.getPublicSetup.mockResolvedValueOnce(safeSetup)
-    await state.handler?.({ input: { workspaceId: "ws-1" } })
+    await state.handler?.({
+      context: asMember({ flows: true }),
+      input: { workspaceId: "ws-1" },
+    })
 
-    expect(mocks.assertWorkspaceSuperAdmin).not.toHaveBeenCalled()
+    expect(state.gate).toBeUndefined()
     expect(mocks.getPublicSetup).toHaveBeenCalledWith("ws-1")
+  })
+
+  test.each([
+    [{ ads: true }, true],
+    [{ superAdmin: true }, true],
+    [{ flows: true, analytics: true }, false],
+  ])("a member with %o: canManage is %s", async (permissions, canManage) => {
+    mocks.getPublicSetup.mockResolvedValueOnce(safeSetup)
+
+    await expect(
+      state.handler?.({
+        context: asMember(permissions),
+        input: { workspaceId: "ws-1" },
+      }),
+    ).resolves.toMatchObject({ canManage })
   })
 
   test("returns the service projection", async () => {
     mocks.getPublicSetup.mockResolvedValueOnce(safeSetup)
 
     await expect(
-      state.handler?.({ input: { workspaceId: "ws-1" } }),
+      state.handler?.({
+        context: asMember({ flows: true }),
+        input: { workspaceId: "ws-1" },
+      }),
     ).resolves.toEqual({
       ...safeSetup,
+      canManage: false,
       consent: {
         status: "absent",
         adUserData: notProvidedView,
@@ -163,7 +197,10 @@ describe("googleAdsAPI.getIntegration", () => {
       },
     })
 
-    const result = await state.handler?.({ input: { workspaceId: "ws-1" } })
+    const result = await state.handler?.({
+      context: asMember({ flows: true }),
+      input: { workspaceId: "ws-1" },
+    })
 
     expect(mocks.getConsent).toHaveBeenCalledWith("ws-1")
     expect(result).toMatchObject({
@@ -182,7 +219,10 @@ describe("googleAdsAPI.getIntegration", () => {
     mocks.getPublicSetup.mockResolvedValueOnce(safeSetup)
     mocks.getConsent.mockResolvedValueOnce({ status: "invalid" })
 
-    const result = await state.handler?.({ input: { workspaceId: "ws-1" } })
+    const result = await state.handler?.({
+      context: asMember({ flows: true }),
+      input: { workspaceId: "ws-1" },
+    })
 
     expect(result).toMatchObject({
       uploadMethod: "dataManager",
@@ -255,27 +295,13 @@ describe("googleAdsAPI.getInFlightConnectSession", () => {
   const route = routes[SESSION_PATH] as Captured
 
   beforeEach(() => {
-    mocks.assertWorkspaceSuperAdmin.mockReset()
     mocks.findLatestInFlightByProvider.mockReset()
   })
 
-  test("is membership-gated and additionally requires super admin", async () => {
+  test("is membership-gated and additionally requires the ads permission", () => {
     expect(route.middleware).toBe(workspaceAuthorizedMidddleware)
     expect(route.mapper?.({ workspaceId: "ws-1" })).toBe("ws-1")
-    mocks.findLatestInFlightByProvider.mockResolvedValueOnce(undefined)
-
-    await route.handler?.({ input: { workspaceId: "ws-1" } })
-
-    expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith("ws-1")
-  })
-
-  test("does not read the session when the caller is not a super admin", async () => {
-    mocks.assertWorkspaceSuperAdmin.mockRejectedValueOnce(new Error("denied"))
-
-    await expect(
-      route.handler?.({ input: { workspaceId: "ws-1" } }),
-    ).rejects.toThrow("denied")
-    expect(mocks.findLatestInFlightByProvider).not.toHaveBeenCalled()
+    expect(route.gate).toEqual({ permission: "ads" })
   })
 
   test("queries googleAds for this workspace and returns id and status only", async () => {
@@ -311,17 +337,11 @@ describe("googleAdsAPI.listEvents", () => {
   const baseInput = { workspaceId: "ws-1", page: 1, perPage: 20 }
 
   beforeEach(() => {
-    mocks.assertWorkspaceSuperAdmin.mockReset()
     mocks.listEvents.mockReset()
   })
 
-  test("requires super admin before reading", async () => {
-    mocks.assertWorkspaceSuperAdmin.mockRejectedValueOnce(new Error("denied"))
-
-    await expect(route.handler?.({ input: baseInput })).rejects.toThrow(
-      "denied",
-    )
-    expect(mocks.listEvents).not.toHaveBeenCalled()
+  test("requires the ads permission before reading", () => {
+    expect(route.gate).toEqual({ permission: "ads" })
   })
 
   test("clamps perPage to 100 before calling the service", async () => {

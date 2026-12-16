@@ -28,9 +28,6 @@ vi.mock("@chatbotx.io/business/errors", () => ({
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
 }))
-vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
-  assertWorkspaceSuperAdmin: vi.fn(),
-}))
 
 const { buildSettingsReturnUrl, pointReturnUrlAtSession } = await import(
   "@/features/integration-google-ads/lib/connect-session"
@@ -50,7 +47,7 @@ describe("buildSettingsReturnUrl", () => {
     const url = await buildSettingsReturnUrl("100")
 
     expect(url).toBe(
-      "https://builder.test/space/100/settings/integrations/google-ads",
+      "https://builder.test/space/100/ads/connections/google-ads",
     )
     await expect(sanitizeOptionalReturnUrl(url)).resolves.toBe(url)
   })
@@ -64,7 +61,7 @@ describe("buildSettingsReturnUrl", () => {
     const url = await buildSettingsReturnUrl("100")
 
     expect(url).toBe(
-      "https://chat.reseller.test/space/100/settings/integrations/google-ads",
+      "https://chat.reseller.test/space/100/ads/connections/google-ads",
     )
     await expect(sanitizeOptionalReturnUrl(url)).resolves.toBe(url)
   })
@@ -81,13 +78,13 @@ describe("buildSettingsReturnUrl", () => {
     mocks.getOriginUrlFromHeader.mockResolvedValue("")
 
     await expect(buildSettingsReturnUrl("100")).resolves.toBe(
-      "https://builder.test/space/100/settings/integrations/google-ads",
+      "https://builder.test/space/100/ads/connections/google-ads",
     )
   })
 })
 
 describe("pointReturnUrlAtSession", () => {
-  const SETTINGS_PATH = "/space/100/settings/integrations/google-ads"
+  const SETTINGS_PATH = "/space/100/ads/connections/google-ads"
 
   beforeEach(() => {
     mocks.updateReturnUrl.mockReset()

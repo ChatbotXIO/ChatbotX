@@ -1,24 +1,33 @@
 import {
   adsConversionService,
   contactReferralEventService,
-  resolveChannelAdAccountSources,
+  getCapiDeliverySummary,
 } from "@chatbotx.io/business"
-import { facebookAdAccountSchema } from "@chatbotx.io/integration-facebook-ads"
 import { z } from "zod"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
-import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
+import { possibleErrorsOnAdsRange } from "@/lib/orpc/orpc-error-helper"
+import {
+  workspaceAdsReadMiddleware,
+  workspaceAuthorizedMidddleware,
+  workspacePermissionMiddleware,
+} from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
-import { listChannelAdAccountsRequest } from "../schema/channel-ad-accounts"
 import {
   listAdsConversionRulesRequest,
   listAdsConversionRulesResponse,
 } from "../schema/conversion-rule"
 import {
+  capiDeliverySummaryPublicResponse,
+  getCtwaFunnelPublicRequest,
+} from "../schema/public"
+import {
   referralStatsRequest,
   referralStatsResponse,
 } from "../schema/referral-stats"
+import { adsReportingAuthenticatedAPI } from "./reporting"
 
 export const adsAPI = {
+  ...adsReportingAuthenticatedAPI,
+
   listRules: authorizedAPI
     .route({
       method: "GET",
@@ -28,43 +37,13 @@ export const adsAPI = {
     })
     .input(listAdsConversionRulesRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(listAdsConversionRulesResponse)
-    .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
+    .handler(async ({ input }) => ({
+      data: await adsConversionService.list(input),
+    })),
 
-      return {
-        data: await adsConversionService.list(input),
-      }
-    }),
-
-  // Super-admin only (unlike the two member-level `adsCampaignAPI` account
-  // endpoints) — this powers the Ads dashboard's account filter/spend
-  // fan-out, a super-admin-guarded surface end to end
-  // (`resolveGuardedWorkspaceId(..., "superAdmin")` in the page).
-  listChannelAdAccounts: authorizedAPI
-    .route({
-      method: "GET",
-      path: "/workspaces/{workspaceId}/ads/{channel}/ad-accounts",
-      summary:
-        "List ad accounts for the Ads dashboard's channel — the union of every connected integration's messaging-ads connection plus the workspace-wide fallback (deduped), or one integration's own connection when integrationId is given",
-      tags: ["Ads"],
-    })
-    .input(listChannelAdAccountsRequest)
-    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
-    .output(z.object({ data: z.array(facebookAdAccountSchema) }))
-    .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
-
-      const accounts = await resolveChannelAdAccountSources(input)
-      // `sources` is internal provenance (Codex MED-5) — the response schema
-      // would strip it anyway, but drop it explicitly so it's never even
-      // constructed in the wire shape.
-      return {
-        data: accounts.map(({ sources: _sources, ...account }) => account),
-      }
-    }),
-
-  // Super-admin only, like the rest of the Ads dashboard it feeds.
+  // Overview's "Contacts by ad" card: readable by every member with `ads` or `analytics`.
   getReferralStats: authorizedAPI
     .route({
       method: "GET",
@@ -74,10 +53,28 @@ export const adsAPI = {
     })
     .input(referralStatsRequest.extend({ workspaceId: z.string() }))
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspaceAdsReadMiddleware, (input) => input.workspaceId)
     .output(referralStatsResponse)
-    .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
+    .handler(async ({ input }) => ({
+      data: await contactReferralEventService.getAdStats(input),
+    })),
 
-      return { data: await contactReferralEventService.getAdStats(input) }
-    }),
+  // Private twin of `ads.getCapiDelivery` (`/v1/ads/capi-delivery`): same input
+  // contract and the same service function (a range before the stored history
+  // is a `rangeTooOld` 4xx here too). The Overview card sends `allChannels`.
+  getCapiDeliverySummary: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/capi-delivery",
+      summary: "Get Conversions API delivery",
+      tags: ["Ads"],
+    })
+    .input(
+      getCtwaFunnelPublicRequest.and(z.object({ workspaceId: z.string() })),
+    )
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspaceAdsReadMiddleware, (input) => input.workspaceId)
+    .output(capiDeliverySummaryPublicResponse)
+    .errors(possibleErrorsOnAdsRange)
+    .handler(({ input }) => getCapiDeliverySummary(input)),
 }

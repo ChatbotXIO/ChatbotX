@@ -2405,9 +2405,11 @@
       "triggers": "Udløsere",
       "webhooks": "Webhooks",
       "conversions": "Conversions",
+      "ads": "Annoncer",
       "triggersDescription": "Opret, rediger og slet udløsere.",
       "webhooksDescription": "Opret, rediger og slet webhooks.",
-      "conversionsDescription": "Send, importér og automatisér konverteringer. Medlemmer med Analyse kan se dem."
+      "conversionsDescription": "Send, importér og automatisér konverteringer. Medlemmer med Analyse kan se dem.",
+      "adsDescription": "Administrer annoncer: forbind annoncekonti, kør Click to Message-annoncer og brug annoncehandlingerne (retargeting, eksport). Medlemmer med Analyse kan stadig se annoncerapporterne."
     },
     "member": {
       "label": "Member"
@@ -2943,7 +2945,8 @@
       "places": "Steder",
       "templates": "Skabeloner",
       "polls": "Polls",
-      "posts": "Opslag"
+      "posts": "Opslag",
+      "adsAdmin": "Annonceadministration"
     },
     "adReferral": {
       "label": "Ads",
@@ -3934,21 +3937,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebook App indstillinger er ikke valid"
+    },
+    "connectError": {
+      "title": "Meta Ads kunne ikke tilsluttes",
+      "dismiss": "Afvis",
+      "stateMismatch": "Forbindelsesforsøget kunne ikke bekræftes eller er udløbet. Tilslut igen for at fortsætte.",
+      "permissionDenied": "Kun en arbejdsområdeadministrator med adgang til Annoncer kan forbinde Meta Ads.",
+      "providerDenied": "Adgang til Meta blev ikke givet. Tilslut igen, og tillad de ønskede tilladelser.",
+      "exchangeFailed": "Meta-login kunne ikke gennemføres. Tilslut igen for at fortsætte.",
+      "providerUnavailable": "Meta er midlertidigt utilgængelig, så forbindelsen kunne ikke gennemføres. Prøv igen om lidt.",
+      "generic": "Noget gik galt under tilslutningen. Prøv igen."
     }
   },
   "ads": {
     "title": "Annoncer",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp-annoncer",
-      "messenger": "Click-to-Messenger-annoncer",
-      "instagram": "Click-to-Instagram-annoncer",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Oversigt",
+      "adPerformance": "Annoncer",
+      "clickToMessage": "Click-to-Message-annoncer",
+      "leads": "Leads",
+      "conversions": "Konverteringer",
+      "connections": "Forbindelser",
+      "groupTracking": "Overvågning",
+      "groupSettings": "Indstillinger",
+      "campaigns": "Kampagner",
+      "creatives": "Annoncematerialer",
+      "audiences": "Målgrupper",
+      "automationRules": "Automatiseringsregler",
+      "groupResources": "Ressourcer",
+      "soon": "Snart",
+      "backToMainMenu": "Hovedmenu"
+    },
+    "soon": {
+      "campaigns": "Se dine kampagner, annoncesæt og annoncer i ét træ, slå dem til eller fra, og redigér budgetter og tidsplaner.",
+      "creatives": "Et bibliotek med billeder, videoer og annoncematerialer med forhåndsvisning for hver placering.",
+      "audiences": "Administrer de målgrupper, du har oprettet, og opret lookalike-, website- og engagementmålgrupper.",
+      "automationRules": "Sæt annoncer på pause eller ændr budgetter, når et nøgletal overskrider en grænse, og få besked, når en annonce afvises eller løber tør for budget."
     },
     "connectAccounts": {
-      "connectAdAccount": "Forbind annoncekonto",
       "adAccountName": "Annoncekontonavn",
       "adAccountsReconnectBanner": "Din Meta-annoncekontos token er udløbet eller har mistet tilladelser. Forbind Facebook Ads igen for at bevare annonceapportering.",
-      "adAccountsNotConnected": "Der er endnu ikke forbundet nogen Meta-annoncekonti.",
       "adAccountsEmpty": "Der blev ikke fundet nogen Meta-annoncekonti til denne Facebook Ads-forbindelse.",
       "reconnect": "Forbind igen",
       "reconnectSuccess": "WhatsApp-kontoen er forbundet igen.",
@@ -3966,57 +3994,17 @@
       }
     },
     "analytics": {
-      "title": "Annonceanalyse",
-      "funnelOverview": "Trakteoverblik",
-      "conversationsStarted": "Startede samtaler",
-      "qualifiedLeads": "Kvalificerede leads",
-      "purchases": "Køb",
-      "adSpend": "Annonceforbrug",
-      "spendAccountLevelNote": "Forbrug rapporteres på Meta-annoncekontoniveau; når en konto er valgt, skjules annoncer med kun forbrug og ingen trakteaktivitet for den konto.",
-      "revenue": "Omsætning",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Omsætning antager en enkelt valuta (USD). Annoncekonti med blandet valuta aggregeres endnu ikke.",
-      "costPerLead": "Pris/lead",
-      "costPerPurchase": "Pris/køb",
-      "impressions": "Visninger",
-      "clicks": "Klik",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Pris/samtale",
-      "costCurrencyNote": "Omkostningsmålinger antager en enkelt valuta (USD), i overensstemmelse med annonceforbrug.",
-      "performanceChart": {
-        "title": "Præstation over tid",
-        "empty": "Ingen samtaler, leads, køb eller forbrug i denne periode endnu."
-      },
-      "dateRange": {
-        "oneDay": "1D",
-        "oneWeek": "1U",
-        "oneMonth": "1M",
-        "threeMonths": "3M",
-        "custom": "Brugerdefineret",
-        "apply": "Anvend"
-      },
       "allAds": "Alle annoncer",
       "adAccountFilter": {
-        "all": "Alle annoncekonti",
         "label": "Annoncekonto",
-        "unavailable": "Kunne ikke indlæse annoncekonti — tjek denne integrations Ads-forbindelse, eller workspacets Facebook Ads-forbindelse, i indstillingerne.",
-        "note": "Annoncer med konverteringer, men uden forbrug eller levering i den valgte periode, skjules ved filtrering efter annoncekonto."
+        "allAccounts": "Alle annoncekonti · {currency}"
       },
       "channelFilter": {
         "label": "Kanal",
         "allChannels": "Alle kanaler"
       },
       "retarget": "Retarget",
-      "thoseWhoPurchased": "De, der har købt",
       "thoseWhoStartedConversation": "De, der har startet en samtale",
-      "sendWhatsappBroadcast": "Send WhatsApp-broadcast",
-      "singleInboxActionsHint": "Eksport og retargeting dækker én indbakke ad gangen. Vælg én indbakke for at bruge dem.",
-      "retargetOnChannel": "Retarget på {channel}",
-      "from": "Fra",
-      "to": "Til",
-      "unattributed": "Ikke tilskrevet",
       "retargetDialog": {
         "title": "Retarget annoncekontakter",
         "createAudience": "Opret målgruppe",
@@ -4025,23 +4013,18 @@
         "audiencePrefix": "Annoncer",
         "confirm": "Start synkronisering",
         "success": "Synkronisering af retarget-målgruppe er sat i kø.",
-        "error": "Kunne ikke sætte synkronisering af retarget-målgruppe i kø."
+        "error": "Kunne ikke sætte synkronisering af retarget-målgruppe i kø.",
+        "pickChannel": "Vælg en kanal",
+        "pickInbox": "Vælg en indbakke"
       },
       "delivery": {
         "title": "Levering af konverteringer",
         "sent": "Sendt",
         "pending": "Afventer",
-        "failed": "Mislykkedes",
-        "skippedNoScope": "Sprunget over (intet scope)",
-        "skippedRegion": "Sprunget over (region)",
-        "noScopeWarning": "Nogle konverteringer blev ikke sendt, fordi denne konto mangler tilladelsen til hændelser. Forbind den igen for at aktivere rapportering af Automatiske hændelser.",
-        "reconnectCta": "Forbind konto igen",
-        "empty": "Ingen konverteringshændelser i denne periode endnu."
+        "failed": "Mislykkedes"
       },
       "export": {
-        "conversations": "Eksportér samtaler",
-        "leads": "Eksportér leads",
-        "purchases": "Eksportér køb"
+        "conversations": "Eksportér samtaler"
       },
       "csv": {
         "contactName": "Kontaktnavn",
@@ -4050,7 +4033,13 @@
         "occurredAt": "Fandt sted",
         "channel": "Kanal"
       },
-      "empty": "Ingen data endnu. Forbind en annoncekonto, og begynd at spore konverteringer."
+      "inboxFilter": {
+        "label": "Indbakke",
+        "chooseChannel": "Vælg først en kanal",
+        "dropped": "{count, plural, one {# indbakke i linket er ikke tilgængelig og blev ignoreret.} other {# indbakker i linket er ikke tilgængelige og blev ignoreret.}}",
+        "clear": "Ryd indbakkefilter",
+        "more": "Indbakker: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4059,7 +4048,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integration",
       "templates": "Skabeloner",
       "selectTemplates": "Vælg skabeloner",
       "noTemplates": "Ingen godkendte skabeloner fundet.",
@@ -4072,6 +4060,189 @@
       "replyOptions": "Svarindstillinger",
       "firstReplyOnly": "Kun den første besked",
       "dedupeNote": "Højst 1 hændelse pr. dag pr. samtale pr. regel."
+    },
+    "overview": {
+      "lastUpdated": "Sidst opdateret {time}",
+      "rangeClamped": "Viser de seneste 366 dage",
+      "conversationsOnly": "Samtaler fra alle annoncer, talt fra dine indbakker.",
+      "otherAds": "Samtaler fra andre annoncer",
+      "groups": {
+        "facebook": "Facebook-data",
+        "conversations": "Samtaledata"
+      },
+      "chart": {
+        "title": "Præstation over tid",
+        "perAdLink": "Se statistik for hver annonce →",
+        "spend": "Forbrug ({currency}, venstre akse)",
+        "conversations": "Samtaler fra annoncer (højre akse)",
+        "description": "Forbrug og samtaler fra annoncer pr. dag, {from} – {to}.",
+        "inboxSpendCaption": "Forbrug gælder hele annoncekontoen; samtaler gælder de valgte indbakker."
+      },
+      "actions": {
+        "connectMeta": "Forbind Meta",
+        "reconnect": "Forbind igen"
+      },
+      "warnings": {
+        "throttled": "Facebook begrænser kald for denne annoncekonto. Viser data fra {time}; de opdateres om ca. {minutes} minutter.",
+        "providerUnavailable": "Facebook kunne ikke nås. Viser data fra {time}; de opdateres, når Facebook er tilgængelig igen.",
+        "rateLimited": "Der er bedt om for mange rapporter for dette workspace. Viser data fra {time}; de opdateres om cirka {minutes} minutter.",
+        "someSourcesNeedReconnect": "{source} skal forbindes igen. Annoncekonti, som kun denne forbindelse kan læse, er ikke med."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Forbind Meta for at se annoncestatistik",
+          "body": "Statistikken læses fra din annoncekonto og vises sammen med de samtaler, dine annoncer giver i ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta er ikke forbundet",
+          "body": "Bed en arbejdsområdeadministrator med adgang til Annoncer om at forbinde Meta for at se annoncestatistik."
+        },
+        "reconnectRequired": {
+          "title": "Forbind Meta igen",
+          "body": "Alle forbindelser, der bruges til at læse statistik, er udløbet eller har mistet deres tilladelser på Facebook. Forbind igen for at fortsætte."
+        },
+        "adAccountNotFound": {
+          "title": "Annoncekonto ikke fundet",
+          "body": "Den valgte annoncekonto kan ikke længere nås via de nuværende forbindelser. Vælg en anden konto."
+        },
+        "tooLarge": {
+          "title": "Rapporten er for stor",
+          "body": "Vælg en kortere periode.",
+          "action": "Se de seneste 7 dage",
+          "tooManyAdsAllAccounts": "Der er for mange annoncer til at vise dem alle samlet. Vælg én annoncekonto.",
+          "tooManyAdsOneAccount": "Denne annoncekonto har for mange annoncer til at vise dem."
+        },
+        "unavailable": {
+          "title": "Statistik midlertidigt utilgængelig",
+          "body": "Facebook begrænser kald for denne annoncekonto. Prøv igen om ca. {minutes} minutter.",
+          "providerUnavailable": "Facebook-data kunne ikke indlæses. Prøv igen.",
+          "rateLimited": "Der blev oprettet for mange rapporter i dette arbejdsområde inden for det seneste minut. Prøv igen om lidt."
+        },
+        "rangeTooOld": {
+          "title": "Perioden starter for tidligt",
+          "body": "Perioden starter før den gemte historik. Vælg en senere startdato."
+        },
+        "failed": {
+          "title": "Statistikken kunne ikke indlæses",
+          "body": "Noget gik galt under indlæsning af rapporten. Dine filtre er bevaret."
+        },
+        "noAds": {
+          "title": "Denne annoncekonto har endnu ingen annoncer",
+          "body": "Når kontoen har annoncer, vises deres statistik her.",
+          "action": "Opret en Click-to-Message-annonce"
+        },
+        "noMatch": {
+          "title": "Ingen annoncer matcher filtrene",
+          "body": "Prøv at fjerne nogle filtre eller ændre søgningen."
+        },
+        "noInboxMatch": {
+          "title": "Ingen annoncer med samtaler i disse indbakker",
+          "body": "Ingen annoncer har samtaler i de valgte indbakker i dette interval. Ryd indbakkefilteret, eller vælg et længere interval."
+        },
+        "inboxesUnavailable": {
+          "title": "Disse indbakker er ikke tilgængelige",
+          "body": "Indbakkerne i dette link findes ikke længere eller hører til en anden kanal. Ryd indbakkefilteret for at se annoncer igen."
+        }
+      },
+      "reach": {
+        "accounts": "Ikke tilgængelig, når flere annoncekonti lægges sammen",
+        "inbox": "Ikke tilgængelig ved filtrering efter indbakke"
+      },
+      "accounts": {
+        "excluded": "Disse annoncekonti er ikke med i totalerne:",
+        "incomplete": "Listen over annoncekonti kan være ufuldstændig, så en konto kan mangle i disse totaler.",
+        "reasons": {
+          "throttled": "Facebook begrænser antallet af kald",
+          "providerUnavailable": "Facebook kunne ikke nås",
+          "reconnectRequired": "skal forbindes igen",
+          "adAccountNotFound": "kan ikke længere nås"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Forbrug",
+        "impressions": "Visninger",
+        "reach": "Rækkevidde",
+        "clicks": "Klik (alle)",
+        "cpc": "CPC (alle)",
+        "ctr": "CTR (alle)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Startede beskedsamtaler",
+        "conversations": "Samtaler fra annoncer",
+        "costPerConversation": "Pris/samtale"
+      },
+      "status": {
+        "active": "Aktiv",
+        "paused": "Sat på pause",
+        "inReview": "Under gennemgang",
+        "rejected": "Afvist",
+        "withIssues": "Med problemer",
+        "archived": "Arkiveret",
+        "deleted": "Slettet",
+        "unknown": "Ukendt"
+      },
+      "statusFilter": {
+        "all": "Alle undtagen slettede"
+      },
+      "onlyConversations": "Kun annoncer med samtaler",
+      "clearFilters": "Ryd filtre",
+      "search": {
+        "placeholder": "Søg efter kampagner, annoncesæt, annoncer eller ID'er"
+      },
+      "table": {
+        "title": "Statistik pr. annonce-ID",
+        "tooltip": "Alle annoncer på kontoen (undtagen slettede), også annoncer uden levering endnu. Målingerne dækker den valgte periode.",
+        "tooltipAria": "Dataenes omfang",
+        "caption": "{count} annoncer · {account}",
+        "adId": "Annonce-ID",
+        "name": "Navn",
+        "status": "Status",
+        "actions": "Handlinger",
+        "unattributed": "Ikke tilknyttet en annonce",
+        "unattributedHint": "Samtaler fra annoncer, hvor Facebook ikke sendte et annonce-ID",
+        "account": "Annoncekonto"
+      },
+      "pager": {
+        "range": "{from}–{to} af {total} annoncer",
+        "perPage": "{count} rækker / side",
+        "perPageAria": "Rækker pr. side",
+        "previous": "Forrige",
+        "next": "Næste",
+        "page": "Side {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Handlinger for {name}",
+        "openAdAria": "Åbn annonce {id} i Annoncehåndtering",
+        "whatsappBroadcast": "Send WhatsApp-broadcast",
+        "viewOnMeta": "Se på Meta"
+      },
+      "otherAds": {
+        "title": "Andre annoncer med samtaler",
+        "hint": "Disse annoncer ligger i andre annoncekonti eller er arkiveret eller slettet."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} bruges ikke længere til at læse statistik og administrere annoncer i ChatbotX.\nChatbotX fjerner denne forbindelse. Metas tilladelser ads_management og ads_read tilbagekaldes for den Facebook-konto kun, når ingen anden forbindelse stadig bruger dem; andre tilladelser tilbagekaldes aldrig.\nStatistik, der allerede er synkroniseret, bevares. Annoncer, der kører på Meta, stoppes ikke."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Bed en arbejdsområdeadministrator med adgang til Annoncer om at forbinde, genforbinde eller afbryde annoncekonti.",
+      "status": {
+        "connected": "Forbundet",
+        "reconnectRequired": "Genforbindelse påkrævet",
+        "notConnected": "Ikke forbundet"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Læser statistik fra dine annoncekonti og administrerer annoncer i hele arbejdsområdet."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Sender konverteringer fra samtaler til Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7673,11 +7844,21 @@
     "title": "Click-to-Message-annoncer",
     "description": "Annoncer sender folk direkte ind i en samtale på Messenger, Instagram eller WhatsApp.",
     "empty": {
-      "title": "Ingen konto tilsluttet denne kanal",
+      "title": "Ingen kanalkonto tilsluttet",
       "description": "Tilslut en kanalkonto først, og kom derefter tilbage hertil for at oprette annoncer.",
       "cta": "Gå til kanalindstillinger"
     },
-    "dashboardCta": "Se på annoncepanelet"
+    "list": {
+      "search": "Søg i konti",
+      "filterLabel": "Filtrer efter kanal",
+      "all": "Alle",
+      "account": "Konto",
+      "manageAds": "Administrer annoncer",
+      "unsupported": "Forbundet med Instagram-login: kan ikke køre annoncer",
+      "noMatch": "Ingen konti fundet",
+      "backToList": "Alle konti"
+    },
+    "dashboardCta": "Se i annonceoversigten"
   },
   "ecommerce": {
     "title": "E-handel",
@@ -8331,6 +8512,13 @@
     "description": "Markér en kanal for at forhindre arbejdsområder i denne tenant i at oprette den.",
     "hint": "Lad alle kanaler være umarkerede for at tillade alle kanaler.",
     "hiddenByPlatform": "Skjult af platformadministratoren — du kan ikke genaktivere denne kanal."
+  },
+  "platformFeatures": {
+    "title": "Skjulte funktioner",
+    "description": "Markér en funktion for at skjule den for arbejdsområder i denne tenant.",
+    "hint": "Lad alle funktioner være umarkerede for at vise dem alle.",
+    "hiddenByPlatform": "Skjult af platformsadministratoren — du kan ikke genaktivere denne funktion.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Standardskabelon",
@@ -11028,8 +11216,7 @@
         "description": "Konverteringer vises her, når et flowtrin eller en trigger sender en."
       },
       "error": {
-        "title": "Statistikken kunne ikke indlæses",
-        "retry": "Prøv igen"
+        "title": "Statistikken kunne ikke indlæses"
       },
       "viewStatistics": "Se statistik",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Oprettelse mislykkedes",
       "creating": "Opretter...",
       "publish": "Udgiv",
-      "pause": "Sæt på pause"
+      "pause": "Sæt på pause",
+      "deleting": "Sletter"
     },
     "messages": {
       "created": "Annoncekladde oprettet.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Denne forbindelse skal genoprettes.",
       "refresh": "Opdater",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-annoncer kræver stadig en tilknyttet Facebook-side (et Meta-krav) — du vælger den, når du opretter en annonce.",
-      "emptyDashboardNote": "Annoncer, der oprettes her, vises nu automatisk på denne kanals annoncepanel — vælg denne integration i filteret der for at se dens konti og forbrug."
+      "emptyDashboardNote": "Annoncer oprettet her vises automatisk i annonceoversigten og statistikken."
     },
     "insights": {
       "title": "Ydeevne",
       "empty": "Ingen data endnu",
+      "partialFailure": "Nogle resultattal kunne ikke indlæses. Prøv igen senere.",
       "impressions": "Visninger",
       "reach": "Rækkevidde",
       "spend": "Forbrug",
@@ -11413,6 +11602,10 @@
         "last_30d": "Sidste 30 dage",
         "last_7d": "Sidste 7 dage"
       }
+    },
+    "deleteConfirm": {
+      "title": "Slet “{name}”?",
+      "description": "ChatbotX beder Meta om at slette denne kampagne, annoncesæt og annonce. Det kan ikke fortrydes.\nPosten i ChatbotX bevares: den viser “Sletter”, eller årsagen, hvis Meta afviser sletningen."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Sender ordrens total til den valgte konverteringshandling. Kun kunder, der kom fra en Google-annonce, rapporteres.",
         "conversionAction": "Konverteringshandling",
         "conversionActionPlaceholder": "Vælg en konverteringshandling",
-        "hint": "Ordrens total og valuta sendes som konverteringsværdi.",
-        "connect": "Forbind Google Ads under Indstillinger → Integrationer"
+        "hint": "Ordrens total og valuta sendes som konverteringsværdi."
       },
       "tiktok": {
         "title": "TikTok",

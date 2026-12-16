@@ -46,6 +46,7 @@ import { integration as integrationWhatsapp } from "@chatbotx.io/integration-wha
 import { integration as integrationZalo } from "@chatbotx.io/integration-zalo"
 import { integration as integrationZaloPersonal } from "@chatbotx.io/integration-zalo-personal"
 import type { Integration, IntegrationDefinition } from "@chatbotx.io/sdk"
+import { facebookAdsConnectionTeardownHook } from "./facebook-ads-teardown"
 import { messengerConnectionTeardownHook } from "./messenger-teardown"
 
 type StoreBindingKey = keyof typeof CONNECTION_STORE_BINDINGS
@@ -160,11 +161,10 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
   claude: fromCredentialProvider(claudeConnectionProvider, "claude"),
   deepseek: fromCredentialProvider(deepseekConnectionProvider, "deepseek"),
   drip: fromIntegration(integrationDrip, "drip"),
-  facebookAds: fromIntegration(
-    integrationFacebookAds,
-    "facebookAds",
-    "messenger",
-  ),
+  facebookAds: {
+    ...fromIntegration(integrationFacebookAds, "facebookAds", "messenger"),
+    teardown: facebookAdsConnectionTeardownHook,
+  },
   gemini: fromCredentialProvider(geminiConnectionProvider, "gemini"),
   getResponse: fromIntegration(integrationGetResponse, "getResponse"),
   googleAds: fromIntegration(integrationGoogleAds, "googleAds", "googleAds"),

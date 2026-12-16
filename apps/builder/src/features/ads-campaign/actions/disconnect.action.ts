@@ -2,12 +2,11 @@
 
 import { messagingAdsConnectionService } from "@chatbotx.io/business"
 import { workspaceIdAndIdRequestParams } from "@/features/common/schema"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
-import { workspaceActionClientAllowExpired } from "@/lib/safe-action"
+import { adsActionClientAllowExpired } from "@/lib/safe-action"
 import { connectMessagingAdsRequest } from "./schema"
 
-/** `bindArgsParsedInputs`: `[workspaceId, integrationId]`. Best-effort revokes the Graph token, then deletes the `MessagingAdsConnection` row (and invalidates its cache) — see `messagingAdsConnectionService.revokeAndDisconnect`. */
-export const disconnectMessagingAdsAction = workspaceActionClientAllowExpired
+/** `bindArgsParsedInputs`: `[workspaceId, integrationId]`. Deletes the `MessagingAdsConnection` row (and invalidates its cache), then best-effort revokes `ads_management`/`ads_read` only when no other connection of the same Facebook user needs them — see `messagingAdsConnectionService.revokeAndDisconnect`. */
+export const disconnectMessagingAdsAction = adsActionClientAllowExpired
   .bindArgsSchemas(workspaceIdAndIdRequestParams)
   .inputSchema(connectMessagingAdsRequest)
   .action(
@@ -15,8 +14,6 @@ export const disconnectMessagingAdsAction = workspaceActionClientAllowExpired
       bindArgsParsedInputs: [workspaceId, integrationId],
       parsedInput,
     }) => {
-      await assertWorkspaceSuperAdmin(workspaceId)
-
       await messagingAdsConnectionService.revokeAndDisconnect({
         workspaceId,
         channel: parsedInput.channel,

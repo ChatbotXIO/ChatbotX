@@ -18,6 +18,7 @@ import {
 } from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
 import { destinationKeySchema } from "../conversions/destination-key"
+import { MAX_FUNNEL_INTEGRATION_IDS } from "./channel-fields"
 
 export type { AdsConversionEventType } from "@chatbotx.io/database/schema"
 
@@ -420,9 +421,6 @@ const withOrderedDateRange = <Schema extends typeof ctwaDateRangeShape>(
  * retarget writer schemas below (`listAdsConversionExportRowsInput`,
  * `listRetargetContactsInput`) deliberately do not.
  */
-/** Upper bound for `integrationIds` — the dashboard's inbox selection is capped below this. */
-const MAX_FUNNEL_INTEGRATION_IDS = 200
-
 const ctwaFunnelShape = ctwaDateRangeShape.extend({
   integrationWhatsappId: zodBigintAsString().optional(),
   channel: adsConversionChannelSchema.optional(),

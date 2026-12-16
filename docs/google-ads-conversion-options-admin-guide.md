@@ -2,7 +2,7 @@
 
 For workspace admins who send conversions to Google Ads from a flow step or trigger
 action. It explains the options on the **Send Google Ads conversion** step and the
-**Conversion data consent** section of Settings → Integrations → Google Ads. How it
+**Conversion data consent** section of Ads → Connections → Google Ads. How it
 works internally: `docs/google-ads-conversion-tracking.md`.
 
 ## 1. What "Avoid duplicate conversions" does
@@ -111,7 +111,7 @@ the field or the contact data and run it again.
 
 ## 7. Consent settings
 
-Settings → Integrations → Google Ads → **Conversion data consent** tells Google whether
+Ads → Connections → Google Ads → **Conversion data consent** tells Google whether
 your contacts agreed to share their data for advertising. It applies to every
 conversion this workspace sends, and stays saved if you disconnect and reconnect.
 Each setting (**Ad user data** and **Ad personalization**) can be:
@@ -135,9 +135,9 @@ later conversions; the history's **Consent snapshot** column shows what each one
 
 ## 8. Reading the dashboard
 
-Dashboard → Ads → **Google Ads** (super admins) shows the conversions ChatbotX sent, with a
+Ads → **Conversions** → Google Ads card (members with `ads` or `analytics`) shows the conversions ChatbotX sent, with a
 date range, channel and conversion action filter. It appears once the workspace has
-connected Google Ads or has any conversion history, and Settings → Integrations → Google
+connected Google Ads or has any conversion history, and Ads → Connections → Google
 Ads links to it ("View statistics").
 
 - **Confirmed**: Google confirmed it recorded the conversion.

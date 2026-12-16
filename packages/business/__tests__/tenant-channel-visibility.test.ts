@@ -30,7 +30,8 @@ const { tenantService } = await import("../src/enterprise/tenant/service")
 
 type TenantRow = {
   status: string
-  hiddenChannels: string[] | null
+  hiddenChannels?: string[] | null
+  hiddenFeatures?: string[] | null
 }
 
 describe("tenantService.resolveVisibleChannels", () => {
@@ -97,5 +98,53 @@ describe("tenantService.resolveVisibleChannels", () => {
     const visible = await tenantService.resolveVisibleChannels("reseller-1")
 
     expect(visible).toContain("zalo")
+  })
+})
+
+describe("tenantService.resolveHiddenFeatures", () => {
+  let root: TenantRow | null
+  let owned: TenantRow | null
+
+  beforeEach(() => {
+    root = null
+    owned = null
+    vi.spyOn(tenantService, "findById").mockImplementation(
+      () => Promise.resolve(root) as ReturnType<typeof tenantService.findById>,
+    )
+    vi.spyOn(tenantService, "findByOwner").mockImplementation(
+      () =>
+        Promise.resolve(owned) as ReturnType<typeof tenantService.findByOwner>,
+    )
+  })
+
+  test("hides nothing when no tenant row or null columns exist (backward compatible)", async () => {
+    expect([...(await tenantService.resolveHiddenFeatures("o"))]).toEqual([])
+
+    root = { status: "active", hiddenFeatures: null }
+    owned = { status: "active", hiddenFeatures: null }
+    expect([...(await tenantService.resolveHiddenFeatures("o"))]).toEqual([])
+  })
+
+  test("unions the platform ceiling with the owner's active tenant", async () => {
+    root = { status: "active", hiddenFeatures: ["ads.google"] }
+    owned = { status: "active", hiddenFeatures: ["ads.meta"] }
+
+    const hidden = await tenantService.resolveHiddenFeatures("reseller-1")
+
+    expect([...hidden].sort()).toEqual(["ads.google", "ads.meta"])
+  })
+
+  test("a plain platform user gets the platform set only", async () => {
+    root = { status: "active", hiddenFeatures: ["ads"] }
+
+    const hidden = await tenantService.resolveHiddenFeatures("plain-user")
+
+    expect([...hidden]).toEqual(["ads"])
+  })
+
+  test("ignores a suspended reseller tenant's hiddenFeatures", async () => {
+    owned = { status: "suspended", hiddenFeatures: ["ads"] }
+
+    expect([...(await tenantService.resolveHiddenFeatures("o"))]).toEqual([])
   })
 })

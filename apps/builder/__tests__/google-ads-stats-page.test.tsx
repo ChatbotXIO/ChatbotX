@@ -4,12 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  resolveGuardedWorkspaceId: vi.fn(async () => "ws-1"),
   notFound: vi.fn(() => {
     throw new Error("not found")
   }),
   getStats: vi.fn(),
-  hasAnyEvent: vi.fn(),
   getSetup: vi.fn(),
   getConversionReport: vi.fn(),
   findWorkspace: vi.fn(),
@@ -17,19 +15,12 @@ const mocks = vi.hoisted(() => ({
   view: vi.fn(() => null),
 }))
 
-vi.mock("@/lib/auth/require-workspace-permission", () => ({
-  resolveGuardedWorkspaceId: mocks.resolveGuardedWorkspaceId,
-}))
 vi.mock("next/navigation", () => ({
   notFound: mocks.notFound,
-  redirect: (url: string) => {
-    throw new Error(`redirect:${url}`)
-  },
 }))
 vi.mock("@chatbotx.io/business", () => ({
   googleAdsConversionService: {
     getStats: mocks.getStats,
-    hasAnyEvent: mocks.hasAnyEvent,
   },
   integrationGoogleAdsService: {
     getSetup: mocks.getSetup,
@@ -43,8 +34,8 @@ vi.mock(
   () => ({ GoogleAdsStatsView: mocks.view }),
 )
 
-const { default: GoogleAdsStatsPage } = await import(
-  "../src/app/space/[workspaceId]/dashboard/ads/google/page"
+const { GoogleAdsStatsSection } = await import(
+  "@/features/integration-google-ads/components/stats/google-ads-stats-section"
 )
 const { googleAdsStatsSearchParamsCache } = await import(
   "@/features/integration-google-ads/schema/stats-search-params"
@@ -55,16 +46,16 @@ const createdAt = new Date("2026-01-01T00:00:00Z")
 const stats = { range: { from: "a", to: "b", tz: "UTC" } }
 
 const render = async (searchParams: Record<string, string> = {}) => {
-  const element = await GoogleAdsStatsPage({
-    params: Promise.resolve({ workspaceId: "ws-1" }),
-    searchParams: Promise.resolve(searchParams),
+  const element = await GoogleAdsStatsSection({
+    canManage: true,
+    workspaceId: "ws-1",
+    searchParams,
   })
   renderToStaticMarkup(element)
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.resolveGuardedWorkspaceId.mockResolvedValue("ws-1")
   mocks.getStats.mockResolvedValue(stats)
   mocks.getConversionReport.mockResolvedValue({
     status: "ok",
@@ -77,7 +68,6 @@ beforeEach(() => {
     },
   })
   mocks.findWorkspace.mockResolvedValue({ id: "ws-1", createdAt })
-  mocks.hasAnyEvent.mockResolvedValue(false)
 })
 
 describe("googleAdsStatsSearchParamsCache", () => {
@@ -123,16 +113,7 @@ describe("googleAdsStatsSearchParamsCache", () => {
   })
 })
 
-describe("Google Ads statistics page", () => {
-  test("is guarded for super admins", async () => {
-    await render()
-
-    expect(mocks.resolveGuardedWorkspaceId).toHaveBeenCalledWith(
-      expect.any(Promise),
-      "superAdmin",
-    )
-  })
-
+describe("Google Ads statistics section", () => {
   test("asks the service for the default range when the URL has none", async () => {
     await render()
 
@@ -151,7 +132,7 @@ describe("Google Ads statistics page", () => {
       from: "2026-09-01",
       to: "2026-09-07",
       tz: "Asia/Ho_Chi_Minh",
-      channels: "whatsapp",
+      channel: "whatsapp",
       action: "111",
     })
 
@@ -175,46 +156,18 @@ describe("Google Ads statistics page", () => {
       }),
     )
     expect(mocks.view).toHaveBeenCalledWith(
-      expect.objectContaining({ stats, action: null }),
+      expect.objectContaining({ stats, action: null, channel: null }),
       undefined,
     )
   })
 
-  test("a single Google channel in the shared Channel filter narrows the statistics to it", async () => {
-    await render({ channels: "messenger" })
+  test("hands the narrowed channel to the filters", async () => {
+    await render({ channel: "messenger" })
 
-    expect(mocks.getStats).toHaveBeenCalledWith(
+    expect(mocks.view).toHaveBeenCalledWith(
       expect.objectContaining({ channel: "messenger" }),
+      undefined,
     )
-  })
-
-  test.each([
-    ["several shared channels", { channels: "whatsapp,messenger" }],
-    [
-      "a shared channel Google has no conversions for",
-      { channels: "telegram" },
-    ],
-  ])("%s show every channel", async (_label, params) => {
-    await render(params)
-
-    expect(mocks.getStats).toHaveBeenCalledWith(
-      expect.objectContaining({ channel: undefined }),
-    )
-  })
-
-  test("the shared selection wins over the legacy channel param (no redirect)", async () => {
-    await render({ channels: "messenger", channel: "whatsapp" })
-
-    expect(mocks.getStats).toHaveBeenCalledWith(
-      expect.objectContaining({ channel: "messenger" }),
-    )
-  })
-
-  test("a legacy channel link becomes the shared channel selection and leaves the URL", async () => {
-    await expect(render({ channel: "zalo", action: "111" })).rejects.toThrow(
-      "redirect:/space/ws-1/dashboard/ads/google?action=111&channels=zalo",
-    )
-    expect(mocks.getStats).not.toHaveBeenCalled()
   })
 
   test("renders the view with the connection, the workspace birth and the synced actions", async () => {

@@ -44,6 +44,7 @@ const fullPermissions: WorkspaceMemberPermissions = {
   triggers: true,
   webhooks: true,
   conversions: true,
+  ads: true,
 }
 
 describe("ToolsList — permission gating for the click-to-message-ads card", () => {
@@ -65,7 +66,7 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
     container.remove()
   })
 
-  test("renders the click-to-message-ads card when superAdmin is true", () => {
+  test("renders the click-to-message-ads card when the member holds ads", () => {
     act(() => {
       root.render(<ToolsList permissions={fullPermissions} />)
     })
@@ -73,15 +74,43 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
     expect(container.textContent).toContain("clickToMessageAds.title")
   })
 
-  test("hides the click-to-message-ads card when superAdmin is false, while an ungated card still renders", () => {
+  test("hides the click-to-message-ads card without ads or superAdmin, while an ungated card still renders", () => {
     act(() => {
       root.render(
-        <ToolsList permissions={{ ...fullPermissions, superAdmin: false }} />,
+        <ToolsList
+          permissions={{ ...fullPermissions, superAdmin: false, ads: false }}
+        />,
       )
     })
 
     expect(container.textContent).not.toContain("clickToMessageAds.title")
-    expect(container.textContent).toContain("facebookLeadAdsAutomation.title")
+    expect(container.textContent).toContain("facebookCommentAutomation.title")
+  })
+
+  test("shows the click-to-message-ads card to an ads member who is not a super admin", () => {
+    act(() => {
+      root.render(
+        <ToolsList
+          permissions={{ ...fullPermissions, superAdmin: false, ads: true }}
+        />,
+      )
+    })
+
+    expect(container.textContent).toContain("clickToMessageAds.title")
+  })
+
+  test("shows the lead ads card to every member, as before the Ads section", () => {
+    const render = (value: Partial<WorkspaceMemberPermissions>) => {
+      act(() => {
+        root.render(<ToolsList permissions={permissions(value)} />)
+      })
+      return container.textContent
+    }
+
+    expect(render({ broadcast: true })).toContain(
+      "facebookLeadAdsAutomation.title",
+    )
+    expect(render({})).toContain("facebookLeadAdsAutomation.title")
   })
 
   test("hides the click-to-message-ads card (fail-closed) when permissions is an empty partial object", () => {
@@ -90,7 +119,43 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
     })
 
     expect(container.textContent).not.toContain("clickToMessageAds.title")
-    expect(container.textContent).toContain("facebookLeadAdsAutomation.title")
+    expect(container.textContent).toContain("facebookCommentAutomation.title")
+  })
+
+  test.each([
+    ["ads.meta", ["ads.meta"]],
+    ["ads", ["ads"]],
+  ] as const)("hides the Meta ads cards, whose pages 404, when the tenant hides %s", (_label, hidden) => {
+    act(() => {
+      root.render(
+        <ToolsList
+          hiddenFeatures={new Set(hidden)}
+          permissions={fullPermissions}
+        />,
+      )
+    })
+
+    expect(container.textContent).not.toContain("clickToMessageAds.title")
+    expect(container.textContent).not.toContain(
+      "facebookLeadAdsAutomation.title",
+    )
+    expect(container.textContent).toContain("facebookCommentAutomation.title")
+  })
+
+  test("keeps the Meta ads cards when the tenant hides only ads.google or nothing", () => {
+    for (const hidden of [
+      new Set<"ads.google">(["ads.google"]),
+      new Set<never>(),
+    ]) {
+      act(() => {
+        root.render(
+          <ToolsList hiddenFeatures={hidden} permissions={fullPermissions} />,
+        )
+      })
+
+      expect(container.textContent).toContain("clickToMessageAds.title")
+      expect(container.textContent).toContain("facebookLeadAdsAutomation.title")
+    }
   })
 
   test("clicking the click-to-message-ads card pushes the tool's workspace path", () => {
@@ -109,7 +174,9 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
       card.dispatchEvent(new MouseEvent("click", { bubbles: true }))
     })
 
-    expect(navigation.push).toHaveBeenCalledWith("/space/ws1/messaging-ads")
+    expect(navigation.push).toHaveBeenCalledWith(
+      "/space/ws1/ads/click-to-message",
+    )
   })
 })
 

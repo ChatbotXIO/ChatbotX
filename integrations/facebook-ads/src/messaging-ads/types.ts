@@ -50,7 +50,6 @@ export type CreateCampaignInput = {
   specialAdCategories: SpecialAdCategory[]
   /** Required by Meta when a restricted special ad category applies to a specific market. */
   specialAdCategoryCountry?: string[]
-  version?: string
 }
 
 export type MetaCampaign = {
@@ -78,7 +77,6 @@ export type CreateAdSetInput = {
   targeting: MessagingAdTargeting
   startTime?: string
   endTime?: string
-  version?: string
 }
 
 export type MetaAdSet = {
@@ -166,7 +164,6 @@ export type CreateAdCreativeInput = {
   media: CreativeMedia
   pageWelcomeMessage: PageWelcomeMessage
   callToAction: CallToAction
-  version?: string
 }
 
 export type MetaAdCreative = {
@@ -184,7 +181,6 @@ export type CreateAdInput = {
   name: string
   adSetId: string
   creativeId: string
-  version?: string
 }
 
 export type MetaAd = {
@@ -205,7 +201,6 @@ export type UploadAdImageInput = {
   fileName: string
   bytes: Uint8Array
   mimeType: string
-  version?: string
 }
 
 export type UploadAdVideoInput = {
@@ -214,7 +209,6 @@ export type UploadAdVideoInput = {
   fileName: string
   bytes: Uint8Array
   mimeType: string
-  version?: string
 }
 
 export type AdVideoStatus = {
@@ -267,8 +261,7 @@ export type MessagingAdInsight = {
   clicks: number
   /**
    * Messaging conversations started — from `actions[]`, matched by the
-   * per-channel `action_type` in
-   * `MESSAGING_CONVERSATION_STARTED_ACTION_TYPE_BY_CHANNEL`. `0` when Meta
+   * `action_type` `MESSAGING_CONVERSATION_STARTED_ACTION_TYPE`. `0` when Meta
    * reports no matching action (e.g. no delivery yet).
    */
   conversations: number

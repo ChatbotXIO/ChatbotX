@@ -20,23 +20,17 @@ type RetargetAdActionHandler = (args: {
   }
 }) => Promise<unknown>
 
-const { getCurrentUserAndTargetWorkspaceMock, startAudienceSyncMock } =
-  vi.hoisted(() => ({
-    getCurrentUserAndTargetWorkspaceMock: vi.fn(),
-    startAudienceSyncMock: vi.fn(),
-  }))
+const { startAudienceSyncMock } = vi.hoisted(() => ({
+  startAudienceSyncMock: vi.fn(),
+}))
 
 vi.mock("@/lib/safe-action", () => {
   const chain: Record<string, unknown> = {}
   chain.bindArgsSchemas = () => chain
   chain.inputSchema = () => chain
   chain.action = (handler: RetargetAdActionHandler) => handler
-  return { workspaceActionClient: chain }
+  return { adsActionClient: chain }
 })
-
-vi.mock("@/lib/auth/utils", () => ({
-  getCurrentUserAndTargetWorkspace: getCurrentUserAndTargetWorkspaceMock,
-}))
 
 vi.mock("@chatbotx.io/business", async () => {
   const { z } = await import("zod")
@@ -65,14 +59,6 @@ vi.mock("@chatbotx.io/business", async () => {
   }
 })
 
-vi.mock("@chatbotx.io/business/errors", () => ({
-  ChatbotXException: class ChatbotXException extends Error {},
-}))
-
-vi.mock("next-intl/server", () => ({
-  getTranslations: vi.fn(async () => (key: string) => key),
-}))
-
 const callRetargetAdAction =
   retargetAdAction as unknown as RetargetAdActionHandler
 
@@ -83,42 +69,24 @@ describe("retarget ad action", () => {
     vi.clearAllMocks()
   })
 
-  test("rejects non-super-admin members before queueing a retarget sync", async () => {
-    getCurrentUserAndTargetWorkspaceMock.mockResolvedValue({
-      targetWorkspaceMember: {
-        permissions: {
-          superAdmin: false,
-          analytics: true,
-          flows: true,
-          contacts: true,
-          onlyAssignedContacts: false,
-          emailAndPhone: true,
-          broadcast: true,
-          ecommerce: true,
-          triggers: true,
-          webhooks: true,
-          conversions: true,
-        },
+  test("queues the sync for the bound workspace", async () => {
+    await callRetargetAdAction({
+      bindArgsParsedInputs: ["ws-1"],
+      ctx: {
+        workspace: { id: "ws-1", ownerId: "owner-1" },
+        user: { id: "user-1" },
+      },
+      parsedInput: {
+        segment: "conversations",
+        since: "2026-08-01",
+        until: "2026-08-10",
+        adAccountId: "act_1",
+        audienceName: "CTWA conversations",
       },
     })
 
-    await expect(
-      callRetargetAdAction({
-        bindArgsParsedInputs: ["ws-1"],
-        ctx: {
-          workspace: { id: "ws-1", ownerId: "owner-1" },
-          user: { id: "user-1" },
-        },
-        parsedInput: {
-          segment: "conversations",
-          since: "2026-08-01",
-          until: "2026-08-10",
-          adAccountId: "act_1",
-          audienceName: "CTWA conversations",
-        },
-      }),
-    ).rejects.toThrow("errors.superAdminRequired")
-
-    expect(mockStartAudienceSync).not.toHaveBeenCalled()
+    expect(mockStartAudienceSync).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: "ws-1", adAccountId: "act_1" }),
+    )
   })
 })

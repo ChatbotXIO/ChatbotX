@@ -1,7 +1,8 @@
 import { z } from "zod"
 import { ADS_PAGE_LIMIT, DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
-import { fetchAllPages } from "./ad-accounts"
+import { fetchAllPages } from "../lib/graph-pagination"
+import { ALL_ADS_EFFECTIVE_STATUSES } from "../messaging-ads/constants"
 
 /**
  * Marketing Messages insights for the Statistics tab
@@ -18,27 +19,6 @@ import { fetchAllPages } from "./ad-accounts"
  * differently in the table. Money is in major units, unlike the minor-unit
  * budgets sent on create.
  */
-
-/**
- * With any `filtering` present Meta silently drops ads that are not ACTIVE
- * (verified live: a paused/archived ad returns `data: []`), so every filtered
- * read must widen the status filter or a stopped campaign would lose its
- * history.
- */
-const ALL_AD_EFFECTIVE_STATUSES = [
-  "ACTIVE",
-  "PAUSED",
-  "DELETED",
-  "PENDING_REVIEW",
-  "DISAPPROVED",
-  "PREAPPROVED",
-  "PENDING_BILLING_INFO",
-  "CAMPAIGN_PAUSED",
-  "ARCHIVED",
-  "ADSET_PAUSED",
-  "IN_PROCESS",
-  "WITH_ISSUES",
-]
 
 const METRIC_FIELDS = {
   delivered: "marketing_messages_delivered",
@@ -71,7 +51,6 @@ export type GetMarketingMessagesInsightsInput = {
   /** `YYYY-MM-DD`, in the ad account's timezone. */
   since: string
   until: string
-  version?: string
 }
 
 // Unknown on purpose: an unexpected shape for one metric (Meta's MM field
@@ -123,8 +102,7 @@ function fetchInsightRows(
   input: GetMarketingMessagesInsightsInput,
   level: "ad" | "account",
 ): Promise<GraphRow[]> {
-  const { version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${input.adAccountId}/insights`
+  const endpoint = `${DEFAULT_API_VERSION}/${input.adAccountId}/insights`
   const fields = [
     ...(level === "ad" ? ["ad_id"] : []),
     "account_currency",
@@ -141,7 +119,7 @@ function fetchInsightRows(
         {
           field: "ad.effective_status",
           operator: "IN",
-          value: ALL_AD_EFFECTIVE_STATUSES,
+          value: ALL_ADS_EFFECTIVE_STATUSES,
         },
       ]),
       limit: String(ADS_PAGE_LIMIT),

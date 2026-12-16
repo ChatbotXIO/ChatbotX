@@ -111,3 +111,11 @@ export const googleAdsIntegrationResource = z.object({
     .nullable()
     .describe("When the conversion actions were last synced from Google."),
 })
+
+/** The editors' read: the connection plus whether this member may open its settings page. */
+export const googleAdsEditorIntegrationResource =
+  googleAdsIntegrationResource.extend({
+    canManage: z
+      .boolean()
+      .describe("Whether the signed-in member may manage the connection."),
+  })

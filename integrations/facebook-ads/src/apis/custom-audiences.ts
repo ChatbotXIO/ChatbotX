@@ -12,7 +12,6 @@ export type CreateCustomAudienceInput = {
   adAccountId: string
   name: string
   description?: string | null
-  version?: string
 }
 
 export function createCustomAudience({
@@ -20,9 +19,8 @@ export function createCustomAudience({
   adAccountId,
   name,
   description,
-  version = DEFAULT_API_VERSION,
 }: CreateCustomAudienceInput): Promise<{ id: string }> {
-  const endpoint = `${version}/${adAccountId}/customaudiences`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/customaudiences`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.post<unknown>(endpoint, {

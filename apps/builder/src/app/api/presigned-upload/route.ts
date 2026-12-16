@@ -9,7 +9,7 @@ import { uploader } from "@chatbotx.io/filesystem"
 import { encodeStorageKey } from "@chatbotx.io/filesystem/storage-key"
 import { type NextRequest, NextResponse } from "next/server"
 import { presignImportUploadRequest } from "@/features/import/schema/presign"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
+import { assertWorkspacePermission } from "@/lib/auth/assert-workspace-super-admin"
 import {
   assertCurrentUserCanAccessChatbot,
   getCurrentUser,
@@ -47,9 +47,9 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      // Ads-creative uploads carry the same super-admin posture the old
-      // wizard-time `uploadAdImage` oRPC asserted — membership alone (this
-      // route's default) would be a real authz downgrade for this type.
+      // Ads-creative uploads need the `ads` permission, the one that gates
+      // creating the ad they feed (a super admin always has it) — membership
+      // alone (this route's default) would be a real authz downgrade.
       // Gate on `subType` too, not just `type`: a member could otherwise send
       // `type: "generic"` + `subType: "adsCampaignCreative"` and mint a File
       // row that later passes the create-time ownership preflight.
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
         input.type === uploadTypes.enum.adsCampaignCreative ||
         input.subType === uploadTypes.enum.adsCampaignCreative
       if (targetsAdsCreative) {
-        await assertWorkspaceSuperAdmin(input.workspaceId)
+        await assertWorkspacePermission(input.workspaceId, "ads")
       }
 
       ;({ storageUrl } = await resolveTenantSettings({

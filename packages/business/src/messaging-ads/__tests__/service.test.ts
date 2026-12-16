@@ -18,8 +18,8 @@ const mocks = vi.hoisted(() => ({
   listByWorkspaceId: vi.fn(),
   claimForRetry: vi.fn(),
   runAction: vi.fn(),
-  getGraphErrorCode: vi.fn(() => undefined as number | undefined),
-  buildMessagingAdsContext: vi.fn(() => Promise.resolve({ ctx: true })),
+  classifyAdsProviderError: vi.fn(() => ({ category: "invalidRequest" })),
+  buildMessagingAdsContext: vi.fn(),
   invalidateMessagingAdsCache: vi.fn(() => Promise.resolve()),
   listCachedMessagingAdsEffectiveStatus: vi.fn(
     () =>
@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => ({
   listCachedMessagingAdsInsights: vi.fn(
     () => Promise.resolve([]) as Promise<{ adId: string; currency: string }[]>,
   ),
-  markInvalid: vi.fn(() => Promise.resolve()),
+  markInvalid: vi.fn(() => Promise.resolve(true)),
   resolveMessagingAdChannelAssets: vi.fn(() =>
     Promise.resolve({ pageId: "pg_1" }),
   ),
@@ -58,7 +58,7 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
 
 // Real `buildPromotedObject`/`META_STATUS`/`messagingAdConfigByChannel` are
 // pure and exercised for real; only the Graph dispatcher (`integration`) and
-// `getGraphErrorCode` are mocked.
+// `classifyAdsProviderError` are mocked.
 vi.mock("@chatbotx.io/integration-facebook-ads", async (importOriginal) => {
   const actual =
     await importOriginal<
@@ -67,7 +67,7 @@ vi.mock("@chatbotx.io/integration-facebook-ads", async (importOriginal) => {
   return {
     ...actual,
     integration: { runAction: mocks.runAction },
-    getGraphErrorCode: mocks.getGraphErrorCode,
+    classifyAdsProviderError: mocks.classifyAdsProviderError,
   }
 })
 
@@ -77,8 +77,16 @@ vi.mock("../../messaging-ads-connection", () => ({
   listCachedMessagingAdsEffectiveStatus:
     mocks.listCachedMessagingAdsEffectiveStatus,
   listCachedMessagingAdsInsights: mocks.listCachedMessagingAdsInsights,
-  messagingAdsConnectionService: { markInvalid: mocks.markInvalid },
 }))
+
+// The shared `withTokenInvalidation` (integration-facebook-ads/graph-reads) runs
+// for real; only its heavy collaborators are stubbed.
+vi.mock("../../integration-facebook-ads/service", () => ({
+  integrationFacebookAdsService: {},
+}))
+vi.mock("../../integration-context", () => ({ buildContext: vi.fn() }))
+vi.mock("@chatbotx.io/encryption", () => ({}))
+vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
 
 vi.mock("../resolve-channel-assets", () => ({
   resolveMessagingAdChannelAssets: mocks.resolveMessagingAdChannelAssets,
@@ -124,15 +132,22 @@ function baseRecord(overrides: Record<string, unknown> = {}) {
   }
 }
 
+// What `buildMessagingAdsContext` hands back: the Graph ctx plus the handle
+// bound to the auth snapshot read for it.
+const ctxWithConnection = {
+  ctx: true,
+  connection: { markInvalidIfUnchanged: mocks.markInvalid },
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.createId.mockReturnValue("op_generated")
-  mocks.getGraphErrorCode.mockReturnValue(undefined)
-  mocks.buildMessagingAdsContext.mockResolvedValue({ ctx: true })
+  mocks.classifyAdsProviderError.mockReturnValue({ category: "invalidRequest" })
+  mocks.buildMessagingAdsContext.mockResolvedValue(ctxWithConnection)
   mocks.invalidateMessagingAdsCache.mockResolvedValue(undefined)
   mocks.listCachedMessagingAdsEffectiveStatus.mockResolvedValue([])
   mocks.listCachedMessagingAdsInsights.mockResolvedValue([])
-  mocks.markInvalid.mockResolvedValue(undefined)
+  mocks.markInvalid.mockResolvedValue(true)
   mocks.resolveMessagingAdChannelAssets.mockResolvedValue({ pageId: "pg_1" })
   mocks.resolveStoredImageBytes.mockReset()
   mocks.deleteObject.mockResolvedValue(undefined)
@@ -249,7 +264,7 @@ describe("createDraft", () => {
   test("marks the connection invalid on a Graph 190 (expired token) error", async () => {
     const record = baseRecord()
     mocks.createOp.mockResolvedValue(record)
-    mocks.getGraphErrorCode.mockReturnValue(190)
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
     mocks.runAction.mockImplementation((action: string) => {
       if (action === "createMessagingCampaign") {
         throw new Error("token expired")
@@ -277,11 +292,7 @@ describe("createDraft", () => {
       }),
     ).rejects.toThrow()
 
-    expect(mocks.markInvalid).toHaveBeenCalledWith({
-      workspaceId: "ws_1",
-      channel: "messenger",
-      integrationId: "im_1",
-    })
+    expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
     // A failed create must not be treated as a successful mutation.
     expect(mocks.invalidateMessagingAdsCache).not.toHaveBeenCalled()
   })
@@ -426,7 +437,7 @@ describe("publish", () => {
     mocks.updatePublishState.mockImplementation((input) =>
       Promise.resolve({ ...record, ...input }),
     )
-    mocks.getGraphErrorCode.mockReturnValue(190)
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
     mocks.runAction.mockImplementation((action: string) => {
       if (action === "updateMessagingCampaignStatus") {
         throw new Error("token expired")
@@ -439,11 +450,7 @@ describe("publish", () => {
       operationId: "op_1",
     })
 
-    expect(mocks.markInvalid).toHaveBeenCalledWith({
-      workspaceId: "ws_1",
-      channel: "messenger",
-      integrationId: "im_1",
-    })
+    expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
     expect(mocks.updatePublishState).toHaveBeenLastCalledWith(
       expect.objectContaining({ publishState: "publishFailed" }),
     )
@@ -626,6 +633,61 @@ describe("list", () => {
     )
   })
 
+  test("reads effective_status once per ad account, never one root multi-id read", async () => {
+    const rows = [
+      baseRecord({
+        channel: "messenger",
+        integrationMessengerId: "im_1",
+        adAccountId: "act_1",
+        metaAdId: "ad_1",
+        createState: "adCreated",
+      }),
+      baseRecord({
+        channel: "messenger",
+        integrationMessengerId: "im_1",
+        adAccountId: "act_1",
+        metaAdId: "ad_2",
+        createState: "adCreated",
+      }),
+      baseRecord({
+        channel: "messenger",
+        integrationMessengerId: "im_1",
+        adAccountId: "act_2",
+        metaAdId: "ad_3",
+        createState: "adCreated",
+      }),
+    ]
+    mocks.listByWorkspaceId.mockResolvedValue(rows)
+    mocks.listCachedMessagingAdsEffectiveStatus
+      .mockResolvedValueOnce([
+        { id: "ad_1", effective_status: "ACTIVE" },
+        { id: "ad_2", effective_status: "ACTIVE" },
+      ])
+      .mockResolvedValueOnce([{ id: "ad_3", effective_status: "ACTIVE" }])
+
+    const result = await messagingAdCampaignService.list({
+      workspaceId: "ws_1",
+      channel: "messenger",
+      integrationId: "im_1",
+    })
+
+    expect(mocks.listCachedMessagingAdsEffectiveStatus).toHaveBeenCalledTimes(2)
+    expect(mocks.listCachedMessagingAdsEffectiveStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        adAccountId: "act_1",
+        adIds: ["ad_1", "ad_2"],
+      }),
+    )
+    expect(mocks.listCachedMessagingAdsEffectiveStatus).toHaveBeenCalledWith(
+      expect.objectContaining({ adAccountId: "act_2", adIds: ["ad_3"] }),
+    )
+    expect(result.map((row) => row.effectiveStatus)).toEqual([
+      "ACTIVE",
+      "ACTIVE",
+      "ACTIVE",
+    ])
+  })
+
   test("degrades to a null effectiveStatus when the cached status read throws, WITHOUT re-marking invalid", async () => {
     const row = baseRecord({
       channel: "messenger",
@@ -634,7 +696,7 @@ describe("list", () => {
       createState: "adCreated",
     })
     mocks.listByWorkspaceId.mockResolvedValue([row])
-    mocks.getGraphErrorCode.mockReturnValue(190)
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
     mocks.listCachedMessagingAdsEffectiveStatus.mockRejectedValue(
       new Error("token expired"),
     )

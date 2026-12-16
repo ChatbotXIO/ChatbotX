@@ -1,6 +1,7 @@
 import {
   CREATABLE_CHANNELS,
   channelTypes,
+  hiddenFeatures,
 } from "@chatbotx.io/database/partials"
 import { z } from "zod"
 
@@ -22,4 +23,12 @@ export const updatePlatformChannelsSchema = z.object({
 
 export type UpdatePlatformChannelsSchema = z.infer<
   typeof updatePlatformChannelsSchema
+>
+
+export const updatePlatformFeaturesSchema = z.object({
+  hiddenFeatures: z.array(hiddenFeatures),
+})
+
+export type UpdatePlatformFeaturesSchema = z.infer<
+  typeof updatePlatformFeaturesSchema
 >

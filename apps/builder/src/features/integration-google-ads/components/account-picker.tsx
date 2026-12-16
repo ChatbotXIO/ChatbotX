@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { NoticeAlert } from "@/components/notice-alert"
 import { orpc } from "@/lib/orpc/query"
 import { cancelGoogleAdsConnectAction } from "../actions/cancel-connect.action"
 import { pickGoogleAdsAccountAction } from "../actions/pick-account.action"
@@ -20,7 +21,6 @@ import {
   StalledView,
   WaitingView,
 } from "./account-picker-views"
-import { NoticeAlert } from "./notice-alert"
 
 const POLL_INTERVAL_MS = 2000
 /**

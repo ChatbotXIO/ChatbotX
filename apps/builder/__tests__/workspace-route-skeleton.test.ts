@@ -7,7 +7,7 @@ describe("resolveWorkspaceSkeletonKind", () => {
     ["/space/1/dashboard", "dashboardPage"],
     ["/space/1/dashboard/contacts", "dashboard"],
     ["/space/1/dashboard/posts", "dashboard"],
-    ["/space/1/dashboard/ads/messenger", "dashboard"],
+    ["/space/1/dashboard/ads/messenger", "dashboardPage"],
     ["/space/1/dashboard/ads/conversion-events", "dashboardPage"],
     ["/space/1/flows", "tabbed"],
     ["/space/1/tags", "tabbed"],

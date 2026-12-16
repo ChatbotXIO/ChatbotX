@@ -41,6 +41,15 @@ import type {
   ConversionLiveAggregateRow,
 } from "./types"
 
+export type InboxIntegration = {
+  /** The inbox id. */
+  id: string
+  channel: MetaCapiChannel
+  integrationId: string
+}
+
+const metaCapiChannels = Object.keys(integrationByChannel) as MetaCapiChannel[]
+
 /**
  * The keyset position as a filter. The redundant `occurredAt <= after` conjunct
  * is what puts the cursor time in the index condition: the `OR` alone is only a
@@ -292,5 +301,32 @@ export const conversionEventHistoryMethods = {
     return new Map(
       input.integrationIds.map((id) => [id, inboxById.get(id) ?? null]),
     )
+  },
+
+  /**
+   * The inverse of `findInboxIds`: the integration of each inbox, from the
+   * three ads-eligible integration tables in ONE `UNION ALL` (workspace-scoped,
+   * the ids bound as parameters). `inboxId` is unique in each table, so an inbox
+   * has at most one integration; an id that is not an inbox of the workspace on
+   * one of those channels is simply absent from the result.
+   */
+  async findIntegrationsByInboxIds(
+    input: { workspaceId: string; inboxIds: string[] },
+    tx: DatabaseClient = db,
+  ): Promise<InboxIntegration[]> {
+    if (input.inboxIds.length === 0) {
+      return []
+    }
+    const selects = metaCapiChannels.map((channel) => {
+      const table = integrationByChannel[channel]
+      return sql`SELECT ${table.inboxId} AS "id", ${channel}::text AS "channel", ${table.id} AS "integrationId" FROM ${table} WHERE ${and(
+        eq(table.workspaceId, input.workspaceId),
+        inArray(table.inboxId, input.inboxIds),
+      )}`
+    })
+    const result = await tx.execute<InboxIntegration>(
+      sql.join(selects, sql` UNION ALL `),
+    )
+    return result.rows
   },
 }

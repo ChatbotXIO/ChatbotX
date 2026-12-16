@@ -1,5 +1,9 @@
 import { startRetargetAudienceSyncShape } from "@chatbotx.io/business"
 import {
+  MAX_FUNNEL_INTEGRATION_IDS,
+  splitCommaList,
+} from "@chatbotx.io/business/ads-conversion/channel-fields"
+import {
   adsConversionExportSegments,
   adsConversionRuleAnyTriggerSchema,
   adsConversionRuleResource,
@@ -250,7 +254,7 @@ export const listAdsConversionRulesPublicRequest = withPublicPaging(
 // cannot be `.omit()`-ed. Rebuilt here from their underlying shape, minus
 // `workspaceId`, with the same `since <= until` ordering re-applied plus an
 // additional public-only range cap (see `MAX_ADS_ANALYTICS_RANGE_DAYS`,
-// `features/ads/schema/analytics.ts`) — an unbounded external range would
+// `@chatbotx.io/business/ads-analytics/date-range`) — an unbounded external range would
 // fan out into a per-day funnel/Graph aggregation with no dashboard-side
 // clamp to protect it.
 // ─────────────────────────────────────────────────────────────────────────
@@ -282,27 +286,15 @@ const withPublicDateRange = <Schema extends typeof dateRangeShape>(
     })
     .refine(
       (input) =>
-        (input.until.getTime() - input.since.getTime()) / MS_PER_DAY + 1 <=
-        MAX_ADS_PUBLIC_RANGE_DAYS,
+        // `until` is the last millisecond of the last day (and a DST day is 23 or 25 hours), so round to whole days.
+        Math.round(
+          (input.until.getTime() - input.since.getTime()) / MS_PER_DAY,
+        ) <= MAX_ADS_PUBLIC_RANGE_DAYS,
       {
         message: `Range cannot exceed ${MAX_ADS_PUBLIC_RANGE_DAYS} days`,
         path: ["until"],
       },
     )
-
-/** Upper bound for an `integrationIds` list (the dashboard's inbox selection cap). */
-const MAX_INTEGRATION_IDS = 200
-
-const splitCommaList = (value: unknown) => {
-  if (typeof value !== "string") {
-    return value
-  }
-  const parts = value
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean)
-  return parts.length > 0 ? parts : undefined
-}
 
 /**
  * Several integrations of the one `channel` (comma-separated in a query
@@ -313,7 +305,11 @@ const splitCommaList = (value: unknown) => {
 const integrationIdsField = z
   .preprocess(
     splitCommaList,
-    z.array(zodBigintAsString()).min(1).max(MAX_INTEGRATION_IDS).optional(),
+    z
+      .array(zodBigintAsString())
+      .min(1)
+      .max(MAX_FUNNEL_INTEGRATION_IDS)
+      .optional(),
   )
   .describe(
     "Restrict to these integrations of `channel` (comma-separated ids; at most 200). Takes precedence over the single integration id. Requires `channel`.",

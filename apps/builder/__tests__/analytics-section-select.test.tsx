@@ -6,14 +6,13 @@ import { act, createContext, type ReactNode, useContext } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { AnalyticsSectionSelect } from "@/features/analytics/components/analytics-section-select"
-import type { AnalyticsSectionOption } from "@/features/analytics/lib/analytics-sections"
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   filters: {
     current: { channels: [] as string[], inboxIds: [] as string[] },
   },
-  pathname: { current: "/space/ws-1/dashboard/ads/messenger" },
+  pathname: { current: "/space/ws-1/dashboard/conversations" },
   translate: {
     current: (key: string): string => key,
   },
@@ -88,28 +87,13 @@ vi.mock("@chatbotx.io/ui/components/ui/select", () => ({
   },
 }))
 
-const SECTIONS: AnalyticsSectionOption[] = [
-  { id: "contacts", segment: "contacts" },
-  { id: "posts", segment: "posts" },
-  { id: "conversions", segment: "conversions" },
-  { id: "ads-messenger", segment: "ads/messenger" },
-]
-
 describe("AnalyticsSectionSelect", () => {
   let container: HTMLDivElement
   let root: Root
 
-  const render = async (
-    sections: AnalyticsSectionOption[] = SECTIONS,
-    canAppendUnlisted = true,
-  ) => {
+  const render = async () => {
     await act(() => {
-      root.render(
-        <AnalyticsSectionSelect
-          canAppendUnlisted={canAppendUnlisted}
-          sections={sections}
-        />,
-      )
+      root.render(<AnalyticsSectionSelect />)
     })
   }
 
@@ -117,7 +101,7 @@ describe("AnalyticsSectionSelect", () => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     mocks.push.mockClear()
     mocks.filters.current = { channels: [], inboxIds: [] }
-    mocks.pathname.current = "/space/ws-1/dashboard/ads/messenger"
+    mocks.pathname.current = "/space/ws-1/dashboard/conversations"
     mocks.translate.current = (key) => key
     container = document.createElement("div")
     document.body.append(container)
@@ -131,21 +115,21 @@ describe("AnalyticsSectionSelect", () => {
     container.remove()
   })
 
-  test("lists the given sections in order with their translated labels", async () => {
+  test("lists every section in registry order with their translated labels", async () => {
     await render()
 
     const items = Array.from(container.querySelectorAll("[data-item]"))
     expect(items.map((item) => item.getAttribute("data-item"))).toEqual([
       "contacts",
+      "conversations",
       "posts",
       "conversions",
-      "ads-messenger",
     ])
     expect(items.map((item) => item.textContent)).toEqual([
       "analytics.contacts",
+      "analytics.conversations",
       "analytics.sections.posts",
       "conversions.title",
-      "ads.dashboardNav.messenger",
     ])
   })
 
@@ -156,41 +140,7 @@ describe("AnalyticsSectionSelect", () => {
       container
         .querySelector("[data-select-value]")
         ?.getAttribute("data-select-value"),
-    ).toBe("ads-messenger")
-  })
-
-  test("a deep-linked section missing from the list is appended and selected for a super-admin", async () => {
-    mocks.pathname.current = "/space/ws-1/dashboard/ads/instagram"
-    await render()
-
-    expect(
-      Array.from(container.querySelectorAll("[data-item]")).map((item) =>
-        item.getAttribute("data-item"),
-      ),
-    ).toEqual([
-      "contacts",
-      "posts",
-      "conversions",
-      "ads-messenger",
-      "ads-instagram",
-    ])
-
-    expect(
-      container
-        .querySelector("[data-select-value]")
-        ?.getAttribute("data-select-value"),
-    ).toBe("ads-instagram")
-  })
-
-  test("a member who may not see the deep-linked section gets no appended row", async () => {
-    mocks.pathname.current = "/space/ws-1/dashboard/ads/instagram"
-    await render(SECTIONS, false)
-
-    expect(
-      Array.from(container.querySelectorAll("[data-item]")).map((item) =>
-        item.getAttribute("data-item"),
-      ),
-    ).toEqual(["contacts", "posts", "conversions", "ads-messenger"])
+    ).toBe("conversations")
   })
 
   test("shows the current section's label in the trigger", async () => {
@@ -198,7 +148,7 @@ describe("AnalyticsSectionSelect", () => {
     await render()
 
     expect(container.querySelector("[data-value]")?.textContent).toBe(
-      "T(ads.dashboardNav.messenger)",
+      "T(analytics.conversations)",
     )
     expect(container.querySelector("[data-trigger]")?.className).toContain(
       "w-full",
@@ -229,13 +179,7 @@ describe("AnalyticsSectionSelect", () => {
         readFileSync(join(dir, locale), "utf8"),
       ) as Record<string, unknown>
       mocks.translate.current = (key) => lookup(messages, key)
-      await render(
-        [
-          { id: "ads-messenger", segment: "ads/messenger" },
-          { id: "contacts", segment: "contacts" },
-        ],
-        true,
-      )
+      await render()
       const shown = container.querySelector("[data-value]")?.textContent ?? ""
       const longest = Math.max(
         ...Array.from(container.querySelectorAll("[data-item]")).map(

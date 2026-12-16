@@ -46,10 +46,6 @@ vi.mock("@/features/analytics/components/analytics-channel-filter", () => ({
   AnalyticsChannelFilter: () => null,
 }))
 
-vi.mock("@/features/analytics/lib/resolve-analytics-sections", () => ({
-  resolveAnalyticsSections: async () => [],
-}))
-
 vi.mock("next/navigation", () => ({
   notFound: mockNotFound,
   redirect: mockRedirect,
@@ -230,7 +226,7 @@ const { default: CreateChannelPage } = await import(
   "../src/app/(no-sidebar)/channels/create/page"
 )
 const { default: DashboardLayout } = await import(
-  "../src/app/space/[workspaceId]/dashboard/layout"
+  "../src/app/space/[workspaceId]/dashboard/(analytics)/layout"
 )
 const { default: MessengerLayout } = await import(
   "../src/app/space/[workspaceId]/messengers/[id]/layout"

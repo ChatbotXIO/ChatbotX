@@ -4,12 +4,9 @@ import { integrationGoogleAdsService } from "@chatbotx.io/business"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { connectionService } from "@chatbotx.io/connections"
 import { workspaceIdrequestParams } from "@/features/common/schema"
-import { workspaceActionClient } from "@/lib/safe-action"
-import {
-  assertCanManageGoogleAds,
-  googleAdsException,
-} from "../lib/assert-can-manage-google-ads"
+import { googleAdsActionClient } from "../lib/action-clients"
 import { requireGoogleAdsSession } from "../lib/connect-session"
+import { googleAdsException } from "../lib/google-ads-exception"
 import { pickGoogleAdsAccountRequest } from "../schema/actions"
 
 /**
@@ -45,7 +42,7 @@ const isRecoverableDuplicate = async (
  * session is verified to belong to this workspace AND to Google Ads first: the
  * engine's `connectTargets` only checks workspace membership.
  */
-export const pickGoogleAdsAccountAction = workspaceActionClient
+export const pickGoogleAdsAccountAction = googleAdsActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(pickGoogleAdsAccountRequest)
   .action(
@@ -54,10 +51,6 @@ export const pickGoogleAdsAccountAction = workspaceActionClient
       parsedInput: { sessionId, customerId },
       ctx,
     }) => {
-      await assertCanManageGoogleAds({
-        workspaceId,
-        isSupportSession: ctx.isSupportSession,
-      })
       await requireGoogleAdsSession({ sessionId, workspaceId })
 
       const { outcomes } = await connectionService.connectTargets({

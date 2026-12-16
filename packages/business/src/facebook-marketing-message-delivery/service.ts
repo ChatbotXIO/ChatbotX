@@ -267,7 +267,6 @@ class FacebookMarketingMessageDeliveryService extends BaseService {
         pageAccessToken: page.accessToken,
         pageId: campaign.pageId,
         customAudienceId,
-        version: page.version,
       })
     } catch (error) {
       const outcome = classifyFetchError(
@@ -700,7 +699,6 @@ class FacebookMarketingMessageDeliveryService extends BaseService {
           campaignId: campaign.campaignId,
           subscriptionToken: recipient.subscriptionToken,
           message,
-          version: page.version,
         })
 
         if (result.ok) {

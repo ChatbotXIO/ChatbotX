@@ -7,6 +7,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
+import type { HiddenFeature } from "../../partials/hidden-feature"
 import { bigintAsString, sharedColumns } from "../../partials/shared"
 import { userModel } from "../auth-user"
 
@@ -67,6 +68,11 @@ export const tenantModel = pgTable(
     // channels. See `resolveVisibleChannels` in
     // `packages/business/src/enterprise/tenant/service.ts`.
     hiddenChannels: jsonb().$type<ChannelType[]>(),
+    // Product features (`ads`, `ads.meta`, `ads.google`) hidden from this
+    // tenant's users; same two-tier, UI-only semantics as `hiddenChannels`.
+    // Nullable with no default: `null` = nothing hidden, so no insert path has
+    // to write it. See `resolveHiddenFeatures` in the tenant service.
+    hiddenFeatures: text().$type<HiddenFeature>().array(),
     // Reseller opt-out of self-service sign-up on this tenant's domain. Blocks
     // every sign-up path (email, magic link, social, SSO) with no invitation
     // bypass; existing accounts still sign in. Ignored on the root tenant,

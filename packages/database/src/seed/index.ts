@@ -65,6 +65,7 @@ async function main() {
         triggers: true,
         webhooks: true,
         conversions: true,
+        ads: true,
       },
     })
   }

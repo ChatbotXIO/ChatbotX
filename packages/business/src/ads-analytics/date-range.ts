@@ -16,7 +16,7 @@ const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/
  * falls back to the default instead — keeping the query bounds and the exported
  * date keys reliable.
  */
-function isValidDateKey(key: string): boolean {
+export function isValidDateKey(key: string): boolean {
   if (!DATE_KEY_RE.test(key)) {
     return false
   }
@@ -30,6 +30,12 @@ function isValidDateKey(key: string): boolean {
 // legitimate year-over-year comparisons.
 export const MAX_ADS_ANALYTICS_RANGE_DAYS = 366
 const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+/** Inclusive calendar days from `from` to `to` (date keys). */
+export const rangeDays = (from: string, to: string): number =>
+  (Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) /
+    MS_PER_DAY +
+  1
 
 // Matches the Contacts/Conversations dashboards' "Last 7 days" preset default
 // (see `DateRangePresetFilter`'s own `defaultPreset = "last7"`) so the Ads
@@ -102,12 +108,12 @@ export function resolveTimezone(tz: string): string {
 }
 
 /** Local midnight of `dateKey` in `timezone`, as the exact UTC instant. */
-function zonedDayStart(dateKey: string, timezone: string): Date {
+export function zonedDayStart(dateKey: string, timezone: string): Date {
   return fromZonedTime(`${dateKey}T00:00:00.000`, timezone)
 }
 
 /** The last local millisecond of `dateKey` in `timezone`, as a UTC instant. */
-function zonedDayEnd(dateKey: string, timezone: string): Date {
+export function zonedDayEnd(dateKey: string, timezone: string): Date {
   return fromZonedTime(`${dateKey}T23:59:59.999`, timezone)
 }
 
@@ -145,11 +151,7 @@ export function parseAnalyticsDateRange(input: {
   // Pacific/Apia's 2011 skipped day) compresses elapsed time and would let a
   // 367-key range slip under an instant-based cap. The cap counts INCLUSIVE
   // calendar days: key-diff + 1 (from == to is a 1-day range).
-  const inclusiveRangeDays =
-    (Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) /
-      MS_PER_DAY +
-    1
-  if (inclusiveRangeDays <= MAX_ADS_ANALYTICS_RANGE_DAYS) {
+  if (rangeDays(from, to) <= MAX_ADS_ANALYTICS_RANGE_DAYS) {
     return { since, until, from, to, timezone }
   }
 

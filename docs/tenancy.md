@@ -428,6 +428,26 @@ always show.
 > If a channel ever needs true creation-blocking, that is an authorization change (add the check to
 > the action), not a visibility change.
 
+
+## Feature-visibility policy
+
+`Tenant.hiddenFeatures` (nullable `text[]`, values `ads`, `ads.meta`, `ads.google`; zod enum
+`hiddenFeatures` in `packages/database/src/partials/hidden-feature.ts`) hides product features the
+same way `hiddenChannels` hides channels: two tiers (root tenant = ceiling, the owner's *active*
+tenant narrows), unioned by `tenantService.resolveHiddenFeatures(ownerId)`, edited in the
+"Hidden Features" card of `/admin/platform-channels` and `/manage/platform-channels`. `null` or `[]`
+hides nothing. It is a UI gate, not authorization, and never stops sync, CAPI or conversions of an
+already-connected account.
+
+- `ads` hides the whole Ads section; `ads.meta` hides Overview, Ads, Click to Message Ads, Leads, the
+  "Soon" pages and the Meta connection items (`adsWide`, `clickToMessage`); `ads.google` hides the
+  Conversions page (Google Ads statistics) and the Google Ads connection (`googleAds`). Connections is
+  listed while at least one of `ads.meta` / `ads.google` is visible. The Tools cards for Lead Ads and Click to Message Ads follow `ads.meta` (`isAdsFeatureHidden`, shared with the menu).
+- The builder resolves it once per request (`resolveHiddenFeatures(workspaceId)`, workspace-derived
+  owner like `resolveCredentialOwnerIdForWorkspace`) for the sidebar and `requireAdsPage` (404; the
+  Conversions page is guarded by it too). `listConnectionStatuses` (public and private) resolves it itself in
+  the service.
+
 ## Quota enforcement
 
 Quota is tracked in `UserQuota` rows only — there is no separate tenant-level counter table.

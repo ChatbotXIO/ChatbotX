@@ -1416,21 +1416,46 @@
     },
     "errors": {
       "invalidAppSettings": "הגדרות אפליקציית Facebook אינן תקינות"
+    },
+    "connectError": {
+      "title": "לא ניתן היה לחבר את Meta Ads",
+      "dismiss": "סגירה",
+      "stateMismatch": "לא ניתן היה לאמת את ניסיון החיבור או שתוקפו פג. חברו שוב כדי להמשיך.",
+      "permissionDenied": "רק מנהל סביבת עבודה עם גישה למודעות יכול לחבר את Meta Ads.",
+      "providerDenied": "הגישה ל-Meta לא ניתנה. חברו שוב ואשרו את ההרשאות המבוקשות.",
+      "exchangeFailed": "לא ניתן היה להשלים את ההתחברות ל-Meta. חברו שוב כדי להמשיך.",
+      "providerUnavailable": "Meta אינה זמינה זמנית, ולכן לא ניתן היה להשלים את החיבור. נסו שוב בעוד רגע.",
+      "generic": "משהו השתבש בזמן החיבור. נסו שוב."
     }
   },
   "ads": {
     "title": "מודעות",
-    "dashboardNav": {
-      "whatsapp": "מודעות Click-to-WhatsApp",
-      "messenger": "מודעות Click-to-Messenger",
-      "instagram": "מודעות Click-to-Instagram",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "סקירה כללית",
+      "adPerformance": "מודעות",
+      "clickToMessage": "מודעות Click-to-Message",
+      "leads": "לידים",
+      "conversions": "המרות",
+      "connections": "חיבורים",
+      "groupTracking": "מעקב",
+      "groupSettings": "הגדרות",
+      "campaigns": "קמפיינים",
+      "creatives": "קריאייטיבים",
+      "audiences": "קהלים",
+      "automationRules": "כללי אוטומציה",
+      "groupResources": "משאבים",
+      "soon": "בקרוב",
+      "backToMainMenu": "תפריט ראשי"
+    },
+    "soon": {
+      "campaigns": "צפו בקמפיינים, בקבוצות המודעות ובמודעות בעץ אחד, הפעילו או כבו אותם וערכו תקציבים ולוחות זמנים.",
+      "creatives": "ספרייה של תמונות, סרטונים וקריאייטיבים למודעות, עם תצוגה מקדימה לכל מיקום.",
+      "audiences": "נהלו את הקהלים שיצרתם ובנו קהלים דומים, קהלי אתר וקהלי מעורבות.",
+      "automationRules": "השהו מודעות או שנו תקציבים כשמדד חוצה סף, וקבלו התראה כשמודעה נדחית או שהתקציב שלה אזל."
     },
     "connectAccounts": {
-      "connectAdAccount": "חיבור חשבון מודעות",
       "adAccountName": "שם חשבון המודעות",
       "adAccountsReconnectBanner": "האסימון של חשבון המודעות שלכם ב-Meta פג תוקף או איבד הרשאות. חברו מחדש את מודעות Facebook כדי לשמור על זמינות דוחות המודעות.",
-      "adAccountsNotConnected": "לא חוברו עדיין חשבונות מודעות של Meta.",
       "adAccountsEmpty": "לא נמצאו חשבונות מודעות של Meta עבור חיבור מודעות Facebook זה.",
       "reconnect": "חיבור מחדש",
       "reconnectSuccess": "חשבון WhatsApp חובר מחדש.",
@@ -1448,57 +1473,17 @@
       }
     },
     "analytics": {
-      "title": "אנליטיקת מודעות",
-      "funnelOverview": "סקירת המשפך",
-      "conversationsStarted": "שיחות שהתחילו",
-      "qualifiedLeads": "לידים מוכשרים",
-      "purchases": "רכישות",
-      "adSpend": "הוצאת מודעות",
-      "spendAccountLevelNote": "ההוצאה מדווחת בהתאם לחשבון המודעות של Meta; כאשר נבחר חשבון, מודעות המציגות הוצאה בלבד ללא פעילות משפך עבור אותו חשבון מוסתרות.",
-      "revenue": "הכנסות",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "ההכנסות מניחות מטבע יחיד (USD). חשבונות מודעות במטבעות מעורבים אינם מצטברים עדיין.",
-      "costPerLead": "עלות/ליד",
-      "costPerPurchase": "עלות/רכישה",
-      "impressions": "חשיפות",
-      "clicks": "קליקים",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "עלות/שיחה",
-      "costCurrencyNote": "מדדי העלות מניחים מטבע יחיד (USD), בהתאם להוצאת המודעות.",
-      "performanceChart": {
-        "title": "ביצועים במהלך זמן",
-        "empty": "אין עדיין שיחות, לידים, רכישות או הוצאה בטווח זה."
-      },
-      "dateRange": {
-        "oneDay": "1י",
-        "oneWeek": "1ש",
-        "oneMonth": "1ח",
-        "threeMonths": "3ח",
-        "custom": "מותאם אישית",
-        "apply": "החלה"
-      },
       "allAds": "כל המודעות",
       "adAccountFilter": {
-        "all": "כל חשבונות המודעות",
         "label": "חשבון מודעות",
-        "unavailable": "לא ניתן היה לטעון את חשבונות המודעות — בדקו את חיבור המודעות של האינטגרציה הזו, או את חיבור Facebook Ads של סביבת העבודה, בהגדרות.",
-        "note": "מודעות עם המרות אך עם הוצאה אפסית או אפס הצגות בטווח התאריכים הנבחר מוסתרות בעת סינון לפי חשבון מודעות."
+        "allAccounts": "כל חשבונות המודעות · {currency}"
       },
       "channelFilter": {
         "label": "ערוץ",
         "allChannels": "כל הערוצים"
       },
       "retarget": "רימרקטינג",
-      "thoseWhoPurchased": "מי שרכשו",
       "thoseWhoStartedConversation": "מי שהתחילו שיחה",
-      "sendWhatsappBroadcast": "שליחת שידור WhatsApp",
-      "singleInboxActionsHint": "הייצוא והמיקוד מחדש פועלים על תיבת דואר נכנס אחת בכל פעם. בחרו תיבה אחת כדי להשתמש בהם.",
-      "retargetOnChannel": "מיקוד מחדש ב-{channel}",
-      "from": "מ",
-      "to": "עד",
-      "unattributed": "לא מיוחס",
       "retargetDialog": {
         "title": "רימרקטינג לאנשי קשר של מודעות",
         "createAudience": "יצירת קהל",
@@ -1507,23 +1492,18 @@
         "audiencePrefix": "מודעות",
         "confirm": "התחלת סנכרון",
         "success": "סנכרון קהל הרימרקטינג נכנס לתור.",
-        "error": "העמדת סנכרון קהל הרימרקטינג בתור נכשלה."
+        "error": "העמדת סנכרון קהל הרימרקטינג בתור נכשלה.",
+        "pickChannel": "בחר ערוץ",
+        "pickInbox": "בחר תיבת דואר נכנס"
       },
       "delivery": {
         "title": "מסירת המרות",
         "sent": "נשלח",
         "pending": "בהמתנה",
-        "failed": "נכשל",
-        "skippedNoScope": "דולג (ללא הרשאה)",
-        "skippedRegion": "דולג (אזור)",
-        "noScopeWarning": "חלק מההמרות לא נשלחו כי לחשבון זה חסרה הרשאת אירועים. חברו אותו מחדש כדי לאפשר דיווח Automatic Events.",
-        "reconnectCta": "חיבור מחדש של החשבון",
-        "empty": "אין עדיין אירועי המרה בטווח זה."
+        "failed": "נכשל"
       },
       "export": {
-        "conversations": "ייצוא שיחות",
-        "leads": "ייצוא לידים",
-        "purchases": "ייצוא רכישות"
+        "conversations": "ייצוא שיחות"
       },
       "csv": {
         "contactName": "שם איש הקשר",
@@ -1532,7 +1512,13 @@
         "occurredAt": "התרחש בתאריך",
         "channel": "ערוץ"
       },
-      "empty": "אין עדיין נתונים. חברו חשבון מודעות והתחילו לעקוב אחר המרות."
+      "inboxFilter": {
+        "label": "תיבת דואר נכנס",
+        "chooseChannel": "בחרו קודם ערוץ",
+        "dropped": "{count, plural, one {תיבה # בקישור אינה זמינה והתעלמנו ממנה.} other {# תיבות בקישור אינן זמינות והתעלמנו מהן.}}",
+        "clear": "נקה סינון תיבות",
+        "more": "תיבות דואר: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -1541,7 +1527,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "אינטגרציה",
       "templates": "תבניות",
       "selectTemplates": "בחירת תבניות",
       "noTemplates": "לא נמצאו תבניות מאושרות.",
@@ -1554,6 +1539,189 @@
       "replyOptions": "אפשרויות תגובה",
       "firstReplyOnly": "רק ההודעה הראשונה",
       "dedupeNote": "אירוע אחד לכל היותר ביום עבור כל שיחה עבור כל כלל."
+    },
+    "overview": {
+      "lastUpdated": "עודכן לאחרונה {time}",
+      "rangeClamped": "מוצגים 366 הימים האחרונים",
+      "conversationsOnly": "שיחות מכל המודעות, שנספרו מתיבות הדואר שלך.",
+      "otherAds": "שיחות ממודעות אחרות",
+      "groups": {
+        "facebook": "נתוני Facebook",
+        "conversations": "נתוני שיחות"
+      },
+      "chart": {
+        "title": "ביצועים לאורך זמן",
+        "perAdLink": "צפייה בסטטיסטיקה של כל מודעה →",
+        "spend": "הוצאה ({currency}, ציר שמאלי)",
+        "conversations": "שיחות ממודעות (ציר ימני)",
+        "description": "הוצאה ושיחות ממודעות לפי יום, {from} – {to}.",
+        "inboxSpendCaption": "ההוצאה היא של כל חשבון המודעות; השיחות הן של התיבות שנבחרו."
+      },
+      "actions": {
+        "connectMeta": "חיבור Meta",
+        "reconnect": "חיבור מחדש"
+      },
+      "warnings": {
+        "throttled": "Facebook מגביל קריאות עבור חשבון המודעות הזה. מוצגים נתונים מ-{time}; הם יתרעננו בעוד כ-{minutes} דקות.",
+        "providerUnavailable": "לא ניתן היה להתחבר ל-Facebook. מוצגים נתונים מ-{time}; הם יתעדכנו כש-Facebook יהיה זמין שוב.",
+        "rateLimited": "התבקשו יותר מדי דוחות עבור סביבת העבודה הזו. מוצגים נתונים מ-{time}; הם יתעדכנו בעוד כ-{minutes} דקות.",
+        "someSourcesNeedReconnect": "יש לחבר מחדש את {source}. חשבונות מודעות שרק החיבור הזה יכול לקרוא אינם כלולים."
+      },
+      "states": {
+        "notConnected": {
+          "title": "חברו את Meta כדי לראות סטטיסטיקת מודעות",
+          "body": "הסטטיסטיקה נקראת מחשבון המודעות שלכם ומוצגת לצד השיחות שהמודעות מביאות ל-ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta לא מחובר",
+          "body": "בקשו ממנהל סביבת עבודה עם גישה למודעות לחבר את Meta כדי לראות סטטיסטיקות מודעות."
+        },
+        "reconnectRequired": {
+          "title": "חברו מחדש את Meta",
+          "body": "כל החיבורים ששימשו לקריאת הסטטיסטיקה פגו או איבדו את ההרשאות שלהם ב-Facebook. חברו מחדש כדי להמשיך."
+        },
+        "adAccountNotFound": {
+          "title": "חשבון המודעות לא נמצא",
+          "body": "לא ניתן עוד להגיע לחשבון המודעות שנבחר דרך החיבורים הנוכחיים. בחרו חשבון אחר."
+        },
+        "tooLarge": {
+          "title": "הדוח גדול מדי",
+          "body": "בחרו טווח תאריכים קצר יותר.",
+          "action": "הצגת 7 הימים האחרונים",
+          "tooManyAdsAllAccounts": "יש יותר מדי מודעות להצגה משותפת. בחרו חשבון מודעות אחד.",
+          "tooManyAdsOneAccount": "בחשבון המודעות הזה יש יותר מדי מודעות להצגה."
+        },
+        "unavailable": {
+          "title": "הסטטיסטיקה אינה זמינה זמנית",
+          "body": "Facebook מגביל קריאות עבור חשבון המודעות הזה. נסו שוב בעוד כ-{minutes} דקות.",
+          "providerUnavailable": "לא ניתן היה לטעון את נתוני Facebook. נסו שוב.",
+          "rateLimited": "נוצרו יותר מדי דוחות בסביבת העבודה הזו בדקה האחרונה. נסו שוב בעוד רגע."
+        },
+        "rangeTooOld": {
+          "title": "הטווח מתחיל מוקדם מדי",
+          "body": "הטווח מתחיל לפני ההיסטוריה השמורה. בחרו תאריך התחלה מאוחר יותר."
+        },
+        "failed": {
+          "title": "לא ניתן לטעון את הסטטיסטיקה",
+          "body": "אירעה שגיאה בטעינת הדוח. המסננים שלכם נשמרו."
+        },
+        "noAds": {
+          "title": "לחשבון המודעות הזה אין עדיין מודעות",
+          "body": "ברגע שיהיו בחשבון מודעות, הסטטיסטיקה שלהן תופיע כאן.",
+          "action": "יצירת מודעת Click-to-Message"
+        },
+        "noMatch": {
+          "title": "אין מודעות שמתאימות למסננים",
+          "body": "נסו להסיר כמה מסננים או לשנות את החיפוש."
+        },
+        "noInboxMatch": {
+          "title": "אין מודעות עם שיחות בתיבות האלה",
+          "body": "אין מודעה עם שיחות בתיבות שנבחרו בטווח זה. נקו את הסינון או בחרו טווח ארוך יותר."
+        },
+        "inboxesUnavailable": {
+          "title": "התיבות האלה אינן זמינות",
+          "body": "התיבות בקישור זה אינן קיימות עוד או שייכות לערוץ אחר. נקו את הסינון כדי לראות מודעות שוב."
+        }
+      },
+      "reach": {
+        "accounts": "לא זמין בסיכום של כמה חשבונות מודעות",
+        "inbox": "לא זמין בסינון לפי תיבת דואר"
+      },
+      "accounts": {
+        "excluded": "חשבונות המודעות האלה אינם כלולים בסיכומים:",
+        "incomplete": "רשימת חשבונות המודעות עשויה להיות חלקית, ולכן ייתכן שחשבון חסר בסיכומים.",
+        "reasons": {
+          "throttled": "פייסבוק מגבילה קריאות",
+          "providerUnavailable": "לא ניתן להגיע לפייסבוק",
+          "reconnectRequired": "נדרש חיבור מחדש",
+          "adAccountNotFound": "כבר אינו נגיש"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "הוצאה",
+        "impressions": "חשיפות",
+        "reach": "טווח הגעה",
+        "clicks": "קליקים (הכול)",
+        "cpc": "CPC (הכול)",
+        "ctr": "CTR (הכול)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "שיחות הודעות שהתחילו",
+        "conversations": "שיחות ממודעות",
+        "costPerConversation": "עלות/שיחה"
+      },
+      "status": {
+        "active": "פעיל",
+        "paused": "מושהה",
+        "inReview": "בבדיקה",
+        "rejected": "נדחה",
+        "withIssues": "עם בעיות",
+        "archived": "בארכיון",
+        "deleted": "נמחק",
+        "unknown": "לא ידוע"
+      },
+      "statusFilter": {
+        "all": "הכול, למעט נמחקו"
+      },
+      "onlyConversations": "רק מודעות עם שיחות",
+      "clearFilters": "ניקוי מסננים",
+      "search": {
+        "placeholder": "חיפוש קמפיינים, קבוצות מודעות, מודעות או מזהים"
+      },
+      "table": {
+        "title": "סטטיסטיקה לפי מזהה מודעה",
+        "tooltip": "כל המודעות בחשבון (למעט מודעות שנמחקו), כולל מודעות שעדיין לא הוצגו. המדדים מכסים את טווח התאריכים שנבחר.",
+        "tooltipAria": "היקף הנתונים",
+        "caption": "{count} מודעות · {account}",
+        "adId": "מזהה מודעה",
+        "name": "שם",
+        "status": "סטטוס",
+        "actions": "פעולות",
+        "unattributed": "לא משויך למודעה",
+        "unattributedHint": "שיחות ממודעות ש-Facebook לא שלח עבורן מזהה מודעה",
+        "account": "חשבון מודעות"
+      },
+      "pager": {
+        "range": "{from}–{to} מתוך {total} מודעות",
+        "perPage": "{count} שורות / עמוד",
+        "perPageAria": "שורות בעמוד",
+        "previous": "הקודם",
+        "next": "הבא",
+        "page": "עמוד {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "פעולות עבור {name}",
+        "openAdAria": "פתיחת מודעה {id} במנהל המודעות",
+        "whatsappBroadcast": "שליחת תפוצה ב-WhatsApp",
+        "viewOnMeta": "צפייה ב-Meta"
+      },
+      "otherAds": {
+        "title": "מודעות אחרות עם שיחות",
+        "hint": "המודעות האלה שייכות לחשבונות מודעות אחרים, או שהועברו לארכיון או נמחקו."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} יפסיק לשמש לקריאת סטטיסטיקה ולניהול מודעות ב-ChatbotX.\nChatbotX יסיר את החיבור הזה. ההרשאות ads_management ו-ads_read של Meta מבוטלות עבור חשבון Facebook זה רק אם אף חיבור אחר אינו משתמש בהן עוד; הרשאות אחרות אינן מבוטלות לעולם.\nסטטיסטיקה שכבר סונכרנה נשמרת. מודעות שרצות ב-Meta אינן נעצרות."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "בקשו ממנהל סביבת עבודה עם גישה למודעות לחבר, לחבר מחדש או לנתק חשבונות מודעות.",
+      "status": {
+        "connected": "מחובר",
+        "reconnectRequired": "נדרש חיבור מחדש",
+        "notConnected": "לא מחובר"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "קורא נתונים סטטיסטיים מחשבונות הפרסום שלכם ומנהל מודעות בכל סביבת העבודה."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "שולח המרות משיחות אל Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -5155,11 +5323,21 @@
     "title": "מודעות Click-to-Message",
     "description": "המודעות שולחות אנשים ישירות לשיחה ב-Messenger, Instagram או WhatsApp.",
     "empty": {
-      "title": "לא מחובר חשבון לערוץ הזה",
+      "title": "לא מחובר חשבון ערוץ",
       "description": "חברו תחילה חשבון ערוץ, ולאחר מכן חזרו לכאן כדי ליצור מודעות.",
       "cta": "מעבר להגדרות הערוץ"
     },
-    "dashboardCta": "צפייה בלוח הבקרה של המודעות"
+    "list": {
+      "search": "חיפוש חשבונות",
+      "filterLabel": "סינון לפי ערוץ",
+      "all": "הכול",
+      "account": "חשבון",
+      "manageAds": "ניהול מודעות",
+      "unsupported": "מחובר באמצעות התחברות ל-Instagram: לא ניתן להריץ מודעות",
+      "noMatch": "לא נמצאו חשבונות",
+      "backToList": "כל החשבונות"
+    },
+    "dashboardCta": "הצגה בסקירת המודעות"
   },
   "ecommerce": {
     "title": "מסחר אלקטרוני",
@@ -5813,6 +5991,13 @@
     "description": "סמנו ערוץ כדי למנוע מסביבות העבודה בדייר זה ליצור אותו.",
     "hint": "השאירו את כל הערוצים לא מסומנים כדי לאפשר את כולם.",
     "hiddenByPlatform": "הוסתר על ידי מנהל הפלטפורמה — לא ניתן להפעיל מחדש ערוץ זה."
+  },
+  "platformFeatures": {
+    "title": "תכונות מוסתרות",
+    "description": "סמנו תכונה כדי להסתיר אותה ממרחבי העבודה בדייר זה.",
+    "hint": "השאירו את כל התכונות לא מסומנות כדי להציג את כולן.",
+    "hiddenByPlatform": "הוסתר על ידי מנהל הפלטפורמה — לא ניתן להפעיל תכונה זו מחדש.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "תבנית ברירת מחדל",
@@ -8626,9 +8811,11 @@
       "triggers": "גורמים מפעילים",
       "webhooks": "Webhooks",
       "conversions": "Conversions",
+      "ads": "מודעות",
       "triggersDescription": "יצירה, עריכה ומחיקה של גורמים מפעילים.",
       "webhooksDescription": "יצירה, עריכה ומחיקה של Webhooks.",
-      "conversionsDescription": "שלחו, ייבאו ואוטמטו המרות. חברים עם הרשאת אנליטיקה יכולים לצפות בהן."
+      "conversionsDescription": "שלחו, ייבאו ואוטמטו המרות. חברים עם הרשאת אנליטיקה יכולים לצפות בהן.",
+      "adsDescription": "ניהול מודעות: חיבור חשבונות מודעות, הפעלת מודעות Click to Message ושימוש בפעולות המודעות (טירגוט מחדש, ייצוא). חברים עם הרשאת ניתוח עדיין יכולים לצפות בדוחות המודעות."
     },
     "member": {
       "label": "חבר"
@@ -9164,7 +9351,8 @@
       "places": "מקומות",
       "templates": "תבניות",
       "polls": "Polls",
-      "posts": "פוסטים"
+      "posts": "פוסטים",
+      "adsAdmin": "ניהול מודעות"
     },
     "adReferral": {
       "label": "Ads",
@@ -11028,8 +11216,7 @@
         "description": "המרות יופיעו כאן כששלב בזרימה או טריגר ישלחו המרה."
       },
       "error": {
-        "title": "לא ניתן לטעון את הסטטיסטיקה",
-        "retry": "נסו שוב"
+        "title": "לא ניתן לטעון את הסטטיסטיקה"
       },
       "viewStatistics": "הצג סטטיסטיקה",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "היצירה נכשלה",
       "creating": "יוצר...",
       "publish": "פרסום",
-      "pause": "השהה"
+      "pause": "השהה",
+      "deleting": "מוחק"
     },
     "messages": {
       "created": "טיוטת מודעה נוצרה.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "חיבור זה צריך להתחבר מחדש.",
       "refresh": "רענן",
       "whatsappPageRequiredNote": "מודעות Click-to-WhatsApp עדיין דורשות דף פייסבוק מקושר (דרישה של Meta) — תבחר אותו בעת יצירת מודעה.",
-      "emptyDashboardNote": "מודעות שנוצרות כאן מופיעות כעת אוטומטית בלוח הבקרה של המודעות בערוץ הזה — בחרו את האינטגרציה הזו במסנן שם כדי לראות את החשבונות וההוצאה שלה."
+      "emptyDashboardNote": "מודעות שנוצרות כאן מופיעות אוטומטית בסקירת המודעות ובסטטיסטיקה."
     },
     "insights": {
       "title": "ביצועים",
       "empty": "אין נתונים עדיין",
+      "partialFailure": "לא ניתן היה לטעון חלק מנתוני הביצועים. נסו שוב מאוחר יותר.",
       "impressions": "חשיפות",
       "reach": "טווח הגעה",
       "spend": "הוצאה",
@@ -11413,6 +11602,10 @@
         "last_30d": "30 הימים האחרונים",
         "last_7d": "7 הימים האחרונים"
       }
+    },
+    "deleteConfirm": {
+      "title": "למחוק את “{name}”?",
+      "description": "ChatbotX תבקש מ-Meta למחוק את הקמפיין, קבוצת המודעות והמודעה. אי אפשר לבטל פעולה זו.\nהרשומה ב-ChatbotX נשמרת: היא מציגה “מוחק”, או את הסיבה אם Meta מסרבת למחוק."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "שולח את סכום ההזמנה לפעולת ההמרה שנבחרה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
         "conversionAction": "פעולת המרה",
         "conversionActionPlaceholder": "בחרו פעולת המרה",
-        "hint": "סכום ההזמנה והמטבע נשלחים כערך ההמרה.",
-        "connect": "חברו את Google Ads בהגדרות ← אינטגרציות"
+        "hint": "סכום ההזמנה והמטבע נשלחים כערך ההמרה."
       },
       "tiktok": {
         "title": "TikTok",

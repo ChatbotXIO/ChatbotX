@@ -9,15 +9,6 @@ import {
 } from "../messaging-ads/constants"
 import type { CreateCampaignInput, MetaCampaign } from "../messaging-ads/types"
 
-const CAMPAIGN_FIELDS = "id,name,status,effective_status"
-
-const campaignSchema = z.object({
-  id: z.string().trim().min(1),
-  name: z.string().optional(),
-  status: z.string().optional(),
-  effective_status: z.string().optional(),
-})
-
 /** Meta CREATE endpoints return ONLY `{ id }` — never require name/status here. */
 const createResponseSchema = z.object({ id: z.string().trim().min(1) })
 
@@ -41,9 +32,8 @@ export function createCampaign({
   name,
   specialAdCategories,
   specialAdCategoryCountry,
-  version = DEFAULT_API_VERSION,
 }: CreateCampaignInput): Promise<MetaCampaign> {
-  const endpoint = `${version}/${adAccountId}/campaigns`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/campaigns`
   const specialAdCategoriesParam =
     buildSpecialAdCategoriesParam(specialAdCategories)
 
@@ -74,74 +64,14 @@ export function updateCampaignStatus(input: {
   accessToken: string
   campaignId: string
   status: (typeof META_STATUS)[keyof typeof META_STATUS]
-  version?: string
 }): Promise<void> {
-  const {
-    accessToken,
-    campaignId,
-    status,
-    version = DEFAULT_API_VERSION,
-  } = input
-  const endpoint = `${version}/${campaignId}`
+  const { accessToken, campaignId, status } = input
+  const endpoint = `${DEFAULT_API_VERSION}/${campaignId}`
 
   return rescue(endpoint, async () => {
     await facebookAdsGraphClient.postJsonFields<unknown>(endpoint, {
       access_token: accessToken,
       status,
     })
-  })
-}
-
-export function getCampaign(input: {
-  accessToken: string
-  campaignId: string
-  version?: string
-}): Promise<MetaCampaign> {
-  const { accessToken, campaignId, version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${campaignId}`
-
-  return rescue(endpoint, async () => {
-    const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
-      searchParams: { fields: CAMPAIGN_FIELDS, access_token: accessToken },
-    })
-    return campaignSchema.parse(response)
-  })
-}
-
-/** Meta's `?ids=` multi-get caps at 50 objects per request. */
-const MULTI_GET_CHUNK = 50
-
-/** Lists every ChatbotX-created campaign still live on the ad account, with `effective_status`. */
-export function listCampaignsByIds(input: {
-  accessToken: string
-  campaignIds: string[]
-  version?: string
-}): Promise<MetaCampaign[]> {
-  const { accessToken, campaignIds, version = DEFAULT_API_VERSION } = input
-  if (campaignIds.length === 0) {
-    return Promise.resolve([])
-  }
-  const endpoint = `${version}`
-
-  return rescue(endpoint, async () => {
-    // Sequential per chunk — a burst of parallel multi-gets on a large history
-    // would risk Meta rate limits and fail the whole list read.
-    const results: MetaCampaign[] = []
-    for (let i = 0; i < campaignIds.length; i += MULTI_GET_CHUNK) {
-      const chunk = campaignIds.slice(i, i + MULTI_GET_CHUNK)
-      const response = await facebookAdsGraphClient.get<
-        Record<string, unknown>
-      >(endpoint, {
-        searchParams: {
-          ids: chunk.join(","),
-          fields: CAMPAIGN_FIELDS,
-          access_token: accessToken,
-        },
-      })
-      for (const row of Object.values(response)) {
-        results.push(campaignSchema.parse(row))
-      }
-    }
-    return results
   })
 }

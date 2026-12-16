@@ -18,7 +18,6 @@ export const AUDIENCE_MAX_FILE_BYTES = 20 * 1024 * 1024
 
 export type AudienceGrant = {
   accessToken: string
-  version?: string
   facebookUserId: string | null
 }
 
@@ -55,7 +54,7 @@ export type AudienceLiveStatus = {
  */
 export type AudiencePageTokenResolver = (
   pageId: string,
-) => Promise<{ accessToken: string; version?: string } | null>
+) => Promise<{ accessToken: string } | null>
 
 const TOKEN_CHECK_CONCURRENCY = 5
 
@@ -141,7 +140,6 @@ class FacebookMarketingMessageAudienceService extends BaseService {
     await deleteCustomAudience({
       accessToken: input.grant.accessToken,
       customAudienceId: row.customAudienceId,
-      version: input.grant.version,
     })
     await facebookMarketingMessageAudienceRepository.remove({
       id: row.id,
@@ -177,7 +175,6 @@ class FacebookMarketingMessageAudienceService extends BaseService {
             const audiences = await getMarketingMessagesAudiences({
               accessToken: input.grant.accessToken,
               adAccountId,
-              version: input.grant.version,
             })
             for (const audience of audiences) {
               metaById.set(audience.id, audience)
@@ -234,7 +231,7 @@ class FacebookMarketingMessageAudienceService extends BaseService {
             }
             return
           }
-          const { accessToken, version } = page
+          const { accessToken } = page
 
           await mapWithConcurrency(
             pageRows,
@@ -245,7 +242,6 @@ class FacebookMarketingMessageAudienceService extends BaseService {
                   pageAccessToken: accessToken,
                   pageId,
                   customAudienceId: row.customAudienceId,
-                  version: version ?? input.grant.version,
                 })
                 const status = result[row.customAudienceId]
                 if (status && ids.includes(row.customAudienceId)) {

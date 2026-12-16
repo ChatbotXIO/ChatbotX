@@ -2618,9 +2618,11 @@
       "triggers": "Desencadenadores",
       "webhooks": "Webhooks",
       "conversions": "Conversions",
+      "ads": "Anuncios",
       "triggersDescription": "Crear, editar y eliminar desencadenadores.",
       "webhooksDescription": "Crear, editar y eliminar webhooks.",
-      "conversionsDescription": "Enviar, importar y automatizar conversiones. Los miembros con Analítica pueden verlas."
+      "conversionsDescription": "Enviar, importar y automatizar conversiones. Los miembros con Analítica pueden verlas.",
+      "adsDescription": "Gestiona los anuncios: conecta cuentas publicitarias, ejecuta anuncios Click to Message y usa las acciones de anuncios (retargeting, exportación). Los miembros con Analítica siguen pudiendo ver los informes de anuncios."
     },
     "member": {
       "label": "Miembro"
@@ -3156,7 +3158,8 @@
       "places": "Lugares",
       "templates": "Plantillas",
       "polls": "Polls",
-      "posts": "Publicaciones"
+      "posts": "Publicaciones",
+      "adsAdmin": "Administración de anuncios"
     },
     "adReferral": {
       "label": "Ads",
@@ -4147,21 +4150,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebook App ajustes son not valid"
+    },
+    "connectError": {
+      "title": "No se pudo conectar Meta Ads",
+      "dismiss": "Descartar",
+      "stateMismatch": "No se pudo verificar el intento de conexión o ha caducado. Vuelve a conectar para continuar.",
+      "permissionDenied": "Solo un administrador del espacio de trabajo con acceso a Anuncios puede conectar Meta Ads.",
+      "providerDenied": "No se concedió el acceso a Meta. Vuelve a conectar y permite los permisos solicitados.",
+      "exchangeFailed": "No se pudo completar el inicio de sesión de Meta. Vuelve a conectar para continuar.",
+      "providerUnavailable": "Meta no está disponible temporalmente, por lo que no se pudo completar la conexión. Inténtalo de nuevo en un momento.",
+      "generic": "Algo salió mal al conectar. Inténtalo de nuevo."
     }
   },
   "ads": {
     "title": "Anuncios",
-    "dashboardNav": {
-      "whatsapp": "Anuncios Click-to-WhatsApp",
-      "messenger": "Anuncios Click-to-Messenger",
-      "instagram": "Anuncios Click-to-Instagram",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Resumen",
+      "adPerformance": "Anuncios",
+      "clickToMessage": "Anuncios Click-to-Message",
+      "leads": "Clientes potenciales",
+      "conversions": "Conversiones",
+      "connections": "Conexiones",
+      "groupTracking": "Seguimiento",
+      "groupSettings": "Ajustes",
+      "campaigns": "Campañas",
+      "creatives": "Creatividades",
+      "audiences": "Audiencias",
+      "automationRules": "Reglas de automatización",
+      "groupResources": "Recursos",
+      "soon": "Pronto",
+      "backToMainMenu": "Menú principal"
+    },
+    "soon": {
+      "campaigns": "Consulta tus campañas, conjuntos de anuncios y anuncios en un árbol, actívalos o desactívalos y edita presupuestos y calendarios.",
+      "creatives": "Una biblioteca de imágenes, vídeos y creatividades, con vista previa para cada ubicación.",
+      "audiences": "Gestiona las audiencias que has creado y crea audiencias similares, de sitio web y de interacción.",
+      "automationRules": "Pausa anuncios o cambia presupuestos cuando una métrica supere un límite, y recibe un aviso cuando un anuncio sea rechazado o se quede sin presupuesto."
     },
     "connectAccounts": {
-      "connectAdAccount": "Conectar cuenta publicitaria",
       "adAccountName": "Nombre de la cuenta publicitaria",
       "adAccountsReconnectBanner": "El token de tu cuenta publicitaria de Meta ha caducado o perdió permisos. Vuelve a conectar Facebook Ads para mantener disponibles los informes de anuncios.",
-      "adAccountsNotConnected": "Aún no hay ninguna cuenta publicitaria de Meta conectada.",
       "adAccountsEmpty": "No se encontraron cuentas publicitarias de Meta para esta conexión de Facebook Ads.",
       "reconnect": "Volver a conectar",
       "reconnectSuccess": "Cuenta de WhatsApp reconectada.",
@@ -4179,57 +4207,17 @@
       }
     },
     "analytics": {
-      "title": "Análisis de anuncios",
-      "funnelOverview": "Resumen del embudo",
-      "conversationsStarted": "Conversaciones iniciadas",
-      "qualifiedLeads": "Clientes potenciales calificados",
-      "purchases": "Compras",
-      "adSpend": "Gasto publicitario",
-      "spendAccountLevelNote": "El gasto se informa a nivel de la cuenta publicitaria de Meta; cuando se selecciona una cuenta, los anuncios con solo gasto y sin actividad de embudo para esa cuenta se ocultan.",
-      "revenue": "Ingresos",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Los ingresos asumen una sola moneda (USD). Las cuentas publicitarias con múltiples monedas aún no se agregan.",
-      "costPerLead": "Costo/cliente potencial",
-      "costPerPurchase": "Costo/compra",
-      "impressions": "Impresiones",
-      "clicks": "Clics",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Costo/conversación",
-      "costCurrencyNote": "Las métricas de costo asumen una sola moneda (USD), en línea con el gasto publicitario.",
-      "performanceChart": {
-        "title": "Rendimiento a lo largo del tiempo",
-        "empty": "Aún no hay conversaciones, clientes potenciales, compras ni gasto en este rango."
-      },
-      "dateRange": {
-        "oneDay": "1D",
-        "oneWeek": "1S",
-        "oneMonth": "1M",
-        "threeMonths": "3M",
-        "custom": "Personalizado",
-        "apply": "Aplicar"
-      },
       "allAds": "Todos los anuncios",
       "adAccountFilter": {
-        "all": "Todas las cuentas publicitarias",
         "label": "Cuenta publicitaria",
-        "unavailable": "No se pudieron cargar las cuentas publicitarias: revisa la conexión de Ads de esta integración o la conexión de Facebook Ads del espacio de trabajo en la configuración.",
-        "note": "Los anuncios con conversiones pero sin gasto ni entrega en el rango de fechas seleccionado se ocultan al filtrar por cuenta publicitaria."
+        "allAccounts": "Todas las cuentas publicitarias · {currency}"
       },
       "channelFilter": {
         "label": "Canal",
         "allChannels": "Todos los canales"
       },
       "retarget": "Reorientar",
-      "thoseWhoPurchased": "Quienes compraron",
       "thoseWhoStartedConversation": "Quienes iniciaron una conversación",
-      "sendWhatsappBroadcast": "Enviar difusión de WhatsApp",
-      "singleInboxActionsHint": "La exportación y el retargeting cubren una bandeja de entrada a la vez. Selecciona una sola bandeja para usarlos.",
-      "retargetOnChannel": "Retargeting en {channel}",
-      "from": "Desde",
-      "to": "Hasta",
-      "unattributed": "Sin atribuir",
       "retargetDialog": {
         "title": "Reorientar contactos de anuncios",
         "createAudience": "Crear audiencia",
@@ -4238,23 +4226,18 @@
         "audiencePrefix": "Anuncios",
         "confirm": "Iniciar sincronización",
         "success": "Sincronización de la audiencia de reorientación en cola.",
-        "error": "No se pudo poner en cola la sincronización de la audiencia de reorientación."
+        "error": "No se pudo poner en cola la sincronización de la audiencia de reorientación.",
+        "pickChannel": "Selecciona un canal",
+        "pickInbox": "Selecciona una bandeja de entrada"
       },
       "delivery": {
         "title": "Entrega de conversiones",
         "sent": "Enviado",
         "pending": "Pendiente",
-        "failed": "Fallido",
-        "skippedNoScope": "Omitido (sin alcance)",
-        "skippedRegion": "Omitido (región)",
-        "noScopeWarning": "Algunas conversiones no se enviaron porque a esta cuenta le falta el permiso de eventos. Vuelve a conectarla para habilitar los informes de Eventos automáticos.",
-        "reconnectCta": "Reconectar cuenta",
-        "empty": "Aún no hay eventos de conversión en este rango."
+        "failed": "Fallido"
       },
       "export": {
-        "conversations": "Exportar conversaciones",
-        "leads": "Exportar clientes potenciales",
-        "purchases": "Exportar compras"
+        "conversations": "Exportar conversaciones"
       },
       "csv": {
         "contactName": "Nombre del contacto",
@@ -4263,7 +4246,13 @@
         "occurredAt": "Ocurrió el",
         "channel": "Canal"
       },
-      "empty": "Aún no hay datos. Conecta una cuenta publicitaria y comienza a hacer seguimiento de las conversiones."
+      "inboxFilter": {
+        "label": "Bandeja de entrada",
+        "chooseChannel": "Elige primero un canal",
+        "dropped": "{count, plural, one {# bandeja del enlace no está disponible y se ignoró.} other {# bandejas del enlace no están disponibles y se ignoraron.}}",
+        "clear": "Borrar filtro de bandeja",
+        "more": "Bandejas: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4272,7 +4261,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integración",
       "templates": "Plantillas",
       "selectTemplates": "Seleccionar plantillas",
       "noTemplates": "No se encontraron plantillas aprobadas.",
@@ -4285,6 +4273,189 @@
       "replyOptions": "Opciones de respuesta",
       "firstReplyOnly": "Solo el primer mensaje",
       "dedupeNote": "Como máximo 1 evento por día, por conversación y por regla."
+    },
+    "overview": {
+      "lastUpdated": "Última actualización {time}",
+      "rangeClamped": "Mostrando los últimos 366 días",
+      "conversationsOnly": "Conversaciones de todos los anuncios, contadas desde tus bandejas de entrada.",
+      "otherAds": "Conversaciones de otros anuncios",
+      "groups": {
+        "facebook": "Datos de Facebook",
+        "conversations": "Datos de conversaciones"
+      },
+      "chart": {
+        "title": "Rendimiento a lo largo del tiempo",
+        "perAdLink": "Ver estadísticas de cada anuncio →",
+        "spend": "Gasto ({currency}, eje izquierdo)",
+        "conversations": "Conversaciones de anuncios (eje derecho)",
+        "description": "Gasto y conversaciones de anuncios por día, {from} – {to}.",
+        "inboxSpendCaption": "El gasto corresponde a toda la cuenta publicitaria; las conversaciones, a las bandejas seleccionadas."
+      },
+      "actions": {
+        "connectMeta": "Conectar Meta",
+        "reconnect": "Reconectar"
+      },
+      "warnings": {
+        "throttled": "Facebook está limitando las llamadas para esta cuenta publicitaria. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
+        "providerUnavailable": "No se pudo conectar con Facebook. Se muestran los datos de {time}; se actualizarán cuando Facebook vuelva a estar disponible.",
+        "rateLimited": "Se solicitaron demasiados informes para este espacio de trabajo. Se muestran los datos de {time}; se actualizarán en unos {minutes} minutos.",
+        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo esta conexión puede leer no están incluidas."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Conecta Meta para ver las estadísticas de anuncios",
+          "body": "Las estadísticas se leen de tu cuenta publicitaria y se muestran junto a las conversaciones que tus anuncios traen a ChatbotX."
+        },
+        "notConnectedMember": {
+          "title": "Meta no está conectado",
+          "body": "Pide a un administrador del espacio de trabajo con acceso a Anuncios que conecte Meta para ver las estadísticas de anuncios."
+        },
+        "reconnectRequired": {
+          "title": "Reconecta Meta",
+          "body": "Todas las conexiones usadas para leer estadísticas han caducado o perdieron sus permisos en Facebook. Reconecta para continuar."
+        },
+        "adAccountNotFound": {
+          "title": "Cuenta publicitaria no encontrada",
+          "body": "La cuenta publicitaria seleccionada ya no es accesible con las conexiones actuales. Elige otra cuenta."
+        },
+        "tooLarge": {
+          "title": "Informe demasiado grande",
+          "body": "Elige un rango de fechas más corto.",
+          "action": "Ver los últimos 7 días",
+          "tooManyAdsAllAccounts": "Hay demasiados anuncios para mostrarlos todos juntos. Elige una cuenta publicitaria.",
+          "tooManyAdsOneAccount": "Esta cuenta publicitaria tiene demasiados anuncios para mostrarlos."
+        },
+        "unavailable": {
+          "title": "Estadísticas no disponibles temporalmente",
+          "body": "Facebook está limitando las llamadas para esta cuenta publicitaria. Inténtalo de nuevo en unos {minutes} minutos.",
+          "providerUnavailable": "No se pudieron cargar los datos de Facebook. Inténtalo de nuevo.",
+          "rateLimited": "Se crearon demasiados informes en este espacio de trabajo en el último minuto. Inténtalo de nuevo en un momento."
+        },
+        "rangeTooOld": {
+          "title": "El rango empieza demasiado pronto",
+          "body": "El rango empieza antes del historial almacenado. Elige una fecha de inicio posterior."
+        },
+        "failed": {
+          "title": "No se pudieron cargar las estadísticas",
+          "body": "Algo salió mal al cargar el informe. Se mantienen tus filtros."
+        },
+        "noAds": {
+          "title": "Esta cuenta publicitaria aún no tiene anuncios",
+          "body": "Cuando la cuenta tenga anuncios, sus estadísticas aparecerán aquí.",
+          "action": "Crear un anuncio Click-to-Message"
+        },
+        "noMatch": {
+          "title": "Ningún anuncio coincide con los filtros",
+          "body": "Prueba a quitar algunos filtros o cambiar la búsqueda."
+        },
+        "noInboxMatch": {
+          "title": "Ningún anuncio con conversaciones en estas bandejas",
+          "body": "Ningún anuncio tiene conversaciones en las bandejas elegidas en este rango. Borra el filtro o elige un rango más largo."
+        },
+        "inboxesUnavailable": {
+          "title": "Estas bandejas no están disponibles",
+          "body": "Las bandejas de este enlace ya no existen o pertenecen a otro canal. Borra el filtro de bandeja para ver los anuncios de nuevo."
+        }
+      },
+      "reach": {
+        "accounts": "No disponible al sumar varias cuentas publicitarias",
+        "inbox": "No disponible al filtrar por bandeja de entrada"
+      },
+      "accounts": {
+        "excluded": "Estas cuentas publicitarias no están incluidas en los totales:",
+        "incomplete": "La lista de cuentas publicitarias puede estar incompleta, por lo que puede faltar una cuenta en estos totales.",
+        "reasons": {
+          "throttled": "Facebook está limitando las llamadas",
+          "providerUnavailable": "No se pudo conectar con Facebook",
+          "reconnectRequired": "requiere reconexión",
+          "adAccountNotFound": "ya no es accesible"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Gasto",
+        "impressions": "Impresiones",
+        "reach": "Alcance",
+        "clicks": "Clics (todos)",
+        "cpc": "CPC (todos)",
+        "ctr": "CTR (todos)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Conversaciones de mensajería iniciadas",
+        "conversations": "Conversaciones de anuncios",
+        "costPerConversation": "Costo/conversación"
+      },
+      "status": {
+        "active": "Activo",
+        "paused": "Pausado",
+        "inReview": "En revisión",
+        "rejected": "Rechazado",
+        "withIssues": "Con problemas",
+        "archived": "Archivado",
+        "deleted": "Eliminado",
+        "unknown": "Desconocido"
+      },
+      "statusFilter": {
+        "all": "Todos, excepto eliminados"
+      },
+      "onlyConversations": "Solo anuncios con conversaciones",
+      "clearFilters": "Borrar filtros",
+      "search": {
+        "placeholder": "Buscar campañas, conjuntos de anuncios, anuncios o ID"
+      },
+      "table": {
+        "title": "Estadísticas por ID de anuncio",
+        "tooltip": "Todos los anuncios de la cuenta (excepto los eliminados), incluidos los que aún no se han entregado. Las métricas abarcan el rango de fechas seleccionado.",
+        "tooltipAria": "Alcance de los datos",
+        "caption": "{count} anuncios · {account}",
+        "adId": "ID del anuncio",
+        "name": "Nombre",
+        "status": "Estado",
+        "actions": "Acciones",
+        "unattributed": "No atribuido a un anuncio",
+        "unattributedHint": "Conversaciones de anuncios en las que Facebook no envió un ID de anuncio",
+        "account": "Cuenta publicitaria"
+      },
+      "pager": {
+        "range": "{from}–{to} de {total} anuncios",
+        "perPage": "{count} filas / página",
+        "perPageAria": "Filas por página",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "page": "Página {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Acciones para {name}",
+        "openAdAria": "Abrir el anuncio {id} en el Administrador de anuncios",
+        "whatsappBroadcast": "Enviar difusión de WhatsApp",
+        "viewOnMeta": "Ver en Meta"
+      },
+      "otherAds": {
+        "title": "Otros anuncios con conversaciones",
+        "hint": "Estos anuncios están en otras cuentas publicitarias, o se archivaron o eliminaron."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} dejará de usarse para leer estadísticas y gestionar anuncios en ChatbotX.\nChatbotX eliminará esta conexión. Los permisos ads_management y ads_read de Meta se revocan para esa cuenta de Facebook solo cuando ninguna otra conexión los sigue usando; los demás permisos nunca se revocan.\nLas estadísticas ya sincronizadas se conservan. Los anuncios que se ejecutan en Meta no se detienen."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Pide a un administrador del espacio de trabajo con acceso a Anuncios que conecte, reconecte o desconecte las cuentas publicitarias.",
+      "status": {
+        "connected": "Conectado",
+        "reconnectRequired": "Requiere reconexión",
+        "notConnected": "No conectado"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Lee las estadísticas de tus cuentas publicitarias y gestiona los anuncios de todo el espacio de trabajo."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Envía conversiones de las conversaciones a Google Ads."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7673,11 +7844,21 @@
     "title": "Anuncios Click-to-Message",
     "description": "Los anuncios envían a las personas directamente a una conversación en Messenger, Instagram o WhatsApp.",
     "empty": {
-      "title": "No hay ninguna cuenta conectada para este canal",
+      "title": "No hay ninguna cuenta de canal conectada",
       "description": "Conecta primero una cuenta de canal y luego vuelve aquí para crear anuncios.",
       "cta": "Ir a la configuración del canal"
     },
-    "dashboardCta": "Ver en el panel de anuncios"
+    "list": {
+      "search": "Buscar cuentas",
+      "filterLabel": "Filtrar por canal",
+      "all": "Todos",
+      "account": "Cuenta",
+      "manageAds": "Gestionar anuncios",
+      "unsupported": "Conectada con el inicio de sesión de Instagram: no puede publicar anuncios",
+      "noMatch": "No se encontraron cuentas",
+      "backToList": "Todas las cuentas"
+    },
+    "dashboardCta": "Ver en el resumen de anuncios"
   },
   "ecommerce": {
     "title": "Comercio electrónico",
@@ -8331,6 +8512,13 @@
     "description": "Marca un canal para impedir que los espacios de trabajo de este tenant lo creen.",
     "hint": "Deja todos los canales sin marcar para permitir todos los canales.",
     "hiddenByPlatform": "Oculto por el administrador de la plataforma; no puedes volver a habilitar este canal."
+  },
+  "platformFeatures": {
+    "title": "Funciones ocultas",
+    "description": "Marca una función para ocultarla a los espacios de trabajo de este tenant.",
+    "hint": "Deja todas las funciones sin marcar para mostrarlas todas.",
+    "hiddenByPlatform": "Oculta por el administrador de la plataforma: no puedes volver a activar esta función.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Plantilla predeterminada",
@@ -11028,8 +11216,7 @@
         "description": "Las conversiones aparecen aquí cuando un paso de flujo o un disparador envía una."
       },
       "error": {
-        "title": "No se pudieron cargar las estadísticas",
-        "retry": "Intentar de nuevo"
+        "title": "No se pudieron cargar las estadísticas"
       },
       "viewStatistics": "Ver estadísticas",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Error al crear",
       "creating": "Creando...",
       "publish": "Publicar",
-      "pause": "Pausar"
+      "pause": "Pausar",
+      "deleting": "Eliminando"
     },
     "messages": {
       "created": "Borrador de anuncio creado.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Esta conexión debe reconectarse.",
       "refresh": "Actualizar",
       "whatsappPageRequiredNote": "Los anuncios de clic a WhatsApp siguen requiriendo una Página de Facebook vinculada (un requisito de Meta); la elegirás al crear un anuncio.",
-      "emptyDashboardNote": "Los anuncios creados aquí ahora aparecen automáticamente en el panel de anuncios de este canal — selecciona esta integración en su filtro para ver sus cuentas y gasto."
+      "emptyDashboardNote": "Los anuncios creados aquí aparecen automáticamente en el resumen de anuncios y en las estadísticas."
     },
     "insights": {
       "title": "Rendimiento",
       "empty": "Aún no hay datos",
+      "partialFailure": "No se pudieron cargar algunas cifras de rendimiento. Inténtalo de nuevo más tarde.",
       "impressions": "Impresiones",
       "reach": "Alcance",
       "spend": "Gasto",
@@ -11413,6 +11602,10 @@
         "last_30d": "Últimos 30 días",
         "last_7d": "Últimos 7 días"
       }
+    },
+    "deleteConfirm": {
+      "title": "¿Eliminar «{name}»?",
+      "description": "ChatbotX pedirá a Meta que elimine esta campaña, conjunto de anuncios y anuncio. No se puede deshacer.\nEl registro en ChatbotX se conserva: muestra «Eliminando» o el motivo si Meta rechaza la eliminación."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Envía el total del pedido a la acción de conversión elegida. Solo se informan los clientes que llegaron desde un anuncio de Google.",
         "conversionAction": "Acción de conversión",
         "conversionActionPlaceholder": "Elige una acción de conversión",
-        "hint": "El total y la moneda del pedido se envían como valor de conversión.",
-        "connect": "Conecta Google Ads en Configuración → Integraciones"
+        "hint": "El total y la moneda del pedido se envían como valor de conversión."
       },
       "tiktok": {
         "title": "TikTok",

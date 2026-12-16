@@ -1,3 +1,4 @@
+import { encryptUtils } from "@chatbotx.io/encryption"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { CONNECTION_STORE_BINDINGS } from "../store-bindings"
 
@@ -59,6 +60,22 @@ const bindingOrThrow = (provider: keyof typeof CONNECTION_STORE_BINDINGS) => {
 describe("CONNECTION_STORE_BINDINGS", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  it("loads the encrypted auth a Facebook Ads connect stores", async () => {
+    const facebookAdsAuth = { authType: "custom", accessToken: "token" }
+    const { loadLimit, tx } = makeTx()
+    loadLimit.mockResolvedValue([
+      { auth: await encryptUtils.encryptObject(facebookAdsAuth) },
+    ])
+
+    await expect(
+      bindingOrThrow("facebookAds").loadAuthByForeignKey(
+        "integration-1",
+        "ws-1",
+        tx as never,
+      ),
+    ).resolves.toMatchObject(facebookAdsAuth)
   })
 
   it("loads, updates, and deletes a channel row by inbox foreign key, scoped by workspaceId", async () => {

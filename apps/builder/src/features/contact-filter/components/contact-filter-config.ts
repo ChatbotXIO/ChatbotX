@@ -914,8 +914,7 @@ const CTWA_RETARGET_SEGMENT_LABEL_KEYS = {
  * Read-only chip label for the machine-generated `ctwaRetarget` condition
  * (no operator/value to render — see `contact-filter-condition-row.tsx` /
  * `contact-filter-summary.tsx`). Composed from individually translated parts
- * rather than one ICU-templated string, mirroring
- * `ads-analytics-view.tsx`'s `suggestedName`.
+ * rather than one ICU-templated string.
  */
 export const formatCtwaRetargetChipLabel = (
   condition: Pick<

@@ -1,7 +1,6 @@
 {
   "operations": {
     "ads/retarget:retargetAdAction": "covered:ads",
-    "ads-campaign/connect-redirect:buildMessagingAdsConnectRedirect": "covered:ads-campaign",
     "ads-campaign/connect.action:connectMessagingAdsAction": "covered:ads-campaign",
     "ads-campaign/disconnect.action:disconnectMessagingAdsAction": "covered:ads-campaign",
     "ads-campaign/schema:connectMessagingAdsRequest": "covered:ads-campaign",
@@ -212,7 +211,6 @@
     "integration-drip/disconnect.action:disconnectDripAction": "private:no public surface yet (UI-only, not yet audited)",
     "integration-elevenlabs/connect.action:connectElevenLabsAction": "covered:connections",
     "integration-elevenlabs/disconnect.action:disconnectElevenLabsAction": "covered:connections",
-    "integration-facebook-ads/connect-redirect:buildFacebookAdsAuthRedirect": "private:no public surface yet (UI-only, not yet audited)",
     "integration-facebook-ads/connect.action:connectFacebookAds": "private:no public surface yet (UI-only, not yet audited)",
     "integration-facebook-ads/disconnect.action:disconnectFacebookAdsAction": "private:no public surface yet (UI-only, not yet audited)",
     "integration-gemini/connect.action:connectGeminiAction": "private:no public surface yet (UI-only, not yet audited)",

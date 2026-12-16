@@ -35,7 +35,7 @@ const extensionOf = (fileName: string): string => {
  * inside the workspace's ads-creative prefix, tagged so the create-time
  * preflight accepts it as ownership proof. The same checks the session route
  * applies (type allowlist, size cap, server-generated key); authorization is
- * the caller's (a super admin in the builder, the `ads` scope for a token).
+ * the caller's (the `ads` permission in the builder, the `ads` scope for a token).
  */
 export async function createAdsCreativeImageUpload(input: {
   workspaceId: string

@@ -1,5 +1,9 @@
 import { db, eq, isDatabaseError } from "@chatbotx.io/database/client"
 import {
+  integrationFacebookAdsRepository,
+  metaAdsGrantRepository,
+} from "@chatbotx.io/database/repositories"
+import {
   integrationFacebookAdsModel,
   integrationModel,
 } from "@chatbotx.io/database/schema"
@@ -7,6 +11,8 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
+import { logger } from "../logger"
+import { metaAdsGrantService } from "../meta-ads-grant"
 
 const WORKSPACE_UNIQUE_CONSTRAINT = "IntegrationFacebookAds_workspaceId_key"
 
@@ -19,6 +25,18 @@ const isWorkspaceUniqueViolation = (error: unknown): boolean => {
     error.cause.constraint === WORKSPACE_UNIQUE_CONSTRAINT
   )
 }
+
+/**
+ * One tag per TTL class: `withCache` re-sets the tag set's expiry on every
+ * write, so a 60 s list write would otherwise shorten the set that also indexes
+ * the hour-long insights keys. Dropped when the connection turns invalid.
+ */
+export const facebookAdsCacheTags = (
+  workspaceId: string,
+): { lists: string; insights: string } => ({
+  lists: `fb-ads:lists:${workspaceId}`,
+  insights: `fb-ads:insights:${workspaceId}`,
+})
 
 class IntegrationFacebookAdsService extends BaseService {
   findByWorkspaceId(workspaceId: string) {
@@ -44,10 +62,14 @@ class IntegrationFacebookAdsService extends BaseService {
     workspaceId: string
     auth: AuthValue
     tokenExpiresAt: Date | null
+    /** The token owner's Facebook user id; null when the lookup failed. */
+    facebookUserId?: string | null
   }) {
     const encryptedAuth = await encryptUtils.encryptObject(props.auth)
     const values = {
       auth: encryptedAuth,
+      // A reconnect may authorize another Facebook user: always overwritten.
+      facebookUserId: props.facebookUserId ?? null,
       tokenExpiresAt: props.tokenExpiresAt,
       status: "active" as const,
     }
@@ -66,6 +88,7 @@ class IntegrationFacebookAdsService extends BaseService {
 
     const existingId = await updateExisting()
     if (existingId) {
+      await this.invalidateGraphReads(props.workspaceId)
       await this.audit(
         "update",
         "updated the Facebook Ads integration configuration",
@@ -89,6 +112,7 @@ class IntegrationFacebookAdsService extends BaseService {
           ...values,
         })
       })
+      await this.invalidateGraphReads(props.workspaceId)
       await this.audit("connect", "connected a new Facebook Ads integration")
       return facebookAdsId
     } catch (error) {
@@ -99,6 +123,7 @@ class IntegrationFacebookAdsService extends BaseService {
       if (!winnerId) {
         throw error
       }
+      await this.invalidateGraphReads(props.workspaceId)
       await this.audit(
         "update",
         "updated the Facebook Ads integration configuration",
@@ -108,31 +133,66 @@ class IntegrationFacebookAdsService extends BaseService {
   }
 
   /**
-   * Flag the connection as needing a reconnect (e.g. the worker received a
-   * Graph error 190 — expired/invalidated token).
+   * Flag the connection as needing a reconnect (a Graph token error or an
+   * undecryptable auth blob) — only if the row still holds the auth the caller
+   * read before its Graph call, so a reconnect in between wins. Drops the
+   * workspace's cached Graph reads only when the row was updated.
    */
-  async markInvalid(workspaceId: string) {
-    await db
-      .update(integrationFacebookAdsModel)
-      .set({ status: "invalid" })
-      .where(eq(integrationFacebookAdsModel.workspaceId, workspaceId))
+  async markInvalidIfUnchanged(input: {
+    id: string
+    workspaceId: string
+    authSnapshot: unknown
+  }): Promise<void> {
+    const updated = await metaAdsGrantRepository.markInvalidIfUnchanged(
+      "integrationFacebookAds",
+      input,
+    )
+    if (updated) {
+      await this.invalidateGraphReads(input.workspaceId)
+    }
   }
 
-  async disconnect(workspaceId: string) {
-    const existing = await this.findByWorkspaceId(workspaceId)
-    if (!existing) {
+  /**
+   * Drops the workspace's cached Graph reads (account lists and insights).
+   * Always runs after a committed write, so a cache failure is logged, never
+   * thrown: the entries expire on their own, while throwing would skip what
+   * follows (releasing the Meta grant of a connection that is already gone).
+   */
+  private async invalidateGraphReads(workspaceId: string): Promise<void> {
+    try {
+      await this.invalidateCacheTags(
+        Object.values(facebookAdsCacheTags(workspaceId)),
+      )
+    } catch (err) {
+      logger.error({ err, workspaceId }, "Unable to drop Facebook Ads cache")
+    }
+  }
+
+  /** Deletes the connection, then releases its Meta ads grant (`ads_management` / `ads_read`, unless another stored connection of the user needs them). */
+  async revokeAndDisconnect(workspaceId: string): Promise<void> {
+    const row =
+      await integrationFacebookAdsRepository.deleteForWorkspace(workspaceId)
+    if (!row) {
       return
     }
-    await db.transaction(async (tx) => {
-      await tx
-        .delete(integrationFacebookAdsModel)
-        .where(eq(integrationFacebookAdsModel.id, existing.id))
-      await tx
-        .delete(integrationModel)
-        .where(eq(integrationModel.id, existing.integrationId))
-    })
-
     await this.audit("disconnect", "disconnected the Facebook Ads integration")
+    await this.releaseDeleted(row)
+  }
+
+  /** After the delete of `row` has committed: drops the workspace's cached Graph reads and releases the grant of exactly that row. */
+  async releaseDeleted(
+    row: Pick<
+      typeof integrationFacebookAdsModel.$inferSelect,
+      "id" | "workspaceId" | "facebookUserId" | "auth"
+    >,
+  ): Promise<void> {
+    const { id, workspaceId, facebookUserId, auth } = row
+    await this.invalidateGraphReads(workspaceId)
+    await metaAdsGrantService.releaseAdsPermissionsIfUnused({
+      facebookUserId,
+      auth,
+      exclude: { table: "integrationFacebookAds", id, workspaceId },
+    })
   }
 }
 

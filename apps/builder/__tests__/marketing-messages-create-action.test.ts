@@ -53,7 +53,6 @@ vi.mock("@/features/facebook-marketing-messages/lib/grant", () => ({
     Promise.resolve({
       state: "valid",
       accessToken: "TOKEN",
-      version: "v25.0",
       facebookUserId: "asuid-1",
     }),
   ),

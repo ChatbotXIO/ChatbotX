@@ -154,6 +154,7 @@ const granularPermissions = {
   triggers: false,
   webhooks: false,
   conversions: false,
+  ads: false,
 }
 
 const assignedOnlyPermissions = {

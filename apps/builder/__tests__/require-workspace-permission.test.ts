@@ -54,6 +54,7 @@ vi.mock("@chatbotx.io/business/workspace-member/permissions", async () => {
 const {
   requireContactsAccess,
   requireConversionsReadAccess,
+  requireWorkspaceMembership,
   requireWorkspacePermission,
   resolveGuardedWorkspaceId,
   resolveMemberGuardedWorkspace,
@@ -73,7 +74,10 @@ const basePermissions = {
   conversions: false,
 }
 
-function mockMemberWith(permissions: Partial<typeof basePermissions>) {
+// `ads` is left out of the base: a stored row without it reads as `analytics`.
+function mockMemberWith(
+  permissions: Partial<typeof basePermissions & { ads: boolean }>,
+) {
   mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
     user: { id: "user-1" },
     targetWorkspace: { id: "ws-1" },
@@ -365,5 +369,13 @@ describe("resolveGuardedWorkspaceId with denied: forbidden (Settings)", () => {
       resolveGuardedWorkspaceId(params, "superAdmin"),
     ).rejects.toThrow("not found")
     expect(mockForbidden).not.toHaveBeenCalled()
+  })
+})
+
+describe("requireWorkspaceMembership", () => {
+  test("opens for a member with no permissions at all", async () => {
+    mockMemberWith({})
+
+    await expect(requireWorkspaceMembership("ws-1")).resolves.toBeTruthy()
   })
 })

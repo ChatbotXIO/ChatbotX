@@ -12,7 +12,7 @@ vi.mock("@/features/conversions/components/overview-view", () => ({
 }))
 
 const { default: AnalyticsConversionsPage } = await import(
-  "@/app/space/[workspaceId]/dashboard/conversions/page"
+  "@/app/space/[workspaceId]/dashboard/(analytics)/conversions/page"
 )
 
 describe("Analytics Conversions page", () => {

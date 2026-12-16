@@ -1548,6 +1548,18 @@ export const possibleErrorsOnAdsRange = {
   ...declareBusinessErrors(conversionsErrors, ["rangeTooOld"]),
 } satisfies ErrorMap
 
+/** The ad performance and daily reports: the range rule, and an `inboxIds` selection that is not valid (400). */
+export const possibleErrorsOnAdsReport = {
+  ...possibleErrorsOnAdsRange,
+  ...declareBusinessErrors(conversionsErrors, ["invalidInboxIds"]),
+} satisfies ErrorMap
+
+/** The ad conversations report counts conversations (no history limit), so it has no `rangeTooOld`; only a bad `inboxIds` selection is a 400. */
+export const possibleErrorsOnAdsConversationsReport = {
+  ...possibleErrorsOnListingResource,
+  ...declareBusinessErrors(conversionsErrors, ["invalidInboxIds"]),
+} satisfies ErrorMap
+
 /** The Ads conversion export: the same range rule, and a cursor that no longer resolves. */
 export const possibleErrorsOnAdsExport = {
   ...possibleErrorsOnListingWithCursor,

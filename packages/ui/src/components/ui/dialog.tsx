@@ -56,17 +56,15 @@ function DialogContent({
     <DialogPortal>
       <DialogOverlay {...overlayProps} />
       {/*
-        Width is `w-[calc(100%-2rem)]`, not `w-full`, so the 1rem gutter
-        survives a caller's `className`. tailwind-merge resolves `max-w-*` by
-        group, so a consumer passing an unprefixed `max-w-lg` replaces the
-        `max-w-[calc(100%-2rem)]` guard below — on a phone that produced an
-        edge-to-edge dialog. The width caps it independently. On any viewport
-        wide enough for the `max-w` to bite, this is a no-op.
+        Keep the default `max-w-lg` unprefixed: tailwind-merge lets a caller's
+        `max-w-*` replace it, while an `sm:max-w-*` default would win over the
+        caller's on every screen from `sm` up. The width, not the max width,
+        keeps the 1rem gutter on phones.
       */}
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 start-1/2 z-50 grid w-[calc(100%-2rem)] max-w-[calc(100%-2rem)] ltr:-translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 start-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg ltr:-translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}

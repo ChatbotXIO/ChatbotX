@@ -21,12 +21,12 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useId, useState } from "react"
 import { toast } from "sonner"
+import { NoticeAlert } from "@/components/notice-alert"
 import { orpc } from "@/lib/orpc/query"
 import { retryGoogleAdsEventAction } from "../actions/retry-event.action"
 import { useInvalidateGoogleAds } from "../hooks/use-invalidate-google-ads"
 import { eventStatusLabelKey } from "../lib/status"
 import { EventsTable } from "./events-table"
-import { NoticeAlert } from "./notice-alert"
 import { SettingsSection } from "./settings-section"
 
 const EVENTS_PER_PAGE = 20
@@ -39,6 +39,8 @@ type EventsHistorySectionProps = {
   workspaceId: string
   /** The workspace has a Google Ads connection, so the section shows even before the first conversion. */
   isConnected: boolean
+  /** False when the tenant hides Ads: the statistics page is then a 404. */
+  showStatisticsLink: boolean
 }
 
 /**
@@ -48,6 +50,7 @@ type EventsHistorySectionProps = {
 export const EventsHistorySection = ({
   workspaceId,
   isConnected,
+  showStatisticsLink,
 }: EventsHistorySectionProps) => {
   const t = useTranslations()
   const router = useRouter()
@@ -156,12 +159,14 @@ export const EventsHistorySection = ({
     <SettingsSection
       actions={
         <>
-          <Link
-            className={buttonVariants({ size: "sm", variant: "link" })}
-            href={`/space/${workspaceId}/dashboard/ads/google`}
-          >
-            {t("googleAds.stats.viewStatistics")}
-          </Link>
+          {showStatisticsLink ? (
+            <Link
+              className={buttonVariants({ size: "sm", variant: "link" })}
+              href={`/space/${workspaceId}/ads/conversions`}
+            >
+              {t("googleAds.stats.viewStatistics")}
+            </Link>
+          ) : null}
           {hasEvents || isFiltered ? (
             <div className="flex items-center gap-2">
               <Label id={filterId}>{t("googleAds.events.filter.label")}</Label>

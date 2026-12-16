@@ -1,17 +1,14 @@
 import {
-  buildContext,
-  integrationFacebookAdsService,
+  buildFacebookAdsContext,
+  type FacebookAdsContext,
   listRetargetContacts,
   resolveRetargetSource,
   withBlockedOwnerGuard,
+  withTokenInvalidation,
   workspaceService,
 } from "@chatbotx.io/business"
-import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
 import {
-  type FacebookAdsAuthValue,
-  facebookAdsAuthSchema,
-  GRAPH_ERROR_CODE_INVALID_TOKEN,
-  getGraphErrorCode,
+  classifyAdsProviderError,
   integration as integrationFacebookAds,
 } from "@chatbotx.io/integration-facebook-ads"
 import type { AdsConversionJobSyncRetargetAudience } from "@chatbotx.io/worker-config"
@@ -19,9 +16,6 @@ import { normalizeError } from "universal-error-normalizer"
 import { logger } from "../../../lib/logger"
 
 type SyncRetargetAudienceData = AdsConversionJobSyncRetargetAudience["data"]
-type FacebookAdsContext = Awaited<
-  ReturnType<typeof buildContext<FacebookAdsAuthValue>>
->
 type RetargetContact = { email?: string | null; phoneNumber?: string | null }
 
 const RETARGET_CONTACT_PAGE_SIZE = 500
@@ -71,20 +65,10 @@ async function flushBatch(input: {
 async function buildSyncRetargetAudienceContext(
   data: SyncRetargetAudienceData,
 ) {
-  const [row, workspace] = await Promise.all([
-    integrationFacebookAdsService.findByWorkspaceIdOrFail(data.workspaceId),
+  const [ctx, workspace] = await Promise.all([
+    buildFacebookAdsContext(data.workspaceId),
     workspaceService.findById({ id: data.workspaceId }),
   ])
-  const auth = await encryptUtils.decryptObject(
-    encryptedDataSchema.parse(row.auth),
-    facebookAdsAuthSchema,
-  )
-  const ctx = await buildContext<FacebookAdsAuthValue>({
-    workspaceId: data.workspaceId,
-    integrationType: "facebookAds",
-    integration: { ...row, auth },
-  })
-
   return { ctx, workspace }
 }
 
@@ -163,12 +147,12 @@ async function syncRetargetAudiencePages(input: {
   return { received: totalReceived, batches: totalBatches }
 }
 
-async function handleSyncRetargetAudienceError(
+function handleSyncRetargetAudienceError(
   data: SyncRetargetAudienceData,
   error: unknown,
-): Promise<void> {
-  if (getGraphErrorCode(error) === GRAPH_ERROR_CODE_INVALID_TOKEN) {
-    await integrationFacebookAdsService.markInvalid(data.workspaceId)
+): void {
+  // `withTokenInvalidation` has already flagged the connection.
+  if (classifyAdsProviderError(error).category === "tokenInvalid") {
     logger.error(
       {
         workspaceId: data.workspaceId,
@@ -202,13 +186,15 @@ export async function handleSyncRetargetAudience(
     let totals: { received: number; batches: number }
 
     try {
-      totals = await syncRetargetAudiencePages({
-        data,
-        ctx,
-        fallbackCountry: workspace?.targetCountry,
-      })
+      totals = await withTokenInvalidation(ctx, () =>
+        syncRetargetAudiencePages({
+          data,
+          ctx,
+          fallbackCountry: workspace?.targetCountry,
+        }),
+      )
     } catch (error) {
-      await handleSyncRetargetAudienceError(data, error)
+      handleSyncRetargetAudienceError(data, error)
       return
     }
 

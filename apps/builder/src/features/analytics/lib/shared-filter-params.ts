@@ -19,19 +19,6 @@ export const sharedFilterParsers = {
   inboxIds: parseAsArrayOf(parseAsString).withDefault([]),
 }
 
-/**
- * Link params the Ads sections accepted before the shared row owned the
- * account / channel choice (`channelAccount`, `account`, the Google `channel`).
- * They are still read when the shared selection is absent, so old links keep
- * working; once the user changes the shared selection they are dropped, or they
- * would silently narrow an "All" choice again.
- */
-export const legacyAdsParsers = {
-  channelAccount: parseAsString,
-  account: parseAsString,
-  channel: parseAsString,
-}
-
 /** Reads the shared selection from a page's `searchParams`. */
 export const loadSharedFilters = createLoader(sharedFilterParsers)
 

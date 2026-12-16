@@ -21,9 +21,8 @@ export function uploadAdVideo({
   fileName,
   bytes,
   mimeType,
-  version = DEFAULT_API_VERSION,
 }: UploadAdVideoInput): Promise<{ videoId: string }> {
-  const endpoint = `${version}/${adAccountId}/advideos`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/advideos`
 
   return rescue(endpoint, async () => {
     const form = new FormData()
@@ -59,10 +58,9 @@ const ERROR_STATUSES = new Set(["error"])
 export function getAdVideoStatus(input: {
   accessToken: string
   videoId: string
-  version?: string
 }): Promise<AdVideoStatus> {
-  const { accessToken, videoId, version = DEFAULT_API_VERSION } = input
-  const endpoint = `${version}/${videoId}`
+  const { accessToken, videoId } = input
+  const endpoint = `${DEFAULT_API_VERSION}/${videoId}`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {

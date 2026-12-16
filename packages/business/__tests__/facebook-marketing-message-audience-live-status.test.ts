@@ -29,7 +29,7 @@ const { facebookMarketingMessageAudienceService: service } = await import(
   "../src/facebook-marketing-message-audience/service"
 )
 
-const grant = { accessToken: "T", version: "v25.0", facebookUserId: null }
+const grant = { accessToken: "T", facebookUserId: null }
 const row = (overrides: Record<string, unknown>) => ({
   id: "row",
   customAudienceId: "aud",
@@ -110,7 +110,6 @@ describe("getLiveStatus", () => {
       pageAccessToken: "PAGE_TOKEN",
       pageId: "page_1",
       customAudienceId: "aud_1",
-      version: "v25.0",
     })
     expect(repository.markReady).toHaveBeenCalledWith({
       ids: ["r1"],
@@ -229,7 +228,7 @@ describe("getLiveStatus", () => {
     resolvePageToken.mockImplementation((pageId: string) =>
       pageId === "page_bad"
         ? Promise.reject(new Error("resolver boom"))
-        : Promise.resolve({ accessToken: "PAGE_TOKEN", version: "v26.0" }),
+        : Promise.resolve({ accessToken: "PAGE_TOKEN" }),
     )
     graph.getNotificationMessageTokenAudienceIds.mockResolvedValue(["aud_2"])
     const result = await service.getLiveStatus(live())
@@ -239,7 +238,7 @@ describe("getLiveStatus", () => {
     })
     expect(result.aud_2).toMatchObject({ ready: true })
     expect(graph.getNotificationMessageTokenAudienceIds).toHaveBeenCalledWith(
-      expect.objectContaining({ version: "v26.0" }),
+      expect.objectContaining({ pageAccessToken: "PAGE_TOKEN" }),
     )
   })
 })

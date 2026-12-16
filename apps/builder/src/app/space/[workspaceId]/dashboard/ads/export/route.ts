@@ -1,13 +1,17 @@
 import { listAllChannelExportRows, listExportRows } from "@chatbotx.io/business"
+import { parseAnalyticsDateRange } from "@chatbotx.io/business/ads-analytics/date-range"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { clampToRawHistory } from "@chatbotx.io/database/partials"
 import { adsConversionChannelSchema } from "@chatbotx.io/database/schema"
-import { zodBigintAsString } from "@chatbotx.io/utils"
+import { getIdFromParams, zodBigintAsString } from "@chatbotx.io/utils"
 import { DEFAULT_ADS_CONVERSION_CHANNEL } from "@chatbotx.io/utils/channel"
 import { type CsvCell, toCsvRow, UTF8_BOM } from "@chatbotx.io/utils/csv"
+import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { z } from "zod"
-import { parseAnalyticsDateRange } from "@/features/ads/schema/analytics"
-import { resolveGuardedWorkspaceId } from "@/lib/auth/require-workspace-permission"
+import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
+import { assertNotLimitedToAssignedContacts } from "@/features/conversions/lib/caller-scope"
+import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 
 export const runtime = "nodejs"
 
@@ -24,7 +28,7 @@ const exportRequestSchema = z.object({
   integrationInstagramId: zodBigintAsString().optional(),
   from: z.string().trim().min(1),
   to: z.string().trim().min(1),
-  // Viewer IANA timezone (mirrors `buildExportHref`'s `tz` param) so the CSV
+  // Viewer IANA timezone (mirrors `buildAdsExportHref`'s `tz` param) so the CSV
   // rows use the exact same [since, until] window as the on-screen dashboard
   // instead of silently reverting to UTC anchoring. Omitted/invalid resolves
   // to "UTC" in `resolveTimezone` — old export links keep working unchanged.
@@ -50,6 +54,27 @@ const allChannelExportRequestSchema = z.object({
 })
 
 const EXPORT_PAGE_SIZE = 500
+
+type ExportSegment = z.infer<typeof exportRequestSchema>["segment"]
+
+/**
+ * The window to query, or null when nothing can match. Leads and purchases are
+ * read from conversion history, which only reaches back to the raw retention
+ * start, so `since` moves up to it (a range wholly before it is empty, not an
+ * invalid range). Conversations come from the contact inboxes and are not
+ * limited.
+ */
+function exportWindow(
+  segment: ExportSegment,
+  since: Date,
+  until: Date,
+): { since: Date; until: Date } | null {
+  if (segment === "conversations") {
+    return { since, until }
+  }
+  const start = clampToRawHistory(since)
+  return start <= until ? { since: start, until } : null
+}
 
 type CsvExportRow = {
   id: string
@@ -153,10 +178,28 @@ export async function GET(
   request: Request,
   props: { params: Promise<{ workspaceId: string }> },
 ) {
-  const workspaceId = await resolveGuardedWorkspaceId(
-    props.params,
-    "superAdmin",
+  const workspaceId = getIdFromParams(await props.params, "workspaceId")
+  if (!workspaceId) {
+    notFound()
+  }
+  const { targetWorkspaceMember: member } = await requireWorkspacePermission(
+    workspaceId,
+    "ads",
   )
+  // Rows are the workspace's ad contacts, not the member's assigned ones.
+  // A member limited to assigned contacts gets the same refusal as Conversions.
+  try {
+    await assertNotLimitedToAssignedContacts(member)
+  } catch (error) {
+    if (error instanceof ChatbotXException) {
+      return Response.json(
+        { code: error.code },
+        { status: error.httpStatusCode },
+      )
+    }
+    throw error
+  }
+  const canViewPhone = canViewContactEmailAndPhone(member.permissions)
   const rawParams = Object.fromEntries(new URL(request.url).searchParams)
 
   // Checked via the RAW query param (not `adsConversionChannelSchema`,
@@ -181,18 +224,21 @@ export async function GET(
 
     // Channel-neutral filename (no single channel scopes this export).
     const filename = `ads-all-${parsed.data.segment}-${from}-${to}.csv`
+    const range = exportWindow(parsed.data.segment, since, until)
 
     return streamCsvResponse({
       filename,
       header,
       toCells: channelCells,
       fetchPage: async (afterId) => {
+        if (!range) {
+          return { rows: [], hasMore: false }
+        }
         const { rows, hasMore } = await listAllChannelExportRows({
           workspaceId,
           segment: parsed.data.segment,
           adId: parsed.data.adId,
-          since: clampToRawHistory(since),
-          until,
+          ...range,
           afterId,
           limit: EXPORT_PAGE_SIZE,
         })
@@ -203,7 +249,7 @@ export async function GET(
           rows: rows.map((row) => ({
             id: row.id,
             contactName: row.contactName,
-            phoneNumber: row.phoneNumber,
+            phoneNumber: canViewPhone ? row.phoneNumber : null,
             adId: row.adId,
             occurredAt: row.occurredAt,
             channelLabel: row.channel
@@ -237,7 +283,7 @@ export async function GET(
   // all, NOT on the resolved value. An omitted-channel request is a legacy/
   // external consumer that already parses the original 4-column `ctwa-*.csv`;
   // it must keep that shape (no channel column, `ctwa-` filename). Every
-  // in-app export href sends `channel` explicitly (`buildExportHref`), so the
+  // in-app export href sends `channel` explicitly (`buildAdsExportHref`), so the
   // new 5-column `ads-<channel>-*.csv` format only reaches the new UI.
   const isLegacyExport = parsed.data.channel === undefined
   const channelLabel = t(`ads.conversionEvents.tabs.${labelChannel}`)
@@ -259,11 +305,16 @@ export async function GET(
     ? `ctwa-${parsed.data.segment}-${from}-${to}.csv`
     : `ads-${labelChannel}-${parsed.data.segment}-${from}-${to}.csv`
 
+  const range = exportWindow(parsed.data.segment, since, until)
+
   return streamCsvResponse({
     filename,
     header,
     toCells: isLegacyExport ? legacyCells : channelCells,
     fetchPage: async (afterId) => {
+      if (!range) {
+        return { rows: [], hasMore: false }
+      }
       // `channel` is passed through as the request sent it (undefined stays
       // undefined) — the query-scoping default for the fully-unscoped case
       // now lives in `listExportRows`, not here.
@@ -275,8 +326,7 @@ export async function GET(
         channel: parsed.data.channel,
         integrationMessengerId: parsed.data.integrationMessengerId,
         integrationInstagramId: parsed.data.integrationInstagramId,
-        since: clampToRawHistory(since),
-        until,
+        ...range,
         afterId,
         limit: EXPORT_PAGE_SIZE,
       })
@@ -285,7 +335,7 @@ export async function GET(
         rows: rows.map((row) => ({
           id: row.id,
           contactName: row.contactName,
-          phoneNumber: row.phoneNumber,
+          phoneNumber: canViewPhone ? row.phoneNumber : null,
           adId: row.adId,
           occurredAt: row.occurredAt,
           channelLabel,

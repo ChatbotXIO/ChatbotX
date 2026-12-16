@@ -30,10 +30,7 @@ export async function listMarketingMessagesAdAccounts(
   workspace: WorkspaceModel,
 ) {
   const grant = await requireValidGrant(workspace)
-  const accounts = await getMarketingMessagesAdAccounts(
-    grant.accessToken,
-    grant.version,
-  )
+  const accounts = await getMarketingMessagesAdAccounts(grant.accessToken)
   return { accounts: accounts.map(toAdAccountOption) }
 }
 

@@ -72,9 +72,15 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   }),
 }))
 
-vi.mock("@chatbotx.io/business/ads-conversion/channel-fields", () => ({
-  resolveAdReferral: () => null,
-}))
+vi.mock(
+  "@chatbotx.io/business/ads-conversion/channel-fields",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/business/ads-conversion/channel-fields")
+    >()),
+    resolveAdReferral: () => null,
+  }),
+)
 
 vi.mock("@/lib/log", () => ({
   logger: { warn: vi.fn(), error: vi.fn() },

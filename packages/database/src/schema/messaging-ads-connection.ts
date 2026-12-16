@@ -65,8 +65,14 @@ export const messagingAdsConnectionModel = pgTable(
       .$type<MessagingAdsConnectionStatus>()
       .default("active")
       .notNull(),
+    // Facebook App-Scoped User ID of the token's owner. Nullable: the lookup
+    // at connect time is best-effort and rows from before it are backfilled.
+    facebookUserId: text(),
   },
   (table) => [
+    index("MessagingAdsConnection_facebookUserId_idx")
+      .on(table.facebookUserId)
+      .where(sql`${table.facebookUserId} IS NOT NULL`),
     index("MessagingAdsConnection_workspaceId_idx").using(
       "btree",
       table.workspaceId.asc().nullsLast(),

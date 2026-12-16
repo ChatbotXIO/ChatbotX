@@ -73,7 +73,9 @@ export function DisconnectIntegrationDialog({
             })}
           </DialogTitle>
           <DialogDescription
-            className={isDelete ? "whitespace-pre-wrap text-sm/6" : undefined}
+            className={
+              isDelete ? "whitespace-pre-wrap text-sm/6" : "whitespace-pre-line"
+            }
           >
             {description ??
               t(

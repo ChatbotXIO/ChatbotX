@@ -12,6 +12,7 @@ import {
 import { SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
+import { FilterSelect } from "@/components/filter-select"
 import type { EventFilterState } from "../hooks/use-event-filters"
 import { statusFilterLabelKey } from "../lib/event-display"
 import {
@@ -22,7 +23,6 @@ import {
   FILTERABLE_EVENTS,
 } from "../lib/event-filters"
 import { eventLabelKey, platformLabelKey, sourceLabelKey } from "../lib/labels"
-import { FilterSelect } from "./filter-select"
 import { OverviewDestinationFilter } from "./overview-destination-filter"
 
 const ALL = "all"

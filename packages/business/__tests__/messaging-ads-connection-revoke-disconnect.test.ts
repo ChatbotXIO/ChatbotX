@@ -1,18 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  remove: vi.fn(),
-  findForIntegration: vi.fn(),
+  removeForIntegration: vi.fn(),
   invalidateMessagingAdsCache: vi.fn(),
-  decryptObject: vi.fn(),
-  disconnect: vi.fn(),
+  release: vi.fn(),
   error: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   messagingAdsConnectionRepository: {
-    findForIntegration: mocks.findForIntegration,
-    remove: mocks.remove,
+    removeForIntegration: mocks.removeForIntegration,
   },
 }))
 
@@ -21,18 +18,11 @@ vi.mock("../src/messaging-ads-connection/graph-cache", () => ({
 }))
 
 vi.mock("@chatbotx.io/encryption", () => ({
-  encryptedDataSchema: { parse: (value: unknown) => value },
-  encryptUtils: {
-    decryptObject: mocks.decryptObject,
-    encryptObject: vi.fn(),
-  },
+  encryptUtils: { encryptObject: vi.fn() },
 }))
 
-vi.mock("@chatbotx.io/integration-facebook-ads", () => ({
-  facebookAdsAuthSchema: {},
-  integration: {
-    disconnect: mocks.disconnect,
-  },
+vi.mock("../src/meta-ads-grant", () => ({
+  metaAdsGrantService: { releaseAdsPermissionsIfUnused: mocks.release },
 }))
 
 vi.mock("../src/logger", () => ({
@@ -48,14 +38,15 @@ describe("messagingAdsConnectionService.revokeAndDisconnect", () => {
     vi.clearAllMocks()
   })
 
-  test("revokes the Graph token then deletes the row and invalidates its cache", async () => {
-    mocks.findForIntegration.mockResolvedValue({
+  test("invalidates the cache, then releases the credentials of the row the delete returned", async () => {
+    mocks.removeForIntegration.mockResolvedValue({
       id: "conn-1",
+      facebookUserId: "fb-user-1",
       auth: { encrypted: true },
     })
-    mocks.decryptObject.mockResolvedValue({ accessToken: "token" })
-    mocks.disconnect.mockResolvedValue(undefined)
-    mocks.remove.mockResolvedValue(undefined)
+    mocks.invalidateMessagingAdsCache.mockImplementation(() => {
+      expect(mocks.release).not.toHaveBeenCalled()
+    })
 
     await messagingAdsConnectionService.revokeAndDisconnect({
       workspaceId: "ws-1",
@@ -63,39 +54,33 @@ describe("messagingAdsConnectionService.revokeAndDisconnect", () => {
       integrationId: "im-1",
     })
 
-    expect(mocks.disconnect).toHaveBeenCalledWith({ accessToken: "token" })
-    expect(mocks.remove).toHaveBeenCalledWith({
-      id: "conn-1",
+    expect(mocks.removeForIntegration).toHaveBeenCalledWith({
       workspaceId: "ws-1",
+      integrationWhatsappId: null,
+      integrationMessengerId: "im-1",
+      integrationInstagramId: null,
+    })
+    expect(mocks.release).toHaveBeenCalledWith({
+      facebookUserId: "fb-user-1",
+      auth: { encrypted: true },
+      exclude: {
+        table: "messagingAdsConnection",
+        id: "conn-1",
+        workspaceId: "ws-1",
+      },
     })
     expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalledWith(
       "ws-1:messenger:im-1",
     )
   })
 
-  test("a revoke failure (expired/already-revoked token) never blocks the delete", async () => {
-    mocks.findForIntegration.mockResolvedValue({
+  test("a cache failure after the delete is logged and the release still runs", async () => {
+    mocks.removeForIntegration.mockResolvedValue({
       id: "conn-1",
+      facebookUserId: "fb-user-1",
       auth: { encrypted: true },
     })
-    mocks.decryptObject.mockRejectedValue(new Error("undecryptable auth"))
-    mocks.remove.mockResolvedValue(undefined)
-
-    await messagingAdsConnectionService.revokeAndDisconnect({
-      workspaceId: "ws-1",
-      channel: "messenger",
-      integrationId: "im-1",
-    })
-
-    expect(mocks.error).toHaveBeenCalled()
-    expect(mocks.remove).toHaveBeenCalledWith({
-      id: "conn-1",
-      workspaceId: "ws-1",
-    })
-  })
-
-  test("no connection found -> skips revoke, deletes nothing, never throws", async () => {
-    mocks.findForIntegration.mockResolvedValue(null)
+    mocks.invalidateMessagingAdsCache.mockRejectedValue(new Error("redis down"))
 
     await expect(
       messagingAdsConnectionService.revokeAndDisconnect({
@@ -105,7 +90,22 @@ describe("messagingAdsConnectionService.revokeAndDisconnect", () => {
       }),
     ).resolves.toBeUndefined()
 
-    expect(mocks.disconnect).not.toHaveBeenCalled()
-    expect(mocks.remove).not.toHaveBeenCalled()
+    expect(mocks.error).toHaveBeenCalled()
+    expect(mocks.release).toHaveBeenCalledTimes(1)
+  })
+
+  test("nothing deleted -> no release, no cache drop, never throws", async () => {
+    mocks.removeForIntegration.mockResolvedValue(null)
+
+    await expect(
+      messagingAdsConnectionService.revokeAndDisconnect({
+        workspaceId: "ws-1",
+        channel: "messenger",
+        integrationId: "im-1",
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mocks.release).not.toHaveBeenCalled()
+    expect(mocks.invalidateMessagingAdsCache).not.toHaveBeenCalled()
   })
 })

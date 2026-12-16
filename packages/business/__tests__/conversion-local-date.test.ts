@@ -1,3 +1,4 @@
+import { clampToRawHistory } from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
 import {
   assertWithinRawHistory,
@@ -35,12 +36,15 @@ describe("localDateOf", () => {
 describe("assertWithinRawHistory", () => {
   const NOW = new Date("2026-12-04T12:00:00.000Z")
 
-  test("rejects a start before the raw history and accepts the exact boundary", () => {
+  test("rejects a start before the raw history and accepts the boundary, also when the clock moved on since it was clamped", () => {
     expect(() =>
-      assertWithinRawHistory(new Date("2025-11-04T11:59:59.999Z"), NOW),
+      assertWithinRawHistory(new Date("2025-11-04T11:58:59.999Z"), NOW),
     ).toThrowError(expect.objectContaining({ code: "rangeTooOld" }))
     expect(() =>
-      assertWithinRawHistory(new Date("2025-11-04T12:00:00.000Z"), NOW),
+      assertWithinRawHistory(
+        clampToRawHistory(new Date("2020-01-01T00:00:00.000Z"), NOW),
+        new Date(NOW.getTime() + 5000),
+      ),
     ).not.toThrow()
   })
 

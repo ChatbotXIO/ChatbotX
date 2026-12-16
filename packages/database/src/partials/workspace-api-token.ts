@@ -24,6 +24,7 @@ export const workspaceApiTokenScopes = z.enum([
   "appointments",
   "media",
   "ads",
+  "adsAdmin",
   "settings",
   "mini-apps",
   "leaderboards",

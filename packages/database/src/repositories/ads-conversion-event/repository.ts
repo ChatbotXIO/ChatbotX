@@ -478,6 +478,10 @@ function eventIntegrationIdsFilter(input: DateRangeInput): SQL | undefined {
   )
 }
 
+/** The ad id a conversation's referral carries; the expression is built per call (see the import-time note above). */
+const referralAdId = () =>
+  sql<string | null>`${contactInboxModel.referral}->>'adId'`
+
 /**
  * Shared WhatsApp "conversation from a paid ad" filters — the CTWA counterpart
  * of `adConversationBaseFilters`, and the single definition both
@@ -1154,9 +1158,7 @@ export const adsConversionEventRepository = {
   ): Promise<CtwaConversationCountByAd[]> {
     const filters = and(...ctwaConversationBaseFilters(input))
     const whatsappIds = whatsappIntegrationIds(input)
-    const adIdExpression = sql<
-      string | null
-    >`${contactInboxModel.referral}->>'adId'`
+    const adIdExpression = referralAdId()
     const rows = whatsappIds
       ? await tx
           .select({
@@ -1202,9 +1204,7 @@ export const adsConversionEventRepository = {
     tx: DatabaseClient = db,
   ): Promise<CtwaConversationCountByDayAndAd[]> {
     const filters = and(...ctwaConversationBaseFilters(input))
-    const adIdExpression = sql<
-      string | null
-    >`${contactInboxModel.referral}->>'adId'`
+    const adIdExpression = referralAdId()
     // Explicit date bucketing pinned to `input.timezone` (default "UTC") via
     // AT TIME ZONE — `DATE(col)`/`col::date` depend on the session timezone
     // instead, so the day boundary must be pinned explicitly. Parameterized
@@ -1275,9 +1275,7 @@ export const adsConversionEventRepository = {
     input: AdConversationDateRangeInput,
     tx: DatabaseClient = db,
   ): Promise<AdConversationCountByAd[]> {
-    const adIdExpression = sql<
-      string | null
-    >`${contactInboxModel.referral}->>'adId'`
+    const adIdExpression = referralAdId()
 
     const rows = await tx
       .select({
@@ -1311,9 +1309,7 @@ export const adsConversionEventRepository = {
     input: AdConversationDateRangeInput,
     tx: DatabaseClient = db,
   ): Promise<AdConversationCountByDayAndAd[]> {
-    const adIdExpression = sql<
-      string | null
-    >`${contactInboxModel.referral}->>'adId'`
+    const adIdExpression = referralAdId()
     // Explicit date bucketing pinned to `input.timezone` — see
     // countCtwaConversationsByDayAndAd.
     const timezone = input.timezone ?? "UTC"
@@ -1360,9 +1356,7 @@ export const adsConversionEventRepository = {
       gte(contactInboxModel.firstInteractionAt, input.since),
       lte(contactInboxModel.firstInteractionAt, input.until),
     )
-    const adIdExpression = sql<
-      string | null
-    >`${contactInboxModel.referral}->>'adId'`
+    const adIdExpression = referralAdId()
 
     const rows = await tx
       .select({
@@ -1393,9 +1387,7 @@ export const adsConversionEventRepository = {
       gte(contactInboxModel.firstInteractionAt, input.since),
       lte(contactInboxModel.firstInteractionAt, input.until),
     )
-    const adIdExpression = sql<
-      string | null
-    >`${contactInboxModel.referral}->>'adId'`
+    const adIdExpression = referralAdId()
     // Explicit date bucketing pinned to `input.timezone` — see
     // countCtwaConversationsByDayAndAd.
     const timezone = input.timezone ?? "UTC"
@@ -1606,7 +1598,7 @@ export const adsConversionEventRepository = {
         contactName: contactModel.fullName,
         phoneNumber: contactModel.phoneNumber,
         email: contactModel.email,
-        adId: sql<string | null>`${contactInboxModel.referral}->>'adId'`,
+        adId: referralAdId(),
         occurredAt: contactInboxModel.firstInteractionAt,
       }
       // Integration scope now lives in `buildCtwaSegmentPredicate` (a correlated

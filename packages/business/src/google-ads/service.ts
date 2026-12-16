@@ -42,10 +42,6 @@ export const googleAdsConversionService = {
   /** Conversion statistics over a window (days in the caller's timezone, by conversion time). */
   getStats: (input: GetGoogleAdsStatsInput) => getGoogleAdsStats(input),
 
-  /** Whether the workspace has ever recorded a conversion (any date). */
-  hasAnyEvent: (workspaceId: string): Promise<boolean> =>
-    googleAdsConversionEventRepository.existsForWorkspace(workspaceId),
-
   /** Redrives a failed event as a new generation (the history UI's Retry). */
   async retry(input: {
     id: string

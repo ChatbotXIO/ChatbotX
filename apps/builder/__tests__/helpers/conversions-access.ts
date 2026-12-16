@@ -6,6 +6,7 @@ export const makeConversionsAccess = (
 ): ConversionsAccess => ({
   canSend: true,
   isSuperAdmin: false,
+  canManageAds: true,
   mustPickContact: false,
   targetCountry: null,
   canUseOrders: true,

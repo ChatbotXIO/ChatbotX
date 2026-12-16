@@ -1537,6 +1537,7 @@ describe("a mobile member and the ads scope", () => {
       triggers: true,
       webhooks: true,
       conversions: true,
+      ads: true,
     }
 
     expect(deriveMemberScopes({ permissions: allPermissions })).not.toContain(

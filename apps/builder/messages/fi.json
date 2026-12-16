@@ -2405,9 +2405,11 @@
       "triggers": "Käynnistimet",
       "webhooks": "Webhookit",
       "conversions": "Conversions",
+      "ads": "Mainokset",
       "triggersDescription": "Luo, muokkaa ja poista käynnistimiä.",
       "webhooksDescription": "Luo, muokkaa ja poista webhookeja.",
-      "conversionsDescription": "Lähetä, tuo ja automatisoi konversioita. Analytiikka-oikeuden omaavat jäsenet voivat katsella niitä."
+      "conversionsDescription": "Lähetä, tuo ja automatisoi konversioita. Analytiikka-oikeuden omaavat jäsenet voivat katsella niitä.",
+      "adsDescription": "Hallitse mainoksia: yhdistä mainostilit, aja Click to Message -mainoksia ja käytä mainostoimintoja (uudelleenkohdistus, vienti). Analytiikka-oikeuden omaavat jäsenet voivat edelleen katsoa mainosraportteja."
     },
     "member": {
       "label": "Jäsen"
@@ -2943,7 +2945,8 @@
       "places": "Paikat",
       "templates": "Mallit",
       "polls": "Polls",
-      "posts": "Julkaisut"
+      "posts": "Julkaisut",
+      "adsAdmin": "Mainosten hallinta"
     },
     "adReferral": {
       "label": "Ads",
@@ -3934,21 +3937,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebook-sovelluksen asetukset eivät ole kelvolliset"
+    },
+    "connectError": {
+      "title": "Meta Adsin yhdistäminen epäonnistui",
+      "dismiss": "Ohita",
+      "stateMismatch": "Yhdistämisyritystä ei voitu vahvistaa tai se on vanhentunut. Yhdistä uudelleen jatkaaksesi.",
+      "permissionDenied": "Vain työtilan ylläpitäjä, jolla on Mainokset-oikeus, voi yhdistää Meta Adsin.",
+      "providerDenied": "Metan käyttöoikeutta ei myönnetty. Yhdistä uudelleen ja salli pyydetyt oikeudet.",
+      "exchangeFailed": "Meta-kirjautumista ei voitu viimeistellä. Yhdistä uudelleen jatkaaksesi.",
+      "providerUnavailable": "Meta ei ole tilapäisesti käytettävissä, joten yhteyttä ei voitu viimeistellä. Yritä hetken kuluttua uudelleen.",
+      "generic": "Yhdistämisessä tapahtui virhe. Yritä uudelleen."
     }
   },
   "ads": {
     "title": "Mainokset",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp-mainokset",
-      "messenger": "Click-to-Messenger-mainokset",
-      "instagram": "Click-to-Instagram-mainokset",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Yleiskatsaus",
+      "adPerformance": "Mainokset",
+      "clickToMessage": "Click-to-Message-mainokset",
+      "leads": "Liidit",
+      "conversions": "Konversiot",
+      "connections": "Yhteydet",
+      "groupTracking": "Seuranta",
+      "groupSettings": "Asetukset",
+      "campaigns": "Kampanjat",
+      "creatives": "Mainosmateriaalit",
+      "audiences": "Kohderyhmät",
+      "automationRules": "Automaatiosäännöt",
+      "groupResources": "Resurssit",
+      "soon": "Pian",
+      "backToMainMenu": "Päävalikko"
+    },
+    "soon": {
+      "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä puussa, kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
+      "creatives": "Kuvien, videoiden ja mainosmateriaalien kirjasto, jossa on esikatselu jokaiselle sijoittelulle.",
+      "audiences": "Hallinnoi luomiasi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
+      "automationRules": "Keskeytä mainoksia tai muuta budjetteja, kun mittari ylittää rajan, ja saa varoitus, kun mainos hylätään tai sen budjetti loppuu."
     },
     "connectAccounts": {
-      "connectAdAccount": "Yhdistä mainostili",
       "adAccountName": "Mainostilin nimi",
       "adAccountsReconnectBanner": "Meta-mainostilisi tunnistetiedot ovat vanhentuneet tai menettäneet käyttöoikeuksia. Yhdistä Facebook Ads uudelleen, jotta mainosraportointi pysyy käytettävissä.",
-      "adAccountsNotConnected": "Yhtään Meta-mainostiliä ei ole vielä yhdistetty.",
       "adAccountsEmpty": "Tälle Facebook Ads -yhteydelle ei löytynyt Meta-mainostileja.",
       "reconnect": "Yhdistä uudelleen",
       "reconnectSuccess": "WhatsApp-tili yhdistetty uudelleen.",
@@ -3966,57 +3994,17 @@
       }
     },
     "analytics": {
-      "title": "Mainosanalytiikka",
-      "funnelOverview": "Suppilon yleiskatsaus",
-      "conversationsStarted": "Aloitetut keskustelut",
-      "qualifiedLeads": "Kelpuutetut liidit",
-      "purchases": "Ostotapahtumat",
-      "adSpend": "Mainoskulutus",
-      "spendAccountLevelNote": "Kulutus raportoidaan Meta-mainostilin tasolla; kun tili on valittu, kyseisen tilin mainokset, joissa on vain kulutusta mutta ei suppiloaktiviteettia, piilotetaan.",
-      "revenue": "Tulot",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Tulot oletetaan yhdessä valuutassa (USD). Sekavaluuttaisia mainostileja ei vielä yhdistetä.",
-      "costPerLead": "Hinta/liidi",
-      "costPerPurchase": "Hinta/ostotapahtuma",
-      "impressions": "Näyttökerrat",
-      "clicks": "Klikkaukset",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Hinta/keskustelu",
-      "costCurrencyNote": "Kustannusmittarit oletetaan yhdessä valuutassa (USD), samoin kuin mainoskulutus.",
-      "performanceChart": {
-        "title": "Suorituskyky ajan mittaan",
-        "empty": "Ei keskusteluja, liidejä, ostotapahtumia tai kulutusta tällä aikavälillä vielä."
-      },
-      "dateRange": {
-        "oneDay": "1P",
-        "oneWeek": "1VK",
-        "oneMonth": "1KK",
-        "threeMonths": "3KK",
-        "custom": "Mukautettu",
-        "apply": "Käytä"
-      },
       "allAds": "Kaikki mainokset",
       "adAccountFilter": {
-        "all": "Kaikki mainostilit",
         "label": "Mainostili",
-        "unavailable": "Mainostilien lataus epäonnistui — tarkista tämän integraation Ads-yhteys tai työtilan Facebook Ads -yhteys asetuksista.",
-        "note": "Mainokset, joissa on konversioita mutta ei kulutusta tai toimituksia valitulla aikavälillä, piilotetaan suodatettaessa mainostilin mukaan."
+        "allAccounts": "Kaikki mainostilit · {currency}"
       },
       "channelFilter": {
         "label": "Kanava",
         "allChannels": "Kaikki kanavat"
       },
       "retarget": "Kohdista uudelleen",
-      "thoseWhoPurchased": "Ostotapahtuman tehneet",
       "thoseWhoStartedConversation": "Keskustelun aloittaneet",
-      "sendWhatsappBroadcast": "Lähetä WhatsApp-joukkoviesti",
-      "singleInboxActionsHint": "Vienti ja uudelleenkohdennus koskevat yhtä postilaatikkoa kerrallaan. Valitse yksi postilaatikko käyttääksesi niitä.",
-      "retargetOnChannel": "Uudelleenkohdistus kanavalla {channel}",
-      "from": "Alkaen",
-      "to": "Päättyen",
-      "unattributed": "Ei kohdistettu",
       "retargetDialog": {
         "title": "Kohdista mainoskontaktit uudelleen",
         "createAudience": "Luo kohdeyleisö",
@@ -4025,23 +4013,18 @@
         "audiencePrefix": "Mainokset",
         "confirm": "Aloita synkronointi",
         "success": "Uudelleenkohdistuksen kohdeyleisön synkronointi lisätty jonoon.",
-        "error": "Uudelleenkohdistuksen kohdeyleisön synkronoinnin lisääminen jonoon epäonnistui."
+        "error": "Uudelleenkohdistuksen kohdeyleisön synkronoinnin lisääminen jonoon epäonnistui.",
+        "pickChannel": "Valitse kanava",
+        "pickInbox": "Valitse saapuneet-kansio"
       },
       "delivery": {
         "title": "Konversioiden toimitus",
         "sent": "Lähetetty",
         "pending": "Odottaa",
-        "failed": "Epäonnistui",
-        "skippedNoScope": "Ohitettu (ei käyttöoikeutta)",
-        "skippedRegion": "Ohitettu (alue)",
-        "noScopeWarning": "Osaa konversioista ei lähetetty, koska tältä tililtä puuttuu tapahtumien käyttöoikeus. Yhdistä se uudelleen ottaaksesi käyttöön Automaattisten tapahtumien raportoinnin.",
-        "reconnectCta": "Yhdistä tili uudelleen",
-        "empty": "Ei konversiotapahtumia tällä aikavälillä vielä."
+        "failed": "Epäonnistui"
       },
       "export": {
-        "conversations": "Vie keskustelut",
-        "leads": "Vie liidit",
-        "purchases": "Vie ostotapahtumat"
+        "conversations": "Vie keskustelut"
       },
       "csv": {
         "contactName": "Kontaktin nimi",
@@ -4050,7 +4033,13 @@
         "occurredAt": "Tapahtumisajankohta",
         "channel": "Kanava"
       },
-      "empty": "Ei tietoja vielä. Yhdistä mainostili ja aloita konversioiden seuranta."
+      "inboxFilter": {
+        "label": "Saapuneet",
+        "chooseChannel": "Valitse ensin kanava",
+        "dropped": "{count, plural, one {# linkin postilaatikko ei ole käytettävissä, ja se ohitettiin.} other {# linkin postilaatikkoa ei ole käytettävissä, ja ne ohitettiin.}}",
+        "clear": "Tyhjennä postilaatikkosuodatin",
+        "more": "Postilaatikot: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4059,7 +4048,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Integraatio",
       "templates": "Mallipohjat",
       "selectTemplates": "Valitse mallipohjat",
       "noTemplates": "Hyväksyttyjä mallipohjia ei löytynyt.",
@@ -4072,6 +4060,189 @@
       "replyOptions": "Vastausasetukset",
       "firstReplyOnly": "Vain ensimmäinen viesti",
       "dedupeNote": "Enintään 1 tapahtuma päivässä keskustelua ja sääntöä kohti."
+    },
+    "overview": {
+      "lastUpdated": "Viimeksi päivitetty {time}",
+      "rangeClamped": "Näytetään viimeiset 366 päivää",
+      "conversationsOnly": "Keskustelut kaikista mainoksista, laskettuna postilaatikoistasi.",
+      "otherAds": "Keskustelut muista mainoksista",
+      "groups": {
+        "facebook": "Facebook-tiedot",
+        "conversations": "Keskustelutiedot"
+      },
+      "chart": {
+        "title": "Suorituskyky ajan yli",
+        "perAdLink": "Näytä kunkin mainoksen tilastot →",
+        "spend": "Kulutus ({currency}, vasen akseli)",
+        "conversations": "Keskustelut mainoksista (oikea akseli)",
+        "description": "Kulutus ja keskustelut mainoksista päivittäin, {from} – {to}.",
+        "inboxSpendCaption": "Kulut koskevat koko mainostiliä; keskustelut valittuja postilaatikoita."
+      },
+      "actions": {
+        "connectMeta": "Yhdistä Meta",
+        "reconnect": "Yhdistä uudelleen"
+      },
+      "warnings": {
+        "throttled": "Facebook rajoittaa tämän mainostilin kutsuja. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
+        "providerUnavailable": "Facebookiin ei saatu yhteyttä. Näytetään tiedot ajalta {time}; ne päivittyvät, kun Facebook on taas käytettävissä.",
+        "rateLimited": "Tälle työtilalle on pyydetty liian monta raporttia. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
+        "someSourcesNeedReconnect": "{source} täytyy yhdistää uudelleen. Mainostilejä, joita vain tämä yhteys voi lukea, ei ole mukana."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Yhdistä Meta nähdäksesi mainostilastot",
+          "body": "Tilastot luetaan mainostililtäsi ja näytetään mainostesi ChatbotX:ään tuomien keskustelujen rinnalla."
+        },
+        "notConnectedMember": {
+          "title": "Metaa ei ole yhdistetty",
+          "body": "Pyydä työtilan ylläpitäjää, jolla on Mainokset-oikeus, yhdistämään Meta, jotta mainostilastot näkyvät."
+        },
+        "reconnectRequired": {
+          "title": "Yhdistä Meta uudelleen",
+          "body": "Kaikki tilastojen lukemiseen käytetyt yhteydet ovat vanhentuneet tai menettäneet käyttöoikeutensa Facebookissa. Yhdistä uudelleen jatkaaksesi."
+        },
+        "adAccountNotFound": {
+          "title": "Mainostiliä ei löytynyt",
+          "body": "Valittuun mainostiliin ei enää pääse nykyisillä yhteyksillä. Valitse toinen tili."
+        },
+        "tooLarge": {
+          "title": "Raportti on liian suuri",
+          "body": "Valitse lyhyempi aikaväli.",
+          "action": "Näytä viimeiset 7 päivää",
+          "tooManyAdsAllAccounts": "Mainoksia on liian paljon näytettäväksi kaikkia yhdessä. Valitse yksi mainostili.",
+          "tooManyAdsOneAccount": "Tällä mainostilillä on liian paljon mainoksia näytettäväksi."
+        },
+        "unavailable": {
+          "title": "Tilastot ovat tilapäisesti poissa käytöstä",
+          "body": "Facebook rajoittaa tämän mainostilin kutsuja. Yritä uudelleen noin {minutes} minuutin kuluttua.",
+          "providerUnavailable": "Facebook-tietoja ei voitu ladata. Yritä uudelleen.",
+          "rateLimited": "Tässä työtilassa luotiin liian monta raporttia viimeisen minuutin aikana. Yritä hetken kuluttua uudelleen."
+        },
+        "rangeTooOld": {
+          "title": "Aikaväli alkaa liian aikaisin",
+          "body": "Aikaväli alkaa ennen tallennettua historiaa. Valitse myöhäisempi aloituspäivä."
+        },
+        "failed": {
+          "title": "Tilastojen lataus epäonnistui",
+          "body": "Raportin lataamisessa tapahtui virhe. Suodattimesi säilyvät."
+        },
+        "noAds": {
+          "title": "Tällä mainostilillä ei ole vielä mainoksia",
+          "body": "Kun tilillä on mainoksia, niiden tilastot näkyvät tässä.",
+          "action": "Luo Click-to-Message-mainos"
+        },
+        "noMatch": {
+          "title": "Mikään mainos ei vastaa suodattimia",
+          "body": "Kokeile poistaa suodattimia tai muuttaa hakua."
+        },
+        "noInboxMatch": {
+          "title": "Ei mainoksia, joilla on keskusteluja näissä postilaatikoissa",
+          "body": "Millään mainoksella ei ole keskusteluja valituissa postilaatikoissa tällä jaksolla. Tyhjennä suodatin tai valitse pidempi jakso."
+        },
+        "inboxesUnavailable": {
+          "title": "Nämä postilaatikot eivät ole käytettävissä",
+          "body": "Tämän linkin postilaatikoita ei enää ole tai ne kuuluvat toiseen kanavaan. Tyhjennä suodatin nähdäksesi mainokset uudelleen."
+        }
+      },
+      "reach": {
+        "accounts": "Ei saatavilla, kun useita mainostilejä lasketaan yhteen",
+        "inbox": "Ei saatavilla, kun suodatetaan postilaatikon mukaan"
+      },
+      "accounts": {
+        "excluded": "Näitä mainostilejä ei ole mukana summissa:",
+        "incomplete": "Mainostilien luettelo voi olla vajaa, joten jokin tili voi puuttua näistä summista.",
+        "reasons": {
+          "throttled": "Facebook rajoittaa kutsuja",
+          "providerUnavailable": "Facebookiin ei saatu yhteyttä",
+          "reconnectRequired": "vaatii uudelleenyhdistämisen",
+          "adAccountNotFound": "ei ole enää tavoitettavissa"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Kulutus",
+        "impressions": "Näyttökerrat",
+        "reach": "Tavoittavuus",
+        "clicks": "Klikkaukset (kaikki)",
+        "cpc": "CPC (kaikki)",
+        "ctr": "CTR (kaikki)",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "Aloitetut viestikeskustelut",
+        "conversations": "Keskustelut mainoksista",
+        "costPerConversation": "Hinta/keskustelu"
+      },
+      "status": {
+        "active": "Aktiivinen",
+        "paused": "Keskeytetty",
+        "inReview": "Tarkistettavana",
+        "rejected": "Hylätty",
+        "withIssues": "Ongelmia",
+        "archived": "Arkistoitu",
+        "deleted": "Poistettu",
+        "unknown": "Tuntematon"
+      },
+      "statusFilter": {
+        "all": "Kaikki paitsi poistetut"
+      },
+      "onlyConversations": "Vain mainokset, joilla on keskusteluja",
+      "clearFilters": "Tyhjennä suodattimet",
+      "search": {
+        "placeholder": "Hae kampanjoita, mainosryhmiä, mainoksia tai tunnuksia"
+      },
+      "table": {
+        "title": "Tilastot mainostunnuksen mukaan",
+        "tooltip": "Kaikki tilin mainokset (paitsi poistetut), myös mainokset, joita ei ole vielä näytetty. Mittarit kattavat valitun aikavälin.",
+        "tooltipAria": "Tietojen laajuus",
+        "caption": "{count} mainosta · {account}",
+        "adId": "Mainostunnus",
+        "name": "Nimi",
+        "status": "Tila",
+        "actions": "Toiminnot",
+        "unattributed": "Ei liitetty mainokseen",
+        "unattributedHint": "Mainoksista tulleet keskustelut, joissa Facebook ei lähettänyt mainostunnusta",
+        "account": "Mainostili"
+      },
+      "pager": {
+        "range": "{from}–{to} / {total} mainosta",
+        "perPage": "{count} riviä / sivu",
+        "perPageAria": "Rivejä sivulla",
+        "previous": "Edellinen",
+        "next": "Seuraava",
+        "page": "Sivu {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "Toiminnot: {name}",
+        "openAdAria": "Avaa mainos {id} Mainoshallinnassa",
+        "whatsappBroadcast": "Lähetä WhatsApp-joukkolähetys",
+        "viewOnMeta": "Näytä Metassa"
+      },
+      "otherAds": {
+        "title": "Muut mainokset, joilla on keskusteluja",
+        "hint": "Nämä mainokset ovat muilla mainostileillä, tai ne on arkistoitu tai poistettu."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} ei enää toimi tilastojen lukemiseen ja mainosten hallintaan ChatbotXissä.\nChatbotX poistaa tämän yhteyden. Metan ads_management- ja ads_read-oikeudet peruutetaan kyseiseltä Facebook-tililtä vain, jos mikään muu yhteys ei enää käytä niitä; muita oikeuksia ei koskaan peruuteta.\nJo synkronoidut tilastot säilyvät. Metassa pyörivät mainokset eivät pysähdy."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Pyydä työtilan ylläpitäjää, jolla on Mainokset-oikeus, yhdistämään, yhdistämään uudelleen tai katkaisemaan mainostilit.",
+      "status": {
+        "connected": "Yhdistetty",
+        "reconnectRequired": "Vaatii uudelleenyhdistämisen",
+        "notConnected": "Ei yhdistetty"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Lukee mainostiliesi tilastot ja hallitsee mainoksia koko työtilassa."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Lähettää keskustelujen konversiot Google Adsiin."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7673,11 +7844,21 @@
     "title": "Click-to-Message-mainokset",
     "description": "Mainokset ohjaavat ihmiset suoraan keskusteluun Messengerissä, Instagramissa tai WhatsAppissa.",
     "empty": {
-      "title": "Tähän kanavaan ei ole yhdistetty tiliä",
+      "title": "Kanavatiliä ei ole yhdistetty",
       "description": "Yhdistä ensin kanavatili ja palaa sitten tänne luomaan mainoksia.",
       "cta": "Siirry kanava-asetuksiin"
     },
-    "dashboardCta": "Näytä mainostaulussa"
+    "list": {
+      "search": "Hae tilejä",
+      "filterLabel": "Suodata kanavan mukaan",
+      "all": "Kaikki",
+      "account": "Tili",
+      "manageAds": "Hallinnoi mainoksia",
+      "unsupported": "Yhdistetty Instagram-kirjautumisella: ei voi ajaa mainoksia",
+      "noMatch": "Tilejä ei löytynyt",
+      "backToList": "Kaikki tilit"
+    },
+    "dashboardCta": "Näytä mainosten yleiskatsauksessa"
   },
   "ecommerce": {
     "title": "Verkkokauppa",
@@ -8331,6 +8512,13 @@
     "description": "Valitse kanava estääksesi tämän vuokralaisen työtiloja luomasta sitä.",
     "hint": "Salli kaikki kanavat jättämällä kaikki kanavat valitsematta.",
     "hiddenByPlatform": "Alustan ylläpitäjä on piilottanut tämän kanavan — et voi ottaa sitä uudelleen käyttöön."
+  },
+  "platformFeatures": {
+    "title": "Piilotetut ominaisuudet",
+    "description": "Valitse ominaisuus piilottaaksesi sen tämän tenantin työtiloista.",
+    "hint": "Jätä kaikki ominaisuudet valitsematta näyttääksesi ne kaikki.",
+    "hiddenByPlatform": "Alustan ylläpitäjä on piilottanut tämän – et voi ottaa ominaisuutta takaisin käyttöön.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Oletusmalli",
@@ -11028,8 +11216,7 @@
         "description": "Konversiot näkyvät tässä, kun flow-vaihe tai laukaisin lähettää sellaisen."
       },
       "error": {
-        "title": "Tilastojen lataus epäonnistui",
-        "retry": "Yritä uudelleen"
+        "title": "Tilastojen lataus epäonnistui"
       },
       "viewStatistics": "Näytä tilastot",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Luominen epäonnistui",
       "creating": "Luodaan...",
       "publish": "Julkaise",
-      "pause": "Keskeytä"
+      "pause": "Keskeytä",
+      "deleting": "Poistetaan"
     },
     "messages": {
       "created": "Mainosluonnos luotu.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Tämä yhteys on muodostettava uudelleen.",
       "refresh": "Päivitä",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-mainokset edellyttävät edelleen linkitettyä Facebook-sivua (Metan vaatimus) — valitset sen mainosta luodessasi.",
-      "emptyDashboardNote": "Täällä luodut mainokset näkyvät nyt automaattisesti tämän kanavan mainostaulussa — valitse tämä integraatio sen suodattimesta nähdäksesi sen tilit ja kulutuksen."
+      "emptyDashboardNote": "Täällä luodut mainokset näkyvät automaattisesti mainosten yleiskatsauksessa ja tilastoissa."
     },
     "insights": {
       "title": "Suorituskyky",
       "empty": "Ei vielä tietoja",
+      "partialFailure": "Joitakin tulostietoja ei voitu ladata. Yritä myöhemmin uudelleen.",
       "impressions": "Näyttökerrat",
       "reach": "Kattavuus",
       "spend": "Kulutus",
@@ -11413,6 +11602,10 @@
         "last_30d": "Viimeiset 30 päivää",
         "last_7d": "Viimeiset 7 päivää"
       }
+    },
+    "deleteConfirm": {
+      "title": "Poistetaanko “{name}”?",
+      "description": "ChatbotX pyytää Metaa poistamaan tämän kampanjan, mainosjoukon ja mainoksen. Tätä ei voi perua.\nChatbotXin tietue säilyy: se näyttää “Poistetaan” tai syyn, jos Meta kieltäytyy poistamasta."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Lähettää tilauksen summan valittuun konversiotoimintoon. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
         "conversionAction": "Konversiotoiminto",
         "conversionActionPlaceholder": "Valitse konversiotoiminto",
-        "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona.",
-        "connect": "Yhdistä Google Ads kohdassa Asetukset → Integraatiot"
+        "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona."
       },
       "tiktok": {
         "title": "TikTok",

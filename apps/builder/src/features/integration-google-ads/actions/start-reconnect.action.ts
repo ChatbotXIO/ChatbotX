@@ -6,26 +6,19 @@ import { redirect } from "next/navigation"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { startReconnect } from "@/features/connections/lib/connect-flow"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
-import { workspaceActionClient } from "@/lib/safe-action"
-import {
-  assertCanManageGoogleAds,
-  googleAdsException,
-} from "../lib/assert-can-manage-google-ads"
+import { googleAdsActionClient } from "../lib/action-clients"
 import {
   buildSettingsReturnUrl,
   pointReturnUrlAtSession,
   requireConsentUrl,
 } from "../lib/connect-session"
 import { GOOGLE_ADS_PROVIDER } from "../lib/constants"
+import { googleAdsException } from "../lib/google-ads-exception"
 
 /** Re-authorizes the workspace's existing Google Ads connection (revoked / expired grant). */
-export const startGoogleAdsReconnectAction = workspaceActionClient
+export const startGoogleAdsReconnectAction = googleAdsActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .action(async ({ bindArgsParsedInputs: [workspaceId], ctx }) => {
-    await assertCanManageGoogleAds({
-      workspaceId,
-      isSupportSession: ctx.isSupportSession,
-    })
     if (!(await integrationGoogleAdsService.isConfigured(workspaceId))) {
       throw await googleAdsException("developerTokenMissing", 409)
     }

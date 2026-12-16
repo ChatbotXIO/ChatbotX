@@ -4,15 +4,16 @@ import {
 } from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
 import {
+  hasAdsReadAccess,
   hasContactsAccess,
   hasConversionsReadAccess,
   hasFolderTypeAccess,
   hasWorkspacePermission,
 } from "../src/workspace-member/permissions"
 
-const SECTION_KEYS = ["triggers", "webhooks", "conversions"] as const
+const SECTION_KEYS = ["triggers", "webhooks", "conversions", "ads"] as const
 
-// The jsonb a member stored before the three section keys existed.
+// The jsonb a member stored before the section keys existed (analytics on, so `ads` must not inherit it).
 const LEGACY_PERMISSIONS = {
   superAdmin: false,
   analytics: true,
@@ -24,7 +25,7 @@ const LEGACY_PERMISSIONS = {
   ecommerce: false,
 }
 
-describe("section permission keys (triggers / webhooks / conversions)", () => {
+describe("section permission keys (triggers / webhooks / conversions / ads)", () => {
   test("a legacy stored row parses with every new key off", () => {
     const parsed = workspaceMemberPermissionsSchema.parse(LEGACY_PERMISSIONS)
 
@@ -64,6 +65,18 @@ describe("hasConversionsReadAccess", () => {
     ["no keys", {}, false],
   ])("%s -> %s", (_label, permissions, expected) => {
     expect(hasConversionsReadAccess(permissions)).toBe(expected)
+  })
+})
+
+describe("hasAdsReadAccess", () => {
+  test.each([
+    ["ads", { ads: true }, true],
+    ["analytics", { analytics: true }, true],
+    ["superAdmin", { superAdmin: true }, true],
+    ["conversions and flows only", { conversions: true, flows: true }, false],
+    ["no keys", {}, false],
+  ])("%s -> %s", (_label, permissions, expected) => {
+    expect(hasAdsReadAccess(permissions)).toBe(expected)
   })
 })
 

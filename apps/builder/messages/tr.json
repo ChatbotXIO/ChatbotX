@@ -2618,9 +2618,11 @@
       "triggers": "Tetikleyiciler",
       "webhooks": "Webhook'lar",
       "conversions": "Conversions",
+      "ads": "Reklamlar",
       "triggersDescription": "Tetikleyicileri oluşturun, düzenleyin ve silin.",
       "webhooksDescription": "Webhook'ları oluşturun, düzenleyin ve silin.",
-      "conversionsDescription": "Dönüşümleri gönderin, içe aktarın ve otomatikleştirin. Analitik iznine sahip üyeler görüntüleyebilir."
+      "conversionsDescription": "Dönüşümleri gönderin, içe aktarın ve otomatikleştirin. Analitik iznine sahip üyeler görüntüleyebilir.",
+      "adsDescription": "Reklamları yönetin: reklam hesaplarını bağlayın, Click to Message reklamlarını çalıştırın ve reklam işlemlerini (yeniden hedefleme, dışa aktarma) kullanın. Analitik yetkisi olan üyeler reklam raporlarını yine de görüntüleyebilir."
     },
     "member": {
       "label": "Üye"
@@ -3156,7 +3158,8 @@
       "places": "Yerler",
       "templates": "Şablonlar",
       "polls": "Polls",
-      "posts": "Gönderiler"
+      "posts": "Gönderiler",
+      "adsAdmin": "Reklam yönetimi"
     },
     "adReferral": {
       "label": "Ads",
@@ -4147,21 +4150,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebook Uygulama ayarları geçerli değil"
+    },
+    "connectError": {
+      "title": "Meta Ads bağlanamadı",
+      "dismiss": "Kapat",
+      "stateMismatch": "Bağlantı denemesi doğrulanamadı veya süresi doldu. Devam etmek için yeniden bağlanın.",
+      "permissionDenied": "Meta Ads'i yalnızca Reklamlar erişimi olan bir çalışma alanı yöneticisi bağlayabilir.",
+      "providerDenied": "Meta erişimi verilmedi. Yeniden bağlanın ve istenen izinlere izin verin.",
+      "exchangeFailed": "Meta girişi tamamlanamadı. Devam etmek için yeniden bağlanın.",
+      "providerUnavailable": "Meta geçici olarak kullanılamıyor, bu yüzden bağlantı tamamlanamadı. Birazdan tekrar deneyin.",
+      "generic": "Bağlanırken bir şeyler ters gitti. Tekrar deneyin."
     }
   },
   "ads": {
     "title": "Reklamlar",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp Reklamları",
-      "messenger": "Click-to-Messenger Reklamları",
-      "instagram": "Click-to-Instagram Reklamları",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "Genel bakış",
+      "adPerformance": "Reklamlar",
+      "clickToMessage": "Mesaja Tıkla reklamları",
+      "leads": "Potansiyel müşteriler",
+      "conversions": "Dönüşümler",
+      "connections": "Bağlantılar",
+      "groupTracking": "Takip",
+      "groupSettings": "Ayarlar",
+      "campaigns": "Kampanyalar",
+      "creatives": "Kreatifler",
+      "audiences": "Hedef kitleler",
+      "automationRules": "Otomasyon kuralları",
+      "groupResources": "Kaynaklar",
+      "soon": "Yakında",
+      "backToMainMenu": "Ana menü"
+    },
+    "soon": {
+      "campaigns": "Kampanyalarınızı, reklam setlerinizi ve reklamlarınızı tek bir ağaçta görün, açıp kapatın, bütçeleri ve zamanlamaları düzenleyin.",
+      "creatives": "Görsel, video ve reklam kreatiflerinden oluşan bir kitaplık; her yerleşim için önizleme ile.",
+      "audiences": "Oluşturduğunuz hedef kitleleri yönetin; benzer, web sitesi ve etkileşim hedef kitleleri oluşturun.",
+      "automationRules": "Bir metrik sınırı aştığında reklamları duraklatın veya bütçeleri değiştirin; bir reklam reddedildiğinde ya da bütçesi bittiğinde uyarı alın."
     },
     "connectAccounts": {
-      "connectAdAccount": "Reklam Hesabı Bağla",
       "adAccountName": "Reklam Hesabı Adı",
       "adAccountsReconnectBanner": "Meta reklam hesabı belirteciniz süresi doldu veya izinlerini kaybetti. Reklam raporlamasının kullanılabilir kalması için Facebook Ads'i yeniden bağlayın.",
-      "adAccountsNotConnected": "Henüz bağlı bir Meta reklam hesabı yok.",
       "adAccountsEmpty": "Bu Facebook Ads bağlantısı için Meta reklam hesabı bulunamadı.",
       "reconnect": "Yeniden Bağlan",
       "reconnectSuccess": "WhatsApp hesabı yeniden bağlandı.",
@@ -4179,57 +4207,17 @@
       }
     },
     "analytics": {
-      "title": "Reklam Analizleri",
-      "funnelOverview": "Huni genel görünümü",
-      "conversationsStarted": "Başlatılan sohbetler",
-      "qualifiedLeads": "Nitelikli potansiyel müşteriler",
-      "purchases": "Satın Almalar",
-      "adSpend": "Reklam harcaması",
-      "spendAccountLevelNote": "Harcama, Meta reklam hesabı düzeyinde raporlanır; bir hesap seçildiğinde, o hesap için huni etkinliği olmayan yalnızca harcama içeren reklamlar gizlenir.",
-      "revenue": "Gelir",
-      "roas": "ROAS",
-      "revenueCurrencyNote": "Gelir tek bir para birimi (USD) varsayar. Karma para birimli reklam hesapları henüz birleştirilmiyor.",
-      "costPerLead": "Maliyet/potansiyel müşteri",
-      "costPerPurchase": "Maliyet/satın alma",
-      "impressions": "Gösterimler",
-      "clicks": "Tıklamalar",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "Maliyet/sohbet",
-      "costCurrencyNote": "Maliyet metrikleri, reklam harcamasıyla tutarlı olarak tek bir para birimi (USD) varsayar.",
-      "performanceChart": {
-        "title": "Zaman içindeki performans",
-        "empty": "Bu aralıkta henüz sohbet, potansiyel müşteri, satın alma veya harcama yok."
-      },
-      "dateRange": {
-        "oneDay": "1G",
-        "oneWeek": "1H",
-        "oneMonth": "1A",
-        "threeMonths": "3A",
-        "custom": "Özel",
-        "apply": "Uygula"
-      },
       "allAds": "Tüm Reklamlar",
       "adAccountFilter": {
-        "all": "Tüm reklam hesapları",
         "label": "Reklam hesabı",
-        "unavailable": "Reklam hesapları yüklenemedi — bu entegrasyonun Ads bağlantısını veya çalışma alanının Facebook Ads bağlantısını ayarlardan kontrol edin.",
-        "note": "Seçilen tarih aralığında dönüşümü olan ancak harcaması veya gösterimi sıfır olan reklamlar, reklam hesabına göre filtrelerken gizlenir."
+        "allAccounts": "Tüm reklam hesapları · {currency}"
       },
       "channelFilter": {
         "label": "Kanal",
         "allChannels": "Tüm kanallar"
       },
       "retarget": "Yeniden Hedefle",
-      "thoseWhoPurchased": "Satın alanlar",
       "thoseWhoStartedConversation": "Sohbet başlatanlar",
-      "sendWhatsappBroadcast": "WhatsApp toplu mesajı gönder",
-      "singleInboxActionsHint": "Dışa aktarma ve yeniden hedefleme aynı anda yalnızca tek bir gelen kutusunu kapsar. Kullanmak için tek bir gelen kutusu seçin.",
-      "retargetOnChannel": "{channel} üzerinde yeniden hedefleme",
-      "from": "Başlangıç",
-      "to": "Bitiş",
-      "unattributed": "Atfedilmemiş",
       "retargetDialog": {
         "title": "Reklam kişilerini yeniden hedefle",
         "createAudience": "Hedef kitle oluştur",
@@ -4238,23 +4226,18 @@
         "audiencePrefix": "Reklamlar",
         "confirm": "Senkronizasyonu Başlat",
         "success": "Yeniden hedefleme hedef kitlesi senkronizasyonu kuyruğa alındı.",
-        "error": "Yeniden hedefleme hedef kitlesi senkronizasyonu kuyruğa alınamadı."
+        "error": "Yeniden hedefleme hedef kitlesi senkronizasyonu kuyruğa alınamadı.",
+        "pickChannel": "Bir kanal seçin",
+        "pickInbox": "Bir gelen kutusu seçin"
       },
       "delivery": {
         "title": "Dönüşüm teslimatı",
         "sent": "Gönderildi",
         "pending": "Beklemede",
-        "failed": "Başarısız",
-        "skippedNoScope": "Atlandı (kapsam yok)",
-        "skippedRegion": "Atlandı (bölge)",
-        "noScopeWarning": "Bu hesapta olaylar izni eksik olduğu için bazı dönüşümler gönderilmedi. Otomatik Olaylar raporlamasını etkinleştirmek için hesabı yeniden bağlayın.",
-        "reconnectCta": "Hesabı yeniden bağla",
-        "empty": "Bu aralıkta henüz dönüşüm olayı yok."
+        "failed": "Başarısız"
       },
       "export": {
-        "conversations": "Sohbetleri dışa aktar",
-        "leads": "Potansiyel müşterileri dışa aktar",
-        "purchases": "Satın almaları dışa aktar"
+        "conversations": "Sohbetleri dışa aktar"
       },
       "csv": {
         "contactName": "Kişi adı",
@@ -4263,7 +4246,13 @@
         "occurredAt": "Gerçekleşme zamanı",
         "channel": "Kanal"
       },
-      "empty": "Henüz veri yok. Bir reklam hesabı bağlayın ve dönüşümleri takip etmeye başlayın."
+      "inboxFilter": {
+        "label": "Gelen kutusu",
+        "chooseChannel": "Önce bir kanal seçin",
+        "dropped": "{count, plural, one {Bağlantıdaki # gelen kutusu kullanılamıyor ve yok sayıldı.} other {Bağlantıdaki # gelen kutusu kullanılamıyor ve yok sayıldı.}}",
+        "clear": "Gelen kutusu filtresini temizle",
+        "more": "Gelen kutuları: {count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4272,7 +4261,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "Entegrasyon",
       "templates": "Şablonlar",
       "selectTemplates": "Şablonları seçin",
       "noTemplates": "Onaylanmış şablon bulunamadı.",
@@ -4285,6 +4273,189 @@
       "replyOptions": "Yanıt seçenekleri",
       "firstReplyOnly": "Yalnızca ilk mesaj",
       "dedupeNote": "Konuşma ve kural başına günde en fazla 1 olay."
+    },
+    "overview": {
+      "lastUpdated": "Son güncelleme {time}",
+      "rangeClamped": "Son 366 gün gösteriliyor",
+      "conversationsOnly": "Tüm reklamlardan gelen görüşmeler, gelen kutularınızdan sayılır.",
+      "otherAds": "Diğer reklamlardan gelen görüşmeler",
+      "groups": {
+        "facebook": "Facebook verileri",
+        "conversations": "Sohbet verileri"
+      },
+      "chart": {
+        "title": "Zaman içinde performans",
+        "perAdLink": "Her reklamın istatistiklerini gör →",
+        "spend": "Harcama ({currency}, sol eksen)",
+        "conversations": "Reklamlardan gelen sohbetler (sağ eksen)",
+        "description": "Günlük harcama ve reklamlardan gelen sohbetler, {from} – {to}.",
+        "inboxSpendCaption": "Harcama tüm reklam hesabına aittir; görüşmeler seçilen gelen kutularına aittir."
+      },
+      "actions": {
+        "connectMeta": "Meta'yı bağla",
+        "reconnect": "Yeniden bağla"
+      },
+      "warnings": {
+        "throttled": "Facebook bu reklam hesabı için istekleri sınırlıyor. {time} tarihli veriler gösteriliyor; yaklaşık {minutes} dakika içinde yenilenecek.",
+        "providerUnavailable": "Facebook'a ulaşılamadı. {time} saatindeki veriler gösteriliyor; Facebook yeniden kullanılabilir olduğunda yenilenecek.",
+        "rateLimited": "Bu çalışma alanı için çok fazla rapor istendi. {time} saatindeki veriler gösteriliyor; yaklaşık {minutes} dakika içinde yenilenecek.",
+        "someSourcesNeedReconnect": "{source} yeniden bağlanmalı. Yalnızca bu bağlantının okuyabildiği reklam hesapları dahil değildir."
+      },
+      "states": {
+        "notConnected": {
+          "title": "Reklam istatistiklerini görmek için Meta'yı bağlayın",
+          "body": "İstatistikler reklam hesabınızdan okunur ve reklamlarınızın ChatbotX'e getirdiği sohbetlerin yanında gösterilir."
+        },
+        "notConnectedMember": {
+          "title": "Meta bağlı değil",
+          "body": "Reklam istatistiklerini görmek için Reklamlar erişimi olan bir çalışma alanı yöneticisinden Meta'yı bağlamasını isteyin."
+        },
+        "reconnectRequired": {
+          "title": "Meta'yı yeniden bağlayın",
+          "body": "İstatistikleri okumak için kullanılan tüm bağlantıların süresi dolmuş veya Facebook'taki izinlerini kaybetmiş. Devam etmek için yeniden bağlanın."
+        },
+        "adAccountNotFound": {
+          "title": "Reklam hesabı bulunamadı",
+          "body": "Seçilen reklam hesabına mevcut bağlantılarla artık ulaşılamıyor. Başka bir hesap seçin."
+        },
+        "tooLarge": {
+          "title": "Rapor çok büyük",
+          "body": "Daha kısa bir tarih aralığı seçin.",
+          "action": "Son 7 günü görüntüle",
+          "tooManyAdsAllAccounts": "Hepsini birlikte göstermek için çok fazla reklam var. Bir reklam hesabı seçin.",
+          "tooManyAdsOneAccount": "Bu reklam hesabında gösterilemeyecek kadar çok reklam var."
+        },
+        "unavailable": {
+          "title": "İstatistikler geçici olarak kullanılamıyor",
+          "body": "Facebook bu reklam hesabı için istekleri sınırlıyor. Yaklaşık {minutes} dakika sonra tekrar deneyin.",
+          "providerUnavailable": "Facebook verileri yüklenemedi. Tekrar deneyin.",
+          "rateLimited": "Bu çalışma alanında son dakikada çok fazla rapor oluşturuldu. Birazdan tekrar deneyin."
+        },
+        "rangeTooOld": {
+          "title": "Aralık çok erken başlıyor",
+          "body": "Aralık, saklanan geçmişten önce başlıyor. Daha geç bir başlangıç tarihi seçin."
+        },
+        "failed": {
+          "title": "İstatistikler yüklenemedi",
+          "body": "Rapor yüklenirken bir sorun oluştu. Filtreleriniz korundu."
+        },
+        "noAds": {
+          "title": "Bu reklam hesabında henüz reklam yok",
+          "body": "Hesapta reklam olduğunda istatistikleri burada görünecek.",
+          "action": "Mesaja Tıkla reklamı oluştur"
+        },
+        "noMatch": {
+          "title": "Filtrelerle eşleşen reklam yok",
+          "body": "Bazı filtreleri kaldırmayı veya aramayı değiştirmeyi deneyin."
+        },
+        "noInboxMatch": {
+          "title": "Bu gelen kutularında görüşmesi olan reklam yok",
+          "body": "Seçilen gelen kutularında bu aralıkta görüşmesi olan reklam yok. Filtreyi temizleyin veya daha uzun bir aralık seçin."
+        },
+        "inboxesUnavailable": {
+          "title": "Bu gelen kutuları kullanılamıyor",
+          "body": "Bu bağlantıdaki gelen kutuları artık yok veya başka bir kanala ait. Reklamları yeniden görmek için filtreyi temizleyin."
+        }
+      },
+      "reach": {
+        "accounts": "Birden çok reklam hesabı toplanırken kullanılamaz",
+        "inbox": "Gelen kutusuna göre filtrelerken kullanılamaz"
+      },
+      "accounts": {
+        "excluded": "Bu reklam hesapları toplamlara dahil değil:",
+        "incomplete": "Reklam hesapları listesi eksik olabilir; bu toplamlarda bir hesap eksik olabilir.",
+        "reasons": {
+          "throttled": "Facebook çağrıları sınırlıyor",
+          "providerUnavailable": "Facebook'a ulaşılamadı",
+          "reconnectRequired": "yeniden bağlanma gerekli",
+          "adAccountNotFound": "artık erişilemiyor"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "Harcama",
+        "impressions": "Gösterimler",
+        "reach": "Erişim",
+        "clicks": "Tıklamalar (tümü)",
+        "cpc": "TBM (tümü)",
+        "ctr": "TO (tümü)",
+        "cpm": "BBM",
+        "messagingConversationsStarted": "Başlatılan mesajlaşma sohbetleri",
+        "conversations": "Reklamlardan gelen sohbetler",
+        "costPerConversation": "Maliyet/sohbet"
+      },
+      "status": {
+        "active": "Aktif",
+        "paused": "Duraklatıldı",
+        "inReview": "İnceleniyor",
+        "rejected": "Reddedildi",
+        "withIssues": "Sorunlu",
+        "archived": "Arşivlendi",
+        "deleted": "Silindi",
+        "unknown": "Bilinmiyor"
+      },
+      "statusFilter": {
+        "all": "Tümü, silinenler hariç"
+      },
+      "onlyConversations": "Yalnızca sohbeti olan reklamlar",
+      "clearFilters": "Filtreleri temizle",
+      "search": {
+        "placeholder": "Kampanya, reklam seti, reklam veya kimlik ara"
+      },
+      "table": {
+        "title": "Reklam kimliğine göre istatistikler",
+        "tooltip": "Hesaptaki tüm reklamlar (silinenler hariç), henüz gösterimi olmayanlar dahil. Metrikler seçilen tarih aralığını kapsar.",
+        "tooltipAria": "Verilerin kapsamı",
+        "caption": "{count} reklam · {account}",
+        "adId": "Reklam kimliği",
+        "name": "Ad",
+        "status": "Durum",
+        "actions": "İşlemler",
+        "unattributed": "Bir reklama atanmamış",
+        "unattributedHint": "Facebook'un reklam kimliği göndermediği, reklamlardan gelen sohbetler",
+        "account": "Reklam hesabı"
+      },
+      "pager": {
+        "range": "{total} reklamdan {from}–{to}",
+        "perPage": "{count} satır / sayfa",
+        "perPageAria": "Sayfa başına satır",
+        "previous": "Önceki",
+        "next": "Sonraki",
+        "page": "Sayfa {page} / {pages}"
+      },
+      "rowActions": {
+        "menuAria": "{name} için işlemler",
+        "openAdAria": "{id} reklamını Reklam Yöneticisi'nde aç",
+        "whatsappBroadcast": "WhatsApp toplu mesajı gönder",
+        "viewOnMeta": "Meta'da görüntüle"
+      },
+      "otherAds": {
+        "title": "Görüşmesi olan diğer reklamlar",
+        "hint": "Bu reklamlar başka reklam hesaplarında yer alıyor ya da arşivlenmiş veya silinmiş."
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection}, ChatbotX’te istatistikleri okumak ve reklamları yönetmek için artık kullanılmayacak.\nChatbotX bu bağlantıyı kaldıracak. Meta'nın ads_management ve ads_read izinleri, o Facebook hesabı için yalnızca başka hiçbir bağlantı bunları kullanmıyorsa iptal edilir; diğer izinler asla iptal edilmez.\nZaten senkronize edilmiş istatistikler korunur. Meta’da yayınlanan reklamlar durdurulmaz."
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "Reklam hesaplarını bağlamak, yeniden bağlamak veya bağlantısını kesmek için Reklamlar erişimi olan bir çalışma alanı yöneticisinden isteyin.",
+      "status": {
+        "connected": "Bağlı",
+        "reconnectRequired": "Yeniden bağlanmalı",
+        "notConnected": "Bağlı değil"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "Reklam hesaplarınızın istatistiklerini okur ve tüm çalışma alanındaki reklamları yönetir."
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "Görüşmelerden gelen dönüşümleri Google Ads'e gönderir."
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7673,11 +7844,21 @@
     "title": "Click-to-Message Reklamları",
     "description": "Reklamlar, kişileri doğrudan Messenger, Instagram veya WhatsApp'taki bir konuşmaya yönlendirir.",
     "empty": {
-      "title": "Bu kanal için bağlı bir hesap yok",
+      "title": "Bağlı kanal hesabı yok",
       "description": "Önce bir kanal hesabı bağlayın, ardından reklam oluşturmak için buraya geri dönün.",
       "cta": "Kanal ayarlarına git"
     },
-    "dashboardCta": "Reklamlar panosunda görüntüle"
+    "list": {
+      "search": "Hesaplarda ara",
+      "filterLabel": "Kanala göre filtrele",
+      "all": "Tümü",
+      "account": "Hesap",
+      "manageAds": "Reklamları yönet",
+      "unsupported": "Instagram girişiyle bağlı: reklam yayınlayamaz",
+      "noMatch": "Hesap bulunamadı",
+      "backToList": "Tüm hesaplar"
+    },
+    "dashboardCta": "Reklam genel bakışında gör"
   },
   "ecommerce": {
     "title": "E-ticaret",
@@ -8331,6 +8512,13 @@
     "description": "Bu kiracıdaki çalışma alanlarının bir kanalı oluşturmasını engellemek için işaretleyin.",
     "hint": "Tüm kanalların izin verilmesi için hiçbirini işaretlemeyin.",
     "hiddenByPlatform": "Platform yöneticisi tarafından gizlendi — bu kanalı yeniden etkinleştiremezsiniz."
+  },
+  "platformFeatures": {
+    "title": "Gizli özellikler",
+    "description": "Bu kiracıdaki çalışma alanlarından gizlemek için bir özelliği işaretleyin.",
+    "hint": "Hepsini göstermek için hiçbir özelliği işaretlemeyin.",
+    "hiddenByPlatform": "Platform yöneticisi tarafından gizlendi — bu özelliği yeniden etkinleştiremezsiniz.",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "Varsayılan şablon",
@@ -11028,8 +11216,7 @@
         "description": "Bir akış adımı veya tetikleyici dönüşüm gönderdiğinde burada görünür."
       },
       "error": {
-        "title": "İstatistikler yüklenemedi",
-        "retry": "Tekrar dene"
+        "title": "İstatistikler yüklenemedi"
       },
       "viewStatistics": "İstatistikleri görüntüle",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "Oluşturma başarısız oldu",
       "creating": "Oluşturuluyor...",
       "publish": "Yayınla",
-      "pause": "Duraklat"
+      "pause": "Duraklat",
+      "deleting": "Siliniyor"
     },
     "messages": {
       "created": "Reklam taslağı oluşturuldu.",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "Bu bağlantının yeniden bağlanması gerekiyor.",
       "refresh": "Yenile",
       "whatsappPageRequiredNote": "Click-to-WhatsApp reklamları yine de bağlı bir Facebook Sayfası gerektirir (bir Meta zorunluluğu) — bir reklam oluştururken bunu seçeceksiniz.",
-      "emptyDashboardNote": "Burada oluşturulan reklamlar artık bu kanalın Reklamlar panosunda otomatik olarak görünür — hesaplarını ve harcamasını görmek için oradaki filtreden bu entegrasyonu seçin."
+      "emptyDashboardNote": "Burada oluşturulan reklamlar reklam genel bakışında ve istatistiklerde otomatik olarak görünür."
     },
     "insights": {
       "title": "Performans",
       "empty": "Henüz veri yok",
+      "partialFailure": "Bazı performans rakamları yüklenemedi. Daha sonra tekrar deneyin.",
       "impressions": "Gösterimler",
       "reach": "Erişim",
       "spend": "Harcama",
@@ -11413,6 +11602,10 @@
         "last_30d": "Son 30 gün",
         "last_7d": "Son 7 gün"
       }
+    },
+    "deleteConfirm": {
+      "title": "“{name}” silinsin mi?",
+      "description": "ChatbotX, Meta’dan bu kampanyayı, reklam setini ve reklamı silmesini isteyecek. Bu işlem geri alınamaz.\nChatbotX’teki kayıt korunur: “Siliniyor” görünür, Meta silmeyi reddederse nedeni gösterilir."
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "Siparişin toplamını seçilen dönüşüm işlemine gönderir. Yalnızca Google reklamından gelen müşteriler bildirilir.",
         "conversionAction": "Dönüşüm işlemi",
         "conversionActionPlaceholder": "Bir dönüşüm işlemi seçin",
-        "hint": "Siparişin toplamı ve para birimi dönüşüm değeri olarak gönderilir.",
-        "connect": "Google Ads'i Ayarlar → Entegrasyonlar bölümünde bağlayın"
+        "hint": "Siparişin toplamı ve para birimi dönüşüm değeri olarak gönderilir."
       },
       "tiktok": {
         "title": "TikTok",

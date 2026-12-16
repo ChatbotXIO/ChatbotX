@@ -11,31 +11,41 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   runAction: vi.fn(),
-  getGraphErrorCode: vi.fn(() => undefined as number | undefined),
-  buildMessagingAdsContext: vi.fn(() => Promise.resolve({ ctx: true })),
-  markInvalid: vi.fn(() => Promise.resolve()),
+  classifyAdsProviderError: vi.fn(() => ({ category: "invalidRequest" })),
+  markInvalid: vi.fn(() => Promise.resolve(true)),
+  buildMessagingAdsContext: vi.fn(),
   getOrRevalidate: vi.fn(
-    (input: { key?: string; fetch: () => Promise<unknown> }) => input.fetch(),
+    async (input: { key?: string; fetch: () => Promise<unknown> }) =>
+      await input.fetch(),
   ),
 }))
 
 vi.mock("@chatbotx.io/integration-facebook-ads", () => ({
   integration: { runAction: mocks.runAction },
-  getGraphErrorCode: mocks.getGraphErrorCode,
+  classifyAdsProviderError: mocks.classifyAdsProviderError,
 }))
 
 vi.mock("../context", () => ({
   buildMessagingAdsContext: mocks.buildMessagingAdsContext,
 }))
 
-vi.mock("../graph-cache", () => ({
+vi.mock("../../swr-cache", () => ({
   getOrRevalidate: mocks.getOrRevalidate,
+}))
+
+vi.mock("../graph-cache", () => ({
+  currentMessagingAdsGeneration: () => Promise.resolve(0),
   messagingAdsCacheTag: (scope: string) => `msgads:${scope}`,
 }))
 
-vi.mock("../service", () => ({
-  messagingAdsConnectionService: { markInvalid: mocks.markInvalid },
+// The shared `withTokenInvalidation` (integration-facebook-ads/graph-reads) runs
+// for real; only its heavy collaborators are stubbed.
+vi.mock("../../integration-facebook-ads/service", () => ({
+  integrationFacebookAdsService: {},
 }))
+vi.mock("../../integration-context", () => ({ buildContext: vi.fn() }))
+vi.mock("@chatbotx.io/encryption", () => ({}))
+vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
 
 const {
   listCachedMessagingAdsEffectiveStatus,
@@ -49,28 +59,42 @@ const ref = {
   integrationId: "im_1",
 }
 
+// What `buildMessagingAdsContext` hands back: the Graph ctx plus the handle
+// bound to the auth snapshot read for it.
+const readCtx = {
+  ctx: true,
+  connection: { markInvalidIfUnchanged: mocks.markInvalid },
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.getGraphErrorCode.mockReturnValue(undefined)
-  mocks.buildMessagingAdsContext.mockResolvedValue({ ctx: true })
+  mocks.classifyAdsProviderError.mockReturnValue({ category: "invalidRequest" })
+  mocks.buildMessagingAdsContext.mockResolvedValue(readCtx)
   mocks.getOrRevalidate.mockImplementation(
-    (input: { key?: string; fetch: () => Promise<unknown> }) => input.fetch(),
+    async (input: { key?: string; fetch: () => Promise<unknown> }) =>
+      await input.fetch(),
   )
 })
 
 describe("withTokenInvalidation via cached reads", () => {
-  test("marks the connection invalid AND rethrows on a Graph 190", async () => {
-    mocks.getGraphErrorCode.mockReturnValue(190)
+  test("marks the connection invalid AND rethrows on a token error", async () => {
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
     mocks.runAction.mockRejectedValue(new Error("token expired"))
 
     await expect(
-      listCachedMessagingAdsEffectiveStatus({ ...ref, adIds: ["ad_1"] }),
+      listCachedMessagingAdsEffectiveStatus({
+        ...ref,
+        adAccountId: "act_9",
+        adIds: ["ad_1"],
+      }),
     ).rejects.toThrow("token expired")
-    expect(mocks.markInvalid).toHaveBeenCalledWith(ref)
+    expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
   })
 
-  test("does NOT mark invalid on a non-190 error", async () => {
-    mocks.getGraphErrorCode.mockReturnValue(100)
+  test("does NOT mark invalid on a non-token error (e.g. missing permission)", async () => {
+    mocks.classifyAdsProviderError.mockReturnValue({
+      category: "permissionMissing",
+    })
     mocks.runAction.mockRejectedValue(new Error("some other error"))
 
     await expect(listCachedMessagingAdAccounts(ref)).rejects.toThrow(
@@ -94,11 +118,12 @@ describe("withTokenInvalidation via cached reads", () => {
         return staleValue
       },
     )
-    mocks.getGraphErrorCode.mockReturnValue(190)
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
     mocks.runAction.mockRejectedValue(new Error("token expired"))
 
     const result = await listCachedMessagingAdsEffectiveStatus({
       ...ref,
+      adAccountId: "act_9",
       adIds: ["ad_1"],
     })
 
@@ -106,7 +131,7 @@ describe("withTokenInvalidation via cached reads", () => {
     expect(result).toEqual(staleValue)
     // ...and the connection was flagged invalid exactly once.
     expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
-    expect(mocks.markInvalid).toHaveBeenCalledWith(ref)
+    expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
   })
 
   test("passes through the value on success without marking invalid", async () => {
@@ -116,9 +141,15 @@ describe("withTokenInvalidation via cached reads", () => {
 
     const result = await listCachedMessagingAdsEffectiveStatus({
       ...ref,
+      adAccountId: "act_9",
       adIds: ["ad_1"],
     })
     expect(result).toEqual([{ id: "ad_1", effective_status: "ACTIVE" }])
+    // Meta's id-list read is account-scoped, so the account travels with the ids.
+    expect(mocks.runAction).toHaveBeenCalledWith("listMessagingAdsByIds", {
+      ctx: readCtx,
+      props: { adAccountId: "act_9", adIds: ["ad_1"] },
+    })
     expect(mocks.markInvalid).not.toHaveBeenCalled()
   })
 })
@@ -173,11 +204,10 @@ describe("listCachedMessagingAdsInsights", () => {
       },
     ])
     expect(mocks.runAction).toHaveBeenCalledWith("getMessagingAdsInsights", {
-      ctx: { ctx: true },
+      ctx: readCtx,
       props: {
         adAccountId: "act_9",
         adIds: ["ad_1"],
-        channel: ref.channel,
         datePreset: "maximum",
       },
     })
@@ -206,15 +236,15 @@ describe("listCachedMessagingAdsInsights", () => {
     let capturedKeyA: string | undefined
     let capturedKeyB: string | undefined
     mocks.getOrRevalidate.mockImplementationOnce(
-      (input: { key?: string; fetch: () => Promise<unknown> }) => {
+      async (input: { key?: string; fetch: () => Promise<unknown> }) => {
         capturedKeyA = input.key
-        return input.fetch()
+        return await input.fetch()
       },
     )
     mocks.getOrRevalidate.mockImplementationOnce(
-      (input: { key?: string; fetch: () => Promise<unknown> }) => {
+      async (input: { key?: string; fetch: () => Promise<unknown> }) => {
         capturedKeyB = input.key
-        return input.fetch()
+        return await input.fetch()
       },
     )
 
@@ -233,7 +263,7 @@ describe("listCachedMessagingAdsInsights", () => {
   })
 
   test("marks the connection invalid on a Graph 190", async () => {
-    mocks.getGraphErrorCode.mockReturnValue(190)
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
     mocks.runAction.mockRejectedValue(new Error("token expired"))
 
     await expect(
@@ -243,7 +273,7 @@ describe("listCachedMessagingAdsInsights", () => {
         adIds: ["ad_1"],
       }),
     ).rejects.toThrow("token expired")
-    expect(mocks.markInvalid).toHaveBeenCalledWith(ref)
+    expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
   })
 })
 

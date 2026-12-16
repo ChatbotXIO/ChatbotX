@@ -2,44 +2,22 @@ import { z } from "zod"
 import {
   ADS_PAGE_LIMIT,
   DEFAULT_API_VERSION,
-  MAX_GRAPH_PAGES,
+  REPORTING_MAX_ROWS,
 } from "../constants"
 import { rescue } from "../exception"
+import {
+  type BoundedPages,
+  fetchAllPages,
+  fetchGraphPages,
+} from "../lib/graph-pagination"
 import { facebookAdsGraphClient } from "../lib/http-client"
 import type { AdAccountDetails } from "../messaging-ads/types"
 import type { FacebookAdAccount, FacebookCustomAudience } from "../schemas"
 
-type GraphPage<T> = {
-  data?: T[]
-  paging?: { cursors?: { after?: string }; next?: string }
-}
-
-// `paging.next` is an absolute URL while the ky client is baseUrl-relative, so
-// follow `paging.cursors.after` instead (mirrors integration-messenger).
-export async function fetchAllPages<T>(
-  endpoint: string,
-  searchParams: Record<string, string>,
-): Promise<T[]> {
-  const results: T[] = []
-  let after: string | undefined
-  for (let page = 0; page < MAX_GRAPH_PAGES; page++) {
-    const res = await facebookAdsGraphClient.get<GraphPage<T>>(endpoint, {
-      searchParams: after ? { ...searchParams, after } : searchParams,
-    })
-    results.push(...(res.data ?? []))
-    after = res.paging?.next ? res.paging.cursors?.after : undefined
-    if (!after) {
-      break
-    }
-  }
-  return results
-}
-
 export function getAdAccounts(
   accessToken: string,
-  version: string = DEFAULT_API_VERSION,
 ): Promise<FacebookAdAccount[]> {
-  const endpoint = `${version}/me/adaccounts`
+  const endpoint = `${DEFAULT_API_VERSION}/me/adaccounts`
 
   return rescue(endpoint, () =>
     fetchAllPages<FacebookAdAccount>(endpoint, {
@@ -71,9 +49,8 @@ const adAccountDetailsResponseSchema = z.object({
 export function getAdAccountDetails(
   accessToken: string,
   adAccountId: string,
-  version: string = DEFAULT_API_VERSION,
 ): Promise<AdAccountDetails> {
-  const endpoint = `${version}/${adAccountId}`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}`
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
@@ -98,9 +75,8 @@ export function getAdAccountDetails(
 export function getCustomAudiences(
   accessToken: string,
   adAccountId: string,
-  version: string = DEFAULT_API_VERSION,
 ): Promise<FacebookCustomAudience[]> {
-  const endpoint = `${version}/${adAccountId}/customaudiences`
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/customaudiences`
 
   return rescue(endpoint, () =>
     fetchAllPages<FacebookCustomAudience>(endpoint, {
@@ -144,9 +120,8 @@ type MarketingMessagesAdAccountResponse = {
 
 export function getMarketingMessagesAdAccounts(
   accessToken: string,
-  version: string = DEFAULT_API_VERSION,
 ): Promise<MarketingMessagesAdAccount[]> {
-  const endpoint = `${version}/me/adaccounts`
+  const endpoint = `${DEFAULT_API_VERSION}/me/adaccounts`
 
   return rescue(endpoint, async () => {
     const rows = await fetchAllPages<MarketingMessagesAdAccountResponse>(
@@ -165,5 +140,41 @@ export function getMarketingMessagesAdAccounts(
       timezoneName: row.timezone_name ?? null,
       tosAccepted: row.tos_accepted ?? {},
     }))
+  })
+}
+
+const reportingAdAccountSchema = z.object({
+  id: z.string(),
+  name: z.string().optional(),
+  currency: z.string(),
+  timezone_name: z.string(),
+  account_status: z.number(),
+})
+export type ReportingAdAccount = z.infer<typeof reportingAdAccountSchema>
+
+type ReportingAdAccountsOptions = {
+  maxRows?: number
+  /** Asked before every page request; true aborts the read with `GraphReadStoppedError`. */
+  shouldStop?: () => Promise<boolean>
+}
+
+/** One paginated `me/adaccounts` call carrying everything the reporting UI needs (no per-account detail reads). */
+export function listReportingAdAccounts(
+  accessToken: string,
+  { maxRows = REPORTING_MAX_ROWS, shouldStop }: ReportingAdAccountsOptions = {},
+): Promise<BoundedPages<ReportingAdAccount>> {
+  const endpoint = `${DEFAULT_API_VERSION}/me/adaccounts`
+
+  return rescue(endpoint, async () => {
+    const { data, truncated } = await fetchGraphPages<unknown>(
+      endpoint,
+      {
+        fields: "id,name,currency,timezone_name,account_status",
+        limit: String(ADS_PAGE_LIMIT),
+        access_token: accessToken,
+      },
+      { maxRows, shouldStop },
+    )
+    return { data: z.array(reportingAdAccountSchema).parse(data), truncated }
   })
 }

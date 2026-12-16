@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findForIntegration: vi.fn(),
-  markInvalid: vi.fn(),
+  markInvalidIfUnchanged: vi.fn(),
   decryptObject: vi.fn(),
   makeAuthStoreForTable: vi.fn(() => ({ authStore: true })),
   buildContextWithAuthStore: vi.fn(async (args: unknown) => ({
@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../service", () => ({
   messagingAdsConnectionService: {
     findForIntegration: mocks.findForIntegration,
-    markInvalid: mocks.markInvalid,
+    markInvalidIfUnchanged: mocks.markInvalidIfUnchanged,
   },
 }))
 
@@ -91,7 +91,11 @@ describe("buildMessagingAdsContext", () => {
     await expect(buildMessagingAdsContext(identity)).rejects.toBeInstanceOf(
       MessagingAdsReconnectRequiredException,
     )
-    expect(mocks.markInvalid).toHaveBeenCalledWith(identity)
+    expect(mocks.markInvalidIfUnchanged).toHaveBeenCalledWith({
+      ...identity,
+      id: "conn_1",
+      authSnapshot: { v: 1 },
+    })
   })
 
   test("resolves the context via a MessagingAdsConnection-table auth store, never the facebookAds one", async () => {

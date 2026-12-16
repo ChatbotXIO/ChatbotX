@@ -1,6 +1,7 @@
 import { integrationFacebookAdsService } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
+import { AdsConnectErrorAlert } from "@/features/ads-connect/components/ads-connect-error-alert"
 import { AdAccountsSection } from "@/features/integration-facebook-ads/components/ad-accounts-section"
 import { FacebookAdsManage } from "@/features/integration-facebook-ads/facebook-ads-manage"
 import { needsFacebookAdsReconnect } from "@/features/integration-facebook-ads/lib/needs-reconnect"
@@ -20,21 +21,19 @@ export default async function SettingIntegrationFacebookAdsPage(props: {
   const { data } = integrationFacebookAdsResource.safeParse(
     integrationFacebookAdsRow,
   )
-  const facebookAds = data
-    ? { connected: true, needsReconnect: needsFacebookAdsReconnect(data) }
-    : { connected: false, needsReconnect: false }
 
   return (
     <div className="flex flex-col gap-4">
+      <AdsConnectErrorAlert />
       <FacebookAdsManage
         integrationFacebookAds={data}
         workspaceId={workspaceId}
       />
       {/* Connected Meta ad accounts are listed here (moved from the
           Analytics > Ads screen). */}
-      {facebookAds.connected && (
+      {data && (
         <AdAccountsSection
-          facebookAds={facebookAds}
+          needsReconnect={needsFacebookAdsReconnect(data)}
           workspaceId={workspaceId}
         />
       )}

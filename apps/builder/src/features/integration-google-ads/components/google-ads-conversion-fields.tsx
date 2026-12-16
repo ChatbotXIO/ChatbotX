@@ -16,6 +16,7 @@ import { useFormContext, useWatch } from "react-hook-form"
 import { FieldValuePickerPopover } from "@/features/custom-fields/components/field-value-picker-popover"
 import { useWorkspaceId } from "@/hooks/routing"
 import { orpc } from "@/lib/orpc/query"
+import { googleAdsSettingsPath } from "../lib/constants"
 import { buildConversionActionOptions } from "../lib/conversion-action-options"
 import { GoogleAdsConsentLine } from "./google-ads-consent-line"
 import { GoogleAdsCustomerMatching } from "./google-ads-customer-matching"
@@ -28,7 +29,6 @@ type GoogleAdsConversionFieldsProps = {
   parentName: string
 }
 
-const GOOGLE_ADS_SETTINGS_PATH = "settings/integrations/google-ads"
 const ID_EXAMPLE = "{{user_id}}-{{order_number}}"
 const CONVERSION_TIME_EXAMPLE = "2026-10-08T14:30:00+07:00"
 // RFC 3339 with the picker's local offset, the shape Google requires.
@@ -212,8 +212,11 @@ export const GoogleAdsConversionFields = ({
   }
   const dedupHint = dedupHints[dedupMode ?? ""] ?? idHint
 
-  const settingsHref = `/space/${workspaceId}/${GOOGLE_ADS_SETTINGS_PATH}`
-  const settingsLink = (
+  // The settings page is a 404 for a member who may not manage ads.
+  const settingsHref = integration.data?.canManage
+    ? googleAdsSettingsPath(workspaceId)
+    : null
+  const settingsLink = settingsHref ? (
     <Button
       nativeButton={false}
       render={<Link href={settingsHref} />}
@@ -222,7 +225,7 @@ export const GoogleAdsConversionFields = ({
     >
       {t("googleAds.conversionFields.openSettings")}
     </Button>
-  )
+  ) : null
 
   const renderActionPicker = () => {
     if (integration.isPending) {

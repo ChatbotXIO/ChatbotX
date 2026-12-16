@@ -9,8 +9,8 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { SettingRow } from "@/components/setting-row"
 import { DisconnectIntegrationDialog } from "@/features/common/components/disconnect-integration-dialog"
-import { connectFacebookAds } from "./actions/connect.action"
 import { disconnectFacebookAdsAction } from "./actions/disconnect.action"
+import { useConnectMeta } from "./hooks/use-connect-meta"
 import { needsFacebookAdsReconnect } from "./lib/needs-reconnect"
 import type { IntegrationFacebookAdsResource } from "./schema"
 
@@ -27,15 +27,9 @@ export function FacebookAdsManage({
   const [disconnectOpen, setDisconnectOpen] = useState(false)
   const t = useTranslations()
 
-  const { executeAsync: onConnect, isPending: isPendingConnect } = useAction(
-    connectFacebookAds.bind(null, workspaceId),
-    {
-      onError: ({ error }) => {
-        if (error.serverError) {
-          toast.error(error.serverError)
-        }
-      },
-    },
+  const { connect, isPending: isPendingConnect } = useConnectMeta(
+    workspaceId,
+    "settings",
   )
   const { executeAsync: onDisconnect, isPending: isPendingDisconnect } =
     useAction(disconnectFacebookAdsAction.bind(null, workspaceId), {
@@ -60,10 +54,7 @@ export function FacebookAdsManage({
           {needsFacebookAdsReconnect(integrationFacebookAds) && (
             <Button
               disabled={isPendingConnect}
-              onClick={async (e) => {
-                e.preventDefault()
-                await onConnect()
-              }}
+              onClick={connect}
               size="sm"
               variant="secondary"
             >
@@ -73,6 +64,9 @@ export function FacebookAdsManage({
           )}
 
           <DisconnectIntegrationDialog
+            description={t("ads.connections.disconnect.description", {
+              connection: t("facebookAds.title"),
+            })}
             featureLabel={t("facebookAds.title")}
             isPending={isPendingDisconnect}
             onConfirm={onDisconnect}
@@ -83,10 +77,7 @@ export function FacebookAdsManage({
       ) : (
         <Button
           disabled={isPendingConnect}
-          onClick={async (e) => {
-            e.preventDefault()
-            await onConnect()
-          }}
+          onClick={connect}
           size="sm"
           variant="secondary"
         >

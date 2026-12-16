@@ -6,12 +6,12 @@ const SESSION_ID = "300"
 const CUSTOMER_ID = "1112223333"
 const CLICK_ID = "Cj0KCQiAFULLCLICKIDxyz9"
 const CONSENT_URL = "https://accounts.google.com/o/oauth2/v2/auth?state=abc"
-const SETTINGS_URL = `https://app.test/space/${WORKSPACE_ID}/settings/integrations/google-ads`
+const SETTINGS_URL = `https://app.test/space/${WORKSPACE_ID}/ads/connections/google-ads`
 
 const mocks = vi.hoisted(() => ({
   isSupportSession: { value: false },
   isTrialExpired: { value: false },
-  assertWorkspaceSuperAdmin: vi.fn(),
+  permissions: { value: { ads: true } as Record<string, boolean> },
   isConfigured: vi.fn(),
   getSetup: vi.fn(),
   refreshSetup: vi.fn(),
@@ -117,9 +117,6 @@ vi.mock("@/features/connections/lib/connect-flow", () => ({
   startConnect: mocks.startConnect,
   startReconnect: mocks.startReconnect,
 }))
-vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
-  assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
-}))
 vi.mock("@/lib/platform-credential-owner", () => ({
   resolvePlatformOwnerId: mocks.resolvePlatformOwnerId,
 }))
@@ -179,7 +176,7 @@ const consentSession = {
   id: SESSION_ID,
   workspaceId: WORKSPACE_ID,
   provider: "googleAds",
-  returnUrl: `/space/${WORKSPACE_ID}/settings/integrations/google-ads`,
+  returnUrl: `/space/${WORKSPACE_ID}/ads/connections/google-ads`,
   nextAction: { type: "open_url", url: CONSENT_URL },
 }
 const googleAdsSession = { id: SESSION_ID, provider: "googleAds" }
@@ -231,20 +228,25 @@ const everyServiceMock = () => [
 beforeEach(() => {
   mocks.isSupportSession.value = false
   mocks.isTrialExpired.value = false
+  mocks.permissions.value = { ads: true }
   vi.mocked(getCurrentUserId).mockResolvedValue("user-1")
   vi.mocked(findOrFail).mockResolvedValue({ id: "user-1" } as never)
-  vi.mocked(getAllWorkspaceMembers).mockResolvedValue({
-    workspaces: [{ id: WORKSPACE_ID }],
-    workspaceMembers: [{ workspaceId: WORKSPACE_ID, permissions: {} }],
-    workspaceIds: [WORKSPACE_ID],
-  } as never)
-  mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
+  vi.mocked(getAllWorkspaceMembers).mockImplementation(
+    async () =>
+      ({
+        workspaces: [{ id: WORKSPACE_ID }],
+        workspaceMembers: [
+          { workspaceId: WORKSPACE_ID, permissions: mocks.permissions.value },
+        ],
+        workspaceIds: [WORKSPACE_ID],
+      }) as never,
+  )
   mocks.isConfigured.mockResolvedValue(true)
   mocks.getSetup.mockResolvedValue(connectedSetup)
   mocks.refreshSetup.mockResolvedValue(connectedSetup)
   mocks.resolvePlatformOwnerId.mockResolvedValue("owner-1")
   mocks.getOriginUrlFromHeader.mockResolvedValue(
-    `https://app.test/space/${WORKSPACE_ID}/settings/integrations/google-ads?x=1`,
+    `https://app.test/space/${WORKSPACE_ID}/ads/connections/google-ads?x=1`,
   )
   mocks.startConnect.mockResolvedValue({
     connection: null,
@@ -276,30 +278,27 @@ describe("authorization (every mutation)", () => {
 
   test.each(
     Object.entries(SUPPORT_REJECTING_ACTIONS),
-  )("%s requires a workspace super admin", async (_name, invoke) => {
-    mocks.assertWorkspaceSuperAdmin.mockRejectedValue(
-      new Error("superAdminRequired"),
-    )
+  )("%s requires the ads permission", async (_name, invoke) => {
+    mocks.permissions.value = { analytics: true }
 
     const result = (await invoke()) as { serverError?: string }
 
-    expect(result.serverError).toBeDefined()
-    expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith(WORKSPACE_ID)
+    expect(result.serverError).toBe("errors.permissionRequired")
     for (const mock of everyServiceMock()) {
       expect(mock).not.toHaveBeenCalled()
     }
   })
 
-  test("sync requires a super admin but is allowed in a support session", async () => {
+  test("sync requires the ads permission but is allowed in a support session", async () => {
     mocks.isSupportSession.value = true
     await expect(
       syncGoogleAdsConversionActionsAction(WORKSPACE_ID),
     ).resolves.toMatchObject({ data: { readiness: "ready" } })
 
-    mocks.assertWorkspaceSuperAdmin.mockRejectedValue(new Error("denied"))
+    mocks.permissions.value = { analytics: true }
     mocks.refreshSetup.mockClear()
     const denied = await syncGoogleAdsConversionActionsAction(WORKSPACE_ID)
-    expect(denied.serverError).toBeDefined()
+    expect(denied.serverError).toBe("errors.permissionRequired")
     expect(mocks.refreshSetup).not.toHaveBeenCalled()
   })
 
@@ -310,7 +309,6 @@ describe("authorization (every mutation)", () => {
       id: "900",
       workspaceId: WORKSPACE_ID,
     })
-    expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith(WORKSPACE_ID)
   })
 
   test("a workspace the caller is not a member of is refused", async () => {
@@ -364,7 +362,7 @@ describe("startGoogleAdsConnectAction", () => {
 
     expect(mocks.updateReturnUrl).toHaveBeenCalledWith({
       id: SESSION_ID,
-      returnUrl: `/space/${WORKSPACE_ID}/settings/integrations/google-ads?session=${SESSION_ID}`,
+      returnUrl: `/space/${WORKSPACE_ID}/ads/connections/google-ads?session=${SESSION_ID}`,
     })
   })
 
@@ -388,7 +386,7 @@ describe("startGoogleAdsConnectAction", () => {
 
     expect(mocks.startConnect).toHaveBeenCalledWith(
       expect.objectContaining({
-        redirectUrl: `https://builder.test/space/${WORKSPACE_ID}/settings/integrations/google-ads`,
+        redirectUrl: `https://builder.test/space/${WORKSPACE_ID}/ads/connections/google-ads`,
       }),
     )
   })
@@ -499,7 +497,7 @@ describe("startGoogleAdsReconnectAction return url", () => {
 
     expect(mocks.updateReturnUrl).toHaveBeenCalledWith({
       id: SESSION_ID,
-      returnUrl: `/space/${WORKSPACE_ID}/settings/integrations/google-ads?session=${SESSION_ID}`,
+      returnUrl: `/space/${WORKSPACE_ID}/ads/connections/google-ads?session=${SESSION_ID}`,
     })
   })
 })
@@ -862,7 +860,6 @@ describe("updateGoogleAdsConsentAction", () => {
     expect(result.data).toEqual(CONSENT)
     expect(mocks.updateConsent).toHaveBeenCalledTimes(1)
     expect(mocks.updateConsent).toHaveBeenCalledWith(WORKSPACE_ID, CONSENT)
-    expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith(WORKSPACE_ID)
   })
 
   test("strips unknown keys, including a payload workspaceId", async () => {

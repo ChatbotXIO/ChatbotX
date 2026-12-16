@@ -5,6 +5,7 @@ import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useState } from "react"
+import { FilterSelect } from "@/components/filter-select"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useConversionsOverview } from "../hooks/use-conversions"
 import { conversionsDestinationPath } from "../lib/destination-path"
@@ -15,7 +16,6 @@ import {
   type EventRangeDays,
 } from "../lib/event-filters"
 import { platformLabelKey } from "../lib/labels"
-import { FilterSelect } from "./filter-select"
 import { OverviewDestinationFilter } from "./overview-destination-filter"
 import {
   DailyChart,

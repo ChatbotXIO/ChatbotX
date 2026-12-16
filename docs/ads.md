@@ -1,0 +1,749 @@
+# Ads (Beta)
+
+The **Ads** section (`/space/<workspaceId>/ads/*`, main sidebar item "Ads" with a Beta badge) is the one
+home for everything ads: Meta ad statistics next to the conversations ads bring in, the Click-to-Message
+Ads tool, Lead Ads automations, conversion tracking and the ad connections. It replaces the old
+Analytics → Ads / Google Ads sections and the standalone Click to Message Ads and Lead Ads pages; the
+old URLs redirect (see "Routes and redirects").
+
+This document describes the code as implemented. Conversion attribution, CAPI delivery and Auto send
+rules are in `docs/ads-conversion-tracking.md`; Google Ads conversions are in
+`docs/google-ads-conversion-tracking.md`; the Conversions section is in `docs/conversions.md`;
+white-label hiding is in `docs/tenancy.md` ("Feature-visibility policy").
+
+## The model
+
+| Concept | Where | Notes |
+|---------|-------|-------|
+| Ad network | `network` (`meta` only today; Google reporting is not built) | Carried on every reporting operation (default `meta`). Never branch shared code on a network or channel. |
+| Ad account | `adAccountId` (Meta: `act_<digits>`, validated by the input schema) | Opaque to callers: take it from `ads.listReportingAdAccounts`. One account per report, or omitted for every account of one currency (see "All ad accounts"). |
+| Conversation channel | `conversationChannel` (`messenger` \| `instagram` \| `whatsapp`) | Only filters **our** conversation counts, never what Meta returns. |
+| Reporting source | A credential that can read ad data: the workspace's Ads-wide connection (`IntegrationFacebookAds`) or one channel's Click-to-Message connection (`MessagingAdsConnection`) | Reports read through **every** source the workspace has; accounts are de-duplicated and one account can be reachable through several tokens. |
+| Report snapshot | Redis, `ad-performance-snapshot-store.ts` | The complete ad list with insights for one (account, range, channel) key; search, filter, sort and paging run on it. |
+| Business | `packages/business/src/ads-analytics/` (`service.ts`, `reporting-sources.ts`, `ad-performance-report*.ts`, `daily-performance-report.ts`, `reporting-connections.ts`, `throttle-gate.ts`), `packages/business/src/swr-cache.ts`, `packages/business/src/ads-connect/` | `adsAnalyticsService.getAdPerformanceReport`, `getDailyPerformanceReport`, `getAdConversationsReport` (`ad-conversations-report.ts`), `listReportingAdAccounts`, `listConnectionStatuses`, `listMessagingAdsIntegrations`. |
+| Meta client | `integrations/facebook-ads` (`@chatbotx.io/integration-facebook-ads`) | Graph version `DEFAULT_API_VERSION = "v27.0"`, code-owned (see "Meta Graph version"). |
+| Builder | `apps/builder/src/features/ads/*`, routes under `app/space/[workspaceId]/ads/(section)/` | Server pages + TanStack Query views. |
+
+## Pages, permissions and white-label
+
+Member permission **`ads`** (`packages/database/src/partials/workspace.ts`). The stored key is the
+value: a member row without it reads as **false** (the schema default, like `triggers` / `webhooks` /
+`conversions`), whatever `analytics` holds; there is no read-time default from `analytics`. Workspace
+super admins hold every permission; a platform support session is a synthetic super admin
+(`docs/support-access.md`). An Ads-only member lands on `/ads` after sign-in
+(`WORKSPACE_LANDING_SEGMENTS`, `ads` last).
+
+Two rules, each in one place:
+
+- **Manage = `ads`** (`superAdmin` always holds it): every Ads action, i.e. Click-to-Message create /
+  retry / publish / pause / delete and creative upload, Retarget, the WhatsApp broadcast shortcut,
+  the conversation CSV export, and connect / reconnect / disconnect of the Ads-wide Meta connection,
+  Click-to-Message and Google Ads. Server side this is `adsActionClient` (actions), `workspacePermissionMiddleware("ads")`
+  (private procedures) or `assertWorkspacePermission(workspaceId, "ads")` (ad media upload, the shared
+  connection routes); the OAuth callback re-checks it for the session's actor
+  (`packages/business/src/ads-connect/service.ts`). Pages receive it once as `canManage`
+  (`requireAdsPage`) and pass it down.
+- **View = `ads` or `analytics`** (`hasAdsReadAccess`, `packages/business/src/workspace-member/permissions.ts`):
+  Overview, Ads, Conversions, Connections and their read procedures (`features/ads/api/reporting.ts`,
+  `getReferralStats`, `getCapiDeliverySummary`). Page guard `requireAdsPage`, oRPC gate `workspaceAdsReadMiddleware`. A view-only member (analytics without `ads`) sees the
+  reports with no action controls; the "connect" states show "ask an admin" copy instead of buttons.
+
+Every page, action, private procedure and query checks its own rule on the server; the menu only
+mirrors it (`features/ads/lib/ads-menu.ts` is the one rule set the menu, `requireAdsPage` and the
+Tools cards share).
+
+| Page | Route | Visible when | Actions and their rule |
+|------|-------|--------------|------------------------|
+| Overview | `/ads/overview` | view and `ads.meta` visible | Retarget dialog: manage |
+| Ads | `/ads/ad-performance` | view and `ads.meta` visible | CSV export, per-row Retarget and WhatsApp broadcast: manage |
+| Click-to-Message Ads | `/ads/click-to-message` (list), `/ads/click-to-message?channel=&integration=` (one account) | manage (`ads`) and `ads.meta` visible | create, retry, publish, pause, delete, connect, disconnect: manage; the Facebook connect link of an Instagram login account: super admin |
+| Leads | `/ads/leads`, `/ads/leads/create`, `/ads/leads/[id]` | every member, when `ads.meta` is visible | create, edit, delete: membership only |
+| Conversions | `/ads/conversions` | view and `ads.google` visible | the Google Ads statistics: view. The page has no Meta card: Conversions has its own section (`docs/conversions.md`) |
+| Connections | `/ads/connections`, `/ads/connections/google-ads` | view and at least one of `ads.meta` / `ads.google` visible (the page lists those two); the Google Ads management page is manage-only and stays reachable when `ads.google` is hidden | connect, reconnect, disconnect Ads-wide / Manage Google: manage |
+| Campaigns, Creatives, Audiences, Automation rules ("Soon") | `/ads/campaigns`, `/ads/creatives`, `/ads/audiences`, `/ads/automation-rules` | view and `ads.meta` visible | none: one shared page that says what is coming |
+
+**Lead Ads are membership-only again**, exactly as before the Ads section: no `ads` / `flows` guard on
+the routes, actions, queries and private procedures of `facebook-lead-ad-automation`, nor on the
+Facebook Ads private reads `listAdAccounts` / `listCustomAudiences` behind the flow editor's custom
+audience step (`getAdInsights` too, exactly as on main). The Leads menu item shows for every member
+(when `ads.meta` is visible), so the Ads main item shows whenever any Ads page is visible, and a member
+with no Ads permission still reaches Ads → Leads. The Tools card follows the same rule. Click-to-Message
+is a manage page (`ads`). Public API token scopes (`ads`,
+`adsAdmin`) are unchanged.
+
+`/ads` has no page: it redirects to the first page the member may see (a `404` when there is none).
+The `(section)/layout.tsx` 404s every Ads page when no Ads page is visible, and each page calls
+`requireAdsPage(workspaceId, "<page>")`.
+
+**Navigation.** The sidebar swaps its content to the Ads menu on any `/ads/*` route (a generic
+section-menu capability, `components/sidebar-section-menu.tsx`, not Ads-specific). "Main menu" shows
+the main menu **without navigating**; the override resets on the next pathname change. Menu groups:
+Overview, Ads, Campaigns (soon), Click-to-Message Ads, Leads; **Resources**: Creatives (soon), Audiences
+(soon); **Tracking**: Conversions, Automation rules (soon); **Settings**: Connections. A "Soon" item
+carries a badge (the section menu items take an optional `badge`, rendered by `NavMain` like the Beta
+tag), follows the Overview rule (members who can read Ads, hidden with `ads.meta`), is never the first
+page `/ads` opens and, like any item, disappears with its group when hidden. The four open one dynamic
+page, `ads/(section)/[slug]` (a slug not in `features/ads/lib/ads-soon-pages.ts` is a 404, the guard is
+`requireAdsPage`): a full-width card that says it is coming and what the feature will do, no dates. That map is the
+one place for their label, description and icon; the menu reads it.
+
+**White-label.** `Tenant.hiddenFeatures` (`ads`, `ads.meta`, `ads.google`), resolved by
+`tenantService.resolveHiddenFeatures(ownerId)` and `lib/workspace/resolve-hidden-features.ts`:
+
+| Hidden | Effect |
+|--------|--------|
+| `ads` | Main item and every `/ads/*` page 404, except the Google Ads connection page (`/ads/connections/google-ads`), so an existing connection stays manageable; `listConnectionStatuses` is empty |
+| `ads.meta` | Overview, Ads, Click-to-Message Ads, Leads, the "Soon" pages, their Tools cards (Lead Ads, Click to Message Ads) and the Meta items `adsWide` and `clickToMessage` of `listConnectionStatuses` are hidden |
+| `ads.google` | The Conversions page (Google Ads statistics) and `googleAds` in `listConnectionStatuses` are hidden |
+
+It is a UI gate, not authorization, and never stops sync, CAPI or conversions of an already-connected
+account. `listConnectionStatuses` resolves the policy itself, so the public API omits hidden kinds too.
+The same policy is shown in the admin "Hidden Features" card of `/admin/platform-channels` and
+`/manage/platform-channels`.
+
+## Routes and redirects
+
+New pages live in the route group `app/space/[workspaceId]/ads/(section)/`. Legacy compatibility pages
+stay outside it so they keep their own rules (`buildRedirectSearch` with `only` / `rename` / `set`,
+`features/ads/lib/overview-redirect.ts`).
+
+| Old URL | New URL | Query handling |
+|---------|---------|----------------|
+| `/ads` | first visible Ads page | none |
+| `/dashboard/ads`, `/ads/analytics`, `/ads/connect-accounts` | `/ads/overview` | keeps `from`, `to`; `adAccount` becomes `adAccountId` (absent = all accounts); `channel` / `channels` / `account` / `channelAccount` / `inboxIds` become the Overview's `channel` and `inboxIds` (mapping below); no channel, or the old `all`, is **All channels** (not WhatsApp) |
+| `/dashboard/ads/[channel]` | `/ads/overview?channel=<segment>` | same mapping; the segment is the pinned channel; a segment that is not an ads-eligible channel is a 404 |
+| `/dashboard/ads/google` | `/ads/conversions` | keeps `from`, `to`, `tz`, `channel`, `action`; the Analytics shared `channels` becomes `channel` when it names exactly one Google channel |
+| `/dashboard/ads/conversion-events`, `/ads/conversion-events` | `/conversions/sources` | all params dropped (`docs/conversions.md`) |
+| `/messaging-ads`, `/messaging-ads/[channel]` | `/ads/click-to-message?channel=<segment>` | other params (`integration`, `connect_error`, ...) kept; with no `integration` the target is the list filtered to the channel |
+| `/fb-lead-ads`, `/fb-lead-ads/create`, `/fb-lead-ads/[id]` | `/ads/leads`, `/ads/leads/create`, `/ads/leads/[id]` | kept |
+| `/dashboard/ads/export`, `/ads/analytics/export` (CSV route handlers) | unchanged | none |
+
+Old per-inbox params map to the Overview's `channel` and `inboxIds` (one business call,
+`adsAnalyticsService.listInboxIdsOfIntegrations`, a workspace-scoped read over `findInboxIds`):
+
+| Old param | Becomes | Notes |
+|-----------|---------|-------|
+| pinned channel: path segment, else `channel`, else a `channels` naming exactly one ads-eligible channel | `channel` | always stands; absent, `all`, unknown, several or non-ads channels = no `channel` (All channels, the old default) |
+| `inboxIds` | `inboxIds` | kept as is (the view drops unusable ids and says how many); when present nothing below is used |
+| `channelAccount` (an integration id of the pinned channel) | `inboxIds=<its inbox>` | without a pinned channel it is dropped (no lookup) |
+| `account` (a WhatsApp integration id) | `channel=whatsapp` + `inboxIds=<its inbox>` | only when WhatsApp is pinned or nothing is; never overrides another pinned channel |
+| `adAccount` | `adAccountId` | absent = all accounts |
+
+The old precedence is kept, never merged, and the param is chosen before any lookup: `inboxIds`, else
+`channelAccount` (an unresolved one means no inbox, never a fallback to `account`), else `account`. Access
+is checked as `/ads` does (`resolveAdsPageOrFirst`) before any lookup: a non-member, or a workspace with
+no visible Ads page, gets the same 404; a member who cannot see the Overview (e.g. hidden `ads.meta`) is
+sent to the first Ads page they can see, with no filters and no lookup. An integration
+id that is malformed, not in the workspace, on another channel or whose inbox is gone is dropped: the
+redirect never errors and never lands on an old route.
+
+The Analytics section now lists only Contacts, Conversations, Posts and Conversions; the pages moved
+into the route group `dashboard/(analytics)/` so `dashboard/ads/*` redirects escape the Analytics layout.
+
+## Overview
+
+`/ads/overview`. Filter row: date presets (default **Last 30 days**, up to 366 days; Lifetime and the long presets are
+shown), **Ad account**, **Channel** (filters our counts), **Inbox**, "Last updated".
+The Ad account select defaults to **All ad accounts · {currency}** (no `adAccountId` in the URL): one item per
+currency of the workspace's accounts, then each account. A workspace with one account shows only it and
+requests it explicitly, so it looks and behaves as before. With several currencies and none in the URL the
+request carries no `currency` and the select shows the `currency` the server chose. **Inbox** is a
+multi-select of the chosen channel's connected inboxes (options loaded server-side by the page through
+`inboxService.listAnalyticsFilterOptions`, ads-eligible channels only); it is disabled until a channel is
+chosen and cleared when the channel changes. Inboxes in the URL without a channel give their channel;
+unknown, disconnected or other-channel ids are dropped (never widened to "all") with a notice. When
+every inbox in the URL is dropped nothing is requested: the page shows "These inboxes are not
+available" with a button that clears the inbox filter. An inbox filter that matches no ad shows "No ads
+with conversations in these inboxes" (never "no ads yet"), and on the Ads page the table's no-match
+row (its Clear filters also clears the inboxes) with the unattributed row. With one ad account and an
+incomplete account list the Overview keeps asking for All ad accounts, so the incomplete-list notice
+shows.
+All state is in the URL (`from`, `to`, `adAccountId`, `currency`, `channel`, `inboxIds` (comma list), nuqs parsers in
+`schema/ads-overview-search-params.ts`); a missing or reversed range falls back to Last 30
+days, a future end is clamped to today, and a range over 366 days keeps its end and starts 365 days
+earlier (`resolveAdsRange` returns `clamped: true`; the filter row then shows "Showing the latest 366 days"). Refresh re-applies the current range.
+
+- **Facebook data** cards: Spend, Impressions, Reach, Clicks (all), CTR (all), CPC (all), CPM,
+  Messaging conversations started. They come from account-level insights, so a table search never
+  changes them. Reach is never summed across ads; it shows "-" with a caption when the report sums
+  several ad accounts or is narrowed to inboxes (`totals.reach` null). Amounts use the report's `currency`.
+  A report over several accounts lists the accounts left out of the sums (`adAccounts[].included: false`
+  with a reason per case) and warns when `accountsComplete` is false (a source that only needs a
+  reconnect does not set it: the `someSourcesNeedReconnect` warning and the source's `health` say so).
+- **Conversation data** cards: Conversations from ads (including those whose ad is unknown), Cost
+  per conversation and, only when there are some, **Conversations from other ads**: conversations of ads
+  that are not in the report's ad accounts (`otherAds.conversations`). That card is not part of the
+  first two and has no spend, so it never changes the cost per conversation.
+- **Chart** "Performance over time" (`getDailyPerformanceReport`) with a link to the Ads page (the
+  link keeps the scope). With an inbox filter a caption says spend is the whole ad account's. Each point
+  also has `leads`, `purchases` and `otherConversations`; they are lines on the conversations axis
+  ("Conversations from other ads" for the last), each drawn only when some day of the range has a count, so a
+  healthy page makes no extra request. When the daily read fails or is not ready, its notice stays and the
+  conversations-only chart of `adsAPI.getAdConversationsReport` shows under it (requested only then).
+- **Conversion delivery** card (`/v1/ads/capi-delivery`) and **Contacts by ad** card
+  (`/v1/ads/referral-stats`), unchanged data, now inside the Overview. With an inbox filter the delivery
+  card counts by the chosen inboxes' integrations (carried by the page's options, independent of the
+  report); the referral card counts the whole channel, so it is hidden whenever the URL selects inboxes (usable or
+  not). Both read days in the page's
+  timezone (also the CSV `tz`), never the browser's: the report's own (the server-resolved one: the
+  account's, the summed accounts' shared one, else the workspace's), and before there is a report (or when
+  it is blocked) the chosen account's, the one every account shares, else the workspace's
+  (`resolveScopeTimezone`, with `requireAdsPage` passing the workspace's). Only the accounts of the currency in
+  use count: the chosen currency, else the default one (most accounts, a tie alphabetically first:
+  `defaultCurrencyOf`, one pure function the server and the page share). They wait only while the page loads.
+- Action **Retarget** (manage, `ads`) opens the existing dialog. It requires a **Channel** when the
+  filter is All channels. It follows the Inbox filter (see "Actions and the Inbox filter"). Its range is sent as
+  instants in the page's timezone (start of the first day to the last millisecond of the last), so the last day counts in full.
+  It needs the workspace-wide Meta connection (a `workspace` source with health `connected`; the dialog and its
+  sync read only that connection's ad accounts, never a channel's own), not a ready report: it is also offered
+  when the report is blocked, the account list has at least one account and that connection is connected. A
+  ready report decides from its own `sources`.
+- **Conversations without Facebook data.** When the report is blocked by a state that only means Facebook
+  data cannot be read (not connected, reconnect required, ad account not found, too large, unavailable,
+  failed, no ads yet), the panel stays and a note says the counts below are from all ads in the inboxes
+  (they are not narrowed to the ad account). Under it: a **Conversation data** card with Conversations
+  from ads and the "Performance over time" chart with conversations (and leads and purchases when any
+  day has some; no spend bars, no left axis). Leads or purchases without conversations still show it.
+  They read `adsAPI.getAdConversationsReport` (`/workspaces/{workspaceId}/ads/reports/conversations`, the private
+  twin of `/v1/ads/reports/conversations`: our own data, no Meta call), with the Channel and Inbox filters. No
+  section shows when there are no conversations, and none for `rangeTooOld` (the panel asks for a later start date), "no
+  ads match the filters" (the report was fine) or an unusable inbox selection (`hasConversationsFallback`).
+
+Only a connection problem shows as a state panel (below); data that is degraded but usable shows as a
+warning above the cards.
+
+## Ads (per-ad statistics)
+
+`/ads/ad-performance`: the same filter row plus a full-width search ("campaign, ad set, ad or ID", at
+most 100 characters), a **status** filter, the switch **Only ads with conversations**, sortable column
+headers (`aria-sort`, missing values last), page size 25 / 50 / 100 and the footer row **Not attributed
+to an ad** (conversations our data cannot tie to an ad; scoped to the workspace, channel and range, not
+the ad account; shown pinned and never mixed into a row). Under the table, on page 1 and while no search
+or status filter is set, **Other ads with conversations** lists the ads outside the report's ad accounts
+(`otherAds.ads`, most conversations first, at most 500; the table shows 50 and Load more adds 50) with the same row menu as the fallback table. Filters, sort and page are in the URL (`q`,
+`status`, `onlyConversations`, `sort`, `dir`, `page`, `perPage`, `snapshotId`).
+
+In a report over several ad accounts the table adds an **Ad account** column (name) and each row's
+Ads Manager link uses its own `adAccountId`.
+
+The header has **Export conversations** and, when the channel filter has a channel action, **Send WhatsApp
+broadcast** (members who manage and can open Broadcasts): the same link as the row action without an ad, so
+it reaches every WhatsApp ad contact of the range. Both follow the Inbox selection (one link, or a dropdown
+with one item per selected inbox).
+
+Row menu for members who manage (`ads`): **Retarget**, and **Send WhatsApp broadcast** when the page's channel filter is
+WhatsApp (`CHANNEL_ROW_ACTIONS` is keyed on the filter); every row also links to Ads Manager. The action
+**Export conversations** (`ads.analytics.export.conversations`, route handler, `ads`) follows the Inbox filter too.
+It reads days in the page's timezone (the report's own, else the one `resolveScopeTimezone` gives) and is shown
+when the report is ready or Facebook data cannot be read (the same states as the Overview's conversation
+section), so a workspace with no Meta connection can still export.
+
+When Facebook data cannot be read (same states as the Overview), the panel stays and, below it, a simple table
+lists the ads that have conversations (`adsAPI.getAdConversationsReport`, at most 500): ad ID and
+conversations, most first (50 rows, Load more adds 50), with **Not attributed to an ad** last and without a row menu. The row menu has the
+same WhatsApp broadcast rule as above and Retarget when the workspace-wide Meta connection works. Nothing shows when
+there are no conversations.
+
+#### Actions and the Inbox filter
+
+Retarget, the WhatsApp broadcast row action and Export conversations never act on anything broader than the
+Inbox selection (`selectedInboxes` of `useAdsReportScope`: none keeps the channel, one is used as is, several ask which), and use
+only the existing single-integration fields (no worker, job or contact-filter change):
+
+| Inboxes selected | Retarget | WhatsApp broadcast | Export conversations |
+|------------------|----------|--------------------|----------------------|
+| none | whole channel (unchanged) | one item, no integration | one link, channel-wide |
+| one | its integration id (`integration<Channel>Id`) | one item with `integrationWhatsappId` | one link with `integration<Channel>Id` |
+| several | required **Inbox** select limited to the selection; submit stays disabled until one is picked | submenu, one item per selected inbox | dropdown, one item (one file) per selected inbox |
+
+An open Retarget dialog is closed whenever the channel, the selected inboxes or the selection's validity
+change (`useRetargetDialogState`), is not rendered for an unusable selection, and refuses to submit when
+the selected inboxes are not of its channel.
+
+Permissions are unchanged (`canManage` for Retarget and CSV; the broadcast also needs `canBroadcast`). The
+server side does not reject a foreign integration id, it scopes it: the contact and export queries filter
+by `workspaceId` and by the integration, so an id outside the workspace matches nothing.
+
+### How the report is built
+
+`adsAnalyticsService.getAdPerformanceReport` (`ad-performance-report.ts`):
+
+1. **Reporting sources** (`reporting-sources.ts`). Every credential of the workspace is enumerated (the
+   Ads-wide connection and every channel's Click-to-Message connection, with its Page / Instagram /
+   WhatsApp label, in one joined query), invalid rows included but never called. A source whose stored
+   `auth.expiresAt` is past counts as `reconnectRequired` without a Graph call. Each healthy source's
+   ad accounts are listed (concurrency 5) and merged into `adAccountId -> candidate sources`.
+2. **Read order for an account**: the healthy Ads-wide connection first, then channel connections by
+   channel then connection id. Failover is narrow: a `tokenInvalid` answer conditionally invalidates
+   that source and tries the next; "account not accessible" / missing permission marks the (source,
+   account) pair unavailable for this request and tries the next without invalidating the token;
+   throttle answers do **not** fail over (limits are per ad account and per app); a provider outage
+   serves stale data.
+3. **Snapshot** (built once per key and coalesced): the ad inventory (every status except ARCHIVED and
+   DELETED; ads that only appear in insights or in our counts are status-resolved with the batched,
+   account-scoped `id IN` lookup, 50 per chunk), `level=ad` insights, `level=account` insights and
+   **our counts** (one `countConversationsByAd` call for the whole range, not restricted to ad ids: conversations of ads that are in no row go to `otherAds`; conversations only, no conversion-event history read, so the raw-history limit does not apply). The funnel receives the
+   exact UTC instants of the requested days **in the ad account's timezone** while Meta receives the
+   unchanged date keys. A row exists for every ad in inventory or insights; an ad with no insights row
+   shows `0` delivery and `hadDelivery: false`, and optional fields Meta did not send (reach,
+   conversations started) are `null`. Ratios are `null` when the denominator is 0.
+4. **Search, status filter, sort and paging** run on the snapshot, in that order, server side. Sorting
+   puts missing values last and breaks ties by `adId`. The default status set is every ad that is not
+   deleted and not archived, **plus** archived ads that had delivery or conversations in the range;
+   deleted ads with activity show under the "Deleted" filter (their spend is still in the account-level
+   cards). `unknown` is the status of an ad with delivery whose status Meta did not return; it shows by
+   default and is not a filter value.
+
+The snapshot key is `(workspaceId, network, adAccountId, from, to, conversationChannel, fieldsVersion,
+sourcesFingerprint)`. `sourcesFingerprint` is recomputed from the database on every request, so a
+connect, reconnect, invalidation, disconnect or the cascade deletion of a channel integration changes
+the key; there is no invalidation hook to miss. The `snapshotId` is server-generated and is only ever
+resolved together with the full authenticated key: another workspace's id, an expired id or a mismatch
+on any part rebuilds and returns a new id. Pass the returned `snapshotId` back for another page, sort
+or search: it costs no Meta call.
+
+### States and warnings
+
+The report is a union on `state`; every non-`ready` outcome is a normal `200` an agent can branch on.
+
+| `state` | Meaning | UI |
+|---------|---------|----|
+| `ready` | Data, plus `warnings[]` | Table / cards |
+| `notConnected` | The workspace has no reporting source | "Connect Meta" (manage) or "Ask an admin with Ads access" (view only) |
+| `reconnectRequired` | Sources exist but none can be used (expired, invalid, no permission) | "Reconnect" |
+| `adAccountNotFound` | Every healthy source answered that it cannot read the account, the user of a healthy connection has no ad account, or **access is limited** (permission missing on every source) | "Ad account not found", choose another |
+| `tooLarge` + `reason` | `rangeTooLong` (more than 366 days), `tooMuchData` (Meta answered "reduce the amount of data"), `tooManyAds` (a read hit the row cap) | "Report too large": a shorter range (and "View the last 7 days") for `rangeTooLong` / `tooMuchData`; `tooManyAds` does not depend on the range, so with All ad accounts the advice is to choose one ad account and with one chosen it says the account has too many ads (no range button) |
+| `unavailable` + `reason` (+ `retryAfterSeconds`) | `accountThrottled`, `appThrottled`, `providerUnavailable`, or `rateLimited` (this workspace built too many reports in the last minute) | "Temporarily unavailable, try again in about N minutes" (default 5) |
+
+`warnings[]` (`ready` only): `accountThrottled`, `appThrottled`, `providerUnavailable`, `rateLimited`,
+`someSourcesNeedReconnect`, each with an optional `retryAfterSeconds`. While Meta is rate limiting, a
+stale copy is served as `ready` with `isStale: true` and a warning, and `dataAsOf` says how old it is.
+The daily (Overview chart) report does the same: a stale chart is refreshed in the request, and when that
+refresh fails (gate, spent build budget, provider) the stale points are served with the matching warning
+(`rateLimited`, `providerUnavailable`, a throttle code); the chart card shows its own notice and `dataAsOf`.
+
+When a state only means Facebook data cannot be read, the Overview and Ads pages still show the conversation
+counts, the conversations export and the WhatsApp broadcast shortcut (see "Conversations without Facebook data"
+under Overview); `rangeTooOld`, "no ads match the filters" and an unusable inbox selection do not.
+
+The page-level outcome (`resolveReportOutcome`) also shows: "no ads yet" for an account with no ads,
+"no ads match the filters", and a retryable "Couldn't load statistics" when the accounts list or the
+report query itself fails (Retry refetches that one query).
+
+A range that starts before today minus 37 calendar months (Meta Insights limit) is a **4xx `rangeTooOld`**,
+checked before any Meta call, not a `state`.
+
+### Limits
+
+| Limit | Value | Where |
+|-------|-------|-------|
+| Range | 366 inclusive days | `MAX_ADS_ANALYTICS_RANGE_DAYS`; `from <= to`; a `from` older than today minus 37 calendar months (Meta Insights limit) is a 400 `rangeTooOld` whose text says 37 months. A two-year-old range is valid: the conversation counts have no 13-month limit |
+| Rows per Meta read | 10,000 (a reader fetches `limit + 1` and flags `truncated`) | `REPORTING_MAX_ROWS` (`integrations/facebook-ads/src/constants.ts`); over it the report is `tooLarge: tooManyAds` |
+| Page size | default 25, max 100 | `perPage` |
+| Search | 100 characters | `MAX_SEARCH_LENGTH` |
+| Serialized snapshot | 8 MiB, measured while building | `MAX_SNAPSHOT_BYTES`; over it `tooLarge: tooMuchData`; decided **before** anything is cached, never a partial table labelled complete |
+| Snapshots per workspace | 40 and 32 MiB total (oldest evicted); ad reports and Overview charts share them | `ad-performance-snapshot-store.ts` |
+| Snapshot freshness | 15 minutes (`SNAPSHOT_FRESH_MS`); retained 30 minutes (twice the fresh window; the second half only serves stale when a rebuild is blocked or fails) | same |
+| Report builds | 10 per 60 s per workspace, shared by the ad report and the daily (Overview chart) report, then `unavailable: rateLimited` | `BUILDS_PER_WINDOW` |
+| Throttle gate | Meta's retry hint, default 5 min, capped at 1 hour | `throttle-gate.ts` |
+
+## Caching, throttling and concurrency
+
+- **Stale-while-revalidate** (`packages/business/src/swr-cache.ts`, `getOrRevalidate`): cold misses are
+  coalesced, stale data is served with `dataAsOf` and `isStale`. Source account lists are cached for 1 hour (stale after
+  5 minutes) per source `(id, auth hash)`; the account details for 1 hour; the ad inventory (up to 10,000 rows, one
+  entry per account) for 10 minutes (its TTL is its freshness window, so it is never served stale; a cold caller
+  that loses the lock wait re-reads the cache before failing, and the inventory waits up to 60 s). The
+  range-keyed reads (ad insights, account insights, daily insights) are **not cached**: they are read on every
+  build, through the same throttle gates, and live in the report snapshot. The Overview chart is a snapshot of
+  its own (same store, same coalescing), built from the ad report's snapshot of the same input.
+- **Refresh does not bypass the cache.** The Refresh button re-reads the cached snapshot, which stays fresh for
+  15 minutes (Meta itself refreshes insights about every 15 minutes), so it cannot return newer numbers inside that
+  window. This protects the Meta rate limits and is intentional.
+- **Report builds** use a report-specific renewable lock (30 s TTL renewed every 10 s): the winner builds,
+  waiters poll for its result up to 60 s, then return `unavailable: providerUnavailable` (with stale
+  data when there is some). The generic helper waits only 20 s, which is too short for a full build.
+- **Throttle gates** (Redis `ads:throttle:meta:...`): every Meta call on the report path checks them
+  first, and a paged read (insights, inventory, batched ad-status lookups) checks them again before every
+  page or id chunk: a gate opened mid-read ends it as `blocked` and nothing partial is cached. Account-level throttle answers (codes 80000/80004/17/613 with the ad-account subcode) open a
+  key per (network, business use case, ad account); app-level answers (code 4) open one app key. With a
+  gate open the report serves stale data with a warning, or `unavailable` on a cold cache. A gate is
+  protection, not a dependency: a Redis failure never blocks a read. Honest limit: requests that start
+  concurrently before the first throttle answer can each call Meta once per snapshot key. Meta
+  throttling is never retried by the HTTP client; 5xx and 408 still are.
+- **Error classes** (`classifyAdsProviderError`): `tokenInvalid` (190), `accountThrottled`,
+  `appThrottled`, `accessTierLimited` / `permissionMissing` (never invalidate a token), `dataTooLarge`,
+  `invalidRequest`, `providerUnavailable`.
+- **Conditional invalidation.** Every path that marks a connection invalid (graph reads, the
+  messaging-ads mutations, the retarget and custom-audience workers, decrypt failures) passes the
+  exact encrypted `auth` value it read (`metaAdsGrantRepository.markInvalidIfUnchanged`, one method for the three holder tables), so a late 190
+  from an old token cannot invalidate a token that was reconnected in the meantime. The unconditional
+  `markInvalid` no longer exists. Caches are invalidated only when the update happened.
+- **Cache tags** (`facebookAdsCacheTags`): `lists` and `insights` per workspace, dropped when the
+  Ads-wide connection is marked invalid (only if the conditional update happened) and on disconnect.
+
+## Click-to-Message Ads and Leads
+
+Both pages are the existing tools moved in place; their data model, worker jobs and public API are
+unchanged (`docs/ads-conversion-tracking.md`).
+
+- **Click-to-Message Ads, the list** (`/ads/click-to-message`): every ads-eligible channel integration of the
+  workspace in one table, like Conversions → Destinations: chips (All, WhatsApp, Messenger, Instagram, with
+  counts) and a name search, both in the URL (`?channel=`, `?q=`; old `?channel=` links open the filtered
+  list) and applied on the client, since every row is loaded. Columns: account (page picture, name, channel),
+  status (Connected, Reconnect required, Not connected; under the name on a phone) and the row's actions:
+  Connect, or Manage ads (opens the account) / Reconnect with Disconnect (the shared confirmation, with the
+  Ads description; it also refreshes the cached reports). An
+  Instagram account connected through native login cannot run these ads: its row says so and only a super
+  admin gets the "Connect via Facebook" link, no connect button. A workspace with no integration shows one
+  empty state (the channel-settings button for super admins only). `?connect_error=` is shown on the list and
+  on the detail. The rows come from `adsAnalyticsService.listMessagingAdsIntegrations`: the `clickToMessage` items of
+  `listConnectionStatuses` (`{ channel, integrationId, inboxId, label, status }`, no secrets), the same
+  rows the public API returns. They come from one read per channel table (three) plus one read of the
+  workspace's channel connections, no Graph call and no per-row query; status uses the stored-health rule
+  of the reports (`storedHealth`: an invalid, undecryptable or expired token is `reconnectRequired`).
+- **Click-to-Message Ads, one account** (`?channel=&integration=`): a link back to the list, the account's
+  picture and name, then the ads box: "+ Create ad", the campaign table with Retry (creation failed), Publish
+  (enabled once the ad is created, existing confirm dialog), Pause, View on Meta and **Delete** (a new confirm
+  dialog; the row menu opens in a portal so the scrolling table does not clip it), insights. An id that is
+  not an account of this workspace and channel (or an Instagram login account) redirects to the list, never
+  to another account; an `integration` without `channel` is read as WhatsApp. Connect / reconnect /
+  disconnect need `ads`, like the page itself (one hook, `useMessagingAdsConnection`, for the rows and the
+  box). Disconnect shows the shared dialog: it removes this connection, and Meta's `ads_management` /
+  `ads_read` permissions are revoked for that Facebook user only when no other connection still uses
+  them; other permissions are never revoked.
+- **Leads** (`/ads/leads`): Facebook Lead Ads automations. Open to every member (membership only).
+- `buildMessagingAdsToolPath` builds every link to the list or to one account, and the OAuth return for
+  Click-to-Message goes back to that account.
+
+## Conversions
+
+`/ads/conversions` shows the **Google Ads** statistics (`ads` or `analytics`, with `ads.google` visible; own error
+boundary so a failing statistics query leaves the page; see `docs/google-ads-conversion-tracking.md`
+"Dashboard"). Meta Conversions has its own section and menu item, so the page has no link card to it. The
+page's menu rule is its guard, and the "View statistics" link of the Google Ads page follows the same
+`ads.google` rule (that page needs `ads`, which includes the report read rule).
+
+## Connections
+
+`/ads/connections` shows the workspace's two connections through the private `listConnectionStatuses`
+(one query per kind, no Meta call): **Meta Ads** (Ads-wide, workspace level) and **Google Ads**. The
+Click-to-Message accounts are the list of the Click-to-Message page, and the Conversions API has its own
+section, so neither is a card here. Status is `connected`, `reconnectRequired` (invalid or expired) or
+`notConnected`.
+
+- The Ads-wide card has inline Connect / Reconnect / Disconnect (`ads`) through
+  `useConnectMeta(workspaceId, "adsConnections")` and the shared `DisconnectIntegrationDialog`. Google Ads
+  links to Ads → Connections → Google Ads (`/settings/integrations/google-ads` redirects there with its
+  query string). The link and every connect / reconnect / disconnect control show only for members who manage
+  (`ads`); a view-only member sees the states and the "ask an admin" line.
+- **Ads-wide disconnect** is `integrationFacebookAdsService.revokeAndDisconnect`: local delete first
+  (one `DELETE ... RETURNING`, so the grant released is the one of the row that was deleted, never of a
+  connection a reconnect replaced meanwhile; nothing deleted, nothing released),
+  then a best-effort revoke of `ads_management` then `ads_read` for the token's Facebook user, only when
+  no other stored connection still needs them (see "Meta permission release" below); idempotent, a
+  revocation failure still deletes locally. The
+  Settings action and the public `DELETE` call the same method. The generic `DELETE /connections/{id}`
+  (private and public) reaches the same release through the registry's `facebookAds` teardown hook
+  (`packages/connections/src/facebook-ads-teardown.ts`): the row is deleted in the engine's transaction and
+  that row's grant is released after the commit. Click-to-Message connections are not
+  touched, so reports keep reading through them.
+
+### Meta permission release
+
+`IntegrationFacebookAds`, `MessagingAdsConnection` and `FacebookMarketingMessagesAuth` carry the token
+owner's app-scoped `facebookUserId` (looked up with `GET /me?fields=id` at connect, best effort, `NULL`
+when it fails). `metaAdsGrantService.releaseAdsPermissionsIfUnused` takes the connection's stored (encrypted) `auth`, decrypts it
+itself (an unreadable one is logged and skips the revoke) and runs after the connection row is
+deleted (so concurrent disconnects of one user cannot both skip) and revokes `DELETE /me/permissions/ads_management`
+then `ads_read`, never the whole app and never the page/messaging scopes. It skips when the user is unknown
+or `metaAdsGrantRepository.isAdsGrantHeldElsewhere` finds another holder. Holders:
+
+- any row of the three tables for the same user (any status), platform-wide;
+- an `active` row of the three tables whose user is still unknown, **only in the workspace being
+  disconnected** (an unknown owner elsewhere cannot be attributed to this user: platform-wide, one
+  abandoned row would block every release forever);
+- a Facebook Lead Ads automation whose Page's Messenger integration (same workspace as the automation)
+  was authorized by that user, platform-wide;
+- a Lead Ads automation whose Messenger integration has **no** authorizing user (`userInfo` NULL),
+  **only in the workspace being disconnected**, for the same reason.
+
+It stops on Graph code 190 and never throws. The integration's own `disconnect`
+is a no-op: the Connection engine releases the grant through the `facebookAds` teardown hook. The OAuth dialog sends `auth_type=rerequest`.
+
+**Deploy:** run the two migrations `*_ads_beta_columns` (nullable columns) and `*_ads_beta_indexes` (built `CONCURRENTLY`), then
+`pnpm --filter worker backfill:meta-ads-facebook-user-id` (re-runnable; exit 1 when a row was skipped).
+The backfill reads each row's stored user token, calls `/me`, and writes `facebookUserId` only while the
+row still holds the auth it read (compare-and-set, so a re-grant of another user in between is never
+stamped with the old user). It covers `IntegrationFacebookAds`, `MessagingAdsConnection` and
+`FacebookMarketingMessagesAuth`; a Graph 190 flags the row `invalid` (same compare-and-set), which stops it
+blocking revokes.
+
+**What stays unknown for good, and what that means.** A revoke is simply skipped (permissions are kept,
+never over-revoked) when the connection being disconnected has an unknown user, and an unknown holder only
+blocks where listed above.
+
+- *Messenger Pages whose `userInfo` is NULL* (connected before the authorizing user was stored, or the
+  identity lookup failed). Stored `userInfo` always carries the user id and the user token together, so
+  there is no user token to look the user up with; the backfill cannot fill them. They only matter for Lead
+  Ads automations on that Page, and only block revokes inside the same workspace. A reconnect of the
+  Page stores the user.
+- *Rows whose token Meta rejects with a transient error on every run* stay `NULL` (exit code 1); an
+  active unknown row keeps blocking until a later run or a reconnect fills it.
+- *Rows with undecryptable auth* (rotated key) stay `NULL`; reconnecting replaces the auth.
+
+**Accepted race: a connect racing a disconnect.** No lock is held across the Graph call. If user X
+connects a new connection while another of X's last connections is being disconnected, the release can
+revoke `ads_management`/`ads_read` just after the new grant. The new connection then fails with Graph
+permission errors (codes 10 / 200-299), not 190, so it is not auto-flagged `invalid`. These classify as
+`permissionMissing` / `accessTierLimited` (`classifyAdsProviderError`), which the reporting reads do not
+turn into "reconnect required": an account listing reports the source `temporarilyUnavailable`, and an
+ad-performance read that every source answered with `permissionMissing` reports `adAccountNotFound`.
+Reconnecting (OAuth with `auth_type=rerequest` re-asks only the missing permissions) recovers it.
+
+### OAuth (Meta Ads connects)
+
+Both Meta Ads connects (`facebook_ads` Ads-wide and `messaging_ads` Click-to-Message) run on
+`ConnectSession` (provider `messenger`, state `<sessionId>.<nonce>`, the same callback and white-label
+relay as other connections; code in `packages/business/src/ads-connect/`, subpath export
+`@chatbotx.io/business/ads-connect` kept out of the barrel for invariant 25, and
+`apps/builder/src/app/integrations/[...integration]/callback-ads.ts`). The session carries
+`requestContext` (nullable `jsonb`, validated per purpose: `facebook_ads` -> `{}`, `messaging_ads` ->
+`{ channel, integrationId }`) and a server-built `returnUrl` from an enum (`settings`, `adsOverview`,
+`adsPerformance`, `adsConnections`, `clickToMessage`); the browser never supplies a return URL. The start asserts
+`ads`; the callback checks the signed-in user is the session's actor, re-asserts `ads`, re-checks
+the target integration still belongs to the workspace, claims the session atomically, exchanges the
+code, then completes and stores the token. A first-stage transient error releases the claim so the user can
+retry; after the code is consumed a failure is terminal. Failures return to the page with `?connect_error=`
+(`state_mismatch`, `expired`, `provider_denied`, `permission_denied`, `exchange_failed`,
+`provider_unavailable`, `internal_error`), shown by `AdsConnectErrorAlert`, which reads the code from the URL itself (an unknown code shows nothing). The old unsigned base64
+`flow: "facebookAds" | "messagingAds"` states and the `/integrations/facebook-ads/callback` route are
+gone: an in-flight link from before the deploy shows "link expired". Ads-wide connect from Settings
+returns to Settings → Integrations → Facebook Ads.
+
+Requested Meta scopes (`FACEBOOK_ADS_SCOPES`): `ads_read`, `ads_management`, `pages_manage_ads`,
+`pages_read_engagement`, `pages_show_list`; the WhatsApp Click-to-Message connect adds
+`whatsapp_business_management`, and the Instagram one adds `instagram_basic`.
+
+### Meta Graph version
+
+The Ads protocol version is code-owned: OAuth dialog, token exchange, reporting and campaign calls use
+`DEFAULT_API_VERSION` (`v27.0`) of `integrations/facebook-ads`. A stored `auth.version` is parsed for
+compatibility but **ignored for requests**; no stored row is rewritten. The Facebook user lookup
+(`GET /me?fields=id`) and the permission revoke use the same version. Meta's root `?ids=` batch read answers 400 "deprecated" from v26.0 (checked live on v27.0), so ads are
+looked up through the account-scoped `{act}/ads?filtering=id IN` (50 per chunk) and Click-to-Message
+status reads are grouped per ad account.
+
+## Public API, CLI and MCP
+
+New reporting procedures (`apps/builder/src/features/ads/api/public-reporting.ts`, merged into the
+`ads` router; private twins in `features/ads/api/reporting.ts`). All declare `.errors(...)` and OpenAPI
+examples.
+
+| Procedure | Route | Token scope | Private twin |
+|-----------|-------|-------------|--------------|
+| `ads.getAdPerformanceReport` | `GET /v1/ads/reports/ad-performance` | `ads` | member `ads` or `analytics` |
+| `ads.getDailyPerformanceReport` | `GET /v1/ads/reports/daily-performance` | `ads` | member `ads` or `analytics` |
+| `ads.getAdConversationsReport` | `GET /v1/ads/reports/conversations` | `ads` | member `ads` or `analytics` |
+| `ads.listReportingAdAccounts` | `GET /v1/ads/ad-accounts` | `ads` | member `ads` or `analytics` |
+| `ads.listConnectionStatuses` | `GET /v1/ads/connection-statuses` | `ads` | member `ads` or `analytics` |
+| `ads.disconnectReportingConnection` | `DELETE /v1/ads/reporting-connections/workspace` (`204`) | **`adsAdmin`** | none (the UI uses `disconnectFacebookAdsAction`) |
+
+- `getAdPerformanceReport` input: `network` (default `meta`), `adAccountId?`, `currency?`, `from`, `to` (`YYYY-MM-DD`,
+  at most 366 days), `conversationChannel?`, `withConversationsOnly` (default `false`), `search?`,
+  `statuses?` (`active | paused | inReview | rejected | withIssues | archived | deleted`, multi), `sortBy`
+  (`spend` default, `impressions`, `reach`, `clicks`, `ctr`, `cpc`, `cpm`,
+  `messagingConversationsStarted`, `conversations`, `costPerConversation`, `name`, `status`),
+  `sortDirection` (default `desc`), `page`, `perPage`, `snapshotId?`. Rows carry `adId`, `adName`,
+  campaign and ad set ids and names, `status`, `providerStatus`, `hadDelivery` and the metrics `spend`,
+  `impressions`, `reach`, `clicks`, `ctr`, `cpc`, `cpm`, `messagingConversationsStarted`,
+  `conversations`, `costPerConversation`. `ready` also has `adAccount` (null without `adAccountId`), `currency`, `timezone`, `availableCurrencies`, `adAccounts?`, `totals`, `page`, `perPage`,
+  `totalCount`, `pageCount`, `unattributed`, `otherAds`, `dataAsOf`, `isStale`, `sources`, `warnings`.
+- `getDailyPerformanceReport` takes the same range inputs (`adAccountId` optional, `currency?`); `ready` has `timezone`, `currency`,
+  `points: [{ date, spend, conversations, leads, purchases, otherConversations }]` (one per day, oldest first, in the ad account's
+  timezone; spend from `time_increment=1` insights; the counts are read once without an ad filter and split:
+  `conversations` are those of the report's ads and of the clicks whose ad is unknown,
+  `otherConversations` those of every other ad, including the ads of an account left out of the spend, and
+  never added to `conversations`; `leads` and `purchases` count every ad, or only the report's ads when the
+  request picks one of several ad accounts; they come from the conversion events we keep, so days before
+  that history have none), `dataAsOf`, `isStale`,
+  `warnings`. It is deliberately not named `time`: it is Meta spend beside our counts, not the
+  workspace-timezone `ads.getAnalyticsTimeseries`.
+- `getAdConversationsReport` (our own data, no Meta call, so it works without an ad account): `from`, `to`
+  (at most 366 days), `conversationChannel?`, `inboxIds?`, `timezone?` (IANA, default the workspace's). It returns
+  `timezone`, `totals { conversations, leads, purchases }`, `ads [{ adId | null, conversations }]` (most first, at
+  most 500, the not-attributed entry last) and `points` (one per day, zero-filled). Conversation counts have no
+  history limit; leads and purchases are read from the start of the raw conversion history, and a range that
+  ends before it has none, so an old range still returns its conversations and the report never answers
+  `rangeTooOld`. A bad `inboxIds` selection is a 400 `invalidInboxIds`.
+- `listReportingAdAccounts`: `{ data: [{ id, name, network, currency, timezone, status, providerStatus }],
+  complete, sources: [{ kind, channel?, integrationId?, label, health }] }`; `status` is `active |
+  disabled | unsettled | pendingReview | pendingSettlement | inGracePeriod | pendingClosure | closed |
+  other` from Meta's `account_status`. `complete: false` means a source failed or a list was cut
+  short, so an account may be missing.
+- `listConnectionStatuses`: `{ items: [{ kind: adsWide | clickToMessage | googleAds,
+  network, channel?, integrationId?, inboxId?, label, status }] }`, including invalid and expired
+  connections (unlike `ads.listConnections`, which stays active-only). There is one `clickToMessage` item
+  for every ads-eligible channel integration, connected or not (`notConnected` = no ads connection), and
+  only that kind also has `inboxId` and the status `unsupported` (an Instagram account connected through
+  native login); `adsWide` and `googleAds` keep `connected | reconnectRequired | notConnected`. The
+  Conversions API is not listed: it has its own section. Hidden kinds (white-label) are omitted. No Meta
+  call.
+- `disconnectReportingConnection`: the Ads-wide `revokeAndDisconnect`; `204` also when nothing is
+  connected; allowed after the plan expires; a read-only token is refused. `adsAdmin` is the scope for
+  connection administration from now on; the existing `DELETE /v1/ads/connections/{channel}/{integrationId}`
+  accepts `ads` **or** `adsAdmin`. The reporting reads stay on `ads`
+  (`docs/developer/workspace-api-tokens.md`). `adsAdmin` is an enum value only (no migration); a token
+  with `scopes: null` has it.
+- Starting OAuth stays a browser redirect (exempt from invariant 23).
+- Unchanged: `/v1/ads/analytics/*`, `/v1/ads/funnel*`, `/v1/ads/{channel}/ad-accounts`,
+  `/v1/ads/campaigns/*`, `/v1/ads/connections`, `/v1/ads/conversions/export`,
+  `/v1/ads/retarget-audiences`, `/v1/ads/referral-*`, `/v1/ads/capi-delivery`. Moving a page in the UI
+  never changed its public API. The private `retargetAdAction` now requires a channel; the public
+  retarget is unchanged.
+
+**CLI** (`apps/cli/src/openapi-loader.ts`, `COMMAND_NAME_OVERRIDES`): `chatbotx ads reporting-ad-accounts`
+(the derived name would have collided with `ads ad-accounts list <channel>`),
+`ads reports-ad-performance`, `ads reports-daily-performance`, `ads connection-statuses`,
+`ads disconnect-reporting-connection`. Names are pinned in
+`apps/cli/__tests__/openapi-loader-command-names.test.ts` and listed in `apps/cli/README.md`. No
+reporting operation sets `visibility: "default"`, so they are reachable on MCP through
+`search_tools` / `call_tool` and `apps/mcp-server/README.md`'s default set is unchanged; the MCP tool
+name is the snake-cased operation id.
+
+## All ad accounts (reports)
+
+Both reports take an optional `adAccountId`. Omitted, they cover every reachable ad account of ONE
+currency (the old dashboard's default, never a sum of currencies). The currency is `currency` (ISO 4217,
+`^[A-Z]{3}$`), else the one with the most accounts (a tie: alphabetically first); `availableCurrencies`
+on every ready output lists the choices. A currency no account uses is `adAccountNotFound` (`unavailable` `providerUnavailable` when the account list was incomplete); no account
+at all keeps `reconnectRequired` / `unavailable` / `adAccountNotFound` (a healthy connection whose user has no ad account; `notConnected` is only for no source at all).
+
+- **Accounts** come from `ReportingSources.accounts` (id, currency, timezone), no extra Meta call
+  (`ads-analytics/report-account-scope.ts`). More than 50 accounts in the currency is `tooLarge`
+  `tooManyAds`, never "the first 50". A group of exactly one account IS the single-account report: same
+  snapshot key, `reach` kept, no `adAccounts`.
+- **Build** (`ad-performance-report-aggregate.ts`): each account's reads (cached inventory, ad
+  insights, account-level insights, one batched status lookup) run 3 at a time
+  through that account's own throttle gates. A running count of distinct ads over the union stops the
+  remaining reads past 10,000 (`tooManyAds`). Then ONE conversation-count call (every ad, so ads in no account of the union end up in `otherAds`), the 8 MiB
+  check, and the totals: per-account account-level totals summed, `ctr`/`cpc`/`cpm` recomputed,
+  `reach` null, `conversations` the rows' sum. With `inboxIds` the survivor rule applies over the union.
+  Rows carry `adAccountId` (Ads Manager link); `adAccount` is null and `adAccounts` lists every account
+  with `included`.
+- **Daily** (`daily-performance-report.ts`): the chart takes currency,
+  timezone, included and excluded accounts and the ad ids from the ad report's snapshot for the SAME input
+  (a cold Overview's two requests cost one set of inventory and ad-insight reads; if that snapshot cannot be
+  built, its failure is the chart's outcome). It then reads only the included accounts' daily insights, sums
+  the spend per date key, and makes one per-day conversation count over the snapshot's ads (with `inboxIds`
+  the snapshot only has the ads with conversations there, which is all the chart needs: spend stays the
+  accounts'). Our conversations are bucketed, and the day cut made, in the accounts' shared timezone, else
+  the workspace's. Meta's spend is NOT re-cut: each account's spend is bucketed by Meta in that account's
+  own timezone (the date keys are passed unchanged), so with accounts in different timezones a day's spend
+  and conversations are an approximation near day edges.
+- **Partial failure**: no access / not found / reconnect leaves the account out (`included: false`,
+  `reason`). A temporary failure (throttle, provider) serves the existing COMPLETE aggregate as stale
+  when there is one, else (nothing cached, or only a partial one) the partial aggregate is built once,
+  inside the one coalesced build, and cached. Any excluded account adds a `providerUnavailable` warning
+  and the partial result is fresh for 60 s only (`freshForMs` on its snapshot, for the ad report and the
+  chart alike). An account whose daily read fails is excluded from the chart too. None usable: the existing
+  failure state.
+- **Incomplete account discovery** (`accountsComplete: false` on the ready output; a source that
+  needs a reconnect does NOT set it, its `health` and the `someSourcesNeedReconnect` warning are the
+  signals): when a reporting source's account list failed or was cut short, an account of the currency may be missing. The report
+  then stays an aggregate (a group of one never delegates to the single-account report), carries a
+  `providerUnavailable` warning and `accountsComplete: false`, is fresh for 60 s, and a requested
+  currency nobody listed is `unavailable/providerUnavailable` (`adAccountNotFound` only when discovery
+  was complete). No account listed at all keeps the existing states.
+- **Keys and caches**: the snapshot and chart keys carry the scope (`["account", id]`, or `["currency",
+  cur, timezone, complete|incomplete, ...sortedIds]`); the ad report's key is the one the chart reads its
+  snapshot with. Per-account details and inventory are the same SWR entries for single and aggregate
+  reports. The single-account report takes name, currency and timezone from the reporting sources when the
+  account is listed there and reads its details only otherwise.
+- Amounts of different currencies are never added. One aggregate build costs one workspace build
+  budget, and concurrent requests for the same key share one build (the snapshot lock for the ad
+  report and the chart).
+
+## Inbox filter (reports)
+
+Both reports (`ads.getAdPerformanceReport`, `ads.getDailyPerformanceReport`, public and builder twins)
+take `inboxIds` (1 to 200 ids from `inboxes.list`, `MAX_FUNNEL_INTEGRATION_IDS`; one value, a comma list or an array, like `statuses`). An empty list is a
+schema error and is never read as "every inbox".
+
+- **Resolution** (`ads-analytics/report-inbox-scope.ts`, `resolveReportInboxScope`): one query
+  (`conversionEventRepository.findIntegrationsByInboxIds`, a workspace-scoped `UNION ALL` over the
+  WhatsApp, Messenger and Instagram integration tables; `inboxId` is unique in each) maps the inboxes to
+  their integrations. Every id must be an inbox of the workspace with an integration on an ads channel,
+  all on one channel, and on `conversationChannel` when that is given; anything else is a 400
+  `invalidInboxIds` (declared in `.errors()`), raised before any Meta call and before the
+  `notConnected` check. Ready outputs echo `inboxes: [{ id, channel, integrationId }]`.
+- **Ad performance**: the funnel is called once with `{ channel, integrationIds }`. Only ads with
+  conversations in those inboxes are kept (the old dashboard's survivor rule, `merge.ts`); the totals
+  are the sums of the surviving rows with `ctr` (percent), `cpc` and `cpm` (per 1000) recomputed,
+  `reach` null (it cannot be summed across ads), and `costPerConversation` from the surviving spend.
+  The account-level insights call is skipped. `unattributed` and `otherAds` count only the selected inboxes.
+- **Daily**: `conversations` is narrowed to the inboxes; `spend` stays the whole ad account's (Meta does
+  not split spend by inbox).
+- **Cache keys** include the sorted integration ids, so the same inboxes in any order share an entry;
+  `FIELDS_VERSION` is 5 for the ad report (snapshots built before `otherAds` are not read) and 5 for the daily chart (before `leads`, `purchases` and `otherConversations`). The Overview's delivery card
+  counts by the selected options' integrations (the page loads them with the options through
+  `adsAnalyticsService.listInboxIntegrations`, so it needs no report); the referral card is hidden.
+
+## Known limits (Beta)
+
+- **WhatsApp broadcast row action** is keyed on the page's channel filter: report rows carry no
+  destination channel, so the action only appears when the page is filtered to WhatsApp.
+- **Limited access** (a source that lacks permission on the account) shows the "Ad account not found"
+  copy, not a dedicated message.
+- **Ads with conversations that are not in the report's rows** (an agency's account, an account left out,
+  another currency, or an archived or deleted ad with no delivery in the range) are not dropped: their
+  conversations are counted without restricting the funnel to the report's ads and returned as `otherAds`
+  (the sum and the 500 ads with the most conversations). They have no spend here, so they are in no row,
+  total or cost per conversation; the daily chart draws them as their own line. The counts reuse today's funnel semantics
+  (`firstInteractionAt`, which outbound-first threads also set). The funnel from session facts replaces this later.
+- **No async report jobs**: more than 10,000 ads (`tooManyAds`) or more data than Meta returns in one
+  read (`tooMuchData`) has no workaround except a shorter range (for `tooMuchData`) or one ad account (for `tooManyAds` over All ad accounts). The Archived status shows archived ads
+  with activity in the range, not every archived ad of the account.
+- **Requests that start together** before the first Meta throttle answer can each call Meta once.
+- **Not built**: campaigns, creatives, audiences, rules and budget management (their menu items say
+  "Soon" and open a placeholder page), TikTok and Google reporting, billing or entitlements for Ads.
+- **Machine translations**: the new keys (`ads.nav.*`, `facebookAds.connectError.*`,
+  `fields.tokenScopes.adsAdmin`, `fields.permissions.ads*`, ...) are hand-written only in `en` and `vi`;
+  the 19 other locales are machine-written and need a native check.
+- Not verifiable without a connected Meta ads account: the real-data states (CTR and totals against
+  Ads Manager, the delete dialog with a real ad, the Ads-wide disconnect dialog).
+
+## Deploy notes
+
+- **Migrations**, applied in this order and before the builder (the Ads connect, the disconnect guard
+  and every reseller-tenant read use the columns; rolling back the code leaves them unused):
+  1. `*_ads_beta_columns`: nullable columns without a default (metadata-only, every statement
+     `IF NOT EXISTS`): `ConnectSession.requestContext`, `Tenant.hiddenFeatures` and `facebookUserId` on
+     `IntegrationFacebookAds` and `MessagingAdsConnection`;
+  2. `*_ads_beta_indexes`: the indexes built `CONCURRENTLY` (outside a transaction, every statement
+     re-runnable). The grant check reads the partial `facebookUserId` index of each table and the
+     expression index on the Messenger integration's user; there is no other index for it.
+
+  After the indexes run the worker-package backfill
+  `pnpm --filter worker backfill:meta-ads-facebook-user-id` (re-runnable; see "Deploy" under the revoke
+  section above).
+- **Behaviour changes on deploy**: Meta Ads OAuth links started before the deploy show "link expired";
+  stored Ads rows are never rewritten (their `auth.version` is ignored); the Ads dashboard URLs
+  redirect (bookmarks keep working); a member row without `ads` reads as off (there is no read-time default from `analytics`), so give
+  `ads` to the members who should manage ads; super admins are unaffected and members with `analytics`
+  keep the reports.
+- **Meta app permissions**: `ads_read` and `ads_management` are the permissions the section uses, plus
+  the Page permissions of `FACEBOOK_ADS_SCOPES`. Requesting or renewing App Review permissions is the
+  owner's task, not part of the deploy; the section keeps `ads_read` usage visible for renewals.
+- **Graph version**: the Ads code moves to `v27.0`. Before this change the code still used the
+  removed root `?ids=` read on an older version, so Click-to-Message status reads may have been failing
+  in production; verify them after the deploy.
+- Reporting itself needs no worker job (all reads happen in the builder request); the worker package is
+  only used for the one-off `facebookUserId` backfill above.
+
+**Generic connections API.** The private `connections` procedures refuse create and reconnect for the
+`facebookAds` provider outright (it connects only through the Ads section's own connect session); rename,
+refresh and disconnect require `ads` for it (`assertCanChangeProvider` in `connections/api/private.ts`), and its disconnect
+goes through the registry's `facebookAds` teardown hook (`packages/connections/src/facebook-ads-teardown.ts`).
+The public token path shares it: public and private disconnect release `ads_management` / `ads_read`
+only when no other holder needs them, and a failed release never fails the disconnect.

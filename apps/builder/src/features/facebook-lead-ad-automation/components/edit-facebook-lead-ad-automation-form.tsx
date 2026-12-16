@@ -118,7 +118,7 @@ export function EditFacebookLeadAdAutomationForm({
 
             <div className="flex justify-end gap-2">
               <Button
-                onClick={() => router.push(`/space/${workspaceId}/fb-lead-ads`)}
+                onClick={() => router.push(`/space/${workspaceId}/ads/leads`)}
                 type="button"
                 variant="ghost"
               >

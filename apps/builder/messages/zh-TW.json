@@ -1065,9 +1065,11 @@
       "triggers": "觸發器",
       "webhooks": "Webhook",
       "conversions": "Conversions",
+      "ads": "廣告",
       "triggersDescription": "建立、編輯和刪除觸發器。",
       "webhooksDescription": "建立、編輯和刪除 Webhook。",
-      "conversionsDescription": "傳送、匯入並自動化轉換。擁有分析權限的成員可檢視。"
+      "conversionsDescription": "傳送、匯入並自動化轉換。擁有分析權限的成員可檢視。",
+      "adsDescription": "管理廣告:連結廣告帳號、投放 Click to Message 廣告並使用廣告操作(再行銷、匯出)。擁有分析權限的成員仍可檢視廣告報表。"
     },
     "member": {
       "label": "會員"
@@ -1603,7 +1605,8 @@
       "places": "地點",
       "templates": "範本",
       "polls": "Polls",
-      "posts": "貼文"
+      "posts": "貼文",
+      "adsAdmin": "廣告管理"
     },
     "adReferral": {
       "label": "Ads",
@@ -4448,21 +4451,46 @@
     },
     "errors": {
       "invalidAppSettings": "Facebook 應用程式設定無效"
+    },
+    "connectError": {
+      "title": "無法連結 Meta 廣告",
+      "dismiss": "關閉",
+      "stateMismatch": "無法驗證此次連結嘗試，或已過期。請重新連結以繼續。",
+      "permissionDenied": "只有擁有廣告權限的工作區管理員才能連結 Meta Ads。",
+      "providerDenied": "未授予 Meta 存取權。請重新連結並允許所要求的權限。",
+      "exchangeFailed": "無法完成 Meta 登入。請重新連結以繼續。",
+      "providerUnavailable": "Meta 暫時無法使用，因此無法完成連結。請稍後再試。",
+      "generic": "連結時發生錯誤。請再試一次。"
     }
   },
   "ads": {
     "title": "廣告",
-    "dashboardNav": {
-      "whatsapp": "Click-to-WhatsApp廣告",
-      "messenger": "Click-to-Messenger廣告",
-      "instagram": "Click-to-Instagram廣告",
-      "google": "Google Ads"
+    "nav": {
+      "overview": "總覽",
+      "adPerformance": "廣告",
+      "clickToMessage": "點擊發訊息廣告",
+      "leads": "潛在客戶",
+      "conversions": "轉換",
+      "connections": "連線",
+      "groupTracking": "追蹤",
+      "groupSettings": "設定",
+      "campaigns": "行銷活動",
+      "creatives": "廣告素材",
+      "audiences": "目標受眾",
+      "automationRules": "自動化規則",
+      "groupResources": "資源",
+      "soon": "即將推出",
+      "backToMainMenu": "主選單"
+    },
+    "soon": {
+      "campaigns": "在一棵樹中檢視行銷活動、廣告組合和廣告，可開關各層級並編輯預算與排程。",
+      "creatives": "圖片、影片和廣告素材庫，可依版位預覽。",
+      "audiences": "管理已建立的目標受眾，並建立相似受眾、網站受眾和互動受眾。",
+      "automationRules": "當指標超過上限時暫停廣告或調整預算，並在廣告被拒或預算用盡時收到提醒。"
     },
     "connectAccounts": {
-      "connectAdAccount": "連接廣告帳戶",
       "adAccountName": "廣告帳戶名稱",
       "adAccountsReconnectBanner": "您的 Meta 廣告帳戶權杖已過期或失去權限。請重新連接 Facebook 廣告，以維持廣告報表功能可用。",
-      "adAccountsNotConnected": "尚未連接任何 Meta 廣告帳戶。",
       "adAccountsEmpty": "此 Facebook 廣告連接找不到任何 Meta 廣告帳戶。",
       "reconnect": "重新連接",
       "reconnectSuccess": "WhatsApp 帳戶已重新連接。",
@@ -4480,57 +4508,17 @@
       }
     },
     "analytics": {
-      "title": "廣告分析",
-      "funnelOverview": "轉換流程總覽",
-      "conversationsStarted": "已發起的對話",
-      "qualifiedLeads": "合格名單",
-      "purchases": "購買",
-      "adSpend": "廣告花費",
-      "spendAccountLevelNote": "花費是以 Meta 廣告帳戶層級回報的；當選取了某個帳戶時，該帳戶下只有花費、沒有轉換流程活動的廣告將被隱藏。",
-      "revenue": "營收",
-      "roas": "廣告投資報酬率 (ROAS)",
-      "revenueCurrencyNote": "營收假設採用單一貨幣（美元）。目前尚未支援彙總多幣別的廣告帳戶。",
-      "costPerLead": "每筆名單成本",
-      "costPerPurchase": "每筆購買成本",
-      "impressions": "曝光次數",
-      "clicks": "點擊次數",
-      "cpc": "CPC",
-      "ctr": "CTR",
-      "cpm": "CPM",
-      "costPerConversation": "每次對話成本",
-      "costCurrencyNote": "成本指標與廣告花費一致，皆假設採用單一貨幣（美元）。",
-      "performanceChart": {
-        "title": "成效趨勢",
-        "empty": "此範圍內尚無對話、名單、購買或花費資料。"
-      },
-      "dateRange": {
-        "oneDay": "1天",
-        "oneWeek": "1週",
-        "oneMonth": "1個月",
-        "threeMonths": "3個月",
-        "custom": "自訂",
-        "apply": "套用"
-      },
       "allAds": "所有廣告",
       "adAccountFilter": {
-        "all": "所有廣告帳戶",
         "label": "廣告帳戶",
-        "unavailable": "無法載入廣告帳號——請在設定中檢查此整合的 Ads 連線，或工作區的 Facebook Ads 連線。",
-        "note": "以廣告帳戶篩選時，在所選日期範圍內有轉換但花費或曝光為零的廣告將被隱藏。"
+        "allAccounts": "所有廣告帳戶 · {currency}"
       },
       "channelFilter": {
         "label": "頻道",
         "allChannels": "所有頻道"
       },
       "retarget": "再行銷",
-      "thoseWhoPurchased": "已購買的使用者",
       "thoseWhoStartedConversation": "已發起對話的使用者",
-      "sendWhatsappBroadcast": "傳送 WhatsApp 廣播",
-      "singleInboxActionsHint": "匯出與再行銷一次僅針對一個收件匣。請選擇單一收件匣後再使用。",
-      "retargetOnChannel": "在{channel}上重新定位",
-      "from": "從",
-      "to": "到",
-      "unattributed": "未歸因",
       "retargetDialog": {
         "title": "再行銷廣告聯絡人",
         "createAudience": "建立受眾",
@@ -4539,23 +4527,18 @@
         "audiencePrefix": "廣告",
         "confirm": "開始同步",
         "success": "再行銷受眾同步已排入佇列。",
-        "error": "無法將再行銷受眾同步排入佇列。"
+        "error": "無法將再行銷受眾同步排入佇列。",
+        "pickChannel": "選擇管道",
+        "pickInbox": "選擇收件匣"
       },
       "delivery": {
         "title": "轉換傳送狀態",
         "sent": "已傳送",
         "pending": "待處理",
-        "failed": "失敗",
-        "skippedNoScope": "已略過（無權限範圍）",
-        "skippedRegion": "已略過（地區）",
-        "noScopeWarning": "由於此帳戶缺少事件權限，部分轉換未能傳送。請重新連接以啟用自動事件回報。",
-        "reconnectCta": "重新連接帳戶",
-        "empty": "此範圍內尚無轉換事件。"
+        "failed": "失敗"
       },
       "export": {
-        "conversations": "匯出對話",
-        "leads": "匯出名單",
-        "purchases": "匯出購買"
+        "conversations": "匯出對話"
       },
       "csv": {
         "contactName": "聯絡人姓名",
@@ -4564,7 +4547,13 @@
         "occurredAt": "發生時間",
         "channel": "頻道"
       },
-      "empty": "尚無資料。請連接廣告帳戶並開始追蹤轉換。"
+      "inboxFilter": {
+        "label": "收件匣",
+        "chooseChannel": "請先選擇頻道",
+        "dropped": "{count, plural, one {連結中的 # 個收件匣無法使用，已被忽略。} other {連結中的 # 個收件匣無法使用，已被忽略。}}",
+        "clear": "清除收件匣篩選",
+        "more": "收件匣：{count}"
+      }
     },
     "conversionEvents": {
       "tabs": {
@@ -4573,7 +4562,6 @@
         "messenger": "Messenger",
         "whatsapp": "WhatsApp"
       },
-      "selectIntegration": "整合",
       "templates": "範本",
       "selectTemplates": "選擇範本",
       "noTemplates": "找不到任何已核准的範本。",
@@ -4586,6 +4574,189 @@
       "replyOptions": "回覆選項",
       "firstReplyOnly": "僅限第一則訊息",
       "dedupeNote": "每個對話、每項規則，每天最多只會記錄 1 筆事件。"
+    },
+    "overview": {
+      "lastUpdated": "最後更新於 {time}",
+      "rangeClamped": "正在顯示最近 366 天",
+      "conversationsOnly": "來自所有廣告的對話，依您的收件匣統計。",
+      "otherAds": "來自其他廣告的對話",
+      "groups": {
+        "facebook": "Facebook 資料",
+        "conversations": "對話資料"
+      },
+      "chart": {
+        "title": "隨時間變化的成效",
+        "perAdLink": "查看每則廣告的統計 →",
+        "spend": "花費（{currency}，左軸）",
+        "conversations": "來自廣告的對話（右軸）",
+        "description": "依日期統計的花費與來自廣告的對話，{from} – {to}。",
+        "inboxSpendCaption": "花費為整個廣告帳戶的資料；對話為所選收件匣的資料。"
+      },
+      "actions": {
+        "connectMeta": "連接 Meta",
+        "reconnect": "重新連接"
+      },
+      "warnings": {
+        "throttled": "Facebook 正在限制此廣告帳戶的呼叫。目前顯示 {time} 的資料，約 {minutes} 分鐘後更新。",
+        "providerUnavailable": "無法連線到 Facebook。目前顯示 {time} 的資料;Facebook 恢復可用後會自動重新整理。",
+        "rateLimited": "此工作區要求的報表過多。目前顯示 {time} 的資料;約 {minutes} 分鐘後重新整理。",
+        "someSourcesNeedReconnect": "{source} 需要重新連接。僅此連線可讀取的廣告帳戶不包含在內。"
+      },
+      "states": {
+        "notConnected": {
+          "title": "連接 Meta 以查看廣告統計",
+          "body": "統計資料會從你的廣告帳戶讀取，並與廣告為 ChatbotX 帶來的對話並排顯示。"
+        },
+        "notConnectedMember": {
+          "title": "Meta 尚未連接",
+          "body": "請讓擁有廣告權限的工作區管理員連結 Meta,以檢視廣告統計資料。"
+        },
+        "reconnectRequired": {
+          "title": "重新連接 Meta",
+          "body": "用於讀取統計的所有連線皆已過期或在 Facebook 上失去權限。請重新連接以繼續。"
+        },
+        "adAccountNotFound": {
+          "title": "找不到廣告帳戶",
+          "body": "目前的連線已無法存取所選廣告帳戶。請選擇其他帳戶。"
+        },
+        "tooLarge": {
+          "title": "報表過大",
+          "body": "請選擇較短的日期範圍。",
+          "action": "查看最近 7 天",
+          "tooManyAdsAllAccounts": "廣告數量過多，無法一併顯示。請選擇一個廣告帳戶。",
+          "tooManyAdsOneAccount": "此廣告帳戶的廣告數量過多，無法顯示。"
+        },
+        "unavailable": {
+          "title": "統計暫時無法使用",
+          "body": "Facebook 正在限制此廣告帳戶的呼叫。請在約 {minutes} 分鐘後再試。",
+          "providerUnavailable": "無法載入 Facebook 資料。請再試一次。",
+          "rateLimited": "過去一分鐘內此工作區建立的報表過多。請稍後再試。"
+        },
+        "rangeTooOld": {
+          "title": "時間範圍起點過早",
+          "body": "該時間範圍早於已儲存的歷史記錄。請選擇更晚的開始日期。"
+        },
+        "failed": {
+          "title": "無法載入統計",
+          "body": "載入報表時發生錯誤。你的篩選條件已保留。"
+        },
+        "noAds": {
+          "title": "此廣告帳戶尚無廣告",
+          "body": "帳戶有廣告後，其統計資料將顯示在這裡。",
+          "action": "建立點擊發訊息廣告"
+        },
+        "noMatch": {
+          "title": "沒有符合篩選條件的廣告",
+          "body": "請嘗試移除部分篩選條件或變更搜尋。"
+        },
+        "noInboxMatch": {
+          "title": "這些收件匣中沒有含對話的廣告",
+          "body": "在此範圍內，所選收件匣中沒有任何廣告有對話。請清除收件匣篩選或選擇更長的範圍。"
+        },
+        "inboxesUnavailable": {
+          "title": "這些收件匣無法使用",
+          "body": "此連結中的收件匣已不存在或屬於其他頻道。請清除收件匣篩選以重新查看廣告。"
+        }
+      },
+      "reach": {
+        "accounts": "合併多個廣告帳戶時無法使用",
+        "inbox": "依收件匣篩選時無法使用"
+      },
+      "accounts": {
+        "excluded": "以下廣告帳戶未計入合計：",
+        "incomplete": "廣告帳戶清單可能不完整，因此這些合計中可能缺少某個帳戶。",
+        "reasons": {
+          "throttled": "Facebook 正在限制呼叫",
+          "providerUnavailable": "無法連線至 Facebook",
+          "reconnectRequired": "需要重新連線",
+          "adAccountNotFound": "已無法存取"
+        }
+      }
+    },
+    "performance": {
+      "metrics": {
+        "spend": "花費",
+        "impressions": "曝光次數",
+        "reach": "觸及人數",
+        "clicks": "點擊次數（全部）",
+        "cpc": "CPC（全部）",
+        "ctr": "CTR（全部）",
+        "cpm": "CPM",
+        "messagingConversationsStarted": "已開始的訊息對話",
+        "conversations": "來自廣告的對話",
+        "costPerConversation": "每次對話成本"
+      },
+      "status": {
+        "active": "刊登中",
+        "paused": "已暫停",
+        "inReview": "審核中",
+        "rejected": "已遭拒",
+        "withIssues": "有問題",
+        "archived": "已封存",
+        "deleted": "已刪除",
+        "unknown": "未知"
+      },
+      "statusFilter": {
+        "all": "全部（不含已刪除）"
+      },
+      "onlyConversations": "僅限有對話的廣告",
+      "clearFilters": "清除篩選",
+      "search": {
+        "placeholder": "搜尋行銷活動、廣告組合、廣告或 ID"
+      },
+      "table": {
+        "title": "依廣告 ID 統計",
+        "tooltip": "帳戶中的所有廣告（不含已刪除），包括尚未曝光的廣告。指標涵蓋所選日期範圍。",
+        "tooltipAria": "資料範圍",
+        "caption": "{count} 則廣告 · {account}",
+        "adId": "廣告 ID",
+        "name": "名稱",
+        "status": "狀態",
+        "actions": "操作",
+        "unattributed": "未歸屬於廣告",
+        "unattributedHint": "Facebook 未傳送廣告 ID 的廣告對話",
+        "account": "廣告帳戶"
+      },
+      "pager": {
+        "range": "第 {from}–{to} 則，共 {total} 則廣告",
+        "perPage": "{count} 列 / 頁",
+        "perPageAria": "每頁列數",
+        "previous": "上一頁",
+        "next": "下一頁",
+        "page": "第 {page} / {pages} 頁"
+      },
+      "rowActions": {
+        "menuAria": "{name} 的操作",
+        "openAdAria": "在廣告管理員中開啟廣告 {id}",
+        "whatsappBroadcast": "傳送 WhatsApp 群發",
+        "viewOnMeta": "在 Meta 上查看"
+      },
+      "otherAds": {
+        "title": "有對話的其他廣告",
+        "hint": "這些廣告屬於其他廣告帳號，或已封存或刪除。"
+      }
+    },
+    "connections": {
+      "disconnect": {
+        "description": "{connection} 將不再用於在 ChatbotX 中讀取統計資料和管理廣告。\nChatbotX 將移除此連線。只有在沒有其他連線仍在使用時，才會為該 Facebook 帳號撤銷 Meta 的 ads_management 與 ads_read 權限；其他權限絕不會被撤銷。\n已同步的統計資料會保留。Meta 上正在投放的廣告不會停止。"
+      },
+      "joinedLabel": "{first} – {second}",
+      "askSuperAdmin": "請讓擁有廣告權限的工作區管理員連結、重新連結或中斷廣告帳號。",
+      "status": {
+        "connected": "已連接",
+        "reconnectRequired": "需要重新連接",
+        "notConnected": "未連接"
+      },
+      "kinds": {
+        "adsWide": {
+          "title": "Meta Ads",
+          "description": "讀取廣告帳戶的統計資料，並管理整個工作區的廣告。"
+        },
+        "googleAds": {
+          "title": "Google Ads",
+          "description": "將對話產生的轉換傳送到 Google Ads。"
+        }
+      }
     }
   },
   "googleSheets": {
@@ -7719,11 +7890,21 @@
     "title": "Click-to-Message廣告",
     "description": "廣告會將使用者直接引導至 Messenger、Instagram 或 WhatsApp 上的對話。",
     "empty": {
-      "title": "此頻道尚未連接帳號",
+      "title": "尚未連接任何頻道帳號",
       "description": "請先連接一個頻道帳號，然後回到這裡建立廣告。",
       "cta": "前往頻道設定"
     },
-    "dashboardCta": "在廣告儀表板中檢視"
+    "list": {
+      "search": "搜尋帳號",
+      "filterLabel": "依管道篩選",
+      "all": "全部",
+      "account": "帳號",
+      "manageAds": "管理廣告",
+      "unsupported": "已透過 Instagram 登入連接：無法投放廣告",
+      "noMatch": "找不到帳號",
+      "backToList": "所有帳號"
+    },
+    "dashboardCta": "在廣告總覽中查看"
   },
   "ecommerce": {
     "title": "電子商務",
@@ -8377,6 +8558,13 @@
     "description": "選擇此租使用者中的工作區可以建立哪些頻道類型。",
     "hint": "取消選取每個頻道以允許所有頻道。",
     "hiddenByPlatform": "已被平台管理員隱藏—您無法重新啟用此頻道。"
+  },
+  "platformFeatures": {
+    "title": "隱藏的功能",
+    "description": "勾選某項功能，即可對此租戶下的工作區隱藏它。",
+    "hint": "不勾選任何功能則顯示全部功能。",
+    "hiddenByPlatform": "已被平台管理員隱藏——你無法重新啟用此功能。",
+    "metaAds": "Meta Ads"
   },
   "platformDefaultTemplate": {
     "title": "預設範本",
@@ -11028,8 +11216,7 @@
         "description": "流程步驟或觸發器傳送轉換後，會顯示在這裡。"
       },
       "error": {
-        "title": "無法載入統計資料",
-        "retry": "重試"
+        "title": "無法載入統計資料"
       },
       "viewStatistics": "檢視統計",
       "deliveryRateNone": "—",
@@ -11371,7 +11558,8 @@
       "createFailed": "建立失敗",
       "creating": "建立中...",
       "publish": "發布",
-      "pause": "暫停"
+      "pause": "暫停",
+      "deleting": "刪除中"
     },
     "messages": {
       "created": "廣告草稿已建立。",
@@ -11395,11 +11583,12 @@
       "reconnectNeeded": "此連線需要重新連接。",
       "refresh": "重新整理",
       "whatsappPageRequiredNote": "點擊即可開啟 WhatsApp 的廣告仍須連結一個 Facebook 粉絲專頁（Meta 的規定）——您可在建立廣告時選擇。",
-      "emptyDashboardNote": "在此建立的廣告現在會自動顯示在此頻道的廣告儀表板中——在那裡的篩選器中選擇此整合即可查看其帳號與花費。"
+      "emptyDashboardNote": "在此建立的廣告會自動顯示在廣告總覽和統計中。"
     },
     "insights": {
       "title": "成效",
       "empty": "尚無資料",
+      "partialFailure": "部分成效數據無法載入，請稍後再試。",
       "impressions": "曝光次數",
       "reach": "觸及人數",
       "spend": "花費",
@@ -11413,6 +11602,10 @@
         "last_30d": "最近30天",
         "last_7d": "最近7天"
       }
+    },
+    "deleteConfirm": {
+      "title": "刪除「{name}」？",
+      "description": "ChatbotX 將請求 Meta 刪除此廣告活動、廣告組合和廣告。此操作無法復原。\nChatbotX 中的紀錄會保留：顯示「刪除中」，若 Meta 拒絕刪除則顯示原因。"
     }
   },
   "accountFields": {
@@ -12891,8 +13084,7 @@
         "description": "將訂單總額傳送到所選的轉換動作。只回報來自 Google 廣告的客戶。",
         "conversionAction": "轉換動作",
         "conversionActionPlaceholder": "選擇轉換動作",
-        "hint": "訂單總額與幣別會作為轉換價值傳送。",
-        "connect": "在 設定 → 整合 中連接 Google Ads"
+        "hint": "訂單總額與幣別會作為轉換價值傳送。"
       },
       "tiktok": {
         "title": "TikTok",

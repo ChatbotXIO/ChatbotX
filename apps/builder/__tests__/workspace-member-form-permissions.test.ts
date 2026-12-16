@@ -30,4 +30,18 @@ describe("toFormPermissions", () => {
       conversions: false,
     })
   })
+
+  test("a stored row without ads opens with ads off, whatever analytics holds", () => {
+    expect(toFormPermissions(legacy).analytics).toBe(true)
+    expect(toFormPermissions(legacy).ads).toBe(false)
+  })
+
+  test("a stored ads value round-trips unchanged", () => {
+    const stored = { ...legacy, analytics: true, ads: false }
+
+    expect(toFormPermissions(stored).ads).toBe(false)
+    expect(toFormPermissions(toFormPermissions(stored))).toEqual(
+      toFormPermissions(stored),
+    )
+  })
 })

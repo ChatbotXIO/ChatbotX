@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e5709369-9026-48d6-9c65-291ef1b9f27e",
+  "prevIds": [
+    "434424a1-a7ee-4108-aa99-2880c69b55b2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ConnectSession",
+        "requestContext"
+      ],
+      "writes": [
+        "s|col|public.ConnectSession.requestContext",
+        "n|col|public.ConnectSession.requestContext",
+        "e|col|public.ConnectSession.requestContext"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Tenant",
+        "hiddenFeatures"
+      ],
+      "writes": [
+        "s|col|public.Tenant.hiddenFeatures",
+        "n|col|public.Tenant.hiddenFeatures",
+        "e|col|public.Tenant.hiddenFeatures"
+      ],
+      "reads": [
+        "n|tbl|public.Tenant",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationFacebookAds",
+        "facebookUserId"
+      ],
+      "writes": [
+        "s|col|public.IntegrationFacebookAds.facebookUserId",
+        "n|col|public.IntegrationFacebookAds.facebookUserId",
+        "e|col|public.IntegrationFacebookAds.facebookUserId"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationFacebookAds",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessagingAdsConnection",
+        "facebookUserId"
+      ],
+      "writes": [
+        "s|col|public.MessagingAdsConnection.facebookUserId",
+        "n|col|public.MessagingAdsConnection.facebookUserId",
+        "e|col|public.MessagingAdsConnection.facebookUserId"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdsConnection",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectSession",
+        "name": "requestContext",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Tenant",
+        "name": "hiddenFeatures",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationFacebookAds",
+        "name": "facebookUserId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdsConnection",
+        "name": "facebookUserId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm"
 import {
+  index,
   jsonb,
   pgTable,
   text,
@@ -46,6 +48,9 @@ export const facebookMarketingMessagesAuthModel = pgTable(
     facebookUserId: text(),
   },
   (table) => [
+    index("FacebookMarketingMessagesAuth_facebookUserId_idx")
+      .on(table.facebookUserId)
+      .where(sql`${table.facebookUserId} IS NOT NULL`),
     uniqueIndex("FacebookMarketingMessagesAuth_workspaceId_key").using(
       "btree",
       table.workspaceId.asc().nullsLast(),

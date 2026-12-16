@@ -2,7 +2,7 @@
 
 import { updateOrderAdSignals } from "@chatbotx.io/business"
 import { workspaceIdrequestParams } from "@/features/common/schema"
-import { assertCanManageGoogleAds } from "@/features/integration-google-ads/lib/assert-can-manage-google-ads"
+import { assertNotGoogleAdsSupportSession } from "@/features/integration-google-ads/lib/google-ads-exception"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { permissionRequiredException } from "@/lib/auth/permission-required-exception"
 import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
@@ -20,10 +20,10 @@ export const updateOrderAdSignalsAction = workspaceActionClient
   .inputSchema(updateOrderAdSignalsRequest)
   .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput, ctx }) => {
     if (parsedInput.googleAds) {
-      await assertCanManageGoogleAds({
-        workspaceId,
-        isSupportSession: ctx.isSupportSession,
-      })
+      if (!hasWorkspacePermission(ctx.workspaceMemberPermissions, "ads")) {
+        throw await permissionRequiredException()
+      }
+      await assertNotGoogleAdsSupportSession(ctx.isSupportSession)
     }
     if (parsedInput.tiktok) {
       await assertWorkspaceSuperAdmin(workspaceId)
