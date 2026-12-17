@@ -106,6 +106,27 @@ describe("stepSendTyping", () => {
     expect(result.delayNextMs).toBe(37_000)
   })
 
+  test("tells the channel only the seconds left when the job started late", async () => {
+    vi.setSystemTime(START.getTime() + 10_000)
+
+    const result = await run({}, { seconds: 30 })
+
+    expect(mocks.sendTypingToChannel).toHaveBeenCalledWith(
+      expect.objectContaining({ seconds: 20 }),
+    )
+    expect(result.delayNextMs).toBe(20_000)
+  })
+
+  test("shows nothing once the deadline has passed", async () => {
+    vi.setSystemTime(START.getTime() + 30_000)
+
+    const result = await run({}, { seconds: 30 })
+
+    expect(mocks.sendTypingToChannel).not.toHaveBeenCalled()
+    expect(mocks.scheduleTypingRefreshes).not.toHaveBeenCalled()
+    expect(result.delayNextMs).toBe(0)
+  })
+
   test("a random flow key gives no refresh job key", async () => {
     await run({ flowExecutionKey: "flow-inline-abc" })
 
