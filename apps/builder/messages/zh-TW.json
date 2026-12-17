@@ -6224,7 +6224,6 @@
     "renewed": "Zalo 登入已更新",
     "reconnected": "Zalo 帳號已重新連接",
     "reconnect": "重新連接",
-    "scanAgain": "重新掃描 QR 碼",
     "statusLabel": "狀態",
     "status": {
       "connected": "已連接",
@@ -6233,7 +6232,7 @@
       "disconnected": "已中斷連接"
     },
     "lastError": {
-      "sessionExpired": "Zalo 不再接受此登入（已登出或已過期）。請掃描新的 QR 碼。",
+      "sessionExpired": "Zalo 已不再接受此登入（已登出或已過期）。請點擊「重新連線」，並用 Zalo 應用程式掃描 QR 碼。",
       "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。",
       "proxyUnreachable": "此頻道的代理都無法使用，因此訊息已停止。請修改代理，或點擊「重新連線」以恢復。"
     },

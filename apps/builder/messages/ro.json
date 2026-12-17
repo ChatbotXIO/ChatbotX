@@ -6178,7 +6178,6 @@
     "renewed": "Autentificare Zalo reînnoită",
     "reconnected": "Cont Zalo reconectat",
     "reconnect": "Reconectează",
-    "scanAgain": "Scanează din nou codul QR",
     "statusLabel": "Stare",
     "status": {
       "connected": "Conectat",
@@ -6187,7 +6186,7 @@
       "disconnected": "Deconectat"
     },
     "lastError": {
-      "sessionExpired": "Zalo nu mai acceptă această autentificare (deconectat sau expirat). Scanează un cod QR nou.",
+      "sessionExpired": "Zalo nu mai acceptă această autentificare (deconectată sau expirată). Apăsați Reconectare și scanați codul QR cu aplicația Zalo.",
       "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat).",
       "proxyUnreachable": "Niciun proxy al acestui canal nu funcționează, așa că mesajele s-au oprit. Corectați proxy-urile sau apăsați Reconectare pentru a relua."
     },

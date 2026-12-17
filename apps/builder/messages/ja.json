@@ -6155,7 +6155,6 @@
     "renewed": "Zaloのログインを更新しました",
     "reconnected": "Zaloアカウントを再接続しました",
     "reconnect": "再接続",
-    "scanAgain": "QRコードを再スキャン",
     "statusLabel": "ステータス",
     "status": {
       "connected": "接続済み",
@@ -6164,7 +6163,7 @@
       "disconnected": "切断済み"
     },
     "lastError": {
-      "sessionExpired": "Zaloがこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。新しいQRコードをスキャンしてください。",
+      "sessionExpired": "Zalo はこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。「再接続」を押して、Zalo アプリで QR コードを読み取ってください。",
       "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。",
       "proxyUnreachable": "このチャネルのプロキシがどれも動かないため、メッセージが停止しました。プロキシを修正するか、「再接続」を押して再開してください。"
     },

@@ -8,31 +8,36 @@ import { orpc } from "@/lib/orpc/query"
 import type { ZaloPersonalAccountResource } from "../schema/resource"
 import { useInvalidateZaloPersonal } from "./use-invalidate-zalo-personal"
 
-/**
- * Whether "Reconnect" can resume the account: it stopped for any reason but
- * an expired login, which only a new QR scan fixes.
- */
+/** "Reconnect" is offered whenever the account stopped, whatever the reason. */
 export const canReconnectZaloPersonal = (
-  account: Pick<ZaloPersonalAccountResource, "status" | "lastError">,
-): boolean =>
-  account.status === "needs_reauth" && account.lastError !== "session_expired"
+  account: Pick<ZaloPersonalAccountResource, "status">,
+): boolean => account.status === "needs_reauth"
 
 /**
- * "Reconnect" (`zaloPersonal.reconnect`): finds a working proxy of the
- * account's list, checks its login with Zalo and resumes it. An expired
- * login opens the QR scan instead.
+ * The one "Reconnect" button of a stopped account. It does what the reason
+ * calls for: an expired login opens the QR scan straight away (the stored
+ * one can not work); anything else goes through `zaloPersonal.reconnect`,
+ * which finds a working proxy, checks the stored login with Zalo and
+ * resumes. A login Zalo refuses there opens the QR scan too; no working
+ * proxy hands over to the proxy dialog (`onProxiesDead`), when given.
  */
 export const useReconnectZaloPersonal = ({
+  workspaceId,
+  account,
   onScanAgain,
+  onProxiesDead,
   onReconnected,
 }: {
+  workspaceId: string
+  account: Pick<ZaloPersonalAccountResource, "id" | "lastError">
   onScanAgain: () => void
+  onProxiesDead?: () => void
   onReconnected?: () => void
 }) => {
   const t = useTranslations()
   const invalidateAccounts = useInvalidateZaloPersonal()
   const invalidateInboxes = useInvalidateInboxes()
-  return useMutation(
+  const mutation = useMutation(
     orpc.zaloPersonalAPI.reconnect.mutationOptions({
       onSuccess: () => {
         toast.success(t("zaloPersonal.reconnected"))
@@ -42,7 +47,6 @@ export const useReconnectZaloPersonal = ({
       },
       onError: (error) => {
         const code = "code" in error ? error.code : null
-        // An expired login can only be fixed by a new scan.
         if (code === "zaloPersonalSessionExpired") {
           invalidateAccounts()
           toast.error(t("zaloPersonal.lastError.sessionExpired"))
@@ -51,10 +55,21 @@ export const useReconnectZaloPersonal = ({
         }
         if (code === "zaloPersonalProxyFailed") {
           toast.error(t("zaloPersonal.proxy.noneWorking"))
+          onProxiesDead?.()
           return
         }
         toast.error(error.message || t("zaloPersonal.errors.generic"))
       },
     }),
   )
+
+  const reconnect = () => {
+    if (account.lastError === "session_expired") {
+      onScanAgain()
+      return
+    }
+    mutation.mutate({ workspaceId, id: account.id })
+  }
+
+  return { reconnect, isPending: mutation.isPending }
 }

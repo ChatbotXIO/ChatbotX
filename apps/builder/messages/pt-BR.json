@@ -6155,7 +6155,6 @@
     "renewed": "Login do Zalo renovado",
     "reconnected": "Conta do Zalo reconectada",
     "reconnect": "Reconectar",
-    "scanAgain": "Escanear o QR novamente",
     "statusLabel": "Status",
     "status": {
       "connected": "Conectada",
@@ -6164,7 +6163,7 @@
       "disconnected": "Desconectada"
     },
     "lastError": {
-      "sessionExpired": "O Zalo não aceita mais este login (saiu ou expirou). Escaneie um novo código QR.",
+      "sessionExpired": "O Zalo não aceita mais este login (saiu ou expirou). Clique em Reconectar e leia o código QR com o app Zalo.",
       "sessionReplaced": "O Zalo Web foi aberto em outro lugar e as mensagens pararam. Reconecte para continuar (esse Zalo Web será desconectado).",
       "proxyUnreachable": "Nenhum proxy deste canal funciona, então as mensagens pararam. Corrija os proxies ou clique em Reconectar para retomar."
     },

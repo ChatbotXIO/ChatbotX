@@ -177,6 +177,8 @@ export function ZaloPersonalProxyDialog({
   )
 
   const reconnect = useReconnectZaloPersonal({
+    workspaceId,
+    account,
     onScanAgain: () => {
       close()
       onNeedsRescan?.()
@@ -306,7 +308,7 @@ export function ZaloPersonalProxyDialog({
           {canReconnectZaloPersonal(account) && (
             <Button
               disabled={busy}
-              onClick={() => reconnect.mutate({ workspaceId, id: account.id })}
+              onClick={reconnect.reconnect}
               variant="outline"
             >
               {reconnect.isPending ? (

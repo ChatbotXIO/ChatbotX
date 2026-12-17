@@ -6178,7 +6178,6 @@
     "renewed": "Zalo oturumu yenilendi",
     "reconnected": "Zalo hesabı yeniden bağlandı",
     "reconnect": "Yeniden bağla",
-    "scanAgain": "QR kodu yeniden tara",
     "statusLabel": "Durum",
     "status": {
       "connected": "Bağlı",
@@ -6187,7 +6186,7 @@
       "disconnected": "Bağlantı kesildi"
     },
     "lastError": {
-      "sessionExpired": "Zalo bu oturumu artık kabul etmiyor (çıkış yapıldı veya süresi doldu). Yeni bir QR kodu tarayın.",
+      "sessionExpired": "Zalo artık bu oturumu kabul etmiyor (çıkış yapılmış veya süresi dolmuş). Yeniden bağlan'a basın ve QR kodunu Zalo uygulamasıyla tarayın.",
       "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır).",
       "proxyUnreachable": "Bu kanalın hiçbir proxy'si çalışmadığı için mesajlar durdu. Proxy'leri düzeltin veya devam etmek için Yeniden bağlan'a basın."
     },

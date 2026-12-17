@@ -16,7 +16,7 @@ import {
   HistoryIcon,
   Loader2Icon,
   PlusCircleIcon,
-  QrCodeIcon,
+  RefreshCwIcon,
 } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
@@ -286,7 +286,12 @@ function AccountRow({
   const t = useTranslations()
   const needsReconnect = account.status === "needs_reauth"
   const proxyBroken = account.lastError === "proxy_unreachable"
-  const reconnect = useReconnectZaloPersonal({ onScanAgain })
+  const reconnect = useReconnectZaloPersonal({
+    workspaceId,
+    account,
+    onScanAgain,
+    onProxiesDead: onOpenProxy,
+  })
 
   return (
     <TableRow>
@@ -328,18 +333,16 @@ function AccountRow({
         {canReconnectZaloPersonal(account) && (
           <Button
             disabled={reconnect.isPending}
-            onClick={() => reconnect.mutate({ workspaceId, id: account.id })}
+            onClick={reconnect.reconnect}
             size="sm"
             variant="outline"
           >
-            {reconnect.isPending && <Loader2Icon className="animate-spin" />}
+            {reconnect.isPending ? (
+              <Loader2Icon className="animate-spin" />
+            ) : (
+              <RefreshCwIcon />
+            )}
             {t("zaloPersonal.reconnect")}
-          </Button>
-        )}
-        {needsReconnect && !proxyBroken && (
-          <Button onClick={onScanAgain} size="sm" variant="outline">
-            <QrCodeIcon />
-            {t("zaloPersonal.scanAgain")}
           </Button>
         )}
         <Button

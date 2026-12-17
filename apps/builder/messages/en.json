@@ -6916,7 +6916,6 @@
     "renewed": "Zalo login renewed",
     "reconnected": "Zalo account reconnected",
     "reconnect": "Reconnect",
-    "scanAgain": "Scan QR again",
     "statusLabel": "Status",
     "status": {
       "connected": "Connected",
@@ -6925,7 +6924,7 @@
       "disconnected": "Disconnected"
     },
     "lastError": {
-      "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Scan a new QR code.",
+      "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Press Reconnect and scan the QR code with the Zalo app.",
       "sessionReplaced": "Zalo Web was opened elsewhere, so messages stopped. Reconnect to resume (this signs that Zalo Web out).",
       "proxyUnreachable": "None of this channel's proxies works, so messages stopped. Fix the proxies or press Reconnect to resume."
     },

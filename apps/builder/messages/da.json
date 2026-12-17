@@ -6178,7 +6178,6 @@
     "renewed": "Zalo-login fornyet",
     "reconnected": "Zalo-konto forbundet igen",
     "reconnect": "Forbind igen",
-    "scanAgain": "Scan QR-koden igen",
     "statusLabel": "Status",
     "status": {
       "connected": "Forbundet",
@@ -6187,7 +6186,7 @@
       "disconnected": "Afbrudt"
     },
     "lastError": {
-      "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Scan en ny QR-kode.",
+      "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Tryk på Genopret forbindelse, og scan QR-koden med Zalo-appen.",
       "sessionReplaced": "Zalo Web blev åbnet et andet sted, så beskederne stoppede. Forbind igen for at fortsætte (det Zalo Web bliver logget ud).",
       "proxyUnreachable": "Ingen af kanalens proxyer virker, så beskederne er stoppet. Ret proxyerne, eller tryk på Genopret forbindelse for at fortsætte."
     },

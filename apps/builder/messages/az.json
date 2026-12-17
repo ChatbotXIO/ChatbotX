@@ -6916,7 +6916,6 @@
     "renewed": "Zalo girişi yeniləndi",
     "reconnected": "Zalo hesabı yenidən qoşuldu",
     "reconnect": "Yenidən qoş",
-    "scanAgain": "QR kodu yenidən skan et",
     "statusLabel": "Status",
     "status": {
       "connected": "Qoşulub",
@@ -6925,7 +6924,7 @@
       "disconnected": "Ayrılıb"
     },
     "lastError": {
-      "sessionExpired": "Zalo bu girişi artıq qəbul etmir (çıxış edilib və ya müddəti bitib). Yeni QR kodu skan edin.",
+      "sessionExpired": "Zalo artıq bu girişi qəbul etmir (çıxış edilib və ya müddəti bitib). Yenidən qoşul düyməsini basın və QR kodu Zalo tətbiqi ilə skan edin.",
       "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək).",
       "proxyUnreachable": "Bu kanalın heç bir proksisi işləmir, ona görə mesajlar dayandı. Proksiləri düzəldin və ya bərpa üçün Yenidən qoşul düyməsini basın."
     },

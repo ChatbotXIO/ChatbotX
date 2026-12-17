@@ -6220,7 +6220,6 @@
     "renewed": "Đã làm mới đăng nhập Zalo",
     "reconnected": "Đã kết nối lại tài khoản Zalo",
     "reconnect": "Kết nối lại",
-    "scanAgain": "Quét lại mã QR",
     "statusLabel": "Trạng thái",
     "status": {
       "connected": "Đã kết nối",
@@ -6229,7 +6228,7 @@
       "disconnected": "Đã ngắt kết nối"
     },
     "lastError": {
-      "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Hãy quét mã QR mới.",
+      "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại rồi quét mã QR bằng app Zalo.",
       "sessionReplaced": "Zalo Web đã được mở ở nơi khác nên tin nhắn bị dừng. Bấm Kết nối lại để tiếp tục (Zalo Web kia sẽ bị đăng xuất).",
       "proxyUnreachable": "Không proxy nào của kênh này chạy được nên tin nhắn đã ngừng. Sửa proxy hoặc bấm Kết nối lại để chạy lại."
     },

@@ -100,7 +100,7 @@ export function TokenRefreshErrorDialog({
                   {t(
                     integration.error === "proxy_unreachable"
                       ? "zaloPersonal.proxy.fix"
-                      : "zaloPersonal.scanAgain",
+                      : "zaloPersonal.reconnect",
                   )}
                 </Button>
               )}

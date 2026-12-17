@@ -6178,7 +6178,6 @@
     "renewed": "Login Zalo diperbarui",
     "reconnected": "Akun Zalo terhubung kembali",
     "reconnect": "Hubungkan ulang",
-    "scanAgain": "Pindai QR lagi",
     "statusLabel": "Status",
     "status": {
       "connected": "Terhubung",
@@ -6187,7 +6186,7 @@
       "disconnected": "Terputus"
     },
     "lastError": {
-      "sessionExpired": "Zalo tidak lagi menerima login ini (keluar atau kedaluwarsa). Pindai kode QR baru.",
+      "sessionExpired": "Zalo tidak lagi menerima login ini (sudah keluar atau kedaluwarsa). Tekan Hubungkan ulang lalu pindai kode QR dengan aplikasi Zalo.",
       "sessionReplaced": "Zalo Web dibuka di tempat lain sehingga pesan berhenti. Hubungkan ulang untuk melanjutkan (Zalo Web tersebut akan keluar).",
       "proxyUnreachable": "Tidak ada proxy saluran ini yang berfungsi, jadi pesan berhenti. Perbaiki proxy atau tekan Hubungkan ulang untuk melanjutkan."
     },

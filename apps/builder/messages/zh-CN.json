@@ -10115,7 +10115,6 @@
     "renewed": "Zalo 登录已更新",
     "reconnected": "Zalo 账号已重新连接",
     "reconnect": "重新连接",
-    "scanAgain": "重新扫描二维码",
     "statusLabel": "状态",
     "status": {
       "connected": "已连接",
@@ -10124,7 +10123,7 @@
       "disconnected": "已断开"
     },
     "lastError": {
-      "sessionExpired": "Zalo 不再接受此登录（已退出或已过期）。请扫描新的二维码。",
+      "sessionExpired": "Zalo 已不再接受此登录（已退出或已过期）。请点击“重新连接”，并用 Zalo 应用扫描二维码。",
       "sessionReplaced": "Zalo Web 在其他地方打开，消息已停止。重新连接即可恢复（该 Zalo Web 将被退出）。",
       "proxyUnreachable": "此渠道的代理都无法使用，因此消息已停止。请修改代理，或点击“重新连接”以恢复。"
     },

@@ -6178,7 +6178,6 @@
     "renewed": "Zalo-kirjautuminen uusittu",
     "reconnected": "Zalo-tili yhdistetty uudelleen",
     "reconnect": "Yhdistä uudelleen",
-    "scanAgain": "Skannaa QR-koodi uudelleen",
     "statusLabel": "Tila",
     "status": {
       "connected": "Yhdistetty",
@@ -6187,7 +6186,7 @@
       "disconnected": "Katkaistu"
     },
     "lastError": {
-      "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Skannaa uusi QR-koodi.",
+      "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Paina Yhdistä uudelleen ja skannaa QR-koodi Zalo-sovelluksella.",
       "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos).",
       "proxyUnreachable": "Mikään tämän kanavan välityspalvelin ei toimi, joten viestit pysähtyivät. Korjaa välityspalvelimet tai paina Yhdistä uudelleen."
     },

@@ -6178,7 +6178,6 @@
     "renewed": "Zalo-aanmelding vernieuwd",
     "reconnected": "Zalo-account opnieuw gekoppeld",
     "reconnect": "Opnieuw koppelen",
-    "scanAgain": "QR-code opnieuw scannen",
     "statusLabel": "Status",
     "status": {
       "connected": "Gekoppeld",
@@ -6187,7 +6186,7 @@
       "disconnected": "Ontkoppeld"
     },
     "lastError": {
-      "sessionExpired": "Zalo accepteert deze aanmelding niet meer (afgemeld of verlopen). Scan een nieuwe QR-code.",
+      "sessionExpired": "Zalo accepteert deze aanmelding niet meer (afgemeld of verlopen). Druk op Opnieuw verbinden en scan de QR-code met de Zalo-app.",
       "sessionReplaced": "Zalo Web is ergens anders geopend, dus berichten zijn gestopt. Koppel opnieuw om verder te gaan (die Zalo Web wordt afgemeld).",
       "proxyUnreachable": "Geen enkele proxy van dit kanaal werkt, dus berichten zijn gestopt. Herstel de proxy's of druk op Opnieuw verbinden om te hervatten."
     },

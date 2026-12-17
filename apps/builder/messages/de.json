@@ -6178,7 +6178,6 @@
     "renewed": "Zalo-Anmeldung erneuert",
     "reconnected": "Zalo-Konto erneut verbunden",
     "reconnect": "Erneut verbinden",
-    "scanAgain": "QR-Code erneut scannen",
     "statusLabel": "Status",
     "status": {
       "connected": "Verbunden",
@@ -6187,7 +6186,7 @@
       "disconnected": "Getrennt"
     },
     "lastError": {
-      "sessionExpired": "Zalo akzeptiert diese Anmeldung nicht mehr (abgemeldet oder abgelaufen). Scanne einen neuen QR-Code.",
+      "sessionExpired": "Zalo akzeptiert diese Anmeldung nicht mehr (abgemeldet oder abgelaufen). Klicke auf Erneut verbinden und scanne den QR-Code mit der Zalo-App.",
       "sessionReplaced": "Zalo Web wurde woanders geöffnet, daher kommen keine Nachrichten mehr an. Verbinde erneut, um fortzufahren (dieses Zalo Web wird abgemeldet).",
       "proxyUnreachable": "Keiner der Proxys dieses Kanals funktioniert, daher wurden Nachrichten gestoppt. Korrigiere die Proxys oder klicke auf Erneut verbinden."
     },
