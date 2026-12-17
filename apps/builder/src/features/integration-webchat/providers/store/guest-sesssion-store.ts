@@ -57,7 +57,12 @@ export type GuestSessionActions = {
   markMessageFailed: (clientId: string, error: string) => void
   sendMessage: (content: string, clientId: string) => void
   sendPostback: (button: MessageButtonTemplate) => Promise<void>
-  setIsTyping: (isTyping: boolean) => void
+  /**
+   * `seconds` makes a typing-on event hide itself after that long (a flow
+   * Typing step); each event restarts the timer. Without a positive finite
+   * `seconds` it stays until `false` or an outgoing message.
+   */
+  setIsTyping: (isTyping: boolean, seconds?: number) => void
   /**
    * Shows the typing bubble `OPTIMISTIC_TYPING_DELAY_MS` after the guest sends
    * something, before the server's own typing event arrives, so the bot feels
@@ -340,9 +345,20 @@ export const createGuestSessionStore = (
       return config.persistentMenus ?? []
     },
 
-    setIsTyping: (isTyping: boolean) => {
+    setIsTyping: (isTyping: boolean, seconds?: number) => {
       clearTypingTimeout()
       set({ isTyping })
+      if (
+        isTyping &&
+        seconds !== undefined &&
+        Number.isFinite(seconds) &&
+        seconds > 0
+      ) {
+        typingTimeout = setTimeout(() => {
+          typingTimeout = null
+          set({ isTyping: false })
+        }, seconds * 1000)
+      }
     },
 
     showOptimisticTyping: () => {
