@@ -10,7 +10,11 @@ import { createId } from "@chatbotx.io/utils"
 import { fetchMediaWithLimits } from "@chatbotx.io/utils/media-download"
 import { storeIncomingImage } from "@chatbotx.io/utils/store-incoming-image"
 import { API_URL, DEFAULT_API_VERSION } from "../constants"
-import { parseOriginError, rescue } from "../exception"
+import {
+  type ChannelErrorSource,
+  MessengerException,
+  rescue,
+} from "../exception"
 import { facebookGraphClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
 import type {
@@ -102,6 +106,11 @@ export const deleteUserPersistentMenu = (props: {
   )
 }
 
+// Graph rejects the person-only fields (`first_name`, `last_name`) when the id
+// belongs to a Page, e.g. another Page commenting on a post.
+const isPageNodeFieldError = ({ code, message }: ChannelErrorSource): boolean =>
+  Number(code) === 100 && (message?.includes("node type (Page)") ?? false)
+
 const fetchUserProfile = async (props: {
   ctx: Context<MessengerAuthValue>
   sourceId: string
@@ -115,6 +124,7 @@ const fetchUserProfile = async (props: {
       searchParams: {
         fields: "first_name,last_name,profile_pic,locale,timezone,gender",
       },
+      isExpectedError: isPageNodeFieldError,
     },
   )
 
@@ -126,6 +136,7 @@ const fetchPublicProfileFields = async (props: {
   ctx: Context<MessengerAuthValue>
   sourceId: string
   fields: string
+  isExpectedError?: (error: ChannelErrorSource) => boolean
 }): Promise<FacebookPublicUserProfile> =>
   await facebookGraphClient.get<FacebookPublicUserProfile>(
     `${props.ctx.auth.metadata.version}/${props.sourceId}`,
@@ -134,17 +145,9 @@ const fetchPublicProfileFields = async (props: {
         Authorization: `Bearer ${props.ctx.auth.tokens.accessToken}`,
       },
       searchParams: { fields: props.fields },
+      isExpectedError: props.isExpectedError,
     },
   )
-
-// Graph rejects the person-only fields (`first_name`, `last_name`) when the id
-// belongs to a Page, e.g. another Page commenting on a post.
-const isPageNodeFieldError = (error: unknown): boolean => {
-  const { code, message } = parseOriginError(error)
-  return (
-    Number(code) === 100 && (message?.includes("node type (Page)") ?? false)
-  )
-}
 
 /**
  * The public profile a page token can read for anyone who interacted with the
@@ -159,9 +162,10 @@ const fetchPublicUserProfile = async (props: {
     return await fetchPublicProfileFields({
       ...props,
       fields: PUBLIC_USER_PROFILE_FIELDS,
+      isExpectedError: isPageNodeFieldError,
     })
   } catch (error) {
-    if (!isPageNodeFieldError(error)) {
+    if (!(error instanceof MessengerException && isPageNodeFieldError(error))) {
       throw error
     }
     return await fetchPublicProfileFields({
