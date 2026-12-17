@@ -3342,7 +3342,7 @@
       "contactTimezone": "Tijdzone van contact"
     },
     "viewer": {
-      "typingForSeconds": "Typt gedurende {seconds} seconden"
+      "typingForSeconds": "Typt gedurende {seconds, plural, one {# seconde} other {# seconden}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Kies een WhatsApp-sjabloon",

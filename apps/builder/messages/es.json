@@ -3555,7 +3555,7 @@
       "contactTimezone": "Contacto Tiempozone"
     },
     "viewer": {
-      "typingForSeconds": "Escribiendo durante {seconds} segundos"
+      "typingForSeconds": "Escribiendo durante {seconds, plural, one {# segundo} other {# segundos}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Elegir un WhatsApp template",

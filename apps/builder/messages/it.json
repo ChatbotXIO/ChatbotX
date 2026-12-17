@@ -3342,7 +3342,7 @@
       "contactTimezone": "Fuso orario del contatto"
     },
     "viewer": {
-      "typingForSeconds": "Sta scrivendo per {seconds} secondi"
+      "typingForSeconds": "Sta scrivendo per {seconds, plural, one {# secondo} other {# secondi}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Scegli un modello WhatsApp",

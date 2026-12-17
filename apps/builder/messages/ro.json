@@ -255,7 +255,7 @@
       "contactTimezone": "Fusul orar al contactului"
     },
     "viewer": {
-      "typingForSeconds": "Scrie timp de {seconds} secunde"
+      "typingForSeconds": "Scrie timp de {seconds, plural, one {# secundă} other {# secunde}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Alegeți un șablon WhatsApp",

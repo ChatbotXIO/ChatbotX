@@ -4293,7 +4293,7 @@
       "contactTimezone": "Contact Timezone"
     },
     "viewer": {
-      "typingForSeconds": "Typing for {seconds} seconds"
+      "typingForSeconds": "Typing for {seconds, plural, one {# second} other {# seconds}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Choose a WhatsApp template",

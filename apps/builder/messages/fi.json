@@ -3342,7 +3342,7 @@
       "contactTimezone": "Yhteystiedon aikavyöhyke"
     },
     "viewer": {
-      "typingForSeconds": "Kirjoittaa {seconds} sekuntia"
+      "typingForSeconds": "Kirjoittaa {seconds, plural, one {# sekunnin} other {# sekuntia}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Valitse WhatsApp-malli",

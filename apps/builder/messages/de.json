@@ -3342,7 +3342,7 @@
       "contactTimezone": "Zeitzone des Kontakts"
     },
     "viewer": {
-      "typingForSeconds": "Schreibt für {seconds} Sekunden"
+      "typingForSeconds": "Schreibt für {seconds, plural, one {# Sekunde} other {# Sekunden}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "WhatsApp-Vorlage auswählen",

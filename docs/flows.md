@@ -272,7 +272,7 @@ or lengthens the wait.
 | messenger | Expires after 20 s; refreshed by delayed jobs |
 | telegram | Expires after 5 s; refreshed by delayed jobs |
 | line, webchat, api | Receive `seconds` and expire it themselves (LINE rounds up to a multiple of 5, clamped to 5-60) |
-| instagram, instagramFacebook, zaloPersonal | Typing sent once, lifetime not declared |
+| instagram (both the Instagram Login and the Facebook Login integrations), zaloPersonal | Typing sent once, lifetime not declared |
 | zalo, tiktok, threads, smtp, voice | No typing; the step just waits |
 
 Bulk broadcast: typing is sent once, with no refreshes.

@@ -4669,7 +4669,7 @@
       "specificDateValue": "{date}"
     },
     "viewer": {
-      "typingForSeconds": "Skriver i {seconds} sekunder"
+      "typingForSeconds": "Skriver i {seconds, plural, one {# sekund} other {# sekunder}}"
     },
     "fields": {
       "filterModeAnd": "OCH",
