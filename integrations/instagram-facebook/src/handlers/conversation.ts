@@ -20,7 +20,7 @@ const sendTyping: ConversationHandlers<InstagramAuthValue>["sendTyping"] =
       sender_action: typing ? "typing_on" : "typing_off",
       messaging_type: "RESPONSE",
     })
-    return { shown: true }
+    return { shown: typing }
   }
 
 const agentMarkAsRead: ConversationHandlers<InstagramAuthValue>["agentMarkAsRead"] =
