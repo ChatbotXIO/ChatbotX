@@ -37,6 +37,15 @@ touch, so a contact who clicked ad 1 and, days later, ad 2 keeps both.
 | Conversion link | `AdsConversionEvent.referralEventId`, `GoogleAdsConversionEvent.referralEventId` | Names the touch a conversion is credited to: the touch of the click it carries, or, for a Messenger/Instagram ad with no click id, the latest touch of that same ad. Attribution itself is unchanged; the `adId`/`ctwaClid`/click-id snapshots stay authoritative, and a contact whose ad predates the log has a null link. |
 | Reads | `contacts.listAdReferrals`, `ads.referralStats`, `ads.listReferralAds`, the `{{ad_ids}}` / `{{ad_id}}` system fields, the "Clicked ad" filter | See below. |
 
+**One Messenger click, two deliveries.** When the customer clicks an ad and then writes,
+Meta can send a `messaging_referrals` event and repeat the same ad in `message.referral`,
+with no click id to join them. Both are stored, under different `dedupKey`s. The contact's
+ad history (`listAdTouchesByContact`: the inbox panel and `contacts.listAdReferrals`) lists
+them once: a message's touch is hidden when the referral event of the same chat and ad is
+within 30 seconds. The other readers are distinct, latest or existence reads; a new reader
+that counts rows must apply the same rule. The ad's `ref` runs once too: `runRef` is
+deduplicated for 10 seconds per chat and ref, for ads only.
+
 There is no backfill: history starts when the writer ships.
 
 ### TikTok Click-to-Message ads

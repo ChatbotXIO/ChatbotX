@@ -127,6 +127,7 @@ import { createId, isEmailThreadSourceId } from "@chatbotx.io/utils"
 import { reviewConversationSourceId } from "@chatbotx.io/utils/conversation"
 import { hasGoogleClick } from "@chatbotx.io/utils/google-click"
 import { isLazyAvatarChannel } from "@chatbotx.io/utils/live-media"
+import { PAID_AD_REFERRAL_SOURCE } from "@chatbotx.io/utils/referral"
 import { storeIncomingImage } from "@chatbotx.io/utils/store-incoming-image"
 import {
   buildResolveStepInputJob,
@@ -1103,16 +1104,24 @@ export const receiveMessage = async (
   })
 
   if (ref && canAutomate) {
-    await integrationQueue.add(IntegrationJobAction.runRef, {
-      type: IntegrationJobAction.runRef,
-      data: {
-        conversationId: conversation,
-        contactInboxId: contactInbox,
-        ref,
-        messageId: createdMessage?.id,
-        isNewContact,
+    await integrationQueue.add(
+      IntegrationJobAction.runRef,
+      {
+        type: IntegrationJobAction.runRef,
+        data: {
+          conversationId: conversation,
+          contactInboxId: contactInbox,
+          ref,
+          messageId: createdMessage?.id,
+          isNewContact,
+        },
       },
-    })
+      getAdRefJobOptions({
+        contactInboxId: contactInbox.id,
+        ref,
+        referralSource,
+      }),
+    )
   }
 
   // Per-ad labels some channels auto-assign never arrive by webhook, so a newly
@@ -1799,6 +1808,27 @@ const isHumanNativeAppEcho = (props: {
   props.incomingMessage.messageType === "outgoing" &&
   !props.keepUnread &&
   props.echoOrigin !== echoOrigins.enum.thirdParty
+
+const AD_REF_DEDUPE_MS = 10_000
+
+/**
+ * Meta can deliver one ad click twice, as a referral event and again on the
+ * customer's message: whichever comes first runs the ref. Only for ads: opening
+ * an m.me link again is a new visit and runs its ref every time.
+ */
+const getAdRefJobOptions = (props: {
+  contactInboxId: string
+  ref: string
+  referralSource: string | null | undefined
+}) =>
+  props.referralSource === PAID_AD_REFERRAL_SOURCE.meta
+    ? {
+        deduplication: {
+          id: `run-ref-${props.contactInboxId}-${props.ref}`,
+          ttl: AD_REF_DEDUPE_MS,
+        },
+      }
+    : undefined
 
 const persistNewMessageSideEffects = async (props: {
   inbox: InboxModel

@@ -1,3 +1,4 @@
+import { alias } from "drizzle-orm/pg-core"
 import {
   type AnyColumn,
   and,
@@ -12,6 +13,7 @@ import {
   max,
   ne,
   or,
+  type SQL,
   sql,
 } from "../../client"
 import {
@@ -112,6 +114,44 @@ const adTouchScope = (workspaceId: string, { withAdId = false } = {}) =>
  */
 const filterableAdId = (adId: AnyColumn) =>
   sql`(${adId} ~ ${POSITIVE_BIGINT_PATTERN.source} AND (length(${adId}) < ${MAX_SIGNED_BIGINT.toString().length} OR (length(${adId}) = ${MAX_SIGNED_BIGINT.toString().length} AND ${adId} <= ${MAX_SIGNED_BIGINT.toString()})))`
+
+/**
+ * Meta reports one Messenger ad click twice when the customer also writes: a
+ * `messaging_referrals` event, then the message repeating the same ad, with no
+ * click id to join them. In production 95% of such pairs are at most 12 seconds
+ * apart, while real repeat clicks are days apart.
+ */
+const AD_CLICK_PAIR_WINDOW = "30 seconds"
+
+/** A referral event is keyed by its timestamp, a message by its `mid`. */
+const REFERRAL_EVENT_KEY_PATTERN = ":[0-9]+$"
+
+/**
+ * Drops a message's touch when the referral event of the same click is logged,
+ * so the click is listed once, at the time of the click. Both rows stay stored.
+ */
+const isNotRepeatedAdClick = (): SQL => {
+  const touch = contactReferralEventModel
+  const click = alias(contactReferralEventModel, "click")
+  return sql`NOT (
+    ${touch.channel} = 'messenger'
+    AND ${touch.provider} = 'meta'
+    AND ${touch.clickId} IS NULL
+    AND ${touch.dedupKey} !~ ${REFERRAL_EVENT_KEY_PATTERN}
+    AND EXISTS (
+      SELECT 1 FROM ${contactReferralEventModel} "click"
+      WHERE ${click.workspaceId} = ${touch.workspaceId}
+        AND ${click.contactId} = ${touch.contactId}
+        AND ${click.contactInboxId} = ${touch.contactInboxId}
+        AND ${click.type} = ${touch.type}
+        AND ${click.provider} = ${touch.provider}
+        AND ${click.adId} = ${touch.adId}
+        AND ${click.dedupKey} ~ ${REFERRAL_EVENT_KEY_PATTERN}
+        AND ${click.occurredAt} BETWEEN ${touch.occurredAt} - ${AD_CLICK_PAIR_WINDOW}::interval
+          AND ${touch.occurredAt} + ${AD_CLICK_PAIR_WINDOW}::interval
+    )
+  )`
+}
 
 const pinnedTouchFilter = (input: {
   clickId?: string | null
@@ -385,8 +425,9 @@ export const contactReferralEventRepository = {
   },
 
   /**
-   * A contact's ad touches, newest first, keyset-paginated. Fetches one row
-   * past `limit` so the caller can tell whether another page exists.
+   * A contact's ad touches, newest first, keyset-paginated; a click Meta
+   * delivered twice is one touch (`isNotRepeatedAdClick`). Fetches one row past
+   * `limit` so the caller can tell whether another page exists.
    */
   async listAdTouchesByContact(
     input: {
@@ -415,6 +456,7 @@ export const contactReferralEventRepository = {
         and(
           adTouchScope(input.workspaceId),
           eq(contactReferralEventModel.contactId, input.contactId),
+          isNotRepeatedAdClick(),
           input.cursor
             ? or(
                 lt(
