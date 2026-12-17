@@ -295,11 +295,15 @@ const chooseWorkingProxy = async (
   if (urls.length === 0 || !auth.proxy) {
     return auth
   }
-  await assertProxyTestsNotRateLimited(ref.workspaceId, urls.length, resHeaders)
+  // One test counted right before each one that runs: the walk stops at the
+  // first working proxy, so the ones after it cost nothing.
   const found = await pickWorkingZaloProxy(
     urls,
     zaloActiveProxyIndex(auth, urls.length),
-    (url) => runZaloProxyTest(url),
+    async (url) => {
+      await assertProxyTestsNotRateLimited(ref.workspaceId, 1, resHeaders)
+      return await runZaloProxyTest(url)
+    },
   )
   if (found.status === "allDead") {
     throw new ChatbotXException(

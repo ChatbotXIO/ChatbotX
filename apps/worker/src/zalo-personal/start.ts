@@ -37,29 +37,53 @@ const SWEEP_INTERVAL_MS = 20_000
 const messageJobId = (zaloUserId: string, msgId: string): string =>
   `zalop-${zaloUserId}-${msgId}`.replaceAll(":", "-")
 
-/**
- * Finds a working proxy of the account's list and, when it is not the one in
- * use, moves the account to it (only if the list was not changed meanwhile).
- */
-const failoverZaloProxy = async (target: {
+type ProxyTarget = {
   id: string
   workspaceId: string
   auth: Record<string, unknown>
-}) => {
+}
+
+/**
+ * Finds a working proxy of the account's list and, when it is not the one in
+ * use, moves the account to it. `null` (nothing to do) when the account has
+ * no proxy or its list was changed while it was tested: the listener picks
+ * the new list up on its own.
+ */
+const failoverZaloProxy = async (target: ProxyTarget) => {
   const auth = target.auth as ZaloPersonalAuthValue
   const found = await findWorkingZaloAccountProxy(auth)
   if (!found) {
     return null
   }
   if (found.status === "switched" && auth.proxy) {
-    await integrationZaloPersonalService.switchActiveProxy({
+    const switched = await integrationZaloPersonalService.switchActiveProxy({
       id: target.id,
       workspaceId: target.workspaceId,
       proxy: auth.proxy,
       index: found.index,
     })
+    return switched ? "switched" : null
   }
   return found.status
+}
+
+/**
+ * Scheduled retry of an account stopped because all its proxies were dead:
+ * on a working proxy, resumes it, only if it still waits for this retry
+ * (same list, still `proxy_unreachable`, connection not paused/removed).
+ */
+const resumeAfterProxyRetry = async (target: ProxyTarget) => {
+  const auth = target.auth as ZaloPersonalAuthValue
+  const found = await findWorkingZaloAccountProxy(auth)
+  if (!(found && auth.proxy) || found.status === "allDead") {
+    return false
+  }
+  return await integrationZaloPersonalService.resumeAfterProxyRetry({
+    id: target.id,
+    workspaceId: target.workspaceId,
+    proxy: auth.proxy,
+    index: found.index,
+  })
 }
 
 const toLogData = (data: Record<string, unknown>) => {
@@ -103,19 +127,8 @@ const startListenerSupervisor = () => {
         }),
       claim: (key, owner, ttl) => distributedStore.claimKey(key, owner, ttl),
       resume: async (target) => {
-        const resumed = await withBlockedOwnerGuard(
-          target.workspaceId,
-          async () => {
-            const status = await failoverZaloProxy(target)
-            if (status !== "ok" && status !== "switched") {
-              return false
-            }
-            await integrationZaloPersonalService.reactivate({
-              id: target.id,
-              workspaceId: target.workspaceId,
-            })
-            return true
-          },
+        const resumed = await withBlockedOwnerGuard(target.workspaceId, () =>
+          resumeAfterProxyRetry(target),
         )
         return resumed === true
       },

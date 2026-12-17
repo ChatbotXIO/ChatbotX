@@ -9,6 +9,7 @@ import type {
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   listenerLeaseKey,
+  PROXY_RETRY_CONCURRENCY,
   proxyRetryKey,
   RESTART_BACKOFF_MS,
   type SupervisorDeps,
@@ -621,5 +622,52 @@ describe("ZaloPersonalListenerSupervisor retrying dead proxies", () => {
     }
 
     expect(slots.has(proxyRetryKey("1"))).toBe(false)
+  })
+
+  it("retries accounts side by side so a slow one does not hold up the others", async () => {
+    const harness = makeHarness()
+    const { retry } = makeRetry(harness, true)
+    retry.listTargets.mockResolvedValue([retryTarget("slow"), retryTarget("2")])
+    let finishSlow: (resumed: boolean) => void = () => undefined
+    retry.resume.mockImplementation((target: ZaloPersonalProxyRetryTarget) =>
+      target.id === "slow"
+        ? new Promise<boolean>((resolve) => {
+            finishSlow = resolve
+          })
+        : Promise.resolve(true),
+    )
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+
+    await supervisor.sweep()
+    await flush()
+    expect(retry.resume).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "2" }),
+    )
+
+    // The slow one is still running: a later sweep does not start it twice.
+    retry.listTargets.mockResolvedValue([retryTarget("slow")])
+    await supervisor.sweep()
+    await flush()
+    expect(
+      retry.resume.mock.calls.filter(([target]) => target.id === "slow"),
+    ).toHaveLength(1)
+    finishSlow(true)
+    await flush()
+  })
+
+  it(`retries at most ${PROXY_RETRY_CONCURRENCY} accounts at once in one process`, async () => {
+    const harness = makeHarness()
+    const { retry } = makeRetry(harness, true)
+    retry.listTargets.mockResolvedValue(
+      Array.from({ length: PROXY_RETRY_CONCURRENCY + 5 }, (_, index) =>
+        retryTarget(String(index)),
+      ),
+    )
+    retry.resume.mockImplementation(() => new Promise<boolean>(() => undefined))
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+
+    await supervisor.sweep()
+    await flush()
+    expect(retry.resume).toHaveBeenCalledTimes(PROXY_RETRY_CONCURRENCY)
   })
 })

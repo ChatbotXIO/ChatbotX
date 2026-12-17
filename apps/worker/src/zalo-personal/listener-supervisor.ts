@@ -46,6 +46,9 @@ export const RESTART_BACKOFF_MS = [5000, 30_000, 120_000, 300_000] as const
  */
 export const PROXY_CHECK_AFTER_FAILURES = 3
 
+/** Accounts whose dead proxies one process tests again at the same time. */
+export const PROXY_RETRY_CONCURRENCY = 10
+
 export type SupervisorDeps = {
   owner: string
   capacity: number
@@ -182,8 +185,10 @@ export class ZaloPersonalListenerSupervisor {
   private stopped = false
   /** Accounts whose old message sync runs in this process right now. */
   private readonly syncingHistory = new Set<string>()
-  /** The proxy retry pass in flight, so passes never overlap. */
-  private retryingProxies: Promise<void> | null = null
+  /** A proxy retry listing in flight, so two never overlap. */
+  private listingProxyRetries = false
+  /** Accounts whose proxies this process is testing again right now. */
+  private readonly retryingProxyIds = new Set<string>()
 
   private readonly deps: SupervisorDeps
 
@@ -279,14 +284,18 @@ export class ZaloPersonalListenerSupervisor {
    * Tests again the proxies of accounts stopped because all were dead, each
    * once per its `proxyRetryMinutes` (the Redis slot) across all replicas.
    * Runs beside the sweep, never inside it: testing a list of proxies can
-   * take a while and must not hold up the sockets.
+   * take a while and must not hold up the sockets. Accounts are retried side
+   * by side, up to {@link PROXY_RETRY_CONCURRENCY} at once, so one account
+   * with many slow proxies never makes the others wait; one still being
+   * retried is skipped and picked up by a later sweep if its turn comes.
    */
   private retryDeadProxies(): void {
     const retry = this.deps.proxyRetry
-    if (!retry || this.stopped || this.retryingProxies) {
+    if (!retry || this.stopped || this.listingProxyRetries) {
       return
     }
-    this.retryingProxies = this.runProxyRetries(retry)
+    this.listingProxyRetries = true
+    this.startProxyRetries(retry)
       .catch((error: unknown) => {
         this.deps.log.warn(
           { err: error },
@@ -294,17 +303,23 @@ export class ZaloPersonalListenerSupervisor {
         )
       })
       .finally(() => {
-        this.retryingProxies = null
+        this.listingProxyRetries = false
       })
   }
 
-  private async runProxyRetries(
+  private async startProxyRetries(
     retry: NonNullable<SupervisorDeps["proxyRetry"]>,
   ): Promise<void> {
     const targets = await retry.listTargets()
     for (const target of targets) {
-      if (this.stopped) {
+      if (
+        this.stopped ||
+        this.retryingProxyIds.size >= PROXY_RETRY_CONCURRENCY
+      ) {
         return
+      }
+      if (this.retryingProxyIds.has(target.id)) {
+        continue
       }
       const claimed = await this.safely(() =>
         retry.claim(
@@ -316,24 +331,34 @@ export class ZaloPersonalListenerSupervisor {
       if (!claimed) {
         continue
       }
-      try {
-        const resumed = await retry.resume(target)
-        this.deps.log.info(
-          {
-            integrationId: target.id,
-            workspaceId: target.workspaceId,
-            resumed,
-          },
-          resumed
-            ? "Zalo personal proxy works again; the account resumes"
-            : "Zalo personal proxies are still dead; retrying later",
-        )
-      } catch (error) {
-        this.deps.log.warn(
-          { err: error, integrationId: target.id },
-          "Retrying a Zalo personal account's proxies failed",
-        )
-      }
+      this.retryingProxyIds.add(target.id)
+      this.retryProxiesOf(retry, target).finally(() => {
+        this.retryingProxyIds.delete(target.id)
+      })
+    }
+  }
+
+  private async retryProxiesOf(
+    retry: NonNullable<SupervisorDeps["proxyRetry"]>,
+    target: ZaloPersonalProxyRetryTarget,
+  ): Promise<void> {
+    try {
+      const resumed = await retry.resume(target)
+      this.deps.log.info(
+        {
+          integrationId: target.id,
+          workspaceId: target.workspaceId,
+          resumed,
+        },
+        resumed
+          ? "Zalo personal proxy works again; the account resumes"
+          : "Zalo personal account not resumed; retrying later if still due",
+      )
+    } catch (error) {
+      this.deps.log.warn(
+        { err: error, integrationId: target.id },
+        "Retrying a Zalo personal account's proxies failed",
+      )
     }
   }
 

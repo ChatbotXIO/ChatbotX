@@ -468,6 +468,16 @@ describe("reconnectZaloPersonalAccount", () => {
     expect(mocks.reactivate).toHaveBeenCalledWith(ref)
   })
 
+  test("counts only the proxy tests that actually run", async () => {
+    proxyTester.mockResolvedValue({ ok: true, latencyMs: 40 })
+
+    await reconnectZaloPersonalAccount(ref)
+
+    // The first proxy works: the spare one is never tested nor counted.
+    expect(proxyTester).toHaveBeenCalledTimes(1)
+    expect(mocks.rateLimit).toHaveBeenCalledTimes(1)
+  })
+
   test("refuses to resume when no proxy works", async () => {
     proxyTester.mockResolvedValue({ ok: false, reason: "unreachable" })
 

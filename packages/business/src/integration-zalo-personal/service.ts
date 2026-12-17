@@ -144,6 +144,9 @@ const keepStoredProxy = (auth: ZaloPersonalIntegrationAuth): SQL =>
       'proxyActive', ${integrationZaloPersonalModel.auth} -> 'proxyActive'))
     ELSE '{}'::jsonb END) || ${JSON.stringify(auth)}::jsonb`
 
+/** Rolls back a proxy retry resume whose account no longer waits for it. */
+class ProxyRetryNoLongerDue extends Error {}
+
 const byIdInWorkspace = (props: { id: string; workspaceId: string }) =>
   and(
     eq(integrationZaloPersonalModel.id, props.id),
@@ -667,6 +670,78 @@ class IntegrationZaloPersonalService extends BaseService {
       )
       .returning({ id: integrationZaloPersonalModel.id })
     return rows.length > 0
+  }
+
+  /**
+   * The scheduled proxy retry found a working proxy: moves the channel to it
+   * and connects it again, in one transaction, only while the account is
+   * still waiting for that retry. Nothing changes (returns `false`) when,
+   * during the test, the user saved another list (`proxy` blob changed), the
+   * account stopped for another reason (`lastError` no longer
+   * `proxy_unreachable`, e.g. the session expired) or the connection was
+   * paused or disconnected (no longer `needs_reauth`).
+   */
+  async resumeAfterProxyRetry(props: {
+    id: string
+    workspaceId: string
+    proxy: ZaloPersonalEncryptedProxy
+    index: number
+  }): Promise<boolean> {
+    const row = await this.findById(props)
+    try {
+      await connectionStateService.commitReconnect({
+        inboxId: row.inboxId,
+        workspaceId: row.workspaceId,
+        auth: row.auth as AuthValue,
+        writeAuth: async (tx) => {
+          // Locks the connection so a pause or disconnect can not slip in
+          // between this check and the reconnect below.
+          const [connection] = await tx
+            .select({ status: connectionModel.status })
+            .from(connectionModel)
+            .where(
+              and(
+                eq(connectionModel.workspaceId, row.workspaceId),
+                eq(
+                  connectionModel.provider,
+                  integrationTypes.enum.zaloPersonal,
+                ),
+                eq(connectionModel.sourceId, row.zaloUserId),
+              ),
+            )
+            .for("update")
+          if (connection?.status !== "needs_reauth") {
+            throw new ProxyRetryNoLongerDue()
+          }
+          const updated = await tx
+            .update(integrationZaloPersonalModel)
+            .set({
+              lastError: null,
+              auth: sql`${integrationZaloPersonalModel.auth} || jsonb_build_object('proxyActive', ${props.index}::int)`,
+            })
+            .where(
+              and(
+                byIdInWorkspace(props),
+                eq(
+                  integrationZaloPersonalModel.lastError,
+                  zaloPersonalListenerErrors.proxyUnreachable,
+                ),
+                sql`${integrationZaloPersonalModel.auth} -> 'proxy' = ${JSON.stringify(props.proxy)}::jsonb`,
+              ),
+            )
+            .returning({ id: integrationZaloPersonalModel.id })
+          if (updated.length === 0) {
+            throw new ProxyRetryNoLongerDue()
+          }
+        },
+      })
+      return true
+    } catch (error) {
+      if (error instanceof ProxyRetryNoLongerDue) {
+        return false
+      }
+      throw error
+    }
   }
 
   /**
