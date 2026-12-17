@@ -15,7 +15,9 @@ const createMessageProps = (): Parameters<typeof sendMessage>[0] =>
     },
   }) as Parameters<typeof sendMessage>[0]
 
-const createTypingProps = (): Parameters<typeof sendTyping>[0] =>
+const createTypingProps = (
+  seconds?: number,
+): Parameters<typeof sendTyping>[0] =>
   ({
     ctx: {
       platform: { publishGuestRealtimeEvent },
@@ -23,6 +25,7 @@ const createTypingProps = (): Parameters<typeof sendTyping>[0] =>
     data: {
       contact: { sourceId: "guest_1" },
       typing: true,
+      seconds,
     },
   }) as Parameters<typeof sendTyping>[0]
 
@@ -42,10 +45,20 @@ describe("webchat realtime senders", () => {
   })
 
   test("publishes typing events through the guest realtime transport", async () => {
-    await sendTyping(createTypingProps())
+    const result = await sendTyping(createTypingProps())
 
+    expect(result).toEqual({ shown: true })
     expect(publishGuestRealtimeEvent).toHaveBeenCalledWith("guest_1", {
       data: { typing: true },
+      eventType: "typing",
+    })
+  })
+
+  test("includes the requested seconds in the typing event", async () => {
+    await sendTyping(createTypingProps(30))
+
+    expect(publishGuestRealtimeEvent).toHaveBeenCalledWith("guest_1", {
+      data: { typing: true, seconds: 30 },
       eventType: "typing",
     })
   })

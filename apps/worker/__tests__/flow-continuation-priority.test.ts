@@ -82,4 +82,60 @@ describe("createContinuationChain priority", () => {
       { priority: 5 },
     )
   })
+
+  test("delayNext holds the next continuation and keeps the broadcast tier", async () => {
+    const chain = createContinuationChain(undefined)
+    chain.delayNext(5000)
+
+    await chain.enqueue({ ...continuation, metadata: broadcastMetadata })
+
+    expect(integrationQueueAdd).toHaveBeenCalledWith(
+      "sendFlow",
+      expect.anything(),
+      { priority: 5, delay: 5000 },
+    )
+  })
+
+  test("delayNext also delays the pending continuation released by finish", async () => {
+    const chain = createContinuationChain(continuation)
+    chain.delayNext(2000)
+
+    await chain.finish()
+
+    expect(integrationQueueAdd).toHaveBeenCalledWith(
+      "sendFlow",
+      expect.anything(),
+      { delay: 2000 },
+    )
+  })
+
+  test("a deferred branch keeps its jobId and gets the delay", async () => {
+    const chain = createContinuationChain(undefined)
+    chain.deferBranch({
+      job: { type: "sendFlow", data: { ...continuation, nodeId: "branch" } },
+      jobId: "flow-state-abc",
+    })
+    chain.delayNext(1500)
+
+    await chain.finish()
+
+    expect(integrationQueueAdd).toHaveBeenCalledWith(
+      "sendFlow",
+      expect.anything(),
+      { jobId: "flow-state-abc", delay: 1500 },
+    )
+  })
+
+  test("without delayNext the options carry no delay", async () => {
+    const chain = createContinuationChain(undefined)
+    chain.delayNext(0)
+
+    await chain.enqueue(continuation)
+
+    expect(integrationQueueAdd).toHaveBeenCalledWith(
+      "sendFlow",
+      expect.anything(),
+      {},
+    )
+  })
 })

@@ -1206,8 +1206,23 @@ export async function resolveWhatsappMessageSourceId(props: {
     : undefined
 }
 
-export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
-  const { conversation, contactInbox, typing, seconds } = data
+/**
+ * Best-effort typing. Resolves to the ms the shown indicator lasts before it
+ * must be sent again, or
+ * `undefined` when nothing was shown (review conversation, unregistered
+ * channel, a channel without a typing handler, or a handler that showed
+ * nothing). Channel errors still throw; callers decide what to do.
+ */
+export async function sendTypingToChannel(
+  data: ChatJobSendTyping["data"],
+): Promise<number | undefined> {
+  const { conversation, contactInbox, typing, seconds, expiresAt } = data
+  const hasExpired = () => expiresAt !== undefined && Date.now() >= expiresAt
+
+  // A refresh that ran after its wait ended skips the lookups below.
+  if (hasExpired()) {
+    return
+  }
 
   // Messenger typing is a `sender_action` to the contact: a DM side effect.
   if (checkReviewChatJob({ action: "sendTyping", conversation })) {
@@ -1227,28 +1242,44 @@ export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
     contactInbox,
   })
 
+  // Before the wamid lookup, so a channel that cannot show typing skips that query.
+  if (!integration.hasChannelHandler("conversation", "sendTyping")) {
+    return
+  }
+
   const messageSourceId = await resolveWhatsappMessageSourceId({
     conversation,
     contactInbox,
   })
 
-  await integration.runChannelHandler("conversation", "sendTyping", {
-    ctx,
-    data: {
-      // Like a send, typing goes to the conversation's channel thread (a
-      // Telegram Business chat types as the business account, not the bot).
-      contact: {
-        ...contactInbox,
-        sourceConversationId: resolveSourceConversationId(
-          conversation,
-          contactInbox.channel,
-        ),
+  // The lookups above can outlast a refresh's wait: never re-show typing once it ended.
+  if (hasExpired()) {
+    return
+  }
+
+  const { shown } = await integration.runChannelHandler(
+    "conversation",
+    "sendTyping",
+    {
+      ctx,
+      data: {
+        // Like a send, typing goes to the conversation's channel thread (a
+        // Telegram Business chat types as the business account, not the bot).
+        contact: {
+          ...contactInbox,
+          sourceConversationId: resolveSourceConversationId(
+            conversation,
+            contactInbox.channel,
+          ),
+        },
+        typing,
+        seconds,
+        messageSourceId,
       },
-      typing,
-      seconds,
-      messageSourceId,
     },
-  })
+  )
+
+  return shown ? integration.typingIndicatorExpiresAfterMs : undefined
 }
 
 const queueConversationScopedMessageEvent = async (input: {

@@ -4297,11 +4297,15 @@
       "timezone": "Hesabın saat qurşağı",
       "contactTimezone": "Kontaktın saat qurşağı"
     },
+    "viewer": {
+      "typingForSeconds": "{seconds} saniyə yazır"
+    },
     "fields": {
       "selectTemplatePlaceholder": "WhatsApp şablonu seçin",
       "selectMessengerTemplatePlaceholder": "Messenger şablonu seçin",
       "preview": "Önbaxış",
       "typingSecondsLabel": "Yazma müddəti (saniyə)",
+      "typingSecondsDescription": "Bu müddət ərzində «yazır…» göstərir, sonra növbəti mesajı göndərir. Yazma göstərə bilməyən kanallar sadəcə gözləyir.",
       "lookupColumnsLabel": "Axtarış sütunları:",
       "filterModeAnd": "VƏ",
       "filterModeOr": "VƏ YA"

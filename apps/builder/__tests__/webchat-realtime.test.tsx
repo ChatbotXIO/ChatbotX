@@ -7,7 +7,7 @@ import {
   WebchatRealtime,
 } from "@/features/integration-webchat/webchat-realtime"
 
-const { capturedSocketOptions, loggerWarn } = vi.hoisted(() => ({
+const { capturedSocketOptions, loggerWarn, setIsTyping } = vi.hoisted(() => ({
   capturedSocketOptions: {
     current: null as null | {
       getUrl: () => Promise<string>
@@ -18,6 +18,7 @@ const { capturedSocketOptions, loggerWarn } = vi.hoisted(() => ({
     },
   },
   loggerWarn: vi.fn(),
+  setIsTyping: vi.fn(),
 }))
 
 vi.mock("@/features/tenant", () => ({
@@ -30,7 +31,7 @@ vi.mock(
     useGuestSessionStore: (selector: (state: unknown) => unknown) =>
       selector({
         handleNewMessage: vi.fn(),
-        setIsTyping: vi.fn(),
+        setIsTyping,
       }),
   }),
 )
@@ -49,6 +50,7 @@ vi.mock("@/features/realtime/use-realtime-socket", () => ({
 afterEach(() => {
   capturedSocketOptions.current = null
   loggerWarn.mockClear()
+  setIsTyping.mockClear()
   vi.unstubAllGlobals()
 })
 
@@ -193,4 +195,90 @@ test("uses the URL parent origin when minting a realtime token", async () => {
     root.unmount()
   })
   window.history.replaceState(null, "", "/")
+})
+
+test.each([
+  { data: { typing: true, seconds: 3 }, expected: [true, 3] },
+  { data: { typing: true }, expected: [true, undefined] },
+])("forwards typing event $data to the store", ({ data, expected }) => {
+  const container = document.createElement("div")
+  const root: Root = createRoot(container)
+  act(() => {
+    root.render(
+      <WebchatRealtime
+        accessToken="access-token-1"
+        guestConversationId="workspace-1:guest-1"
+        webchatId="webchat-1"
+        workspaceId="workspace-1"
+      />,
+    )
+  })
+
+  const options = capturedSocketOptions.current
+  if (!options) {
+    throw new Error("Realtime socket options were not captured")
+  }
+
+  act(() => {
+    options.onMessage(
+      JSON.stringify({
+        batch: [{ eventType: "typing", data }],
+        seq: "1-0",
+      }),
+    )
+  })
+
+  expect(setIsTyping).toHaveBeenCalledWith(...expected)
+
+  act(() => {
+    root.unmount()
+  })
+})
+
+test("an outgoing message clears timed typing and nothing turns it back on", () => {
+  vi.useFakeTimers()
+  const container = document.createElement("div")
+  const root: Root = createRoot(container)
+  act(() => {
+    root.render(
+      <WebchatRealtime
+        accessToken="access-token-1"
+        guestConversationId="workspace-1:guest-1"
+        webchatId="webchat-1"
+        workspaceId="workspace-1"
+      />,
+    )
+  })
+
+  const options = capturedSocketOptions.current
+  if (!options) {
+    throw new Error("Realtime socket options were not captured")
+  }
+
+  act(() => {
+    options.onMessage(
+      JSON.stringify({
+        batch: [
+          { eventType: "typing", data: { typing: true, seconds: 30 } },
+          {
+            eventType: "messageCreated",
+            data: { id: "message-1", messageType: "outgoing" },
+          },
+        ],
+        seq: "1-0",
+      }),
+    )
+  })
+
+  expect(setIsTyping.mock.calls).toEqual([[true, 30], [false]])
+
+  act(() => {
+    vi.advanceTimersByTime(31_000)
+  })
+  expect(setIsTyping).toHaveBeenCalledTimes(2)
+
+  act(() => {
+    root.unmount()
+  })
+  vi.useRealTimers()
 })

@@ -41,6 +41,7 @@ const config: IntegrationDefinition<
   WhatsappActions
 > = {
   name: "whatsapp",
+  typingIndicatorExpiresAfterMs: 25_000,
   deliveryReceipts: true,
   webhookEcho: whatsappWebhookEcho,
   channels: {

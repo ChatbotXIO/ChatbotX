@@ -22,13 +22,13 @@ import {
   deleteMessageFromChannel,
   editMessageFromChannel,
   sendMessageToChannel,
-  sendTypingToChannel,
 } from "./handlers/send-message"
 import { sendMessengerTemplateMessage } from "./handlers/send-messenger-template"
 import {
   sendWhatsappTemplateMessage,
   sendWhatsappTemplateToConversation,
 } from "./handlers/send-whatsapp-template"
+import { showTyping } from "./typing-indicator-schedule"
 import { deferSendWhileAccountReconnecting } from "./utils/connection-send-gate"
 
 const botSendActions = new Set<ChatJobData["type"]>([
@@ -120,7 +120,21 @@ function startChatWorker() {
               )
               return
             case ChatJobAction.sendTyping:
-              await sendTypingToChannel(job.data.data)
+              // Typing is best effort: a closed window or blocked contact is
+              // routine, so it must not surface as a failed job.
+              try {
+                await showTyping(job.data.data)
+              } catch (error) {
+                logger.warn(
+                  {
+                    err: error,
+                    jobId: job.id,
+                    conversationId: job.data.data.conversation.id,
+                    contactInboxId: job.data.data.contactInbox.id,
+                  },
+                  "Typing indicator failed",
+                )
+              }
               return
             case ChatJobAction.deleteChannelMessage:
               await deleteMessageFromChannel(job.data.data)

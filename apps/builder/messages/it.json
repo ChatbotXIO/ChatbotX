@@ -3346,11 +3346,15 @@
       "timezone": "Fuso orario dell'account",
       "contactTimezone": "Fuso orario del contatto"
     },
+    "viewer": {
+      "typingForSeconds": "Sta scrivendo per {seconds, plural, one {# secondo} other {# secondi}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Scegli un modello WhatsApp",
       "selectMessengerTemplatePlaceholder": "Scegli un modello Messenger",
       "preview": "Anteprima",
       "typingSecondsLabel": "Digitazione per (secondi)",
+      "typingSecondsDescription": "Mostra «sta scrivendo…» per questo tempo, poi invia il messaggio successivo. I canali che non possono mostrarlo restano semplicemente in attesa.",
       "lookupColumnsLabel": "Colonne di ricerca:",
       "filterModeAnd": "E",
       "filterModeOr": "O"

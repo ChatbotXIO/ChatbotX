@@ -15,15 +15,17 @@ const sendTyping: ConversationHandlers<TelegramAuthValue>["sendTyping"] =
       throw new SdkException("Missing chat ID in conversation")
     }
 
-    if (typing) {
-      await sendChatAction(
-        ctx.auth,
-        withBusinessRoute(contact)({
-          chat_id: chatId,
-          action: "typing",
-        }),
-      )
+    if (!typing) {
+      return { shown: false }
     }
+    await sendChatAction(
+      ctx.auth,
+      withBusinessRoute(contact)({
+        chat_id: chatId,
+        action: "typing",
+      }),
+    )
+    return { shown: true }
   }
 
 export const conversationHandlers = {

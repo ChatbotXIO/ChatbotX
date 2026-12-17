@@ -4297,11 +4297,15 @@
       "timezone": "Account Timezone",
       "contactTimezone": "Contact Timezone"
     },
+    "viewer": {
+      "typingForSeconds": "Typing for {seconds, plural, one {# second} other {# seconds}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Choose a WhatsApp template",
       "selectMessengerTemplatePlaceholder": "Choose a Messenger template",
       "preview": "Preview",
       "typingSecondsLabel": "Typing for (seconds)",
+      "typingSecondsDescription": "Shows typing… for this long, then sends the next message. Channels that can't show typing just wait.",
       "lookupColumnsLabel": "Lookup Columns:",
       "filterModeAnd": "AND",
       "filterModeOr": "OR"

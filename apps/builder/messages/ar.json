@@ -3559,11 +3559,15 @@
       "timezone": "المنطقة الزمنية للحساب",
       "contactTimezone": "المنطقة الزمنية لجهة الاتصال"
     },
+    "viewer": {
+      "typingForSeconds": "جارٍ الكتابة لمدة {seconds, plural, one {# ثانية} two {# ثانيتين} few {# ثوانٍ} other {# ثانية}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "اختر قالب واتساب",
       "selectMessengerTemplatePlaceholder": "اختر قالب Messenger",
       "preview": "معاينة",
       "typingSecondsLabel": "الكتابة لمدة (بالثواني)",
+      "typingSecondsDescription": "يعرض «جارٍ الكتابة…» لهذه المدة ثم يرسل الرسالة التالية. القنوات التي لا تستطيع إظهار الكتابة تنتظر فقط.",
       "lookupColumnsLabel": "أعمدة البحث:",
       "filterModeAnd": "و",
       "filterModeOr": "أو"

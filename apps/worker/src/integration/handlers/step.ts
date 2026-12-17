@@ -457,6 +457,8 @@ export type ExecuteStepResult = {
   status: ExecuteStepStatus
   errorMessage?: string
   result: unknown
+  /** Hold the flow this long before the next step or node runs. */
+  delayNextMs?: number
 }
 
 function toHeavyStepProps<T extends { id: string }>(

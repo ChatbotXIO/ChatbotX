@@ -9,7 +9,15 @@ import type {
 import { encodeButtonPayload, stepTypes } from "@chatbotx.io/flow-config"
 import { SdkException } from "@chatbotx.io/sdk"
 import type { IntegrationJobRunFlowNode } from "@chatbotx.io/worker-config"
-import { beforeEach, describe, expect, type Mock, test, vi } from "vitest"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  type Mock,
+  test,
+  vi,
+} from "vitest"
 
 // --- mocks ---
 
@@ -1226,6 +1234,108 @@ describe("runStepsAndQuickReplies — default edge enqueues a new job (Part 1)",
       { data: { sentByUserId?: string } },
     ]
     expect(job.data.sentByUserId).toBe("user-1")
+  })
+})
+
+describe("runStepsAndQuickReplies — typing step holds the flow", () => {
+  const HOLD_MS = 3000
+  const nextNodeEdges: EdgeSchema[] = [
+    {
+      id: "e1",
+      source: "node-1",
+      sourceHandle: "node-1",
+      target: "node-2",
+      targetHandle: "input",
+    },
+  ]
+  const nextNode: FlowNode = {
+    id: "node-2",
+    position: { x: 0, y: 0 },
+    measured: { width: 100, height: 100 },
+    data: { name: "Next", isStartNode: false, details: { steps: [] } },
+  }
+  const typingStep = {
+    id: "typing-1",
+    stepType: "typing",
+    seconds: 3,
+  } as unknown as BaseStepSchema
+  const textStep = {
+    id: "text-1",
+    stepType: "sendText",
+    text: "hi",
+  } as unknown as BaseStepSchema
+
+  let typingSpy: Mock
+
+  beforeEach(async () => {
+    integrationQueueAdd.mockClear()
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    typingSpy = mockSpy(flowStepHandlers, "typing").mockResolvedValue({
+      status: "success",
+      result: null,
+      delayNextMs: HOLD_MS,
+    })
+  })
+
+  afterEach(() => typingSpy.mockRestore())
+
+  const run = (steps: BaseStepSchema[], withEdge: boolean, extra = {}) =>
+    runStepsAndQuickReplies({
+      ...makeBaseProps(
+        makeFlowVersion(
+          withEdge ? [nextNode] : [],
+          withEdge ? nextNodeEdges : [],
+        ),
+      ),
+      details: { steps },
+      triggerNextNode: true,
+      ...extra,
+    })
+
+  test("the next step's job waits for the typing seconds", async () => {
+    await run([typingStep, textStep], false)
+
+    expect(integrationQueueAdd).toHaveBeenCalledOnce()
+    const [, job, opts] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { startFromStepId: string } },
+      { delay: number },
+    ]
+    expect(job.data.startFromStepId).toBe("text-1")
+    expect(opts.delay).toBe(HOLD_MS)
+  })
+
+  test("a node ending in typing delays the next node's job", async () => {
+    await run([typingStep], true)
+
+    const [, job, opts] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { nodeId: string } },
+      { delay: number },
+    ]
+    expect(job.data.nodeId).toBe("node-2")
+    expect(opts.delay).toBe(HOLD_MS)
+  })
+
+  test("a node ending in typing releases the pending continuation after the wait", async () => {
+    const thenSendFlow = {
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      flowId: "flow-1",
+      nodeId: "node-9",
+    }
+
+    await run([typingStep], false, { thenSendFlow })
+
+    const [, job, opts] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { nodeId: string } },
+      { delay: number },
+    ]
+    expect(job.data.nodeId).toBe("node-9")
+    expect(opts.delay).toBe(HOLD_MS)
   })
 })
 

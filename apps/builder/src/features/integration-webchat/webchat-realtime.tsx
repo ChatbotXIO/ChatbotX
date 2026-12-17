@@ -76,7 +76,12 @@ export function WebchatRealtime({
             "typing" in data &&
             typeof data.typing === "boolean"
           ) {
-            setIsTyping(data.typing)
+            setIsTyping(
+              data.typing,
+              "seconds" in data && typeof data.seconds === "number"
+                ? data.seconds
+                : undefined,
+            )
           }
           return
         default:
