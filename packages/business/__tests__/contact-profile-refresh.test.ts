@@ -107,7 +107,10 @@ beforeEach(() => {
   }))
   logProviderErrorForChannelMock.mockResolvedValue(undefined)
   deleteObjectMock.mockResolvedValue(undefined)
-  updateLanguageIfEmptyMock.mockResolvedValue({ id: "inbox-1" })
+  updateLanguageIfEmptyMock.mockResolvedValue({
+    id: "inbox-1",
+    language: "vi",
+  })
 })
 
 // ─── rules.ts ────────────────────────────────────────────────────────────
@@ -850,7 +853,7 @@ describe("contactProfileRefreshService.refresh — ContactInbox.language write",
       }),
     )
 
-    expect(result.status).toBe("updated")
+    expect(result).toMatchObject({ status: "updated", language: "vi" })
     expect(updateLanguageIfEmptyMock).toHaveBeenCalledTimes(1)
     expect(updateLanguageIfEmptyMock).toHaveBeenCalledWith({
       workspaceId: "ws-1",
@@ -916,6 +919,7 @@ describe("contactProfileRefreshService.refresh — ContactInbox.language write",
     )
 
     expect(result.status).toBe("updated")
+    expect(result).toHaveProperty("language", undefined)
     expect(updateLanguageIfEmptyMock).toHaveBeenCalledTimes(1)
     expect(warnMock).not.toHaveBeenCalled()
   })
@@ -1228,6 +1232,7 @@ describe("contactProfileRefreshService.refresh: missing details of a named conta
     await expect(refreshNamed(fetchProfile)).resolves.toEqual({
       status: "updated",
       contact: filled,
+      language: "vi",
     })
 
     expect(fetchProfile).toHaveBeenCalledWith({ includeAvatar: false })

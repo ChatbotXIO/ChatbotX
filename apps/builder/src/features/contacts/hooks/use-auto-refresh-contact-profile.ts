@@ -97,6 +97,7 @@ type ApplyRefreshResultDeps = {
   isMountedRef: RefObject<boolean>
   activeContactIdRef: RefObject<string | null>
   updateContact: (contactId: string, data: Partial<ContactResource>) => void
+  fillContactInboxLanguage: (contactInboxId: string, language: string) => void
   setContactData: SetContactData
   onProfileUpdated?: (contactId: string) => void
 }
@@ -111,12 +112,13 @@ type ApplyRefreshResultDeps = {
  * so they reflect state as of when the promise actually settles.
  */
 const applyRefreshResult = (
-  contactId: string,
+  { contactId, contactInboxId }: RefreshTarget,
   result: Awaited<ReturnType<typeof refreshContactProfileAction>>,
   {
     isMountedRef,
     activeContactIdRef,
     updateContact,
+    fillContactInboxLanguage,
     setContactData,
     onProfileUpdated,
   }: ApplyRefreshResultDeps,
@@ -127,8 +129,11 @@ const applyRefreshResult = (
   if (result?.data?.status !== "updated") {
     return
   }
-  const { contact: updatedContact } = result.data
+  const { contact: updatedContact, language } = result.data
   updateContact(contactId, updatedContact)
+  if (language) {
+    fillContactInboxLanguage(contactInboxId, language)
+  }
   if (activeContactIdRef.current === contactId) {
     setContactData((prev) => prev && { ...prev, ...updatedContact })
     onProfileUpdated?.(contactId)
@@ -154,6 +159,9 @@ export function useAutoRefreshContactProfile(
   const { workspaceId, conversation, setContactData, onProfileUpdated } = props
   const lastAttemptAt = useRef<Map<string, number>>(new Map())
   const updateContact = useChatStore((state) => state.updateContact)
+  const fillContactInboxLanguage = useChatStore(
+    (state) => state.fillContactInboxLanguage,
+  )
   const isMountedRef = useRef(true)
   const activeContactIdRef = useRef<string | null>(null)
 
@@ -198,10 +206,11 @@ export function useAutoRefreshContactProfile(
 
     refreshContactProfileAction(workspaceId, contactId, { contactInboxId })
       .then((result) =>
-        applyRefreshResult(contactId, result, {
+        applyRefreshResult(target, result, {
           isMountedRef,
           activeContactIdRef,
           updateContact,
+          fillContactInboxLanguage,
           setContactData,
           onProfileUpdated,
         }),
@@ -211,6 +220,7 @@ export function useAutoRefreshContactProfile(
     conversation,
     workspaceId,
     updateContact,
+    fillContactInboxLanguage,
     setContactData,
     onProfileUpdated,
   ])

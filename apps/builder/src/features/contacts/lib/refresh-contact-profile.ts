@@ -30,6 +30,7 @@ const toClientResult = (
         contact: canViewEmailAndPhone
           ? contact
           : maskContactEmailAndPhone(contact),
+        language: result.language,
       }
     }
     case "skipped":

@@ -519,6 +519,7 @@ export type ChatActions = {
     contactId: string,
     data: Partial<ConversationContactResource>,
   ) => void
+  fillContactInboxLanguage: (contactInboxId: string, language: string) => void
 }
 
 export type ChatStore = ChatState & ChatActions
@@ -2740,6 +2741,26 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
               : conversation,
           ),
         })
+      },
+
+      // Every conversation sharing the inbox; a language already shown is newer.
+      fillContactInboxLanguage: (contactInboxId, language) => {
+        set((state) => ({
+          conversations: state.conversations.map((conversation) =>
+            conversation.contactInboxes.some(({ id }) => id === contactInboxId)
+              ? {
+                  ...conversation,
+                  contactInboxes: conversation.contactInboxes.map(
+                    (contactInbox) =>
+                      contactInbox.id === contactInboxId &&
+                      !contactInbox.language
+                        ? { ...contactInbox, language }
+                        : contactInbox,
+                  ),
+                }
+              : conversation,
+          ),
+        }))
       },
     }
   })

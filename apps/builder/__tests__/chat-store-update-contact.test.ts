@@ -117,3 +117,43 @@ describe("chatStore.updateContact", () => {
     expect(store.getState().conversations).toBe(before)
   })
 })
+
+describe("chatStore.fillContactInboxLanguage", () => {
+  test("patches the inbox on every conversation that shares it, and nothing else", () => {
+    const store = createChatStore()
+    const shared = { id: "ci-1", channel: "messenger", language: null }
+    const other = { id: "ci-2", channel: "messenger", language: null }
+    const untouched = { id: "conv-other", contactInboxes: [other] }
+    store.setState({
+      conversations: [
+        { id: "conv-dm", contactInboxes: [shared, other] },
+        { id: "conv-comment", contactInboxes: [shared] },
+        untouched,
+      ] as never,
+    })
+
+    store.getState().fillContactInboxLanguage("ci-1", "vi")
+
+    const { conversations } = store.getState()
+    expect(conversations[0]?.contactInboxes).toEqual([
+      { ...shared, language: "vi" },
+      other,
+    ])
+    expect(conversations[1]?.contactInboxes).toEqual([
+      { ...shared, language: "vi" },
+    ])
+    expect(conversations[2]).toBe(untouched)
+  })
+
+  test("keeps a language set while the refresh was running", () => {
+    const store = createChatStore()
+    const inbox = { id: "ci-1", channel: "messenger", language: "en" }
+    store.setState({
+      conversations: [{ id: "conv-dm", contactInboxes: [inbox] }] as never,
+    })
+
+    store.getState().fillContactInboxLanguage("ci-1", "vi")
+
+    expect(store.getState().conversations[0]?.contactInboxes).toEqual([inbox])
+  })
+})

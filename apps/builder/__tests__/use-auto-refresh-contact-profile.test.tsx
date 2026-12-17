@@ -47,10 +47,18 @@ vi.mock("@chatbotx.io/business/contact-profile-rules", () => ({
 }))
 
 const updateContactMock = vi.fn()
+const fillContactInboxLanguageMock = vi.fn()
 vi.mock("@/features/chat/store/chat-store-provider", () => ({
   useChatStore: <T,>(
-    selector: (state: { updateContact: typeof updateContactMock }) => T,
-  ) => selector({ updateContact: updateContactMock }),
+    selector: (state: {
+      updateContact: typeof updateContactMock
+      fillContactInboxLanguage: typeof fillContactInboxLanguageMock
+    }) => T,
+  ) =>
+    selector({
+      updateContact: updateContactMock,
+      fillContactInboxLanguage: fillContactInboxLanguageMock,
+    }),
 }))
 
 const { useAutoRefreshContactProfile } = await import(
@@ -143,6 +151,7 @@ describe("useAutoRefreshContactProfile", () => {
       new Promise(() => undefined),
     )
     updateContactMock.mockClear()
+    fillContactInboxLanguageMock.mockClear()
     toastMocks.error.mockClear()
     toastMocks.success.mockClear()
   })
@@ -467,13 +476,15 @@ describe("useAutoRefreshContactProfile", () => {
     ) => unknown
     const prev = { id: "contact-8", avatar: null, tags: [] }
     expect(updater(prev)).toEqual({ ...prev, ...updatedContact })
+    // Nothing was stored on the inbox, so its language is left alone.
+    expect(fillContactInboxLanguageMock).not.toHaveBeenCalled()
     expect(toastMocks.error).not.toHaveBeenCalled()
     expect(toastMocks.success).not.toHaveBeenCalled()
   })
 
   test("on updated while still the active contact, calls onProfileUpdated with the contactId (convergence re-fetch trigger)", async () => {
     const { promise, resolve } = deferred<{
-      data: { status: string; contact?: unknown }
+      data: { status: string; contact?: unknown; language?: string }
     }>()
     refreshContactProfileActionMock.mockReturnValueOnce(promise)
     const onProfileUpdated = vi.fn()
@@ -490,11 +501,16 @@ describe("useAutoRefreshContactProfile", () => {
 
     await act(async () => {
       resolve({
-        data: { status: "updated", contact: { id: "contact-9" } },
+        data: {
+          status: "updated",
+          contact: { id: "contact-9" },
+          language: "vi",
+        },
       })
       await Promise.resolve()
     })
 
+    expect(fillContactInboxLanguageMock).toHaveBeenCalledWith("ci-9", "vi")
     expect(onProfileUpdated).toHaveBeenCalledTimes(1)
     expect(onProfileUpdated).toHaveBeenCalledWith("contact-9")
   })
@@ -563,6 +579,8 @@ describe("useAutoRefreshContactProfile", () => {
 
     expect(updateContactMock).not.toHaveBeenCalled()
     expect(setContactData).not.toHaveBeenCalled()
+    // Nothing was stored on the inbox, so its language is left alone.
+    expect(fillContactInboxLanguageMock).not.toHaveBeenCalled()
     expect(toastMocks.error).not.toHaveBeenCalled()
     expect(toastMocks.success).not.toHaveBeenCalled()
   })
