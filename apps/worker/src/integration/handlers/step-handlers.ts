@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import {
   contactInboxService,
   contactService,
@@ -25,6 +26,8 @@ import {
   type MarkConversationAsUnreadStepSchema,
   normalizeDialablePhoneNumber,
   type ThreadControlStepSchema,
+  TYPING_STEP_MAX_SECONDS,
+  TYPING_STEP_MIN_SECONDS,
   type TypingStepSchema,
   type UnarchiveConversationStepSchema,
   type UnassignConversationStepSchema,
@@ -38,8 +41,13 @@ import {
   resolveWhatsappMessageSourceId,
   sendTypingToChannel,
 } from "../../chat/handlers/send-message"
+import {
+  planTypingRefreshes,
+  scheduleTypingRefreshes,
+} from "../../chat/typing-indicator-schedule"
 import { logger } from "../../lib/logger"
 import { resolveIntegrationContextFromContactInbox } from "../../services/integrations"
+import { isDurableFlowExecutionKey } from "../flow-execution-key"
 import type { ExecuteStepProps } from "./flow"
 import type { ExecuteStepResult } from "./step"
 
@@ -648,26 +656,75 @@ export async function stepEnableBot({
   })
 }
 
+/** Same identity as a state continuation: a retry of this step reuses the refresh job ids. */
+const typingRefreshJobKey = (props: ExecuteStepProps<TypingStepSchema>) =>
+  isDurableFlowExecutionKey(props.flowExecutionKey)
+    ? createHash("sha256")
+        .update(
+          JSON.stringify({
+            flowExecutionKey: props.flowExecutionKey,
+            nodeVisits: props.nodeVisits,
+            stepId: props.step.id,
+          }),
+        )
+        .digest("hex")
+    : undefined
+
+/**
+ * Shows typing, then holds the flow for the step's seconds: the wait is a delay
+ * on the next continuation job, never a sleep. The deadline derives from the
+ * job's due time, so a retry does not stretch it. Showing typing is best effort
+ * and never changes the wait.
+ */
 export const stepSendTyping = async (
   props: ExecuteStepProps<TypingStepSchema>,
-) => {
+): Promise<ExecuteStepResult> => {
   const { conversation, contactInbox: baseContactInbox } = props
-
-  const contactInbox = await resolveContactInbox(
-    baseContactInbox,
-    conversation.workspaceId,
-    conversation.contactId,
+  const seconds = Math.min(
+    TYPING_STEP_MAX_SECONDS,
+    Math.max(TYPING_STEP_MIN_SECONDS, props.step.seconds),
   )
+  const deadline = (props.scheduledAt?.getTime() ?? Date.now()) + seconds * 1000
 
-  if (!contactInbox) {
-    return
+  try {
+    const contactInbox = await resolveContactInbox(
+      baseContactInbox,
+      conversation.workspaceId,
+      conversation.contactId,
+    )
+    if (contactInbox) {
+      const data = {
+        conversation,
+        contactInbox,
+        seconds,
+        metadata: props.metadata,
+      }
+      // Shared path so the WhatsApp wamid lookup lives in one place.
+      const lifetime = await sendTypingToChannel({ ...data, typing: true })
+      // A broadcast fans out to many contacts: one indicator, no refresh jobs.
+      if (lifetime && !props.isBulkBroadcast) {
+        await scheduleTypingRefreshes({
+          runAts: planTypingRefreshes({
+            lifetime,
+            shownAt: Date.now(),
+            deadline,
+          }),
+          now: Date.now(),
+          data,
+          jobKey: typingRefreshJobKey(props),
+        })
+      }
+    }
+  } catch (error) {
+    logger.warn(
+      { err: error, conversationId: conversation.id },
+      "[flow] typing step could not show the indicator",
+    )
   }
 
-  // Shared path so the WhatsApp wamid lookup lives in one place.
-  await sendTypingToChannel({
-    conversation,
-    contactInbox,
-    typing: true,
-    seconds: props.step.seconds,
-  })
+  return {
+    status: "success",
+    result: null,
+    delayNextMs: Math.max(0, deadline - Date.now()),
+  }
 }

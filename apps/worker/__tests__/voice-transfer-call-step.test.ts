@@ -27,6 +27,10 @@ vi.mock("../src/services/integrations", () => ({
   resolveIntegrationContextFromContactInbox:
     mocks.resolveIntegrationContextFromContactInbox,
 }))
+vi.mock("../src/chat/typing-indicator-schedule", () => ({
+  planTypingRefreshes: vi.fn(),
+  scheduleTypingRefreshes: vi.fn(),
+}))
 vi.mock("../src/chat/handlers/send-message", () => ({
   sendTypingToChannel: vi.fn(),
   resolveWhatsappMessageSourceId: vi.fn(),
