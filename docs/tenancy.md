@@ -378,25 +378,25 @@ disabled + checked with a tooltip so a reseller cannot un-hide them.
 
 ### Resolution
 
-`tenantService.resolveVisibleChannels(ownerId)`
+`tenantService.resolveVisibleChannels({ tenantId })`
 (`packages/business/src/enterprise/tenant/service.ts`) returns the creatable channels:
 
 ```
 CREATABLE_CHANNELS
   minus root tenant's hiddenChannels
-  minus owned tenant's hiddenChannels  (only when owned.status === "active")
+  minus tenantId's own hiddenChannels  (only for a reseller tenant that is "active")
 ```
 
 A suspended reseller tenant contributes **nothing** to the hidden set — its policy is ignored
 until reactivated (the `/manage` route is itself blocked for non-active tenants, so a suspended
-reseller can never reach the toggles). A plain platform user with no owned tenant sees whatever
-the platform allows.
+reseller can never reach the toggles). A root-tenant workspace sees whatever the platform
+allows, even when its owner is a reseller.
 
-The `ownerId` passed in must be the **tenant-aware owner**, resolved by
-`resolvePlatformOwnerId` / `resolveOwnerForWorkspace`
-(`apps/builder/src/lib/platform-credential-owner.ts`) — host (custom domain) wins over an
-explicit `workspaceId`, the same owner used to resolve platform OAuth credentials. Pass anything
-else and the policy silently falls back to platform-global.
+The `tenantId` is the **workspace's own** (`Workspace.tenantId`), never derived from its owner: a
+reseller owns both white-label and platform workspaces, and their policy covers only the former.
+When the workspace does not exist yet (first channel), pass the request host's tenant
+(`resolveRequestTenantId`), where the new workspace will be created. This differs from platform
+OAuth credentials, which are still keyed by the tenant-aware owner.
 
 ### Enforcement surfaces
 
@@ -433,8 +433,8 @@ always show.
 
 `Tenant.hiddenFeatures` (nullable `text[]`, values `ads`, `ads.meta`, `ads.google`; zod enum
 `hiddenFeatures` in `packages/database/src/partials/hidden-feature.ts`) hides product features the
-same way `hiddenChannels` hides channels: two tiers (root tenant = ceiling, the owner's *active*
-tenant narrows), unioned by `tenantService.resolveHiddenFeatures(ownerId)`, edited in the
+same way `hiddenChannels` hides channels: two tiers (root tenant = ceiling, the workspace's
+*active* reseller tenant narrows), unioned by `tenantService.resolveHiddenFeatures({ tenantId })`, edited in the
 "Hidden Features" card of `/admin/platform-channels` and `/manage/platform-channels`. `null` or `[]`
 hides nothing. It is a UI gate, not authorization, and never stops sync, CAPI or conversions of an
 already-connected account.
@@ -443,8 +443,8 @@ already-connected account.
   "Soon" pages and the Meta connection items (`adsWide`, `clickToMessage`); `ads.google` hides the
   Conversions page (Google Ads statistics) and the Google Ads connection (`googleAds`). Connections is
   listed while at least one of `ads.meta` / `ads.google` is visible. The Tools cards for Lead Ads and Click to Message Ads follow `ads.meta` (`isAdsFeatureHidden`, shared with the menu).
-- The builder resolves it once per request (`resolveHiddenFeatures(workspaceId)`, workspace-derived
-  owner like `resolveCredentialOwnerIdForWorkspace`) for the sidebar and `requireAdsPage` (404; the
+- The builder resolves it once per request (`resolveHiddenFeatures(workspaceId)`, from the
+  workspace's tenant) for the sidebar and `requireAdsPage` (404; the
   Conversions page is guarded by it too). `listConnectionStatuses` (public and private) resolves it itself in
   the service.
 

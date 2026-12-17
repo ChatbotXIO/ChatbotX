@@ -4,9 +4,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // ---------------------------------------------------------------------------
 // `resolvePlatformOwnerId` decides whose OAuth app credentials a channel
-// connect uses. `platformCredentialService.resolveForOwner` and
-// `tenantService.resolveVisibleChannels` both key on `Tenant.ownerId`, so
-// passing anything else silently falls back to the platform-global
+// connect uses. `platformCredentialService.resolveForOwner` keys on
+// `Tenant.ownerId`, so passing anything else silently falls back to the platform-global
 // credential — the bug this helper exists to fix. These tests pin the
 // resolution order: host wins over an explicit workspace, and the OAuth
 // completion leg (which runs after the white-label relay restores the
@@ -151,9 +150,9 @@ describe("resolvePlatformOwnerId", () => {
     })
 
     expect(result).toBe("user-1")
-    // `resolveForOwner`/`resolveVisibleChannels` already split "owns an
-    // active tenant" (case 2) from "plain platform user" (case 3) via their
-    // own `findByOwner` call — this helper must not duplicate that check.
+    // `resolveForOwner` already splits "owns an active tenant" (case 2) from
+    // "plain platform user" (case 3) via its own `findByOwner`
+    // call — this helper must not duplicate that check.
     expect(mockResolveTenantOwnerId).not.toHaveBeenCalled()
   })
 

@@ -25,6 +25,7 @@ import { continuesInstallIntent } from "@/features/templates/lib/install-intent-
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 import { getCurrentUserId } from "@/lib/auth/utils"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
+import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 import {
   CREATE_CHANNEL_ERROR_MESSAGE_KEYS,
   isCreateChannelErrorCode,
@@ -55,9 +56,9 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   const searchParams = await props.searchParams
   const workspaceId = getIdFromParams(searchParams, "workspaceId")
 
-  if (workspaceId) {
-    await requireWorkspacePermission(workspaceId, "superAdmin")
-  }
+  const access = workspaceId
+    ? await requireWorkspacePermission(workspaceId, "superAdmin")
+    : undefined
 
   const selectedChannel = searchParams.channel
 
@@ -86,8 +87,12 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   // hidden channel keeps working unaffected.
   // `filterPreviewChannels` layers the pending-provider-approval allowlist
   // (Threads) on top of that policy — same UI-only semantics.
+  // Keyed by the workspace's tenant; with no workspace yet, by the host's, which
+  // is where the new workspace will be created.
+  const tenantId =
+    access?.targetWorkspace.tenantId ?? (await resolveRequestTenantId())
   const visibleChannels = await filterPreviewChannels(
-    await tenantService.resolveVisibleChannels(platformOwnerId),
+    await tenantService.resolveVisibleChannels({ tenantId }),
   )
   const isVisible = (channel: ChannelType) => visibleChannels.includes(channel)
 

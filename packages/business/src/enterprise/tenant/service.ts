@@ -86,58 +86,54 @@ export const tenantService = {
   },
 
   /**
-   * Channel types `ownerId` is allowed to create, after applying both tiers
-   * of channel-visibility policy:
-   *   - the platform (root tenant) hides channels for every tenant;
-   *   - the owner's own tenant (if any, and only while `active`) can hide
-   *     additional channels for their own users.
-   * The two hidden sets are unioned, never overridden — a reseller can only
-   * narrow what the platform already allows, never widen it. `ownerId` may be
-   * a plain platform user (no owned tenant): they see whatever the platform
-   * allows.
+   * The two tiers of visibility policy for one tenant's workspaces: the platform
+   * (root tenant) row, plus the tenant's own row when it is a reseller tenant
+   * and `active`. A suspended tenant contributes nothing.
+   *
+   * Keyed by the workspace's tenant, not its owner: a reseller also owns
+   * platform (root-tenant) workspaces, which their white-label policy must not
+   * narrow.
+   */
+  async findVisibilityPolicies(tenantId: string) {
+    const [root, own] = await Promise.all([
+      this.findById(ROOT_TENANT_ID),
+      tenantId === ROOT_TENANT_ID ? undefined : this.findById(tenantId),
+    ])
+    return [root, own?.status === "active" ? own : undefined]
+  },
+
+  /**
+   * Channel types a workspace of `tenantId` may create. The hidden sets of both
+   * tiers (`findVisibilityPolicies`) are unioned, never overridden — a reseller
+   * can only narrow what the platform already allows, never widen it. For a
+   * workspace that does not exist yet, pass the request host's tenant.
    *
    * Pure UI-visibility policy: never consulted by webhook handling, outbound
    * send, or `Inbox` itself, so a channel a user already connected keeps
    * working unaffected — hiding only blocks *new* creation.
    */
-  async resolveVisibleChannels(ownerId: string): Promise<ChannelType[]> {
-    const [root, owned] = await Promise.all([
-      this.findById(ROOT_TENANT_ID),
-      this.findByOwner(ownerId),
-    ])
-
-    const platformHidden = new Set(root?.hiddenChannels ?? [])
-    const resellerHidden = new Set(
-      owned?.status === "active" ? (owned.hiddenChannels ?? []) : [],
+  async resolveVisibleChannels(props: {
+    tenantId: string
+  }): Promise<ChannelType[]> {
+    const policies = await this.findVisibilityPolicies(props.tenantId)
+    const hidden = new Set(
+      policies.flatMap((policy) => policy?.hiddenChannels ?? []),
     )
-
-    return CREATABLE_CHANNELS.filter(
-      (channel) =>
-        !(platformHidden.has(channel) || resellerHidden.has(channel)),
-    )
+    return CREATABLE_CHANNELS.filter((channel) => !hidden.has(channel))
   },
 
   /**
-   * Product features hidden for `ownerId`'s users: the platform's set unioned
-   * with the owner's own active tenant's set (a reseller only narrows, never
-   * widens; a suspended tenant contributes nothing). Same two-tier rule and
-   * tenant-aware owner requirement as `resolveVisibleChannels`; `null` columns
-   * mean nothing hidden. Both reads reuse the cached `findById`/`findByOwner`.
+   * Product features hidden in a workspace of `tenantId`. Same two-tier rule as
+   * `resolveVisibleChannels`; `null` columns mean nothing hidden.
    *
    * Pure UI-visibility policy: sync, CAPI and conversions of an already
    * connected account are unaffected.
    */
-  async resolveHiddenFeatures(
-    ownerId: string,
-  ): Promise<ReadonlySet<HiddenFeature>> {
-    const [root, owned] = await Promise.all([
-      this.findById(ROOT_TENANT_ID),
-      this.findByOwner(ownerId),
-    ])
-    return new Set([
-      ...(root?.hiddenFeatures ?? []),
-      ...(owned?.status === "active" ? (owned.hiddenFeatures ?? []) : []),
-    ])
+  async resolveHiddenFeatures(props: {
+    tenantId: string
+  }): Promise<ReadonlySet<HiddenFeature>> {
+    const policies = await this.findVisibilityPolicies(props.tenantId)
+    return new Set(policies.flatMap((policy) => policy?.hiddenFeatures ?? []))
   },
 
   /**
