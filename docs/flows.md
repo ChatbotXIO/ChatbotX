@@ -266,6 +266,10 @@ next message. The wait is a delayed continuation job, not a sleep in a worker. T
 best effort: a channel that cannot show it, or a failed typing call, never stops the flow
 or lengthens the wait.
 
+The wait counts from when the step first runs, however late the queue started it. A retry
+of the same job (or a stalled-job recovery) keeps the first run's deadline, so it only
+waits for the time that is left.
+
 | Channels | How the typing indicator behaves |
 | --- | --- |
 | whatsapp | Expires after 25 s; refreshed by delayed jobs |

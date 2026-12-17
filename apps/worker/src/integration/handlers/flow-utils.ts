@@ -62,6 +62,8 @@ export type ExecuteMultipleStepsProps = {
   precedesStepQuestion?: boolean
   /** When the job running these steps was due (`jobScheduledAt`); never part of a payload. */
   scheduledAt?: Date
+  /** The job is a retry or a stalled-job recovery, not its first run. */
+  isRetry?: boolean
 }
 
 export type ExecuteStepProps<T> = Omit<ExecuteMultipleStepsProps, "steps"> & {

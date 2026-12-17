@@ -1349,6 +1349,59 @@ describe("runStepsAndQuickReplies — typing step holds the flow", () => {
   })
 })
 
+describe("runFlowNode — retry flag reaches the step", () => {
+  const typingNodeFlow = () =>
+    makeFlowVersion([
+      {
+        id: "node-1",
+        position: { x: 0, y: 0 },
+        measured: { width: 100, height: 100 },
+        data: {
+          name: "n",
+          isStartNode: true,
+          details: { steps: [{ id: "typing-1", stepType: "typing" }] },
+        },
+      } as unknown as FlowNode,
+    ])
+
+  test.each([
+    [{ isRetry: true }, true],
+    [{}, undefined],
+  ])("options %j give the typing step isRetry %s", async (options, expected) => {
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    const typingSpy = mockSpy(flowStepHandlers, "typing").mockResolvedValue({
+      status: "success",
+      result: null,
+    })
+    detectConversationAndContactInbox.mockResolvedValue({
+      conversation: makeConversation(),
+      contactInbox: makeContactInbox(),
+    })
+    detectFlowVersion.mockResolvedValue({
+      flowVersion: typingNodeFlow(),
+      useLatestFlowVersion: true,
+    })
+
+    await runFlowNode(
+      {
+        flowId: "flow-1",
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+        nodeId: "node-1",
+      },
+      options,
+    )
+    const [stepProps] = typingSpy.mock.calls[0] as unknown as [
+      { isRetry?: boolean },
+    ]
+    typingSpy.mockRestore()
+
+    expect(stepProps.isRetry).toBe(expected)
+  })
+})
+
 describe("runStepsAndQuickReplies — contact activity recording", () => {
   beforeEach(() => {
     recordContactActivity.mockReset()

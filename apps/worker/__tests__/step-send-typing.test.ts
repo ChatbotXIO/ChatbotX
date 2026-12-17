@@ -101,15 +101,26 @@ describe("stepSendTyping", () => {
   test("a retry with the same scheduledAt keeps the deadline", async () => {
     vi.setSystemTime(START.getTime() + 10_000)
 
-    const result = await run()
+    const result = await run({ isRetry: true })
 
     expect(result.delayNextMs).toBe(37_000)
   })
 
-  test("tells the channel only the seconds left when the job started late", async () => {
+  test("a first run that starts late still waits the full seconds", async () => {
     vi.setSystemTime(START.getTime() + 10_000)
 
     const result = await run({}, { seconds: 30 })
+
+    expect(mocks.sendTypingToChannel).toHaveBeenCalledWith(
+      expect.objectContaining({ seconds: 30 }),
+    )
+    expect(result.delayNextMs).toBe(30_000)
+  })
+
+  test("a retry tells the channel only the seconds left", async () => {
+    vi.setSystemTime(START.getTime() + 10_000)
+
+    const result = await run({ isRetry: true }, { seconds: 30 })
 
     expect(mocks.sendTypingToChannel).toHaveBeenCalledWith(
       expect.objectContaining({ seconds: 20 }),
@@ -118,7 +129,10 @@ describe("stepSendTyping", () => {
   })
 
   test("never tells the channel more than the step's seconds when the producer clock runs ahead", async () => {
-    await run({ scheduledAt: new Date(START.getTime() + 5) }, { seconds: 30 })
+    await run(
+      { scheduledAt: new Date(START.getTime() + 5), isRetry: true },
+      { seconds: 30 },
+    )
 
     expect(mocks.sendTypingToChannel).toHaveBeenCalledWith(
       expect.objectContaining({ seconds: 30 }),
@@ -128,7 +142,7 @@ describe("stepSendTyping", () => {
   test("shows nothing once the deadline has passed", async () => {
     vi.setSystemTime(START.getTime() + 30_000)
 
-    const result = await run({}, { seconds: 30 })
+    const result = await run({ isRetry: true }, { seconds: 30 })
 
     expect(mocks.sendTypingToChannel).not.toHaveBeenCalled()
     expect(mocks.scheduleTypingRefreshes).not.toHaveBeenCalled()

@@ -331,6 +331,7 @@ function startIntegrationWorker() {
                 flowExecutionKey:
                   job.data.data.flowExecutionKey ?? getFlowExecutionKey(job),
                 scheduledAt: jobScheduledAt(job),
+                isRetry: isThreadControlJobReprocess(job),
               })
               return
             }
@@ -346,6 +347,7 @@ function startIntegrationWorker() {
               await runFlowPostback(job.data.data, {
                 flowExecutionKey: getFlowExecutionKey(job),
                 scheduledAt: jobScheduledAt(job),
+                isRetry: isThreadControlJobReprocess(job),
               })
               return
             }
@@ -353,6 +355,7 @@ function startIntegrationWorker() {
               await runFlowQuickReply(job.data.data, {
                 flowExecutionKey: getFlowExecutionKey(job),
                 scheduledAt: jobScheduledAt(job),
+                isRetry: isThreadControlJobReprocess(job),
               })
               return
             }

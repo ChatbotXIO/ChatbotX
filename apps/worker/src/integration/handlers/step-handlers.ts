@@ -669,7 +669,12 @@ export const stepSendTyping = async (
     TYPING_STEP_MAX_SECONDS,
     Math.max(TYPING_STEP_MIN_SECONDS, props.step.seconds),
   )
-  const deadline = (props.scheduledAt?.getTime() ?? Date.now()) + seconds * 1000
+  // A retry keeps the first run's deadline so it never waits longer than
+  // configured; a first run counts from now, however late the queue started it.
+  const startedAt = props.isRetry
+    ? (props.scheduledAt?.getTime() ?? Date.now())
+    : Date.now()
+  const deadline = startedAt + seconds * 1000
 
   // A retry or a late start must not tell the channel the full `seconds` again.
   const secondsLeft = Math.min(

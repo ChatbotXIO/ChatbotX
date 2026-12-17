@@ -199,6 +199,8 @@ type ExecuteStepsAndQuickRepliesProps = {
   flowExecutionKey?: string
   /** When the job running this node was due (`jobScheduledAt`); not part of any payload. */
   scheduledAt?: Date
+  /** The job is a retry or a stalled-job recovery, not its first run. */
+  isRetry?: boolean
   /** See `IntegrationJobRunFlowNode["data"]["thenSendFlow"]`. */
   thenSendFlow?: SendFlowJobData
   /** See `IntegrationJobRunFlowNode["data"]["branchedNodeId"]`. */
@@ -246,6 +248,8 @@ const getFlowJobEntityId = (value: FlowJobEntityRef): string =>
 type FlowExecutionOptions = {
   flowExecutionKey?: string
   scheduledAt?: Date
+  /** The job is a retry or a stalled-job recovery, not its first run. */
+  isRetry?: boolean
 }
 
 function resolveFlowExecutionKey(
@@ -438,6 +442,7 @@ export const runFlowNode = async (
       sentByUserId: props.sentByUserId,
       flowExecutionKey,
       scheduledAt: options?.scheduledAt,
+      isRetry: options?.isRetry,
       thenSendFlow: props.thenSendFlow,
       branchedNodeId: props.branchedNodeId,
     })
@@ -1263,7 +1268,11 @@ async function runFlowAction(
         flowVersionId: parsedAction.flowVersionId,
         nodeId: parsedAction.nodeId,
       },
-      { flowExecutionKey, scheduledAt: options?.scheduledAt },
+      {
+        flowExecutionKey,
+        scheduledAt: options?.scheduledAt,
+        isRetry: options?.isRetry,
+      },
     )
     return
   }
@@ -1395,6 +1404,7 @@ async function runFlowAction(
         data.webhookType !== IntegrationJobAction.messageStatus,
       flowExecutionKey,
       scheduledAt: options?.scheduledAt,
+      isRetry: options?.isRetry,
     })
     if (data.messageId) {
       emit("analytics:dashboard", {
