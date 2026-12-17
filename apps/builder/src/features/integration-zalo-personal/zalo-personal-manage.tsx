@@ -311,12 +311,12 @@ function AccountRow({
           {t(STATUS_KEYS[account.status])}
         </Badge>
         {needsReconnect && account.lastError && (
-          <div className="mt-1 max-w-64 text-muted-foreground text-xs">
+          <div className="mt-1 w-72 whitespace-normal text-muted-foreground text-xs">
             {t(ZALO_PERSONAL_LAST_ERROR_KEYS[account.lastError])}
           </div>
         )}
         {needsReconnect && proxyBroken && account.proxyRetryMinutes && (
-          <div className="mt-1 max-w-64 text-muted-foreground text-xs">
+          <div className="mt-1 w-72 whitespace-normal text-muted-foreground text-xs">
             {t("zaloPersonal.proxy.rowRetry", {
               minutes: account.proxyRetryMinutes,
             })}
@@ -329,37 +329,41 @@ function AccountRow({
           workspaceId={workspaceId}
         />
       </TableCell>
-      <TableCell className="flex w-96 justify-end gap-2">
-        {canReconnectZaloPersonal(account) && (
-          <Button
-            disabled={reconnect.isPending}
-            onClick={reconnect.reconnect}
-            size="sm"
-            variant="outline"
-          >
-            {reconnect.isPending ? (
-              <Loader2Icon className="animate-spin" />
-            ) : (
-              <RefreshCwIcon />
-            )}
-            {t("zaloPersonal.reconnect")}
-          </Button>
-        )}
-        <Button
-          onClick={onOpenProxy}
-          size="sm"
-          variant={proxyBroken ? "destructive" : "outline"}
-        >
-          <GlobeIcon />
-          {t(
-            proxyBroken ? "zaloPersonal.proxy.fix" : "zaloPersonal.proxy.open",
+      <TableCell className="w-96">
+        <div className="flex justify-end gap-2">
+          {canReconnectZaloPersonal(account) && (
+            <Button
+              disabled={reconnect.isPending}
+              onClick={reconnect.reconnect}
+              size="sm"
+              variant="outline"
+            >
+              {reconnect.isPending ? (
+                <Loader2Icon className="animate-spin" />
+              ) : (
+                <RefreshCwIcon />
+              )}
+              {t("zaloPersonal.reconnect")}
+            </Button>
           )}
-        </Button>
-        <Button onClick={onOpenHistory} size="sm" variant="outline">
-          <HistoryIcon />
-          {t("zaloPersonal.historySync.open")}
-        </Button>
-        <ZaloPersonalDisconnect integrationId={account.id} />
+          <Button
+            onClick={onOpenProxy}
+            size="sm"
+            variant={proxyBroken ? "destructive" : "outline"}
+          >
+            <GlobeIcon />
+            {t(
+              proxyBroken
+                ? "zaloPersonal.proxy.fix"
+                : "zaloPersonal.proxy.open",
+            )}
+          </Button>
+          <Button onClick={onOpenHistory} size="sm" variant="outline">
+            <HistoryIcon />
+            {t("zaloPersonal.historySync.open")}
+          </Button>
+          <ZaloPersonalDisconnect integrationId={account.id} />
+        </div>
       </TableCell>
     </TableRow>
   )
