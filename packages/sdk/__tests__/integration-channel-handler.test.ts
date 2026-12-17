@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { Integration, type IntegrationDefinition } from "../src"
+import {
+  Integration,
+  type IntegrationDefinition,
+  MIN_TYPING_VISIBLE_MS,
+} from "../src"
 
 const definition = {
   name: "stub",
@@ -108,6 +112,15 @@ describe("Integration.typingIndicator", () => {
     expect(build({ kind: "requestedDuration" }).typingIndicator).toEqual({
       kind: "requestedDuration",
     })
+  })
+
+  it("accepts exactly the minimum lifetime and rejects anything shorter", () => {
+    expect(() =>
+      build({ kind: "expiresAfter", visibleForMs: MIN_TYPING_VISIBLE_MS }),
+    ).not.toThrow()
+    expect(() =>
+      build({ kind: "expiresAfter", visibleForMs: MIN_TYPING_VISIBLE_MS - 1 }),
+    ).toThrow("visibleForMs")
   })
 
   it.each([

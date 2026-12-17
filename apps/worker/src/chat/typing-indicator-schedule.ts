@@ -1,5 +1,8 @@
 import { TYPING_STEP_MAX_SECONDS } from "@chatbotx.io/flow-config"
-import type { TypingIndicatorLifetime } from "@chatbotx.io/sdk"
+import {
+  MIN_TYPING_VISIBLE_MS,
+  type TypingIndicatorLifetime,
+} from "@chatbotx.io/sdk"
 import {
   ChatJobAction,
   type ChatJobSendTyping,
@@ -12,16 +15,6 @@ import { logger } from "../lib/logger"
 /** Safety margin kept before a fixed-lifetime indicator lapses, capped at 5 s. */
 const MAX_REFRESH_MARGIN_MS = 5000
 const REFRESH_MARGIN_RATIO = 5
-
-/**
- * The shortest refresh interval a channel declares today (a 5 s indicator is
- * refreshed every 4 s). Bounds how many refresh jobs one step can have, so a
- * retry knows which ids to cancel.
- */
-const MIN_REFRESH_INTERVAL_MS = 4000
-const MAX_TYPING_REFRESHES = Math.ceil(
-  (TYPING_STEP_MAX_SECONDS * 1000) / MIN_REFRESH_INTERVAL_MS,
-)
 
 const typingRefreshJobId = (jobKey: string, index: number) =>
   `flow-typing-${jobKey}-${index}`
@@ -79,6 +72,16 @@ export function planTypingRefreshes({
   ) => number[]
   return plan(lifetime, shownAt, deadline)
 }
+
+/**
+ * The most refreshes one Typing step can plan: the shortest indicator a channel
+ * may declare, shown at the start of the longest wait. A retry cancels this many ids.
+ */
+const MAX_TYPING_REFRESHES = planTypingRefreshes({
+  lifetime: { kind: "expiresAfter", visibleForMs: MIN_TYPING_VISIBLE_MS },
+  shownAt: 0,
+  deadline: TYPING_STEP_MAX_SECONDS * 1000,
+}).length
 
 type ScheduleInput = {
   runAts: number[]

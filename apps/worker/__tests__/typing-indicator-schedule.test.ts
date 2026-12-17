@@ -15,6 +15,8 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
   }
 })
 
+const { MIN_TYPING_VISIBLE_MS } = await import("@chatbotx.io/sdk")
+const { TYPING_STEP_MAX_SECONDS } = await import("@chatbotx.io/flow-config")
 const { BROADCAST_SEND_PRIORITY } = await import("@chatbotx.io/worker-config")
 const { cancelTypingRefreshes, planTypingRefreshes, scheduleTypingRefreshes } =
   await import("../src/chat/typing-indicator-schedule")
@@ -208,14 +210,19 @@ describe("cancelTypingRefreshes", () => {
     warn.mockClear()
   })
 
-  test("removes every refresh id a 60 s step can have planned", async () => {
+  test("removes as many ids as the shortest allowed indicator can plan in 60 s", async () => {
+    const mostRefreshes = planTypingRefreshes({
+      lifetime: { kind: "expiresAfter", visibleForMs: MIN_TYPING_VISIBLE_MS },
+      shownAt: 0,
+      deadline: TYPING_STEP_MAX_SECONDS * 1000,
+    }).length
+
     await cancelTypingRefreshes("key")
 
     const ids = chatQueueRemove.mock.calls.map(([id]) => id)
-    expect(ids[0]).toBe("flow-typing-key-0")
-    // A 5 s indicator (refreshed every 4 s) over 60 s plans 14 refreshes.
-    expect(ids).toContain("flow-typing-key-14")
-    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toEqual(
+      Array.from({ length: mostRefreshes }, (_, i) => `flow-typing-key-${i}`),
+    )
   })
 
   test("never throws when the queue fails; it logs a warning", async () => {
