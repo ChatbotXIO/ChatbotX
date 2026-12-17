@@ -11,6 +11,7 @@ vi.mock("../src/lib/delivery", () => ({
 const { sendFlowStep } = await import(
   "../src/handlers/message/outgoing-message"
 )
+const { sendTyping } = await import("../src/handlers/conversation")
 
 const ctx = {
   auth: {
@@ -77,6 +78,45 @@ describe("api sendFlowStep — sendMultipleImages", () => {
       } as never),
     ).rejects.toThrow("Unsupported API flow step: sendCard")
 
+    expect(mockPostSignedEnvelope).not.toHaveBeenCalled()
+  })
+})
+
+describe("api sendTyping", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockPostSignedEnvelope.mockResolvedValue({ messageId: "m_1" })
+  })
+
+  test("adds seconds to the typing envelope when given", async () => {
+    const result = await sendTyping({
+      ctx,
+      data: { contact, typing: true, seconds: 30 },
+    } as never)
+
+    expect(result).toEqual({ shown: true })
+    expect(mockPostSignedEnvelope.mock.calls[0]?.[0].envelope).toMatchObject({
+      event: "typing",
+      typing: true,
+      seconds: 30,
+    })
+  })
+
+  test("leaves seconds out of the envelope when absent", async () => {
+    await sendTyping({ ctx, data: { contact, typing: true } } as never)
+
+    expect(
+      mockPostSignedEnvelope.mock.calls[0]?.[0].envelope,
+    ).not.toHaveProperty("seconds")
+  })
+
+  test("shows nothing without a callbackUrl", async () => {
+    const result = await sendTyping({
+      ctx: { auth: { signingSecret: "secret" } },
+      data: { contact, typing: true },
+    } as never)
+
+    expect(result).toEqual({ shown: false })
     expect(mockPostSignedEnvelope).not.toHaveBeenCalled()
   })
 })

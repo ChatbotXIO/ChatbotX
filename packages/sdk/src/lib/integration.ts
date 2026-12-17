@@ -302,6 +302,21 @@ export type CommentHandlers<IAuth extends AuthValue> = {
   >
 }
 
+/**
+ * How long a channel keeps a typing indicator on screen.
+ * - `expiresAfter`: the channel hides it after `visibleForMs`; send again to
+ *   extend it.
+ * - `requestedDuration`: the handler passes `seconds` and the channel hides it
+ *   itself.
+ * An integration that declares nothing shows it once and never refreshes it.
+ */
+export type TypingIndicatorLifetime =
+  | { kind: "expiresAfter"; visibleForMs: number }
+  | { kind: "requestedDuration" }
+
+/** `shown` is true only when the channel was actually asked to show typing. */
+export type TypingSendResult = { shown: boolean }
+
 export type ConversationHandlers<IAuth extends AuthValue> = {
   sendTyping: Handler<
     {
@@ -314,7 +329,7 @@ export type ConversationHandlers<IAuth extends AuthValue> = {
         messageSourceId?: string
       }
     },
-    void
+    TypingSendResult
   >
   contactMarkAsRead: Handler<
     {
@@ -692,6 +707,8 @@ export type IntegrationDefinition<
    * successful send treated as the delivery moment.
    */
   deliveryReceipts?: boolean
+  /** How long this channel's typing indicator lasts; see the type. */
+  typingIndicator?: TypingIndicatorLifetime
   /** Declared by a channel whose provider echoes the business's own sends. */
   webhookEcho?: WebhookEchoDetector
   handleRequest: Handler<
@@ -762,7 +779,20 @@ export class Integration<
   T extends IntegrationDefinition<any, any, any>,
 > {
   // biome-ignore lint/style/noParameterProperties: wip
-  constructor(private readonly props: T) {}
+  constructor(private readonly props: T) {
+    const typingIndicator = props.typingIndicator
+    if (
+      typingIndicator?.kind === "expiresAfter" &&
+      !(
+        Number.isFinite(typingIndicator.visibleForMs) &&
+        typingIndicator.visibleForMs > 0
+      )
+    ) {
+      throw new SdkException(
+        `Integration "${props.name}" must declare typingIndicator.visibleForMs as a finite number greater than 0.`,
+      )
+    }
+  }
 
   // -------------------------------------------------------------------------
   // Public accessors
@@ -783,6 +813,10 @@ export class Integration<
 
   get deliveryReceipts(): boolean {
     return this.props.deliveryReceipts === true
+  }
+
+  get typingIndicator(): TypingIndicatorLifetime | undefined {
+    return this.props.typingIndicator
   }
 
   get webhookEcho(): WebhookEchoDetector | undefined {

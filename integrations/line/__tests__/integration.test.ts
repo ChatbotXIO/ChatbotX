@@ -160,6 +160,49 @@ describe("line integration", () => {
     expect(hits).toEqual([{ chatId: "U1", loadingSeconds: 5 }])
   })
 
+  test("sendTyping reports shown only when a request was made", async () => {
+    server.use(
+      http.post(`${BASE}/v2/bot/chat/loading/start`, () =>
+        HttpResponse.json({}),
+      ),
+    )
+    const contact = { sourceId: "U1", id: "c1" }
+    await expect(
+      integration.runChannelHandler("conversation", "sendTyping", {
+        ctx: ctx(),
+        data: { contact, typing: false },
+      }),
+    ).resolves.toEqual({ shown: false })
+    await expect(
+      integration.runChannelHandler("conversation", "sendTyping", {
+        ctx: ctx(),
+        data: { contact, typing: true },
+      }),
+    ).resolves.toEqual({ shown: true })
+  })
+
+  test.each([
+    [undefined, 5],
+    [1, 5],
+    [5, 5],
+    [47, 50],
+    [60, 60],
+    [61, 60],
+  ])("sendTyping seconds %s becomes loadingSeconds %s", async (seconds, expected) => {
+    const hits: unknown[] = []
+    server.use(
+      http.post(`${BASE}/v2/bot/chat/loading/start`, async ({ request }) => {
+        hits.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    await integration.runChannelHandler("conversation", "sendTyping", {
+      ctx: ctx(),
+      data: { contact: { sourceId: "U1", id: "c1" }, typing: true, seconds },
+    })
+    expect(hits).toEqual([{ chatId: "U1", loadingSeconds: expected }])
+  })
+
   test("a 401 on push refreshes the token via the SDK and retries", async () => {
     const pushAuth: string[] = []
     server.use(

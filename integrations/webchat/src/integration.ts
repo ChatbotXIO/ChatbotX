@@ -18,6 +18,7 @@ const config: IntegrationDefinition<
   WebchatActions
 > = {
   name: "webchat",
+  typingIndicator: { kind: "requestedDuration" },
   channels: {
     channel: {
       message: messageHandlers,

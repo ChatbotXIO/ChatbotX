@@ -56,6 +56,7 @@ const config: IntegrationDefinition<
   MessengerActions
 > = {
   name: "messenger",
+  typingIndicator: { kind: "expiresAfter", visibleForMs: 20_000 },
   connection: {
     kind: "channel",
     strategy: "oauth_redirect",

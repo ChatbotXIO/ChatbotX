@@ -3,9 +3,9 @@ import { postSignedEnvelope } from "../lib/delivery"
 import type { ApiAuthValue } from "../schema"
 
 export const sendTyping: ConversationHandlers<ApiAuthValue>["sendTyping"] =
-  async ({ ctx, data: { contact, typing } }): Promise<void> => {
+  async ({ ctx, data: { contact, typing, seconds } }) => {
     if (!ctx.auth.callbackUrl) {
-      return
+      return { shown: false }
     }
 
     await postSignedEnvelope({
@@ -16,8 +16,10 @@ export const sendTyping: ConversationHandlers<ApiAuthValue>["sendTyping"] =
         timestamp: new Date().toISOString(),
         contact: { id: contact.id, sourceId: contact.sourceId },
         typing,
+        ...(seconds === undefined ? {} : { seconds }),
       },
     })
+    return { shown: typing }
   }
 
 /**

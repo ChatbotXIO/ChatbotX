@@ -89,3 +89,35 @@ describe("Integration.deliveryReceipts", () => {
     expect(notDeclared.deliveryReceipts).toBe(false)
   })
 })
+
+describe("Integration.typingIndicator", () => {
+  const build = (typingIndicator?: unknown) =>
+    new Integration({
+      ...definition,
+      typingIndicator,
+    } as unknown as IntegrationDefinition<never, never, never>)
+
+  it("is undefined when the integration declares nothing", () => {
+    expect(new Integration(definition).typingIndicator).toBeUndefined()
+  })
+
+  it("exposes a declared lifetime", () => {
+    expect(
+      build({ kind: "expiresAfter", visibleForMs: 25_000 }).typingIndicator,
+    ).toEqual({ kind: "expiresAfter", visibleForMs: 25_000 })
+    expect(build({ kind: "requestedDuration" }).typingIndicator).toEqual({
+      kind: "requestedDuration",
+    })
+  })
+
+  it.each([
+    0,
+    -1,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+  ])("rejects expiresAfter with visibleForMs %s", (visibleForMs) => {
+    expect(() => build({ kind: "expiresAfter", visibleForMs })).toThrow(
+      "visibleForMs",
+    )
+  })
+})

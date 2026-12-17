@@ -43,24 +43,27 @@ describe("whatsapp conversation handlers", () => {
   })
 
   test("sendTyping sends a text typing indicator on the given wamid", async () => {
-    await conversationHandlers.sendTyping({
+    const result = await conversationHandlers.sendTyping({
       ctx,
       data: { contact, typing: true, messageSourceId: "wamid.abc" },
     } as never)
 
+    expect(result).toEqual({ shown: true })
     expect(mockMarkAsRead).toHaveBeenCalledWith("pn-1", "wamid.abc", "text")
   })
 
   test("sendTyping is a no-op without a wamid or when typing is off", async () => {
-    await conversationHandlers.sendTyping({
+    const withoutWamid = await conversationHandlers.sendTyping({
       ctx,
       data: { contact, typing: true },
     } as never)
-    await conversationHandlers.sendTyping({
+    const typingOff = await conversationHandlers.sendTyping({
       ctx,
       data: { contact, typing: false, messageSourceId: "wamid.abc" },
     } as never)
 
+    expect(withoutWamid).toEqual({ shown: false })
+    expect(typingOff).toEqual({ shown: false })
     expect(mockMarkAsRead).not.toHaveBeenCalled()
   })
 })
