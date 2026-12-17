@@ -821,7 +821,7 @@
       "contactTimezone": "אזור הזמן של איש הקשר"
     },
     "viewer": {
-      "typingForSeconds": "מקליד למשך {seconds, plural, one {שנייה #} other {# שניות}}"
+      "typingForSeconds": "מקליד למשך {seconds, plural, one {שנייה אחת} other {# שניות}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "בחירת תבנית WhatsApp",
