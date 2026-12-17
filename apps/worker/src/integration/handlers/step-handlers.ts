@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto"
 import {
   contactInboxService,
   contactService,
@@ -47,7 +46,7 @@ import {
 } from "../../chat/typing-indicator-schedule"
 import { logger } from "../../lib/logger"
 import { resolveIntegrationContextFromContactInbox } from "../../services/integrations"
-import { isDurableFlowExecutionKey } from "../flow-execution-key"
+import { durableFlowIdentityHash } from "../flow-execution-key"
 import type { ExecuteStepProps } from "./flow"
 import type { ExecuteStepResult } from "./step"
 
@@ -656,20 +655,6 @@ export async function stepEnableBot({
   })
 }
 
-/** Same identity as a state continuation: a retry of this step reuses the refresh job ids. */
-const typingRefreshJobKey = (props: ExecuteStepProps<TypingStepSchema>) =>
-  isDurableFlowExecutionKey(props.flowExecutionKey)
-    ? createHash("sha256")
-        .update(
-          JSON.stringify({
-            flowExecutionKey: props.flowExecutionKey,
-            nodeVisits: props.nodeVisits,
-            stepId: props.step.id,
-          }),
-        )
-        .digest("hex")
-    : undefined
-
 /**
  * Shows typing, then holds the flow for the step's seconds: the wait is a delay
  * on the next continuation job, never a sleep. The deadline derives from the
@@ -711,7 +696,11 @@ export const stepSendTyping = async (
           }),
           now: Date.now(),
           data,
-          jobKey: typingRefreshJobKey(props),
+          jobKey: durableFlowIdentityHash(
+            props.flowExecutionKey,
+            props.nodeVisits,
+            { stepId: props.step.id },
+          ),
         })
       }
     }

@@ -918,6 +918,10 @@ describe("executeMultipleSteps — explicit status routing", () => {
     })
     expect(firstOptions.jobId).toMatch(stateContinuationJobIdPattern)
     expect(secondOptions.jobId).toBe(firstOptions.jobId)
+    // Pinned from the pre-refactor hashing: ids of in-flight jobs must not change.
+    expect(firstOptions.jobId).toBe(
+      "flow-state-9e34794794eb087e1e528d574eaa61d78fb730e4148db3631dbf4dc12c71265e",
+    )
   })
 
   test.each([

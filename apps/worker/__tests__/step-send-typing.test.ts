@@ -40,6 +40,7 @@ const { stepSendTyping } = await import(
 )
 
 const SHA256_HEX = /^[a-f0-9]{64}$/
+const METADATA = { type: "broadcast", broadcastId: "b-1" }
 const START = new Date("2026-01-01T00:00:00.000Z")
 const contactInbox = { id: "ci-1", channel: "messenger" }
 const conversation = {
@@ -79,7 +80,7 @@ describe("stepSendTyping", () => {
       return Promise.resolve(EXPIRES_AFTER_10S)
     })
 
-    const result = await run()
+    const result = await run({ metadata: METADATA })
 
     expect(result).toEqual({
       status: "success",
@@ -89,6 +90,9 @@ describe("stepSendTyping", () => {
     const [input] = mocks.scheduleTypingRefreshes.mock.calls[0] as unknown as [
       { runAts: number[]; now: number; jobKey: string },
     ]
+    expect(input).toMatchObject({
+      data: { conversation, contactInbox, seconds: 47, metadata: METADATA },
+    })
     expect(input.runAts[0]).toBe(START.getTime() + 3000 + 8000)
     expect(input.now).toBe(START.getTime() + 3000)
     expect(input.jobKey).toMatch(SHA256_HEX)
@@ -122,6 +126,16 @@ describe("stepSendTyping", () => {
       expect.objectContaining({ err: expect.any(Error) }),
       expect.any(String),
     )
+  })
+
+  test("sends no typing when no contact inbox can be resolved", async () => {
+    mocks.findRecentByContactId.mockResolvedValue(undefined)
+
+    const result = await run({ contactInbox: undefined })
+
+    expect(result.delayNextMs).toBe(47_000)
+    expect(mocks.sendTypingToChannel).not.toHaveBeenCalled()
+    expect(mocks.scheduleTypingRefreshes).not.toHaveBeenCalled()
   })
 
   test("still waits, without scheduling, when the send throws", async () => {

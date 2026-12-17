@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { createId } from "@chatbotx.io/utils"
 
 /**
@@ -17,3 +18,19 @@ export const isDurableFlowExecutionKey = (
   key: string | undefined,
 ): key is string =>
   Boolean(key) && !RANDOM_KEY_PREFIXES.some((prefix) => key?.startsWith(prefix))
+
+/**
+ * A hash of one occurrence of a flow action: the run's key, the node visits
+ * (so a deliberate loop is a new occurrence) and `identity`. Undefined when a
+ * retry would not reproduce the key, so nothing can be deduplicated.
+ */
+export const durableFlowIdentityHash = (
+  flowExecutionKey: string | undefined,
+  nodeVisits: unknown,
+  identity: Record<string, string>,
+): string | undefined =>
+  isDurableFlowExecutionKey(flowExecutionKey)
+    ? createHash("sha256")
+        .update(JSON.stringify({ flowExecutionKey, nodeVisits, ...identity }))
+        .digest("hex")
+    : undefined

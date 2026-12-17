@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto"
 import { automatedResponseService } from "@chatbotx.io/automated-response"
 import { broadcastService, contactActivityService } from "@chatbotx.io/business"
 import { and, db, eq } from "@chatbotx.io/database/client"
@@ -53,6 +52,7 @@ import {
 } from "../../lib/db"
 import { logger } from "../../lib/logger"
 import {
+  durableFlowIdentityHash,
   isDurableFlowExecutionKey,
   mintRandomFlowExecutionKey,
 } from "../flow-execution-key"
@@ -106,18 +106,16 @@ function getStateContinuationJobId(input: {
   stateId: string
   targetNodeId: string
 }): string | undefined {
-  if (!isDurableFlowExecutionKey(input.flowExecutionKey)) {
-    return
-  }
-
-  const identity = JSON.stringify({
-    flowExecutionKey: input.flowExecutionKey,
-    nodeVisits: input.nodeVisits,
-    sourceStepId: input.sourceStepId,
-    stateId: input.stateId,
-    targetNodeId: input.targetNodeId,
-  })
-  return `flow-state-${createHash("sha256").update(identity).digest("hex")}`
+  const hash = durableFlowIdentityHash(
+    input.flowExecutionKey,
+    input.nodeVisits,
+    {
+      sourceStepId: input.sourceStepId,
+      stateId: input.stateId,
+      targetNodeId: input.targetNodeId,
+    },
+  )
+  return hash && `flow-state-${hash}`
 }
 
 function findQuickReplyCarrierStep(props: {
