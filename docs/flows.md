@@ -269,7 +269,9 @@ or lengthens the wait.
 The wait counts from when the step first runs, however late the queue started it. A retry
 of the same job (or a stalled-job recovery) counts from when the job was due, so it never
 waits longer than configured; under a backlog it may wait less, or not at all. A retry also
-cancels the first run's pending typing refreshes.
+cancels the first run's pending typing refreshes (bulk broadcasts are skipped, because they
+never schedule refreshes). On a retry, the channels that take `seconds` (LINE, webchat, API)
+are told only the seconds left, never more than the step's `seconds`.
 
 | Channels | How the typing indicator behaves |
 | --- | --- |
@@ -285,6 +287,7 @@ Bulk broadcast: typing is sent once, with no refreshes.
 Known limits:
 
 - An agent or AI message sent during the wait hides typing until the next refresh.
+- LINE has no stop call, and its loading animation rounds up to a multiple of 5 s, so it can outlast the step by up to 4 s.
 - The BullMQ delay is a minimum, not an exact time.
 - Per-step continuations have no deterministic `jobId` (pre-existing).
 - Refresh jobs use a snapshot of the conversation taken up to 60 s earlier.
