@@ -213,23 +213,6 @@ describe("chat worker bot message quota gate", () => {
     expect(mocks.sendTypingToChannel).toHaveBeenCalledOnce()
   })
 
-  test.each([
-    ["a refresh that arrives after its wait ended is skipped", 999, 0],
-    ["a refresh that is not overdue is sent", 1001, 1],
-    ["a job with no expiry is sent", undefined, 1],
-  ])("%s", async (_name, expiresAt, sent) => {
-    vi.useFakeTimers()
-    vi.setSystemTime(1000)
-
-    await mocks.processJob?.({
-      id: "job-1",
-      data: { type: "sendTyping", data: { expiresAt } },
-    })
-    vi.useRealTimers()
-
-    expect(mocks.sendTypingToChannel).toHaveBeenCalledTimes(sent)
-  })
-
   test("logs a failed typing send as a warning instead of failing the job", async () => {
     const err = new Error("window closed")
     mocks.sendTypingToChannel.mockRejectedValueOnce(err)

@@ -1216,7 +1216,7 @@ export async function resolveWhatsappMessageSourceId(props: {
 export async function sendTypingToChannel(
   data: ChatJobSendTyping["data"],
 ): Promise<TypingIndicatorLifetime | undefined> {
-  const { conversation, contactInbox, typing, seconds } = data
+  const { conversation, contactInbox, typing, seconds, expiresAt } = data
 
   // Messenger typing is a `sender_action` to the contact: a DM side effect.
   if (checkReviewChatJob({ action: "sendTyping", conversation })) {
@@ -1245,6 +1245,11 @@ export async function sendTypingToChannel(
     conversation,
     contactInbox,
   })
+
+  // The lookups above can outlast a refresh's wait: never re-show typing once it ended.
+  if (expiresAt !== undefined && Date.now() >= expiresAt) {
+    return
+  }
 
   const { shown } = await integration.runChannelHandler(
     "conversation",

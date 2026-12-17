@@ -131,6 +131,26 @@ describe("sendTypingToChannel", () => {
     expect(result).toBeUndefined()
   })
 
+  test.each([
+    ["an expired job", 999, 0],
+    ["a job still wanted", 1001, 1],
+    ["a job without an expiry", undefined, 1],
+  ])("%s: the handler runs %i time(s) after the lookups", async (_name, expiresAt, calls) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1000)
+    const contactInbox = { id: "ci-1", channel: "messenger" } as never
+
+    await sendTypingToChannel({
+      conversation,
+      contactInbox,
+      typing: true,
+      expiresAt,
+    })
+    vi.useRealTimers()
+
+    expect(mocks.runChannelHandler).toHaveBeenCalledTimes(calls)
+  })
+
   test("channel errors still throw", async () => {
     mocks.runChannelHandler.mockRejectedValue(new Error("boom"))
     const contactInbox = { id: "ci-1", channel: "messenger" } as never
