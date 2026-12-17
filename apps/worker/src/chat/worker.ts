@@ -120,7 +120,21 @@ function startChatWorker() {
               )
               return
             case ChatJobAction.sendTyping:
-              await sendTypingToChannel(job.data.data)
+              // Typing is best effort: a closed window or blocked contact is
+              // routine, so it must not surface as a failed job.
+              try {
+                await sendTypingToChannel(job.data.data)
+              } catch (error) {
+                logger.warn(
+                  {
+                    err: error,
+                    jobId: job.id,
+                    conversationId: job.data.data.conversation.id,
+                    contactInboxId: job.data.data.contactInbox.id,
+                  },
+                  "Typing indicator send failed",
+                )
+              }
               return
             case ChatJobAction.deleteChannelMessage:
               await deleteMessageFromChannel(job.data.data)

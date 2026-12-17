@@ -55,6 +55,8 @@ export function planTypingRefreshes({
   shownAt,
   deadline,
 }: PlanInput): number[] {
+  // Safe: the key is `lifetime.kind`, so the entry takes that exact variant;
+  // TS cannot correlate a lookup in a union-keyed map with its argument.
   const plan = planStrategies[lifetime.kind] as (
     lifetime: TypingIndicatorLifetime,
     shownAt: number,
@@ -67,7 +69,7 @@ type ScheduleInput = {
   runAts: number[]
   now: number
   data: Omit<ChatJobSendTyping["data"], "typing">
-  /** Dedupes a parent retry while a refresh is still pending. */
+  /** Dedupes a parent retry while a refresh is still pending. Must not contain ":". */
   jobKey: string | undefined
 }
 

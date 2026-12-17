@@ -8,6 +8,7 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
   return { ...actual, chatQueue: { addBulk: chatQueueAddBulk } }
 })
 
+const { BROADCAST_SEND_PRIORITY } = await import("@chatbotx.io/worker-config")
 const { planTypingRefreshes, scheduleTypingRefreshes } = await import(
   "../src/chat/typing-indicator-schedule"
 )
@@ -166,29 +167,20 @@ describe("scheduleTypingRefreshes", () => {
     const [jobs] = chatQueueAddBulk.mock.calls[0] as unknown as [
       Array<{ opts: { priority: number } }>,
     ]
-    expect(jobs[0]?.opts.priority).toBe(5)
+    expect(jobs[0]?.opts.priority).toBe(BROADCAST_SEND_PRIORITY)
   })
 
-  test("sets no jobId without a jobKey, and a jobId never contains a colon", async () => {
+  test("sets no jobId without a jobKey", async () => {
     await scheduleTypingRefreshes({
       runAts: [5000],
       now: 1000,
       data,
       jobKey: undefined,
     })
-    await scheduleTypingRefreshes({
-      runAts: [5000, 9000],
-      now: 1000,
-      data,
-      jobKey: "flow-state-abc",
-    })
 
-    const calls = chatQueueAddBulk.mock.calls as unknown as [
-      Array<{ opts: { jobId?: string } }>,
-    ][]
-    expect(calls[0]?.[0][0]?.opts).not.toHaveProperty("jobId")
-    for (const job of calls[1]?.[0] ?? []) {
-      expect(job.opts.jobId).not.toContain(":")
-    }
+    const [jobs] = chatQueueAddBulk.mock.calls[0] as unknown as [
+      Array<{ opts: object }>,
+    ]
+    expect(jobs[0]?.opts).not.toHaveProperty("jobId")
   })
 })

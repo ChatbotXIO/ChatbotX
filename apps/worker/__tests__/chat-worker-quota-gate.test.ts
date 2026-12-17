@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   sendFlowStep: vi.fn(),
   sendMessageToChannel: vi.fn(),
   sendTypingToChannel: vi.fn(),
+  warn: vi.fn(),
   sendWhatsappTemplateToConversation: vi.fn(),
 }))
 
@@ -88,7 +89,7 @@ vi.mock("../src/lib/is-bot-message-quota-reached", () => ({
   isBotMessageQuotaReached: mocks.isBotMessageQuotaReached,
 }))
 vi.mock("../src/lib/logger", () => ({
-  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+  logger: { error: vi.fn(), info: vi.fn(), warn: mocks.warn },
 }))
 vi.mock("../src/lib/resolve-workspace-id", () => ({
   resolveWorkspaceId: mocks.resolveWorkspaceId,
@@ -210,6 +211,34 @@ describe("chat worker bot message quota gate", () => {
 
     expect(mocks.isBotMessageQuotaReached).not.toHaveBeenCalled()
     expect(mocks.sendTypingToChannel).toHaveBeenCalledOnce()
+  })
+
+  test("logs a failed typing send as a warning instead of failing the job", async () => {
+    const err = new Error("window closed")
+    mocks.sendTypingToChannel.mockRejectedValueOnce(err)
+
+    await expect(
+      mocks.processJob?.({
+        id: "job-1",
+        data: {
+          type: "sendTyping",
+          data: {
+            conversation: { id: "conv-1" },
+            contactInbox: { id: "ci-1" },
+          },
+        },
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        err,
+        jobId: "job-1",
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+      },
+      "Typing indicator send failed",
+    )
   })
 
   test("does not invoke a bot channel-message handler when the quota is reached", async () => {
