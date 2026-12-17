@@ -697,7 +697,7 @@ export const stepSendTyping = async (
         { stepId: props.step.id, contactInboxId: contactInbox.id },
       )
       // The first run's refreshes carry its own, later deadline.
-      if (props.isRetry && jobKey) {
+      if (props.isRetry && !props.isBulkBroadcast && jobKey) {
         await cancelTypingRefreshes(jobKey)
       }
       if (secondsLeft > 0) {

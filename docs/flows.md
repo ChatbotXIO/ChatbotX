@@ -288,6 +288,7 @@ Known limits:
 - The BullMQ delay is a minimum, not an exact time.
 - Per-step continuations have no deterministic `jobId` (pre-existing).
 - Refresh jobs use a snapshot of the conversation taken up to 60 s earlier.
+- A refresh already in flight when the wait ends (for example, mid credential refresh, or running while a retry cancels the others) can show typing once more. It is cosmetic and lasts at most one indicator lifetime.
 
 ## Channel capability validation
 

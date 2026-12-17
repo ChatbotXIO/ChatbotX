@@ -199,6 +199,12 @@ describe("stepSendTyping", () => {
     expect(mocks.cancelTypingRefreshes).not.toHaveBeenCalled()
   })
 
+  test("a broadcast retry cancels nothing", async () => {
+    await run({ isRetry: true, isBulkBroadcast: true })
+
+    expect(mocks.cancelTypingRefreshes).not.toHaveBeenCalled()
+  })
+
   test("a retry without a durable key cancels nothing", async () => {
     await run({ isRetry: true, flowExecutionKey: "flow-inline-abc" })
 
