@@ -165,6 +165,120 @@ export async function* toStepSeparatedTextStream(
   }
 }
 
+const REGEX_HAS_URL = /https?:\/\//i
+const REGEX_TRAILING_PUNCTUATION = /[\s.!?…,;:~]+$/u
+const REGEX_WHITESPACE_RUN = /\s+/g
+const MIN_DEDUPE_CHARS = 20
+
+function normalizeForDedupe(paragraph: string): string {
+  return paragraph
+    .toLowerCase()
+    .replace(REGEX_WHITESPACE_RUN, " ")
+    .replace(REGEX_TRAILING_PUNCTUATION, "")
+    .trim()
+}
+
+function splitParagraphs(text: string): string[] {
+  return text
+    .split(PARAGRAPH_SEPARATOR)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+}
+
+export type StepTextReport = {
+  /** Paragraphs dropped because an earlier step already wrote them. */
+  droppedParagraphs: string[]
+  stepIndex: number
+  text: string
+}
+
+/**
+ * Like `toStepSeparatedTextStream`, but a paragraph a later step repeats
+ * verbatim from an earlier step is dropped. After a tool call a model often
+ * restates the answer it already wrote before the call, and every step's text
+ * is delivered to the customer.
+ *
+ * Only a paragraph that (a) is in step 2 or later, (b) equals a paragraph of an
+ * earlier step after whitespace/case/trailing-punctuation normalisation,
+ * (c) has at least 20 characters and (d) contains no URL is dropped. The first
+ * step streams through untouched; a later step is buffered until it ends.
+ * Repeats inside one step are kept.
+ */
+export async function* toDedupedStepTextStream(
+  stream: AsyncIterable<StepStreamPart>,
+  options?: { onStep?: (report: StepTextReport) => void },
+): AsyncIterable<string> {
+  const seen = new Set<string>()
+  let stepIndex = -1
+  let stepText = ""
+  let hasText = false
+  let pendingStepBreak = false
+
+  const finishStep = function* (): Generator<string> {
+    if (!stepText) {
+      return
+    }
+    const paragraphs = splitParagraphs(stepText)
+    if (stepIndex > 0) {
+      const kept: string[] = []
+      const dropped: string[] = []
+      for (const paragraph of paragraphs) {
+        const key = normalizeForDedupe(paragraph)
+        const isRepeat =
+          key.length >= MIN_DEDUPE_CHARS &&
+          !REGEX_HAS_URL.test(paragraph) &&
+          seen.has(key)
+        if (isRepeat) {
+          dropped.push(paragraph)
+        } else {
+          kept.push(paragraph)
+        }
+      }
+      if (kept.length > 0) {
+        if (pendingStepBreak) {
+          yield PARAGRAPH_SEPARATOR
+        }
+        hasText = true
+        yield kept.join(PARAGRAPH_SEPARATOR)
+      }
+      options?.onStep?.({
+        droppedParagraphs: dropped,
+        stepIndex,
+        text: stepText,
+      })
+    } else {
+      options?.onStep?.({ droppedParagraphs: [], stepIndex, text: stepText })
+    }
+    for (const paragraph of paragraphs) {
+      seen.add(normalizeForDedupe(paragraph))
+    }
+    stepText = ""
+    pendingStepBreak = false
+  }
+
+  for await (const part of stream) {
+    if (part.type === "start-step") {
+      yield* finishStep()
+      stepIndex += 1
+      pendingStepBreak = hasText
+      continue
+    }
+    if (part.type !== "text-delta" || !part.text) {
+      continue
+    }
+    stepText += part.text
+    if (stepIndex <= 0) {
+      if (pendingStepBreak) {
+        pendingStepBreak = false
+        yield PARAGRAPH_SEPARATOR
+      }
+      hasText = true
+      yield part.text
+    }
+  }
+  yield* finishStep()
+}
+
 /**
  * Text of the final step only. A model may write prose before a tool call
  * ("I'll analyze your image…"); `textStream` joins that to the answer written

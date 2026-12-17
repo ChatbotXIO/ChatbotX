@@ -86,6 +86,7 @@ vi.mock("@chatbotx.io/ai", () => ({
   toolPrefixes: { enum: { sys: "sys", file: "file", fn: "fn", mcp: "mcp" } },
   toFinalStepTextStream: vi.fn((stream: unknown) => stream),
   toStepSeparatedTextStream: vi.fn((stream: unknown) => stream),
+  toDedupedStepTextStream: vi.fn((stream: unknown) => stream),
 }))
 
 vi.mock("@chatbotx.io/ai/server", () => ({
