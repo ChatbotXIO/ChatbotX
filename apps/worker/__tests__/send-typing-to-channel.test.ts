@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findLastIncomingMessageSourceId: vi.fn(),
-  runChannelHandler: vi.fn().mockResolvedValue(undefined),
+  runChannelHandler: vi.fn().mockResolvedValue({ shown: true }),
+  hasChannelHandler: vi.fn().mockReturnValue(true),
   resolveIntegrationContextFromContactInbox: vi.fn(),
 }))
 
@@ -27,13 +28,21 @@ const { sendTypingToChannel } = await import(
   "../src/chat/handlers/send-message"
 )
 
+const lifetime = { kind: "expiresAfter", visibleForMs: 20_000 } as const
+
 const conversation = { id: "conv-1", workspaceId: "ws-1" } as never
 
 describe("sendTypingToChannel", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.runChannelHandler.mockResolvedValue({ shown: true })
+    mocks.hasChannelHandler.mockReturnValue(true)
     mocks.resolveIntegrationContextFromContactInbox.mockResolvedValue({
-      integration: { runChannelHandler: mocks.runChannelHandler },
+      integration: {
+        runChannelHandler: mocks.runChannelHandler,
+        hasChannelHandler: mocks.hasChannelHandler,
+        typingIndicator: lifetime,
+      },
       ctx: {},
     })
   })
@@ -76,5 +85,58 @@ describe("sendTypingToChannel", () => {
         data: expect.objectContaining({ messageSourceId: undefined }),
       }),
     )
+  })
+
+  test("channel without a typing handler is skipped before any lookup", async () => {
+    mocks.hasChannelHandler.mockReturnValue(false)
+    const contactInbox = { id: "ci-1", channel: "whatsapp" } as never
+
+    const result = await sendTypingToChannel({
+      conversation,
+      contactInbox,
+      typing: true,
+    })
+
+    expect(result).toBeUndefined()
+    expect(mocks.hasChannelHandler).toHaveBeenCalledWith(
+      "conversation",
+      "sendTyping",
+    )
+    expect(mocks.findLastIncomingMessageSourceId).not.toHaveBeenCalled()
+    expect(mocks.runChannelHandler).not.toHaveBeenCalled()
+  })
+
+  test("returns the integration lifetime when typing was shown", async () => {
+    const contactInbox = { id: "ci-1", channel: "messenger" } as never
+
+    const result = await sendTypingToChannel({
+      conversation,
+      contactInbox,
+      typing: true,
+    })
+
+    expect(result).toEqual(lifetime)
+  })
+
+  test("returns undefined when the handler shows nothing", async () => {
+    mocks.runChannelHandler.mockResolvedValue({ shown: false })
+    const contactInbox = { id: "ci-1", channel: "messenger" } as never
+
+    const result = await sendTypingToChannel({
+      conversation,
+      contactInbox,
+      typing: true,
+    })
+
+    expect(result).toBeUndefined()
+  })
+
+  test("channel errors still throw", async () => {
+    mocks.runChannelHandler.mockRejectedValue(new Error("boom"))
+    const contactInbox = { id: "ci-1", channel: "messenger" } as never
+
+    await expect(
+      sendTypingToChannel({ conversation, contactInbox, typing: true }),
+    ).rejects.toThrow("boom")
   })
 })
