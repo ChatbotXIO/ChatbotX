@@ -41,7 +41,9 @@ const config: IntegrationDefinition<
   WhatsappActions
 > = {
   name: "whatsapp",
-  typingIndicatorExpiresAfterMs: 25_000,
+  // No typingIndicatorExpiresAfterMs: WhatsApp shows typing once per incoming
+  // message (up to ~25 s) and ignores a repeat on a message already read, so a
+  // refresh job would only cost a lookup and an API call.
   deliveryReceipts: true,
   webhookEcho: whatsappWebhookEcho,
   channels: {
