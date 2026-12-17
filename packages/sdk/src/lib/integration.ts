@@ -303,12 +303,6 @@ export type CommentHandlers<IAuth extends AuthValue> = {
 }
 
 /**
- * The shortest `expiresAfter` lifetime an integration may declare. A shorter
- * one would need more refresh jobs than a Typing step can cancel on a retry.
- */
-export const MIN_TYPING_VISIBLE_MS = 5000
-
-/**
  * How long a channel keeps a typing indicator on screen.
  * - `expiresAfter`: the channel hides it after `visibleForMs`; send again to
  *   extend it.
@@ -785,20 +779,7 @@ export class Integration<
   T extends IntegrationDefinition<any, any, any>,
 > {
   // biome-ignore lint/style/noParameterProperties: wip
-  constructor(private readonly props: T) {
-    const typingIndicator = props.typingIndicator
-    if (
-      typingIndicator?.kind === "expiresAfter" &&
-      !(
-        Number.isFinite(typingIndicator.visibleForMs) &&
-        typingIndicator.visibleForMs >= MIN_TYPING_VISIBLE_MS
-      )
-    ) {
-      throw new SdkException(
-        `Integration "${props.name}" must declare typingIndicator.visibleForMs as a finite number of at least ${MIN_TYPING_VISIBLE_MS}.`,
-      )
-    }
-  }
+  constructor(private readonly props: T) {}
 
   // -------------------------------------------------------------------------
   // Public accessors

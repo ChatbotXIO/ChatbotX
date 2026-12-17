@@ -57,12 +57,26 @@ export type ThreadControlEventJobOptions = {
    * as a redelivery, but a reprocess must still start the flow; the flow's
    * deterministic job id keeps that exactly-once. Covers BOTH a thrown-error
    * retry and a stalled-job recovery after a crash — see
-   * `isJobReprocess`.
+   * `isThreadControlJobReprocess`.
    */
   isRetry: boolean
   /** The routing job's id, deterministic per webhook event. */
   jobId?: string
 }
+
+/**
+ * Whether BullMQ is reprocessing a job it already started once. A thrown-error
+ * retry increments `attemptsMade`; a worker crash (the process dies mid-job) is
+ * recovered by the stalled-job checker, which increments `stalledCounter` but
+ * NOT `attemptsMade` (verified in the installed BullMQ). Both mean the previous
+ * attempt may have recorded the handover without enqueueing the resume flow, so
+ * both must be allowed to (re)start it; checking only `attemptsMade` would drop
+ * the resume on every crash.
+ */
+export const isThreadControlJobReprocess = (job: {
+  attemptsMade: number
+  stalledCounter: number
+}): boolean => job.attemptsMade > 0 || job.stalledCounter > 0
 
 type HandoverContext = {
   data: ThreadControlEventData

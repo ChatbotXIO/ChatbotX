@@ -34,8 +34,7 @@ vi.mock("@chatbotx.io/database/client", () => ({ gte: vi.fn() }))
 vi.mock("@chatbotx.io/database/schema", () => ({ conversationModel: {} }))
 
 vi.mock("../src/chat/typing-indicator-schedule", () => ({
-  planTypingRefreshes: vi.fn(),
-  scheduleTypingRefreshes: vi.fn(),
+  scheduleTypingRefresh: vi.fn(),
 }))
 vi.mock("../src/chat/handlers/send-message", () => ({
   resolveWhatsappMessageSourceId: vi.fn(),

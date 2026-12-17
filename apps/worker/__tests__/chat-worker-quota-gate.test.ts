@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   sendFlowStep: vi.fn(),
   sendMessageToChannel: vi.fn(),
   sendTypingToChannel: vi.fn(),
+  scheduleTypingRefresh: vi.fn(),
   warn: vi.fn(),
   sendWhatsappTemplateToConversation: vi.fn(),
 }))
@@ -97,6 +98,9 @@ vi.mock("../src/lib/resolve-workspace-id", () => ({
 vi.mock("../src/chat/handlers/send-flow-step", () => ({
   sendChatMessage: vi.fn(),
   sendFlowStep: mocks.sendFlowStep,
+}))
+vi.mock("../src/chat/typing-indicator-schedule", () => ({
+  scheduleTypingRefresh: mocks.scheduleTypingRefresh,
 }))
 vi.mock("../src/chat/handlers/send-message", () => ({
   changeMessageStateOnChannel: vi.fn(),
@@ -211,6 +215,49 @@ describe("chat worker bot message quota gate", () => {
 
     expect(mocks.isBotMessageQuotaReached).not.toHaveBeenCalled()
     expect(mocks.sendTypingToChannel).toHaveBeenCalledOnce()
+  })
+
+  describe("typing refresh chain", () => {
+    const lifetime = { kind: "expiresAfter", visibleForMs: 25_000 }
+    const typingJob = (expiresAt?: number) => ({
+      id: "job-1",
+      data: {
+        type: "sendTyping",
+        data: {
+          conversation: { id: "conv-1" },
+          contactInbox: { id: "ci-1" },
+          typing: true,
+          expiresAt,
+        },
+      },
+    })
+
+    test("schedules the next refresh when typing was shown with a deadline", async () => {
+      mocks.sendTypingToChannel.mockResolvedValueOnce(lifetime)
+
+      await mocks.processJob?.(typingJob(5000))
+
+      expect(mocks.scheduleTypingRefresh).toHaveBeenCalledWith({
+        lifetime,
+        data: expect.objectContaining({ typing: true, expiresAt: 5000 }),
+      })
+    })
+
+    test("stops the chain when nothing was shown", async () => {
+      mocks.sendTypingToChannel.mockResolvedValueOnce(undefined)
+
+      await mocks.processJob?.(typingJob(5000))
+
+      expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
+    })
+
+    test("does not chain a typing job that has no deadline", async () => {
+      mocks.sendTypingToChannel.mockResolvedValueOnce(lifetime)
+
+      await mocks.processJob?.(typingJob())
+
+      expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
+    })
   })
 
   test("logs a failed typing send as a warning instead of failing the job", async () => {

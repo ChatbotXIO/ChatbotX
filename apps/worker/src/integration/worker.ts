@@ -25,7 +25,7 @@ import { env } from "../env"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
 import { hasExhaustedAttempts, isFinalAttempt } from "../lib/job-attempts"
-import { isJobReprocess, jobScheduledAt } from "../lib/job-scheduled-at"
+import { jobScheduledAt } from "../lib/job-scheduled-at"
 import { deferOnLockContention } from "../lib/lock-contention-deferral"
 import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
@@ -94,6 +94,7 @@ import {
 } from "./handlers/step-input-resolution"
 import { captureTemplateFlowResponse } from "./handlers/template-flow-response"
 import {
+  isThreadControlJobReprocess,
   receiveThreadControlEvent,
   releaseOwnedThread,
 } from "./handlers/thread-control"
@@ -330,7 +331,6 @@ function startIntegrationWorker() {
                 flowExecutionKey:
                   job.data.data.flowExecutionKey ?? getFlowExecutionKey(job),
                 scheduledAt: jobScheduledAt(job),
-                isRetry: isJobReprocess(job),
               })
               return
             }
@@ -346,7 +346,6 @@ function startIntegrationWorker() {
               await runFlowPostback(job.data.data, {
                 flowExecutionKey: getFlowExecutionKey(job),
                 scheduledAt: jobScheduledAt(job),
-                isRetry: isJobReprocess(job),
               })
               return
             }
@@ -354,7 +353,6 @@ function startIntegrationWorker() {
               await runFlowQuickReply(job.data.data, {
                 flowExecutionKey: getFlowExecutionKey(job),
                 scheduledAt: jobScheduledAt(job),
-                isRetry: isJobReprocess(job),
               })
               return
             }
@@ -606,7 +604,7 @@ function startIntegrationWorker() {
             }
             case IntegrationJobAction.threadControlEvent: {
               await receiveThreadControlEvent(job.data.data, {
-                isRetry: isJobReprocess(job),
+                isRetry: isThreadControlJobReprocess(job),
                 jobId: job.id,
               })
               return

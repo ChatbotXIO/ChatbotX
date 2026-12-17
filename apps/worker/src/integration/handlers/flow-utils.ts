@@ -27,7 +27,6 @@ import {
   integrationQueue,
   type NodeVisits,
 } from "@chatbotx.io/worker-config"
-import type { JobsOptions } from "bullmq"
 import { waitForChatJobCompletion } from "../utils/message"
 
 export type ExecuteMultipleStepsProps = {
@@ -62,8 +61,6 @@ export type ExecuteMultipleStepsProps = {
   precedesStepQuestion?: boolean
   /** When the job running these steps was due (`jobScheduledAt`); never part of a payload. */
   scheduledAt?: Date
-  /** The job is a retry or a stalled-job recovery, not its first run. */
-  isRetry?: boolean
 }
 
 export type ExecuteStepProps<T> = Omit<ExecuteMultipleStepsProps, "steps"> & {
@@ -371,30 +368,18 @@ export async function sendFlow(
 }
 
 /**
- * The job options carrying `BROADCAST_SEND_PRIORITY` for a chat job that
- * belongs to a broadcast run, so its sends keep yielding to live traffic.
- * Empty otherwise — a job without a priority runs first. Chat jobs have no
- * continuation tier: the ladder for flow jobs on `integration` is
- * `flowContinuationJobOptions`.
- */
-export function broadcastPriorityJobOptions(
-  metadata: MetadataPayload | undefined,
-): JobsOptions {
-  return metadata?.type === BROADCAST_PAYLOAD_TYPE
-    ? { priority: BROADCAST_SEND_PRIORITY }
-    : {}
-}
-
-/**
- * The trailing job-options argument for `queue.add`: `broadcastPriorityJobOptions`
- * when it sets anything, nothing otherwise, so a live job's `add` call keeps
- * its old shape.
+ * The trailing job-options argument carrying `BROADCAST_SEND_PRIORITY` for a
+ * chat job that belongs to a broadcast run, so its sends keep yielding to live
+ * traffic. Empty otherwise — a job without a priority runs first, and its `add`
+ * call keeps its old shape. Chat jobs have no continuation tier: the ladder for
+ * flow jobs on `integration` is `flowContinuationJobOptions`.
  */
 function broadcastPriorityOptions(
   metadata: MetadataPayload | undefined,
-): [JobsOptions] | [] {
-  const options = broadcastPriorityJobOptions(metadata)
-  return options.priority === undefined ? [] : [options]
+): [{ priority: number }] | [] {
+  return metadata?.type === BROADCAST_PAYLOAD_TYPE
+    ? [{ priority: BROADCAST_SEND_PRIORITY }]
+    : []
 }
 
 /**

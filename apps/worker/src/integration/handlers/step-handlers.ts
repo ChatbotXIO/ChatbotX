@@ -40,14 +40,9 @@ import {
   resolveWhatsappMessageSourceId,
   sendTypingToChannel,
 } from "../../chat/handlers/send-message"
-import {
-  cancelTypingRefreshes,
-  planTypingRefreshes,
-  scheduleTypingRefreshes,
-} from "../../chat/typing-indicator-schedule"
+import { scheduleTypingRefresh } from "../../chat/typing-indicator-schedule"
 import { logger } from "../../lib/logger"
 import { resolveIntegrationContextFromContactInbox } from "../../services/integrations"
-import { durableFlowIdentityHash } from "../flow-execution-key"
 import type { ExecuteStepProps } from "./flow"
 import type { ExecuteStepResult } from "./step"
 
@@ -658,10 +653,10 @@ export async function stepEnableBot({
 
 /**
  * Shows typing, then holds the flow for the step's seconds: the wait is a delay
- * on the next continuation job, never a sleep. A first run counts the wait from
- * now; a retry counts from when the job was due, so it never waits longer than
- * configured (under a backlog it may wait less, or not at all). Showing typing
- * is best effort and never changes the wait.
+ * on the next continuation job, never a sleep, counted from when the step runs
+ * (a retry starts it again). Channels whose indicator lapses early get a chain
+ * of refresh jobs until the wait ends. Showing typing is best effort and never
+ * changes the wait.
  */
 export const stepSendTyping = async (
   props: ExecuteStepProps<TypingStepSchema>,
@@ -671,18 +666,7 @@ export const stepSendTyping = async (
     TYPING_STEP_MAX_SECONDS,
     Math.max(TYPING_STEP_MIN_SECONDS, props.step.seconds),
   )
-  // A first run counts from now, however late the queue started it. A retry
-  // counts from when the job was due, so it never waits longer than configured.
-  const startedAt = props.isRetry
-    ? (props.scheduledAt?.getTime() ?? Date.now())
-    : Date.now()
-  const deadline = startedAt + seconds * 1000
-
-  // A retry must tell the channel only the time left, not the full `seconds`.
-  const secondsLeft = Math.min(
-    seconds,
-    Math.ceil((deadline - Date.now()) / 1000),
-  )
+  const deadline = Date.now() + seconds * 1000
 
   try {
     const contactInbox = await resolveContactInbox(
@@ -691,38 +675,18 @@ export const stepSendTyping = async (
       conversation.contactId,
     )
     if (contactInbox) {
-      const jobKey = durableFlowIdentityHash(
-        props.flowExecutionKey,
-        props.nodeVisits,
-        { stepId: props.step.id, contactInboxId: contactInbox.id },
-      )
-      // The first run's refreshes carry its own, later deadline.
-      if (props.isRetry && !props.isBulkBroadcast && jobKey) {
-        await cancelTypingRefreshes(jobKey)
+      const data = {
+        conversation,
+        contactInbox,
+        seconds,
+        expiresAt: deadline,
+        metadata: props.metadata,
       }
-      if (secondsLeft > 0) {
-        const data = {
-          conversation,
-          contactInbox,
-          seconds: secondsLeft,
-          metadata: props.metadata,
-        }
-        // Shared path so the WhatsApp wamid lookup lives in one place.
-        const lifetime = await sendTypingToChannel({ ...data, typing: true })
-        // A broadcast fans out to many contacts: one indicator, no refresh jobs.
-        if (lifetime && !props.isBulkBroadcast) {
-          await scheduleTypingRefreshes({
-            runAts: planTypingRefreshes({
-              lifetime,
-              shownAt: Date.now(),
-              deadline,
-            }),
-            now: Date.now(),
-            deadline,
-            data,
-            jobKey,
-          })
-        }
+      // Shared path so the WhatsApp wamid lookup lives in one place.
+      const lifetime = await sendTypingToChannel({ ...data, typing: true })
+      // A broadcast fans out to many contacts: one indicator, no refresh jobs.
+      if (lifetime && !props.isBulkBroadcast) {
+        await scheduleTypingRefresh({ lifetime, data })
       }
     }
   } catch (error) {

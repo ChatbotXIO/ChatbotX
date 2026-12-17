@@ -42,8 +42,7 @@ vi.mock("../src/services/integrations", () => ({
     mocks.resolveIntegrationContextFromContactInbox,
 }))
 vi.mock("../src/chat/typing-indicator-schedule", () => ({
-  planTypingRefreshes: vi.fn(),
-  scheduleTypingRefreshes: vi.fn(),
+  scheduleTypingRefresh: vi.fn(),
 }))
 vi.mock("../src/chat/handlers/send-message", async () => {
   // `channelTypes` is a plain enum re-export (see packages/database/src/partials/channel.ts)

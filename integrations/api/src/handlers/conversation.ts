@@ -16,7 +16,7 @@ export const sendTyping: ConversationHandlers<ApiAuthValue>["sendTyping"] =
         timestamp: new Date().toISOString(),
         contact: { id: contact.id, sourceId: contact.sourceId },
         typing,
-        ...(seconds === undefined ? {} : { seconds }),
+        seconds,
       },
     })
     return { shown: typing }

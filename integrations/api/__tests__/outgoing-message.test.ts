@@ -102,14 +102,6 @@ describe("api sendTyping", () => {
     })
   })
 
-  test("leaves seconds out of the envelope when absent", async () => {
-    await sendTyping({ ctx, data: { contact, typing: true } } as never)
-
-    expect(
-      mockPostSignedEnvelope.mock.calls[0]?.[0].envelope,
-    ).not.toHaveProperty("seconds")
-  })
-
   test("shows nothing without a callbackUrl", async () => {
     const result = await sendTyping({
       ctx: { auth: { signingSecret: "secret" } },

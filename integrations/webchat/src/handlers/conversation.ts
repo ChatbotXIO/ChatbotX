@@ -16,7 +16,7 @@ export const sendTyping: ConversationHandlers<WebchatAuthValue>["sendTyping"] =
     ctx.platform
       .publishGuestRealtimeEvent(contact.sourceId, {
         eventType: "typing",
-        data: seconds === undefined ? { typing } : { typing, seconds },
+        data: { typing, seconds },
       })
       .catch((error: unknown) => {
         logger.error(

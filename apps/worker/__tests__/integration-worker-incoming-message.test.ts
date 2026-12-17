@@ -282,6 +282,12 @@ vi.mock("../src/integration/handlers/wait-resume", () => ({
 vi.mock("../src/integration/handlers/thread-control", () => ({
   receiveThreadControlEvent: mockReceiveThreadControlEvent,
   releaseOwnedThread: mockReleaseOwnedThread,
+  // Real logic (pure helper): a thrown-error retry bumps attemptsMade, a
+  // stalled-job recovery bumps stalledCounter.
+  isThreadControlJobReprocess: (job: {
+    attemptsMade?: number
+    stalledCounter?: number
+  }) => (job.attemptsMade ?? 0) > 0 || (job.stalledCounter ?? 0) > 0,
 }))
 
 // ---------------------------------------------------------------------------

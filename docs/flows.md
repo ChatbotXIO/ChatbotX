@@ -266,12 +266,9 @@ next message. The wait is a delayed continuation job, not a sleep in a worker. T
 best effort: a channel that cannot show it, or a failed typing call, never stops the flow
 or lengthens the wait.
 
-The wait counts from when the step first runs, however late the queue started it. A retry
-of the same job (or a stalled-job recovery) counts from when the job was due, so it never
-waits longer than configured; under a backlog it may wait less, or not at all. A retry also
-cancels the first run's pending typing refreshes (bulk broadcasts are skipped, because they
-never schedule refreshes). On a retry, the channels that take `seconds` (LINE, webchat, API)
-are told only the seconds left, never more than the step's `seconds`.
+The wait counts from when the step runs; a retry starts it again. Channels that take
+`seconds` (LINE, webchat, API) are told the step's `seconds`. For a channel whose
+indicator expires on its own, each refresh job schedules the next one until the wait ends.
 
 | Channels | How the typing indicator behaves |
 | --- | --- |
@@ -291,7 +288,6 @@ Known limits:
 - The BullMQ delay is a minimum, not an exact time.
 - Per-step continuations have no deterministic `jobId` (pre-existing).
 - Refresh jobs use a snapshot of the conversation taken up to 60 s earlier.
-- A refresh already in flight when the wait ends (for example, mid credential refresh, or running while a retry cancels the others) can show typing once more. It is cosmetic and lasts at most one indicator lifetime.
 
 ## Channel capability validation
 

@@ -29,6 +29,7 @@ import {
   sendWhatsappTemplateMessage,
   sendWhatsappTemplateToConversation,
 } from "./handlers/send-whatsapp-template"
+import { scheduleTypingRefresh } from "./typing-indicator-schedule"
 import { deferSendWhileAccountReconnecting } from "./utils/connection-send-gate"
 
 const botSendActions = new Set<ChatJobData["type"]>([
@@ -123,7 +124,15 @@ function startChatWorker() {
               // Typing is best effort: a closed window or blocked contact is
               // routine, so it must not surface as a failed job.
               try {
-                await sendTypingToChannel(job.data.data)
+                const { expiresAt, ...typingData } = job.data.data
+                const lifetime = await sendTypingToChannel(job.data.data)
+                // Each refresh schedules the next until the wait ends.
+                if (lifetime && expiresAt !== undefined) {
+                  await scheduleTypingRefresh({
+                    lifetime,
+                    data: { ...typingData, expiresAt },
+                  })
+                }
               } catch (error) {
                 logger.warn(
                   {
