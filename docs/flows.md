@@ -259,6 +259,31 @@ authored) that is resolved when the message is sent.
   rejected in the same places as a Call Phone Number button (quick replies,
   WhatsApp / Messenger message-template steps, the WhatsApp Flow button).
 
+## Typing step
+
+The Typing step shows the typing indicator for `seconds` (1-60), then the flow sends the
+next message. The wait is a delayed continuation job, not a sleep in a worker. Typing is
+best effort: a channel that cannot show it, or a failed typing call, never stops the flow
+or lengthens the wait.
+
+| Channels | How the typing indicator behaves |
+| --- | --- |
+| whatsapp | Expires after 25 s; refreshed by delayed jobs |
+| messenger | Expires after 20 s; refreshed by delayed jobs |
+| telegram | Expires after 5 s; refreshed by delayed jobs |
+| line, webchat, api | Receive `seconds` and expire it themselves (LINE rounds up to a multiple of 5, clamped to 5-60) |
+| instagram, instagramFacebook, zaloPersonal | Typing sent once, lifetime not declared |
+| zalo, tiktok, threads, smtp, voice | No typing; the step just waits |
+
+Bulk broadcast: typing is sent once, with no refreshes.
+
+Known limits:
+
+- An agent or AI message sent during the wait hides typing until the next refresh.
+- The BullMQ delay is a minimum, not an exact time.
+- Per-step continuations have no deterministic `jobId` (pre-existing).
+- Refresh jobs use a snapshot of the conversation taken up to 60 s earlier.
+
 ## Channel capability validation
 
 Publishing, importing, and restoring a flow validate every message step against its
