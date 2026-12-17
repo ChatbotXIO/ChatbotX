@@ -13,7 +13,7 @@ import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
 
 export type ChannelPolicy = {
-  /** Tenant-aware owner (`resolveOwnerForWorkspace`) — the credential/policy key. */
+  /** Tenant-aware owner (`resolveOwnerForWorkspace`) — the platform-credential key. */
   ownerId: string
   /** Raw tenant-policy create-allowed set (`tenantService.resolveVisibleChannels`). */
   creatable: ChannelType[]
@@ -51,7 +51,9 @@ export const resolveChannelPolicy = cache(
       inboxService.distinctConnectedChannels(workspaceId),
     ])
     const creatable = await filterPreviewChannels(
-      await tenantService.resolveVisibleChannels(ownerId, workspace.tenantId),
+      await tenantService.resolveVisibleChannels({
+        tenantId: workspace.tenantId,
+      }),
     )
 
     // `filterPreviewChannels` is applied to `creatable` only, never to this
@@ -76,7 +78,7 @@ export const resolveChannelPolicy = cache(
  * (whether a directly-visited `settings/channels/<channel>` URL is allowed) so
  * the two can never disagree.
  *
- * Channel-visibility policy narrows the list to what this workspace's owner is
+ * Channel-visibility policy narrows the list to what this workspace's tenant is
  * currently allowed to *create*. Grandfathering: a channel the workspace
  * already has a connected inbox for keeps its row regardless — hiding a
  * channel from creation must never make an existing connection disappear from

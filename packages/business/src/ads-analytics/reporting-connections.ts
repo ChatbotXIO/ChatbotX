@@ -2,7 +2,6 @@ import type { HiddenFeature } from "@chatbotx.io/database/partials"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { channelIntegrationService } from "../channel-integration/service"
 import { tenantService } from "../enterprise/tenant/service"
-import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { integrationGoogleAdsService } from "../integration-google-ads/service"
 import { workspaceService } from "../workspace/service"
 import type {
@@ -153,21 +152,15 @@ const KINDS_HIDDEN_BY_FEATURE: Record<
 /**
  * The state of every ads connection of the workspace, invalid and expired ones
  * included: one query per kind (Google: its integration and connection), no
- * per-item calls and no Graph call. Kinds hidden by the owner's white-label
+ * per-item calls and no Graph call. Kinds hidden by the tenant's white-label
  * policy (`Tenant.hiddenFeatures`) are neither read nor returned.
  */
 export async function listConnectionStatuses(input: {
   workspaceId: string
 }): Promise<ConnectionStatuses> {
   const { workspaceId } = input
-  const workspace = await workspaceService.find({ where: { id: workspaceId } })
-  const hiddenFeatures = await tenantService.resolveHiddenFeatures(
-    await resolveCredentialOwnerIdForWorkspace(
-      workspaceId,
-      workspace ?? undefined,
-    ),
-    workspace?.tenantId,
-  )
+  const { tenantId } = await workspaceService.findById({ id: workspaceId })
+  const hiddenFeatures = await tenantService.resolveHiddenFeatures({ tenantId })
   const hiddenKinds = new Set<ConnectionKind>(
     [...hiddenFeatures].flatMap((feature) => KINDS_HIDDEN_BY_FEATURE[feature]),
   )

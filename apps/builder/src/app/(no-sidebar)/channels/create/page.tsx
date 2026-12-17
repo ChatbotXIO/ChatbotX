@@ -2,7 +2,6 @@ import {
   platformCredentialService,
   templateInstallIntentService,
   tenantService,
-  workspaceService,
 } from "@chatbotx.io/business"
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
@@ -26,6 +25,7 @@ import { continuesInstallIntent } from "@/features/templates/lib/install-intent-
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 import { getCurrentUserId } from "@/lib/auth/utils"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
+import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 import {
   CREATE_CHANNEL_ERROR_MESSAGE_KEYS,
   isCreateChannelErrorCode,
@@ -56,9 +56,9 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   const searchParams = await props.searchParams
   const workspaceId = getIdFromParams(searchParams, "workspaceId")
 
-  if (workspaceId) {
-    await requireWorkspacePermission(workspaceId, "superAdmin")
-  }
+  const access = workspaceId
+    ? await requireWorkspacePermission(workspaceId, "superAdmin")
+    : undefined
 
   const selectedChannel = searchParams.channel
 
@@ -87,16 +87,12 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   // hidden channel keeps working unaffected.
   // `filterPreviewChannels` layers the pending-provider-approval allowlist
   // (Threads) on top of that policy — same UI-only semantics.
-  // A known workspace scopes the owner's tenant policy to its own tenant, so a
-  // reseller's platform workspaces are not narrowed by their white-label config.
-  const workspaceTenantId = workspaceId
-    ? (await workspaceService.find({ where: { id: workspaceId } }))?.tenantId
-    : undefined
+  // Keyed by the workspace's tenant; with no workspace yet, by the host's, which
+  // is where the new workspace will be created.
+  const tenantId =
+    access?.targetWorkspace.tenantId ?? (await resolveRequestTenantId())
   const visibleChannels = await filterPreviewChannels(
-    await tenantService.resolveVisibleChannels(
-      platformOwnerId,
-      workspaceTenantId,
-    ),
+    await tenantService.resolveVisibleChannels({ tenantId }),
   )
   const isVisible = (channel: ChannelType) => visibleChannels.includes(channel)
 

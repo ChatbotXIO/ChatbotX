@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   listChannels: vi.fn(),
   googleSetup: vi.fn(),
   hiddenFeatures: vi.fn(),
-  owner: vi.fn(),
+  findWorkspace: vi.fn(),
 }))
 
 vi.mock("../src/ads-analytics/reporting-sources", () => ({
@@ -27,8 +27,8 @@ vi.mock("../src/channel-integration/service", () => ({
 vi.mock("../src/enterprise/tenant/service", () => ({
   tenantService: { resolveHiddenFeatures: mocks.hiddenFeatures },
 }))
-vi.mock("../src/google-ads/owner", () => ({
-  resolveCredentialOwnerIdForWorkspace: mocks.owner,
+vi.mock("../src/workspace/service", () => ({
+  workspaceService: { findById: mocks.findWorkspace },
 }))
 vi.mock("../src/integration-google-ads/service", () => ({
   integrationGoogleAdsService: { getPublicSetup: mocks.googleSetup },
@@ -67,7 +67,7 @@ const integration = (id: string, channel: string, adsEligible = true) => ({
 })
 
 beforeEach(() => {
-  mocks.owner.mockReset().mockResolvedValue("owner-1")
+  mocks.findWorkspace.mockReset().mockResolvedValue({ tenantId: "tenant-1" })
   mocks.hiddenFeatures.mockReset().mockResolvedValue(new Set())
   mocks.loadWorkspace.mockReset().mockResolvedValue(workspaceSource())
   mocks.loadChannels
@@ -188,11 +188,13 @@ describe("listConnectionStatuses", () => {
     expect(incomplete.items.at(-1)).toMatchObject({ status: "connected" })
   })
 
-  test("hidden features resolve through the workspace's tenant-aware owner", async () => {
+  test("hidden features resolve through the workspace's own tenant", async () => {
     await listConnectionStatuses({ workspaceId: "w" })
 
-    expect(mocks.owner).toHaveBeenCalledWith("w")
-    expect(mocks.hiddenFeatures).toHaveBeenCalledWith("owner-1")
+    expect(mocks.findWorkspace).toHaveBeenCalledWith({ id: "w" })
+    expect(mocks.hiddenFeatures).toHaveBeenCalledWith({
+      tenantId: "tenant-1",
+    })
   })
 
   test("ads.meta and ads.google leave nothing and read nothing", async () => {
