@@ -272,7 +272,7 @@ indicator expires on its own, each refresh job schedules the next one until the 
 
 | Channels | How the typing indicator behaves |
 | --- | --- |
-| whatsapp | Expires after 25 s; refreshed by delayed jobs |
+| whatsapp | Shown once (about 25 s) by a Typing step before the first reply; a later one only waits. Not refreshed |
 | messenger | Expires after 20 s; refreshed by delayed jobs |
 | telegram | Expires after 5 s; refreshed by delayed jobs |
 | line, webchat, api | Receive `seconds` and expire it themselves (LINE rounds up to a multiple of 5, clamped to 5-60) |
@@ -284,6 +284,7 @@ Bulk broadcast: typing is sent once, with no refreshes.
 Known limits:
 
 - An agent or AI message sent during the wait hides typing until the next refresh.
+- WhatsApp has no typing API of its own: typing rides on marking the customer's latest message read, so Meta shows it once per incoming message, for at most about 25 s, and ignores it after that message was read or answered.
 - LINE has no stop call, and its loading animation rounds up to a multiple of 5 s, so it can outlast the step by up to 4 s.
 - The BullMQ delay is a minimum, not an exact time.
 - Per-step continuations have no deterministic `jobId` (pre-existing).
