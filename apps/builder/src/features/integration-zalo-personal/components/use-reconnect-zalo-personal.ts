@@ -49,7 +49,8 @@ export const useReconnectZaloPersonal = ({
         const code = "code" in error ? error.code : null
         if (code === "zaloPersonalSessionExpired") {
           invalidateAccounts()
-          toast.error(t("zaloPersonal.lastError.sessionExpired"))
+          // The QR scan opens right after: no need to say "press Reconnect".
+          toast.error(t("zaloPersonal.signedOutScanQr"))
           onScanAgain()
           return
         }

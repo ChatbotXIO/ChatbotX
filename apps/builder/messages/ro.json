@@ -6320,7 +6320,8 @@
       "proxyNote": "Zalo permite asta doar printr-un proxy din Vietnam. Acel proxy este apoi folosit pentru toate mesajele canalului, nu doar pentru sincronizare.",
       "skip": "Omite",
       "sync": "Sincronizează"
-    }
+    },
+    "signedOutScanQr": "Zalo a deconectat acest cont. Scanați codul QR pentru a vă autentifica din nou."
   },
   "telegram": {
     "description": "Această integrare îți permite să creezi boți Telegram.",

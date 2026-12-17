@@ -6320,7 +6320,8 @@
       "proxyNote": "Zalo sallii tämän vain Vietnamissa olevan välityspalvelimen kautta. Sitä käytetään sen jälkeen kaikkiin kanavan viesteihin, ei vain synkronointiin.",
       "skip": "Ohita",
       "sync": "Synkronoi"
-    }
+    },
+    "signedOutScanQr": "Zalo kirjasi tämän tilin ulos. Skannaa QR-koodi kirjautuaksesi uudelleen."
   },
   "telegram": {
     "description": "Tämän integraation avulla voit luoda Telegram-botteja.",

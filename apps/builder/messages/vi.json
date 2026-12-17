@@ -6362,7 +6362,8 @@
       "proxyNote": "Zalo chỉ cho làm việc này qua proxy ở Việt Nam. Proxy đó sau đó được dùng cho mọi tin nhắn của kênh, không chỉ việc đồng bộ.",
       "skip": "Bỏ qua",
       "sync": "Đồng bộ"
-    }
+    },
+    "signedOutScanQr": "Zalo đã đăng xuất tài khoản này. Hãy quét mã QR để đăng nhập lại."
   },
   "telegram": {
     "description": "Tích hợp này cho phép bạn tạo bot Telegram.",

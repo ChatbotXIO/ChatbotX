@@ -6320,7 +6320,8 @@
       "proxyNote": "Zalo solo lo permite a través de un proxy en Vietnam. Ese proxy se usará después para todos los mensajes de este canal, no solo para la sincronización.",
       "skip": "Omitir",
       "sync": "Sincronizar"
-    }
+    },
+    "signedOutScanQr": "Zalo cerró la sesión de esta cuenta. Escanea el código QR para volver a iniciar sesión."
   },
   "telegram": {
     "description": "This integración lets tú Crear Telegram bots.",

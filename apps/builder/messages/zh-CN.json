@@ -10257,7 +10257,8 @@
       "proxyNote": "Zalo 只允许通过越南的代理进行同步。之后该代理将用于此渠道的所有消息，而不仅是同步。",
       "skip": "跳过",
       "sync": "同步"
-    }
+    },
+    "signedOutScanQr": "Zalo 已将此账号退出登录。请扫描二维码重新登录。"
   },
   "metaConversions": {
     "flowStep": {

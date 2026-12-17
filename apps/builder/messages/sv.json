@@ -10257,7 +10257,8 @@
       "proxyNote": "Zalo tillåter det bara via en proxy i Vietnam. Den proxyn används sedan för alla kanalens meddelanden, inte bara för synkningen.",
       "skip": "Hoppa över",
       "sync": "Synka"
-    }
+    },
+    "signedOutScanQr": "Zalo har loggat ut det här kontot. Skanna QR-koden för att logga in igen."
   },
   "bookingWebview": {
     "metadataTitle": "Boka tid",

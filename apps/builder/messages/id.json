@@ -6320,7 +6320,8 @@
       "proxyNote": "Zalo hanya mengizinkannya melalui proxy di Vietnam. Proxy itu lalu dipakai untuk semua pesan kanal ini, bukan hanya untuk sinkronisasi.",
       "skip": "Lewati",
       "sync": "Sinkronkan"
-    }
+    },
+    "signedOutScanQr": "Zalo mengeluarkan akun ini. Pindai kode QR untuk masuk lagi."
   },
   "telegram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Telegram.",

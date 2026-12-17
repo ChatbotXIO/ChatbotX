@@ -7058,7 +7058,8 @@
       "proxyNote": "Zalo buna yalnız Vyetnamdakı proksi ilə icazə verir. Həmin proksi sonra yalnız sinxronizasiya üçün deyil, kanalın bütün mesajları üçün istifadə olunur.",
       "skip": "Keç",
       "sync": "Sinxronlaşdır"
-    }
+    },
+    "signedOutScanQr": "Zalo bu hesabdan çıxış etdi. Yenidən daxil olmaq üçün QR kodu skan edin."
   },
   "telegram": {
     "description": "Bu inteqrasiya Telegram botları yaratmağa imkan verir.",

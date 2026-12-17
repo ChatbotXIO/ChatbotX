@@ -6320,7 +6320,8 @@
       "proxyNote": "Zalo buna yalnızca Vietnam'daki bir proxy üzerinden izin verir. Bu proxy daha sonra yalnızca eşitleme için değil, kanalın tüm mesajları için kullanılır.",
       "skip": "Atla",
       "sync": "Eşitle"
-    }
+    },
+    "signedOutScanQr": "Zalo bu hesabın oturumunu kapattı. Yeniden giriş yapmak için QR kodunu tarayın."
   },
   "telegram": {
     "description": "Bu entegrasyon, Telegram botları oluşturmanızı sağlar.",

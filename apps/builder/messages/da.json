@@ -6320,7 +6320,8 @@
       "proxyNote": "Zalo tillader det kun gennem en proxy i Vietnam. Den proxy bruges derefter til alle kanalens beskeder, ikke kun til synkroniseringen.",
       "skip": "Spring over",
       "sync": "Synkroniser"
-    }
+    },
+    "signedOutScanQr": "Zalo har logget denne konto ud. Scan QR-koden for at logge ind igen."
   },
   "telegram": {
     "description": "Denne integration lets du opret Telegram bots.",

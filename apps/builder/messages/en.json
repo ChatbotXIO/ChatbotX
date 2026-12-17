@@ -7058,7 +7058,8 @@
       "proxyNote": "Zalo only allows this through a proxy in Vietnam. That proxy is then used for all of this channel's messages, not only the sync.",
       "skip": "Skip",
       "sync": "Sync"
-    }
+    },
+    "signedOutScanQr": "Zalo signed this account out. Scan the QR code to sign in again."
   },
   "telegram": {
     "description": "This integration lets you create Telegram bots.",
