@@ -234,3 +234,51 @@ test.each([
     root.unmount()
   })
 })
+
+test("an outgoing message clears timed typing and nothing turns it back on", () => {
+  vi.useFakeTimers()
+  const container = document.createElement("div")
+  const root: Root = createRoot(container)
+  act(() => {
+    root.render(
+      <WebchatRealtime
+        accessToken="access-token-1"
+        guestConversationId="workspace-1:guest-1"
+        webchatId="webchat-1"
+        workspaceId="workspace-1"
+      />,
+    )
+  })
+
+  const options = capturedSocketOptions.current
+  if (!options) {
+    throw new Error("Realtime socket options were not captured")
+  }
+
+  act(() => {
+    options.onMessage(
+      JSON.stringify({
+        batch: [
+          { eventType: "typing", data: { typing: true, seconds: 30 } },
+          {
+            eventType: "messageCreated",
+            data: { id: "message-1", messageType: "outgoing" },
+          },
+        ],
+        seq: "1-0",
+      }),
+    )
+  })
+
+  expect(setIsTyping.mock.calls).toEqual([[true, 30], [false]])
+
+  act(() => {
+    vi.advanceTimersByTime(31_000)
+  })
+  expect(setIsTyping).toHaveBeenCalledTimes(2)
+
+  act(() => {
+    root.unmount()
+  })
+  vi.useRealTimers()
+})
