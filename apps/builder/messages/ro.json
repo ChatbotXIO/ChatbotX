@@ -6189,7 +6189,7 @@
     "lastError": {
       "sessionExpired": "Zalo nu mai acceptă această autentificare (deconectat sau expirat). Scanează un cod QR nou.",
       "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat).",
-      "proxyUnreachable": "Proxy-ul acestui canal nu mai funcționează, așa că mesajele s-au oprit. Corectează proxy-ul pentru a relua."
+      "proxyUnreachable": "Niciun proxy al acestui canal nu funcționează, așa că mesajele s-au oprit. Corectați proxy-urile sau apăsați Reconectare pentru a relua."
     },
     "errors": {
       "generic": "A apărut o eroare. Încearcă din nou."
@@ -6278,20 +6278,14 @@
       "open": "Proxy",
       "fix": "Corectează proxy-ul",
       "title": "Proxy pentru acest cont Zalo",
-      "description": "Tot ce face acest canal pe Zalo trece prin acest proxy: primirea și trimiterea mesajelor, sincronizarea mesajelor vechi, căutări și cereri de prietenie. Folosește un proxy din Vietnam.",
-      "current": "Proxy actual: {address}",
       "none": "Fără proxy: canalul folosește adresa serverului.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Fără proxy",
-      "urlLabel": "Adresa proxy-ului",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testează",
       "save": "Salvează",
       "remove": "Elimină proxy-ul",
       "removed": "Proxy eliminat",
       "saved": "Proxy salvat",
-      "testOk": "Zalo poate fi accesat prin acest proxy ({ms} ms).",
-      "testFirst": "Testează proxy-ul înainte de a salva.",
       "needsRescan": "Zalo a deconectat contul după schimbarea adresei. Scanează din nou codul QR.",
       "reasons": {
         "invalidUrl": "Adresă de proxy invalidă. Folosește http://utilizator:parolă@IP:port.",
@@ -6301,7 +6295,25 @@
         "rejected": "Proxy-ul a refuzat conectarea la Zalo.",
         "zaloUnreachable": "Proxy-ul nu a putut ajunge la Zalo.",
         "timeout": "Proxy-ul nu a răspuns la timp."
-      }
+      },
+      "listDescription": "Tot ce face acest canal pe Zalo trece printr-un proxy: primirea și trimiterea mesajelor, sincronizarea mesajelor vechi, căutări și cereri de prietenie. Folosiți proxy-uri din Vietnam. Adăugați și proxy-uri de rezervă: când proxy-ul folosit nu mai funcționează, canalul trece la următorul care funcționează.",
+      "listLabel": "Adrese proxy (câte una pe linie)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "În ordinea preferinței: se folosește primul care funcționează, celelalte sunt de rezervă. Până la 10.",
+      "tooMany": "Până la {max} proxy-uri.",
+      "lineOk": "Linia {line}: Zalo poate fi accesat ({ms} ms).",
+      "lineFailed": "Linia {line}: {reason}",
+      "savedList": "Proxy-uri salvate:",
+      "inUse": "În uz",
+      "retryLabel": "Reîncearcă atunci când toate proxy-urile sunt căzute",
+      "retryOff": "Oprit (așteaptă-mă)",
+      "retryEvery": "La fiecare {minutes} min",
+      "retryHint": "Când niciun proxy nu funcționează, sunt testate din nou la acest interval, iar canalul se reia singur cu primul care răspunde.",
+      "retrySaved": "Setarea de reîncercare a fost salvată",
+      "testFirstList": "Testați proxy-urile înainte de salvare: cel puțin unul trebuie să funcționeze.",
+      "noneWorking": "Niciun proxy al acestui canal nu funcționează. Corectați-le în fereastra Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · rezervă: {count}",
+      "rowRetry": "Reîncearcă la fiecare {minutes} min"
     },
     "syncOffer": {
       "title": "Sincronizezi mesajele vechi?",

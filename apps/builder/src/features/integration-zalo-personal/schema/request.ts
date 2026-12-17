@@ -75,17 +75,54 @@ const proxyUrlSchema = z
     "Forward proxy that accepts CONNECT, in a Vietnamese network: `http://user:password@host:port` (or `https://`). Never returned by the API.",
   )
 
+/** How many proxies one channel may list; matches the integration's cap. */
+export const ZALO_PERSONAL_MAX_PROXIES = 10
+
+const proxyUrlListSchema = z
+  .array(proxyUrlSchema)
+  .min(1)
+  .max(ZALO_PERSONAL_MAX_PROXIES)
+
 export const zaloPersonalTestProxyRequest = z.object({
-  proxyUrl: proxyUrlSchema,
+  proxyUrl: proxyUrlSchema
+    .optional()
+    .describe(
+      "One proxy to test. Use `proxyUrls` to test several at once; give one of the two.",
+    ),
+  proxyUrls: proxyUrlListSchema
+    .optional()
+    .describe(
+      "Up to 10 proxies to test at once, each like `proxyUrl`. Each counts towards the rate limit.",
+    ),
 })
 
 export const zaloPersonalSetProxyRequest = zaloPersonalAccountIdRequest.extend({
+  proxyUrls: proxyUrlListSchema
+    .nullable()
+    .optional()
+    .describe(
+      "The channel's proxies in order of preference (`http://user:password@host:port`, up to 10), or `null` to remove them all (stops old message sync). The first working one is used; when it dies the channel moves to the next working one. Never returned by the API.",
+    ),
   proxyUrl: proxyUrlSchema
     .nullable()
+    .optional()
     .describe(
-      "The channel's proxy (`http://user:password@host:port`), or `null` to remove it (stops old message sync). Never returned by the API.",
+      "Deprecated: a list of one proxy; use `proxyUrls`. `null` removes the proxies. Give `proxyUrls` or `proxyUrl`.",
     ),
 })
+
+/** The intervals a channel can retry its dead proxies at, in minutes. */
+export const ZALO_PERSONAL_PROXY_RETRY_OPTIONS = [5, 15, 30, 60] as const
+
+export const zaloPersonalSetProxyRetryRequest =
+  zaloPersonalAccountIdRequest.extend({
+    retryAfterMinutes: z
+      .union([z.literal(5), z.literal(15), z.literal(30), z.literal(60)])
+      .nullable()
+      .describe(
+        "When every proxy of the channel is dead (`lastError: proxy_unreachable`), test them again every this many minutes (5, 15, 30 or 60) and resume on the first that answers. `null`: never; the channel waits until someone fixes it.",
+      ),
+  })
 
 export const zaloPersonalStartQrLoginRequest = z.object({
   accountId: zodBigintAsString()

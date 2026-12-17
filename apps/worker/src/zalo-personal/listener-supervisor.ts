@@ -1,6 +1,7 @@
 import type {
   ZaloPersonalListenerError,
   ZaloPersonalListenTarget,
+  ZaloPersonalProxyRetryTarget,
 } from "@chatbotx.io/business"
 import type {
   ZaloPersonalMessagePayload,
@@ -27,10 +28,12 @@ import type {
  * A socket that ends because the user opened Zalo Web elsewhere, or a login
  * Zalo refuses, takes the account out of the active set (`needs_reauth`), so
  * no replica keeps retrying and kicking the user out. A socket that merely
- * dropped is retried with a growing pause. An account with its own proxy
- * gets its proxy tested at every {@link PROXY_CHECK_AFTER_FAILURES}th
- * failure in a row; a dead proxy takes it out of the active set too
- * (`proxy_unreachable`), until the user edits the proxy.
+ * dropped is retried with a growing pause. An account with its own proxies
+ * gets the one in use tested at every {@link PROXY_CHECK_AFTER_FAILURES}th
+ * failure in a row; a dead one makes it move to the next working proxy of
+ * its list. When none works it leaves the active set too
+ * (`proxy_unreachable`); its proxies are tested again every
+ * `proxyRetryMinutes` (when set) and it resumes on the first that answers.
  */
 
 export const LEASE_TTL_SECONDS = 60
@@ -60,12 +63,30 @@ export type SupervisorDeps = {
   /** True when the error means the stored session is dead (a QR scan is due). */
   isSessionError: (error: unknown) => boolean
   /**
-   * Tests the account's own proxy; `null` when it has none. Optional so a
-   * test can leave it out.
+   * Tests the account's proxy in use and, when it is dead, the next ones of
+   * its list, and moves the account to the first that works (`switched`).
+   * `null` when it has none. Optional so a test can leave it out.
    */
-  checkProxy?: (
-    auth: ZaloPersonalListenTarget["auth"],
-  ) => Promise<{ ok: boolean } | null>
+  failoverProxy?: (
+    target: ZaloPersonalListenTarget,
+  ) => Promise<ProxyFailoverStatus | null>
+  /**
+   * Retrying the proxies of accounts stopped with `proxy_unreachable`.
+   * Optional so a deployment or a test can leave it out.
+   */
+  proxyRetry?: {
+    listTargets: () => Promise<ZaloPersonalProxyRetryTarget[]>
+    /**
+     * Takes the account's retry slot for `ttlSeconds` (Redis `SET NX EX`):
+     * false while another process holds it or the time is not up yet.
+     */
+    claim: (key: string, owner: string, ttlSeconds: number) => Promise<boolean>
+    /**
+     * Tests the account's proxies; on a working one, moves it there and
+     * makes the account active again. True when it resumed.
+     */
+    resume: (target: ZaloPersonalProxyRetryTarget) => Promise<boolean>
+  }
   enqueueMessage: (
     target: ZaloPersonalListenTarget,
     payload: ZaloPersonalMessagePayload,
@@ -115,8 +136,18 @@ type Held = {
   connected: boolean
 }
 
+export type ProxyFailoverStatus = "ok" | "switched" | "allDead"
+
 export const listenerLeaseKey = (integrationId: string): string =>
   `zalo-personal:listener:${integrationId}`
+
+/**
+ * Held for `proxyRetryMinutes` after an account's proxies were found dead
+ * (or tested again): the next retry waits until it expires, and only the
+ * process that takes it then runs the retry.
+ */
+export const proxyRetryKey = (integrationId: string): string =>
+  `zalo-personal:proxy-retry:${integrationId}`
 
 type StoredBlob = { iv?: unknown; tag?: unknown } | undefined
 
@@ -125,14 +156,16 @@ const blobFingerprint = (blob: StoredBlob): string =>
 
 /**
  * Changes whenever the stored session or proxy does (a new QR scan or a new
- * proxy re-encrypts it): the socket is reopened with the new one.
+ * proxy list re-encrypts it, or the account moved to another proxy of its
+ * list): the socket is reopened with the new one.
  */
 const authFingerprint = (auth: ZaloPersonalListenTarget["auth"]): string => {
-  const { session, proxy } = auth as {
+  const { session, proxy, proxyActive } = auth as {
     session?: StoredBlob
     proxy?: StoredBlob
+    proxyActive?: unknown
   }
-  return `${blobFingerprint(session)}|${blobFingerprint(proxy)}`
+  return `${blobFingerprint(session)}|${blobFingerprint(proxy)}|${String(proxyActive ?? 0)}`
 }
 
 const hasProxy = (auth: ZaloPersonalListenTarget["auth"]): boolean =>
@@ -149,6 +182,8 @@ export class ZaloPersonalListenerSupervisor {
   private stopped = false
   /** Accounts whose old message sync runs in this process right now. */
   private readonly syncingHistory = new Set<string>()
+  /** The proxy retry pass in flight, so passes never overlap. */
+  private retryingProxies: Promise<void> | null = null
 
   private readonly deps: SupervisorDeps
 
@@ -237,6 +272,83 @@ export class ZaloPersonalListenerSupervisor {
     }
 
     await this.driveHistory()
+    this.retryDeadProxies()
+  }
+
+  /**
+   * Tests again the proxies of accounts stopped because all were dead, each
+   * once per its `proxyRetryMinutes` (the Redis slot) across all replicas.
+   * Runs beside the sweep, never inside it: testing a list of proxies can
+   * take a while and must not hold up the sockets.
+   */
+  private retryDeadProxies(): void {
+    const retry = this.deps.proxyRetry
+    if (!retry || this.stopped || this.retryingProxies) {
+      return
+    }
+    this.retryingProxies = this.runProxyRetries(retry)
+      .catch((error: unknown) => {
+        this.deps.log.warn(
+          { err: error },
+          "Retrying Zalo personal proxies failed",
+        )
+      })
+      .finally(() => {
+        this.retryingProxies = null
+      })
+  }
+
+  private async runProxyRetries(
+    retry: NonNullable<SupervisorDeps["proxyRetry"]>,
+  ): Promise<void> {
+    const targets = await retry.listTargets()
+    for (const target of targets) {
+      if (this.stopped) {
+        return
+      }
+      const claimed = await this.safely(() =>
+        retry.claim(
+          proxyRetryKey(target.id),
+          this.deps.owner,
+          target.proxyRetryMinutes * 60,
+        ),
+      )
+      if (!claimed) {
+        continue
+      }
+      try {
+        const resumed = await retry.resume(target)
+        this.deps.log.info(
+          {
+            integrationId: target.id,
+            workspaceId: target.workspaceId,
+            resumed,
+          },
+          resumed
+            ? "Zalo personal proxy works again; the account resumes"
+            : "Zalo personal proxies are still dead; retrying later",
+        )
+      } catch (error) {
+        this.deps.log.warn(
+          { err: error, integrationId: target.id },
+          "Retrying a Zalo personal account's proxies failed",
+        )
+      }
+    }
+  }
+
+  /** The first retry of a stopped account waits a whole interval. */
+  private async scheduleProxyRetry(
+    target: ZaloPersonalListenTarget,
+  ): Promise<void> {
+    const retry = this.deps.proxyRetry
+    const minutes = target.proxyRetryMinutes
+    if (!(retry && minutes)) {
+      return
+    }
+    await this.safely(() =>
+      retry.claim(proxyRetryKey(target.id), this.deps.owner, minutes * 60),
+    )
   }
 
   /** Starts the old message sync of every held, connected account that has one due. */
@@ -437,17 +549,18 @@ export class ZaloPersonalListenerSupervisor {
 
   /**
    * Backs off; at every {@link PROXY_CHECK_AFTER_FAILURES}th failure in a row
-   * of an account with a proxy, tests the proxy, and a dead one stops the
-   * account (`proxy_unreachable`) instead of retrying forever.
+   * of an account with proxies, tests them: a dead one in use moves the
+   * account to the next working one (retried at once), and none working
+   * stops it (`proxy_unreachable`) until a retry or the user finds one.
    */
   private async afterFailure(target: ZaloPersonalListenTarget): Promise<void> {
     const count = this.backOff(target.id)
-    if (count % PROXY_CHECK_AFTER_FAILURES !== 0 || !this.deps.checkProxy) {
+    if (count % PROXY_CHECK_AFTER_FAILURES !== 0 || !this.deps.failoverProxy) {
       return
     }
-    let result: { ok: boolean } | null
+    let status: ProxyFailoverStatus | null
     try {
-      result = await this.deps.checkProxy(target.auth)
+      status = await this.deps.failoverProxy(target)
     } catch (error) {
       this.deps.log.warn(
         { err: error, integrationId: target.id },
@@ -455,12 +568,22 @@ export class ZaloPersonalListenerSupervisor {
       )
       return
     }
-    if (result && !result.ok) {
+    if (status === "switched") {
+      this.deps.log.info(
+        { integrationId: target.id, workspaceId: target.workspaceId },
+        "Zalo personal proxy is not working; moved to the next one",
+      )
+      // The next sweep reads the new proxy and starts the socket at once.
+      this.failures.delete(target.id)
+      return
+    }
+    if (status === "allDead") {
       this.deps.log.warn(
         { integrationId: target.id, workspaceId: target.workspaceId },
-        "Zalo personal proxy is not working; the account waits for a new one",
+        "No Zalo personal proxy of the account works; it waits for one",
       )
       await this.markStoppedSafely(target, "proxy_unreachable")
+      await this.scheduleProxyRetry(target)
     }
   }
 

@@ -11,6 +11,7 @@ import {
   reconnectZaloPersonalAccount,
   setZaloPersonalHistorySync,
   setZaloPersonalProxy,
+  setZaloPersonalProxyRetry,
   startZaloPersonalQrLogin,
   testZaloPersonalProxy,
 } from "../lib/manage-zalo-personal"
@@ -19,6 +20,7 @@ import {
   zaloPersonalQrLoginIdRequest,
   zaloPersonalSetHistorySyncRequest,
   zaloPersonalSetProxyRequest,
+  zaloPersonalSetProxyRetryRequest,
   zaloPersonalStartQrLoginRequest,
   zaloPersonalTestProxyRequest,
 } from "../schema/request"
@@ -141,6 +143,7 @@ export const zaloPersonalAPI = {
       await assertWorkspaceSuperAdmin(input.workspaceId)
       return await testZaloPersonalProxy({
         workspaceId: input.workspaceId,
+        proxyUrls: input.proxyUrls,
         proxyUrl: input.proxyUrl,
       })
     }),
@@ -160,7 +163,27 @@ export const zaloPersonalAPI = {
       return await setZaloPersonalProxy({
         workspaceId: input.workspaceId,
         id: input.id,
+        proxyUrls: input.proxyUrls,
         proxyUrl: input.proxyUrl,
+      })
+    }),
+
+  setProxyRetry: authorizedAPI
+    .route({
+      method: "PUT",
+      path: "/workspaces/{workspaceId}/zalo-personal/{id}/proxy-retry",
+      summary: "Set Zalo personal proxy retry",
+      tags: ["Zalo personal"],
+    })
+    .input(workspaceRequest.merge(zaloPersonalSetProxyRetryRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(zaloPersonalAccountResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await setZaloPersonalProxyRetry({
+        workspaceId: input.workspaceId,
+        id: input.id,
+        retryAfterMinutes: input.retryAfterMinutes,
       })
     }),
 

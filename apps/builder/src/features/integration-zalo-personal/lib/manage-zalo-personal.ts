@@ -3,6 +3,7 @@ import {
   integrationZaloPersonalService,
   workspaceService,
   type ZaloPersonalAccountWithStatus,
+  type ZaloPersonalProxyRetryMinutes,
   type ZaloPersonalQrSession,
   zaloPersonalQrSessionStore,
 } from "@chatbotx.io/business"
@@ -13,11 +14,14 @@ import {
 } from "@chatbotx.io/business/errors"
 import type { UserModel } from "@chatbotx.io/database/types"
 import {
-  decryptZaloProxyUrl,
+  decryptZaloProxyUrls,
   describeZaloProxy,
-  encryptZaloProxyUrl,
+  encryptZaloProxyUrls,
+  pickWorkingZaloProxy,
+  readZaloProxyUrls,
   type ZaloPersonalAuthValue,
   type ZaloProxySummary,
+  zaloActiveProxyIndex,
 } from "@chatbotx.io/integration-zalo-personal"
 import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { enqueueZaloPersonalQrLogin } from "@chatbotx.io/worker-config"
@@ -29,10 +33,14 @@ import { assertApiNotRateLimited } from "@/lib/rate-limit/api-rate-limit"
 import type {
   ZaloPersonalAccountResource,
   ZaloPersonalHistorySyncResource,
+  ZaloPersonalProxyTestOutcomeResource,
   ZaloPersonalProxyTestResource,
   ZaloPersonalQrLoginResource,
 } from "../schema/resource"
-import { runZaloProxyTest } from "./zalo-proxy-tester"
+import {
+  runZaloProxyTest,
+  type ZaloPersonalProxyTestOutcome,
+} from "./zalo-proxy-tester"
 
 type AccountRef = { workspaceId: string; id: string }
 
@@ -82,20 +90,31 @@ const runZaloCall = async <T>(call: () => Promise<T>): Promise<T> => {
   }
 }
 
-/** Host and port of the stored proxy; never the password. */
-const summarizeProxy = async (
-  row: Pick<ZaloPersonalAccountWithStatus, "id" | "zaloUserId" | "proxy">,
-): Promise<ZaloProxySummary | null> => {
+type ProxyListItem = ZaloProxySummary & { active: boolean }
+
+/** Host and port of each stored proxy; never a password. */
+const summarizeProxies = async (
+  row: Pick<
+    ZaloPersonalAccountWithStatus,
+    "id" | "zaloUserId" | "proxy" | "proxyActive"
+  >,
+): Promise<ProxyListItem[]> => {
   if (!row.proxy) {
-    return null
+    return []
   }
   try {
-    return describeZaloProxy(
-      await decryptZaloProxyUrl(
-        row.zaloUserId,
-        row.proxy as NonNullable<ZaloPersonalAuthValue["proxy"]>,
-      ),
+    const urls = await decryptZaloProxyUrls(
+      row.zaloUserId,
+      row.proxy as NonNullable<ZaloPersonalAuthValue["proxy"]>,
     )
+    const active = zaloActiveProxyIndex(
+      { proxyActive: row.proxyActive ?? undefined },
+      urls.length,
+    )
+    return urls.map((url, index) => ({
+      ...describeZaloProxy(url),
+      active: index === active,
+    }))
   } catch (error) {
     // A blob this server cannot read (another key): shown as no proxy, and
     // the listener's own decrypt failure surfaces the problem.
@@ -103,15 +122,23 @@ const summarizeProxy = async (
       { err: error, accountId: row.id },
       "Could not read a Zalo personal channel's proxy",
     )
-    return null
+    return []
   }
 }
 
 const toAccountResource = async (
   row: ZaloPersonalAccountWithStatus,
 ): Promise<ZaloPersonalAccountResource> => {
-  const { proxy: _encrypted, ...account } = row
-  return { ...account, proxy: await summarizeProxy(row) }
+  const { proxy: _encrypted, proxyActive: _active, ...account } = row
+  const proxies = await summarizeProxies(row)
+  const inUse = proxies.find((item) => item.active)
+  return {
+    ...account,
+    proxy: inUse
+      ? { host: inUse.host, port: inUse.port, hasAuth: inUse.hasAuth }
+      : null,
+    proxies,
+  }
 }
 
 /** The workspace's accounts, for the list in the UI and the public API. */
@@ -255,12 +282,54 @@ const loadActiveAuth = async (
 }
 
 /**
- * Resumes an account Zalo stopped (`needs_reauth`) with the login it already
- * has: checks it with Zalo, then makes the account active so the worker
+ * Picks the proxy a reconnect goes out through: the one in use when it
+ * answers, else the next working one of the list, saved as the one in use
+ * (the listener follows it). None working: `zaloPersonalProxyFailed`.
+ */
+const chooseWorkingProxy = async (
+  ref: AccountRef,
+  auth: ZaloPersonalAuthValue,
+  resHeaders?: Headers,
+): Promise<ZaloPersonalAuthValue> => {
+  const urls = await readZaloProxyUrls(auth)
+  if (urls.length === 0 || !auth.proxy) {
+    return auth
+  }
+  await assertProxyTestsNotRateLimited(ref.workspaceId, urls.length, resHeaders)
+  const found = await pickWorkingZaloProxy(
+    urls,
+    zaloActiveProxyIndex(auth, urls.length),
+    (url) => runZaloProxyTest(url),
+  )
+  if (found.status === "allDead") {
+    throw new ChatbotXException(
+      "None of the channel's proxies works. Fix them with zaloPersonal.setProxy.",
+      "zaloPersonalProxyFailed",
+      400,
+    )
+  }
+  if (found.status === "switched") {
+    await integrationZaloPersonalService.switchActiveProxy({
+      ...ref,
+      proxy: auth.proxy,
+      index: found.index,
+    })
+  }
+  return { ...auth, proxyActive: found.index }
+}
+
+/**
+ * Resumes an account that stopped (`needs_reauth`) with the login it already
+ * has: finds a working proxy of its list (when it has proxies), checks the
+ * login with Zalo through it, then makes the account active so the worker
  * listens again. A login Zalo refuses needs a new QR scan instead.
  */
-export async function reconnectZaloPersonalAccount(ref: AccountRef) {
-  const { auth, zaloUserId } = await loadAuth(ref)
+export async function reconnectZaloPersonalAccount(
+  ref: AccountRef & { resHeaders?: Headers },
+) {
+  const loaded = await loadAuth(ref)
+  const { zaloUserId } = loaded
+  const auth = await chooseWorkingProxy(ref, loaded.auth, ref.resHeaders)
   const verified = await runZaloCall(() =>
     integrations.zaloPersonal.runAction("verifySession", { auth }),
   )
@@ -271,69 +340,158 @@ export async function reconnectZaloPersonalAccount(ref: AccountRef) {
       409,
     )
   }
-  await integrationZaloPersonalService.reactivate(ref)
+  await integrationZaloPersonalService.reactivate({
+    workspaceId: ref.workspaceId,
+    id: ref.id,
+  })
   await auditService.record({
     action: "connect",
     detail: `reconnected the Zalo personal account (#${ref.id})`,
   })
-  return await getZaloPersonalAccount(ref)
+  return await getZaloPersonalAccount({
+    workspaceId: ref.workspaceId,
+    id: ref.id,
+  })
 }
 
-/** Proxy tests per workspace per minute: each one opens sockets from the server. */
-const PROXY_TEST_LIMIT = 10
+/**
+ * Proxy tests per workspace per minute, each proxy counted: each one opens
+ * sockets from the server. Room for a full list of 10 tested, then saved.
+ */
+const PROXY_TEST_LIMIT = 30
 const PROXY_TEST_WINDOW_SECONDS = 60
 
-const assertProxyTestNotRateLimited = (
+const assertProxyTestsNotRateLimited = async (
   workspaceId: string,
+  count: number,
   resHeaders?: Headers,
-): Promise<void> =>
-  assertApiNotRateLimited({
-    scope: "zalo-personal-proxy-test-rate-limit",
-    key: workspaceId,
-    limit: PROXY_TEST_LIMIT,
-    windowSeconds: PROXY_TEST_WINDOW_SECONDS,
-    resHeaders,
-  })
+): Promise<void> => {
+  for (let index = 0; index < count; index += 1) {
+    await assertApiNotRateLimited({
+      scope: "zalo-personal-proxy-test-rate-limit",
+      key: workspaceId,
+      limit: PROXY_TEST_LIMIT,
+      windowSeconds: PROXY_TEST_WINDOW_SECONDS,
+      resHeaders,
+    })
+  }
+}
+
+const toTestOutcome = (
+  result: ZaloPersonalProxyTestOutcome,
+): ZaloPersonalProxyTestOutcomeResource =>
+  result.ok
+    ? { ok: true, latencyMs: result.latencyMs, reason: null }
+    : { ok: false, latencyMs: null, reason: result.reason }
+
+const missingProxyListException = () =>
+  new ChatbotXException("Give proxyUrls (or proxyUrl).", "businessError", 400)
+
+/** `proxyUrls`, or the single `proxyUrl` as a list of one; `null` removes. */
+const toProxyList = (props: {
+  proxyUrls?: string[] | null
+  proxyUrl?: string | null
+}): string[] | null => {
+  if (props.proxyUrls !== undefined) {
+    return props.proxyUrls
+  }
+  if (props.proxyUrl === undefined) {
+    throw missingProxyListException()
+  }
+  return props.proxyUrl === null ? null : [props.proxyUrl]
+}
 
 /**
- * Whether Zalo can be reached through a proxy, before it is saved. The
- * answer never repeats the URL. Shares one rate limit with `setProxy`.
+ * Whether Zalo can be reached through each proxy, before they are saved.
+ * The answer never repeats a URL. Shares one rate limit with `setProxy`.
  */
 export async function testZaloPersonalProxy(props: {
   workspaceId: string
-  proxyUrl: string
+  proxyUrls?: string[]
+  proxyUrl?: string
   resHeaders?: Headers
 }): Promise<ZaloPersonalProxyTestResource> {
-  await assertProxyTestNotRateLimited(props.workspaceId, props.resHeaders)
-  const result = await runZaloProxyTest(props.proxyUrl)
-  return result.ok
-    ? { ok: true, latencyMs: result.latencyMs, reason: null }
-    : { ok: false, latencyMs: null, reason: result.reason }
+  const urls = toProxyList(props)
+  if (urls === null) {
+    throw missingProxyListException()
+  }
+  await assertProxyTestsNotRateLimited(
+    props.workspaceId,
+    urls.length,
+    props.resHeaders,
+  )
+  const results = (
+    await Promise.all(urls.map((url) => runZaloProxyTest(url)))
+  ).map(toTestOutcome)
+  const headline = results.find((item) => item.ok) ?? results[0]
+  return {
+    ok: headline?.ok ?? false,
+    latencyMs: headline?.latencyMs ?? null,
+    reason: headline?.reason ?? null,
+    results,
+  }
 }
 
-const proxyFailedException = (reason: string) =>
+const proxyFailedException = (reason: string, line?: number) =>
   new ChatbotXException(
-    `The proxy does not work (${reason}). Check it with zaloPersonal.testProxy.`,
+    `${line === undefined ? "The proxy" : `Proxy #${line}`} does not work (${reason}). Check it with zaloPersonal.testProxy.`,
     "zaloPersonalProxyFailed",
     400,
   )
 
 /**
- * Sets the channel's own proxy (or removes it, with `null`): every Zalo call
- * of the account then goes through it. The proxy is tested first, then the
- * stored login is checked with Zalo through it, because Zalo may sign an
- * account out when its address changes. A login Zalo refuses is saved with
- * the new proxy and the account waits for a QR scan (which goes through the
- * proxy): `zaloPersonalSessionExpired`. Removing the proxy stops a running
- * old message sync, which needs one.
+ * Tests a list before it is saved: a URL that is malformed or points inside
+ * the server's network is never stored (the worker later connects to every
+ * one of them); one that is merely down is kept as a spare. At least one
+ * must answer. Returns the index of the first that does.
+ */
+const testProxyList = async (
+  workspaceId: string,
+  urls: string[],
+  resHeaders?: Headers,
+): Promise<number> => {
+  await assertProxyTestsNotRateLimited(workspaceId, urls.length, resHeaders)
+  const results = await Promise.all(urls.map((url) => runZaloProxyTest(url)))
+  const refused = results.findIndex(
+    (item) =>
+      !item.ok && (item.reason === "invalidUrl" || item.reason === "blocked"),
+  )
+  const refusedResult = results[refused]
+  if (refusedResult && !refusedResult.ok) {
+    throw proxyFailedException(refusedResult.reason, refused + 1)
+  }
+  const working = results.findIndex((item) => item.ok)
+  if (working < 0) {
+    const first = results[0]
+    throw proxyFailedException(
+      first && !first.ok ? first.reason : "unreachable",
+    )
+  }
+  return working
+}
+
+/**
+ * Sets the channel's own proxy list (or removes it, with `null`): every Zalo
+ * call of the account goes through the first working one, and the channel
+ * moves to the next working one when it dies. The list is tested first,
+ * then the stored login is checked with Zalo through the chosen proxy,
+ * because Zalo may sign an account out when its address changes. A login
+ * Zalo refuses is saved with the new proxies and the account waits for a QR
+ * scan (which goes through the proxy): `zaloPersonalSessionExpired`.
+ * Removing the proxies stops a running old message sync, which needs one.
  */
 export async function setZaloPersonalProxy(
-  props: AccountRef & { proxyUrl: string | null; resHeaders?: Headers },
+  props: AccountRef & {
+    proxyUrls?: string[] | null
+    proxyUrl?: string | null
+    resHeaders?: Headers
+  },
 ): Promise<ZaloPersonalAccountResource> {
-  // The URL holds a password: only the encrypted blob leaves this function.
+  // The URLs hold passwords: only the encrypted blob leaves this function.
   const ref: AccountRef = { workspaceId: props.workspaceId, id: props.id }
+  const urls = toProxyList(props)
   const row = await integrationZaloPersonalService.findById(ref)
-  if (props.proxyUrl === null) {
+  if (urls === null) {
     await integrationZaloPersonalService.setProxy({ ...ref, proxy: null })
     if (row.coexistEnabled) {
       await coexistService.disable({
@@ -349,13 +507,13 @@ export async function setZaloPersonalProxy(
     return await getZaloPersonalAccount(ref)
   }
 
-  await assertProxyTestNotRateLimited(props.workspaceId, props.resHeaders)
-  const tested = await runZaloProxyTest(props.proxyUrl)
-  if (!tested.ok) {
-    throw proxyFailedException(tested.reason)
-  }
-  const proxy = await encryptZaloProxyUrl(row.zaloUserId, props.proxyUrl)
-  const auth = { ...(row.auth as ZaloPersonalAuthValue), proxy }
+  const proxyActive = await testProxyList(
+    props.workspaceId,
+    urls,
+    props.resHeaders,
+  )
+  const proxy = await encryptZaloProxyUrls(row.zaloUserId, urls)
+  const auth = { ...(row.auth as ZaloPersonalAuthValue), proxy, proxyActive }
   try {
     const verified = await integrations.zaloPersonal.runAction(
       "verifySession",
@@ -374,15 +532,40 @@ export async function setZaloPersonalProxy(
       mapped.code === "zaloPersonalSessionExpired"
     ) {
       // Kept, so the QR re-scan goes out through the new proxy.
-      await integrationZaloPersonalService.setProxy({ ...ref, proxy })
+      await integrationZaloPersonalService.setProxy({
+        ...ref,
+        proxy,
+        proxyActive,
+      })
       await integrationZaloPersonalService.markSessionExpired(ref)
     }
     throw mapped
   }
-  await integrationZaloPersonalService.setProxy({ ...ref, proxy })
+  await integrationZaloPersonalService.setProxy({ ...ref, proxy, proxyActive })
   await auditService.record({
     action: "update",
-    detail: `set the proxy of the Zalo personal account (#${props.id})`,
+    detail: `set the proxies of the Zalo personal account (#${props.id})`,
+  })
+  return await getZaloPersonalAccount(ref)
+}
+
+/**
+ * How often the channel's proxies are tested again once all are dead, or
+ * `null` to never retry. Takes effect from the next retry already due.
+ */
+export async function setZaloPersonalProxyRetry(
+  props: AccountRef & {
+    retryAfterMinutes: ZaloPersonalProxyRetryMinutes | null
+  },
+): Promise<ZaloPersonalAccountResource> {
+  const ref: AccountRef = { workspaceId: props.workspaceId, id: props.id }
+  await integrationZaloPersonalService.setProxyRetry({
+    ...ref,
+    minutes: props.retryAfterMinutes,
+  })
+  await auditService.record({
+    action: "update",
+    detail: `set the proxy retry of the Zalo personal account (#${props.id}) to ${props.retryAfterMinutes ?? "off"}`,
   })
   return await getZaloPersonalAccount(ref)
 }

@@ -1,4 +1,7 @@
-import type { ZaloPersonalListenTarget } from "@chatbotx.io/business"
+import type {
+  ZaloPersonalListenTarget,
+  ZaloPersonalProxyRetryTarget,
+} from "@chatbotx.io/business"
 import type {
   ZaloListenerHandle,
   ZaloListenerHandlers,
@@ -6,6 +9,7 @@ import type {
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   listenerLeaseKey,
+  proxyRetryKey,
   RESTART_BACKOFF_MS,
   type SupervisorDeps,
   ZaloPersonalListenerSupervisor,
@@ -23,6 +27,7 @@ const target = (id: string, iv = "iv-1"): ZaloPersonalListenTarget => ({
     zaloUserId: `uid-${id}`,
     session: { iv, tag: "t" },
   },
+  proxyRetryMinutes: 15,
 })
 
 class SessionError extends Error {}
@@ -409,40 +414,40 @@ describe("ZaloPersonalListenerSupervisor with a channel proxy", () => {
     }
   }
 
-  it("tests the proxy at the third failure in a row and stops the account when it is dead", async () => {
+  it("tests the proxies at the third failure in a row and stops the account when all are dead", async () => {
     const harness = makeHarness()
-    const checkProxy = vi.fn(() => Promise.resolve({ ok: false }))
-    harness.deps.checkProxy = checkProxy
+    const failoverProxy = vi.fn(() => Promise.resolve("allDead" as const))
+    harness.deps.failoverProxy = failoverProxy
     const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
     harness.setTargets([withProxy("1")])
 
     await failStarts(harness, supervisor, 2)
-    expect(checkProxy).not.toHaveBeenCalled()
+    expect(failoverProxy).not.toHaveBeenCalled()
 
     await failStarts(harness, supervisor, 1)
-    expect(checkProxy).toHaveBeenCalledTimes(1)
+    expect(failoverProxy).toHaveBeenCalledTimes(1)
     expect(harness.deps.markStopped).toHaveBeenCalledWith(
       expect.objectContaining({ id: "1" }),
       "proxy_unreachable",
     )
   })
 
-  it("tests the proxy again every third failure after it answered", async () => {
+  it("tests the proxies again every third failure after they answered", async () => {
     const harness = makeHarness()
-    const checkProxy = vi
+    const failoverProxy = vi
       .fn()
-      .mockResolvedValueOnce({ ok: true })
-      .mockResolvedValueOnce({ ok: false })
-    harness.deps.checkProxy = checkProxy
+      .mockResolvedValueOnce("ok")
+      .mockResolvedValueOnce("allDead")
+    harness.deps.failoverProxy = failoverProxy
     const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
     harness.setTargets([withProxy("1")])
 
     await failStarts(harness, supervisor, 3)
-    expect(checkProxy).toHaveBeenCalledTimes(1)
+    expect(failoverProxy).toHaveBeenCalledTimes(1)
     expect(harness.deps.markStopped).not.toHaveBeenCalled()
 
     await failStarts(harness, supervisor, 3)
-    expect(checkProxy).toHaveBeenCalledTimes(2)
+    expect(failoverProxy).toHaveBeenCalledTimes(2)
     expect(harness.deps.markStopped).toHaveBeenCalledWith(
       expect.objectContaining({ id: "1" }),
       "proxy_unreachable",
@@ -451,12 +456,12 @@ describe("ZaloPersonalListenerSupervisor with a channel proxy", () => {
 
   it("keeps retrying when the proxy answers or the account has none", async () => {
     const harness = makeHarness()
-    const checkProxy = vi.fn((auth: ZaloPersonalListenTarget["auth"]) =>
+    const failoverProxy = vi.fn((item: ZaloPersonalListenTarget) =>
       Promise.resolve(
-        (auth as { proxy?: unknown }).proxy ? { ok: true } : null,
+        (item.auth as { proxy?: unknown }).proxy ? ("ok" as const) : null,
       ),
     )
-    harness.deps.checkProxy = checkProxy
+    harness.deps.failoverProxy = failoverProxy
     const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
 
     harness.setTargets([withProxy("1")])
@@ -464,8 +469,49 @@ describe("ZaloPersonalListenerSupervisor with a channel proxy", () => {
     harness.setTargets([target("2")])
     await failStarts(harness, supervisor, 3)
 
-    expect(checkProxy).toHaveBeenCalledTimes(2)
+    expect(failoverProxy).toHaveBeenCalledTimes(2)
     expect(harness.deps.markStopped).not.toHaveBeenCalled()
+  })
+
+  it("moves to the next proxy and retries at once instead of stopping", async () => {
+    const harness = makeHarness()
+    harness.deps.failoverProxy = vi.fn(() =>
+      Promise.resolve("switched" as const),
+    )
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    harness.setTargets([withProxy("1")])
+
+    harness.failNextStart(new Error("fetch failed"))
+    await supervisor.sweep()
+    await flush()
+    harness.advance(RESTART_BACKOFF_MS.at(-1) ?? 0)
+    harness.failNextStart(new Error("fetch failed"))
+    await supervisor.sweep()
+    await flush()
+    harness.advance(RESTART_BACKOFF_MS.at(-1) ?? 0)
+    harness.failNextStart(new Error("fetch failed"))
+    await supervisor.sweep()
+    await flush()
+
+    expect(harness.deps.markStopped).not.toHaveBeenCalled()
+    // No back-off after the switch: the next sweep starts it again.
+    await supervisor.sweep()
+    await flush()
+    expect(supervisor.heldIds()).toEqual(["1"])
+  })
+
+  it("reopens the socket when the account moves to another proxy of its list", async () => {
+    const harness = makeHarness()
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    const first = withProxy("1")
+    harness.setTargets([first])
+    await supervisor.sweep()
+    await flush()
+    const firstStop = harness.stops.get("uid-1")
+
+    harness.setTargets([{ ...first, auth: { ...first.auth, proxyActive: 1 } }])
+    await supervisor.sweep()
+    expect(firstStop).toHaveBeenCalled()
   })
 
   it("reopens the socket through a new proxy", async () => {
@@ -483,5 +529,97 @@ describe("ZaloPersonalListenerSupervisor with a channel proxy", () => {
     await flush()
     expect(supervisor.heldIds()).toEqual(["1"])
     expect(harness.stops.get("uid-1")).not.toBe(firstStop)
+  })
+})
+
+describe("ZaloPersonalListenerSupervisor retrying dead proxies", () => {
+  const retryTarget = (
+    id: string,
+    minutes = 15,
+  ): ZaloPersonalProxyRetryTarget => ({
+    id,
+    workspaceId: "w1",
+    zaloUserId: `uid-${id}`,
+    auth: withProxy(id).auth,
+    proxyRetryMinutes: minutes,
+  })
+
+  const makeRetry = (harness: Harness, resumed: boolean) => {
+    const slots = new Map<string, number>()
+    const retry = {
+      listTargets: vi.fn(() => Promise.resolve([retryTarget("1")])),
+      claim: vi.fn((key: string, _owner: string, ttl: number) => {
+        if (slots.has(key)) {
+          return Promise.resolve(false)
+        }
+        slots.set(key, ttl)
+        return Promise.resolve(true)
+      }),
+      resume: vi.fn(() => Promise.resolve(resumed)),
+    }
+    harness.deps.proxyRetry = retry
+    return { retry, slots }
+  }
+
+  it("tests a stopped account's proxies once per interval and resumes it", async () => {
+    const harness = makeHarness()
+    const { retry, slots } = makeRetry(harness, true)
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+
+    await supervisor.sweep()
+    await flush()
+    expect(retry.resume).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1" }),
+    )
+    expect(slots.get(proxyRetryKey("1"))).toBe(15 * 60)
+
+    // The slot is still held: no second test before the interval is up.
+    await supervisor.sweep()
+    await flush()
+    expect(retry.resume).toHaveBeenCalledTimes(1)
+  })
+
+  it("waits a whole interval before the first retry of an account it stopped", async () => {
+    const harness = makeHarness()
+    const { retry, slots } = makeRetry(harness, false)
+    retry.listTargets.mockResolvedValue([])
+    harness.deps.failoverProxy = vi.fn(() =>
+      Promise.resolve("allDead" as const),
+    )
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    harness.setTargets([withProxy("1")])
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      harness.failNextStart(new Error("fetch failed"))
+      await supervisor.sweep()
+      await flush()
+      harness.advance(RESTART_BACKOFF_MS.at(-1) ?? 0)
+    }
+
+    expect(harness.deps.markStopped).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1" }),
+      "proxy_unreachable",
+    )
+    expect(slots.get(proxyRetryKey("1"))).toBe(15 * 60)
+  })
+
+  it("does not schedule a retry when the account turned it off", async () => {
+    const harness = makeHarness()
+    const { retry, slots } = makeRetry(harness, false)
+    retry.listTargets.mockResolvedValue([])
+    harness.deps.failoverProxy = vi.fn(() =>
+      Promise.resolve("allDead" as const),
+    )
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    harness.setTargets([{ ...withProxy("1"), proxyRetryMinutes: null }])
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      harness.failNextStart(new Error("fetch failed"))
+      await supervisor.sweep()
+      await flush()
+      harness.advance(RESTART_BACKOFF_MS.at(-1) ?? 0)
+    }
+
+    expect(slots.has(proxyRetryKey("1"))).toBe(false)
   })
 })

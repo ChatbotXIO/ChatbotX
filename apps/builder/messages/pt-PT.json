@@ -6189,7 +6189,7 @@
     "lastError": {
       "sessionExpired": "O Zalo já não aceita este início de sessão (terminado ou expirado). Leia um novo código QR.",
       "sessionReplaced": "O Zalo Web foi aberto noutro sítio e as mensagens pararam. Volte a ligar para continuar (esse Zalo Web terminará a sessão).",
-      "proxyUnreachable": "O proxy deste canal deixou de funcionar e as mensagens pararam. Corrija o proxy para retomar."
+      "proxyUnreachable": "Nenhum proxy deste canal funciona, por isso as mensagens pararam. Corrija os proxies ou prima Voltar a ligar para retomar."
     },
     "errors": {
       "generic": "Ocorreu um erro. Tente novamente."
@@ -6278,20 +6278,14 @@
       "open": "Proxy",
       "fix": "Corrigir proxy",
       "title": "Proxy desta conta Zalo",
-      "description": "Tudo o que este canal faz no Zalo passa por este proxy: receber e enviar mensagens, sincronizar mensagens antigas, pesquisas e pedidos de amizade. Utilize um proxy no Vietname.",
-      "current": "Proxy atual: {address}",
       "none": "Sem proxy: este canal utiliza o endereço do servidor.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Sem proxy",
-      "urlLabel": "Endereço do proxy",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testar",
       "save": "Guardar",
       "remove": "Remover proxy",
       "removed": "Proxy removido",
       "saved": "Proxy guardado",
-      "testOk": "É possível chegar ao Zalo através deste proxy ({ms} ms).",
-      "testFirst": "Teste o proxy antes de guardar.",
       "needsRescan": "O Zalo terminou a sessão desta conta depois de o endereço mudar. Leia o código QR novamente.",
       "reasons": {
         "invalidUrl": "Endereço de proxy inválido. Utilize http://utilizador:palavra-passe@IP:porta.",
@@ -6301,7 +6295,25 @@
         "rejected": "O proxy recusou a ligação ao Zalo.",
         "zaloUnreachable": "O proxy não conseguiu chegar ao Zalo.",
         "timeout": "O proxy não respondeu a tempo."
-      }
+      },
+      "listDescription": "Tudo o que este canal faz no Zalo passa por um proxy: receber e enviar mensagens, sincronizar mensagens antigas, pesquisas e pedidos de amizade. Utilize proxies no Vietname. Inclua também proxies de reserva: quando o proxy em uso deixar de funcionar, o canal passa para o seguinte que funcione.",
+      "listLabel": "Endereços de proxy (um por linha)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Por ordem de preferência: é utilizado o primeiro que funcionar; os restantes são de reserva. Até 10.",
+      "tooMany": "Até {max} proxies.",
+      "lineOk": "Linha {line}: o Zalo está acessível ({ms} ms).",
+      "lineFailed": "Linha {line}: {reason}",
+      "savedList": "Proxies guardados:",
+      "inUse": "Em uso",
+      "retryLabel": "Tentar novamente quando todos os proxies falharem",
+      "retryOff": "Desligado (esperar por mim)",
+      "retryEvery": "A cada {minutes} min",
+      "retryHint": "Quando nenhum proxy funciona, são testados novamente neste intervalo e o canal retoma sozinho com o primeiro que responder.",
+      "retrySaved": "Definição de nova tentativa guardada",
+      "testFirstList": "Teste os proxies antes de guardar: pelo menos um tem de funcionar.",
+      "noneWorking": "Nenhum proxy deste canal funciona. Corrija-os na janela de Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · reserva: {count}",
+      "rowRetry": "Tenta novamente a cada {minutes} min"
     },
     "syncOffer": {
       "title": "Sincronizar mensagens antigas?",

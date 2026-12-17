@@ -10126,7 +10126,7 @@
     "lastError": {
       "sessionExpired": "Zalo godtar inte längre den här inloggningen (utloggad eller utgången). Skanna en ny QR-kod.",
       "sessionReplaced": "Zalo Web öppnades någon annanstans, så meddelandena stoppades. Återanslut för att fortsätta (det Zalo Web loggas ut).",
-      "proxyUnreachable": "Kanalens proxy fungerar inte längre, så meddelandena har stoppats. Åtgärda proxyn för att fortsätta."
+      "proxyUnreachable": "Ingen av kanalens proxyservrar fungerar, så meddelandena har stoppats. Åtgärda proxyservrarna eller tryck på Återanslut för att fortsätta."
     },
     "errors": {
       "generic": "Något gick fel. Försök igen."
@@ -10215,20 +10215,14 @@
       "open": "Proxy",
       "fix": "Åtgärda proxy",
       "title": "Proxy för det här Zalo-kontot",
-      "description": "Allt kanalen gör på Zalo går via den här proxyn: ta emot och skicka meddelanden, synka gamla meddelanden, sökningar och vänförfrågningar. Använd en proxy i Vietnam.",
-      "current": "Nuvarande proxy: {address}",
       "none": "Ingen proxy: kanalen använder serverns adress.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Ingen proxy",
-      "urlLabel": "Proxyadress",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testa",
       "save": "Spara",
       "remove": "Ta bort proxy",
       "removed": "Proxy borttagen",
       "saved": "Proxy sparad",
-      "testOk": "Zalo kan nås via den här proxyn ({ms} ms).",
-      "testFirst": "Testa proxyn innan du sparar.",
       "needsRescan": "Zalo loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen.",
       "reasons": {
         "invalidUrl": "Ingen giltig proxyadress. Använd http://användare:lösenord@IP:port.",
@@ -10238,7 +10232,25 @@
         "rejected": "Proxyn vägrade ansluta till Zalo.",
         "zaloUnreachable": "Proxyn kunde inte nå Zalo.",
         "timeout": "Proxyn svarade inte i tid."
-      }
+      },
+      "listDescription": "Allt den här kanalen gör på Zalo går via en proxy: ta emot och skicka meddelanden, synkronisera gamla meddelanden, sökningar och vänförfrågningar. Använd proxyservrar i Vietnam. Ange även reserver: när proxyn som används slutar fungera byter kanalen till nästa som fungerar.",
+      "listLabel": "Proxyadresser (en per rad)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "I prioritetsordning: den första som fungerar används, de andra är reserver. Upp till 10.",
+      "tooMany": "Upp till {max} proxyservrar.",
+      "lineOk": "Rad {line}: Zalo kan nås ({ms} ms).",
+      "lineFailed": "Rad {line}: {reason}",
+      "savedList": "Sparade proxyservrar:",
+      "inUse": "Används",
+      "retryLabel": "Försök igen när alla proxyservrar är nere",
+      "retryOff": "Av (vänta på mig)",
+      "retryEvery": "Var {minutes}:e min",
+      "retryHint": "När ingen proxy fungerar testas de igen med detta intervall och kanalen fortsätter av sig själv med den första som svarar.",
+      "retrySaved": "Inställningen för nya försök sparades",
+      "testFirstList": "Testa proxyservrarna innan du sparar: minst en måste fungera.",
+      "noneWorking": "Ingen av kanalens proxyservrar fungerar. Åtgärda dem i Proxy-dialogen.",
+      "rowLabelWithSpares": "Proxy: {address} · reserver: {count}",
+      "rowRetry": "Försöker igen var {minutes}:e min"
     },
     "syncOffer": {
       "title": "Synka gamla meddelanden?",

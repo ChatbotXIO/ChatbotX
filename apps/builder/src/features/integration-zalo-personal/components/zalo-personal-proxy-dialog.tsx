@@ -1,6 +1,7 @@
 "use client"
 
 import { Alert, AlertDescription } from "@chatbotx.io/ui/components/ui/alert"
+import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
@@ -10,21 +11,42 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
-import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@chatbotx.io/ui/components/ui/select"
+import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { useMutation } from "@tanstack/react-query"
-import { CheckCircle2Icon, Loader2Icon, XCircleIcon } from "lucide-react"
+import {
+  CheckCircle2Icon,
+  Loader2Icon,
+  RefreshCwIcon,
+  XCircleIcon,
+} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
+import {
+  ZALO_PERSONAL_MAX_PROXIES,
+  ZALO_PERSONAL_PROXY_RETRY_OPTIONS,
+} from "../schema/request"
 import type {
   ZaloPersonalAccountResource,
-  ZaloPersonalProxyTestResource,
+  ZaloPersonalProxyTestOutcomeResource,
 } from "../schema/resource"
 import { useInvalidateZaloPersonal } from "./use-invalidate-zalo-personal"
+import {
+  canReconnectZaloPersonal,
+  useReconnectZaloPersonal,
+} from "./use-reconnect-zalo-personal"
 
-type FailureReason = NonNullable<ZaloPersonalProxyTestResource["reason"]>
+type FailureReason = NonNullable<ZaloPersonalProxyTestOutcomeResource["reason"]>
+type RetryMinutes = (typeof ZALO_PERSONAL_PROXY_RETRY_OPTIONS)[number]
 
 const REASON_KEYS = {
   invalidUrl: "zaloPersonal.proxy.reasons.invalidUrl",
@@ -36,6 +58,14 @@ const REASON_KEYS = {
   timeout: "zaloPersonal.proxy.reasons.timeout",
 } as const satisfies Record<FailureReason, string>
 
+/** Reasons the server refuses to store a line at all, even as a spare. */
+const REFUSED_REASONS: ReadonlySet<FailureReason> = new Set([
+  "invalidUrl",
+  "blocked",
+])
+
+const RETRY_OFF = "off"
+
 /** `host:port` of a proxy, as the list and the dialog show it. */
 export const formatZaloProxyAddress = (
   proxy: NonNullable<ZaloPersonalAccountResource["proxy"]>,
@@ -44,11 +74,19 @@ export const formatZaloProxyAddress = (
     ? `[${proxy.host}]:${proxy.port}`
     : `${proxy.host}:${proxy.port}`
 
+/** The typed proxies, one per line, blank lines dropped. */
+const toProxyLines = (text: string): string[] =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+
 /**
- * Sets, changes or removes a personal Zalo channel's own proxy. A proxy is
- * saved only after a test of exactly what is typed passed; saving then checks
- * the stored login with Zalo through it. The typed URL holds a password: it
- * stays in this dialog's state and is cleared when the dialog closes.
+ * Sets, changes or removes a personal Zalo channel's proxies (one per line,
+ * in order of preference), how often dead proxies are retried, and resumes a
+ * stopped channel. Proxies are saved only after a test of exactly what is
+ * typed found at least one working. The typed URLs hold passwords: they stay
+ * in this dialog's state and are cleared when the dialog closes.
  */
 export function ZaloPersonalProxyDialog({
   workspaceId,
@@ -62,30 +100,38 @@ export function ZaloPersonalProxyDialog({
   account: ZaloPersonalAccountResource
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** After a proxy was saved and the login works through it. */
+  /** After proxies were saved and the login works through them. */
   onSaved?: (account: ZaloPersonalAccountResource) => void
   /** Zalo signed the account out after the address changed: a QR scan is due. */
   onNeedsRescan?: () => void
 }) {
   const t = useTranslations()
   const inputId = useId()
+  const retryId = useId()
   const invalidateAccounts = useInvalidateZaloPersonal()
-  const [proxyUrl, setProxyUrl] = useState("")
+  const [proxyText, setProxyText] = useState("")
   const [result, setResult] = useState<{
-    url: string
-    outcome: ZaloPersonalProxyTestResource
+    key: string
+    outcomes: ZaloPersonalProxyTestOutcomeResource[]
   } | null>(null)
 
   const close = () => {
-    setProxyUrl("")
+    setProxyText("")
     setResult(null)
     onOpenChange(false)
   }
 
+  const lines = toProxyLines(proxyText)
+  const linesKey = lines.join("\n")
+  const tooMany = lines.length > ZALO_PERSONAL_MAX_PROXIES
+
   const test = useMutation(
     orpc.zaloPersonalAPI.testProxy.mutationOptions({
       onSuccess: (outcome, input) =>
-        setResult({ url: input.proxyUrl, outcome }),
+        setResult({
+          key: (input.proxyUrls ?? []).join("\n"),
+          outcomes: outcome.results,
+        }),
       onError: (error) =>
         toast.error(error.message || t("zaloPersonal.errors.generic")),
     }),
@@ -95,15 +141,14 @@ export function ZaloPersonalProxyDialog({
     orpc.zaloPersonalAPI.setProxy.mutationOptions({
       onSuccess: (next, input) => {
         invalidateAccounts()
+        const removed = input.proxyUrls === null
         toast.success(
           t(
-            input.proxyUrl === null
-              ? "zaloPersonal.proxy.removed"
-              : "zaloPersonal.proxy.saved",
+            removed ? "zaloPersonal.proxy.removed" : "zaloPersonal.proxy.saved",
           ),
         )
         close()
-        if (input.proxyUrl !== null) {
+        if (!removed) {
           onSaved?.(next)
         }
       },
@@ -120,47 +165,71 @@ export function ZaloPersonalProxyDialog({
     }),
   )
 
-  const trimmed = proxyUrl.trim()
+  const retry = useMutation(
+    orpc.zaloPersonalAPI.setProxyRetry.mutationOptions({
+      onSuccess: () => {
+        invalidateAccounts()
+        toast.success(t("zaloPersonal.proxy.retrySaved"))
+      },
+      onError: (error) =>
+        toast.error(error.message || t("zaloPersonal.errors.generic")),
+    }),
+  )
+
+  const reconnect = useReconnectZaloPersonal({
+    onScanAgain: () => {
+      close()
+      onNeedsRescan?.()
+    },
+    onReconnected: close,
+  })
+
+  const outcomes = result && result.key === linesKey ? result.outcomes : null
   const testedOk =
-    result !== null && result.url === trimmed && result.outcome.ok
-  const busy = test.isPending || save.isPending
+    outcomes?.some((item) => item.ok) &&
+    !outcomes.some((item) => item.reason && REFUSED_REASONS.has(item.reason))
+  const busy =
+    test.isPending || save.isPending || retry.isPending || reconnect.isPending
 
   return (
     <Dialog
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       open={open}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("zaloPersonal.proxy.title")}</DialogTitle>
           <DialogDescription>
-            {t("zaloPersonal.proxy.description")}
+            {t("zaloPersonal.proxy.listDescription")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-3 text-sm">
-          <p className="text-muted-foreground">
-            {account.proxy
-              ? t("zaloPersonal.proxy.current", {
-                  address: formatZaloProxyAddress(account.proxy),
-                })
-              : t("zaloPersonal.proxy.none")}
-          </p>
+        <div className="flex flex-col gap-4 text-sm">
+          <SavedProxies account={account} />
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor={inputId}>{t("zaloPersonal.proxy.urlLabel")}</Label>
-            <div className="flex gap-2">
-              <Input
-                autoComplete="off"
-                id={inputId}
-                onChange={(event) => setProxyUrl(event.target.value)}
-                placeholder={t("zaloPersonal.proxy.urlPlaceholder")}
-                spellCheck={false}
-                value={proxyUrl}
-              />
+            <Label htmlFor={inputId}>{t("zaloPersonal.proxy.listLabel")}</Label>
+            <Textarea
+              autoComplete="off"
+              className="max-h-60 min-h-24 font-mono text-xs"
+              id={inputId}
+              onChange={(event) => setProxyText(event.target.value)}
+              placeholder={t("zaloPersonal.proxy.listPlaceholder")}
+              spellCheck={false}
+              value={proxyText}
+            />
+            <p className="text-muted-foreground text-xs">
+              {tooMany
+                ? t("zaloPersonal.proxy.tooMany", {
+                    max: ZALO_PERSONAL_MAX_PROXIES,
+                  })
+                : t("zaloPersonal.proxy.listHint")}
+            </p>
+            <div>
               <Button
-                disabled={busy || trimmed.length === 0}
-                onClick={() => test.mutate({ workspaceId, proxyUrl: trimmed })}
+                disabled={busy || lines.length === 0 || tooMany}
+                onClick={() => test.mutate({ workspaceId, proxyUrls: lines })}
+                size="sm"
                 variant="secondary"
               >
                 {test.isPending && <Loader2Icon className="animate-spin" />}
@@ -169,9 +238,48 @@ export function ZaloPersonalProxyDialog({
             </div>
           </div>
 
-          {result && result.url === trimmed && (
-            <TestOutcome outcome={result.outcome} />
-          )}
+          {outcomes && <TestOutcomes outcomes={outcomes} />}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={retryId}>
+              {t("zaloPersonal.proxy.retryLabel")}
+            </Label>
+            <Select
+              disabled={busy}
+              onValueChange={(value) =>
+                retry.mutate({
+                  workspaceId,
+                  id: account.id,
+                  retryAfterMinutes:
+                    value === RETRY_OFF
+                      ? null
+                      : (Number(value) as RetryMinutes),
+                })
+              }
+              value={
+                account.proxyRetryMinutes === null
+                  ? RETRY_OFF
+                  : String(account.proxyRetryMinutes)
+              }
+            >
+              <SelectTrigger className="w-56" id={retryId}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={RETRY_OFF}>
+                  {t("zaloPersonal.proxy.retryOff")}
+                </SelectItem>
+                {ZALO_PERSONAL_PROXY_RETRY_OPTIONS.map((minutes) => (
+                  <SelectItem key={minutes} value={String(minutes)}>
+                    {t("zaloPersonal.proxy.retryEvery", { minutes })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-muted-foreground text-xs">
+              {t("zaloPersonal.proxy.retryHint")}
+            </p>
+          </div>
 
           {account.lastError === "proxy_unreachable" && (
             <Alert variant="destructive">
@@ -183,24 +291,38 @@ export function ZaloPersonalProxyDialog({
         </div>
 
         <DialogFooter className="gap-2">
-          {account.proxy && (
+          {account.proxies.length > 0 && (
             <Button
               className="sm:me-auto"
               disabled={busy}
               onClick={() =>
-                save.mutate({ workspaceId, id: account.id, proxyUrl: null })
+                save.mutate({ workspaceId, id: account.id, proxyUrls: null })
               }
               variant="ghost"
             >
               {t("zaloPersonal.proxy.remove")}
             </Button>
           )}
+          {canReconnectZaloPersonal(account) && (
+            <Button
+              disabled={busy}
+              onClick={() => reconnect.mutate({ workspaceId, id: account.id })}
+              variant="outline"
+            >
+              {reconnect.isPending ? (
+                <Loader2Icon className="animate-spin" />
+              ) : (
+                <RefreshCwIcon />
+              )}
+              {t("zaloPersonal.reconnect")}
+            </Button>
+          )}
           <Button
             disabled={busy || !testedOk}
             onClick={() =>
-              save.mutate({ workspaceId, id: account.id, proxyUrl: trimmed })
+              save.mutate({ workspaceId, id: account.id, proxyUrls: lines })
             }
-            title={testedOk ? undefined : t("zaloPersonal.proxy.testFirst")}
+            title={testedOk ? undefined : t("zaloPersonal.proxy.testFirstList")}
           >
             {save.isPending && <Loader2Icon className="animate-spin" />}
             {t("zaloPersonal.proxy.save")}
@@ -211,20 +333,81 @@ export function ZaloPersonalProxyDialog({
   )
 }
 
-function TestOutcome({ outcome }: { outcome: ZaloPersonalProxyTestResource }) {
+/** The stored proxies (`host:port` only), the one in use marked. */
+function SavedProxies({ account }: { account: ZaloPersonalAccountResource }) {
   const t = useTranslations()
-  if (outcome.ok) {
+  if (account.proxies.length === 0) {
     return (
-      <p className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-        <CheckCircle2Icon className="size-4 shrink-0" />
-        {t("zaloPersonal.proxy.testOk", { ms: outcome.latencyMs ?? 0 })}
-      </p>
+      <p className="text-muted-foreground">{t("zaloPersonal.proxy.none")}</p>
     )
   }
   return (
-    <p className="flex items-center gap-2 text-destructive">
-      <XCircleIcon className="size-4 shrink-0" />
-      {t(REASON_KEYS[outcome.reason ?? "unreachable"])}
-    </p>
+    <div className="flex flex-col gap-1">
+      <p className="text-muted-foreground">
+        {t("zaloPersonal.proxy.savedList")}
+      </p>
+      <ol className="flex flex-col gap-1">
+        {account.proxies.map((proxy, index) => {
+          // The same host and port may appear twice (other credentials):
+          // the line number tells them apart.
+          const line = index + 1
+          return (
+            <li
+              className="flex items-center gap-2 font-mono text-xs"
+              key={`${proxy.host}:${proxy.port}:${line}`}
+            >
+              <span className="text-muted-foreground">{line}.</span>
+              {formatZaloProxyAddress(proxy)}
+              {proxy.active && (
+                <Badge variant="secondary">
+                  {t("zaloPersonal.proxy.inUse")}
+                </Badge>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
+function TestOutcomes({
+  outcomes,
+}: {
+  outcomes: ZaloPersonalProxyTestOutcomeResource[]
+}) {
+  const t = useTranslations()
+  return (
+    <ul className="flex flex-col gap-1">
+      {outcomes.map((outcome, index) => {
+        const line = index + 1
+        // Keyed by position: a line's text holds a password and the list
+        // is replaced whole on every test.
+        const key = `line-${line}`
+        if (outcome.ok) {
+          return (
+            <li
+              className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400"
+              key={key}
+            >
+              <CheckCircle2Icon className="size-4 shrink-0" />
+              {t("zaloPersonal.proxy.lineOk", {
+                line,
+                ms: outcome.latencyMs ?? 0,
+              })}
+            </li>
+          )
+        }
+        return (
+          <li className="flex items-center gap-2 text-destructive" key={key}>
+            <XCircleIcon className="size-4 shrink-0" />
+            {t("zaloPersonal.proxy.lineFailed", {
+              line,
+              reason: t(REASON_KEYS[outcome.reason ?? "unreachable"]),
+            })}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

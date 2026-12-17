@@ -6189,7 +6189,7 @@
     "lastError": {
       "sessionExpired": "Zalo tidak lagi menerima login ini (keluar atau kedaluwarsa). Pindai kode QR baru.",
       "sessionReplaced": "Zalo Web dibuka di tempat lain sehingga pesan berhenti. Hubungkan ulang untuk melanjutkan (Zalo Web tersebut akan keluar).",
-      "proxyUnreachable": "Proxy kanal ini berhenti berfungsi sehingga pesan berhenti. Perbaiki proxy untuk melanjutkan."
+      "proxyUnreachable": "Tidak ada proxy saluran ini yang berfungsi, jadi pesan berhenti. Perbaiki proxy atau tekan Hubungkan ulang untuk melanjutkan."
     },
     "errors": {
       "generic": "Terjadi kesalahan. Silakan coba lagi."
@@ -6278,20 +6278,14 @@
       "open": "Proxy",
       "fix": "Perbaiki proxy",
       "title": "Proxy untuk akun Zalo ini",
-      "description": "Semua yang dilakukan kanal ini di Zalo melewati proxy ini: menerima dan mengirim pesan, sinkronisasi pesan lama, pencarian, dan permintaan pertemanan. Gunakan proxy di Vietnam.",
-      "current": "Proxy saat ini: {address}",
       "none": "Tanpa proxy: kanal ini memakai alamat server.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Tanpa proxy",
-      "urlLabel": "Alamat proxy",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Uji",
       "save": "Simpan",
       "remove": "Hapus proxy",
       "removed": "Proxy dihapus",
       "saved": "Proxy disimpan",
-      "testOk": "Zalo dapat dijangkau melalui proxy ini ({ms} ms).",
-      "testFirst": "Uji proxy sebelum menyimpan.",
       "needsRescan": "Zalo mengeluarkan akun ini setelah alamatnya berubah. Pindai kode QR lagi.",
       "reasons": {
         "invalidUrl": "Alamat proxy tidak valid. Gunakan http://pengguna:sandi@IP:port.",
@@ -6301,7 +6295,25 @@
         "rejected": "Proxy menolak terhubung ke Zalo.",
         "zaloUnreachable": "Proxy tidak dapat menjangkau Zalo.",
         "timeout": "Proxy tidak menjawab tepat waktu."
-      }
+      },
+      "listDescription": "Semua yang dilakukan saluran ini di Zalo melewati proxy: menerima dan mengirim pesan, sinkronisasi pesan lama, pencarian, dan permintaan pertemanan. Gunakan proxy di Vietnam. Tambahkan juga proxy cadangan: saat proxy yang dipakai berhenti bekerja, saluran pindah ke proxy berikutnya yang berfungsi.",
+      "listLabel": "Alamat proxy (satu per baris)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Urutan prioritas: proxy pertama yang berfungsi dipakai, sisanya cadangan. Hingga 10.",
+      "tooMany": "Hingga {max} proxy.",
+      "lineOk": "Baris {line}: Zalo dapat dijangkau ({ms} ms).",
+      "lineFailed": "Baris {line}: {reason}",
+      "savedList": "Proxy tersimpan:",
+      "inUse": "Dipakai",
+      "retryLabel": "Coba lagi saat semua proxy mati",
+      "retryOff": "Mati (tunggu saya)",
+      "retryEvery": "Setiap {minutes} mnt",
+      "retryHint": "Saat tidak ada proxy yang berfungsi, proxy diuji lagi dengan jeda ini dan saluran berjalan lagi sendiri dengan proxy pertama yang menjawab.",
+      "retrySaved": "Pengaturan coba lagi disimpan",
+      "testFirstList": "Uji proxy sebelum menyimpan: minimal satu harus berfungsi.",
+      "noneWorking": "Tidak ada proxy saluran ini yang berfungsi. Perbaiki di dialog Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · cadangan: {count}",
+      "rowRetry": "Mencoba lagi setiap {minutes} mnt"
     },
     "syncOffer": {
       "title": "Sinkronkan pesan lama?",

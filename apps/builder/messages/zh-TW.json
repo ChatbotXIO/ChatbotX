@@ -6235,7 +6235,7 @@
     "lastError": {
       "sessionExpired": "Zalo 不再接受此登入（已登出或已過期）。請掃描新的 QR 碼。",
       "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。",
-      "proxyUnreachable": "此頻道的代理已無法使用，訊息已停止。請修復代理以恢復。"
+      "proxyUnreachable": "此頻道的代理都無法使用，因此訊息已停止。請修改代理，或點擊「重新連線」以恢復。"
     },
     "errors": {
       "generic": "發生問題，請再試一次。"
@@ -6324,20 +6324,14 @@
       "open": "代理",
       "fix": "修復代理",
       "title": "此 Zalo 帳號的代理",
-      "description": "此頻道在 Zalo 上的所有操作都會經過此代理：接收和傳送訊息、同步舊訊息、查詢使用者和好友邀請。請使用越南的代理。",
-      "current": "目前代理：{address}",
       "none": "無代理：此頻道使用伺服器的位址。",
       "rowLabel": "代理：{address}",
       "rowNone": "無代理",
-      "urlLabel": "代理位址",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "測試",
       "save": "儲存",
       "remove": "移除代理",
       "removed": "已移除代理",
       "saved": "已儲存代理",
-      "testOk": "可以透過此代理連到 Zalo（{ms} 毫秒）。",
-      "testFirst": "儲存前請先測試代理。",
       "needsRescan": "位址變更後 Zalo 已將此帳號登出。請重新掃描 QR 碼。",
       "reasons": {
         "invalidUrl": "代理位址無效。請使用 http://使用者:密碼@IP:連接埠。",
@@ -6347,7 +6341,25 @@
         "rejected": "代理拒絕連線到 Zalo。",
         "zaloUnreachable": "代理無法連到 Zalo。",
         "timeout": "代理未及時回應。"
-      }
+      },
+      "listDescription": "此頻道在 Zalo 上的所有操作都會經過代理：收發訊息、同步舊訊息、查找使用者與好友邀請。請使用越南的代理。也請填寫備用代理：目前的代理失效時，頻道會自動切換到下一個可用的代理。",
+      "listLabel": "代理位址（每行一個）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "依優先順序：使用第一個可用的，其餘為備用。最多 10 個。",
+      "tooMany": "最多 {max} 個代理。",
+      "lineOk": "第 {line} 行：可以連線 Zalo（{ms} ms）。",
+      "lineFailed": "第 {line} 行：{reason}",
+      "savedList": "已儲存的代理：",
+      "inUse": "使用中",
+      "retryLabel": "所有代理都失效時自動重試",
+      "retryOff": "關閉（等我處理）",
+      "retryEvery": "每 {minutes} 分鐘",
+      "retryHint": "當所有代理都無法使用時，會依此間隔重新測試，並以第一個有回應的代理自動恢復頻道。",
+      "retrySaved": "已儲存重試設定",
+      "testFirstList": "儲存前請先測試代理：至少要有一個可用。",
+      "noneWorking": "此頻道的代理都無法使用。請在代理視窗中修改。",
+      "rowLabelWithSpares": "代理：{address} · 備用：{count}",
+      "rowRetry": "每 {minutes} 分鐘重試"
     },
     "syncOffer": {
       "title": "同步舊訊息？",

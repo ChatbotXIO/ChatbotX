@@ -8,8 +8,9 @@ import {
   isZaloPersonalSessionError,
   UPLOAD_DONE_TTL_SECONDS,
   uploadDoneKey,
+  type ZaloPersonalAuthValue,
 } from "@chatbotx.io/integration-zalo-personal"
-import { testZaloAccountProxy } from "@chatbotx.io/integration-zalo-personal/proxy-check"
+import { findWorkingZaloAccountProxy } from "@chatbotx.io/integration-zalo-personal/proxy-check"
 import { startZaloListener } from "@chatbotx.io/integration-zalo-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
@@ -35,6 +36,31 @@ const SWEEP_INTERVAL_MS = 20_000
  */
 const messageJobId = (zaloUserId: string, msgId: string): string =>
   `zalop-${zaloUserId}-${msgId}`.replaceAll(":", "-")
+
+/**
+ * Finds a working proxy of the account's list and, when it is not the one in
+ * use, moves the account to it (only if the list was not changed meanwhile).
+ */
+const failoverZaloProxy = async (target: {
+  id: string
+  workspaceId: string
+  auth: Record<string, unknown>
+}) => {
+  const auth = target.auth as ZaloPersonalAuthValue
+  const found = await findWorkingZaloAccountProxy(auth)
+  if (!found) {
+    return null
+  }
+  if (found.status === "switched" && auth.proxy) {
+    await integrationZaloPersonalService.switchActiveProxy({
+      id: target.id,
+      workspaceId: target.workspaceId,
+      proxy: auth.proxy,
+      index: found.index,
+    })
+  }
+  return found.status
+}
 
 const toLogData = (data: Record<string, unknown>) => {
   const { err, ...rest } = data
@@ -69,8 +95,31 @@ const startListenerSupervisor = () => {
         handlers,
       ),
     isSessionError: isZaloPersonalSessionError,
-    checkProxy: (auth) =>
-      testZaloAccountProxy(auth as Parameters<typeof testZaloAccountProxy>[0]),
+    failoverProxy: (target) => failoverZaloProxy(target),
+    proxyRetry: {
+      listTargets: () =>
+        integrationZaloPersonalService.listProxyRetryTargets({
+          limit: 10_000,
+        }),
+      claim: (key, owner, ttl) => distributedStore.claimKey(key, owner, ttl),
+      resume: async (target) => {
+        const resumed = await withBlockedOwnerGuard(
+          target.workspaceId,
+          async () => {
+            const status = await failoverZaloProxy(target)
+            if (status !== "ok" && status !== "switched") {
+              return false
+            }
+            await integrationZaloPersonalService.reactivate({
+              id: target.id,
+              workspaceId: target.workspaceId,
+            })
+            return true
+          },
+        )
+        return resumed === true
+      },
+    },
     enqueueMessage: async (target, payload) => {
       const data = {
         integrationType: "zaloPersonal",

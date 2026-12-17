@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import {
   GlobeIcon,
   HistoryIcon,
@@ -21,12 +21,13 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
-import { toast } from "sonner"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
-import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
-import { useInvalidateZaloPersonal } from "./components/use-invalidate-zalo-personal"
+import {
+  canReconnectZaloPersonal,
+  useReconnectZaloPersonal,
+} from "./components/use-reconnect-zalo-personal"
 import { ZaloPersonalDisconnect } from "./components/zalo-personal-disconnect"
 import { ZaloPersonalHistorySyncDialog } from "./components/zalo-personal-history-sync-dialog"
 import {
@@ -283,29 +284,9 @@ function AccountRow({
   onOpenProxy: () => void
 }) {
   const t = useTranslations()
-  const invalidateAccounts = useInvalidateZaloPersonal()
-  const invalidateInboxes = useInvalidateInboxes()
   const needsReconnect = account.status === "needs_reauth"
   const proxyBroken = account.lastError === "proxy_unreachable"
-
-  const reconnect = useMutation(
-    orpc.zaloPersonalAPI.reconnect.mutationOptions({
-      onSuccess: () => {
-        toast.success(t("zaloPersonal.reconnected"))
-        invalidateAccounts()
-        invalidateInboxes()
-      },
-      onError: (error) => {
-        // An expired login can only be fixed by a new scan.
-        if ("code" in error && error.code === "zaloPersonalSessionExpired") {
-          toast.error(t("zaloPersonal.lastError.sessionExpired"))
-          onScanAgain()
-          return
-        }
-        toast.error(error.message || t("zaloPersonal.errors.generic"))
-      },
-    }),
-  )
+  const reconnect = useReconnectZaloPersonal({ onScanAgain })
 
   return (
     <TableRow>
@@ -317,11 +298,7 @@ function AccountRow({
           </div>
         )}
         <div className="text-muted-foreground text-xs">
-          {account.proxy
-            ? t("zaloPersonal.proxy.rowLabel", {
-                address: formatZaloProxyAddress(account.proxy),
-              })
-            : t("zaloPersonal.proxy.rowNone")}
+          <ProxyRowLabel account={account} />
         </div>
       </TableCell>
       <TableCell>
@@ -333,6 +310,13 @@ function AccountRow({
             {t(ZALO_PERSONAL_LAST_ERROR_KEYS[account.lastError])}
           </div>
         )}
+        {needsReconnect && proxyBroken && account.proxyRetryMinutes && (
+          <div className="mt-1 max-w-64 text-muted-foreground text-xs">
+            {t("zaloPersonal.proxy.rowRetry", {
+              minutes: account.proxyRetryMinutes,
+            })}
+          </div>
+        )}
       </TableCell>
       <TableCell>
         <InboxMarkReadOnOutboundSwitch
@@ -341,7 +325,7 @@ function AccountRow({
         />
       </TableCell>
       <TableCell className="flex w-96 justify-end gap-2">
-        {needsReconnect && account.lastError === "session_replaced" && (
+        {canReconnectZaloPersonal(account) && (
           <Button
             disabled={reconnect.isPending}
             onClick={() => reconnect.mutate({ workspaceId, id: account.id })}
@@ -376,4 +360,17 @@ function AccountRow({
       </TableCell>
     </TableRow>
   )
+}
+
+/** "Proxy: host:port", with how many spares the list holds. */
+function ProxyRowLabel({ account }: { account: ZaloPersonalAccountResource }) {
+  const t = useTranslations()
+  if (!account.proxy) {
+    return t("zaloPersonal.proxy.rowNone")
+  }
+  const address = formatZaloProxyAddress(account.proxy)
+  const spares = account.proxies.length - 1
+  return spares > 0
+    ? t("zaloPersonal.proxy.rowLabelWithSpares", { address, count: spares })
+    : t("zaloPersonal.proxy.rowLabel", { address })
 }
