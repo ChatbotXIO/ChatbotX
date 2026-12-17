@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { createId } from "@chatbotx.io/utils"
+import type { NodeVisits } from "@chatbotx.io/worker-config"
 
 /**
  * A flow execution key is the BullMQ job id (plus its creation time) of the run
@@ -26,8 +27,11 @@ export const isDurableFlowExecutionKey = (
  */
 export const durableFlowIdentityHash = (
   flowExecutionKey: string | undefined,
-  nodeVisits: unknown,
-  identity: Record<string, string>,
+  nodeVisits: NodeVisits | undefined,
+  identity: Record<string, string> & {
+    flowExecutionKey?: never
+    nodeVisits?: never
+  },
 ): string | undefined =>
   isDurableFlowExecutionKey(flowExecutionKey)
     ? createHash("sha256")
