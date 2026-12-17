@@ -252,7 +252,7 @@ describe("webchat guest session store", () => {
       expect(store.getState().isTyping).toBe(false)
     })
 
-    test("an outgoing message clears a timed typing event", () => {
+    test("typing off cancels a pending timed hide", () => {
       const store = createGuestSessionStore(createWebchatConfig())
 
       store.getState().setIsTyping(true, 3)
