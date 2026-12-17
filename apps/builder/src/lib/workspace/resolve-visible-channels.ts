@@ -51,7 +51,7 @@ export const resolveChannelPolicy = cache(
       inboxService.distinctConnectedChannels(workspaceId),
     ])
     const creatable = await filterPreviewChannels(
-      await tenantService.resolveVisibleChannels(ownerId),
+      await tenantService.resolveVisibleChannels(ownerId, workspace.tenantId),
     )
 
     // `filterPreviewChannels` is applied to `creatable` only, never to this

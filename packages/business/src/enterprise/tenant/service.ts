@@ -73,6 +73,22 @@ async function bustTenantCaches(
  * Branding writes can target the tenant owned by a reseller (`upsertByOwner`)
  * or an explicit platform tenant row (`upsertById`).
  */
+/**
+ * Whether the owner's own tenant policy applies. It must be active, and when
+ * the caller names the workspace's tenant it must be that tenant: a reseller's
+ * platform (root-tenant) workspaces are outside their white-label plan and
+ * keep only the platform policy.
+ */
+function appliesOwnedTenant<T extends { id?: string; status: string }>(
+  owned: T | null | undefined,
+  workspaceTenantId?: string,
+): owned is T {
+  if (owned?.status !== "active") {
+    return false
+  }
+  return workspaceTenantId === undefined || owned.id === workspaceTenantId
+}
+
 export const tenantService = {
   findById(tenantId: string) {
     return withCache(
@@ -100,7 +116,10 @@ export const tenantService = {
    * send, or `Inbox` itself, so a channel a user already connected keeps
    * working unaffected — hiding only blocks *new* creation.
    */
-  async resolveVisibleChannels(ownerId: string): Promise<ChannelType[]> {
+  async resolveVisibleChannels(
+    ownerId: string,
+    workspaceTenantId?: string,
+  ): Promise<ChannelType[]> {
     const [root, owned] = await Promise.all([
       this.findById(ROOT_TENANT_ID),
       this.findByOwner(ownerId),
@@ -108,7 +127,9 @@ export const tenantService = {
 
     const platformHidden = new Set(root?.hiddenChannels ?? [])
     const resellerHidden = new Set(
-      owned?.status === "active" ? (owned.hiddenChannels ?? []) : [],
+      appliesOwnedTenant(owned, workspaceTenantId)
+        ? (owned.hiddenChannels ?? [])
+        : [],
     )
 
     return CREATABLE_CHANNELS.filter(
@@ -129,6 +150,7 @@ export const tenantService = {
    */
   async resolveHiddenFeatures(
     ownerId: string,
+    workspaceTenantId?: string,
   ): Promise<ReadonlySet<HiddenFeature>> {
     const [root, owned] = await Promise.all([
       this.findById(ROOT_TENANT_ID),
@@ -136,7 +158,9 @@ export const tenantService = {
     ])
     return new Set([
       ...(root?.hiddenFeatures ?? []),
-      ...(owned?.status === "active" ? (owned.hiddenFeatures ?? []) : []),
+      ...(appliesOwnedTenant(owned, workspaceTenantId)
+        ? (owned.hiddenFeatures ?? [])
+        : []),
     ])
   },
 

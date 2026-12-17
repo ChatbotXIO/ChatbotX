@@ -148,3 +148,26 @@ describe("tenantService.resolveHiddenFeatures", () => {
     expect([...(await tenantService.resolveHiddenFeatures("o"))]).toEqual([])
   })
 })
+
+describe("tenantService.resolveVisibleChannels workspace tenant scope", () => {
+  test("ignores the owner's tenant for a workspace that belongs to the root tenant", async () => {
+    vi.spyOn(tenantService, "findById").mockResolvedValue(null as never)
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue({
+      id: "tenant-1",
+      status: "active",
+      hiddenChannels: ["whatsapp"],
+    } as never)
+
+    const rootWorkspace = await tenantService.resolveVisibleChannels(
+      "owner-1",
+      "root",
+    )
+    const ownWorkspace = await tenantService.resolveVisibleChannels(
+      "owner-1",
+      "tenant-1",
+    )
+
+    expect(rootWorkspace).toContain("whatsapp")
+    expect(ownWorkspace).not.toContain("whatsapp")
+  })
+})

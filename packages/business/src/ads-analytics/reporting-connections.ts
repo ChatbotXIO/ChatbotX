@@ -4,6 +4,7 @@ import { channelIntegrationService } from "../channel-integration/service"
 import { tenantService } from "../enterprise/tenant/service"
 import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { integrationGoogleAdsService } from "../integration-google-ads/service"
+import { workspaceService } from "../workspace/service"
 import type {
   ClickToMessageConnection,
   ConnectionKind,
@@ -159,8 +160,13 @@ export async function listConnectionStatuses(input: {
   workspaceId: string
 }): Promise<ConnectionStatuses> {
   const { workspaceId } = input
+  const workspace = await workspaceService.find({ where: { id: workspaceId } })
   const hiddenFeatures = await tenantService.resolveHiddenFeatures(
-    await resolveCredentialOwnerIdForWorkspace(workspaceId),
+    await resolveCredentialOwnerIdForWorkspace(
+      workspaceId,
+      workspace ?? undefined,
+    ),
+    workspace?.tenantId,
   )
   const hiddenKinds = new Set<ConnectionKind>(
     [...hiddenFeatures].flatMap((feature) => KINDS_HIDDEN_BY_FEATURE[feature]),

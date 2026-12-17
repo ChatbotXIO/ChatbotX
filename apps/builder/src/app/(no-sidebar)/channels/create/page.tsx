@@ -2,6 +2,7 @@ import {
   platformCredentialService,
   templateInstallIntentService,
   tenantService,
+  workspaceService,
 } from "@chatbotx.io/business"
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
@@ -86,8 +87,16 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   // hidden channel keeps working unaffected.
   // `filterPreviewChannels` layers the pending-provider-approval allowlist
   // (Threads) on top of that policy — same UI-only semantics.
+  // A known workspace scopes the owner's tenant policy to its own tenant, so a
+  // reseller's platform workspaces are not narrowed by their white-label config.
+  const workspaceTenantId = workspaceId
+    ? (await workspaceService.find({ where: { id: workspaceId } }))?.tenantId
+    : undefined
   const visibleChannels = await filterPreviewChannels(
-    await tenantService.resolveVisibleChannels(platformOwnerId),
+    await tenantService.resolveVisibleChannels(
+      platformOwnerId,
+      workspaceTenantId,
+    ),
   )
   const isVisible = (channel: ChannelType) => visibleChannels.includes(channel)
 

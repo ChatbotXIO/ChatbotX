@@ -1,6 +1,7 @@
 import {
   resolveCredentialOwnerIdForWorkspace,
   tenantService,
+  workspaceService,
 } from "@chatbotx.io/business"
 import type { HiddenFeature } from "@chatbotx.io/database/partials"
 import { cache } from "react"
@@ -13,8 +14,16 @@ import { cache } from "react"
  * the API twins use. A UI gate, never authorization (AGENTS.md invariant 18).
  */
 export const resolveHiddenFeatures = cache(
-  async (workspaceId: string): Promise<ReadonlySet<HiddenFeature>> =>
-    await tenantService.resolveHiddenFeatures(
-      await resolveCredentialOwnerIdForWorkspace(workspaceId),
-    ),
+  async (workspaceId: string): Promise<ReadonlySet<HiddenFeature>> => {
+    const workspace = await workspaceService.find({
+      where: { id: workspaceId },
+    })
+    return await tenantService.resolveHiddenFeatures(
+      await resolveCredentialOwnerIdForWorkspace(
+        workspaceId,
+        workspace ?? undefined,
+      ),
+      workspace?.tenantId,
+    )
+  },
 )
