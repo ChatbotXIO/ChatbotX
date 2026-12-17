@@ -4,9 +4,9 @@ import {
   helpTexts,
   processStreamingText,
   systemFunctionNames,
+  toDedupedStepTextStream,
   toFinalStepTextStream,
   toolPrefixes,
-  toStepSeparatedTextStream,
 } from "@chatbotx.io/ai"
 import {
   type AIProviderInstance,
@@ -946,7 +946,19 @@ async function runAIReply(
     }
 
     const { messageCount, fullText } = await processStreamingText(
-      toStepSeparatedTextStream(result.stream),
+      toDedupedStepTextStream(result.stream, {
+        onStep: (report) => {
+          logger.info(
+            {
+              conversationId: conversation.id,
+              droppedParagraphs: report.droppedParagraphs,
+              stepIndex: report.stepIndex,
+              stepText: report.text,
+            },
+            "[automated-response] AI step text",
+          )
+        },
+      }),
       async (_segment, parts) => {
         if (directSendTracker.sent) {
           return

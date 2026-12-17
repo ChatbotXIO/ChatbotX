@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import {
   processStreamingText,
   processTextForImagesAndLinks,
+  toDedupedStepTextStream,
   toFinalStepTextStream,
   toStepSeparatedTextStream,
 } from "../src/core/stream"
@@ -185,5 +186,67 @@ describe("toFinalStepTextStream", () => {
     )
 
     expect(text).toBe("")
+  })
+})
+
+describe("toDedupedStepTextStream", () => {
+  const answer = "Dạ em chưa có thông số công bố chính xác của mẫu đèn này ạ."
+  const steps = (texts: string[]) =>
+    streamParts(
+      texts.flatMap((text) => [
+        { type: "start-step" },
+        { type: "text-delta", text },
+        { type: "finish-step" },
+      ]),
+    )
+  async function messages(texts: string[]) {
+    const out: string[] = []
+    await processStreamingText(
+      toDedupedStepTextStream(steps(texts)),
+      (_segment, parts) => {
+        out.push(...parts)
+        return Promise.resolve()
+      },
+    )
+    return out
+  }
+
+  test("drops a later step that repeats an earlier step", async () => {
+    expect(await messages([answer, answer])).toEqual([answer])
+  })
+
+  test("drops only the repeated paragraph", async () => {
+    expect(
+      await messages([
+        answer,
+        `${answer.toUpperCase()}\n\nAnh cần gì thêm không ạ?`,
+      ]),
+    ).toEqual([answer, "Anh cần gì thêm không ạ?"])
+  })
+
+  test("keeps different text across steps", async () => {
+    expect(
+      await messages([
+        "Em lưu thông tin của anh nhé.",
+        "Pin dùng khoảng 4–5 giờ ạ.",
+      ]),
+    ).toEqual(["Em lưu thông tin của anh nhé.", "Pin dùng khoảng 4–5 giờ ạ."])
+  })
+
+  test("keeps short repeated text", async () => {
+    expect(await messages(["Dạ ạ", "Dạ ạ"])).toEqual(["Dạ ạ", "Dạ ạ"])
+  })
+
+  test("keeps repeated URLs", async () => {
+    const url = "https://cdn.example.com/a-very-long-image-name.jpg"
+    expect(await messages([url, url])).toEqual([url, url])
+  })
+
+  test("keeps repeats inside a single step", async () => {
+    expect(await messages([`${answer}\n\n${answer}`])).toEqual([answer, answer])
+  })
+
+  test("single step is unchanged", async () => {
+    expect(await messages([answer])).toEqual([answer])
   })
 })
