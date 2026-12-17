@@ -68,6 +68,8 @@ export function planTypingRefreshes({
 type ScheduleInput = {
   runAts: number[]
   now: number
+  /** When the wait ends: a refresh that runs later is skipped. */
+  deadline: number
   data: Omit<ChatJobSendTyping["data"], "typing">
   /** Dedupes a parent retry while a refresh is still pending. Must not contain ":". */
   jobKey: string | undefined
@@ -77,6 +79,7 @@ type ScheduleInput = {
 export async function scheduleTypingRefreshes({
   runAts,
   now,
+  deadline,
   data,
   jobKey,
 }: ScheduleInput): Promise<void> {
@@ -101,7 +104,7 @@ export async function scheduleTypingRefreshes({
         name: ChatJobAction.sendTyping,
         data: {
           type: ChatJobAction.sendTyping,
-          data: { ...data, typing: true },
+          data: { ...data, typing: true, expiresAt: deadline },
         },
         opts,
       }

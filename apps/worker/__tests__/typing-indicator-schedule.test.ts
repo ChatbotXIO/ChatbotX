@@ -94,6 +94,7 @@ describe("scheduleTypingRefreshes", () => {
       runAts: [],
       now: 1000,
       data,
+      deadline: 60_000,
       jobKey: "key",
     })
 
@@ -105,6 +106,7 @@ describe("scheduleTypingRefreshes", () => {
       runAts: [5000, 9000],
       now: 1000,
       data,
+      deadline: 60_000,
       jobKey: "key",
     })
 
@@ -112,7 +114,10 @@ describe("scheduleTypingRefreshes", () => {
     expect(chatQueueAddBulk).toHaveBeenCalledWith([
       {
         name: "sendTyping",
-        data: { type: "sendTyping", data: { ...data, typing: true } },
+        data: {
+          type: "sendTyping",
+          data: { ...data, typing: true, expiresAt: 60_000 },
+        },
         opts: {
           delay: 4000,
           attempts: 1,
@@ -123,7 +128,10 @@ describe("scheduleTypingRefreshes", () => {
       },
       {
         name: "sendTyping",
-        data: { type: "sendTyping", data: { ...data, typing: true } },
+        data: {
+          type: "sendTyping",
+          data: { ...data, typing: true, expiresAt: 60_000 },
+        },
         opts: {
           delay: 8000,
           attempts: 1,
@@ -140,6 +148,7 @@ describe("scheduleTypingRefreshes", () => {
       runAts: [500],
       now: 1000,
       data,
+      deadline: 60_000,
       jobKey: undefined,
     })
 
@@ -161,6 +170,7 @@ describe("scheduleTypingRefreshes", () => {
           contactInboxId: "ci-1",
         },
       },
+      deadline: 60_000,
       jobKey: "key",
     })
 
@@ -175,6 +185,7 @@ describe("scheduleTypingRefreshes", () => {
       runAts: [5000],
       now: 1000,
       data,
+      deadline: 60_000,
       jobKey: undefined,
     })
 

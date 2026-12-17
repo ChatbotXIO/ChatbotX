@@ -119,7 +119,12 @@ function startChatWorker() {
                 !isFinalAttempt(job),
               )
               return
-            case ChatJobAction.sendTyping:
+            case ChatJobAction.sendTyping: {
+              // A refresh that ran late must not re-show typing once the wait ended.
+              const { expiresAt } = job.data.data
+              if (expiresAt !== undefined && Date.now() >= expiresAt) {
+                return
+              }
               // Typing is best effort: a closed window or blocked contact is
               // routine, so it must not surface as a failed job.
               try {
@@ -136,6 +141,7 @@ function startChatWorker() {
                 )
               }
               return
+            }
             case ChatJobAction.deleteChannelMessage:
               await deleteMessageFromChannel(job.data.data)
               return

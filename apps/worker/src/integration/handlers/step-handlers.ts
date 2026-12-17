@@ -704,6 +704,7 @@ export const stepSendTyping = async (
             deadline,
           }),
           now: Date.now(),
+          deadline,
           data,
           jobKey: durableFlowIdentityHash(
             props.flowExecutionKey,
