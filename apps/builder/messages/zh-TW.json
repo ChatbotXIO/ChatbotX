@@ -3278,7 +3278,8 @@
       "orderMarked": "已標記為已建立訂單的留言",
       "commentedDuringLive": "在直播期間留言",
       "reviewRecommendation": "粉絲專頁評論",
-      "orderStatus": "訂單狀態"
+      "orderStatus": "訂單狀態",
+      "botResumesAt": "機器人恢復時間"
     },
     "fieldGroups": {
       "opportunity": "機會",
@@ -3385,7 +3386,11 @@
       "value": "已隱藏",
       "label": "你沒有檢視或變更此條件的權限。"
     },
-    "reviewRecommendationUnknown": "未說明是否推薦"
+    "reviewRecommendationUnknown": "未說明是否推薦",
+    "botPauseKinds": {
+      "scheduled": "暫停至指定時間",
+      "forever": "暫停直到重新開啟"
+    }
   },
   "channels": {
     "title": "頻道",
@@ -17596,5 +17601,24 @@
       "noMatch": "找不到語言",
       "hint": "AI 會用這種語言撰寫貼文、投影片和影片文案。"
     }
+  },
+  "botPauseDuration": {
+    "label": "暫停機器人時間",
+    "presets": {
+      "hour": "1 小時",
+      "day": "1 天",
+      "forever": "直到重新開啟",
+      "custom": "自訂"
+    },
+    "amount": "輸入數字",
+    "units": {
+      "minutes": "分鐘",
+      "hours": "小時",
+      "days": "天"
+    },
+    "resumesIn": "機器人將在 {duration}後恢復（{time}）",
+    "pausedIndefinitely": "機器人已無限期暫停",
+    "pause": "暫停機器人",
+    "invalidAmount": "請輸入不小於 1 的整數，總計不超過 365 天。"
   }
 }

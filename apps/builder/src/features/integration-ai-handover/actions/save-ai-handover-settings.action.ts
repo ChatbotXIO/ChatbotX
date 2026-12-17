@@ -35,6 +35,7 @@ export const saveAiHandoverSettingsAction = workspaceActionClient
         // Also stops the Page's running enable when the automation is saved off.
         const saved = await aiHandoverBulkRunService.saveSettings({
           ...parsedInput,
+          botPauseDuration: parsedInput.botPauseDuration ?? null,
           workspaceId,
           inboxId,
         })
@@ -45,6 +46,7 @@ export const saveAiHandoverSettingsAction = workspaceActionClient
           gotoFlowId: saved.gotoFlowId,
           returnMessage: saved.returnMessage ?? "",
           pauseBotWaitingForStaff: saved.pauseBotWaitingForStaff,
+          botPauseDuration: saved.botPauseDuration ?? undefined,
         }
       } catch (error) {
         return await rethrowTranslated(error, SAVE_ERROR_COPY_KEYS)

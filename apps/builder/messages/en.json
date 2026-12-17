@@ -1272,7 +1272,8 @@
       "orderMarked": "Comment marked as order",
       "commentedDuringLive": "Commented during a livestream",
       "reviewRecommendation": "Page review",
-      "orderStatus": "Order status"
+      "orderStatus": "Order status",
+      "botResumesAt": "Bot resumes at"
     },
     "fieldGroups": {
       "opportunity": "Opportunity",
@@ -1379,7 +1380,11 @@
       "value": "Hidden",
       "label": "You do not have permission to view or change this condition."
     },
-    "reviewRecommendationUnknown": "Recommendation not stated"
+    "reviewRecommendationUnknown": "Recommendation not stated",
+    "botPauseKinds": {
+      "scheduled": "Paused until a set time",
+      "forever": "Paused until turned back on"
+    }
   },
   "channels": {
     "title": "Channels",
@@ -17596,5 +17601,24 @@
       "noMatch": "No language found",
       "hint": "AI writes the post, slides and video in this language."
     }
+  },
+  "botPauseDuration": {
+    "label": "Pause bot for",
+    "presets": {
+      "hour": "1 hour",
+      "day": "1 day",
+      "forever": "Until turned back on",
+      "custom": "Custom"
+    },
+    "amount": "Enter a number",
+    "units": {
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
+    },
+    "resumesIn": "Bot resumes in {duration} ({time})",
+    "pausedIndefinitely": "Bot is paused until turned back on",
+    "pause": "Pause bot",
+    "invalidAmount": "Enter a whole number of at least 1, up to 365 days in total."
   }
 }

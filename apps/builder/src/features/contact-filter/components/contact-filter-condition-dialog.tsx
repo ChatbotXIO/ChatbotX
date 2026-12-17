@@ -824,6 +824,16 @@ export const ContactFilterConditionDialog = ({
     ) {
       return { valueType: null, valueOptions: [] }
     }
+    // A field can offer other values for `in` / `notIn` (`setOptions`).
+    const isSetOperator =
+      watchOperator === operatorTypes.enum.in ||
+      watchOperator === operatorTypes.enum.notIn
+    if (isSetOperator && activeConfig.setOptions) {
+      return {
+        valueType: activeConfig.formField,
+        valueOptions: activeConfig.setOptions,
+      }
+    }
     return {
       valueType: activeConfig.formField,
       valueOptions: activeConfig.options ?? [],

@@ -19,6 +19,11 @@ export type UpsertAiHandoverSettingsInput = AiHandoverSettingsInboxRef & {
     | "gotoFlowId"
     | "returnMessage"
     | "pauseBotWaitingForStaff"
+  > &
+  // Required (not optional) so a save always overwrites it, `null` resetting
+  // the pause to its default.
+  Required<
+    Pick<typeof aiHandoverSettingsModel.$inferInsert, "botPauseDuration">
   >
 
 export type SetApplyToAllInput = AiHandoverSettingsInboxRef & {
@@ -143,6 +148,7 @@ export const aiHandoverSettingsRepository = {
         gotoFlowId: null,
         returnMessage: null,
         pauseBotWaitingForStaff: false,
+        botPauseDuration: null,
         applyToAllCustomers: false,
         applyToAllRevision: 0,
         applyToAllMessage: null,

@@ -1230,7 +1230,8 @@
       "orderMarked": "Sipariş oluşturuldu olarak işaretlenen yorum",
       "commentedDuringLive": "Canlı yayın sırasında yorum yaptı",
       "reviewRecommendation": "Sayfa değerlendirmesi",
-      "orderStatus": "Sipariş durumu"
+      "orderStatus": "Sipariş durumu",
+      "botResumesAt": "Botun devam edeceği zaman"
     },
     "fieldGroups": {
       "opportunity": "Fırsat",
@@ -1337,7 +1338,11 @@
       "value": "Gizli",
       "label": "Bu koşulu görüntüleme veya değiştirme izniniz yok."
     },
-    "reviewRecommendationUnknown": "Öneri belirtilmedi"
+    "reviewRecommendationUnknown": "Öneri belirtilmedi",
+    "botPauseKinds": {
+      "scheduled": "Belirli bir zamana kadar duraklatıldı",
+      "forever": "Yeniden açılana kadar duraklatıldı"
+    }
   },
   "channels": {
     "title": "Kanallar",
@@ -17596,5 +17601,24 @@
       "noMatch": "Dil bulunamadı",
       "hint": "Yapay zeka gönderiyi, slaytları ve videoyu bu dilde yazar."
     }
+  },
+  "botPauseDuration": {
+    "label": "Botu şu süre duraklat",
+    "presets": {
+      "hour": "1 saat",
+      "day": "1 gün",
+      "forever": "Yeniden açılana kadar",
+      "custom": "Özel"
+    },
+    "amount": "Bir sayı girin",
+    "units": {
+      "minutes": "Dakika",
+      "hours": "Saat",
+      "days": "Gün"
+    },
+    "resumesIn": "Bot {duration} sonra devam edecek ({time})",
+    "pausedIndefinitely": "Bot süresiz olarak duraklatıldı",
+    "pause": "Botu duraklat",
+    "invalidAmount": "En az 1 olan bir tam sayı girin, toplamda en fazla 365 gün."
   }
 }

@@ -469,7 +469,7 @@ chatbotx conversations unread add <id>
 chatbotx conversations follow add <id>
 chatbotx conversations unfollow add <id>
 chatbotx conversations enable-bot add <id>
-chatbotx conversations disable-bot add <id>
+chatbotx conversations disable-bot add <id>          # optional --body '{"botPauseDuration":{"unit":"hours","amount":2}}' (unit minutes|hours|days, or {"unit":"forever"}; max 365 days). Omitted = 24 hours and never shortens a pause already running
 chatbotx conversations mark-order add <id>          # comment conversations only: mark as an order created (idempotent; 422 orderMarkNotSupported on any conversation that is not a post comment thread: direct, email or review); returns orderMarkedAt
 chatbotx conversations unmark-order add <id>        # reverse mark-order (idempotent); returns orderMarkedAt: null
 chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs

@@ -1,3 +1,4 @@
+import type { BotPauseDuration } from "@chatbotx.io/utils/conversation"
 import {
   boolean,
   index,
@@ -58,6 +59,10 @@ export const aiHandoverSettingsModel = pgTable(
     returnMessage: text(),
     // Pause the bot for the contact after the hand-back, waiting for a human.
     pauseBotWaitingForStaff: boolean().notNull().default(false),
+    // How long that pause lasts; NULL = the default of 1 day. Nullable jsonb
+    // with NO `.default()` (AGENTS.md "phantom jsonb defaults"): every write
+    // supplies it, `null` when none is chosen.
+    botPauseDuration: jsonb().$type<BotPauseDuration>(),
     // "Apply to all customers": the DESIRED state of the Page's conversations
     // (true = every eligible thread handed to the AI). A bulk run reconciles
     // the Page to it; `applyToAllRevision` counts real changes of it (a click

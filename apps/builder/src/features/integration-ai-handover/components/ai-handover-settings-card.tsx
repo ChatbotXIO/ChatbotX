@@ -20,7 +20,10 @@ import { useQueryClient } from "@tanstack/react-query"
 import { InfoIcon, Loader2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useEffect } from "react"
 import { toast } from "sonner"
+import { isBotPauseDurationValid } from "@/features/conversations/components/bot-pause-duration-field"
+import { BotPauseDurationFormField } from "@/features/conversations/components/bot-pause-duration-form-field"
 import { ClearableFlowSelector } from "@/features/sequences/components/flow-selector"
 import { orpc } from "@/lib/orpc/query"
 import { saveAiHandoverSettingsAction } from "../actions/save-ai-handover-settings.action"
@@ -85,6 +88,15 @@ export function AiHandoverSettingsCard({
     },
   )
   const isSaving = action.isExecuting
+  const isPauseBotOn = form.watch("pauseBotWaitingForStaff") === true
+  const botPauseDuration = form.watch("botPauseDuration")
+  // A half-typed custom duration hidden by switching the pause off would block
+  // Save with an error nobody can see: drop it back to the default.
+  useEffect(() => {
+    if (!(isPauseBotOn || isBotPauseDurationValid(botPauseDuration))) {
+      form.setValue("botPauseDuration", undefined)
+    }
+  }, [isPauseBotOn, botPauseDuration, form])
 
   return (
     <Card>
@@ -153,6 +165,9 @@ export function AiHandoverSettingsCard({
                 name="pauseBotWaitingForStaff"
                 required
               />
+              {isPauseBotOn && (
+                <BotPauseDurationFormField name="botPauseDuration" />
+              )}
             </fieldset>
 
             {canEdit ? (

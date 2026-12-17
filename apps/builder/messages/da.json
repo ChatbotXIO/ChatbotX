@@ -1230,7 +1230,8 @@
       "orderMarked": "Kommentar markeret som ordre oprettet",
       "commentedDuringLive": "Kommenterede under en livestream",
       "reviewRecommendation": "Sideanmeldelse",
-      "orderStatus": "Ordrestatus"
+      "orderStatus": "Ordrestatus",
+      "botResumesAt": "Bot genoptages"
     },
     "fieldGroups": {
       "opportunity": "Salgsmulighed",
@@ -1337,7 +1338,11 @@
       "value": "Skjult",
       "label": "Du har ikke tilladelse til at se eller ændre denne betingelse."
     },
-    "reviewRecommendationUnknown": "Anbefaling ikke angivet"
+    "reviewRecommendationUnknown": "Anbefaling ikke angivet",
+    "botPauseKinds": {
+      "scheduled": "På pause indtil et bestemt tidspunkt",
+      "forever": "På pause indtil den tændes igen"
+    }
   },
   "fields": {
     "optionalHint": "(valgfri)",
@@ -17596,5 +17601,24 @@
       "noMatch": "Intet sprog fundet",
       "hint": "AI skriver opslaget, slides og video på dette sprog."
     }
+  },
+  "botPauseDuration": {
+    "label": "Sæt botten på pause i",
+    "presets": {
+      "hour": "1 time",
+      "day": "1 dag",
+      "forever": "Indtil den tændes igen",
+      "custom": "Brugerdefineret"
+    },
+    "amount": "Indtast et tal",
+    "units": {
+      "minutes": "Minutter",
+      "hours": "Timer",
+      "days": "Dage"
+    },
+    "resumesIn": "Botten genoptages om {duration} ({time})",
+    "pausedIndefinitely": "Botten er sat på pause på ubestemt tid",
+    "pause": "Sæt botten på pause",
+    "invalidAmount": "Indtast et helt tal på mindst 1, i alt højst 365 dage."
   }
 }

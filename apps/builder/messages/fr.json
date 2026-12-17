@@ -1230,7 +1230,8 @@
       "orderMarked": "Commentaire marqué commande créée",
       "commentedDuringLive": "A commenté pendant un direct",
       "reviewRecommendation": "Avis sur la page",
-      "orderStatus": "Statut de la commande"
+      "orderStatus": "Statut de la commande",
+      "botResumesAt": "Reprise du bot le"
     },
     "fieldGroups": {
       "opportunity": "Opportunité",
@@ -1337,7 +1338,11 @@
       "value": "Masqué",
       "label": "Vous n'avez pas l'autorisation d'afficher ou de modifier cette condition."
     },
-    "reviewRecommendationUnknown": "Recommandation non précisée"
+    "reviewRecommendationUnknown": "Recommandation non précisée",
+    "botPauseKinds": {
+      "scheduled": "En pause jusqu'à une heure précise",
+      "forever": "En pause jusqu'à réactivation"
+    }
   },
   "fields": {
     "optionalHint": "(facultatif)",
@@ -17596,5 +17601,24 @@
       "noMatch": "Aucune langue trouvée",
       "hint": "L'IA rédige la publication, les diapositives et la vidéo dans cette langue."
     }
+  },
+  "botPauseDuration": {
+    "label": "Mettre le bot en pause pendant",
+    "presets": {
+      "hour": "1 heure",
+      "day": "1 jour",
+      "forever": "Jusqu'à sa réactivation",
+      "custom": "Personnalisé"
+    },
+    "amount": "Saisissez un nombre",
+    "units": {
+      "minutes": "Minutes",
+      "hours": "Heures",
+      "days": "Jours"
+    },
+    "resumesIn": "Le bot reprend dans {duration} ({time})",
+    "pausedIndefinitely": "Bot en pause indéfiniment",
+    "pause": "Mettre le bot en pause",
+    "invalidAmount": "Saisissez un nombre entier d’au moins 1, jusqu’à 365 jours au total."
   }
 }

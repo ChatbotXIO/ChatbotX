@@ -54,6 +54,8 @@ import {
 import { buildContinentWhere } from "./continent"
 import { parseConversationAssigneeValues } from "./conversation-assignee"
 import {
+  buildBotPauseKindWhere,
+  buildBotResumesAtWhere,
   buildBotStateWhere,
   buildFirstMessageAtWhere,
   buildReviewRecommendationWhere,
@@ -840,6 +842,12 @@ function buildConditionWhere(
       )
 
     case "conversationTransferredToHuman":
+      if (
+        operator === operatorTypes.enum.in ||
+        operator === operatorTypes.enum.notIn
+      ) {
+        return buildBotPauseKindWhere(operator, value)
+      }
       return buildExistsBooleanWhere(
         conversationExists,
         isBotPausedSql(
@@ -852,6 +860,9 @@ function buildConditionWhere(
 
     case "botState":
       return buildBotStateWhere(operator, value)
+
+    case "botResumesAt":
+      return buildBotResumesAtWhere(operator, value, timezone)
 
     case "orderMarked":
       return buildExistsBooleanWhere(

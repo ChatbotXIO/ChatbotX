@@ -36,6 +36,18 @@ export const isBotPausedSql = (
 ): SQL =>
   sql`(${botEnabled} = false AND (${botResumeAt} IS NULL OR ${botResumeAt} > NOW()))`
 
+/** Paused until a set time: the pause has a resume time still to come. */
+export const isBotPausedScheduledSql = (
+  botEnabled: SQLWrapper,
+  botResumeAt: SQLWrapper,
+): SQL => sql`(${botEnabled} = false AND ${botResumeAt} > NOW())`
+
+/** Paused until someone turns the bot back on: no resume time. */
+export const isBotPausedForeverSql = (
+  botEnabled: SQLWrapper,
+  botResumeAt: SQLWrapper,
+): SQL => sql`(${botEnabled} = false AND ${botResumeAt} IS NULL)`
+
 /** The bot columns of a conversation that `botStateSql` reads. */
 export type BotStateColumns = {
   botEnabled: SQLWrapper

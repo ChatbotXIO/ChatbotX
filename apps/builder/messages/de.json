@@ -1230,7 +1230,8 @@
       "orderMarked": "Kommentar als Bestellung erstellt markiert",
       "commentedDuringLive": "Während eines Livestreams kommentiert",
       "reviewRecommendation": "Seitenbewertung",
-      "orderStatus": "Bestellstatus"
+      "orderStatus": "Bestellstatus",
+      "botResumesAt": "Bot setzt fort am"
     },
     "fieldGroups": {
       "opportunity": "Verkaufschance",
@@ -1337,7 +1338,11 @@
       "value": "Verborgen",
       "label": "Sie haben keine Berechtigung, diese Bedingung anzuzeigen oder zu ändern."
     },
-    "reviewRecommendationUnknown": "Empfehlung nicht angegeben"
+    "reviewRecommendationUnknown": "Empfehlung nicht angegeben",
+    "botPauseKinds": {
+      "scheduled": "Pausiert bis zu einer festen Zeit",
+      "forever": "Pausiert bis zum Wiedereinschalten"
+    }
   },
   "fields": {
     "optionalHint": "(optional)",
@@ -17596,5 +17601,24 @@
       "noMatch": "Keine Sprache gefunden",
       "hint": "Die KI schreibt Beitrag, Slides und Video in dieser Sprache."
     }
+  },
+  "botPauseDuration": {
+    "label": "Bot pausieren für",
+    "presets": {
+      "hour": "1 Stunde",
+      "day": "1 Tag",
+      "forever": "Bis er wieder eingeschaltet wird",
+      "custom": "Benutzerdefiniert"
+    },
+    "amount": "Zahl eingeben",
+    "units": {
+      "minutes": "Minuten",
+      "hours": "Stunden",
+      "days": "Tage"
+    },
+    "resumesIn": "Bot setzt in {duration} fort ({time})",
+    "pausedIndefinitely": "Bot unbefristet pausiert",
+    "pause": "Bot pausieren",
+    "invalidAmount": "Gib eine ganze Zahl ab 1 ein, insgesamt höchstens 365 Tage."
   }
 }

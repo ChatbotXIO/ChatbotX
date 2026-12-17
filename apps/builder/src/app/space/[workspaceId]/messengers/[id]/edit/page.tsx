@@ -75,6 +75,7 @@ export default async function UpdateMessengerPage(props: {
           returnMessage: aiHandoverSettings?.returnMessage ?? "",
           pauseBotWaitingForStaff:
             aiHandoverSettings?.pauseBotWaitingForStaff ?? false,
+          botPauseDuration: aiHandoverSettings?.botPauseDuration ?? undefined,
         }}
         workspaceId={workspaceId}
       />

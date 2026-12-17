@@ -148,6 +148,7 @@ const toAiHandoverSettingsFields = (
   gotoFlowId: saved?.gotoFlowId ?? null,
   returnMessage: saved?.returnMessage ?? null,
   pauseBotWaitingForStaff: saved?.pauseBotWaitingForStaff ?? false,
+  botPauseDuration: saved?.botPauseDuration ?? null,
 })
 
 const SETTINGS_LOCK_SECONDS = 30

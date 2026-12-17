@@ -41,6 +41,7 @@ import { listWebsiteSources } from "../queries/list-website-sources.query"
 import {
   assignConversationPublicRequest,
   conversationIdPathParam,
+  disableBotPublicRequest,
   getConversationPublicResponse,
   listConversationParticipantsRequest,
   orderMarkResponse,
@@ -599,10 +600,10 @@ export const conversationsPublicRouter = {
       path: "/v1/conversations/{id}/disable-bot",
       summary: "Disable bot for conversation (hand off to human)",
       description:
-        "Turns the bot off for a conversation so a human agent takes over. Use `conversations.enableBot` to reverse.",
+        'Turns the bot off for a conversation so a human agent takes over. Pass `botPauseDuration` (`{ unit: "minutes" | "hours" | "days", amount }` or `{ unit: "forever" }`) to choose how long the bot stays off; without it the bot is paused for 24 hours (a pause that is already running is never shortened). Use `conversations.enableBot` to reverse.',
       tags: ["Conversations"],
     })
-    .input(conversationIdPathParam)
+    .input(disableBotPublicRequest.and(conversationIdPathParam))
     .output(successResponse)
     .errors(possibleErrorsOnMutatingResource)
     .handler(async ({ context, input }) => {
@@ -613,6 +614,7 @@ export const conversationsPublicRouter = {
         ids: [input.id],
         botEnabled: false,
         botPauseReason: "manual",
+        botPauseDuration: input.botPauseDuration,
         userId: context.member?.userId,
         triggerContext: {
           triggerSource: "api",

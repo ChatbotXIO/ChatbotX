@@ -1272,7 +1272,8 @@
       "orderMarked": "Bình luận đã đánh dấu là đơn",
       "commentedDuringLive": "Bình luận khi đang livestream",
       "reviewRecommendation": "Đánh giá Trang",
-      "orderStatus": "Trạng thái đơn hàng"
+      "orderStatus": "Trạng thái đơn hàng",
+      "botResumesAt": "Bot hoạt động lại lúc"
     },
     "fieldGroups": {
       "opportunity": "Cơ hội",
@@ -1379,7 +1380,11 @@
       "value": "Đã ẩn",
       "label": "Bạn không có quyền xem hoặc thay đổi điều kiện này."
     },
-    "reviewRecommendationUnknown": "Không rõ có đề xuất hay không"
+    "reviewRecommendationUnknown": "Không rõ có đề xuất hay không",
+    "botPauseKinds": {
+      "scheduled": "Tạm dừng đến một thời điểm",
+      "forever": "Tạm dừng đến khi bật lại"
+    }
   },
   "channels": {
     "title": "Kênh",
@@ -17596,5 +17601,24 @@
       "noMatch": "Không thấy ngôn ngữ nào",
       "hint": "AI viết bài, chữ trên ảnh và video bằng ngôn ngữ này."
     }
+  },
+  "botPauseDuration": {
+    "label": "Tạm dừng bot trong",
+    "presets": {
+      "hour": "1 giờ",
+      "day": "1 ngày",
+      "forever": "Đến khi bật lại",
+      "custom": "Tùy chỉnh"
+    },
+    "amount": "Nhập một số",
+    "units": {
+      "minutes": "Phút",
+      "hours": "Giờ",
+      "days": "Ngày"
+    },
+    "resumesIn": "Bot sẽ hoạt động lại sau {duration} ({time})",
+    "pausedIndefinitely": "Bot đang tạm dừng đến khi được bật lại",
+    "pause": "Tạm dừng bot",
+    "invalidAmount": "Nhập số nguyên từ 1 trở lên, tối đa 365 ngày."
   }
 }

@@ -1,5 +1,6 @@
 import { aiHandoverTimeRangesSchema } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
+import { botPauseDurationSchema } from "@chatbotx.io/utils/conversation"
 import { z } from "zod"
 import { publicListRequest } from "@/lib/public-api/list"
 import { aiHandoverBulkRunResource, getApplyToAllStatusResponse } from "./bulk"
@@ -29,7 +30,21 @@ export const aiHandoverSettingsResource = z.object({
   pauseBotWaitingForStaff: z
     .boolean()
     .describe("Pause the bot for the contact after the hand-back."),
+  botPauseDuration: botPauseDurationSchema
+    .nullable()
+    .describe(
+      "How long `pauseBotWaitingForStaff` pauses the bot; null is the default of 1 day.",
+    ),
 })
+
+// Optional on input so a request that predates the field keeps working: an
+// omitted value keeps the saved duration (PUT and PATCH); null sets the default.
+const botPauseDurationInput = botPauseDurationSchema
+  .nullable()
+  .optional()
+  .describe(
+    "How long `pauseBotWaitingForStaff` pauses the bot: null sets the default of 1 day; omit it to keep the saved value.",
+  )
 
 const returnMessageInput = z
   .string()
@@ -42,7 +57,10 @@ const returnMessageInput = z
 // Own object (not the UI form schema) so a GET result can be sent back to PUT
 // (`returnMessage` is null there) and `message` can be omitted for an ON.
 export const saveAiHandoverSettingsPublicRequest = aiHandoverSettingsResource
-  .extend({ returnMessage: returnMessageInput })
+  .extend({
+    returnMessage: returnMessageInput,
+    botPauseDuration: botPauseDurationInput,
+  })
   .and(aiHandoverInboxIdParam)
   .refine((value) => !value.scheduleEnabled || value.timeRanges.length > 0, {
     path: ["timeRanges"],
@@ -51,7 +69,10 @@ export const saveAiHandoverSettingsPublicRequest = aiHandoverSettingsResource
 
 /** Only the fields to change; the others keep their saved value. */
 export const patchAiHandoverSettingsPublicRequest = aiHandoverSettingsResource
-  .extend({ returnMessage: returnMessageInput })
+  .extend({
+    returnMessage: returnMessageInput,
+    botPauseDuration: botPauseDurationInput,
+  })
   .partial()
   .and(aiHandoverInboxIdParam)
 

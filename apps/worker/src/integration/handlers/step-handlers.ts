@@ -38,6 +38,7 @@ import {
   resolveWhatsappMessageSourceId,
   sendTypingToChannel,
 } from "../../chat/handlers/send-message"
+import { botPauseDurationOf } from "../../lib/bot-pause-duration"
 import { logger } from "../../lib/logger"
 import { resolveIntegrationContextFromContactInbox } from "../../services/integrations"
 import type { ExecuteStepProps } from "./flow"
@@ -612,6 +613,7 @@ export async function stepDisableBot({
   startedByContactMessage,
   isBulkBroadcast,
   metadata,
+  step,
 }: ExecuteStepProps<DisableBotStepSchema>) {
   // Only a run positively known to react to the contact's message may reopen
   // the waiting-for-human window; broadcast, sequence, trigger-started and
@@ -624,6 +626,7 @@ export async function stepDisableBot({
   await conversationService.disableBotState({
     workspaceId: conversation.workspaceId,
     botPauseReason: "flow",
+    botPauseDuration: botPauseDurationOf(step.botPauseDuration),
     conversations: [conversation],
     reopenUnansweredHumanReplyWindow: reactsToContactMessage,
     triggerContext: {

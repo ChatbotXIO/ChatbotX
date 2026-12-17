@@ -12,6 +12,7 @@ import {
   IntegrationJobAction,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
+import { botPauseDurationOf } from "../../lib/bot-pause-duration"
 import { logger } from "../../lib/logger"
 import { handoffExecutorService } from "../../trigger/services/handoff-executor.service"
 
@@ -159,6 +160,7 @@ export async function startHandoverResponse(
       conversationId: props.thread.conversation.id,
       channel: props.integrationType,
       inboxId: props.inboxId,
+      botPauseDuration: botPauseDurationOf(settings.botPauseDuration),
       reason: "ai_agent_handback",
       source: "thread_control_handback",
     })
