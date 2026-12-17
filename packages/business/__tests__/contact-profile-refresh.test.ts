@@ -25,12 +25,14 @@ const findByIdOrFailMock = vi.fn()
 const findByIdMock = vi.fn()
 const updateMock = vi.fn()
 const updateIfProfileNameEmptyMock = vi.fn()
+const fillEmptyProfileDetailsMock = vi.fn()
 vi.mock("../src/contact/service", () => ({
   contactService: {
     findByIdOrFail: findByIdOrFailMock,
     findById: findByIdMock,
     update: updateMock,
     updateIfProfileNameEmpty: updateIfProfileNameEmptyMock,
+    fillEmptyProfileDetails: fillEmptyProfileDetailsMock,
   },
 }))
 
@@ -105,7 +107,10 @@ beforeEach(() => {
   }))
   logProviderErrorForChannelMock.mockResolvedValue(undefined)
   deleteObjectMock.mockResolvedValue(undefined)
-  updateLanguageIfEmptyMock.mockResolvedValue({ id: "inbox-1" })
+  updateLanguageIfEmptyMock.mockResolvedValue({
+    id: "inbox-1",
+    language: "vi",
+  })
 })
 
 // ─── rules.ts ────────────────────────────────────────────────────────────
@@ -387,6 +392,7 @@ describe("contactProfileRefreshService.refresh", () => {
     findByIdOrFailMock.mockResolvedValueOnce({
       firstName: "Jane",
       lastName: null,
+      gender: "female",
     })
     const fetchProfile = vi.fn()
 
@@ -847,7 +853,7 @@ describe("contactProfileRefreshService.refresh — ContactInbox.language write",
       }),
     )
 
-    expect(result.status).toBe("updated")
+    expect(result).toMatchObject({ status: "updated", language: "vi" })
     expect(updateLanguageIfEmptyMock).toHaveBeenCalledTimes(1)
     expect(updateLanguageIfEmptyMock).toHaveBeenCalledWith({
       workspaceId: "ws-1",
@@ -913,6 +919,7 @@ describe("contactProfileRefreshService.refresh — ContactInbox.language write",
     )
 
     expect(result.status).toBe("updated")
+    expect(result).toHaveProperty("language", undefined)
     expect(updateLanguageIfEmptyMock).toHaveBeenCalledTimes(1)
     expect(warnMock).not.toHaveBeenCalled()
   })
@@ -935,6 +942,7 @@ describe("contactProfileRefreshService.refresh — ContactInbox.language write",
     findByIdOrFailMock.mockResolvedValueOnce({
       firstName: "Jane",
       lastName: null,
+      gender: "female",
     })
     const fetchProfile = vi.fn()
 
@@ -1186,5 +1194,108 @@ describe("applyContactProfileIfNameEmpty", () => {
 
     expect(result).toBeUndefined()
     expect(deleteObjectMock).not.toHaveBeenCalled()
+  })
+})
+
+describe("contactProfileRefreshService.refresh: missing details of a named contact", () => {
+  const named = {
+    firstName: "Jane",
+    lastName: null,
+    gender: null,
+    locale: null,
+    timezone: null,
+  }
+  const filled = { id: "contact-1", ...named, gender: "female" }
+
+  const refreshNamed = (
+    fetchProfile: () => Promise<unknown>,
+    overrides: Record<string, unknown> = {},
+  ) =>
+    contactProfileRefreshService.refresh(
+      refreshInput({ fetchProfile, ...overrides }) as never,
+    )
+
+  beforeEach(() => {
+    findByIdOrFailMock.mockResolvedValue(named)
+    fillEmptyProfileDetailsMock.mockResolvedValue(filled)
+  })
+
+  test("writes only the normalized details, without the avatar or the name", async () => {
+    const fetchProfile = vi.fn(async () => ({
+      sourceId: "psid-1",
+      firstName: "Other",
+      gender: "female",
+      locale: "vi_VN",
+      timezone: "+07:00",
+    }))
+
+    await expect(refreshNamed(fetchProfile)).resolves.toEqual({
+      status: "updated",
+      contact: filled,
+      language: "vi",
+    })
+
+    expect(fetchProfile).toHaveBeenCalledWith({ includeAvatar: false })
+    expect(fillEmptyProfileDetailsMock).toHaveBeenCalledWith(
+      { workspaceId: "ws-1", id: "contact-1", accessScope: undefined },
+      { gender: "female", locale: "vi_VN", timezone: "Asia/Bangkok" },
+    )
+    expect(updateLanguageIfEmptyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ contactInboxId: "inbox-1", language: "vi" }),
+    )
+    expect(updateIfProfileNameEmptyMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["gender", { gender: "unknown" }],
+    ["locale", { locale: "vi_VN" }],
+    ["timezone", { timezone: "Asia/Bangkok" }],
+  ])("one known detail (%s) is enough to ask nothing", async (_field, known) => {
+    findByIdOrFailMock.mockResolvedValue({ ...named, ...known })
+    const fetchProfile = vi.fn()
+
+    await expect(refreshNamed(fetchProfile)).resolves.toEqual({
+      status: "skipped",
+      reason: "profileComplete",
+    })
+    expect(fetchProfile).not.toHaveBeenCalled()
+  })
+
+  test("another channel is left alone", async () => {
+    const fetchProfile = vi.fn()
+
+    await expect(
+      refreshNamed(fetchProfile, {
+        contactInbox: { ...CONTACT_INBOX, channel: "zalo" },
+      }),
+    ).resolves.toEqual({ status: "skipped", reason: "profileComplete" })
+    expect(fetchProfile).not.toHaveBeenCalled()
+  })
+
+  test("writes nothing when the channel still returns only a name", async () => {
+    await expect(
+      refreshNamed(async () => ({ sourceId: "psid-1", firstName: "Jane" })),
+    ).resolves.toEqual({ status: "unavailable" })
+
+    expect(fillEmptyProfileDetailsMock).not.toHaveBeenCalled()
+  })
+
+  test("an operator edit during the lookup wins", async () => {
+    fillEmptyProfileDetailsMock.mockResolvedValue(undefined)
+
+    await expect(
+      refreshNamed(async () => ({ sourceId: "psid-1", gender: "female" })),
+    ).resolves.toEqual({ status: "skipped", reason: "profileComplete" })
+    expect(updateLanguageIfEmptyMock).not.toHaveBeenCalled()
+  })
+
+  test("a failed lookup is only logged: no Error Log row, no cooldown", async () => {
+    await expect(
+      refreshNamed(() => Promise.reject(new Error("graph down"))),
+    ).resolves.toEqual({ status: "failed" })
+
+    expect(warnMock).toHaveBeenCalledTimes(1)
+    expect(logProviderErrorForChannelMock).not.toHaveBeenCalled()
+    expect(setNumberMock).not.toHaveBeenCalled()
   })
 })

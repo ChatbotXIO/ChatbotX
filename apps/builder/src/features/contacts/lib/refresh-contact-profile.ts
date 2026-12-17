@@ -1,5 +1,6 @@
 import {
   type ContactAccessScope,
+  type ContactProfileFetcher,
   type ContactProfileRefreshResult,
   contactInboxService,
   contactProfileRefreshService,
@@ -29,6 +30,7 @@ const toClientResult = (
         contact: canViewEmailAndPhone
           ? contact
           : maskContactEmailAndPhone(contact),
+        language: result.language,
       }
     }
     case "skipped":
@@ -81,12 +83,12 @@ export const refreshContactProfile = async (input: {
   // channels — this closure is only invoked by the service after it confirms
   // `hasOnDemandProfileApi(channel)`, so an unsupported channel never reaches
   // the (otherwise `undefined`) factory lookup.
-  const fetchProfile = () =>
+  const fetchProfile: ContactProfileFetcher = (options) =>
     profileFetcherFactories[channel as OnDemandProfileChannel]({
       workspaceId,
       inboxId: contactInbox.inboxId,
       sourceId: contactInbox.sourceId,
-    })()
+    })(options)
 
   const result = await contactProfileRefreshService.refresh({
     workspaceId,

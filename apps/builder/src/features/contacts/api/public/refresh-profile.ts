@@ -19,7 +19,7 @@ export const contactsRefreshProfilePublicRouter = {
       path: "/v1/contacts/{identifier}/refresh-profile",
       summary: "Refresh contact profile from channel",
       description:
-        'Re-fetches the contact\'s profile (name, avatar, ...) from the channel API for the given contact inbox, when the channel supports on-demand profile lookup. Returns `{status:"skipped",reason:...}` rather than an error when nothing needed refreshing.',
+        'Re-fetches the contact\'s profile (name, avatar, ...) from the channel API for the given contact inbox, when the channel supports on-demand profile lookup. For a Messenger contact that already has a name, fills only an empty gender, locale and timezone, when none of the three is known. Returns `{status:"skipped",reason:...}` rather than an error when nothing needed refreshing.',
       tags: ["Contacts"],
     })
     .input(

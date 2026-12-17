@@ -114,6 +114,7 @@ describe("refreshContactProfile", () => {
     mocks.refresh.mockResolvedValueOnce({
       status: "updated",
       contact: updatedContact,
+      language: "vi",
     })
 
     const result = await refreshContactProfile({
@@ -143,7 +144,11 @@ describe("refreshContactProfile", () => {
       sourceId: "source-1",
     })
 
-    expect(result).toEqual({ status: "updated", contact: updatedContact })
+    expect(result).toEqual({
+      status: "updated",
+      contact: updatedContact,
+      language: "vi",
+    })
   })
 
   test("threads accessScope through to the profile refresh service", async () => {

@@ -4,11 +4,16 @@ import {
   type ContactProfileNameSource,
   contactProfileRefreshService,
   hasEmptyProfileName,
+  isMissingLateProfileDetails,
   resolveInboundProfileNameSource,
 } from "@chatbotx.io/business"
 import { isInboundConversationMessage } from "@chatbotx.io/business/contact-profile-rules"
 import type { ChannelType } from "@chatbotx.io/database/partials"
-import type { ContactInboxModel, InboxModel } from "@chatbotx.io/database/types"
+import type {
+  ContactInboxModel,
+  ContactModel,
+  InboxModel,
+} from "@chatbotx.io/database/types"
 import type { IncomingContact, IncomingMessage } from "@chatbotx.io/sdk"
 import { logger } from "../../lib/logger"
 import { resolveIntegrationContextFromContactInbox } from "../../services/integrations"
@@ -90,7 +95,7 @@ const inboundProfileFetchers: Record<
   // instead of throwing before the service can decide anything.
   channelApi:
     ({ inbox, contactInbox }) =>
-    async () => {
+    async (options) => {
       const { integration, ctx } =
         await resolveIntegrationContextFromContactInbox({
           workspaceId: inbox.workspaceId,
@@ -98,7 +103,7 @@ const inboundProfileFetchers: Record<
         })
       return integration.runChannelHandler("contact", "getProfile", {
         ctx,
-        data: { sourceId: contactInbox.sourceId },
+        data: { sourceId: contactInbox.sourceId, ...options },
       })
     },
 }
@@ -146,4 +151,54 @@ export const refreshExistingContactProfile = async (
       "refreshExistingContactProfile: unexpected error",
     )
   }
+}
+
+/** A contact silent for this long is looked up again when they write. */
+const PROFILE_DETAILS_IDLE_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Whether an existing contact with no profile details writes to the page for the
+ * first time, or again after a day of silence: contacts created from a comment
+ * or an ad click, and older ones that were never filled. `contactInbox` is the
+ * row read before this message was recorded. The idle time keeps a page that
+ * never shares the details from being asked on every message.
+ */
+export const shouldFillProfileDetails = (candidate: {
+  incomingMessage: IncomingMessage
+  contact: Pick<ContactModel, "gender" | "locale" | "timezone">
+  contactInbox: Pick<ContactInboxModel, "channel" | "lastIncomingMessageAt">
+  isNewContact: boolean
+  messageCreatedAt: Date
+}): boolean => {
+  const { contactInbox, messageCreatedAt } = candidate
+  const { lastIncomingMessageAt } = contactInbox
+  return (
+    !candidate.isNewContact &&
+    isInboundConversationMessage(candidate.incomingMessage) &&
+    isMissingLateProfileDetails(
+      contactInbox.channel as ChannelType,
+      candidate.contact,
+    ) &&
+    (lastIncomingMessageAt === null ||
+      messageCreatedAt.getTime() - lastIncomingMessageAt.getTime() >
+        PROFILE_DETAILS_IDLE_MS)
+  )
+}
+
+/** How long the automated reply waits for the details; the lookup goes on after. */
+const PROFILE_DETAILS_WAIT_MS = 3000
+
+/** `refreshExistingContactProfile` (never throws) with a cap on the wait. */
+export const fillContactProfileDetails = async (
+  input: Omit<RefreshExistingContactProfileInput, "source">,
+): Promise<void> => {
+  let timer: NodeJS.Timeout | undefined
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, PROFILE_DETAILS_WAIT_MS)
+  })
+  await Promise.race([
+    refreshExistingContactProfile({ ...input, source: "channelApi" }),
+    timeout,
+  ])
+  clearTimeout(timer)
 }
