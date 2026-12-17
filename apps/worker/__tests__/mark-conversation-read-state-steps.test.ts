@@ -41,9 +41,6 @@ vi.mock("../src/services/integrations", () => ({
   resolveIntegrationContextFromContactInbox:
     mocks.resolveIntegrationContextFromContactInbox,
 }))
-vi.mock("../src/chat/typing-indicator-schedule", () => ({
-  scheduleTypingRefresh: vi.fn(),
-}))
 vi.mock("../src/chat/handlers/send-message", async () => {
   // `channelTypes` is a plain enum re-export (see packages/database/src/partials/channel.ts)
   // with no DB dependency, so importing it unmocked here is safe.

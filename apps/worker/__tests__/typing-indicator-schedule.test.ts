@@ -21,7 +21,7 @@ const NOW = new Date("2026-01-01T00:00:00.000Z")
 const data = {
   conversation: { id: "conv-1" },
   contactInbox: { id: "ci-1" },
-  typing: false,
+  typing: true,
   seconds: 47,
   expiresAt: NOW.getTime() + 47_000,
 } as unknown as Parameters<typeof showTyping>[0]

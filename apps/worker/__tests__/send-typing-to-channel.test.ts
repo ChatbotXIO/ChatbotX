@@ -132,10 +132,19 @@ describe("sendTypingToChannel", () => {
   })
 
   test.each([
-    ["an expired job", 999, 0],
-    ["a job still wanted", 1001, 1],
-    ["a job without an expiry", undefined, 1],
-  ])("%s: the handler runs %i time(s) after the lookups", async (_name, expiresAt, calls) => {
+    { name: "an expired job", expiresAt: 999, lookups: 0, sends: 0 },
+    { name: "a job still wanted", expiresAt: 1001, lookups: 1, sends: 1 },
+    {
+      name: "a job without an expiry",
+      expiresAt: undefined,
+      lookups: 1,
+      sends: 1,
+    },
+  ])("$name: $lookups lookup(s), $sends send(s)", async ({
+    expiresAt,
+    lookups,
+    sends,
+  }) => {
     vi.useFakeTimers()
     vi.setSystemTime(1000)
     const contactInbox = { id: "ci-1", channel: "messenger" } as never
@@ -148,7 +157,32 @@ describe("sendTypingToChannel", () => {
     })
     vi.useRealTimers()
 
-    expect(mocks.runChannelHandler).toHaveBeenCalledTimes(calls)
+    expect(
+      mocks.resolveIntegrationContextFromContactInbox,
+    ).toHaveBeenCalledTimes(lookups)
+    expect(mocks.runChannelHandler).toHaveBeenCalledTimes(sends)
+  })
+
+  test("a lookup that runs past the deadline sends nothing", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1000)
+    const resolved = await mocks.resolveIntegrationContextFromContactInbox()
+    mocks.resolveIntegrationContextFromContactInbox.mockImplementation(() => {
+      vi.setSystemTime(2000)
+      return Promise.resolve(resolved)
+    })
+    const contactInbox = { id: "ci-1", channel: "messenger" } as never
+
+    const result = await sendTypingToChannel({
+      conversation,
+      contactInbox,
+      typing: true,
+      expiresAt: 1500,
+    })
+    vi.useRealTimers()
+
+    expect(result).toBeUndefined()
+    expect(mocks.runChannelHandler).not.toHaveBeenCalled()
   })
 
   test("channel errors still throw", async () => {

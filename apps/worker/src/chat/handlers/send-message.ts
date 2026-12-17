@@ -1217,6 +1217,12 @@ export async function sendTypingToChannel(
   data: ChatJobSendTyping["data"],
 ): Promise<number | undefined> {
   const { conversation, contactInbox, typing, seconds, expiresAt } = data
+  const hasExpired = () => expiresAt !== undefined && Date.now() >= expiresAt
+
+  // A refresh that ran after its wait ended skips the lookups below.
+  if (hasExpired()) {
+    return
+  }
 
   // Messenger typing is a `sender_action` to the contact: a DM side effect.
   if (checkReviewChatJob({ action: "sendTyping", conversation })) {
@@ -1247,7 +1253,7 @@ export async function sendTypingToChannel(
   })
 
   // The lookups above can outlast a refresh's wait: never re-show typing once it ended.
-  if (expiresAt !== undefined && Date.now() >= expiresAt) {
+  if (hasExpired()) {
     return
   }
 

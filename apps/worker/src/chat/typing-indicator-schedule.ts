@@ -43,7 +43,7 @@ export async function showTyping(
   }
   await chatQueue.add(
     ChatJobAction.sendTyping,
-    { type: ChatJobAction.sendTyping, data: { ...data, typing: true } },
+    { type: ChatJobAction.sendTyping, data },
     {
       delay: Math.max(0, runAt - Date.now()),
       attempts: 1,
