@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   findRecentByContactId: vi.fn(),
   sendTypingToChannel: vi.fn(),
   scheduleTypingRefreshes: vi.fn(async () => undefined),
+  cancelTypingRefreshes: vi.fn(async () => undefined),
   warn: vi.fn(),
 }))
 
@@ -28,7 +29,11 @@ vi.mock("../src/chat/typing-indicator-schedule", async (importOriginal) => {
     await importOriginal<
       typeof import("../src/chat/typing-indicator-schedule")
     >()
-  return { ...actual, scheduleTypingRefreshes: mocks.scheduleTypingRefreshes }
+  return {
+    ...actual,
+    scheduleTypingRefreshes: mocks.scheduleTypingRefreshes,
+    cancelTypingRefreshes: mocks.cancelTypingRefreshes,
+  }
 })
 
 vi.mock("../src/lib/logger", () => ({
@@ -162,6 +167,42 @@ describe("stepSendTyping", () => {
 
     expect(await jobKeyFor("ci-2")).not.toBe(first)
     expect(await jobKeyFor("ci-1")).toBe(first)
+  })
+
+  test("a retry cancels the first run's pending refreshes before scheduling", async () => {
+    await run({ isRetry: true })
+
+    const [jobKey] = mocks.cancelTypingRefreshes.mock.calls[0] as unknown as [
+      string,
+    ]
+    expect(jobKey).toMatch(SHA256_HEX)
+    expect(
+      mocks.cancelTypingRefreshes.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.scheduleTypingRefreshes.mock.invocationCallOrder[0])
+    expect(mocks.scheduleTypingRefreshes).toHaveBeenCalledWith(
+      expect.objectContaining({ jobKey }),
+    )
+  })
+
+  test("a retry past its deadline still cancels the pending refreshes", async () => {
+    vi.setSystemTime(START.getTime() + 60_000)
+
+    await run({ isRetry: true })
+
+    expect(mocks.cancelTypingRefreshes).toHaveBeenCalledOnce()
+    expect(mocks.sendTypingToChannel).not.toHaveBeenCalled()
+  })
+
+  test("a first run cancels nothing", async () => {
+    await run()
+
+    expect(mocks.cancelTypingRefreshes).not.toHaveBeenCalled()
+  })
+
+  test("a retry without a durable key cancels nothing", async () => {
+    await run({ isRetry: true, flowExecutionKey: "flow-inline-abc" })
+
+    expect(mocks.cancelTypingRefreshes).not.toHaveBeenCalled()
   })
 
   test("a random flow key gives no refresh job key", async () => {

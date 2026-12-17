@@ -1,3 +1,4 @@
+import { TYPING_STEP_MAX_SECONDS } from "@chatbotx.io/flow-config"
 import type { TypingIndicatorLifetime } from "@chatbotx.io/sdk"
 import {
   ChatJobAction,
@@ -6,10 +7,24 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { JobsOptions } from "bullmq"
 import { broadcastPriorityJobOptions } from "../integration/handlers/flow-utils"
+import { logger } from "../lib/logger"
 
 /** Safety margin kept before a fixed-lifetime indicator lapses, capped at 5 s. */
 const MAX_REFRESH_MARGIN_MS = 5000
 const REFRESH_MARGIN_RATIO = 5
+
+/**
+ * The shortest refresh interval a channel declares today (a 5 s indicator is
+ * refreshed every 4 s). Bounds how many refresh jobs one step can have, so a
+ * retry knows which ids to cancel.
+ */
+const MIN_REFRESH_INTERVAL_MS = 4000
+const MAX_TYPING_REFRESHES = Math.ceil(
+  (TYPING_STEP_MAX_SECONDS * 1000) / MIN_REFRESH_INTERVAL_MS,
+)
+
+const typingRefreshJobId = (jobKey: string, index: number) =>
+  `flow-typing-${jobKey}-${index}`
 
 type PlanInput = {
   lifetime: TypingIndicatorLifetime
@@ -83,13 +98,14 @@ export async function scheduleTypingRefreshes({
   data,
   jobKey,
 }: ScheduleInput): Promise<void> {
-  if (runAts.length === 0) {
+  const cappedRunAts = runAts.slice(0, MAX_TYPING_REFRESHES)
+  if (cappedRunAts.length === 0) {
     return
   }
 
   const priority = broadcastPriorityJobOptions(data.metadata)
   await chatQueue.addBulk(
-    runAts.map((runAt, index) => {
+    cappedRunAts.map((runAt, index) => {
       const opts: JobsOptions = {
         delay: Math.max(0, runAt - now),
         attempts: 1,
@@ -98,7 +114,7 @@ export async function scheduleTypingRefreshes({
         ...priority,
         ...(jobKey === undefined
           ? {}
-          : { jobId: `flow-typing-${jobKey}-${index}` }),
+          : { jobId: typingRefreshJobId(jobKey, index) }),
       }
       return {
         name: ChatJobAction.sendTyping,
@@ -110,4 +126,24 @@ export async function scheduleTypingRefreshes({
       }
     }),
   )
+}
+
+/**
+ * Removes the refresh jobs a previous run of the same step left pending, so a
+ * retry that ends the wait sooner is not followed by a stale refresh. An id
+ * that does not exist, or a job already running, is ignored. Best effort.
+ */
+export async function cancelTypingRefreshes(jobKey: string): Promise<void> {
+  try {
+    await Promise.all(
+      Array.from({ length: MAX_TYPING_REFRESHES }, (_, index) =>
+        chatQueue.remove(typingRefreshJobId(jobKey, index)),
+      ),
+    )
+  } catch (error) {
+    logger.warn(
+      { err: error, jobKey },
+      "[flow] could not cancel pending typing refreshes",
+    )
+  }
 }

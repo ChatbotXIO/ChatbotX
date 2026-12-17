@@ -41,6 +41,7 @@ import {
   sendTypingToChannel,
 } from "../../chat/handlers/send-message"
 import {
+  cancelTypingRefreshes,
   planTypingRefreshes,
   scheduleTypingRefreshes,
 } from "../../chat/typing-indicator-schedule"
@@ -683,40 +684,44 @@ export const stepSendTyping = async (
   )
 
   try {
-    const contactInbox =
-      secondsLeft > 0
-        ? await resolveContactInbox(
-            baseContactInbox,
-            conversation.workspaceId,
-            conversation.contactId,
-          )
-        : undefined
+    const contactInbox = await resolveContactInbox(
+      baseContactInbox,
+      conversation.workspaceId,
+      conversation.contactId,
+    )
     if (contactInbox) {
-      const data = {
-        conversation,
-        contactInbox,
-        seconds: secondsLeft,
-        metadata: props.metadata,
+      const jobKey = durableFlowIdentityHash(
+        props.flowExecutionKey,
+        props.nodeVisits,
+        { stepId: props.step.id, contactInboxId: contactInbox.id },
+      )
+      // The first run's refreshes carry its own, later deadline.
+      if (props.isRetry && jobKey) {
+        await cancelTypingRefreshes(jobKey)
       }
-      // Shared path so the WhatsApp wamid lookup lives in one place.
-      const lifetime = await sendTypingToChannel({ ...data, typing: true })
-      // A broadcast fans out to many contacts: one indicator, no refresh jobs.
-      if (lifetime && !props.isBulkBroadcast) {
-        await scheduleTypingRefreshes({
-          runAts: planTypingRefreshes({
-            lifetime,
-            shownAt: Date.now(),
+      if (secondsLeft > 0) {
+        const data = {
+          conversation,
+          contactInbox,
+          seconds: secondsLeft,
+          metadata: props.metadata,
+        }
+        // Shared path so the WhatsApp wamid lookup lives in one place.
+        const lifetime = await sendTypingToChannel({ ...data, typing: true })
+        // A broadcast fans out to many contacts: one indicator, no refresh jobs.
+        if (lifetime && !props.isBulkBroadcast) {
+          await scheduleTypingRefreshes({
+            runAts: planTypingRefreshes({
+              lifetime,
+              shownAt: Date.now(),
+              deadline,
+            }),
+            now: Date.now(),
             deadline,
-          }),
-          now: Date.now(),
-          deadline,
-          data,
-          jobKey: durableFlowIdentityHash(
-            props.flowExecutionKey,
-            props.nodeVisits,
-            { stepId: props.step.id, contactInboxId: contactInbox.id },
-          ),
-        })
+            data,
+            jobKey,
+          })
+        }
       }
     }
   } catch (error) {

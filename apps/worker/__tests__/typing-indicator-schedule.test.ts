@@ -1,17 +1,23 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const chatQueueAddBulk = vi.hoisted(() => vi.fn(async () => []))
+const chatQueueRemove = vi.hoisted(() => vi.fn(async () => 0))
+const warn = vi.hoisted(() => vi.fn())
+
+vi.mock("../src/lib/logger", () => ({ logger: { warn } }))
 
 vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@chatbotx.io/worker-config")>()
-  return { ...actual, chatQueue: { addBulk: chatQueueAddBulk } }
+  return {
+    ...actual,
+    chatQueue: { addBulk: chatQueueAddBulk, remove: chatQueueRemove },
+  }
 })
 
 const { BROADCAST_SEND_PRIORITY } = await import("@chatbotx.io/worker-config")
-const { planTypingRefreshes, scheduleTypingRefreshes } = await import(
-  "../src/chat/typing-indicator-schedule"
-)
+const { cancelTypingRefreshes, planTypingRefreshes, scheduleTypingRefreshes } =
+  await import("../src/chat/typing-indicator-schedule")
 
 const whatsapp = { kind: "expiresAfter", visibleForMs: 25_000 } as const
 const telegram = { kind: "expiresAfter", visibleForMs: 5000 } as const
@@ -193,5 +199,34 @@ describe("scheduleTypingRefreshes", () => {
       Array<{ opts: object }>,
     ]
     expect(jobs[0]?.opts).not.toHaveProperty("jobId")
+  })
+})
+
+describe("cancelTypingRefreshes", () => {
+  beforeEach(() => {
+    chatQueueRemove.mockClear()
+    warn.mockClear()
+  })
+
+  test("removes every refresh id a 60 s step can have planned", async () => {
+    await cancelTypingRefreshes("key")
+
+    const ids = chatQueueRemove.mock.calls.map(([id]) => id)
+    expect(ids[0]).toBe("flow-typing-key-0")
+    // A 5 s indicator (refreshed every 4 s) over 60 s plans 14 refreshes.
+    expect(ids).toContain("flow-typing-key-14")
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  test("never throws when the queue fails; it logs a warning", async () => {
+    const err = new Error("redis down")
+    chatQueueRemove.mockRejectedValueOnce(err)
+
+    await expect(cancelTypingRefreshes("key")).resolves.toBeUndefined()
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err }),
+      expect.any(String),
+    )
   })
 })
