@@ -14,7 +14,6 @@ import type { ApiActions, ApiAuthValue } from "./schema"
 
 const config: IntegrationDefinition<BaseConfig, ApiAuthValue, ApiActions> = {
   name: "api",
-  typingIndicator: { kind: "requestedDuration" },
   channels: {
     channel: {
       message: messageHandlers,

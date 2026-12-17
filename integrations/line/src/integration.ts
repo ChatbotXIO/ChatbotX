@@ -102,7 +102,6 @@ const testWebhook: LineActions["testWebhook"] = async ({ auth }) => {
 
 const config: IntegrationDefinition<LineConfig, LineAuthValue, LineActions> = {
   name: "line",
-  typingIndicator: { kind: "requestedDuration" },
   channels: {
     channel: {
       message: messageHandlers,

@@ -302,18 +302,6 @@ export type CommentHandlers<IAuth extends AuthValue> = {
   >
 }
 
-/**
- * How long a channel keeps a typing indicator on screen.
- * - `expiresAfter`: the channel hides it after `visibleForMs`; send again to
- *   extend it.
- * - `requestedDuration`: the handler passes `seconds` and the channel hides it
- *   itself.
- * An integration that declares nothing shows it once and never refreshes it.
- */
-export type TypingIndicatorLifetime =
-  | { kind: "expiresAfter"; visibleForMs: number }
-  | { kind: "requestedDuration" }
-
 /** `shown` is true only when the channel was actually asked to show typing. */
 export type TypingSendResult = { shown: boolean }
 
@@ -707,8 +695,11 @@ export type IntegrationDefinition<
    * successful send treated as the delivery moment.
    */
   deliveryReceipts?: boolean
-  /** How long this channel's typing indicator lasts; see the type. */
-  typingIndicator?: TypingIndicatorLifetime
+  /**
+   * The channel hides typing after this many ms, so the worker sends it again
+   * to keep it on. A channel that declares nothing is shown typing once.
+   */
+  typingIndicatorExpiresAfterMs?: number
   /** Declared by a channel whose provider echoes the business's own sends. */
   webhookEcho?: WebhookEchoDetector
   handleRequest: Handler<
@@ -802,8 +793,8 @@ export class Integration<
     return this.props.deliveryReceipts === true
   }
 
-  get typingIndicator(): TypingIndicatorLifetime | undefined {
-    return this.props.typingIndicator
+  get typingIndicatorExpiresAfterMs(): number | undefined {
+    return this.props.typingIndicatorExpiresAfterMs
   }
 
   get webhookEcho(): WebhookEchoDetector | undefined {

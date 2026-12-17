@@ -36,11 +36,8 @@ import {
 } from "@chatbotx.io/flow-config"
 import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
 import { subHours } from "date-fns"
-import {
-  resolveWhatsappMessageSourceId,
-  sendTypingToChannel,
-} from "../../chat/handlers/send-message"
-import { scheduleTypingRefresh } from "../../chat/typing-indicator-schedule"
+import { resolveWhatsappMessageSourceId } from "../../chat/handlers/send-message"
+import { showTyping } from "../../chat/typing-indicator-schedule"
 import { logger } from "../../lib/logger"
 import { resolveIntegrationContextFromContactInbox } from "../../services/integrations"
 import type { ExecuteStepProps } from "./flow"
@@ -675,19 +672,18 @@ export const stepSendTyping = async (
       conversation.contactId,
     )
     if (contactInbox) {
-      const data = {
+      // A broadcast fans out to many contacts: typing is shown once, with no
+      // deadline and so no refresh jobs.
+      const expiry = props.isBulkBroadcast ? {} : { expiresAt: deadline }
+      // Shared path so the WhatsApp wamid lookup lives in one place.
+      await showTyping({
         conversation,
         contactInbox,
+        typing: true,
         seconds,
-        expiresAt: deadline,
         metadata: props.metadata,
-      }
-      // Shared path so the WhatsApp wamid lookup lives in one place.
-      const lifetime = await sendTypingToChannel({ ...data, typing: true })
-      // A broadcast fans out to many contacts: one indicator, no refresh jobs.
-      if (lifetime && !props.isBulkBroadcast) {
-        await scheduleTypingRefresh({ lifetime, data })
-      }
+        ...expiry,
+      })
     }
   } catch (error) {
     logger.warn(

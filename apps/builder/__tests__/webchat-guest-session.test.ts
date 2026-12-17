@@ -274,6 +274,19 @@ describe("webchat guest session store", () => {
       vi.advanceTimersByTime(3000)
       expect(store.getState().isTyping).toBe(false)
     })
+    test("a guest message does not cut a timed server typing short", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true, 60)
+      vi.advanceTimersByTime(1000)
+      store.getState().showOptimisticTyping()
+
+      vi.advanceTimersByTime(19_000)
+      expect(store.getState().isTyping).toBe(true)
+
+      vi.advanceTimersByTime(40_000)
+      expect(store.getState().isTyping).toBe(false)
+    })
   })
 
   test("creates a new scoped session on first initialization", () => {

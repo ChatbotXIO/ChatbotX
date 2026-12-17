@@ -52,7 +52,6 @@ import {
   type ResolvedProductMessage,
   resolveConversationMessagingWindow,
   type SendFlowStepData,
-  type TypingIndicatorLifetime,
 } from "@chatbotx.io/sdk"
 import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { resolveStackFrames } from "@chatbotx.io/utils/error-log"
@@ -1208,14 +1207,15 @@ export async function resolveWhatsappMessageSourceId(props: {
 }
 
 /**
- * Best-effort typing. Resolves to how long the shown indicator lasts, or
+ * Best-effort typing. Resolves to the ms the shown indicator lasts before it
+ * must be sent again, or
  * `undefined` when nothing was shown (review conversation, unregistered
  * channel, a channel without a typing handler, or a handler that showed
  * nothing). Channel errors still throw; callers decide what to do.
  */
 export async function sendTypingToChannel(
   data: ChatJobSendTyping["data"],
-): Promise<TypingIndicatorLifetime | undefined> {
+): Promise<number | undefined> {
   const { conversation, contactInbox, typing, seconds, expiresAt } = data
 
   // Messenger typing is a `sender_action` to the contact: a DM side effect.
@@ -1273,7 +1273,7 @@ export async function sendTypingToChannel(
     },
   )
 
-  return shown ? integration.typingIndicator : undefined
+  return shown ? integration.typingIndicatorExpiresAfterMs : undefined
 }
 
 const queueConversationScopedMessageEvent = async (input: {

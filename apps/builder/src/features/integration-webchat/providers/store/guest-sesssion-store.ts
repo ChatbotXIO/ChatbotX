@@ -86,6 +86,9 @@ export const createGuestSessionStore = (
   workspaceLogoUrl?: string,
 ) => {
   let typingTimeout: ReturnType<typeof setTimeout> | null = null
+  // When a timed typing from the server ends; the guest's own message must not
+  // cut it short.
+  let serverTypingEndsAt = 0
 
   const clearTypingTimeout = () => {
     if (typingTimeout) {
@@ -347,6 +350,7 @@ export const createGuestSessionStore = (
 
     setIsTyping: (isTyping: boolean, seconds?: number) => {
       clearTypingTimeout()
+      serverTypingEndsAt = 0
       set({ isTyping })
       if (
         isTyping &&
@@ -354,6 +358,7 @@ export const createGuestSessionStore = (
         Number.isFinite(seconds) &&
         seconds > 0
       ) {
+        serverTypingEndsAt = Date.now() + seconds * 1000
         typingTimeout = setTimeout(() => {
           typingTimeout = null
           set({ isTyping: false })
@@ -362,6 +367,9 @@ export const createGuestSessionStore = (
     },
 
     showOptimisticTyping: () => {
+      if (Date.now() < serverTypingEndsAt) {
+        return
+      }
       clearTypingTimeout()
       // One timer slot holds whichever step is pending (the show delay, then
       // the hide fallback), so a reply or failure cancels either step.

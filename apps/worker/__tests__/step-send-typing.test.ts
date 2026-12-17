@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findRecentByContactId: vi.fn(),
-  sendTypingToChannel: vi.fn(),
-  scheduleTypingRefresh: vi.fn(async () => undefined),
+  showTyping: vi.fn(async () => undefined),
   warn: vi.fn(),
 }))
 
@@ -20,11 +19,10 @@ vi.mock("@chatbotx.io/business", () => ({
 
 vi.mock("../src/chat/handlers/send-message", () => ({
   resolveWhatsappMessageSourceId: vi.fn(),
-  sendTypingToChannel: mocks.sendTypingToChannel,
 }))
 
 vi.mock("../src/chat/typing-indicator-schedule", () => ({
-  scheduleTypingRefresh: mocks.scheduleTypingRefresh,
+  showTyping: mocks.showTyping,
 }))
 
 vi.mock("../src/lib/logger", () => ({
@@ -43,7 +41,6 @@ const conversation = {
   workspaceId: "ws-1",
   contactId: "contact-1",
 }
-const EXPIRES_AFTER_10S = { kind: "expiresAfter", visibleForMs: 10_000 }
 
 const run = (
   overrides: Record<string, unknown> = {},
@@ -62,13 +59,12 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(START)
   vi.clearAllMocks()
-  mocks.sendTypingToChannel.mockResolvedValue(EXPIRES_AFTER_10S)
 })
 
 afterEach(() => vi.useRealTimers())
 
 describe("stepSendTyping", () => {
-  test("holds the flow until the deadline and hands the refresh chain its data", async () => {
+  test("holds the flow until the deadline and shows typing with it", async () => {
     const result = await run({ metadata: METADATA })
 
     expect(result).toEqual({
@@ -76,22 +72,20 @@ describe("stepSendTyping", () => {
       result: null,
       delayNextMs: 47_000,
     })
-    expect(mocks.scheduleTypingRefresh).toHaveBeenCalledWith({
-      lifetime: EXPIRES_AFTER_10S,
-      data: {
-        conversation,
-        contactInbox,
-        seconds: 47,
-        expiresAt: START.getTime() + 47_000,
-        metadata: METADATA,
-      },
+    expect(mocks.showTyping).toHaveBeenCalledWith({
+      conversation,
+      contactInbox,
+      typing: true,
+      seconds: 47,
+      expiresAt: START.getTime() + 47_000,
+      metadata: METADATA,
     })
   })
 
-  test("counts the wait from when the send finished, not from the step start", async () => {
-    mocks.sendTypingToChannel.mockImplementation(() => {
+  test("counts the wait from the step start", async () => {
+    mocks.showTyping.mockImplementation(() => {
       vi.setSystemTime(START.getTime() + 3000)
-      return Promise.resolve(EXPIRES_AFTER_10S)
+      return Promise.resolve()
     })
 
     const result = await run()
@@ -105,7 +99,7 @@ describe("stepSendTyping", () => {
     const result = await run({ contactInbox: undefined })
 
     expect(result.delayNextMs).toBe(47_000)
-    expect(mocks.sendTypingToChannel).not.toHaveBeenCalled()
+    expect(mocks.showTyping).not.toHaveBeenCalled()
     expect(mocks.warn).toHaveBeenCalledWith(
       expect.objectContaining({ err: expect.any(Error) }),
       expect.any(String),
@@ -118,33 +112,22 @@ describe("stepSendTyping", () => {
     const result = await run({ contactInbox: undefined })
 
     expect(result.delayNextMs).toBe(47_000)
-    expect(mocks.sendTypingToChannel).not.toHaveBeenCalled()
-    expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
+    expect(mocks.showTyping).not.toHaveBeenCalled()
   })
 
-  test("still waits, without scheduling, when the send throws", async () => {
-    mocks.sendTypingToChannel.mockRejectedValue(new Error("channel down"))
+  test("still waits when showing typing throws", async () => {
+    mocks.showTyping.mockRejectedValue(new Error("channel down"))
 
     const result = await run()
 
     expect(result.delayNextMs).toBe(47_000)
-    expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
+    expect(mocks.warn).toHaveBeenCalled()
   })
 
-  test("a channel that showed nothing schedules nothing", async () => {
-    mocks.sendTypingToChannel.mockResolvedValue(undefined)
-
-    const result = await run()
-
-    expect(result.delayNextMs).toBe(47_000)
-    expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
-  })
-
-  test("a broadcast sends typing but schedules no refreshes", async () => {
+  test("a broadcast shows typing once, with no deadline to refresh against", async () => {
     const result = await run({ isBulkBroadcast: true })
 
-    expect(mocks.sendTypingToChannel).toHaveBeenCalledOnce()
-    expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
+    expect(mocks.showTyping.mock.calls[0]?.[0]).not.toHaveProperty("expiresAt")
     expect(result.delayNextMs).toBe(47_000)
   })
 
@@ -155,7 +138,7 @@ describe("stepSendTyping", () => {
     const result = await run({}, { seconds: legacy })
 
     expect(result.delayNextMs).toBe(clamped * 1000)
-    expect(mocks.sendTypingToChannel).toHaveBeenCalledWith(
+    expect(mocks.showTyping).toHaveBeenCalledWith(
       expect.objectContaining({ seconds: clamped }),
     )
   })

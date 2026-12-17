@@ -25,7 +25,7 @@ const config: IntegrationDefinition<
   TelegramActions
 > = {
   name: "telegram",
-  typingIndicator: { kind: "expiresAfter", visibleForMs: 5000 },
+  typingIndicatorExpiresAfterMs: 5000,
   channels: {
     channel: {
       message: messageHandlers,

@@ -11,8 +11,7 @@ const mocks = vi.hoisted(() => ({
   resolveWorkspaceId: vi.fn(),
   sendFlowStep: vi.fn(),
   sendMessageToChannel: vi.fn(),
-  sendTypingToChannel: vi.fn(),
-  scheduleTypingRefresh: vi.fn(),
+  showTyping: vi.fn(),
   warn: vi.fn(),
   sendWhatsappTemplateToConversation: vi.fn(),
 }))
@@ -100,14 +99,13 @@ vi.mock("../src/chat/handlers/send-flow-step", () => ({
   sendFlowStep: mocks.sendFlowStep,
 }))
 vi.mock("../src/chat/typing-indicator-schedule", () => ({
-  scheduleTypingRefresh: mocks.scheduleTypingRefresh,
+  showTyping: mocks.showTyping,
 }))
 vi.mock("../src/chat/handlers/send-message", () => ({
   changeMessageStateOnChannel: vi.fn(),
   deleteMessageFromChannel: vi.fn(),
   editMessageFromChannel: vi.fn(),
   sendMessageToChannel: mocks.sendMessageToChannel,
-  sendTypingToChannel: mocks.sendTypingToChannel,
 }))
 vi.mock("../src/chat/handlers/record-quota-skipped-send", () => ({
   recordQuotaSkippedSend: mocks.recordQuotaSkippedSend,
@@ -214,55 +212,12 @@ describe("chat worker bot message quota gate", () => {
     })
 
     expect(mocks.isBotMessageQuotaReached).not.toHaveBeenCalled()
-    expect(mocks.sendTypingToChannel).toHaveBeenCalledOnce()
-  })
-
-  describe("typing refresh chain", () => {
-    const lifetime = { kind: "expiresAfter", visibleForMs: 25_000 }
-    const typingJob = (expiresAt?: number) => ({
-      id: "job-1",
-      data: {
-        type: "sendTyping",
-        data: {
-          conversation: { id: "conv-1" },
-          contactInbox: { id: "ci-1" },
-          typing: true,
-          expiresAt,
-        },
-      },
-    })
-
-    test("schedules the next refresh when typing was shown with a deadline", async () => {
-      mocks.sendTypingToChannel.mockResolvedValueOnce(lifetime)
-
-      await mocks.processJob?.(typingJob(5000))
-
-      expect(mocks.scheduleTypingRefresh).toHaveBeenCalledWith({
-        lifetime,
-        data: expect.objectContaining({ typing: true, expiresAt: 5000 }),
-      })
-    })
-
-    test("stops the chain when nothing was shown", async () => {
-      mocks.sendTypingToChannel.mockResolvedValueOnce(undefined)
-
-      await mocks.processJob?.(typingJob(5000))
-
-      expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
-    })
-
-    test("does not chain a typing job that has no deadline", async () => {
-      mocks.sendTypingToChannel.mockResolvedValueOnce(lifetime)
-
-      await mocks.processJob?.(typingJob())
-
-      expect(mocks.scheduleTypingRefresh).not.toHaveBeenCalled()
-    })
+    expect(mocks.showTyping).toHaveBeenCalledOnce()
   })
 
   test("logs a failed typing send as a warning instead of failing the job", async () => {
     const err = new Error("window closed")
-    mocks.sendTypingToChannel.mockRejectedValueOnce(err)
+    mocks.showTyping.mockRejectedValueOnce(err)
 
     await expect(
       mocks.processJob?.({
@@ -284,7 +239,7 @@ describe("chat worker bot message quota gate", () => {
         conversationId: "conv-1",
         contactInboxId: "ci-1",
       },
-      "Typing indicator send failed",
+      "Typing indicator failed",
     )
   })
 

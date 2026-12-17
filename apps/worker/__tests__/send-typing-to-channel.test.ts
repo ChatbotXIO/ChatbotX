@@ -28,7 +28,7 @@ const { sendTypingToChannel } = await import(
   "../src/chat/handlers/send-message"
 )
 
-const lifetime = { kind: "expiresAfter", visibleForMs: 20_000 } as const
+const EXPIRES_AFTER_MS = 20_000
 
 const conversation = { id: "conv-1", workspaceId: "ws-1" } as never
 
@@ -41,7 +41,7 @@ describe("sendTypingToChannel", () => {
       integration: {
         runChannelHandler: mocks.runChannelHandler,
         hasChannelHandler: mocks.hasChannelHandler,
-        typingIndicator: lifetime,
+        typingIndicatorExpiresAfterMs: EXPIRES_AFTER_MS,
       },
       ctx: {},
     })
@@ -106,7 +106,7 @@ describe("sendTypingToChannel", () => {
     expect(mocks.runChannelHandler).not.toHaveBeenCalled()
   })
 
-  test("returns the integration lifetime when typing was shown", async () => {
+  test("returns how long the indicator lasts when typing was shown", async () => {
     const contactInbox = { id: "ci-1", channel: "messenger" } as never
 
     const result = await sendTypingToChannel({
@@ -115,7 +115,7 @@ describe("sendTypingToChannel", () => {
       typing: true,
     })
 
-    expect(result).toEqual(lifetime)
+    expect(result).toBe(EXPIRES_AFTER_MS)
   })
 
   test("returns undefined when the handler shows nothing", async () => {
