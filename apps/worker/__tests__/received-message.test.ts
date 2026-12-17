@@ -402,6 +402,10 @@ vi.mock("@chatbotx.io/business", () => ({
     lastName?: string | null
   }) => !(contact.firstName?.trim() || contact.lastName?.trim()),
   contactProfileRefreshService: { refresh: mockContactProfileRefresh },
+  isMissingLateProfileDetails: (
+    _channel: string,
+    contact: { gender?: string | null },
+  ) => contact.gender === null,
   recordProfileRefreshFailure: mockRecordProfileRefreshFailure,
   syncExistingContactIdentity: mockSyncExistingContactIdentity,
   contactInboxService: {
@@ -5006,6 +5010,42 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
       integration: { runChannelHandler: mockRunChannelHandler },
       ctx: { workspaceId: "ws-1" },
     })
+  })
+
+  test("named contact without details, first direct message → refreshed before any automation", async () => {
+    const order: string[] = []
+    mockContactProfileRefresh.mockImplementationOnce(() => {
+      order.push("refresh")
+      return Promise.resolve({ status: "unavailable" })
+    })
+    mockIntegrationQueueAdd.mockImplementation((name: string) => {
+      order.push(name)
+      return Promise.resolve()
+    })
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      channel: "messenger",
+      lastIncomingMessageAt: null,
+      contact: { ...fakeContact, firstName: "Jane", gender: null },
+    })
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: "promo",
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockContactProfileRefresh).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        contactId: "contact-1",
+        source: "channelApi",
+      }),
+    )
+    expect(order.indexOf("refresh")).toBeLessThan(order.indexOf("runRef"))
   })
 
   test("named contact (has a name already) → refresh not called", async () => {

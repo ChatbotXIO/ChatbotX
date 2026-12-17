@@ -132,3 +132,23 @@ export const buildContactProfileUpdate = (
 /** A refresh only counts when the channel returned a usable name. */
 export const hasProfileName = (update: ContactProfileUpdate): boolean =>
   Boolean(update.firstName?.trim() || update.lastName?.trim())
+
+/**
+ * Channels whose profile API answers with a name but no gender, locale or
+ * timezone until the contact messages the page. Messenger: a contact created
+ * from a comment or an ad click gets only the public profile.
+ */
+const LATE_PROFILE_DETAILS_CHANNELS: ReadonlySet<ChannelType> = new Set([
+  "messenger",
+])
+
+/**
+ * Whether one more profile lookup may fill the contact's details. One known
+ * detail is enough to leave the contact alone.
+ */
+export const isMissingLateProfileDetails = (
+  channel: ChannelType,
+  contact: Pick<ContactModel, "gender" | "locale" | "timezone">,
+): boolean =>
+  LATE_PROFILE_DETAILS_CHANNELS.has(channel) &&
+  !(contact.gender || contact.locale || contact.timezone)

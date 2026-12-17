@@ -657,6 +657,35 @@ class ContactService extends BaseService {
   }
 
   /**
+   * Writes the details only while gender, locale and timezone are all still
+   * NULL, decided inside the UPDATE so a concurrent operator edit wins.
+   * `undefined` when one of them was known by then.
+   */
+  async fillEmptyProfileDetails(
+    ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
+    details: Partial<Pick<ContactModel, "gender" | "locale" | "timezone">>,
+  ): Promise<ContactModel | undefined> {
+    await this.findByIdOrFail(ctx)
+    const [updated] = await db
+      .update(contactModel)
+      .set(details)
+      .where(
+        and(
+          eq(contactModel.id, ctx.id),
+          eq(contactModel.workspaceId, ctx.workspaceId),
+          isNull(contactModel.gender),
+          isNull(contactModel.locale),
+          isNull(contactModel.timezone),
+        ),
+      )
+      .returning()
+    if (updated) {
+      await this.invalidate({ workspaceId: ctx.workspaceId, ids: [ctx.id] })
+    }
+    return updated
+  }
+
+  /**
    * Adopt a channel-reported phone transition without overwriting a concurrent
    * operator or message update. Eligibility uses digit equality, while the
    * write guards the exact stored value observed by this method.

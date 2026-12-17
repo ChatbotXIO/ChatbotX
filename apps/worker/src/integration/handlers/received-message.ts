@@ -168,8 +168,10 @@ import {
   fetchThreadsCommentAttachments,
 } from "./comment-media-attachment"
 import {
+  fillContactProfileDetails,
   getProfileRefreshSource,
   refreshExistingContactProfile,
+  shouldFillProfileDetails,
 } from "./contact-profile-refresh"
 import {
   resolvePostbackButtonLabel,
@@ -776,6 +778,22 @@ export const receiveMessage = async (
     if (profileRefreshSource) {
       await refreshExistingContactProfile({
         source: profileRefreshSource,
+        inbox,
+        contactInbox,
+        incomingContact,
+        contactId: contact.id,
+      })
+    } else if (
+      shouldFillProfileDetails({
+        incomingMessage,
+        contact,
+        contactInbox,
+        isNewContact,
+        messageCreatedAt: newMessage.createdAt,
+      })
+    ) {
+      // Awaited so the first reply can already use the details.
+      await fillContactProfileDetails({
         inbox,
         contactInbox,
         incomingContact,
