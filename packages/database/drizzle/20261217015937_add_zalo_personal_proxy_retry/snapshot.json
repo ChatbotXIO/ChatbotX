@@ -1,0 +1,48 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "88f55f66-3fae-42ed-9aae-a1e4b0afe5bd",
+  "prevIds": [
+    "3d99f527-9b36-4896-ba92-e012d5db3f07",
+    "26733e83-9899-4ad8-b18f-1b1f4746d6f6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationZaloPersonal",
+        "proxyRetryMinutes"
+      ],
+      "writes": [
+        "s|col|public.IntegrationZaloPersonal.proxyRetryMinutes",
+        "n|col|public.IntegrationZaloPersonal.proxyRetryMinutes",
+        "e|col|public.IntegrationZaloPersonal.proxyRetryMinutes"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "proxyRetryMinutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "15",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -6164,7 +6164,6 @@
     "renewed": "Zaloのログインを更新しました",
     "reconnected": "Zaloアカウントを再接続しました",
     "reconnect": "再接続",
-    "scanAgain": "QRコードを再スキャン",
     "statusLabel": "ステータス",
     "status": {
       "connected": "接続済み",
@@ -6173,9 +6172,9 @@
       "disconnected": "切断済み"
     },
     "lastError": {
-      "sessionExpired": "Zaloがこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。新しいQRコードをスキャンしてください。",
+      "sessionExpired": "Zalo はこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。「再接続」を押して、Zalo アプリで QR コードを読み取ってください。",
       "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。",
-      "proxyUnreachable": "このチャネルのプロキシが動作しなくなったため、メッセージが止まりました。再開するにはプロキシを修正してください。"
+      "proxyUnreachable": "このチャネルのプロキシがどれも動かないため、メッセージが停止しました。プロキシを修正するか、「再接続」を押して再開してください。"
     },
     "errors": {
       "generic": "問題が発生しました。もう一度お試しください。"
@@ -6264,20 +6263,14 @@
       "open": "プロキシ",
       "fix": "プロキシを修正",
       "title": "このZaloアカウントのプロキシ",
-      "description": "このチャネルがZaloで行うことはすべてこのプロキシを経由します：メッセージの受信と送信、過去のメッセージの同期、検索、友達リクエスト。ベトナムのプロキシを使ってください。",
-      "current": "現在のプロキシ：{address}",
       "none": "プロキシなし：このチャネルはサーバーのアドレスを使います。",
       "rowLabel": "プロキシ：{address}",
       "rowNone": "プロキシなし",
-      "urlLabel": "プロキシのアドレス",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "テスト",
       "save": "保存",
       "remove": "プロキシを削除",
       "removed": "プロキシを削除しました",
       "saved": "プロキシを保存しました",
-      "testOk": "このプロキシ経由でZaloに接続できます（{ms} ms）。",
-      "testFirst": "保存する前にプロキシをテストしてください。",
       "needsRescan": "アドレスが変わったため、Zaloがこのアカウントをログアウトしました。QRコードをもう一度読み取ってください。",
       "reasons": {
         "invalidUrl": "プロキシのアドレスが正しくありません。http://ユーザー:パスワード@IP:ポート の形式で入力してください。",
@@ -6287,7 +6280,25 @@
         "rejected": "プロキシがZaloへの接続を拒否しました。",
         "zaloUnreachable": "プロキシがZaloに届きませんでした。",
         "timeout": "プロキシが時間内に応答しませんでした。"
-      }
+      },
+      "listDescription": "このチャネルが Zalo で行うすべての処理はプロキシを経由します（メッセージの受信と送信、過去メッセージの同期、検索、友達リクエスト）。ベトナムのプロキシを使ってください。予備のプロキシも入力してください。使用中のプロキシが動かなくなると、次に動くプロキシへ自動で切り替わります。",
+      "listLabel": "プロキシのアドレス（1行に1つ）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "優先順：最初に動くものを使い、残りは予備です。最大10個。",
+      "tooMany": "プロキシは最大{max}個です。",
+      "lineOk": "{line}行目：Zalo に接続できます（{ms} ms）。",
+      "lineFailed": "{line}行目：{reason}",
+      "savedList": "保存済みのプロキシ：",
+      "inUse": "使用中",
+      "retryLabel": "すべてのプロキシが停止したときに再試行",
+      "retryOff": "オフ（手動で直す）",
+      "retryEvery": "{minutes}分ごと",
+      "retryHint": "どのプロキシも動かないとき、この間隔で再テストし、最初に応答したプロキシでチャネルを自動再開します。",
+      "retrySaved": "再試行の設定を保存しました",
+      "testFirstList": "保存する前にプロキシをテストしてください。少なくとも1つが動く必要があります。",
+      "noneWorking": "このチャネルのプロキシはどれも動いていません。プロキシ画面で修正してください。",
+      "rowLabelWithSpares": "プロキシ：{address}・予備：{count}",
+      "rowRetry": "{minutes}分ごとに再試行"
     },
     "syncOffer": {
       "title": "過去のメッセージを同期しますか？",
@@ -6295,7 +6306,8 @@
       "proxyNote": "Zaloはベトナムのプロキシ経由でのみこれを許可します。そのプロキシは同期だけでなく、このチャネルのすべてのメッセージに使われます。",
       "skip": "スキップ",
       "sync": "同期"
-    }
+    },
+    "signedOutScanQr": "Zalo がこのアカウントをログアウトしました。QR コードを読み取って再度ログインしてください。"
   },
   "telegram": {
     "description": "この連携を使用すると、Telegramボットを作成できます。",

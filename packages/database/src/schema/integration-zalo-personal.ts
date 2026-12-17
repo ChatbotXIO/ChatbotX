@@ -1,6 +1,7 @@
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -35,6 +36,12 @@ export const integrationZaloPersonalModel = pgTable(
     /** Why the listener last stopped; cleared when it connects again. */
     lastError: text(),
     lastConnectedAt: timestamp(timestampConfig),
+    /**
+     * When every proxy of the channel is dead (`lastError: proxy_unreachable`),
+     * test them again every this many minutes and resume on the first that
+     * answers. Null: never; the channel waits for the user.
+     */
+    proxyRetryMinutes: integer().default(15),
     /** Old message sync is on (a `CoexistSyncRun` with channel `zaloPersonal`). */
     coexistEnabled: boolean().notNull().default(false),
     /** When false, the AI ignores the synced history (see Messenger's column). */

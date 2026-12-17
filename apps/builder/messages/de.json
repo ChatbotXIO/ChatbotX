@@ -6187,7 +6187,6 @@
     "renewed": "Zalo-Anmeldung erneuert",
     "reconnected": "Zalo-Konto erneut verbunden",
     "reconnect": "Erneut verbinden",
-    "scanAgain": "QR-Code erneut scannen",
     "statusLabel": "Status",
     "status": {
       "connected": "Verbunden",
@@ -6196,9 +6195,9 @@
       "disconnected": "Getrennt"
     },
     "lastError": {
-      "sessionExpired": "Zalo akzeptiert diese Anmeldung nicht mehr (abgemeldet oder abgelaufen). Scanne einen neuen QR-Code.",
+      "sessionExpired": "Zalo akzeptiert diese Anmeldung nicht mehr (abgemeldet oder abgelaufen). Klicke auf Erneut verbinden und scanne den QR-Code mit der Zalo-App.",
       "sessionReplaced": "Zalo Web wurde woanders geöffnet, daher kommen keine Nachrichten mehr an. Verbinde erneut, um fortzufahren (dieses Zalo Web wird abgemeldet).",
-      "proxyUnreachable": "Der Proxy dieses Kanals funktioniert nicht mehr, daher kommen keine Nachrichten an. Korrigiere den Proxy, um fortzufahren."
+      "proxyUnreachable": "Keiner der Proxys dieses Kanals funktioniert, daher wurden Nachrichten gestoppt. Korrigiere die Proxys oder klicke auf Erneut verbinden."
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
@@ -6287,20 +6286,14 @@
       "open": "Proxy",
       "fix": "Proxy korrigieren",
       "title": "Proxy für dieses Zalo-Konto",
-      "description": "Alles, was dieser Kanal bei Zalo tut, läuft über diesen Proxy: Nachrichten empfangen und senden, alte Nachrichten synchronisieren, Suchen und Freundschaftsanfragen. Verwende einen Proxy in Vietnam.",
-      "current": "Aktueller Proxy: {address}",
       "none": "Kein Proxy: Dieser Kanal nutzt die Adresse des Servers.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Kein Proxy",
-      "urlLabel": "Proxy-Adresse",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testen",
       "save": "Speichern",
       "remove": "Proxy entfernen",
       "removed": "Proxy entfernt",
       "saved": "Proxy gespeichert",
-      "testOk": "Zalo ist über diesen Proxy erreichbar ({ms} ms).",
-      "testFirst": "Teste den Proxy vor dem Speichern.",
       "needsRescan": "Zalo hat dieses Konto nach der Adressänderung abgemeldet. Scanne den QR-Code erneut.",
       "reasons": {
         "invalidUrl": "Keine gültige Proxy-Adresse. Verwende http://benutzer:passwort@IP:port.",
@@ -6310,7 +6303,25 @@
         "rejected": "Der Proxy hat die Verbindung zu Zalo abgelehnt.",
         "zaloUnreachable": "Der Proxy konnte Zalo nicht erreichen.",
         "timeout": "Der Proxy hat nicht rechtzeitig geantwortet."
-      }
+      },
+      "listDescription": "Alles, was dieser Kanal auf Zalo tut, läuft über einen Proxy: Nachrichten empfangen und senden, alte Nachrichten synchronisieren, Suchen und Freundschaftsanfragen. Verwende Proxys in Vietnam. Gib auch Ersatz-Proxys an: Fällt der aktive Proxy aus, wechselt der Kanal zum nächsten funktionierenden.",
+      "listLabel": "Proxy-Adressen (eine pro Zeile)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "In Reihenfolge der Priorität: Der erste funktionierende wird verwendet, die anderen sind Ersatz. Bis zu 10.",
+      "tooMany": "Bis zu {max} Proxys.",
+      "lineOk": "Zeile {line}: Zalo ist erreichbar ({ms} ms).",
+      "lineFailed": "Zeile {line}: {reason}",
+      "savedList": "Gespeicherte Proxys:",
+      "inUse": "Aktiv",
+      "retryLabel": "Erneut versuchen, wenn alle Proxys ausgefallen sind",
+      "retryOff": "Aus (auf mich warten)",
+      "retryEvery": "Alle {minutes} Min.",
+      "retryHint": "Wenn keiner der Proxys funktioniert, werden sie in diesem Abstand erneut getestet und der Kanal läuft mit dem ersten antwortenden von selbst weiter.",
+      "retrySaved": "Einstellung für Wiederholungen gespeichert",
+      "testFirstList": "Teste die Proxys vor dem Speichern: Mindestens einer muss funktionieren.",
+      "noneWorking": "Keiner der Proxys dieses Kanals funktioniert. Korrigiere sie im Proxy-Dialog.",
+      "rowLabelWithSpares": "Proxy: {address} · Ersatz: {count}",
+      "rowRetry": "Neuer Versuch alle {minutes} Min."
     },
     "syncOffer": {
       "title": "Alte Nachrichten synchronisieren?",
@@ -6318,7 +6329,8 @@
       "proxyNote": "Zalo erlaubt das nur über einen Proxy in Vietnam. Dieser Proxy wird dann für alle Nachrichten dieses Kanals verwendet, nicht nur für die Synchronisierung.",
       "skip": "Überspringen",
       "sync": "Synchronisieren"
-    }
+    },
+    "signedOutScanQr": "Zalo hat dieses Konto abgemeldet. Scanne den QR-Code, um dich erneut anzumelden."
   },
   "telegram": {
     "description": "Mit dieser Integration können Sie Telegram-Bots erstellen.",

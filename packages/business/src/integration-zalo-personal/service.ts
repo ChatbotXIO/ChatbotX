@@ -6,6 +6,7 @@ import {
   exists,
   findOrFail,
   inArray,
+  isNotNull,
   isUniqueViolationError,
   type SQL,
   sql,
@@ -57,10 +58,23 @@ export type ZaloPersonalIntegrationAuth = {
   zaloUserId: string
   session: Record<string, unknown>
   proxy?: ZaloPersonalEncryptedProxy
+  /** Index of the proxy in use in the list `proxy` holds. */
+  proxyActive?: number
 }
 
-/** The channel's proxy URL as stored in `auth.proxy`: an encrypted blob. */
+/** The channel's proxy list as stored in `auth.proxy`: an encrypted blob. */
 export type ZaloPersonalEncryptedProxy = Record<string, unknown>
+
+/** The intervals a channel can retry its dead proxies at, in minutes. */
+export const ZALO_PERSONAL_PROXY_RETRY_MINUTES = [5, 15, 30, 60] as const
+export type ZaloPersonalProxyRetryMinutes =
+  (typeof ZALO_PERSONAL_PROXY_RETRY_MINUTES)[number]
+
+/** A channel stopped for its proxies whose dead proxies are retried. */
+export type ZaloPersonalProxyRetryTarget = Pick<
+  IntegrationZaloPersonalModel,
+  "id" | "workspaceId" | "zaloUserId" | "auth"
+> & { proxyRetryMinutes: number }
 
 export type ZaloPersonalProfile = {
   displayName: string
@@ -105,23 +119,39 @@ export type ZaloPersonalAccountWithStatus = Pick<
    * server-side. Never send it to a client as is.
    */
   proxy: ZaloPersonalEncryptedProxy | null
+  /** Index of the proxy in use in that list; null without one. */
+  proxyActive: number | null
+  /** Minutes between retries of dead proxies; null: off. */
+  proxyRetryMinutes: number | null
 }
 
 /** What the worker's listener supervisor needs per connected account. */
 export type ZaloPersonalListenTarget = Pick<
   IntegrationZaloPersonalModel,
-  "id" | "workspaceId" | "inboxId" | "zaloUserId" | "auth"
+  "id" | "workspaceId" | "inboxId" | "zaloUserId" | "auth" | "proxyRetryMinutes"
 >
 
 /**
- * A new session from a QR scan keeps the channel's proxy: the scan replaces
- * the login, not the address the channel goes out from. A proxy in the new
- * auth (a re-scan made through it) wins over the stored one.
+ * A new session from a QR scan keeps the channel's proxy list and the one in
+ * use: the scan replaces the login, not the address the channel goes out
+ * from. A proxy in the new auth (a re-scan made through it) wins over the
+ * stored one. `jsonb_strip_nulls` drops `proxyActive` when there is none.
  */
 const keepStoredProxy = (auth: ZaloPersonalIntegrationAuth): SQL =>
   sql`(CASE WHEN ${integrationZaloPersonalModel.auth} ? 'proxy'
-    THEN jsonb_build_object('proxy', ${integrationZaloPersonalModel.auth} -> 'proxy')
+    THEN jsonb_strip_nulls(jsonb_build_object(
+      'proxy', ${integrationZaloPersonalModel.auth} -> 'proxy',
+      'proxyActive', ${integrationZaloPersonalModel.auth} -> 'proxyActive'))
     ELSE '{}'::jsonb END) || ${JSON.stringify(auth)}::jsonb`
+
+/** Rolls back a proxy retry resume whose account no longer waits for it. */
+class ProxyRetryNoLongerDue extends Error {}
+
+const byIdInWorkspace = (props: { id: string; workspaceId: string }) =>
+  and(
+    eq(integrationZaloPersonalModel.id, props.id),
+    eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+  )
 
 const activeConnectionExists = () =>
   exists(
@@ -158,11 +188,60 @@ class IntegrationZaloPersonalService extends BaseService {
         inboxId: integrationZaloPersonalModel.inboxId,
         zaloUserId: integrationZaloPersonalModel.zaloUserId,
         auth: integrationZaloPersonalModel.auth,
+        proxyRetryMinutes: integrationZaloPersonalModel.proxyRetryMinutes,
       })
       .from(integrationZaloPersonalModel)
       .where(activeConnectionExists())
       .orderBy(integrationZaloPersonalModel.id)
       .limit(props.limit)
+  }
+
+  /**
+   * Accounts stopped because every proxy of theirs is dead, whose retry is
+   * on: the listener supervisor tests their proxies again on schedule. Only
+   * while the connection still waits for a fix (`needs_reauth`): a paused or
+   * disconnected account is left alone.
+   */
+  async listProxyRetryTargets(props: {
+    limit: number
+  }): Promise<ZaloPersonalProxyRetryTarget[]> {
+    const rows = await db
+      .select({
+        id: integrationZaloPersonalModel.id,
+        workspaceId: integrationZaloPersonalModel.workspaceId,
+        zaloUserId: integrationZaloPersonalModel.zaloUserId,
+        auth: integrationZaloPersonalModel.auth,
+        proxyRetryMinutes: integrationZaloPersonalModel.proxyRetryMinutes,
+      })
+      .from(integrationZaloPersonalModel)
+      .innerJoin(
+        connectionModel,
+        and(
+          eq(
+            connectionModel.workspaceId,
+            integrationZaloPersonalModel.workspaceId,
+          ),
+          eq(connectionModel.provider, integrationTypes.enum.zaloPersonal),
+          eq(connectionModel.sourceId, integrationZaloPersonalModel.zaloUserId),
+        ),
+      )
+      .where(
+        and(
+          eq(
+            integrationZaloPersonalModel.lastError,
+            zaloPersonalListenerErrors.proxyUnreachable,
+          ),
+          isNotNull(integrationZaloPersonalModel.proxyRetryMinutes),
+          eq(connectionModel.status, "needs_reauth"),
+        ),
+      )
+      .orderBy(integrationZaloPersonalModel.id)
+      .limit(props.limit)
+    return rows.flatMap((row) =>
+      row.proxyRetryMinutes === null
+        ? []
+        : [{ ...row, proxyRetryMinutes: row.proxyRetryMinutes }],
+    )
   }
 
   async listByWorkspace(props: {
@@ -195,6 +274,10 @@ class IntegrationZaloPersonalService extends BaseService {
         createdAt: integrationZaloPersonalModel.createdAt,
         status: connectionModel.status,
         proxy: sql<ZaloPersonalEncryptedProxy | null>`${integrationZaloPersonalModel.auth} -> 'proxy'`,
+        proxyActive: sql<
+          number | null
+        >`(${integrationZaloPersonalModel.auth} ->> 'proxyActive')::int`,
+        proxyRetryMinutes: integrationZaloPersonalModel.proxyRetryMinutes,
       })
       .from(integrationZaloPersonalModel)
       .leftJoin(
@@ -531,35 +614,152 @@ class IntegrationZaloPersonalService extends BaseService {
   }
 
   /**
-   * Sets (or, with `null`, removes) the channel's own proxy: `proxy` is the
-   * URL already encrypted for this account. Changes only `auth.proxy`, in one
+   * Sets (or, with `null`, removes) the channel's own proxy list: `proxy` is
+   * the list already encrypted for this account, `proxyActive` the index of
+   * the one to use. Changes only `auth.proxy` and `auth.proxyActive`, in one
    * statement, so a QR scan landing at the same time keeps its session. The
-   * caller has checked the session works through the new proxy; a channel
-   * stopped for its old proxy is connected again.
+   * caller has checked the session works through the chosen proxy; a channel
+   * stopped for its old proxies is connected again.
    */
   async setProxy(props: {
     workspaceId: string
     id: string
     proxy: ZaloPersonalEncryptedProxy | null
+    proxyActive?: number
   }): Promise<void> {
-    const where = and(
-      eq(integrationZaloPersonalModel.id, props.id),
-      eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
-    )
     const [row] = await db
       .update(integrationZaloPersonalModel)
       .set({
         auth: props.proxy
-          ? sql`${integrationZaloPersonalModel.auth} || jsonb_build_object('proxy', ${JSON.stringify(props.proxy)}::jsonb)`
-          : sql`${integrationZaloPersonalModel.auth} - 'proxy'`,
+          ? sql`${integrationZaloPersonalModel.auth} || jsonb_build_object('proxy', ${JSON.stringify(props.proxy)}::jsonb, 'proxyActive', ${props.proxyActive ?? 0}::int)`
+          : sql`${integrationZaloPersonalModel.auth} - 'proxy' - 'proxyActive'`,
       })
-      .where(where)
+      .where(byIdInWorkspace(props))
       .returning({ lastError: integrationZaloPersonalModel.lastError })
     if (!row) {
       throw notFoundException("Zalo personal account not found")
     }
     if (row.lastError === zaloPersonalListenerErrors.proxyUnreachable) {
       await this.reactivate({ id: props.id, workspaceId: props.workspaceId })
+    }
+  }
+
+  /**
+   * Moves the channel to another proxy of its list (the one in use died and
+   * this one answered). Changes only `auth.proxyActive`, and only while the
+   * stored list is still the one that was tested (`proxy` blob unchanged):
+   * a list the user saved meanwhile wins. The listener sees the change and
+   * reopens its socket through the new proxy. Returns whether it changed.
+   */
+  async switchActiveProxy(props: {
+    id: string
+    workspaceId: string
+    proxy: ZaloPersonalEncryptedProxy
+    index: number
+  }): Promise<boolean> {
+    const rows = await db
+      .update(integrationZaloPersonalModel)
+      .set({
+        auth: sql`${integrationZaloPersonalModel.auth} || jsonb_build_object('proxyActive', ${props.index}::int)`,
+      })
+      .where(
+        and(
+          byIdInWorkspace(props),
+          sql`${integrationZaloPersonalModel.auth} -> 'proxy' = ${JSON.stringify(props.proxy)}::jsonb`,
+        ),
+      )
+      .returning({ id: integrationZaloPersonalModel.id })
+    return rows.length > 0
+  }
+
+  /**
+   * The scheduled proxy retry found a working proxy: moves the channel to it
+   * and connects it again, in one transaction, only while the account is
+   * still waiting for that retry. Nothing changes (returns `false`) when,
+   * during the test, the user saved another list (`proxy` blob changed), the
+   * account stopped for another reason (`lastError` no longer
+   * `proxy_unreachable`, e.g. the session expired) or the connection was
+   * paused or disconnected (no longer `needs_reauth`).
+   */
+  async resumeAfterProxyRetry(props: {
+    id: string
+    workspaceId: string
+    proxy: ZaloPersonalEncryptedProxy
+    index: number
+  }): Promise<boolean> {
+    const row = await this.findById(props)
+    try {
+      await connectionStateService.commitReconnect({
+        inboxId: row.inboxId,
+        workspaceId: row.workspaceId,
+        auth: row.auth as AuthValue,
+        writeAuth: async (tx) => {
+          // Locks the connection so a pause or disconnect can not slip in
+          // between this check and the reconnect below.
+          const [connection] = await tx
+            .select({ status: connectionModel.status })
+            .from(connectionModel)
+            .where(
+              and(
+                eq(connectionModel.workspaceId, row.workspaceId),
+                eq(
+                  connectionModel.provider,
+                  integrationTypes.enum.zaloPersonal,
+                ),
+                eq(connectionModel.sourceId, row.zaloUserId),
+              ),
+            )
+            .for("update")
+          if (connection?.status !== "needs_reauth") {
+            throw new ProxyRetryNoLongerDue()
+          }
+          const updated = await tx
+            .update(integrationZaloPersonalModel)
+            .set({
+              lastError: null,
+              auth: sql`${integrationZaloPersonalModel.auth} || jsonb_build_object('proxyActive', ${props.index}::int)`,
+            })
+            .where(
+              and(
+                byIdInWorkspace(props),
+                eq(
+                  integrationZaloPersonalModel.lastError,
+                  zaloPersonalListenerErrors.proxyUnreachable,
+                ),
+                sql`${integrationZaloPersonalModel.auth} -> 'proxy' = ${JSON.stringify(props.proxy)}::jsonb`,
+              ),
+            )
+            .returning({ id: integrationZaloPersonalModel.id })
+          if (updated.length === 0) {
+            throw new ProxyRetryNoLongerDue()
+          }
+        },
+      })
+      return true
+    } catch (error) {
+      if (error instanceof ProxyRetryNoLongerDue) {
+        return false
+      }
+      throw error
+    }
+  }
+
+  /**
+   * How often the channel's dead proxies are tested again, in minutes, or
+   * `null` to never retry (the channel waits for the user).
+   */
+  async setProxyRetry(props: {
+    id: string
+    workspaceId: string
+    minutes: ZaloPersonalProxyRetryMinutes | null
+  }): Promise<void> {
+    const rows = await db
+      .update(integrationZaloPersonalModel)
+      .set({ proxyRetryMinutes: props.minutes })
+      .where(byIdInWorkspace(props))
+      .returning({ id: integrationZaloPersonalModel.id })
+    if (rows.length === 0) {
+      throw notFoundException("Zalo personal account not found")
     }
   }
 

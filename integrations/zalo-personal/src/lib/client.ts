@@ -25,7 +25,9 @@ const sessionFingerprint = (auth: ZaloPersonalAuthValue): string =>
   [
     auth.session.iv,
     auth.session.tag,
-    auth.proxy ? `${auth.proxy.iv}:${auth.proxy.tag}` : "direct",
+    auth.proxy
+      ? `${auth.proxy.iv}:${auth.proxy.tag}:${auth.proxyActive ?? 0}`
+      : "direct",
   ].join(":")
 
 /**

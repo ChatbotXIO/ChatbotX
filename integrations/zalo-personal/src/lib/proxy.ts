@@ -130,33 +130,103 @@ export const buildZaloProxyOptions = (
 const proxyAad = (zaloUserId: string): string =>
   `zaloPersonal:proxy:${zaloUserId}`
 
-const storedProxySchema = z.object({ url: z.string().min(1) })
+/** How many proxies one channel may list (the first working one is used). */
+export const MAX_ZALO_PROXIES = 10
 
-/** Encrypts a proxy URL (validated first) for `auth.proxy`. */
-export const encryptZaloProxyUrl = async (
+/**
+ * A blob holds the channel's proxy list in order. Channels saved before
+ * lists existed hold one `url`: read as a list of one.
+ */
+const storedProxySchema = z.union([
+  z.object({ urls: z.array(z.string().min(1)).min(1) }),
+  z.object({ url: z.string().min(1) }),
+])
+
+/** Encrypts a proxy list (each URL validated first) for `auth.proxy`. */
+export const encryptZaloProxyUrls = async (
   zaloUserId: string,
-  value: string,
-): Promise<NonNullable<ZaloPersonalAuthValue["proxy"]>> =>
-  await encryptUtils.encryptObject(
-    { url: parseZaloProxyUrl(value).href },
+  values: readonly string[],
+): Promise<NonNullable<ZaloPersonalAuthValue["proxy"]>> => {
+  if (values.length === 0 || values.length > MAX_ZALO_PROXIES) {
+    throw new ZaloProxyUrlError()
+  }
+  return await encryptUtils.encryptObject(
+    { urls: values.map((value) => parseZaloProxyUrl(value).href) },
     proxyAad(zaloUserId),
   )
+}
 
-/** Decrypts a stored proxy blob of the account `zaloUserId`. */
-export const decryptZaloProxyUrl = async (
+/** Decrypts a stored proxy blob of the account `zaloUserId`, in order. */
+export const decryptZaloProxyUrls = async (
   zaloUserId: string,
   blob: NonNullable<ZaloPersonalAuthValue["proxy"]>,
-): Promise<string> => {
+): Promise<string[]> => {
   const stored = await encryptUtils.decryptObject(
     blob,
     storedProxySchema,
     proxyAad(zaloUserId),
   )
-  return stored.url
+  return "urls" in stored ? stored.urls : [stored.url]
 }
 
-/** The account's proxy URL, decrypted; `null` when it has none. */
-export const readZaloProxyUrl = async (
+/**
+ * Which proxy of a list of `count` is in use: `auth.proxyActive`, or the
+ * first when it is unset or past the end (the list got shorter).
+ */
+export const zaloActiveProxyIndex = (
+  auth: Pick<ZaloPersonalAuthValue, "proxyActive">,
+  count: number,
+): number => {
+  const active = auth.proxyActive ?? 0
+  return active < count ? active : 0
+}
+
+/** Which proxy of a channel's list works, from the one in use onwards. */
+export type ZaloProxyFailover =
+  /** The proxy in use answers. */
+  | { status: "ok"; index: number }
+  /** It does not, but this one (later in the list, wrapping round) does. */
+  | { status: "switched"; index: number }
+  /** None of them answers. */
+  | { status: "allDead" }
+
+/**
+ * Tests the proxy in use, then each next one in order (wrapping round), one
+ * at a time, and stops at the first that answers. The test is passed in: the
+ * worker uses the raw one, the builder its SSRF-guarded one; this module
+ * stays free of Node-only imports.
+ */
+export const pickWorkingZaloProxy = async (
+  urls: readonly string[],
+  active: number,
+  test: (url: string) => Promise<{ ok: boolean }>,
+): Promise<ZaloProxyFailover> => {
+  for (let step = 0; step < urls.length; step += 1) {
+    const index = (active + step) % urls.length
+    const url = urls[index]
+    if (url && (await test(url)).ok) {
+      return step === 0
+        ? { status: "ok", index }
+        : { status: "switched", index }
+    }
+  }
+  return { status: "allDead" }
+}
+
+/** The account's whole proxy list, decrypted; empty when it has none. */
+export const readZaloProxyUrls = async (
   auth: Pick<ZaloPersonalAuthValue, "zaloUserId" | "proxy">,
-): Promise<string | null> =>
-  auth.proxy ? await decryptZaloProxyUrl(auth.zaloUserId, auth.proxy) : null
+): Promise<string[]> =>
+  auth.proxy ? await decryptZaloProxyUrls(auth.zaloUserId, auth.proxy) : []
+
+/**
+ * The proxy the account goes out through now (`auth.proxyActive` of its
+ * list), decrypted; `null` when it has none. Every call of the account uses
+ * this one, so Zalo sees a single address.
+ */
+export const readZaloProxyUrl = async (
+  auth: Pick<ZaloPersonalAuthValue, "zaloUserId" | "proxy" | "proxyActive">,
+): Promise<string | null> => {
+  const urls = await readZaloProxyUrls(auth)
+  return urls[zaloActiveProxyIndex(auth, urls.length)] ?? null
+}

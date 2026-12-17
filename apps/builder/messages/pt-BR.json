@@ -6164,7 +6164,6 @@
     "renewed": "Login do Zalo renovado",
     "reconnected": "Conta do Zalo reconectada",
     "reconnect": "Reconectar",
-    "scanAgain": "Escanear o QR novamente",
     "statusLabel": "Status",
     "status": {
       "connected": "Conectada",
@@ -6173,9 +6172,9 @@
       "disconnected": "Desconectada"
     },
     "lastError": {
-      "sessionExpired": "O Zalo não aceita mais este login (saiu ou expirou). Escaneie um novo código QR.",
+      "sessionExpired": "O Zalo não aceita mais este login (saiu ou expirou). Clique em Reconectar e leia o código QR com o app Zalo.",
       "sessionReplaced": "O Zalo Web foi aberto em outro lugar e as mensagens pararam. Reconecte para continuar (esse Zalo Web será desconectado).",
-      "proxyUnreachable": "O proxy deste canal parou de funcionar e as mensagens pararam. Corrija o proxy para retomar."
+      "proxyUnreachable": "Nenhum proxy deste canal funciona, então as mensagens pararam. Corrija os proxies ou clique em Reconectar para retomar."
     },
     "errors": {
       "generic": "Algo deu errado. Tente novamente."
@@ -6264,20 +6263,14 @@
       "open": "Proxy",
       "fix": "Corrigir proxy",
       "title": "Proxy desta conta do Zalo",
-      "description": "Tudo o que este canal faz no Zalo passa por este proxy: receber e enviar mensagens, sincronizar mensagens antigas, buscas e pedidos de amizade. Use um proxy no Vietnã.",
-      "current": "Proxy atual: {address}",
       "none": "Sem proxy: este canal usa o endereço do servidor.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Sem proxy",
-      "urlLabel": "Endereço do proxy",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testar",
       "save": "Salvar",
       "remove": "Remover proxy",
       "removed": "Proxy removido",
       "saved": "Proxy salvo",
-      "testOk": "O Zalo pode ser acessado por este proxy ({ms} ms).",
-      "testFirst": "Teste o proxy antes de salvar.",
       "needsRescan": "O Zalo desconectou esta conta depois que o endereço mudou. Escaneie o código QR novamente.",
       "reasons": {
         "invalidUrl": "Endereço de proxy inválido. Use http://usuario:senha@IP:porta.",
@@ -6287,7 +6280,25 @@
         "rejected": "O proxy recusou a conexão com o Zalo.",
         "zaloUnreachable": "O proxy não conseguiu acessar o Zalo.",
         "timeout": "O proxy não respondeu a tempo."
-      }
+      },
+      "listDescription": "Tudo o que este canal faz no Zalo passa por um proxy: receber e enviar mensagens, sincronizar mensagens antigas, buscas e pedidos de amizade. Use proxies no Vietnã. Inclua também proxies reserva: quando o proxy em uso parar de funcionar, o canal passa para o próximo que funcione.",
+      "listLabel": "Endereços de proxy (um por linha)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Em ordem de preferência: o primeiro que funcionar é usado; os outros são reserva. Até 10.",
+      "tooMany": "Até {max} proxies.",
+      "lineOk": "Linha {line}: o Zalo pode ser alcançado ({ms} ms).",
+      "lineFailed": "Linha {line}: {reason}",
+      "savedList": "Proxies salvos:",
+      "inUse": "Em uso",
+      "retryLabel": "Tentar de novo quando todos os proxies caírem",
+      "retryOff": "Desligado (esperar por mim)",
+      "retryEvery": "A cada {minutes} min",
+      "retryHint": "Quando nenhum proxy funciona, eles são testados de novo neste intervalo e o canal volta sozinho com o primeiro que responder.",
+      "retrySaved": "Configuração de nova tentativa salva",
+      "testFirstList": "Teste os proxies antes de salvar: pelo menos um precisa funcionar.",
+      "noneWorking": "Nenhum proxy deste canal funciona. Corrija-os na janela de Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · reserva: {count}",
+      "rowRetry": "Tenta de novo a cada {minutes} min"
     },
     "syncOffer": {
       "title": "Sincronizar mensagens antigas?",
@@ -6295,7 +6306,8 @@
       "proxyNote": "O Zalo só permite isso por um proxy no Vietnã. Esse proxy passa a ser usado em todas as mensagens deste canal, não só na sincronização.",
       "skip": "Pular",
       "sync": "Sincronizar"
-    }
+    },
+    "signedOutScanQr": "O Zalo desconectou esta conta. Leia o código QR para entrar de novo."
   },
   "telegram": {
     "description": "Esta integração permite criar bots do Telegram.",

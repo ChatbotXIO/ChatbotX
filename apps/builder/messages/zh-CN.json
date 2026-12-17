@@ -10124,7 +10124,6 @@
     "renewed": "Zalo 登录已更新",
     "reconnected": "Zalo 账号已重新连接",
     "reconnect": "重新连接",
-    "scanAgain": "重新扫描二维码",
     "statusLabel": "状态",
     "status": {
       "connected": "已连接",
@@ -10133,9 +10132,9 @@
       "disconnected": "已断开"
     },
     "lastError": {
-      "sessionExpired": "Zalo 不再接受此登录（已退出或已过期）。请扫描新的二维码。",
+      "sessionExpired": "Zalo 已不再接受此登录（已退出或已过期）。请点击“重新连接”，并用 Zalo 应用扫描二维码。",
       "sessionReplaced": "Zalo Web 在其他地方打开，消息已停止。重新连接即可恢复（该 Zalo Web 将被退出）。",
-      "proxyUnreachable": "此渠道的代理已无法使用，消息已停止。请修复代理以恢复。"
+      "proxyUnreachable": "此渠道的代理都无法使用，因此消息已停止。请修改代理，或点击“重新连接”以恢复。"
     },
     "errors": {
       "generic": "出现问题，请重试。"
@@ -10224,20 +10223,14 @@
       "open": "代理",
       "fix": "修复代理",
       "title": "此 Zalo 账号的代理",
-      "description": "此渠道在 Zalo 上的所有操作都经过此代理：接收和发送消息、同步历史消息、查找用户和好友请求。请使用越南的代理。",
-      "current": "当前代理：{address}",
       "none": "无代理：此渠道使用服务器的地址。",
       "rowLabel": "代理：{address}",
       "rowNone": "无代理",
-      "urlLabel": "代理地址",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "测试",
       "save": "保存",
       "remove": "移除代理",
       "removed": "已移除代理",
       "saved": "已保存代理",
-      "testOk": "可以通过此代理访问 Zalo（{ms} 毫秒）。",
-      "testFirst": "保存前请先测试代理。",
       "needsRescan": "地址变更后 Zalo 已将此账号登出。请重新扫描二维码。",
       "reasons": {
         "invalidUrl": "代理地址无效。请使用 http://用户名:密码@IP:端口。",
@@ -10247,7 +10240,25 @@
         "rejected": "代理拒绝连接到 Zalo。",
         "zaloUnreachable": "代理无法访问 Zalo。",
         "timeout": "代理未及时响应。"
-      }
+      },
+      "listDescription": "此渠道在 Zalo 上的所有操作都经过代理：收发消息、同步旧消息、查找用户和好友请求。请使用越南的代理。也请填写备用代理：当前代理失效时，渠道会自动切换到下一个可用的代理。",
+      "listLabel": "代理地址（每行一个）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "按优先顺序：使用第一个可用的，其余为备用。最多 10 个。",
+      "tooMany": "最多 {max} 个代理。",
+      "lineOk": "第 {line} 行：可以连接 Zalo（{ms} ms）。",
+      "lineFailed": "第 {line} 行：{reason}",
+      "savedList": "已保存的代理：",
+      "inUse": "使用中",
+      "retryLabel": "所有代理都失效时自动重试",
+      "retryOff": "关闭（等我处理）",
+      "retryEvery": "每 {minutes} 分钟",
+      "retryHint": "当所有代理都无法使用时，会按此间隔重新测试，并用第一个有响应的代理自动恢复渠道。",
+      "retrySaved": "已保存重试设置",
+      "testFirstList": "保存前请先测试代理：至少要有一个可用。",
+      "noneWorking": "此渠道的代理都无法使用。请在代理窗口中修改。",
+      "rowLabelWithSpares": "代理：{address} · 备用：{count}",
+      "rowRetry": "每 {minutes} 分钟重试"
     },
     "syncOffer": {
       "title": "同步历史消息？",
@@ -10255,7 +10266,8 @@
       "proxyNote": "Zalo 只允许通过越南的代理进行同步。之后该代理将用于此渠道的所有消息，而不仅是同步。",
       "skip": "跳过",
       "sync": "同步"
-    }
+    },
+    "signedOutScanQr": "Zalo 已将此账号退出登录。请扫描二维码重新登录。"
   },
   "metaConversions": {
     "flowStep": {

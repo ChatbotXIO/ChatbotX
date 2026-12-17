@@ -6187,7 +6187,6 @@
     "renewed": "Zalo oturumu yenilendi",
     "reconnected": "Zalo hesabı yeniden bağlandı",
     "reconnect": "Yeniden bağla",
-    "scanAgain": "QR kodu yeniden tara",
     "statusLabel": "Durum",
     "status": {
       "connected": "Bağlı",
@@ -6196,9 +6195,9 @@
       "disconnected": "Bağlantı kesildi"
     },
     "lastError": {
-      "sessionExpired": "Zalo bu oturumu artık kabul etmiyor (çıkış yapıldı veya süresi doldu). Yeni bir QR kodu tarayın.",
+      "sessionExpired": "Zalo artık bu oturumu kabul etmiyor (çıkış yapılmış veya süresi dolmuş). Yeniden bağlan'a basın ve QR kodunu Zalo uygulamasıyla tarayın.",
       "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır).",
-      "proxyUnreachable": "Bu kanalın proxy'si çalışmıyor, bu yüzden mesajlar durdu. Devam etmek için proxy'yi düzeltin."
+      "proxyUnreachable": "Bu kanalın hiçbir proxy'si çalışmadığı için mesajlar durdu. Proxy'leri düzeltin veya devam etmek için Yeniden bağlan'a basın."
     },
     "errors": {
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
@@ -6287,20 +6286,14 @@
       "open": "Proxy",
       "fix": "Proxy'yi düzelt",
       "title": "Bu Zalo hesabının proxy'si",
-      "description": "Bu kanalın Zalo'da yaptığı her şey bu proxy üzerinden geçer: mesaj alma ve gönderme, eski mesajları eşitleme, aramalar ve arkadaşlık istekleri. Vietnam'da bir proxy kullanın.",
-      "current": "Geçerli proxy: {address}",
       "none": "Proxy yok: kanal sunucunun adresini kullanır.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Proxy yok",
-      "urlLabel": "Proxy adresi",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Test et",
       "save": "Kaydet",
       "remove": "Proxy'yi kaldır",
       "removed": "Proxy kaldırıldı",
       "saved": "Proxy kaydedildi",
-      "testOk": "Zalo'ya bu proxy üzerinden ulaşılabiliyor ({ms} ms).",
-      "testFirst": "Kaydetmeden önce proxy'yi test edin.",
       "needsRescan": "Adres değişince Zalo bu hesabın oturumunu kapattı. QR kodunu yeniden tarayın.",
       "reasons": {
         "invalidUrl": "Geçerli bir proxy adresi değil. http://kullanici:sifre@IP:port biçimini kullanın.",
@@ -6310,7 +6303,25 @@
         "rejected": "Proxy Zalo'ya bağlanmayı reddetti.",
         "zaloUnreachable": "Proxy Zalo'ya ulaşamadı.",
         "timeout": "Proxy zamanında yanıt vermedi."
-      }
+      },
+      "listDescription": "Bu kanalın Zalo'da yaptığı her şey bir proxy üzerinden geçer: mesaj alma ve gönderme, eski mesajları eşitleme, aramalar ve arkadaşlık istekleri. Vietnam'daki proxy'leri kullanın. Yedek proxy de ekleyin: kullanılan proxy çalışmayı bırakınca kanal çalışan bir sonrakine geçer.",
+      "listLabel": "Proxy adresleri (her satıra bir tane)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Tercih sırasına göre: çalışan ilk proxy kullanılır, diğerleri yedektir. En fazla 10.",
+      "tooMany": "En fazla {max} proxy.",
+      "lineOk": "Satır {line}: Zalo'ya ulaşılabiliyor ({ms} ms).",
+      "lineFailed": "Satır {line}: {reason}",
+      "savedList": "Kayıtlı proxy'ler:",
+      "inUse": "Kullanımda",
+      "retryLabel": "Tüm proxy'ler çöktüğünde yeniden dene",
+      "retryOff": "Kapalı (beni bekle)",
+      "retryEvery": "Her {minutes} dk",
+      "retryHint": "Hiçbir proxy çalışmadığında bu aralıkla yeniden test edilir ve kanal yanıt veren ilk proxy ile kendiliğinden devam eder.",
+      "retrySaved": "Yeniden deneme ayarı kaydedildi",
+      "testFirstList": "Kaydetmeden önce proxy'leri test edin: en az biri çalışmalı.",
+      "noneWorking": "Bu kanalın hiçbir proxy'si çalışmıyor. Proxy penceresinden düzeltin.",
+      "rowLabelWithSpares": "Proxy: {address} · yedek: {count}",
+      "rowRetry": "Her {minutes} dk yeniden deniyor"
     },
     "syncOffer": {
       "title": "Eski mesajlar eşitlensin mi?",
@@ -6318,7 +6329,8 @@
       "proxyNote": "Zalo buna yalnızca Vietnam'daki bir proxy üzerinden izin verir. Bu proxy daha sonra yalnızca eşitleme için değil, kanalın tüm mesajları için kullanılır.",
       "skip": "Atla",
       "sync": "Eşitle"
-    }
+    },
+    "signedOutScanQr": "Zalo bu hesabın oturumunu kapattı. Yeniden giriş yapmak için QR kodunu tarayın."
   },
   "telegram": {
     "description": "Bu entegrasyon, Telegram botları oluşturmanızı sağlar.",

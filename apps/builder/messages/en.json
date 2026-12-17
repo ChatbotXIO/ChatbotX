@@ -6925,7 +6925,6 @@
     "renewed": "Zalo login renewed",
     "reconnected": "Zalo account reconnected",
     "reconnect": "Reconnect",
-    "scanAgain": "Scan QR again",
     "statusLabel": "Status",
     "status": {
       "connected": "Connected",
@@ -6934,9 +6933,9 @@
       "disconnected": "Disconnected"
     },
     "lastError": {
-      "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Scan a new QR code.",
+      "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Press Reconnect and scan the QR code with the Zalo app.",
       "sessionReplaced": "Zalo Web was opened elsewhere, so messages stopped. Reconnect to resume (this signs that Zalo Web out).",
-      "proxyUnreachable": "This channel's proxy stopped working, so messages stopped. Fix the proxy to resume."
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. Fix the proxies or press Reconnect to resume."
     },
     "errors": {
       "generic": "Something went wrong. Please try again."
@@ -7025,20 +7024,14 @@
       "open": "Proxy",
       "fix": "Fix proxy",
       "title": "Proxy for this Zalo account",
-      "description": "Everything this channel does on Zalo goes through this proxy: receiving and sending messages, old message sync, lookups and friend requests. Use a proxy in Vietnam.",
-      "current": "Current proxy: {address}",
       "none": "No proxy: this channel uses the server's address.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "No proxy",
-      "urlLabel": "Proxy address",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Test",
       "save": "Save",
       "remove": "Remove proxy",
       "removed": "Proxy removed",
       "saved": "Proxy saved",
-      "testOk": "Zalo can be reached through this proxy ({ms} ms).",
-      "testFirst": "Test the proxy before saving.",
       "needsRescan": "Zalo signed this account out after its address changed. Scan the QR code again.",
       "reasons": {
         "invalidUrl": "Not a valid proxy address. Use http://user:password@IP:port.",
@@ -7048,7 +7041,25 @@
         "rejected": "The proxy refused to connect to Zalo.",
         "zaloUnreachable": "The proxy could not reach Zalo.",
         "timeout": "The proxy did not answer in time."
-      }
+      },
+      "listDescription": "Everything this channel does on Zalo goes through a proxy: receiving and sending messages, old message sync, lookups and friend requests. Use proxies in Vietnam. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "listLabel": "Proxy addresses (one per line)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Order of preference: the first working one is used, the others are spares. Up to 10.",
+      "tooMany": "Up to {max} proxies.",
+      "lineOk": "Line {line}: Zalo can be reached ({ms} ms).",
+      "lineFailed": "Line {line}: {reason}",
+      "savedList": "Saved proxies:",
+      "inUse": "In use",
+      "retryLabel": "Retry when every proxy is dead",
+      "retryOff": "Off (wait for me)",
+      "retryEvery": "Every {minutes} min",
+      "retryHint": "When none of the proxies works, they are tested again at this interval and the channel resumes by itself on the first that answers.",
+      "retrySaved": "Retry setting saved",
+      "testFirstList": "Test the proxies before saving: at least one must work.",
+      "noneWorking": "None of this channel's proxies works. Fix them in the Proxy dialog.",
+      "rowLabelWithSpares": "Proxy: {address} · spares: {count}",
+      "rowRetry": "Retries every {minutes} min"
     },
     "syncOffer": {
       "title": "Sync old messages?",
@@ -7056,7 +7067,8 @@
       "proxyNote": "Zalo only allows this through a proxy in Vietnam. That proxy is then used for all of this channel's messages, not only the sync.",
       "skip": "Skip",
       "sync": "Sync"
-    }
+    },
+    "signedOutScanQr": "Zalo signed this account out. Scan the QR code to sign in again."
   },
   "telegram": {
     "description": "This integration lets you create Telegram bots.",

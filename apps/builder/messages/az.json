@@ -6925,7 +6925,6 @@
     "renewed": "Zalo girişi yeniləndi",
     "reconnected": "Zalo hesabı yenidən qoşuldu",
     "reconnect": "Yenidən qoş",
-    "scanAgain": "QR kodu yenidən skan et",
     "statusLabel": "Status",
     "status": {
       "connected": "Qoşulub",
@@ -6934,9 +6933,9 @@
       "disconnected": "Ayrılıb"
     },
     "lastError": {
-      "sessionExpired": "Zalo bu girişi artıq qəbul etmir (çıxış edilib və ya müddəti bitib). Yeni QR kodu skan edin.",
+      "sessionExpired": "Zalo artıq bu girişi qəbul etmir (çıxış edilib və ya müddəti bitib). Yenidən qoşul düyməsini basın və QR kodu Zalo tətbiqi ilə skan edin.",
       "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək).",
-      "proxyUnreachable": "Bu kanalın proksisi işləmir, ona görə mesajlar dayandı. Davam etmək üçün proksini düzəldin."
+      "proxyUnreachable": "Bu kanalın heç bir proksisi işləmir, ona görə mesajlar dayandı. Proksiləri düzəldin və ya bərpa üçün Yenidən qoşul düyməsini basın."
     },
     "errors": {
       "generic": "Xəta baş verdi. Yenidən cəhd edin."
@@ -7025,20 +7024,14 @@
       "open": "Proksi",
       "fix": "Proksini düzəlt",
       "title": "Bu Zalo hesabı üçün proksi",
-      "description": "Bu kanalın Zalo-da etdiyi hər şey bu proksidən keçir: mesajların alınması və göndərilməsi, köhnə mesajların sinxronizasiyası, axtarışlar və dostluq sorğuları. Vyetnamda olan proksi istifadə edin.",
-      "current": "Cari proksi: {address}",
       "none": "Proksi yoxdur: kanal serverin ünvanından istifadə edir.",
       "rowLabel": "Proksi: {address}",
       "rowNone": "Proksi yoxdur",
-      "urlLabel": "Proksi ünvanı",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Yoxla",
       "save": "Yadda saxla",
       "remove": "Proksini sil",
       "removed": "Proksi silindi",
       "saved": "Proksi yadda saxlanıldı",
-      "testOk": "Zalo-ya bu proksi ilə çatmaq olur ({ms} ms).",
-      "testFirst": "Yadda saxlamazdan əvvəl proksini yoxlayın.",
       "needsRescan": "Ünvan dəyişdikdən sonra Zalo bu hesabdan çıxış etdi. QR kodu yenidən skan edin.",
       "reasons": {
         "invalidUrl": "Proksi ünvanı düzgün deyil. http://istifadəçi:parol@IP:port formasından istifadə edin.",
@@ -7048,7 +7041,25 @@
         "rejected": "Proksi Zalo-ya qoşulmağı rədd etdi.",
         "zaloUnreachable": "Proksi Zalo-ya çata bilmədi.",
         "timeout": "Proksi vaxtında cavab vermədi."
-      }
+      },
+      "listDescription": "Bu kanalın Zalo-da etdiyi hər şey proksidən keçir: mesajların alınması və göndərilməsi, köhnə mesajların sinxronizasiyası, axtarış və dostluq sorğuları. Vyetnamdakı proksilərdən istifadə edin. Ehtiyat proksilər də əlavə edin: istifadə olunan proksi işləməyəndə kanal növbəti işləyən proksiyə keçir.",
+      "listLabel": "Proksi ünvanları (hər sətirdə bir)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Üstünlük sırası: ilk işləyən istifadə olunur, qalanları ehtiyatdır. 10-a qədər.",
+      "tooMany": "{max}-a qədər proksi.",
+      "lineOk": "Sətir {line}: Zalo-ya çatmaq olur ({ms} ms).",
+      "lineFailed": "Sətir {line}: {reason}",
+      "savedList": "Saxlanmış proksilər:",
+      "inUse": "İstifadədə",
+      "retryLabel": "Bütün proksilər işləməyəndə yenidən yoxla",
+      "retryOff": "Söndür (məni gözlə)",
+      "retryEvery": "Hər {minutes} dəq",
+      "retryHint": "Heç bir proksi işləməyəndə, bu fasilə ilə yenidən yoxlanılır və kanal cavab verən ilk proksi ilə özü bərpa olunur.",
+      "retrySaved": "Yenidən yoxlama ayarı saxlanıldı",
+      "testFirstList": "Saxlamazdan əvvəl proksiləri yoxlayın: ən azı biri işləməlidir.",
+      "noneWorking": "Bu kanalın heç bir proksisi işləmir. Proksi pəncərəsində düzəldin.",
+      "rowLabelWithSpares": "Proksi: {address} · ehtiyat: {count}",
+      "rowRetry": "Hər {minutes} dəq yenidən yoxlanılır"
     },
     "syncOffer": {
       "title": "Köhnə mesajlar sinxronlaşdırılsın?",
@@ -7056,7 +7067,8 @@
       "proxyNote": "Zalo buna yalnız Vyetnamdakı proksi ilə icazə verir. Həmin proksi sonra yalnız sinxronizasiya üçün deyil, kanalın bütün mesajları üçün istifadə olunur.",
       "skip": "Keç",
       "sync": "Sinxronlaşdır"
-    }
+    },
+    "signedOutScanQr": "Zalo bu hesabdan çıxış etdi. Yenidən daxil olmaq üçün QR kodu skan edin."
   },
   "telegram": {
     "description": "Bu inteqrasiya Telegram botları yaratmağa imkan verir.",
