@@ -117,6 +117,14 @@ describe("stepSendTyping", () => {
     expect(result.delayNextMs).toBe(20_000)
   })
 
+  test("never tells the channel more than the step's seconds when the producer clock runs ahead", async () => {
+    await run({ scheduledAt: new Date(START.getTime() + 5) }, { seconds: 30 })
+
+    expect(mocks.sendTypingToChannel).toHaveBeenCalledWith(
+      expect.objectContaining({ seconds: 30 }),
+    )
+  })
+
   test("shows nothing once the deadline has passed", async () => {
     vi.setSystemTime(START.getTime() + 30_000)
 

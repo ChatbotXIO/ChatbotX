@@ -672,7 +672,10 @@ export const stepSendTyping = async (
   const deadline = (props.scheduledAt?.getTime() ?? Date.now()) + seconds * 1000
 
   // A retry or a late start must not tell the channel the full `seconds` again.
-  const secondsLeft = Math.ceil((deadline - Date.now()) / 1000)
+  const secondsLeft = Math.min(
+    seconds,
+    Math.ceil((deadline - Date.now()) / 1000),
+  )
 
   try {
     const contactInbox =
