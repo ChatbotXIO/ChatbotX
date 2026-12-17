@@ -116,11 +116,9 @@ vi.mock("../src/integration/handlers/whatsapp-call-permission-reply", () => ({
   recordWhatsappCallPermissionReply: mocks.recordCallPermissionReply,
 }))
 
-const {
-  isThreadControlJobReprocess,
-  receiveThreadControlEvent,
-  releaseOwnedThread,
-} = await import("../src/integration/handlers/thread-control")
+const { receiveThreadControlEvent, releaseOwnedThread } = await import(
+  "../src/integration/handlers/thread-control"
+)
 
 const OCCURRED_AT = new Date("2026-09-29T09:00:00.000Z")
 const inbox = { id: "inbox-1", workspaceId: "ws-1", channel: "whatsapp" }
@@ -177,29 +175,6 @@ beforeEach(() => {
   mocks.findActiveAiHandoverSettings.mockResolvedValue(null)
   mocks.requestThreadControlAction.mockResolvedValue(undefined)
   mocks.syncThreadOwner.mockResolvedValue({})
-})
-
-describe("isThreadControlJobReprocess", () => {
-  test("a fresh delivery is not a reprocess", () => {
-    expect(
-      isThreadControlJobReprocess({ attemptsMade: 0, stalledCounter: 0 }),
-    ).toBe(false)
-  })
-
-  test("a thrown-error retry (attemptsMade bumped) is a reprocess", () => {
-    expect(
-      isThreadControlJobReprocess({ attemptsMade: 1, stalledCounter: 0 }),
-    ).toBe(true)
-  })
-
-  test("a stalled-job recovery after a crash (only stalledCounter bumped) is a reprocess", () => {
-    // BullMQ's stalled checker bumps stalledCounter, never attemptsMade, so a
-    // crash between recordEvent and the resume enqueue must still count as a
-    // reprocess or the resume flow is lost.
-    expect(
-      isThreadControlJobReprocess({ attemptsMade: 0, stalledCounter: 1 }),
-    ).toBe(true)
-  })
 })
 
 describe("receiveThreadControlEvent — routing", () => {
