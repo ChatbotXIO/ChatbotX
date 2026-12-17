@@ -3341,11 +3341,15 @@
       "timezone": "Tilin aikavyöhyke",
       "contactTimezone": "Yhteystiedon aikavyöhyke"
     },
+    "viewer": {
+      "typingForSeconds": "Kirjoittaa {seconds} sekuntia"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Valitse WhatsApp-malli",
       "selectMessengerTemplatePlaceholder": "Valitse Messenger-malli",
       "preview": "Esikatselu",
       "typingSecondsLabel": "Kirjoittaa (sekuntia)",
+      "typingSecondsDescription": "Näyttää «kirjoittaa…» tämän ajan ja lähettää sitten seuraavan viestin. Kanavat, jotka eivät voi näyttää kirjoitusta, vain odottavat.",
       "lookupColumnsLabel": "Hakusarakkeet:",
       "filterModeAnd": "JA",
       "filterModeOr": "TAI"

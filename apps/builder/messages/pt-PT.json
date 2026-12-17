@@ -3341,11 +3341,15 @@
       "timezone": "Fuso horário da conta",
       "contactTimezone": "Fuso horário do contacto"
     },
+    "viewer": {
+      "typingForSeconds": "A escrever durante {seconds} segundos"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Escolha um modelo do WhatsApp",
       "selectMessengerTemplatePlaceholder": "Escolha um modelo do Messenger",
       "preview": "Pré-visualização",
       "typingSecondsLabel": "A escrever durante (segundos)",
+      "typingSecondsDescription": "Mostra «a escrever…» durante este tempo e depois envia a mensagem seguinte. Os canais que não conseguem mostrar a escrita limitam-se a aguardar.",
       "lookupColumnsLabel": "Colunas de pesquisa:",
       "filterModeAnd": "E",
       "filterModeOr": "OU"

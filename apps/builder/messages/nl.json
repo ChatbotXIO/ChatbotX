@@ -3341,11 +3341,15 @@
       "timezone": "Tijdzone van account",
       "contactTimezone": "Tijdzone van contact"
     },
+    "viewer": {
+      "typingForSeconds": "Typt gedurende {seconds} seconden"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Kies een WhatsApp-sjabloon",
       "selectMessengerTemplatePlaceholder": "Kies een Messenger-sjabloon",
       "preview": "Voorbeeld",
       "typingSecondsLabel": "Typen gedurende (seconden)",
+      "typingSecondsDescription": "Toont «typt…» gedurende deze tijd en verstuurt daarna het volgende bericht. Kanalen die dit niet kunnen tonen, wachten alleen.",
       "lookupColumnsLabel": "Zoekkolommen:",
       "filterModeAnd": "EN",
       "filterModeOr": "OF"

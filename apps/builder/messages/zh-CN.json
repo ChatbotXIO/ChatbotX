@@ -4659,6 +4659,9 @@
       "specificDate": "具体日期",
       "specificDateValue": "{date}"
     },
+    "viewer": {
+      "typingForSeconds": "正在输入 {seconds} 秒"
+    },
     "fields": {
       "filterModeAnd": "和",
       "filterModeOr": "或",
@@ -4666,6 +4669,7 @@
       "preview": "预览",
       "selectMessengerTemplatePlaceholder": "选择 Messenger 消息范本",
       "selectTemplatePlaceholder": "选择 WhatsApp 消息范本",
+      "typingSecondsDescription": "在此时长内显示“正在输入…”，然后发送下一条消息。无法显示输入状态的渠道只会等待。",
       "typingSecondsLabel": "键入（秒）"
     },
     "followUp": {

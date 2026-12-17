@@ -4668,6 +4668,9 @@
       "specificDate": "Specifikt datum",
       "specificDateValue": "{date}"
     },
+    "viewer": {
+      "typingForSeconds": "Skriver i {seconds} sekunder"
+    },
     "fields": {
       "filterModeAnd": "OCH",
       "filterModeOr": "ELLER",
@@ -4675,6 +4678,7 @@
       "preview": "Förhandsgranska",
       "selectMessengerTemplatePlaceholder": "Välj en Messenger-mall",
       "selectTemplatePlaceholder": "Välj en WhatsApp-mall",
+      "typingSecondsDescription": "Visar «skriver…» så här länge och skickar sedan nästa meddelande. Kanaler som inte kan visa skrivning väntar bara.",
       "typingSecondsLabel": "Skriver i (sekunder)"
     },
     "followUp": {

@@ -3341,11 +3341,15 @@
       "timezone": "Zona Waktu Akun",
       "contactTimezone": "Zona Waktu Kontak"
     },
+    "viewer": {
+      "typingForSeconds": "Mengetik selama {seconds} detik"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Pilih templat WhatsApp",
       "selectMessengerTemplatePlaceholder": "Pilih templat Messenger",
       "preview": "Pratinjau",
       "typingSecondsLabel": "Mengetik selama (detik)",
+      "typingSecondsDescription": "Menampilkan «sedang mengetik…» selama waktu ini, lalu mengirim pesan berikutnya. Kanal yang tidak dapat menampilkannya hanya menunggu.",
       "lookupColumnsLabel": "Kolom Pencarian:",
       "filterModeAnd": "DAN",
       "filterModeOr": "ATAU"

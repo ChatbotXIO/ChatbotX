@@ -3341,11 +3341,15 @@
       "timezone": "Konto Tidszone",
       "contactTimezone": "Kontakt Tidszone"
     },
+    "viewer": {
+      "typingForSeconds": "Skriver i {seconds} sekunder"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Vælg en WhatsApp skabelon",
       "selectMessengerTemplatePlaceholder": "Vælg en Messenger skabelon",
       "preview": "Preview",
       "typingSecondsLabel": "Typing for (sekunder)",
+      "typingSecondsDescription": "Viser «skriver…» i så lang tid og sender derefter den næste besked. Kanaler, der ikke kan vise skrivning, venter blot.",
       "lookupColumnsLabel": "Lookup Kolonner:",
       "filterModeAnd": "Og",
       "filterModeOr": "Eller"

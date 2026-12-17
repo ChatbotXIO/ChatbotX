@@ -3855,10 +3855,14 @@
       "timezone": "帳戶時區",
       "contactTimezone": "聯絡人時區"
     },
+    "viewer": {
+      "typingForSeconds": "輸入中 {seconds} 秒"
+    },
     "fields": {
       "selectTemplatePlaceholder": "選擇 WhatsApp 訊息範本",
       "selectMessengerTemplatePlaceholder": "選擇 Messenger 訊息範本",
       "preview": "預覽",
+      "typingSecondsDescription": "在此時間內顯示「輸入中…」，然後傳送下一則訊息。無法顯示輸入狀態的管道只會等待。",
       "typingSecondsLabel": "鍵入（秒）",
       "lookupColumnsLabel": "尋找列：",
       "filterModeAnd": "和",

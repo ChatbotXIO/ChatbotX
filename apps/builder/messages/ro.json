@@ -254,11 +254,15 @@
       "timezone": "Fusul orar al contului",
       "contactTimezone": "Fusul orar al contactului"
     },
+    "viewer": {
+      "typingForSeconds": "Scrie timp de {seconds} secunde"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Alegeți un șablon WhatsApp",
       "selectMessengerTemplatePlaceholder": "Alegeți un șablon Messenger",
       "preview": "Previzualizare",
       "typingSecondsLabel": "Scriere timp de (secunde)",
+      "typingSecondsDescription": "Afișează «scrie…» pentru acest interval, apoi trimite mesajul următor. Canalele care nu pot afișa acest lucru doar așteaptă.",
       "lookupColumnsLabel": "Coloane de căutare:",
       "filterModeAnd": "ȘI",
       "filterModeOr": "SAU"

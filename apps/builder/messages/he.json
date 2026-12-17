@@ -820,11 +820,15 @@
       "timezone": "אזור הזמן של החשבון",
       "contactTimezone": "אזור הזמן של איש הקשר"
     },
+    "viewer": {
+      "typingForSeconds": "מקליד למשך {seconds} שניות"
+    },
     "fields": {
       "selectTemplatePlaceholder": "בחירת תבנית WhatsApp",
       "selectMessengerTemplatePlaceholder": "בחירת תבנית Messenger",
       "preview": "תצוגה מקדימה",
       "typingSecondsLabel": "הקלדה למשך (שניות)",
+      "typingSecondsDescription": "מציג «מקליד…» למשך הזמן הזה ואז שולח את ההודעה הבאה. ערוצים שאינם יכולים להציג הקלדה פשוט ממתינים.",
       "lookupColumnsLabel": "עמודות חיפוש:",
       "filterModeAnd": "וגם",
       "filterModeOr": "או"

@@ -3341,11 +3341,15 @@
       "timezone": "アカウントのタイムゾーン",
       "contactTimezone": "連絡先のタイムゾーン"
     },
+    "viewer": {
+      "typingForSeconds": "{seconds}秒間入力中"
+    },
     "fields": {
       "selectTemplatePlaceholder": "WhatsAppテンプレートを選択",
       "selectMessengerTemplatePlaceholder": "Messengerテンプレートを選択",
       "preview": "プレビュー",
       "typingSecondsLabel": "入力中の表示時間（秒）",
+      "typingSecondsDescription": "この時間だけ「入力中…」を表示してから、次のメッセージを送信します。入力中を表示できないチャネルでは待機のみ行います。",
       "lookupColumnsLabel": "検索列:",
       "filterModeAnd": "AND",
       "filterModeOr": "OR"
