@@ -4,6 +4,7 @@ import {
   type IntegrationJobRunFlowNode,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
+import type { JobsOptions } from "bullmq"
 
 export type SendFlowJobData = IntegrationJobRunFlowNode["data"]
 
@@ -27,12 +28,16 @@ export function createContinuationChain(
 ) {
   let isThenHandedOff = thenSendFlow === undefined
   let deferredBranch: DeferredBranchJob | undefined
+  let delayMs = 0
+
+  const withDelay = (opts: JobsOptions): JobsOptions =>
+    delayMs > 0 ? { ...opts, delay: delayMs } : opts
 
   const enqueueSendFlow = (data: SendFlowJobData) =>
     integrationQueue.add(
       IntegrationJobAction.sendFlow,
       { type: IntegrationJobAction.sendFlow, data },
-      flowContinuationJobOptions(data.metadata),
+      withDelay(flowContinuationJobOptions(data.metadata)),
     )
 
   const enqueueBranch = (
@@ -42,10 +47,14 @@ export function createContinuationChain(
     const job: IntegrationJobRunFlowNode = then
       ? { ...branch.job, data: { ...branch.job.data, thenSendFlow: then } }
       : branch.job
-    return integrationQueue.add(IntegrationJobAction.sendFlow, job, {
-      ...flowContinuationJobOptions(job.data.metadata),
-      jobId: branch.jobId,
-    })
+    return integrationQueue.add(
+      IntegrationJobAction.sendFlow,
+      job,
+      withDelay({
+        ...flowContinuationJobOptions(job.data.metadata),
+        jobId: branch.jobId,
+      }),
+    )
   }
 
   const takeThen = (): SendFlowJobData | undefined => {
@@ -59,6 +68,10 @@ export function createContinuationChain(
   return {
     /** The pending continuation, for a branch that ends the node's run. */
     takeThen,
+    /** Every continuation enqueued from here on waits `ms` before it runs. */
+    delayNext(ms: number) {
+      delayMs = ms
+    },
     deferBranch(branch: DeferredBranchJob) {
       deferredBranch = branch
     },

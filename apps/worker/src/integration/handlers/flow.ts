@@ -651,6 +651,9 @@ async function runNodeSteps(
     )
     remainingAnchor = result?.commentAnchor
     branchTargetNodeId = result?.branchTargetNodeId ?? branchTargetNodeId
+    if (result?.delayNextMs) {
+      chain.delayNext(result.delayNextMs)
+    }
     if (result?.deferredBranch) {
       chain.deferBranch(result.deferredBranch)
     }

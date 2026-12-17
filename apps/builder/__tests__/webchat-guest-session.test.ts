@@ -196,6 +196,99 @@ describe("webchat guest session store", () => {
     })
   })
 
+  describe("timed typing", () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    test("hides a typing event with seconds once they pass", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true, 3)
+      vi.advanceTimersByTime(2999)
+      expect(store.getState().isTyping).toBe(true)
+
+      vi.advanceTimersByTime(1)
+      expect(store.getState().isTyping).toBe(false)
+    })
+
+    test("keeps a typing event without seconds until it is cleared", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true)
+      vi.advanceTimersByTime(60_000)
+
+      expect(store.getState().isTyping).toBe(true)
+    })
+
+    test.each([
+      0,
+      -1,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+    ])("treats seconds %s like no seconds", (seconds) => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true, seconds)
+      vi.advanceTimersByTime(60_000)
+
+      expect(store.getState().isTyping).toBe(true)
+    })
+
+    test("a later timed event restarts the timer", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true, 3)
+      vi.advanceTimersByTime(2000)
+      store.getState().setIsTyping(true, 10)
+
+      vi.advanceTimersByTime(9999)
+      expect(store.getState().isTyping).toBe(true)
+      vi.advanceTimersByTime(1)
+      expect(store.getState().isTyping).toBe(false)
+    })
+
+    test("typing off cancels a pending timed hide", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true, 3)
+      store.getState().setIsTyping(false)
+      store.getState().setIsTyping(true)
+      vi.advanceTimersByTime(60_000)
+
+      expect(store.getState().isTyping).toBe(true)
+    })
+
+    test("a timed event cancels the optimistic timer", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().showOptimisticTyping()
+      store.getState().setIsTyping(true, 3)
+      vi.advanceTimersByTime(OPTIMISTIC_TYPING_DELAY_MS)
+      expect(store.getState().isTyping).toBe(true)
+
+      vi.advanceTimersByTime(3000)
+      expect(store.getState().isTyping).toBe(false)
+    })
+    test("a guest message does not cut a timed server typing short", () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+
+      store.getState().setIsTyping(true, 60)
+      vi.advanceTimersByTime(1000)
+      store.getState().showOptimisticTyping()
+
+      vi.advanceTimersByTime(19_000)
+      expect(store.getState().isTyping).toBe(true)
+
+      vi.advanceTimersByTime(40_000)
+      expect(store.getState().isTyping).toBe(false)
+    })
+  })
+
   test("creates a new scoped session on first initialization", () => {
     const localStorageMock = createLocalStorageMock()
     vi.stubGlobal("localStorage", localStorageMock)

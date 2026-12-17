@@ -39,7 +39,7 @@ const sendTyping: ConversationHandlers<WhatsappAuthValue>["sendTyping"] =
     } = props
 
     if (!(typing && messageSourceId)) {
-      return // no typing-off API; no anchor message to type on
+      return { shown: false } // no typing-off API; no anchor message to type on
     }
 
     const whatsappClient = getWhatsappClient(ctx.auth)
@@ -49,6 +49,7 @@ const sendTyping: ConversationHandlers<WhatsappAuthValue>["sendTyping"] =
       messageSourceId,
       "text",
     )
+    return { shown: true }
   }
 
 const agentMarkAsRead: ConversationHandlers<WhatsappAuthValue>["agentMarkAsRead"] =

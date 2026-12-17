@@ -234,6 +234,8 @@ export type ChatJobSendTyping = {
     contactInbox: ContactInboxModel
     typing: boolean
     seconds?: number
+    /** Epoch ms after which the indicator is no longer wanted; a later job is skipped. */
+    expiresAt?: number
     metadata?: MetadataPayload
   }
 }

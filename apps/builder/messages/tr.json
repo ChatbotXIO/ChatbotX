@@ -3559,10 +3559,14 @@
       "timezone": "Hesap Saat Dilimi",
       "contactTimezone": "Kişi Saat Dilimi"
     },
+    "viewer": {
+      "typingForSeconds": "{seconds, plural, one {# saniye} other {# saniye}} yazıyor"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Bir WhatsApp şablonu seçin",
       "selectMessengerTemplatePlaceholder": "Bir Messenger şablonu seçin",
       "preview": "Önizleme",
+      "typingSecondsDescription": "Bu süre boyunca «yazıyor…» gösterir, ardından sonraki mesajı gönderir. Bunu gösteremeyen kanallar yalnızca bekler.",
       "typingSecondsLabel": "Yazma süresi (saniye)",
       "lookupColumnsLabel": "Arama Sütunları:",
       "filterModeAnd": "VE",

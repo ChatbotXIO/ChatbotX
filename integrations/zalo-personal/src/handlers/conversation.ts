@@ -12,14 +12,16 @@ import type { ZaloPersonalAuthValue } from "../schema"
 const sendTyping: ConversationHandlers<ZaloPersonalAuthValue>["sendTyping"] =
   async ({ ctx, data: { contact, typing } }) => {
     if (!(typing && contact.sourceId)) {
-      return
+      return { shown: false }
     }
     try {
       await withZaloApi(ctx, (api) =>
         api.sendTypingEvent(contact.sourceId, ThreadType.User, DestType.User),
       )
+      return { shown: true }
     } catch (error) {
       logger.warn({ err: error }, "Zalo personal typing indicator failed")
+      return { shown: false }
     }
   }
 

@@ -3346,11 +3346,15 @@
       "timezone": "Zeitzone des Kontos",
       "contactTimezone": "Zeitzone des Kontakts"
     },
+    "viewer": {
+      "typingForSeconds": "Schreibt für {seconds, plural, one {# Sekunde} other {# Sekunden}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "WhatsApp-Vorlage auswählen",
       "selectMessengerTemplatePlaceholder": "Messenger-Vorlage auswählen",
       "preview": "Vorschau",
       "typingSecondsLabel": "Tippen für (Sekunden)",
+      "typingSecondsDescription": "Zeigt „schreibt…“ für diese Dauer an und sendet dann die nächste Nachricht. Kanäle, die das nicht anzeigen können, warten nur.",
       "lookupColumnsLabel": "Suchspalten:",
       "filterModeAnd": "UND",
       "filterModeOr": "ODER"

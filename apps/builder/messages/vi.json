@@ -3601,11 +3601,15 @@
       "timezone": "Múi giờ tài khoản",
       "contactTimezone": "Múi giờ liên hệ"
     },
+    "viewer": {
+      "typingForSeconds": "Đang soạn tin trong {seconds, plural, one {# giây} other {# giây}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Chọn mẫu WhatsApp",
       "selectMessengerTemplatePlaceholder": "Chọn mẫu Messenger",
       "preview": "Xem trước",
       "typingSecondsLabel": "Thời gian nhập (giây)",
+      "typingSecondsDescription": "Hiện “đang soạn tin” trong khoảng thời gian này rồi mới gửi tin tiếp theo. Kênh không hiển thị được sẽ chỉ chờ.",
       "lookupColumnsLabel": "Cột tra cứu:",
       "filterModeAnd": "VÀ",
       "filterModeOr": "HOẶC"

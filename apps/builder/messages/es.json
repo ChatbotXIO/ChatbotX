@@ -3559,11 +3559,15 @@
       "timezone": "Cuenta Tiempozone",
       "contactTimezone": "Contacto Tiempozone"
     },
+    "viewer": {
+      "typingForSeconds": "Escribiendo durante {seconds, plural, one {# segundo} other {# segundos}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Elegir un WhatsApp template",
       "selectMessengerTemplatePlaceholder": "Elegir un Messenger template",
       "preview": "Vista previa",
       "typingSecondsLabel": "Typing para (seconds)",
+      "typingSecondsDescription": "Muestra «escribiendo…» durante este tiempo y luego envía el siguiente mensaje. Los canales que no pueden mostrarlo simplemente esperan.",
       "lookupColumnsLabel": "Columnas de búsqueda:",
       "filterModeAnd": "Y",
       "filterModeOr": "O"

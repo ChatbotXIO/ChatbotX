@@ -788,5 +788,5 @@ export type RealtimeGuestEventData =
   | MaybeRouted<RealtimeGuestMessageEventData>
   | {
       eventType: typeof RealtimeEventType.typing
-      data: { typing: boolean }
+      data: { typing: boolean; seconds?: number }
     }
