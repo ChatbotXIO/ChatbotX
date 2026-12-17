@@ -1230,7 +1230,8 @@
       "orderMarked": "Comentario marcado como pedido creado",
       "commentedDuringLive": "Comentó durante una transmisión en vivo",
       "reviewRecommendation": "Reseña de la página",
-      "orderStatus": "Estado del pedido"
+      "orderStatus": "Estado del pedido",
+      "botResumesAt": "El bot se reanuda el"
     },
     "fieldGroups": {
       "opportunity": "Oportunidad",
@@ -1337,7 +1338,11 @@
       "value": "Oculto",
       "label": "No tienes permiso para ver ni cambiar esta condición."
     },
-    "reviewRecommendationUnknown": "Recomendación no indicada"
+    "reviewRecommendationUnknown": "Recomendación no indicada",
+    "botPauseKinds": {
+      "scheduled": "En pausa hasta una hora fija",
+      "forever": "En pausa hasta que se reactive"
+    }
   },
   "channels": {
     "title": "Canales",
@@ -17596,5 +17601,24 @@
       "noMatch": "No se encontró ningún idioma",
       "hint": "La IA escribe la publicación, las diapositivas y el vídeo en este idioma."
     }
+  },
+  "botPauseDuration": {
+    "label": "Pausar el bot durante",
+    "presets": {
+      "hour": "1 hora",
+      "day": "1 día",
+      "forever": "Hasta que se reactive",
+      "custom": "Personalizado"
+    },
+    "amount": "Introduce un número",
+    "units": {
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Días"
+    },
+    "resumesIn": "El bot se reanuda en {duration} ({time})",
+    "pausedIndefinitely": "Bot en pausa indefinidamente",
+    "pause": "Pausar el bot",
+    "invalidAmount": "Introduce un número entero de al menos 1, hasta 365 días en total."
   }
 }

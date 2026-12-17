@@ -4,6 +4,7 @@ import {
   threadControlStates,
 } from "@chatbotx.io/database/partials"
 import { zodBigintAsString, zodBigintIdAsString } from "@chatbotx.io/utils"
+import { botPauseDurationSchema } from "@chatbotx.io/utils/conversation"
 import z from "zod"
 import { findConversationResponse } from "./resource"
 import {
@@ -29,6 +30,10 @@ export const conversationIdPathParam = z.object({
   id: zodBigintAsString().describe(
     "Conversation id. Get it from `conversations.list`.",
   ),
+})
+
+export const disableBotPublicRequest = z.object({
+  botPauseDuration: botPauseDurationSchema.optional(),
 })
 
 export const orderMarkResponse = z.object({

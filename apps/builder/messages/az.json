@@ -1272,7 +1272,8 @@
       "orderMarked": "Sifariş yaradıldı kimi işarələnmiş şərh",
       "commentedDuringLive": "Canlı yayım zamanı şərh yazıb",
       "reviewRecommendation": "Səhifə rəyi",
-      "orderStatus": "Sifariş statusu"
+      "orderStatus": "Sifariş statusu",
+      "botResumesAt": "Botun davam etdiyi vaxt"
     },
     "fieldGroups": {
       "opportunity": "Satış imkanı",
@@ -1379,7 +1380,11 @@
       "value": "Gizlidir",
       "label": "Bu şərti görmək və ya dəyişmək üçün icazəniz yoxdur."
     },
-    "reviewRecommendationUnknown": "Tövsiyə bildirilməyib"
+    "reviewRecommendationUnknown": "Tövsiyə bildirilməyib",
+    "botPauseKinds": {
+      "scheduled": "Müəyyən vaxtadək dayandırılıb",
+      "forever": "Yenidən yandırılanadək dayandırılıb"
+    }
   },
   "channels": {
     "title": "Kanallar",
@@ -17596,5 +17601,24 @@
       "noMatch": "Heç bir dil tapılmadı",
       "hint": "Süni intellekt paylaşımı, slaydları və videonu bu dildə yazır."
     }
+  },
+  "botPauseDuration": {
+    "label": "Botu dayandır",
+    "presets": {
+      "hour": "1 saat",
+      "day": "1 gün",
+      "forever": "Yenidən yandırılana qədər",
+      "custom": "Fərdi"
+    },
+    "amount": "Rəqəm daxil edin",
+    "units": {
+      "minutes": "Dəqiqə",
+      "hours": "Saat",
+      "days": "Gün"
+    },
+    "resumesIn": "Bot {duration} sonra davam edəcək ({time})",
+    "pausedIndefinitely": "Bot qeyri-müəyyən müddətə dayandırılıb",
+    "pause": "Botu dayandır",
+    "invalidAmount": "Ən azı 1 olan tam ədəd daxil edin, cəmi ən çox 365 gün."
   }
 }

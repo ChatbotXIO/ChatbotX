@@ -35,6 +35,10 @@ The cost: sequence changes made by a trigger fire no sequence triggers **and no 
 outbound webhooks**. Flow steps keep emitting both events; the contacts UI/API emits only
 `unsubscribedFromSequence`.
 
+## Transfer to human (`transferConversationToHuman`)
+
+Pauses the bot on the contact's conversation (reason `trigger`, see `docs/inbox-filters.md`, "Bot pause reason"). The optional `botPauseDuration` is `{ unit: "minutes" | "hours" | "days", amount }` or `{ unit: "forever" }` (at most 365 days). Omitted, the pause is 24 hours and never shortens a pause already running (a forever pause stays forever); given, it is written exactly. Inbound webhooks reuse this action and accept the same field. The `disableBot` flow step, the AI agent action `transfer_to_human` and the AI hand-over settings take the same field; details in "Bot pause duration" in `docs/inbox-filters.md`.
+
 ## Loop protection
 
 1. **Direct loops** are prevented by construction: trigger actions use non-emitting service

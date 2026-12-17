@@ -1,0 +1,48 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ff7b5747-00f8-4c25-a0e0-b018fbbe3b4e",
+  "prevIds": [
+    "3d99f527-9b36-4896-ba92-e012d5db3f07",
+    "26733e83-9899-4ad8-b18f-1b1f4746d6f6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AIHandoverSettings",
+        "botPauseDuration"
+      ],
+      "writes": [
+        "s|col|public.AIHandoverSettings.botPauseDuration",
+        "n|col|public.AIHandoverSettings.botPauseDuration",
+        "e|col|public.AIHandoverSettings.botPauseDuration"
+      ],
+      "reads": [
+        "n|tbl|public.AIHandoverSettings",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AIHandoverSettings",
+        "name": "botPauseDuration",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -2,12 +2,7 @@
 
 import { channelTypes } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@chatbotx.io/ui/components/ui/tooltip"
-import { ArrowLeftIcon, BotIcon, UserRoundIcon } from "lucide-react"
+import { ArrowLeftIcon, UserRoundIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { toast } from "sonner"
@@ -16,6 +11,7 @@ import { withoutTranslationTurnedOn } from "@/features/translation/lib/conversat
 import { useWorkspaceId } from "@/hooks/routing"
 import { useChatStore } from "../chat/store/chat-store-provider"
 import { enableBotAction } from "../conversations/actions/enable-bot.action"
+import { BotResumeButton } from "../conversations/components/bot-resume-button"
 import { ConversationPageStrip } from "../conversations/components/conversation-page-strip"
 import { ConversationParticipants } from "../conversations/components/conversation-participants"
 import { SyncMessagesButton } from "../conversations/components/sync-messages-button"
@@ -23,7 +19,6 @@ import { ThreadControlPassButton } from "../conversations/components/thread-cont
 import { ThreadControlReleaseButton } from "../conversations/components/thread-control-release-button"
 import { UpdateConversationAssignee } from "../conversations/components/update-conversation-assignee"
 import { ConversationAction } from "../conversations/conversation-action"
-import { isConversationActive } from "../conversations/utils/bot-state"
 import { findContactInboxByChannel } from "../conversations/utils/contact-inbox"
 import { useOutboundCallMode } from "../integration-whatsapp/calling/voip/use-outbound-call-mode"
 import { WhatsappVoipCallButton } from "../integration-whatsapp/calling/voip/whatsapp-voip-call-button"
@@ -133,26 +128,13 @@ export default function MessageHead({
                   />
                 )}
                 <ThreadControlReleaseButton conversation={activeConversation} />
-                {!isConversationActive(activeConversation) && (
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          disabled={isEnablingBot}
-                          onClick={() => {
-                            enableBot({ ids: [activeConversation.id] })
-                          }}
-                          variant="ghost"
-                        >
-                          <BotIcon />
-                        </Button>
-                      }
-                    />
-                    <TooltipContent>
-                      <p>{t("actions.transferConversationToBot")}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                )}
+                <BotResumeButton
+                  conversation={activeConversation}
+                  disabled={isEnablingBot}
+                  onResume={() => {
+                    enableBot({ ids: [activeConversation.id] })
+                  }}
+                />
                 {onOpenContact && (
                   <Button
                     aria-label={t("fields.contact.label")}

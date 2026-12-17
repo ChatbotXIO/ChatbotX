@@ -71,6 +71,8 @@ Six inbox filters also exist as contact filter fields (contacts list, broadcast 
 | `orderMarked=true` | `orderMarked` | `eq`, `isEmpty` | A comment thread of the contact is marked as an order. |
 | `postLiveState=live` | `commentedDuringLive` | `eq`, `isEmpty` | A comment of the contact arrived while the post was live; never observed counts as not live. |
 | `aiState` | `botState` | `in`, `notIn` | Values `handling`, `turnedOff`, `handedOver` on the contact's direct conversations, by the same SQL (`botStateSql` in `packages/database/src/queries/conversation.ts`). `paused` is the existing `conversationTransferredToHuman`. `notIn` also finds contacts without a direct conversation. |
+| (contact filter only) | `conversationTransferredToHuman` | `eq`, `isEmpty`, `in`, `notIn` | `eq true` = the bot is paused now. `in` / `notIn` take `scheduled` (paused, with a resume time still to come) and `forever` (paused, no resume time) on the same conversations as `eq`, so `in [scheduled, forever]` equals `eq true`. |
+| (contact filter only) | `botResumesAt` | `eq`, `lt`, `lte`, `gt`, `gte`, `isBetween` | When the bot resumes, with the values of `contactCreatedAt`. Only a pause that still has a resume time to come matches: a `forever` pause, an active bot and a lapsed pause never do. SQL: `buildBotResumesAtWhere` in `packages/database/src/queries/contact-filter/conversation-state.ts`. |
 | `dateField=created` (close, not the same) | `firstMessageAt` | date operators, `isEmpty`, `isNotEmpty` | The contact's first message: the earliest `firstCustomerMessageAt` of its conversations, so a returning customer who opens a new conversation keeps the old date. Empty when the contact never wrote. |
 
 A fixed value outside the lists is a `422`. The SQL is in `packages/database/src/queries/contact-filter/conversation-state.ts` (and `commerce.ts` for `orderStatus`).
@@ -365,6 +367,16 @@ Residual risk: with two concurrent first private replies on one conversation, a 
 | Handoff source `thread_control_handback` | `threadControl` |
 
 Enabling the bot sets the reason to `NULL`; so does the automatic resume, which is `ensureActive` enabling the bot when `botResumeAt` has passed (it runs when the conversation is next checked, not on a timer). A pause on a row that is still paused keeps its existing reason; only a row whose `botResumeAt` has passed takes the new one. A conversation paused before this release has no reason.
+
+### Bot pause duration
+
+Every pause writes `botResumeAt`: a time, or `NULL` for a pause with no end ("forever": the bot stays off until someone turns it back on). The shared `botPauseDuration` input (`packages/utils/src/conversation.ts`) is `{ unit: "minutes" | "hours" | "days", amount }` or `{ unit: "forever" }`, at most 365 days.
+
+- **Omitted** = 24 hours, and it never shortens a pause already running: the later resume time wins, and a forever pause stays forever. A legacy row that is off with no resume time and no `botPauseReason` was never paused forever on purpose, so it gets the 24 hours as before; a chosen duration fills that missing reason.
+- **Given** = written exactly, so it can shorten a pause or turn a forever pause into a timed one.
+- Accepted by the public `conversations.disableBot` (`POST /v1/conversations/{id}/disable-bot`, optional body), the trigger action `transferConversationToHuman` (and the inbound webhook actions that reuse it), the flow step `disableBot`, the AI agent action `transfer_to_human`, and the AI hand-over settings (`aiHandover.saveSettings` / `patchSettings`: `botPauseDuration`, `null` = default, omitted keeps the saved value; returned by `getSettings`).
+- Always 24 hours: the automatic pause after a member's reply, the Inbox "Take over" button, and automatic AI handoffs (global router, automated response).
+- The Inbox header bot icon shows the countdown (or "paused until turned back on"), and the "Bot is active" bar opens a duration picker.
 
 ### Order mark
 

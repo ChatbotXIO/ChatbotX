@@ -1230,7 +1230,8 @@
       "orderMarked": "Kommentti merkitty tilaus luotu",
       "commentedDuringLive": "Kommentoi livelähetyksen aikana",
       "reviewRecommendation": "Sivun arvostelu",
-      "orderStatus": "Tilauksen tila"
+      "orderStatus": "Tilauksen tila",
+      "botResumesAt": "Botti jatkaa"
     },
     "fieldGroups": {
       "opportunity": "Myyntimahdollisuus",
@@ -1337,7 +1338,11 @@
       "value": "Piilotettu",
       "label": "Sinulla ei ole oikeutta nähdä tai muuttaa tätä ehtoa."
     },
-    "reviewRecommendationUnknown": "Suositusta ei ilmoitettu"
+    "reviewRecommendationUnknown": "Suositusta ei ilmoitettu",
+    "botPauseKinds": {
+      "scheduled": "Tauolla tiettyyn aikaan asti",
+      "forever": "Tauolla kunnes kytketään takaisin päälle"
+    }
   },
   "fields": {
     "optionalHint": "(valinnainen)",
@@ -17596,5 +17601,24 @@
       "noMatch": "Kieltä ei löytynyt",
       "hint": "Tekoäly kirjoittaa julkaisun, diat ja videon tällä kielellä."
     }
+  },
+  "botPauseDuration": {
+    "label": "Keskeytä botti ajaksi",
+    "presets": {
+      "hour": "1 tunti",
+      "day": "1 päivä",
+      "forever": "Kunnes se otetaan takaisin käyttöön",
+      "custom": "Mukautettu"
+    },
+    "amount": "Anna luku",
+    "units": {
+      "minutes": "Minuuttia",
+      "hours": "Tuntia",
+      "days": "Päivää"
+    },
+    "resumesIn": "Botti jatkaa {duration} kuluttua ({time})",
+    "pausedIndefinitely": "Botti on keskeytetty toistaiseksi",
+    "pause": "Keskeytä botti",
+    "invalidAmount": "Anna kokonaisluku, vähintään 1, yhteensä enintään 365 päivää."
   }
 }

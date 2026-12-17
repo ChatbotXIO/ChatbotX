@@ -355,6 +355,123 @@ describe.skipIf(!databaseUrl)(
         )
       }))
 
+    test("transferred to human by kind of pause, and the time the bot resumes", () =>
+      run(async (tx) => {
+        const world = await seedWorkspace(tx)
+        const day = 24 * HOUR_MS
+        // 10 days out at noon UTC, so the whole day is in the future.
+        const resumeDay = new Date(Date.now() + 10 * day)
+        resumeDay.setUTCHours(12, 0, 0, 0)
+        const dayOf = (date: Date) => date.toISOString().slice(0, 10)
+        const dayAfter = (date: Date) => dayOf(new Date(date.getTime() + day))
+
+        const forever = await seedContact(tx, world)
+        await seedConversation(tx, world, forever, { botEnabled: false })
+        const scheduled = await seedContact(tx, world)
+        await seedConversation(tx, world, scheduled, {
+          botEnabled: false,
+          botResumeAt: resumeDay,
+        })
+        const later = await seedContact(tx, world)
+        await seedConversation(tx, world, later, {
+          botEnabled: false,
+          botResumeAt: new Date(resumeDay.getTime() + 5 * day),
+        })
+        // The pause is over but nothing has resumed the bot yet.
+        const lapsed = await seedContact(tx, world)
+        await seedConversation(tx, world, lapsed, {
+          botEnabled: false,
+          botResumeAt: new Date(Date.now() - HOUR_MS),
+        })
+        const running = await seedContact(tx, world)
+        await seedConversation(tx, world, running)
+        const noConversation = await seedContact(tx, world)
+        // A comment thread paused without an end counts too, as for `eq`.
+        const commentOnly = await seedContact(tx, world)
+        await seedConversation(tx, world, commentOnly, {
+          sourceId: "post_1_comment_9",
+          botEnabled: false,
+        })
+        const other = await seedWorkspace(tx)
+        await seedConversation(tx, other, await seedContact(tx, other), {
+          botEnabled: false,
+        })
+
+        const transferred = (operator: string, value: string[]) =>
+          matching(tx, world.workspaceId, {
+            field: "conversationTransferredToHuman",
+            operator,
+            value,
+          })
+        const resumesAt = (operator: string, value: string | string[]) =>
+          matching(tx, world.workspaceId, {
+            field: "botResumesAt",
+            operator,
+            value,
+          })
+
+        expect(await transferred("in", ["scheduled"])).toEqual(
+          ids(scheduled, later),
+        )
+        expect(await transferred("in", ["forever"])).toEqual(
+          ids(forever, commentOnly),
+        )
+        const eqTrue = await matching(tx, world.workspaceId, {
+          field: "conversationTransferredToHuman",
+          operator: "eq",
+          value: "true",
+        })
+        // Both kinds are exactly `eq true`, so saved filters keep their meaning.
+        expect(await transferred("in", ["scheduled", "forever"])).toEqual(
+          eqTrue,
+        )
+        expect(eqTrue).toEqual(ids(forever, scheduled, later, commentOnly))
+        expect(await transferred("notIn", ["scheduled"])).toEqual(
+          ids(forever, lapsed, running, noConversation, commentOnly),
+        )
+        expect(await transferred("notIn", ["forever"])).toEqual(
+          ids(scheduled, later, lapsed, running, noConversation),
+        )
+        expect(await transferred("notIn", ["scheduled", "forever"])).toEqual(
+          ids(lapsed, running, noConversation),
+        )
+
+        const resumeDate = dayOf(resumeDay)
+        expect(await resumesAt("eq", resumeDate)).toEqual(ids(scheduled))
+        expect(await resumesAt("gte", resumeDate)).toEqual(
+          ids(scheduled, later),
+        )
+        expect(await resumesAt("gt", resumeDate)).toEqual(ids(later))
+        expect(await resumesAt("lt", dayAfter(resumeDay))).toEqual(
+          ids(scheduled),
+        )
+        expect(await resumesAt("lte", dayAfter(resumeDay))).toEqual(
+          ids(scheduled),
+        )
+        expect(
+          await resumesAt("isBetween", [
+            resumeDate,
+            dayOf(new Date(resumeDay.getTime() + day)),
+          ]),
+        ).toEqual(ids(scheduled))
+        // A date in the past finds nothing: the lapsed pause and the
+        // forever one never match.
+        const yesterday = dayOf(new Date(Date.now() - day))
+        expect(await resumesAt("eq", yesterday)).toEqual([])
+        expect(await resumesAt("lt", yesterday)).toEqual([])
+        expect(await resumesAt("lte", dayOf(new Date()))).toEqual([])
+        expect(
+          await resumesAt("isBetween", [
+            dayOf(new Date(Date.now() - 3 * day)),
+            yesterday,
+          ]),
+        ).toEqual([])
+        // Neither a pause without an end nor a running bot is ever listed.
+        expect(await resumesAt("gte", "2000-01-01")).toEqual(
+          ids(scheduled, later),
+        )
+      }))
+
     test("firstMessageAt is the earliest first customer message of the contact", () =>
       run(async (tx) => {
         const world = await seedWorkspace(tx)

@@ -1809,7 +1809,8 @@
       "orderMarked": "已标记为已建单的评论",
       "commentedDuringLive": "在直播期间评论",
       "reviewRecommendation": "主页评价",
-      "orderStatus": "订单状态"
+      "orderStatus": "订单状态",
+      "botResumesAt": "机器人恢复时间"
     },
     "languages": {
       "ar": "阿拉伯语",
@@ -1897,7 +1898,11 @@
       "value": "已隐藏",
       "label": "你无权查看或更改此条件。"
     },
-    "reviewRecommendationUnknown": "未说明是否推荐"
+    "reviewRecommendationUnknown": "未说明是否推荐",
+    "botPauseKinds": {
+      "scheduled": "暂停至指定时间",
+      "forever": "暂停直至重新开启"
+    }
   },
   "contacts": {
     "copyLink": "拷贝链接",
@@ -17596,5 +17601,24 @@
       "noMatch": "未找到语言",
       "hint": "AI 将用这种语言撰写帖子、幻灯片和视频文案。"
     }
+  },
+  "botPauseDuration": {
+    "label": "暂停机器人时长",
+    "presets": {
+      "hour": "1 小时",
+      "day": "1 天",
+      "forever": "直到重新开启",
+      "custom": "自定义"
+    },
+    "amount": "输入数字",
+    "units": {
+      "minutes": "分钟",
+      "hours": "小时",
+      "days": "天"
+    },
+    "resumesIn": "机器人将在 {duration}后恢复（{time}）",
+    "pausedIndefinitely": "机器人已无限期暂停",
+    "pause": "暂停机器人",
+    "invalidAmount": "请输入不小于 1 的整数，总计不超过 365 天。"
   }
 }

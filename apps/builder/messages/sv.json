@@ -1508,7 +1508,8 @@
       "orderMarked": "Kommentar markerad som order skapad",
       "commentedDuringLive": "Kommenterade under en livesändning",
       "reviewRecommendation": "Sidrecension",
-      "orderStatus": "Orderstatus"
+      "orderStatus": "Orderstatus",
+      "botResumesAt": "Boten återupptas"
     },
     "languages": {
       "ar": "Arabiska",
@@ -1605,7 +1606,11 @@
       "value": "Dold",
       "label": "Du har inte behörighet att visa eller ändra det här villkoret."
     },
-    "reviewRecommendationUnknown": "Rekommendation inte angiven"
+    "reviewRecommendationUnknown": "Rekommendation inte angiven",
+    "botPauseKinds": {
+      "scheduled": "Pausad till en bestämd tid",
+      "forever": "Pausad tills den slås på igen"
+    }
   },
   "contacts": {
     "copyLink": "Kopiera länk",
@@ -17596,5 +17601,24 @@
       "noMatch": "Inget språk hittades",
       "hint": "AI skriver inlägget, bilderna och videon på detta språk."
     }
+  },
+  "botPauseDuration": {
+    "label": "Pausa boten i",
+    "presets": {
+      "hour": "1 timme",
+      "day": "1 dag",
+      "forever": "Tills den slås på igen",
+      "custom": "Anpassad"
+    },
+    "amount": "Ange ett tal",
+    "units": {
+      "minutes": "Minuter",
+      "hours": "Timmar",
+      "days": "Dagar"
+    },
+    "resumesIn": "Boten återupptas om {duration} ({time})",
+    "pausedIndefinitely": "Boten är pausad tills vidare",
+    "pause": "Pausa boten",
+    "invalidAmount": "Ange ett heltal på minst 1, totalt högst 365 dagar."
   }
 }

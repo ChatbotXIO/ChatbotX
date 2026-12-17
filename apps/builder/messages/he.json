@@ -10139,7 +10139,8 @@
       "orderMarked": "תגובה שסומנה כהזמנה שנוצרה",
       "commentedDuringLive": "הגיב במהלך שידור חי",
       "reviewRecommendation": "ביקורת על הדף",
-      "orderStatus": "סטטוס הזמנה"
+      "orderStatus": "סטטוס הזמנה",
+      "botResumesAt": "הבוט יחזור לפעול ב"
     },
     "fieldGroups": {
       "opportunity": "הזדמנות",
@@ -10246,7 +10247,11 @@
       "value": "מוסתר",
       "label": "אין לך הרשאה להציג או לשנות תנאי זה."
     },
-    "reviewRecommendationUnknown": "ההמלצה לא צוינה"
+    "reviewRecommendationUnknown": "ההמלצה לא צוינה",
+    "botPauseKinds": {
+      "scheduled": "מושהה עד זמן מוגדר",
+      "forever": "מושהה עד להפעלה מחדש"
+    }
   },
   "bookingWebview": {
     "metadataTitle": "קביעת פגישה",
@@ -17596,5 +17601,24 @@
       "noMatch": "לא נמצאה שפה",
       "hint": "הבינה המלאכותית כותבת את הפוסט, השקפים והסרטון בשפה הזו."
     }
+  },
+  "botPauseDuration": {
+    "label": "השהיית הבוט למשך",
+    "presets": {
+      "hour": "שעה אחת",
+      "day": "יום אחד",
+      "forever": "עד שיופעל מחדש",
+      "custom": "מותאם אישית"
+    },
+    "amount": "הזינו מספר",
+    "units": {
+      "minutes": "דקות",
+      "hours": "שעות",
+      "days": "ימים"
+    },
+    "resumesIn": "הבוט יחזור בעוד {duration} ({time})",
+    "pausedIndefinitely": "הבוט מושהה ללא הגבלת זמן",
+    "pause": "השהיית הבוט",
+    "invalidAmount": "הזינו מספר שלם של 1 לפחות, עד 365 ימים בסך הכול."
   }
 }

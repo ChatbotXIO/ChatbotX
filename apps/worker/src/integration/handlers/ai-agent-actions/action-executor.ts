@@ -22,6 +22,7 @@ import {
   integrationQueue,
 } from "@chatbotx.io/worker-config"
 import { normalizeError } from "universal-error-normalizer"
+import { botPauseDurationOf } from "../../../lib/bot-pause-duration"
 import { logger } from "../../../lib/logger"
 import { handoffExecutorService } from "../../../trigger/services/handoff-executor.service"
 
@@ -201,6 +202,7 @@ export async function executeAIAgentAction(input: {
           workspaceId: context.workspaceId,
           conversationId: context.conversationId,
           contactId: context.contactId,
+          botPauseDuration: botPauseDurationOf(action.botPauseDuration),
           reason: "ai_agent_rule",
           reopenUnansweredHumanReplyWindow: true,
           source: "ai_system_tool",

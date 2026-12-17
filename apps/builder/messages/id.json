@@ -1230,7 +1230,8 @@
       "orderMarked": "Komentar ditandai pesanan dibuat",
       "commentedDuringLive": "Berkomentar saat siaran langsung",
       "reviewRecommendation": "Ulasan halaman",
-      "orderStatus": "Status pesanan"
+      "orderStatus": "Status pesanan",
+      "botResumesAt": "Bot dilanjutkan pada"
     },
     "fieldGroups": {
       "opportunity": "Peluang",
@@ -1337,7 +1338,11 @@
       "value": "Disembunyikan",
       "label": "Anda tidak memiliki izin untuk melihat atau mengubah kondisi ini."
     },
-    "reviewRecommendationUnknown": "Rekomendasi tidak disebutkan"
+    "reviewRecommendationUnknown": "Rekomendasi tidak disebutkan",
+    "botPauseKinds": {
+      "scheduled": "Dijeda hingga waktu tertentu",
+      "forever": "Dijeda hingga diaktifkan kembali"
+    }
   },
   "fields": {
     "optionalHint": "(opsional)",
@@ -17596,5 +17601,24 @@
       "noMatch": "Bahasa tidak ditemukan",
       "hint": "AI menulis postingan, slide, dan video dalam bahasa ini."
     }
+  },
+  "botPauseDuration": {
+    "label": "Jeda bot selama",
+    "presets": {
+      "hour": "1 jam",
+      "day": "1 hari",
+      "forever": "Sampai diaktifkan kembali",
+      "custom": "Kustom"
+    },
+    "amount": "Masukkan angka",
+    "units": {
+      "minutes": "Menit",
+      "hours": "Jam",
+      "days": "Hari"
+    },
+    "resumesIn": "Bot aktif kembali dalam {duration} ({time})",
+    "pausedIndefinitely": "Bot dijeda tanpa batas waktu",
+    "pause": "Jeda bot",
+    "invalidAmount": "Masukkan bilangan bulat minimal 1, total maksimal 365 hari."
   }
 }

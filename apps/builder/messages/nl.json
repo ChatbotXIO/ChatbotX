@@ -2977,7 +2977,8 @@
       "orderMarked": "Reactie gemarkeerd als bestelling aangemaakt",
       "commentedDuringLive": "Reageerde tijdens een livestream",
       "reviewRecommendation": "Paginarecensie",
-      "orderStatus": "Bestelstatus"
+      "orderStatus": "Bestelstatus",
+      "botResumesAt": "Bot hervat op"
     },
     "fieldGroups": {
       "opportunity": "Verkoopkans",
@@ -3084,7 +3085,11 @@
       "value": "Verborgen",
       "label": "Je hebt geen toestemming om deze voorwaarde te bekijken of te wijzigen."
     },
-    "reviewRecommendationUnknown": "Aanbeveling niet opgegeven"
+    "reviewRecommendationUnknown": "Aanbeveling niet opgegeven",
+    "botPauseKinds": {
+      "scheduled": "Gepauzeerd tot een vast tijdstip",
+      "forever": "Gepauzeerd tot weer ingeschakeld"
+    }
   },
   "flows": {
     "export": {
@@ -17596,5 +17601,24 @@
       "noMatch": "Geen taal gevonden",
       "hint": "De AI schrijft het bericht, de slides en de video in deze taal."
     }
+  },
+  "botPauseDuration": {
+    "label": "Bot pauzeren voor",
+    "presets": {
+      "hour": "1 uur",
+      "day": "1 dag",
+      "forever": "Tot hij weer wordt aangezet",
+      "custom": "Aangepast"
+    },
+    "amount": "Voer een getal in",
+    "units": {
+      "minutes": "Minuten",
+      "hours": "Uren",
+      "days": "Dagen"
+    },
+    "resumesIn": "Bot hervat over {duration} ({time})",
+    "pausedIndefinitely": "Bot onbeperkt gepauzeerd",
+    "pause": "Bot pauzeren",
+    "invalidAmount": "Voer een geheel getal van minimaal 1 in, in totaal maximaal 365 dagen."
   }
 }

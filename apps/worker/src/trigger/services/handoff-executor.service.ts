@@ -4,6 +4,7 @@ import type { ConversationBotPauseReason } from "@chatbotx.io/database/partials"
 import { emit } from "@chatbotx.io/event-bus"
 import { emitConversationTransferredToHuman } from "@chatbotx.io/events"
 import baseLogger from "@chatbotx.io/logger"
+import type { BotPauseDuration } from "@chatbotx.io/utils/conversation"
 import { normalizeError } from "universal-error-normalizer"
 
 /** Why the bot was paused, per handoff source (the one source-to-reason table). */
@@ -19,6 +20,8 @@ const HANDOFF_BOT_PAUSE_REASON = {
 >
 
 export interface HandoffRequest {
+  /** How long the bot stays paused; omitted keeps the 1 day default. */
+  botPauseDuration?: BotPauseDuration
   channel?: string
   contactId: string
   conversationId: string
@@ -62,6 +65,7 @@ export class HandoffExecutorService {
         workspaceId,
         conversationId,
         botPauseReason: HANDOFF_BOT_PAUSE_REASON[source],
+        botPauseDuration: request.botPauseDuration,
         reopenUnansweredHumanReplyWindow:
           request.reopenUnansweredHumanReplyWindow,
       })

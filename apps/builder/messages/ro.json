@@ -2806,7 +2806,8 @@
       "orderMarked": "Comentariu marcat ca comandă creată",
       "commentedDuringLive": "A comentat în timpul unui live",
       "reviewRecommendation": "Recenzia paginii",
-      "orderStatus": "Starea comenzii"
+      "orderStatus": "Starea comenzii",
+      "botResumesAt": "Botul se reia la"
     },
     "fieldGroups": {
       "opportunity": "Oportunitate",
@@ -2913,7 +2914,11 @@
       "value": "Ascuns",
       "label": "Nu aveți permisiunea de a vedea sau de a modifica această condiție."
     },
-    "reviewRecommendationUnknown": "Recomandare neprecizată"
+    "reviewRecommendationUnknown": "Recomandare neprecizată",
+    "botPauseKinds": {
+      "scheduled": "În pauză până la o oră setată",
+      "forever": "În pauză până la reactivare"
+    }
   },
   "fields": {
     "optionalHint": "(opțional)",
@@ -17596,5 +17601,24 @@
       "noMatch": "Nu s-a găsit nicio limbă",
       "hint": "AI scrie postarea, slide-urile și videoclipul în această limbă."
     }
+  },
+  "botPauseDuration": {
+    "label": "Pune botul pe pauză pentru",
+    "presets": {
+      "hour": "1 oră",
+      "day": "1 zi",
+      "forever": "Până este reactivat",
+      "custom": "Personalizat"
+    },
+    "amount": "Introduceți un număr",
+    "units": {
+      "minutes": "Minute",
+      "hours": "Ore",
+      "days": "Zile"
+    },
+    "resumesIn": "Botul reia în {duration} ({time})",
+    "pausedIndefinitely": "Botul este în pauză pe termen nedefinit",
+    "pause": "Pune botul pe pauză",
+    "invalidAmount": "Introduceți un număr întreg de cel puțin 1, în total cel mult 365 de zile."
   }
 }

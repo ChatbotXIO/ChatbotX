@@ -13,6 +13,7 @@ const SETTINGS = {
   gotoFlowId: "flow-1",
   returnMessage: "Back with you",
   pauseBotWaitingForStaff: true,
+  botPauseDuration: { unit: "hours", amount: 2 },
 }
 
 const buildUpsertTx = (returned: unknown[]) => {
@@ -83,6 +84,7 @@ describe("aiHandoverSettingsRepository.upsert", () => {
         ...SETTINGS,
         gotoFlowId: null,
         returnMessage: null,
+        botPauseDuration: null,
       },
       tx,
     )
@@ -90,6 +92,7 @@ describe("aiHandoverSettingsRepository.upsert", () => {
     expect(onConflictDoUpdate.mock.calls[0][0].set).toMatchObject({
       gotoFlowId: null,
       returnMessage: null,
+      botPauseDuration: null,
     })
   })
 

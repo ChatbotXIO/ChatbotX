@@ -28,7 +28,7 @@ export const disableBotAfterMemberReplyAction = workspaceActionClient
         assertConversationAccessForCaller(caller, id),
       ),
     )
-    await conversationService.setBotEnabledByIds({
+    return await conversationService.setBotEnabledByIds({
       workspaceId,
       ids: parsedInput.ids,
       botEnabled: false,

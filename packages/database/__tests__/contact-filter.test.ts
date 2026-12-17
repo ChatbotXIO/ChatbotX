@@ -3338,6 +3338,66 @@ describe("applyContactFilter — conversation relation fields", () => {
     expect(notTransferred.sql).toContain('"Conversation"."botEnabled" = false')
     expect(notTransferred.sql).toContain('"Conversation"."botResumeAt" > NOW()')
   })
+
+  test("conversationTransferredToHuman in / notIn match the chosen kinds on any conversation, like eq", () => {
+    const filter = (operator: string, value: string[]) =>
+      applyContactFilter({
+        operator: "and",
+        conditions: [
+          { field: "conversationTransferredToHuman", operator, value },
+        ],
+      })
+    const render = (operator: string, value: string[]) =>
+      renderContactWhere(filter(operator, value)).sql
+    const scheduled = render(operatorTypes.enum.in, ["scheduled"])
+    expect(scheduled).toContain('EXISTS (SELECT 1 FROM "Conversation"')
+    expect(scheduled).not.toContain('"Conversation"."sourceId"')
+    expect(scheduled).toContain('"Conversation"."botResumeAt" > NOW()')
+    expect(scheduled).not.toContain('"Conversation"."botResumeAt" IS NULL')
+
+    const forever = render(operatorTypes.enum.in, ["forever"])
+    expect(forever).toContain('"Conversation"."botResumeAt" IS NULL')
+    expect(forever).not.toContain("> NOW()")
+
+    expect(render(operatorTypes.enum.in, ["scheduled", "forever"])).toContain(
+      " OR ",
+    )
+    expect(render(operatorTypes.enum.notIn, ["forever"])).toContain(
+      'NOT EXISTS (SELECT 1 FROM "Conversation"',
+    )
+    // No known kind adds no condition instead of matching everyone or nobody.
+    expect(filter(operatorTypes.enum.in, ["other"])).toEqual({})
+  })
+
+  test("botResumesAt compares the resume time of a pause that has not ended", () => {
+    const filter = (operator: string, value: unknown) =>
+      applyContactFilter({
+        operator: "and",
+        conditions: [{ field: "botResumesAt", operator, value }],
+      })
+    const render = (operator: string, value: unknown) =>
+      renderContactWhere(filter(operator, value))
+    const gte = render(operatorTypes.enum.gte, "2026-12-20")
+    expect(gte.sql).toContain('EXISTS (SELECT 1 FROM "Conversation"')
+    expect(gte.sql).not.toContain('"Conversation"."sourceId"')
+    expect(gte.sql).toContain('"Conversation"."botResumeAt" > NOW()')
+    expect(gte.sql).toContain('"Conversation"."botResumeAt" >=')
+
+    const between = render(operatorTypes.enum.isBetween, [
+      "2026-12-20",
+      "2026-12-25",
+    ])
+    expect(between.sql).toContain('"Conversation"."botResumeAt" <')
+
+    for (const operator of [
+      operatorTypes.enum.ne,
+      operatorTypes.enum.notBetween,
+      operatorTypes.enum.isEmpty,
+      operatorTypes.enum.isNotEmpty,
+    ]) {
+      expect(filter(operator, "2026-12-20")).toEqual({})
+    }
+  })
 })
 
 describe("contactInboxHasDmSQL", () => {

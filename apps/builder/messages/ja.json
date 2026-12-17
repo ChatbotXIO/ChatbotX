@@ -1230,7 +1230,8 @@
       "orderMarked": "注文作成済みとマークされたコメント",
       "commentedDuringLive": "ライブ配信中にコメント",
       "reviewRecommendation": "ページのレビュー",
-      "orderStatus": "注文ステータス"
+      "orderStatus": "注文ステータス",
+      "botResumesAt": "ボットの再開日時"
     },
     "fieldGroups": {
       "opportunity": "商談",
@@ -1337,7 +1338,11 @@
       "value": "非表示",
       "label": "この条件を表示または変更する権限がありません。"
     },
-    "reviewRecommendationUnknown": "おすすめかどうか不明"
+    "reviewRecommendationUnknown": "おすすめかどうか不明",
+    "botPauseKinds": {
+      "scheduled": "指定した時刻まで一時停止",
+      "forever": "再開するまで一時停止"
+    }
   },
   "fields": {
     "optionalHint": "(任意)",
@@ -17596,5 +17601,24 @@
       "noMatch": "言語が見つかりません",
       "hint": "AI がこの言語で投稿文、スライド、動画を作成します。"
     }
+  },
+  "botPauseDuration": {
+    "label": "ボットを一時停止する期間",
+    "presets": {
+      "hour": "1時間",
+      "day": "1日",
+      "forever": "再開するまで",
+      "custom": "カスタム"
+    },
+    "amount": "数値を入力",
+    "units": {
+      "minutes": "分",
+      "hours": "時間",
+      "days": "日"
+    },
+    "resumesIn": "ボットは{duration}後に再開します（{time}）",
+    "pausedIndefinitely": "ボットは無期限で一時停止中",
+    "pause": "ボットを一時停止",
+    "invalidAmount": "1以上の整数を入力してください（合計365日まで）。"
   }
 }

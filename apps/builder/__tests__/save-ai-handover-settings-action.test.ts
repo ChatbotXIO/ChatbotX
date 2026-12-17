@@ -33,6 +33,7 @@ type Input = {
   gotoFlowId: string | null
   returnMessage: string
   pauseBotWaitingForStaff: boolean
+  botPauseDuration?: { unit: string; amount?: number }
 }
 type Ctx = {
   workspaceMemberPermissions: { superAdmin?: boolean }
@@ -77,9 +78,21 @@ describe("saveAiHandoverSettingsAction", () => {
     await expect(run()).resolves.toEqual(INPUT)
     expect(mocks.save).toHaveBeenCalledExactlyOnceWith({
       ...INPUT,
+      botPauseDuration: null,
       workspaceId: "ws-1",
       inboxId: "inbox-1",
     })
+  })
+
+  test("saves the chosen pause duration and returns it for the form", async () => {
+    const botPauseDuration = { unit: "days", amount: 3 }
+
+    await expect(run({ input: { botPauseDuration } })).resolves.toMatchObject({
+      botPauseDuration,
+    })
+    expect(mocks.save).toHaveBeenCalledWith(
+      expect.objectContaining({ botPauseDuration }),
+    )
   })
 
   test("returns an empty string for a cleared return message", async () => {

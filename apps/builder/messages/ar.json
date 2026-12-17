@@ -1230,7 +1230,8 @@
       "orderMarked": "تعليق مُعلَّم بإنشاء طلب",
       "commentedDuringLive": "علّق أثناء بث مباشر",
       "reviewRecommendation": "مراجعة الصفحة",
-      "orderStatus": "حالة الطلب"
+      "orderStatus": "حالة الطلب",
+      "botResumesAt": "وقت استئناف البوت"
     },
     "fieldGroups": {
       "opportunity": "الفرصة",
@@ -1337,7 +1338,11 @@
       "value": "مخفي",
       "label": "ليس لديك إذن لعرض هذا الشرط أو تغييره."
     },
-    "reviewRecommendationUnknown": "التوصية غير محددة"
+    "reviewRecommendationUnknown": "التوصية غير محددة",
+    "botPauseKinds": {
+      "scheduled": "متوقف حتى وقت محدد",
+      "forever": "متوقف حتى إعادة التشغيل"
+    }
   },
   "channels": {
     "title": "القنوات",
@@ -17596,5 +17601,24 @@
       "noMatch": "لم يتم العثور على أي لغة",
       "hint": "يكتب الذكاء الاصطناعي المنشور والشرائح والفيديو بهذه اللغة."
     }
+  },
+  "botPauseDuration": {
+    "label": "إيقاف البوت مؤقتًا لمدة",
+    "presets": {
+      "hour": "ساعة واحدة",
+      "day": "يوم واحد",
+      "forever": "حتى إعادة تشغيله",
+      "custom": "مخصص"
+    },
+    "amount": "أدخل رقمًا",
+    "units": {
+      "minutes": "دقائق",
+      "hours": "ساعات",
+      "days": "أيام"
+    },
+    "resumesIn": "يستأنف البوت خلال {duration} ({time})",
+    "pausedIndefinitely": "البوت متوقف إلى أجل غير مسمى",
+    "pause": "إيقاف البوت مؤقتًا",
+    "invalidAmount": "أدخل عددًا صحيحًا لا يقل عن 1، وبحد أقصى 365 يومًا إجمالًا."
   }
 }

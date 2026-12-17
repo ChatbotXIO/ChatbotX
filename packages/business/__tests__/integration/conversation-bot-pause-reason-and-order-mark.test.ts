@@ -19,6 +19,7 @@ import {
   userModel,
   workspaceModel,
 } from "@chatbotx.io/database/schema"
+import type { BotPauseDuration } from "@chatbotx.io/utils/conversation"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { conversationService } from "../../src/conversation/service"
 
@@ -228,6 +229,210 @@ describe.skipIf(!databaseUrl)(
           botEnabled: true,
           botPauseReason: null,
         })
+      })
+    })
+
+    describe("bot pause duration", () => {
+      const HOUR = 3_600_000
+      const DAY = 24 * HOUR
+      const TOLERANCE_MS = 60_000
+
+      const pauseFor = (id: string, botPauseDuration?: BotPauseDuration) =>
+        conversationService.updateBotEnabled({
+          workspaceId,
+          ids: [id],
+          botEnabled: false,
+          botPauseReason: "manual",
+          botPauseDuration,
+        })
+
+      const expectResumeIn = async (id: string, ms: number) => {
+        const resumeAt = (await readBot(id))?.botResumeAt
+        expect(resumeAt).toBeInstanceOf(Date)
+        expect(
+          Math.abs((resumeAt?.getTime() ?? 0) - (Date.now() + ms)),
+        ).toBeLessThan(TOLERANCE_MS)
+      }
+
+      test("no duration on a running bot pauses for 24 hours", async () => {
+        const id = await newConversation()
+
+        await pauseFor(id)
+
+        await expectResumeIn(id, DAY)
+      })
+
+      test.each([
+        [{ unit: "minutes", amount: 30 }, HOUR / 2],
+        [{ unit: "hours", amount: 3 }, 3 * HOUR],
+        [{ unit: "days", amount: 7 }, 7 * DAY],
+      ] as const)("explicit %j pauses for exactly that long", async (duration, ms) => {
+        const id = await newConversation()
+
+        await pauseFor(id, duration)
+
+        await expectResumeIn(id, ms)
+      })
+
+      test("forever pauses with no resume time", async () => {
+        const id = await newConversation()
+
+        await pauseFor(id, { unit: "forever" })
+
+        expect(await readBot(id)).toMatchObject({
+          botEnabled: false,
+          botResumeAt: null,
+        })
+      })
+
+      test("no duration on a legacy row off with no reason pauses for 24 hours", async () => {
+        // Rows from before pause reasons existed: off, no resume time, no
+        // reason. Nobody chose "forever" for them.
+        const id = await newConversation({
+          botEnabled: false,
+          botResumeAt: null,
+        })
+
+        await pauseFor(id)
+
+        await expectResumeIn(id, DAY)
+      })
+
+      test("forever chosen on a legacy row records a reason, so it stays forever", async () => {
+        const id = await newConversation({
+          botEnabled: false,
+          botResumeAt: null,
+        })
+
+        await pauseFor(id, { unit: "forever" })
+        await pauseFor(id)
+
+        expect(await readBot(id)).toMatchObject({
+          botEnabled: false,
+          botResumeAt: null,
+          botPauseReason: "manual",
+        })
+      })
+
+      test("no duration never shortens a pause that is forever", async () => {
+        const id = await newConversation({
+          botEnabled: false,
+          botPauseReason: "manual",
+          botResumeAt: null,
+        })
+
+        await pauseFor(id)
+
+        expect(await readBot(id)).toMatchObject({
+          botEnabled: false,
+          botResumeAt: null,
+        })
+      })
+
+      test("no duration keeps a pause that ends later than 24 hours", async () => {
+        const later = new Date(Date.now() + 5 * DAY)
+        const id = await newConversation({
+          botEnabled: false,
+          botPauseReason: "manual",
+          botResumeAt: later,
+        })
+
+        await pauseFor(id)
+
+        expect((await readBot(id))?.botResumeAt?.getTime()).toBe(
+          later.getTime(),
+        )
+      })
+
+      test("no duration extends a pause that ends sooner than 24 hours", async () => {
+        const id = await newConversation({
+          botEnabled: false,
+          botPauseReason: "manual",
+          botResumeAt: new Date(Date.now() + HOUR),
+        })
+
+        await pauseFor(id)
+
+        await expectResumeIn(id, DAY)
+      })
+
+      test("no duration on a lapsed pause starts a new 24 hours", async () => {
+        const id = await newConversation({
+          botEnabled: false,
+          botPauseReason: "manual",
+          botResumeAt: new Date(Date.now() - HOUR),
+        })
+
+        await pauseFor(id)
+
+        await expectResumeIn(id, DAY)
+      })
+
+      test("an explicit duration overrides a pause that is forever", async () => {
+        const id = await newConversation({
+          botEnabled: false,
+          botPauseReason: "manual",
+          botResumeAt: null,
+        })
+
+        await pauseFor(id, { unit: "hours", amount: 1 })
+
+        await expectResumeIn(id, HOUR)
+      })
+
+      test("handOffIfBotEnabled pauses for the given duration", async () => {
+        const id = await newConversation()
+
+        const handedOff = await conversationService.handOffIfBotEnabled({
+          workspaceId,
+          conversationId: id,
+          botPauseReason: "aiHandoff",
+          botPauseDuration: { unit: "hours", amount: 2 },
+        })
+
+        expect(handedOff).toBe(true)
+        await expectResumeIn(id, 2 * HOUR)
+      })
+
+      test("setBotEnabledByIds pauses for the given duration", async () => {
+        const id = await newConversation()
+
+        await conversationService.setBotEnabledByIds({
+          workspaceId,
+          ids: [id],
+          triggerContext: {
+            triggerSource: "test",
+            triggerHandler: "test",
+            triggerType: "test",
+          },
+          botEnabled: false,
+          botPauseReason: "manual",
+          botPauseDuration: { unit: "days", amount: 2 },
+        })
+
+        await expectResumeIn(id, 2 * DAY)
+      })
+
+      test("setBotEnabledByIds returns the saved state: a default pause keeps a forever one", async () => {
+        const id = await newConversation({
+          botEnabled: false,
+          botPauseReason: "manual",
+          botResumeAt: null,
+        })
+
+        const states = await conversationService.setBotEnabledByIds({
+          workspaceId,
+          ids: [id],
+          triggerContext: {
+            triggerSource: "test",
+            triggerHandler: "test",
+            triggerType: "test",
+          },
+          botEnabled: false,
+          botPauseReason: "memberReply",
+        })
+
+        expect(states).toEqual([{ id, botEnabled: false, botResumeAt: null }])
       })
     })
 

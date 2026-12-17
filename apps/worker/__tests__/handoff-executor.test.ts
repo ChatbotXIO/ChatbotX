@@ -103,6 +103,32 @@ describe("HandoffExecutorService", () => {
     )
   })
 
+  test("passes the requested pause duration on, and none when omitted", async () => {
+    const { HandoffExecutorService } = await import(
+      "../src/trigger/services/handoff-executor.service"
+    )
+    const request = {
+      contactId: "contact-1",
+      conversationId: "conv-1",
+      reason: "needs_human",
+      source: "ai_system_tool",
+      workspaceId: "ws-1",
+    } as const
+
+    await new HandoffExecutorService().execute({
+      ...request,
+      botPauseDuration: { unit: "hours", amount: 2 },
+    })
+    expect(handOffSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        botPauseDuration: { unit: "hours", amount: 2 },
+      }),
+    )
+
+    await new HandoffExecutorService().execute(request)
+    expect(handOffSpy.mock.lastCall?.[0].botPauseDuration).toBeUndefined()
+  })
+
   test("a failed follow-up cancel does not skip the transfer events", async () => {
     cancelSpy.mockRejectedValueOnce(new Error("redis down"))
     const { HandoffExecutorService } = await import(
