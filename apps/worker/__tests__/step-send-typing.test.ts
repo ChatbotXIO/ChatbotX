@@ -135,6 +135,21 @@ describe("stepSendTyping", () => {
     expect(result.delayNextMs).toBe(0)
   })
 
+  test("inboxes sharing one execution key get different refresh job keys, a retry the same", async () => {
+    const jobKeyFor = async (id: string) => {
+      mocks.scheduleTypingRefreshes.mockClear()
+      await run({ contactInbox: { ...contactInbox, id } })
+      const [input] = mocks.scheduleTypingRefreshes.mock
+        .calls[0] as unknown as [{ jobKey: string }]
+      return input.jobKey
+    }
+
+    const first = await jobKeyFor("ci-1")
+
+    expect(await jobKeyFor("ci-2")).not.toBe(first)
+    expect(await jobKeyFor("ci-1")).toBe(first)
+  })
+
   test("a random flow key gives no refresh job key", async () => {
     await run({ flowExecutionKey: "flow-inline-abc" })
 

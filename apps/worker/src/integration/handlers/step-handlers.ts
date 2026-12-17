@@ -708,7 +708,7 @@ export const stepSendTyping = async (
           jobKey: durableFlowIdentityHash(
             props.flowExecutionKey,
             props.nodeVisits,
-            { stepId: props.step.id },
+            { stepId: props.step.id, contactInboxId: contactInbox.id },
           ),
         })
       }
