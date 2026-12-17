@@ -139,4 +139,20 @@ describe("sendTypingToChannel", () => {
       sendTypingToChannel({ conversation, contactInbox, typing: true }),
     ).rejects.toThrow("boom")
   })
+
+  test("unregistered channel returns undefined without resolving anything", async () => {
+    const contactInbox = { id: "ci-1", channel: "zaloOa" } as never
+
+    const result = await sendTypingToChannel({
+      conversation,
+      contactInbox,
+      typing: true,
+    })
+
+    expect(result).toBeUndefined()
+    expect(
+      mocks.resolveIntegrationContextFromContactInbox,
+    ).not.toHaveBeenCalled()
+    expect(mocks.runChannelHandler).not.toHaveBeenCalled()
+  })
 })

@@ -1236,7 +1236,7 @@ export async function sendTypingToChannel(
     contactInbox,
   })
 
-  // Before the wamid lookup, so a channel that cannot show typing costs no query.
+  // Before the wamid lookup, so a channel that cannot show typing skips that query.
   if (!integration.hasChannelHandler("conversation", "sendTyping")) {
     return
   }
