@@ -1,5 +1,9 @@
 import { DEFAULT_API_VERSION } from "../constants"
-import { MessengerException, rescue } from "../exception"
+import {
+  type ChannelErrorSource,
+  MessengerException,
+  rescue,
+} from "../exception"
 import { facebookGraphClient } from "../lib/http-client"
 
 type UserPictureResponse = {
@@ -15,8 +19,7 @@ type ApplicationLogoResponse = { logo_url?: string }
  */
 const APPLICATION_PICTURE_DEPRECATED_CODE = 12
 
-const isApplicationPictureError = (error: unknown): boolean =>
-  error instanceof MessengerException &&
+const isApplicationPictureError = (error: ChannelErrorSource): boolean =>
   Number(error.code) === APPLICATION_PICTURE_DEPRECATED_CODE
 
 /**
@@ -42,13 +45,19 @@ export const fetchFacebookPostAuthorPictureUrl = async (props: {
     return await rescue(endpoint, async () => {
       const response = await facebookGraphClient.get<UserPictureResponse>(
         endpoint,
-        { headers, searchParams: { fields: "picture.type(large)" } },
+        {
+          headers,
+          searchParams: { fields: "picture.type(large)" },
+          isExpectedError: isApplicationPictureError,
+        },
       )
       const picture = response.picture?.data
       return picture?.is_silhouette ? null : picture?.url || null
     })
   } catch (error) {
-    if (!isApplicationPictureError(error)) {
+    if (
+      !(error instanceof MessengerException && isApplicationPictureError(error))
+    ) {
       throw error
     }
   }

@@ -20,6 +20,7 @@ vi.mock("@chatbotx.io/utils/media-download", () => ({
 }))
 
 const { HTTPError } = await import("ky")
+const { MessengerAPIException } = await import("../src/exception")
 const { contactHandlers } = await import("../src/handlers/contact")
 const { getUserProfile } = await import("../src/apis/user")
 
@@ -45,14 +46,22 @@ const PUBLIC_USER_FIELDS =
 const PUBLIC_PAGE_FIELDS =
   "name,picture.height(480).width(480){url,is_silhouette}"
 
+/** A Graph error the way the HTTP client throws it. */
 const graphError = (code: number, message: string) =>
-  Object.assign(
-    new HTTPError(
-      new Response(null, { status: 400 }),
-      new Request("https://graph.facebook.com/v23.0/user-123"),
-      {} as never,
+  new MessengerAPIException(
+    message,
+    400,
+    code,
+    undefined,
+    undefined,
+    Object.assign(
+      new HTTPError(
+        new Response(null, { status: 400 }),
+        new Request("https://graph.facebook.com/v23.0/user-123"),
+        {} as never,
+      ),
+      { data: { error: { code, message } } },
     ),
-    { data: { error: { code, message } } },
   )
 
 const noProfileError = () =>
@@ -84,6 +93,7 @@ describe("getUserProfile", () => {
       searchParams: {
         fields: "first_name,last_name,profile_pic,locale,timezone,gender",
       },
+      isExpectedError: expect.any(Function),
     })
   })
 
@@ -251,6 +261,7 @@ describe("getContactProfilePicUrl", () => {
       searchParams: {
         fields: "first_name,last_name,profile_pic,locale,timezone,gender",
       },
+      isExpectedError: expect.any(Function),
     })
     expect(mockPutObject).not.toHaveBeenCalled()
   })
