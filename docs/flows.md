@@ -267,8 +267,9 @@ best effort: a channel that cannot show it, or a failed typing call, never stops
 or lengthens the wait.
 
 The wait counts from when the step first runs, however late the queue started it. A retry
-of the same job (or a stalled-job recovery) keeps the first run's deadline, so it only
-waits for the time that is left.
+of the same job (or a stalled-job recovery) counts from when the job was due, so it never
+waits longer than configured; under a backlog it may wait less, or not at all. A retry also
+cancels the first run's pending typing refreshes.
 
 | Channels | How the typing indicator behaves |
 | --- | --- |

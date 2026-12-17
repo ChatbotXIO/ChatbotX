@@ -658,9 +658,10 @@ export async function stepEnableBot({
 
 /**
  * Shows typing, then holds the flow for the step's seconds: the wait is a delay
- * on the next continuation job, never a sleep. The deadline derives from the
- * job's due time, so a retry does not stretch it. Showing typing is best effort
- * and never changes the wait.
+ * on the next continuation job, never a sleep. A first run counts the wait from
+ * now; a retry counts from when the job was due, so it never waits longer than
+ * configured (under a backlog it may wait less, or not at all). Showing typing
+ * is best effort and never changes the wait.
  */
 export const stepSendTyping = async (
   props: ExecuteStepProps<TypingStepSchema>,
@@ -670,14 +671,14 @@ export const stepSendTyping = async (
     TYPING_STEP_MAX_SECONDS,
     Math.max(TYPING_STEP_MIN_SECONDS, props.step.seconds),
   )
-  // A retry keeps the first run's deadline so it never waits longer than
-  // configured; a first run counts from now, however late the queue started it.
+  // A first run counts from now, however late the queue started it. A retry
+  // counts from when the job was due, so it never waits longer than configured.
   const startedAt = props.isRetry
     ? (props.scheduledAt?.getTime() ?? Date.now())
     : Date.now()
   const deadline = startedAt + seconds * 1000
 
-  // A retry or a late start must not tell the channel the full `seconds` again.
+  // A retry must tell the channel only the time left, not the full `seconds`.
   const secondsLeft = Math.min(
     seconds,
     Math.ceil((deadline - Date.now()) / 1000),
