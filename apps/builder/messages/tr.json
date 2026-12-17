@@ -3560,7 +3560,7 @@
       "contactTimezone": "Kişi Saat Dilimi"
     },
     "viewer": {
-      "typingForSeconds": "{seconds} saniye yazıyor"
+      "typingForSeconds": "{seconds, plural, one {# saniye} other {# saniye}} yazıyor"
     },
     "fields": {
       "selectTemplatePlaceholder": "Bir WhatsApp şablonu seçin",

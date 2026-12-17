@@ -4665,7 +4665,7 @@
       "specificDateValue": "{date}"
     },
     "viewer": {
-      "typingForSeconds": "正在输入 {seconds} 秒"
+      "typingForSeconds": "正在输入 {seconds, plural, one {# 秒} other {# 秒}}"
     },
     "fields": {
       "filterModeAnd": "和",

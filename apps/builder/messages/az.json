@@ -4298,7 +4298,7 @@
       "contactTimezone": "Kontaktın saat qurşağı"
     },
     "viewer": {
-      "typingForSeconds": "{seconds} saniyə yazır"
+      "typingForSeconds": "{seconds, plural, one {# saniyə} other {# saniyə}} yazır"
     },
     "fields": {
       "selectTemplatePlaceholder": "WhatsApp şablonu seçin",

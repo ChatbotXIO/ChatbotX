@@ -3347,7 +3347,7 @@
       "contactTimezone": "Zona Waktu Kontak"
     },
     "viewer": {
-      "typingForSeconds": "Mengetik selama {seconds} detik"
+      "typingForSeconds": "Mengetik selama {seconds, plural, one {# detik} other {# detik}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Pilih templat WhatsApp",

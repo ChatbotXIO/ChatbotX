@@ -3861,7 +3861,7 @@
       "contactTimezone": "聯絡人時區"
     },
     "viewer": {
-      "typingForSeconds": "輸入中 {seconds} 秒"
+      "typingForSeconds": "輸入中 {seconds, plural, one {# 秒} other {# 秒}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "選擇 WhatsApp 訊息範本",

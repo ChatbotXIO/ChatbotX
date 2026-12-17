@@ -3602,7 +3602,7 @@
       "contactTimezone": "Múi giờ liên hệ"
     },
     "viewer": {
-      "typingForSeconds": "Đang soạn tin trong {seconds} giây"
+      "typingForSeconds": "Đang soạn tin trong {seconds, plural, one {# giây} other {# giây}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "Chọn mẫu WhatsApp",

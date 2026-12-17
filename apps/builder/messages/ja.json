@@ -3347,7 +3347,7 @@
       "contactTimezone": "連絡先のタイムゾーン"
     },
     "viewer": {
-      "typingForSeconds": "{seconds}秒間入力中"
+      "typingForSeconds": "{seconds, plural, one {#秒間} other {#秒間}}入力中"
     },
     "fields": {
       "selectTemplatePlaceholder": "WhatsAppテンプレートを選択",

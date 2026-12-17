@@ -6,16 +6,16 @@ const LOADING_SECONDS_STEP = 5
 const LOADING_SECONDS_MAX = 60
 
 /** LINE accepts multiples of 5 from 5 to 60; round up so typing never ends early. */
-const toLineLoadingSeconds = (seconds: number | undefined): number =>
-  seconds === undefined
-    ? LOADING_SECONDS_STEP
-    : Math.min(
-        LOADING_SECONDS_MAX,
-        Math.max(
-          LOADING_SECONDS_STEP,
-          Math.ceil(seconds / LOADING_SECONDS_STEP) * LOADING_SECONDS_STEP,
-        ),
-      )
+const toLineLoadingSeconds = (
+  seconds: number = LOADING_SECONDS_STEP,
+): number => {
+  const roundedUp =
+    Math.ceil(seconds / LOADING_SECONDS_STEP) * LOADING_SECONDS_STEP
+  return Math.min(
+    LOADING_SECONDS_MAX,
+    Math.max(LOADING_SECONDS_STEP, roundedUp),
+  )
+}
 
 const sendTyping: ConversationHandlers<LineAuthValue>["sendTyping"] = async ({
   ctx,

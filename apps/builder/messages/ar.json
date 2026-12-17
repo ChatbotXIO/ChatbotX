@@ -3560,7 +3560,7 @@
       "contactTimezone": "المنطقة الزمنية لجهة الاتصال"
     },
     "viewer": {
-      "typingForSeconds": "جارٍ الكتابة لمدة {seconds, plural, one {# ثانية} two {# ثانيتين} few {# ثوانٍ} other {# ثانية}}"
+      "typingForSeconds": "جارٍ الكتابة لمدة {seconds, plural, one {# ثانية} other {# ثانية}}"
     },
     "fields": {
       "selectTemplatePlaceholder": "اختر قالب واتساب",
