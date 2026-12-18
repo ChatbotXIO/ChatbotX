@@ -102,6 +102,10 @@
       "openWebsite": "Deschide site-ul web",
       "optInEmail": "Abonează la e-mail",
       "optOutEmail": "Dezabonează de la e-mail",
+      "sms": "SMS",
+      "optInSms": "Setează abonarea la SMS",
+      "optOutSms": "Setează dezabonarea de la SMS",
+      "optInSmsHint": "SMS-urile se trimit doar contactelor abonate prin acest pas. Pune-l primul într-un Default Reply care răspunde noilor expeditori.",
       "performAction": "Execută acțiunea",
       "removeContactTag": "Elimină eticheta contactului",
       "setMessengerUserPersistentMenu": "Setează meniul persistent al utilizatorului",
@@ -2826,7 +2830,6 @@
       "customFields": "Câmpuri personalizate",
       "botFields": "Câmpurile botului",
       "email": "E-mail",
-      "sms": "SMS",
       "ctwaAds": "Anunțuri",
       "pipeline": "Pipeline-uri"
     },
@@ -4669,7 +4672,10 @@
     "tiktokPublishing": {
       "label": "Publicare pe TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Abonare la SMS"
+    }
   },
   "channels": {
     "title": "Canale",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Alege \"AudioCodes Bot API\" și selectează modul HTTP.",
       "liveHubStep3": "Lipește URL-ul botului și tokenul de securitate de mai sus.",
       "liveHubStep4": "Direcționează numerele tale către acest bot. DTMF nu necesită nicio setare."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Introdu Account SID și Auth Token din Twilio Console, apoi alege numerele de conectat. Fiecare număr devine propria căsuță SMS.",
+      "loadNumbers": "Încarcă numerele",
+      "numbersLabel": "Numere de telefon",
+      "noNumbers": "Nu s-au găsit numere de telefon în acest cont Twilio.",
+      "alreadyConnected": "Deja conectat",
+      "notSmsCapable": "Acest număr nu poate trimite sau primi SMS.",
+      "inUseWarning": "Mesajele către acest număr ajung acum la {url}. După conectare vor ajunge aici; deconectarea le trimite înapoi.",
+      "consentNote": "Nu se trimite nimic unui contact până când un flow nu îl abonează cu Setează abonarea la SMS.",
+      "authFailed": "Twilio a respins Account SID sau Auth Token.",
+      "connectInProgress": "O altă conectare pentru acest cont Twilio este în curs. Încearcă din nou în scurt timp.",
+      "channelHidden": "SMS nu este disponibil pentru acest workspace.",
+      "phoneNumber": "Număr de telefon",
+      "done": "Gata",
+      "status": {
+        "connected": "Conectat",
+        "duplicated": "Deja conectat",
+        "failed": "Eșuat"
+      },
+      "reason": {
+        "notFound": "Numărul nu a fost găsit în acest cont Twilio.",
+        "notSmsCapable": "Acest număr nu poate trimite sau primi SMS.",
+        "inOtherService": "Este deja într-un alt Twilio Messaging Service. Scoate-l mai întâi de acolo.",
+        "duplicated": "Deja conectat în acest spațiu de lucru sau în altul.",
+        "unknown": "Ceva nu a mers bine. Încearcă din nou."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "A venit din reclama TikTok:",
       "adId": "ID reclamă: {adId}",
       "watchVideo": "Vezi videoclipul"
-    }
+    },
+    "smsOptInRequired": "Acest contact nu s-a abonat la SMS. Abonează-l cu pasul de flow Setează abonarea la SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Trimis prin SMS",
+    "receivedViaSms": "Primit prin SMS"
   },
   "instagram": {
     "description": "Această integrare îți permite să creezi boți Instagram.",

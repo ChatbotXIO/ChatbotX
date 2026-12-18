@@ -1288,7 +1288,6 @@
       "customFields": "Custom Fields",
       "botFields": "Bot Fields",
       "email": "Email",
-      "sms": "SMS",
       "ctwaAds": "Ads",
       "pipeline": "Pipelines"
     },
@@ -1534,6 +1533,36 @@
       "liveHubStep2": "Choose \"AudioCodes Bot API\" and select HTTP mode.",
       "liveHubStep3": "Paste the Bot URL and the Security token from above.",
       "liveHubStep4": "Route your numbers to this bot. DTMF needs no setting."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Enter the Account SID and Auth Token from your Twilio Console, then pick the numbers to connect. Each number becomes its own SMS inbox.",
+      "loadNumbers": "Load numbers",
+      "numbersLabel": "Phone numbers",
+      "noNumbers": "No phone numbers found on this Twilio account.",
+      "alreadyConnected": "Already connected",
+      "notSmsCapable": "This number can't send or receive SMS.",
+      "inUseWarning": "Texts to this number go to {url} today. Once connected they come here instead; disconnecting sends them back.",
+      "consentNote": "Nothing is sent to a contact until a flow opts them in with Set SMS Opt-In.",
+      "authFailed": "Twilio rejected the Account SID or Auth Token.",
+      "connectInProgress": "Another connect for this Twilio account is in progress. Try again shortly.",
+      "channelHidden": "SMS is not available for this workspace.",
+      "phoneNumber": "Phone number",
+      "done": "Done",
+      "status": {
+        "connected": "Connected",
+        "duplicated": "Already connected",
+        "failed": "Failed"
+      },
+      "reason": {
+        "notFound": "Number not found on this Twilio account.",
+        "notSmsCapable": "This number can't send or receive SMS.",
+        "inOtherService": "Already in another Twilio Messaging Service. Remove it there first.",
+        "duplicated": "Already connected in this or another workspace.",
+        "unknown": "Something went wrong. Please try again."
+      }
     }
   },
   "workspace": {
@@ -3344,7 +3373,10 @@
     "tiktokPublishing": {
       "label": "TikTok publishing"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS opt-in"
+    }
   },
   "metaConversions": {
     "flowStep": {
@@ -4148,6 +4180,10 @@
       "openWebsite": "Open Website",
       "optInEmail": "Opt In Email",
       "optOutEmail": "Opt Out Email",
+      "sms": "SMS",
+      "optInSms": "Set SMS Opt-In",
+      "optOutSms": "Set SMS Opt-Out",
+      "optInSmsHint": "SMS is only sent to contacts opted in by this step. Put it first in a Default Reply that answers new texters.",
       "performAction": "Perform Action",
       "removeContactTag": "Remove Contact Tag",
       "setMessengerUserPersistentMenu": "Set User Persistent Menu",
@@ -5875,7 +5911,11 @@
       "cameFrom": "Came from TikTok ad:",
       "adId": "Ad ID: {adId}",
       "watchVideo": "Watch video"
-    }
+    },
+    "smsOptInRequired": "This contact has not opted in to SMS. Opt them in with the Set SMS Opt-In flow step.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Sent via SMS",
+    "receivedViaSms": "Received via SMS"
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",

@@ -4309,6 +4309,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "smsChannels.connectTwilio",
+    "path": "/v1/sms-channels/twilio",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "smsChannels.disconnect",
+    "path": "/v1/sms-channels/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "smsChannels.list",
+    "path": "/v1/sms-channels",
+  },
+  {
+    "method": "POST",
+    "operationId": "smsChannels.listTwilioNumbers",
+    "path": "/v1/sms-channels/twilio/numbers",
+  },
+  {
+    "method": "POST",
     "operationId": "smtpIntegrations.create",
     "path": "/v1/smtp-integrations",
   },

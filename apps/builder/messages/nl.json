@@ -2820,7 +2820,10 @@
     "tiktokPublishing": {
       "label": "TikTok-publicatie"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-toestemming"
+    }
   },
   "condition": {
     "unknownValue": "Onbekend",
@@ -2993,7 +2996,6 @@
       "customFields": "Aangepaste velden",
       "botFields": "Botvelden",
       "email": "E-mail",
-      "sms": "Sms",
       "ctwaAds": "Advertenties",
       "pipeline": "Pipelines"
     },
@@ -3194,6 +3196,10 @@
       "openWebsite": "Website openen",
       "optInEmail": "Aanmelden voor e-mail",
       "optOutEmail": "Afmelden voor e-mail",
+      "sms": "SMS",
+      "optInSms": "SMS-aanmelding instellen",
+      "optOutSms": "SMS-afmelding instellen",
+      "optInSmsHint": "SMS wordt alleen verstuurd naar contacten die zich via deze stap hebben aangemeld. Zet hem eerst in een Default Reply die nieuwe afzenders beantwoordt.",
       "performAction": "Actie uitvoeren",
       "removeContactTag": "Contacttag verwijderen",
       "setMessengerUserPersistentMenu": "Permanent gebruikersmenu instellen",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Kies \"AudioCodes Bot API\" en selecteer de HTTP-modus.",
       "liveHubStep3": "Plak de bot-URL en het beveiligingstoken van hierboven.",
       "liveHubStep4": "Leid uw nummers naar deze bot. DTMF heeft geen instelling nodig."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Voer het Account SID en de Auth Token uit je Twilio Console in en kies de nummers om te koppelen. Elk nummer wordt een eigen SMS-inbox.",
+      "loadNumbers": "Nummers laden",
+      "numbersLabel": "Telefoonnummers",
+      "noNumbers": "Geen telefoonnummers gevonden op dit Twilio-account.",
+      "alreadyConnected": "Al gekoppeld",
+      "notSmsCapable": "Dit nummer kan geen sms verzenden of ontvangen.",
+      "inUseWarning": "Berichten naar dit nummer gaan nu naar {url}. Na het koppelen komen ze hier binnen; ontkoppelen stuurt ze weer terug.",
+      "consentNote": "Er wordt niets naar een contact verzonden totdat een flow toestemming vastlegt met SMS-aanmelding instellen.",
+      "authFailed": "Twilio heeft de Account SID of Auth Token geweigerd.",
+      "connectInProgress": "Er is al een andere koppeling voor dit Twilio-account bezig. Probeer het zo opnieuw.",
+      "channelHidden": "SMS is niet beschikbaar voor deze workspace.",
+      "phoneNumber": "Telefoonnummer",
+      "done": "Klaar",
+      "status": {
+        "connected": "Gekoppeld",
+        "duplicated": "Al gekoppeld",
+        "failed": "Mislukt"
+      },
+      "reason": {
+        "notFound": "Nummer niet gevonden op dit Twilio-account.",
+        "notSmsCapable": "Dit nummer kan geen sms verzenden of ontvangen.",
+        "inOtherService": "Zit al in een andere Twilio Messaging Service. Verwijder het daar eerst.",
+        "duplicated": "Al gekoppeld in deze of een andere workspace.",
+        "unknown": "Er is iets misgegaan. Probeer het opnieuw."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "Kwam via TikTok-advertentie:",
       "adId": "Advertentie-ID: {adId}",
       "watchVideo": "Video bekijken"
-    }
+    },
+    "smsOptInRequired": "Dit contact heeft geen toestemming gegeven voor sms. Leg toestemming vast met de flowstap SMS-aanmelding instellen.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Verzonden via sms",
+    "receivedViaSms": "Ontvangen via sms"
   },
   "instagram": {
     "description": "Met deze integratie kun je Instagram-bots maken.",

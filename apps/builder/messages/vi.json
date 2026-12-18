@@ -1288,7 +1288,6 @@
       "customFields": "Trường tùy chỉnh",
       "botFields": "Trường bot",
       "email": "Email",
-      "sms": "SMS",
       "ctwaAds": "Quảng cáo",
       "pipeline": "Pipeline"
     },
@@ -1534,6 +1533,36 @@
       "liveHubStep2": "Chọn \"AudioCodes Bot API\" và chọn chế độ HTTP.",
       "liveHubStep3": "Dán URL Bot và Mã bảo mật ở trên.",
       "liveHubStep4": "Định tuyến các số của bạn tới bot này. DTMF không cần cài đặt."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Nhập Account SID và Auth Token từ Twilio Console, sau đó chọn các số cần kết nối. Mỗi số trở thành một hộp thư SMS riêng.",
+      "loadNumbers": "Tải danh sách số",
+      "numbersLabel": "Số điện thoại",
+      "noNumbers": "Không tìm thấy số điện thoại nào trong tài khoản Twilio này.",
+      "alreadyConnected": "Đã kết nối",
+      "notSmsCapable": "Số này không thể gửi hoặc nhận SMS.",
+      "inUseWarning": "Tin nhắn đến số này hiện được gửi tới {url}. Khi kết nối, tin nhắn sẽ về đây; ngắt kết nối sẽ trả lại như cũ.",
+      "consentNote": "Không có gì được gửi tới liên hệ cho đến khi một luồng đăng ký họ bằng Đặt đăng ký nhận SMS.",
+      "authFailed": "Twilio đã từ chối Account SID hoặc Auth Token.",
+      "connectInProgress": "Một kết nối khác cho tài khoản Twilio này đang chạy. Vui lòng thử lại sau ít phút.",
+      "channelHidden": "SMS không khả dụng cho workspace này.",
+      "phoneNumber": "Số điện thoại",
+      "done": "Xong",
+      "status": {
+        "connected": "Đã kết nối",
+        "duplicated": "Đã được kết nối",
+        "failed": "Thất bại"
+      },
+      "reason": {
+        "notFound": "Không tìm thấy số này trong tài khoản Twilio.",
+        "notSmsCapable": "Số này không thể gửi hoặc nhận SMS.",
+        "inOtherService": "Đã nằm trong một Twilio Messaging Service khác. Hãy gỡ khỏi đó trước.",
+        "duplicated": "Đã được kết nối trong không gian làm việc này hoặc một không gian khác.",
+        "unknown": "Đã xảy ra lỗi. Vui lòng thử lại."
+      }
     }
   },
   "workspace": {
@@ -3344,7 +3373,10 @@
     "tiktokPublishing": {
       "label": "Đăng bài lên TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Đăng ký nhận SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3451,6 +3483,10 @@
       "openWebsite": "Mở trang web",
       "optInEmail": "Đăng ký nhận email",
       "optOutEmail": "Hủy đăng ký email",
+      "sms": "SMS",
+      "optInSms": "Đặt đăng ký nhận SMS",
+      "optOutSms": "Đặt hủy đăng ký SMS",
+      "optInSmsHint": "SMS chỉ được gửi tới các liên hệ đã đăng ký qua bước này. Hãy đặt nó đầu tiên trong Default Reply trả lời người nhắn tin mới.",
       "performAction": "Thực hiện hành động",
       "removeContactTag": "Xóa thẻ liên hệ",
       "setMessengerUserPersistentMenu": "Thiết lập menu cố định người dùng",
@@ -5179,7 +5215,11 @@
       "cameFrom": "Khách vào từ quảng cáo TikTok:",
       "adId": "Mã quảng cáo: {adId}",
       "watchVideo": "Xem video"
-    }
+    },
+    "smsOptInRequired": "Liên hệ này chưa đăng ký nhận SMS. Hãy đăng ký bằng bước luồng Đặt đăng ký nhận SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Đã gửi qua SMS",
+    "receivedViaSms": "Đã nhận qua SMS"
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",

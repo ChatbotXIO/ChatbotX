@@ -7,12 +7,40 @@ const mocks = vi.hoisted(() => ({
   identifyIntegration: vi.fn(),
   runChannelHandler: vi.fn(),
   runFlowPostback: vi.fn().mockResolvedValue(undefined),
+  setSmsOptIn: vi.fn().mockResolvedValue({ previous: true, current: false }),
+  optOutSmsByPhone: vi.fn().mockResolvedValue([]),
+  findSmsDirectMessage: vi.fn().mockResolvedValue(null),
   settleFailedOutgoingMessage: vi.fn().mockResolvedValue("removed"),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
   buildContext: vi.fn().mockResolvedValue({ workspaceId: "ws-1" }),
   conversationService: { markReadByContact: vi.fn() },
+  contactService: {
+    setSmsOptIn: mocks.setSmsOptIn,
+    optOutSmsByPhone: mocks.optOutSmsByPhone,
+    // Mirrors the service: the contact, then every contact with the phone.
+    recordSmsOptOut: async (input: {
+      workspaceId: string
+      contactId?: string
+      phoneNumber: string
+      source: string
+    }) => {
+      if (input.contactId) {
+        await mocks.setSmsOptIn({
+          workspaceId: input.workspaceId,
+          id: input.contactId,
+          value: false,
+          source: input.source,
+        })
+      }
+      return await mocks.optOutSmsByPhone({
+        workspaceId: input.workspaceId,
+        phoneNumber: input.phoneNumber,
+        source: input.source,
+      })
+    },
+  },
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -47,7 +75,10 @@ vi.mock("../src/lib/logger", () => ({
 }))
 
 vi.mock("../src/services/integrations", () => ({
-  allIntegrations: { whatsapp: { runChannelHandler: mocks.runChannelHandler } },
+  allIntegrations: {
+    whatsapp: { runChannelHandler: mocks.runChannelHandler },
+    sms: { runChannelHandler: mocks.runChannelHandler },
+  },
   integrationService: {
     identifyInboxAndIntegrationAuthFromIdentifier: mocks.identifyIntegration,
   },
@@ -55,6 +86,10 @@ vi.mock("../src/services/integrations", () => ({
 
 vi.mock("../src/integration/handlers/flow", () => ({
   runFlowPostback: mocks.runFlowPostback,
+}))
+
+vi.mock("../src/chat/utils/sms-direct", () => ({
+  findSmsDirectMessage: mocks.findSmsDirectMessage,
 }))
 
 vi.mock("../src/chat/handlers/send-message", () => ({
@@ -196,5 +231,117 @@ describe("handleMessageStatus — a provider reports a send failed", () => {
     } as never)
 
     expect(mocks.settleFailedOutgoingMessage).not.toHaveBeenCalled()
+  })
+})
+
+describe("handleMessageStatus — Twilio 21610 carrier opt-out", () => {
+  const smsFailed = (error: unknown, channel = "sms") => {
+    mocks.identifyIntegration.mockResolvedValue({
+      inbox: { id: "inbox-sms", workspaceId: "ws-1", channel },
+      integrationRow: { id: "integration-sms" },
+    })
+    return handleMessageStatus({
+      integrationType: channel,
+      integrationIdentifier: "inbox-sms",
+      payload: {
+        messageId: "SM-1",
+        status: "failed",
+        timestamp: 1_760_000_000_000,
+        error,
+      },
+    } as never)
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.runChannelHandler.mockResolvedValue({
+      contact: { sourceId: "+15551234567" },
+    })
+    mocks.findContactInbox.mockResolvedValue({
+      id: "ci-1",
+      contactId: "contact-1",
+      sourceId: "+15551234567",
+      lastMessageAt: null,
+      conversation: { id: "conv-1", workspaceId: "ws-1" },
+      contact: { id: "contact-1" },
+    })
+    mocks.findBySourceId.mockResolvedValue(storedMessage({ sourceId: "SM-1" }))
+  })
+
+  test("21610 failed status sets smsOptIn false and settles the outgoing message", async () => {
+    await smsFailed({
+      code: 21_610,
+      message: "Attempt to send to unsubscribed",
+    })
+
+    expect(mocks.setSmsOptIn).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "contact-1",
+      value: false,
+      source: "carrierOptOut",
+    })
+    expect(mocks.optOutSmsByPhone).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      phoneNumber: "+15551234567",
+      source: "carrierOptOut",
+    })
+    expect(mocks.settleFailedOutgoingMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errorMessage: "Attempt to send to unsubscribed",
+      }),
+    )
+  })
+
+  test("a direct SMS's status is found by its Twilio SID, not the phone", async () => {
+    mocks.findSmsDirectMessage.mockResolvedValueOnce({
+      workspaceId: "ws-1",
+      contactInboxId: "ci-messenger",
+    })
+    mocks.findContactInbox.mockResolvedValueOnce({
+      id: "ci-messenger",
+      contactId: "contact-1",
+      sourceId: "psid-1",
+      lastMessageAt: null,
+      conversation: { id: "conv-1", workspaceId: "ws-1" },
+      contact: { id: "contact-1", workspaceId: "ws-1" },
+    })
+
+    await smsFailed({ code: 30_007, message: "Carrier violation" })
+
+    expect(mocks.findSmsDirectMessage).toHaveBeenCalledWith("SM-1")
+    expect(mocks.findContactInbox).toHaveBeenCalledTimes(1)
+    expect(mocks.findContactInbox).toHaveBeenCalledWith({
+      where: { id: "ci-messenger" },
+    })
+    expect(mocks.settleFailedOutgoingMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ errorMessage: "Carrier violation" }),
+    )
+  })
+
+  test("ignores a direct SMS mapping from another workspace", async () => {
+    mocks.findSmsDirectMessage.mockResolvedValueOnce({
+      workspaceId: "ws-other",
+      contactInboxId: "ci-other",
+    })
+
+    await smsFailed({ code: 30_007, message: "Carrier violation" })
+
+    expect(mocks.findContactInbox).not.toHaveBeenCalledWith({
+      where: { id: "ci-other" },
+    })
+  })
+
+  test("another failure code leaves consent unchanged", async () => {
+    await smsFailed({ code: 30_007, message: "Carrier violation" })
+
+    expect(mocks.setSmsOptIn).not.toHaveBeenCalled()
+    expect(mocks.settleFailedOutgoingMessage).toHaveBeenCalled()
+  })
+
+  test("a 21610 code on a non-SMS channel leaves consent unchanged", async () => {
+    mocks.findBySourceId.mockResolvedValue(storedMessage())
+    await smsFailed({ code: 21_610, message: "x" }, "whatsapp")
+
+    expect(mocks.setSmsOptIn).not.toHaveBeenCalled()
   })
 })

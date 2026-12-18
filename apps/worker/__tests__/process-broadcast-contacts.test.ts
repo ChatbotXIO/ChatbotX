@@ -91,6 +91,12 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   },
 }))
 
+// The gate module drags the whole send chain in; only its reason string is read
+// here (the real value is pinned by sms-opt-in-gate.test.ts).
+vi.mock("../src/chat/handlers/sms-opt-in-gate", () => ({
+  SMS_NOT_OPTED_IN_REASON: "Skipped \u2013 not opted in to SMS",
+}))
+
 vi.mock("../src/lib/logger", () => ({
   logger: {
     info: (...args: unknown[]) => loggerInfoSpy(...args),
@@ -1358,6 +1364,60 @@ describe("processBroadcastContacts", () => {
       expect(listPendingRecipients).not.toHaveBeenCalled()
       expect(chatAddSpy).not.toHaveBeenCalled()
       expect(integrationAddSpy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("SMS consent", () => {
+    test("non-opted-in SMS recipient is marked skipped and not enqueued", async () => {
+      listSendableById.mockResolvedValue([makeBroadcast({ flowId: "flow-1" })])
+      listPendingRecipients.mockResolvedValue([
+        makeContactOnBroadcast({
+          contactInbox: { ...makeContactInbox(), channel: "sms" },
+          contact: { smsOptIn: false },
+        }),
+      ])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      expect(markContactFailedCalls).toEqual([
+        {
+          broadcastId: BROADCAST_ID,
+          contactId: "contact-1",
+          reason: "Skipped \u2013 not opted in to SMS",
+        },
+      ])
+      expect(integrationAddSpy).not.toHaveBeenCalled()
+      expect(chatAddSpy).not.toHaveBeenCalled()
+    })
+
+    test("an opted-in SMS recipient is enqueued", async () => {
+      listSendableById.mockResolvedValue([makeBroadcast({ flowId: "flow-1" })])
+      listPendingRecipients.mockResolvedValue([
+        makeContactOnBroadcast({
+          contactInbox: { ...makeContactInbox(), channel: "sms" },
+          contact: { smsOptIn: true },
+        }),
+      ])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      expect(markContactFailedCalls).toHaveLength(0)
+      expect(integrationAddSpy).toHaveBeenCalledTimes(1)
+    })
+
+    test("another channel is never gated on consent", async () => {
+      listSendableById.mockResolvedValue([makeBroadcast({ flowId: "flow-1" })])
+      listPendingRecipients.mockResolvedValue([
+        makeContactOnBroadcast({
+          contactInbox: { ...makeContactInbox(), channel: "messenger" },
+          contact: { smsOptIn: false },
+        }),
+      ])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      expect(markContactFailedCalls).toHaveLength(0)
+      expect(integrationAddSpy).toHaveBeenCalledTimes(1)
     })
   })
 })

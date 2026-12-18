@@ -1246,7 +1246,6 @@
       "customFields": "Mukautetut kentät",
       "botFields": "Bottikentät",
       "email": "Sähköposti",
-      "sms": "SMS",
       "ctwaAds": "Mainokset",
       "pipeline": "Pipelinet"
     },
@@ -3089,7 +3088,10 @@
     "tiktokPublishing": {
       "label": "TikTok-julkaisu"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-suostumus"
+    }
   },
   "flows": {
     "export": {
@@ -3194,6 +3196,10 @@
       "openWebsite": "Avaa verkkosivusto",
       "optInEmail": "Tilaa sähköpostit",
       "optOutEmail": "Peru sähköpostit",
+      "sms": "SMS",
+      "optInSms": "Aseta SMS-suostumus",
+      "optOutSms": "Aseta SMS-suostumuksen peruutus",
+      "optInSmsHint": "SMS lähetetään vain kontakteille, jotka ovat antaneet suostumuksen tämän vaiheen kautta. Aseta se ensimmäiseksi Default Reply -vastaukseen, joka vastaa uusille viestittäjille.",
       "performAction": "Suorita toiminto",
       "removeContactTag": "Poista yhteystiedon tunniste",
       "setMessengerUserPersistentMenu": "Aseta käyttäjän pysyvä valikko",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Valitse \"AudioCodes Bot API\" ja HTTP-tila.",
       "liveHubStep3": "Liitä botin URL ja yllä oleva suojaustunnus.",
       "liveHubStep4": "Ohjaa numerosi tälle botille. DTMF ei vaadi asetusta."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Syötä Account SID ja Auth Token Twilio Consolesta ja valitse yhdistettävät numerot. Jokaisesta numerosta tulee oma SMS-saapuneet-kansionsa.",
+      "loadNumbers": "Lataa numerot",
+      "numbersLabel": "Puhelinnumerot",
+      "noNumbers": "Tältä Twilio-tililtä ei löytynyt puhelinnumeroita.",
+      "alreadyConnected": "Jo yhdistetty",
+      "notSmsCapable": "Tämä numero ei voi lähettää tai vastaanottaa tekstiviestejä.",
+      "inUseWarning": "Tämän numeron viestit menevät nyt osoitteeseen {url}. Yhdistämisen jälkeen ne tulevat tänne; yhteyden katkaisu palauttaa ne.",
+      "consentNote": "Kontaktille ei lähetetä mitään, ennen kuin flow antaa sille suostumuksen vaiheella Aseta SMS-suostumus.",
+      "authFailed": "Twilio hylkäsi Account SID:n tai Auth Tokenin.",
+      "connectInProgress": "Toinen yhdistäminen tälle Twilio-tilille on käynnissä. Yritä hetken kuluttua uudelleen.",
+      "channelHidden": "SMS ei ole käytettävissä tässä työtilassa.",
+      "phoneNumber": "Puhelinnumero",
+      "done": "Valmis",
+      "status": {
+        "connected": "Yhdistetty",
+        "duplicated": "Jo yhdistetty",
+        "failed": "Epäonnistui"
+      },
+      "reason": {
+        "notFound": "Numeroa ei löytynyt tältä Twilio-tililtä.",
+        "notSmsCapable": "Tämä numero ei voi lähettää tai vastaanottaa tekstiviestejä.",
+        "inOtherService": "On jo toisessa Twilio Messaging Servicessä. Poista se sieltä ensin.",
+        "duplicated": "Jo yhdistetty tässä tai toisessa työtilassa.",
+        "unknown": "Jokin meni pieleen. Yritä uudelleen."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "Tuli TikTok-mainoksesta:",
       "adId": "Mainoksen tunnus: {adId}",
       "watchVideo": "Katso video"
-    }
+    },
+    "smsOptInRequired": "Tämä kontakti ei ole antanut SMS-suostumusta. Pyydä suostumus flow-vaiheella Aseta SMS-suostumus.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Lähetetty tekstiviestinä",
+    "receivedViaSms": "Vastaanotettu tekstiviestinä"
   },
   "instagram": {
     "description": "Tämän integraation avulla voit luoda Instagram-botteja.",

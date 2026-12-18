@@ -46,6 +46,7 @@ import {
   integrationQueue,
 } from "@chatbotx.io/worker-config"
 import { channelPostShareService } from "../channel-post/share.service"
+import { contactService } from "../contact/service"
 import { contactInboxService } from "../contact-inbox/service"
 import { conversationService } from "../conversation/service"
 import { conversationParticipantService } from "../conversation-participant/service"
@@ -56,6 +57,8 @@ import {
   reviewActionNotSupportedException,
   reviewReplyTargetInvalidException,
   reviewReplyTargetRequiredException,
+  SmsAttachmentsNotSupportedError,
+  SmsOptInRequiredError,
   VoiceSendNotSupportedError,
   validationException,
 } from "../errors"
@@ -487,6 +490,19 @@ export const createOutgoing = async (props: {
     })
   }
 
+  // SMS needs recorded consent. Checked uncached, before any row exists or any
+  // flow is enqueued; bot sends are covered by the worker's last-line gate.
+  if (
+    contactInbox.channel === "sms" &&
+    isManualSend(sendFrom) &&
+    !(await contactService.findSmsOptIn({
+      workspaceId: conversation.workspaceId,
+      id: contactInbox.contactId,
+    }))
+  ) {
+    throw new SmsOptInRequiredError()
+  }
+
   if ("flowId" in parsedInput) {
     // The worker resolves the flow inside the conversation's workspace and
     // fails asynchronously when it is missing; reject it here so the caller
@@ -591,6 +607,15 @@ export const createOutgoing = async (props: {
     : await resolveMediaLibraryFiles(conversation.workspaceId, parsedInput)
   if (isReviewThread) {
     assertReviewReplyAttachments(parsedInput, mediaLibraryFiles)
+  }
+
+  // SMS sends text only: any file (an image, a PDF, audio) would be dropped by
+  // the handler while the message showed it as sent, so refuse it up front.
+  if (
+    contactInbox.channel === "sms" &&
+    (hasDeviceFiles(parsedInput) || mediaLibraryFiles.length > 0)
+  ) {
+    throw new SmsAttachmentsNotSupportedError()
   }
   assertChannelAcceptsImages({
     channel: contactInbox.channel,

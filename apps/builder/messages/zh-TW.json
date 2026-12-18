@@ -1744,7 +1744,10 @@
     "tiktokPublishing": {
       "label": "TikTok 發佈"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "簡訊訂閱"
+    }
   },
   "inboxTranslation": {
     "settings": {
@@ -2087,7 +2090,11 @@
       "cameFrom": "來自 TikTok 廣告：",
       "adId": "廣告 ID：{adId}",
       "watchVideo": "觀看影片"
-    }
+    },
+    "smsOptInRequired": "此聯絡人尚未訂閱簡訊。請使用流程步驟「設定簡訊訂閱」讓其訂閱。",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "透過簡訊傳送",
+    "receivedViaSms": "透過簡訊接收"
   },
   "productCategories": {
     "deleteDescription": "{count, plural, =0 {此分類尚未指派任何商品。} one {# 項商品將移至未分類。} other {# 項商品將移至未分類。}}",
@@ -3294,7 +3301,6 @@
       "customFields": "自訂欄位",
       "botFields": "機器人欄位",
       "email": "電子郵件",
-      "sms": "簡訊",
       "ctwaAds": "廣告",
       "pipeline": "管道"
     },
@@ -3540,6 +3546,36 @@
       "liveHubStep2": "選擇「AudioCodes Bot API」並選擇 HTTP 模式。",
       "liveHubStep3": "貼上上方的機器人 URL 和安全性權杖。",
       "liveHubStep4": "將您的號碼路由到此機器人。DTMF 不需要設定。"
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "輸入 Twilio Console 中的 Account SID 和 Auth Token，然後選擇要連接的號碼。每個號碼都會成為獨立的 SMS 收件匣。",
+      "loadNumbers": "載入號碼",
+      "numbersLabel": "電話號碼",
+      "noNumbers": "此 Twilio 帳戶中找不到電話號碼。",
+      "alreadyConnected": "已連接",
+      "notSmsCapable": "此號碼無法收發簡訊。",
+      "inUseWarning": "傳送到此號碼的簡訊目前轉到 {url}。連接後將改為傳送到這裡；中斷連接後恢復原狀。",
+      "consentNote": "在流程透過「設定簡訊訂閱」讓聯絡人訂閱之前，不會向其傳送任何內容。",
+      "authFailed": "Twilio 拒絕了 Account SID 或 Auth Token。",
+      "connectInProgress": "此 Twilio 帳戶的另一個連接正在進行中。請稍後再試。",
+      "channelHidden": "此工作區無法使用 SMS。",
+      "phoneNumber": "電話號碼",
+      "done": "完成",
+      "status": {
+        "connected": "已連接",
+        "duplicated": "已被連接",
+        "failed": "失敗"
+      },
+      "reason": {
+        "notFound": "在此 Twilio 帳戶中找不到該號碼。",
+        "notSmsCapable": "此號碼無法收發簡訊。",
+        "inOtherService": "已在另一個 Twilio Messaging Service 中。請先從那裡移除。",
+        "duplicated": "已在此工作區或其他工作區中連接。",
+        "unknown": "發生問題,請再試一次。"
+      }
     }
   },
   "workspace": {
@@ -3708,6 +3744,10 @@
       "openWebsite": "打開網站",
       "optInEmail": "選擇接收電子郵件",
       "optOutEmail": "選擇退出電子郵件",
+      "sms": "SMS",
+      "optInSms": "設定簡訊訂閱",
+      "optOutSms": "設定簡訊退訂",
+      "optInSmsHint": "簡訊僅會傳送給透過此步驟選擇接收的聯絡人。請將其放在回覆新發訊者的 Default Reply 的第一位。",
       "performAction": "執行操作",
       "removeContactTag": "移除聯絡人標籤",
       "setMessengerUserPersistentMenu": "設定使用者常駐選單",

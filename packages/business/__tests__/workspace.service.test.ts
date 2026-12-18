@@ -63,6 +63,11 @@ vi.mock("@chatbotx.io/database/repositories/workspace", () => ({
     findByIdForUpdate,
   },
 }))
+// The workspace-lifecycle chain reaches the SMS service, which pulls in the
+// connection store bindings (they need the real schema).
+vi.mock("../src/integration-sms/service", () => ({
+  integrationSmsService: {},
+}))
 vi.mock("../src/resource-deletion-log/service", () => ({
   resourceDeletionLogService,
 }))

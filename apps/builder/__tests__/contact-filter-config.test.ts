@@ -70,7 +70,11 @@ describe("contact filter operator config", () => {
   })
 
   test("disables empty operators for non-nullable boolean fields", () => {
-    for (const name of ["emailWasVerified", "optedInForEmail"]) {
+    for (const name of [
+      "emailWasVerified",
+      "optedInForEmail",
+      "optedInForSms",
+    ]) {
       const config: FieldConfig = {
         name,
         formField: formFieldTypes.enum.boolean,

@@ -714,6 +714,21 @@ export const MessageInput = () => {
     )
   }
 
+  // A contact that has not opted in to SMS cannot be texted: the server
+  // refuses the send too (`SMS_OPT_IN_REQUIRED`).
+  if (channel === "sms" && conversation?.contact?.smsOptIn === false) {
+    return (
+      <div className="m-3 shrink-0 rounded-xl border pt-2">
+        <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
+          <p className="text-muted-foreground text-sm">
+            {t("messages.smsOptInRequired")}
+          </p>
+        </div>
+        {translationSettingsEntry}
+      </div>
+    )
+  }
+
   if (isMetaDmWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">

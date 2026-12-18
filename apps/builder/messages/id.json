@@ -1246,7 +1246,6 @@
       "customFields": "Kolom Kustom",
       "botFields": "Kolom Bot",
       "email": "Email",
-      "sms": "SMS",
       "ctwaAds": "Iklan",
       "pipeline": "Pipeline"
     },
@@ -3089,7 +3088,10 @@
     "tiktokPublishing": {
       "label": "Publikasi TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Persetujuan SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3194,6 +3196,10 @@
       "openWebsite": "Buka Situs Web",
       "optInEmail": "Ikut Serta Email",
       "optOutEmail": "Berhenti Ikut Serta Email",
+      "sms": "SMS",
+      "optInSms": "Atur Ikut Serta SMS",
+      "optOutSms": "Atur Berhenti Ikut Serta SMS",
+      "optInSmsHint": "SMS hanya dikirim ke kontak yang menyetujui melalui langkah ini. Letakkan di urutan pertama pada Default Reply yang membalas pengirim baru.",
       "performAction": "Lakukan Tindakan",
       "removeContactTag": "Hapus Tag Kontak",
       "setMessengerUserPersistentMenu": "Atur Menu Persisten Pengguna",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Pilih \"AudioCodes Bot API\" dan pilih mode HTTP.",
       "liveHubStep3": "Tempel URL Bot dan Token keamanan di atas.",
       "liveHubStep4": "Arahkan nomor Anda ke bot ini. DTMF tidak memerlukan pengaturan."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Masukkan Account SID dan Auth Token dari Twilio Console Anda, lalu pilih nomor yang akan dihubungkan. Setiap nomor menjadi kotak masuk SMS tersendiri.",
+      "loadNumbers": "Muat nomor",
+      "numbersLabel": "Nomor telepon",
+      "noNumbers": "Tidak ada nomor telepon di akun Twilio ini.",
+      "alreadyConnected": "Sudah terhubung",
+      "notSmsCapable": "Nomor ini tidak dapat mengirim atau menerima SMS.",
+      "inUseWarning": "Pesan ke nomor ini saat ini masuk ke {url}. Setelah terhubung, pesan masuk ke sini; memutuskan sambungan mengembalikannya.",
+      "consentNote": "Tidak ada yang dikirim ke kontak sampai sebuah flow mendaftarkannya dengan Atur Ikut Serta SMS.",
+      "authFailed": "Twilio menolak Account SID atau Auth Token.",
+      "connectInProgress": "Penghubungan lain untuk akun Twilio ini sedang berjalan. Coba lagi sebentar lagi.",
+      "channelHidden": "SMS tidak tersedia untuk workspace ini.",
+      "phoneNumber": "Nomor telepon",
+      "done": "Selesai",
+      "status": {
+        "connected": "Terhubung",
+        "duplicated": "Sudah terhubung",
+        "failed": "Gagal"
+      },
+      "reason": {
+        "notFound": "Nomor tidak ditemukan di akun Twilio ini.",
+        "notSmsCapable": "Nomor ini tidak dapat mengirim atau menerima SMS.",
+        "inOtherService": "Sudah ada di Twilio Messaging Service lain. Hapus dari sana terlebih dahulu.",
+        "duplicated": "Sudah terhubung di workspace ini atau workspace lain.",
+        "unknown": "Terjadi kesalahan. Silakan coba lagi."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "Datang dari iklan TikTok:",
       "adId": "ID iklan: {adId}",
       "watchVideo": "Tonton video"
-    }
+    },
+    "smsOptInRequired": "Kontak ini belum menyetujui SMS. Daftarkan dengan langkah flow Atur Ikut Serta SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Dikirim lewat SMS",
+    "receivedViaSms": "Diterima lewat SMS"
   },
   "instagram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Instagram.",

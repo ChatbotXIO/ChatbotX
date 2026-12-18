@@ -41,6 +41,7 @@ import {
   countContactsPublicResponse,
   importContactsPublicResponse,
   listContactsPublicRequest,
+  updateContactPublicRequest,
 } from "../../schema/public/crud"
 import {
   contactResponse,
@@ -296,7 +297,7 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts/{identifier}",
       summary: "Update contact fields",
       description:
-        "Overwrites the given standard and/or custom fields on the contact identified by `identifier`; fields omitted from the body are left unchanged. Keys that are not a standard field or a custom field id of this workspace are ignored.",
+        'Overwrites the given standard and/or custom fields on the contact identified by `identifier`; fields omitted from the body are left unchanged. Keys that are not a standard field or a custom field id of this workspace are ignored. The key `smsOptIn` (`"true"` or `"false"`, anything else is a 422) records the contact\'s SMS consent; nothing is sent over SMS to a contact until they are opted in.',
       successStatus: 204,
       tags: ["Contacts"],
     })
@@ -305,12 +306,24 @@ export const contactsCrudPublicRouter = {
         .object({
           identifier: publicContactIdentifier,
         })
-        .and(updateContactFieldRequest),
+        .and(updateContactPublicRequest),
     )
     .errors(possibleErrorsOnUpdatingContact)
     .handler(async ({ context, input }) => {
-      const { identifier, ...fields } = input
+      const { identifier, smsOptIn, ...fields } = input
       const contactId = await contactIdFor(context, identifier)
+      if (smsOptIn !== undefined) {
+        await contactService.setSmsOptIn({
+          workspaceId: context.workspace.id,
+          id: contactId,
+          value: smsOptIn === "true",
+          source: "publicApi",
+          actor: { apiTokenId: context.apiToken?.id },
+        })
+      }
+      if (smsOptIn !== undefined && Object.keys(fields).length === 0) {
+        return
+      }
       await contactService.updateFieldsAndCustomFields(
         {
           workspaceId: context.workspace.id,

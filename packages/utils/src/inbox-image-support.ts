@@ -47,6 +47,8 @@ export const INBOX_IMAGE_SUPPORT: Record<
   smtp: { message: 10, comment: 0, privateReply: 0 },
   // A phone call carries no images.
   voice: { message: 0, comment: 0, privateReply: 0 },
+  // Text only until MMS is verified end to end.
+  sms: { message: 0, comment: 0, privateReply: 0 },
 }
 
 export type InboxImageCheckResult =

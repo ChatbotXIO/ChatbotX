@@ -25,6 +25,7 @@ import { wrapOpenLinkUrl } from "@chatbotx.io/business/open-link"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
   channelTypes,
+  DELIVERY_CHANNEL_KEY,
   messageTypes,
   SENT_FROM_INBOX_KEY,
   senderTypes,
@@ -65,6 +66,7 @@ import { logDiagnostic } from "@chatbotx.io/logger"
 import { RealtimeEventType } from "@chatbotx.io/realtime-protocol"
 import {
   IntegrationException,
+  isSmsNotOptedInError,
   isVoiceCallEndedError,
   type MessageButtonTemplate,
   type MessageCardTemplate,
@@ -94,6 +96,10 @@ import { clampCardButtonsToChannel } from "../utils/clamp-card-buttons"
 import { warnUncopyableCopyTextButtons } from "../utils/copy-text-buttons"
 import { resolveMiniAppLinks } from "../utils/mini-app-buttons"
 import { checkReviewChatJob } from "../utils/review-chat-guard"
+import {
+  rememberSmsDirectMessage,
+  toSmsDirectContactInbox,
+} from "../utils/sms-direct"
 import { mapStepButtons } from "../utils/step-buttons"
 import { resolveStoredStepContent } from "../utils/stored-step-content"
 import { stripUnsupportedMediaFields } from "../utils/strip-unsupported-media-fields"
@@ -103,6 +109,7 @@ import {
   sendFlowStepToChannel,
   sendMessageToChannel,
   settleFailedOutgoingMessage,
+  settleSmsNotOptedIn,
 } from "./send-message"
 import { processMessengerTemplate } from "./send-messenger-template"
 import { processWhatsappTemplate } from "./send-whatsapp-template"
@@ -586,6 +593,7 @@ export async function sendFlowStep({
   commentAnchor,
   appointmentId,
   statusBranches,
+  smsDirect,
 }: ChatJobSendFlowStep["data"]) {
   const conversation = await conversationService.findByIdWithContactUnscoped({
     id: conversationId,
@@ -610,6 +618,13 @@ export async function sendFlowStep({
   if (!targetContactInbox) {
     return
   }
+  // The identity the channel send goes to. Normally the run's own contact
+  // inbox; for a direct SMS (see `ChatJobSendFlowStep["smsDirect"]`) the
+  // contact's phone on the SMS inbox, while the message row stays on the run's
+  // contact inbox. Channel rules (policy, limits, formatting) follow it.
+  const deliveryContactInbox = smsDirect
+    ? toSmsDirectContactInbox(targetContactInbox, smsDirect)
+    : targetContactInbox
   const isBulkOutbound = isBulkOutboundMetadata(metadata, isBulkBroadcast)
 
   // What the job actually carried. `metadata` is the carrier the button
@@ -622,7 +637,7 @@ export async function sendFlowStep({
       conversationId,
       jobContactInboxId: contactInboxId ?? null,
       resolvedContactInboxId: targetContactInbox.id,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
       flowId,
       stepType: step.stepType,
       metadata: metadata ?? null,
@@ -640,7 +655,7 @@ export async function sendFlowStep({
   // `convertFlowStep` — the outgoing-message handlers no longer swallow an
   // unhandled stepType, they throw.
   if (
-    getChannelFlowPolicy(targetContactInbox.channel)?.steps[step.stepType] ===
+    getChannelFlowPolicy(deliveryContactInbox.channel)?.steps[step.stepType] ===
     stepSupport.unsupported
   ) {
     logger.debug(
@@ -648,7 +663,7 @@ export async function sendFlowStep({
         conversationId,
         stepId: step.id,
         stepType: step.stepType,
-        channel: targetContactInbox.channel,
+        channel: deliveryContactInbox.channel,
       },
       "Skipping flow step unsupported on the resolved channel",
     )
@@ -656,7 +671,7 @@ export async function sendFlowStep({
   }
 
   if (step.stepType === stepTypes.enum.sendWaTemplateMessage) {
-    if (targetContactInbox.channel !== channelTypes.enum.whatsapp) {
+    if (deliveryContactInbox.channel !== channelTypes.enum.whatsapp) {
       return
     }
 
@@ -694,7 +709,7 @@ export async function sendFlowStep({
   }
 
   if (step.stepType === stepTypes.enum.sendMessengerTemplateMessage) {
-    if (targetContactInbox.channel !== channelTypes.enum.messenger) {
+    if (deliveryContactInbox.channel !== channelTypes.enum.messenger) {
       return
     }
 
@@ -735,10 +750,10 @@ export async function sendFlowStep({
       workspaceId: conversation.workspaceId,
       contactId: conversation.contactId,
       conversationId: conversation.id,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
       contactInboxId: targetContactInbox.id,
-      inboxId: targetContactInbox.inboxId,
-      sourceId: targetContactInbox.sourceId,
+      inboxId: deliveryContactInbox.inboxId,
+      sourceId: deliveryContactInbox.sourceId,
     },
     action: {
       flowId,
@@ -773,7 +788,7 @@ export async function sendFlowStep({
   // handles the overflow (see `clampCardButtonsToChannel`).
   const cardClamped = clampCardButtonsToChannel(
     step as SendFlowStepData,
-    targetContactInbox.channel,
+    deliveryContactInbox.channel,
   )
   if (cardClamped.dropped.length > 0) {
     logger.warn(
@@ -783,7 +798,7 @@ export async function sendFlowStep({
         flowVersionId,
         stepId: step.id,
         stepType: step.stepType,
-        channel: targetContactInbox.channel,
+        channel: deliveryContactInbox.channel,
         dropped: cardClamped.dropped,
       },
       "Dropping card buttons over the resolved channel's card button limit",
@@ -795,11 +810,11 @@ export async function sendFlowStep({
   // channel's `limits.buttonLabel`, on the step's buttons and its quick replies.
   const clamped = clampButtonLabelsToChannel(
     cardClamped.step,
-    targetContactInbox.channel,
+    deliveryContactInbox.channel,
   )
   const labelSafeQuickReplies = clampQuickReplyLabelsToChannel(
     quickReplies,
-    targetContactInbox.channel,
+    deliveryContactInbox.channel,
   )
   if (clamped.clamped > 0 || labelSafeQuickReplies.clamped > 0) {
     logger.warn(
@@ -809,7 +824,7 @@ export async function sendFlowStep({
         flowVersionId,
         stepId: step.id,
         stepType: step.stepType,
-        channel: targetContactInbox.channel,
+        channel: deliveryContactInbox.channel,
         buttonLabels: clamped.clamped,
         quickReplyLabels: labelSafeQuickReplies.clamped,
       },
@@ -821,7 +836,7 @@ export async function sendFlowStep({
   // same reason (see `stripUnsupportedMediaFields`).
   const sendableStep = stripUnsupportedMediaFields(
     clamped.step,
-    targetContactInbox.channel,
+    deliveryContactInbox.channel,
   )
 
   const postCommentRef = postCommentRefFromMetadata(metadata)
@@ -911,13 +926,13 @@ export async function sendFlowStep({
     const stepWithCallButtons = await resolveCallPhoneButtons({
       workspaceId: conversation.workspaceId,
       flowId,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
       step: deliveryStep,
     })
     warnUncopyableCopyTextButtons({
       workspaceId: conversation.workspaceId,
       flowId,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
       step: stepWithCallButtons,
     })
     // Open Mini App buttons become link buttons first, so everything below
@@ -943,7 +958,7 @@ export async function sendFlowStep({
       contactId: conversation.contactId,
       conversationId: conversation.id,
       contactInboxId: targetContactInbox.id,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
       flowId,
       flowVersionId,
       executedFlowVersionId,
@@ -956,7 +971,7 @@ export async function sendFlowStep({
         contactId: conversation.contactId,
         conversationId: conversation.id,
         contactInboxId: targetContactInbox.id,
-        channel: targetContactInbox.channel,
+        channel: deliveryContactInbox.channel,
         flowId,
         flowVersionId,
         executedFlowVersionId,
@@ -972,7 +987,7 @@ export async function sendFlowStep({
     const openLinkProps = {
       workspaceId: conversation.workspaceId,
       appUrl,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
     }
     const stepForSend = await wrapOpenLinksInStep({
       ...openLinkProps,
@@ -994,6 +1009,7 @@ export async function sendFlowStep({
         flowVersionId,
         ...(sendFrom === "inbox" ? { [SENT_FROM_INBOX_KEY]: true } : {}),
         ...(isManualSend(sendFrom) ? sentByUserAttributes(sentByUserId) : {}),
+        ...(smsDirect ? { [DELIVERY_CHANNEL_KEY]: channelTypes.enum.sms } : {}),
       }
 
     // The caller's own quick replies (their payloads are not flow buttons) go
@@ -1001,7 +1017,7 @@ export async function sendFlowStep({
     const allQuickReplies = [
       ...(quickRepliesForSend && quickRepliesForSend.length > 0
         ? convertButtonsToTemplate({
-            channel: targetContactInbox.channel,
+            channel: deliveryContactInbox.channel,
             flowId,
             flowVersionId,
             buttons: quickRepliesForSend,
@@ -1017,7 +1033,7 @@ export async function sendFlowStep({
     const canonicalStepButtons =
       "buttons" in stepForSend && stepForSend.buttons.length > 0
         ? convertButtonsToTemplate({
-            channel: targetContactInbox.channel,
+            channel: deliveryContactInbox.channel,
             flowId,
             flowVersionId,
             buttons: stepForSend.buttons,
@@ -1054,7 +1070,7 @@ export async function sendFlowStep({
         payload: {
           templateType: "carousel",
           cards: convertCardsToTemplate({
-            channel: targetContactInbox.channel,
+            channel: deliveryContactInbox.channel,
             flowId,
             flowVersionId,
             cards: stepForSend.cards,
@@ -1149,7 +1165,7 @@ export async function sendFlowStep({
 
     message = await resolveMessageAttachmentUrls(message, {
       workspaceId: conversation.workspaceId,
-      channel: targetContactInbox.channel,
+      channel: deliveryContactInbox.channel,
       storageUrl,
     })
 
@@ -1200,7 +1216,7 @@ export async function sendFlowStep({
         )
       : sendFlowStepToChannel({
           conversation,
-          contactInbox: targetContactInbox,
+          contactInbox: deliveryContactInbox,
           flowId,
           flowVersionId,
           step: stepForSend,
@@ -1221,8 +1237,8 @@ export async function sendFlowStep({
           // reaches this branch (routed to sendMessageToChannel above
           // instead).
           commentAnchor:
-            (targetContactInbox.channel === channelTypes.enum.messenger ||
-              targetContactInbox.channel === channelTypes.enum.instagram) &&
+            (deliveryContactInbox.channel === channelTypes.enum.messenger ||
+              deliveryContactInbox.channel === channelTypes.enum.instagram) &&
             commentAnchor?.replyChannel === "private"
               ? commentAnchor
               : undefined,
@@ -1239,7 +1255,7 @@ export async function sendFlowStep({
     // The guest webchat widget still needs bulk messages, so this send is
     // never gated on isBulkOutbound.
     const broadcasts: Promise<unknown>[] = []
-    if (targetContactInbox.channel === channelTypes.enum.webchat) {
+    if (deliveryContactInbox.channel === channelTypes.enum.webchat) {
       broadcasts.push(
         publishGuestRealtimeEvent(
           {
@@ -1261,6 +1277,28 @@ export async function sendFlowStep({
 
     const [channelResult] = await Promise.all([channelSend, ...broadcasts])
     const providerMessageId = channelResult.messageIds[0]
+
+    // Twilio's delivery statuses identify the recipient by phone, which has
+    // no contact inbox here: remember which message the SID belongs to.
+    // Best effort: Twilio has already accepted the text, so a failed write
+    // must not settle the send as failed (only its later statuses are lost).
+    if (smsDirect && providerMessageId) {
+      try {
+        await rememberSmsDirectMessage(providerMessageId, {
+          workspaceId: conversation.workspaceId,
+          contactInboxId: targetContactInbox.id,
+        })
+      } catch (error) {
+        logger.warn(
+          {
+            err: error,
+            workspaceId: conversation.workspaceId,
+            providerMessageId,
+          },
+          "Failed to remember a direct SMS; its delivery statuses will not be matched",
+        )
+      }
+    }
 
     if (
       message &&
@@ -1300,7 +1338,7 @@ export async function sendFlowStep({
         eventType: "message:bot_received",
         workspaceId: trackingContext.workspaceId,
         conversationId: trackingContext.conversationId,
-        channel: targetContactInbox.channel,
+        channel: deliveryContactInbox.channel,
         inboxId: targetContactInbox.inboxId,
         messageId: trackingContext.messageId,
         occurredAt: new Date(),
@@ -1333,6 +1371,19 @@ export async function sendFlowStep({
         sendFrom,
         silent: isBulkOutbound,
         willRetry: false,
+      })
+      return
+    }
+    // The SMS consent gate refused the send: nothing is sent and the flow
+    // carries on with the next step. No `message:failed`, no fallback analytics.
+    if (isSmsNotOptedInError(error)) {
+      await settleSmsNotOptedIn({
+        message,
+        conversation,
+        contactInbox: deliveryContactInbox,
+        sendFrom,
+        metadata,
+        isBulkOutbound,
       })
       return
     }
@@ -1383,7 +1434,7 @@ export async function sendFlowStep({
         eventType: "message:bot_received",
         workspaceId: trackingContext.workspaceId,
         conversationId: trackingContext.conversationId,
-        channel: targetContactInbox.channel,
+        channel: deliveryContactInbox.channel,
         inboxId: targetContactInbox.inboxId,
         messageId: trackingContext.messageId,
         occurredAt: new Date(),

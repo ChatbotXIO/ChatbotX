@@ -52,4 +52,16 @@ describe("willSendRetry", () => {
       }),
     ).toBe(true)
   })
+
+  // Twilio Messages has no idempotency key: a 5xx or timeout may still have
+  // sent the text, so it is abandoned rather than retried.
+  it("abandons an SMS network error instead of retrying it", () => {
+    expect(
+      willSendRetry({
+        error: networkError(),
+        channel: "sms",
+        willRetryOnThrow: true,
+      }),
+    ).toBe(false)
+  })
 })

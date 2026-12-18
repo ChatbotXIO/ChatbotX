@@ -670,6 +670,9 @@ function buildConditionWhere(
     case "optedInForEmail":
       return buildBooleanColumn("emailOptIn", operator, value)
 
+    case "optedInForSms":
+      return buildBooleanColumn("smsOptIn", operator, value)
+
     case "existingContact":
       return buildExistingContactWhere(operator, value)
 

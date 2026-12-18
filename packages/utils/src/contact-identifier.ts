@@ -227,6 +227,10 @@ export const CHANNEL_CONTACT_IDENTITIES: Record<
       revealsPhoneNumber: true,
     },
   },
+  // Keyed by the texter's E.164 number, as sent.
+  sms: {
+    sourceId: asSentIdentity("fields.phone.label", null, "+14155550123"),
+  },
   omnichannel: { sourceId: null },
 }
 

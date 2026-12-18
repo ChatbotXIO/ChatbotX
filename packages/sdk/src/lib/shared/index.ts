@@ -48,6 +48,11 @@ export type ReceivedMessageResult = {
   templateFlowToken?: string | null
   quickReplyAction: string | null
   ref: string | null
+  /**
+   * Consent change an inbound SMS asks for (STOP / START keyword). Set only by
+   * the SMS channel; the worker applies it and runs no automation for it.
+   */
+  smsConsent?: "optIn" | "optOut" | null
   referralSource?: string | null
   referral?: MessageReferral | null
   /**

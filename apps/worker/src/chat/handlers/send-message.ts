@@ -46,6 +46,7 @@ import {
   ChannelError,
   ChannelErrorCategory,
   type CommentAnchor,
+  isSmsNotOptedInError,
   isVoiceCallEndedError,
   type MessageButtonTemplate,
   type OutgoingSendResult,
@@ -90,6 +91,11 @@ import {
 } from "../utils/review-chat-guard"
 import { reconcileChannelSendError } from "./channel-send-error-reconcilers"
 import { clearReplyWatchAfterServiceSend } from "./reply-watch-service-send"
+import {
+  assertSmsRecipientOptedIn,
+  recordSmsNotOptedIn,
+  SMS_NOT_OPTED_IN_ERROR,
+} from "./sms-opt-in-gate"
 
 // Keep private comment replies aligned with sendMessageToChannel's isPrivateReply
 // routing below and packages/business/src/message/create-outgoing.ts's DM routing.
@@ -516,6 +522,14 @@ export async function sendMessageToChannel(
       },
     }
 
+    // Last-line SMS consent gate: re-read uncached right before the send, so
+    // a job enqueued before a STOP is still refused.
+    await assertSmsRecipientOptedIn({
+      contactInbox,
+      workspaceId: conversation.workspaceId,
+      contactId: contactInbox.contactId,
+    })
+
     const isPrivateReply =
       isComment && handlerMessage.contentAttributes?.isPrivateReply === true
 
@@ -759,6 +773,19 @@ export async function sendMessageToChannel(
         sendFrom,
         silent: isBulkOutbound,
         willRetry: false,
+      })
+      return { messageIds: [], sentCount: 0 }
+    }
+    // The SMS consent gate refused the send: terminal, no retry, no
+    // `message:failed`.
+    if (isSmsNotOptedInError(error)) {
+      await settleSmsNotOptedIn({
+        message,
+        conversation,
+        contactInbox,
+        sendFrom,
+        metadata: metadata ?? message.contentAttributes?.metadata,
+        isBulkOutbound,
       })
       return { messageIds: [], sentCount: 0 }
     }
@@ -1517,6 +1544,31 @@ export const settleFailedOutgoingMessage = async (input: {
 }
 
 /**
+ * Settles a send the SMS consent gate refused: the row is removed (kept with
+ * its error for a member's Inbox send), never retried, and `message:failed` is
+ * never emitted. The Error Log / broadcast bookkeeping is `recordSmsNotOptedIn`.
+ */
+export const settleSmsNotOptedIn = async (p: {
+  message: Parameters<typeof settleFailedOutgoingMessage>[0]["message"]
+  conversation: { id: string; workspaceId: string; contactId: string }
+  contactInbox: { sourceId: string; contactId: string }
+  sendFrom?: SendFrom | undefined
+  metadata?: unknown
+  isBulkOutbound: boolean
+}): Promise<void> => {
+  await settleFailedOutgoingMessage({
+    message: p.message,
+    conversationId: p.conversation.id,
+    workspaceId: p.conversation.workspaceId,
+    errorMessage: SMS_NOT_OPTED_IN_ERROR,
+    sendFrom: p.sendFrom,
+    silent: p.isBulkOutbound,
+    willRetry: false,
+  })
+  await recordSmsNotOptedIn(p)
+}
+
+/**
  * {@link settleFailedOutgoingMessage} for the template senders, which insert a
  * new row on every attempt. A failure that will be retried therefore removes
  * this attempt's row (the next attempt writes its own), so a retried template
@@ -1909,6 +1961,11 @@ export async function sendFlowStepToChannel({
       sendFrom,
       workspaceId: conversation.workspaceId,
     })
+    await assertSmsRecipientOptedIn({
+      contactInbox,
+      workspaceId: conversation.workspaceId,
+      contactId: contactInbox.contactId,
+    })
     // The comment's single anchored DM is the one this send may claim; mark the
     // comment conversation before it goes out (see `dispatchWithPrivateReplyMarker`).
     const claimsAnchoredPrivateReply =
@@ -1952,7 +2009,7 @@ export async function sendFlowStepToChannel({
     })
   } catch (error) {
     // A hung-up voice caller is not a rejected send; the caller settles it.
-    if (isVoiceCallEndedError(error)) {
+    if (isVoiceCallEndedError(error) || isSmsNotOptedInError(error)) {
       throw error
     }
     // The same reconciliation `sendMessageToChannel` runs, so both chokepoints

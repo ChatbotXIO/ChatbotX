@@ -88,8 +88,9 @@ const GetUserDataStepForm = ({
     [t],
   )
 
-  const isVoice =
-    getParentValues("beforeStep")?.channel === channelTypes.enum.voice
+  const beforeStepChannel = getParentValues("beforeStep")?.channel
+  const isVoice = beforeStepChannel === channelTypes.enum.voice
+  const hidesSkip = isVoice || beforeStepChannel === channelTypes.enum.sms
   const autoSkip = useWatch({ name: "autoSkip", control: form.control })
   const replyFormat = useWatch({ name: "replyFormat", control: form.control })
   const outputFieldTypes = resolveOutputFieldTypes(replyFormat)
@@ -161,10 +162,12 @@ const GetUserDataStepForm = ({
             {t("flows.getUserData.voiceHint")}
           </p>
         ) : (
-          <InputField
-            label={t("fields.skipButtonLabel.label")}
-            name="skipButtonLabel"
-          />
+          !hidesSkip && (
+            <InputField
+              label={t("fields.skipButtonLabel.label")}
+              name="skipButtonLabel"
+            />
+          )
         )}
 
         {showHintAvailable && (

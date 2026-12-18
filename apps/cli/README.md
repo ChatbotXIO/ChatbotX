@@ -2073,6 +2073,17 @@ chatbotx voice-channels audiocodes-token   # POST /v1/voice-channels/audiocodes/
 chatbotx voice-channels delete <id>   # restores the number's previous Twilio Voice URL / TwiML App
 ```
 
+### `sms-channels`
+
+```bash
+chatbotx sms-channels list
+chatbotx sms-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/sms-channels/twilio/numbers; lists the account's numbers
+chatbotx sms-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/sms-channels/twilio; one SMS inbox per number behind one Messaging Service
+chatbotx sms-channels delete <id>   # removes the number from the Messaging Service; the last number deletes the service
+```
+
+Nothing is sent to a contact until they are opted in to SMS (the Set SMS Opt-In flow step, a START reply, or `contacts.update` with `smsOptIn: "true"`); see `docs/sms.md`. `contacts update` takes a free-form map of field values (`additionalProperties`), and the CLI derives flags only from named body properties, so it has no `--smsOptIn` flag: set `smsOptIn` through the public API (`PATCH`/`PUT` body `{"smsOptIn":"true"}`) or the MCP `call_tool`.
+
 ---
 
 ## Known command-name collisions

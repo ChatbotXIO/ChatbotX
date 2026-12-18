@@ -44,6 +44,8 @@ import {
   possibleErrorsOnTranslatedSend,
   productMessageUnresolvable,
   reviewActionNotSupported,
+  smsAttachmentsNotSupported,
+  smsOptInRequired,
   voiceSendNotSupported,
 } from "@/lib/orpc/orpc-error-helper"
 import {
@@ -261,7 +263,7 @@ export const messagesPublicRouter = {
       path: "/v1/conversations/{conversationId}/messages",
       summary: "Send message on conversation",
       description:
-        "Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`, refused with `channelPostShareRefused`, 422, `data.reason`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.",
+        "Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`, refused with `channelPostShareRefused`, 422, `data.reason`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. SMS carries text only: any file is refused with `SMS_ATTACHMENTS_NOT_SUPPORTED` (422). To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.",
       successStatus: 201,
       tags: ["Messages"],
     })
@@ -274,6 +276,8 @@ export const messagesPublicRouter = {
       [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
       VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
       ...possibleErrorsOnReviewReply,
+      SMS_OPT_IN_REQUIRED: smsOptInRequired,
+      SMS_ATTACHMENTS_NOT_SUPPORTED: smsAttachmentsNotSupported,
       EMAIL_REPLY_PARENT_NOT_FOUND: emailReplyParentNotFound,
       ...possibleErrorsOnTranslatedSend,
       ...possibleErrorsOnClosedMessagingWindow,

@@ -23,6 +23,13 @@ const MEDIA_SUPPORT_BY_CHANNEL = {
   line: ["full", "full", "full", "full", "full"],
   messenger: ["full", "full", "noButtons", "noButtons", "full"],
   omnichannel: ["full", "full", "full", "full", "full"],
+  sms: [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+  ],
   smtp: [
     "unsupported",
     "unsupported",
@@ -79,6 +86,7 @@ const TEXT_LIMITS = {
   line: 5000,
   messenger: 2000,
   omnichannel: 1000,
+  sms: 1600,
   smtp: 6000,
   telegram: 4096,
   threads: 500,
@@ -254,7 +262,8 @@ describe("channelOffersQuickReplies", () => {
     for (const channel of channelTypes.options) {
       if (
         channel === channelTypes.enum.zalo ||
-        channel === channelTypes.enum.zaloPersonal
+        channel === channelTypes.enum.zaloPersonal ||
+        channel === channelTypes.enum.sms
       ) {
         continue
       }

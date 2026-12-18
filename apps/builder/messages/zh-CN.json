@@ -1595,6 +1595,36 @@
       "liveHubStep2": "选择“AudioCodes Bot API”并选择 HTTP 模式。",
       "liveHubStep3": "粘贴上方的机器人 URL 和安全令牌。",
       "liveHubStep4": "将您的号码路由到此机器人。DTMF 无需设置。"
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "输入 Twilio Console 中的 Account SID 和 Auth Token，然后选择要连接的号码。每个号码都会成为独立的 SMS 收件箱。",
+      "loadNumbers": "加载号码",
+      "numbersLabel": "电话号码",
+      "noNumbers": "此 Twilio 账户中未找到电话号码。",
+      "alreadyConnected": "已连接",
+      "notSmsCapable": "此号码无法收发短信。",
+      "inUseWarning": "发送到此号码的短信目前转到 {url}。连接后将改为发送到这里；断开连接后恢复原样。",
+      "consentNote": "在流程通过“设置短信订阅”让联系人订阅之前，不会向其发送任何内容。",
+      "authFailed": "Twilio 拒绝了 Account SID 或 Auth Token。",
+      "connectInProgress": "此 Twilio 账户的另一个连接正在进行中。请稍后重试。",
+      "channelHidden": "此工作区不可使用 SMS。",
+      "phoneNumber": "电话号码",
+      "done": "完成",
+      "status": {
+        "connected": "已连接",
+        "duplicated": "已被连接",
+        "failed": "失败"
+      },
+      "reason": {
+        "notFound": "在此 Twilio 账户中找不到该号码。",
+        "notSmsCapable": "此号码无法收发短信。",
+        "inOtherService": "已在另一个 Twilio Messaging Service 中。请先从那里移除。",
+        "duplicated": "已在此工作区或其他工作区中连接。",
+        "unknown": "出现问题,请重试。"
+      }
     }
   },
   "claude": {
@@ -1663,7 +1693,6 @@
       "email": "电子邮件",
       "facebookInstagramComment": "Facebook / Instagram 留言",
       "opportunity": "机会",
-      "sms": "短信",
       "systemFields": "系统字段",
       "systemTime": "系统时间",
       "topicCoupon": "主题优惠券",
@@ -4468,7 +4497,10 @@
     "tiktokPublishing": {
       "label": "TikTok 发布"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "短信订阅"
+    }
   },
   "flowAnalytics": {
     "nodes": {
@@ -4547,6 +4579,10 @@
       "openWebsite": "打开网站",
       "optInEmail": "选择接收电子邮件",
       "optOutEmail": "选择退出电子邮件",
+      "sms": "SMS",
+      "optInSms": "设置短信订阅",
+      "optOutSms": "设置短信退订",
+      "optInSmsHint": "短信仅发送给通过此步骤选择接收的联系人。请将其放在回复新发信人的 Default Reply 的第一位。",
       "performAction": "运行操作",
       "questionnaires": "问卷",
       "removeContactTag": "移除联系人标签",
@@ -6345,7 +6381,11 @@
       "cameFrom": "来自 TikTok 广告：",
       "adId": "广告 ID：{adId}",
       "watchVideo": "观看视频"
-    }
+    },
+    "smsOptInRequired": "此联系人尚未订阅短信。请使用流程步骤“设置短信订阅”让其订阅。",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "通过短信发送",
+    "receivedViaSms": "通过短信接收"
   },
   "messenger": {
     "botProfile": "机器人个人数据",

@@ -33,6 +33,7 @@ const {
   mockMarkReadByOutbound,
   mockPrepareProductMessage,
   mockLogProviderErrorForChannel,
+  mockMarkContactFailed,
 } = vi.hoisted(() => {
   const mockFindConversation = vi.fn()
   const mockFindContactInbox = vi.fn()
@@ -142,6 +143,7 @@ const {
     mockPrepareProductMessage: vi.fn(),
     mockPrepareChannelPost: vi.fn(),
     mockLogProviderErrorForChannel: vi.fn().mockResolvedValue(undefined),
+    mockMarkContactFailed: vi.fn().mockResolvedValue(undefined),
   }
 })
 
@@ -197,6 +199,7 @@ vi.mock("@chatbotx.io/database/schema", () => {
 })
 
 vi.mock("@chatbotx.io/business", () => ({
+  broadcastService: { markContactFailed: mockMarkContactFailed },
   appointmentCalendarService: {
     findByPublicLinkSlug: mockFindAppointmentCalendarBySlug,
   },
@@ -363,6 +366,15 @@ vi.mock("../src/chat/handlers/send-message", async (importOriginal) => {
     settleFailedOutgoingMessage: mockSettleFailedOutgoingMessage,
     markConversationReadAfterDelivery: mockMarkReadByOutbound,
   }
+})
+
+const { mockRememberSmsDirectMessage } = vi.hoisted(() => ({
+  mockRememberSmsDirectMessage: vi.fn(async () => undefined),
+}))
+vi.mock("../src/chat/utils/sms-direct", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../src/chat/utils/sms-direct")>()
+  return { ...actual, rememberSmsDirectMessage: mockRememberSmsDirectMessage }
 })
 
 vi.mock("../src/chat/handlers/send-messenger-template", () => ({
@@ -1080,6 +1092,113 @@ describe("sendFlowStep", () => {
       expect.objectContaining({
         message: expect.objectContaining({ id: "msg-created" }),
         willRetry: false,
+      }),
+    )
+  })
+
+  test("SmsNotOptedInError is settled through the real settle (one Error Log row, no message:failed) and sendFlowStep resolves", async () => {
+    const { SmsNotOptedInError } = await import("@chatbotx.io/sdk")
+    mockSendFlowStepToChannel.mockRejectedValueOnce(new SmsNotOptedInError())
+
+    // Resolving (not throwing) is what lets the flow carry on to the next step.
+    await expect(sendFlowStep(baseParams)).resolves.toBeUndefined()
+
+    expect(mockLogProviderErrorForChannel).toHaveBeenCalledTimes(1)
+    expect(mockLogProviderErrorForChannel).toHaveBeenCalledWith(
+      "sms",
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        error: expect.objectContaining({
+          message: "Contact has not opted in to SMS",
+        }),
+      }),
+    )
+    expect(mockEmit).not.toHaveBeenCalledWith(
+      "message:failed",
+      expect.anything(),
+    )
+    expect(mockEmit).not.toHaveBeenCalledWith(
+      "analytics:dashboard",
+      expect.anything(),
+    )
+  })
+
+  test("a blocked SMS step of a broadcast marks the recipient failed, not an Error Log row", async () => {
+    const { SmsNotOptedInError } = await import("@chatbotx.io/sdk")
+    mockSendFlowStepToChannel.mockRejectedValueOnce(new SmsNotOptedInError())
+
+    await sendFlowStep({
+      ...baseParams,
+      isBulkBroadcast: true,
+      metadata: {
+        type: BROADCAST_PAYLOAD_TYPE,
+        broadcastId: "bc-1",
+      } as never,
+    })
+
+    expect(mockMarkContactFailed).toHaveBeenCalledWith(
+      expect.objectContaining({ broadcastId: "bc-1" }),
+    )
+    expect(mockLogProviderErrorForChannel).not.toHaveBeenCalled()
+  })
+
+  test("a direct SMS is texted to the phone and stored on the run's contact inbox", async () => {
+    await sendFlowStep({
+      ...baseParams,
+      step: sendTextStep,
+      smsDirect: { inboxId: "inbox-sms", to: "+18777804236" },
+    })
+
+    expect(mockRepositoryCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contactInboxId: "ci-1",
+        contentAttributes: expect.objectContaining({ deliveryChannel: "sms" }),
+      }),
+    )
+    expect(mockSendFlowStepToChannel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contactInbox: expect.objectContaining({
+          id: "ci-1",
+          contactId: "contact-1",
+          inboxId: "inbox-sms",
+          channel: "sms",
+          sourceId: "+18777804236",
+        }),
+        messageId: "msg-created",
+      }),
+    )
+    expect(mockRememberSmsDirectMessage).toHaveBeenCalledWith("provider-1", {
+      workspaceId: "ws-1",
+      contactInboxId: "ci-1",
+    })
+  })
+
+  test("a direct SMS that Twilio accepted is not failed when remembering it throws", async () => {
+    mockRememberSmsDirectMessage.mockRejectedValueOnce(new Error("redis down"))
+
+    await sendFlowStep({
+      ...baseParams,
+      step: sendTextStep,
+      smsDirect: { inboxId: "inbox-sms", to: "+18777804236" },
+    })
+
+    expect(mockSettleFailedOutgoingMessage).not.toHaveBeenCalled()
+    expect(mockEmit).not.toHaveBeenCalledWith(
+      "message:failed",
+      expect.anything(),
+    )
+    expect(mockEmit).toHaveBeenCalledWith("message:sent", expect.anything())
+  })
+
+  test("a normal send does not record a direct SMS", async () => {
+    await sendFlowStep({ ...baseParams, step: sendTextStep })
+
+    expect(mockRememberSmsDirectMessage).not.toHaveBeenCalled()
+    expect(mockRepositoryCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contentAttributes: expect.not.objectContaining({
+          deliveryChannel: expect.anything(),
+        }),
       }),
     )
   })

@@ -1246,7 +1246,6 @@
       "customFields": "Brugerdefinerede felter",
       "botFields": "Bot Felter",
       "email": "E-mail",
-      "sms": "SMS",
       "ctwaAds": "Annoncer",
       "pipeline": "Pipelines"
     },
@@ -3089,7 +3088,10 @@
     "tiktokPublishing": {
       "label": "TikTok-udgivelse"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-samtykke"
+    }
   },
   "flows": {
     "export": {
@@ -3194,6 +3196,10 @@
       "openWebsite": "Åbn Websted",
       "optInEmail": "Opt I E-mail",
       "optOutEmail": "Opt Out E-mail",
+      "sms": "SMS",
+      "optInSms": "Angiv SMS-samtykke",
+      "optOutSms": "Angiv SMS-afmelding",
+      "optInSmsHint": "SMS sendes kun til kontakter, der har givet samtykke via dette trin. Placer det først i et Default Reply, der svarer nye afsendere.",
       "performAction": "Perform Handling",
       "removeContactTag": "Fjern Kontakt Tag",
       "setMessengerUserPersistentMenu": "Set Bruger Persistent Menu",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Vælg \"AudioCodes Bot API\", og vælg HTTP-tilstand.",
       "liveHubStep3": "Indsæt bot-URL'en og sikkerhedstokenet ovenfra.",
       "liveHubStep4": "Rut dine numre til denne bot. DTMF kræver ingen indstilling."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Indtast Account SID og Auth Token fra din Twilio Console, og vælg derefter de numre, der skal forbindes. Hvert nummer bliver sin egen SMS-indbakke.",
+      "loadNumbers": "Indlæs numre",
+      "numbersLabel": "Telefonnumre",
+      "noNumbers": "Der blev ikke fundet nogen telefonnumre på denne Twilio-konto.",
+      "alreadyConnected": "Allerede forbundet",
+      "notSmsCapable": "Dette nummer kan ikke sende eller modtage SMS.",
+      "inUseWarning": "Beskeder til dette nummer går i dag til {url}. Når det er forbundet, kommer de her i stedet; afbrydes forbindelsen, går de tilbage.",
+      "consentNote": "Intet sendes til en kontakt, før et flow har givet samtykke med Angiv SMS-samtykke.",
+      "authFailed": "Twilio afviste Account SID eller Auth Token.",
+      "connectInProgress": "En anden forbindelse for denne Twilio-konto er i gang. Prøv igen om lidt.",
+      "channelHidden": "SMS er ikke tilgængelig for dette workspace.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Færdig",
+      "status": {
+        "connected": "Forbundet",
+        "duplicated": "Allerede forbundet",
+        "failed": "Mislykkedes"
+      },
+      "reason": {
+        "notFound": "Nummeret blev ikke fundet på denne Twilio-konto.",
+        "notSmsCapable": "Dette nummer kan ikke sende eller modtage SMS.",
+        "inOtherService": "Findes allerede i en anden Twilio Messaging Service. Fjern det derfra først.",
+        "duplicated": "Allerede forbundet i dette eller et andet workspace.",
+        "unknown": "Noget gik galt. Prøv igen."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "Kom fra TikTok-annonce:",
       "adId": "Annonce-ID: {adId}",
       "watchVideo": "Se video"
-    }
+    },
+    "smsOptInRequired": "Denne kontakt har ikke givet samtykke til SMS. Giv samtykke med flowtrinnet Angiv SMS-samtykke.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Sendt via SMS",
+    "receivedViaSms": "Modtaget via SMS"
   },
   "instagram": {
     "description": "Denne integration lets du opret Instagram bots.",

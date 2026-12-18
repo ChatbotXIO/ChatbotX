@@ -26,6 +26,7 @@ import {
   IntegrationJobAction,
   integrationQueue,
   type NodeVisits,
+  type SmsDirectDelivery,
 } from "@chatbotx.io/worker-config"
 import { waitForChatJobCompletion } from "../utils/message"
 
@@ -61,6 +62,8 @@ export type ExecuteMultipleStepsProps = {
   precedesStepQuestion?: boolean
   /** When the job running these steps was due (`jobScheduledAt`); never part of a payload. */
   scheduledAt?: Date
+  /** A Send Text texted straight to the contact's phone (see `ChatJobSendFlowStep`). */
+  smsDirect?: SmsDirectDelivery
 }
 
 export type ExecuteStepProps<T> = Omit<ExecuteMultipleStepsProps, "steps"> & {
@@ -185,6 +188,8 @@ export const STEP_PRODUCES_MESSAGE: Record<StepType, boolean> = {
   markEmailVerified: false,
   optInEmail: false,
   optOutEmail: false,
+  optInSms: false,
+  optOutSms: false,
 
   // Utilities/Tools (U_)
   getDataFromJson: false,

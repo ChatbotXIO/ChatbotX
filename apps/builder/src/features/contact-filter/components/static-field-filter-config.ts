@@ -265,7 +265,7 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   unreplied: booleanRule,
   unread: booleanRule,
   phoneWasVerified: booleanRule,
-  optedInForSms: booleanRule,
+  optedInForSms: nonNullableBooleanRule,
   emailWasVerified: nonNullableBooleanRule,
   optedInForEmail: nonNullableBooleanRule,
   shoppingCartIsEmpty: nonNullableBooleanRule,

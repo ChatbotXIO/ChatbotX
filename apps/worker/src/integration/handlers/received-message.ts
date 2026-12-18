@@ -475,8 +475,15 @@ export const receiveMessage = async (
   // instead of per-branch checks; `canAutomate` replaces `isWorkspaceActive`
   // in every automation branch below).
   const threadControl = parsedMessage.threadControl
-  const suppressAutomation = threadControl?.delivery === "standby"
-  const canAutomate = isWorkspaceActive && !suppressAutomation
+  const isStandbyDelivery = threadControl?.delivery === "standby"
+  // An SMS opt-out keyword (STOP...) is stored but runs no Default Reply,
+  // keywords or automation: the carrier handles the acknowledgement. An opt-in
+  // keyword (START / YES) is suppressed only when it actually re-subscribes the
+  // contact (decided once the consent is applied, below); from an already
+  // opted-in contact it is an ordinary message (YES can answer a Get User Data).
+  const smsConsent = parsedMessage.smsConsent ?? null
+  let suppressAutomation = isStandbyDelivery || smsConsent === "optOut"
+  let canAutomate = isWorkspaceActive && !suppressAutomation
   const appointmentCancelToken = suppressAutomation
     ? null
     : parseAppointmentCancelPostback(rawPostbackAction)
@@ -609,7 +616,7 @@ export const receiveMessage = async (
       tapButtonLabel && directedIncomingMessage
         ? { ...directedIncomingMessage, text: tapButtonLabel }
         : directedIncomingMessage,
-      suppressAutomation,
+      isStandbyDelivery,
     ),
     workspaceId: inbox.workspaceId,
     channel: inbox.channel,
@@ -723,6 +730,42 @@ export const receiveMessage = async (
         contactInfoCaptureTypes,
         ...systemFieldUpdates,
       })
+
+    // After the message is stored, so a failed write never loses the message.
+    // Rethrown: the job retries with the same deterministic jobId, the stored
+    // message is then a duplicate (not new) and this still runs. Consent
+    // writes are idempotent, so applying it again is safe.
+    if (smsConsent) {
+      try {
+        if (smsConsent === "optIn") {
+          const consent = await contactService.setSmsOptIn({
+            workspaceId: inbox.workspaceId,
+            id: contactInbox.contactId,
+            value: true,
+            source: "keyword",
+          })
+          if (!consent.previous && consent.current) {
+            suppressAutomation = true
+            canAutomate = false
+          }
+        } else {
+          // STOP from a phone stops every contact with that phone: a flow may
+          // text it from another contact (a Messenger contact's phone number).
+          await contactService.recordSmsOptOut({
+            workspaceId: inbox.workspaceId,
+            contactId: contactInbox.contactId,
+            phoneNumber: contactInbox.sourceId,
+            source: "keyword",
+          })
+        }
+      } catch (error) {
+        logger.error(
+          { err: error, contactId: contactInbox.contactId, smsConsent },
+          "Failed to record an SMS consent keyword",
+        )
+        throw error
+      }
+    }
 
     if (incomingMessage.messageType !== "outgoing") {
       recordConversionOccurrences = () =>
@@ -3438,6 +3481,21 @@ export const detectContactAndConversation = async (props: {
     })
   }
 
+  // An SMS number is also a phone on an existing contact (imported, or from
+  // another channel): attach to it rather than minting a duplicate contact.
+  if (inbox.channel === "sms") {
+    const attached = await attachSmsToContactByPhone({
+      inbox,
+      incomingContact,
+      incomingMessage,
+      conversationSourceId,
+      source,
+    })
+    if (attached) {
+      return attached
+    }
+  }
+
   try {
     return await createNewContactAndContactInbox({
       inbox,
@@ -3477,6 +3535,44 @@ export const detectContactAndConversation = async (props: {
       matchedBy: winner.matchedBy,
     })
   }
+}
+
+/**
+ * The workspace contact whose phone is the sender's number, in any of the
+ * formats it may have been stored in: as sent (E.164), digits only, `+digits`.
+ */
+const attachSmsToContactByPhone = async (props: {
+  inbox: InboxModel
+  incomingContact: IncomingContact
+  incomingMessage?: IncomingMessage
+  conversationSourceId: string | null
+  source: ContactSource
+}) => {
+  const { inbox, incomingContact, incomingMessage, conversationSourceId } =
+    props
+  const existingContact = await contactService.findByPhoneVariants({
+    workspaceId: inbox.workspaceId,
+    phoneNumber: incomingContact.sourceId,
+  })
+  if (!existingContact) {
+    return
+  }
+  const attached = await contactInboxService.createForContact({
+    workspaceId: inbox.workspaceId,
+    inboxId: inbox.id,
+    contactId: existingContact.id,
+    channel: inbox.channel as ChannelType,
+    sourceId: incomingContact.sourceId,
+    source: props.source,
+  })
+  return await buildExistingContactMatch({
+    inbox,
+    incomingContact,
+    incomingMessage,
+    conversationSourceId,
+    existing: attached,
+    matchedBy: "sourceId",
+  })
 }
 
 const createNewContactAndContactInbox = async (props: {

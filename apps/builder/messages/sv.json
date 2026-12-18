@@ -1303,6 +1303,36 @@
       "liveHubStep2": "Välj \"AudioCodes Bot API\" och välj HTTP-läge.",
       "liveHubStep3": "Klistra in bot-URL:en och säkerhetstoken ovanifrån.",
       "liveHubStep4": "Dirigera dina nummer till den här boten. DTMF kräver ingen inställning."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Ange Account SID och Auth Token från din Twilio Console och välj sedan vilka nummer som ska anslutas. Varje nummer blir en egen SMS-inkorg.",
+      "loadNumbers": "Läs in nummer",
+      "numbersLabel": "Telefonnummer",
+      "noNumbers": "Inga telefonnummer hittades på detta Twilio-konto.",
+      "alreadyConnected": "Redan anslutet",
+      "notSmsCapable": "Det här numret kan inte skicka eller ta emot SMS.",
+      "inUseWarning": "Meddelanden till det här numret går i dag till {url}. När det är anslutet kommer de hit i stället; frånkoppling skickar tillbaka dem.",
+      "consentNote": "Inget skickas till en kontakt förrän ett flöde har registrerat samtycke med Ange SMS-samtycke.",
+      "authFailed": "Twilio avvisade Account SID eller Auth Token.",
+      "connectInProgress": "En annan anslutning för det här Twilio-kontot pågår. Försök igen om en stund.",
+      "channelHidden": "SMS är inte tillgängligt för den här arbetsytan.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Klar",
+      "status": {
+        "connected": "Ansluten",
+        "duplicated": "Redan ansluten",
+        "failed": "Misslyckades"
+      },
+      "reason": {
+        "notFound": "Numret hittades inte på detta Twilio-konto.",
+        "notSmsCapable": "Det här numret kan inte skicka eller ta emot SMS.",
+        "inOtherService": "Finns redan i en annan Twilio Messaging Service. Ta bort det därifrån först.",
+        "duplicated": "Redan anslutet i den här eller en annan arbetsyta.",
+        "unknown": "Något gick fel. Försök igen."
+      }
     }
   },
   "claude": {
@@ -1361,7 +1391,6 @@
       "email": "E-post",
       "facebookInstagramComment": "Facebook-/Instagram-kommentar",
       "opportunity": "Affärsmöjlighet",
-      "sms": "SMS",
       "ctwaAds": "Annonser",
       "systemFields": "Systemfält",
       "systemTime": "Systemtid",
@@ -4468,7 +4497,10 @@
     "tiktokPublishing": {
       "label": "TikTok-publicering"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-samtycke"
+    }
   },
   "flowAnalytics": {
     "nodes": {
@@ -4547,6 +4579,10 @@
       "openWebsite": "Öppna webbplats",
       "optInEmail": "Anmäl till e-post",
       "optOutEmail": "Avanmäl från e-post",
+      "sms": "SMS",
+      "optInSms": "Ange SMS-samtycke",
+      "optOutSms": "Ange SMS-avanmälan",
+      "optInSmsHint": "SMS skickas bara till kontakter som har samtyckt via det här steget. Placera det först i ett Default Reply som svarar nya avsändare.",
       "performAction": "Utför åtgärd",
       "questionnaires": "Frågeformulär",
       "removeContactTag": "Ta bort kontakttagg",
@@ -6345,7 +6381,11 @@
       "cameFrom": "Kom från TikTok-annons:",
       "adId": "Annons-ID: {adId}",
       "watchVideo": "Se video"
-    }
+    },
+    "smsOptInRequired": "Den här kontakten har inte samtyckt till SMS. Registrera samtycke med flödessteget Ange SMS-samtycke.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Skickat via sms",
+    "receivedViaSms": "Mottaget via sms"
   },
   "messenger": {
     "botProfile": "Botprofil",

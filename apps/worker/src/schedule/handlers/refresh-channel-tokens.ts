@@ -35,6 +35,7 @@ const refreshTokenAdapter: Record<
   zaloPersonal: undefined,
   api: undefined,
   voice: undefined,
+  sms: undefined,
 }
 
 export async function refreshChannelTokens(

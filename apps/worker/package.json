@@ -73,6 +73,7 @@
     "@chatbotx.io/integration-meta-conversions": "workspace:*",
     "@chatbotx.io/integration-moosend": "workspace:*",
     "@chatbotx.io/integration-sendgrid": "workspace:*",
+    "@chatbotx.io/integration-sms": "workspace:*",
     "@chatbotx.io/integration-smtp": "workspace:*",
     "@chatbotx.io/integration-telegram": "workspace:*",
     "@chatbotx.io/integration-threads": "workspace:*",

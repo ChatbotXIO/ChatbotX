@@ -110,6 +110,7 @@ describe("getContact", () => {
       phoneNumber: null,
       emailVerified: false,
       emailOptIn: false,
+      smsOptIn: false,
       firstName: null,
       lastName: null,
       fullName: null,

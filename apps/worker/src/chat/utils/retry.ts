@@ -3,10 +3,13 @@ import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 
 // messenger/instagram sends (comments, private replies) are non-idempotent —
 // a BullMQ retry after a transient failure re-dispatches the same send and
-// can create a duplicate live reply. Other channels don't share that risk.
+// can create a duplicate live reply. SMS shares the risk: Twilio Messages has
+// no idempotency key, so a 5xx or timeout may still have sent the text.
+// Other channels don't share that risk.
 const NO_QUEUE_RETRY_CHANNELS = new Set<string>([
   channelTypes.enum.messenger,
   channelTypes.enum.instagram,
+  channelTypes.enum.sms,
 ])
 
 // Only NETWORK_ERROR leaves the outcome ambiguous (request may or may not

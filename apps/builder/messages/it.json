@@ -1744,7 +1744,10 @@
     "tiktokPublishing": {
       "label": "Pubblicazione su TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Consenso SMS"
+    }
   },
   "actions": {
     "scrollToBottom": "Scorri in fondo",
@@ -2993,7 +2996,6 @@
       "customFields": "Campi personalizzati",
       "botFields": "Campi del bot",
       "email": "E-mail",
-      "sms": "SMS",
       "ctwaAds": "Inserzioni",
       "pipeline": "Pipeline"
     },
@@ -3194,6 +3196,10 @@
       "openWebsite": "Apri sito web",
       "optInEmail": "Acconsenti alle e-mail",
       "optOutEmail": "Revoca consenso alle e-mail",
+      "sms": "SMS",
+      "optInSms": "Imposta consenso SMS",
+      "optOutSms": "Imposta revoca consenso SMS",
+      "optInSmsHint": "Gli SMS vengono inviati solo ai contatti che hanno dato il consenso tramite questo passaggio. Posizionalo per primo in una Default Reply che risponde ai nuovi mittenti.",
       "performAction": "Esegui azione",
       "removeContactTag": "Rimuovi tag dal contatto",
       "setMessengerUserPersistentMenu": "Imposta menu persistente dell'utente",
@@ -4819,6 +4825,36 @@
       "liveHubStep2": "Scegli \"AudioCodes Bot API\" e seleziona la modalità HTTP.",
       "liveHubStep3": "Incolla l'URL del bot e il token di sicurezza qui sopra.",
       "liveHubStep4": "Instrada i tuoi numeri a questo bot. Il DTMF non richiede impostazioni."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Inserisci l’Account SID e l’Auth Token dalla tua Twilio Console, poi scegli i numeri da collegare. Ogni numero diventa la propria casella SMS.",
+      "loadNumbers": "Carica numeri",
+      "numbersLabel": "Numeri di telefono",
+      "noNumbers": "Nessun numero di telefono trovato in questo account Twilio.",
+      "alreadyConnected": "Già collegato",
+      "notSmsCapable": "Questo numero non può inviare né ricevere SMS.",
+      "inUseWarning": "Gli SMS verso questo numero oggi arrivano a {url}. Una volta connesso arriveranno qui; disconnettendolo torneranno lì.",
+      "consentNote": "Non viene inviato nulla a un contatto finché un flow non ne raccoglie il consenso con Imposta consenso SMS.",
+      "authFailed": "Twilio ha rifiutato l'Account SID o l'Auth Token.",
+      "connectInProgress": "Un altro collegamento per questo account Twilio è in corso. Riprova tra poco.",
+      "channelHidden": "SMS non è disponibile per questo workspace.",
+      "phoneNumber": "Numero di telefono",
+      "done": "Fatto",
+      "status": {
+        "connected": "Collegato",
+        "duplicated": "Già collegato",
+        "failed": "Non riuscito"
+      },
+      "reason": {
+        "notFound": "Numero non trovato in questo account Twilio.",
+        "notSmsCapable": "Questo numero non può inviare né ricevere SMS.",
+        "inOtherService": "Già in un altro Twilio Messaging Service. Rimuovilo prima da lì.",
+        "duplicated": "Già collegato in questo o in un altro workspace.",
+        "unknown": "Qualcosa è andato storto. Riprova."
+      }
     }
   },
   "workspace": {
@@ -5137,7 +5173,11 @@
       "cameFrom": "Arrivato dall'annuncio TikTok:",
       "adId": "ID annuncio: {adId}",
       "watchVideo": "Guarda il video"
-    }
+    },
+    "smsOptInRequired": "Questo contatto non ha dato il consenso agli SMS. Raccogli il consenso con il passaggio del flow «Imposta consenso SMS».",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Inviato via SMS",
+    "receivedViaSms": "Ricevuto via SMS"
   },
   "instagram": {
     "description": "Questa integrazione ti consente di creare bot Instagram.",

@@ -1246,7 +1246,6 @@
       "customFields": "カスタムフィールド",
       "botFields": "ボットフィールド",
       "email": "メール",
-      "sms": "SMS",
       "ctwaAds": "広告",
       "pipeline": "パイプライン"
     },
@@ -3089,7 +3088,10 @@
     "tiktokPublishing": {
       "label": "TikTok投稿"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS配信登録"
+    }
   },
   "flows": {
     "export": {
@@ -3194,6 +3196,10 @@
       "openWebsite": "Webサイトを開く",
       "optInEmail": "メール配信に登録",
       "optOutEmail": "メール配信を解除",
+      "sms": "SMS",
+      "optInSms": "SMS配信登録を設定",
+      "optOutSms": "SMS配信解除を設定",
+      "optInSmsHint": "SMSは、このステップで配信登録したコンタクトにのみ送信されます。新規のテキスト送信者に応答するDefault Replyの先頭に配置してください。",
       "performAction": "アクションを実行",
       "removeContactTag": "連絡先タグを削除",
       "setMessengerUserPersistentMenu": "ユーザーの固定メニューを設定",
@@ -4796,6 +4802,36 @@
       "liveHubStep2": "「AudioCodes Bot API」を選び、HTTP モードを選択します。",
       "liveHubStep3": "上のボット URL とセキュリティトークンを貼り付けます。",
       "liveHubStep4": "番号をこのボットにルーティングします。DTMF の設定は不要です。"
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console の Account SID と Auth Token を入力し、接続する番号を選択してください。各番号がそれぞれ SMS の受信箱になります。",
+      "loadNumbers": "番号を読み込む",
+      "numbersLabel": "電話番号",
+      "noNumbers": "この Twilio アカウントに電話番号が見つかりません。",
+      "alreadyConnected": "接続済み",
+      "notSmsCapable": "この番号はSMSを送受信できません。",
+      "inUseWarning": "この番号宛てのメッセージは現在 {url} に届いています。接続するとこちらに届き、接続を解除すると元に戻ります。",
+      "consentNote": "フローが「SMS配信登録を設定」で配信登録するまで、コンタクトには何も送信されません。",
+      "authFailed": "Twilio が Account SID または Auth Token を拒否しました。",
+      "connectInProgress": "このTwilioアカウントの別の接続処理が実行中です。しばらくしてからもう一度お試しください。",
+      "channelHidden": "このワークスペースではSMSは利用できません。",
+      "phoneNumber": "電話番号",
+      "done": "完了",
+      "status": {
+        "connected": "接続済み",
+        "duplicated": "すでに接続済み",
+        "failed": "失敗"
+      },
+      "reason": {
+        "notFound": "この Twilio アカウントに番号が見つかりません。",
+        "notSmsCapable": "この番号はSMSを送受信できません。",
+        "inOtherService": "すでに別のTwilio Messaging Serviceに含まれています。先にそちらから削除してください。",
+        "duplicated": "このワークスペースまたは別のワークスペースで接続済みです。",
+        "unknown": "問題が発生しました。もう一度お試しください。"
+      }
     }
   },
   "workspace": {
@@ -5114,7 +5150,11 @@
       "cameFrom": "TikTok広告から来ました：",
       "adId": "広告ID：{adId}",
       "watchVideo": "動画を見る"
-    }
+    },
+    "smsOptInRequired": "このコンタクトはSMSの配信登録をしていません。フローステップ「SMS配信登録を設定」で登録してください。",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "SMSで送信",
+    "receivedViaSms": "SMSで受信"
   },
   "instagram": {
     "description": "この連携を使用すると、Instagramボットを作成できます。",

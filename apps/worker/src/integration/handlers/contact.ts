@@ -15,7 +15,9 @@ import type {
   DeleteContactStepSchema,
   MarkEmailVerifiedStepSchema,
   OptInEmailStepSchema,
+  OptInSmsStepSchema,
   OptOutEmailStepSchema,
+  OptOutSmsStepSchema,
   SetCustomFieldStepSchema,
   SubscribeBroadcastStepSchema,
   SubscribeSequenceStepSchema,
@@ -136,6 +138,28 @@ export async function optOutEmail({
     { workspaceId: conversation.workspaceId, id: conversation.contactId },
     { emailOptIn: false },
   )
+}
+
+export async function optInSms({
+  conversation,
+}: ExecuteStepProps<OptInSmsStepSchema>) {
+  await contactService.setSmsOptIn({
+    workspaceId: conversation.workspaceId,
+    id: conversation.contactId,
+    value: true,
+    source: "flowStep",
+  })
+}
+
+export async function optOutSms({
+  conversation,
+}: ExecuteStepProps<OptOutSmsStepSchema>) {
+  await contactService.setSmsOptIn({
+    workspaceId: conversation.workspaceId,
+    id: conversation.contactId,
+    value: false,
+    source: "flowStep",
+  })
 }
 
 export async function addContactTag({

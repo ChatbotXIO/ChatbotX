@@ -14,6 +14,8 @@ import {
   sql,
 } from "@chatbotx.io/database/client"
 import {
+  type ChannelType,
+  type ContactSource,
   type ProfileSnapshotState,
   profileSnapshotChannels,
 } from "@chatbotx.io/database/partials"
@@ -52,6 +54,7 @@ import type {
   IncomingContact,
   SourceScopedIdentityMatchedBy,
 } from "@chatbotx.io/sdk"
+import { createId } from "@chatbotx.io/utils"
 import { GOOGLE_CLICK_REFERRAL_KEYS } from "@chatbotx.io/utils/google-click"
 import { BaseService } from "../base.service"
 import { PROFILE_NAME_BLANK_CHARACTERS } from "../contact/profile-refresh/rules"
@@ -682,6 +685,87 @@ class ContactInboxService extends BaseService {
       where: { inboxId, sourceId },
       orderBy: { lastMessageAt: "desc" },
     })
+  }
+
+  /**
+   * Attaches an existing workspace contact to an inbox identity: a new
+   * contact-inbox row on that contact, with no new contact and no MAC slot.
+   * Both the contact and the inbox must belong to `workspaceId`. When two
+   * deliveries race for the same `(inboxId, sourceId)` the loser hits the
+   * unique index and gets the winning row back instead of an error.
+   */
+  async createForContact(input: {
+    workspaceId: string
+    inboxId: string
+    contactId: string
+    channel: ChannelType
+    sourceId: string
+    source: ContactSource
+  }): Promise<ContactInboxWithContact> {
+    const { workspaceId, inboxId, contactId, channel, sourceId, source } = input
+
+    try {
+      return await db.transaction(async (tx) => {
+        // Purge guard: a workspace being deleted accepts no child writes.
+        const canWrite = await workspaceRepository.lockWorkspaceForChildWrite(
+          { workspaceId },
+          tx,
+        )
+        if (!canWrite) {
+          throw new Error("Workspace is not accepting writes")
+        }
+
+        const contact = await tx.query.contactModel.findFirst({
+          where: { id: contactId, workspaceId },
+        })
+        if (!contact) {
+          throw new Error("Contact not found")
+        }
+        const inbox = await tx.query.inboxModel.findFirst({
+          where: { id: inboxId, workspaceId },
+          columns: { id: true },
+        })
+        if (!inbox) {
+          throw new Error("Inbox not found")
+        }
+
+        const [row] = await tx
+          .insert(contactInboxModel)
+          .values({
+            id: createId(),
+            inboxId,
+            contactId,
+            originalContactId: contactId,
+            channel,
+            source,
+            sourceId,
+          })
+          .returning()
+        if (!row) {
+          throw new Error("Contact inbox not found")
+        }
+        return { ...row, contact }
+      })
+    } catch (error) {
+      if (!getContactInboxIdentityConflictConstraint(error)) {
+        throw error
+      }
+      const winner = await this.findLatestBySource({
+        inboxId,
+        sourceId,
+        workspaceId,
+      })
+      if (!winner) {
+        throw error
+      }
+      const winnerContact = await db.query.contactModel.findFirst({
+        where: { id: winner.contactId, workspaceId },
+      })
+      if (!winnerContact) {
+        throw error
+      }
+      return { ...winner, contact: winnerContact }
+    }
   }
 
   /** One of the contact's own connections, by id (workspace-scoped), if it still has it. */

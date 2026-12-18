@@ -30,6 +30,7 @@ import {
   IntegrationJobAction,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
+import { SMS_NOT_OPTED_IN_REASON } from "../../chat/handlers/sms-opt-in-gate"
 import { isBlockedWorkspace } from "../../lib/is-blocked-workspace"
 import { logger } from "../../lib/logger"
 
@@ -87,6 +88,12 @@ const inboxIdOf = (contactOnBroadcast: ContactOnBroadcastForSend) =>
 // page that ended up without one (a deleted flow, a contact outside every
 // target) is a per-recipient failure, never a reason to stall the broadcast.
 const recipientRules: readonly RecipientRule[] = [
+  // SMS needs recorded consent: never hand a non-opted-in recipient to a send.
+  {
+    violated: (contact) =>
+      contact.contactInbox?.channel === "sms" && !contact.contact?.smsOptIn,
+    reason: SMS_NOT_OPTED_IN_REASON,
+  },
   {
     violated: (contact, broadcast) =>
       broadcastSendsFlow(broadcast) && !contact.conversationId,

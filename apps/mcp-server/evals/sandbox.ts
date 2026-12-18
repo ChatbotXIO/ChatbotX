@@ -353,6 +353,7 @@ const contactResource = (
   location: null,
   phoneNumber: contact.phoneNumber ?? null,
   ref: null,
+  smsOptIn: false,
   state: null,
   subscribedAt: null,
   tagIds: contact.tagIds,

@@ -84,3 +84,20 @@ export class VoiceCallEndedError extends ChannelError {
 
 export const isVoiceCallEndedError = (e: unknown): e is VoiceCallEndedError =>
   e instanceof VoiceCallEndedError
+
+/**
+ * A send to an SMS contact who has not opted in (`Contact.smsOptIn` is false).
+ * Never retried: the consent has to change first.
+ */
+export class SmsNotOptedInError extends ChannelError {
+  constructor(message = "Contact has not opted in to SMS") {
+    super(message, ChannelErrorCategory.UNKNOWN, {
+      code: "SMS_OPT_IN_REQUIRED",
+      httpStatusCode: 422,
+    })
+    this.name = "SmsNotOptedInError"
+  }
+}
+
+export const isSmsNotOptedInError = (e: unknown): e is SmsNotOptedInError =>
+  e instanceof SmsNotOptedInError

@@ -1246,7 +1246,6 @@
       "customFields": "Campos personalizados",
       "botFields": "Campos del bot",
       "email": "Correo",
-      "sms": "SMS",
       "ctwaAds": "Anuncios",
       "pipeline": "Pipelines"
     },
@@ -1492,6 +1491,36 @@
       "liveHubStep2": "Elige \"AudioCodes Bot API\" y selecciona el modo HTTP.",
       "liveHubStep3": "Pega la URL del bot y el token de seguridad de arriba.",
       "liveHubStep4": "Dirige tus números a este bot. DTMF no necesita ningún ajuste."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Introduce el Account SID y el Auth Token de tu Twilio Console y elige los números que conectar. Cada número se convierte en su propia bandeja SMS.",
+      "loadNumbers": "Cargar números",
+      "numbersLabel": "Números de teléfono",
+      "noNumbers": "No se encontraron números de teléfono en esta cuenta de Twilio.",
+      "alreadyConnected": "Ya conectado",
+      "notSmsCapable": "Este número no puede enviar ni recibir SMS.",
+      "inUseWarning": "Los SMS a este número llegan hoy a {url}. Al conectarlo llegarán aquí; al desconectarlo vuelven allí.",
+      "consentNote": "No se envía nada a un contacto hasta que un flujo le dé el consentimiento con Establecer consentimiento SMS.",
+      "authFailed": "Twilio rechazó el Account SID o el Auth Token.",
+      "connectInProgress": "Hay otra conexión en curso para esta cuenta de Twilio. Inténtalo de nuevo en breve.",
+      "channelHidden": "SMS no está disponible para este espacio de trabajo.",
+      "phoneNumber": "Número de teléfono",
+      "done": "Listo",
+      "status": {
+        "connected": "Conectado",
+        "duplicated": "Ya conectado",
+        "failed": "Error"
+      },
+      "reason": {
+        "notFound": "No se encontró el número en esta cuenta de Twilio.",
+        "notSmsCapable": "Este número no puede enviar ni recibir SMS.",
+        "inOtherService": "Ya está en otro Twilio Messaging Service. Quítalo de allí primero.",
+        "duplicated": "Ya está conectado en este u otro espacio de trabajo.",
+        "unknown": "Algo salió mal. Inténtalo de nuevo."
+      }
     }
   },
   "workspace": {
@@ -3302,7 +3331,10 @@
     "tiktokPublishing": {
       "label": "Publicación en TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Consentimiento SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3407,6 +3439,10 @@
       "openWebsite": "Abrir Website",
       "optInEmail": "Opt en Correo",
       "optOutEmail": "Opt Out Correo",
+      "sms": "SMS",
+      "optInSms": "Establecer consentimiento SMS",
+      "optOutSms": "Establecer baja de SMS",
+      "optInSmsHint": "El SMS solo se envía a los contactos que dieron su consentimiento mediante este paso. Colócalo primero en una Default Reply que responda a nuevos remitentes.",
       "performAction": "Perform Acción",
       "removeContactTag": "Quitar Contacto Etiqueta",
       "setMessengerUserPersistentMenu": "Establecer Usuario Persistent Menu",
@@ -5137,7 +5173,11 @@
       "cameFrom": "Llegó desde el anuncio de TikTok:",
       "adId": "ID del anuncio: {adId}",
       "watchVideo": "Ver video"
-    }
+    },
+    "smsOptInRequired": "Este contacto no ha dado su consentimiento para SMS. Obtén su consentimiento con el paso de flujo «Establecer consentimiento SMS».",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Enviado por SMS",
+    "receivedViaSms": "Recibido por SMS"
   },
   "instagram": {
     "description": "This integración lets tú Crear Instagram bots.",

@@ -77,6 +77,8 @@ export const stepTypes = z.enum([
   "markEmailVerified",
   "optInEmail",
   "optOutEmail",
+  "optInSms",
+  "optOutSms",
 
   // Utilities/Tools (U_)
   "getDataFromJson",
@@ -170,6 +172,8 @@ export const disabledCopyActionTypes = [
   stepTypes.enum.markEmailVerified,
   stepTypes.enum.optInEmail,
   stepTypes.enum.optOutEmail,
+  stepTypes.enum.optInSms,
+  stepTypes.enum.optOutSms,
 ]
 
 export const hiddenActionsStepTypes = [

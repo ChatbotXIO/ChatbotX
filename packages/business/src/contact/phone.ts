@@ -83,3 +83,41 @@ export const normalizeIdentityPhoneToE164 = (
   }
   return national?.number ?? null
 }
+
+const digitsOnly = (value: string): string => value.replace(/\D/g, "")
+
+/**
+ * The national forms a contact may have stored the E.164 `e164` in: the
+ * national number with and without its trunk prefix (`4155550123`,
+ * `0912345678`), and the national and international display formats
+ * (`(415) 555-0123`, `+1 415 555 0123`). Exact strings, so an equality lookup
+ * on `Contact.phoneNumber` can use its index; a national form only counts once
+ * {@link storedPhoneMatchesE164} confirms it, because it is ambiguous across
+ * countries.
+ */
+export const nationalPhoneForms = (e164: string): string[] => {
+  const parsed = parsePhoneNumberFromString(e164)
+  if (!parsed) {
+    return []
+  }
+  const national = parsed.formatNational()
+  return [
+    ...new Set([
+      parsed.nationalNumber,
+      national,
+      digitsOnly(national),
+      parsed.formatInternational(),
+    ]),
+  ].filter(Boolean)
+}
+
+/**
+ * Whether a stored contact phone is the E.164 `e164`, reading a national
+ * number in the workspace's country — the same normalization a direct SMS
+ * applies to pick its recipient.
+ */
+export const storedPhoneMatchesE164 = (
+  storedPhone: string,
+  e164: string,
+  targetCountry: string | null | undefined,
+): boolean => normalizePhoneToE164(storedPhone, targetCountry) === e164
