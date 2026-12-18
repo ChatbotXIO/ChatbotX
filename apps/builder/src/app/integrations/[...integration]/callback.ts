@@ -91,6 +91,11 @@ import {
   createFirstWorkspace,
 } from "@/lib/workspace/create-first-workspace"
 import { completeAdsConnectCallback } from "./callback-ads"
+import {
+  buildCommentHelperRedirectUrl,
+  completeCommentHelperConnect,
+  completeCommentHelperInvite,
+} from "./callback-comment-helper"
 import { completeMetaCapiConnect } from "./callback-meta-capi"
 import {
   cancelSocialAccountConnect,
@@ -122,6 +127,8 @@ const stateValidationSchema = z.object({
       "facebookMarketingMessages",
       "metaCapi",
       "socialAccount",
+      "facebookCommentHelper",
+      "facebookCommentHelperInvite",
     ])
     .optional(),
   // Set by the channel "Reconnect" buttons: the callback refreshes the tokens
@@ -139,6 +146,13 @@ const stateValidationSchema = z.object({
   capiChannel: z.enum(CAPI_OAUTH_CHANNELS).optional(),
   capiIntegrationId: zodBigintAsString().optional(),
   nonce: z.string().min(1).optional(),
+  // `flow: "facebookCommentHelper"` only — the Messenger channel a helper
+  // account is being added to. Re-validated against the workspace in
+  // `completeCommentHelperConnect`; the nonce is checked first.
+  helperChannelId: zodBigintAsString().optional(),
+  // `flow: "facebookCommentHelperInvite"` only — the invite link being used.
+  // Looked up again and re-checked in `completeCommentHelperInvite`.
+  helperInviteId: zodBigintAsString().optional(),
 })
 
 /**
@@ -602,7 +616,8 @@ export const handleCallback = async (
   if (
     (stateParams.reconnectIntegrationId ||
       stateParams.flow === "metaCapi" ||
-      stateParams.flow === "socialAccount") &&
+      stateParams.flow === "socialAccount" ||
+      stateParams.flow === "facebookCommentHelper") &&
     !stateParams.workspaceId
   ) {
     logger.debug(
@@ -649,6 +664,9 @@ export const handleCallback = async (
         }),
       )
     }
+    if (stateParams.flow === "facebookCommentHelperInvite") {
+      return redirect(buildCommentHelperRedirectUrl(cancelReferer, "cancelled"))
+    }
     if (stateParams.flow === "socialAccount") {
       return redirect(
         buildSocialConnectRedirectUrl(
@@ -658,6 +676,47 @@ export const handleCallback = async (
       )
     }
     return redirect(cancelReferer)
+  }
+
+  // An invite-link login runs without a builder session (the invite is the
+  // credential), so it is dispatched before the session check below.
+  if (stateParams.flow === "facebookCommentHelperInvite") {
+    if (integrationType !== "messenger") {
+      return notFound()
+    }
+    const outcome = await completeCommentHelperInvite({
+      state: stateParams,
+      actorUserId: (await getCurrentUser())?.id,
+      credentialConfig: async (inviteWorkspaceId) => {
+        const inviteWorkspace = await workspaceService.findById({
+          id: inviteWorkspaceId,
+        })
+        const credential = await platformCredentialService.resolveForOwner({
+          ownerId: await resolveOwnerForWorkspace(inviteWorkspace),
+          type: "messenger",
+        })
+        return credential
+          ? {
+              config: credential.config,
+              callbackUrl: await buildProviderCallbackUrl(
+                credential,
+                "/integrations/messenger/callback",
+              ),
+            }
+          : null
+      },
+      code: url.searchParams.get("code") ?? "",
+      request: {
+        ipAddress: getGuestClientIp(req.headers),
+        userAgent: req.headers.get("user-agent") ?? undefined,
+      },
+    })
+    return redirect(
+      buildCommentHelperRedirectUrl(
+        await sanitizeReferer(stateParams.referer),
+        outcome,
+      ),
+    )
   }
 
   const user = await getCurrentUser()
@@ -774,6 +833,24 @@ export const handleCallback = async (
           }),
           safeReferer,
         )
+      }
+
+      if (stateParams.flow === "facebookCommentHelper") {
+        const outcome = await completeCommentHelperConnect({
+          state: stateParams,
+          workspaceId: workspace.id,
+          userId,
+          credentialConfig: messengerCredential.config,
+          callbackUrl,
+          code,
+          request: {
+            ipAddress: getGuestClientIp(req.headers),
+            userAgent: req.headers.get("user-agent") ?? undefined,
+          },
+        })
+        return outcome === "notFound"
+          ? notFound()
+          : redirect(buildCommentHelperRedirectUrl(safeReferer, outcome))
       }
 
       if (stateParams.reconnectIntegrationId) {

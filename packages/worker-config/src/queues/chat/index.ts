@@ -315,6 +315,8 @@ export type ChatJobChangeChannelMessageState = {
     moderation?: ChatJobCommentModeration
     /** Set only by a per-post comment setting; only that source consumes a message. */
     usageSource?: ChatJobUsageSource
+    /** Set by a comment automation's like: it may go out with a helper account. */
+    fromCommentAutomation?: boolean
   }
 }
 

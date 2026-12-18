@@ -85,6 +85,7 @@ export * from "./facebook-lead-ads-automation/service"
 // `@chatbotx.io/business/facebook-marketing-message-audience` instead.
 export * from "./facebook-marketing-message-delivery"
 export * from "./facebook-marketing-messages"
+export * from "./facebook-page-helper-account"
 export * from "./file"
 export * from "./flow"
 export * from "./flow-version"

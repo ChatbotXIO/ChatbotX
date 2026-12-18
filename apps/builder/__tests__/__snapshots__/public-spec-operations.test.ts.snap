@@ -2828,6 +2828,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/capi/custom-connection",
   },
   {
+    "method": "POST",
+    "operationId": "messengerChannels.createCommentHelperInvite",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
+  },
+  {
     "method": "DELETE",
     "operationId": "messengerChannels.disconnect",
     "path": "/v1/messenger-channels/{id}",
@@ -2848,6 +2853,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/coexist",
   },
   {
+    "method": "POST",
+    "operationId": "messengerChannels.getCommentHelperConnectLink",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/connect-link",
+  },
+  {
+    "method": "GET",
+    "operationId": "messengerChannels.getCommentHelpers",
+    "path": "/v1/messenger-channels/{id}/comment-helpers",
+  },
+  {
     "method": "GET",
     "operationId": "messengerChannels.getSettings",
     "path": "/v1/messenger-channels/{id}/settings",
@@ -2858,9 +2873,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels",
   },
   {
+    "method": "GET",
+    "operationId": "messengerChannels.listCommentHelperInvites",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "messengerChannels.patchCommentHelperSettings",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/settings",
+  },
+  {
     "method": "PATCH",
     "operationId": "messengerChannels.patchSettings",
     "path": "/v1/messenger-channels/{id}/settings",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "messengerChannels.removeCommentHelper",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/{helperId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "messengerChannels.revokeCommentHelperInvite",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}",
   },
   {
     "method": "POST",

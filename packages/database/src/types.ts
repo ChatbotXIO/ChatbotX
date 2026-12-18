@@ -222,6 +222,10 @@ export type NewFacebookMarketingMessageRecipient =
   typeof schema.facebookMarketingMessageRecipientModel.$inferInsert
 export type FacebookMarketingMessagesAuthModel =
   typeof schema.facebookMarketingMessagesAuthModel.$inferSelect
+export type FacebookPageHelperAccountModel =
+  typeof schema.facebookPageHelperAccountModel.$inferSelect
+export type FacebookPageHelperInviteModel =
+  typeof schema.facebookPageHelperInviteModel.$inferSelect
 export type CommentAutomationModel =
   typeof schema.commentAutomationModel.$inferSelect
 export type CommentAutomationReplyModel =

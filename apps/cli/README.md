@@ -1550,6 +1550,13 @@ chatbotx messenger-channels settings list <id>         # Welcome flow, persisten
 chatbotx messenger-channels settings update <id>       # Full replace; pushes to Facebook
 chatbotx messenger-channels settings edit <id>         # PATCH: only the fields you send; personas take {name, profilePictureUrl}
 chatbotx messenger-channels delete <id>                # Disconnect the Page (works after the trial ends)
+chatbotx messenger-channels comment-helpers list <id>   # Helper accounts ("nick phụ") answering this page's comments, their status, and the page's switches
+chatbotx messenger-channels comment-helpers connect-link <id> [--reconnect]   # Link a workspace super admin opens to log a helper account in to Facebook; 400 helperAccountLimitReached at 50 (unless --reconnect)
+chatbotx messenger-channels comment-helpers settings <id> [--commentHelperEnabled --commentHelperForInboxReplies --commentHelperFallbackToMainToken]   # PATCH: only the fields you send
+chatbotx messenger-channels comment-helpers delete <id> --helperId <helperId>
+chatbotx messenger-channels comment-helpers invite <id>          # One-use, 24-hour link the helper's owner opens to add their Facebook account, no ChatbotX login; URL shown only here
+chatbotx messenger-channels comment-helpers list-invites <id>    # Invite links still usable (no URLs)
+chatbotx messenger-channels comment-helpers revoke-invite <id> --inviteId <inviteId>
 ```
 
 ---

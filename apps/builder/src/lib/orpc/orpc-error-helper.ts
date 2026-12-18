@@ -394,6 +394,16 @@ export const possibleErrorsOnMutatingTiktokEvents = {
   },
 } satisfies ErrorMap
 
+/** Messenger comment helper connect link: the page already holds its limit of helper accounts. */
+export const possibleErrorsOnStartingCommentHelperConnect = {
+  ...possibleErrorsOnMutatingResource,
+  helperAccountLimitReached: {
+    message:
+      "The page already has the most helper accounts it may hold; remove one first",
+    status: 400,
+  },
+} satisfies ErrorMap
+
 /** `conversations.markOrder` / `unmarkOrder`: only a comment conversation carries the mark (`orderMarkNotSupportedException`). */
 export const possibleErrorsOnMarkingOrder = {
   ...possibleErrorsOnMutatingResource,
