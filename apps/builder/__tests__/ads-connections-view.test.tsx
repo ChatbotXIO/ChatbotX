@@ -34,10 +34,13 @@ vi.mock("next/link", () => ({
 }))
 // `execute` records the bound action and runs `onSuccess`, like a finished action.
 vi.mock("next-safe-action/hooks", () => ({
-  useAction: (action: string, options?: { onSuccess?: () => void }) => ({
+  useAction: (
+    action: string,
+    options?: { onSuccess?: (result: { data?: unknown }) => void },
+  ) => ({
     execute: (...args: unknown[]) => {
       mocks.executed.push([action, ...args])
-      options?.onSuccess?.()
+      options?.onSuccess?.({ data: undefined })
     },
     isPending: false,
   }),
@@ -51,6 +54,12 @@ vi.mock(
     disconnectFacebookAdsAction: { bind: () => "disconnect" },
   }),
 )
+vi.mock("@/features/integration-tiktok-ads/actions/connect.action", () => ({
+  connectTiktokAds: { bind: () => "connect-tiktok" },
+}))
+vi.mock("@/features/integration-tiktok-ads/actions/disconnect.action", () => ({
+  disconnectTiktokAdsAction: { bind: () => "disconnect-tiktok" },
+}))
 vi.mock("@/lib/orpc/orpc", () => ({
   client: { adsAPI: { listConnectionStatuses: mocks.listConnectionStatuses } },
 }))
@@ -241,5 +250,77 @@ describe("AdsConnectionsView", () => {
     await settled("ads.connections.kinds.googleAds.title")
     expect(container.textContent).not.toContain("messages.errorLoadingData")
     expect(mocks.listConnectionStatuses).toHaveBeenCalledTimes(2)
+  })
+  describe("TikTok Ads card", () => {
+    const tiktok = (
+      status: "connected" | "notConnected",
+      advertisers: { advertiserId: string; name: string }[] = [],
+    ): ConnectionStatuses["items"][number] => ({
+      kind: "tiktokAds",
+      network: "tiktok",
+      label: advertisers[0]?.name ?? null,
+      status,
+      capability: "pending",
+      advertisers,
+    })
+    const withTiktok = (item: ConnectionStatuses["items"][number]) => ({
+      items: [...ITEMS, item],
+    })
+
+    test("a not connected card offers Connect, which starts the TikTok action with no argument", async () => {
+      mocks.listConnectionStatuses.mockResolvedValue(
+        withTiktok(tiktok("notConnected")),
+      )
+      render(true)
+      await settled("ads.connections.kinds.tiktokAds.title")
+
+      const card = Array.from(container.querySelectorAll("div")).find(
+        (element) =>
+          element.textContent?.includes(
+            "ads.connections.kinds.tiktokAds.title",
+          ) && element.querySelector("button"),
+      ) as HTMLElement
+      click(control("actions.connect", card))
+
+      expect(mocks.executed).toEqual([["connect-tiktok"]])
+    })
+
+    test("a connected card lists the advertisers (five, then +N) and disconnects only after the confirm dialog", async () => {
+      const advertisers = Array.from({ length: 7 }, (_, index) => ({
+        advertiserId: `${index}`,
+        name: `Shop ${index}`,
+      }))
+      mocks.listConnectionStatuses.mockResolvedValue({
+        items: [tiktok("connected", advertisers)],
+      })
+      render(true)
+      await settled("ads.connections.kinds.tiktokAds.title")
+
+      expect(container.textContent).toContain("Shop 4")
+      expect(container.textContent).not.toContain("Shop 5")
+      expect(container.textContent).toContain("ads.connections.tiktokAds.more")
+
+      click(control("actions.disconnect"))
+      expect(mocks.executed).toEqual([])
+      const dialog = document.body.querySelector(
+        '[role="dialog"]',
+      ) as HTMLElement
+      expect(dialog.textContent).toContain(
+        "ads.connections.tiktokAds.disconnectDescription",
+      )
+      click(control("actions.disconnect", dialog))
+
+      expect(mocks.executed).toEqual([["disconnect-tiktok"]])
+    })
+
+    test("a view-only member gets no TikTok control", async () => {
+      mocks.listConnectionStatuses.mockResolvedValue(
+        withTiktok(tiktok("notConnected")),
+      )
+      render(false)
+      await settled("ads.connections.kinds.tiktokAds.title")
+
+      expect(container.querySelector("button")).toBeNull()
+    })
   })
 })

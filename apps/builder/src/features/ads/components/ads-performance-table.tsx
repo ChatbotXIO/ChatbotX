@@ -28,7 +28,7 @@ import {
 import { AdRowMenu, type ChannelRowAction } from "./ads-row-menu"
 
 type RowStatus = AdPerformanceRow["status"]
-type SortDirection = "asc" | "desc"
+export type SortDirection = "asc" | "desc"
 
 const FACEBOOK_CELL = "bg-blue-50 dark:bg-blue-950"
 const METRIC_KEYS = Object.keys(AD_METRICS) as AdMetricKey[]
@@ -54,7 +54,7 @@ export const STATUS_DISPLAY = {
   unknown: { labelKey: "ads.performance.status.unknown", dot: "bg-zinc-400" },
 } as const satisfies Record<RowStatus, { labelKey: string; dot: string }>
 
-const ARIA_SORT = {
+export const ARIA_SORT = {
   asc: "ascending",
   desc: "descending",
 } as const satisfies Record<SortDirection, string>
@@ -64,7 +64,7 @@ const SORT_ICON = { asc: ArrowUpIcon, desc: ArrowDownIcon } as const
 const adsManagerUrl = (adAccountId: string, adId: string) =>
   `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${adAccountId.replace("act_", "")}&selected_ad_ids=${adId}`
 
-function SortableHead({
+export function SortableHead<K extends string>({
   className,
   label,
   onSort,
@@ -73,9 +73,9 @@ function SortableHead({
 }: {
   className?: string
   label: string
-  onSort: (key: AdReportSortKey) => void
-  sort: { key: AdReportSortKey; direction: SortDirection }
-  sortKey: AdReportSortKey
+  onSort: (key: K) => void
+  sort: { key: K; direction: SortDirection }
+  sortKey: K
 }) {
   const active = sort.key === sortKey
   const Icon = active ? SORT_ICON[sort.direction] : ArrowUpDownIcon

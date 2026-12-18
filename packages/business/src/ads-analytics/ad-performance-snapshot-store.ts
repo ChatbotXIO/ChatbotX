@@ -3,8 +3,15 @@ import { logger } from "../logger"
 
 /** A snapshot is served as fresh for this long (Meta refreshes insights every 15 minutes). */
 const SNAPSHOT_FRESH_MS = 15 * 60 * 1000
-/** It stays readable this long past creation (twice the fresh window), only so a blocked or failed rebuild can serve it as stale. */
-const SNAPSHOT_RETENTION_SECONDS = (2 * SNAPSHOT_FRESH_MS) / 1000
+/** A snapshot built for a slower-moving source (Google Ads campaign totals) is fresh this long. */
+export const SLOW_SOURCE_SNAPSHOT_FRESH_MS = 60 * 60 * 1000
+/** A snapshot stays readable this long past creation (twice its fresh window), only so a blocked or failed rebuild can serve it as stale. */
+const retentionSecondsOf = (freshForMs: number = SNAPSHOT_FRESH_MS): number =>
+  (2 * freshForMs) / 1000
+/** The workspace index outlives its longest-lived snapshot; each body and pointer expires on its own TTL. */
+const INDEX_RETENTION_SECONDS = retentionSecondsOf(
+  SLOW_SOURCE_SNAPSHOT_FRESH_MS,
+)
 /** Ad reports and charts share the workspace's index: room for both. */
 export const MAX_SNAPSHOTS_PER_WORKSPACE = 40
 const MAX_SNAPSHOT_BYTES_PER_WORKSPACE = 32 * 1024 * 1024
@@ -121,6 +128,7 @@ export async function saveSnapshot<S extends SnapshotMeta>(input: {
 }): Promise<void> {
   const { workspaceId, keyHash, snapshot } = input
   const envelope: Envelope<S> = { snapshot, keyHash }
+  const retentionSeconds = retentionSecondsOf(snapshot.freshForMs)
   const pointer: Pointer = {
     id: snapshot.id,
     builtAt: snapshot.builtAt,
@@ -132,23 +140,20 @@ export async function saveSnapshot<S extends SnapshotMeta>(input: {
     await distributedStore.put(
       bodyKey(workspaceId, snapshot.id),
       envelope,
-      SNAPSHOT_RETENTION_SECONDS,
+      retentionSeconds,
     )
-    await distributedStore.put(
-      pointerKey(keyHash),
-      pointer,
-      SNAPSHOT_RETENTION_SECONDS,
-    )
+    await distributedStore.put(pointerKey(keyHash), pointer, retentionSeconds)
     await distributedStore.zadd(
       indexKey(workspaceId),
-      snapshot.builtAt,
+      // Scored by the moment the entry may leave: each snapshot's own retention.
+      snapshot.builtAt + retentionSeconds * 1000,
       `${snapshot.id}:${snapshot.bytes}`,
     )
     await distributedStore.expire(
       indexKey(workspaceId),
-      SNAPSHOT_RETENTION_SECONDS,
+      INDEX_RETENTION_SECONDS,
     )
-    await trimIndex(workspaceId, Date.now())
+    await trimIndex(workspaceId, Date.now(), `${snapshot.id}:${snapshot.bytes}`)
   })
 }
 
@@ -159,34 +164,36 @@ const parseMember = (member: string): IndexEntry => {
   return { member, id, bytes: Number(bytes) }
 }
 
-async function trimIndex(workspaceId: string, now: number): Promise<void> {
+async function trimIndex(
+  workspaceId: string,
+  now: number,
+  saved: string,
+): Promise<void> {
   const index = indexKey(workspaceId)
-  const expired = (
-    await distributedStore.zrangebyscore(
-      index,
-      0,
-      now - SNAPSHOT_RETENTION_SECONDS * 1000,
-    )
-  ).map(parseMember)
+  const expired = (await distributedStore.zrangebyscore(index, 0, now)).map(
+    parseMember,
+  )
   const expiredMembers = new Set(expired.map((entry) => entry.member))
   const live = (await distributedStore.zrangebyscore(index, 0, MAX_SCORE))
     .filter((member) => !expiredMembers.has(member))
     .map(parseMember)
 
-  // Oldest first; the newest snapshot always stays (it alone is under the byte cap).
-  const evicted = [...expired]
+  // Soonest to leave first. The snapshot just saved always stays: it is the
+  // caller's answer, whatever its score against longer-lived neighbours.
+  const evicted = expired.filter((entry) => entry.member !== saved)
+  const candidates = live.filter((entry) => entry.member !== saved)
   let bytes = live.reduce((sum, entry) => sum + entry.bytes, 0)
-  for (let kept = live.length; kept > 1; kept--) {
-    const oldest = live.at(-kept)
+  let kept = live.length
+  for (const oldest of candidates) {
     if (
-      !oldest ||
-      (kept <= MAX_SNAPSHOTS_PER_WORKSPACE &&
-        bytes <= MAX_SNAPSHOT_BYTES_PER_WORKSPACE)
+      kept <= MAX_SNAPSHOTS_PER_WORKSPACE &&
+      bytes <= MAX_SNAPSHOT_BYTES_PER_WORKSPACE
     ) {
       break
     }
     evicted.push(oldest)
     bytes -= oldest.bytes
+    kept -= 1
   }
   for (const entry of evicted) {
     await distributedStore.zrem(index, entry.member)

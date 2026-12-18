@@ -8,6 +8,7 @@ export function toMessagingAdOperationResource(
     id: row.id,
     workspaceId: row.workspaceId,
     channel: row.channel,
+    kind: row.kind,
     adAccountId: row.adAccountId,
     name: row.name,
     createState: row.createState,

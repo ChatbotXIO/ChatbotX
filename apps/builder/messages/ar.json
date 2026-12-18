@@ -3279,6 +3279,13 @@
       "dataManager": "واجهة Data Manager (موصى بها)",
       "legacy": "واجهة الرفع القديمة"
     },
+    "googleAdsAccessLevel": {
+      "label": "مستوى وصول Google Ads",
+      "hint": "اضبطه على مستوى الوصول الذي وافقت عليه Google لمشروع Google Cloud هذا.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "اسم المُحيل"
     },
@@ -3385,6 +3392,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "الاشتراك في SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "معرّف التطبيق",
+      "secret": "سر التطبيق",
+      "secretKeepHint": "اتركه فارغًا للاحتفاظ بسر التطبيق المخزَّن.",
+      "secretIsSet": "تم تعيين سر التطبيق.",
+      "secretIsNotSet": "لم يتم تعيين سر التطبيق.",
+      "secretRequired": "أدخل سر التطبيق: لا توجد قيمة محفوظة بعد.",
+      "authorizationUrl": "رابط تفويض المعلن",
+      "authorizationUrlHint": "انسخه من صفحة تطبيقك على TikTok (Basic Information). يجب أن يكون عنوان TikTok يبدأ بـ https://.",
+      "redirectUrl": "رابط إعادة التوجيه",
+      "redirectUrlHint": "أضف هذا الرابط إلى روابط إعادة التوجيه للتطبيق على TikTok."
     }
   },
   "flows": {
@@ -4531,6 +4551,38 @@
         "hint": "هذه الإعلانات تابعة لحسابات إعلانية أخرى، أو تمت أرشفتها أو حذفها."
       }
     },
+    "google": {
+      "network": {
+        "label": "الشبكة",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "حملات Google Ads",
+        "total": "الإجمالي",
+        "empty": "لا توجد حملات في حساب Google Ads هذا لهذه الفترة.",
+        "search": "البحث في الحملات"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads غير متصل",
+          "body": "اربط Google Ads لعرض إحصاءات الحملات."
+        },
+        "reconnectRequired": {
+          "title": "أعد ربط Google Ads",
+          "body": "انتهت صلاحية اتصال Google Ads أو فقد أذوناته. أعد الربط للمتابعة."
+        },
+        "adAccountNotFound": {
+          "title": "لم يتم العثور على حساب Google Ads",
+          "body": "لم يعد مستخدم Google المتصل قادرًا على قراءة حساب Google Ads هذا."
+        },
+        "unavailable": {
+          "title": "إحصاءات Google Ads غير متاحة مؤقتًا",
+          "body": "تحدّ Google عدد مرات قراءة إحصاءات الحملات. حاول مرة أخرى بعد حوالي {minutes} دقيقة."
+        }
+      },
+      "stale": "تعذّر تحديث إحصاءات Google Ads. تُعرض بيانات من {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "لن يُستخدم {connection} بعد الآن لقراءة الإحصاءات وإدارة الإعلانات في ChatbotX.\nسيزيل ChatbotX هذا الاتصال. لا تُلغى صلاحيتا ads_management وads_read في Meta لحساب Facebook هذا إلا إذا لم يعد أي اتصال آخر يستخدمهما، ولا تُلغى أي صلاحيات أخرى أبدًا.\nتبقى الإحصاءات التي تمت مزامنتها. الإعلانات التي تعمل على Meta لا تتوقف."
@@ -4550,8 +4602,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "يرسل التحويلات من المحادثات إلى Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "يتيح لـ ChatbotX رؤية حسابات المعلنين الخاصة بك على TikTok."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} أخرى",
+        "disconnectDescription": "سيتوقف ChatbotX عن استخدام تفويض TikTok هذا وسيطلب من TikTok إلغاء رمز الوصول. لن تتغير حسابات TikTok الإعلانية ولا إعلاناتك. قناة TikTok (الرسائل والتعليقات والمنشورات) لا تتأثر."
       }
+    },
+    "errors": {
+      "notYetAvailable": "غير مدعوم بعد: ChatbotX في انتظار موافقة TikTok. لم يتغير شيء في حسابك.",
+      "reconnectRequired": "أعد الاتصال لمنح إذن إضافي واحد."
     }
   },
   "googleSheets": {
@@ -11841,6 +11905,23 @@
       "refresh": "تحديث",
       "whatsappPageRequiredNote": "لا تزال إعلانات النقر للانتقال إلى WhatsApp تتطلب صفحة فيسبوك مرتبطة (متطلب من Meta) — ستختارها عند إنشاء إعلان.",
       "emptyDashboardNote": "تظهر الإعلانات التي تُنشأ هنا تلقائيًا في نظرة عامة على الإعلانات وإحصاءاتها."
+    },
+    "partnership": {
+      "cta": "الترويج لمنشور صانع محتوى",
+      "title": "الترويج لمنشور صانع محتوى",
+      "description": "اختر منشورًا وضع فيه صانع محتوى علامتك التجارية، وأنشئ منه إعلانًا متوقفًا مؤقتًا. لا يعمل أي شيء حتى تنشره.",
+      "postsLabel": "منشورات صنّاع المحتوى",
+      "emptyTitle": "لا توجد منشورات لصنّاع المحتوى بعد",
+      "emptyHint": "يظهر المنشور هنا عندما يضع صانع المحتوى حسابك على إنستغرام كشريك مدفوع أو يدعوه كمتعاون، وتدرجه Meta لنشاطك التجاري.",
+      "viewPost": "عرض المنشور",
+      "ready": "جاهز للإعلانات",
+      "notReady": "غير متاح للإعلانات",
+      "loadMore": "تحميل المزيد",
+      "loadFailed": "تعذر تحميل منشورات صنّاع المحتوى.",
+      "businessMissing": "هذا الحساب الإعلاني غير مملوك لـ Meta Business Manager، وهو شرط لمنشورات صنّاع المحتوى. اختر حسابًا إعلانيًا آخر.",
+      "postRequired": "اختر منشورًا أولًا.",
+      "createDraft": "إنشاء إعلان متوقف مؤقتًا",
+      "created": "تم إنشاء إعلان الشراكة كمسودة. يبقى متوقفًا مؤقتًا حتى تنشره."
     },
     "insights": {
       "title": "الأداء",

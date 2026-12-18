@@ -152,6 +152,17 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
   })
 })
 
+describe("pathAndMethodToCommandName — creator partnership ads", () => {
+  test("the post list and the ad create get their own ads commands", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/partnership-content", "GET"),
+      pathAndMethodToCommandName("/v1/ads/partnership-ads", "POST"),
+    ]
+
+    expect(names).toEqual(["ads:partnership-content", "ads:partnership-ads"])
+  })
+})
+
 describe("pathAndMethodToCommandName — Google Ads reads", () => {
   test("stats, events and connection get distinct google-ads commands", () => {
     const names = [
@@ -1095,9 +1106,11 @@ describe("pathAndMethodToCommandName — ads reporting", () => {
       ["/v1/ads/{channel}/ad-accounts", "GET"],
       ["/v1/ads/reports/ad-performance", "GET"],
       ["/v1/ads/reports/daily-performance", "GET"],
+      ["/v1/ads/reports/campaign-performance", "GET"],
       ["/v1/ads/reports/conversations", "GET"],
       ["/v1/ads/connection-statuses", "GET"],
       ["/v1/ads/reporting-connections/workspace", "DELETE"],
+      ["/v1/ads/tiktok-connection", "DELETE"],
     ].map(([path, method]) => pathAndMethodToCommandName(path, method))
 
     expect(names).toEqual([
@@ -1105,9 +1118,11 @@ describe("pathAndMethodToCommandName — ads reporting", () => {
       "ads:ad-accounts:list",
       "ads:reports-ad-performance",
       "ads:reports-daily-performance",
+      "ads:reports-campaign-performance",
       "ads:reports-conversations",
       "ads:connection-statuses",
       "ads:disconnect-reporting-connection",
+      "ads:disconnect-tiktok-ads",
     ])
   })
 })

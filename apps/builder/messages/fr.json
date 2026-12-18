@@ -3033,6 +3033,13 @@
       "dataManager": "API Data Manager (recommandée)",
       "legacy": "Ancienne API d'envoi"
     },
+    "googleAdsAccessLevel": {
+      "label": "Niveau d'accès Google Ads",
+      "hint": "Indiquez le niveau d'accès que Google a approuvé pour ce projet Google Cloud.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Nom du parrain"
     },
@@ -3139,6 +3146,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "Consentement SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "ID de l'application",
+      "secret": "Secret de l'application",
+      "secretKeepHint": "Laissez vide pour conserver le secret de l'application enregistré.",
+      "secretIsSet": "Un secret de l'application est défini.",
+      "secretIsNotSet": "Aucun secret de l'application défini.",
+      "secretRequired": "Saisissez le secret de l'application : aucun n'est encore enregistré.",
+      "authorizationUrl": "URL d'autorisation annonceur",
+      "authorizationUrlHint": "Copiez-la depuis la page de votre application TikTok (Basic Information). Ce doit être une adresse TikTok commençant par https://.",
+      "redirectUrl": "URL de redirection",
+      "redirectUrlHint": "Ajoutez cette URL aux URL de redirection de l'application sur TikTok."
     }
   },
   "flows": {
@@ -4285,6 +4305,38 @@
         "hint": "Ces publicités se trouvent dans d'autres comptes publicitaires, ou ont été archivées ou supprimées."
       }
     },
+    "google": {
+      "network": {
+        "label": "Réseau",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Campagnes Google Ads",
+        "total": "Total",
+        "empty": "Aucune campagne dans ce compte Google Ads pour cette période.",
+        "search": "Rechercher des campagnes"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads n'est pas connecté",
+          "body": "Connectez Google Ads pour voir les statistiques des campagnes."
+        },
+        "reconnectRequired": {
+          "title": "Reconnecter Google Ads",
+          "body": "La connexion Google Ads a expiré ou a perdu ses autorisations. Reconnectez-la pour continuer."
+        },
+        "adAccountNotFound": {
+          "title": "Compte Google Ads introuvable",
+          "body": "L'utilisateur Google connecté ne peut plus lire ce compte Google Ads."
+        },
+        "unavailable": {
+          "title": "Les statistiques Google Ads sont temporairement indisponibles",
+          "body": "Google limite la fréquence de lecture des statistiques de campagne. Réessayez dans environ {minutes} minutes."
+        }
+      },
+      "stale": "Les statistiques Google Ads n'ont pas pu être actualisées. Affichage des données de {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} ne sera plus utilisé pour lire les statistiques et gérer les publicités dans ChatbotX.\nChatbotX supprimera cette connexion. Les autorisations Meta ads_management et ads_read ne sont révoquées pour ce compte Facebook que si aucune autre connexion ne les utilise encore ; les autres autorisations ne sont jamais révoquées.\nLes statistiques déjà synchronisées sont conservées. Les publicités diffusées sur Meta ne sont pas arrêtées."
@@ -4304,8 +4356,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Envoie les conversions issues des conversations à Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Permet à ChatbotX de voir vos comptes annonceur TikTok."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} de plus",
+        "disconnectDescription": "ChatbotX n'utilisera plus cette autorisation TikTok et demandera à TikTok de révoquer son jeton d'accès. Vos comptes publicitaires et vos annonces TikTok ne sont pas modifiés. Le canal TikTok (messages, commentaires, publications) n'est pas affecté."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Pas encore pris en charge : ChatbotX attend l'approbation de TikTok. Rien n'a changé sur votre compte.",
+      "reconnectRequired": "Reconnectez-vous pour accorder une autorisation de plus."
     }
   },
   "googleSheets": {
@@ -11841,6 +11905,23 @@
       "refresh": "Actualiser",
       "whatsappPageRequiredNote": "Les publicités Click-to-WhatsApp nécessitent toujours une Page Facebook associée (une exigence de Meta) — vous la choisirez lors de la création d'une publicité.",
       "emptyDashboardNote": "Les publicités créées ici apparaissent automatiquement dans l’aperçu des publicités et les statistiques."
+    },
+    "partnership": {
+      "cta": "Promouvoir une publication d'un créateur",
+      "title": "Promouvoir une publication d'un créateur",
+      "description": "Choisissez une publication où un créateur a identifié votre marque et créez-en une publicité en pause. Rien ne diffuse tant que vous ne la publiez pas.",
+      "postsLabel": "Publications de créateurs",
+      "emptyTitle": "Aucune publication de créateur pour le moment",
+      "emptyHint": "Une publication apparaît ici quand un créateur identifie votre compte Instagram comme partenaire rémunéré ou l'invite comme collaborateur, et que Meta la liste pour votre entreprise.",
+      "viewPost": "Voir la publication",
+      "ready": "Prête pour les publicités",
+      "notReady": "Indisponible pour les publicités",
+      "loadMore": "Charger plus",
+      "loadFailed": "Impossible de charger les publications de créateurs.",
+      "businessMissing": "Ce compte publicitaire n'appartient à aucun Meta Business Manager, requis pour les publications de créateurs. Choisissez un autre compte publicitaire.",
+      "postRequired": "Choisissez d'abord une publication.",
+      "createDraft": "Créer une publicité en pause",
+      "created": "Publicité de partenariat créée en brouillon. Elle reste en pause jusqu'à sa publication."
     },
     "insights": {
       "title": "Performance",

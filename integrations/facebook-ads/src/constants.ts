@@ -26,6 +26,18 @@ export const FACEBOOK_ADS_SCOPES = [
 ]
 
 /**
+ * Extra scopes asked only when a person connects to promote creator posts
+ * (partnership ads), on top of the messaging-ads scopes. Never part of
+ * `FACEBOOK_ADS_SCOPES`: `business_management` is required by the Content
+ * Discovery API and `instagram_branded_content_ads_brand` by every partnership
+ * ads call (https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads/content-discovery-api).
+ */
+export const PARTNERSHIP_ADS_SCOPES = [
+  "instagram_branded_content_ads_brand",
+  "business_management",
+] as const
+
+/**
  * The only permissions revoked on disconnect, in revoke order. The page and
  * other scopes in `FACEBOOK_ADS_SCOPES` are shared with the Messenger,
  * Instagram, Lead Ads and WhatsApp flows of the same Facebook user, so they

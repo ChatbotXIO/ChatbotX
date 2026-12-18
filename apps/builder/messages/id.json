@@ -3033,6 +3033,13 @@
       "dataManager": "API Data Manager (direkomendasikan)",
       "legacy": "API unggah lama"
     },
+    "googleAdsAccessLevel": {
+      "label": "Tingkat akses Google Ads",
+      "hint": "Atur sesuai tingkat akses yang disetujui Google untuk proyek Google Cloud ini.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Nama perujuk"
     },
@@ -3139,6 +3146,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "Persetujuan SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "ID aplikasi",
+      "secret": "Rahasia aplikasi",
+      "secretKeepHint": "Kosongkan untuk mempertahankan rahasia aplikasi yang tersimpan.",
+      "secretIsSet": "Rahasia aplikasi sudah diatur.",
+      "secretIsNotSet": "Rahasia aplikasi belum diatur.",
+      "secretRequired": "Masukkan rahasia aplikasi: belum ada yang tersimpan.",
+      "authorizationUrl": "URL otorisasi pengiklan",
+      "authorizationUrlHint": "Salin dari halaman aplikasi TikTok Anda (Basic Information). Harus alamat TikTok yang diawali https://.",
+      "redirectUrl": "URL pengalihan",
+      "redirectUrlHint": "Tambahkan URL ini ke URL pengalihan aplikasi di TikTok."
     }
   },
   "flows": {
@@ -4285,6 +4305,38 @@
         "hint": "Iklan ini berada di akun iklan lain, atau sudah diarsipkan atau dihapus."
       }
     },
+    "google": {
+      "network": {
+        "label": "Jaringan",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Kampanye Google Ads",
+        "total": "Total",
+        "empty": "Tidak ada kampanye di akun Google Ads ini untuk rentang ini.",
+        "search": "Cari kampanye"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads belum terhubung",
+          "body": "Hubungkan Google Ads untuk melihat statistik kampanye."
+        },
+        "reconnectRequired": {
+          "title": "Hubungkan ulang Google Ads",
+          "body": "Koneksi Google Ads kedaluwarsa atau kehilangan izinnya. Hubungkan ulang untuk melanjutkan."
+        },
+        "adAccountNotFound": {
+          "title": "Akun Google Ads tidak ditemukan",
+          "body": "Pengguna Google yang terhubung tidak lagi dapat membaca akun Google Ads ini."
+        },
+        "unavailable": {
+          "title": "Statistik Google Ads sementara tidak tersedia",
+          "body": "Google membatasi seberapa sering statistik kampanye dapat dibaca. Coba lagi dalam sekitar {minutes} menit."
+        }
+      },
+      "stale": "Statistik Google Ads tidak dapat diperbarui. Menampilkan data dari {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} tidak akan lagi dipakai untuk membaca statistik dan mengelola iklan di ChatbotX.\nChatbotX akan menghapus koneksi ini. Izin ads_management dan ads_read Meta dicabut untuk akun Facebook tersebut hanya jika tidak ada koneksi lain yang masih menggunakannya; izin lainnya tidak pernah dicabut.\nStatistik yang sudah disinkronkan tetap disimpan. Iklan yang berjalan di Meta tidak dihentikan."
@@ -4304,8 +4356,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Mengirim konversi dari percakapan ke Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Memungkinkan ChatbotX melihat akun pengiklan TikTok Anda."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} lagi",
+        "disconnectDescription": "ChatbotX akan berhenti memakai otorisasi TikTok ini dan meminta TikTok mencabut token aksesnya. Akun iklan dan iklan TikTok Anda tidak berubah. Kanal TikTok (pesan, komentar, postingan) tidak terpengaruh."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Belum didukung: ChatbotX sedang menunggu persetujuan TikTok. Tidak ada yang berubah di akun Anda.",
+      "reconnectRequired": "Hubungkan ulang untuk memberikan satu izin tambahan."
     }
   },
   "googleSheets": {
@@ -11841,6 +11905,23 @@
       "refresh": "Segarkan",
       "whatsappPageRequiredNote": "Iklan Click-to-WhatsApp tetap memerlukan Halaman Facebook yang tertaut (persyaratan Meta) — Anda akan memilihnya saat membuat iklan.",
       "emptyDashboardNote": "Iklan yang dibuat di sini otomatis muncul di ringkasan iklan dan statistik."
+    },
+    "partnership": {
+      "cta": "Promosikan postingan kreator",
+      "title": "Promosikan postingan kreator",
+      "description": "Pilih postingan tempat kreator menandai brand Anda, lalu buat iklan dalam keadaan dijeda darinya. Tidak ada yang berjalan sampai Anda menerbitkannya.",
+      "postsLabel": "Postingan kreator",
+      "emptyTitle": "Belum ada postingan kreator",
+      "emptyHint": "Postingan muncul di sini setelah kreator menandai akun Instagram Anda sebagai mitra berbayar atau mengundangnya sebagai kolaborator, dan Meta mendaftarkannya untuk bisnis Anda.",
+      "viewPost": "Lihat postingan",
+      "ready": "Siap untuk iklan",
+      "notReady": "Tidak tersedia untuk iklan",
+      "loadMore": "Muat lebih banyak",
+      "loadFailed": "Postingan kreator tidak dapat dimuat.",
+      "businessMissing": "Akun iklan ini tidak dimiliki Meta Business Manager, yang dibutuhkan postingan kreator. Pilih akun iklan lain.",
+      "postRequired": "Pilih postingan terlebih dahulu.",
+      "createDraft": "Buat iklan yang dijeda",
+      "created": "Iklan kemitraan dibuat sebagai draf. Iklan tetap dijeda sampai Anda menerbitkannya."
     },
     "insights": {
       "title": "Performa",

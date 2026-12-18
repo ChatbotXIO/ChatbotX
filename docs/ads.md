@@ -15,12 +15,12 @@ white-label hiding is in `docs/tenancy.md` ("Feature-visibility policy").
 
 | Concept | Where | Notes |
 |---------|-------|-------|
-| Ad network | `network` (`meta` only today; Google reporting is not built) | Carried on every reporting operation (default `meta`). Never branch shared code on a network or channel. |
+| Ad network | `network` (`meta` on the ad reports; `google` on the campaign report) | Carried on every reporting operation (default `meta`; the campaign report requires it). Never branch shared code on a network or channel. |
 | Ad account | `adAccountId` (Meta: `act_<digits>`, validated by the input schema) | Opaque to callers: take it from `ads.listReportingAdAccounts`. One account per report, or omitted for every account of one currency (see "All ad accounts"). |
 | Conversation channel | `conversationChannel` (`messenger` \| `instagram` \| `whatsapp`) | Only filters **our** conversation counts, never what Meta returns. |
 | Reporting source | A credential that can read ad data: the workspace's Ads-wide connection (`IntegrationFacebookAds`) or one channel's Click-to-Message connection (`MessagingAdsConnection`) | Reports read through **every** source the workspace has; accounts are de-duplicated and one account can be reachable through several tokens. |
 | Report snapshot | Redis, `ad-performance-snapshot-store.ts` | The complete ad list with insights for one (account, range, channel) key; search, filter, sort and paging run on it. |
-| Business | `packages/business/src/ads-analytics/` (`service.ts`, `reporting-sources.ts`, `ad-performance-report*.ts`, `daily-performance-report.ts`, `reporting-connections.ts`, `throttle-gate.ts`), `packages/business/src/swr-cache.ts`, `packages/business/src/ads-connect/` | `adsAnalyticsService.getAdPerformanceReport`, `getDailyPerformanceReport`, `getAdConversationsReport` (`ad-conversations-report.ts`), `listReportingAdAccounts`, `listConnectionStatuses`, `listMessagingAdsIntegrations`. |
+| Business | `packages/business/src/ads-analytics/` (`service.ts`, `reporting-sources.ts`, `ad-performance-report*.ts`, `daily-performance-report.ts`, `reporting-connections.ts`, `throttle-gate.ts`), `packages/business/src/swr-cache.ts`, `packages/business/src/ads-connect/` | `adsAnalyticsService.getAdPerformanceReport`, `getDailyPerformanceReport`, `getCampaignPerformanceReport` (`campaign-performance-report*.ts`, `google-read-quota.ts`), `getAdConversationsReport` (`ad-conversations-report.ts`), `listReportingAdAccounts`, `listConnectionStatuses`, `listMessagingAdsIntegrations`. |
 | Meta client | `integrations/facebook-ads` (`@chatbotx.io/integration-facebook-ads`) | Graph version `DEFAULT_API_VERSION = "v27.0"`, code-owned (see "Meta Graph version"). |
 | Builder | `apps/builder/src/features/ads/*`, routes under `app/space/[workspaceId]/ads/(section)/` | Server pages + TanStack Query views. |
 
@@ -343,7 +343,7 @@ checked before any Meta call, not a `state`.
 | Search | 100 characters | `MAX_SEARCH_LENGTH` |
 | Serialized snapshot | 8 MiB, measured while building | `MAX_SNAPSHOT_BYTES`; over it `tooLarge: tooMuchData`; decided **before** anything is cached, never a partial table labelled complete |
 | Snapshots per workspace | 40 and 32 MiB total (oldest evicted); ad reports and Overview charts share them | `ad-performance-snapshot-store.ts` |
-| Snapshot freshness | 15 minutes (`SNAPSHOT_FRESH_MS`); retained 30 minutes (twice the fresh window; the second half only serves stale when a rebuild is blocked or fails) | same |
+| Snapshot freshness | 15 minutes (`SNAPSHOT_FRESH_MS`); retained 30 minutes (twice the fresh window; the second half only serves stale when a rebuild is blocked or fails). A snapshot may set its own `freshForMs` and is then retained twice that: the Google campaign copy is fresh 60 minutes, retained 2 hours | same |
 | Report builds | 10 per 60 s per workspace, shared by the ad report and the daily (Overview chart) report, then `unavailable: rateLimited` | `BUILDS_PER_WINDOW` |
 | Throttle gate | Meta's retry hint, default 5 min, capped at 1 hour | `throttle-gate.ts` |
 
@@ -413,6 +413,38 @@ unchanged (`docs/ads-conversion-tracking.md`).
   `ads_read` permissions are revoked for that Facebook user only when no other connection still uses
   them; other permissions are never revoked.
 - **Leads** (`/ads/leads`): Facebook Lead Ads automations. Open to every member (membership only).
+- **Creator partnership ads** (Instagram account page: "Promote a creator post"; `docs` of Meta: Partnership Ads
+  API). A brand promotes a creator's Instagram post (paid partnership label, Collab, tag) as a PAUSED ad.
+  The list is Meta's Content Discovery API, `GET /{business-id}/partnership-ads-advertisable-content` with the
+  channel's `ig_user_id` and `fb_page_id`; the business id is the `business` of the chosen ad account (an
+  account no Business Manager owns answers `partnershipBusinessMissing`, 422). Create =
+  `partnershipAdService.createDraft`: the post is looked up again by `content_ids` (only `AD_READY` posts are
+  accepted, else `partnershipContentNotAdvertisable`, 422), the `MessagingAdOperation` row is stored
+  (`kind = partnership`, `partnershipInput`, `input` null; check `MessagingAdOperation_kind_input_check`) before
+  the first Graph POST, then campaign (`OUTCOME_ENGAGEMENT`, the shared `ensureCampaign`), ad set (PAUSED,
+  `POST_ENGAGEMENT` / `IMPRESSIONS`), creative (`object_id`, `source_instagram_media_id`,
+  `facebook_branded_content.sponsor_page_id`, `instagram_branded_content.sponsor_id`,
+  `branded_content.ad_format = 1`) and the shared `ensureAd`. Retry, publish, pause, delete and the list are the
+  Click-to-Message ones (a partnership row has no stored image). Without the creator's permission Meta
+  keeps the ad in pending delivery; that is not an error. The extra scopes `instagram_branded_content_ads_brand`
+  and `business_management` (`PARTNERSHIP_ADS_SCOPES`) are requested only by `connectPartnershipAdsAction`:
+  a reconnect (`auth_type=rerequest`) of the Instagram ads connection that requests the Instagram scope set plus
+  the extras; Meta prompts only for the ones not yet granted. They are never in `FACEBOOK_ADS_SCOPES`. When Meta's own error says a
+  permission is missing (`metaAdsCapability` = reconnect) the call throws `adsReconnectRequired` (409,
+  `data.network`) outside `withTokenInvalidation`, so an invalid token still marks the connection invalid; the
+  dialog (and a failed row action in the table) shows "Reconnect" and keeps what was typed in `sessionStorage` (per workspace
+  and channel) across the OAuth round trip. The builder's create (the dialog's twin) takes an optional `idempotencyKey` (1 to 128 characters; the dialog
+  keeps a UUID in its draft and makes a new one on any edit); the public `ads.createPartnershipAd` has none of
+  its own: the standard `Idempotency-Key` header is stored as a durable key (a credential-scoped `header:` digest that can never equal a dialog UUID), so a retry after a failed create resumes the same ad. `MessagingAdOperation.idempotencyKey` has a
+  unique index on `(workspaceId, idempotencyKey)` where it is not null. A repeat with the same key and request
+  returns that ad, resuming it when its creation failed, or when an unfinished creation has been idle for more than 10 minutes (its process stopped; `ads.retryCampaign` resumes such a creation too) (if another call wins the retry, the row as it is now is
+  returned), never a second ad tree; the same key with another request (post, ad account, name, budget,
+  targeting or channel) answers `partnershipIdempotencyKeyReused` (409). A key of another workspace never
+  matches. The ad account's business id is cached in Redis for 5 minutes. The resource has a `kind` (`messaging` or `partnership`). Public API: `ads.listPartnershipContent` (GET
+  `/v1/ads/partnership-content`) and `ads.createPartnershipAd` (POST `/v1/ads/partnership-ads`), scope `ads`.
+  Needs Advanced Access + App Review for `instagram_branded_content_ads_brand` before anyone outside the app's
+  roles can use it. Unverified against a live account: the ad set has no `destination_type` / `promoted_object`
+  (the partnership guides show no ad set body), and the query encoding of `platform_types` / `content_ids`.
 - `buildMessagingAdsToolPath` builds every link to the list or to one account, and the OAuth return for
   Click-to-Message goes back to that account.
 
@@ -426,8 +458,8 @@ page's menu rule is its guard, and the "View statistics" link of the Google Ads 
 
 ## Connections
 
-`/ads/connections` shows the workspace's two connections through the private `listConnectionStatuses`
-(one query per kind, no Meta call): **Meta Ads** (Ads-wide, workspace level) and **Google Ads**. The
+`/ads/connections` shows the workspace's connections through the private `listConnectionStatuses`
+(one query per kind, no Meta call): **Meta Ads** (Ads-wide, workspace level), **Google Ads** and **TikTok Ads**. The
 Click-to-Message accounts are the list of the Click-to-Message page, and the Conversions API has its own
 section, so neither is a card here. Status is `connected`, `reconnectRequired` (invalid or expired) or
 `notConnected`.
@@ -448,6 +480,89 @@ section, so neither is a card here. Status is `connected`, `reconnectRequired` (
   (`packages/connections/src/facebook-ads-teardown.ts`): the row is deleted in the engine's transaction and
   that row's grant is released after the commit. Click-to-Message connections are not
   touched, so reports keep reading through them.
+
+### TikTok Ads connection
+
+The Connections page has a third card, **TikTok Ads** (`tiktokAds` in `listConnectionStatuses`, network
+`tiktok`), for the TikTok Marketing API (ads). It is a separate developer app from the TikTok channel
+(`tiktok`: messages, comments, posts, ad clicks) and never shares its token: the channel is not touched
+by connecting or disconnecting.
+
+- **Platform credential `tiktokAds`** (super admin, Settings > Platform credentials): `appId`, `secret`
+  (encrypted, a blank value keeps the stored one) and `authorizationUrl`. TikTok documents no way to build the
+  advertiser authorization URL: copy it from My Apps > app > Basic Information. Only `https` URLs on
+  `business-api.tiktok.com` or `ads.tiktok.com` are accepted. The app's redirect URL is
+  `<origin>/integrations/tiktok-ads/callback`.
+- **Not configured (no credential):** the Connect button stays visible. Clicking it returns the message
+  before any `ConnectSession` or TikTok call exists (shown as a neutral info toast, not an error), and the
+  person reads "Not supported yet: ChatbotX is waiting for TikTok's approval. Nothing has changed on your
+  account." `listConnectionStatuses` shows `capability: "pending"` for the same state
+  (`credential ? "available" : "pending"` in `reporting-connections.ts`). Rollback is hiding the button; the table stays.
+- **Connect:** `ConnectSession` purpose `tiktok_ads` (provider `tiktokAds`, return page Connections), the same
+  purpose-based path as Meta Ads (`adsConnectService.completeTiktokAdsAuthorization`): actor and `ads` permission
+  re-check, single-use claim, replay/expired/cancel handling, the redirect allowlist. At connect the configured URL
+  gets `state=<sessionId>.<nonce>` (set or replaced). The callback reads `auth_code` (`code` only as a fallback), then
+  `POST /open_api/v1.3/oauth2/access_token/` and `GET /oauth2/advertiser/get/`; `code != 0` is a failure also on
+  HTTP 200. The advertiser list is best effort (the token response ids name the advertisers when it fails). The
+  numeric scope ids are stored, not validated. A transport failure before the code is accepted releases the claim
+  for a retry; any other failure ends the session.
+- **Storage:** `IntegrationTiktokAds` (one row per workspace: encrypted `auth`, `scopes`, `advertisers`; a row means
+  connected, a `status` column arrives with its first writer), cascade-deleted with the workspace. The token does not expire. Not a
+  `Connection`-engine row (`CONNECTION_REGISTRY.tiktokAds` is `null`).
+- **Disconnect:** the confirm dialog, `disconnectTiktokAdsAction` (`ads`, still allowed after the plan expires) or
+  `ads.disconnectTikTokAds`. One `DELETE ... RETURNING`, then a best-effort `POST /oauth2/revoke_token/` for the deleted
+  row's token; a failed revoke is logged at warn and never blocks. Deleting a workspace removes the row without
+  a revoke call.
+- **Known gaps (R2):** no reporting, no refresh/reconcile job, and tenants hide the card
+  only with `ads` (no `ads.tiktok` value).
+
+### Google Ads access level and the capability log
+
+The super admin sets the Google Ads **access level** (Explorer, Basic or Standard) on the Google Ads platform
+credential, to what Google approved for the Google Cloud project. A credential saved before the setting
+existed reads as Explorer. Saving without a value keeps the stored one.
+
+`metaAdsCapability` (`packages/business/src/ads-capability/`) answers `available`, `reconnect` or
+`pending` from Meta's own error. It is report-only: when a Meta write fails (creating
+an ad, changing its status, creating a retarget audience), the failure is rethrown unchanged and the answer
+the check would have given is logged at warn level (`ads capability check would not answer available`).
+Nothing the person sees changes.
+
+### Google campaign report
+
+The Ads page (`/ads/ad-performance`) shows a **Meta / Google** select when the workspace has a Google Ads
+connection that the tenant shows (`network` URL param, default Meta). Google shows the connected account's
+**campaigns** with cost (`spend`), impressions, clicks, CTR, CPC and CPM; the columns Google has no number for
+(reach, conversations) are not shown. No new scope: the existing `adwords` connection is read, so no customer
+reconnects.
+
+- **API**: `ads.getCampaignPerformanceReport` (`GET /v1/ads/reports/campaign-performance`, private twin
+  `adsAPI.getCampaignPerformanceReport`), one explicit row schema for every network (`network: "google"`
+  today and the default; Meta and TikTok join through the same procedure). There is no `adAccountId` input: a
+  workspace has one connected account, returned as `adAccount.id`. Same report states as the ad report:
+  `notConnected`, `reconnectRequired` (expired grant or a stored scope short of `adwords`),
+  `adAccountNotFound` (Google user without permission), `tooLarge` (366 days, or over 2,000 campaigns),
+  `unavailable`. A developer token or Cloud project Google has not approved is `unavailable`
+  `providerUnavailable` and logged at warn, never a reconnect.
+- **Read**: ONE `googleAds:searchStream` request per build (`GOOGLE_ADS_CAMPAIGN_REPORT_LIMIT`, v25):
+  `campaign.id/name/status`, `customer.currency_code/time_zone`, `metrics.cost_micros/impressions/clicks`
+  `FROM campaign WHERE segments.date BETWEEN ... ORDER BY metrics.cost_micros DESC`. int64 metrics are JSON
+  strings. CTR, CPC and CPM are computed from the sums (CTR in percent, as for Meta).
+- **Snapshot**: the shared store and coalescing, key (workspace, customer, range), fresh 60 minutes
+  (`SLOW_SOURCE_SNAPSHOT_FRESH_MS`), retained 2 hours (the workspace index scores each entry by its own expiry, so Meta entries still leave after 30 minutes); search, sort and paging run on it (`snapshotId`).
+- **Daily read budget** (`google-read-quota.ts`): Google counts operations per Google Cloud project over a
+  sliding 24 hours (a request Google refuses counts; one searchStream is one operation, next pages are free).
+  One counter per platform `googleAds` credential (`DecryptedCredential.id`: every owner on that credential
+  shares one project and one budget), hourly Redis buckets (26 h TTL); the window is the current hour plus the
+  24 before it, so it never covers less than Google's. A read is counted first (atomic increment), then the
+  window is summed with one MGET; over the cap the increment is taken back and the read refused, so the cap is
+  exact. Each workspace also has its own counter capped at 10% of the credential's cap (`WORKSPACE_SHARE_OF_CREDENTIAL_CAP`), charged in the same call, so one tenant cannot use up the shared budget; a refusal by either takes back both counts. Redis down fails closed for Explorer and Basic (a stale copy is served); Standard has no counter.
+  Caps from the credential's access level: Explorer 2,304 of 2,880, Basic 12,000 of 15,000, Standard none;
+  the other 20% is room for the Google Ads API calls this counter does not meter: conversion setup, the
+  Conversions page reads and legacy `uploadClickConversions` uploads. Data Manager uploads are a different
+  API and never touch it. Over the cap, or on a 429, the report serves the last copy as `ready` with
+  `isStale: true`, `dataAsOf` and an `appThrottled` warning, else `unavailable` `appThrottled` with
+  `retryAfterSeconds`; nothing is sent to Google.
 
 ### Meta permission release
 
@@ -523,7 +638,8 @@ returns to Settings → Integrations → Facebook Ads.
 
 Requested Meta scopes (`FACEBOOK_ADS_SCOPES`): `ads_read`, `ads_management`, `pages_manage_ads`,
 `pages_read_engagement`, `pages_show_list`; the WhatsApp Click-to-Message connect adds
-`whatsapp_business_management`, and the Instagram one adds `instagram_basic`.
+`whatsapp_business_management`, and the Instagram one adds `instagram_basic`. The creator partnership
+reconnect adds `instagram_branded_content_ads_brand` and `business_management` on top of the Instagram ones.
 
 ### Meta Graph version
 
@@ -544,10 +660,12 @@ examples.
 |-----------|-------|-------------|--------------|
 | `ads.getAdPerformanceReport` | `GET /v1/ads/reports/ad-performance` | `ads` | member `ads` or `analytics` |
 | `ads.getDailyPerformanceReport` | `GET /v1/ads/reports/daily-performance` | `ads` | member `ads` or `analytics` |
+| `ads.getCampaignPerformanceReport` | `GET /v1/ads/reports/campaign-performance` | `ads` | member `ads` or `analytics` |
 | `ads.getAdConversationsReport` | `GET /v1/ads/reports/conversations` | `ads` | member `ads` or `analytics` |
 | `ads.listReportingAdAccounts` | `GET /v1/ads/ad-accounts` | `ads` | member `ads` or `analytics` |
 | `ads.listConnectionStatuses` | `GET /v1/ads/connection-statuses` | `ads` | member `ads` or `analytics` |
 | `ads.disconnectReportingConnection` | `DELETE /v1/ads/reporting-connections/workspace` (`204`) | **`adsAdmin`** | none (the UI uses `disconnectFacebookAdsAction`) |
+| `ads.disconnectTikTokAds` | `DELETE /v1/ads/tiktok-connection` (`204`) | **`adsAdmin`** | none (the UI uses `disconnectTiktokAdsAction`) |
 
 - `getAdPerformanceReport` input: `network` (default `meta`), `adAccountId?`, `currency?`, `from`, `to` (`YYYY-MM-DD`,
   at most 366 days), `conversationChannel?`, `withConversationsOnly` (default `false`), `search?`,
@@ -581,14 +699,17 @@ examples.
   disabled | unsettled | pendingReview | pendingSettlement | inGracePeriod | pendingClosure | closed |
   other` from Meta's `account_status`. `complete: false` means a source failed or a list was cut
   short, so an account may be missing.
-- `listConnectionStatuses`: `{ items: [{ kind: adsWide | clickToMessage | googleAds,
+- `listConnectionStatuses`: `{ items: [{ kind: adsWide | clickToMessage | googleAds | tiktokAds,
   network, channel?, integrationId?, inboxId?, label, status }] }`, including invalid and expired
   connections (unlike `ads.listConnections`, which stays active-only). There is one `clickToMessage` item
   for every ads-eligible channel integration, connected or not (`notConnected` = no ads connection), and
   only that kind also has `inboxId` and the status `unsupported` (an Instagram account connected through
   native login); `adsWide` and `googleAds` keep `connected | reconnectRequired | notConnected`. The
   Conversions API is not listed: it has its own section. Hidden kinds (white-label) are omitted. No Meta
-  call.
+  call. The `tiktokAds` item (network `tiktok`) also has `advertisers: [{ advertiserId, name }]` and
+  `capability` (`available | pending`).
+- `disconnectTikTokAds`: deletes the TikTok Ads authorization and revokes its token best effort; `204` also when
+  nothing is connected; allowed after the plan expires; a read-only token is refused.
 - `disconnectReportingConnection`: the Ads-wide `revokeAndDisconnect`; `204` also when nothing is
   connected; allowed after the plan expires; a read-only token is refused. `adsAdmin` is the scope for
   connection administration from now on; the existing `DELETE /v1/ads/connections/{channel}/{integrationId}`
@@ -597,14 +718,14 @@ examples.
   with `scopes: null` has it.
 - Starting OAuth stays a browser redirect (exempt from invariant 23).
 - Unchanged: `/v1/ads/analytics/*`, `/v1/ads/funnel*`, `/v1/ads/{channel}/ad-accounts`,
-  `/v1/ads/campaigns/*`, `/v1/ads/connections`, `/v1/ads/conversions/export`,
+  `/v1/ads/campaigns/*`, `/v1/ads/partnership-content` and `/v1/ads/partnership-ads` (new, scope `ads`), `/v1/ads/connections`, `/v1/ads/conversions/export`,
   `/v1/ads/retarget-audiences`, `/v1/ads/referral-*`, `/v1/ads/capi-delivery`. Moving a page in the UI
   never changed its public API. The private `retargetAdAction` now requires a channel; the public
   retarget is unchanged.
 
 **CLI** (`apps/cli/src/openapi-loader.ts`, `COMMAND_NAME_OVERRIDES`): `chatbotx ads reporting-ad-accounts`
 (the derived name would have collided with `ads ad-accounts list <channel>`),
-`ads reports-ad-performance`, `ads reports-daily-performance`, `ads connection-statuses`,
+`ads reports-ad-performance`, `ads reports-daily-performance`, `ads reports-campaign-performance`, `ads connection-statuses`,
 `ads disconnect-reporting-connection`. Names are pinned in
 `apps/cli/__tests__/openapi-loader-command-names.test.ts` and listed in `apps/cli/README.md`. No
 reporting operation sets `visibility: "default"`, so they are reachable on MCP through
@@ -706,7 +827,7 @@ schema error and is never read as "every inbox".
   with activity in the range, not every archived ad of the account.
 - **Requests that start together** before the first Meta throttle answer can each call Meta once.
 - **Not built**: campaigns, creatives, audiences, rules and budget management (their menu items say
-  "Soon" and open a placeholder page), TikTok and Google reporting, billing or entitlements for Ads.
+  "Soon" and open a placeholder page), TikTok reporting, Google conversions and conversation counts per campaign, billing or entitlements for Ads.
 - **Machine translations**: the new keys (`ads.nav.*`, `facebookAds.connectError.*`,
   `fields.tokenScopes.adsAdmin`, `fields.permissions.ads*`, ...) are hand-written only in `en` and `vi`;
   the 19 other locales are machine-written and need a native check.
@@ -715,6 +836,7 @@ schema error and is never read as "every inbox".
 
 ## Deploy notes
 
+- **Report snapshot index scoring** (ad performance and Google campaign reports): index entries are now scored by their own `expiresAt` instead of `builtAt`, so the entries written before the deploy are dropped once and each cached report is rebuilt once on its next read. No data is lost.
 - **Migrations**, applied in this order and before the builder (the Ads connect, the disconnect guard
   and every reseller-tenant read use the columns; rolling back the code leaves them unused):
   1. `*_ads_beta_columns`: nullable columns without a default (metadata-only, every statement

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   insertIgnoreDuplicate: vi.fn(),
+  deletePendingBySource: vi.fn(),
   findLatestAdTouchId: vi.fn(),
   findLatestMetaAdTouch: vi.fn(),
   listRecentAds: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("@chatbotx.io/database/statement-timeout", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   conversionEventRepository: { findBackfillState: mocks.findBackfillState },
+  pendingAdClickRepository: { deleteBySource: mocks.deletePendingBySource },
   contactReferralEventRepository: {
     insertIgnoreDuplicate: mocks.insertIgnoreDuplicate,
     findLatestAdTouchId: mocks.findLatestAdTouchId,
@@ -61,6 +63,34 @@ const occurrence = {
 describe("contactReferralEventService.recordAdTouches", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  test("marks the pending click of the carrying message done in the same transaction", async () => {
+    const tx = { marker: "tx" } as never
+
+    await contactReferralEventService.recordAdTouches(
+      { ...identity, referral: { adId: "ad-1", source: "ADS" }, occurrence },
+      tx,
+    )
+
+    expect(mocks.deletePendingBySource).toHaveBeenCalledWith(
+      { contactInboxId: "3", sourceId: "m" },
+      tx,
+    )
+  })
+
+  test("leaves the pending click when the touch write fails", async () => {
+    mocks.insertIgnoreDuplicate.mockRejectedValueOnce(new Error("down"))
+
+    await expect(
+      contactReferralEventService.recordAdTouches({
+        ...identity,
+        referral: { adId: "ad-1", source: "ADS" },
+        occurrence,
+      }),
+    ).rejects.toThrow("down")
+
+    expect(mocks.deletePendingBySource).not.toHaveBeenCalled()
   })
 
   test("appends one ad event per touch with the caller's identity", async () => {
@@ -99,6 +129,7 @@ describe("contactReferralEventService.recordAdTouches", () => {
     })
 
     expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
+    expect(mocks.deletePendingBySource).not.toHaveBeenCalled()
     expect(mocks.recordActivity).toHaveBeenCalledWith(
       expect.objectContaining({ entries: [] }),
     )

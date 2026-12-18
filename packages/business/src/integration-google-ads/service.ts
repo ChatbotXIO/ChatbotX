@@ -1,4 +1,5 @@
 import type {
+  GoogleAdsAccessLevel,
   GoogleAdsConversionActionCacheEntry,
   GoogleAdsSetupError,
 } from "@chatbotx.io/database/partials"
@@ -12,6 +13,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import {
   type GoogleAdsAuthValue,
+  type GoogleAdsCampaignReport,
   GoogleAdsException,
   hasRequiredScopes,
   integration as integrationGoogleAds,
@@ -68,7 +70,13 @@ export type GoogleAdsSetup = {
  * absent token is still `available`; only a missing credential is not.
  */
 export type DeveloperTokenResult =
-  | { kind: "available"; developerToken: string | undefined }
+  | {
+      kind: "available"
+      developerToken: string | undefined
+      /** The credential used: one Google Cloud project, one daily quota (owners on the platform credential share it). */
+      credentialId: string
+      accessLevel: GoogleAdsAccessLevel
+    }
   | { kind: "credentialMissing" }
 
 /** Stable failure codes of a `validateIngest` check; the UI maps each to a translated message. */
@@ -200,6 +208,9 @@ export class IntegrationGoogleAdsService extends BaseService {
     return {
       kind: "available",
       developerToken: credential.config.developerToken || undefined,
+      credentialId: credential.id,
+      // A credential saved before the setting existed reads as Explorer.
+      accessLevel: credential.config.accessLevel ?? "explorer",
     }
   }
 
@@ -344,6 +355,30 @@ export class IntegrationGoogleAdsService extends BaseService {
       logger.warn({ err: error, workspaceId }, "Google Ads report unavailable")
       return { status: "unavailable" }
     }
+  }
+
+  /**
+   * Cost, impressions and clicks per campaign of the workspace's connected
+   * customer over the given days (YYYY-MM-DD, account timezone): ONE Google Ads
+   * request. Throws Google's failures as they are (the report maps them); the
+   * caller has checked the connection and the read quota.
+   */
+  async readCampaignReport(input: {
+    workspaceId: string
+    /** The connection the caller has already loaded and checked. */
+    integration: IntegrationGoogleAdsModel
+    developerToken: string | undefined
+    range: { from: string; to: string }
+  }): Promise<GoogleAdsCampaignReport> {
+    return await integrationGoogleAds.runAction("getCampaignReport", {
+      ctx: await this.buildActionContext(input.workspaceId, input.integration),
+      props: {
+        developerToken: input.developerToken,
+        customerId: input.integration.customerId,
+        from: input.range.from,
+        to: input.range.to,
+      },
+    })
   }
 
   /**

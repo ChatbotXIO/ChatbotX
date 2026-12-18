@@ -2,6 +2,7 @@
   "operations": {
     "ads/retarget:retargetAdAction": "covered:ads",
     "ads-campaign/connect.action:connectMessagingAdsAction": "covered:ads-campaign",
+    "ads-campaign/connect.action:connectPartnershipAdsAction": "private:OAuth redirect (exempt from invariant 23); the missing permission is reported by ads.createPartnershipAd as adsReconnectRequired",
     "ads-campaign/disconnect.action:disconnectMessagingAdsAction": "covered:ads-campaign",
     "ads-campaign/schema:connectMessagingAdsRequest": "covered:ads-campaign",
     "ai-agents/create.action:createAIAgentAction": "covered:ai-agents",
@@ -290,6 +291,8 @@
     "integration-threads/disconnect:disconnectThreads": "private:no public surface yet (UI-only, not yet audited)",
     "integration-threads/reconnect-callback:reconnectThreadsHandler": "private:no public surface yet (UI-only, not yet audited)",
     "integration-threads/reconnect.action:reconnectThreadsAction": "private:no public surface yet (UI-only, not yet audited)",
+    "integration-tiktok-ads/connect.action:connectTiktokAds": "private:OAuth redirect (exempt from invariant 23); connection state is read by ads.listConnectionStatuses",
+    "integration-tiktok-ads/disconnect.action:disconnectTiktokAdsAction": "covered:ads",
     "integration-tiktok/comment-to-message.action:toggleTiktokCommentToMessageAction": "covered:integration-tiktok",
     "integration-tiktok/comment-to-message.action:refreshTiktokCommentToMessageAction": "covered:integration-tiktok",
     "integration-tiktok/connect.action:connectTiktokHandler": "private:no public surface yet (UI-only, not yet audited)",

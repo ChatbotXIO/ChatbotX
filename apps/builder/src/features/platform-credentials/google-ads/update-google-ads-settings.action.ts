@@ -17,12 +17,16 @@ export const updateGoogleAdsSettingsAction = authActionClient
   .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {
     const scopedUserId = await resolveCredentialScopedUserId(ctx.user, scope)
 
-    // A blank secret or developer token keeps the stored one, so only then is
-    // the existing credential read — `strict` so a transient read/decrypt failure aborts the
-    // save instead of silently dropping a secret. A fully re-submitted
-    // credential needs no read, so it can overwrite an undecryptable row.
+    // A blank secret, developer token, upload method or access level keeps the
+    // stored one, so only then is the existing credential read — `strict` so a
+    // transient read/decrypt failure aborts the save instead of silently dropping
+    // a value. A fully re-submitted credential needs no read, so it can overwrite
+    // an undecryptable row.
     const needsStored = !(
-      parsedInput.clientSecret && parsedInput.developerToken
+      parsedInput.clientSecret &&
+      parsedInput.developerToken &&
+      parsedInput.uploadMethod &&
+      parsedInput.accessLevel
     )
     const stored = needsStored
       ? (
@@ -38,6 +42,7 @@ export const updateGoogleAdsSettingsAction = authActionClient
     // Optional: Google ignores the developer token, so none may be stored.
     const developerToken = parsedInput.developerToken || stored?.developerToken
     const uploadMethod = parsedInput.uploadMethod ?? stored?.uploadMethod
+    const accessLevel = parsedInput.accessLevel ?? stored?.accessLevel
     if (!clientSecret) {
       const t = await getTranslations()
       throw new ChatbotXException(
@@ -52,6 +57,7 @@ export const updateGoogleAdsSettingsAction = authActionClient
       clientSecret,
       ...(developerToken ? { developerToken } : {}),
       ...(uploadMethod ? { uploadMethod } : {}),
+      ...(accessLevel ? { accessLevel } : {}),
     }
 
     await platformCredentialService.upsert({

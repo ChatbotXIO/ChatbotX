@@ -17,6 +17,7 @@ const {
   mockFindByNonce,
   mockFailSession,
   mockCompleteAdsAuthorization,
+  mockCompleteTiktokAdsAuthorization,
   mockCompleteAuthorization,
   mockConnectTargets,
   mockResolveForOwner,
@@ -29,6 +30,7 @@ const {
   mockFindByNonce: vi.fn(),
   mockFailSession: vi.fn(),
   mockCompleteAdsAuthorization: vi.fn(),
+  mockCompleteTiktokAdsAuthorization: vi.fn(),
   mockCompleteAuthorization: vi.fn(),
   mockConnectTargets: vi.fn(),
   mockResolveForOwner: vi.fn(),
@@ -58,8 +60,13 @@ vi.mock("@chatbotx.io/business", () => ({
 
 vi.mock("@chatbotx.io/business/ads-connect", () => ({
   isAdsConnectSession: (session: { purpose: string }) =>
-    session.purpose === "facebook_ads" || session.purpose === "messaging_ads",
-  adsConnectService: { completeAdsAuthorization: mockCompleteAdsAuthorization },
+    session.purpose === "facebook_ads" ||
+    session.purpose === "messaging_ads" ||
+    session.purpose === "tiktok_ads",
+  adsConnectService: {
+    completeAdsAuthorization: mockCompleteAdsAuthorization,
+    completeTiktokAdsAuthorization: mockCompleteTiktokAdsAuthorization,
+  },
 }))
 
 vi.mock("@chatbotx.io/business/audit", () => ({
@@ -228,6 +235,134 @@ const buildSession = (overrides: Record<string, unknown> = {}) => ({
   returnUrl: RETURN_URL,
   requestContext: {},
   ...overrides,
+})
+
+const buildTiktokRequest = (query: Record<string, string>) => {
+  const params = new URLSearchParams({ state: `1001.${NONCE}`, ...query })
+  return {
+    headers: new Headers({ "user-agent": "vitest" }),
+    url: `${ORIGIN}/integrations/tiktok-ads/callback?${params.toString()}`,
+  } as unknown as NextRequest
+}
+
+describe("handleCallback — TikTok Ads ConnectSession", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindByNonce.mockResolvedValue(
+      buildSession({ provider: "tiktokAds", purpose: "tiktok_ads" }),
+    )
+    mockResolveRelayTarget.mockResolvedValue(null)
+    mockGetCurrentUser.mockResolvedValue({ id: "user-1", email: "a@b.c" })
+    mockResolveForOwner.mockResolvedValue({
+      config: {
+        appId: "app-1",
+        secret: "secret-1",
+        authorizationUrl: "https://business-api.tiktok.com/portal/auth",
+      },
+    })
+    mockCompleteTiktokAdsAuthorization.mockResolvedValue(undefined)
+  })
+
+  test("completes the session with the auth_code and the app credential, then returns to the returnUrl", async () => {
+    await handleCallback(
+      "tiktokAds",
+      buildTiktokRequest({ auth_code: "auth-1", code: "other" }),
+    )
+
+    expect(mockResolveForOwner).toHaveBeenCalledWith({
+      ownerId: "owner-1",
+      type: "tiktokAds",
+    })
+    expect(mockCompleteTiktokAdsAuthorization).toHaveBeenCalledWith({
+      session: expect.objectContaining({ id: "1001", purpose: "tiktok_ads" }),
+      user: { id: "user-1", email: "a@b.c" },
+      authCode: "auth-1",
+      credential: { appId: "app-1", secret: "secret-1" },
+      request: { ipAddress: "1.2.3.4", userAgent: "vitest" },
+    })
+    expect(mockCompleteAdsAuthorization).not.toHaveBeenCalled()
+    expect(mockRedirect).toHaveBeenCalledWith(`${ORIGIN}${RETURN_URL}`)
+  })
+
+  test("falls back to code only when auth_code is absent", async () => {
+    await handleCallback("tiktokAds", buildTiktokRequest({ code: "code-1" }))
+
+    expect(mockCompleteTiktokAdsAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ authCode: "code-1" }),
+    )
+  })
+
+  test("a callback without any code still reaches the service, which fails the session", async () => {
+    await handleCallback("tiktokAds", buildTiktokRequest({}))
+
+    expect(mockCompleteTiktokAdsAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ authCode: "" }),
+    )
+  })
+
+  test("appends connect_error when the service reports a failure", async () => {
+    mockCompleteTiktokAdsAuthorization.mockResolvedValue("exchange_failed")
+
+    await handleCallback("tiktokAds", buildTiktokRequest({ auth_code: "a" }))
+
+    const target = new URL(mockRedirect.mock.calls[0][0])
+    expect(target.pathname).toBe(RETURN_URL)
+    expect(target.searchParams.get("connect_error")).toBe("exchange_failed")
+  })
+
+  test("a cancelled authorization fails the pending session as provider_denied", async () => {
+    await handleCallback(
+      "tiktokAds",
+      buildTiktokRequest({ error: "access_denied" }),
+    )
+
+    expect(mockFailSession).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1001" }),
+      "provider_denied",
+      ["pending"],
+    )
+    expect(mockCompleteTiktokAdsAuthorization).not.toHaveBeenCalled()
+    const target = new URL(mockRedirect.mock.calls[0][0])
+    expect(target.searchParams.get("connect_error")).toBe("provider_denied")
+  })
+
+  test("fails the session when the platform credential is gone", async () => {
+    mockResolveForOwner.mockResolvedValue(null)
+
+    await handleCallback("tiktokAds", buildTiktokRequest({ auth_code: "a" }))
+
+    expect(mockFailSession).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1001" }),
+      "internal_error",
+      ["pending"],
+    )
+    expect(mockCompleteTiktokAdsAuthorization).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["an unknown nonce (forged state)", undefined],
+    [
+      "a session of another provider",
+      buildSession({ provider: "messenger", purpose: "facebook_ads" }),
+    ],
+  ])("rejects %s with a 404", async (_label, found) => {
+    mockFindByNonce.mockResolvedValue(found)
+
+    await expect(
+      handleCallback("tiktokAds", buildTiktokRequest({ auth_code: "a" })),
+    ).rejects.toThrow("not found")
+    expect(mockCompleteTiktokAdsAuthorization).not.toHaveBeenCalled()
+  })
+
+  test("a state that is not a connect session is a 404: there is no legacy flow for TikTok Ads", async () => {
+    await expect(
+      handleCallback("tiktokAds", {
+        headers: new Headers(),
+        url: `${ORIGIN}/integrations/tiktok-ads/callback?state=not-a-session&auth_code=a`,
+      } as unknown as NextRequest),
+    ).rejects.toThrow("not found")
+    expect(mockCompleteTiktokAdsAuthorization).not.toHaveBeenCalled()
+  })
 })
 
 describe("handleCallback — Ads ConnectSession", () => {

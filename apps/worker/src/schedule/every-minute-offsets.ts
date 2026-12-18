@@ -22,6 +22,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   materializeSocialPostRecurrences: 12,
   scanSocialPostFeeds: 14,
   scanAbandonedCarts: 16,
+  repairPendingAdClicks: 18,
   reconcileBroadcasts: 20,
   dispatchProfileSnapshots: 24,
   scanCoexistRuns: 28,

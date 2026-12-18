@@ -59,6 +59,20 @@ export const registerSchedules = async () => {
   }
 
   await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.repairPendingAdClicks,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.repairPendingAdClicks),
+    },
+    {
+      name: ScheduleJobData.repairPendingAdClicks,
+      data: {
+        type: ScheduleJobData.repairPendingAdClicks,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.scanAbandonedCarts,
     {
       pattern: everyMinuteAtOffset(ScheduleJobData.scanAbandonedCarts),

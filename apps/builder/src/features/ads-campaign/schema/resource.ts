@@ -1,9 +1,12 @@
+import { messagingAdKindValues } from "@chatbotx.io/database/partials"
 import { z } from "zod"
 
 export const messagingAdOperationResource = z.object({
   id: z.string(),
   workspaceId: z.string(),
   channel: z.string(),
+  /** `messaging` (Click to Message) or `partnership` (creator post). */
+  kind: z.enum(messagingAdKindValues),
   adAccountId: z.string(),
   name: z.string(),
   createState: z.string(),

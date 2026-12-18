@@ -1143,6 +1143,38 @@
         "hint": "Aceste reclame sunt în alte conturi publicitare sau au fost arhivate ori șterse."
       }
     },
+    "google": {
+      "network": {
+        "label": "Rețea",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Campanii Google Ads",
+        "total": "Total",
+        "empty": "Nicio campanie în acest cont Google Ads pentru acest interval.",
+        "search": "Caută campanii"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads nu este conectat",
+          "body": "Conectează Google Ads pentru a vedea statisticile campaniilor."
+        },
+        "reconnectRequired": {
+          "title": "Reconectează Google Ads",
+          "body": "Conexiunea Google Ads a expirat sau și-a pierdut permisiunile. Reconectează pentru a continua."
+        },
+        "adAccountNotFound": {
+          "title": "Contul Google Ads nu a fost găsit",
+          "body": "Utilizatorul Google conectat nu mai poate citi acest cont Google Ads."
+        },
+        "unavailable": {
+          "title": "Statisticile Google Ads sunt temporar indisponibile",
+          "body": "Google limitează cât de des pot fi citite statisticile campaniilor. Încearcă din nou peste aproximativ {minutes} minute."
+        }
+      },
+      "stale": "Statisticile Google Ads nu au putut fi actualizate. Se afișează datele de la {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} nu va mai fi folosit pentru citirea statisticilor și gestionarea reclamelor în ChatbotX.\nChatbotX va elimina această conexiune. Permisiunile Meta ads_management și ads_read sunt revocate pentru acel cont Facebook doar dacă nicio altă conexiune nu le mai folosește; celelalte permisiuni nu sunt revocate niciodată.\nStatisticile deja sincronizate sunt păstrate. Reclamele care rulează pe Meta nu sunt oprite."
@@ -1162,8 +1194,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Trimite conversii din conversații către Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Permite ChatbotX să vadă conturile tale de agent de publicitate TikTok."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} în plus",
+        "disconnectDescription": "ChatbotX nu va mai folosi această autorizare TikTok și va cere TikTok să revoce tokenul de acces. Conturile tale de reclame și reclamele TikTok nu se schimbă. Canalul TikTok (mesaje, comentarii, postări) nu este afectat."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Încă nesuportat: ChatbotX așteaptă aprobarea TikTok. Nimic nu s-a schimbat în contul tău.",
+      "reconnectRequired": "Reconectează-te pentru a acorda încă o permisiune."
     }
   },
   "googleSheets": {
@@ -4617,6 +4661,13 @@
       "dataManager": "API Data Manager (recomandat)",
       "legacy": "API de încărcare vechi"
     },
+    "googleAdsAccessLevel": {
+      "label": "Nivel de acces Google Ads",
+      "hint": "Setați nivelul de acces aprobat de Google pentru acest proiect Google Cloud.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Numele celui care a recomandat"
     },
@@ -4723,6 +4774,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "Abonare la SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "ID aplicație",
+      "secret": "Secretul aplicației",
+      "secretKeepHint": "Lasă gol pentru a păstra secretul aplicației salvat.",
+      "secretIsSet": "Un secret al aplicației este setat.",
+      "secretIsNotSet": "Niciun secret al aplicației setat.",
+      "secretRequired": "Introdu secretul aplicației: încă nu este salvat niciunul.",
+      "authorizationUrl": "URL de autorizare pentru agentul de publicitate",
+      "authorizationUrlHint": "Copiază-l din pagina aplicației tale TikTok (Basic Information). Trebuie să fie o adresă TikTok care începe cu https://.",
+      "redirectUrl": "URL de redirecționare",
+      "redirectUrlHint": "Adaugă acest URL la URL-urile de redirecționare ale aplicației pe TikTok."
     }
   },
   "channels": {
@@ -11841,6 +11905,23 @@
       "refresh": "Reîmprospătează",
       "whatsappPageRequiredNote": "Reclamele Click-to-WhatsApp necesită în continuare o Pagină Facebook conectată (o cerință Meta) — o vei alege la crearea unei reclame.",
       "emptyDashboardNote": "Reclamele create aici apar automat în prezentarea generală a reclamelor și în statistici."
+    },
+    "partnership": {
+      "cta": "Promovează o postare a unui creator",
+      "title": "Promovează o postare a unui creator",
+      "description": "Alege o postare în care un creator ți-a etichetat brandul și creează din ea o reclamă în pauză. Nimic nu rulează până nu o publici.",
+      "postsLabel": "Postările creatorilor",
+      "emptyTitle": "Încă nu există postări de la creatori",
+      "emptyHint": "O postare apare aici când un creator îți etichetează contul de Instagram ca partener plătit sau îl invită drept colaborator, iar Meta o listează pentru compania ta.",
+      "viewPost": "Vezi postarea",
+      "ready": "Gata pentru reclame",
+      "notReady": "Indisponibilă pentru reclame",
+      "loadMore": "Încarcă mai multe",
+      "loadFailed": "Postările creatorilor nu au putut fi încărcate.",
+      "businessMissing": "Acest cont de reclame nu aparține unui Meta Business Manager, necesar pentru postările creatorilor. Alege alt cont de reclame.",
+      "postRequired": "Alege mai întâi o postare.",
+      "createDraft": "Creează reclamă în pauză",
+      "created": "Reclama de parteneriat a fost creată ca ciornă. Rămâne în pauză până o publici."
     },
     "insights": {
       "title": "Performanță",

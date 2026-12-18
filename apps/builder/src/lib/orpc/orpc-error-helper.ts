@@ -175,6 +175,8 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   // A refused sample row of an import carries its outcome and the stable code of why.
   "conversionImportSampleRowRefused",
   "mediaJobInProgress",
+  // The ad network that needs a reconnect: `data.network`.
+  "adsReconnectRequired",
   "aiVideoDailyLimit",
   "aiVideoDisabled",
   "aiVideoNotConnected",
@@ -2360,11 +2362,12 @@ export const possibleErrorsOnCancelingConnectSession = {
 /**
  * Messaging ads: every route that reads or writes through the Meta Graph API
  * resolves the integration's messaging-ads connection first and refuses with
- * 409 when it is missing or no longer valid (reconnect in the builder).
+ * 409 when it is missing, dead or undecryptable (reconnect in the builder).
+ * A connection that works but lacks a permission is `adsReconnectRequired`.
  */
 const messagingAdsReconnectRequired = {
   message:
-    "The messaging-ads connection for this integration is missing or invalid: reconnect it in the builder.",
+    "The messaging-ads connection for this integration is missing, dead or undecryptable: reconnect it in the builder.",
   status: 409,
 }
 
@@ -2417,9 +2420,22 @@ export const possibleErrorsOnChangingMessagingAd = {
   },
 } satisfies ErrorMap
 
-/** Retry re-runs channel-asset resolution and media preflight, so it can fail like create. */
+/**
+ * The connection works but the ad network asked for a permission it lacks (its
+ * own answer): reconnect, asking only for that permission. `data.network` names
+ * the network. A dead connection is `messagingAdsReconnectRequired` instead.
+ */
+const adsReconnectRequired = {
+  message:
+    "The connection works but the ad network needs one more permission: reconnect it and try again.",
+  status: 409,
+  data: z.object({ network: z.string() }),
+}
+
+/** Retry re-runs channel-asset resolution and media preflight, so it can fail like create. A partnership ad's retry calls Meta with the permission it needs. */
 export const possibleErrorsOnRetryingMessagingAd = {
   ...possibleErrorsOnChangingMessagingAd,
+  adsReconnectRequired,
   invalidRequest: messagingAdInvalidRequest,
   messagingAdPageMissing:
     possibleErrorsOnCreatingMessagingAd.messagingAdPageMissing,
@@ -2429,6 +2445,40 @@ export const possibleErrorsOnRetryingMessagingAd = {
     possibleErrorsOnCreatingMessagingAd.messagingAdWhatsappPageRequired,
   messagingAdWhatsappPhoneMissing:
     possibleErrorsOnCreatingMessagingAd.messagingAdWhatsappPhoneMissing,
+} satisfies ErrorMap
+
+/** Creator partnership ads: the Content Discovery read and the creative need `instagram_branded_content_ads_brand`. */
+const partnershipAdsErrors = {
+  adsReconnectRequired,
+  messagingAdsReconnectRequired,
+  messagingAdPageMissing:
+    possibleErrorsOnCreatingMessagingAd.messagingAdPageMissing,
+  messagingAdInstagramActorMissing:
+    possibleErrorsOnCreatingMessagingAd.messagingAdInstagramActorMissing,
+  partnershipBusinessMissing: {
+    message:
+      "The ad account is not owned by a Meta Business Manager, which creator posts need.",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnListingPartnershipContent = {
+  ...possibleErrorsOnFindingResource,
+  ...partnershipAdsErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnCreatingPartnershipAd = {
+  ...possibleErrorsOnCreatingResource,
+  notFound,
+  ...partnershipAdsErrors,
+  partnershipContentNotAdvertisable: {
+    message: "Meta does not allow this creator post to be used in an ad.",
+    status: 422,
+  },
+  partnershipIdempotencyKeyReused: {
+    message: "This idempotency key was used for a different request.",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 export const possibleErrorsOnDeletingMessagingAd = {

@@ -4,6 +4,7 @@ import {
   IntegrationJobAction,
 } from "@chatbotx.io/worker-config"
 import { z } from "zod"
+import { reportMetaAdsCapability } from "../ads-capability/capability"
 import { adsConversionExportSegments } from "../ads-conversion"
 import {
   buildFacebookAdsContext,
@@ -122,6 +123,23 @@ function buildRetargetJobId(input: {
     .join("-")
 }
 
+async function createCustomAudienceId(
+  ctx: Awaited<ReturnType<typeof buildFacebookAdsContext>>,
+  adAccountId: string,
+  audienceName: string | undefined,
+): Promise<string> {
+  try {
+    const audience = await facebookAdsIntegration.runAction(
+      "createCustomAudience",
+      { ctx, props: { adAccountId, name: audienceName ?? "" } },
+    )
+    return audience.id
+  } catch (error) {
+    reportMetaAdsCapability("createRetargetAudience", error)
+    throw error
+  }
+}
+
 class AdsRetargetService {
   /**
    * Resolves (or creates) the Facebook custom audience for the requested
@@ -139,16 +157,11 @@ class AdsRetargetService {
 
     const customAudienceId =
       parsed.customAudienceId ??
-      (
-        await facebookAdsIntegration.runAction("createCustomAudience", {
-          ctx,
-          props: {
-            adAccountId: parsed.adAccountId,
-            name: parsed.audienceName ?? "",
-          },
-        })
-      ).id
-
+      (await createCustomAudienceId(
+        ctx,
+        parsed.adAccountId,
+        parsed.audienceName,
+      ))
     const since = parsed.since.toISOString()
     const until = parsed.until.toISOString()
 

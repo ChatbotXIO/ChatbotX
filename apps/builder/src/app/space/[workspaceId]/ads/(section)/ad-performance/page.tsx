@@ -2,7 +2,7 @@ import { getIdFromParams } from "@chatbotx.io/utils"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
-import { AdsPerformanceView } from "@/features/ads/components/ads-performance-view"
+import { AdsNetworkPerformanceView } from "@/features/ads/components/ads-network-performance-view"
 import { loadAdsInboxOptions } from "@/features/ads/lib/load-ads-inbox-options"
 import { requireAdsPage } from "@/features/ads/lib/require-ads-page"
 import { AdsConnectErrorAlert } from "@/features/ads-connect/components/ads-connect-error-alert"
@@ -30,7 +30,7 @@ export default async function AdsPerformancePage(props: {
   return (
     <>
       <AdsConnectErrorAlert />
-      <AdsPerformanceView
+      <AdsNetworkPerformanceView
         canBroadcast={canBroadcast}
         canExport={canExport}
         canManage={canManage}

@@ -144,6 +144,7 @@ import { integrationSmtpRelations } from "./integration-smtp"
 import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
 import { integrationTiktokRelations } from "./integration-tiktok"
+import { integrationTiktokAdsRelations } from "./integration-tiktok-ads"
 import { integrationVoiceRelations } from "./integration-voice"
 import { integrationWebchatRelations } from "./integration-webchat"
 import { integrationWhatsappRelations } from "./integration-whatsapp"
@@ -175,6 +176,7 @@ import { oauthClientResourceRelations } from "./oauth-client-resource"
 import { oauthConsentRelations } from "./oauth-consent"
 import { oauthRefreshTokenRelations } from "./oauth-refresh-token"
 import { oauthResourceRelations } from "./oauth-resource"
+import { pendingAdClickRelations } from "./pending-ad-click"
 import { pipelineRelations } from "./pipeline"
 import { placeNearMeRelations } from "./place-near-me"
 import { pollRelations } from "./poll"
@@ -272,6 +274,7 @@ export const relations = {
   ...contactRelations,
   ...contactInboxPostRelations,
   ...contactReferralEventRelations,
+  ...pendingAdClickRelations,
   ...tagRelations,
   ...templateRelations,
   ...templateInstallationRelations,
@@ -385,6 +388,7 @@ export const relations = {
   ...integrationGoogleCalendarRelations,
   ...integrationGoogleSheetsRelations,
   ...integrationFacebookAdsRelations,
+  ...integrationTiktokAdsRelations,
   ...integrationSmtpRelations,
   ...integrationClaudeRelations,
   ...integrationDeepseekRelations,

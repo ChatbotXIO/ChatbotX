@@ -3,17 +3,21 @@ import {
   listCachedMessagingAdAccounts,
   messagingAdCampaignService,
   messagingAdsConnectionService,
+  partnershipAdService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { facebookAdAccountSchema } from "@chatbotx.io/integration-facebook-ads"
 import { ORPCError } from "@orpc/server"
 import { z } from "zod"
+import { headerIdempotencyKey } from "@/features/meta-conversions/lib/header-idempotency-key"
 import {
   possibleErrorsOnChangingMessagingAd,
   possibleErrorsOnCreatingAdImageUpload,
   possibleErrorsOnCreatingMessagingAd,
+  possibleErrorsOnCreatingPartnershipAd,
   possibleErrorsOnDeletingMessagingAd,
   possibleErrorsOnDeletingResource,
+  possibleErrorsOnListingPartnershipContent,
   possibleErrorsOnListingResource,
   possibleErrorsOnReadingMessagingAds,
   possibleErrorsOnRetryingMessagingAd,
@@ -24,6 +28,11 @@ import { ADS_CAMPAIGNS_INSIGHTS_PATH } from "../lib/api-paths"
 import { createAdsCreativeImageUpload } from "../lib/create-creative-image-upload"
 import { getMessagingAdsContextForIntegration } from "../lib/facebook-ads-runner"
 import { toMessagingAdOperationResource } from "../lib/resource-mapper"
+import {
+  createPartnershipAdRequest,
+  listPartnershipContentRequest,
+  listPartnershipContentResponse,
+} from "../schema/partnership"
 import {
   adAccountDetailsPublicRequest,
   adAccountDetailsPublicRequestParams,
@@ -135,13 +144,60 @@ export const adsCampaignPublicRouter = {
       return toPublicOperationResource({ ...record, effectiveStatus: null })
     }),
 
+  listPartnershipContent: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/partnership-content",
+      summary: "List creator posts you can promote",
+      description:
+        "Lists the creator Instagram posts (paid partnership, Collab, tags) that the Instagram channel's professional account can promote as partnership ads, read from Meta's Content Discovery API. `adAccountId` must be owned by a Meta Business Manager. Use a post's `contentId` with `ads.createPartnershipAd`. Needs the partnership permission: on `adsReconnectRequired` reconnect the Instagram ads connection in the builder (it requests the Instagram ads scopes plus the partnership ones; Meta prompts only for those not yet granted).",
+      tags: ["Ads"],
+    })
+    .input(listPartnershipContentRequest)
+    .output(listPartnershipContentResponse)
+    .errors(possibleErrorsOnListingPartnershipContent)
+    .handler(async ({ context, input }) => {
+      const page = await partnershipAdService.listContent({
+        ...input,
+        workspaceId: context.workspace.id,
+      })
+      return { data: page.items, nextCursor: page.nextCursor }
+    }),
+
+  createPartnershipAd: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/partnership-ads",
+      summary: "Create creator partnership ad",
+      description:
+        "Starts a PAUSED partnership ad (campaign, ad set, creative, ad) that promotes one creator post from `ads.listPartnershipContent`. Meta keeps the ad in pending delivery until the creator has given permission. Use `ads.publishCampaign` to publish it and `ads.retryCampaign` to resume an interrupted creation (failed, or unfinished and idle for more than 10 minutes). Send an `Idempotency-Key` header to make a retry resume the same ad instead of creating a second one.",
+      successStatus: 201,
+      tags: ["Ads"],
+    })
+    .input(createPartnershipAdRequest)
+    .output(messagingAdOperationPublicResource)
+    .errors(possibleErrorsOnCreatingPartnershipAd)
+    .handler(async ({ context, input }) => {
+      // The middleware's key is released when this throws, so a retry after a
+      // partial Meta write needs a durable key to resume the same operation.
+      const record = await partnershipAdService.createDraft({
+        ...input,
+        workspaceId: context.workspace.id,
+        idempotencyKey: await headerIdempotencyKey({
+          headers: context.headers,
+          apiCredentialId: context.apiCredentialId,
+        }),
+      })
+      return toPublicOperationResource({ ...record, effectiveStatus: null })
+    }),
+
   retryCampaign: workspaceTokenAuthAPI
     .route({
       method: "POST",
       path: "/v1/ads/campaigns/{id}/retry",
       summary: "Resume messaging ad creation",
       description:
-        "Retries a draft messaging ad's creation after a previous attempt failed partway through. Use `ads.listCampaigns` to find its `id` first.",
+        "Retries a draft messaging ad's creation after a previous attempt failed partway through, or stopped and has been idle for more than 10 minutes. Use `ads.listCampaigns` to find its `id` first.",
       tags: ["Ads"],
     })
     .input(operationIdPublicParams)

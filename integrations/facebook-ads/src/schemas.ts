@@ -10,6 +10,12 @@ import {
   type META_STATUS,
 } from "./messaging-ads/constants"
 import type {
+  CreatePartnershipAdCreativeInput,
+  CreatePartnershipAdSetInput,
+  ListPartnershipContentInput,
+  PartnershipContentPage,
+} from "./messaging-ads/partnership-types"
+import type {
   AdAccountDetails,
   AdVideoStatus,
   CreateAdCreativeInput,
@@ -279,6 +285,31 @@ export type FacebookAdsActions = {
     {
       ctx: Context<FacebookAdsAuthValue>
       props: Omit<CreateAdCreativeInput, "accessToken">
+    },
+    MetaAdCreative
+  >
+  getAdAccountBusinessId: Handler<
+    { ctx: Context<FacebookAdsAuthValue>; props: { adAccountId: string } },
+    string | null
+  >
+  listPartnershipContent: Handler<
+    {
+      ctx: Context<FacebookAdsAuthValue>
+      props: Omit<ListPartnershipContentInput, "accessToken">
+    },
+    PartnershipContentPage
+  >
+  createPartnershipAdSet: Handler<
+    {
+      ctx: Context<FacebookAdsAuthValue>
+      props: Omit<CreatePartnershipAdSetInput, "accessToken">
+    },
+    MetaAdSet
+  >
+  createPartnershipAdCreative: Handler<
+    {
+      ctx: Context<FacebookAdsAuthValue>
+      props: Omit<CreatePartnershipAdCreativeInput, "accessToken">
     },
     MetaAdCreative
   >

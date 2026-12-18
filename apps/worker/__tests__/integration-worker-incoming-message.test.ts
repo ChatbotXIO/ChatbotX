@@ -390,6 +390,7 @@ vi.mock("@chatbotx.io/business", () => ({
     recordReplyOccurrence: vi.fn(),
   },
   appointmentService: { cancelAppointmentByToken: vi.fn() },
+  pendingAdClickService: { record: vi.fn(), settleStoredMessage: vi.fn() },
   // Mirror of the real pure helper — the module is fully mocked here.
   getContactInputAttachments: (message: {
     contentAttributes?: unknown

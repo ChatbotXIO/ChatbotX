@@ -3033,6 +3033,13 @@
       "dataManager": "Data Manager API (suositeltu)",
       "legacy": "Vanha lähetys-API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Adsin käyttötaso",
+      "hint": "Aseta taso, jonka Google on hyväksynyt tälle Google Cloud -projektille.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Suosittelijan nimi"
     },
@@ -3139,6 +3146,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS-suostumus"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "Sovelluksen tunnus",
+      "secret": "Sovelluksen salaisuus",
+      "secretKeepHint": "Jätä tyhjäksi, jos haluat säilyttää tallennetun sovelluksen salaisuuden.",
+      "secretIsSet": "Sovelluksen salaisuus on asetettu.",
+      "secretIsNotSet": "Sovelluksen salaisuutta ei ole asetettu.",
+      "secretRequired": "Anna sovelluksen salaisuus: mitään ei ole vielä tallennettu.",
+      "authorizationUrl": "Mainostajan valtuutus-URL",
+      "authorizationUrlHint": "Kopioi se TikTok-sovellussivultasi (Basic Information). Sen on oltava TikTok-osoite, joka alkaa https://.",
+      "redirectUrl": "Uudelleenohjaus-URL",
+      "redirectUrlHint": "Lisää tämä URL sovelluksen uudelleenohjaus-URL-osoitteisiin TikTokissa."
     }
   },
   "flows": {
@@ -4285,6 +4305,38 @@
         "hint": "Nämä mainokset ovat muilla mainostileillä, tai ne on arkistoitu tai poistettu."
       }
     },
+    "google": {
+      "network": {
+        "label": "Verkosto",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads -kampanjat",
+        "total": "Yhteensä",
+        "empty": "Tällä Google Ads -tilillä ei ole kampanjoita tällä aikavälillä.",
+        "search": "Hae kampanjoita"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads ei ole yhdistetty",
+          "body": "Yhdistä Google Ads nähdäksesi kampanjatilastot."
+        },
+        "reconnectRequired": {
+          "title": "Yhdistä Google Ads uudelleen",
+          "body": "Google Ads -yhteys on vanhentunut tai menettänyt oikeutensa. Yhdistä uudelleen jatkaaksesi."
+        },
+        "adAccountNotFound": {
+          "title": "Google Ads -tiliä ei löytynyt",
+          "body": "Yhdistetty Google-käyttäjä ei enää voi lukea tätä Google Ads -tiliä."
+        },
+        "unavailable": {
+          "title": "Google Ads -tilastot eivät ole tilapäisesti saatavilla",
+          "body": "Google rajoittaa, kuinka usein kampanjatilastoja voi lukea. Yritä uudelleen noin {minutes} minuutin kuluttua."
+        }
+      },
+      "stale": "Google Ads -tilastoja ei voitu päivittää. Näytetään tiedot ajalta {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} ei enää toimi tilastojen lukemiseen ja mainosten hallintaan ChatbotXissä.\nChatbotX poistaa tämän yhteyden. Metan ads_management- ja ads_read-oikeudet peruutetaan kyseiseltä Facebook-tililtä vain, jos mikään muu yhteys ei enää käytä niitä; muita oikeuksia ei koskaan peruuteta.\nJo synkronoidut tilastot säilyvät. Metassa pyörivät mainokset eivät pysähdy."
@@ -4304,8 +4356,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Lähettää keskustelujen konversiot Google Adsiin."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Antaa ChatbotXin nähdä TikTok-mainostilisi."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} lisää",
+        "disconnectDescription": "ChatbotX lopettaa tämän TikTok-valtuutuksen käytön ja pyytää TikTokia peruuttamaan käyttöoikeustunnuksen. TikTok-mainostilisi ja mainoksesi eivät muutu. TikTok-kanava (viestit, kommentit, julkaisut) ei muutu."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Ei vielä tuettu: ChatbotX odottaa TikTokin hyväksyntää. Tilillesi ei ole tehty muutoksia.",
+      "reconnectRequired": "Yhdistä uudelleen antaaksesi yhden lisäoikeuden."
     }
   },
   "googleSheets": {
@@ -11841,6 +11905,23 @@
       "refresh": "Päivitä",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-mainokset edellyttävät edelleen linkitettyä Facebook-sivua (Metan vaatimus) — valitset sen mainosta luodessasi.",
       "emptyDashboardNote": "Täällä luodut mainokset näkyvät automaattisesti mainosten yleiskatsauksessa ja tilastoissa."
+    },
+    "partnership": {
+      "cta": "Mainosta sisällöntuottajan julkaisua",
+      "title": "Mainosta sisällöntuottajan julkaisua",
+      "description": "Valitse julkaisu, jossa sisällöntuottaja merkitsi brändisi, ja luo siitä keskeytetty mainos. Mikään ei käynnisty ennen kuin julkaiset sen.",
+      "postsLabel": "Sisällöntuottajien julkaisut",
+      "emptyTitle": "Ei vielä sisällöntuottajien julkaisuja",
+      "emptyHint": "Julkaisu näkyy tässä, kun sisällöntuottaja merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sen yhteistyökumppaniksi ja Meta listaa sen yrityksellesi.",
+      "viewPost": "Näytä julkaisu",
+      "ready": "Valmis mainoksiin",
+      "notReady": "Ei käytettävissä mainoksiin",
+      "loadMore": "Lataa lisää",
+      "loadFailed": "Sisällöntuottajien julkaisuja ei voitu ladata.",
+      "businessMissing": "Tämä mainostili ei kuulu Meta Business Manageriin, jota sisällöntuottajien julkaisut vaativat. Valitse toinen mainostili.",
+      "postRequired": "Valitse ensin julkaisu.",
+      "createDraft": "Luo keskeytetty mainos",
+      "created": "Kumppanuusmainos luotu luonnoksena. Se pysyy keskeytettynä, kunnes julkaiset sen."
     },
     "insights": {
       "title": "Suorituskyky",

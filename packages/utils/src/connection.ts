@@ -424,6 +424,7 @@ export const connectSessionPurposes = z.enum([
   "capi",
   "whatsapp_reconnect",
   "facebook_ads",
+  "tiktok_ads",
   "messaging_ads",
   "lead_ads",
   "meta_catalog",
