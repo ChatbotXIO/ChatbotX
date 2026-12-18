@@ -929,7 +929,9 @@
       "noImageAttachment": "Aucune photo jointe",
       "moderated": "Masqué ou supprimé par la modération",
       "postHashtagNotMatched": "La publication n'a aucun hashtag correspondant",
-      "postCaptionUnavailable": "Impossible de lire le texte de la publication"
+      "postCaptionUnavailable": "Impossible de lire le texte de la publication",
+      "contactHasPhoneNumber": "Le contact a déjà un numéro de téléphone",
+      "commentHasPhoneNumber": "Le commentaire contient un numéro de téléphone"
     },
     "replyTo": {
       "mentions": "Commentaires avec suffisamment de mentions",
@@ -1073,6 +1075,50 @@
       "description": "Répondre uniquement aux publications dont le texte contient au moins un de ces hashtags. Saisissez un hashtag puis appuyez sur Entrée. Un hashtag ajouté plus tard à une publication est pris en compte en 10 minutes environ.",
       "placeholder": "ex. : automation",
       "required": "Ajoutez au moins un hashtag."
+    },
+    "schedule": {
+      "enabled": "Répondre uniquement pendant certaines heures",
+      "startTime": "De",
+      "endTime": "À",
+      "hint": "Utilise le fuseau horaire de l'espace de travail et s'applique à la réponse publique comme au message privé. Si l'heure de fin précède l'heure de début, la plage passe la nuit."
+    },
+    "phoneOptions": {
+      "title": "Numéro de téléphone",
+      "skipPublicReplyIfContactHasPhone": "Ne pas répondre au commentaire si le contact a déjà un numéro de téléphone",
+      "skipPrivateReplyIfContactHasPhone": "Ne pas envoyer le message privé si le contact a déjà un numéro de téléphone",
+      "skipPrivateReplyIfCommentHasPhone": "Ne pas envoyer le message privé si le commentaire contient un numéro de téléphone",
+      "savePhoneToContact": "Enregistrer sur le contact le numéro trouvé dans le commentaire",
+      "savePhoneToContactDescription": "Quand un commentaire contient un numéro de téléphone, il est enregistré comme numéro du contact."
+    },
+    "saveToCustomFields": {
+      "title": "Enregistrer le commentaire dans des champs personnalisés",
+      "description": "Chaque commentaire traité écrase les champs choisis.",
+      "commentText": "Texte du commentaire",
+      "phoneNumber": "Numéro de téléphone du commentaire",
+      "commentId": "ID du commentaire",
+      "postId": "ID de la publication",
+      "none": "Ne pas enregistrer"
+    },
+    "replyRules": {
+      "title": "Groupes de mots-clés",
+      "description": "Donnez des réponses différentes selon les commentaires. Les groupes sont vérifiés de haut en bas et le premier qui correspond envoie sa réponse.",
+      "add": "Ajouter un groupe",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "ruleLabel": "Groupe {number}",
+      "conditionType": "Quand le commentaire",
+      "condition": {
+        "keywords": "Contient un mot-clé",
+        "phoneNumber": "Contient un numéro de téléphone",
+        "mentions": "Identifie des personnes"
+      },
+      "match": "Correspondance",
+      "defaultReplyHint": "Si aucun groupe ne correspond, la réponse par défaut ci-dessus est utilisée."
+    },
+    "testOnMessenger": {
+      "button": "Tester sur Messenger",
+      "saveFirst": "Enregistrez d'abord vos modifications, puis testez.",
+      "opened": "Messenger est ouvert. Si on vous le demande, touchez Démarrer pour recevoir le message."
     }
   },
   "condition": {

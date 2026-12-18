@@ -2513,7 +2513,9 @@
       "noImageAttachment": "Nicio fotografie atașată",
       "moderated": "Ascuns sau șters de moderare",
       "postHashtagNotMatched": "Postarea nu are niciun hashtag potrivit",
-      "postCaptionUnavailable": "Textul postării nu a putut fi citit"
+      "postCaptionUnavailable": "Textul postării nu a putut fi citit",
+      "contactHasPhoneNumber": "Contactul are deja un număr de telefon",
+      "commentHasPhoneNumber": "Comentariul conține un număr de telefon"
     },
     "replyTo": {
       "mentions": "Comentarii cu suficiente mențiuni",
@@ -2657,6 +2659,50 @@
       "description": "Răspunde doar la postările al căror text conține cel puțin unul dintre aceste hashtaguri. Scrie un hashtag și apasă Enter. Un hashtag adăugat ulterior unei postări este detectat în aproximativ 10 minute.",
       "placeholder": "ex. automation",
       "required": "Adaugă cel puțin un hashtag."
+    },
+    "schedule": {
+      "enabled": "Răspunde doar în intervalul stabilit",
+      "startTime": "De la",
+      "endTime": "Până la",
+      "hint": "Folosește fusul orar al spațiului de lucru și se aplică atât răspunsului public, cât și mesajului privat. Dacă ora de sfârșit e înaintea orei de început, intervalul trece peste noapte."
+    },
+    "phoneOptions": {
+      "title": "Număr de telefon",
+      "skipPublicReplyIfContactHasPhone": "Nu răspunde la comentariu dacă contactul are deja un număr de telefon",
+      "skipPrivateReplyIfContactHasPhone": "Nu trimite mesajul privat dacă contactul are deja un număr de telefon",
+      "skipPrivateReplyIfCommentHasPhone": "Nu trimite mesajul privat dacă comentariul conține un număr de telefon",
+      "savePhoneToContact": "Salvează la contact numărul din comentariu",
+      "savePhoneToContactDescription": "Când un comentariu conține un număr de telefon, acesta e salvat ca număr al contactului."
+    },
+    "saveToCustomFields": {
+      "title": "Salvează comentariul în câmpuri personalizate",
+      "description": "Fiecare comentariu la care se răspunde suprascrie câmpurile alese.",
+      "commentText": "Textul comentariului",
+      "phoneNumber": "Numărul de telefon din comentariu",
+      "commentId": "ID comentariu",
+      "postId": "ID postare",
+      "none": "Nu salva"
+    },
+    "replyRules": {
+      "title": "Grupuri de cuvinte-cheie",
+      "description": "Dă răspunsuri diferite pentru comentarii diferite. Grupurile sunt verificate de sus în jos, iar primul care se potrivește trimite răspunsul său.",
+      "add": "Adaugă grup",
+      "moveUp": "Mută în sus",
+      "moveDown": "Mută în jos",
+      "ruleLabel": "Grupul {number}",
+      "conditionType": "Când comentariul",
+      "condition": {
+        "keywords": "Are un cuvânt-cheie",
+        "phoneNumber": "Conține un număr de telefon",
+        "mentions": "Etichetează persoane"
+      },
+      "match": "Potrivire",
+      "defaultReplyHint": "Dacă niciun grup nu se potrivește, se folosește răspunsul implicit de mai sus."
+    },
+    "testOnMessenger": {
+      "button": "Testează în Messenger",
+      "saveFirst": "Salvează mai întâi modificările, apoi testează.",
+      "opened": "Messenger s-a deschis. Dacă ți se cere, atinge Începe pentru a primi mesajul."
     }
   },
   "condition": {

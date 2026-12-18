@@ -183,6 +183,7 @@ export const TEMPLATE_LOCKED_CONTENT_KEYS: Readonly<
     "post",
     "privateReply",
     "publicReply",
+    "replyRules",
     "includeKeywords",
     "excludeKeywords",
     "excludeKeywordsType",

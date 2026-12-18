@@ -73,6 +73,14 @@ export function EditThreadsCommentForm({
         trackUserTags: initialData.options.trackUserTags,
         onlyCommentsWithImage:
           initialData.options.onlyCommentsWithImage ?? false,
+        skipPublicReplyIfContactHasPhone:
+          initialData.options.skipPublicReplyIfContactHasPhone,
+        skipPrivateReplyIfContactHasPhone:
+          initialData.options.skipPrivateReplyIfContactHasPhone,
+        skipPrivateReplyIfCommentHasPhone:
+          initialData.options.skipPrivateReplyIfCommentHasPhone,
+        savePhoneToContact: initialData.options.savePhoneToContact,
+        saveToCustomFields: initialData.options.saveToCustomFields,
       },
       hideComments: {
         all: initialData.hideComments.all,
@@ -88,6 +96,12 @@ export function EditThreadsCommentForm({
         ),
       },
       replyAfter: initialData.replyAfter,
+      replyRules: initialData.replyRules.map((rule) => ({
+        ...rule,
+        publicReply: normalizeReplyTexts(rule.publicReply),
+      })),
+      startTime: initialData.startTime,
+      endTime: initialData.endTime,
     },
   })
 

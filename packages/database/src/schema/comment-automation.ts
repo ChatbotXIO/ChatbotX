@@ -16,6 +16,7 @@ import {
   type CommentPost,
   type CommentReply,
   type CommentReplyAfter,
+  type CommentReplyRule,
   commentAutomationTypes,
   commentExcludeKeywordsTypes,
 } from "../partials/comment-automation"
@@ -137,6 +138,16 @@ export const commentAutomationModel = pgTable(
       .$type<CommentReply>()
       .notNull()
       .default(sql`'{"type":"none","value":null}'`),
+    /**
+     * Reply rules tried in order before the default reply: the first whose
+     * condition matches answers with its own replies (see
+     * `matchReplyRule`). `[]` keeps the automation's old single-reply
+     * behavior, so the column needs no backfill.
+     */
+    replyRules: jsonb()
+      .$type<CommentReplyRule[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     includeKeywords: jsonb()
       .$type<CommentIncludeKeywords>()
       .notNull()

@@ -2,6 +2,7 @@ import {
   commentExcludeKeywordsTypes,
   commentHideCommentsSchema,
   commentIncludeKeywordsSchema,
+  commentReplyGateOptionsSchema,
 } from "@chatbotx.io/database/partials"
 import {
   commentAutomationModel,
@@ -9,6 +10,7 @@ import {
 } from "@chatbotx.io/database/schema"
 import z from "zod"
 import { automationInboxIdResourceSchema } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedResourceFields } from "@/features/shared/comment-automation/schema/automation-fields"
 
 const tiktokReplySchema = z.discriminatedUnion("type", [
   z.object({
@@ -52,7 +54,7 @@ export const tiktokCommentResource = createSelectSchema(
     includeKeywords: commentIncludeKeywordsSchema,
     excludeKeywords: z.array(z.string()),
     excludeKeywordsType: commentExcludeKeywordsTypes,
-    options: z.object({
+    options: commentReplyGateOptionsSchema.extend({
       replyToNewContactsOnly: z.boolean(),
       replyOncePerUserPerPost: z.boolean(),
       // Supported, unlike Threads — `business/comment/like/`.
@@ -62,6 +64,7 @@ export const tiktokCommentResource = createSelectSchema(
       trackUserTags: z.boolean(),
     }),
     hideComments: commentHideCommentsSchema,
+    ...commentAutomationSharedResourceFields,
     replyAfter: z.object({
       type: z.enum([
         "immediately",

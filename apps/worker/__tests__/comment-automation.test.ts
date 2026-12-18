@@ -24,6 +24,9 @@ const { mockMapToChannelError } = await vi.hoisted(async () => {
 // ---------------------------------------------------------------------------
 
 const {
+  mockContactFindById,
+  mockSetCustomFieldValues,
+  mockUpdateContactFromMessage,
   mockFindContactInboxBy,
   mockFindActiveAutomations,
   mockIsWithinSchedule,
@@ -69,6 +72,9 @@ const {
   mockClearPrivateReplyAttempt,
   mockRecordPrivateReplySource,
 } = vi.hoisted(() => ({
+  mockContactFindById: vi.fn(),
+  mockSetCustomFieldValues: vi.fn(),
+  mockUpdateContactFromMessage: vi.fn(),
   mockRecordPrivateReplySource: vi.fn(),
   mockTryMarkPrivateReply: vi.fn(),
   mockClearPrivateReplyAttempt: vi.fn(),
@@ -156,7 +162,12 @@ vi.mock("@chatbotx.io/business", () => ({
     findBy: mockFindContactInboxBy,
     countExistingTaggedIdentities: mockCountExistingTaggedIdentities,
   },
-  contactService: { incrementTagCounters: mockIncrementTagCounters },
+  contactService: {
+    incrementTagCounters: mockIncrementTagCounters,
+    findById: mockContactFindById,
+  },
+  contactCustomFieldService: { setValues: mockSetCustomFieldValues },
+  updateContactFromMessage: mockUpdateContactFromMessage,
   aiAgentService: { findBy: mockAiAgentFindBy },
   conversationService: {
     findBy: mockConversationFindBy,
@@ -360,7 +371,8 @@ const REEL_COMMENT_ID = `${REEL_STORY_ID}_1779826613208365`
 
 type AutomationOverrides = {
   id?: string
-  options?: Record<string, boolean>
+  options?: Record<string, unknown>
+  replyRules?: unknown[]
   post?: { type: string; value: string[] }
   includeKeywords?: { type: string; value: string[]; mentionCount?: number }
   excludeKeywords?: string[]
@@ -380,6 +392,7 @@ function buildAutomation(overrides: AutomationOverrides = {}) {
     excludeKeywordsType: overrides.excludeKeywordsType ?? "contain",
     publicReply: overrides.publicReply ?? { type: "none", value: null },
     privateReply: overrides.privateReply ?? { type: "none", value: null },
+    replyRules: overrides.replyRules ?? [],
     options: {
       replyToNewContactsOnly: false,
       replyOncePerUserPerPost: false,
@@ -477,6 +490,9 @@ beforeEach(() => {
     sourceId: null,
   })
   mockIsWithinSchedule.mockReturnValue(true)
+  mockContactFindById.mockResolvedValue({ id: "contact-1", phoneNumber: null })
+  mockSetCustomFieldValues.mockResolvedValue(undefined)
+  mockUpdateContactFromMessage.mockResolvedValue({})
   mockHasRepliedOnOtherPost.mockResolvedValue(false)
   mockMessageCreate.mockResolvedValue({
     id: "message-1",
@@ -4327,6 +4343,33 @@ describe("processCommentAutomation misses", () => {
       arrange: () => mockIsWithinSchedule.mockReturnValue(false),
     },
     {
+      reason: "contactHasPhoneNumber",
+      automation: { options: { skipPublicReplyIfContactHasPhone: true } },
+      arrange: () =>
+        mockContactFindById.mockResolvedValue({
+          id: "contact-1",
+          phoneNumber: "+84912345678",
+        }),
+    },
+    {
+      // Every case keeps a public reply on, so the public half has to go
+      // too for the comment to be a miss rather than an answered one.
+      reason: "commentHasPhoneNumber",
+      automation: {
+        options: {
+          skipPrivateReplyIfCommentHasPhone: true,
+          skipPublicReplyIfContactHasPhone: true,
+        },
+        privateReply: { type: "text", value: "dm" },
+      },
+      arrange: () =>
+        mockContactFindById.mockResolvedValue({
+          id: "contact-1",
+          phoneNumber: "+84912345678",
+        }),
+      job: { message: "0912345678" },
+    },
+    {
       reason: "postNotMatched",
       automation: { post: { type: "postIds", value: ["999_888"] } },
     },
@@ -5370,5 +5413,249 @@ describe("processCommentAutomation post-target priority after AI moderation and 
         reason: "alreadyRepliedOnPost",
       }),
     ])
+  })
+})
+
+describe("processCommentAutomation reply rules", () => {
+  const publicTexts = () =>
+    mockMessageCreate.mock.calls.map(([input]) => input.text)
+
+  const rule = (
+    id: string,
+    condition: Record<string, unknown>,
+    text: string,
+    privateText?: string,
+  ) => ({
+    id,
+    condition,
+    publicReply: { type: "text", value: text, values: [{ value: text }] },
+    privateReply: privateText
+      ? { type: "text", value: privateText }
+      : { type: "none", value: null },
+  })
+
+  beforeEach(() => {
+    mockContactVariableReplaceAll.mockImplementation(
+      ({ text }: { text: string }) => Promise.resolve(text),
+    )
+  })
+
+  test("the first matching rule answers with its own reply, not the default", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        publicReply: { type: "text", value: "default" },
+        replyRules: [
+          rule(
+            "r1",
+            { type: "keywords", keywords: ["giá"], match: "contain" },
+            "price",
+          ),
+          rule(
+            "r2",
+            { type: "keywords", keywords: ["gia"], match: "contain" },
+            "second",
+          ),
+        ],
+      }),
+    ])
+
+    // Accents are ignored, like every keyword match: "Gia" meets rule 1's "giá".
+    await processCommentAutomation(
+      buildJobData({ message: "Gia bao nhiêu" }) as any,
+    )
+
+    expect(publicTexts()).toEqual(["price"])
+  })
+
+  test("no rule matches: the default keywords and reply apply", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        publicReply: { type: "text", value: "default" },
+        replyRules: [
+          rule(
+            "r1",
+            { type: "keywords", keywords: ["ship"], match: "equal" },
+            "ship",
+          ),
+        ],
+      }),
+    ])
+
+    await processCommentAutomation(
+      buildJobData({ message: "ship không?" }) as any,
+    )
+
+    expect(publicTexts()).toEqual(["default"])
+  })
+
+  test("a matched rule skips the default includeKeywords filter", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        includeKeywords: { type: "contain", value: ["mua"] },
+        publicReply: { type: "text", value: "default" },
+        replyRules: [rule("phone", { type: "phoneNumber" }, "got your number")],
+      }),
+    ])
+
+    await processCommentAutomation(
+      buildJobData({ message: "sdt em 0912 345 678" }) as any,
+    )
+
+    expect(publicTexts()).toEqual(["got your number"])
+  })
+
+  test("a mentions rule matches once the comment tags enough accounts", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        replyRules: [
+          rule("tag3", { type: "mentions", minCount: 3 }, "three"),
+          rule("tag2", { type: "mentions", minCount: 2 }, "two"),
+        ],
+      }),
+    ])
+
+    await processCommentAutomation(
+      buildJobData({
+        message: "@a @b",
+        tags: [
+          { id: "u1", name: "A" },
+          { id: "u2", name: "B" },
+        ],
+      }) as any,
+    )
+
+    expect(publicTexts()).toEqual(["two"])
+  })
+
+  test("exclude keywords still decline a comment a rule matched", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        excludeKeywords: ["spam"],
+        replyRules: [
+          rule(
+            "r1",
+            { type: "keywords", keywords: ["giá"], match: "contain" },
+            "price",
+          ),
+        ],
+      }),
+    ])
+
+    await processCommentAutomation(buildJobData({ message: "giá spam" }) as any)
+
+    expect(mockMessageCreate).not.toHaveBeenCalled()
+    expect(mockRecordMisses.mock.calls[0]?.[0]).toEqual([
+      expect.objectContaining({ reason: "keywordsNotMatched" }),
+    ])
+  })
+})
+
+describe("processCommentAutomation phone options", () => {
+  beforeEach(() => {
+    mockContactVariableReplaceAll.mockImplementation(
+      ({ text }: { text: string }) => Promise.resolve(text),
+    )
+  })
+
+  test("contact already has a phone: the public reply is skipped, the private one still goes out", async () => {
+    mockContactFindById.mockResolvedValue({
+      id: "contact-1",
+      phoneNumber: "+84912345678",
+    })
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        options: { skipPublicReplyIfContactHasPhone: true },
+        publicReply: { type: "text", value: "public" },
+        privateReply: { type: "text", value: "private" },
+      }),
+    ])
+
+    await processCommentAutomation(buildJobData({ message: "hello" }) as any)
+
+    expect(mockSendPrivateReply).toHaveBeenCalledTimes(1)
+    expect(
+      mockMessageCreate.mock.calls.some(([input]) => input.text === "public"),
+    ).toBe(false)
+  })
+
+  test("comment has a phone and only a private reply: nothing is sent, the slot is handed back and a miss is recorded", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        options: {
+          replyOncePerUserPerPost: true,
+          skipPrivateReplyIfCommentHasPhone: true,
+        },
+        privateReply: { type: "text", value: "private" },
+      }),
+    ])
+    mockFindDedup.mockResolvedValue(undefined)
+
+    await processCommentAutomation(
+      buildJobData({ message: "0912345678 nhé" }) as any,
+    )
+
+    expect(mockSendPrivateReply).not.toHaveBeenCalled()
+    expect(mockInsertDedup).not.toHaveBeenCalled()
+    expect(mockDeleteDedup).toHaveBeenCalledTimes(1)
+    expect(mockRecordMisses.mock.calls[0]?.[0]).toEqual([
+      expect.objectContaining({ reason: "commentHasPhoneNumber" }),
+    ])
+  })
+
+  test("the phone options never look up the contact when they are off", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({ publicReply: { type: "text", value: "public" } }),
+    ])
+
+    await processCommentAutomation(buildJobData() as any)
+
+    expect(mockContactFindById).not.toHaveBeenCalled()
+  })
+})
+
+describe("processCommentAutomation save to contact", () => {
+  test("writes the chosen comment parts to their custom fields", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        options: {
+          saveToCustomFields: {
+            commentText: "cf-text",
+            phoneNumber: "cf-phone",
+            postId: "cf-post",
+          },
+        },
+        publicReply: { type: "text", value: "thanks" },
+      }),
+    ])
+
+    await processCommentAutomation(
+      buildJobData({ message: "lấy 2 cái, sđt 0912345678" }) as any,
+    )
+    await vi.waitFor(() => expect(mockSetCustomFieldValues).toHaveBeenCalled())
+
+    expect(mockSetCustomFieldValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "workspace-1",
+        contactId: "contact-1",
+        fields: [
+          { customFieldId: "cf-text", value: "lấy 2 cái, sđt 0912345678" },
+          { customFieldId: "cf-phone", value: "+84912345678" },
+          { customFieldId: "cf-post", value: POST_ID },
+        ],
+      }),
+    )
+  })
+
+  test("a comment without a phone writes no phone field", async () => {
+    mockFindActiveAutomations.mockResolvedValue([
+      buildAutomation({
+        options: { saveToCustomFields: { phoneNumber: "cf-phone" } },
+        publicReply: { type: "text", value: "thanks" },
+      }),
+    ])
+
+    await processCommentAutomation(buildJobData({ message: "đẹp quá" }) as any)
+
+    expect(mockSetCustomFieldValues).not.toHaveBeenCalled()
   })
 })

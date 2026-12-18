@@ -21,6 +21,10 @@ vi.mock("@/features/ai-agents/hooks/use-ai-agents", () => ({
   useAIAgentSelectOptions: () => ({ options: [], isError: false }),
 }))
 
+vi.mock("@/features/custom-fields/provider/custom-field-hook", () => ({
+  useCustomFieldSelectOptions: () => [],
+}))
+
 vi.mock("@/hooks/routing", () => ({
   useWorkspaceId: () => "ws-1",
 }))

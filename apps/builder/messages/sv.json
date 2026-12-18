@@ -1009,7 +1009,9 @@
       "noImageAttachment": "Ingen bild bifogad",
       "moderated": "Dold eller borttagen av moderering",
       "postHashtagNotMatched": "Inlägget har ingen matchande hashtagg",
-      "postCaptionUnavailable": "Inläggets text kunde inte läsas"
+      "postCaptionUnavailable": "Inläggets text kunde inte läsas",
+      "contactHasPhoneNumber": "Kontakten har redan ett telefonnummer",
+      "commentHasPhoneNumber": "Kommentaren innehåller ett telefonnummer"
     },
     "replyTo": {
       "mentions": "Kommentarer med tillräckligt många omnämnanden",
@@ -1153,6 +1155,50 @@
       "description": "Svara bara på inlägg vars text innehåller minst en av dessa hashtaggar. Skriv en hashtagg och tryck på Enter. En hashtagg som läggs till i ett inlägg senare upptäcks inom cirka 10 minuter.",
       "placeholder": "t.ex. automation",
       "required": "Lägg till minst en hashtagg."
+    },
+    "schedule": {
+      "enabled": "Svara bara under angivna tider",
+      "startTime": "Från",
+      "endTime": "Till",
+      "hint": "Använder arbetsytans tidszon och gäller både det offentliga svaret och det privata meddelandet. Om sluttiden är före starttiden sträcker sig tidsfönstret över natten."
+    },
+    "phoneOptions": {
+      "title": "Telefonnummer",
+      "skipPublicReplyIfContactHasPhone": "Svara inte på kommentaren om kontakten redan har ett telefonnummer",
+      "skipPrivateReplyIfContactHasPhone": "Skicka inte det privata meddelandet om kontakten redan har ett telefonnummer",
+      "skipPrivateReplyIfCommentHasPhone": "Skicka inte det privata meddelandet om kommentaren innehåller ett telefonnummer",
+      "savePhoneToContact": "Spara telefonnumret från kommentaren på kontakten",
+      "savePhoneToContactDescription": "När en kommentar innehåller ett telefonnummer sparas det som kontaktens telefonnummer."
+    },
+    "saveToCustomFields": {
+      "title": "Spara kommentaren i anpassade fält",
+      "description": "Varje besvarad kommentar skriver över de fält du väljer.",
+      "commentText": "Kommentarstext",
+      "phoneNumber": "Telefonnummer i kommentaren",
+      "commentId": "Kommentars-ID",
+      "postId": "Inläggs-ID",
+      "none": "Spara inte"
+    },
+    "replyRules": {
+      "title": "Nyckelordsgrupper",
+      "description": "Ge olika kommentarer olika svar. Grupperna kontrolleras uppifrån och ned, och den första som matchar skickar sitt svar.",
+      "add": "Lägg till grupp",
+      "moveUp": "Flytta upp",
+      "moveDown": "Flytta ned",
+      "ruleLabel": "Grupp {number}",
+      "conditionType": "När kommentaren",
+      "condition": {
+        "keywords": "Har ett nyckelord",
+        "phoneNumber": "Innehåller ett telefonnummer",
+        "mentions": "Taggar personer"
+      },
+      "match": "Matchning",
+      "defaultReplyHint": "Om ingen grupp matchar används standardsvaret ovan."
+    },
+    "testOnMessenger": {
+      "button": "Testa i Messenger",
+      "saveFirst": "Spara dina ändringar först och testa sedan.",
+      "opened": "Messenger har öppnats. Tryck på Kom igång om du blir tillfrågad för att få meddelandet."
     }
   },
   "channels": {

@@ -929,7 +929,9 @@
       "noImageAttachment": "写真が添付されていません",
       "moderated": "モデレーションにより非表示または削除されました",
       "postHashtagNotMatched": "投稿に一致するハッシュタグがありません",
-      "postCaptionUnavailable": "投稿の本文を読み取れませんでした"
+      "postCaptionUnavailable": "投稿の本文を読み取れませんでした",
+      "contactHasPhoneNumber": "連絡先にはすでに電話番号があります",
+      "commentHasPhoneNumber": "コメントに電話番号が含まれています"
     },
     "replyTo": {
       "mentions": "十分なメンションがあるコメント",
@@ -1073,6 +1075,50 @@
       "description": "本文にこれらのハッシュタグのいずれかを含む投稿にのみ返信します。ハッシュタグを入力して Enter を押してください。後から投稿に追加したハッシュタグは約10分以内に反映されます。",
       "placeholder": "例: automation",
       "required": "ハッシュタグを1つ以上追加してください。"
+    },
+    "schedule": {
+      "enabled": "指定した時間帯のみ返信する",
+      "startTime": "開始",
+      "endTime": "終了",
+      "hint": "ワークスペースのタイムゾーンを使い、公開返信とプライベートメッセージの両方に適用されます。終了時刻が開始時刻より早い場合は、日をまたいだ時間帯になります。"
+    },
+    "phoneOptions": {
+      "title": "電話番号",
+      "skipPublicReplyIfContactHasPhone": "連絡先にすでに電話番号がある場合はコメントに返信しない",
+      "skipPrivateReplyIfContactHasPhone": "連絡先にすでに電話番号がある場合はプライベートメッセージを送らない",
+      "skipPrivateReplyIfCommentHasPhone": "コメントに電話番号が含まれる場合はプライベートメッセージを送らない",
+      "savePhoneToContact": "コメント内の電話番号を連絡先に保存する",
+      "savePhoneToContactDescription": "コメントに電話番号が含まれている場合、連絡先の電話番号として保存されます。"
+    },
+    "saveToCustomFields": {
+      "title": "コメントをカスタムフィールドに保存",
+      "description": "返信したコメントごとに、選んだフィールドが上書きされます。",
+      "commentText": "コメント本文",
+      "phoneNumber": "コメント内の電話番号",
+      "commentId": "コメントID",
+      "postId": "投稿ID",
+      "none": "保存しない"
+    },
+    "replyRules": {
+      "title": "キーワードグループ",
+      "description": "コメントごとに異なる返信を設定します。グループは上から順に確認され、最初に一致したグループの返信が送られます。",
+      "add": "グループを追加",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "ruleLabel": "グループ {number}",
+      "conditionType": "コメントが",
+      "condition": {
+        "keywords": "キーワードを含む",
+        "phoneNumber": "電話番号を含む",
+        "mentions": "人をタグ付けしている"
+      },
+      "match": "一致方法",
+      "defaultReplyHint": "どのグループにも一致しない場合は、上のデフォルト返信が使われます。"
+    },
+    "testOnMessenger": {
+      "button": "Messengerでテスト",
+      "saveFirst": "先に変更を保存してからテストしてください。",
+      "opened": "Messengerを開きました。求められたら「スタート」をタップしてメッセージを受け取ってください。"
     }
   },
   "condition": {

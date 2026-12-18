@@ -9898,7 +9898,9 @@
       "noImageAttachment": "לא צורפה תמונה",
       "moderated": "הוסתר או נמחק על ידי ניהול התוכן",
       "postHashtagNotMatched": "בפוסט אין האשטג תואם",
-      "postCaptionUnavailable": "לא ניתן היה לקרוא את טקסט הפוסט"
+      "postCaptionUnavailable": "לא ניתן היה לקרוא את טקסט הפוסט",
+      "contactHasPhoneNumber": "לאיש הקשר כבר יש מספר טלפון",
+      "commentHasPhoneNumber": "התגובה מכילה מספר טלפון"
     },
     "replyTo": {
       "mentions": "תגובות עם מספיק אזכורים",
@@ -10042,6 +10044,50 @@
       "description": "להגיב רק לפוסטים שהטקסט שלהם מכיל לפחות אחד מההאשטגים האלה. הקלידו האשטג ולחצו Enter. האשטג שנוסף לפוסט מאוחר יותר יזוהה תוך כ-10 דקות.",
       "placeholder": "לדוגמה: automation",
       "required": "הוסיפו לפחות האשטג אחד."
+    },
+    "schedule": {
+      "enabled": "להגיב רק בשעות מוגדרות",
+      "startTime": "מ-",
+      "endTime": "עד",
+      "hint": "משתמש באזור הזמן של סביבת העבודה וחל גם על התגובה הציבורית וגם על ההודעה הפרטית. אם שעת הסיום מוקדמת משעת ההתחלה, החלון נמשך לאורך הלילה."
+    },
+    "phoneOptions": {
+      "title": "מספר טלפון",
+      "skipPublicReplyIfContactHasPhone": "לא להגיב לתגובה אם לאיש הקשר כבר יש מספר טלפון",
+      "skipPrivateReplyIfContactHasPhone": "לא לשלוח הודעה פרטית אם לאיש הקשר כבר יש מספר טלפון",
+      "skipPrivateReplyIfCommentHasPhone": "לא לשלוח הודעה פרטית אם התגובה מכילה מספר טלפון",
+      "savePhoneToContact": "לשמור באיש הקשר את מספר הטלפון מהתגובה",
+      "savePhoneToContactDescription": "כשתגובה מכילה מספר טלפון, הוא נשמר כמספר הטלפון של איש הקשר."
+    },
+    "saveToCustomFields": {
+      "title": "לשמור את התגובה בשדות מותאמים",
+      "description": "כל תגובה שנענתה דורסת את השדות שבחרת.",
+      "commentText": "טקסט התגובה",
+      "phoneNumber": "מספר הטלפון בתגובה",
+      "commentId": "מזהה התגובה",
+      "postId": "מזהה הפוסט",
+      "none": "לא לשמור"
+    },
+    "replyRules": {
+      "title": "קבוצות מילות מפתח",
+      "description": "תנו תשובות שונות לתגובות שונות. הקבוצות נבדקות מלמעלה למטה, והקבוצה הראשונה שתואמת שולחת את התשובה שלה.",
+      "add": "הוספת קבוצה",
+      "moveUp": "הזזה למעלה",
+      "moveDown": "הזזה למטה",
+      "ruleLabel": "קבוצה {number}",
+      "conditionType": "כשהתגובה",
+      "condition": {
+        "keywords": "מכילה מילת מפתח",
+        "phoneNumber": "מכילה מספר טלפון",
+        "mentions": "מתייגת אנשים"
+      },
+      "match": "התאמה",
+      "defaultReplyHint": "אם אף קבוצה לא תואמת, נעשה שימוש בתשובת ברירת המחדל שלמעלה."
+    },
+    "testOnMessenger": {
+      "button": "בדיקה ב-Messenger",
+      "saveFirst": "שמרו קודם את השינויים ואז בדקו.",
+      "opened": "Messenger נפתח. אם תתבקשו, הקישו על 'התחל' כדי לקבל את ההודעה."
     }
   },
   "condition": {

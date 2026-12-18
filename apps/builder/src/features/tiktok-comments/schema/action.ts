@@ -3,6 +3,7 @@ import {
   commentAIModerationSchema,
   commentExcludeKeywordsTypes,
   commentIncludeKeywordsSchema,
+  commentReplyGateOptionsSchema,
   resolveReplyTexts,
 } from "@chatbotx.io/database/partials"
 import type { CommentAutomationModel } from "@chatbotx.io/database/types"
@@ -16,6 +17,7 @@ import {
 } from "nuqs/server"
 import z from "zod"
 import { automationInboxIdSchema } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedRequestFields } from "@/features/shared/comment-automation/schema/automation-fields"
 import { basePaginationRequest } from "@/lib/pagination"
 import { tiktokCommentResource } from "./resource"
 
@@ -186,7 +188,7 @@ export function createTiktokCommentRequestSchema(
   // `likeUserComment` is here and not on the Threads schema because TikTok
   // really can like a comment. `trackUserTags` counts `@handle`s in the text —
   // TikTok sends no structured tag list.
-  const tiktokOptionsSchema = z.object({
+  const tiktokOptionsSchema = commentReplyGateOptionsSchema.extend({
     replyToNewContactsOnly: z.boolean(),
     replyOncePerUserPerPost: z.boolean(),
     likeUserComment: z.boolean(),
@@ -311,6 +313,7 @@ export function createTiktokCommentRequestSchema(
     replyAfter: tiktokReplyAfterSchema.describe(
       "Delay before sending the reply.",
     ),
+    ...commentAutomationSharedRequestFields,
   })
 }
 

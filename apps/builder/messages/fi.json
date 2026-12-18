@@ -929,7 +929,9 @@
       "noImageAttachment": "Ei liitettyä kuvaa",
       "moderated": "Moderointi piilotti tai poisti",
       "postHashtagNotMatched": "Julkaisussa ei ole vastaavaa aihetunnistetta",
-      "postCaptionUnavailable": "Julkaisun tekstiä ei voitu lukea"
+      "postCaptionUnavailable": "Julkaisun tekstiä ei voitu lukea",
+      "contactHasPhoneNumber": "Kontaktilla on jo puhelinnumero",
+      "commentHasPhoneNumber": "Kommentissa on puhelinnumero"
     },
     "replyTo": {
       "mentions": "Kommentit, joissa on tarpeeksi mainintoja",
@@ -1073,6 +1075,50 @@
       "description": "Vastaa vain julkaisuihin, joiden tekstissä on vähintään yksi näistä aihetunnisteista. Kirjoita aihetunniste ja paina Enter. Julkaisuun myöhemmin lisätty aihetunniste tunnistetaan noin 10 minuutin kuluessa.",
       "placeholder": "esim. automation",
       "required": "Lisää vähintään yksi aihetunniste."
+    },
+    "schedule": {
+      "enabled": "Vastaa vain määritettyinä aikoina",
+      "startTime": "Alkaen",
+      "endTime": "Asti",
+      "hint": "Käyttää työtilan aikavyöhykettä ja koskee sekä julkista vastausta että yksityisviestiä. Jos loppuaika on ennen alkuaikaa, aikaikkuna jatkuu yön yli."
+    },
+    "phoneOptions": {
+      "title": "Puhelinnumero",
+      "skipPublicReplyIfContactHasPhone": "Älä vastaa kommenttiin, jos kontaktilla on jo puhelinnumero",
+      "skipPrivateReplyIfContactHasPhone": "Älä lähetä yksityisviestiä, jos kontaktilla on jo puhelinnumero",
+      "skipPrivateReplyIfCommentHasPhone": "Älä lähetä yksityisviestiä, jos kommentissa on puhelinnumero",
+      "savePhoneToContact": "Tallenna kommentin puhelinnumero kontaktille",
+      "savePhoneToContactDescription": "Kun kommentissa on puhelinnumero, se tallennetaan kontaktin puhelinnumeroksi."
+    },
+    "saveToCustomFields": {
+      "title": "Tallenna kommentti mukautettuihin kenttiin",
+      "description": "Jokainen vastattu kommentti korvaa valitsemiesi kenttien arvot.",
+      "commentText": "Kommentin teksti",
+      "phoneNumber": "Kommentin puhelinnumero",
+      "commentId": "Kommentin tunnus",
+      "postId": "Julkaisun tunnus",
+      "none": "Älä tallenna"
+    },
+    "replyRules": {
+      "title": "Avainsanaryhmät",
+      "description": "Anna eri kommenteille eri vastaukset. Ryhmät tarkistetaan ylhäältä alas, ja ensimmäinen osuva ryhmä lähettää vastauksensa.",
+      "add": "Lisää ryhmä",
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas",
+      "ruleLabel": "Ryhmä {number}",
+      "conditionType": "Kun kommentti",
+      "condition": {
+        "keywords": "Sisältää avainsanan",
+        "phoneNumber": "Sisältää puhelinnumeron",
+        "mentions": "Merkitsee henkilöitä"
+      },
+      "match": "Vastaavuus",
+      "defaultReplyHint": "Jos mikään ryhmä ei osu, käytetään yllä olevaa oletusvastausta."
+    },
+    "testOnMessenger": {
+      "button": "Testaa Messengerissä",
+      "saveFirst": "Tallenna muutokset ensin ja testaa sitten.",
+      "opened": "Messenger avattiin. Napauta pyydettäessä Aloita saadaksesi viestin."
     }
   },
   "condition": {

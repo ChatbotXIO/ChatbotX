@@ -38,9 +38,12 @@ import {
   useAccountChoiceMissing,
 } from "@/features/shared/comment-automation/automation-account-field"
 import { ExcludeKeywordsField } from "@/features/shared/comment-automation/exclude-keywords-field"
+import { PhoneAndSaveOptionsField } from "@/features/shared/comment-automation/phone-and-save-options-field"
 import { PostHashtagsField } from "@/features/shared/comment-automation/post-hashtags-field"
+import { ReplyRulesField } from "@/features/shared/comment-automation/reply-rules-field"
 import { ReplyTextsField } from "@/features/shared/comment-automation/reply-texts-field"
 import { ReplyToField } from "@/features/shared/comment-automation/reply-to-field"
+import { ScheduleField } from "@/features/shared/comment-automation/schedule-field"
 import { useClearPostValueOnHashtagsSwitch } from "@/features/shared/comment-automation/use-clear-post-value-on-hashtags-switch"
 import { LockedContent } from "@/features/templates/components/locked-editor"
 import { useWorkspaceId } from "@/hooks/routing"
@@ -222,7 +225,10 @@ export function IgCommentForm({
   )
 
   return (
-    <form className="m-auto w-full max-w-200 space-y-6" onSubmit={onSubmit}>
+    <form
+      className="m-auto flex w-full max-w-200 flex-col gap-6"
+      onSubmit={onSubmit}
+    >
       <LockedContent>
         <InputField label={t("fields.name.label")} name="name" required />
       </LockedContent>
@@ -378,6 +384,17 @@ export function IgCommentForm({
           </LockedContent>
         </CardContent>
       </Card>
+      <LockedContent>
+        <ReplyRulesField
+          channel={"instagram"}
+          privateReplyTypes={["text", "flow", "AIAgent", "none"] as const}
+          publicReplyTypes={
+            showPublicReply
+              ? (["text", "flow", "AIAgent", "none"] as const)
+              : null
+          }
+        />
+      </LockedContent>
       <LockedContent className="space-y-6">
         <Card>
           <CardHeader>
@@ -483,6 +500,7 @@ export function IgCommentForm({
                 required
               />
             </div>
+            <PhoneAndSaveOptionsField supportsPrivateReply={true} />
           </CardContent>
         </Card>
 
@@ -508,6 +526,7 @@ export function IgCommentForm({
                   type="number"
                 />
               )}
+              <ScheduleField />
             </CardContent>
           </Card>
         )}

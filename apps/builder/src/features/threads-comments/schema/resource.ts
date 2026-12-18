@@ -2,6 +2,7 @@ import {
   commentExcludeKeywordsTypes,
   commentHideCommentsSchema,
   commentIncludeKeywordsSchema,
+  commentReplyGateOptionsSchema,
 } from "@chatbotx.io/database/partials"
 import {
   commentAutomationModel,
@@ -12,6 +13,7 @@ import {
   automationInboxIdResourceSchema,
   postAccountInboxIdSchema,
 } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedResourceFields } from "@/features/shared/comment-automation/schema/automation-fields"
 
 const threadsReplySchema = z.discriminatedUnion("type", [
   z.object({
@@ -51,7 +53,7 @@ export const threadsCommentResource = createSelectSchema(
     includeKeywords: commentIncludeKeywordsSchema,
     excludeKeywords: z.array(z.string()),
     excludeKeywordsType: commentExcludeKeywordsTypes,
-    options: z.object({
+    options: commentReplyGateOptionsSchema.extend({
       replyToNewContactsOnly: z.boolean(),
       replyOncePerUserPerPost: z.boolean(),
       likeUserComment: z.boolean(),
@@ -61,6 +63,7 @@ export const threadsCommentResource = createSelectSchema(
       onlyCommentsWithImage: z.boolean().optional(),
     }),
     hideComments: commentHideCommentsSchema,
+    ...commentAutomationSharedResourceFields,
     replyAfter: z.object({
       type: z.enum([
         "immediately",

@@ -971,7 +971,9 @@
       "noImageAttachment": "Şəkil əlavə edilməyib",
       "moderated": "Moderasiya tərəfindən gizlədildi və ya silindi",
       "postHashtagNotMatched": "Paylaşımda uyğun heşteq yoxdur",
-      "postCaptionUnavailable": "Paylaşımın mətni oxunmadı"
+      "postCaptionUnavailable": "Paylaşımın mətni oxunmadı",
+      "contactHasPhoneNumber": "Kontaktın artıq telefon nömrəsi var",
+      "commentHasPhoneNumber": "Şərhdə telefon nömrəsi var"
     },
     "replyTo": {
       "mentions": "Kifayət qədər şəxsin etiketləndiyi şərhlər",
@@ -1115,6 +1117,50 @@
       "description": "Yalnız mətnində bu heşteqlərdən ən azı biri olan paylaşımlara cavab verin. Heşteqi yazıb Enter düyməsini basın. Paylaşıma sonradan əlavə edilən heşteq təxminən 10 dəqiqə ərzində tanınır.",
       "placeholder": "məs. automation",
       "required": "Ən azı bir heşteq əlavə edin."
+    },
+    "schedule": {
+      "enabled": "Yalnız müəyyən saatlarda cavab ver",
+      "startTime": "Başlanğıc",
+      "endTime": "Son",
+      "hint": "İş sahəsinin saat qurşağından istifadə edir, həm açıq cavaba, həm də şəxsi mesaja aiddir. Bitmə vaxtı başlanğıcdan əvvəldirsə, pəncərə gecəyə keçir."
+    },
+    "phoneOptions": {
+      "title": "Telefon nömrəsi",
+      "skipPublicReplyIfContactHasPhone": "Kontaktın telefon nömrəsi varsa, şərhə cavab vermə",
+      "skipPrivateReplyIfContactHasPhone": "Kontaktın telefon nömrəsi varsa, şəxsi mesaj göndərmə",
+      "skipPrivateReplyIfCommentHasPhone": "Şərhdə telefon nömrəsi varsa, şəxsi mesaj göndərmə",
+      "savePhoneToContact": "Şərhdəki telefon nömrəsini kontakta saxla",
+      "savePhoneToContactDescription": "Şərhdə telefon nömrəsi olduqda, o, kontaktın telefon nömrəsi kimi saxlanılır."
+    },
+    "saveToCustomFields": {
+      "title": "Şərhi xüsusi sahələrdə saxla",
+      "description": "Cavablandırılan hər şərh seçdiyiniz sahələrin üzərinə yazılır.",
+      "commentText": "Şərh mətni",
+      "phoneNumber": "Şərhdəki telefon nömrəsi",
+      "commentId": "Şərh ID",
+      "postId": "Post ID",
+      "none": "Saxlama"
+    },
+    "replyRules": {
+      "title": "Açar söz qrupları",
+      "description": "Fərqli şərhlərə fərqli cavablar verin. Qruplar yuxarıdan aşağı yoxlanılır və ilk uyğun gələn qrup öz cavabını göndərir.",
+      "add": "Qrup əlavə et",
+      "moveUp": "Yuxarı",
+      "moveDown": "Aşağı",
+      "ruleLabel": "Qrup {number}",
+      "conditionType": "Şərh",
+      "condition": {
+        "keywords": "Açar söz ehtiva edir",
+        "phoneNumber": "Telefon nömrəsi ehtiva edir",
+        "mentions": "İnsanları etiketləyir"
+      },
+      "match": "Uyğunluq",
+      "defaultReplyHint": "Heç bir qrup uyğun gəlməsə, yuxarıdakı standart cavab istifadə olunur."
+    },
+    "testOnMessenger": {
+      "button": "Messenger-də test et",
+      "saveFirst": "Əvvəlcə dəyişiklikləri saxlayın, sonra test edin.",
+      "opened": "Messenger açıldı. Soruşularsa, mesajı almaq üçün Başla düyməsinə toxunun."
     }
   },
   "condition": {

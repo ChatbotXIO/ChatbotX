@@ -282,3 +282,53 @@ describe("comment automations adapter: collection", () => {
     })
   })
 })
+
+describe("comment automations adapter: reply rules and saved fields", () => {
+  test("each reply rule's flow and AI agent point at the copies", async () => {
+    const { inserted } = await install(
+      {
+        replyRules: [
+          {
+            id: "r1",
+            condition: { type: "phoneNumber" },
+            publicReply: { type: "AIAgent", value: "src-agent" },
+            privateReply: { type: "flow", value: "src-flow" },
+          },
+        ],
+      },
+      {
+        flow: new Map([["src-flow", "tgt-flow"]]),
+        aiAgent: new Map([["src-agent", "tgt-agent"]]),
+      },
+    )
+
+    expect(inserted.replyRules).toEqual([
+      expect.objectContaining({
+        id: "r1",
+        publicReply: { type: "AIAgent", value: "tgt-agent" },
+        privateReply: { type: "flow", value: "tgt-flow" },
+      }),
+    ])
+  })
+
+  test("a template exported before reply rules installs with none", async () => {
+    const { inserted } = await install({})
+
+    expect(inserted.replyRules).toEqual([])
+  })
+
+  test("saved custom fields point at the copies, and one that did not come along is dropped", async () => {
+    const { inserted } = await install(
+      {
+        options: {
+          saveToCustomFields: { commentText: "src-cf", phoneNumber: "gone" },
+        },
+      },
+      { customField: new Map([["src-cf", "tgt-cf"]]) },
+    )
+
+    expect(inserted.options.saveToCustomFields).toEqual({
+      commentText: "tgt-cf",
+    })
+  })
+})

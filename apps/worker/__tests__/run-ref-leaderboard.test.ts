@@ -81,6 +81,12 @@ vi.mock("../src/lib/db", () => ({
   })),
 }))
 
+// `runRef` hands test-link refs to this module; its own dependency chain is
+// covered by comment-automation-test-link.test.ts.
+vi.mock("../src/integration/handlers/comment-automation/test-link", () => ({
+  runCommentAutomationTestRef: vi.fn(),
+}))
+
 vi.mock("../src/lib/logger", () => ({
   logger: { debug: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))

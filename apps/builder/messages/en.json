@@ -971,7 +971,9 @@
       "noImageAttachment": "No photo attached",
       "moderated": "Hidden or deleted by moderation",
       "postHashtagNotMatched": "Post has no matching hashtag",
-      "postCaptionUnavailable": "Couldn't read the post caption"
+      "postCaptionUnavailable": "Couldn't read the post caption",
+      "contactHasPhoneNumber": "Contact already has a phone number",
+      "commentHasPhoneNumber": "Comment contains a phone number"
     },
     "replyTo": {
       "mentions": "Comments when enough mentions",
@@ -1115,6 +1117,50 @@
       "description": "Reply only on posts whose caption contains at least one of these hashtags. Type a hashtag and press Enter. A hashtag added to a post later is picked up within about 10 minutes.",
       "placeholder": "e.g. automation",
       "required": "Add at least one hashtag."
+    },
+    "schedule": {
+      "enabled": "Only reply during set hours",
+      "startTime": "From",
+      "endTime": "To",
+      "hint": "Uses the workspace time zone and applies to both the public reply and the private message. If the end time is earlier than the start time, the window runs overnight."
+    },
+    "phoneOptions": {
+      "title": "Phone number",
+      "skipPublicReplyIfContactHasPhone": "Don't reply to the comment if the contact already has a phone number",
+      "skipPrivateReplyIfContactHasPhone": "Don't send the private message if the contact already has a phone number",
+      "skipPrivateReplyIfCommentHasPhone": "Don't send the private message if the comment contains a phone number",
+      "savePhoneToContact": "Save the phone number from the comment to the contact",
+      "savePhoneToContactDescription": "When a comment contains a phone number, it is saved as the contact's phone number."
+    },
+    "saveToCustomFields": {
+      "title": "Save the comment to custom fields",
+      "description": "Every answered comment overwrites the fields you choose.",
+      "commentText": "Comment text",
+      "phoneNumber": "Phone number in the comment",
+      "commentId": "Comment ID",
+      "postId": "Post ID",
+      "none": "Don't save"
+    },
+    "replyRules": {
+      "title": "Keyword groups",
+      "description": "Give different comments different replies. Groups are checked from top to bottom, and the first one that matches sends its reply.",
+      "add": "Add group",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "ruleLabel": "Group {number}",
+      "conditionType": "When the comment",
+      "condition": {
+        "keywords": "Has a keyword",
+        "phoneNumber": "Contains a phone number",
+        "mentions": "Tags people"
+      },
+      "match": "Match",
+      "defaultReplyHint": "If no group matches, the default reply above is used."
+    },
+    "testOnMessenger": {
+      "button": "Test on Messenger",
+      "saveFirst": "Save your changes first, then test.",
+      "opened": "Messenger opened. If asked, tap Get Started to receive the message."
     }
   },
   "condition": {

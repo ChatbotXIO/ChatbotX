@@ -13,6 +13,7 @@ import {
 } from "@chatbotx.io/database/schema"
 import z from "zod"
 import { automationInboxIdResourceSchema } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedResourceFields } from "@/features/shared/comment-automation/schema/automation-fields"
 
 export const igCommentResource = createSelectSchema(commentAutomationModel, {
   id: z.string(),
@@ -28,5 +29,6 @@ export const igCommentResource = createSelectSchema(commentAutomationModel, {
   options: commentOptionsSchema,
   hideComments: commentHideCommentsSchema,
   replyAfter: commentReplyAfterSchema,
+  ...commentAutomationSharedResourceFields,
 })
 export type IgCommentResource = z.infer<typeof igCommentResource>
