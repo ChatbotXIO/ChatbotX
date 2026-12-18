@@ -19,6 +19,7 @@ import type {
   ConversationBotPauseReason,
   ConversationQuickReplyChallenge,
   ConversationSourcePostLiveState,
+  ConversationStepChallenge,
 } from "@chatbotx.io/database/partials"
 import {
   canonicalDmFirstRankSql,
@@ -553,6 +554,64 @@ class ConversationService extends BaseService {
           eq(conversationModel.workspaceId, workspaceId),
           sql`${conversationModel.additionalAttributes}->'challenge'->'data'->>'stepId' = ${stepId}`,
           sql`${conversationModel.additionalAttributes}->'challenge'->'data'->>'challengeId' = ${challengeId}`,
+        ),
+      )
+      .returning({ id: conversationModel.id })
+
+    return rows.length > 0
+  }
+
+  /**
+   * Compare-and-clear for a step challenge whose flow, node or step is gone.
+   * A challenge with an id is matched on it ({@link consumeChallenge}). One
+   * without an id (Questionnaires, and Get User Data written before ids
+   * existed) is matched on the flow version, node and step it points at and
+   * on when it was asked, so a newer question, even on the same step, is
+   * never cleared. Returns whether it was cleared.
+   */
+  async consumeStepChallenge(props: {
+    workspaceId: string
+    conversationId: string
+    challenge: ConversationStepChallenge
+  }): Promise<boolean> {
+    const { workspaceId, conversationId, challenge } = props
+    const {
+      flowId,
+      flowVersionId,
+      nodeId,
+      stepId,
+      challengeId,
+      lastAttemptAt,
+    } = challenge.data
+    if (challengeId) {
+      return await this.consumeChallenge({
+        workspaceId,
+        conversationId,
+        stepId,
+        challengeId,
+      })
+    }
+
+    const data = sql`${conversationModel.additionalAttributes}->'challenge'->'data'`
+    const rows = await db
+      .update(conversationModel)
+      .set({
+        additionalAttributes: dropChallenge(),
+      })
+      .where(
+        and(
+          eq(conversationModel.id, conversationId),
+          eq(conversationModel.workspaceId, workspaceId),
+          sql`${conversationModel.additionalAttributes}->'challenge'->>'type' = 'step'`,
+          sql`${data}->>'flowId' = ${flowId}`,
+          sql`${data}->>'nodeId' = ${nodeId}`,
+          sql`${data}->>'stepId' = ${stepId}`,
+          flowVersionId
+            ? sql`${data}->>'flowVersionId' = ${flowVersionId}`
+            : sql`${data}->>'flowVersionId' IS NULL`,
+          sql`${data}->>'challengeId' IS NULL`,
+          // Stored as JSON, so it reads back as the ISO string it was written as.
+          sql`${data}->>'lastAttemptAt' = ${new Date(lastAttemptAt).toISOString()}`,
         ),
       )
       .returning({ id: conversationModel.id })
