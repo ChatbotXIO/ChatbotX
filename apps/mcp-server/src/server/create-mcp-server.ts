@@ -20,6 +20,10 @@ import {
   omitTransportOnlyFields,
 } from "../profiles/claude"
 import {
+  handleClaudeCatalogCall,
+  isClaudeCatalogTool,
+} from "../profiles/claude-catalog"
+import {
   executeOpenAiTool,
   handleOpenAiGuide,
   listOpenAiTools,
@@ -104,8 +108,8 @@ const introspectCaller = async (
 
 /**
  * The Claude connector profile: a fixed allow-list of live operations, each
- * its own tool, plus `get_guide`. OAuth only (the transport rejects anything
- * else); never the environment API key.
+ * its own tool, plus `get_guide` and, behind a flag, the catalog tools. OAuth
+ * only (the transport rejects anything else); never the environment API key.
  */
 const configureClaudeProfile = (
   mcpServer: McpServer,
@@ -128,6 +132,16 @@ const configureClaudeProfile = (
       return errorResult(NO_CREDENTIAL_MESSAGE)
     }
     await refreshOpenApiSpecIfStale()
+    if (
+      env.CHATBOTX_MCP_CLAUDE_CATALOG !== "off" &&
+      isClaudeCatalogTool(name)
+    ) {
+      return await handleClaudeCatalogCall(name, toolArgs, {
+        credentials,
+        introspection: await introspectCaller(credentials),
+        omitTransportOnlyFields,
+      })
+    }
     const tool = getClaudeTool(name)
     if (!tool) {
       return errorResult(`Unknown tool: ${name}`)

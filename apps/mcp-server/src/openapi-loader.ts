@@ -15,6 +15,7 @@ type McpHitlPolicy =
   | "confirm_outbound"
 interface McpOperationMeta {
   alwaysVisible?: boolean
+  deleteOperation?: boolean
   destructiveHint?: boolean
   hitlPolicy?: McpHitlPolicy
   idempotentHint?: boolean
@@ -110,7 +111,14 @@ export interface DynamicTool {
   annotations: DynamicToolAnnotations
   baseUrl: string
   bodyParamNames: string[]
+  /** `x-mcp.deleteOperation`; without it, an HTTP DELETE. */
+  deleteOperation: boolean
   description: string
+  /**
+   * The route says `visibility: "hidden"`. `visibility` cannot tell that apart
+   * from a route that says nothing.
+   */
+  explicitlyHidden: boolean
   hitlPolicy: McpHitlPolicy
   inputSchema: {
     type: "object"
@@ -417,6 +425,8 @@ function parseOperation(
     annotations,
     baseUrl,
     bodyParamNames,
+    deleteOperation: meta?.deleteOperation ?? method.toUpperCase() === "DELETE",
+    explicitlyHidden: meta?.visibility === "hidden",
     description: buildToolDescription(operation, meta, annotations),
     hitlPolicy,
     inputSchema,
