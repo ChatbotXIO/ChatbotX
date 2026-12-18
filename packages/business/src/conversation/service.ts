@@ -19,6 +19,7 @@ import type {
   ConversationBotPauseReason,
   ConversationQuickReplyChallenge,
   ConversationSourcePostLiveState,
+  ConversationStepChallenge,
 } from "@chatbotx.io/database/partials"
 import {
   canonicalDmFirstRankSql,
@@ -553,6 +554,34 @@ class ConversationService extends BaseService {
           eq(conversationModel.workspaceId, workspaceId),
           sql`${conversationModel.additionalAttributes}->'challenge'->'data'->>'stepId' = ${stepId}`,
           sql`${conversationModel.additionalAttributes}->'challenge'->'data'->>'challengeId' = ${challengeId}`,
+        ),
+      )
+      .returning({ id: conversationModel.id })
+
+    return rows.length > 0
+  }
+
+  /**
+   * Clears the conversation's challenge only if it is still exactly the one
+   * the caller read (same question, same attempt), so a newer question, even
+   * on the same step, is never cleared. Works for challenges without an id
+   * (Questionnaires, older Get User Data). Returns whether it was cleared.
+   */
+  async consumeStepChallenge(props: {
+    workspaceId: string
+    conversationId: string
+    challenge: ConversationStepChallenge
+  }): Promise<boolean> {
+    const rows = await db
+      .update(conversationModel)
+      .set({ additionalAttributes: dropChallenge() })
+      .where(
+        and(
+          eq(conversationModel.id, props.conversationId),
+          eq(conversationModel.workspaceId, props.workspaceId),
+          // jsonb equality ignores key order; dates compare as the ISO
+          // strings JSON stores them as.
+          sql`${conversationModel.additionalAttributes}->'challenge' = ${JSON.stringify(props.challenge)}::jsonb`,
         ),
       )
       .returning({ id: conversationModel.id })

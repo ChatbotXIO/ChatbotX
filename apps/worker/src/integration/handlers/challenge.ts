@@ -1,3 +1,4 @@
+import { conversationService, messageService } from "@chatbotx.io/business"
 import type { ConversationStepChallenge } from "@chatbotx.io/database/partials"
 import type {
   ContactInboxModel,
@@ -8,8 +9,11 @@ import type { StepInputResolutionReason } from "@chatbotx.io/flow-config"
 import { SdkException } from "@chatbotx.io/sdk"
 import type { IntegrationJobRunChallenge } from "@chatbotx.io/worker-config"
 import { detectConversationAndContactInbox } from "../../lib/db"
+import { logger } from "../../lib/logger"
+import { getPendingChallenge } from "../routing"
 import { runStepsAndQuickReplies } from "./flow"
 import { runQuickReplyChallenge } from "./quick-reply-resume"
+import { routeIncomingInput } from "./route-incoming-input"
 import {
   buildStepChallengeVariables,
   resolveStepChallengeTarget,
@@ -192,5 +196,89 @@ export async function runChallenge(data: IntegrationJobRunChallenge["data"]) {
     messageCreatedAt,
     startedByContactMessage: true,
     triggerHandler: "runChallenge",
+    onTargetUnavailable: (error) =>
+      releaseUnavailableStepChallenge({
+        conversation,
+        contactInbox,
+        challenge,
+        messageId,
+        messageCreatedAt,
+        error,
+      }),
+  })
+}
+
+type ReleaseUnavailableStepChallengeProps = Pick<
+  RunStepChallengeProps,
+  | "conversation"
+  | "contactInbox"
+  | "challenge"
+  | "messageId"
+  | "messageCreatedAt"
+> & { error: SdkException }
+
+/**
+ * The question's flow, node or step is gone (the flow was deleted, turned off
+ * or edited): clears that question, which would otherwise take every later
+ * message, then routes this message as if no question were pending, so
+ * Keywords and AI answer it. Every job does both, not only the one that wins
+ * the clear. Clearing first makes a retry safe: it finds the question gone
+ * and only routes the message.
+ */
+async function releaseUnavailableStepChallenge(
+  props: ReleaseUnavailableStepChallengeProps,
+): Promise<void> {
+  const {
+    conversation,
+    contactInbox,
+    challenge,
+    messageId,
+    messageCreatedAt,
+    error,
+  } = props
+  const { workspaceId } = conversation
+
+  const cleared = await conversationService.consumeStepChallenge({
+    workspaceId,
+    conversationId: conversation.id,
+    challenge,
+  })
+  logger.warn(
+    {
+      err: error,
+      conversationId: conversation.id,
+      stepId: challenge.data.stepId,
+      cleared,
+    },
+    "runChallenge: the question's step no longer exists, released its challenge",
+  )
+
+  if (!(messageId && messageCreatedAt)) {
+    return
+  }
+  const current = await conversationService.findByUncached({
+    where: { id: conversation.id, workspaceId },
+  })
+  // A question asked after this message was sent is not answered by it.
+  if (!current || getPendingChallenge(current)) {
+    return
+  }
+  const message = await messageService.findWithAttachments({
+    id: messageId,
+    createdAt: new Date(messageCreatedAt),
+    workspaceId,
+    conversationId: conversation.id,
+  })
+  if (!message) {
+    return
+  }
+
+  await routeIncomingInput({
+    conversation: current,
+    message,
+    inboxChannel: contactInbox.channel,
+    inboxId: contactInbox.inboxId,
+    isFromContact: message.senderType === "contact",
+    isNotPostbackOrQuickReply: true,
   })
 }

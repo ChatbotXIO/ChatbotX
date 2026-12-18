@@ -14,7 +14,7 @@ type IncomingRoutingDecision =
   | { type: "automatedResponse"; conversation: ConversationModel }
   | { type: "handoffReentry"; conversation: ConversationModel }
 
-function getPendingChallenge(conversation: ConversationModel) {
+export function getPendingChallenge(conversation: ConversationModel) {
   return (
     conversation.additionalAttributes as ConversationAttributes | undefined
   )?.challenge
