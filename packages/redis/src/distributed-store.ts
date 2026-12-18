@@ -367,9 +367,29 @@ export const distributedStoreFactory = (
     }
   },
 
-  async sadd(key: string, member: string): Promise<number> {
+  /**
+   * Adds `member` to a tag set and keeps the set alive at least `ttlSeconds`.
+   * `NX` gives a new set its expiry and `GT` only ever extends it, so a
+   * short-lived entry never shortens a set that still lists longer-lived
+   * entries: invalidating the tag must find them all.
+   */
+  async addToTagSet(
+    key: string,
+    member: string,
+    ttlSeconds: number,
+  ): Promise<void> {
     const redisClient = await getRedisClient()
-    return await redisClient.sadd(key, member)
+    const results = await redisClient
+      .multi()
+      .sadd(key, member)
+      .expire(key, ttlSeconds, "NX")
+      .expire(key, ttlSeconds, "GT")
+      .exec()
+    // A transaction reports a failed command in its result, it does not throw.
+    const failed = results?.find(([error]) => error)
+    if (failed?.[0]) {
+      throw failed[0]
+    }
   },
 
   async smembers(key: string): Promise<string[]> {

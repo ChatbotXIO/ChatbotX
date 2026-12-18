@@ -70,15 +70,14 @@ export const withCache = async <T>(
     const dynamicTagsResult = dynamicTags?.(result)
     const allTags = [...tags, ...(dynamicTagsResult || [])]
     if (allTags.length > 0) {
-      // The tag set is shared by every key under the tag — its expiry must
-      // never be truncated by one short-lived (e.g. negative-result) entry,
-      // or longer-lived siblings would drop out of tag invalidation early.
+      // The tag set is shared by every key under the tag, written by callers
+      // with different TTLs: its expiry only ever grows, or a short-lived
+      // entry would drop longer-lived siblings out of tag invalidation.
       const tagTtl = Math.max(resolvedTtl, ttl)
       await Promise.all(
-        allTags.map(async (tag) => {
-          await distributedStore.sadd(`tags:${tag}`, cacheKey)
-          await distributedStore.expire(`tags:${tag}`, tagTtl)
-        }),
+        allTags.map((tag) =>
+          distributedStore.addToTagSet(`tags:${tag}`, cacheKey, tagTtl),
+        ),
       )
     }
   } catch (err) {

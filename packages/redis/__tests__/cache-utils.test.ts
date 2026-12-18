@@ -16,8 +16,7 @@ const mocks = vi.hoisted(() => {
         redisData.set(key, JSON.stringify(value))
         return Promise.resolve()
       }),
-      sadd: vi.fn(() => Promise.resolve(1)),
-      expire: vi.fn(() => Promise.resolve(1)),
+      addToTagSet: vi.fn(() => Promise.resolve()),
       delete: vi.fn((keys: string | string[]) => {
         const keysArray = Array.isArray(keys) ? keys : [keys]
         for (const key of keysArray) {
@@ -84,9 +83,10 @@ describe("withCache", () => {
       dynamicTags: (result) => [`workspaces:${result.id}`],
     })
 
-    expect(mocks.distributedStore.sadd).toHaveBeenCalledWith(
+    expect(mocks.distributedStore.addToTagSet).toHaveBeenCalledWith(
       "tags:workspaces:1",
       "sj:workspaces:1",
+      24 * 60 * 60,
     )
   })
 
@@ -135,7 +135,11 @@ describe("withCache", () => {
       tags: ["ws-1"],
     })
 
-    expect(mocks.distributedStore.expire).toHaveBeenCalledWith("tags:ws-1", 60)
+    expect(mocks.distributedStore.addToTagSet).toHaveBeenCalledWith(
+      "tags:ws-1",
+      "sj:gate:neg",
+      60,
+    )
   })
 
   test("does not cache null or undefined results", async () => {
