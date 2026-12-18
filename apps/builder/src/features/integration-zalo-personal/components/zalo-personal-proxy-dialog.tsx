@@ -206,19 +206,22 @@ export function ZaloPersonalProxyDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 text-sm">
+        <div className="flex min-w-0 flex-col gap-4 text-sm">
           <SavedProxies account={account} />
 
           <div className="flex flex-col gap-2">
             <Label htmlFor={inputId}>{t("zaloPersonal.proxy.listLabel")}</Label>
             <Textarea
               autoComplete="off"
-              className="max-h-60 min-h-24 font-mono text-xs"
+              // Fixed size, one proxy per visual line: a long address scrolls
+              // sideways instead of widening the dialog or looking like two.
+              className="field-sizing-fixed h-28 min-w-0 overflow-x-auto whitespace-pre font-mono text-xs"
               id={inputId}
               onChange={(event) => setProxyText(event.target.value)}
               placeholder={t("zaloPersonal.proxy.listPlaceholder")}
               spellCheck={false}
               value={proxyText}
+              wrap="off"
             />
             <p className="text-muted-foreground text-xs">
               {tooMany
