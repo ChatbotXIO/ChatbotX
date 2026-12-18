@@ -130,6 +130,8 @@ export type InboxListFilters = {
   botEnabled?: boolean | null
   assignedId?: string | null
   channel?: ChannelType
+  /** The contact has a contact inbox in one of these inboxes (the same contact inbox as `channel` when both are set). */
+  inboxIds?: string[]
   keyword?: string
   tags?: ConversationStatus[]
   contactFilter?: ContactFilterCriteriaInput
@@ -866,8 +868,16 @@ export function buildInboxListWhere(
 
   // "omnichannel" is a UI-only sentinel meaning "no channel restriction" —
   // it is never a real value stored on contactInboxes.channel.
-  if (filters.channel && filters.channel !== channelTypes.enum.omnichannel) {
-    where.contactInboxes = { channel: filters.channel }
+  // Channel and inboxes test one contact inbox together, so a channel with
+  // inboxes of another channel matches nothing rather than either alone.
+  const hasChannel =
+    filters.channel !== undefined &&
+    filters.channel !== channelTypes.enum.omnichannel
+  if (hasChannel || filters.inboxIds) {
+    where.contactInboxes = {
+      ...(hasChannel ? { channel: filters.channel } : {}),
+      ...(filters.inboxIds ? { inboxId: { in: filters.inboxIds } } : {}),
+    }
   }
 
   if (filters.keyword) {

@@ -16888,6 +16888,7 @@
       "assignee": "Assegnatario",
       "searchTags": "Cerca tag",
       "searchAssignees": "Cerca assegnatari",
+      "inboxRemoved": "Casella di posta rimossa",
       "untagged": "Senza tag",
       "matchAll": "Tag A e tag B (li ha tutti)",
       "matchAny": "Tag A o tag B (ne ha almeno uno)",

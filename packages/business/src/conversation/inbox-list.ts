@@ -15,6 +15,7 @@ import {
 import { contactActivityTextReferenceRepository } from "@chatbotx.io/database/repositories/contact-activity"
 import { inboxTeamService } from "../enterprise/inbox-team/service"
 import { validationException } from "../errors"
+import { inboxService } from "../inbox/service"
 import { tagService } from "../tag/service"
 import { workspaceMemberService } from "../workspace-member/service"
 import {
@@ -125,34 +126,47 @@ const resolveFilters = async (
 
   const websiteValues = websiteSourceValues(request)
 
-  const [tags, posts, members, teams, websiteDictionary] = await Promise.all([
-    tagIds.length > 0
-      ? tagService.findManyByIds({ workspaceId, ids: tagIds })
-      : [],
-    requestedPostIds.length > 0
-      ? channelPostRepository.findByIds({ ids: requestedPostIds, workspaceId })
-      : [],
-    assignees && assignees.userIds.length > 0
-      ? workspaceMemberService.listExistingUserIds({
-          workspaceId,
-          userIds: assignees.userIds,
-        })
-      : [],
-    assignees && assignees.inboxTeamIds.length > 0
-      ? inboxTeamService.listExistingIds({
-          workspaceId,
-          ids: assignees.inboxTeamIds,
-        })
-      : [],
-    // Read only: a value the dictionary does not hold was never recorded.
-    websiteValues.length > 0
-      ? contactActivityTextReferenceRepository.findByValues({
-          values: websiteValues,
-          workspaceId,
-        })
-      : [],
-  ])
+  const [tags, posts, members, teams, websiteDictionary, inboxes] =
+    await Promise.all([
+      tagIds.length > 0
+        ? tagService.findManyByIds({ workspaceId, ids: tagIds })
+        : [],
+      requestedPostIds.length > 0
+        ? channelPostRepository.findByIds({
+            ids: requestedPostIds,
+            workspaceId,
+          })
+        : [],
+      assignees && assignees.userIds.length > 0
+        ? workspaceMemberService.listExistingUserIds({
+            workspaceId,
+            userIds: assignees.userIds,
+          })
+        : [],
+      assignees && assignees.inboxTeamIds.length > 0
+        ? inboxTeamService.listExistingIds({
+            workspaceId,
+            ids: assignees.inboxTeamIds,
+          })
+        : [],
+      // Read only: a value the dictionary does not hold was never recorded.
+      websiteValues.length > 0
+        ? contactActivityTextReferenceRepository.findByValues({
+            values: websiteValues,
+            workspaceId,
+          })
+        : [],
+      filters.inboxIds
+        ? inboxService.listLabelsByIds({ workspaceId, ids: filters.inboxIds })
+        : [],
+    ])
 
+  assertAllResolved(
+    "inboxIds",
+    "inbox ids",
+    filters.inboxIds ?? [],
+    new Set(inboxes.map((inbox) => inbox.id)),
+  )
   const tagById = new Set(tags.map((tag) => tag.id))
   assertAllResolved("tagIds", "tag ids", filters.tagIds ?? [], tagById)
   assertAllResolved(

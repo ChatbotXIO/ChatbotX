@@ -43,6 +43,8 @@ import { cursorPaginationRequest } from "@/lib/pagination"
 
 /** Most values in one array filter (tags, order statuses, assignees). */
 export const MAX_FILTER_VALUES = 50
+/** Most inboxes in one `inboxIds`: an agency workspace holds many pages and numbers. */
+export const MAX_FILTER_INBOXES = 100
 /** Most posts in one `postIds` / `excludePostIds`. */
 export const MAX_FILTER_POSTS = 20
 /**
@@ -171,6 +173,9 @@ export const inboxFilterShape = {
     .describe(
       "`open` (default) = not archived, `closed` = archived, `all` = both.",
     ),
+  inboxIds: filterArray(zodBigintIdAsString(), MAX_FILTER_INBOXES).describe(
+    "Only conversations whose contact talks to the business through any of these inboxes (up to 100; a connected page, number or account). With `channel`, the inbox must also be of that channel. Inbox ids from `inboxes.list`.",
+  ),
   tagIds: filterArray(zodBigintIdAsString(), MAX_FILTER_VALUES).describe(
     "Only conversations whose contact has these tags (all of them unless `tagMatch=any`). Tag ids from `tags.list`.",
   ),
@@ -398,7 +403,7 @@ const PROVIDER_AI_CHANNEL_RULES: readonly InboxFilterRule[] = [
 ]
 
 /** A concrete channel was asked for (`omnichannel` restricts nothing). */
-const hasRestrictedChannel = (
+export const hasRestrictedChannel = (
   input: Pick<InboxFilterInput, "channel">,
 ): boolean =>
   input.channel !== undefined && input.channel !== channelTypes.enum.omnichannel

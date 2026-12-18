@@ -904,6 +904,7 @@ describe("links written before the toolbar rework still open", () => {
       { tagIds: ["1", "2"], tagMatch: "any" },
     ],
     [{ assignedIds: "unassigned,u_1" }, { assignedIds: ["unassigned", "u_1"] }],
+    [{ inboxIds: "7,9" }, { inboxIds: ["7", "9"] }],
   ])("%j", (query, expected) => {
     expect(
       normalizeInboxUrlFilters(loadConversationFilterParams(query)),
@@ -982,6 +983,7 @@ describe("which events can move a conversation in or out of a list", () => {
     [{ untagged: true }, "tag", true],
     [{ tagIds: ["1"] }, "message", false],
     [{ channel: "whatsapp" }, "message", false],
+    [{ inboxIds: ["7"] }, "message", false],
     [{ hasOrder: true, postIds: ["9"] }, "tag", false],
     [{ hasPhone: false }, "message", true],
     [{ hasEmail: false }, "message", true],

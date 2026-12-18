@@ -16888,6 +16888,7 @@
       "assignee": "负责人",
       "searchTags": "搜索标签",
       "searchAssignees": "搜索负责人",
+      "inboxRemoved": "已删除的收件箱",
       "untagged": "无标签",
       "matchAll": "标签 A 且标签 B（全部包含）",
       "matchAny": "标签 A 或标签 B（至少包含一个）",

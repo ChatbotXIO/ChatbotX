@@ -16888,6 +16888,7 @@
       "assignee": "Ansvarlig",
       "searchTags": "Søg i tags",
       "searchAssignees": "Søg i ansvarlige",
+      "inboxRemoved": "Fjernet indbakke",
       "untagged": "Ingen tags",
       "matchAll": "Tag A og tag B (har dem alle)",
       "matchAny": "Tag A eller tag B (har mindst ét)",

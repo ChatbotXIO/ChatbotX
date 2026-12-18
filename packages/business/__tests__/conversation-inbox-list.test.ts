@@ -6,6 +6,7 @@ const {
   channelPostFindByIds,
   findManyQuery,
   findSortKeysQuery,
+  inboxListLabelsByIds,
   listExistingTeamIds,
   listExistingUserIds,
   tagFindManyByIds,
@@ -13,6 +14,7 @@ const {
   channelPostFindByIds: vi.fn(),
   findManyQuery: vi.fn(),
   findSortKeysQuery: vi.fn(),
+  inboxListLabelsByIds: vi.fn(),
   listExistingTeamIds: vi.fn(),
   listExistingUserIds: vi.fn(),
   tagFindManyByIds: vi.fn(),
@@ -32,6 +34,9 @@ vi.mock("../src/tag/service", () => ({
 }))
 vi.mock("../src/workspace-member/service", () => ({
   workspaceMemberService: { listExistingUserIds },
+}))
+vi.mock("../src/inbox/service", () => ({
+  inboxService: { listLabelsByIds: inboxListLabelsByIds },
 }))
 vi.mock("../src/enterprise/inbox-team/service", () => ({
   inboxTeamService: { listExistingIds: listExistingTeamIds },
@@ -65,6 +70,7 @@ beforeEach(() => {
   channelPostFindByIds.mockResolvedValue([])
   listExistingUserIds.mockResolvedValue([])
   listExistingTeamIds.mockResolvedValue([])
+  inboxListLabelsByIds.mockResolvedValue([])
 })
 
 describe("listInboxPage paging", () => {
@@ -139,6 +145,32 @@ describe("listInboxPage id resolution", () => {
     expect(channelPostFindByIds).not.toHaveBeenCalled()
     expect(listExistingUserIds).not.toHaveBeenCalled()
     expect(listExistingTeamIds).not.toHaveBeenCalled()
+    expect(inboxListLabelsByIds).not.toHaveBeenCalled()
+  })
+
+  test("rejects an inbox id outside the workspace without running the list", async () => {
+    inboxListLabelsByIds.mockResolvedValue([{ id: "7", label: "Shop" }])
+
+    await expect(
+      listInboxPage({ ...input, filters: { inboxIds: ["7", "9"] } }),
+    ).rejects.toMatchObject({
+      httpStatusCode: 422,
+      field: "inboxIds",
+      message: "inboxIds: unknown inbox ids in this workspace: 9",
+    })
+    expect(inboxListLabelsByIds).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      ids: ["7", "9"],
+    })
+    expect(findManyQuery).not.toHaveBeenCalled()
+  })
+
+  test("passes the workspace's inbox ids to the list", async () => {
+    inboxListLabelsByIds.mockResolvedValue([{ id: "7", label: "Shop" }])
+
+    await listInboxPage({ ...input, filters: { inboxIds: ["7"] } })
+
+    expect(whereOf().contactInboxes).toEqual({ inboxId: { in: ["7"] } })
   })
 
   test("looks tags up once for include and exclude together, scoped to the workspace", async () => {

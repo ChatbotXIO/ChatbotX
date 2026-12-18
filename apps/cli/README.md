@@ -432,7 +432,7 @@ chatbotx contacts coupons list <identifier>          # List coupons issued to co
 ```bash
 chatbotx conversations list                          # [--botCategory --assignedId --channel --keyword
                                                      #  --botEnabled --tags --contactFilter --cursor --perPage --sort --view
-                                                     #  --kind --recommendation --replyState --order --resolution --tagIds --tagMatch --excludeTagIds
+                                                     #  --kind --recommendation --replyState --order --resolution --inboxIds --tagIds --tagMatch --excludeTagIds
                                                      #  --untagged --assignedIds --hasOrder --orderStatuses --excludeOrderStatuses
                                                      #  --postIds --excludePostIds --postSourceMode
                                                      #  --adIds --adProviders --adMatch --adRelation
@@ -448,7 +448,7 @@ chatbotx conversations list                          # [--botCategory --assigned
                                                      # --kind direct|comment|review  --recommendation positive|negative|unknown (review threads only; implies kind review)
                                                      # --replyState unreplied|readNoReply  --resolution open|closed|all
                                                      # --order waitingLongest needs --replyState; a --cursor only works with the --order it came from
-                                                     # Id filters are repeated flags: --tagIds <id> --tagIds <id> (ids from `tags list`),
+                                                     # Id filters are repeated flags: --inboxIds <id> (ids from `inboxes list`), --tagIds <id> --tagIds <id> (ids from `tags list`),
                                                      #   --assignedIds u_<userId> --assignedIds t_<teamId> --assignedIds unassigned,
                                                      #   --postIds <id> (ids from `channel-posts list-managed`; up to 20)
                                                      # Source filters (direct conversations of customers who came from an ad / page / post):

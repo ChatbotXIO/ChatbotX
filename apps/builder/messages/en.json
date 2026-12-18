@@ -16888,6 +16888,7 @@
       "assignee": "Assignee",
       "searchTags": "Search tags",
       "searchAssignees": "Search assignees",
+      "inboxRemoved": "Removed inbox",
       "untagged": "No tags",
       "matchAll": "Tag A and tag B (has all of them)",
       "matchAny": "Tag A or tag B (has at least one)",

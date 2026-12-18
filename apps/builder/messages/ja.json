@@ -16888,6 +16888,7 @@
       "assignee": "担当者",
       "searchTags": "タグを検索",
       "searchAssignees": "担当者を検索",
+      "inboxRemoved": "削除された受信箱",
       "untagged": "タグなし",
       "matchAll": "タグAとタグB（すべて含む）",
       "matchAny": "タグAまたはタグB（いずれかを含む）",

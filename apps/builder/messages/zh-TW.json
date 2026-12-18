@@ -16888,6 +16888,7 @@
       "assignee": "負責人",
       "searchTags": "搜尋標籤",
       "searchAssignees": "搜尋負責人",
+      "inboxRemoved": "已刪除的收件匣",
       "untagged": "無標籤",
       "matchAll": "標籤 A 且標籤 B（全部包含）",
       "matchAny": "標籤 A 或標籤 B（至少包含一個）",

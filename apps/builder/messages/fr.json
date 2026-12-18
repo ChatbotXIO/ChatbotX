@@ -16888,6 +16888,7 @@
       "assignee": "Responsable",
       "searchTags": "Rechercher des étiquettes",
       "searchAssignees": "Rechercher des responsables",
+      "inboxRemoved": "Boîte de réception supprimée",
       "untagged": "Sans étiquette",
       "matchAll": "Étiquette A et étiquette B (toutes)",
       "matchAny": "Étiquette A ou étiquette B (au moins une)",
