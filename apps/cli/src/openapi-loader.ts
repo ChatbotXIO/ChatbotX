@@ -486,6 +486,12 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "messenger-channels:comment-helpers:settings",
   "DELETE /v1/messenger-channels/{id}/comment-helpers/{helperId}":
     "messenger-channels:comment-helpers:delete",
+  "POST /v1/messenger-channels/{id}/comment-helpers/invites":
+    "messenger-channels:comment-helpers:invite",
+  "GET /v1/messenger-channels/{id}/comment-helpers/invites":
+    "messenger-channels:comment-helpers:list-invites",
+  "DELETE /v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}":
+    "messenger-channels:comment-helpers:revoke-invite",
 }
 
 export function pathAndMethodToCommandName(

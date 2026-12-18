@@ -3,7 +3,8 @@ import {
   resolveTenantSettings,
 } from "@chatbotx.io/business"
 import type { FacebookPageHelperSettings } from "@chatbotx.io/database/repositories"
-import { commentHelperConnectPath } from "./paths"
+import { commentHelperConnectPath, helperInvitePath } from "./paths"
+import { assertCommentHelperWritable } from "./write-gate"
 
 /**
  * The comment helper account operations, shared by the public API and the
@@ -46,4 +47,35 @@ export const commentHelperOperations = {
 
   remove: (input: { workspaceId: string; channelId: string; id: string }) =>
     facebookPageHelperAccountService.remove(input),
+
+  /**
+   * A one-use, one-day link for someone outside the workspace to add their
+   * Facebook account as a helper of this page, with no ChatbotX login. The URL
+   * carries the only copy of the token: it cannot be shown again.
+   */
+  async createInvite(input: {
+    workspaceId: string
+    channelId: string
+  }): Promise<{ id: string; url: string; expiresAt: Date }> {
+    await assertCommentHelperWritable(input.workspaceId)
+    const { invite, token } =
+      await facebookPageHelperAccountService.createInvite(input)
+    const { appUrl } = await resolveTenantSettings({
+      workspaceId: input.workspaceId,
+    })
+    return {
+      id: invite.id,
+      url: new URL(helperInvitePath(token), appUrl).toString(),
+      expiresAt: invite.expiresAt,
+    }
+  },
+
+  listInvites: (input: { workspaceId: string; channelId: string }) =>
+    facebookPageHelperAccountService.listInvites(input),
+
+  revokeInvite: (input: {
+    workspaceId: string
+    channelId: string
+    id: string
+  }) => facebookPageHelperAccountService.revokeInvite(input),
 }

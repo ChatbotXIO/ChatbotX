@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   checkWorkspaceOwnerAccess: vi.fn(),
   requirePage: vi.fn(),
   connect: vi.fn(),
+  findUsableInviteById: vi.fn(),
+  connectViaInvite: vi.fn(),
   fetchCommentHelperPageToken: vi.fn(),
 }))
 
@@ -29,9 +31,12 @@ vi.mock("@chatbotx.io/business", () => ({
   facebookPageHelperAccountService: {
     requirePage: mocks.requirePage,
     connect: mocks.connect,
+    findUsableInviteById: mocks.findUsableInviteById,
+    connectViaInvite: mocks.connectViaInvite,
   },
 }))
 vi.mock("@chatbotx.io/business/audit", () => ({
+  SYSTEM_ACTOR: "system",
   withAuditContext: (_context: unknown, run: () => unknown) => run(),
 }))
 vi.mock("@chatbotx.io/integration-messenger", () => ({
@@ -42,9 +47,8 @@ vi.mock("@/lib/log", () => ({
   logger: { info: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }))
 
-const { completeCommentHelperConnect } = await import(
-  "@/app/integrations/[...integration]/callback-comment-helper"
-)
+const { completeCommentHelperConnect, completeCommentHelperInvite } =
+  await import("@/app/integrations/[...integration]/callback-comment-helper")
 
 const input = {
   state: { helperChannelId: "11", nonce: "n" },
@@ -106,5 +110,88 @@ describe("completeCommentHelperConnect write gates", () => {
       "sessionExpired",
     )
     expect(mocks.findForAuth).not.toHaveBeenCalled()
+  })
+})
+
+const inviteInput = {
+  state: { helperInviteId: "77", nonce: "n" },
+  actorUserId: undefined,
+  credentialConfig: vi.fn(() =>
+    Promise.resolve({
+      config: { clientId: "c", clientSecret: "s" },
+      callbackUrl: "https://app.test/integrations/messenger/callback",
+    }),
+  ),
+  code: "code",
+  request: { ipAddress: "1.1.1.1", userAgent: undefined },
+}
+
+describe("completeCommentHelperInvite (no ChatbotX session)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.consumeOAuthNonce.mockResolvedValue(true)
+    mocks.findForAuth.mockResolvedValue({
+      ownerId: "o",
+      scheduledDeletionAt: null,
+    })
+    mocks.checkWorkspaceOwnerAccess.mockResolvedValue(null)
+    mocks.findUsableInviteById.mockResolvedValue({
+      invite: { id: "77", workspaceId: "1", inboxId: "i1" },
+      page: { pageId: "p1", inboxId: "i1" },
+    })
+    mocks.fetchCommentHelperPageToken.mockResolvedValue({
+      facebookUserId: "fb1",
+      facebookUserName: "Helper",
+      pageAccessToken: "page-token",
+    })
+    mocks.connectViaInvite.mockResolvedValue({})
+  })
+
+  test("a usable invite stores the helper against the invite's own page", async () => {
+    await expect(completeCommentHelperInvite(inviteInput)).resolves.toBe(
+      "connected",
+    )
+    expect(mocks.fetchCommentHelperPageToken).toHaveBeenCalledWith(
+      expect.objectContaining({ pageId: "p1" }),
+    )
+    expect(mocks.connectViaInvite).toHaveBeenCalledWith(
+      expect.objectContaining({ inviteId: "77", facebookUserId: "fb1" }),
+    )
+    // No session check: being signed in to ChatbotX is not required.
+    expect(mocks.assertWorkspaceSuperAdmin).not.toHaveBeenCalled()
+  })
+
+  test("a used, revoked or expired invite never calls Facebook", async () => {
+    mocks.findUsableInviteById.mockResolvedValue(null)
+    await expect(completeCommentHelperInvite(inviteInput)).resolves.toBe(
+      "helperInviteUnusable",
+    )
+    expect(mocks.fetchCommentHelperPageToken).not.toHaveBeenCalled()
+  })
+
+  test("a missing nonce cookie stops before the invite is read", async () => {
+    mocks.consumeOAuthNonce.mockResolvedValue(false)
+    await expect(completeCommentHelperInvite(inviteInput)).resolves.toBe(
+      "sessionExpired",
+    )
+    expect(mocks.findUsableInviteById).not.toHaveBeenCalled()
+  })
+
+  test("a read-only workspace stores nothing", async () => {
+    mocks.checkWorkspaceOwnerAccess.mockResolvedValue("trialExpired")
+    await expect(completeCommentHelperInvite(inviteInput)).resolves.toBe(
+      "workspaceLocked",
+    )
+    expect(mocks.connectViaInvite).not.toHaveBeenCalled()
+  })
+
+  test("the page admin's own account is refused", async () => {
+    const { ChatbotXException } = await import("@chatbotx.io/business/errors")
+    mocks.connectViaInvite.mockRejectedValue(
+      new ChatbotXException("admin", "helperIsPageAdmin"),
+    )
+    await expect(completeCommentHelperInvite(inviteInput)).resolves.toBe(
+      "helperIsPageAdmin",
+    )
   })
 })

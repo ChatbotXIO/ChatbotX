@@ -30,6 +30,8 @@ export type FacebookHelperPage = FacebookPageHelperSettings & {
   inboxId: string
   workspaceId: string
   pageId: string
+  /** The Facebook user who connected the page (the admin account), if known. */
+  adminFacebookUserId: string | null
 }
 
 const pageColumns = {
@@ -37,6 +39,9 @@ const pageColumns = {
   inboxId: integrationMessengerModel.inboxId,
   workspaceId: integrationMessengerModel.workspaceId,
   pageId: integrationMessengerModel.pageId,
+  adminFacebookUserId: sql<
+    string | null
+  >`${integrationMessengerModel.userInfo}->>'userId'`,
   commentHelperEnabled: integrationMessengerModel.commentHelperEnabled,
   commentHelperForInboxReplies:
     integrationMessengerModel.commentHelperForInboxReplies,
@@ -95,6 +100,25 @@ export const facebookPageHelperAccountRepository = {
       .where(
         and(
           eq(integrationMessengerModel.id, input.integrationId),
+          eq(integrationMessengerModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .limit(1)
+      .for("update")
+    return row ?? null
+  },
+
+  /** `lockPage` for the page behind an inbox (the invite flow knows the inbox). */
+  async lockPageByInbox(
+    input: { workspaceId: string; inboxId: string },
+    tx: DatabaseClient,
+  ): Promise<FacebookHelperPage | null> {
+    const [row] = await tx
+      .select(pageColumns)
+      .from(integrationMessengerModel)
+      .where(
+        and(
+          eq(integrationMessengerModel.inboxId, input.inboxId),
           eq(integrationMessengerModel.workspaceId, input.workspaceId),
         ),
       )

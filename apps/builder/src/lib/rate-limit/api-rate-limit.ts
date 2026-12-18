@@ -35,6 +35,8 @@ export type ApiRateLimitScope =
   | "mcp-client-registration"
   | "account-token-rate-limit"
   | "connect-link-landing-rate-limit"
+  | "helper-invite-landing-rate-limit"
+  | "helper-invite-start-rate-limit"
   | "connect-link-start-rate-limit"
   | "connect-link-select-rate-limit"
   | "mobile-user-rate-limit"

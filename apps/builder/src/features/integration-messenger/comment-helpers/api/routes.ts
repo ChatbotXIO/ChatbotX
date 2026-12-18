@@ -10,10 +10,13 @@ import { commentHelperOperations } from "../lib/operations"
 import {
   commentHelperChannelIdSchema,
   commentHelperConnectLinkRequest,
+  commentHelperInviteResource,
   commentHelperOverviewResource,
   commentHelperSettingsSchema,
+  createdCommentHelperInviteResource,
   patchCommentHelperSettingsRequest,
   removeCommentHelperRequest,
+  revokeCommentHelperInviteRequest,
 } from "../schema"
 
 const tags = ["Channels"]
@@ -113,6 +116,65 @@ export const createCommentHelperRoutes = (
         workspaceId: context.workspace.id,
         channelId: input.id,
         id: input.helperId,
+      })
+    }),
+
+  createCommentHelperInvite: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/messenger-channels/{id}/comment-helpers/invites",
+      summary: "Create Messenger comment helper invite link",
+      description:
+        "Returns a link the owner of a helper Facebook account opens to add it to the page, without signing in. One link adds one account, works for 24 hours and can be revoked. The account must have a page role that can manage comments and must not be the account that connected the page. Answers `helperAccountLimitReached` when the page is full. The URL is returned only here.",
+      tags,
+    })
+    .input(z.object({ id: commentHelperChannelIdSchema }))
+    .output(createdCommentHelperInviteResource)
+    .errors(possibleErrorsOnStartingCommentHelperConnect)
+    .handler(
+      async ({ context, input }) =>
+        await commentHelperOperations.createInvite({
+          workspaceId: context.workspace.id,
+          channelId: input.id,
+        }),
+    ),
+
+  listCommentHelperInvites: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/messenger-channels/{id}/comment-helpers/invites",
+      summary: "List Messenger comment helper invite links",
+      description:
+        "Lists the page's invite links that can still be used (not used, revoked or expired). URLs are not returned.",
+      tags,
+    })
+    .input(z.object({ id: commentHelperChannelIdSchema }))
+    .output(z.object({ items: z.array(commentHelperInviteResource) }))
+    .errors(possibleErrorsOnFindingResource)
+    .handler(async ({ context, input }) => ({
+      items: await commentHelperOperations.listInvites({
+        workspaceId: context.workspace.id,
+        channelId: input.id,
+      }),
+    })),
+
+  revokeCommentHelperInvite: workspaceTokenAuthAPI
+    .route({
+      method: "DELETE",
+      path: "/v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}",
+      summary: "Revoke Messenger comment helper invite link",
+      description:
+        "Stops an unused invite link from working. A link already used, revoked or expired answers 404.",
+      successStatus: 204,
+      tags,
+    })
+    .input(revokeCommentHelperInviteRequest)
+    .errors(possibleErrorsOnDeletingResource)
+    .handler(async ({ context, input }) => {
+      await commentHelperOperations.revokeInvite({
+        workspaceId: context.workspace.id,
+        channelId: input.id,
+        id: input.inviteId,
       })
     }),
 })

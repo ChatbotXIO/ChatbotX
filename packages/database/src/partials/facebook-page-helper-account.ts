@@ -25,3 +25,6 @@ export const FACEBOOK_PAGE_HELPER_ACCOUNT_LIMIT = 50
 
 /** How long a rate-limited helper account rests before it is picked again. */
 export const FACEBOOK_PAGE_HELPER_COOLDOWN_MS = 30 * 60 * 1000
+
+/** How long a helper invite link can be used: one day. */
+export const FACEBOOK_PAGE_HELPER_INVITE_TTL_MS = 24 * 60 * 60 * 1000

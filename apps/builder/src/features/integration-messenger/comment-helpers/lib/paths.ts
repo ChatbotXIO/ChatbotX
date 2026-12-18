@@ -17,3 +17,13 @@ export const COMMENT_HELPER_OAUTH_FLOW = "facebookCommentHelper"
 
 /** Outcome query param the tab reads after the login returns. */
 export const COMMENT_HELPER_RESULT_PARAM = "helperConnect"
+
+/** The OAuth `state` flow marker of a login started from an invite link. */
+export const COMMENT_HELPER_INVITE_OAUTH_FLOW = "facebookCommentHelperInvite"
+
+/** Public page (no ChatbotX login) an invited person opens. */
+export const helperInvitePath = (token: string) =>
+  `/integrations/helper-invite/${token}`
+
+/** Public page that shows how an invite login ended (`?helperConnect=`). */
+export const HELPER_INVITE_RESULT_PATH = "/integrations/helper-invite/result"

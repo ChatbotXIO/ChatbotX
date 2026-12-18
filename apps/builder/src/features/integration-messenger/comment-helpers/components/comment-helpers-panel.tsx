@@ -1,6 +1,9 @@
 "use client"
 
-import type { FacebookPageHelperOverview } from "@chatbotx.io/business"
+import type {
+  FacebookPageHelperInviteView,
+  FacebookPageHelperOverview,
+} from "@chatbotx.io/business"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -28,6 +31,7 @@ import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { removeCommentHelperAction } from "../actions/remove-helper.action"
 import { updateCommentHelperSettingsAction } from "../actions/update-settings.action"
+import { HelperInvitesCard } from "./helper-invites-card"
 
 type Settings = FacebookPageHelperOverview["settings"]
 type HelperAccount = FacebookPageHelperOverview["items"][number]
@@ -64,6 +68,8 @@ const connectResultMessage = (
       }
     case "workspaceLocked":
       return { ok: false, message: t("connectResult.workspaceLocked") }
+    case "helperIsPageAdmin":
+      return { ok: false, message: t("connectResult.helperIsPageAdmin") }
     default:
       return { ok: false, message: t("connectResult.failed") }
   }
@@ -373,6 +379,7 @@ export function CommentHelpersPanel(props: {
   connectPath: string
   connectResult: string | undefined
   overview: FacebookPageHelperOverview
+  invites: FacebookPageHelperInviteView[]
 }) {
   useConnectResultToast(props.connectResult)
   return (
@@ -387,6 +394,12 @@ export function CommentHelpersPanel(props: {
         connectPath={props.connectPath}
         items={props.overview.items}
         limit={props.overview.limit}
+        workspaceId={props.workspaceId}
+      />
+      <HelperInvitesCard
+        channelId={props.channelId}
+        invites={props.invites}
+        isFull={props.overview.items.length >= props.overview.limit}
         workspaceId={props.workspaceId}
       />
     </div>

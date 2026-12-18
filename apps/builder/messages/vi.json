@@ -5450,7 +5450,42 @@
         "missingPageTask": "Vai trò của tài khoản này trên page không được quản lý bình luận.",
         "helperAccountLimitReached": "Page này đã đủ số nick phụ tối đa. Hãy xoá bớt một nick trước.",
         "workspaceLocked": "Workspace này đang ở chế độ chỉ xem (hết dùng thử, vượt giới hạn hoặc đang chờ xoá) nên không thêm được nick phụ.",
-        "failed": "Không kết nối được nick phụ. Vui lòng thử lại."
+        "failed": "Không kết nối được nick phụ. Vui lòng thử lại.",
+        "helperIsPageAdmin": "Đây là nick Facebook đã kết nối page (nick chính). Hãy dùng một nick khác làm nick phụ."
+      },
+      "invites": {
+        "title": "Link mời nick phụ",
+        "description": "Gửi link cho người sở hữu nick Facebook phụ. Họ mở link rồi đăng nhập Facebook, không cần tài khoản ChatbotX. Mỗi link thêm được 1 nick và dùng được trong 24 giờ.",
+        "create": "Tạo link mời",
+        "full": "Page này đã đủ số nick phụ tối đa.",
+        "empty": "Chưa có link mời nào còn hạn.",
+        "expiresAt": "Hết hạn lúc {time}",
+        "revoke": "Thu hồi",
+        "revoked": "Đã thu hồi link mời",
+        "createFailed": "Có lỗi xảy ra. Vui lòng thử lại.",
+        "createdTitle": "Đã tạo link mời",
+        "createdDescription": "Hãy copy ngay: link chỉ hiện một lần. Link dùng được cho 1 nick đến {time}.",
+        "linkLabel": "Link mời",
+        "copy": "Copy",
+        "copied": "Đã copy link",
+        "copyFailed": "Không copy được. Hãy chọn link và copy thủ công."
+      },
+      "invitePage": {
+        "title": "Thêm nick Facebook của bạn làm nick phụ",
+        "description": "Bạn được mời giúp một page Facebook trả lời bình luận. Nick của bạn trả lời dưới tên page, người xem thấy tên page chứ không thấy tên bạn.",
+        "checkAccount": "Kiểm tra trình duyệt đang đăng nhập Facebook đúng nick bạn muốn thêm (hoặc dùng cửa sổ ẩn danh).",
+        "checkRole": "Nick đó cần có vai trò trên page được quản lý bình luận.",
+        "checkNotAdmin": "Không dùng nick đã kết nối page.",
+        "continueButton": "Tiếp tục với Facebook",
+        "unusableTitle": "Link này không dùng được",
+        "unusableDescription": "Link đã được dùng, bị thu hồi hoặc đã hết hạn. Hãy xin link mới.",
+        "rateLimitedTitle": "Thử quá nhiều lần",
+        "rateLimitedDescription": "Vui lòng đợi vài phút rồi thử lại.",
+        "connectedTitle": "Xong",
+        "connectedDescription": "Nick Facebook của bạn đã được thêm làm nick phụ. Bạn có thể đóng cửa sổ này.",
+        "cancelledTitle": "Đã huỷ",
+        "cancelledDescription": "Bạn đã huỷ đăng nhập Facebook. Mở lại link để thử lại.",
+        "failedTitle": "Không thêm được nick"
       }
     }
   },

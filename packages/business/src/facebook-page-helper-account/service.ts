@@ -1,15 +1,20 @@
-import { db } from "@chatbotx.io/database/client"
+import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import {
   FACEBOOK_PAGE_HELPER_ACCOUNT_LIMIT,
   FACEBOOK_PAGE_HELPER_COOLDOWN_MS,
+  FACEBOOK_PAGE_HELPER_INVITE_TTL_MS,
   type FacebookPageHelperAccountStatus,
 } from "@chatbotx.io/database/partials"
 import {
   type FacebookHelperPage,
   type FacebookPageHelperSettings,
   facebookPageHelperAccountRepository,
+  facebookPageHelperInviteRepository,
 } from "@chatbotx.io/database/repositories"
-import type { FacebookPageHelperAccountModel } from "@chatbotx.io/database/types"
+import type {
+  FacebookPageHelperAccountModel,
+  FacebookPageHelperInviteModel,
+} from "@chatbotx.io/database/types"
 import { type EncryptedData, encryptUtils } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
 import { z } from "zod"
@@ -84,6 +89,120 @@ const toSettings = (page: FacebookHelperPage): FacebookPageHelperSettings => ({
   commentHelperForInboxReplies: page.commentHelperForInboxReplies,
   commentHelperFallbackToMainToken: page.commentHelperFallbackToMainToken,
 })
+
+export const HELPER_INVITE_UNUSABLE_CODE = "helperInviteUnusable"
+export const HELPER_IS_PAGE_ADMIN_CODE = "helperIsPageAdmin"
+
+/** What the API and the UI see of an invite link: never the token or its hash. */
+export type FacebookPageHelperInviteView = Pick<
+  FacebookPageHelperInviteModel,
+  "id" | "inboxId" | "workspaceId" | "expiresAt" | "createdAt"
+>
+
+const toInviteView = (
+  row: FacebookPageHelperInviteModel,
+): FacebookPageHelperInviteView => ({
+  id: row.id,
+  inboxId: row.inboxId,
+  workspaceId: row.workspaceId,
+  expiresAt: row.expiresAt,
+  createdAt: row.createdAt,
+})
+
+const inviteUnusable = () =>
+  new ChatbotXException(
+    "This invite link was already used, revoked or has expired",
+    HELPER_INVITE_UNUSABLE_CODE,
+  )
+
+const INVITE_TOKEN_BYTES = 32
+/** base64url of 32 bytes: 43 characters. Anything else is not a link we made. */
+const INVITE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
+
+const BASE64_PLUS = /\+/g
+const BASE64_SLASH = /\//g
+const BASE64_PADDING = /=+$/
+
+const toBase64Url = (bytes: Uint8Array): string =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(BASE64_PLUS, "-")
+    .replace(BASE64_SLASH, "_")
+    .replace(BASE64_PADDING, "")
+
+/** Web Crypto only: the business barrel must stay Edge-safe. */
+const generateInviteToken = (): string =>
+  toBase64Url(crypto.getRandomValues(new Uint8Array(INVITE_TOKEN_BYTES)))
+
+const hashInviteToken = async (token: string): Promise<string> => {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(token),
+  )
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("")
+}
+
+/**
+ * The shared store of `connect` and `connectViaInvite`, run under the page row
+ * lock. Refuses the page's own admin account (helpers exist to spare it), a
+ * token for another page, and a new account once the page is full; a reconnect
+ * of an existing account refreshes its token and never counts.
+ */
+async function storeHelperInTx(
+  tx: DatabaseClient,
+  page: FacebookHelperPage,
+  input: {
+    pageId: string
+    facebookUserId: string
+    facebookUserName: string
+    pageAccessToken: string
+  },
+): Promise<{ row: FacebookPageHelperAccountModel; reconnected: boolean }> {
+  if (page.pageId !== input.pageId) {
+    throw new ChatbotXException(
+      "This Facebook account's token is for another page",
+      "helperAccountWrongPage",
+    )
+  }
+  if (page.adminFacebookUserId === input.facebookUserId) {
+    throw new ChatbotXException(
+      "This is the account that connected the page; use another Facebook account as a helper",
+      HELPER_IS_PAGE_ADMIN_CODE,
+    )
+  }
+  const existing = await facebookPageHelperAccountRepository.findByFacebookUser(
+    { inboxId: page.inboxId, facebookUserId: input.facebookUserId },
+    tx,
+  )
+  if (!existing) {
+    const total = await facebookPageHelperAccountRepository.countByInbox(
+      page.inboxId,
+      tx,
+    )
+    if (total >= FACEBOOK_PAGE_HELPER_ACCOUNT_LIMIT) {
+      throw helperLimitReached()
+    }
+  }
+  const auth: EncryptedData = await encryptUtils.encryptObject(
+    { accessToken: input.pageAccessToken },
+    tokenAad(page.inboxId, input.facebookUserId),
+  )
+  const row = await facebookPageHelperAccountRepository.upsert(
+    {
+      id: createId(),
+      workspaceId: page.workspaceId,
+      inboxId: page.inboxId,
+      pageId: page.pageId,
+      facebookUserId: input.facebookUserId,
+      facebookUserName: input.facebookUserName,
+      auth,
+      tokenExpiresAt: null,
+    },
+    tx,
+  )
+  return { row, reconnected: Boolean(existing) }
+}
 
 class FacebookPageHelperAccountService extends BaseService {
   /** 404 unless `channelId` is a Messenger channel of the workspace. */
@@ -165,50 +284,176 @@ class FacebookPageHelperAccountService extends BaseService {
       if (!page) {
         throw notFoundException("Messenger channel not found")
       }
-      if (page.pageId !== input.pageId) {
-        throw new ChatbotXException(
-          "This Facebook account's token is for another page",
-          "helperAccountWrongPage",
-        )
-      }
-      const existing =
-        await facebookPageHelperAccountRepository.findByFacebookUser(
-          { inboxId: page.inboxId, facebookUserId: input.facebookUserId },
+      return await storeHelperInTx(tx, page, input)
+    })
+    await this.auditStored(input, reconnected, "")
+    return toView(row)
+  }
+
+  /**
+   * `connect` through an invite link: the invite is spent in the same
+   * transaction that stores the account, so a link adds at most one account
+   * and a failed store leaves it usable. The page comes from the invite, never
+   * from the caller.
+   */
+  async connectViaInvite(input: {
+    inviteId: string
+    pageId: string
+    facebookUserId: string
+    facebookUserName: string
+    pageAccessToken: string
+  }): Promise<FacebookPageHelperAccountView & { workspaceId: string }> {
+    const now = new Date()
+    const { row, reconnected, workspaceId } = await db.transaction(
+      async (tx) => {
+        const invite = await facebookPageHelperInviteRepository.findUsableById(
+          { id: input.inviteId, now },
           tx,
         )
-      if (!existing) {
-        const total = await facebookPageHelperAccountRepository.countByInbox(
-          page.inboxId,
-          tx,
-        )
-        if (total >= FACEBOOK_PAGE_HELPER_ACCOUNT_LIMIT) {
-          throw helperLimitReached()
+        if (!invite) {
+          throw inviteUnusable()
         }
-      }
-      const auth: EncryptedData = await encryptUtils.encryptObject(
-        { accessToken: input.pageAccessToken },
-        tokenAad(page.inboxId, input.facebookUserId),
-      )
-      const stored = await facebookPageHelperAccountRepository.upsert(
-        {
-          id: createId(),
-          workspaceId: input.workspaceId,
-          inboxId: page.inboxId,
-          pageId: page.pageId,
-          facebookUserId: input.facebookUserId,
-          facebookUserName: input.facebookUserName,
-          auth,
-          tokenExpiresAt: null,
-        },
-        tx,
-      )
-      return { row: stored, reconnected: Boolean(existing) }
+        const page = await facebookPageHelperAccountRepository.lockPageByInbox(
+          { workspaceId: invite.workspaceId, inboxId: invite.inboxId },
+          tx,
+        )
+        if (!page) {
+          throw notFoundException("Messenger channel not found")
+        }
+        const stored = await storeHelperInTx(tx, page, input)
+        const spent = await facebookPageHelperInviteRepository.consume(
+          { id: invite.id, facebookUserId: input.facebookUserId, now },
+          tx,
+        )
+        if (!spent) {
+          throw inviteUnusable()
+        }
+        return { ...stored, workspaceId: invite.workspaceId }
+      },
+    )
+    // The caller wraps this in `withAuditContext` for the invite's workspace:
+    // the person following the link may have no ChatbotX session.
+    await this.auditStored(input, reconnected, " through an invite link")
+    return { ...toView(row), workspaceId }
+  }
+
+  private auditStored(
+    input: { facebookUserName: string; pageId: string },
+    reconnected: boolean,
+    suffix: string,
+  ) {
+    return this.audit(
+      reconnected ? "update" : "create",
+      `${reconnected ? "reconnected" : "added"} comment helper account ${input.facebookUserName} on page ${input.pageId}${suffix}`,
+    )
+  }
+
+  /**
+   * A one-use, one-day link that lets someone outside the workspace add their
+   * Facebook account as a helper of this page. The raw token is returned once
+   * and only its hash is kept. Refused when the page is already full.
+   */
+  async createInvite(input: {
+    workspaceId: string
+    channelId: string
+  }): Promise<{ invite: FacebookPageHelperInviteView; token: string }> {
+    const page = await this.assertCanStartConnect({
+      ...input,
+      reconnect: false,
+    })
+    const token = generateInviteToken()
+    const row = await facebookPageHelperInviteRepository.create({
+      id: createId(),
+      workspaceId: input.workspaceId,
+      inboxId: page.inboxId,
+      tokenHash: await hashInviteToken(token),
+      expiresAt: new Date(Date.now() + FACEBOOK_PAGE_HELPER_INVITE_TTL_MS),
     })
     await this.audit(
-      reconnected ? "update" : "create",
-      `${reconnected ? "reconnected" : "added"} comment helper account ${input.facebookUserName} on page ${input.pageId}`,
+      "create",
+      `created a comment helper invite link for page ${page.pageId}`,
     )
-    return toView(row)
+    return { invite: toInviteView(row), token }
+  }
+
+  /** The page's invite links that can still be used. */
+  async listInvites(input: {
+    workspaceId: string
+    channelId: string
+  }): Promise<FacebookPageHelperInviteView[]> {
+    const page = await this.requirePage(input)
+    const rows = await facebookPageHelperInviteRepository.listUsable({
+      workspaceId: input.workspaceId,
+      inboxId: page.inboxId,
+      now: new Date(),
+    })
+    return rows.map(toInviteView)
+  }
+
+  async revokeInvite(input: {
+    workspaceId: string
+    channelId: string
+    id: string
+  }): Promise<void> {
+    const page = await this.requirePage(input)
+    const revoked = await facebookPageHelperInviteRepository.revoke({
+      workspaceId: input.workspaceId,
+      inboxId: page.inboxId,
+      id: input.id,
+      now: new Date(),
+    })
+    if (!revoked) {
+      throw notFoundException("Invite link not found or no longer usable")
+    }
+    await this.audit(
+      "delete",
+      `revoked a comment helper invite link for page ${page.pageId}`,
+    )
+  }
+
+  /**
+   * The invite behind a link token and its page, while it can still be used;
+   * `null` for an unknown, used, revoked or expired link.
+   */
+  async findUsableInvite(token: string): Promise<{
+    invite: FacebookPageHelperInviteView
+    page: FacebookHelperPage
+  } | null> {
+    if (!INVITE_TOKEN_PATTERN.test(token)) {
+      return null
+    }
+    const invite =
+      await facebookPageHelperInviteRepository.findUsableByTokenHash({
+        tokenHash: await hashInviteToken(token),
+        now: new Date(),
+      })
+    if (!invite) {
+      return null
+    }
+    const page = await facebookPageHelperAccountRepository.findPageByInbox({
+      workspaceId: invite.workspaceId,
+      inboxId: invite.inboxId,
+    })
+    return page ? { invite: toInviteView(invite), page } : null
+  }
+
+  /** `findUsableInvite` by invite id, for the OAuth callback. */
+  async findUsableInviteById(inviteId: string): Promise<{
+    invite: FacebookPageHelperInviteView
+    page: FacebookHelperPage
+  } | null> {
+    const invite = await facebookPageHelperInviteRepository.findUsableById({
+      id: inviteId,
+      now: new Date(),
+    })
+    if (!invite) {
+      return null
+    }
+    const page = await facebookPageHelperAccountRepository.findPageByInbox({
+      workspaceId: invite.workspaceId,
+      inboxId: invite.inboxId,
+    })
+    return page ? { invite: toInviteView(invite), page } : null
   }
 
   async remove(input: {

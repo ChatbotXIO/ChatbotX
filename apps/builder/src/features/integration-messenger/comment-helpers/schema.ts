@@ -66,3 +66,26 @@ export const removeCommentHelperRequest = z.object({
     "Helper account id. Get it from `messengerChannels.getCommentHelpers`.",
   ),
 })
+
+export const commentHelperInviteResource = z.object({
+  id: zodBigintAsString(),
+  expiresAt: z.date().describe("The link stops working after this time."),
+  createdAt: z.date(),
+})
+
+export const createdCommentHelperInviteResource = z.object({
+  id: zodBigintAsString(),
+  url: z
+    .string()
+    .describe(
+      "The invite link. Send it to the person who owns the helper Facebook account; it is shown only once.",
+    ),
+  expiresAt: z.date(),
+})
+
+export const revokeCommentHelperInviteRequest = z.object({
+  id: commentHelperChannelIdSchema,
+  inviteId: zodBigintAsString().describe(
+    "Invite id. Get it from `messengerChannels.listCommentHelperInvites`.",
+  ),
+})

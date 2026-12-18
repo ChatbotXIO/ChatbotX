@@ -18,11 +18,12 @@ export default async function MessengerCommentHelpersPage(props: {
   const { workspaceId, id } = data
 
   let overview: Awaited<ReturnType<typeof commentHelperOperations.get>>
+  let invites: Awaited<ReturnType<typeof commentHelperOperations.listInvites>>
   try {
-    overview = await commentHelperOperations.get({
-      workspaceId,
-      channelId: id,
-    })
+    ;[overview, invites] = await Promise.all([
+      commentHelperOperations.get({ workspaceId, channelId: id }),
+      commentHelperOperations.listInvites({ workspaceId, channelId: id }),
+    ])
   } catch {
     return notFound()
   }
@@ -34,6 +35,7 @@ export default async function MessengerCommentHelpersPage(props: {
       channelId={id}
       connectPath={commentHelperConnectPath(workspaceId, id)}
       connectResult={typeof result === "string" ? result : undefined}
+      invites={invites}
       overview={overview}
       workspaceId={workspaceId}
     />

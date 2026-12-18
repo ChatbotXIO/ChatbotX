@@ -1,5 +1,5 @@
 import { facebookPageHelperAccountService } from "@chatbotx.io/business"
-import { withAuditContext } from "@chatbotx.io/business/audit"
+import { SYSTEM_ACTOR, withAuditContext } from "@chatbotx.io/business/audit"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import {
   CommentHelperConnectError,
@@ -21,8 +21,23 @@ export type CommentHelperConnectOutcome =
   | "notPageMember"
   | "missingPageTask"
   | "helperAccountLimitReached"
+  | "helperIsPageAdmin"
+  | "helperInviteUnusable"
+  | "cancelled"
   | typeof COMMENT_HELPER_WORKSPACE_LOCKED
   | "failed"
+
+const KNOWN_CONNECT_REFUSALS = [
+  "helperAccountLimitReached",
+  "helperIsPageAdmin",
+  "helperInviteUnusable",
+] as const
+
+/** A service refusal the person can act on, shown as is instead of `failed`. */
+const knownConnectRefusal = (
+  code: string,
+): (typeof KNOWN_CONNECT_REFUSALS)[number] | undefined =>
+  KNOWN_CONNECT_REFUSALS.find((refusal) => refusal === code)
 
 export const buildCommentHelperRedirectUrl = (
   referer: string,
@@ -121,13 +136,101 @@ export async function completeCommentHelperConnect(input: {
       if (err.httpStatusCode === 404) {
         return "notFound"
       }
-      if (err.code === "helperAccountLimitReached") {
-        return "helperAccountLimitReached"
+      const known = knownConnectRefusal(err.code)
+      if (known) {
+        return known
       }
     }
     logger.error(
       { err, workspaceId, channelId },
       "Comment helper account connect failed",
+    )
+    return "failed"
+  }
+}
+
+/**
+ * Finishes a login started from an invite link, with no ChatbotX session: the
+ * person following the link may have no account at all, and being signed in
+ * grants nothing here (it only names them in the audit log).
+ *
+ * Before any Facebook call this proves: the browser holds the single-use nonce
+ * set when "Continue" was pressed, and the invite (looked up by id, never
+ * trusted from the state otherwise) is still unused, unrevoked and unexpired.
+ * The workspace must still be writable. The invite is spent in the same
+ * transaction that stores the account (`connectViaInvite`), so a link adds at
+ * most one account.
+ */
+export async function completeCommentHelperInvite(input: {
+  state: { helperInviteId?: string; nonce?: string }
+  /** The signed-in ChatbotX user, if any: audit attribution only. */
+  actorUserId: string | undefined
+  credentialConfig: (workspaceId: string) => Promise<{
+    config: { clientId: string; clientSecret: string; version?: string }
+    callbackUrl: string
+  } | null>
+  code: string
+  request: { ipAddress: string; userAgent: string | undefined }
+}): Promise<CommentHelperConnectOutcome> {
+  const inviteId = input.state.helperInviteId
+  if (!(inviteId && input.state.nonce)) {
+    return "failed"
+  }
+  if (!(await consumeOAuthNonce(input.state.nonce))) {
+    return "sessionExpired"
+  }
+  const found =
+    await facebookPageHelperAccountService.findUsableInviteById(inviteId)
+  if (!found) {
+    return "helperInviteUnusable"
+  }
+  const { invite, page } = found
+  if (await findCommentHelperWriteBlock(invite.workspaceId)) {
+    return COMMENT_HELPER_WORKSPACE_LOCKED
+  }
+  const credential = await input.credentialConfig(invite.workspaceId)
+  if (!credential) {
+    return "failed"
+  }
+
+  try {
+    const helper = await fetchCommentHelperPageToken({
+      settings: credential.config,
+      code: input.code,
+      redirectUrl: credential.callbackUrl,
+      pageId: page.pageId,
+    })
+    await withAuditContext(
+      {
+        userId: input.actorUserId ?? SYSTEM_ACTOR,
+        workspaceId: invite.workspaceId,
+        ipAddress: input.request.ipAddress,
+        userAgent: input.request.userAgent,
+        source: "helperInvite",
+      },
+      () =>
+        facebookPageHelperAccountService.connectViaInvite({
+          inviteId: invite.id,
+          pageId: page.pageId,
+          facebookUserId: helper.facebookUserId,
+          facebookUserName: helper.facebookUserName,
+          pageAccessToken: helper.pageAccessToken,
+        }),
+    )
+    return "connected"
+  } catch (err) {
+    if (err instanceof CommentHelperConnectError) {
+      return err.reason
+    }
+    if (err instanceof ChatbotXException) {
+      const known = knownConnectRefusal(err.code)
+      if (known) {
+        return known
+      }
+    }
+    logger.error(
+      { err, workspaceId: invite.workspaceId, inviteId },
+      "Comment helper invite connect failed",
     )
     return "failed"
   }

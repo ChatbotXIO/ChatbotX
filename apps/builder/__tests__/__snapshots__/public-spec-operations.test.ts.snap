@@ -2828,6 +2828,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/capi/custom-connection",
   },
   {
+    "method": "POST",
+    "operationId": "messengerChannels.createCommentHelperInvite",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
+  },
+  {
     "method": "DELETE",
     "operationId": "messengerChannels.disconnect",
     "path": "/v1/messenger-channels/{id}",
@@ -2868,6 +2873,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels",
   },
   {
+    "method": "GET",
+    "operationId": "messengerChannels.listCommentHelperInvites",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
+  },
+  {
     "method": "PATCH",
     "operationId": "messengerChannels.patchCommentHelperSettings",
     "path": "/v1/messenger-channels/{id}/comment-helpers/settings",
@@ -2881,6 +2891,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "messengerChannels.removeCommentHelper",
     "path": "/v1/messenger-channels/{id}/comment-helpers/{helperId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "messengerChannels.revokeCommentHelperInvite",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}",
   },
   {
     "method": "POST",
