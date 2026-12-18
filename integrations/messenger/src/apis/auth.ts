@@ -256,29 +256,26 @@ function sortConnectableFirst(
 export const FACEBOOK_OAUTH_BASE = "https://www.facebook.com"
 
 export const MESSENGER_SCOPES = [
-  "email",
+
   "public_profile",
-  "pages_manage_ads",
+
   "pages_manage_metadata",
-  "pages_read_engagement",
-  "pages_read_user_content",
-  "pages_manage_posts",
-  "pages_manage_engagement",
+
   "pages_messaging",
   "pages_show_list",
   "business_management",
-  "pages_utility_messaging",
+
 ]
 
 /**
- * `MESSENGER_SCOPES` minus the two identity-only scopes (`email`,
- * `public_profile` are not Graph permissions and are implicitly present on
- * every token). Used to decide whether a Facebook SSO token already carries
- * every permission the Messenger connect flow would otherwise request, so the
+ * `public_profile` is an identity scope implicitly present on every token.
+ * 
+ * Used to detect whether a Facebook SSO token already has all Messenger permissions.
+ * 
  * page-connect step can reuse it instead of re-running OAuth.
  */
 export const MESSENGER_REUSE_REQUIRED_SCOPES = MESSENGER_SCOPES.filter(
-  (scope) => scope !== "email" && scope !== "public_profile",
+  (scope) => scope !== "public_profile",
 )
 
 /**
