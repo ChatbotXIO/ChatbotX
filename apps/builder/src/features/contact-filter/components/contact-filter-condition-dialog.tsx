@@ -74,6 +74,7 @@ import {
   getCustomFieldValueInputConfig,
   getDefaultCustomFieldValue,
 } from "./custom-field-filter-config"
+import { InboxValueField } from "./inbox-value-field"
 import {
   getLeaderboardScoreConditionOptions,
   getLeaderboardScoreValueInputConfig,
@@ -293,6 +294,8 @@ type ContactFilterValueFieldsProps = {
   isChannelPost?: boolean
   /** True for the Tags field, whose picker searches and pages on the server. */
   isTag?: boolean
+  /** True for the Inbox field, whose picker shows each page's picture. */
+  isInbox?: boolean
   /** Set for fields whose values are searched on the server. */
   activityValueSource?: ContactActivityValueSource
   /** Names of the values already chosen (from `FieldConfig.valueLabels`). */
@@ -637,6 +640,7 @@ const ContactFilterValueFields = ({
   isDynamicField,
   isChannelPost = false,
   isTag = false,
+  isInbox = false,
   activityValueSource,
   selectedValueOptions,
   enableVariables,
@@ -666,6 +670,10 @@ const ContactFilterValueFields = ({
 
   if (kind === "multiSelect" && isTag) {
     return <TagValueField selectedOptions={selectedValueOptions} />
+  }
+
+  if (kind === "multiSelect" && isInbox) {
+    return <InboxValueField options={valueOptions} />
   }
 
   if (kind === "multiSelect" && activityValueSource) {
@@ -1045,6 +1053,7 @@ export const ContactFilterConditionDialog = ({
                   isDynamicField={Boolean(
                     activeConfig?.customFieldId || activeConfig?.botFieldId,
                   )}
+                  isInbox={activeConfig?.optionSource === "inboxes"}
                   isTag={activeConfig?.optionSource === "tags"}
                   selectedValueOptions={activeConfig?.valueLabels}
                   textList={textList}

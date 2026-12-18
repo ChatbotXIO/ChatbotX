@@ -54,6 +54,7 @@ const {
   listConversationsRequest,
   recheckConversationMembershipRequest,
   MAX_ALL_MATCH_VALUES,
+  MAX_FILTER_INBOXES,
   MAX_FILTER_POSTS,
   MAX_FILTER_VALUES,
 } = await import("@/features/conversations/schema/query")
@@ -140,7 +141,13 @@ describe.each(SURFACES)("$name: boundaries", ({ name, parse }) => {
   }
 
   describe("resource ids (digits only, at most 18)", () => {
-    const FIELDS = ["tagIds", "excludeTagIds", "postIds", "excludePostIds"]
+    const FIELDS = [
+      "inboxIds",
+      "tagIds",
+      "excludeTagIds",
+      "postIds",
+      "excludePostIds",
+    ]
 
     test.each(
       FIELDS.flatMap((field) =>
@@ -180,6 +187,7 @@ describe.each(SURFACES)("$name: boundaries", ({ name, parse }) => {
     })
 
     test.each([
+      ["inboxIds", MAX_FILTER_INBOXES],
       ["tagIds", MAX_FILTER_VALUES],
       ["excludeTagIds", MAX_FILTER_VALUES],
       ["postIds", MAX_FILTER_POSTS],
@@ -190,6 +198,7 @@ describe.each(SURFACES)("$name: boundaries", ({ name, parse }) => {
     })
 
     test.each([
+      ["inboxIds", MAX_FILTER_INBOXES],
       ["tagIds", MAX_FILTER_VALUES],
       ["excludeTagIds", MAX_FILTER_VALUES],
       ["postIds", MAX_FILTER_POSTS],

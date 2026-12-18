@@ -123,3 +123,12 @@ export const toggleAssignee = (
   ...filters,
   assignedIds: toggled(filters.assignedIds, assigneeId),
 })
+
+/** The funnel's Inbox field: the chosen inboxes, or none for every inbox. */
+export const setInboxIds = (
+  filters: InboxUrlFilters,
+  inboxIds: readonly string[],
+): InboxUrlFilters => ({
+  ...filters,
+  inboxIds: inboxIds.length > 0 ? [...inboxIds] : undefined,
+})

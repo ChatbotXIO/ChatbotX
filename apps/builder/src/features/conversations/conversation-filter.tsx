@@ -37,6 +37,7 @@ import {
   AssigneeSection,
   OrdersSection,
 } from "./components/filters/funnel-sections"
+import { InboxSection } from "./components/filters/inbox-section"
 import { FollowUpFlagIcon } from "./follow-up-flag-icon"
 import type {
   AdvancedConversationFilters,
@@ -52,7 +53,7 @@ type ConversationFilterProps = {
   canViewEmailAndPhone?: boolean
   /** Every condition the funnel owns, counted once by the list (the form's fields and the URL's Assignee and Orders): the badge. */
   conditionCount: number
-  /** The URL filters: the funnel edits the Assignee and Orders ones. */
+  /** The URL filters: the funnel edits the Inbox, Assignee and Orders ones. */
   filters: InboxUrlFilters
   /** Whether the workspace sells anything; the Orders section exists only then. */
   hasStore: boolean
@@ -61,7 +62,7 @@ type ConversationFilterProps = {
 
 /**
  * The funnel in the header: the general filters. Channel, Status and the
- * contact conditions live in the form; Assignee and Orders write the
+ * contact conditions live in the form; Inbox, Assignee and Orders write the
  * URL. The badge shows the count the list computes from the watched form
  * values and the URL, so it never lags the list's debounce.
  */
@@ -174,6 +175,12 @@ export function ConversationFilter({
             name="channel"
             options={inboxOptions}
             required
+          />
+
+          <InboxSection
+            channel={watchedChannel}
+            filters={filters}
+            onChange={onChange}
           />
 
           <MultiSelectField

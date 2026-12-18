@@ -16888,6 +16888,7 @@
       "assignee": "Vastuuhenkilö",
       "searchTags": "Hae tunnisteita",
       "searchAssignees": "Hae vastuuhenkilöitä",
+      "inboxRemoved": "Poistettu saapuneet-kansio",
       "untagged": "Ei tunnisteita",
       "matchAll": "Tunniste A ja tunniste B (kaikki)",
       "matchAny": "Tunniste A tai tunniste B (vähintään yksi)",

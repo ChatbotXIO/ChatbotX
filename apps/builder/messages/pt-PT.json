@@ -16888,6 +16888,7 @@
       "assignee": "Responsável",
       "searchTags": "Pesquisar etiquetas",
       "searchAssignees": "Pesquisar responsáveis",
+      "inboxRemoved": "Caixa de entrada removida",
       "untagged": "Sem etiquetas",
       "matchAll": "Etiqueta A e etiqueta B (tem todas)",
       "matchAny": "Etiqueta A ou etiqueta B (tem pelo menos uma)",

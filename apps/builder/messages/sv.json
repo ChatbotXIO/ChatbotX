@@ -16888,6 +16888,7 @@
       "assignee": "Ansvarig",
       "searchTags": "Sök taggar",
       "searchAssignees": "Sök ansvariga",
+      "inboxRemoved": "Borttagen inkorg",
       "untagged": "Inga taggar",
       "matchAll": "Tagg A och tagg B (har alla)",
       "matchAny": "Tagg A eller tagg B (har minst en)",

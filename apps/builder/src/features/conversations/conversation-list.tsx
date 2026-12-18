@@ -38,6 +38,7 @@ import {
   conversationFiltersKey,
   countAdvancedConditions,
   countAssigneeConditions,
+  countInboxConditions,
   countOrderConditions,
 } from "./lib/conversation-filter-url"
 import type { InboxListLoadFailure } from "./lib/inbox-request-error"
@@ -234,6 +235,7 @@ export default function ConversationList({
   const hasAdvancedFilters = advancedConditionCount > 0
   const funnelConditionCount =
     advancedConditionCount +
+    countInboxConditions(urlFilters) +
     countAssigneeConditions(urlFilters) +
     countOrderConditions(urlFilters)
 
