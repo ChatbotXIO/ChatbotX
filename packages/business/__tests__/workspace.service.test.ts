@@ -1018,6 +1018,20 @@ describe("workspaceService.updateSettings", () => {
     })
   })
 
+  test("ignores mcpConnectorDeletesAllowed: only its admin-only writer sets it", async () => {
+    setUpdate.mockClear()
+
+    await workspaceService.updateSettings({
+      id: "ws-1",
+      data: {
+        brandColor: "#112233",
+        mcpConnectorDeletesAllowed: true,
+      } as never,
+    })
+
+    expect(setUpdate).toHaveBeenCalledWith({ brandColor: "#112233" })
+  })
+
   test("a Default Reply flow of another workspace is refused and nothing is written", async () => {
     setUpdate.mockClear()
     findFirstFlow.mockResolvedValueOnce(undefined as never)

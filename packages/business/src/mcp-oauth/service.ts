@@ -10,11 +10,13 @@ import type {
   UserModel,
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
+import { dispatchAuditRecordSafely } from "../audit/dispatcher"
 import { BaseService } from "../base.service"
 import { ChatbotXException } from "../errors"
 import { logger } from "../logger"
 import { mobileRefreshTokenService } from "../mobile-auth/service"
 import { userService } from "../user/service"
+import { workspaceService } from "../workspace/service"
 import { isWorkspaceScheduledForDeletion } from "../workspace-lifecycle/predicates"
 import { isWorkspaceAdminMember } from "../workspace-member/predicates"
 import { workspaceMemberService } from "../workspace-member/service"
@@ -197,6 +199,46 @@ export class McpOAuthService extends BaseService {
         workspaceId: workspace.id,
       },
       "Bound MCP OAuth consent to workspace",
+    )
+  }
+
+  /**
+   * Allows or blocks deletes made through this workspace's Claude connections.
+   * Admins only; support sessions are rejected.
+   */
+  async setConnectorDeletesAllowed(props: {
+    user: Pick<UserModel, "id" | "email">
+    workspaceId: string
+    allowed: boolean
+  }): Promise<void> {
+    const { user, workspaceId, allowed } = props
+    const workspace = await this.findAdminWorkspace({ user, workspaceId })
+    if (!workspace) {
+      throw new ChatbotXException(
+        "You must be an admin of the selected workspace",
+        "forbidden",
+        403,
+      )
+    }
+
+    // `tx: db` keeps `update` from adding its generic "updated the workspace
+    // configuration" audit entry; it still invalidates the workspace caches,
+    // after this single-statement write has committed.
+    await workspaceService.update({
+      id: workspaceId,
+      data: { mcpConnectorDeletesAllowed: allowed },
+      tx: db,
+    })
+    await dispatchAuditRecordSafely(
+      {
+        userId: user.id,
+        workspaceId,
+        action: "update",
+        detail: allowed
+          ? "allowed deletes from Claude connections"
+          : "blocked deletes from Claude connections",
+      },
+      "Failed to record the Claude connector deletes audit entry",
     )
   }
 
