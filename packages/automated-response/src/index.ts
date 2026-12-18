@@ -2,7 +2,7 @@ import { enqueueFlowAction } from "./enqueue-flow-action"
 import { enqueueHandoffReentry } from "./enqueue-handoff-reentry"
 import { enqueueMessage } from "./enqueue-message"
 import {
-  findQueuedMessageIds,
+  claimQueuedMessagesForReply,
   processPendingMessages,
 } from "./process-messages"
 import { automatedResponseService as utils } from "./utils"
@@ -12,7 +12,7 @@ export const automatedResponseService = {
   enqueue: enqueueMessage,
   enqueueFlowAction,
   enqueueHandoffReentry,
-  findQueuedMessageIds,
+  claimQueuedMessagesForReply,
   process: processPendingMessages,
 }
 

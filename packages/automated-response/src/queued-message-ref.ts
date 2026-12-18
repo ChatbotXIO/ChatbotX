@@ -23,6 +23,15 @@ const queuedMessageRefSchema = z.object({
 
 const queuedEntrySchema = z.union([messageIdSchema, queuedMessageRefSchema])
 
+/** The message id of one queue entry; undefined for an invalid entry. */
+export const queuedEntryMessageId = (value: unknown): string | undefined => {
+  const parsed = queuedEntrySchema.safeParse(value)
+  if (!parsed.success) {
+    return
+  }
+  return typeof parsed.data === "string" ? parsed.data : parsed.data.id
+}
+
 /**
  * Splits the debounce list (`simpleQueue.getAll`) into its two entry formats.
  * An entry that is neither is skipped and logged without its content (it is

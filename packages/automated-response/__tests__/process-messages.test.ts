@@ -53,7 +53,7 @@ vi.mock("../src/lib/logger", () => ({
   logger: { debug: vi.fn(), warn: vi.fn() },
 }))
 
-const { findQueuedMessageIds, processPendingMessages } = await import(
+const { claimQueuedMessagesForReply, processPendingMessages } = await import(
   "../src/process-messages"
 )
 
@@ -148,38 +148,7 @@ describe("processPendingMessages", () => {
         conversation: conversation as never,
         triggerMessageId: latestQueuedId(),
       }),
-    ).resolves.toEqual({ status: "noMatch", batchEnd: new Date(T) })
-  })
-
-  test("noMatch ends the batch at its newest message, so a reply covers no message queued later", async () => {
-    seedQueue(["101"], [{ id: "201", createdAt: "2026-12-04T10:00:05.000Z" }])
-    mockFindManyByIds.mockResolvedValue([row("101", T, "price")])
-    mockFindManyByRefs.mockResolvedValue([
-      row("201", "2026-12-04T10:00:05.000Z", "that lamp"),
-    ])
-    mockDispatchReply.mockResolvedValue(false)
-
-    await expect(
-      processPendingMessages({
-        contactInbox: contactInbox as never,
-        conversation: conversation as never,
-        triggerMessageId: "101",
-      }),
-    ).resolves.toEqual({
-      status: "noMatch",
-      batchEnd: new Date("2026-12-04T10:00:05.000Z"),
-    })
-  })
-
-  test("findQueuedMessageIds lists the messages of both queues, skipping invalid entries", async () => {
-    seedQueue(["101"], [{ id: "201", createdAt: T }, { id: "not-an-id" }])
-
-    await expect(
-      findQueuedMessageIds({
-        conversationId: conversation.id,
-        contactInboxId: contactInbox.id,
-      }),
-    ).resolves.toEqual(new Set(["101", "201"]))
+    ).resolves.toEqual({ status: "noMatch" })
   })
 
   describe("a trigger no longer queued", () => {
@@ -354,7 +323,7 @@ describe("processPendingMessages", () => {
       mockFindManyByRefs.mockResolvedValue([row("201")])
       mockDispatchReply.mockResolvedValue(false)
 
-      await expect(run()).resolves.toMatchObject({ status: "noMatch" })
+      await expect(run()).resolves.toEqual({ status: "noMatch" })
 
       expect(dispatchedIds()).toEqual(["101", "201", "102"])
     })
@@ -443,5 +412,91 @@ describe("processPendingMessages", () => {
       expect(mockQueueRemove).not.toHaveBeenCalled()
       expect(mockDispatchReply).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe("claimQueuedMessagesForReply", () => {
+  // Job 1 (trigger 101) read its batch; these came while it was running.
+  const claim = () =>
+    claimQueuedMessagesForReply({
+      contactInbox: contactInbox as never,
+      conversation: conversation as never,
+      triggerMessageId: "101",
+    })
+  const keywordRule = {
+    id: "rule-1",
+    type: "inbound",
+    keywords: ["ship"],
+    conditions: null,
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    taken.clear()
+    mockQueueGetAll.mockImplementation((key: string) =>
+      Promise.resolve([...(lists.get(key) ?? [])]),
+    )
+    mockQueueRemove.mockImplementation((key: string, values: unknown[]) => {
+      lists.set(
+        key,
+        (lists.get(key) ?? []).filter((entry) => !values.includes(entry)),
+      )
+      return Promise.resolve()
+    })
+    mockFindManyByIds.mockResolvedValue([])
+    mockGetAll.mockResolvedValue([keywordRule])
+  })
+
+  test("takes every queued message into the reply, so their jobs stop", async () => {
+    const lamp = { id: "102", createdAt: T }
+    seedQueue([], [lamp])
+    mockFindManyByRefs.mockResolvedValue([row("102", T, "that lamp")])
+
+    await expect(claim()).resolves.toEqual({
+      ownedIds: new Set(["102"]),
+      queuedIds: new Set(),
+    })
+    expect(lists.get(refKey)).toEqual([])
+    expect(taken.get(takenKey)).toEqual({ "102": "101" })
+
+    // The job BullMQ kept for 102 then stops, as for a message read with a batch.
+    await expect(
+      processPendingMessages({
+        contactInbox: contactInbox as never,
+        conversation: conversation as never,
+        triggerMessageId: "102",
+      }),
+    ).resolves.toEqual({ status: "takenByAnotherJob" })
+  })
+
+  test("stops at the first message a Keyword answers, leaving it and later ones queued", async () => {
+    const lamp = { id: "102", createdAt: T }
+    const shipping = { id: "103", createdAt: T }
+    const battery = { id: "104", createdAt: T }
+    seedQueue([], [lamp, shipping, battery])
+    mockFindManyByRefs.mockResolvedValue([
+      row("102", T, "that lamp"),
+      row("103", T, "ship to Hanoi?"),
+      row("104", T, "battery life?"),
+    ])
+
+    await expect(claim()).resolves.toEqual({
+      ownedIds: new Set(["102"]),
+      queuedIds: new Set(["103", "104"]),
+    })
+    expect(lists.get(refKey)).toEqual([shipping, battery])
+    expect(taken.get(takenKey)).toEqual({ "102": "101" })
+  })
+
+  test("an empty queue writes nothing and returns the rest of the batch the job read", async () => {
+    seedQueue([])
+    taken.set(takenKey, { "100": "101", "099": "098" })
+
+    await expect(claim()).resolves.toEqual({
+      ownedIds: new Set(["100"]),
+      queuedIds: new Set(),
+    })
+    expect(mockQueueRemove).not.toHaveBeenCalled()
+    expect(mockFindManyByRefs).not.toHaveBeenCalled()
   })
 })

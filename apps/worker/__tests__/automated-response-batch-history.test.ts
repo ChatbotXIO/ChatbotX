@@ -1,15 +1,14 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi } from "vitest"
 
-// A customer sends "how much?" and, while the AI agent is answering it, "that
-// lamp". The second message is answered by the job BullMQ runs next, so this
-// job's reply must not cover it — otherwise both jobs answer it.
+// A customer sends "how much?" and, while job 1 is on its way to the AI agent,
+// "that lamp". Job 1 takes it into its reply (the job BullMQ kept for it then
+// stops), so the customer gets one answer, not two.
 
 const mocks = vi.hoisted(() => ({
   appendHistory: vi.fn(),
   findAIContextMessages: vi.fn(),
-  findQueuedMessageIds: vi.fn(),
+  claimQueuedMessagesForReply: vi.fn(),
   getOrInitContext: vi.fn(),
-  loggerWarn: vi.fn(),
   process: vi.fn(),
   runAgentReply: vi.fn(),
 }))
@@ -36,7 +35,7 @@ vi.mock("@chatbotx.io/ai/server", () => ({
 
 vi.mock("@chatbotx.io/automated-response", () => ({
   automatedResponseService: {
-    findQueuedMessageIds: mocks.findQueuedMessageIds,
+    claimQueuedMessagesForReply: mocks.claimQueuedMessagesForReply,
     process: mocks.process,
   },
 }))
@@ -94,7 +93,7 @@ vi.mock("../src/lib/logger", () => ({
     debug: vi.fn(),
     error: vi.fn(),
     info: vi.fn(),
-    warn: mocks.loggerWarn,
+    warn: vi.fn(),
   },
 }))
 
@@ -131,6 +130,7 @@ const message = (id: string, senderType: string, text: string, s: number) => ({
   text,
   createdAt: at(s),
 })
+const earlier = message("m0", "contact", "hello", -60)
 const howMuch = message("m1", "contact", "how much?", 0)
 const thatLamp = message("m2", "contact", "that lamp", 12)
 const priceReply = message("r1", "bot", "180.000đ", 15)
@@ -149,17 +149,70 @@ const sentHistory = () =>
 const user = (content: string) => ({ role: "user", content })
 const assistant = (content: string) => ({ role: "assistant", content })
 
-describe("processAutomatedResponse — the AI answers only its own messages", () => {
+const claimed = (props: { ownedIds?: string[]; queuedIds?: string[] }) =>
+  mocks.claimQueuedMessagesForReply.mockResolvedValue({
+    ownedIds: new Set(props.ownedIds),
+    queuedIds: new Set(props.queuedIds),
+  })
+
+describe("processAutomatedResponse — one reply for the messages the job takes", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.process.mockResolvedValue({ status: "noMatch", batchEnd: at(0) })
-    mocks.findQueuedMessageIds.mockResolvedValue(new Set())
-    mocks.findAIContextMessages.mockResolvedValue([howMuch, thatLamp])
+    mocks.process.mockResolvedValue({ status: "noMatch" })
+    claimed({})
+    mocks.findAIContextMessages.mockResolvedValue([earlier, howMuch, thatLamp])
     mocks.runAgentReply.mockResolvedValue({ usedFallbackText: false })
     mocks.getOrInitContext.mockResolvedValue(null)
   })
 
-  test("leaves out a customer message stored after the batch, in every history source", async () => {
+  test("answers a message it took from the queue together with its trigger", async () => {
+    claimed({ ownedIds: [thatLamp.id] })
+
+    await run()
+
+    expect(mocks.claimQueuedMessagesForReply).toHaveBeenCalledWith(
+      expect.objectContaining({ triggerMessageId: howMuch.id }),
+    )
+    expect(sentHistory()).toEqual([
+      user("hello"),
+      user("how much?"),
+      user("that lamp"),
+    ])
+  })
+
+  test("leaves out a message still queued for the next job's Keyword", async () => {
+    claimed({ queuedIds: [thatLamp.id] })
+
+    await run()
+
+    expect(sentHistory()).toEqual([user("hello"), user("how much?")])
+  })
+
+  test("leaves out a message stored after the trigger that it did not take", async () => {
+    await run()
+
+    expect(sentHistory()).toEqual([user("hello"), user("how much?")])
+  })
+
+  test("keeps a reply sent after the trigger, so the model sees what was answered", async () => {
+    mocks.findAIContextMessages.mockResolvedValue([
+      howMuch,
+      priceReply,
+      thatLamp,
+    ])
+    claimed({ ownedIds: [thatLamp.id] })
+
+    await run()
+
+    expect(sentHistory()).toEqual([
+      user("how much?"),
+      assistant("180.000đ"),
+      user("that lamp"),
+    ])
+  })
+
+  test("applies the same rule to a new context and to messages appended to a cached one", async () => {
+    claimed({ queuedIds: [thatLamp.id] })
     mocks.getOrInitContext.mockResolvedValue({ history: [], summary: "" })
     mocks.appendHistory.mockImplementation(
       async (props: { newMessages: { message: unknown }[] }) => ({
@@ -174,72 +227,13 @@ describe("processAutomatedResponse — the AI answers only its own messages", ()
       excludeMessage: (row: typeof howMuch) => boolean
     }
     expect([howMuch, thatLamp].map(excludeMessage)).toEqual([false, true])
-    expect(sentHistory()).toEqual([user("how much?")])
+    expect(sentHistory()).toEqual([user("hello"), user("how much?")])
   })
 
-  test("leaves out a message still queued for the next job, even when stored before the batch end", async () => {
-    mocks.process.mockResolvedValue({ status: "noMatch", batchEnd: at(12) })
-    mocks.findQueuedMessageIds.mockResolvedValue(new Set([thatLamp.id]))
+  test("a failed claim fails the job so its retry answers what was taken", async () => {
+    mocks.claimQueuedMessagesForReply.mockRejectedValue(new Error("redis down"))
 
-    await run()
-
-    expect(sentHistory()).toEqual([user("how much?")])
-  })
-
-  test("keeps a reply sent after the batch, so the model sees what was answered", async () => {
-    mocks.process.mockResolvedValue({ status: "noMatch", batchEnd: at(12) })
-    mocks.findAIContextMessages.mockResolvedValue([
-      howMuch,
-      thatLamp,
-      priceReply,
-    ])
-
-    await run()
-
-    expect(sentHistory()).toEqual([
-      user("how much?"),
-      user("that lamp"),
-      assistant("180.000đ"),
-    ])
-  })
-
-  describe("a retry whose first attempt took the batch", () => {
-    beforeEach(() => {
-      mocks.process.mockResolvedValue({ status: "noEligibleMessage" })
-      // The queue is read after both messages were stored.
-      vi.useFakeTimers({ toFake: ["Date"], now: at(20) })
-    })
-
-    afterEach(() => {
-      vi.useRealTimers()
-    })
-
-    test("leaves out a message still queued for the next job", async () => {
-      mocks.findQueuedMessageIds.mockResolvedValue(new Set([thatLamp.id]))
-
-      await run()
-
-      expect(sentHistory()).toEqual([user("how much?")])
-    })
-
-    test("leaves out a message stored after the queue read", async () => {
-      vi.setSystemTime(at(5))
-
-      await run()
-
-      expect(sentHistory()).toEqual([user("how much?")])
-    })
-  })
-
-  test("an unreadable queue cuts the history by time only", async () => {
-    mocks.findQueuedMessageIds.mockRejectedValue(new Error("redis down"))
-
-    await run()
-
-    expect(sentHistory()).toEqual([user("how much?")])
-    expect(mocks.loggerWarn).toHaveBeenCalledWith(
-      expect.objectContaining({ conversationId: "conv-1" }),
-      expect.stringContaining("Queued messages unreadable"),
-    )
+    await expect(run()).rejects.toThrow("Claiming queued messages failed")
+    expect(mocks.runAgentReply).not.toHaveBeenCalled()
   })
 })

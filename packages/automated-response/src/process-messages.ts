@@ -16,23 +16,19 @@ import {
   type QueueKeyProps,
 } from "./constants"
 import { dispatchAutomatedResponseReply } from "./dispatch-reply"
-import { isKeywordMediaFileType } from "./keyword-match"
+import { findInboundKeywordRules } from "./inbound-keyword-rules"
+import { isKeywordMediaFileType, matchesAnyKeywordRule } from "./keyword-match"
 import { logger } from "./lib/logger"
 import {
   parseQueuedMessageEntries,
   type QueuedMessageEntries,
+  queuedEntryMessageId,
 } from "./queued-message-ref"
-import { automatedResponseService } from "./utils"
 
 export type AutomatedResponseProcessResult =
   | { status: "handled" }
   | { status: "noEligibleMessage" }
-  /**
-   * No Keyword answered. `batchEnd` is the `createdAt` of the newest message
-   * the job read: a reply covers the conversation up to it, since a later
-   * message is still queued for the job BullMQ runs after this one.
-   */
-  | { status: "noMatch"; batchEnd: Date }
+  | { status: "noMatch" }
   /** Another job read the trigger message with its batch and answered it. */
   | { status: "takenByAnotherJob" }
 
@@ -45,17 +41,6 @@ const getQueueKeys = (keyProps: QueueKeyProps): string[] => [
 
 const readQueues = (queueKeys: string[]): Promise<unknown[][]> =>
   Promise.all(queueKeys.map((queueKey) => simpleQueue.getAll(queueKey)))
-
-/**
- * The messages still queued for a job of their own. A reply being built now
- * must not answer them: the job BullMQ runs next does.
- */
-export const findQueuedMessageIds = async (
-  keyProps: QueueKeyProps,
-): Promise<Set<string>> => {
-  const snapshots = await readQueues(getQueueKeys(keyProps))
-  return new Set(parseQueuedMessageEntries(snapshots.flat()).orderedIds)
-}
 
 export const processPendingMessages = async (props: {
   conversation: ConversationModel
@@ -130,25 +115,19 @@ const processQueuedEntries = async (
 ): Promise<AutomatedResponseProcessResult> => {
   // Text messages, plus image/video/audio-only messages for the attachment
   // keyword conditions.
-  const queuedMessages = await findQueuedMessages(props, entries)
-  const messages = queuedMessages.filter(isKeywordEligibleMessage)
+  const messages = (await findQueuedMessages(props, entries)).filter(
+    isKeywordEligibleMessage,
+  )
   if (messages.length === 0) {
     logger.debug(props, "No message to process")
     return { status: "noEligibleMessage" }
   }
 
-  const replied = await replyByAutomatedResponse({
+  return replyByAutomatedResponse({
     conversation: props.conversation,
     contactInbox: props.contactInbox,
     messages,
   })
-  if (replied) {
-    return { status: "handled" }
-  }
-  const batchEnd = Math.max(
-    ...queuedMessages.map((message) => message.createdAt.getTime()),
-  )
-  return { status: "noMatch", batchEnd: new Date(batchEnd) }
 }
 
 /** Loads the queued messages and returns them in Redis list (arrival) order. */
@@ -203,13 +182,10 @@ const replyByAutomatedResponse = async (props: {
   conversation: ConversationModel
   contactInbox: ContactInboxModel
   messages: MessageTextWithFileTypes[]
-}): Promise<boolean> => {
+}): Promise<AutomatedResponseProcessResult> => {
   const { conversation, contactInbox, messages } = props
-  const allAutomatedResponses = await automatedResponseService.getAll(
+  const inboundAutomatedResponses = await findInboundKeywordRules(
     conversation.workspaceId,
-  )
-  const inboundAutomatedResponses = allAutomatedResponses.filter(
-    (automatedResponse) => automatedResponse.type === "inbound",
   )
 
   for (const message of messages) {
@@ -224,9 +200,118 @@ const replyByAutomatedResponse = async (props: {
       startedByContactMessage: true,
     })
     if (replied) {
-      return true
+      return { status: "handled" }
     }
   }
 
-  return false
+  return { status: "noMatch" }
+}
+
+/** The customer messages an AI reply covers, beyond the conversation so far. */
+export type ReplyMessages = {
+  /** Taken by this job: the rest of its batch and the messages claimed now. */
+  ownedIds: Set<string>
+  /** Still queued: the job BullMQ runs next answers them. */
+  queuedIds: Set<string>
+}
+
+/**
+ * Right before the AI agent reads the conversation, takes the messages queued
+ * since the batch was read, so one reply answers them all, as when they come
+ * within the delay. They are recorded as taken by the trigger, as a batch is,
+ * so their jobs stop. Taking stops at the first message a Keyword answers:
+ * it and every later one stay queued for the next job, whose trigger is the
+ * last of them.
+ */
+export const claimQueuedMessagesForReply = async (props: {
+  conversation: ConversationModel
+  contactInbox: ContactInboxModel
+  /** The message the job was queued for. */
+  triggerMessageId: string
+}): Promise<ReplyMessages> => {
+  const keyProps: QueueKeyProps = {
+    conversationId: props.conversation.id,
+    contactInboxId: props.contactInbox.id,
+  }
+  const takenKey = getTakenKey(keyProps)
+  const queueKeys = getQueueKeys(keyProps)
+  const [snapshots, taken] = await Promise.all([
+    readQueues(queueKeys),
+    distributedStore.hgetJson<Record<string, string>>(takenKey),
+  ])
+  const takenEarlier = Object.entries(taken ?? {}).flatMap(([id, by]) =>
+    by === props.triggerMessageId ? [id] : [],
+  )
+  const entries = parseQueuedMessageEntries(snapshots.flat())
+  if (entries.orderedIds.length === 0) {
+    return { ownedIds: new Set(takenEarlier), queuedIds: new Set() }
+  }
+
+  const firstKeywordAt = await findFirstKeywordMessageAt(props, entries)
+  const claimedIds = entries.orderedIds.slice(
+    0,
+    firstKeywordAt === -1 ? undefined : firstKeywordAt,
+  )
+  if (claimedIds.length > 0) {
+    await claimEntries({
+      queueKeys,
+      snapshots,
+      takenKey,
+      claimedIds: new Set(claimedIds),
+      triggerMessageId: props.triggerMessageId,
+    })
+  }
+  return {
+    ownedIds: new Set([...takenEarlier, ...claimedIds]),
+    queuedIds: new Set(entries.orderedIds.slice(claimedIds.length)),
+  }
+}
+
+/** Records the messages as taken by the trigger, then removes their entries. */
+const claimEntries = async (props: {
+  queueKeys: string[]
+  snapshots: unknown[][]
+  takenKey: string
+  claimedIds: Set<string>
+  triggerMessageId: string
+}): Promise<void> => {
+  await distributedStore.merge(
+    props.takenKey,
+    Object.fromEntries(
+      [...props.claimedIds].map((id) => [id, props.triggerMessageId]),
+    ),
+    QUEUE_KEY_MIN_TTL_SECONDS,
+  )
+  await Promise.all(
+    props.queueKeys.map((queueKey, index) =>
+      simpleQueue.remove(
+        queueKey,
+        (props.snapshots[index] ?? []).filter((value) => {
+          const id = queuedEntryMessageId(value)
+          return id !== undefined && props.claimedIds.has(id)
+        }),
+      ),
+    ),
+  )
+}
+
+/** Position of the first queued message a Keyword answers, or -1. */
+const findFirstKeywordMessageAt = async (
+  props: { conversation: ConversationModel; contactInbox: ContactInboxModel },
+  entries: QueuedMessageEntries,
+): Promise<number> => {
+  const [messages, rules] = await Promise.all([
+    findQueuedMessages(props, entries),
+    findInboundKeywordRules(props.conversation.workspaceId),
+  ])
+  const keywordIds = new Set(
+    messages
+      .filter(
+        (message) =>
+          isKeywordEligibleMessage(message) &&
+          matchesAnyKeywordRule(message, rules),
+      )
+      .map((message) => message.id),
+  )
+  return entries.orderedIds.findIndex((id) => keywordIds.has(id))
 }

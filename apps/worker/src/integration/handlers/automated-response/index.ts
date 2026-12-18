@@ -4,10 +4,7 @@ import {
   systemFunctionNames,
 } from "@chatbotx.io/ai"
 import { aiContextService } from "@chatbotx.io/ai/server"
-import {
-  type AutomatedResponseProcessResult,
-  automatedResponseService,
-} from "@chatbotx.io/automated-response"
+import { automatedResponseService } from "@chatbotx.io/automated-response"
 import {
   aiAgentService,
   getContactInputAttachments,
@@ -24,6 +21,10 @@ import {
   findConversationAIContextState,
   getSafeSinceTime,
 } from "@chatbotx.io/database/repositories"
+import type {
+  ContactInboxModel,
+  ConversationModel,
+} from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import {
   DOCX_MIME_TYPES,
@@ -248,10 +249,11 @@ export async function processAutomatedResponse(
     }
 
     const aiAgentModels = aiAgentProviderModels.parse(aiAgent.models)
-    const isAnsweredByAnotherJob = await createAnsweredByAnotherJobFilter({
-      conversationId: conversation.id,
-      contactInboxId: contactInbox.id,
-      processResult: automatedResponseResult,
+    const isAnsweredByAnotherJob = await claimMessagesForReply({
+      conversation,
+      contactInbox,
+      triggerMessageId: messageId,
+      triggerCreatedAt: triggerMessage?.createdAt,
     })
     const aiContext = await aiContextService.getOrInitContext({
       workspaceId: conversation.workspaceId,
@@ -490,7 +492,7 @@ export async function processAutomatedResponse(
       },
       "[automated-response] triggerAutomatedResponse failed",
     )
-    if (isMessageStorageError(error)) {
+    if (isMessageStorageError(error) || error instanceof ReplyClaimError) {
       throw error
     }
   }
@@ -499,33 +501,37 @@ export async function processAutomatedResponse(
 type HistoryMessage = { id: string; senderType: string; createdAt: Date }
 
 /**
- * A customer message another job answers: still queued for the job BullMQ
- * runs after this one (`keepLastIfActive`), or stored after the newest
- * message this job read — after the queue read when it read none (a retry
- * whose first attempt took the batch). Covering it here too would answer it
- * twice. Replies stay, so the model sees what was already answered.
+ * The claim may have taken messages before failing: their jobs stop. The job
+ * retries, and the retry's claim finds them on record and answers them.
  */
-async function createAnsweredByAnotherJobFilter(props: {
-  conversationId: string
-  contactInboxId: string
-  processResult: AutomatedResponseProcessResult
+class ReplyClaimError extends Error {}
+
+/**
+ * Takes the messages queued since the batch was read into this reply, then
+ * tells which customer messages another job answers: one still queued, or one
+ * stored after the trigger that this job does not own. Covering it here too
+ * would answer it twice. Replies always stay, so the model sees what was
+ * already answered.
+ */
+async function claimMessagesForReply(props: {
+  conversation: ConversationModel
+  contactInbox: ContactInboxModel
+  triggerMessageId: string
+  triggerCreatedAt: Date | undefined
 }): Promise<(message: HistoryMessage) => boolean> {
-  const { conversationId, contactInboxId, processResult } = props
-  const cutoff =
-    processResult.status === "noMatch" ? processResult.batchEnd : new Date()
-  const queuedMessageIds = await automatedResponseService
-    .findQueuedMessageIds({ conversationId, contactInboxId })
+  const cutoff = props.triggerCreatedAt ?? new Date()
+  const reply = await automatedResponseService
+    .claimQueuedMessagesForReply(props)
     .catch((error: unknown) => {
-      logger.warn(
-        { err: error, conversationId },
-        "[automated-response] Queued messages unreadable; the AI history is cut by time only",
-      )
-      return new Set<string>()
+      throw new ReplyClaimError("Claiming queued messages failed", {
+        cause: error,
+      })
     })
 
   return (message) =>
     message.senderType === "contact" &&
-    (queuedMessageIds.has(message.id) || message.createdAt > cutoff)
+    !reply.ownedIds.has(message.id) &&
+    (reply.queuedIds.has(message.id) || message.createdAt > cutoff)
 }
 
 function getFileOnlySystemFunctionIds(input: {
