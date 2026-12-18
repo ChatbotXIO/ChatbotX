@@ -21,6 +21,14 @@ vi.mock("../src/features/inboxes/provider/inbox-hook", () => ({
     { label: "All channels", value: "omnichannel" },
     { label: "Messenger", value: "messenger" },
   ],
+  useInboxListState: () => ({
+    status: "success",
+    inboxes: [{ id: "7", name: "Shop page", channel: "messenger" }],
+  }),
+  useInvalidateInboxes: () => vi.fn(),
+}))
+vi.mock("../src/features/inboxes/hooks/use-inbox-avatars", () => ({
+  useInboxAvatars: () => new Map(),
 }))
 vi.mock("../src/features/response-sla/provider/response-sla-hook", () => ({
   useResponseSlaEnabled: () => false,
@@ -145,12 +153,13 @@ describe("the funnel", () => {
     expect(trigger().textContent).toBe("8")
   })
 
-  test("lists Channel, Status, Assignee, Orders and the contact filter in that order, with no Handled by (that select lives in the header)", () => {
+  test("lists Channel, Inbox, Status, Assignee, Orders and the contact filter in that order, with no Handled by (that select lives in the header)", () => {
     renderFunnel()
     open()
     const text = panel()?.textContent ?? ""
     const positions = [
       "Channel",
+      "Inbox",
       "Status",
       "Assignee",
       "Orders",
