@@ -29,10 +29,13 @@ import {
   UnplugIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { useAction } from "next-safe-action/hooks"
 import { useMemo, useState } from "react"
+import { toast } from "sonner"
 import { DisconnectIntegrationDialog } from "@/features/common/components/disconnect-integration-dialog"
 import { client } from "@/lib/orpc/orpc"
 import { orpc } from "@/lib/orpc/query"
+import { connectPartnershipAdsAction } from "../actions/connect.action"
 import { useMessagingAdsConnection } from "../hooks/use-messaging-ads-connection"
 import { MESSAGING_ADS_TOOL_CHANNEL_LABEL_KEY } from "../lib/tool-channels"
 import type { MessagingAdInsightResource } from "../schema/resource"
@@ -40,6 +43,7 @@ import type { MessagingAdsInsightsDatePreset } from "../schema/wizard"
 import { CampaignListTable } from "./campaign-list-table"
 import { CreateAdWizardDialog } from "./create-ad-wizard/create-ad-wizard-dialog"
 import type { WizardMessagingAdChannel } from "./create-ad-wizard/wizard-form-schema"
+import { PartnershipAdDialog } from "./partnership-ad-dialog"
 
 const INSIGHTS_DATE_PRESETS: MessagingAdsInsightsDatePreset[] = [
   "maximum",
@@ -145,6 +149,18 @@ export function MessagingAdsBox({
 }: Props) {
   const t = useTranslations()
   const [wizardOpen, setWizardOpen] = useState(false)
+  const [partnershipOpen, setPartnershipOpen] = useState(false)
+  const { execute: reconnectPartnership, isPending: isReconnecting } =
+    useAction(
+      connectPartnershipAdsAction.bind(null, workspaceId, integrationId),
+      {
+        onError: ({ error }) => {
+          if (error.serverError) {
+            toast.error(error.serverError)
+          }
+        },
+      },
+    )
   const [disconnectOpen, setDisconnectOpen] = useState(false)
   const [datePreset, setDatePreset] = useState<MessagingAdsInsightsDatePreset>(
     DEFAULT_INSIGHTS_DATE_PRESET,
@@ -274,6 +290,16 @@ export function MessagingAdsBox({
                   {t("adsCampaign.createCta")}
                 </Button>
               )}
+              {initialConnectionState.connected && channel === "instagram" && (
+                <Button
+                  onClick={() => setPartnershipOpen(true)}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  {t("adsCampaign.partnership.cta")}
+                </Button>
+              )}
               <Button
                 onClick={() => setDisconnectOpen(true)}
                 size="sm"
@@ -375,11 +401,26 @@ export function MessagingAdsBox({
             insightsByAdId={insights.data?.byAdId}
             insightsLoading={insights.isLoading}
             onChanged={invalidateList}
+            onReconnectPartnership={
+              channel === "instagram" ? () => reconnectPartnership() : undefined
+            }
             rows={list.data?.data ?? []}
             workspaceId={workspaceId}
           />
         )}
       </CardContent>
+
+      {initialConnectionState.connected && channel === "instagram" && (
+        <PartnershipAdDialog
+          integrationId={integrationId}
+          isReconnecting={isReconnecting}
+          onCreated={invalidateList}
+          onOpenChange={setPartnershipOpen}
+          onReconnect={() => reconnectPartnership()}
+          open={partnershipOpen}
+          workspaceId={workspaceId}
+        />
+      )}
 
       {initialConnectionState.connected && (
         <CreateAdWizardDialog

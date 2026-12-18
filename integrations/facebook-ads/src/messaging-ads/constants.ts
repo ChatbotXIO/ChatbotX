@@ -307,3 +307,23 @@ export const ALL_ADS_EFFECTIVE_STATUSES = [
   "IN_PROCESS",
   "WITH_ISSUES",
 ]
+
+// ---------------------------------------------------------------------------
+// Creator partnership ads (Content Discovery API + boost-existing-post creative)
+// https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads
+// ---------------------------------------------------------------------------
+
+export const PARTNERSHIP_PLATFORM_INSTAGRAM = "INSTAGRAM" as const
+
+/** Paired with `billing_event=IMPRESSIONS` on Meta's billing-events page. */
+export const PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL = "POST_ENGAGEMENT" as const
+
+/** `branded_content.ad_format` 1: renders both identities (the documented default). */
+export const PARTNERSHIP_AD_FORMAT_BOTH_IDENTITIES = 1 as const
+
+/** Content Discovery fields; every one is listed in the field table of the API page. */
+export const PARTNERSHIP_CONTENT_FIELDS =
+  "content_id,permalink,caption,media_type,creation_time,author{display_name,ig_user_id},ad_usage,partnership_info{ad_eligibility,permission_status,eligibility_errors{code,message,severity}}"
+
+/** Ad eligibility value meaning Meta accepts the post in an ad. */
+export const PARTNERSHIP_AD_READY = "AD_READY" as const

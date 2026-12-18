@@ -20,6 +20,7 @@ export const credentialTypes = z.enum([
   "sepay",
   "tiktok",
   "tiktokPublishing",
+  "tiktokAds",
   "make",
 ])
 export type CredentialType = z.infer<typeof credentialTypes>
@@ -160,6 +161,14 @@ export type GoogleCredentialPublic = z.infer<
   typeof googleCredentialPublicSchema
 >
 
+/**
+ * What the Google Cloud project is approved for, lowest first. Not a
+ * per-user fact: the super admin sets it on the platform credential.
+ */
+export const googleAdsAccessLevels = ["explorer", "basic", "standard"] as const
+export const googleAdsAccessLevelSchema = z.enum(googleAdsAccessLevels)
+export type GoogleAdsAccessLevel = z.infer<typeof googleAdsAccessLevelSchema>
+
 // Google Ads has its OWN OAuth app, separate from `google` (Sheets / Calendar /
 // sign-in): the sensitive `adwords` scope needs its own Google OAuth
 // verification, which must not gate the other Google features. The developer
@@ -174,11 +183,18 @@ export const googleAdsCredentialSchema = z.object({
   developerToken: z.string().optional(),
   // Absent (every row saved before the choice existed) = Data Manager.
   uploadMethod: googleAdsUploadMethodSchema.optional(),
+  // Absent (every row saved before the setting existed) = explorer.
+  accessLevel: googleAdsAccessLevelSchema.optional(),
 })
 export type GoogleAdsCredential = z.infer<typeof googleAdsCredentialSchema>
 
 export const googleAdsCredentialPublicSchema = googleAdsCredentialSchema
-  .pick({ clientId: true, uploadMethod: true, developerToken: true })
+  .pick({
+    clientId: true,
+    uploadMethod: true,
+    accessLevel: true,
+    developerToken: true,
+  })
   .transform(({ developerToken, ...rest }) => ({
     ...rest,
     hasDeveloperToken: Boolean(developerToken),
@@ -425,6 +441,32 @@ export const makeCredentialSchema = z.object({
 })
 export type MakeCredential = z.infer<typeof makeCredentialSchema>
 
+// TikTok Marketing API (ads) is its OWN developer app, separate from `tiktok`
+// (Business Messaging inbox) and `tiktokPublishing`. TikTok documents no way to
+// build the advertiser authorization URL: it is copied from the app page
+// (My Apps > app > Basic Information). Only TikTok hosts are accepted, so the
+// start never redirects a signed-in user to an arbitrary site.
+export const tiktokAdsAuthorizationUrlSchema = z.url({
+  protocol: /^https$/,
+  hostname: /^(business-api|ads)\.tiktok\.com$/,
+  error: "Must be an https TikTok authorization URL",
+})
+
+export const tiktokAdsCredentialSchema = z.object({
+  appId: z.string(),
+  secret: z.string(),
+  authorizationUrl: tiktokAdsAuthorizationUrlSchema,
+})
+export type TiktokAdsCredential = z.infer<typeof tiktokAdsCredentialSchema>
+
+export const tiktokAdsCredentialPublicSchema = tiktokAdsCredentialSchema.pick({
+  appId: true,
+  authorizationUrl: true,
+})
+export type TiktokAdsCredentialPublic = z.infer<
+  typeof tiktokAdsCredentialPublicSchema
+>
+
 export const makeCredentialPublicSchema = makeCredentialSchema.pick({
   inviteUrl: true,
 })
@@ -449,6 +491,7 @@ export const credentialSchemas = {
   sepay: sepayCredentialSchema,
   tiktok: tiktokCredentialSchema,
   tiktokPublishing: tiktokPublishingCredentialSchema,
+  tiktokAds: tiktokAdsCredentialSchema,
   make: makeCredentialSchema,
 } as const
 
@@ -471,6 +514,7 @@ export const credentialPublicSchemas = {
   sepay: sepayCredentialPublicSchema,
   tiktok: tiktokCredentialPublicSchema,
   tiktokPublishing: tiktokPublishingCredentialPublicSchema,
+  tiktokAds: tiktokAdsCredentialPublicSchema,
   make: makeCredentialPublicSchema,
 } as const
 
@@ -493,6 +537,7 @@ export type CredentialByType = {
   sepay: SepayCredential
   tiktok: TiktokCredential
   tiktokPublishing: TiktokPublishingCredential
+  tiktokAds: TiktokAdsCredential
   make: MakeCredential
 }
 
@@ -515,6 +560,7 @@ export type CredentialPublicByType = {
   sepay: SepayCredentialPublic
   tiktok: TiktokCredentialPublic
   tiktokPublishing: TiktokPublishingCredentialPublic
+  tiktokAds: TiktokAdsCredentialPublic
   make: MakeCredentialPublic
 }
 
@@ -605,9 +651,21 @@ export const googleAdsCredentialUpdateSchema = z.object({
   clientSecret: z.string().trim().optional(),
   developerToken: z.string().trim().optional(),
   uploadMethod: googleAdsUploadMethodSchema.optional(),
+  accessLevel: googleAdsAccessLevelSchema.optional(),
 })
 export type GoogleAdsCredentialUpdate = z.infer<
   typeof googleAdsCredentialUpdateSchema
+>
+
+// A blank secret keeps the stored one (`updateTiktokAdsSettingsAction` rejects
+// it when none is stored yet).
+export const tiktokAdsCredentialUpdateSchema = z.object({
+  appId: z.string().trim().min(1),
+  secret: z.string().trim().optional(),
+  authorizationUrl: tiktokAdsAuthorizationUrlSchema,
+})
+export type TiktokAdsCredentialUpdate = z.infer<
+  typeof tiktokAdsCredentialUpdateSchema
 >
 
 export const zaloCredentialUpdateSchema = z.object({

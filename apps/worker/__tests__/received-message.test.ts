@@ -40,6 +40,8 @@ const {
   mockFillEmptyPhoneNumber,
   mockSetAvatarIfEmptyOrSentinel,
   mockUpdateTracking,
+  mockRecordPendingAdClick,
+  mockSettleStoredMessage,
   mockInvalidateTracking,
   mockRecordInboundActivity,
   mockWorkspaceIsActiveNow,
@@ -152,6 +154,8 @@ const {
       .fn()
       .mockResolvedValue({ cacheTags: ["contacts:contact-1:contact-inboxes"] }),
     mockInvalidateTracking: vi.fn().mockResolvedValue(undefined),
+    mockRecordPendingAdClick: vi.fn().mockResolvedValue(true),
+    mockSettleStoredMessage: vi.fn().mockResolvedValue(undefined),
     // `conversationService.recordInboundActivity` now owns the transaction
     // that used to be `contactInboxService.updateTracking` + a raw
     // `db.transaction`/`db.update` on Conversation.lastActivityAt (see
@@ -408,6 +412,10 @@ vi.mock("@chatbotx.io/business", () => ({
   ) => contact.gender === null,
   recordProfileRefreshFailure: mockRecordProfileRefreshFailure,
   syncExistingContactIdentity: mockSyncExistingContactIdentity,
+  pendingAdClickService: {
+    record: mockRecordPendingAdClick,
+    settleStoredMessage: mockSettleStoredMessage,
+  },
   contactInboxService: {
     updateTracking: mockUpdateTracking,
     invalidateTracking: mockInvalidateTracking,
@@ -1725,6 +1733,103 @@ describe("receiveMessage — message repository branch", () => {
       origin: { conversation: expect.objectContaining({ id: "conv-1" }) },
     })
     expect(mockMarkReadByOutbound).not.toHaveBeenCalled()
+  })
+
+  describe("pending ad click", () => {
+    const adReferral = { adId: "ad-1", source: "ADS" }
+    beforeEach(() => {
+      mockFindContactInbox.mockResolvedValue({
+        ...fakeContactInbox,
+        contact: fakeContact,
+      })
+      mockCreateOrUpdate.mockResolvedValue({
+        message: fakeCreatedMessage,
+        isNew: true,
+      })
+    })
+
+    const runWith = async (overrides: {
+      message?: Record<string, unknown>
+      referral?: Record<string, unknown> | null
+    }) => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: {
+          ...baseIncomingMessage,
+          attachments: [],
+          ...overrides.message,
+        },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        referral: overrides.referral,
+      })
+      await receiveMessage(baseProps)
+    }
+
+    test("remembers the click before the message is saved", async () => {
+      await runWith({ referral: adReferral })
+
+      expect(mockRecordPendingAdClick).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        contactInboxId: "ci-1",
+        sourceId: "msg-src-1",
+        referral: adReferral,
+      })
+      expect(mockRecordPendingAdClick.mock.invocationCallOrder[0]).toBeLessThan(
+        mockCreateOrUpdate.mock.invocationCallOrder[0],
+      )
+    })
+
+    test("logs the touch of a stored message itself, with the stored key and time", async () => {
+      mockCreateOrUpdate.mockResolvedValue({
+        message: fakeCreatedMessage,
+        isNew: false,
+      })
+
+      await runWith({ referral: adReferral })
+
+      expect(mockSettleStoredMessage).toHaveBeenCalledTimes(1)
+      expect(mockSettleStoredMessage).toHaveBeenCalledWith({
+        row: expect.objectContaining({
+          workspaceId: "ws-1",
+          contactInboxId: "ci-1",
+          sourceId: fakeCreatedMessage.sourceId ?? fakeCreatedMessage.id,
+          referral: adReferral,
+        }),
+        messageCreatedAt: fakeCreatedMessage.createdAt,
+      })
+    })
+
+    test("settles nothing for a stored message whose referral holds no ad", async () => {
+      mockRecordPendingAdClick.mockResolvedValueOnce(false)
+      mockCreateOrUpdate.mockResolvedValue({
+        message: fakeCreatedMessage,
+        isNew: false,
+      })
+
+      await runWith({ referral: adReferral })
+
+      expect(mockSettleStoredMessage).not.toHaveBeenCalled()
+    })
+
+    test("leaves the touch of a new message to the live path", async () => {
+      await runWith({ referral: adReferral })
+
+      expect(mockSettleStoredMessage).not.toHaveBeenCalled()
+    })
+
+    test("leaves a message with no source id, no referral or an outgoing type as it was", async () => {
+      await runWith({ referral: adReferral, message: { sourceId: undefined } })
+      await runWith({ referral: null })
+      await runWith({
+        referral: adReferral,
+        message: { messageType: "outgoing" },
+      })
+
+      expect(mockRecordPendingAdClick).not.toHaveBeenCalled()
+      expect(mockSettleStoredMessage).not.toHaveBeenCalled()
+    })
   })
 
   test("emits message:received with origin: 'inbound' and isFirstIncomingMessage: true for a contact's first inbound message", async () => {

@@ -3319,6 +3319,13 @@
       "dataManager": "API Data Manager (khuyến nghị)",
       "legacy": "API tải lên cũ"
     },
+    "googleAdsAccessLevel": {
+      "label": "Cấp truy cập Google Ads",
+      "hint": "Đặt theo cấp truy cập mà Google đã duyệt cho dự án Google Cloud này.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Tên người giới thiệu"
     },
@@ -3425,6 +3432,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "Đăng ký nhận SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "App ID",
+      "secret": "App secret",
+      "secretKeepHint": "Để trống để giữ app secret đã lưu.",
+      "secretIsSet": "Đã đặt app secret.",
+      "secretIsNotSet": "Chưa đặt app secret.",
+      "secretRequired": "Nhập app secret: chưa có giá trị nào được lưu.",
+      "authorizationUrl": "URL ủy quyền nhà quảng cáo",
+      "authorizationUrlHint": "Sao chép từ trang ứng dụng TikTok của bạn (Basic Information). Phải là địa chỉ TikTok bắt đầu bằng https://.",
+      "redirectUrl": "URL chuyển hướng",
+      "redirectUrlHint": "Thêm URL này vào danh sách URL chuyển hướng của ứng dụng trên TikTok."
     }
   },
   "flows": {
@@ -4571,6 +4591,38 @@
         "hint": "Các quảng cáo này thuộc tài khoản quảng cáo khác, hoặc đã bị lưu trữ hay xoá."
       }
     },
+    "google": {
+      "network": {
+        "label": "Mạng quảng cáo",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Chiến dịch Google Ads",
+        "total": "Tổng",
+        "empty": "Tài khoản Google Ads này không có chiến dịch nào trong khoảng thời gian này.",
+        "search": "Tìm chiến dịch"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Chưa kết nối Google Ads",
+          "body": "Kết nối Google Ads để xem thống kê chiến dịch."
+        },
+        "reconnectRequired": {
+          "title": "Kết nối lại Google Ads",
+          "body": "Kết nối Google Ads đã hết hạn hoặc mất quyền. Hãy kết nối lại để tiếp tục."
+        },
+        "adAccountNotFound": {
+          "title": "Không tìm thấy tài khoản Google Ads",
+          "body": "Người dùng Google đã kết nối không còn đọc được tài khoản Google Ads này."
+        },
+        "unavailable": {
+          "title": "Thống kê Google Ads tạm thời không khả dụng",
+          "body": "Google giới hạn tần suất đọc thống kê chiến dịch. Hãy thử lại sau khoảng {minutes} phút."
+        }
+      },
+      "stale": "Không thể làm mới thống kê Google Ads. Đang hiển thị dữ liệu lúc {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} sẽ ngừng được dùng để đọc số liệu và quản lý quảng cáo trong ChatbotX.\nChatbotX sẽ gỡ kết nối này. Quyền ads_management và ads_read của Meta chỉ bị thu hồi đối với tài khoản Facebook đó khi không còn kết nối nào khác sử dụng chúng; các quyền khác không bao giờ bị thu hồi.\nSố liệu đã đồng bộ vẫn được giữ. Quảng cáo đang chạy trên Meta không bị dừng."
@@ -4590,8 +4642,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Gửi chuyển đổi từ các hội thoại sang Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Cho phép ChatbotX xem các tài khoản nhà quảng cáo TikTok của bạn."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} nữa",
+        "disconnectDescription": "ChatbotX sẽ ngừng dùng ủy quyền TikTok này và yêu cầu TikTok thu hồi access token. Tài khoản và quảng cáo TikTok của bạn không bị thay đổi. Kênh TikTok (tin nhắn, bình luận, bài đăng) không bị ảnh hưởng."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Chưa hỗ trợ: ChatbotX đang chờ TikTok duyệt. Chưa có gì thay đổi trên tài khoản của bạn.",
+      "reconnectRequired": "Cần kết nối lại để cấp thêm quyền"
     }
   },
   "googleSheets": {
@@ -11895,6 +11959,23 @@
       "refresh": "Làm mới",
       "whatsappPageRequiredNote": "Quảng cáo Click-to-WhatsApp vẫn yêu cầu một Trang Facebook được liên kết (yêu cầu của Meta) — bạn sẽ chọn Trang này khi tạo quảng cáo.",
       "emptyDashboardNote": "Quảng cáo tạo ở đây tự động xuất hiện trong Tổng quan và số liệu của mục Quảng cáo."
+    },
+    "partnership": {
+      "cta": "Quảng bá bài đăng của nhà sáng tạo",
+      "title": "Quảng bá bài đăng của nhà sáng tạo",
+      "description": "Chọn một bài đăng mà nhà sáng tạo đã gắn thẻ thương hiệu của bạn và tạo quảng cáo ở trạng thái tạm dừng từ bài đó. Quảng cáo chỉ chạy khi bạn xuất bản.",
+      "postsLabel": "Bài đăng của nhà sáng tạo",
+      "emptyTitle": "Chưa có bài đăng của nhà sáng tạo",
+      "emptyHint": "Bài đăng sẽ xuất hiện ở đây khi nhà sáng tạo gắn thẻ tài khoản Instagram của bạn là đối tác trả phí hoặc mời làm cộng tác viên, và Meta liệt kê bài đó cho doanh nghiệp của bạn.",
+      "viewPost": "Xem bài đăng",
+      "ready": "Sẵn sàng chạy quảng cáo",
+      "notReady": "Không dùng được cho quảng cáo",
+      "loadMore": "Tải thêm",
+      "loadFailed": "Không thể tải bài đăng của nhà sáng tạo.",
+      "businessMissing": "Tài khoản quảng cáo này không thuộc Meta Business Manager, điều kiện cần cho bài đăng của nhà sáng tạo. Hãy chọn tài khoản quảng cáo khác.",
+      "postRequired": "Hãy chọn một bài đăng trước.",
+      "createDraft": "Tạo quảng cáo tạm dừng",
+      "created": "Đã tạo quảng cáo hợp tác dưới dạng bản nháp. Quảng cáo vẫn tạm dừng cho đến khi bạn xuất bản."
     },
     "insights": {
       "title": "Hiệu quả",

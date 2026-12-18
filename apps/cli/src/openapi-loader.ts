@@ -215,6 +215,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/ad-accounts": "ads:reporting-ad-accounts",
   "DELETE /v1/ads/reporting-connections/workspace":
     "ads:disconnect-reporting-connection",
+  // A verb on the workspace's TikTok authorization, not a read of a sub-resource.
+  "DELETE /v1/ads/tiktok-connection": "ads:disconnect-tiktok-ads",
   // Zalo personal: verbs on an account / a QR login, not sub-resources (they
   // would derive `zalo-personal:reconnect:add`, `:find-by-qr-logins`, …).
   "POST /v1/zalo-personal/qr-logins": "zalo-personal:qr-login:start",

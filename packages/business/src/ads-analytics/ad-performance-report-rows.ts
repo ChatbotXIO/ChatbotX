@@ -100,6 +100,17 @@ type SummedMetrics = Pick<
   "spend" | "impressions" | "clicks" | "messagingConversationsStarted"
 >
 
+/** The ratios of summed delivery, in Meta's units (`ctr` in percent, `cpm` per 1000 impressions). */
+export const deliveryRatiosOf = (sums: {
+  spend: number
+  impressions: number
+  clicks: number
+}) => ({
+  ctr: sums.impressions > 0 ? (sums.clicks / sums.impressions) * 100 : null,
+  cpc: sums.clicks > 0 ? sums.spend / sums.clicks : null,
+  cpm: sums.impressions > 0 ? (sums.spend / sums.impressions) * 1000 : null,
+})
+
 /**
  * Totals summed over `parts` (ads or ad accounts of one currency), ratios
  * recomputed from the sums in Meta's units (`ctr` in percent, `cpm` per 1000
@@ -122,9 +133,7 @@ function totalsOfSums(parts: SummedMetrics[], conversations: number): Totals {
     impressions,
     reach: null,
     clicks,
-    ctr: impressions > 0 ? (clicks / impressions) * 100 : null,
-    cpc: clicks > 0 ? spend / clicks : null,
-    cpm: impressions > 0 ? (spend / impressions) * 1000 : null,
+    ...deliveryRatiosOf({ spend, impressions, clicks }),
     messagingConversationsStarted:
       started.length > 0 ? started.reduce((total, n) => total + n, 0) : null,
     conversations,

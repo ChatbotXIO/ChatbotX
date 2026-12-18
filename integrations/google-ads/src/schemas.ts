@@ -44,11 +44,13 @@ export const accessibleCustomersSchema = z.object({
 })
 
 const customerSchema = z.object({
-  id: z.string(),
+  // Only the attributes a query selects come back (a campaign report selects no id).
+  id: z.string().optional(),
   descriptiveName: z.string().optional(),
   manager: z.boolean().optional(),
   status: z.string().optional(),
   currencyCode: z.string().optional(),
+  timeZone: z.string().optional(),
   conversionTrackingSetting: z
     .object({
       googleAdsConversionCustomer: z.string().optional(),
@@ -82,6 +84,24 @@ export const conversionActionSchema = z.object({
     .catch(undefined),
 })
 
+/** One campaign's delivery over a range, in the customer's currency (cost in micros, as Google sends it). */
+export type GoogleAdsCampaignRow = {
+  id: string
+  name: string
+  /** Google's `CampaignStatus` (ENABLED, PAUSED, REMOVED, ...). */
+  status: string
+  costMicros: number
+  impressions: number
+  clicks: number
+}
+
+/** `currencyCode` and `timeZone` are null when Google returned no row (a range without campaigns). */
+export type GoogleAdsCampaignReport = {
+  currencyCode: string | null
+  timeZone: string | null
+  campaigns: GoogleAdsCampaignRow[]
+}
+
 /** One day of one conversion action as Google reports it (by conversion date, the basis ChatbotX counts by). */
 export type GoogleAdsConversionReportRow = {
   date: string
@@ -91,6 +111,8 @@ export type GoogleAdsConversionReportRow = {
   value: number
 }
 
+const int64Schema = z.union([z.string(), z.number()])
+
 export const searchStreamResponseSchema = z.array(
   z.object({
     results: z
@@ -99,6 +121,13 @@ export const searchStreamResponseSchema = z.array(
           customer: customerSchema.optional(),
           customerClient: customerClientSchema.optional(),
           conversionAction: conversionActionSchema.optional(),
+          campaign: z
+            .object({
+              id: z.string(),
+              name: z.string().optional(),
+              status: z.string().optional(),
+            })
+            .optional(),
           segments: z
             .object({
               date: z.string().optional(),
@@ -111,6 +140,10 @@ export const searchStreamResponseSchema = z.array(
             .object({
               conversionsByConversionDate: z.number().optional(),
               conversionsValueByConversionDate: z.number().optional(),
+              // int64 fields are JSON strings in proto3 JSON.
+              costMicros: int64Schema.optional(),
+              impressions: int64Schema.optional(),
+              clicks: int64Schema.optional(),
             })
             .optional(),
         }),
@@ -281,6 +314,18 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsConversionReportRow[]
+  >
+  getCampaignReport: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        /** First and last day (YYYY-MM-DD, the account's timezone), inclusive. */
+        from: string
+        to: string
+      }
+    },
+    GoogleAdsCampaignReport
   >
   listConversionActions: Handler<
     {

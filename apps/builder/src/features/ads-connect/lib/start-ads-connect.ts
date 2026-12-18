@@ -2,9 +2,9 @@ import "server-only"
 
 import { platformCredentialService } from "@chatbotx.io/business"
 import {
-  type AdsConnectPurpose,
   type AdsConnectRequestContext,
   adsConnectService,
+  type MetaAdsConnectPurpose,
 } from "@chatbotx.io/business/ads-connect"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
@@ -15,7 +15,7 @@ import { getOriginUrlFromHeader } from "@/lib/domain"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 
-interface StartAdsConnectRedirectInput<P extends AdsConnectPurpose> {
+interface StartAdsConnectRedirectInput<P extends MetaAdsConnectPurpose> {
   /** The signed-in member with `ads` starting the connect (asserted by the caller). */
   actorUserId: string
   purpose: P
@@ -34,7 +34,7 @@ interface StartAdsConnectRedirectInput<P extends AdsConnectPurpose> {
  * registered with the app — so the session's provider is `messenger`; the
  * callback dispatches on the session's purpose.
  */
-export async function startAdsConnectRedirect<P extends AdsConnectPurpose>(
+export async function startAdsConnectRedirect<P extends MetaAdsConnectPurpose>(
   input: StartAdsConnectRedirectInput<P>,
 ): Promise<never> {
   const { workspace } = input

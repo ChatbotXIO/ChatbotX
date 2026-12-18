@@ -12,6 +12,7 @@ import {
   contactReferralEventRepository,
   type LatestAdTouchPin,
   type LatestMetaAdTouch,
+  pendingAdClickRepository,
   type RecentAd,
 } from "@chatbotx.io/database/repositories"
 import type {
@@ -103,6 +104,18 @@ class ContactReferralEventService {
       tx,
       workspaceId: input.workspaceId,
     })
+
+    // The click is logged: the pending copy of a message-carried click is done.
+    // Same transaction, so the touch and the removal commit together.
+    if (touches.length > 0 && input.occurrence.eventKey) {
+      await pendingAdClickRepository.deleteBySource(
+        {
+          contactInboxId: input.contactInboxId,
+          sourceId: input.occurrence.eventKey,
+        },
+        tx,
+      )
+    }
     return entries
   }
 

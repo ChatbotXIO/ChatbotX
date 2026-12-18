@@ -31,17 +31,17 @@ import { useAdsReportPage } from "../hooks/use-ads-report-page"
 import type { AdsInboxOption } from "../hooks/use-ads-report-scope"
 import { buildAdsExportHref } from "../lib/build-ads-export-href"
 import { hasNoAds } from "../lib/report-outcome"
-import { PER_PAGE_OPTIONS } from "../schema/ads-overview-search-params"
 import { ConversationsFallbackTable } from "./ads-conversations-fallback"
 import { AdConversationsTable } from "./ads-conversations-table"
 import { AdsPageHeader } from "./ads-page-header"
 import { AdsPerformanceTable, STATUS_DISPLAY } from "./ads-performance-table"
 import { AdsReportPageTop } from "./ads-report-page-top"
+import { AdsReportPager } from "./ads-report-pager"
 import { CHANNEL_ROW_ACTIONS } from "./ads-row-menu"
 
 const SEARCH_DEBOUNCE_MS = 300
 const ALL_STATUSES = "all"
-const TABLE_SKELETON_ROWS = ["a", "b", "c", "d", "e", "f"] as const
+export const TABLE_SKELETON_ROWS = ["a", "b", "c", "d", "e", "f"] as const
 
 /**
  * A header link: one link for the channel or the one selected inbox, a dropdown
@@ -93,6 +93,7 @@ export function AdsPerformanceView({
   canExport,
   canManage,
   inboxOptions,
+  networkSelect,
   workspaceCreatedAt,
   workspaceId,
   workspaceTimezone,
@@ -102,6 +103,8 @@ export function AdsPerformanceView({
   canManage: boolean
   /** Ads-eligible inboxes of the workspace, for the Inbox filter. */
   inboxOptions: readonly AdsInboxOption[]
+  /** The Meta / Google switch, when the workspace has Google Ads. */
+  networkSelect?: React.ReactNode
   workspaceCreatedAt: Date
   workspaceId: string
   /** The timezone the reads take days in when no report or ad account names one. */
@@ -197,53 +200,51 @@ export function AdsPerformanceView({
       label: t(STATUS_DISPLAY[value].labelKey),
     })),
   ]
-  const perPageItems = PER_PAGE_OPTIONS.map((size) => ({
-    value: String(size),
-    label: t("ads.performance.pager.perPage", { count: size }),
-  }))
-  const pageCount = Math.max(1, ready?.pageCount ?? 1)
 
   return (
     <>
       <AdsPageHeader
         actions={
-          outcome.kind === "ready" || showConversationsFallback ? (
-            <>
-              {canExport ? (
-                <InboxLinkAction
-                  hrefFor={(integrationId) =>
-                    buildAdsExportHref({
-                      workspaceId,
-                      range,
-                      timezone,
-                      channel,
-                      integrationId,
-                    })
-                  }
-                  inboxes={selectedInboxes}
-                  label={
-                    <>
-                      <DownloadIcon aria-hidden="true" />
-                      {t("ads.analytics.export.conversations")}
-                    </>
-                  }
-                />
-              ) : null}
-              {broadcastAction ? (
-                <InboxLinkAction
-                  hrefFor={(integrationId) =>
-                    broadcastAction.href({
-                      integrationId,
-                      range,
-                      workspaceId,
-                    })
-                  }
-                  inboxes={selectedInboxes}
-                  label={t(broadcastAction.labelKey)}
-                />
-              ) : null}
-            </>
-          ) : null
+          <>
+            {networkSelect}
+            {outcome.kind === "ready" || showConversationsFallback ? (
+              <>
+                {canExport ? (
+                  <InboxLinkAction
+                    hrefFor={(integrationId) =>
+                      buildAdsExportHref({
+                        workspaceId,
+                        range,
+                        timezone,
+                        channel,
+                        integrationId,
+                      })
+                    }
+                    inboxes={selectedInboxes}
+                    label={
+                      <>
+                        <DownloadIcon aria-hidden="true" />
+                        {t("ads.analytics.export.conversations")}
+                      </>
+                    }
+                  />
+                ) : null}
+                {broadcastAction ? (
+                  <InboxLinkAction
+                    hrefFor={(integrationId) =>
+                      broadcastAction.href({
+                        integrationId,
+                        range,
+                        workspaceId,
+                      })
+                    }
+                    inboxes={selectedInboxes}
+                    label={t(broadcastAction.labelKey)}
+                  />
+                ) : null}
+              </>
+            ) : null}
+          </>
         }
         title={t("ads.nav.adPerformance")}
       />
@@ -403,56 +404,11 @@ export function AdsPerformanceView({
                 </div>
               )}
               {ready && ready.totalCount > 0 ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 text-sm">
-                  <span className="text-muted-foreground">
-                    {t("ads.performance.pager.range", {
-                      from: (ready.page - 1) * ready.perPage + 1,
-                      to: Math.min(
-                        ready.page * ready.perPage,
-                        ready.totalCount,
-                      ),
-                      total: ready.totalCount,
-                    })}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <FilterSelect
-                      className="w-40"
-                      label={t("ads.performance.pager.perPageAria")}
-                      onChange={(value) =>
-                        setTable({
-                          perPage: Number(
-                            value,
-                          ) as (typeof PER_PAGE_OPTIONS)[number],
-                        })
-                      }
-                      options={perPageItems}
-                      size="default"
-                      value={String(params.perPage)}
-                    />
-                    <Button
-                      disabled={ready.page <= 1}
-                      onClick={() => setTable({ page: ready.page - 1 })}
-                      type="button"
-                      variant="outline"
-                    >
-                      {t("ads.performance.pager.previous")}
-                    </Button>
-                    <span aria-live="polite">
-                      {t("ads.performance.pager.page", {
-                        page: ready.page,
-                        pages: pageCount,
-                      })}
-                    </span>
-                    <Button
-                      disabled={ready.page >= pageCount}
-                      onClick={() => setTable({ page: ready.page + 1 })}
-                      type="button"
-                      variant="outline"
-                    >
-                      {t("ads.performance.pager.next")}
-                    </Button>
-                  </div>
-                </div>
+                <AdsReportPager
+                  onChange={setTable}
+                  perPage={params.perPage}
+                  report={ready}
+                />
               ) : null}
             </CardContent>
           </Card>

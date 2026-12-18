@@ -93,9 +93,9 @@ const messagingAdsStrategy: AdsConnectStrategy = async (
   }
 }
 
-export const ADS_CONNECT_STRATEGIES: Record<
-  AdsConnectPurpose,
-  AdsConnectStrategy
+/** TikTok Ads has no Meta strategy: it binds nothing beyond the workspace. */
+export const ADS_CONNECT_STRATEGIES: Partial<
+  Record<AdsConnectPurpose, AdsConnectStrategy>
 > = {
   facebook_ads: workspaceAdsStrategy,
   messaging_ads: messagingAdsStrategy,

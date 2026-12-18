@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   googleSetup: vi.fn(),
   hiddenFeatures: vi.fn(),
   findWorkspace: vi.fn(),
+  tiktokFind: vi.fn(),
+  tiktokCredential: vi.fn(),
 }))
 
 vi.mock("../src/ads-analytics/reporting-sources", () => ({
@@ -32,6 +34,16 @@ vi.mock("../src/workspace/service", () => ({
 }))
 vi.mock("../src/integration-google-ads/service", () => ({
   integrationGoogleAdsService: { getPublicSetup: mocks.googleSetup },
+}))
+
+vi.mock("../src/integration-tiktok-ads/service", () => ({
+  integrationTiktokAdsService: { findByWorkspaceId: mocks.tiktokFind },
+}))
+vi.mock("../src/platform-credential/service", () => ({
+  platformCredentialService: { resolveForOwner: mocks.tiktokCredential },
+}))
+vi.mock("../src/google-ads/owner", () => ({
+  resolveCredentialOwnerIdForWorkspace: () => Promise.resolve("owner-1"),
 }))
 
 import {
@@ -96,6 +108,8 @@ beforeEach(() => {
       }[channel as "messenger"],
     ),
   )
+  mocks.tiktokFind.mockReset().mockResolvedValue(null)
+  mocks.tiktokCredential.mockReset().mockResolvedValue(undefined)
   mocks.googleSetup.mockReset().mockResolvedValue({
     connected: true,
     readiness: "ready",
@@ -116,6 +130,7 @@ describe("listConnectionStatuses", () => {
       ["clickToMessage", "notConnected"],
       ["clickToMessage", "unsupported"],
       ["googleAds", "connected"],
+      ["tiktokAds", "notConnected"],
     ])
     expect(items[1]).toEqual({
       kind: "clickToMessage",
@@ -126,12 +141,56 @@ describe("listConnectionStatuses", () => {
       label: "Page i3",
       status: "reconnectRequired",
     })
-    expect(items.at(-1)).toEqual({
+    expect(items.find((item) => item.kind === "googleAds")).toEqual({
       kind: "googleAds",
       network: "google",
       label: "Acme",
       status: "connected",
     })
+  })
+
+  test("TikTok Ads without a platform credential is pending and names no advertiser", async () => {
+    const { items } = await listConnectionStatuses({ workspaceId: "w" })
+
+    expect(items.at(-1)).toEqual({
+      kind: "tiktokAds",
+      network: "tiktok",
+      label: null,
+      status: "notConnected",
+      capability: "pending",
+      advertisers: [],
+    })
+  })
+
+  test("TikTok Ads with a platform credential is available to connect", async () => {
+    mocks.tiktokCredential.mockResolvedValue({ config: { appId: "app-1" } })
+
+    const { items } = await listConnectionStatuses({ workspaceId: "w" })
+
+    expect(items.at(-1)).toMatchObject({
+      kind: "tiktokAds",
+      status: "notConnected",
+      capability: "available",
+    })
+  })
+
+  test("a stored TikTok authorization lists its advertisers and reads no credential", async () => {
+    const advertisers = [
+      { advertiserId: "111", name: "Shop" },
+      { advertiserId: "222", name: "Brand" },
+    ]
+    mocks.tiktokFind.mockResolvedValue({ advertisers })
+    const { items } = await listConnectionStatuses({ workspaceId: "w" })
+
+    expect(items.at(-1)).toEqual({
+      kind: "tiktokAds",
+      network: "tiktok",
+      label: "Shop",
+      status: "connected",
+      capability: "available",
+      advertisers,
+    })
+    expect(mocks.tiktokCredential).not.toHaveBeenCalled()
   })
 
   test("reads each kind once, never per item", async () => {
@@ -181,11 +240,13 @@ describe("listConnectionStatuses", () => {
     })
     const incomplete = await listConnectionStatuses({ workspaceId: "w" })
 
-    expect(lapsed.items.at(-1)).toMatchObject({
+    const googleOf = (items: { kind: string }[]) =>
+      items.find((item) => item.kind === "googleAds")
+    expect(googleOf(lapsed.items)).toMatchObject({
       label: "123",
       status: "reconnectRequired",
     })
-    expect(incomplete.items.at(-1)).toMatchObject({ status: "connected" })
+    expect(googleOf(incomplete.items)).toMatchObject({ status: "connected" })
   })
 
   test("hidden features resolve through the workspace's own tenant", async () => {
@@ -197,12 +258,12 @@ describe("listConnectionStatuses", () => {
     })
   })
 
-  test("ads.meta and ads.google leave nothing and read nothing", async () => {
+  test("ads.meta and ads.google leave only TikTok and read nothing of the others", async () => {
     mocks.hiddenFeatures.mockResolvedValue(new Set(["ads.meta", "ads.google"]))
 
     const { items } = await listConnectionStatuses({ workspaceId: "w" })
 
-    expect(items).toEqual([])
+    expect(items.map((item) => item.kind)).toEqual(["tiktokAds"])
     expect(mocks.googleSetup).not.toHaveBeenCalled()
     expect(mocks.loadWorkspace).not.toHaveBeenCalled()
     expect(mocks.loadChannels).not.toHaveBeenCalled()
@@ -227,6 +288,7 @@ describe("listConnectionStatuses", () => {
     expect(mocks.loadWorkspace).not.toHaveBeenCalled()
     expect(mocks.loadChannels).not.toHaveBeenCalled()
     expect(mocks.googleSetup).not.toHaveBeenCalled()
+    expect(mocks.tiktokFind).not.toHaveBeenCalled()
   })
 })
 

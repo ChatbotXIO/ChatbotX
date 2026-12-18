@@ -27,6 +27,12 @@ import { exchangeCodeForToken, exchangeLongLivedToken } from "./apis/auth"
 import { createCampaign, updateCampaignStatus } from "./apis/campaigns"
 import { createCustomAudience } from "./apis/custom-audiences"
 import { getAdInsights, getMessagingAdsInsightsByAdIds } from "./apis/insights"
+import {
+  createPartnershipAdCreative,
+  createPartnershipAdSet,
+  getAdAccountBusinessId,
+  listPartnershipContent,
+} from "./apis/partnership-ads"
 import { DEFAULT_API_VERSION, FACEBOOK_ADS_SCOPES } from "./constants"
 import { FacebookAdsException, getGraphErrorCode } from "./exception"
 import type {
@@ -181,6 +187,17 @@ const config: IntegrationDefinition<
       }),
     createMessagingAdCreative: ({ ctx, props }) =>
       createAdCreative({
+        accessToken: ctx.auth.accessToken,
+        ...props,
+      }),
+    getAdAccountBusinessId: ({ ctx, props }) =>
+      getAdAccountBusinessId(ctx.auth.accessToken, props.adAccountId),
+    listPartnershipContent: ({ ctx, props }) =>
+      listPartnershipContent({ accessToken: ctx.auth.accessToken, ...props }),
+    createPartnershipAdSet: ({ ctx, props }) =>
+      createPartnershipAdSet({ accessToken: ctx.auth.accessToken, ...props }),
+    createPartnershipAdCreative: ({ ctx, props }) =>
+      createPartnershipAdCreative({
         accessToken: ctx.auth.accessToken,
         ...props,
       }),

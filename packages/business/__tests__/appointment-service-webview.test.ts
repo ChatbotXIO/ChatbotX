@@ -84,6 +84,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   IntegrationJobAction: {
     sendFlow: "sendFlow",
   },
+  PURGE_WORKSPACES_INTERVAL_MINUTES: 30,
   defaultQueue: {
     add: (...args: unknown[]) => mocks.defaultQueueAdd(...args),
     remove: (...args: unknown[]) => mocks.defaultQueueRemove(...args),

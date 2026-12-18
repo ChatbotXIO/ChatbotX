@@ -3031,6 +3031,13 @@
       "dataManager": "API do Data Manager (recomendada)",
       "legacy": "API de envio legada"
     },
+    "googleAdsAccessLevel": {
+      "label": "Nível de acesso do Google Ads",
+      "hint": "Defina o nível de acesso que a Google aprovou para este projeto do Google Cloud.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Nome de quem convidou"
     },
@@ -3137,6 +3144,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "Aceitação de SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "ID da app",
+      "secret": "Segredo da app",
+      "secretKeepHint": "Deixe em branco para manter o segredo da app guardado.",
+      "secretIsSet": "Um segredo da app está definido.",
+      "secretIsNotSet": "Nenhum segredo da app definido.",
+      "secretRequired": "Introduza o segredo da app: ainda não há nenhum guardado.",
+      "authorizationUrl": "URL de autorização do anunciante",
+      "authorizationUrlHint": "Copie da página da sua app no TikTok (Basic Information). Tem de ser um endereço do TikTok que comece por https://.",
+      "redirectUrl": "URL de redirecionamento",
+      "redirectUrlHint": "Adicione este URL aos URL de redirecionamento da app no TikTok."
     }
   },
   "flows": {
@@ -4283,6 +4303,38 @@
         "hint": "Estes anúncios estão noutras contas de anúncios ou foram arquivados ou eliminados."
       }
     },
+    "google": {
+      "network": {
+        "label": "Rede",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Campanhas do Google Ads",
+        "total": "Total",
+        "empty": "Nenhuma campanha nesta conta do Google Ads neste intervalo.",
+        "search": "Pesquisar campanhas"
+      },
+      "states": {
+        "notConnected": {
+          "title": "O Google Ads não está ligado",
+          "body": "Ligue o Google Ads para ver as estatísticas das campanhas."
+        },
+        "reconnectRequired": {
+          "title": "Voltar a ligar o Google Ads",
+          "body": "A ligação do Google Ads expirou ou perdeu as permissões. Volte a ligá-la para continuar."
+        },
+        "adAccountNotFound": {
+          "title": "Conta do Google Ads não encontrada",
+          "body": "O utilizador Google ligado já não consegue ler esta conta do Google Ads."
+        },
+        "unavailable": {
+          "title": "As estatísticas do Google Ads estão temporariamente indisponíveis",
+          "body": "O Google limita a frequência de leitura das estatísticas de campanha. Tente novamente dentro de cerca de {minutes} minutos."
+        }
+      },
+      "stale": "Não foi possível atualizar as estatísticas do Google Ads. A mostrar dados de {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} deixará de ser usado para ler estatísticas e gerir anúncios no ChatbotX.\nO ChatbotX removerá esta ligação. As permissões ads_management e ads_read da Meta são revogadas para essa conta do Facebook apenas quando nenhuma outra ligação as continua a usar; as restantes permissões nunca são revogadas.\nAs estatísticas já sincronizadas são mantidas. Os anúncios em veiculação na Meta não são interrompidos."
@@ -4302,8 +4354,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Envia conversões das conversas para o Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Permite que o ChatbotX veja as suas contas de anunciante do TikTok."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} mais",
+        "disconnectDescription": "O ChatbotX deixará de usar esta autorização do TikTok e pedirá ao TikTok que revogue o token de acesso. As suas contas de anúncios e anúncios do TikTok não mudam. O canal do TikTok (mensagens, comentários, publicações) não é afetado."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Ainda não suportado: o ChatbotX está a aguardar a aprovação do TikTok. Nada mudou na sua conta.",
+      "reconnectRequired": "Volte a ligar para conceder mais uma permissão."
     }
   },
   "googleSheets": {
@@ -11837,6 +11901,23 @@
       "refresh": "Atualizar",
       "whatsappPageRequiredNote": "Os anúncios de clique para o WhatsApp continuam a exigir uma Página do Facebook associada (um requisito da Meta) — irá escolhê-la ao criar um anúncio.",
       "emptyDashboardNote": "Os anúncios criados aqui aparecem automaticamente na visão geral de anúncios e nas estatísticas."
+    },
+    "partnership": {
+      "cta": "Promover uma publicação de criador",
+      "title": "Promover uma publicação de criador",
+      "description": "Escolha uma publicação em que um criador identificou a sua marca e crie um anúncio em pausa a partir dela. Nada é exibido até o publicar.",
+      "postsLabel": "Publicações de criadores",
+      "emptyTitle": "Ainda não há publicações de criadores",
+      "emptyHint": "Uma publicação aparece aqui quando um criador identifica a sua conta do Instagram como parceira paga ou a convida como colaboradora, e a Meta a lista para a sua empresa.",
+      "viewPost": "Ver publicação",
+      "ready": "Pronta para anúncios",
+      "notReady": "Indisponível para anúncios",
+      "loadMore": "Carregar mais",
+      "loadFailed": "Não foi possível carregar as publicações de criadores.",
+      "businessMissing": "Esta conta de anúncios não pertence a um Meta Business Manager, exigido para publicações de criadores. Escolha outra conta de anúncios.",
+      "postRequired": "Escolha primeiro uma publicação.",
+      "createDraft": "Criar anúncio em pausa",
+      "created": "Anúncio de parceria criado como rascunho. Fica em pausa até o publicar."
     },
     "insights": {
       "title": "Desempenho",

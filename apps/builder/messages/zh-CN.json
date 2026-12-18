@@ -499,6 +499,38 @@
         "hint": "这些广告属于其他广告账户，或已归档或删除。"
       }
     },
+    "google": {
+      "network": {
+        "label": "广告网络",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads 广告系列",
+        "total": "合计",
+        "empty": "此 Google Ads 账号在此时间范围内没有广告系列。",
+        "search": "搜索广告系列"
+      },
+      "states": {
+        "notConnected": {
+          "title": "未连接 Google Ads",
+          "body": "连接 Google Ads 以查看广告系列统计数据。"
+        },
+        "reconnectRequired": {
+          "title": "重新连接 Google Ads",
+          "body": "Google Ads 连接已过期或失去权限。请重新连接以继续。"
+        },
+        "adAccountNotFound": {
+          "title": "未找到 Google Ads 账号",
+          "body": "已连接的 Google 用户无法再读取此 Google Ads 账号。"
+        },
+        "unavailable": {
+          "title": "Google Ads 统计数据暂时不可用",
+          "body": "Google 限制了广告系列统计数据的读取频率。请在约 {minutes} 分钟后重试。"
+        }
+      },
+      "stale": "无法刷新 Google Ads 统计数据。显示的是 {time} 的数据。"
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} 将不再用于在 ChatbotX 中读取统计数据和管理广告。\nChatbotX 将移除此连接。仅当没有其他连接仍在使用时，才会为该 Facebook 账号撤销 Meta 的 ads_management 和 ads_read 权限；其他权限绝不会被撤销。\n已同步的统计数据会保留。Meta 上正在投放的广告不会停止。"
@@ -518,8 +550,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "将会话产生的转化发送到 Google Ads。"
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "允许 ChatbotX 查看你的 TikTok 广告主账户。"
         }
+      },
+      "tiktokAds": {
+        "more": "另有 {count} 个",
+        "disconnectDescription": "ChatbotX 将停止使用此 TikTok 授权，并请求 TikTok 撤销其访问令牌。你的 TikTok 广告账户和广告不会改变。TikTok 渠道（消息、评论、帖子）不受影响。"
       }
+    },
+    "errors": {
+      "notYetAvailable": "暂不支持：ChatbotX 正在等待 TikTok 审核。你的账户没有任何变化。",
+      "reconnectRequired": "请重新连接以授予一项额外权限。"
     }
   },
   "aiAgent": {
@@ -4443,6 +4487,13 @@
       "dataManager": "Data Manager API（推荐）",
       "legacy": "旧版上传 API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads 访问级别",
+      "hint": "设置为 Google 为此 Google Cloud 项目批准的访问级别。",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "推荐人姓名"
     },
@@ -4549,6 +4600,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "短信订阅"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "应用 ID",
+      "secret": "应用密钥",
+      "secretKeepHint": "留空以保留已保存的应用密钥。",
+      "secretIsSet": "已设置应用密钥。",
+      "secretIsNotSet": "尚未设置应用密钥。",
+      "secretRequired": "请输入应用密钥：尚未保存任何密钥。",
+      "authorizationUrl": "广告主授权 URL",
+      "authorizationUrlHint": "从你的 TikTok 应用页面（Basic Information）复制。必须是以 https:// 开头的 TikTok 地址。",
+      "redirectUrl": "重定向 URL",
+      "redirectUrlHint": "将此 URL 添加到 TikTok 应用的重定向 URL 中。"
     }
   },
   "flowAnalytics": {
@@ -11837,6 +11901,23 @@
       "refresh": "刷新",
       "whatsappPageRequiredNote": "点击进入 WhatsApp 的广告仍需绑定一个 Facebook 主页（Meta 的强制要求）——您可在创建广告时选择。",
       "emptyDashboardNote": "在此创建的广告会自动显示在广告概览和统计中。"
+    },
+    "partnership": {
+      "cta": "推广创作者的帖子",
+      "title": "推广创作者的帖子",
+      "description": "选择创作者标记了你品牌的帖子，并据此创建一条暂停的广告。在你发布之前不会投放。",
+      "postsLabel": "创作者帖子",
+      "emptyTitle": "还没有创作者帖子",
+      "emptyHint": "当创作者将你的 Instagram 账号标记为付费合作伙伴或邀请其为合作者，且 Meta 为你的企业列出该帖子后，它会显示在这里。",
+      "viewPost": "查看帖子",
+      "ready": "可用于广告",
+      "notReady": "不可用于广告",
+      "loadMore": "加载更多",
+      "loadFailed": "无法加载创作者帖子。",
+      "businessMissing": "此广告账户不属于 Meta Business Manager，而创作者帖子需要它。请选择其他广告账户。",
+      "postRequired": "请先选择一个帖子。",
+      "createDraft": "创建暂停的广告",
+      "created": "已将合作广告创建为草稿。在你发布之前保持暂停。"
     },
     "insights": {
       "title": "效果",
