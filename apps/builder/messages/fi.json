@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Synkronoitu",
     "nameAlreadyExists": "Nimi {feature} on jo käytössä",
     "unknownError": "Tuntematon virhe",
+    "sendConnectionError": "Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja yritä uudelleen.",
     "updatedSuccess": "{feature} päivitettiin",
     "updateFileComingSoon": "Tiedoston päivittäminen on tulossa pian",
     "videoError": "Videovirhe",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Tuli TikTok-mainoksesta:",
       "adId": "Mainoksen tunnus: {adId}",
       "watchVideo": "Katso video"
+    },
+    "attachments": {
+      "trayLabel": "Lähetettävät tiedostot",
+      "remove": "Poista {name}",
+      "retryFile": "Yritä lähettää {name} uudelleen",
+      "uploadingProgress": "Ladataan {done}/{total}",
+      "failedTransfer": "Lataus epäonnistui",
+      "failedRefused": "Ei hyväksytty",
+      "waitForSend": "Odota, kunnes nykyinen viesti on lähetetty.",
+      "duplicateSkipped": "Ohitettuja kaksoiskappaleita: {count}",
+      "leftOut": "Lisäämättä jääneitä tiedostoja: {count}. {channel} ottaa vähemmän tiedostoja viestiä kohden.",
+      "textInvalid": "Viestin teksti on tyhjä tai liian pitkä.",
+      "translationTextWithFiles": "Tiedostojen mukana lähetettyä tekstiä ei voi kääntää. Lähetä teksti erikseen tai poista käännös käytöstä tässä keskustelussa.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} ei voi lähettää tiedostoja tässä.",
+        "kindNotSupported": "{name}: {channel} ei voi lähettää tämän tyyppistä tiedostoa tässä.",
+        "formatNotSupported": "{name}: {channel} hyväksyy vain {formats}.",
+        "fileTooLarge": "{name} on liian suuri. {channel} hyväksyy tiedostoja enintään {limit}.",
+        "tooManyAttachments": "{channel} ottaa tässä enintään {max} tiedostoa viestiä kohden. Poista joitakin.",
+        "tooManyMessages": "Tästä tulisi yli {max} viestiä kanavalla {channel}. Poista joitakin tiedostoja.",
+        "singleMessageOnly": "Yksityinen vastaus on yksi viesti: vain teksti, vain kuvia tai yksi tiedosto.",
+        "empty": "{name} on tyhjä."
+      },
+      "uploadInvalid": {
+        "notFound": "Tiedostoa ei löytynyt palvelimelta. Lisää se uudelleen.",
+        "notUploaded": "Tiedostoa ei ladattu tai lataus vanheni. Se on takaisin kentässä.",
+        "empty": "Tiedosto saapui tyhjänä. Lisää se uudelleen.",
+        "tooLarge": "Tiedosto ylittää kokorajan.",
+        "contentTypeMismatch": "Tiedosto ei ole ilmoitettua tyyppiä.",
+        "alreadyUsed": "Tämä viesti on ehkä jo lähetetty. Tarkista ensin keskustelu."
+      },
+      "recovery": {
+        "message": "Tämä viesti on ehkä jo lähetetty. Tarkista ensin keskustelu.",
+        "discard": "Hylkää",
+        "sendAgain": "Lähetä uudelleen",
+        "discardTitle": "Hylätäänkö tämä viesti?",
+        "discardDescription": "Sen teksti ja tiedostot poistetaan kentästä. Jos sitä ei lähetetty, se menetetään."
+      },
+      "leaveWithDraft": {
+        "title": "Hylätäänkö kirjoittamasi viesti?",
+        "body": "Vastaat vanhempaan kommenttiin. Jos poistut tästä keskustelusta, kirjoittamasi viesti hylätään.",
+        "stay": "Jää",
+        "leave": "Poistu"
+      },
+      "replaceFiles": {
+        "title": "Korvataanko kentän tiedostot?",
+        "description": "Tallennetun vastauksen kuvat korvaavat tältä tietokoneelta lisäämäsi tiedostot, joita ei ole lähetetty.",
+        "confirm": "Korvaa"
+      }
     },
     "smsOptInRequired": "Tämä kontakti ei ole antanut SMS-suostumusta. Pyydä suostumus flow-vaiheella Aseta SMS-suostumus.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Nämä tiedostot poistetaan pysyvästi palvelimelta. Tätä toimintoa ei voi kumota.",
     "filesCount": "{count, plural, =0 {Ei tiedostoja} =1 {1 tiedosto} other {# tiedostoa}}",
     "openMediaLibrary": "Avaa mediakirjasto",
-    "uploadFailed": "Tiedoston {name} lataus epäonnistui"
+    "uploadFailed": "Tiedoston {name} lataus epäonnistui",
+    "fileInvalid": {
+      "notUploaded": "Tiedoston lataus ei valmistunut. Yritä uudelleen.",
+      "empty": "Tiedosto on tyhjä.",
+      "tooLarge": "Tiedosto ylittää 50 Mt:n rajan."
+    }
   },
   "adsCampaign": {
     "title": "Mainokset",

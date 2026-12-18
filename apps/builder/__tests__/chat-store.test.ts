@@ -32,6 +32,16 @@ vi.mock("@/lib/log", () => ({
   logger: { warn: loggerWarnMock, error: vi.fn(), info: vi.fn() },
 }))
 
+const { useComposerDraftStore } = await import(
+  "../src/features/messages/store/composer-draft-store"
+)
+const { createComposerDraft, setDraftText } = await import(
+  "../src/features/messages/lib/composer-draft"
+)
+const { setReplyDestination } = await import(
+  "../src/features/messages/lib/composer-draft-send"
+)
+
 const {
   createChatStore,
   selectHasNextConversationPage,
@@ -4895,3 +4905,98 @@ describe("chat store: reopening an already loaded review conversation", () => {
 })
 
 type TestReviewRow = { review: { deletedAt: Date | null } }
+
+describe("leaving a conversation whose draft would be lost", () => {
+  const OLDER_COMMENT_ID = "msg-0"
+
+  const seed = (
+    replyToMessageId: string | null,
+    text = "typed",
+  ): ReturnType<typeof createChatStore> => {
+    const store = createChatStore()
+    // 25 loaded messages, oldest first: msg-0 is older than the newest 20.
+    const messages = Array.from({ length: 25 }, (_, index) =>
+      makeMessage("conv-1", new Date(2026, 0, 1, 0, index), `msg-${index}`),
+    )
+    store.setState({
+      conversations: [
+        makeConversation("conv-1", new Date()),
+        makeConversation("conv-2", new Date()),
+      ] as never,
+      activeConversationId: "conv-1",
+      messagesConversationId: "conv-1",
+      messages: messages as never,
+    })
+    useComposerDraftStore.getState().reset()
+    useComposerDraftStore
+      .getState()
+      .setDraft(
+        "conv-1",
+        setReplyDestination(
+          setDraftText(createComposerDraft(), text),
+          replyToMessageId === null
+            ? null
+            : { replyToMessageId, isPrivateReply: false },
+        ),
+      )
+    return store
+  }
+
+  test("asks first when the replied comment is older than the first page", () => {
+    const store = seed(OLDER_COMMENT_ID)
+
+    const switched = store.getState().setActiveConversationId("conv-2")
+
+    expect(switched).toBe(false)
+    expect(store.getState().activeConversationId).toBe("conv-1")
+    expect(store.getState().pendingConversationSwitch).toEqual({
+      targetId: "conv-2",
+    })
+  })
+
+  test("asks before closing the conversation too", () => {
+    const store = seed(OLDER_COMMENT_ID)
+
+    expect(store.getState().setActiveConversationId(null)).toBe(false)
+    expect(store.getState().pendingConversationSwitch).toEqual({
+      targetId: null,
+    })
+  })
+
+  test("cancelling keeps the conversation", () => {
+    const store = seed(OLDER_COMMENT_ID)
+    store.getState().setActiveConversationId("conv-2")
+
+    store.getState().cancelConversationSwitch()
+
+    expect(store.getState().pendingConversationSwitch).toBeNull()
+    expect(store.getState().activeConversationId).toBe("conv-1")
+  })
+
+  test("confirming switches", () => {
+    const store = seed(OLDER_COMMENT_ID)
+
+    const switched = store
+      .getState()
+      .setActiveConversationId("conv-2", { discardDraft: true })
+
+    expect(switched).toBe(true)
+    expect(store.getState().activeConversationId).toBe("conv-2")
+    expect(store.getState().pendingConversationSwitch).toBeNull()
+  })
+
+  test("switches without asking when the replied comment is recent", () => {
+    const store = seed("msg-10")
+
+    expect(store.getState().setActiveConversationId("conv-2")).toBe(true)
+    expect(store.getState().activeConversationId).toBe("conv-2")
+    expect(store.getState().pendingConversationSwitch).toBeNull()
+  })
+
+  test("switches without asking when the draft replies to nothing", () => {
+    const store = seed(null)
+
+    expect(store.getState().setActiveConversationId("conv-2")).toBe(true)
+    expect(store.getState().pendingConversationSwitch).toBeNull()
+  })
+})

@@ -5024,6 +5024,7 @@
     "syncedSuccessfully": "同期しました",
     "nameAlreadyExists": "{feature}という名前はすでに存在します",
     "unknownError": "不明なエラー",
+    "sendConnectionError": "サーバーに接続できませんでした。接続を確認してから、もう一度お試しください。",
     "updatedSuccess": "{feature}を更新しました",
     "updateFileComingSoon": "ファイル更新機能は近日公開予定です",
     "videoError": "動画エラー",
@@ -5199,6 +5200,55 @@
       "cameFrom": "TikTok広告から来ました：",
       "adId": "広告ID：{adId}",
       "watchVideo": "動画を見る"
+    },
+    "attachments": {
+      "trayLabel": "送信するファイル",
+      "remove": "{name}を削除",
+      "retryFile": "{name}のアップロードを再試行",
+      "uploadingProgress": "アップロード中 {done}/{total}",
+      "failedTransfer": "アップロードに失敗しました",
+      "failedRefused": "受け付けられません",
+      "waitForSend": "現在のメッセージの送信が終わるまでお待ちください。",
+      "duplicateSkipped": "重複したファイルをスキップ: {count}",
+      "leftOut": "追加されなかったファイル: {count}。{channel}では1通に添付できるファイル数が少なくなります。",
+      "textInvalid": "メッセージの本文が空か長すぎます。",
+      "translationTextWithFiles": "ファイルと一緒に送信するテキストは翻訳できません。テキストを単独で送信するか、この会話の翻訳をオフにしてください。",
+      "refusal": {
+        "attachmentsNotSupported": "{channel}ではここからファイルを送信できません。",
+        "kindNotSupported": "{name}: {channel}ではここでこの種類のファイルを送信できません。",
+        "formatNotSupported": "{name}: {channel}は{formats}のみ受け付けます。",
+        "fileTooLarge": "{name}は大きすぎます。{channel}は{limit}までのファイルを受け付けます。",
+        "tooManyAttachments": "{channel}ではここで1通に最大{max}件まで添付できます。いくつか削除してください。",
+        "tooManyMessages": "{channel}で{max}通を超えてしまいます。ファイルを減らしてください。",
+        "singleMessageOnly": "プライベート返信は1通のみです。テキストのみ、画像のみ、またはファイル1件にしてください。",
+        "empty": "{name}は空です。"
+      },
+      "uploadInvalid": {
+        "notFound": "サーバーでファイルが見つかりません。もう一度追加してください。",
+        "notUploaded": "ファイルがアップロードされていないか、期限が切れました。入力欄に戻しました。",
+        "empty": "空のファイルが届きました。もう一度追加してください。",
+        "tooLarge": "ファイルがサイズ上限を超えています。",
+        "contentTypeMismatch": "ファイルが申告された種類ではありません。",
+        "alreadyUsed": "このメッセージはすでに送信された可能性があります。先に会話を確認してください。"
+      },
+      "recovery": {
+        "message": "このメッセージはすでに送信された可能性があります。先に会話を確認してください。",
+        "discard": "破棄",
+        "sendAgain": "もう一度送信",
+        "discardTitle": "このメッセージを破棄しますか？",
+        "discardDescription": "本文とファイルが入力欄から削除されます。未送信の場合は失われます。"
+      },
+      "leaveWithDraft": {
+        "title": "作成中のメッセージを破棄しますか？",
+        "body": "古いコメントに返信しています。この会話を離れると、作成中のメッセージは破棄されます。",
+        "stay": "とどまる",
+        "leave": "離れる"
+      },
+      "replaceFiles": {
+        "title": "入力欄のファイルを置き換えますか？",
+        "description": "保存済み返信の画像で、このコンピューターから追加した未送信のファイルが置き換えられます。",
+        "confirm": "置き換える"
+      }
     },
     "smsOptInRequired": "このコンタクトはSMSの配信登録をしていません。フローステップ「SMS配信登録を設定」で登録してください。",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "これらのファイルはサーバーから完全に削除されます。この操作は元に戻せません。",
     "filesCount": "{count, plural, =0 {ファイルなし} =1 {1件のファイル} other {#件のファイル}}",
     "openMediaLibrary": "メディアライブラリを開く",
-    "uploadFailed": "{name} のアップロードに失敗しました"
+    "uploadFailed": "{name} のアップロードに失敗しました",
+    "fileInvalid": {
+      "notUploaded": "ファイルのアップロードが完了しませんでした。もう一度お試しください。",
+      "empty": "ファイルが空です。",
+      "tooLarge": "ファイルが50 MBの上限を超えています。"
+    }
   },
   "adsCampaign": {
     "title": "広告",

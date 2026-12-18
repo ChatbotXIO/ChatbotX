@@ -29,6 +29,8 @@ vi.mock("@/features/conversations/hooks/use-conversation-id-param", () => ({
 const storeState = {
   activeConversationId: null as string | null,
   setActiveConversationId: vi.fn(),
+  // No leave rule by default: the action runs at once.
+  leaveActiveConversation: vi.fn((run: () => void) => run()),
   markManuallyUnread: vi.fn(),
   clearManuallyUnread: vi.fn(),
   applyUnreadResult: vi.fn(),
@@ -264,9 +266,63 @@ describe("useMarkConversationUnread", () => {
 
     const write = markAsUnread()
 
-    expect(storeState.setActiveConversationId).toHaveBeenCalledWith(null)
+    expect(storeState.setActiveConversationId).toHaveBeenCalledWith(null, {
+      discardDraft: true,
+    })
     expect(conversationIdParamMock.clear).toHaveBeenCalledTimes(1)
     await write
+  })
+
+  // With a draft that the close would lose, the leave confirm holds the whole
+  // operation: Stay leaves no pin and no write behind, so the thread that
+  // stays open keeps reading on interaction.
+  describe("when the leave confirm holds the open conversation", () => {
+    let runHeld: (() => void) | null = null
+    beforeEach(() => {
+      runHeld = null
+      storeState.leaveActiveConversation.mockImplementationOnce((run) => {
+        runHeld = run
+      })
+      storeState.activeConversationId = "conversation-1"
+      renderHarness()
+      executeAsyncMock.mockResolvedValue({ data: { agentLastReadAt: null } })
+    })
+
+    test("nothing is pinned or written before the answer (Stay)", async () => {
+      await markAsUnread()
+
+      expect(runHeld).not.toBeNull()
+      expect(storeState.markManuallyUnread).not.toHaveBeenCalled()
+      expect(executeAsyncMock).not.toHaveBeenCalled()
+      expect(storeState.setActiveConversationId).not.toHaveBeenCalled()
+      expect(conversationIdParamMock.clear).not.toHaveBeenCalled()
+    })
+
+    test("Leave pins, writes and closes once without asking again", async () => {
+      await markAsUnread()
+
+      runHeld?.()
+      await waitForPendingUnread("conversation-1")
+
+      expect(storeState.markManuallyUnread).toHaveBeenCalledTimes(1)
+      expect(executeAsyncMock).toHaveBeenCalledTimes(1)
+      expect(storeState.setActiveConversationId).toHaveBeenCalledTimes(1)
+      expect(storeState.setActiveConversationId).toHaveBeenCalledWith(null, {
+        discardDraft: true,
+      })
+      expect(conversationIdParamMock.clear).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  test("a conversation that is not open never goes through the leave confirm", async () => {
+    storeState.activeConversationId = "conversation-2"
+    renderHarness()
+    executeAsyncMock.mockResolvedValue({ data: { agentLastReadAt: null } })
+
+    await markAsUnread()
+
+    expect(storeState.leaveActiveConversation).not.toHaveBeenCalled()
+    expect(storeState.markManuallyUnread).toHaveBeenCalledTimes(1)
   })
 
   test("pins before closing so the leave path cannot read the thread back", async () => {

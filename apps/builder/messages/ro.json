@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Sincronizat cu succes",
     "nameAlreadyExists": "Numele {feature} există deja",
     "unknownError": "Eroare necunoscută",
+    "sendConnectionError": "Serverul nu poate fi accesat. Verifică conexiunea, apoi încearcă din nou.",
     "updatedSuccess": "{feature} actualizat cu succes",
     "updateFileComingSoon": "Funcționalitatea de actualizare a fișierului va fi disponibilă în curând",
     "videoError": "Eroare video",
@@ -5222,6 +5223,55 @@
       "cameFrom": "A venit din reclama TikTok:",
       "adId": "ID reclamă: {adId}",
       "watchVideo": "Vezi videoclipul"
+    },
+    "attachments": {
+      "trayLabel": "Fișiere de trimis",
+      "remove": "Elimină {name}",
+      "retryFile": "Reîncearcă încărcarea {name}",
+      "uploadingProgress": "Se încarcă {done} din {total}",
+      "failedTransfer": "Încărcare eșuată",
+      "failedRefused": "Neacceptat",
+      "waitForSend": "Așteaptă să fie trimis mesajul curent.",
+      "duplicateSkipped": "Fișiere duplicate omise: {count}",
+      "leftOut": "Fișiere neadăugate: {count}. {channel} acceptă mai puține fișiere pe mesaj.",
+      "textInvalid": "Textul mesajului este gol sau prea lung.",
+      "translationTextWithFiles": "Textul trimis împreună cu fișiere nu poate fi tradus. Trimite textul separat sau dezactivează traducerea pentru această conversație.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} nu poate trimite fișiere aici.",
+        "kindNotSupported": "{name}: {channel} nu poate trimite acest tip de fișier aici.",
+        "formatNotSupported": "{name}: {channel} acceptă doar {formats}.",
+        "fileTooLarge": "{name} este prea mare. {channel} acceptă fișiere de până la {limit}.",
+        "tooManyAttachments": "{channel} acceptă cel mult {max} fișiere pe mesaj aici. Elimină câteva.",
+        "tooManyMessages": "Ar rezulta mai mult de {max} mesaje pe {channel}. Elimină câteva fișiere.",
+        "singleMessageOnly": "Un răspuns privat este un singur mesaj: doar text, doar imagini sau un singur fișier.",
+        "empty": "{name} este gol."
+      },
+      "uploadInvalid": {
+        "notFound": "Un fișier nu a fost găsit pe server. Adaugă-l din nou.",
+        "notUploaded": "Un fișier nu a fost încărcat sau încărcarea a expirat. A revenit în casetă.",
+        "empty": "Un fișier a ajuns gol. Adaugă-l din nou.",
+        "tooLarge": "Un fișier depășește limita de dimensiune.",
+        "contentTypeMismatch": "Un fișier nu este de tipul declarat.",
+        "alreadyUsed": "Acest mesaj ar putea fi deja trimis. Verifică mai întâi conversația."
+      },
+      "recovery": {
+        "message": "Acest mesaj ar putea fi deja trimis. Verifică mai întâi conversația.",
+        "discard": "Renunță",
+        "sendAgain": "Trimite din nou",
+        "discardTitle": "Renunți la acest mesaj?",
+        "discardDescription": "Textul și fișierele sunt scoase din casetă. Dacă nu a fost trimis, se pierde."
+      },
+      "leaveWithDraft": {
+        "title": "Renunți la mesajul pe care îl scrii?",
+        "body": "Răspunzi la un comentariu mai vechi. Dacă părăsești această conversație, mesajul pe care îl scrii va fi eliminat.",
+        "stay": "Rămâi",
+        "leave": "Pleacă"
+      },
+      "replaceFiles": {
+        "title": "Înlocuiești fișierele din casetă?",
+        "description": "Imaginile răspunsului salvat vor înlocui fișierele adăugate de pe acest computer, care nu au fost trimise.",
+        "confirm": "Înlocuiește"
+      }
     },
     "smsOptInRequired": "Acest contact nu s-a abonat la SMS. Abonează-l cu pasul de flow Setează abonarea la SMS.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Aceste fișiere vor fi șterse definitiv de pe server. Această acțiune nu poate fi anulată.",
     "filesCount": "{count, plural, =0 {Niciun fișier} =1 {1 fișier} other {# fișiere}}",
     "openMediaLibrary": "Deschide biblioteca media",
-    "uploadFailed": "Încărcarea {name} a eșuat"
+    "uploadFailed": "Încărcarea {name} a eșuat",
+    "fileInvalid": {
+      "notUploaded": "Fișierul nu s-a încărcat complet. Încearcă din nou.",
+      "empty": "Fișierul este gol.",
+      "tooLarge": "Fișierul depășește limita de 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Reclame",

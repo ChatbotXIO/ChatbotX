@@ -6318,6 +6318,7 @@
     "success": "Lyckades",
     "syncedSuccessfully": "Synkroniserat",
     "unknownError": "Okänt fel",
+    "sendConnectionError": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
     "unsetDefaultDescription": "Är du säker på att du inte längre vill använda den här AI-agenten som standard?",
     "updateFileComingSoon": "Funktionen för att uppdatera filer kommer snart",
     "updatedSuccess": "{feature} har uppdaterats",
@@ -6430,6 +6431,55 @@
       "cameFrom": "Kom från TikTok-annons:",
       "adId": "Annons-ID: {adId}",
       "watchVideo": "Se video"
+    },
+    "attachments": {
+      "trayLabel": "Filer att skicka",
+      "remove": "Ta bort {name}",
+      "retryFile": "Försök ladda upp {name} igen",
+      "uploadingProgress": "Laddar upp {done} av {total}",
+      "failedTransfer": "Uppladdningen misslyckades",
+      "failedRefused": "Accepterades inte",
+      "waitForSend": "Vänta tills det aktuella meddelandet har skickats.",
+      "duplicateSkipped": "Dubbletter hoppades över: {count}",
+      "leftOut": "Filer som inte lades till: {count}. {channel} tar färre filer per meddelande.",
+      "textInvalid": "Meddelandets text är tom eller för lång.",
+      "translationTextWithFiles": "Text som skickas med filer kan inte översättas. Skicka texten för sig eller stäng av översättning för den här konversationen.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kan inte skicka filer här.",
+        "kindNotSupported": "{name}: {channel} kan inte skicka den här filtypen här.",
+        "formatNotSupported": "{name}: {channel} tar bara {formats}.",
+        "fileTooLarge": "{name} är för stor. {channel} tar filer upp till {limit}.",
+        "tooManyAttachments": "{channel} tar högst {max} filer per meddelande här. Ta bort några.",
+        "tooManyMessages": "Det skulle bli fler än {max} meddelanden på {channel}. Ta bort några filer.",
+        "singleMessageOnly": "Ett privat svar är ett meddelande: bara text, bara bilder eller en enda fil.",
+        "empty": "{name} är tom."
+      },
+      "uploadInvalid": {
+        "notFound": "En fil hittades inte på servern. Lägg till den igen.",
+        "notUploaded": "En fil laddades inte upp eller uppladdningen gick ut. Den ligger i rutan igen.",
+        "empty": "En fil kom fram tom. Lägg till den igen.",
+        "tooLarge": "En fil överskrider storleksgränsen.",
+        "contentTypeMismatch": "En fil är inte av den typ den påstår.",
+        "alreadyUsed": "Det här meddelandet kan redan ha skickats. Kontrollera konversationen först."
+      },
+      "recovery": {
+        "message": "Det här meddelandet kan redan ha skickats. Kontrollera konversationen först.",
+        "discard": "Släng",
+        "sendAgain": "Skicka igen",
+        "discardTitle": "Slänga det här meddelandet?",
+        "discardDescription": "Text och filer tas bort från rutan. Om det inte skickades går det förlorat."
+      },
+      "leaveWithDraft": {
+        "title": "Vill du förkasta meddelandet du skriver?",
+        "body": "Du svarar på en äldre kommentar. Om du lämnar den här konversationen förkastas meddelandet du skriver.",
+        "stay": "Stanna",
+        "leave": "Lämna"
+      },
+      "replaceFiles": {
+        "title": "Ersätta filerna i rutan?",
+        "description": "Det sparade svarets bilder ersätter filerna du lade till från den här datorn och som inte har skickats.",
+        "confirm": "Ersätt"
+      }
     },
     "smsOptInRequired": "Den här kontakten har inte samtyckt till SMS. Registrera samtycke med flödessteget Ange SMS-samtycke.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Dessa filer kommer att tas bort permanent från servern. Denna åtgärd kan inte ångras.",
     "filesCount": "{count, plural, =0 {Inga filer} =1 {1 fil} other {# filer}}",
     "openMediaLibrary": "Öppna mediebibliotek",
-    "uploadFailed": "Det gick inte att ladda upp {name}"
+    "uploadFailed": "Det gick inte att ladda upp {name}",
+    "fileInvalid": {
+      "notUploaded": "Filen blev inte färdiguppladdad. Försök igen.",
+      "empty": "Filen är tom.",
+      "tooLarge": "Filen överskrider gränsen på 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Annonser",

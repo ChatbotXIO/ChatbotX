@@ -5088,6 +5088,7 @@
     "savedSuccessfully": "Đã lưu thành công",
     "nameAlreadyExists": "Tên {feature} đã tồn tại",
     "unknownError": "Lỗi không xác định",
+    "sendConnectionError": "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.",
     "updatedSuccess": "{feature} đã được cập nhật thành công",
     "updateFileComingSoon": "Chức năng cập nhật tệp sẽ sớm có",
     "videoError": "Lỗi video",
@@ -5264,6 +5265,55 @@
       "cameFrom": "Khách vào từ quảng cáo TikTok:",
       "adId": "Mã quảng cáo: {adId}",
       "watchVideo": "Xem video"
+    },
+    "attachments": {
+      "trayLabel": "Tệp sẽ gửi",
+      "remove": "Xóa {name}",
+      "retryFile": "Tải lên lại {name}",
+      "uploadingProgress": "Đang tải lên {done}/{total}",
+      "failedTransfer": "Tải lên thất bại",
+      "failedRefused": "Không được chấp nhận",
+      "waitForSend": "Hãy đợi tin nhắn hiện tại gửi xong.",
+      "duplicateSkipped": "Đã bỏ qua tệp trùng: {count}",
+      "leftOut": "Chưa thêm {count} tệp. {channel} nhận ít tệp hơn trong một tin nhắn.",
+      "textInvalid": "Nội dung tin nhắn trống hoặc quá dài.",
+      "translationTextWithFiles": "Không thể dịch nội dung tin nhắn khi gửi kèm tệp. Hãy gửi nội dung riêng, hoặc tắt dịch cho cuộc trò chuyện này.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} không gửi được tệp ở đây.",
+        "kindNotSupported": "{name}: {channel} không gửi được loại tệp này ở đây.",
+        "formatNotSupported": "{name}: {channel} chỉ nhận {formats}.",
+        "fileTooLarge": "{name} quá lớn. {channel} nhận tệp tối đa {limit}.",
+        "tooManyAttachments": "{channel} chỉ nhận tối đa {max} tệp trong một tin nhắn ở đây. Hãy bớt tệp.",
+        "tooManyMessages": "Việc này cần hơn {max} tin nhắn trên {channel}. Hãy bớt tệp.",
+        "singleMessageOnly": "Trả lời riêng là một tin nhắn: chỉ văn bản, chỉ ảnh, hoặc một tệp.",
+        "empty": "{name} trống."
+      },
+      "uploadInvalid": {
+        "notFound": "Không tìm thấy một tệp trên máy chủ. Hãy thêm lại.",
+        "notUploaded": "Một tệp chưa được tải lên hoặc đã hết hạn. Tệp đã quay lại khung soạn.",
+        "empty": "Một tệp bị trống. Hãy thêm lại.",
+        "tooLarge": "Một tệp vượt quá giới hạn dung lượng.",
+        "contentTypeMismatch": "Một tệp không đúng loại như khai báo.",
+        "alreadyUsed": "Tin nhắn này có thể đã được gửi. Hãy kiểm tra cuộc trò chuyện trước."
+      },
+      "recovery": {
+        "message": "Tin nhắn này có thể đã được gửi. Hãy kiểm tra cuộc trò chuyện trước.",
+        "discard": "Bỏ",
+        "sendAgain": "Gửi lại",
+        "discardTitle": "Bỏ tin nhắn này?",
+        "discardDescription": "Nội dung và tệp sẽ bị xóa khỏi khung soạn. Nếu chưa gửi, sẽ mất."
+      },
+      "leaveWithDraft": {
+        "title": "Bỏ tin đang soạn?",
+        "body": "Bạn đang trả lời một bình luận cũ. Nếu rời hội thoại này, tin đang soạn sẽ bị bỏ.",
+        "stay": "Ở lại",
+        "leave": "Rời đi"
+      },
+      "replaceFiles": {
+        "title": "Thay các tệp trong khung soạn?",
+        "description": "Ảnh của câu trả lời nhanh sẽ thay các tệp bạn đã thêm từ máy tính này và chưa được gửi.",
+        "confirm": "Thay"
+      }
     },
     "smsOptInRequired": "Liên hệ này chưa đăng ký nhận SMS. Hãy đăng ký bằng bước luồng Đặt đăng ký nhận SMS.",
     "smsChannelBadge": "SMS",
@@ -11671,7 +11721,12 @@
     "confirmDeleteFilesDescription": "Các tệp này sẽ bị xoá vĩnh viễn khỏi máy chủ. Hành động này không thể hoàn tác.",
     "filesCount": "{count, plural, =0 {Không có tệp} =1 {1 tệp} other {# tệp}}",
     "openMediaLibrary": "Mở Thư viện Media",
-    "uploadFailed": "Tải lên thất bại: {name}"
+    "uploadFailed": "Tải lên thất bại: {name}",
+    "fileInvalid": {
+      "notUploaded": "Tệp chưa tải lên xong. Hãy thử lại.",
+      "empty": "Tệp trống.",
+      "tooLarge": "Tệp vượt quá giới hạn 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Quảng cáo",

@@ -6,8 +6,11 @@ import {
   desc,
   eq,
   inArray,
+  isNull,
   lt,
+  type SQL,
   sql,
+  TransactionRollbackError,
 } from "../../client"
 import {
   type ExportSubType,
@@ -293,6 +296,103 @@ export const fileRepository = {
         ),
       )
       .limit(input.limit)
+  },
+
+  /**
+   * The message-attachment uploads among `ids` that this caller created in this
+   * workspace. A caller with no user (a workspace, account or OAuth token)
+   * matches only rows with no user, never "any user".
+   */
+  async listMessageAttachmentUploads(
+    input: {
+      workspaceId: string
+      userId: string | null
+      subType: string
+      ids: string[]
+    },
+    tx: DatabaseClient = db,
+  ): Promise<FileModel[]> {
+    if (input.ids.length === 0) {
+      return []
+    }
+    return await tx
+      .select()
+      .from(fileModel)
+      .where(
+        and(
+          inArray(fileModel.id, input.ids),
+          eq(fileModel.workspaceId, input.workspaceId),
+          eq(fileModel.contextType, fileContextTypes.enum.generic),
+          eq(fileModel.subType, input.subType),
+          input.userId === null
+            ? isNull(fileModel.userId)
+            : eq(fileModel.userId, input.userId),
+        ),
+      )
+  },
+
+  /**
+   * Marks each upload used by one message and points its row at the final
+   * object, all or none: the first row that is no longer `pending` rolls the
+   * transaction back and its id is returned, so one upload is never used by two
+   * messages. Never released afterwards (see `claimAttachmentUploads`).
+   */
+  async claimMessageAttachmentUploads(input: {
+    workspaceId: string
+    subType: string
+    claims: { id: string; path: string; size: number }[]
+  }): Promise<{ claimed: true } | { claimed: false; uploadId: string }> {
+    const ids = input.claims.map((claim) => claim.id)
+    // A send of File Manager files only has nothing to claim (and `CASE … END`
+    // with no `WHEN` is not valid SQL).
+    if (ids.length === 0) {
+      return { claimed: true }
+    }
+    const repeated = ids.find((id, index) => ids.indexOf(id) !== index)
+    if (repeated !== undefined) {
+      return { claimed: false, uploadId: repeated }
+    }
+    // One value per column, picked by id.
+    const pick = (value: (claim: (typeof input.claims)[number]) => SQL) =>
+      sql`CASE ${fileModel.id} ${sql.join(
+        input.claims.map(
+          (claim) => sql`WHEN ${claim.id}::bigint THEN ${value(claim)}`,
+        ),
+        sql` `,
+      )} END`
+    let usedId: string | undefined
+    try {
+      await db.transaction(async (tx) => {
+        const updated = await tx
+          .update(fileModel)
+          .set({
+            status: fileStatuses.enum.uploaded,
+            path: pick((claim) => sql`${claim.path}::text`),
+            fileSize: pick((claim) => sql`${String(claim.size)}::bigint`),
+            uploadedAt: new Date(),
+          })
+          .where(
+            and(
+              inArray(fileModel.id, ids),
+              eq(fileModel.workspaceId, input.workspaceId),
+              eq(fileModel.subType, input.subType),
+              eq(fileModel.status, fileStatuses.enum.pending),
+            ),
+          )
+          .returning({ id: fileModel.id })
+        if (updated.length < ids.length) {
+          const claimedIds = new Set(updated.map((row) => row.id))
+          usedId = ids.find((id) => !claimedIds.has(id))
+          tx.rollback()
+        }
+      })
+      return { claimed: true }
+    } catch (error) {
+      if (usedId !== undefined && error instanceof TransactionRollbackError) {
+        return { claimed: false, uploadId: usedId }
+      }
+      throw error
+    }
   },
 
   async deleteById(

@@ -18,6 +18,9 @@ import { encodeStorageKey } from "./storage-key"
 
 const env = keys()
 
+/** How long a URL from `getPresignedUpload` accepts the PUT. */
+export const PRESIGNED_UPLOAD_TTL_SECONDS = 5 * 60
+
 export class Uploader {
   readonly #client: S3Client
   readonly #bucketName: string
@@ -105,7 +108,7 @@ export class Uploader {
     return (
       await client.sign(
         new Request(
-          `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${encodeStorageKey(filePath)}?X-Amz-Expires=${5 * 60}`,
+          `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${encodeStorageKey(filePath)}?X-Amz-Expires=${PRESIGNED_UPLOAD_TTL_SECONDS}`,
           {
             method: "PUT",
           },
@@ -175,12 +178,21 @@ export class Uploader {
     })
   }
 
-  /** The first `length` bytes of an object (a ranged read), to check what a file really is without downloading it. */
-  async getObjectHead(path: string, length: number): Promise<Buffer> {
+  /**
+   * The first `length` bytes of an object (a ranged read), to check what a file
+   * really is without downloading it. `ifMatch` reads only while the ETag is
+   * still that value (`PreconditionFailed` otherwise), as in `getObjectStream`.
+   */
+  async getObjectHead(
+    path: string,
+    length: number,
+    options: { ifMatch?: string } = {},
+  ): Promise<Buffer> {
     const command = new GetObjectCommand({
       Bucket: env.S3_BUCKET,
       Key: path,
       Range: `bytes=0-${length - 1}`,
+      IfMatch: options.ifMatch,
     })
     const response = await this.#client.send(command)
     if (!response.Body) {
@@ -201,7 +213,7 @@ export class Uploader {
     const command = new GetObjectCommand({
       Bucket: env.S3_BUCKET,
       Key: path,
-      ...(options.ifMatch === undefined ? {} : { IfMatch: options.ifMatch }),
+      IfMatch: options.ifMatch,
     })
 
     const response = await this.#client.send(command)
@@ -214,11 +226,21 @@ export class Uploader {
     }
   }
 
-  async copyObject(sourcePath: string, destinationPath: string) {
+  /**
+   * `ifMatch` copies only while the source's ETag is still that value
+   * (`x-amz-copy-source-if-match`); a source replaced after it was checked
+   * fails with `PreconditionFailed` (412) and nothing is written.
+   */
+  async copyObject(
+    sourcePath: string,
+    destinationPath: string,
+    options: { ifMatch?: string } = {},
+  ) {
     const command = new CopyObjectCommand({
       Bucket: env.S3_BUCKET,
       Key: destinationPath,
       CopySource: buildCopySource(sourcePath, env.S3_BUCKET, env.S3_ENDPOINT),
+      CopySourceIfMatch: options.ifMatch,
     })
 
     return await this.#client.send(command)

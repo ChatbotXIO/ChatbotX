@@ -32,6 +32,7 @@ import { reviewModerationDecision } from "../review/moderation-policy"
 import { reviewService } from "../review/service"
 import { inboxTranslationSettingsService } from "../translation/settings-service"
 import { assertManualSendWindowOpen } from "./assert-manual-send-window-open"
+import { createAttachmentUpload } from "./attachment-upload"
 import { createOutgoing } from "./create-outgoing"
 import {
   findByIdWithUrls,
@@ -50,6 +51,7 @@ type FindByProps = {
 class MessageService extends BaseService {
   assertManualSendWindowOpen = assertManualSendWindowOpen
   createOutgoing = createOutgoing
+  createAttachmentUpload = createAttachmentUpload
   resendOutgoing = resendOutgoing
   listForConversation = listForConversation
   findForContact = findForContact

@@ -2,14 +2,16 @@ import { useMutation } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { orpc } from "@/lib/orpc/query"
+import {
+  putFileWithProgress,
+  UploadAbortedError,
+  UploadTransferError,
+} from "@/lib/upload/put-file-with-progress"
 import { useMetaBusinessAgentErrorMessage } from "../lib/error-message"
 import {
   FILE_REJECTION_KEYS,
   MAX_FILE_MB,
-  putFileWithProgress,
   rejectionForFile,
-  UploadAbortedError,
-  UploadTransferError,
 } from "../lib/file-upload"
 import { useInvalidateMetaBusinessAgent } from "./use-invalidate-meta-business-agent"
 

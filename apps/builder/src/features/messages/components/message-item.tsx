@@ -921,7 +921,7 @@ const RenderAttachmentItem = (props: { attachment: AttachmentResource }) => {
             href={fallbackUrl ?? attachmentUrl}
             prefetch={false}
           >
-            {attachmentUrl}
+            {attachment.name || attachmentUrl}
           </Link>
           {retryUrl ? (
             <Link

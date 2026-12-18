@@ -268,9 +268,12 @@ export default function ConversationList({
       conversation={item}
       key={item.id}
       onSelect={() => {
-        conversationIdParam.set(item.id.toString())
-        setActiveConversationId(item.id)
-        refreshLoadedReview(workspaceId, item.id)
+        // A declined switch (the draft would be lost) leaves the URL as it is:
+        // the confirm dialog finishes it.
+        if (setActiveConversationId(item.id)) {
+          conversationIdParam.set(item.id.toString())
+          refreshLoadedReview(workspaceId, item.id)
+        }
       }}
     />
   )

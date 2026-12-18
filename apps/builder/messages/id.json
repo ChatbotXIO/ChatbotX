@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Berhasil disinkronkan",
     "nameAlreadyExists": "Nama {feature} sudah ada",
     "unknownError": "Kesalahan tidak diketahui",
+    "sendConnectionError": "Tidak dapat terhubung ke server. Periksa koneksi Anda, lalu coba lagi.",
     "updatedSuccess": "{feature} berhasil diperbarui",
     "updateFileComingSoon": "Fitur pembaruan file segera hadir",
     "videoError": "Kesalahan video",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Datang dari iklan TikTok:",
       "adId": "ID iklan: {adId}",
       "watchVideo": "Tonton video"
+    },
+    "attachments": {
+      "trayLabel": "File yang akan dikirim",
+      "remove": "Hapus {name}",
+      "retryFile": "Coba unggah {name} lagi",
+      "uploadingProgress": "Mengunggah {done} dari {total}",
+      "failedTransfer": "Unggahan gagal",
+      "failedRefused": "Tidak diterima",
+      "waitForSend": "Tunggu sampai pesan saat ini terkirim.",
+      "duplicateSkipped": "File duplikat dilewati: {count}",
+      "leftOut": "File tidak ditambahkan: {count}. {channel} menerima lebih sedikit file per pesan.",
+      "textInvalid": "Teks pesan kosong atau terlalu panjang.",
+      "translationTextWithFiles": "Teks yang dikirim bersama file tidak dapat diterjemahkan. Kirim teks secara terpisah, atau matikan terjemahan untuk percakapan ini.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} tidak dapat mengirim file di sini.",
+        "kindNotSupported": "{name}: {channel} tidak dapat mengirim jenis file ini di sini.",
+        "formatNotSupported": "{name}: {channel} hanya menerima {formats}.",
+        "fileTooLarge": "{name} terlalu besar. {channel} menerima file hingga {limit}.",
+        "tooManyAttachments": "{channel} menerima paling banyak {max} file per pesan di sini. Hapus beberapa.",
+        "tooManyMessages": "Ini akan menjadi lebih dari {max} pesan di {channel}. Hapus beberapa file.",
+        "singleMessageOnly": "Balasan pribadi adalah satu pesan: hanya teks, hanya gambar, atau satu file.",
+        "empty": "{name} kosong."
+      },
+      "uploadInvalid": {
+        "notFound": "Sebuah file tidak ditemukan di server. Tambahkan lagi.",
+        "notUploaded": "Sebuah file belum diunggah atau unggahannya kedaluwarsa. File kembali ke kotak pesan.",
+        "empty": "Sebuah file tiba kosong. Tambahkan lagi.",
+        "tooLarge": "Sebuah file melebihi batas ukuran.",
+        "contentTypeMismatch": "Sebuah file bukan jenis yang dinyatakan.",
+        "alreadyUsed": "Pesan ini mungkin sudah terkirim. Periksa percakapan terlebih dahulu."
+      },
+      "recovery": {
+        "message": "Pesan ini mungkin sudah terkirim. Periksa percakapan terlebih dahulu.",
+        "discard": "Buang",
+        "sendAgain": "Kirim lagi",
+        "discardTitle": "Buang pesan ini?",
+        "discardDescription": "Teks dan file dihapus dari kotak. Jika belum terkirim, akan hilang."
+      },
+      "leaveWithDraft": {
+        "title": "Buang pesan yang sedang Anda tulis?",
+        "body": "Anda sedang membalas komentar lama. Jika Anda meninggalkan percakapan ini, pesan yang sedang Anda tulis akan dibuang.",
+        "stay": "Tetap di sini",
+        "leave": "Tinggalkan"
+      },
+      "replaceFiles": {
+        "title": "Ganti file di kotak?",
+        "description": "Gambar balasan tersimpan akan menggantikan file yang Anda tambahkan dari komputer ini dan belum terkirim.",
+        "confirm": "Ganti"
+      }
     },
     "smsOptInRequired": "Kontak ini belum menyetujui SMS. Daftarkan dengan langkah flow Atur Ikut Serta SMS.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "File-file ini akan dihapus secara permanen dari server. Tindakan ini tidak dapat dibatalkan.",
     "filesCount": "{count, plural, =0 {Tidak ada file} =1 {1 file} other {# file}}",
     "openMediaLibrary": "Buka Pustaka Media",
-    "uploadFailed": "Gagal mengunggah {name}"
+    "uploadFailed": "Gagal mengunggah {name}",
+    "fileInvalid": {
+      "notUploaded": "File belum selesai diunggah. Coba lagi.",
+      "empty": "File kosong.",
+      "tooLarge": "File melebihi batas 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Iklan",

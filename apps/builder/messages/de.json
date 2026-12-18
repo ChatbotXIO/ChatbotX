@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Erfolgreich synchronisiert",
     "nameAlreadyExists": "Der Name von {feature} ist bereits vorhanden",
     "unknownError": "Unbekannter Fehler",
+    "sendConnectionError": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
     "updatedSuccess": "{feature} erfolgreich aktualisiert",
     "updateFileComingSoon": "Funktion zum Aktualisieren von Dateien demnächst verfügbar",
     "videoError": "Videofehler",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Kam über TikTok-Anzeige:",
       "adId": "Anzeigen-ID: {adId}",
       "watchVideo": "Video ansehen"
+    },
+    "attachments": {
+      "trayLabel": "Zu sendende Dateien",
+      "remove": "{name} entfernen",
+      "retryFile": "{name} erneut hochladen",
+      "uploadingProgress": "Hochladen {done} von {total}",
+      "failedTransfer": "Upload fehlgeschlagen",
+      "failedRefused": "Nicht akzeptiert",
+      "waitForSend": "Warte, bis die aktuelle Nachricht gesendet ist.",
+      "duplicateSkipped": "Doppelte Dateien übersprungen: {count}",
+      "leftOut": "Nicht hinzugefügte Dateien: {count}. {channel} nimmt weniger Dateien pro Nachricht an.",
+      "textInvalid": "Der Nachrichtentext ist leer oder zu lang.",
+      "translationTextWithFiles": "Text, der mit Dateien gesendet wird, kann nicht übersetzt werden. Senden Sie den Text einzeln oder schalten Sie die Übersetzung für diese Unterhaltung aus.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kann hier keine Dateien senden.",
+        "kindNotSupported": "{name}: {channel} kann diese Dateiart hier nicht senden.",
+        "formatNotSupported": "{name}: {channel} akzeptiert nur {formats}.",
+        "fileTooLarge": "{name} ist zu groß. {channel} akzeptiert Dateien bis {limit}.",
+        "tooManyAttachments": "{channel} nimmt hier höchstens {max} Dateien pro Nachricht an. Entferne einige.",
+        "tooManyMessages": "Das ergäbe mehr als {max} Nachrichten auf {channel}. Entferne einige Dateien.",
+        "singleMessageOnly": "Eine private Antwort ist eine Nachricht: nur Text, nur Bilder oder eine einzelne Datei.",
+        "empty": "{name} ist leer."
+      },
+      "uploadInvalid": {
+        "notFound": "Eine Datei wurde auf dem Server nicht gefunden. Füge sie erneut hinzu.",
+        "notUploaded": "Eine Datei wurde nicht hochgeladen oder der Upload ist abgelaufen. Sie ist wieder im Eingabefeld.",
+        "empty": "Eine Datei kam leer an. Füge sie erneut hinzu.",
+        "tooLarge": "Eine Datei überschreitet das Größenlimit.",
+        "contentTypeMismatch": "Eine Datei ist nicht vom angegebenen Typ.",
+        "alreadyUsed": "Diese Nachricht wurde möglicherweise schon gesendet. Prüfe zuerst die Unterhaltung."
+      },
+      "recovery": {
+        "message": "Diese Nachricht wurde möglicherweise schon gesendet. Prüfe zuerst die Unterhaltung.",
+        "discard": "Verwerfen",
+        "sendAgain": "Erneut senden",
+        "discardTitle": "Diese Nachricht verwerfen?",
+        "discardDescription": "Text und Dateien werden aus dem Eingabefeld entfernt. Wurde sie nicht gesendet, geht sie verloren."
+      },
+      "leaveWithDraft": {
+        "title": "Die Nachricht verwerfen, die Sie schreiben?",
+        "body": "Sie antworten auf einen älteren Kommentar. Wenn Sie diese Unterhaltung verlassen, wird die Nachricht verworfen.",
+        "stay": "Bleiben",
+        "leave": "Verlassen"
+      },
+      "replaceFiles": {
+        "title": "Dateien im Eingabefeld ersetzen?",
+        "description": "Die Bilder der gespeicherten Antwort ersetzen die von diesem Computer hinzugefügten Dateien, die noch nicht gesendet wurden.",
+        "confirm": "Ersetzen"
+      }
     },
     "smsOptInRequired": "Dieser Kontakt hat nicht in SMS eingewilligt. Hole die Einwilligung mit dem Flow-Schritt „SMS-Einwilligung setzen“ ein.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Diese Dateien werden dauerhaft vom Server gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
     "filesCount": "{count, plural, =0 {Keine Dateien} =1 {1 Datei} other {# Dateien}}",
     "openMediaLibrary": "Medienbibliothek öffnen",
-    "uploadFailed": "Hochladen von {name} fehlgeschlagen"
+    "uploadFailed": "Hochladen von {name} fehlgeschlagen",
+    "fileInvalid": {
+      "notUploaded": "Die Datei wurde nicht fertig hochgeladen. Versuche es erneut.",
+      "empty": "Die Datei ist leer.",
+      "tooLarge": "Die Datei überschreitet das Limit von 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Anzeigen",

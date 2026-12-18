@@ -68,7 +68,7 @@ const storeState = {
   isFirstLoadConversation: true,
   isLoadingConversation: false,
   conversationListFailure: null as InboxListLoadFailure | null,
-  setActiveConversationId: vi.fn(),
+  setActiveConversationId: vi.fn(() => true),
   refreshLoadedReview: vi.fn(),
   prependConversation: vi.fn(),
   initActiveConversationFromUrl: vi.fn().mockResolvedValue(undefined),
@@ -222,6 +222,26 @@ describe("ConversationList", () => {
       "conv-2",
       "conv-1",
     ])
+  })
+
+  test("a switch held by the leave confirm keeps the URL", () => {
+    storeState.setActiveConversationId.mockReturnValueOnce(false)
+    renderList()
+
+    const selected = storeState.conversations[1]
+    const item = capturedProps.current?.itemContent?.(
+      1,
+      selected,
+    ) as ReactElement<{
+      onSelect: () => void
+    }>
+    act(() => {
+      item.props.onSelect()
+    })
+
+    expect(storeState.setActiveConversationId).toHaveBeenCalledWith(selected.id)
+    expect(conversationIdParamMock.set).not.toHaveBeenCalled()
+    expect(storeState.refreshLoadedReview).not.toHaveBeenCalled()
   })
 
   describe("the open conversation in a filtered list", () => {

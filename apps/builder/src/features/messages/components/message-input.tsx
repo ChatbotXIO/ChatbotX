@@ -16,7 +16,6 @@ import {
   checkInboxImages,
   getInboxImageLimit,
   type InboxImageCheckResult,
-  isImageMimeType,
   resolveInboxReplyKind,
 } from "@chatbotx.io/utils/inbox-image-support"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -44,6 +43,7 @@ import {
 } from "react"
 import { Controller, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { ReviewComposerNotice } from "@/features/conversations/components/review-thread-parts"
 import { useThreadControl } from "@/features/conversations/hooks/use-thread-control"
 import {
@@ -72,50 +72,73 @@ import { shouldSendOnEnter } from "@/lib/keyboard/should-send-on-enter"
 import { useChatStore } from "../../chat/store/chat-store-provider"
 import { createMessageAction } from "../actions/create-message.action"
 import {
+  COMPOSER_PHASES,
+  type ComposerBatchTarget,
+} from "../lib/composer-draft"
+import { uploadProgress } from "../lib/composer-draft-send"
+import { createOptimisticOutgoingMessage } from "../lib/optimistic-message"
+import {
   discardHeldSends,
   enqueueSend,
   isSendQueueLocked,
   resumeSendQueue,
 } from "../lib/send-queue"
+import {
+  useComposerAttachments,
+  useReplyChip,
+} from "../lib/use-composer-attachments"
 import { createMessageWithRoutingBypassRequest } from "../schema/mutation"
-import type { MessageResource } from "../schema/resource"
+import {
+  getComposerDraft,
+  useIsComposerSessionEnded,
+} from "../store/composer-draft-store"
+import { ComposerAttachmentTray } from "./composer-attachment-tray"
+import { ComposerRecoveryNotice } from "./composer-recovery-notice"
 import { ComposerTagGrid } from "./composer-tag-grid"
-import { FileUploadPreview } from "./file-upload"
 import { InputMenu, SendFlowDialogTrigger } from "./input-menu"
-import { MediaFilePreview } from "./media-file-preview"
 import { SendQueueNotice } from "./send-queue-notice"
 import { ThreadControlLockedComposer } from "./thread-control-locked-composer"
 
-// Media Library selection metadata kept for preview purposes only. The form
-// field only carries `mediaFileIds` (the DB ids sent to the server) — the
-// action submits the resolver-parsed form values directly, so display-only
-// fields like url/name can't live on the form.
-type SelectedMediaFile = Pick<
-  ListFilesResponse["data"][number],
-  "id" | "url" | "mimeType" | "name"
->
+type MediaLibraryFile = ListFilesResponse["data"][number]
 
+/**
+ * The Inbox composer. Keyed by conversation, so what the agent typed and
+ * picked for one customer never follows them to another: each conversation
+ * keeps its own draft (`useComposerDraftStore`).
+ */
 export const MessageInput = () => {
+  const activeConversationId = useChatStore(
+    (state) => state.activeConversationId,
+  )
+  return activeConversationId ? (
+    <MessageComposer
+      conversationId={activeConversationId}
+      key={activeConversationId}
+    />
+  ) : null
+}
+
+const MessageComposer = ({ conversationId }: { conversationId: string }) => {
   const t = useTranslations()
   const session = authClient.useSession()
 
   const isTouchDevice = useIsTouchDevice()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const fileUploadRef = useRef<HTMLInputElement>(null)
-  const [selectedMediaFiles, setSelectedMediaFiles] = useState<
-    SelectedMediaFile[]
-  >([])
+  const filePickerRef = useRef<HTMLInputElement>(null)
+  const [pendingSavedReply, setPendingSavedReply] =
+    useState<SavedReplyResource | null>(null)
 
   const {
     appendMessage,
     markMessagesDeleted,
     updateConversationViaMessage,
-    activeConversationId,
     conversations,
     replyToMessage,
     setReplyToMessage,
     isPrivateReply,
     messages,
+    messagesConversationId,
+    messagesLoadFailedConversationId,
     sendQueues,
     updateSendQueue,
   } = useChatStore((state) => state)
@@ -134,11 +157,13 @@ export const MessageInput = () => {
     }
     return null
   }, [messages])
+  // What a send replies to: the picked message, else the last contact comment.
+  const replyTarget = replyToMessage ?? lastContactComment
 
   // Memoize active conversation to prevent unnecessary re-renders
   const conversation = useMemo(
-    () => conversations.find((c) => c.id === activeConversationId) ?? null,
-    [conversations, activeConversationId],
+    () => conversations.find((c) => c.id === conversationId) ?? null,
+    [conversations, conversationId],
   )
 
   // The contact inbox the reply goes through: on a review thread the review's
@@ -155,7 +180,7 @@ export const MessageInput = () => {
   // a DM to the commenter instead, so it gets the DM-like limit.
   const replyKind = resolveInboxReplyKind({
     channel: channelTypes.safeParse(channel).data,
-    hasReplyTarget: Boolean(replyToMessage ?? lastContactComment),
+    hasReplyTarget: Boolean(replyTarget),
     isPrivateReply: Boolean(replyToMessage && isPrivateReply),
   })
   // A plain string (not the safeParse result object), so callbacks depending
@@ -182,29 +207,103 @@ export const MessageInput = () => {
     [channelLabel, t],
   )
 
+  const isInstagramPostComment =
+    channel === "instagram" &&
+    conversationKindOfSource(conversation?.sourceId) === "comment"
+  const isReviewThread =
+    conversationKindOfSource(conversation?.sourceId) === "review"
+  const composerAttachments = useComposerAttachments({
+    conversationId,
+    workspaceId: conversation?.workspaceId ?? "",
+    target: { channel: channelType ?? "webchat", kind: replyKind },
+    isReview: isReviewThread,
+    channelLabel,
+    isEnabled: !isInstagramPostComment,
+  })
+  const { draft, isRestoring } = composerAttachments
+  const pickReply = useReplyChip(conversationId)
+  // A message with files is in the slot (uploading, or handed to the queue):
+  // nothing can be sent or added until its parts are answered, so a later
+  // message never overtakes, outlives or skips a failed or unconfirmed part.
+  const isBatchActive = draft.phase !== COMPOSER_PHASES.editing
+  // Only the upload is shown in the tray. Once the parts are in the send queue
+  // the thread bubbles carry the state and Send only shows that it waits.
+  const isUploading = draft.phase === COMPOSER_PHASES.uploading
+  // A clear ended this tab's composer session (sign-out): it sends and adds
+  // nothing, so nothing can be left waiting for work that no longer runs.
+  const isSessionEnded = useIsComposerSessionEnded()
+  const hasFiles = draft.attachments.length > 0
+
+  // The conversation's draft remembers what the reply chip pointed at. Once
+  // this conversation's messages are loaded the chip is put back from it (a
+  // reload, a visit to another thread, content given back after a cancel), also
+  // over the thread's own pick of the latest comment. Until then Send waits, so
+  // it can never go out as a public reply. A destination that cannot be put
+  // back is dropped with the unsent content that went with it.
+  const { replyDestination } = draft
+  const { dropUnresolved } = composerAttachments
+  const isDestinationOnChip =
+    replyDestination === null ||
+    (replyToMessage?.id === replyDestination.replyToMessageId &&
+      isPrivateReply === (replyDestination.isPrivateReply === true))
+  // The destination stays (Send is off) while a batch runs or a recovery
+  // waits, and is dropped once the slot is free.
+  const isDropBlocked = isBatchActive || draft.recovery !== null
+  const isThreadLoaded = messagesConversationId === conversationId
+  const hasThreadFailed = messagesLoadFailedConversationId === conversationId
+  useEffect(() => {
+    if (!replyDestination || isDestinationOnChip) {
+      return
+    }
+    if (!isThreadLoaded) {
+      if (hasThreadFailed && !isDropBlocked) {
+        dropUnresolved()
+      }
+      return
+    }
+    const repliedTo = messages.find(
+      (message) => message.id === replyDestination.replyToMessageId,
+    )
+    if (repliedTo) {
+      setReplyToMessage(repliedTo, replyDestination.isPrivateReply === true)
+    } else if (!isDropBlocked) {
+      dropUnresolved()
+    }
+  }, [
+    dropUnresolved,
+    hasThreadFailed,
+    isDestinationOnChip,
+    isDropBlocked,
+    isThreadLoaded,
+    messages,
+    replyDestination,
+    setReplyToMessage,
+  ])
+
   // The agent dismissed the standby lock (stored routing state may be stale):
   // the next send bypasses the worker's thread-control gate.
   const [routingLockDismissed, setRoutingLockDismissed] = useState(false)
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset only on conversation switch
   useEffect(() => {
     setRoutingLockDismissed(false)
-  }, [activeConversationId])
+  }, [conversationId])
   const isThreadLocked = Boolean(threadControl?.isLocked)
   // BizAI (Meta AI) standby on an inline-reply channel (Messenger): once the
   // agent reveals the composer, a reply goes out tagged HUMAN_AGENT (no
   // handover take). Drives the highlighted notice + the send-gate bypass.
   const takeOverOnSend = Boolean(threadControl?.inlineReplyTakesOver)
 
+  // What was typed here before (switching away and back): the draft's text.
   const defaultValues = useMemo(
     () => ({
-      text: "",
+      text: getComposerDraft(conversationId).text,
       files: [],
       mediaFileIds: undefined,
       replyToMessageId: undefined,
       replyToMessageCreatedAt: undefined,
       isPrivateReply: undefined,
     }),
-    [],
+    [conversationId],
   )
 
   const { form } = useHookFormAction(
@@ -240,18 +339,86 @@ export const MessageInput = () => {
   // the message, so the composer sends exactly what it did before.
   const conversationTranslation = useConversationTranslation()
   const draftText = useWatch({ control: form.control, name: "text" })
-  const draftFiles = useWatch({ control: form.control, name: "files" })
+  // The text box and the conversation's draft hold the same text: typing goes
+  // to the draft (kept per conversation), and text the composer gives back
+  // (a cancelled or refused send) comes into the box.
+  const lastPushedText = useRef(draftText ?? "")
+  const { syncText } = composerAttachments
+  useEffect(() => {
+    lastPushedText.current = draftText ?? ""
+    syncText(draftText ?? "")
+  }, [draftText, syncText])
+  useEffect(() => {
+    const stored = draft.text
+    if (stored === lastPushedText.current) {
+      return
+    }
+    if (stored !== (form.getValues("text") ?? "")) {
+      form.setValue("text", stored, { shouldValidate: true })
+    }
+  }, [draft.text, form])
+  const {
+    workspaceEnabled,
+    conversationEnabled,
+    language: conversationLanguage,
+    workspaceLanguage,
+  } = conversationTranslation
+  const translationInput = useMemo(
+    () => ({
+      workspaceEnabled,
+      conversationEnabled,
+      language: conversationLanguage,
+      workspaceLanguage,
+    }),
+    [
+      workspaceEnabled,
+      conversationEnabled,
+      conversationLanguage,
+      workspaceLanguage,
+    ],
+  )
   const composerTranslation = resolveComposerTranslation({
-    workspaceEnabled: conversationTranslation.workspaceEnabled,
-    conversationEnabled: conversationTranslation.conversationEnabled,
-    language: conversationTranslation.language,
-    workspaceLanguage: conversationTranslation.workspaceLanguage,
-    hasFiles:
-      selectedMediaFiles.length > 0 ||
-      (Array.isArray(draftFiles) && draftFiles.length > 0),
-    isCommentOrPrivateReply: Boolean(replyToMessage ?? lastContactComment),
+    ...translationInput,
+    isCommentOrPrivateReply: Boolean(replyTarget),
+    hasFiles: hasFiles || draft.batch !== null,
   })
   const translatesSend = willTranslateSend(composerTranslation)
+  // Text sent together with files is never translated. When the same text
+  // would have been translated without the files, sending it would put the
+  // untranslated text in front of the customer, so that send is refused.
+  // Judged for the target actually sent: the live reply target for Send, the
+  // saved one for Send again (a comment or private reply is never translated).
+  // True after telling the agent.
+  const refuseTextWithFiles = useCallback(
+    (text: string, replyToMessageId: string | undefined): boolean => {
+      const isTranslatedWithoutFiles = willTranslateSend(
+        resolveComposerTranslation({
+          ...translationInput,
+          isCommentOrPrivateReply: replyToMessageId != null,
+          hasFiles: false,
+        }),
+      )
+      if (!isTranslatedWithoutFiles || text.trim() === "") {
+        return false
+      }
+      toast.error(t("messages.attachments.translationTextWithFiles"))
+      return true
+    },
+    [translationInput, t],
+  )
+  const sendRecoveredMessage = () => {
+    const { recovery } = draft
+    if (
+      recovery &&
+      refuseTextWithFiles(
+        recovery.text,
+        recovery.target.fields.replyToMessageId,
+      )
+    ) {
+      return
+    }
+    composerAttachments.sendRecoveredMessage()
+  }
   const [previewEnabled, setPreviewEnabled] = useTranslationPreviewPreference()
   const {
     preview: translationPreview,
@@ -259,7 +426,7 @@ export const MessageInput = () => {
     edit: editPreview,
     reset: resetPreview,
   } = useTranslationPreview({
-    conversationId: activeConversationId,
+    conversationId,
     text: draftText ?? "",
     language:
       composerTranslation.kind === "active"
@@ -275,7 +442,7 @@ export const MessageInput = () => {
   const setContent = useCallback(
     (value: string, insert = false) => {
       const element = textareaRef.current
-      if (!element) {
+      if (!element || isRestoring) {
         return
       }
 
@@ -294,13 +461,14 @@ export const MessageInput = () => {
         shouldValidate: true,
       })
     },
-    [form],
+    [form, isRestoring],
   )
 
-  // Fills the composer with a saved reply: its text replaces the draft and
-  // its images replace any picked attachment. Images the conversation can't
-  // send are dropped up front, with a toast saying why.
-  const applySavedReply = useCallback(
+  // Puts a saved reply in the composer: its text replaces the draft's and its
+  // images replace the files in the tray. Images the conversation can't send
+  // are dropped up front, with a toast saying why. A text-only saved reply
+  // leaves the tray alone.
+  const commitSavedReply = useCallback(
     (savedReply: SavedReplyResource) => {
       setContent(savedReply.text)
       if (savedReply.images.length === 0) {
@@ -327,24 +495,20 @@ export const MessageInput = () => {
         return
       }
 
-      form.setValue("files", [])
-      setSelectedMediaFiles(
+      composerAttachments.addLibrary(
         keptImages.map((image) => ({
           id: image.mediaLibraryFileId,
           url: image.url,
           mimeType: image.mimeType,
           name: image.name,
+          size: image.size,
         })),
-      )
-      form.setValue(
-        "mediaFileIds",
-        keptImages.map((image) => image.mediaLibraryFileId),
-        { shouldValidate: true },
+        true,
       )
     },
     [
       channelType,
-      form,
+      composerAttachments,
       imageLimit,
       imageLimitMessage,
       replyKind,
@@ -353,12 +517,38 @@ export const MessageInput = () => {
     ],
   )
 
-  // Memoize attachment click handler
+  // Files of this browser that are not uploaded cannot be brought back, so
+  // replacing them with a saved reply's images is confirmed first.
+  const applySavedReply = useCallback(
+    (savedReply: SavedReplyResource) => {
+      if (
+        savedReply.images.length > 0 &&
+        composerAttachments.wouldLoseLocalFiles()
+      ) {
+        setPendingSavedReply(savedReply)
+        return
+      }
+      commitSavedReply(savedReply)
+    },
+    [commitSavedReply, composerAttachments],
+  )
+
+  const addLibraryPicks = useCallback(
+    (files: readonly MediaLibraryFile[]) =>
+      composerAttachments.addLibrary(
+        files.map((file) => ({
+          id: file.id,
+          url: file.url,
+          mimeType: file.mimeType,
+          name: file.name,
+          size: file.size,
+        })),
+      ),
+    [composerAttachments],
+  )
+
   const onClickAttachment = useCallback(() => {
-    if (fileUploadRef.current) {
-      // biome-ignore lint/suspicious/noExplicitAny: wip
-      ;(fileUploadRef.current as any).openFileDialog() // Trigger the file dialog
-    }
+    filePickerRef.current?.click()
   }, [])
 
   // BizAI (Meta AI) is NOT a Handover Protocol owner, so there is no
@@ -380,27 +570,14 @@ export const MessageInput = () => {
         return
       }
 
-      const optimisticMessage: MessageResource = {
-        text: input.text,
+      const optimisticMessage = createOptimisticOutgoingMessage({
         id: createId(),
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        workspaceId: conversation?.workspaceId ?? "",
-        sourceId: null,
-        contactInboxId: "",
-        conversationId: conversation?.id ?? "",
-        contentAttributes: null,
-        messageType: "outgoing",
-        contentType: "text",
-        senderType: "user",
-        senderId: session?.data?.user.id ?? null,
+        text: input.text,
         clientId: input.clientId,
-        deletedAt: null,
-        type: "message",
-        parentId: null,
-        attributes: null,
-        sendError: null,
-      }
+        workspaceId: conversation?.workspaceId ?? "",
+        conversationId: conversation?.id ?? "",
+        senderId: session?.data?.user.id ?? null,
+      })
       appendMessage(optimisticMessage)
       updateConversationViaMessage(optimisticMessage)
       return optimisticMessage.id
@@ -413,15 +590,75 @@ export const MessageInput = () => {
     ],
   )
 
-  const sendQueue = activeConversationId
-    ? sendQueues[activeConversationId]
-    : undefined
+  const sendQueue = sendQueues[conversationId]
   // Messages are held behind a failed (or unconfirmed) one: sending more would
   // only pile on, so the composer waits for the person's decision.
   const isSendLocked = sendQueue ? isSendQueueLocked(sendQueue) : false
+  // Files are uploading or a second batch would start, or a message waits for
+  // the agent's Discard / Send again: Send waits so the messages keep their
+  // order.
+  const isSendBlocked =
+    isSessionEnded ||
+    isRestoring ||
+    isSendLocked ||
+    isBatchActive ||
+    draft.recovery !== null ||
+    !isDestinationOnChip
+
+  // A message with files: the text and files move into a batch that remembers
+  // where it goes (reply target, private reply, routing bypass), is checked
+  // against the channel's rules, and is uploaded and sent by the runner.
+  const sendWithFiles = useCallback(() => {
+    // No part names an inbox: the server resolves the conversation's contact
+    // inbox for every part, as it does for text (Contact and ContactInbox are
+    // 1:1).
+    const fields: ComposerBatchTarget["fields"] = {
+      replyToMessageId: replyTarget?.id,
+      replyToMessageCreatedAt: replyTarget?.createdAt ?? undefined,
+      isPrivateReply: replyToMessage ? isPrivateReply : undefined,
+      bypassThreadControlLock,
+    }
+    const text = form.getValues("text") ?? ""
+    // The text and the shape of the send are checked now, not after the upload.
+    const shape = createMessageWithRoutingBypassRequest.safeParse({
+      ...fields,
+      text: text.trim() === "" ? undefined : text,
+      attachments: draft.attachments.map(() => ({ mediaFileId: "1" })),
+    })
+    if (!shape.success) {
+      toast.error(t("messages.attachments.textInvalid"))
+      return
+    }
+    composerAttachments.syncText(text)
+    const isStarted = composerAttachments.send({
+      channel: channelType ?? "webchat",
+      kind: replyKind,
+      isReview: isReviewThread,
+      fields,
+    })
+    if (isStarted) {
+      pickReply(null)
+      resetPreview()
+      textareaRef.current?.focus()
+    }
+  }, [
+    bypassThreadControlLock,
+    channelType,
+    composerAttachments,
+    draft.attachments,
+    form,
+    isPrivateReply,
+    isReviewThread,
+    replyKind,
+    replyTarget,
+    replyToMessage,
+    pickReply,
+    resetPreview,
+    t,
+  ])
 
   const sendMessage = useCallback(async () => {
-    if (isSendLocked) {
+    if (isSendBlocked) {
       return
     }
     // With the translation preview on, Enter first translates and shows it; the
@@ -444,28 +681,15 @@ export const MessageInput = () => {
       await translatePreview()
       return
     }
-    // Same check as the server, done here so the agent sees which channel
-    // refuses the images before anything is sent.
-    if (channelType) {
-      const attachedFiles = form.getValues("files")
-      const imageCount =
-        selectedMediaFiles.filter((file) => isImageMimeType(file.mimeType))
-          .length +
-        (Array.isArray(attachedFiles)
-          ? attachedFiles.filter((file) => isImageMimeType(file.type)).length
-          : 0)
-      const result = checkInboxImages({
-        channel: channelType,
-        kind: replyKind,
-        imageCount,
-      })
-      if (!result.ok) {
-        toast.error(imageLimitMessage(result))
+    if (hasFiles) {
+      // Refused before anything is uploaded or queued: text and files stay.
+      if (refuseTextWithFiles(form.getValues("text") ?? "", replyTarget?.id)) {
         return
       }
+      sendWithFiles()
+      return
     }
 
-    const replyTarget = replyToMessage ?? lastContactComment
     // Captured now, with the rest of the message: the box is cleared at once
     // and the queue sends later, so a preview or setting changed after Enter
     // must not change a message that is already queued. A translation the
@@ -514,10 +738,7 @@ export const MessageInput = () => {
       }),
     )
     form.setValue("text", "")
-    form.setValue("files", [])
-    form.setValue("mediaFileIds", [])
-    setSelectedMediaFiles([])
-    setReplyToMessage(null)
+    pickReply(null)
     resetPreview()
     textareaRef.current?.focus()
   }, [
@@ -529,17 +750,16 @@ export const MessageInput = () => {
     translatesSend,
     translationPreview,
     bypassThreadControlLock,
-    channelType,
     conversation,
     form,
-    imageLimitMessage,
+    hasFiles,
     isPrivateReply,
-    isSendLocked,
-    lastContactComment,
+    isSendBlocked,
+    refuseTextWithFiles,
+    replyTarget,
     replyToMessage,
-    replyKind,
-    selectedMediaFiles,
-    setReplyToMessage,
+    pickReply,
+    sendWithFiles,
     updateSendQueue,
   ])
 
@@ -555,10 +775,6 @@ export const MessageInput = () => {
     },
     [isTouchDevice, sendMessage],
   )
-
-  const isInstagramPostComment =
-    channel === "instagram" &&
-    conversationKindOfSource(conversation?.sourceId) === "comment"
 
   // The messaging window is the one `resolveMessagingWindow` the server's send
   // gate and the API's `messagingWindow` field use, run here on the contact
@@ -609,19 +825,6 @@ export const MessageInput = () => {
     isMessagingWindowClosed &&
     (channel === "messenger" || channel === "instagram")
 
-  // Check if a media file (device upload or Media Library pick) is attached
-  const files = useWatch({
-    control: form.control,
-    name: "files",
-  })
-  const hasFiles =
-    selectedMediaFiles.length > 0 || (Array.isArray(files) && files.length > 0)
-
-  // Early return if no active conversation
-  if (!activeConversationId) {
-    return null
-  }
-
   // Tagging does not depend on the send window or thread ownership, so the
   // grid is shown in every composer state below.
   const tagGrid = conversation ? (
@@ -632,6 +835,19 @@ export const MessageInput = () => {
       workspaceId={conversation.workspaceId}
     />
   ) : null
+
+  // The files of the message. While one is uploading it stays above every
+  // notice that replaces the composer, with its Cancel. Once its parts are in
+  // the send queue the tray is gone and the thread bubbles carry the state.
+  const attachmentTray = (
+    <ComposerAttachmentTray
+      draft={draft}
+      onCancel={composerAttachments.cancel}
+      onRemove={composerAttachments.remove}
+      onRetryFile={composerAttachments.retryFailed}
+    />
+  )
+  const batchTray = isUploading ? attachmentTray : null
 
   // Signals depend on neither the messaging window (a purchase often lands days
   // after the last message) nor the thread owner, so the button also shows
@@ -651,6 +867,7 @@ export const MessageInput = () => {
     return (
       <>
         {tagGrid}
+        {batchTray}
         <ThreadControlLockedComposer
           channel={threadControl.channel}
           contactInboxId={threadControl.contactInboxId}
@@ -691,6 +908,7 @@ export const MessageInput = () => {
   if (channel === "voice") {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
+        {batchTray}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.voiceComposerDisabled")}
@@ -708,6 +926,7 @@ export const MessageInput = () => {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
         {tagGrid}
+        {batchTray}
         <ReviewComposerNotice block={reviewBlock} />
         {translationSettingsEntry}
       </div>
@@ -733,6 +952,7 @@ export const MessageInput = () => {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
         {tagGrid}
+        {batchTray}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.humanAgentWindowExpired")}
@@ -748,6 +968,7 @@ export const MessageInput = () => {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
         {tagGrid}
+        {batchTray}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.messagingWindowClosed")}
@@ -768,6 +989,15 @@ export const MessageInput = () => {
     )
   }
 
+  // Send waits while this conversation's files upload, and says so to screen
+  // readers ("Uploading 2 of 3").
+  const sendButtonLabel = isUploading
+    ? t("messages.attachments.uploadingProgress", uploadProgress(draft))
+    : "Send message"
+  const isSendDisabled =
+    isSendBlocked ||
+    !(hasFiles || (form.formState.isValid && !form.formState.isSubmitting))
+
   return (
     <div className="m-3 shrink-0 rounded-xl border pt-2">
       {tagGrid}
@@ -786,11 +1016,11 @@ export const MessageInput = () => {
               {t("conversationRouting.composer.aiStandbyHint")}
             </p>
           )}
-          {sendQueue && isSendLocked && activeConversationId && (
+          {sendQueue && isSendLocked && (
             <SendQueueNotice
               heldCount={sendQueue.waiting.length}
               onContinue={() =>
-                updateSendQueue(activeConversationId, (queue) =>
+                updateSendQueue(conversationId, (queue) =>
                   resumeSendQueue(queue, Date.now()),
                 )
               }
@@ -802,7 +1032,7 @@ export const MessageInput = () => {
                     item.optimisticMessageId ? [item.optimisticMessageId] : [],
                   ),
                 )
-                updateSendQueue(activeConversationId, discardHeldSends)
+                updateSendQueue(conversationId, discardHeldSends)
               }}
               reason={sendQueue.holdReason}
             />
@@ -837,7 +1067,7 @@ export const MessageInput = () => {
               <Button
                 aria-label="Clear reply"
                 className="size-4 shrink-0 p-0"
-                onClick={() => setReplyToMessage(null)}
+                onClick={() => pickReply(null)}
                 size="sm"
                 type="button"
                 variant="ghost"
@@ -846,6 +1076,14 @@ export const MessageInput = () => {
               </Button>
             </div>
           )}
+          {draft.recovery && (
+            <ComposerRecoveryNotice
+              onDiscard={composerAttachments.discardRecoveredMessage}
+              onSendAgain={sendRecoveredMessage}
+              recovery={draft.recovery}
+            />
+          )}
+          {attachmentTray}
           <div className="mb-1 w-full px-2.5 py-1">
             <Controller
               control={form.control}
@@ -856,10 +1094,12 @@ export const MessageInput = () => {
                     aria-label={t("actions.typeMessage")}
                     autoComplete="off"
                     className="h-16 resize-none border-0 px-1.5 py-1 shadow-none focus:ring-0 focus-visible:ring-0 dark:bg-neutral-900"
+                    disabled={isRestoring}
                     enterKeyHint={isTouchDevice ? "enter" : "send"}
                     placeholder={t("actions.messagePlaceholder")}
                     {...field}
                     onKeyDown={onKeyDown}
+                    onPaste={composerAttachments.onPaste}
                     ref={textareaRef}
                   />
                 )
@@ -888,38 +1128,6 @@ export const MessageInput = () => {
               preview={translationPreview}
             />
           )}
-          {!isInstagramPostComment && (
-            <div className="px-2">
-              <FileUploadPreview ref={fileUploadRef} />
-              {selectedMediaFiles.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {selectedMediaFiles.map((mediaFile) => (
-                    <MediaFilePreview
-                      key={mediaFile.id}
-                      mediaFile={mediaFile}
-                      onRemove={() => {
-                        setSelectedMediaFiles((current) => {
-                          const next = current.filter(
-                            (f) => f.id !== mediaFile.id,
-                          )
-                          if (next.length > 0) {
-                            form.setValue(
-                              "mediaFileIds",
-                              next.map((f) => f.id),
-                              { shouldValidate: true },
-                            )
-                          } else {
-                            form.resetField("mediaFileIds")
-                          }
-                          return next
-                        })
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
           <div className="scrollbar-hide flex w-full items-center gap-2 overflow-x-auto ps-2.5">
             <div className="flex min-w-0 flex-1 items-center gap-1">
               <InboxIcon channel={(channel ?? "webchat") as ChannelType} />
@@ -946,10 +1154,25 @@ export const MessageInput = () => {
               )}
               {!isInstagramPostComment && (
                 <>
+                  <input
+                    accept="*/*"
+                    aria-hidden="true"
+                    className="hidden"
+                    multiple
+                    onChange={(event) => {
+                      const picked = Array.from(event.target.files ?? [])
+                      // Reset so picking the same file again still fires.
+                      event.target.value = ""
+                      composerAttachments.addFiles(picked)
+                    }}
+                    ref={filePickerRef}
+                    tabIndex={-1}
+                    type="file"
+                  />
                   <Button
                     aria-label="Attach file"
                     className="px-2 py-1.5 [&_svg]:size-5"
-                    disabled={selectedMediaFiles.length > 0}
+                    disabled={isBatchActive || isSessionEnded || isRestoring}
                     onClick={onClickAttachment}
                     type="button"
                     variant="ghost"
@@ -958,26 +1181,14 @@ export const MessageInput = () => {
                   </Button>
                   <MediaLibraryTrigger
                     multiple={true}
-                    onSelect={(file) => {
-                      setSelectedMediaFiles([file])
-                      form.setValue("mediaFileIds", [file.id], {
-                        shouldValidate: true,
-                      })
-                    }}
-                    onSelectMultiple={(pickedFiles) => {
-                      setSelectedMediaFiles(pickedFiles)
-                      form.setValue(
-                        "mediaFileIds",
-                        pickedFiles.map((file) => file.id),
-                        { shouldValidate: true },
-                      )
-                    }}
+                    onSelect={(file) => addLibraryPicks([file])}
+                    onSelectMultiple={addLibraryPicks}
                     workspaceId={conversation?.workspaceId ?? ""}
                   >
                     <Button
                       aria-label={t("mediaLibrary.openMediaLibrary")}
                       className="px-2 py-1.5 [&_svg]:size-5"
-                      disabled={Array.isArray(files) && files.length > 0}
+                      disabled={isBatchActive || isSessionEnded || isRestoring}
                       type="button"
                       variant="ghost"
                     >
@@ -987,26 +1198,44 @@ export const MessageInput = () => {
                 </>
               )}
               <Button
-                aria-label="Send message"
+                aria-label={sendButtonLabel}
                 className="px-2 py-1.5 [&_svg]:size-5"
-                disabled={
-                  !form.formState.isValid ||
-                  form.formState.isSubmitting ||
-                  isSendLocked
-                }
+                disabled={isSendDisabled}
                 type="submit"
                 variant="ghost"
               >
-                <SendHorizonalIcon
-                  aria-hidden="true"
-                  height="32px"
-                  width="32px"
-                />
+                {isBatchActive ? (
+                  <Loader2Icon aria-hidden className="animate-spin" />
+                ) : (
+                  <SendHorizonalIcon
+                    aria-hidden="true"
+                    height="32px"
+                    width="32px"
+                  />
+                )}
               </Button>
             </div>
           </div>
         </form>
       </Form>
+      <ConfirmDialog
+        confirmLabel={t("messages.attachments.replaceFiles.confirm")}
+        description={t("messages.attachments.replaceFiles.description")}
+        destructive
+        onConfirm={() => {
+          if (pendingSavedReply) {
+            commitSavedReply(pendingSavedReply)
+          }
+          setPendingSavedReply(null)
+        }}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingSavedReply(null)
+          }
+        }}
+        open={pendingSavedReply !== null}
+        title={t("messages.attachments.replaceFiles.title")}
+      />
     </div>
   )
 }

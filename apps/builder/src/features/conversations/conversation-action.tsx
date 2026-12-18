@@ -49,6 +49,7 @@ export function ConversationAction({ conversation }: ConversationActionProps) {
     updateConversation,
     resetState: resetConversationState,
     loadMoreConversations,
+    leaveActiveConversation,
   } = useChatStore((state) => state)
 
   const { execute: followUpFn, isExecuting: isFollowingUp } = useAction(
@@ -243,7 +244,11 @@ export function ConversationAction({ conversation }: ConversationActionProps) {
         {conversation.archivedAt ? (
           <DropdownMenuItem
             disabled={isUnarchiving}
-            onClick={() => unarchiveFn({ ids: [conversation.id] })}
+            onClick={() =>
+              leaveActiveConversation(() =>
+                unarchiveFn({ ids: [conversation.id] }),
+              )
+            }
           >
             <RotateCcwIcon />
             {t("inboxFilters.tasks.reopen")}
@@ -251,7 +256,11 @@ export function ConversationAction({ conversation }: ConversationActionProps) {
         ) : (
           <DropdownMenuItem
             disabled={isArchiving}
-            onClick={() => archiveFn({ ids: [conversation.id] })}
+            onClick={() =>
+              leaveActiveConversation(() =>
+                archiveFn({ ids: [conversation.id] }),
+              )
+            }
           >
             <CircleCheckBigIcon />
             {t("inboxFilters.tasks.complete")}
@@ -271,14 +280,16 @@ export function ConversationAction({ conversation }: ConversationActionProps) {
           </DropdownMenuItem>
         )}
         {conversation.contact?.blockedAt ? (
-          <DropdownMenuItem onClick={() => unblockContactFn()}>
+          <DropdownMenuItem
+            onClick={() => leaveActiveConversation(() => unblockContactFn())}
+          >
             <UserLockIcon />
             {t("actions.unblockContact")}
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem
             disabled={isBlockingContact}
-            onClick={() => blockContactFn()}
+            onClick={() => leaveActiveConversation(() => blockContactFn())}
           >
             <UserLockIcon />
             {t("actions.blockContact")}

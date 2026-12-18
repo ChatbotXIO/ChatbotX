@@ -108,3 +108,117 @@ describe("zalo sendMessage with text and images", () => {
     expect(mockSendMessageToZaloOA).toHaveBeenCalledTimes(1)
   })
 })
+
+describe("zalo sendMessage with a GIF", () => {
+  const gif = (url: string, name?: string) => ({
+    fileType: "image",
+    mimeType: "image/gif",
+    originPath: url,
+    size: 10,
+    url,
+    name,
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockSendMessageToZaloOA.mockResolvedValue({
+      error: 0,
+      data: { message_id: "m-1" },
+    })
+    mockUploadAttachment.mockResolvedValue({
+      data: { attachment_id: "att-1", width: 320, height: 200 },
+    })
+  })
+
+  const send = (attachment: ReturnType<typeof gif>) =>
+    sendMessage({
+      ctx,
+      data: {
+        contact,
+        message: {
+          id: "msg-1",
+          contentType: "text",
+          messageType: "outgoing",
+          attachments: [attachment],
+        },
+      },
+    } as never)
+
+  test("uses the GIF upload and sends width and height so it stays animated", async () => {
+    await send(gif("https://cdn/a.gif", "a.gif"))
+
+    expect(mockUploadAttachment).toHaveBeenCalledWith(
+      ctx.auth,
+      "gif",
+      "https://cdn/a.gif",
+      "a.gif",
+    )
+    expect(mockSendMessageToZaloOA.mock.calls[0]?.[1]).toMatchObject({
+      message: {
+        attachment: {
+          payload: {
+            elements: [
+              {
+                media_type: "gif",
+                attachment_id: "att-1",
+                width: 320,
+                height: 200,
+              },
+            ],
+          },
+        },
+      },
+    })
+  })
+
+  test("a JPEG still uses the image upload", async () => {
+    await send({
+      ...gif("https://cdn/a.jpg", "a.jpg"),
+      mimeType: "image/jpeg",
+    })
+
+    expect(mockUploadAttachment).toHaveBeenCalledWith(
+      ctx.auth,
+      "image",
+      "https://cdn/a.jpg",
+      "a.jpg",
+    )
+    const sent = mockSendMessageToZaloOA.mock.calls[0]?.[1]
+    expect(sent.message.attachment.payload.elements).toEqual([
+      { media_type: "image", attachment_id: "att-1" },
+    ])
+  })
+
+  test("a document is uploaded with its name", async () => {
+    mockUploadAttachment.mockResolvedValue({ data: { token: "tok-1" } })
+
+    await sendMessage({
+      ctx,
+      data: {
+        contact,
+        message: {
+          id: "msg-1",
+          contentType: "text",
+          messageType: "outgoing",
+          attachments: [
+            {
+              fileType: "file",
+              mimeType: "application/pdf",
+              originPath: "x",
+              size: 1,
+              url: "https://cdn/p.pdf",
+              name: "price-list.pdf",
+            },
+          ],
+        },
+      },
+    } as never)
+
+    expect(mockUploadAttachment).toHaveBeenCalledWith(
+      ctx.auth,
+      "file",
+      "https://cdn/p.pdf",
+      "price-list.pdf",
+    )
+  })
+})

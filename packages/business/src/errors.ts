@@ -1,9 +1,13 @@
 import type {
+  ATTACHMENT_UPLOAD_INVALID_CODE,
+  AttachmentUploadInvalidReason,
   BroadcastPlanLimitData,
   BroadcastPlanLimitReason,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   ImagesNotSupportedOnChannelReason,
+  MEDIA_LIBRARY_FILE_INVALID_CODE,
+  MediaLibraryFileInvalidReason,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   ProductMessageUnresolvableReason,
   REVIEW_UNAVAILABLE_CODE,
@@ -868,6 +872,70 @@ export const parseSendError = async (error: unknown): Promise<ParsedError> => {
     }
   }
   return await parseSdkError(error)
+}
+
+const attachmentUploadInvalidCode: typeof ATTACHMENT_UPLOAD_INVALID_CODE =
+  "attachmentUploadInvalid"
+
+const ATTACHMENT_UPLOAD_INVALID_MESSAGES: Record<
+  AttachmentUploadInvalidReason,
+  string
+> = {
+  notFound: "No such attachment upload",
+  notUploaded:
+    "The attachment was not uploaded, or its upload expired: create the upload again",
+  empty: "The uploaded attachment is empty",
+  tooLarge: "The uploaded attachment is over the size limit",
+  contentTypeMismatch: "The uploaded attachment is not the declared type",
+  alreadyUsed:
+    "A message already used this attachment upload; it may have been sent",
+}
+
+/** An `attachments[].uploadId` that cannot be sent, with the `reason` an API caller can branch on. */
+export class AttachmentUploadInvalidError extends ChatbotXException {
+  readonly uploadId: string
+  readonly reason: AttachmentUploadInvalidReason
+
+  constructor(props: {
+    uploadId: string
+    reason: AttachmentUploadInvalidReason
+  }) {
+    super(
+      ATTACHMENT_UPLOAD_INVALID_MESSAGES[props.reason],
+      attachmentUploadInvalidCode,
+      422,
+    )
+    this.uploadId = props.uploadId
+    this.reason = props.reason
+    this.data = { uploadId: props.uploadId, reason: props.reason }
+  }
+}
+
+const mediaLibraryFileInvalidCode: typeof MEDIA_LIBRARY_FILE_INVALID_CODE =
+  "mediaLibraryFileInvalid"
+
+const MEDIA_LIBRARY_FILE_INVALID_MESSAGES: Record<
+  MediaLibraryFileInvalidReason,
+  string
+> = {
+  notUploaded: "The file was not uploaded to this path",
+  empty: "The uploaded file is empty",
+  tooLarge: "The uploaded file is over the 50 MB limit",
+}
+
+/** A file registered in the Media Library that is missing, empty or over the limit. */
+export class MediaLibraryFileInvalidError extends ChatbotXException {
+  readonly reason: MediaLibraryFileInvalidReason
+
+  constructor(props: { reason: MediaLibraryFileInvalidReason }) {
+    super(
+      MEDIA_LIBRARY_FILE_INVALID_MESSAGES[props.reason],
+      mediaLibraryFileInvalidCode,
+      422,
+    )
+    this.reason = props.reason
+    this.data = { reason: props.reason }
+  }
 }
 
 const imagesNotSupportedOnChannelCode: typeof IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE =

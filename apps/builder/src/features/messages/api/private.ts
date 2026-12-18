@@ -1,4 +1,8 @@
-import { conversationService, userService } from "@chatbotx.io/business"
+import {
+  conversationService,
+  messageService,
+  userService,
+} from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { sendOutgoing } from "@/features/translation/lib/send-outgoing"
@@ -15,6 +19,10 @@ import { deleteMessage } from "../actions/delete-message.action"
 import { editMessage } from "../actions/edit-message.action"
 import { getWhatsappFlowResponseView } from "../lib/get-whatsapp-flow-response"
 import { findMessage, listMessages } from "../queries"
+import {
+  createAttachmentUploadRequest,
+  createAttachmentUploadResponse,
+} from "../schema/attachment-upload"
 import { whatsappFlowResponseSchema } from "../schema/flow-response"
 import {
   changeMessageAttributesRequest,
@@ -163,6 +171,30 @@ export const messagesAuthenticatedAPI = {
         user,
         // Session-authenticated route the builder's Inbox composer calls.
         sendFrom: "inbox",
+      })
+    }),
+
+  createAttachmentUploadAuthenticatedAPI: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/messages/attachment-uploads",
+      summary: "Create message attachment upload",
+      tags: ["Messages"],
+    })
+    .input(
+      createAttachmentUploadRequest.and(
+        z.object({ workspaceId: zodBigintAsString() }),
+      ),
+    )
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(createAttachmentUploadResponse)
+    .handler(async ({ input, context }) => {
+      await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      const { workspaceId, ...upload } = input
+      return await messageService.createAttachmentUpload({
+        ...upload,
+        workspaceId,
+        userId: context.user.id,
       })
     }),
 

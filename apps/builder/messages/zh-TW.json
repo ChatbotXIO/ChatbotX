@@ -1915,6 +1915,7 @@
     "syncedSuccessfully": "同步成功",
     "nameAlreadyExists": "{feature} 名稱已存在",
     "unknownError": "未知錯誤",
+    "sendConnectionError": "無法連線到伺服器。請檢查網路連線後再試一次。",
     "updatedSuccess": "{feature} 更新成功",
     "updateFileComingSoon": "更新檔案功能即將推出",
     "videoError": "影片錯誤",
@@ -2090,6 +2091,55 @@
       "cameFrom": "來自 TikTok 廣告：",
       "adId": "廣告 ID：{adId}",
       "watchVideo": "觀看影片"
+    },
+    "attachments": {
+      "trayLabel": "待傳送的檔案",
+      "remove": "移除 {name}",
+      "retryFile": "重新上傳 {name}",
+      "uploadingProgress": "正在上傳 {done}/{total}",
+      "failedTransfer": "上傳失敗",
+      "failedRefused": "未被接受",
+      "waitForSend": "請等待目前訊息傳送完成。",
+      "duplicateSkipped": "已略過重複檔案：{count}",
+      "leftOut": "未加入的檔案：{count}。{channel}單則訊息可附的檔案較少。",
+      "textInvalid": "訊息文字為空或過長。",
+      "translationTextWithFiles": "隨檔案傳送的文字無法翻譯。請單獨傳送文字,或為此對話關閉翻譯。",
+      "refusal": {
+        "attachmentsNotSupported": "{channel}在此處無法傳送檔案。",
+        "kindNotSupported": "{name}：{channel}在此處無法傳送這種類型的檔案。",
+        "formatNotSupported": "{name}：{channel}僅接受 {formats}。",
+        "fileTooLarge": "{name} 太大。{channel}接受不超過 {limit} 的檔案。",
+        "tooManyAttachments": "{channel}在此處單則訊息最多 {max} 個檔案，請移除一些。",
+        "tooManyMessages": "這在{channel}上會超過 {max} 則訊息，請移除一些檔案。",
+        "singleMessageOnly": "私訊回覆只能是一則訊息：僅文字、僅圖片或單一檔案。",
+        "empty": "{name} 為空。"
+      },
+      "uploadInvalid": {
+        "notFound": "伺服器上找不到某個檔案，請重新加入。",
+        "notUploaded": "某個檔案未上傳或上傳已過期，已放回輸入框。",
+        "empty": "某個檔案上傳後為空，請重新加入。",
+        "tooLarge": "某個檔案超過大小限制。",
+        "contentTypeMismatch": "某個檔案的類型與宣告不符。",
+        "alreadyUsed": "這則訊息可能已經送出。請先查看對話。"
+      },
+      "recovery": {
+        "message": "這則訊息可能已經送出。請先查看對話。",
+        "discard": "捨棄",
+        "sendAgain": "重新傳送",
+        "discardTitle": "捨棄這則訊息？",
+        "discardDescription": "其文字和檔案將從輸入框移除。如果尚未送出，將會遺失。"
+      },
+      "leaveWithDraft": {
+        "title": "捨棄正在撰寫的訊息？",
+        "body": "你正在回覆一則較早的留言。如果離開此對話，正在撰寫的訊息將被捨棄。",
+        "stay": "留下",
+        "leave": "離開"
+      },
+      "replaceFiles": {
+        "title": "取代輸入框中的檔案？",
+        "description": "已儲存回覆的圖片將取代您從此電腦加入且尚未傳送的檔案。",
+        "confirm": "取代"
+      }
     },
     "smsOptInRequired": "此聯絡人尚未訂閱簡訊。請使用流程步驟「設定簡訊訂閱」讓其訂閱。",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "這些檔案將從伺服器永久刪除。此操作無法復原。",
     "filesCount": "{count, plural, =0 {沒有檔案} =1 {1 個檔案} other {# 個檔案}}",
     "openMediaLibrary": "開啟媒體庫",
-    "uploadFailed": "{name} 上傳失敗"
+    "uploadFailed": "{name} 上傳失敗",
+    "fileInvalid": {
+      "notUploaded": "檔案未上傳完成，請重試。",
+      "empty": "檔案為空。",
+      "tooLarge": "檔案超過 50 MB 限制。"
+    }
   },
   "adsCampaign": {
     "title": "廣告",

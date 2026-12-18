@@ -78,6 +78,9 @@ catalogs:
     drizzle-orm:
       specifier: 1.0.0-rc.6
       version: 1.0.0-rc.6
+    fake-indexeddb:
+      specifier: ^6.2.9
+      version: 6.2.9
     fast-xml-parser:
       specifier: ^5.7.3
       version: 5.7.3
@@ -689,6 +692,9 @@ importers:
       dotenv-cli:
         specifier: 'catalog:'
         version: 11.0.0
+      fake-indexeddb:
+        specifier: 'catalog:'
+        version: 6.2.9
       pg:
         specifier: 'catalog:'
         version: 8.21.0
@@ -2207,6 +2213,9 @@ importers:
       '@chatbotx.io/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+      '@chatbotx.io/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@chatbotx.io/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -8798,6 +8807,10 @@ packages:
 
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
+
+  fake-indexeddb@6.2.9:
+    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
+    engines: {node: '>=18'}
 
   fast-copy@4.0.3:
     resolution: {integrity: sha512-58apWr0GUiDFM8+3afrO6eYwJBn9ZAhDOzG3L+/9llab/haCARS2UIfffmOurYLwbgDRs8n0rfr6qAAPEAuAQw==}
@@ -16114,6 +16127,8 @@ snapshots:
       - supports-color
 
   extend@3.0.2: {}
+
+  fake-indexeddb@6.2.9: {}
 
   fast-copy@4.0.3: {}
 

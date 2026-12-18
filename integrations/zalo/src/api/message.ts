@@ -200,6 +200,8 @@ export const uploadAttachment = (
   auth: ZaloAuthValue,
   uploadType: "image" | "file" | "gif",
   url: string,
+  /** The name the customer sees on a file; without it Zalo gets an unnamed blob. */
+  fileName?: string,
 ): Promise<UploadAttachmentResponse> =>
   handleZaloError("Upload attachment", async () => {
     const response = await fetch(url)
@@ -224,7 +226,11 @@ export const uploadAttachment = (
     const uint8 = new Uint8Array(buffer)
 
     const form = new FormData()
-    form.append("file", new Blob([uint8], { type: contentType }))
+    form.append(
+      "file",
+      new Blob([uint8], { type: contentType }),
+      ...(fileName ? [fileName] : []),
+    )
 
     const client = ZaloHttpClient.createAuthenticatedClient(
       auth.tokens.accessToken,

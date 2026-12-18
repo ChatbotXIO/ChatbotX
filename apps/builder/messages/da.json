@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Synced successfully",
     "nameAlreadyExists": "{feature} navn allerede exists",
     "unknownError": "Ukendt fejl",
+    "sendConnectionError": "Kunne ikke få forbindelse til serveren. Tjek din forbindelse, og prøv igen.",
     "updatedSuccess": "{feature} er opdateret",
     "updateFileComingSoon": "Opdater fil functionality coming soon",
     "videoError": "Video fejl",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Kom fra TikTok-annonce:",
       "adId": "Annonce-ID: {adId}",
       "watchVideo": "Se video"
+    },
+    "attachments": {
+      "trayLabel": "Filer der skal sendes",
+      "remove": "Fjern {name}",
+      "retryFile": "Prøv at uploade {name} igen",
+      "uploadingProgress": "Uploader {done} af {total}",
+      "failedTransfer": "Upload mislykkedes",
+      "failedRefused": "Ikke accepteret",
+      "waitForSend": "Vent, til den aktuelle besked er sendt.",
+      "duplicateSkipped": "Dublerede filer sprunget over: {count}",
+      "leftOut": "Filer der ikke blev tilføjet: {count}. {channel} tager færre filer pr. besked.",
+      "textInvalid": "Beskedteksten er tom eller for lang.",
+      "translationTextWithFiles": "Tekst sendt sammen med filer kan ikke oversættes. Send teksten alene, eller slå oversættelse fra for denne samtale.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kan ikke sende filer her.",
+        "kindNotSupported": "{name}: {channel} kan ikke sende denne filtype her.",
+        "formatNotSupported": "{name}: {channel} accepterer kun {formats}.",
+        "fileTooLarge": "{name} er for stor. {channel} accepterer filer op til {limit}.",
+        "tooManyAttachments": "{channel} tager højst {max} filer pr. besked her. Fjern nogle.",
+        "tooManyMessages": "Det ville give mere end {max} beskeder på {channel}. Fjern nogle filer.",
+        "singleMessageOnly": "Et privat svar er én besked: kun tekst, kun billeder eller én enkelt fil.",
+        "empty": "{name} er tom."
+      },
+      "uploadInvalid": {
+        "notFound": "En fil blev ikke fundet på serveren. Tilføj den igen.",
+        "notUploaded": "En fil blev ikke uploadet, eller uploaden udløb. Den er tilbage i feltet.",
+        "empty": "En fil kom frem tom. Tilføj den igen.",
+        "tooLarge": "En fil overskrider størrelsesgrænsen.",
+        "contentTypeMismatch": "En fil er ikke af den angivne type.",
+        "alreadyUsed": "Denne besked er muligvis allerede sendt. Tjek samtalen først."
+      },
+      "recovery": {
+        "message": "Denne besked er muligvis allerede sendt. Tjek samtalen først.",
+        "discard": "Kassér",
+        "sendAgain": "Send igen",
+        "discardTitle": "Kassere denne besked?",
+        "discardDescription": "Tekst og filer fjernes fra feltet. Hvis den ikke blev sendt, går den tabt."
+      },
+      "leaveWithDraft": {
+        "title": "Vil du kassere den besked, du skriver?",
+        "body": "Du svarer på en ældre kommentar. Hvis du forlader denne samtale, kasseres den besked, du skriver.",
+        "stay": "Bliv",
+        "leave": "Forlad"
+      },
+      "replaceFiles": {
+        "title": "Erstat filerne i feltet?",
+        "description": "Billederne i det gemte svar erstatter de filer, du tilføjede fra denne computer, og som ikke er sendt.",
+        "confirm": "Erstat"
+      }
     },
     "smsOptInRequired": "Denne kontakt har ikke givet samtykke til SMS. Giv samtykke med flowtrinnet Angiv SMS-samtykke.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Disse filer slettes permanent fra serveren. Denne handling kan ikke fortrydes.",
     "filesCount": "{count, plural, =0 {Ingen filer} =1 {1 fil} other {# filer}}",
     "openMediaLibrary": "Åbn mediebibliotek",
-    "uploadFailed": "Kunne ikke uploade {name}"
+    "uploadFailed": "Kunne ikke uploade {name}",
+    "fileInvalid": {
+      "notUploaded": "Filen blev ikke færdiguploadet. Prøv igen.",
+      "empty": "Filen er tom.",
+      "tooLarge": "Filen overskrider grænsen på 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Annoncer",

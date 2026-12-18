@@ -14,6 +14,8 @@ import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/error-table"
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
+  ATTACHMENT_UPLOAD_INVALID_CODE,
+  attachmentUploadInvalidDataSchema,
   broadcastPlanLimitDataSchema,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   channelPostShareRefusedDataSchema,
@@ -22,6 +24,8 @@ import {
   contactSyncMappingInvalidDataSchema,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   imagesNotSupportedOnChannelDataSchema,
+  MEDIA_LIBRARY_FILE_INVALID_CODE,
+  mediaLibraryFileInvalidDataSchema,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   productMessageUnresolvableDataSchema,
   REVIEW_UNAVAILABLE_CODE,
@@ -112,6 +116,24 @@ export const imagesNotSupportedOnChannel = {
   data: imagesNotSupportedOnChannelDataSchema,
 }
 
+/**
+ * An `attachments[].uploadId` of a send cannot be used. `data.uploadId` and
+ * `data.reason` say which and why (never claimed on a refusal, except
+ * `alreadyUsed`, which is final).
+ */
+export const attachmentUploadInvalid = {
+  message: "The attachment upload cannot be sent",
+  status: 422,
+  data: attachmentUploadInvalidDataSchema,
+}
+
+/** A file registered in the Media Library that is missing, empty or over 50 MB. */
+export const mediaLibraryFileInvalid = {
+  message: "The file cannot be kept in the Media Library",
+  status: 422,
+  data: mediaLibraryFileInvalidDataSchema,
+}
+
 /** A manual or API send into a Voice conversation: a call carries no typed messages. */
 export const voiceSendNotSupported = {
   message: "Messages can't be sent into a voice call",
@@ -138,6 +160,8 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
+  ATTACHMENT_UPLOAD_INVALID_CODE,
+  MEDIA_LIBRARY_FILE_INVALID_CODE,
   // Literals checked against the code table at compile time only: no
   // module-scope read of a value a narrow test mock may leave out.
   "contactSyncMappingInvalid" satisfies ContactSyncErrorCodes["mappingInvalid"],
@@ -1202,6 +1226,7 @@ export const possibleErrorsOnSendingMessage = {
   [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
   [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
   [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+  [ATTACHMENT_UPLOAD_INVALID_CODE]: attachmentUploadInvalid,
   ...possibleErrorsOnClosedMessagingWindow,
   VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
   SMS_OPT_IN_REQUIRED: smsOptInRequired,

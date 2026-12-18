@@ -174,13 +174,9 @@ describe("ResendMessageButton", () => {
     expect(track(unrelated)).toBe(unrelated)
   })
 
-  test("a thrown error falls back to its message, then to the generic one", async () => {
-    resendAction.mockRejectedValue(new Error("network down"))
+  test("a request that never reaches the server says so in the member's language", async () => {
+    resendAction.mockRejectedValue(new TypeError("Failed to fetch"))
     await press(render())
-    expect(toast.error).toHaveBeenCalledWith("network down")
-
-    resendAction.mockRejectedValue("boom")
-    await press(container as HTMLElement)
-    expect(toast.error).toHaveBeenLastCalledWith("messages.unknownError")
+    expect(toast.error).toHaveBeenCalledWith("messages.sendConnectionError")
   })
 })

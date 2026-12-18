@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Sincronizado com sucesso",
     "nameAlreadyExists": "O nome de {feature} já existe",
     "unknownError": "Erro desconhecido",
+    "sendConnectionError": "Não foi possível ligar ao servidor. Verifique a sua ligação e tente novamente.",
     "updatedSuccess": "{feature} atualizado com sucesso",
     "updateFileComingSoon": "A funcionalidade de atualização de ficheiros estará disponível em breve",
     "videoError": "Erro no vídeo",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Veio do anúncio do TikTok:",
       "adId": "ID do anúncio: {adId}",
       "watchVideo": "Ver vídeo"
+    },
+    "attachments": {
+      "trayLabel": "Ficheiros para enviar",
+      "remove": "Remover {name}",
+      "retryFile": "Tentar carregar {name} novamente",
+      "uploadingProgress": "A carregar {done} de {total}",
+      "failedTransfer": "Falha no carregamento",
+      "failedRefused": "Não aceito",
+      "waitForSend": "Aguarde o envio da mensagem atual.",
+      "duplicateSkipped": "Ficheiros duplicados ignorados: {count}",
+      "leftOut": "Ficheiros não adicionados: {count}. {channel} aceita menos ficheiros por mensagem.",
+      "textInvalid": "O texto da mensagem está vazio ou é longo demais.",
+      "translationTextWithFiles": "O texto enviado com ficheiros não pode ser traduzido. Envie o texto em separado ou desative a tradução nesta conversa.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} não pode enviar ficheiros aqui.",
+        "kindNotSupported": "{name}: {channel} não pode enviar este tipo de ficheiro aqui.",
+        "formatNotSupported": "{name}: {channel} aceita apenas {formats}.",
+        "fileTooLarge": "{name} é grande demais. {channel} aceita ficheiros de até {limit}.",
+        "tooManyAttachments": "{channel} aceita no máximo {max} ficheiros por mensagem aqui. Remova alguns.",
+        "tooManyMessages": "Isso geraria mais de {max} mensagens em {channel}. Remova alguns ficheiros.",
+        "singleMessageOnly": "Uma resposta privada é uma mensagem: só texto, só imagens ou um único ficheiro.",
+        "empty": "{name} está vazio."
+      },
+      "uploadInvalid": {
+        "notFound": "Um ficheiro não foi encontrado no servidor. Adicione-o novamente.",
+        "notUploaded": "Um ficheiro não foi carregado ou o carregamento expirou. Voltou para a caixa de texto.",
+        "empty": "Um ficheiro chegou vazio. Adicione-o novamente.",
+        "tooLarge": "Um ficheiro excede o limite de tamanho.",
+        "contentTypeMismatch": "Um ficheiro não é do tipo informado.",
+        "alreadyUsed": "Esta mensagem pode já ter sido enviada. Verifique a conversa primeiro."
+      },
+      "recovery": {
+        "message": "Esta mensagem pode já ter sido enviada. Verifique a conversa primeiro.",
+        "discard": "Descartar",
+        "sendAgain": "Enviar novamente",
+        "discardTitle": "Descartar esta mensagem?",
+        "discardDescription": "O texto e os ficheiros saem da caixa. Se não foi enviada, será perdida."
+      },
+      "leaveWithDraft": {
+        "title": "Descartar a mensagem que está a escrever?",
+        "body": "Está a responder a um comentário antigo. Se sair desta conversa, a mensagem que está a escrever será descartada.",
+        "stay": "Ficar",
+        "leave": "Sair"
+      },
+      "replaceFiles": {
+        "title": "Substituir os ficheiros da caixa?",
+        "description": "As imagens da resposta salva substituirão os ficheiros adicionados deste computador, que não foram enviados.",
+        "confirm": "Substituir"
+      }
     },
     "smsOptInRequired": "Este contacto não aceitou receber SMS. Registe a aceitação com o passo de fluxo Definir aceitação de SMS.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Estes ficheiros serão eliminados permanentemente do servidor. Esta ação não pode ser anulada.",
     "filesCount": "{count, plural, =0 {Nenhum ficheiro} =1 {1 ficheiro} other {# ficheiros}}",
     "openMediaLibrary": "Abrir biblioteca de multimédia",
-    "uploadFailed": "Falha ao carregar {name}"
+    "uploadFailed": "Falha ao carregar {name}",
+    "fileInvalid": {
+      "notUploaded": "O ficheiro não terminou de ser carregado. Tente novamente.",
+      "empty": "O ficheiro está vazio.",
+      "tooLarge": "O ficheiro excede o limite de 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Anúncios",

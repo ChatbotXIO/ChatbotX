@@ -56,6 +56,29 @@ export const imagesNotSupportedOnChannelDataSchema = z.object({
   max: z.number().int().describe("Most images allowed here (0 = none)."),
 })
 
+export const ATTACHMENT_UPLOAD_INVALID_CODE = "attachmentUploadInvalid"
+
+export const attachmentUploadInvalidReasons = [
+  "notFound",
+  "notUploaded",
+  "empty",
+  "tooLarge",
+  "contentTypeMismatch",
+  "alreadyUsed",
+] as const
+export type AttachmentUploadInvalidReason =
+  (typeof attachmentUploadInvalidReasons)[number]
+
+/** The `data` an API caller gets when an `attachments[].uploadId` cannot be sent. */
+export const attachmentUploadInvalidDataSchema = z.object({
+  uploadId: z.string().describe("The `uploadId` that was refused."),
+  reason: z
+    .enum(attachmentUploadInvalidReasons)
+    .describe(
+      "`notFound`: no such upload for this caller in this workspace. `notUploaded`: nothing was PUT to its `uploadUrl`, the 24-hour window passed, or the file changed after it was checked; create the upload again. `empty`: the uploaded file has no bytes. `tooLarge`: the uploaded file is over the size limit. `contentTypeMismatch`: the uploaded bytes are not the declared type. `alreadyUsed`: a message already used this upload; it may have been sent, check the conversation before sending again.",
+    ),
+})
+
 export const PRODUCT_MESSAGE_UNRESOLVABLE_CODE = "productMessageUnresolvable"
 
 /** The `data` an API caller gets with a refused product message, so it can branch on `reason`. */

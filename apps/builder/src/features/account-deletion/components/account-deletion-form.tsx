@@ -10,6 +10,10 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { type FormEvent, useEffect, useState } from "react"
+import {
+  discardAllComposerDrafts,
+  endComposerSession,
+} from "@/features/messages/store/composer-draft-store"
 import { authClient } from "@/lib/auth/auth-client"
 import { requestAccountDeletion } from "../actions/request-account-deletion"
 
@@ -40,9 +44,14 @@ export const AccountDeletionForm = ({
       return
     }
     const handleSignOut = async () => {
+      // This tab stops composing now; the other tabs are told only once the
+      // sign-out has settled (told before, they would reload into a session
+      // that is still valid and save the account's drafts again).
+      endComposerSession()
       try {
         await authClient.signOut()
       } finally {
+        await discardAllComposerDrafts()
         router.replace("/account/delete?requested=1")
       }
     }

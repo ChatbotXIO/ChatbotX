@@ -9,6 +9,9 @@ import { readSentTranslation } from "../../translation/lib/sent-translation"
 import { useTranslationUiStore } from "../../translation/store/translation-ui-store"
 import { createMessageAction } from "../actions/create-message.action"
 import type { CreateMessageWithRoutingBypassRequest } from "../schema/mutation"
+import { isComposerSessionEnded } from "../store/composer-draft-store"
+import { BATCH_PART_FAILURES, type BatchPartFailure } from "./attachment-batch"
+import { readAttachmentSendRefusal } from "./attachment-send-refusal"
 import {
   dropUnsentSend,
   expireInFlightSend,
@@ -19,6 +22,7 @@ import {
   type QueuedSend,
   type SendQueue,
   takeWaitingSends,
+  waitingSendsBeforeBatch,
 } from "./send-queue"
 import { flattenValidationErrors } from "./validation-errors"
 
@@ -34,8 +38,20 @@ import { flattenValidationErrors } from "./validation-errors"
 export const useSendQueueRunner = (props: {
   /** Called once the server has queued a message for delivery. */
   onSubmitted: (conversationId: string) => void
+  /** A part of a message with files was handed to the server (see `QueuedSend.batchId`). */
+  onBatchPartStarted?: (batchId: string, clientId: string) => void
+  /**
+   * A part of a message with files was not accepted by the server. The owner of
+   * the batch decides what happens to the message; the queue is not held and no
+   * bubble is marked failed here.
+   */
+  onBatchPartFailed?: (
+    conversationId: string,
+    item: QueuedSend<CreateMessageWithRoutingBypassRequest>,
+    failure: BatchPartFailure,
+  ) => void
 }): void => {
-  const { onSubmitted } = props
+  const { onSubmitted, onBatchPartStarted, onBatchPartFailed } = props
   const t = useTranslations()
   const workspaceId = useWorkspaceId()
   const sendQueues = useChatStore((state) => state.sendQueues)
@@ -58,17 +74,20 @@ export const useSendQueueRunner = (props: {
   // the composer must not be lost, so the ones still waiting are sent now, in
   // order. A held queue is left alone: its owner never chose to go on.
   const fallbackError = t("messages.unknownError")
+  const connectionError = t("messages.sendConnectionError")
   const translationFailedError = t("inboxTranslation.send.failed")
   const latest = useRef({
     sendQueues,
     workspaceId,
     fallbackError,
+    connectionError,
     translationFailedError,
   })
   latest.current = {
     sendQueues,
     workspaceId,
     fallbackError,
+    connectionError,
     translationFailedError,
   }
   useEffect(
@@ -84,7 +103,15 @@ export const useSendQueueRunner = (props: {
       item: QueuedSend<CreateMessageWithRoutingBypassRequest>,
     ): Promise<void> => {
       const translates = item.input.translate === true
-      const fail = (message: string) => {
+      const fail = (message: string, failure?: BatchPartFailure) => {
+        if (item.batchId !== undefined && onBatchPartFailed) {
+          onBatchPartFailed(
+            conversationId,
+            item,
+            failure ?? { kind: BATCH_PART_FAILURES.unknown, message },
+          )
+          return
+        }
         if (translates) {
           setOutgoingStatus([item.clientId], null)
         }
@@ -125,17 +152,35 @@ export const useSendQueueRunner = (props: {
         const result = await createMessageAction(
           workspaceId,
           conversationId,
-          item.input,
+          item.batchId === undefined
+            ? item.input
+            : { ...item.input, isBatchPart: true },
         )
         if (result?.serverError) {
           fail(result.serverError)
           return
         }
         if (result?.validationErrors) {
-          fail(
+          const message =
             flattenValidationErrors(result.validationErrors)[0]?.message ??
-              t("messages.unknownError"),
-          )
+            t("messages.unknownError")
+          fail(message, {
+            kind: BATCH_PART_FAILURES.refused,
+            message,
+          })
+          return
+        }
+        const refusal = readAttachmentSendRefusal(result?.data)
+        if (refusal) {
+          if ("sendRefused" in refusal) {
+            const { message } = refusal.sendRefused
+            fail(message, { kind: BATCH_PART_FAILURES.refused, message })
+          } else {
+            fail("", {
+              kind: BATCH_PART_FAILURES.uploadInvalid,
+              ...refusal.attachmentUploadInvalid,
+            })
+          }
           return
         }
         const sent = readSentTranslation(result?.data)
@@ -176,16 +221,17 @@ export const useSendQueueRunner = (props: {
           })
         }
         onSubmitted(conversationId)
-      } catch (error) {
-        fail(
-          error instanceof Error ? error.message : t("messages.unknownError"),
-        )
+      } catch {
+        // The request did not reach the server (or its answer was lost):
+        // the browser's own text ("Failed to fetch") says nothing to an agent.
+        fail(t("messages.sendConnectionError"))
       }
     },
     [
       applyMessageTranslations,
       attachSentTranslation,
       markMessageFailed,
+      onBatchPartFailed,
       onSubmitted,
       setOutgoingStatus,
       t,
@@ -206,10 +252,18 @@ export const useSendQueueRunner = (props: {
         continue
       }
       const next = nextSendToSubmit(queue, now)
+      // A clear ended the session: the parts of a message with files that are
+      // still waiting belong to the account that left and are never submitted.
+      if (next?.batchId !== undefined && isComposerSessionEnded()) {
+        continue
+      }
       if (next) {
         updateSendQueue(conversationId, (current) =>
           markSendSubmitted(current, next.clientId, Date.now()),
         )
+        if (next.batchId !== undefined) {
+          onBatchPartStarted?.(next.batchId, next.clientId)
+        }
         submit(conversationId, next)
         continue
       }
@@ -225,7 +279,7 @@ export const useSendQueueRunner = (props: {
         clearTimeout(timer)
       }
     }
-  }, [sendQueues, submit, tick, updateSendQueue])
+  }, [onBatchPartStarted, sendQueues, submit, tick, updateSendQueue])
 }
 
 /**
@@ -237,6 +291,7 @@ const sendInOrder = async (
   conversationId: string,
   waiting: QueuedSend<CreateMessageWithRoutingBypassRequest>[],
   fallbackError: string,
+  connectionError: string,
   translationFailedError: string,
 ): Promise<void> => {
   for (const item of waiting) {
@@ -261,8 +316,8 @@ const sendInOrder = async (
         toast.error(refusal)
         return
       }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : fallbackError)
+    } catch {
+      toast.error(connectionError)
       return
     }
   }
@@ -273,15 +328,18 @@ const flushWaitingSends = (state: {
   sendQueues: Record<string, SendQueue<CreateMessageWithRoutingBypassRequest>>
   workspaceId: string
   fallbackError: string
+  connectionError: string
   translationFailedError: string
 }): void => {
   for (const [conversationId, queue] of Object.entries(state.sendQueues)) {
-    if (queue.holdReason === null && queue.waiting.length > 0) {
+    const sendable = waitingSendsBeforeBatch(queue.waiting)
+    if (queue.holdReason === null && sendable.length > 0) {
       sendInOrder(
         state.workspaceId,
         conversationId,
-        queue.waiting,
+        sendable,
         state.fallbackError,
+        state.connectionError,
         state.translationFailedError,
       )
     }

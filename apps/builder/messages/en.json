@@ -5785,6 +5785,7 @@
     "syncedSuccessfully": "Synced successfully",
     "nameAlreadyExists": "{feature} name already exists",
     "unknownError": "Unknown error",
+    "sendConnectionError": "Couldn't reach the server. Check your connection, then try again.",
     "updatedSuccess": "{feature} updated successfully",
     "updateFileComingSoon": "Update file functionality coming soon",
     "videoError": "Video error",
@@ -5960,6 +5961,55 @@
       "cameFrom": "Came from TikTok ad:",
       "adId": "Ad ID: {adId}",
       "watchVideo": "Watch video"
+    },
+    "attachments": {
+      "trayLabel": "Files to send",
+      "remove": "Remove {name}",
+      "retryFile": "Retry uploading {name}",
+      "uploadingProgress": "Uploading {done} of {total}",
+      "failedTransfer": "Upload failed",
+      "failedRefused": "Not accepted",
+      "waitForSend": "Wait until the current message has been sent.",
+      "duplicateSkipped": "Duplicate files skipped: {count}",
+      "leftOut": "Files not added: {count}. {channel} takes fewer files in one message.",
+      "textInvalid": "The message text is empty or too long.",
+      "translationTextWithFiles": "Text sent with files can't be translated. Send the text on its own, or turn translation off for this conversation.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} can't send files here.",
+        "kindNotSupported": "{name}: {channel} can't send this kind of file here.",
+        "formatNotSupported": "{name}: {channel} only accepts {formats}.",
+        "fileTooLarge": "{name} is too large. {channel} accepts files up to {limit}.",
+        "tooManyAttachments": "{channel} takes at most {max} files in one message here. Remove some.",
+        "tooManyMessages": "This would take more than {max} messages on {channel}. Remove some files.",
+        "singleMessageOnly": "A private reply is one message: text alone, images alone, or a single file.",
+        "empty": "{name} is empty."
+      },
+      "uploadInvalid": {
+        "notFound": "A file was not found on the server. Add it again.",
+        "notUploaded": "A file was not uploaded, or its upload expired. It is back in the box.",
+        "empty": "A file arrived empty. Add it again.",
+        "tooLarge": "A file is over the size limit.",
+        "contentTypeMismatch": "A file is not the type it claims to be.",
+        "alreadyUsed": "This message may already have been sent. Check the conversation first."
+      },
+      "recovery": {
+        "message": "This message may already have been sent. Check the conversation first.",
+        "discard": "Discard",
+        "sendAgain": "Send again",
+        "discardTitle": "Discard this message?",
+        "discardDescription": "Its text and files are removed from the box. If it was not sent, it is lost."
+      },
+      "leaveWithDraft": {
+        "title": "Discard the message you're writing?",
+        "body": "You're replying to an older comment. If you leave this conversation, the message you're writing will be discarded.",
+        "stay": "Stay",
+        "leave": "Leave"
+      },
+      "replaceFiles": {
+        "title": "Replace the files in the box?",
+        "description": "The saved reply's images will replace the files you added from this computer, which have not been sent.",
+        "confirm": "Replace"
+      }
     },
     "smsOptInRequired": "This contact has not opted in to SMS. Opt them in with the Set SMS Opt-In flow step.",
     "smsChannelBadge": "SMS",
@@ -11671,7 +11721,12 @@
     "confirmDeleteFilesDescription": "These files will be permanently deleted from the server. This action cannot be undone.",
     "filesCount": "{count, plural, =0 {No files} =1 {1 file} other {# files}}",
     "openMediaLibrary": "Open Media Library",
-    "uploadFailed": "Failed to upload {name}"
+    "uploadFailed": "Failed to upload {name}",
+    "fileInvalid": {
+      "notUploaded": "The file did not finish uploading. Try again.",
+      "empty": "The file is empty.",
+      "tooLarge": "The file is over the 50 MB limit."
+    }
   },
   "adsCampaign": {
     "title": "Ads",
