@@ -131,6 +131,7 @@
     "./open-link": "./src/open-link/index.ts",
     "./smart-delay": "./src/smart-delay/index.ts",
     "./errors": "./src/errors.ts",
+    "./facebook-page-helper-account/classify": "./src/facebook-page-helper-account/classify.ts",
     "./social-account/operations": "./src/social-account/operations.ts",
     "./social-post/creator-settings": "./src/social-post/creator-settings.ts",
     "./net/feed-article-image": "./src/net/feed-article-image.ts",

@@ -11,7 +11,6 @@ import {
 } from "@chatbotx.io/database/repositories"
 import type { FacebookPageHelperAccountModel } from "@chatbotx.io/database/types"
 import { type EncryptedData, encryptUtils } from "@chatbotx.io/encryption"
-import { ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { BaseService } from "../base.service"
@@ -85,36 +84,6 @@ const toSettings = (page: FacebookHelperPage): FacebookPageHelperSettings => ({
   commentHelperForInboxReplies: page.commentHelperForInboxReplies,
   commentHelperFallbackToMainToken: page.commentHelperFallbackToMainToken,
 })
-
-/** Facebook "temporarily blocked for policy violations": rest, do not drop. */
-const TEMPORARILY_BLOCKED_CODE = 368
-
-/**
- * What a failed Graph call says about the helper account that made it, or
- * `null` when the failure is about the request (bad payload, deleted comment,
- * network) and another account would fail the same way.
- *
- * Only these outcomes may be retried with another account: each is Facebook
- * refusing the call, so the reply was not posted.
- */
-export function classifyHelperFailure(error: {
-  category?: string
-  code?: string | number
-}): Exclude<FacebookPageHelperAccountStatus, "active"> | null {
-  if (Number(error.code) === TEMPORARILY_BLOCKED_CODE) {
-    return "cooling"
-  }
-  switch (error.category) {
-    case ChannelErrorCategory.AUTH_FAILED:
-      return "revoked"
-    case ChannelErrorCategory.RATE_LIMITED:
-      return "cooling"
-    case ChannelErrorCategory.PERMISSION_DENIED:
-      return "error"
-    default:
-      return null
-  }
-}
 
 class FacebookPageHelperAccountService extends BaseService {
   /** 404 unless `channelId` is a Messenger channel of the workspace. */

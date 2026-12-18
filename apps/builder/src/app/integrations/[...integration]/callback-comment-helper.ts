@@ -6,6 +6,10 @@ import {
   fetchCommentHelperPageToken,
 } from "@chatbotx.io/integration-messenger"
 import { COMMENT_HELPER_RESULT_PARAM } from "@/features/integration-messenger/comment-helpers/lib/paths"
+import {
+  COMMENT_HELPER_WORKSPACE_LOCKED,
+  findCommentHelperWriteBlock,
+} from "@/features/integration-messenger/comment-helpers/lib/write-gate"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { logger } from "@/lib/log"
 import { consumeOAuthNonce } from "@/lib/oauth-state-nonce"
@@ -17,6 +21,7 @@ export type CommentHelperConnectOutcome =
   | "notPageMember"
   | "missingPageTask"
   | "helperAccountLimitReached"
+  | typeof COMMENT_HELPER_WORKSPACE_LOCKED
   | "failed"
 
 export const buildCommentHelperRedirectUrl = (
@@ -32,8 +37,9 @@ export const buildCommentHelperRedirectUrl = (
  * Finishes a helper account's login for one Messenger page.
  *
  * `state` is attacker-forgeable, so before any Facebook call this proves: the
- * browser holds the single-use nonce issued when the login started, and the
- * caller is a super admin of the workspace. The page is then re-read from the
+ * browser holds the single-use nonce issued when the login started, the
+ * caller is a super admin of the workspace, and the workspace may still be
+ * written to (not pending deletion, owner not blocked). The page is then re-read from the
  * workspace (`connect` 404s for a channel of another workspace), and only the
  * token of that page, from the helper's own page list, is stored. The helper's
  * user token is never stored.
@@ -65,6 +71,17 @@ export async function completeCommentHelperConnect(input: {
     await assertWorkspaceSuperAdmin(workspaceId)
   } catch {
     return "notFound"
+  }
+  // A raw route outside `workspaceActionClient`: apply its write gates here,
+  // before the code is exchanged, so a login finished after the trial ended or
+  // after deletion was scheduled stores nothing.
+  const writeBlock = await findCommentHelperWriteBlock(workspaceId)
+  if (writeBlock) {
+    logger.info(
+      { workspaceId, userId, reason: writeBlock },
+      "comment helper OAuth callback refused: workspace is read-only",
+    )
+    return COMMENT_HELPER_WORKSPACE_LOCKED
   }
 
   try {

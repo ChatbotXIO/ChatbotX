@@ -5449,6 +5449,7 @@
         "notPageMember": "Tài khoản Facebook này không có vai trò trên page.",
         "missingPageTask": "Vai trò của tài khoản này trên page không được quản lý bình luận.",
         "helperAccountLimitReached": "Page này đã đủ số nick phụ tối đa. Hãy xoá bớt một nick trước.",
+        "workspaceLocked": "Workspace này đang ở chế độ chỉ xem (hết dùng thử, vượt giới hạn hoặc đang chờ xoá) nên không thêm được nick phụ.",
         "failed": "Không kết nối được nick phụ. Vui lòng thử lại."
       }
     }

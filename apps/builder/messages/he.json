@@ -2806,6 +2806,7 @@
         "notPageMember": "This Facebook account has no role on the page.",
         "missingPageTask": "This Facebook account's page role cannot manage comments.",
         "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
         "failed": "Could not connect the helper account. Please try again."
       }
     }

@@ -8,24 +8,13 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", async () => {
-  const { ChannelErrorCategory: Category } = await import("@chatbotx.io/sdk")
+  // The real classifier (a pure module): the switching rules are what is tested.
+  const { classifyHelperFailure } = await import(
+    "@chatbotx.io/business/facebook-page-helper-account/classify"
+  )
   return {
     NO_USABLE_HELPER_ACCOUNT_CODE: "noUsableHelperAccount",
-    classifyHelperFailure: (error: { category?: string; code?: unknown }) => {
-      if (Number(error.code) === 368) {
-        return "cooling"
-      }
-      if (error.category === Category.AUTH_FAILED) {
-        return "revoked"
-      }
-      if (error.category === Category.RATE_LIMITED) {
-        return "cooling"
-      }
-      if (error.category === Category.PERMISSION_DENIED) {
-        return "error"
-      }
-      return null
-    },
+    classifyHelperFailure,
     facebookPageHelperAccountService: {
       findSendSettings: mocks.findSendSettings,
       pickForSend: mocks.pickForSend,
@@ -152,7 +141,7 @@ describe("runWithCommentHelper", () => {
     const send = vi.fn(() =>
       Promise.reject(
         new ChannelError("slow down", ChannelErrorCategory.RATE_LIMITED, {
-          code: 32,
+          code: 17,
         }),
       ),
     )
@@ -194,6 +183,34 @@ describe("runWithCommentHelper", () => {
     mocks.pickForSend.mockResolvedValue(null)
     const send = vi.fn(async (sendCtx: Ctx) => tokenOf(sendCtx))
     await expect(run(send)).resolves.toBe(MAIN_TOKEN)
+  })
+
+  test("an invalid-parameter OAuthException keeps the helper and is rethrown", async () => {
+    mocks.findSendSettings.mockResolvedValue(settings())
+    mocks.pickForSend.mockResolvedValueOnce(helper("a"))
+    // The Messenger mapper files code 100 OAuthException under AUTH_FAILED.
+    const badRequest = new ChannelError(
+      "Invalid parameter",
+      ChannelErrorCategory.AUTH_FAILED,
+      { code: 100, type: "OAuthException" },
+    )
+    const send = vi.fn(() => Promise.reject(badRequest))
+    await expect(run(send)).rejects.toBe(badRequest)
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(mocks.reportFailure).not.toHaveBeenCalled()
+  })
+
+  test("a page-wide rate limit is not the helper's fault", async () => {
+    mocks.findSendSettings.mockResolvedValue(settings())
+    mocks.pickForSend.mockResolvedValueOnce(helper("a"))
+    const pageLimit = new ChannelError(
+      "page limit",
+      ChannelErrorCategory.RATE_LIMITED,
+      { code: 32 },
+    )
+    const send = vi.fn(() => Promise.reject(pageLimit))
+    await expect(run(send)).rejects.toBe(pageLimit)
+    expect(mocks.reportFailure).not.toHaveBeenCalled()
   })
 
   test("stops after three refused helpers", async () => {

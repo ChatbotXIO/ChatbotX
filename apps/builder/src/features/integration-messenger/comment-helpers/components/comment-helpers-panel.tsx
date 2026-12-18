@@ -45,6 +45,7 @@ const CONNECT_RESULTS = new Set([
   "notPageMember",
   "missingPageTask",
   "helperAccountLimitReached",
+  "workspaceLocked",
   "failed",
 ])
 

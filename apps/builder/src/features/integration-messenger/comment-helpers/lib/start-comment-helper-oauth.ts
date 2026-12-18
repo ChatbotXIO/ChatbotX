@@ -13,6 +13,7 @@ import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { COMMENT_HELPER_OAUTH_FLOW, commentHelpersTabPath } from "./paths"
+import { assertCommentHelperWritable } from "./write-gate"
 
 /**
  * Sends a workspace super admin to the Facebook login of a helper account for
@@ -30,6 +31,7 @@ export async function startCommentHelperOAuth(input: {
 }): Promise<never> {
   const { workspace, channelId } = input
   await assertWorkspaceSuperAdmin(workspace.id)
+  await assertCommentHelperWritable(workspace.id)
   await facebookPageHelperAccountService.assertCanStartConnect({
     workspaceId: workspace.id,
     channelId,
