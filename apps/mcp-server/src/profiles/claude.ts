@@ -1,3 +1,4 @@
+import { env } from "../env"
 import {
   type DynamicTool,
   getToolByName,
@@ -9,6 +10,7 @@ import {
   type ToolCallResult,
 } from "../server/execute-tool"
 import type { TokenIntrospection } from "../token-introspection"
+import { CLAUDE_CATALOG_TOOLS } from "./claude-catalog"
 import { CLAUDE_API_TOOLS } from "./claude-contract"
 import {
   CLAUDE_GUIDE_NAMES,
@@ -82,7 +84,8 @@ export const getClaudeTool = (name: string): DynamicTool | undefined => {
 
 /**
  * The `tools/list` surface: the profile's operations the calling token may
- * see, plus `get_guide`. No discovery or pass-through tool exists here.
+ * see, plus `get_guide`, plus the catalog tools when
+ * `CHATBOTX_MCP_CLAUDE_CATALOG` turns them on.
  */
 export const listClaudeTools = (introspection: TokenIntrospection | null) => [
   ...getVisibleTools(introspection)
@@ -98,6 +101,7 @@ export const listClaudeTools = (introspection: TokenIntrospection | null) => [
       annotations: tool.annotations,
     })),
   CLAUDE_GUIDE_TOOL,
+  ...(env.CHATBOTX_MCP_CLAUDE_CATALOG === "off" ? [] : CLAUDE_CATALOG_TOOLS),
 ]
 
 export const claudeGuideResources = () =>
