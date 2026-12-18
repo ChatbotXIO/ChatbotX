@@ -951,6 +951,9 @@ async function runAIReply(
           logger.info(
             {
               conversationId: conversation.id,
+              collapsedParagraphs: report.collapsedParagraphs,
+              commentaryParts: report.commentaryParts,
+              leakedActionCalls: report.leakedActionCalls,
               droppedParagraphs: report.droppedParagraphs,
               stepIndex: report.stepIndex,
               stepText: report.text,
