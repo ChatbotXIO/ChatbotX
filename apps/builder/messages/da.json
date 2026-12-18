@@ -4694,6 +4694,9 @@
       "generic": "Forbindelsen blev annulleret: nogle tilladelser blev ikke givet. Tilslut igen, og accepter alle anmodede tilladelser.",
       "tiktok": "TikTok-forbindelsen blev annulleret: nogle tilladelser blev ikke givet. Tilslut igen, og accepter alle anmodede tilladelser."
     },
+    "channelLimitReached": {
+      "generic": "Dit abonnement har ikke plads til endnu en kanal."
+    },
     "reconnect": {
       "success": "Kanal reconnected successfully.",
       "errors": {

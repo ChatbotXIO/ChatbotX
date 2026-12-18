@@ -1402,6 +1402,9 @@
       "generic": "Đã hủy kết nối: một số quyền chưa được cấp. Hãy kết nối lại và chấp nhận toàn bộ quyền được yêu cầu.",
       "tiktok": "Đã hủy kết nối TikTok: một số quyền chưa được cấp. Hãy kết nối lại và chấp nhận toàn bộ quyền được yêu cầu."
     },
+    "channelLimitReached": {
+      "generic": "Gói hiện tại không còn chỗ cho kênh mới."
+    },
     "reconnect": {
       "success": "Kết nối lại kênh thành công.",
       "errors": {

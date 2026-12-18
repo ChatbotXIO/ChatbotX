@@ -1360,6 +1360,9 @@
       "generic": "Bağlantı iptal edildi: bazı izinler verilmedi. Lütfen yeniden bağlanın ve istenen tüm izinleri kabul edin.",
       "tiktok": "TikTok bağlantısı iptal edildi: bazı izinler verilmedi. Lütfen yeniden bağlanın ve istenen tüm izinleri kabul edin."
     },
+    "channelLimitReached": {
+      "generic": "Planınızda başka bir kanal için yer yok."
+    },
     "reconnect": {
       "success": "Kanal başarıyla yeniden bağlandı.",
       "errors": {

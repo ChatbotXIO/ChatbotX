@@ -429,6 +429,7 @@ const { handleCallback } = await import(
   "../src/app/integrations/[...integration]/callback"
 )
 const { sanitizeReferer } = await import("@/lib/oauth-referer")
+const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 
 const REFERER =
   "https://app.example.com/space/1/settings/channels?channel=messenger"
@@ -1209,5 +1210,38 @@ describe("handleCallback OAuth reconnect", () => {
     expect(mockConnectZaloHandler).toHaveBeenCalled()
     expect(mockConnectTiktokHandler).toHaveBeenCalled()
     expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+  })
+
+  // Production case: a TikTok account held by another workspace surfaced as
+  // `connectionAlreadyConnected` and the callback answered with a 500 page.
+  test.each([
+    ["channelDuplicated", "duplicated"],
+    ["connectionAlreadyConnected", "duplicated"],
+    ["channelLimitReached", "channelLimitReached"],
+  ])("tiktok connect refused with %s redirects to the referer with error=%s", async (code, expectedError) => {
+    mockConnectTiktokHandler.mockRejectedValueOnce(
+      new ChatbotXException("refused", code),
+    )
+
+    await handleCallback(
+      "tiktok",
+      buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+    )
+
+    const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
+    expect(redirectTarget.origin).toBe("https://app.example.com")
+    expect(redirectTarget.searchParams.get("error")).toBe(expectedError)
+  })
+
+  test("tiktok connect failing for any other reason still throws", async () => {
+    mockConnectTiktokHandler.mockRejectedValueOnce(new Error("boom"))
+
+    await expect(
+      handleCallback(
+        "tiktok",
+        buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+      ),
+    ).rejects.toThrow("boom")
+    expect(mockRedirect).not.toHaveBeenCalled()
   })
 })

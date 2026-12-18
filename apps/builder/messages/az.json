@@ -1402,6 +1402,9 @@
       "generic": "Qoşulma ləğv edildi: bəzi icazələr verilmədi. Yenidən qoşulun və tələb olunan bütün icazələri qəbul edin.",
       "tiktok": "TikTok-a qoşulma ləğv edildi: bəzi icazələr verilmədi. Yenidən qoşulun və tələb olunan bütün icazələri qəbul edin."
     },
+    "channelLimitReached": {
+      "generic": "Planınızda yeni kanal üçün yer yoxdur."
+    },
     "reconnect": {
       "success": "Kanal uğurla yenidən qoşuldu.",
       "errors": {

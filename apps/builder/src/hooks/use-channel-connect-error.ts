@@ -33,6 +33,11 @@ const MESSAGES_BY_ERROR = {
     namespace: "missingScopes",
     fallback: "missingScopes.generic",
   },
+  // i18n-check t('channelLimitReached.generic')
+  channelLimitReached: {
+    namespace: "channelLimitReached",
+    fallback: "channelLimitReached.generic",
+  },
 } as const satisfies Record<
   ChannelConnectError,
   { namespace: string; fallback: string }

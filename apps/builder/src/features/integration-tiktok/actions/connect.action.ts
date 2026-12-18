@@ -7,8 +7,8 @@ import { auditService } from "@chatbotx.io/business/audit"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { TiktokCredential } from "@chatbotx.io/database/partials"
 import type { TiktokAuthValue } from "@chatbotx.io/integration-tiktok"
-import { redirect } from "next/navigation"
 import { integrations } from "@/integration"
+import { logger } from "@/lib/log"
 import { getGuestClientIp } from "@/lib/rate-limit/guest-rate-limit"
 
 export async function connectTiktokHandler({
@@ -80,12 +80,13 @@ export async function connectTiktokHandler({
       })
     }
   } catch (error) {
-    if (
-      error instanceof ChatbotXException &&
-      error.code === "channelDuplicated"
-    ) {
-      redirect(
-        `/space/${workspaceId}/settings/channels?channel=tiktok&error=duplicated`,
+    // The OAuth callback turns these codes into a toast; only this line says
+    // which account and workspace were refused, which is what a support
+    // answer for "I cannot connect my TikTok" needs.
+    if (error instanceof ChatbotXException) {
+      logger.warn(
+        { err: error, code: error.code, workspaceId, openId },
+        "Refused TikTok connect",
       )
     }
     throw error

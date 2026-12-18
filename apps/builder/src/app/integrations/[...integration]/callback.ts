@@ -75,6 +75,7 @@ import { getCurrentUser } from "@/lib/auth/utils"
 import {
   buildChannelErrorRedirectUrl,
   buildReconnectRedirectUrl,
+  type ChannelConnectError,
 } from "@/lib/channel-reconnect"
 import { logger } from "@/lib/log"
 import { resolveRelayTarget, sanitizeReferer } from "@/lib/oauth-referer"
@@ -139,6 +140,27 @@ const stateValidationSchema = z.object({
   capiIntegrationId: zodBigintAsString().optional(),
   nonce: z.string().min(1).optional(),
 })
+
+/**
+ * The toast a refused TikTok connect relays back, or `null` for an error that
+ * is a real failure. `connectionAlreadyConnected` is the same refusal as
+ * `channelDuplicated`, raised by `IntegrationTiktok_openId_key` when a
+ * concurrent connect slips past the duplicate check.
+ */
+const tiktokConnectErrorOf = (error: unknown): ChannelConnectError | null => {
+  if (!(error instanceof ChatbotXException)) {
+    return null
+  }
+  switch (error.code) {
+    case "channelDuplicated":
+    case "connectionAlreadyConnected":
+      return "duplicated"
+    case "channelLimitReached":
+      return "channelLimitReached"
+    default:
+      return null
+  }
+}
 
 const redirectWithMetaCapiOutcome = (
   outcome: CapiConnectResult | CapiBatchOutcome | "notFound",
@@ -1137,6 +1159,16 @@ export const handleCallback = async (
           )
           return redirect(
             buildChannelErrorRedirectUrl(safeReferer, "missingScopes"),
+          )
+        }
+        // The account is held by another workspace, or the plan has no room
+        // for another channel: an expected refusal, shown as a toast on the
+        // referer rather than a 500 page. `connectTiktokHandler` logged the
+        // workspace and openId.
+        const connectError = tiktokConnectErrorOf(error)
+        if (connectError) {
+          return redirect(
+            buildChannelErrorRedirectUrl(safeReferer, connectError),
           )
         }
         throw error

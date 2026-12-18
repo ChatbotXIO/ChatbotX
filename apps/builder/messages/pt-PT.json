@@ -4694,6 +4694,9 @@
       "generic": "Ligação cancelada: algumas permissões não foram concedidas. Ligue novamente e aceite todas as permissões solicitadas.",
       "tiktok": "Ligação ao TikTok cancelada: algumas permissões não foram concedidas. Ligue novamente e aceite todas as permissões solicitadas."
     },
+    "channelLimitReached": {
+      "generic": "O seu plano não tem espaço para outro canal."
+    },
     "reconnect": {
       "success": "Canal novamente ligado com sucesso.",
       "errors": {

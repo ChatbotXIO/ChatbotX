@@ -4694,6 +4694,9 @@
       "generic": "Conexiune anulată: unele permisiuni nu au fost acordate. Conectează-te din nou și acceptă toate permisiunile solicitate.",
       "tiktok": "Conexiunea TikTok a fost anulată: unele permisiuni nu au fost acordate. Conectează-te din nou și acceptă toate permisiunile solicitate."
     },
+    "channelLimitReached": {
+      "generic": "Planul tău nu mai are loc pentru alt canal."
+    },
     "reconnect": {
       "success": "Canal reconectat cu succes.",
       "errors": {
