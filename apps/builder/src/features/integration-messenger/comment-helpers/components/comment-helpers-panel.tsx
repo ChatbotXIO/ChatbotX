@@ -38,16 +38,72 @@ const SETTING_KEYS = [
   "commentHelperFallbackToMainToken",
 ] as const satisfies readonly (keyof Settings)[]
 
-/** Outcomes the connect flow sends back; anything else shows the generic failure. */
-const CONNECT_RESULTS = new Set([
-  "connected",
-  "sessionExpired",
-  "notPageMember",
-  "missingPageTask",
-  "helperAccountLimitReached",
-  "workspaceLocked",
-  "failed",
-])
+type Translate = ReturnType<typeof useTranslations<"messenger.commentHelpers">>
+
+/**
+ * Each outcome the connect flow sends back, with its message. Keys are written
+ * out in full (no template literal) so the i18n check can verify every one.
+ */
+const connectResultMessage = (
+  t: Translate,
+  result: string,
+): { ok: boolean; message: string } => {
+  switch (result) {
+    case "connected":
+      return { ok: true, message: t("connectResult.connected") }
+    case "sessionExpired":
+      return { ok: false, message: t("connectResult.sessionExpired") }
+    case "notPageMember":
+      return { ok: false, message: t("connectResult.notPageMember") }
+    case "missingPageTask":
+      return { ok: false, message: t("connectResult.missingPageTask") }
+    case "helperAccountLimitReached":
+      return {
+        ok: false,
+        message: t("connectResult.helperAccountLimitReached"),
+      }
+    case "workspaceLocked":
+      return { ok: false, message: t("connectResult.workspaceLocked") }
+    default:
+      return { ok: false, message: t("connectResult.failed") }
+  }
+}
+
+const settingText = (
+  t: Translate,
+  key: (typeof SETTING_KEYS)[number],
+): { label: string; description: string } => {
+  switch (key) {
+    case "commentHelperEnabled":
+      return {
+        label: t("settings.commentHelperEnabled.label"),
+        description: t("settings.commentHelperEnabled.description"),
+      }
+    case "commentHelperForInboxReplies":
+      return {
+        label: t("settings.commentHelperForInboxReplies.label"),
+        description: t("settings.commentHelperForInboxReplies.description"),
+      }
+    default:
+      return {
+        label: t("settings.commentHelperFallbackToMainToken.label"),
+        description: t("settings.commentHelperFallbackToMainToken.description"),
+      }
+  }
+}
+
+const statusLabel = (t: Translate, status: HelperAccount["status"]) => {
+  switch (status) {
+    case "active":
+      return t("status.active")
+    case "cooling":
+      return t("status.cooling")
+    case "revoked":
+      return t("status.revoked")
+    default:
+      return t("status.error")
+  }
+}
 
 const STATUS_VARIANT: Record<
   HelperAccount["status"],
@@ -60,7 +116,7 @@ const STATUS_VARIANT: Record<
 }
 
 function useConnectResultToast(connectResult: string | undefined) {
-  const t = useTranslations("messenger.commentHelpers.connectResult")
+  const t = useTranslations("messenger.commentHelpers")
   const router = useRouter()
   const shown = useRef(false)
   useEffect(() => {
@@ -68,11 +124,11 @@ function useConnectResultToast(connectResult: string | undefined) {
       return
     }
     shown.current = true
-    const key = CONNECT_RESULTS.has(connectResult) ? connectResult : "failed"
-    if (key === "connected") {
-      toast.success(t(key))
+    const { ok, message } = connectResultMessage(t, connectResult)
+    if (ok) {
+      toast.success(message)
     } else {
-      toast.error(t(key))
+      toast.error(message)
     }
     // Drop the outcome from the URL so a refresh does not show it again.
     const url = new URL(window.location.href)
@@ -127,9 +183,9 @@ function SettingsCard(props: {
               onCheckedChange={(checked) => execute({ [key]: checked })}
             />
             <div className="space-y-1">
-              <Label htmlFor={key}>{t(`settings.${key}.label`)}</Label>
+              <Label htmlFor={key}>{settingText(t, key).label}</Label>
               <p className="text-muted-foreground text-sm">
-                {t(`settings.${key}.description`)}
+                {settingText(t, key).description}
               </p>
             </div>
           </div>
@@ -242,7 +298,7 @@ function HelperAccountsCard(props: {
                   <TableCell>
                     <div className="space-y-1">
                       <Badge variant={STATUS_VARIANT[helper.status]}>
-                        {t(`status.${helper.status}`)}
+                        {statusLabel(t, helper.status)}
                       </Badge>
                       {helper.status === "cooling" && helper.cooldownUntil ? (
                         <p className="text-muted-foreground text-xs">

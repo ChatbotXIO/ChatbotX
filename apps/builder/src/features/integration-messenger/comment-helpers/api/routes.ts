@@ -5,7 +5,7 @@ import {
   possibleErrorsOnMutatingResource,
   possibleErrorsOnStartingCommentHelperConnect,
 } from "@/lib/orpc/orpc-error-helper"
-import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import type { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { commentHelperOperations } from "../lib/operations"
 import {
   commentHelperChannelIdSchema,
@@ -16,7 +16,6 @@ import {
   removeCommentHelperRequest,
 } from "../schema"
 
-const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("channels")
 const tags = ["Channels"]
 
 /**
@@ -24,8 +23,13 @@ const tags = ["Channels"]
  * users with a role on the page whose page token answers and likes comments,
  * so the page admin's account takes less of Facebook's scrutiny. Adding one is
  * a Facebook login in the person's browser, so the API hands out the link.
+ *
+ * A factory composed into `messengerChannelsPublicRouter` (like the shared
+ * CAPI routes), so these share its `channels` scope and its registration.
  */
-export const commentHelpersPublicRouter = {
+export const createCommentHelperRoutes = (
+  workspaceTokenAuthAPI: ReturnType<typeof workspaceTokenAuthAPIForScope>,
+) => ({
   getCommentHelpers: workspaceTokenAuthAPI
     .route({
       method: "GET",
@@ -111,4 +115,4 @@ export const commentHelpersPublicRouter = {
         id: input.helperId,
       })
     }),
-}
+})
