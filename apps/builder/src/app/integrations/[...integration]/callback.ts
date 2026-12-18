@@ -142,6 +142,22 @@ const stateValidationSchema = z.object({
 })
 
 /**
+ * The channels settings page of `workspaceId` for `channel`, on the origin of
+ * the sanitized referer so a branded domain is kept. A relative referer (the
+ * sanitizer's fallback) yields a relative path.
+ */
+const channelSettingsUrlOnReferer = (
+  safeReferer: string,
+  workspaceId: string,
+  channel: string,
+): string => {
+  const path = `/space/${workspaceId}/settings/channels?channel=${channel}`
+  return URL.canParse(safeReferer)
+    ? new URL(path, safeReferer).toString()
+    : path
+}
+
+/**
  * The toast a refused TikTok connect relays back, or `null` for an error that
  * is a real failure. `connectionAlreadyConnected` is the same refusal as
  * `channelDuplicated`, raised by `IntegrationTiktok_openId_key` when a
@@ -1130,6 +1146,15 @@ export const handleCallback = async (
         "/integrations/tiktok/callback",
       )
 
+      // Where a refused connect lands. A connect started without a workspace
+      // (`/channels/create`) carries the home page as its referer, and that
+      // page has no `useChannelConnectError`, so the toast would never show:
+      // send it to the channels settings of the workspace just created
+      // instead, on the referer's own (possibly branded) origin.
+      const tiktokErrorReferer = stateParams.workspaceId
+        ? safeReferer
+        : channelSettingsUrlOnReferer(safeReferer, workspace.id, "tiktok")
+
       try {
         await connectTiktokHandler({
           tiktokSettings: tiktokCredential.config,
@@ -1158,7 +1183,7 @@ export const handleCallback = async (
             "Refused TikTok connect: required scopes were not granted",
           )
           return redirect(
-            buildChannelErrorRedirectUrl(safeReferer, "missingScopes"),
+            buildChannelErrorRedirectUrl(tiktokErrorReferer, "missingScopes"),
           )
         }
         // The account is held by another workspace, or the plan has no room
@@ -1168,7 +1193,7 @@ export const handleCallback = async (
         const connectError = tiktokConnectErrorOf(error)
         if (connectError) {
           return redirect(
-            buildChannelErrorRedirectUrl(safeReferer, connectError),
+            buildChannelErrorRedirectUrl(tiktokErrorReferer, connectError),
           )
         }
         throw error
