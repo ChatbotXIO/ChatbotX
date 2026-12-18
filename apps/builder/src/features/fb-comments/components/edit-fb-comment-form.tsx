@@ -77,6 +77,10 @@ export function EditFbCommentForm({
             feature: t("facebookCommentAutomation.title"),
           }),
         )
+        // The saved values become the new baseline, so the form reads clean
+        // again and actions that need a saved automation (Test on Messenger)
+        // unlock without a page reload.
+        form.reset(form.getValues())
         router.refresh()
       },
       onError: ({ error }) => {
