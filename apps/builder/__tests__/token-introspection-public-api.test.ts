@@ -99,6 +99,7 @@ describe("GET /v1/token", () => {
     expect(result).toEqual({
       workspaceId: "workspace-1",
       permission: "full",
+      canDelete: true,
       scopes: ["contacts", "automation"],
       principal: { credentialType: "workspace_token" },
     })
@@ -167,5 +168,30 @@ describe("GET /v1/token", () => {
     })
 
     expect(result.scopes).toBeNull()
+  })
+
+  test.each([
+    ["claude", "full", false, false],
+    ["claude", "full", undefined, false],
+    ["claude", "full", true, true],
+    ["claude", "read_only", true, false],
+    ["openai", "full", false, true],
+    [undefined, "full", false, true],
+    [undefined, "read_only", true, false],
+  ])("canDelete: %s profile, %s token, setting %s → %s", async (profile, permission, deletesAllowed, canDelete) => {
+    const result = await procedure.handler?.({
+      context: {
+        workspace: {
+          id: "workspace-1",
+          mcpConnectorDeletesAllowed: deletesAllowed,
+        },
+        apiToken: { id: "token-4", permission, scopes: null },
+        oauthPrincipal: profile && {
+          audience: `https://app.example.com/mcp/${profile}`,
+        },
+      },
+    })
+
+    expect(result.canDelete).toBe(canDelete)
   })
 })

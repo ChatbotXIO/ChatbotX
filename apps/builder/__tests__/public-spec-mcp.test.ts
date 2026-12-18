@@ -12,8 +12,16 @@ import {
   withIdempotencyKeyHeader,
   withMcpHitlPolicy,
 } from "@/lib/orpc/public-spec"
+import {
+  isDeleteOperation,
+  POST_DELETE_PATHS,
+  POST_PATHS_THAT_ARE_NOT_DELETES,
+} from "@/lib/workspace/delete-operations"
 import { CONNECTOR_PROFILES } from "../../mcp-server/src/oauth"
-import { parseToolsFromSpec } from "../../mcp-server/src/openapi-loader"
+import {
+  parseToolsFromSpec,
+  toSnakeCase,
+} from "../../mcp-server/src/openapi-loader"
 import {
   CLAUDE_API_TOOLS,
   CLAUDE_EXCLUDED_TOOLS,
@@ -52,6 +60,7 @@ type McpOperationMeta = {
     | "confirm_diff"
     | "confirm_destructive"
     | "confirm_outbound"
+  deleteOperation?: boolean
   scope?: string
 }
 
@@ -227,6 +236,8 @@ beforeAll(async () => {
   operations.sort((a, b) => a.operationId.localeCompare(b.operationId))
 }, 120_000)
 
+const DELETE_LIKE_PATH = /(?:delete|remove|purge|uninstall)$/u
+
 describe("inferHitlPolicy", () => {
   test.each([
     ["post", "contacts.unblock", "confirm_diff"],
@@ -249,6 +260,60 @@ describe("inferHitlPolicy", () => {
   test("keeps reads and read-only writes unguarded", () => {
     expect(inferHitlPolicy("get", "contacts.delete", undefined)).toBe("none")
     expect(inferHitlPolicy("post", "files.search", true)).toBe("none")
+  })
+})
+
+describe("x-mcp.deleteOperation", () => {
+  test("every DELETE and pinned POST delete carries it, nothing else does", () => {
+    const wrong = operations
+      .filter(
+        (operation) =>
+          Boolean(operation["x-mcp"]?.deleteOperation) !==
+          isDeleteOperation(operation.method, operation.path),
+      )
+      .map((operation) => operation.operationId)
+    expect(wrong).toEqual([])
+
+    const marked = operations.filter(
+      (operation) => operation["x-mcp"]?.deleteOperation === true,
+    )
+    expect(
+      marked.filter((operation) => operation.method === "DELETE").length,
+    ).toBe(
+      operations.filter((operation) => operation.method === "DELETE").length,
+    )
+    for (const path of POST_DELETE_PATHS) {
+      expect(
+        marked.some(
+          (operation) => operation.method === "POST" && operation.path === path,
+        ),
+        path,
+      ).toBe(true)
+    }
+  })
+
+  test("a POST path ending delete/remove/purge/uninstall is listed as a delete or as not-a-delete", () => {
+    const unlisted = operations
+      .filter((operation) => operation.method === "POST")
+      .filter((operation) => DELETE_LIKE_PATH.test(operation.path))
+      .filter(
+        (operation) =>
+          !(
+            POST_DELETE_PATHS.has(operation.path) ||
+            POST_PATHS_THAT_ARE_NOT_DELETES.has(operation.path)
+          ),
+      )
+      .map((operation) => `${operation.method} ${operation.path}`)
+    expect(unlisted).toEqual([])
+  })
+
+  test("none of CLAUDE_API_TOOLS is a delete", () => {
+    const names = new Set<string>(CLAUDE_API_TOOLS)
+    const deletes = operations
+      .filter((operation) => operation["x-mcp"]?.deleteOperation)
+      .map((operation) => operation.operationId)
+      .filter((id) => names.has(toSnakeCase(id)))
+    expect(deletes).toEqual([])
   })
 })
 

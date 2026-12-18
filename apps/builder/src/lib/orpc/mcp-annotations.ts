@@ -38,6 +38,12 @@ export type McpRouteMeta = {
    * is an explicit backend-only exemption for a non-mutating POST.
    */
   hitlPolicy?: McpHitlPolicy
+  /**
+   * Stamped by `withMcpHitlPolicy` from `isDeleteOperation` (HTTP DELETE or a
+   * pinned POST that deletes data). Do not set by hand: the API middleware
+   * cannot read it from the route `spec`.
+   */
+  deleteOperation?: boolean
   scope?: string | string[]
 }
 

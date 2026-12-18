@@ -525,3 +525,97 @@ describe("workspaceTokenAuthMidddleware", () => {
     expect(resolvePrincipal).not.toHaveBeenCalled()
   })
 })
+
+describe("Claude connector delete setting", () => {
+  const callOAuth = async (
+    audience: string,
+    method: string,
+    path: string,
+    deletesAllowed?: boolean,
+  ) => {
+    findWorkspaceByTokenHash.mockResolvedValue(undefined)
+    verifyMcpAccessToken.mockResolvedValue({
+      audience,
+      clientId: "client-oauth",
+      issuer: "https://app.example.com",
+      tenantId: "tenant-1",
+      userId: "user-oauth",
+    })
+    resolvePrincipal.mockResolvedValue({
+      kind: "principal",
+      principal: {
+        ...oauthPrincipal,
+        workspace: {
+          ...oauthPrincipal.workspace,
+          mcpConnectorDeletesAllowed: deletesAllowed,
+        },
+      },
+    })
+    return await callMiddleware(
+      new Headers({
+        Authorization: "Bearer header.payload.signature",
+        "x-workspace-id": "ws-oauth",
+      }),
+      method,
+      undefined,
+      path,
+    )
+  }
+  const claude = "https://app.example.com/mcp/claude"
+
+  test.each([
+    ["DELETE", "/v1/contacts/{id}"],
+    ["POST", "/v1/products/bulk-delete"],
+  ])("refuses %s %s on a Claude token while the setting is off", async (method, path) => {
+    for (const allowed of [false, undefined]) {
+      await expect(
+        callOAuth(claude, method, path, allowed),
+      ).rejects.toMatchObject({
+        code: "FORBIDDEN",
+        status: 403,
+      })
+    }
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  test("accepts a white-label Claude audience too", async () => {
+    await expect(
+      callOAuth(
+        "https://bots.reseller.test/mcp/claude",
+        "DELETE",
+        "/v1/x/{id}",
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" })
+  })
+
+  test("allows deletes on a Claude token once the setting is on", async () => {
+    await callOAuth(claude, "DELETE", "/v1/contacts/{id}", true)
+    await callOAuth(claude, "POST", "/v1/products/bulk-delete", true)
+    expect(next).toHaveBeenCalledTimes(2)
+  })
+
+  test("keeps non-delete operations open while the setting is off", async () => {
+    await callOAuth(claude, "GET", "/v1/contacts", false)
+    await callOAuth(claude, "POST", "/v1/contacts/bulk-add-tags", false)
+    expect(next).toHaveBeenCalledTimes(2)
+  })
+
+  test.each([
+    "https://app.example.com/mcp",
+    "https://app.example.com/mcp/openai",
+  ])("does not affect the %s audience", async (audience) => {
+    await callOAuth(audience, "DELETE", "/v1/contacts/{id}", false)
+    expect(next).toHaveBeenCalledTimes(1)
+  })
+
+  test("does not affect an API token", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult())
+    await callMiddleware(
+      new Headers({ Authorization: "Bearer ws1_abc" }),
+      "DELETE",
+      undefined,
+      "/v1/contacts/{id}",
+    )
+    expect(next).toHaveBeenCalledTimes(1)
+  })
+})

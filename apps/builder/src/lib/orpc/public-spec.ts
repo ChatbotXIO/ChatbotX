@@ -1,4 +1,5 @@
 import type { OpenAPIGenerator } from "@orpc/openapi"
+import { isDeleteOperation } from "@/lib/workspace/delete-operations"
 import {
   IDEMPOTENCY_KEY_HEADER,
   IDEMPOTENCY_RETENTION_HOURS,
@@ -230,7 +231,7 @@ export function withChannelApiTokenSecurity(spec: PublicSpecDocument) {
  * never silently becomes unguarded when a new public procedure is added.
  */
 export function withMcpHitlPolicy(spec: PublicSpecDocument) {
-  forEachOperation(spec, (_, method, operation) => {
+  forEachOperation(spec, (path, method, operation) => {
     if (!HITL_HTTP_METHODS.has(method)) {
       return
     }
@@ -241,6 +242,7 @@ export function withMcpHitlPolicy(spec: PublicSpecDocument) {
       inferHitlPolicy(method, operation.operationId, existing?.readOnlyHint)
     operation["x-mcp"] = {
       ...existing,
+      ...(isDeleteOperation(method, path) ? { deleteOperation: true } : {}),
       ...(hitlPolicy === "confirm_destructive" &&
       existing?.destructiveHint === undefined
         ? { destructiveHint: true }
