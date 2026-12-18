@@ -138,7 +138,12 @@ describe("Global Router worker boundary", () => {
     expect(
       shouldStopAfterAutomatedResponse({ status: "noEligibleMessage" }),
     ).toBe(false)
-    expect(shouldStopAfterAutomatedResponse({ status: "noMatch" })).toBe(false)
+    expect(
+      shouldStopAfterAutomatedResponse({
+        status: "noMatch",
+        batchEnd: new Date(),
+      }),
+    ).toBe(false)
   })
 
   test("lets the legacy default path handle an unavailable destination", () => {

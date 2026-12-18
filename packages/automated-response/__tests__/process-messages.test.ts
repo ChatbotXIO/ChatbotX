@@ -53,7 +53,9 @@ vi.mock("../src/lib/logger", () => ({
   logger: { debug: vi.fn(), warn: vi.fn() },
 }))
 
-const { processPendingMessages } = await import("../src/process-messages")
+const { findQueuedMessageIds, processPendingMessages } = await import(
+  "../src/process-messages"
+)
 
 const legacyKey = "automated-response:conversation-1-contact-inbox-1:messages"
 const refKey = `${legacyKey}:v2`
@@ -146,7 +148,38 @@ describe("processPendingMessages", () => {
         conversation: conversation as never,
         triggerMessageId: latestQueuedId(),
       }),
-    ).resolves.toEqual({ status: "noMatch" })
+    ).resolves.toEqual({ status: "noMatch", batchEnd: new Date(T) })
+  })
+
+  test("noMatch ends the batch at its newest message, so a reply covers no message queued later", async () => {
+    seedQueue(["101"], [{ id: "201", createdAt: "2026-12-04T10:00:05.000Z" }])
+    mockFindManyByIds.mockResolvedValue([row("101", T, "price")])
+    mockFindManyByRefs.mockResolvedValue([
+      row("201", "2026-12-04T10:00:05.000Z", "that lamp"),
+    ])
+    mockDispatchReply.mockResolvedValue(false)
+
+    await expect(
+      processPendingMessages({
+        contactInbox: contactInbox as never,
+        conversation: conversation as never,
+        triggerMessageId: "101",
+      }),
+    ).resolves.toEqual({
+      status: "noMatch",
+      batchEnd: new Date("2026-12-04T10:00:05.000Z"),
+    })
+  })
+
+  test("findQueuedMessageIds lists the messages of both queues, skipping invalid entries", async () => {
+    seedQueue(["101"], [{ id: "201", createdAt: T }, { id: "not-an-id" }])
+
+    await expect(
+      findQueuedMessageIds({
+        conversationId: conversation.id,
+        contactInboxId: contactInbox.id,
+      }),
+    ).resolves.toEqual(new Set(["101", "201"]))
   })
 
   describe("a trigger no longer queued", () => {
@@ -321,7 +354,7 @@ describe("processPendingMessages", () => {
       mockFindManyByRefs.mockResolvedValue([row("201")])
       mockDispatchReply.mockResolvedValue(false)
 
-      await expect(run()).resolves.toEqual({ status: "noMatch" })
+      await expect(run()).resolves.toMatchObject({ status: "noMatch" })
 
       expect(dispatchedIds()).toEqual(["101", "201", "102"])
     })

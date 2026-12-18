@@ -4,7 +4,10 @@ import {
   systemFunctionNames,
 } from "@chatbotx.io/ai"
 import { aiContextService } from "@chatbotx.io/ai/server"
-import { automatedResponseService } from "@chatbotx.io/automated-response"
+import {
+  type AutomatedResponseProcessResult,
+  automatedResponseService,
+} from "@chatbotx.io/automated-response"
 import {
   aiAgentService,
   getContactInputAttachments,
@@ -245,10 +248,16 @@ export async function processAutomatedResponse(
     }
 
     const aiAgentModels = aiAgentProviderModels.parse(aiAgent.models)
+    const isAnsweredByAnotherJob = await createAnsweredByAnotherJobFilter({
+      conversationId: conversation.id,
+      contactInboxId: contactInbox.id,
+      processResult: automatedResponseResult,
+    })
     const aiContext = await aiContextService.getOrInitContext({
       workspaceId: conversation.workspaceId,
       conversationId: conversation.id,
       preferredModels: aiAgentModels,
+      excludeMessage: isAnsweredByAnotherJob,
     })
     const markerMessageId =
       aiContext?.markerMessageId ??
@@ -278,7 +287,7 @@ export async function processAutomatedResponse(
       })
 
       const newMessages = newDbMessages.flatMap((msg) => {
-        if (!msg.text) {
+        if (!msg.text || isAnsweredByAnotherJob(msg)) {
           return []
         }
         let role: "user" | "assistant" | null = null
@@ -327,7 +336,9 @@ export async function processAutomatedResponse(
           ) ?? new Date(0),
         workspaceId: conversation.workspaceId,
       })
-      const aiHistory = aiContextService.mapDbMessagesToContext(dbMessages)
+      const aiHistory = aiContextService.mapDbMessagesToContext(
+        dbMessages.filter((message) => !isAnsweredByAnotherJob(message)),
+      )
       messages = aiContextService.mapContextToModelMessages(aiHistory)
     }
 
@@ -483,6 +494,38 @@ export async function processAutomatedResponse(
       throw error
     }
   }
+}
+
+type HistoryMessage = { id: string; senderType: string; createdAt: Date }
+
+/**
+ * A customer message another job answers: still queued for the job BullMQ
+ * runs after this one (`keepLastIfActive`), or stored after the newest
+ * message this job read — after the queue read when it read none (a retry
+ * whose first attempt took the batch). Covering it here too would answer it
+ * twice. Replies stay, so the model sees what was already answered.
+ */
+async function createAnsweredByAnotherJobFilter(props: {
+  conversationId: string
+  contactInboxId: string
+  processResult: AutomatedResponseProcessResult
+}): Promise<(message: HistoryMessage) => boolean> {
+  const { conversationId, contactInboxId, processResult } = props
+  const cutoff =
+    processResult.status === "noMatch" ? processResult.batchEnd : new Date()
+  const queuedMessageIds = await automatedResponseService
+    .findQueuedMessageIds({ conversationId, contactInboxId })
+    .catch((error: unknown) => {
+      logger.warn(
+        { err: error, conversationId },
+        "[automated-response] Queued messages unreadable; the AI history is cut by time only",
+      )
+      return new Set<string>()
+    })
+
+  return (message) =>
+    message.senderType === "contact" &&
+    (queuedMessageIds.has(message.id) || message.createdAt > cutoff)
 }
 
 function getFileOnlySystemFunctionIds(input: {

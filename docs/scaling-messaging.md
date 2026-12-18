@@ -657,6 +657,14 @@ answered it. With no record (its own earlier attempt took it, a worker of the pr
 cleared the list, or the record expired) the job goes on as before. It leaves later entries to
 their own jobs.
 
+The AI agent answers the same batch. Its history (the cached context, its first build and the
+database fallback) leaves out a customer message another job answers: one still in the queue, or
+one stored after the newest message this job read (`batchEnd`, passed on when no keyword answered).
+Such a message, typically sent while the AI was still writing, gets one reply from the job that
+runs next instead of two. Replies are never left out, so the model sees what was already answered.
+A retry whose first attempt took the batch has no `batchEnd`; it cuts at the moment it reads the
+queue instead.
+
 The lists expire after `max(5 × delay, 10800)` seconds, refreshed on every push (the delay is
 at most 180 s). An entry is lost only if workers stay down or
 backlogged for that long;
