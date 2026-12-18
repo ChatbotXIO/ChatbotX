@@ -340,10 +340,10 @@ describe("runChallenge when the question's flow, node or step is gone", () => {
     })
     mocks.routeIncomingInput.mockImplementationOnce(() => {
       order.push("route")
-      return Promise.reject(new Error("Redis down"))
+      return Promise.reject(new Error("connection reset"))
     })
 
-    await expect(runChallenge(reply())).rejects.toThrow("Redis down")
+    await expect(runChallenge(reply())).rejects.toThrow("connection reset")
     expect(order).toEqual(["clear", "route"])
 
     mocks.consumeStepChallenge.mockResolvedValue(false)

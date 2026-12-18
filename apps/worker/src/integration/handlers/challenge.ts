@@ -1,8 +1,5 @@
 import { conversationService, messageService } from "@chatbotx.io/business"
-import type {
-  ConversationAttributes,
-  ConversationStepChallenge,
-} from "@chatbotx.io/database/partials"
+import type { ConversationStepChallenge } from "@chatbotx.io/database/partials"
 import type {
   ContactInboxModel,
   ConversationModel,
@@ -13,6 +10,7 @@ import { SdkException } from "@chatbotx.io/sdk"
 import type { IntegrationJobRunChallenge } from "@chatbotx.io/worker-config"
 import { detectConversationAndContactInbox } from "../../lib/db"
 import { logger } from "../../lib/logger"
+import { getPendingChallenge } from "../routing"
 import { runStepsAndQuickReplies } from "./flow"
 import { runQuickReplyChallenge } from "./quick-reply-resume"
 import { routeIncomingInput } from "./route-incoming-input"
@@ -210,14 +208,14 @@ export async function runChallenge(data: IntegrationJobRunChallenge["data"]) {
   })
 }
 
-type ReleaseUnavailableStepChallengeProps = {
-  conversation: ConversationModel
-  contactInbox: ContactInboxModel
-  challenge: ConversationStepChallenge
-  messageId?: string
-  messageCreatedAt?: Date
-  error: SdkException
-}
+type ReleaseUnavailableStepChallengeProps = Pick<
+  RunStepChallengeProps,
+  | "conversation"
+  | "contactInbox"
+  | "challenge"
+  | "messageId"
+  | "messageCreatedAt"
+> & { error: SdkException }
 
 /**
  * The question's flow, node or step is gone (the flow was deleted, turned off
@@ -252,7 +250,7 @@ async function releaseUnavailableStepChallenge(
       stepId: challenge.data.stepId,
       cleared,
     },
-    "runChallenge: step no longer exists, cleared the challenge",
+    "runChallenge: the question's step no longer exists, released its challenge",
   )
 
   if (!(messageId && messageCreatedAt)) {
@@ -262,11 +260,7 @@ async function releaseUnavailableStepChallenge(
     where: { id: conversation.id, workspaceId },
   })
   // A question asked after this message was sent is not answered by it.
-  if (
-    !current ||
-    (current.additionalAttributes as ConversationAttributes | undefined)
-      ?.challenge
-  ) {
+  if (!current || getPendingChallenge(current)) {
     return
   }
   const message = await messageService.findWithAttachments({

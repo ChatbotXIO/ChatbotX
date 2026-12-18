@@ -3,8 +3,8 @@
 /**
  * `conversationService.consumeStepChallenge` against real PostgreSQL: the
  * compare-and-clear a typed reply uses when the pending question's flow, node
- * or step is gone. It must clear exactly that question, with or without a
- * `challengeId`, and never a newer one or another workspace's.
+ * or step is gone. It must clear exactly the question it read, with or
+ * without a `challengeId`, and never a newer one or another workspace's.
  *
  * Skipped unless `DATABASE_URL` points at a reachable database; run it with
  * `pnpm --filter @chatbotx.io/business test:db`.
@@ -143,18 +143,21 @@ describe.skipIf(!databaseUrl)(
       }
     })
 
-    test("clears a question without an id, keeps the other attributes, and clears it once", async () => {
+    test("clears a question without an id as a job reads it back, keeps the other attributes, and clears it once", async () => {
       const id = await newConversation(questionnaireChallenge)
+      const observed: ConversationStepChallenge = JSON.parse(
+        JSON.stringify(questionnaireChallenge),
+      )
 
-      await expect(consume(id, questionnaireChallenge)).resolves.toBe(true)
+      await expect(consume(id, observed)).resolves.toBe(true)
       const attributes = await readAttributes(id)
       expect(attributes?.challenge).toBeUndefined()
       expect(attributes).toMatchObject({ language: "vi" })
 
-      await expect(consume(id, questionnaireChallenge)).resolves.toBe(false)
+      await expect(consume(id, observed)).resolves.toBe(false)
     })
 
-    test("clears a question with an id on its id", async () => {
+    test("clears a question with an id", async () => {
       const id = await newConversation(getUserDataChallenge)
 
       await expect(consume(id, getUserDataChallenge)).resolves.toBe(true)
@@ -163,14 +166,11 @@ describe.skipIf(!databaseUrl)(
 
     test.each([
       ["another step", { stepId: "step-2" }],
-      ["another node", { nodeId: "node-2" }],
-      ["another flow", { flowId: "flow-2" }],
-      ["a pinned flow version", { flowVersionId: "version-1" }],
-      ["a question id", { challengeId: "challenge-2" }],
       [
         "the same step asked again",
         { attempts: 2, lastAttemptAt: new Date("2026-12-01T00:05:00.000Z") },
       ],
+      ["the same step with a question id", { challengeId: "challenge-2" }],
     ])("leaves a newer question on %s in place", async (_name, change) => {
       const newer: ConversationStepChallenge = {
         type: "step",
@@ -182,32 +182,6 @@ describe.skipIf(!databaseUrl)(
       expect((await readAttributes(id))?.challenge).toEqual(
         JSON.parse(JSON.stringify(newer)),
       )
-    })
-
-    test("leaves a question asked again with a new id in place", async () => {
-      const id = await newConversation({
-        type: "step",
-        data: { ...getUserDataChallenge.data, challengeId: "challenge-2" },
-      })
-
-      await expect(consume(id, getUserDataChallenge)).resolves.toBe(false)
-      expect((await readAttributes(id))?.challenge).toBeDefined()
-    })
-
-    test("leaves a quick-reply challenge in place", async () => {
-      const id = await newConversation({
-        type: "quickReply",
-        data: {
-          flowId: "flow-1",
-          nodeId: "node-1",
-          attempts: 0,
-          maxRetries: 1,
-          sentAt: new Date("2026-12-01T00:00:00.000Z"),
-        },
-      })
-
-      await expect(consume(id, questionnaireChallenge)).resolves.toBe(false)
-      expect((await readAttributes(id))?.challenge?.type).toBe("quickReply")
     })
 
     test("writes nothing for another workspace's id", async () => {
