@@ -7,8 +7,11 @@ import {
 } from "@chatbotx.io/flow-config"
 import {
   assertManualSendWindowOpen,
+  ChannelErrorCategory,
   type MessageHandlers,
+  rejectedBeforeSend,
 } from "@chatbotx.io/sdk"
+import { isImageSendAllowed } from "../../../apis/capability"
 import { sendMessage as sendMessageApi } from "../../../apis/message"
 import { mapToChannelError } from "../../../lib/error-mapper"
 import { requireConversationId } from "../../../lib/guards"
@@ -58,6 +61,25 @@ export const sendMessage: MessageHandlers<TiktokAuthValue>["sendMessage"] =
     try {
       const conversationId = requireConversationId(contact.sourceConversationId)
 
+      // Asked before anything is sent, so a conversation that takes no images
+      // fails the whole send with a reason instead of sending only its text.
+      const hasImage = (message.attachments ?? []).some(
+        (attachment) => attachment.fileType === "image" && attachment.url,
+      )
+      if (
+        hasImage &&
+        !(await isImageSendAllowed(
+          ctx.auth.tokens.accessToken,
+          businessId,
+          conversationId,
+        ))
+      ) {
+        throw rejectedBeforeSend(
+          "TikTok does not accept images in this conversation",
+          ChannelErrorCategory.PAYLOAD_INVALID,
+        )
+      }
+
       if (message.text) {
         const messageId = await sendMessageApi(ctx.auth.tokens.accessToken, {
           business_id: businessId,
@@ -82,6 +104,7 @@ export const sendMessage: MessageHandlers<TiktokAuthValue>["sendMessage"] =
             businessId,
             conversationId,
             attachment.url,
+            attachment.name ?? undefined,
           )
           const messageId = await sendMessageApi(
             ctx.auth.tokens.accessToken,

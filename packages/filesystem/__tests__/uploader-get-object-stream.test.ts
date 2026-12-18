@@ -56,3 +56,39 @@ describe("Uploader.getObjectStream", () => {
     ).rejects.toBe(failure)
   })
 })
+
+describe("Uploader.getObjectHead", () => {
+  const createHeadUploader = () => {
+    const uploader = new Uploader()
+    const send = vi.fn(async () => ({
+      Body: { transformToByteArray: async () => new Uint8Array([1]) },
+    }))
+    vi.spyOn(uploader.client, "send").mockImplementation(send as never)
+    return { uploader, send }
+  }
+
+  test("reads a range, and only while the ETag still matches when given", async () => {
+    const { uploader, send } = createHeadUploader()
+
+    await uploader.getObjectHead("a/b", 16, { ifMatch: '"etag-1"' })
+
+    expect(sentInput(send)).toEqual({
+      Bucket: "bucket-1",
+      Key: "a/b",
+      Range: "bytes=0-15",
+      IfMatch: '"etag-1"',
+    })
+  })
+
+  test("is unconditional without an ETag", async () => {
+    const { uploader, send } = createHeadUploader()
+
+    await uploader.getObjectHead("a/b", 16)
+
+    expect(sentInput(send)).toEqual({
+      Bucket: "bucket-1",
+      Key: "a/b",
+      Range: "bytes=0-15",
+    })
+  })
+})

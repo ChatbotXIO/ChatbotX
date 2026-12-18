@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Synchronisé",
     "nameAlreadyExists": "Le nom de {feature} existe déjà",
     "unknownError": "Erreur inconnue",
+    "sendConnectionError": "Impossible de joindre le serveur. Vérifiez votre connexion, puis réessayez.",
     "updatedSuccess": "{feature} mis à jour",
     "updateFileComingSoon": "La mise à jour des fichiers sera bientôt disponible",
     "videoError": "Erreur vidéo",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Venu de la publicité TikTok :",
       "adId": "ID de la publicité : {adId}",
       "watchVideo": "Voir la vidéo"
+    },
+    "attachments": {
+      "trayLabel": "Fichiers à envoyer",
+      "remove": "Retirer {name}",
+      "retryFile": "Réessayer l'envoi de {name}",
+      "uploadingProgress": "Téléversement {done} sur {total}",
+      "failedTransfer": "Échec du téléversement",
+      "failedRefused": "Non accepté",
+      "waitForSend": "Attendez que le message en cours soit envoyé.",
+      "duplicateSkipped": "Fichiers en double ignorés : {count}",
+      "leftOut": "Fichiers non ajoutés : {count}. {channel} accepte moins de fichiers par message.",
+      "textInvalid": "Le texte du message est vide ou trop long.",
+      "translationTextWithFiles": "Le texte envoyé avec des fichiers ne peut pas être traduit. Envoyez le texte seul ou désactivez la traduction pour cette conversation.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} ne peut pas envoyer de fichiers ici.",
+        "kindNotSupported": "{name} : {channel} ne peut pas envoyer ce type de fichier ici.",
+        "formatNotSupported": "{name} : {channel} n'accepte que {formats}.",
+        "fileTooLarge": "{name} est trop volumineux. {channel} accepte des fichiers jusqu'à {limit}.",
+        "tooManyAttachments": "{channel} accepte au plus {max} fichiers par message ici. Retirez-en.",
+        "tooManyMessages": "Cela dépasserait {max} messages sur {channel}. Retirez des fichiers.",
+        "singleMessageOnly": "Une réponse privée est un seul message : texte seul, images seules ou un seul fichier.",
+        "empty": "{name} est vide."
+      },
+      "uploadInvalid": {
+        "notFound": "Un fichier est introuvable sur le serveur. Ajoutez-le à nouveau.",
+        "notUploaded": "Un fichier n'a pas été téléversé ou son téléversement a expiré. Il est revenu dans la zone de saisie.",
+        "empty": "Un fichier est arrivé vide. Ajoutez-le à nouveau.",
+        "tooLarge": "Un fichier dépasse la taille maximale.",
+        "contentTypeMismatch": "Un fichier n'est pas du type annoncé.",
+        "alreadyUsed": "Ce message a peut-être déjà été envoyé. Vérifiez d'abord la conversation."
+      },
+      "recovery": {
+        "message": "Ce message a peut-être déjà été envoyé. Vérifiez d'abord la conversation.",
+        "discard": "Supprimer",
+        "sendAgain": "Renvoyer",
+        "discardTitle": "Supprimer ce message ?",
+        "discardDescription": "Son texte et ses fichiers sont retirés de la zone de saisie. S'il n'a pas été envoyé, il est perdu."
+      },
+      "leaveWithDraft": {
+        "title": "Abandonner le message en cours de rédaction ?",
+        "body": "Vous répondez à un ancien commentaire. Si vous quittez cette conversation, le message en cours de rédaction sera abandonné.",
+        "stay": "Rester",
+        "leave": "Quitter"
+      },
+      "replaceFiles": {
+        "title": "Remplacer les fichiers de la zone de saisie ?",
+        "description": "Les images de la réponse enregistrée remplaceront les fichiers ajoutés depuis cet ordinateur, qui n'ont pas été envoyés.",
+        "confirm": "Remplacer"
+      }
     },
     "smsOptInRequired": "Ce contact n’a pas consenti aux SMS. Recueillez son consentement avec l’étape de flow « Définir le consentement SMS ».",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Ces fichiers seront définitivement supprimés du serveur. Cette action est irréversible.",
     "filesCount": "{count, plural, =0 {Aucun fichier} =1 {1 fichier} other {# fichiers}}",
     "openMediaLibrary": "Ouvrir la bibliothèque multimédia",
-    "uploadFailed": "Échec du téléversement de {name}"
+    "uploadFailed": "Échec du téléversement de {name}",
+    "fileInvalid": {
+      "notUploaded": "Le fichier n'a pas fini de se téléverser. Réessayez.",
+      "empty": "Le fichier est vide.",
+      "tooLarge": "Le fichier dépasse la limite de 50 Mo."
+    }
   },
   "adsCampaign": {
     "title": "Publicités",

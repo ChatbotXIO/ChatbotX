@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Gesynchroniseerd",
     "nameAlreadyExists": "De naam van {feature} bestaat al",
     "unknownError": "Onbekende fout",
+    "sendConnectionError": "Kan de server niet bereiken. Controleer je verbinding en probeer het opnieuw.",
     "updatedSuccess": "{feature} bijgewerkt",
     "updateFileComingSoon": "De functie voor het bijwerken van bestanden komt binnenkort",
     "videoError": "Videofout",
@@ -5222,6 +5223,55 @@
       "cameFrom": "Kwam via TikTok-advertentie:",
       "adId": "Advertentie-ID: {adId}",
       "watchVideo": "Video bekijken"
+    },
+    "attachments": {
+      "trayLabel": "Te verzenden bestanden",
+      "remove": "{name} verwijderen",
+      "retryFile": "Upload van {name} opnieuw proberen",
+      "uploadingProgress": "Uploaden {done} van {total}",
+      "failedTransfer": "Upload mislukt",
+      "failedRefused": "Niet geaccepteerd",
+      "waitForSend": "Wacht tot het huidige bericht is verzonden.",
+      "duplicateSkipped": "Dubbele bestanden overgeslagen: {count}",
+      "leftOut": "Niet toegevoegde bestanden: {count}. {channel} neemt minder bestanden per bericht aan.",
+      "textInvalid": "De berichttekst is leeg of te lang.",
+      "translationTextWithFiles": "Tekst die met bestanden wordt verstuurd, kan niet worden vertaald. Verstuur de tekst apart of zet vertalen uit voor dit gesprek.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kan hier geen bestanden verzenden.",
+        "kindNotSupported": "{name}: {channel} kan dit soort bestand hier niet verzenden.",
+        "formatNotSupported": "{name}: {channel} accepteert alleen {formats}.",
+        "fileTooLarge": "{name} is te groot. {channel} accepteert bestanden tot {limit}.",
+        "tooManyAttachments": "{channel} neemt hier maximaal {max} bestanden per bericht aan. Verwijder er enkele.",
+        "tooManyMessages": "Dit zou meer dan {max} berichten op {channel} geven. Verwijder enkele bestanden.",
+        "singleMessageOnly": "Een privéantwoord is één bericht: alleen tekst, alleen afbeeldingen of één bestand.",
+        "empty": "{name} is leeg."
+      },
+      "uploadInvalid": {
+        "notFound": "Een bestand is niet gevonden op de server. Voeg het opnieuw toe.",
+        "notUploaded": "Een bestand is niet geüpload of de upload is verlopen. Het staat weer in het invoerveld.",
+        "empty": "Een bestand kwam leeg binnen. Voeg het opnieuw toe.",
+        "tooLarge": "Een bestand overschrijdt de maximale grootte.",
+        "contentTypeMismatch": "Een bestand is niet van het opgegeven type.",
+        "alreadyUsed": "Dit bericht is mogelijk al verzonden. Controleer eerst het gesprek."
+      },
+      "recovery": {
+        "message": "Dit bericht is mogelijk al verzonden. Controleer eerst het gesprek.",
+        "discard": "Verwerpen",
+        "sendAgain": "Opnieuw verzenden",
+        "discardTitle": "Dit bericht verwerpen?",
+        "discardDescription": "De tekst en bestanden worden uit het invoerveld gehaald. Als het niet is verzonden, gaat het verloren."
+      },
+      "leaveWithDraft": {
+        "title": "Het bericht dat je schrijft weggooien?",
+        "body": "Je reageert op een ouder commentaar. Als je dit gesprek verlaat, wordt het bericht dat je schrijft weggegooid.",
+        "stay": "Blijven",
+        "leave": "Verlaten"
+      },
+      "replaceFiles": {
+        "title": "Bestanden in het invoerveld vervangen?",
+        "description": "De afbeeldingen van het opgeslagen antwoord vervangen de bestanden die je van deze computer hebt toegevoegd en die niet zijn verzonden.",
+        "confirm": "Vervangen"
+      }
     },
     "smsOptInRequired": "Dit contact heeft geen toestemming gegeven voor sms. Leg toestemming vast met de flowstap SMS-aanmelding instellen.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Deze bestanden worden permanent van de server verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
     "filesCount": "{count, plural, =0 {Geen bestanden} =1 {1 bestand} other {# bestanden}}",
     "openMediaLibrary": "Mediabibliotheek openen",
-    "uploadFailed": "Uploaden van {name} mislukt"
+    "uploadFailed": "Uploaden van {name} mislukt",
+    "fileInvalid": {
+      "notUploaded": "Het bestand is niet volledig geüpload. Probeer het opnieuw.",
+      "empty": "Het bestand is leeg.",
+      "tooLarge": "Het bestand overschrijdt de limiet van 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Advertenties",

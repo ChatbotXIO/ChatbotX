@@ -492,6 +492,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "messenger-channels:comment-helpers:list-invites",
   "DELETE /v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}":
     "messenger-channels:comment-helpers:revoke-invite",
+  // Step 1 of sending a file: an upload belongs to the workspace, not to a
+  // `messages` collection, so the generic rule would name it `messages:attachment-uploads`.
+  "POST /v1/messages/attachment-uploads": "messages:attachment-upload:create",
 }
 
 export function pathAndMethodToCommandName(

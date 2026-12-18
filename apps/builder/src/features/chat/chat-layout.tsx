@@ -17,6 +17,7 @@ import { useIsMobileState } from "@chatbotx.io/ui/hooks/use-mobile"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
+import { DraftLeaveGuard } from "@/features/messages/components/draft-leave-guard"
 import { SendQueueRunner } from "@/features/messages/components/send-queue-runner"
 import {
   CanFilterByContactInfoProvider,
@@ -140,6 +141,7 @@ export const ChatLayout = (props: ChatLayoutProps) => {
       */}
         <ChatRealtime />
         <SendQueueRunner />
+        <DraftLeaveGuard workspaceId={workspaceId} />
         {/*
         The VoIP provider (single `useWhatsappVoipCall` peer/hook instance),
         the call panel and `WhatsappCallInfoSheet` now
@@ -163,8 +165,9 @@ export const ChatLayout = (props: ChatLayoutProps) => {
               <MessageThreadPane
                 {...paneState}
                 onBack={() => {
-                  conversationIdParam.clear()
-                  setActiveConversationId(null)
+                  if (setActiveConversationId(null)) {
+                    conversationIdParam.clear()
+                  }
                 }}
                 onOpenContact={() =>
                   setContactSheetConversationId(activeConversationId ?? null)

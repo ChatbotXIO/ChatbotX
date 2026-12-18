@@ -94,12 +94,23 @@ export const listMediaLibraryFilesPublicResponse = publicListResponse(
 export const createMediaLibraryUploadUrlPublicRequest = z.object({
   fileName: z.string().min(1).describe("File name for the upload."),
   mimeType: z.string().min(1).describe("File MIME type."),
+  size: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      "File size in bytes. When given, an empty file or one over `maxBytes` is refused with `mediaLibraryFileInvalid` before you upload it. The server measures the uploaded object when you register it, so this is a courtesy, not a promise.",
+    ),
 })
 
 export const createMediaLibraryUploadUrlPublicResponse = z.object({
   path: z.string(),
   uploadUrl: z.string(),
   publicUrl: z.string(),
+  maxBytes: z
+    .number()
+    .int()
+    .describe("Largest file the Media Library takes, in bytes (50 MB)."),
 })
 
 export const getMediaLibraryFilePublicRequest = z.object({

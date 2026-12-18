@@ -10,6 +10,8 @@ export const uploadAttachment = (
   accessToken: string,
   businessId: string,
   imageUrl: string,
+  /** The image's name; without it TikTok gets an unnamed blob. */
+  fileName?: string,
 ): Promise<string> =>
   rescue("business/message/media/upload", async () => {
     const imageResponse = await fetch(imageUrl)
@@ -20,7 +22,7 @@ export const uploadAttachment = (
 
     const form = new FormData()
     form.append("business_id", businessId)
-    form.append("file", blob)
+    form.append("file", blob, ...(fileName ? [fileName] : []))
     form.append("media_type", "IMAGE")
 
     const client = createTiktokBusinessClient(accessToken)

@@ -17,6 +17,8 @@ const mocks = vi.hoisted(() => ({
   touchLastAccessedAt: vi.fn(),
   deleteObject: vi.fn(),
   getObjectHead: vi.fn(),
+  headObject: vi.fn(),
+  findByPath: vi.fn(),
   deleteIfUnused: vi.fn(),
   getPresignedUpload: vi.fn(),
   resolveTenantSettings: vi.fn(),
@@ -36,6 +38,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     create: mocks.createFile,
     findById: mocks.findById,
     findByIds: mocks.findByIds,
+    findByPath: mocks.findByPath,
     deleteById: mocks.deleteFileById,
     deleteIfUnusedByPosts: mocks.deleteIfUnused,
     setFavourite: mocks.setFavourite,
@@ -53,9 +56,13 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 vi.mock("@chatbotx.io/filesystem", () => ({
   normalizeMimeType: (mimeType: string) => mimeType.trim().toLowerCase(),
+  isStorageObjectMissing: (error: unknown) =>
+    error instanceof Error &&
+    ["NotFound", "NoSuchKey", "InvalidRange"].includes(error.name),
   uploader: {
     deleteObject: mocks.deleteObject,
     getObjectHead: mocks.getObjectHead,
+    headObject: mocks.headObject,
     getPresignedUpload: mocks.getPresignedUpload,
   },
 }))
@@ -185,6 +192,14 @@ describe("mediaLibraryService.createFile with verifyContent", () => {
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0,
   ])
 
+  const FIFTY_MB = 50 * 1024 * 1024
+
+  beforeEach(() => {
+    mocks.headObject.mockResolvedValue({ ContentLength: 100 })
+    mocks.findByPath.mockResolvedValue(null)
+    mocks.deleteObject.mockResolvedValue(undefined)
+  })
+
   test("registers a file whose first bytes are the declared type", async () => {
     mocks.getObjectHead.mockResolvedValue(PNG_HEAD)
     mocks.createFile.mockResolvedValue({ id: "file-1", path: upload.path })
@@ -207,14 +222,102 @@ describe("mediaLibraryService.createFile with verifyContent", () => {
     expect(mocks.createFile).not.toHaveBeenCalled()
   })
 
-  test("answers 422 when nothing was uploaded to the path", async () => {
-    mocks.getObjectHead.mockRejectedValue(
-      Object.assign(new Error("missing"), { name: "NoSuchKey" }),
+  test("answers mediaLibraryFileInvalid when nothing was uploaded to the path", async () => {
+    mocks.headObject.mockRejectedValue(
+      Object.assign(new Error("missing"), { name: "NotFound" }),
     )
 
     await expect(
       mediaLibraryService.createFile(upload, { verifyContent: true }),
-    ).rejects.toMatchObject({ httpStatusCode: 422 })
+    ).rejects.toMatchObject({
+      httpStatusCode: 422,
+      code: "mediaLibraryFileInvalid",
+      data: { reason: "notUploaded" },
+    })
+    expect(mocks.createFile).not.toHaveBeenCalled()
+  })
+
+  test("refuses an empty object, whatever its type", async () => {
+    mocks.headObject.mockResolvedValue({ ContentLength: 0 })
+
+    await expect(
+      mediaLibraryService.createFile(
+        { ...upload, mimeType: "application/pdf" },
+        { verifyContent: true },
+      ),
+    ).rejects.toMatchObject({ data: { reason: "empty" } })
+  })
+
+  test("takes a file of exactly 50 MB and stores the measured size, not the declared one", async () => {
+    mocks.headObject.mockResolvedValue({ ContentLength: FIFTY_MB })
+    mocks.createFile.mockResolvedValue({ id: "file-1", path: upload.path })
+
+    await mediaLibraryService.createFile(
+      { ...upload, mimeType: "application/pdf", size: 1 },
+      { verifyContent: true },
+    )
+
+    expect(mocks.createFile).toHaveBeenCalledWith(
+      expect.objectContaining({ size: FIFTY_MB }),
+    )
+  })
+
+  test("refuses one byte over 50 MB and removes the unused upload", async () => {
+    mocks.headObject.mockResolvedValue({ ContentLength: FIFTY_MB + 1 })
+
+    await expect(
+      mediaLibraryService.createFile(
+        { ...upload, mimeType: "application/pdf" },
+        { verifyContent: true },
+      ),
+    ).rejects.toMatchObject({ data: { reason: "tooLarge" } })
+
+    expect(mocks.deleteObject).toHaveBeenCalledWith(upload.path)
+    expect(mocks.createFile).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    [
+      "an object outside the media-library prefix",
+      "public/space/ws-1/other/obj",
+    ],
+    [
+      "a sent message attachment",
+      "public/space/ws-1/media-library/messages/42",
+    ],
+  ])("never deletes %s on the client's word", async (_name, path) => {
+    mocks.headObject.mockResolvedValue({ ContentLength: FIFTY_MB + 1 })
+
+    await expect(
+      mediaLibraryService.createFile(
+        { ...upload, path, mimeType: "application/pdf" },
+        { verifyContent: true },
+      ),
+    ).rejects.toMatchObject({ data: { reason: "tooLarge" } })
+
+    expect(mocks.deleteObject).not.toHaveBeenCalled()
+  })
+
+  test("never deletes an oversized object a File Manager row already uses", async () => {
+    mocks.headObject.mockResolvedValue({ ContentLength: FIFTY_MB + 1 })
+    mocks.findByPath.mockResolvedValue({ id: "file-9" })
+
+    await expect(
+      mediaLibraryService.createFile(
+        { ...upload, mimeType: "application/pdf" },
+        { verifyContent: true },
+      ),
+    ).rejects.toMatchObject({ data: { reason: "tooLarge" } })
+
+    expect(mocks.deleteObject).not.toHaveBeenCalled()
+  })
+
+  test("does not look at the object when the caller is a server-side import", async () => {
+    mocks.createFile.mockResolvedValue({ id: "file-1", path: upload.path })
+
+    await mediaLibraryService.createFile(upload)
+
+    expect(mocks.headObject).not.toHaveBeenCalled()
   })
 
   test("reads no bytes for a type it has no signature for", async () => {
@@ -546,6 +649,7 @@ describe("mediaLibraryService.presignUpload", () => {
       uploadUrl: "https://s3.example.test/presigned",
       publicUrl:
         "https://cdn.example.test/public/space/ws-1/media-library/id-1",
+      maxBytes: 50 * 1024 * 1024,
     })
     expect(mocks.createPending).toHaveBeenCalledWith({
       workspaceId: "ws-1",
@@ -690,5 +794,39 @@ describe("mediaLibraryService.recordFileAccess", () => {
       workspaceId: "ws-1",
       fileId: "file-1",
     })
+  })
+})
+
+describe("mediaLibraryService.presignUpload with a declared size", () => {
+  const base = {
+    workspaceId: "ws-1",
+    fileName: "a.pdf",
+    mimeType: "application/pdf",
+  }
+
+  test("refuses an empty or oversized file before signing anything", async () => {
+    await expect(
+      mediaLibraryService.presignUpload({ ...base, size: 0 }),
+    ).rejects.toMatchObject({
+      code: "mediaLibraryFileInvalid",
+      data: { reason: "empty" },
+    })
+    await expect(
+      mediaLibraryService.presignUpload({
+        ...base,
+        size: 50 * 1024 * 1024 + 1,
+      }),
+    ).rejects.toMatchObject({ data: { reason: "tooLarge" } })
+
+    expect(mocks.getPresignedUpload).not.toHaveBeenCalled()
+    expect(mocks.createPending).not.toHaveBeenCalled()
+  })
+
+  test("signs a file of exactly 50 MB", async () => {
+    mocks.getPresignedUpload.mockResolvedValue("https://s3.example.test/p")
+
+    await expect(
+      mediaLibraryService.presignUpload({ ...base, size: 50 * 1024 * 1024 }),
+    ).resolves.toMatchObject({ maxBytes: 50 * 1024 * 1024 })
   })
 })

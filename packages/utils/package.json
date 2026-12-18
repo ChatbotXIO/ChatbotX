@@ -85,6 +85,8 @@
     "./image-renditions": "./src/image-renditions.ts",
     "./image-optimize-settings": "./src/image-optimize-settings.ts",
     "./inbound-webhook-channel": "./src/inbound-webhook-channel.ts",
+    "./file-upload-limit": "./src/file-upload-limit.ts",
+    "./inbox-attachment-rules": "./src/inbox-attachment-rules.ts",
     "./inbox-image-support": "./src/inbox-image-support.ts",
     "./json-path": "./src/json-path.ts",
     "./levenshtein": "./src/levenshtein.ts",

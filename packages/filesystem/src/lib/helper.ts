@@ -76,3 +76,32 @@ export const getChannelMediaPrefix = (location: ChannelMediaLocation): string =>
 export const getMirroredChannelMediaPrefix = (
   location: ChannelMediaLocation,
 ): string => `workspace/${getChannelMediaPath(location)}`
+
+/**
+ * Whether a storage read failed because the object is not there. A HEAD has no
+ * body, so S3-compatible servers do not agree on the error name (`NotFound`,
+ * `NoSuchKey`, or `UnknownError` with a 404 status): the status is the check.
+ */
+export function isStorageObjectMissing(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false
+  }
+  const status = (error as { $metadata?: { httpStatusCode?: number } })
+    .$metadata?.httpStatusCode
+  return (
+    status === 404 ||
+    error.name === "NotFound" ||
+    error.name === "NoSuchKey" ||
+    error.name === "InvalidRange"
+  )
+}
+
+/** S3 answers a failed `If-Match` / `x-amz-copy-source-if-match` with 412; compatible servers do not all name it. */
+export function isPreconditionFailed(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === "PreconditionFailed" ||
+      (error as { $metadata?: { httpStatusCode?: number } }).$metadata
+        ?.httpStatusCode === 412)
+  )
+}

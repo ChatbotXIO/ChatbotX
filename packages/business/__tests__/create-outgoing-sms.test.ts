@@ -15,16 +15,19 @@ const mockRecordReply = vi.fn()
 const mockQueueMessageCreatedEvent = vi.fn()
 const mockFindSmsOptIn = vi.fn()
 const mockFindMediaByPath = vi.fn()
+const mockFindMediaByIds = vi.fn()
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   createMessageRepository: async () => ({
     create: mockRepositoryCreate,
     createWithAttachments: vi.fn(),
   }),
+  fileRepository: { listMessageAttachmentUploads: vi.fn(async () => []) },
   flowRepository: { existsInWorkspace: mockFlowExists },
   mediaLibraryFileRepository: {
     findByPath: mockFindMediaByPath,
     findById: vi.fn(),
+    findByIds: mockFindMediaByIds,
   },
 }))
 
@@ -244,6 +247,22 @@ describe("createOutgoing SMS attachments", () => {
         text: "hi",
         mediaFile: { path: "a/b.pdf", mimeType: "application/pdf", size: 4 },
       }),
+    ).rejects.toMatchObject({ code: "SMS_ATTACHMENTS_NOT_SUPPORTED" })
+    expect(mockRepositoryCreate).not.toHaveBeenCalled()
+  })
+
+  test("a file in attachments is refused", async () => {
+    mockFindMediaByIds.mockResolvedValue([
+      {
+        id: "mf-1",
+        name: "b.pdf",
+        path: "a/b.pdf",
+        mimeType: "application/pdf",
+        size: 4,
+      },
+    ])
+    await expect(
+      sendWith("sms", { text: "hi", attachments: [{ mediaFileId: "mf-1" }] }),
     ).rejects.toMatchObject({ code: "SMS_ATTACHMENTS_NOT_SUPPORTED" })
     expect(mockRepositoryCreate).not.toHaveBeenCalled()
   })

@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "Başarıyla senkronize edildi",
     "nameAlreadyExists": "{feature} adı zaten mevcut",
     "unknownError": "Bilinmeyen hata",
+    "sendConnectionError": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     "updatedSuccess": "{feature} başarıyla güncellendi",
     "updateFileComingSoon": "Dosya güncelleme özelliği yakında geliyor",
     "videoError": "Video hatası",
@@ -5222,6 +5223,55 @@
       "cameFrom": "TikTok reklamından geldi:",
       "adId": "Reklam kimliği: {adId}",
       "watchVideo": "Videoyu izle"
+    },
+    "attachments": {
+      "trayLabel": "Gönderilecek dosyalar",
+      "remove": "{name} dosyasını kaldır",
+      "retryFile": "{name} yüklemesini yeniden dene",
+      "uploadingProgress": "Yükleniyor {done}/{total}",
+      "failedTransfer": "Yükleme başarısız",
+      "failedRefused": "Kabul edilmedi",
+      "waitForSend": "Geçerli mesaj gönderilene kadar bekleyin.",
+      "duplicateSkipped": "Atlanan yinelenen dosyalar: {count}",
+      "leftOut": "Eklenmeyen dosyalar: {count}. {channel} mesaj başına daha az dosya kabul eder.",
+      "textInvalid": "Mesaj metni boş veya çok uzun.",
+      "translationTextWithFiles": "Dosyalarla birlikte gönderilen metin çevrilemez. Metni ayrı gönderin veya bu konuşma için çeviriyi kapatın.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} burada dosya gönderemez.",
+        "kindNotSupported": "{name}: {channel} burada bu tür dosyayı gönderemez.",
+        "formatNotSupported": "{name}: {channel} yalnızca {formats} kabul eder.",
+        "fileTooLarge": "{name} çok büyük. {channel} en fazla {limit} boyutunda dosya kabul eder.",
+        "tooManyAttachments": "{channel} burada mesaj başına en fazla {max} dosya kabul eder. Bazılarını kaldırın.",
+        "tooManyMessages": "Bu, {channel} üzerinde {max} mesajdan fazlasını gerektirir. Bazı dosyaları kaldırın.",
+        "singleMessageOnly": "Özel yanıt tek bir mesajdır: yalnızca metin, yalnızca görsel veya tek bir dosya.",
+        "empty": "{name} boş."
+      },
+      "uploadInvalid": {
+        "notFound": "Bir dosya sunucuda bulunamadı. Yeniden ekleyin.",
+        "notUploaded": "Bir dosya yüklenmedi veya yüklemesi zaman aşımına uğradı. Kutuya geri döndü.",
+        "empty": "Bir dosya boş geldi. Yeniden ekleyin.",
+        "tooLarge": "Bir dosya boyut sınırını aşıyor.",
+        "contentTypeMismatch": "Bir dosya belirtilen türde değil.",
+        "alreadyUsed": "Bu mesaj zaten gönderilmiş olabilir. Önce görüşmeyi kontrol edin."
+      },
+      "recovery": {
+        "message": "Bu mesaj zaten gönderilmiş olabilir. Önce görüşmeyi kontrol edin.",
+        "discard": "Sil",
+        "sendAgain": "Yeniden gönder",
+        "discardTitle": "Bu mesaj silinsin mi?",
+        "discardDescription": "Metni ve dosyaları kutudan kaldırılır. Gönderilmediyse kaybolur."
+      },
+      "leaveWithDraft": {
+        "title": "Yazdığınız mesaj silinsin mi?",
+        "body": "Eski bir yorumu yanıtlıyorsunuz. Bu görüşmeden ayrılırsanız yazdığınız mesaj silinecek.",
+        "stay": "Kal",
+        "leave": "Ayrıl"
+      },
+      "replaceFiles": {
+        "title": "Kutudaki dosyalar değiştirilsin mi?",
+        "description": "Kayıtlı yanıtın görselleri, bu bilgisayardan eklediğiniz ve gönderilmemiş dosyaların yerini alır.",
+        "confirm": "Değiştir"
+      }
     },
     "smsOptInRequired": "Bu kişi SMS için onay vermedi. Onayı SMS İznini Ayarla akış adımıyla alın.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Bu dosyalar sunucudan kalıcı olarak silinecek. Bu işlem geri alınamaz.",
     "filesCount": "{count, plural, =0 {Dosya yok} =1 {1 dosya} other {# dosya}}",
     "openMediaLibrary": "Medya Kitaplığını Aç",
-    "uploadFailed": "{name} yüklenemedi"
+    "uploadFailed": "{name} yüklenemedi",
+    "fileInvalid": {
+      "notUploaded": "Dosya yüklemesi tamamlanmadı. Yeniden deneyin.",
+      "empty": "Dosya boş.",
+      "tooLarge": "Dosya 50 MB sınırını aşıyor."
+    }
   },
   "adsCampaign": {
     "title": "Reklamlar",

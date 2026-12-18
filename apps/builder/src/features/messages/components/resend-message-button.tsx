@@ -64,10 +64,8 @@ export function ResendMessageButton({ message }: ResendMessageButtonProps) {
       if (result?.serverError) {
         restore(result.serverError)
       }
-    } catch (error) {
-      restore(
-        error instanceof Error ? error.message : t("messages.unknownError"),
-      )
+    } catch {
+      restore(t("messages.sendConnectionError"))
     }
   }
 

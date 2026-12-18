@@ -201,3 +201,30 @@ describe("sendFlowStep", () => {
     ).rejects.toThrow("does not support")
   })
 })
+
+describe("attachments", () => {
+  test("passes each attachment's name to the mail so the file arrives named", async () => {
+    sendMailMock.mockResolvedValue({ messageId: "<m@acme.test>" })
+
+    await sendMessage({
+      ctx,
+      data: {
+        contact,
+        message: {
+          id: "m1",
+          text: "see attached",
+          attachments: [
+            { url: "https://cdn/a", name: "price-list.pdf" },
+            { url: "https://cdn/b", name: null },
+          ],
+        },
+      },
+    } as never)
+
+    const [mail] = sendMailMock.mock.calls[0] ?? []
+    expect(mail.attachments).toEqual([
+      { filename: "price-list.pdf", path: "https://cdn/a" },
+      { filename: undefined, path: "https://cdn/b" },
+    ])
+  })
+})

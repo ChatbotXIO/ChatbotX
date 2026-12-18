@@ -2,7 +2,9 @@ import {
   mediaLibraryFileService,
   mediaLibraryService,
 } from "@chatbotx.io/business"
+import { MEDIA_LIBRARY_FILE_INVALID_CODE } from "@chatbotx.io/database/partials"
 import {
+  mediaLibraryFileInvalid,
   possibleErrorsOnCreatingResource,
   possibleErrorsOnDeletingResource,
   possibleErrorsOnFindingResource,
@@ -126,19 +128,23 @@ export const mediaLibraryPublicRouter = {
       path: "/v1/media-library/files/upload-url",
       summary: "Create presigned upload URL for media library file",
       description:
-        "Returns a storage `path` and a presigned `uploadUrl` (a 5-minute PUT URL). PUT the file bytes to `uploadUrl`, then pass the same `path` to POST /v1/media-library/files to register the file.",
+        "Returns a storage `path` and a presigned `uploadUrl` (a 5-minute PUT URL). PUT the file bytes to `uploadUrl`, then pass the same `path` to POST /v1/media-library/files to register the file. Files are at most `maxBytes` (50 MB); pass `size` to be refused before uploading.",
       successStatus: 201,
       tags,
     })
     .input(createMediaLibraryUploadUrlPublicRequest)
     .output(createMediaLibraryUploadUrlPublicResponse)
-    .errors(possibleErrorsOnCreatingResource)
+    .errors({
+      ...possibleErrorsOnCreatingResource,
+      [MEDIA_LIBRARY_FILE_INVALID_CODE]: mediaLibraryFileInvalid,
+    })
     .handler(
       async ({ context, input }) =>
         await mediaLibraryService.presignUpload({
           workspaceId: context.workspace.id,
           fileName: input.fileName,
           mimeType: input.mimeType,
+          size: input.size,
         }),
     ),
 
@@ -188,13 +194,16 @@ export const mediaLibraryPublicRouter = {
       path: "/v1/media-library/files",
       summary: "Register uploaded file in media library",
       description:
-        'Registers a file already uploaded to the storage path from `mediaLibrary.createUploadUrl`, making it appear in `mediaLibrary.listFiles`. A file declared as a JPEG, PNG, GIF, WebP, MP4, QuickTime or WebM must start with that format\'s own bytes: the `mimeType` and the extension are not trusted, and a file whose content is another type answers 422 and is deleted. An image or video is returned with `status: "processing"`: the server checks it for Instagram, TikTok and Facebook and may replace it with a converted copy (watch `status` with `mediaLibrary.getFile` until `ready`).',
+        'Registers a file already uploaded to the storage path from `mediaLibrary.createUploadUrl`, making it appear in `mediaLibrary.listFiles`. A file declared as a JPEG, PNG, GIF, WebP, MP4, QuickTime or WebM must start with that format\'s own bytes: the `mimeType` and the extension are not trusted, and a file whose content is another type answers 422 and is deleted. The server measures the stored object: a missing, empty or over-50 MB file answers `mediaLibraryFileInvalid` (422, `data.reason`: `notUploaded`, `empty`, `tooLarge`), and the registered `size` is the measured one. An image or video is returned with `status: "processing"`: the server checks it for Instagram, TikTok and Facebook and may replace it with a converted copy (watch `status` with `mediaLibrary.getFile` until `ready`).',
       successStatus: 201,
       tags,
     })
     .input(createMediaLibraryFilePublicRequest)
     .output(mediaLibraryFileListItemPublicResource)
-    .errors(possibleErrorsOnCreatingResource)
+    .errors({
+      ...possibleErrorsOnCreatingResource,
+      [MEDIA_LIBRARY_FILE_INVALID_CODE]: mediaLibraryFileInvalid,
+    })
     .handler(
       async ({ context, input }) =>
         await mediaLibraryService.createFile(

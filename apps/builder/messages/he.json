@@ -2473,6 +2473,7 @@
     "syncedSuccessfully": "סונכרן בהצלחה",
     "nameAlreadyExists": "השם של {feature} כבר קיים",
     "unknownError": "שגיאה לא ידועה",
+    "sendConnectionError": "לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.",
     "updatedSuccess": "{feature} עודכן בהצלחה",
     "updateFileComingSoon": "אפשרות עדכון קבצים תהיה זמינה בקרוב",
     "videoError": "שגיאת וידאו",
@@ -2648,6 +2649,55 @@
       "cameFrom": "הגיע ממודעת TikTok:",
       "adId": "מזהה מודעה: {adId}",
       "watchVideo": "צפייה בסרטון"
+    },
+    "attachments": {
+      "trayLabel": "קבצים לשליחה",
+      "remove": "הסרת {name}",
+      "retryFile": "נסו להעלות שוב את {name}",
+      "uploadingProgress": "מעלה {done} מתוך {total}",
+      "failedTransfer": "ההעלאה נכשלה",
+      "failedRefused": "לא התקבל",
+      "waitForSend": "המתינו עד שההודעה הנוכחית תישלח.",
+      "duplicateSkipped": "קבצים כפולים שדולגו: {count}",
+      "leftOut": "קבצים שלא נוספו: {count}. ‏{channel} מקבל פחות קבצים בהודעה.",
+      "textInvalid": "טקסט ההודעה ריק או ארוך מדי.",
+      "translationTextWithFiles": "לא ניתן לתרגם טקסט שנשלח יחד עם קבצים. שלחו את הטקסט בנפרד, או כבו את התרגום בשיחה זו.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} לא יכול לשלוח כאן קבצים.",
+        "kindNotSupported": "{name}: ‏{channel} לא יכול לשלוח כאן סוג קובץ זה.",
+        "formatNotSupported": "{name}: ‏{channel} מקבל רק {formats}.",
+        "fileTooLarge": "{name} גדול מדי. ‏{channel} מקבל קבצים עד {limit}.",
+        "tooManyAttachments": "{channel} מקבל כאן עד {max} קבצים בהודעה. הסירו חלק.",
+        "tooManyMessages": "זה ייצור יותר מ-{max} הודעות ב-{channel}. הסירו כמה קבצים.",
+        "singleMessageOnly": "תגובה פרטית היא הודעה אחת: טקסט בלבד, תמונות בלבד או קובץ יחיד.",
+        "empty": "{name} ריק."
+      },
+      "uploadInvalid": {
+        "notFound": "קובץ לא נמצא בשרת. הוסיפו אותו שוב.",
+        "notUploaded": "קובץ לא הועלה או שההעלאה פגה. הוא חזר לתיבה.",
+        "empty": "קובץ הגיע ריק. הוסיפו אותו שוב.",
+        "tooLarge": "קובץ חורג ממגבלת הגודל.",
+        "contentTypeMismatch": "קובץ אינו מהסוג שהוצהר.",
+        "alreadyUsed": "ייתכן שההודעה הזו כבר נשלחה. בדקו קודם את השיחה."
+      },
+      "recovery": {
+        "message": "ייתכן שההודעה הזו כבר נשלחה. בדקו קודם את השיחה.",
+        "discard": "מחיקה",
+        "sendAgain": "שליחה מחדש",
+        "discardTitle": "למחוק את ההודעה הזו?",
+        "discardDescription": "הטקסט והקבצים יוסרו מהתיבה. אם היא לא נשלחה, היא תאבד."
+      },
+      "leaveWithDraft": {
+        "title": "לבטל את ההודעה שאתה כותב?",
+        "body": "אתה מגיב על תגובה ישנה. אם תעזוב את השיחה הזו, ההודעה שאתה כותב תבוטל.",
+        "stay": "להישאר",
+        "leave": "לעזוב"
+      },
+      "replaceFiles": {
+        "title": "להחליף את הקבצים בתיבה?",
+        "description": "תמונות התשובה השמורה יחליפו את הקבצים שהוספתם מהמחשב הזה ולא נשלחו.",
+        "confirm": "החלפה"
+      }
     },
     "smsOptInRequired": "איש קשר זה לא הסכים לקבל SMS. קבלו את הסכמתו באמצעות שלב הפלואו הגדרת הסכמה ל-SMS.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "קבצים אלה יימחקו לצמיתות מהשרת. לא ניתן לבטל פעולה זו.",
     "filesCount": "{count, plural, =0 {אין קבצים} =1 {קובץ אחד} other {# קבצים}}",
     "openMediaLibrary": "פתיחת ספריית מדיה",
-    "uploadFailed": "העלאת {name} נכשלה"
+    "uploadFailed": "העלאת {name} נכשלה",
+    "fileInvalid": {
+      "notUploaded": "הקובץ לא סיים להיעלות. נסו שוב.",
+      "empty": "הקובץ ריק.",
+      "tooLarge": "הקובץ חורג ממגבלת 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "מודעות",

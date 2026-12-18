@@ -22,7 +22,8 @@ import { useConversationIdParam } from "./use-conversation-id-param"
  * issued meanwhile (a deliberate reopen) queues behind the write instead of
  * reusing the older in-flight read.
  *
- * Marking the *open* conversation unread also closes it: an
+ * Marking the *open* conversation unread also closes it, through
+ * `leaveActiveConversation` (a draft the close would lose asks first): an
  * open thread is by definition read, so leaving it on screen as a bold row
  * would only invite the next interaction to read it straight back. The write
  * is registered before the close so the thread's leave path, which runs in
@@ -43,6 +44,9 @@ export function useMarkConversationUnread(conversationId: string) {
   const setActiveConversationId = useChatStore(
     (state) => state.setActiveConversationId,
   )
+  const leaveActiveConversation = useChatStore(
+    (state) => state.leaveActiveConversation,
+  )
   const markManuallyUnread = useChatStore((state) => state.markManuallyUnread)
   const clearManuallyUnread = useChatStore((state) => state.clearManuallyUnread)
   const applyUnreadResult = useChatStore((state) => state.applyUnreadResult)
@@ -53,7 +57,7 @@ export function useMarkConversationUnread(conversationId: string) {
     unreadConversationAction.bind(null, workspaceId, conversationId),
   )
 
-  const markAsUnread = useCallback((): Promise<void> => {
+  const markNow = useCallback((): Promise<void> => {
     // Read before the pin: marking hands the kept row back and clears the flag.
     const markedState = chatStoreApi?.getState()
     // A carried row is never handed back (the close drops it), so only a
@@ -108,8 +112,10 @@ export function useMarkConversationUnread(conversationId: string) {
       )
     registerPendingUnread(conversationId, write)
     if (activeConversationId === conversationId) {
+      // The leave confirm already answered: discarding the draft keeps the
+      // close from asking a second time.
+      setActiveConversationId(null, { discardDraft: true })
       conversationIdParam.clear()
-      setActiveConversationId(null)
     }
     return write
   }, [
@@ -124,6 +130,20 @@ export function useMarkConversationUnread(conversationId: string) {
     setActiveConversationId,
     chatStoreApi,
   ])
+
+  // Marking the open conversation closes it, so a draft the close would lose
+  // holds the whole operation behind the leave confirm: Stay leaves no pin and
+  // no write behind, Leave runs it once. Another conversation never asks.
+  const markAsUnread = useCallback((): Promise<void> => {
+    if (activeConversationId !== conversationId) {
+      return markNow()
+    }
+    let write: Promise<void> = Promise.resolve()
+    leaveActiveConversation(() => {
+      write = markNow()
+    })
+    return write
+  }, [activeConversationId, conversationId, leaveActiveConversation, markNow])
 
   return { markAsUnread, isMarkingUnread: isExecuting }
 }

@@ -5024,6 +5024,7 @@
     "syncedSuccessfully": "Sincronizado com sucesso",
     "nameAlreadyExists": "O nome de {feature} já existe",
     "unknownError": "Erro desconhecido",
+    "sendConnectionError": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
     "updatedSuccess": "{feature} atualizado com sucesso",
     "updateFileComingSoon": "A funcionalidade de atualização de arquivos estará disponível em breve",
     "videoError": "Erro no vídeo",
@@ -5199,6 +5200,55 @@
       "cameFrom": "Veio do anúncio do TikTok:",
       "adId": "ID do anúncio: {adId}",
       "watchVideo": "Ver vídeo"
+    },
+    "attachments": {
+      "trayLabel": "Arquivos para enviar",
+      "remove": "Remover {name}",
+      "retryFile": "Tentar enviar {name} novamente",
+      "uploadingProgress": "Enviando {done} de {total}",
+      "failedTransfer": "Falha no envio",
+      "failedRefused": "Não aceito",
+      "waitForSend": "Aguarde o envio da mensagem atual.",
+      "duplicateSkipped": "Arquivos duplicados ignorados: {count}",
+      "leftOut": "Arquivos não adicionados: {count}. {channel} aceita menos arquivos por mensagem.",
+      "textInvalid": "O texto da mensagem está vazio ou é longo demais.",
+      "translationTextWithFiles": "O texto enviado com arquivos não pode ser traduzido. Envie o texto separadamente ou desative a tradução nesta conversa.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} não pode enviar arquivos aqui.",
+        "kindNotSupported": "{name}: {channel} não pode enviar este tipo de arquivo aqui.",
+        "formatNotSupported": "{name}: {channel} aceita apenas {formats}.",
+        "fileTooLarge": "{name} é grande demais. {channel} aceita arquivos de até {limit}.",
+        "tooManyAttachments": "{channel} aceita no máximo {max} arquivos por mensagem aqui. Remova alguns.",
+        "tooManyMessages": "Isso geraria mais de {max} mensagens em {channel}. Remova alguns arquivos.",
+        "singleMessageOnly": "Uma resposta privada é uma mensagem: só texto, só imagens ou um único arquivo.",
+        "empty": "{name} está vazio."
+      },
+      "uploadInvalid": {
+        "notFound": "Um arquivo não foi encontrado no servidor. Adicione-o novamente.",
+        "notUploaded": "Um arquivo não foi enviado ou o envio expirou. Ele voltou para a caixa de texto.",
+        "empty": "Um arquivo chegou vazio. Adicione-o novamente.",
+        "tooLarge": "Um arquivo excede o limite de tamanho.",
+        "contentTypeMismatch": "Um arquivo não é do tipo informado.",
+        "alreadyUsed": "Esta mensagem pode já ter sido enviada. Verifique a conversa primeiro."
+      },
+      "recovery": {
+        "message": "Esta mensagem pode já ter sido enviada. Verifique a conversa primeiro.",
+        "discard": "Descartar",
+        "sendAgain": "Enviar novamente",
+        "discardTitle": "Descartar esta mensagem?",
+        "discardDescription": "O texto e os arquivos saem da caixa. Se não foi enviada, será perdida."
+      },
+      "leaveWithDraft": {
+        "title": "Descartar a mensagem que você está escrevendo?",
+        "body": "Você está respondendo a um comentário antigo. Se sair desta conversa, a mensagem que você está escrevendo será descartada.",
+        "stay": "Ficar",
+        "leave": "Sair"
+      },
+      "replaceFiles": {
+        "title": "Substituir os arquivos da caixa?",
+        "description": "As imagens da resposta salva substituirão os arquivos adicionados deste computador, que não foram enviados.",
+        "confirm": "Substituir"
+      }
     },
     "smsOptInRequired": "Este contato não aceitou receber SMS. Registre o aceite com o passo de fluxo Definir aceite de SMS.",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "Esses arquivos serão excluídos permanentemente do servidor. Esta ação não pode ser desfeita.",
     "filesCount": "{count, plural, =0 {Nenhum arquivo} =1 {1 arquivo} other {# arquivos}}",
     "openMediaLibrary": "Abrir biblioteca de mídia",
-    "uploadFailed": "Falha ao enviar {name}"
+    "uploadFailed": "Falha ao enviar {name}",
+    "fileInvalid": {
+      "notUploaded": "O arquivo não terminou de ser enviado. Tente novamente.",
+      "empty": "O arquivo está vazio.",
+      "tooLarge": "O arquivo excede o limite de 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Anúncios",

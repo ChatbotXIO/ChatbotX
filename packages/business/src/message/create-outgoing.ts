@@ -72,6 +72,23 @@ import { productMessageService } from "../product-message/service"
 import { reviewService } from "../review/service"
 import { getPublicFileUrl } from "../utils"
 import { recordAgentReply } from "../working-hours/agent-reply-metric"
+import {
+  allOrCleanUp,
+  claimAttachmentUploads,
+  copyAttachmentUploadsToFinalPlace,
+  deleteStorageObjects,
+  deleteTemporaryAttachmentObjects,
+  type MessageAttachmentRef,
+  type ResolvedAttachmentUpload,
+} from "./attachment-upload"
+import {
+  assertChannelAcceptsAttachments,
+  attachmentSource,
+  type LibraryAttachmentFile,
+  type OutgoingAttachment,
+  resolveMediaLibraryFilesByIds,
+  resolveOutgoingAttachments,
+} from "./outgoing-attachments"
 
 type CreateOutgoingInput = (
   | { flowId: string; nodeId?: string }
@@ -89,6 +106,12 @@ type CreateOutgoingInput = (
       }
       mediaFileId?: string
       mediaFileIds?: string[]
+      /**
+       * One ordered list of presigned uploads and File Manager files, with
+       * or without `text`. Exclusive with the fields above (the schema
+       * enforces it).
+       */
+      attachments?: MessageAttachmentRef[]
     }
 ) & {
   inboxId?: string
@@ -124,30 +147,28 @@ type CreateOutgoingInput = (
   automationText?: string
 }
 
-/**
- * Copies a Media Library file into a conversation-scoped path instead of
- * reusing the Media Library file's own S3 key: attachments must outlive the
- * Media Library file they were picked from, since deleting that file (or its
- * folder) later must not break an already-sent message.
- */
-type CopyableMediaLibraryFile = {
-  path: string
-  name: string
-  mimeType: string
-  size: number
-}
-
-const copyMediaLibraryFileToConversationAttachment = async (props: {
-  mediaLibraryFile: CopyableMediaLibraryFile
-  workspaceId: string
-  conversationId: string
-}): Promise<UploadedFile> => {
-  const { mediaLibraryFile, workspaceId, conversationId } = props
-
-  const attachmentPath = pathJoin(
+const newConversationAttachmentPath = (
+  workspaceId: string,
+  conversationId: string,
+): string =>
+  pathJoin(
     `public/space/${workspaceId}/conversations/${conversationId}`,
     createId(),
   )
+
+/**
+ * Copies a Media Library file to `attachmentPath` (a conversation-scoped path
+ * the caller allocated, so it knows the destination even when the copy rejects)
+ * instead of reusing the Media Library file's own S3 key: attachments must
+ * outlive the Media Library file they were picked from, since deleting that
+ * file (or its folder) later must not break an already-sent message.
+ */
+const copyMediaLibraryFileToConversationAttachment = async (props: {
+  mediaLibraryFile: LibraryAttachmentFile
+  attachmentPath: string
+}): Promise<UploadedFile> => {
+  const { mediaLibraryFile, attachmentPath } = props
+
   await uploader.copyObject(mediaLibraryFile.path, attachmentPath)
 
   return {
@@ -159,6 +180,31 @@ const copyMediaLibraryFileToConversationAttachment = async (props: {
   }
 }
 
+const UNUSED_COPY_DELETE_FAILED = "failed to delete an unused attachment copy"
+
+/**
+ * Copies every file or none. Every destination is allocated before its copy
+ * starts, so when one copy fails every attempted destination is deleted: a
+ * rejected copy may still have written its object (the response can be lost).
+ */
+const copyLibraryFilesOrCleanUp = async (
+  files: LibraryAttachmentFile[],
+  workspaceId: string,
+  conversationId: string,
+): Promise<UploadedFile[]> => {
+  const attempts = files.map((mediaLibraryFile) => ({
+    mediaLibraryFile,
+    attachmentPath: newConversationAttachmentPath(workspaceId, conversationId),
+  }))
+  return await allOrCleanUp(
+    attempts.map((attempt) =>
+      copyMediaLibraryFileToConversationAttachment(attempt),
+    ),
+    attempts.map((attempt) => attempt.attachmentPath),
+    UNUSED_COPY_DELETE_FAILED,
+  )
+}
+
 /**
  * Loads the Media Library rows a send refers to (by path, id or ids), each
  * scoped to the workspace so a caller can't reference another workspace's
@@ -167,7 +213,7 @@ const copyMediaLibraryFileToConversationAttachment = async (props: {
 const resolveMediaLibraryFiles = async (
   workspaceId: string,
   input: CreateOutgoingInput,
-): Promise<CopyableMediaLibraryFile[]> => {
+): Promise<LibraryAttachmentFile[]> => {
   if ("mediaFile" in input && input.mediaFile) {
     // Legacy path-based selection, still used by public oRPC APIs.
     const mediaLibraryFile = await mediaLibraryFileRepository.findByPath({
@@ -190,33 +236,25 @@ const resolveMediaLibraryFiles = async (
     return []
   }
 
-  const files = await mediaLibraryFileRepository.findByIds({
-    workspaceId,
-    ids: mediaFileIds,
-  })
-  const filesById = new Map(files.map((file) => [file.id, file]))
-  // Kept in the caller's order — it is the order the attachments are sent.
-  return mediaFileIds.map((mediaFileId) => {
-    const mediaLibraryFile = filesById.get(mediaFileId)
-    if (!mediaLibraryFile) {
-      throw new ChatbotXException("Media library file not found")
-    }
-    return mediaLibraryFile
-  })
+  return await resolveMediaLibraryFilesByIds(workspaceId, mediaFileIds)
 }
 
 const hasDeviceFiles = (input: CreateOutgoingInput): boolean =>
   "files" in input && Boolean(input.files) && (input.files?.length ?? 0) > 0
 
-const countImages = (
+/** The mime types of the files a send carries: attachments, else device files, else File Manager files. */
+const sentMimeTypes = (
   input: CreateOutgoingInput,
-  mediaLibraryFiles: CopyableMediaLibraryFile[],
-): number => {
-  if ("files" in input && input.files && input.files.length > 0) {
-    return input.files.filter((file) => isImageMimeType(file.type)).length
+  mediaLibraryFiles: LibraryAttachmentFile[],
+  attachments: OutgoingAttachment[],
+): string[] => {
+  if (attachments.length > 0) {
+    return attachments.map((item) => attachmentSource(item).mimeType)
   }
-  return mediaLibraryFiles.filter((file) => isImageMimeType(file.mimeType))
-    .length
+  if ("files" in input && input.files && input.files.length > 0) {
+    return input.files.map((file) => file.type)
+  }
+  return mediaLibraryFiles.map((file) => file.mimeType)
 }
 
 /**
@@ -226,11 +264,10 @@ const countImages = (
  */
 const assertReviewReplyAttachments = (
   input: CreateOutgoingInput,
-  mediaLibraryFiles: CopyableMediaLibraryFile[],
+  mediaLibraryFiles: LibraryAttachmentFile[],
+  attachments: OutgoingAttachment[],
 ): void => {
-  const mimeTypes = hasDeviceFiles(input)
-    ? (("files" in input && input.files) || []).map((file) => file.type)
-    : mediaLibraryFiles.map((file) => file.mimeType)
+  const mimeTypes = sentMimeTypes(input, mediaLibraryFiles, attachments)
   if (
     mimeTypes.length > 1 ||
     !mimeTypes.every((mimeType) => isImageMimeType(mimeType))
@@ -605,27 +642,54 @@ export const createOutgoing = async (props: {
   const mediaLibraryFiles = hasDeviceFiles(parsedInput)
     ? []
     : await resolveMediaLibraryFiles(conversation.workspaceId, parsedInput)
+  const outgoingAttachments =
+    "attachments" in parsedInput && parsedInput.attachments
+      ? await resolveOutgoingAttachments({
+          workspaceId: conversation.workspaceId,
+          userId: user?.id ?? null,
+          refs: parsedInput.attachments,
+        })
+      : []
   if (isReviewThread) {
-    assertReviewReplyAttachments(parsedInput, mediaLibraryFiles)
+    assertReviewReplyAttachments(
+      parsedInput,
+      mediaLibraryFiles,
+      outgoingAttachments,
+    )
   }
-
   // SMS sends text only: any file (an image, a PDF, audio) would be dropped by
   // the handler while the message showed it as sent, so refuse it up front.
   if (
     contactInbox.channel === "sms" &&
-    (hasDeviceFiles(parsedInput) || mediaLibraryFiles.length > 0)
+    (hasDeviceFiles(parsedInput) ||
+      mediaLibraryFiles.length > 0 ||
+      outgoingAttachments.length > 0)
   ) {
     throw new SmsAttachmentsNotSupportedError()
   }
+  const parsedChannel = channelTypes.safeParse(contactInbox.channel)
+  const replyKind = resolveInboxReplyKind({
+    channel: parsedChannel.data,
+    hasReplyTarget: Boolean(parsedInput.replyToMessageId),
+    isPrivateReply: Boolean(parsedInput.isPrivateReply),
+  })
   assertChannelAcceptsImages({
     channel: contactInbox.channel,
-    kind: resolveInboxReplyKind({
-      channel: channelTypes.safeParse(contactInbox.channel).data,
-      hasReplyTarget: Boolean(parsedInput.replyToMessageId),
-      isPrivateReply: Boolean(parsedInput.isPrivateReply),
-    }),
-    imageCount: countImages(parsedInput, mediaLibraryFiles),
+    kind: replyKind,
+    imageCount: sentMimeTypes(
+      parsedInput,
+      mediaLibraryFiles,
+      outgoingAttachments,
+    ).filter((mimeType) => isImageMimeType(mimeType)).length,
   })
+  if (outgoingAttachments.length > 0 && parsedChannel.success) {
+    assertChannelAcceptsAttachments({
+      channel: parsedChannel.data,
+      kind: replyKind,
+      text: "text" in parsedInput ? parsedInput.text : undefined,
+      attachments: outgoingAttachments,
+    })
+  }
 
   const { storageUrl } = await resolveTenantSettings({
     workspaceId: conversation.workspaceId,
@@ -655,6 +719,7 @@ export const createOutgoing = async (props: {
   }
 
   let uploadedFiles: UploadedFile[] = []
+  let sentUploads: ResolvedAttachmentUpload[] = []
   if (
     "files" in parsedInput &&
     parsedInput.files &&
@@ -664,15 +729,65 @@ export const createOutgoing = async (props: {
       parsedInput.files,
       `public/space/${conversation.workspaceId}/conversations/${targetConversation.id}`,
     )
-  } else if (mediaLibraryFiles.length > 0) {
-    uploadedFiles = await Promise.all(
-      mediaLibraryFiles.map((mediaLibraryFile) =>
-        copyMediaLibraryFileToConversationAttachment({
-          mediaLibraryFile,
+  } else if (outgoingAttachments.length > 0) {
+    const uploads = outgoingAttachments.flatMap((item) =>
+      "upload" in item ? [item.upload] : [],
+    )
+    // File Manager copies first, then the uploads: copy before claim, so a
+    // failed copy claims nothing and the send can be retried. The claim is never
+    // released (see `claimAttachmentUploads`).
+    const libraryItems = outgoingAttachments.filter(
+      (item) => "libraryFile" in item,
+    )
+    const libraryFiles = await copyLibraryFilesOrCleanUp(
+      libraryItems.map((item) => item.libraryFile),
+      conversation.workspaceId,
+      targetConversation.id,
+    )
+    // Every File Manager copy has a path new to this attempt, so when nothing
+    // sends them (an upload copy or the claim fails, no message is created)
+    // they are deleted again. The upload copies are cleaned by their own step.
+    try {
+      if (uploads.length > 0) {
+        await copyAttachmentUploadsToFinalPlace({
           workspaceId: conversation.workspaceId,
-          conversationId: targetConversation.id,
-        }),
-      ),
+          uploads,
+        })
+        await claimAttachmentUploads({
+          workspaceId: conversation.workspaceId,
+          uploads,
+        })
+      }
+    } catch (error) {
+      await deleteStorageObjects(
+        libraryFiles.map((copy) => copy.originPath),
+        UNUSED_COPY_DELETE_FAILED,
+      )
+      throw error
+    }
+    // One copy per File Manager entry, in order (`copyLibraryFilesOrCleanUp`).
+    let libraryIndex = 0
+    uploadedFiles = outgoingAttachments.map((item): UploadedFile => {
+      if (!("upload" in item)) {
+        return libraryFiles[libraryIndex++]
+      }
+      const { upload } = item
+      return {
+        name: upload.name,
+        mimeType: upload.mimeType,
+        originPath: upload.originPath,
+        size: upload.size,
+        fileType: upload.fileType,
+        width: upload.width,
+        height: upload.height,
+      }
+    })
+    sentUploads = uploads
+  } else if (mediaLibraryFiles.length > 0) {
+    uploadedFiles = await copyLibraryFilesOrCleanUp(
+      mediaLibraryFiles,
+      conversation.workspaceId,
+      targetConversation.id,
     )
   }
 
@@ -734,6 +849,9 @@ export const createOutgoing = async (props: {
     attachmentInputs.length > 0
       ? await repository.createWithAttachments(messageInput, attachmentInputs)
       : await repository.create(messageInput)
+
+  // The sent files stay at their final place; only the temporary objects go.
+  await deleteTemporaryAttachmentObjects(sentUploads)
 
   await contactInboxService.updateTracking({
     contactInboxId: contactInbox.id,

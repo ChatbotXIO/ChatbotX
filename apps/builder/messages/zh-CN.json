@@ -6316,6 +6316,7 @@
     "success": "成功",
     "syncedSuccessfully": "同步成功",
     "unknownError": "未知错误",
+    "sendConnectionError": "无法连接到服务器。请检查网络连接后重试。",
     "unsetDefaultDescription": "您确定要取消缺省 AI Agent 吗？",
     "updateFileComingSoon": "更新文件功能即将推出",
     "updatedSuccess": "{feature} 更新成功",
@@ -6430,6 +6431,55 @@
       "cameFrom": "来自 TikTok 广告：",
       "adId": "广告 ID：{adId}",
       "watchVideo": "观看视频"
+    },
+    "attachments": {
+      "trayLabel": "待发送的文件",
+      "remove": "移除 {name}",
+      "retryFile": "重新上传 {name}",
+      "uploadingProgress": "正在上传 {done}/{total}",
+      "failedTransfer": "上传失败",
+      "failedRefused": "未被接受",
+      "waitForSend": "请等待当前消息发送完成。",
+      "duplicateSkipped": "已跳过重复文件：{count}",
+      "leftOut": "未添加的文件：{count}。{channel}单条消息可带的文件更少。",
+      "textInvalid": "消息文本为空或过长。",
+      "translationTextWithFiles": "随文件发送的文字无法翻译。请单独发送文字,或为此对话关闭翻译。",
+      "refusal": {
+        "attachmentsNotSupported": "{channel}在此处无法发送文件。",
+        "kindNotSupported": "{name}：{channel}在此处无法发送这种类型的文件。",
+        "formatNotSupported": "{name}：{channel}仅接受 {formats}。",
+        "fileTooLarge": "{name} 太大。{channel}接受不超过 {limit} 的文件。",
+        "tooManyAttachments": "{channel}在此处单条消息最多 {max} 个文件，请移除一些。",
+        "tooManyMessages": "这在{channel}上会超过 {max} 条消息，请移除一些文件。",
+        "singleMessageOnly": "私信回复只能是一条消息：仅文本、仅图片或单个文件。",
+        "empty": "{name} 为空。"
+      },
+      "uploadInvalid": {
+        "notFound": "服务器上找不到某个文件，请重新添加。",
+        "notUploaded": "某个文件未上传或上传已过期，已放回输入框。",
+        "empty": "某个文件上传后为空，请重新添加。",
+        "tooLarge": "某个文件超过大小限制。",
+        "contentTypeMismatch": "某个文件的类型与声明不符。",
+        "alreadyUsed": "这条消息可能已经发送。请先查看会话。"
+      },
+      "recovery": {
+        "message": "这条消息可能已经发送。请先查看会话。",
+        "discard": "放弃",
+        "sendAgain": "重新发送",
+        "discardTitle": "放弃这条消息？",
+        "discardDescription": "其文本和文件将从输入框移除。如果尚未发送，将会丢失。"
+      },
+      "leaveWithDraft": {
+        "title": "放弃正在编写的消息？",
+        "body": "你正在回复一条较早的评论。如果离开此会话，正在编写的消息将被放弃。",
+        "stay": "留下",
+        "leave": "离开"
+      },
+      "replaceFiles": {
+        "title": "替换输入框中的文件？",
+        "description": "已保存回复的图片将替换您从此电脑添加且尚未发送的文件。",
+        "confirm": "替换"
+      }
     },
     "smsOptInRequired": "此联系人尚未订阅短信。请使用流程步骤“设置短信订阅”让其订阅。",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "这些文件将从服务器永久删除。此操作无法撤销。",
     "filesCount": "{count, plural, =0 {没有文件} =1 {1 个文件} other {# 个文件}}",
     "openMediaLibrary": "打开媒体库",
-    "uploadFailed": "{name} 上传失败"
+    "uploadFailed": "{name} 上传失败",
+    "fileInvalid": {
+      "notUploaded": "文件未上传完成，请重试。",
+      "empty": "文件为空。",
+      "tooLarge": "文件超过 50 MB 限制。"
+    }
   },
   "adsCampaign": {
     "title": "广告",

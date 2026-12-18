@@ -8,12 +8,13 @@ import { disableBotAfterMemberReplyAction } from "@/features/conversations/actio
 import { useCacheBotStates } from "@/features/conversations/hooks/use-cache-bot-states"
 import { isConversationActive } from "@/features/conversations/utils/bot-state"
 import { useWorkspaceId } from "@/hooks/routing"
+import { useAttachmentUploadRunner } from "../lib/use-attachment-upload-runner"
 import { useSendQueueRunner } from "../lib/use-send-queue-runner"
 
 /**
  * Mounted once beside `ChatRealtime`, outside the panes: on mobile the message
  * pane unmounts when the user goes back to the list, and queued messages must
- * keep going out. Once the server has queued a message, a human reply pauses
+ * keep going out, and so must the uploads of messages with files. Once the server has queued a message, a human reply pauses
  * the conversation's bot.
  */
 export function SendQueueRunner() {
@@ -44,6 +45,14 @@ export function SendQueueRunner() {
     [conversations, disableBot],
   )
 
-  useSendQueueRunner({ onSubmitted })
+  // Files are uploaded here, not in the composer: the message pane unmounts on
+  // mobile when the agent goes back to the list, and the upload must go on.
+  const { onBatchPartStarted, onBatchPartFailed } = useAttachmentUploadRunner()
+
+  useSendQueueRunner({
+    onSubmitted,
+    onBatchPartStarted,
+    onBatchPartFailed,
+  })
   return null
 }

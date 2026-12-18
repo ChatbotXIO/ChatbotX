@@ -11,6 +11,7 @@ export const TRANSLATE_NON_TEXT_FIELDS = [
   "mediaFile",
   "mediaFileId",
   "mediaFileIds",
+  "attachments",
   "products",
   "channelPost",
   "flowId",

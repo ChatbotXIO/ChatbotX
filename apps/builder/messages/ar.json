@@ -5047,6 +5047,7 @@
     "syncedSuccessfully": "تمت المزامنة بنجاح",
     "nameAlreadyExists": "اسم {feature} مستخدم بالفعل",
     "unknownError": "خطأ غير معروف",
+    "sendConnectionError": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك ثم حاول مرة أخرى.",
     "updatedSuccess": "تم تحديث {feature} بنجاح",
     "updateFileComingSoon": "ستتوفر ميزة تحديث الملفات قريبًا",
     "videoError": "خطأ في الفيديو",
@@ -5222,6 +5223,55 @@
       "cameFrom": "جاء من إعلان TikTok:",
       "adId": "معرّف الإعلان: {adId}",
       "watchVideo": "مشاهدة الفيديو"
+    },
+    "attachments": {
+      "trayLabel": "الملفات المراد إرسالها",
+      "remove": "إزالة {name}",
+      "retryFile": "إعادة محاولة رفع {name}",
+      "uploadingProgress": "جارٍ الرفع {done} من {total}",
+      "failedTransfer": "فشل الرفع",
+      "failedRefused": "غير مقبول",
+      "waitForSend": "انتظر حتى تُرسل الرسالة الحالية.",
+      "duplicateSkipped": "ملفات مكررة تم تخطيها: {count}",
+      "leftOut": "ملفات لم تُضف: {count}. تقبل {channel} عددًا أقل من الملفات في الرسالة الواحدة.",
+      "textInvalid": "نص الرسالة فارغ أو طويل جدًا.",
+      "translationTextWithFiles": "لا يمكن ترجمة النص المرسل مع الملفات. أرسل النص بمفرده، أو أوقف الترجمة لهذه المحادثة.",
+      "refusal": {
+        "attachmentsNotSupported": "لا تستطيع {channel} إرسال ملفات هنا.",
+        "kindNotSupported": "{name}: لا تستطيع {channel} إرسال هذا النوع من الملفات هنا.",
+        "formatNotSupported": "{name}: تقبل {channel} {formats} فقط.",
+        "fileTooLarge": "{name} كبير جدًا. تقبل {channel} ملفات حتى {limit}.",
+        "tooManyAttachments": "تقبل {channel} هنا {max} ملفات كحد أقصى في الرسالة. أزل بعضها.",
+        "tooManyMessages": "سينتج عن هذا أكثر من {max} رسائل على {channel}. أزل بعض الملفات.",
+        "singleMessageOnly": "الرد الخاص رسالة واحدة: نص فقط أو صور فقط أو ملف واحد.",
+        "empty": "{name} فارغ."
+      },
+      "uploadInvalid": {
+        "notFound": "لم يُعثر على ملف على الخادم. أضفه مرة أخرى.",
+        "notUploaded": "لم يُرفع ملف أو انتهت مهلة رفعه. عاد إلى مربع الكتابة.",
+        "empty": "وصل ملف فارغًا. أضفه مرة أخرى.",
+        "tooLarge": "ملف يتجاوز حد الحجم.",
+        "contentTypeMismatch": "ملف ليس من النوع المعلن.",
+        "alreadyUsed": "ربما أُرسلت هذه الرسالة بالفعل. تحقق من المحادثة أولًا."
+      },
+      "recovery": {
+        "message": "ربما أُرسلت هذه الرسالة بالفعل. تحقق من المحادثة أولًا.",
+        "discard": "تجاهل",
+        "sendAgain": "إرسال مرة أخرى",
+        "discardTitle": "تجاهل هذه الرسالة؟",
+        "discardDescription": "ستُزال نصوصها وملفاتها من المربع. وإن لم تُرسل فستُفقد."
+      },
+      "leaveWithDraft": {
+        "title": "تجاهل الرسالة التي تكتبها؟",
+        "body": "أنت ترد على تعليق أقدم. إذا غادرت هذه المحادثة، فسيتم تجاهل الرسالة التي تكتبها.",
+        "stay": "البقاء",
+        "leave": "المغادرة"
+      },
+      "replaceFiles": {
+        "title": "استبدال الملفات في المربع؟",
+        "description": "ستحل صور الرد المحفوظ محل الملفات التي أضفتها من هذا الكمبيوتر ولم تُرسل.",
+        "confirm": "استبدال"
+      }
     },
     "smsOptInRequired": "لم تشترك جهة الاتصال هذه في SMS. اشترك بها عبر خطوة التدفق «تعيين الاشتراك في SMS».",
     "smsChannelBadge": "SMS",
@@ -11613,7 +11663,12 @@
     "confirmDeleteFilesDescription": "سيتم حذف هذه الملفات نهائيًا من الخادم. لا يمكن التراجع عن هذا الإجراء.",
     "filesCount": "{count, plural, =0 {لا توجد ملفات} =1 {ملف واحد} other {# ملفات}}",
     "openMediaLibrary": "فتح مكتبة الوسائط",
-    "uploadFailed": "فشل رفع {name}"
+    "uploadFailed": "فشل رفع {name}",
+    "fileInvalid": {
+      "notUploaded": "لم يكتمل رفع الملف. حاول مرة أخرى.",
+      "empty": "الملف فارغ.",
+      "tooLarge": "الملف يتجاوز حد 50 ميغابايت."
+    }
   },
   "adsCampaign": {
     "title": "الإعلانات",

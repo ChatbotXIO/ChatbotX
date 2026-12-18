@@ -415,6 +415,7 @@ chatbotx contacts message get <identifier> <messageId>
 chatbotx contacts message send <identifier>          # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
                                                      #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
+                                                     #  --attachments (JSON array, 1-10, in order, with or without --text: [{"uploadId"},{"mediaFileId"}]; uploads from `messages attachment-upload create`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx contacts flow add <identifier> --flowId <flowId>  # [--inboxId]
@@ -475,6 +476,8 @@ chatbotx conversations unmark-order add <id>        # reverse mark-order (idempo
 chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs
 
 # Messages
+chatbotx messages attachment-upload create --fileName <name> --mimeType <type> --size <bytes>  # Step 1 of sending a file (max 50 MB): returns uploadId, uploadUrl, contentType.
+                                                     # Step 2: PUT the bytes to uploadUrl within 5 minutes with exactly that Content-Type. Step 3: send within 24 hours with `conversations message send <conversationId> --attachments '[{"uploadId":"<id>"}]'` or `contacts message send <identifier> --attachments ...` (422 attachmentUploadInvalid with data.uploadId/data.reason when it cannot be sent)
 chatbotx conversations messages list <conversationId>  # [--perPage --cursor]  perPage default 20, max 50
 chatbotx conversations message get <conversationId> <messageId> --createdAt <createdAt>
 chatbotx conversations flow-response get <conversationId> <messageId> --createdAt <createdAt>  # WhatsApp Flow answers, labelled
@@ -482,6 +485,7 @@ chatbotx conversations flow-response get <conversationId> <messageId> --createdA
 chatbotx conversations message send <conversationId>   # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
                                                      #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
+                                                     #  --attachments (JSON array, 1-10, in order, with or without --text: [{"uploadId"},{"mediaFileId"}]; uploads from `messages attachment-upload create`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx conversations messages update <conversationId> <messageId> --createdAt <createdAt> --newText <newText>
@@ -1405,7 +1409,7 @@ Click stats: `chatbotx analytics magic-links-stats --linkId <id>`.
 ```bash
 chatbotx media-library folders                        # List (GET) / create (POST) folders (names collide, see note)
 chatbotx media-library find-by-folders <folderId>      # Rename (PUT) / delete+contents (DELETE), collide, see note
-chatbotx media-library files-upload-url --fileName <fileName> --mimeType <mimeType>  # Get presigned upload URL
+chatbotx media-library files-upload-url --fileName <fileName> --mimeType <mimeType>  # [--size <bytes>] Get presigned upload URL (max 50 MB, returned as maxBytes; an empty or oversized --size is refused with mediaLibraryFileInvalid). Register the file after the PUT: the server measures the stored object
 chatbotx media-library files                           # List (GET) / register uploaded file (POST), collide, see note
                                                      # list: [--fileType image] to return images only
 chatbotx media-library find-by-files <fileId>          # Get (GET) / delete (DELETE) file, collide, see note

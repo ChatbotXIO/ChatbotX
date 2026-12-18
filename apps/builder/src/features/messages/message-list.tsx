@@ -41,6 +41,7 @@ import {
 } from "./components/tiktok-ad-card"
 import { findLatestMessageIdByAuthor } from "./lib/find-latest-message-id-by-author"
 import { canPrivateReplyToComment } from "./lib/private-reply"
+import { useReplyChip } from "./lib/use-composer-attachments"
 import type { MessageResourceWithRelations } from "./schema/resource"
 
 const START_INDEX = 100_000
@@ -213,10 +214,12 @@ export function MessageList() {
     },
   )
 
+  const pickReply = useReplyChip(activeConversationId)
+
   const handleReplyComment = (comment: { commentId: string; text: string }) => {
     const message = messages.find((m) => m.sourceId === comment.commentId)
     if (message) {
-      setReplyToMessage(message)
+      pickReply(message)
     }
   }
 
@@ -226,7 +229,7 @@ export function MessageList() {
   }) => {
     const message = messages.find((m) => m.sourceId === comment.commentId)
     if (message) {
-      setReplyToMessage(message, true)
+      pickReply(message, true)
     }
   }
 
