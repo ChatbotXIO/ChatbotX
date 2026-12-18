@@ -57,6 +57,8 @@ export const CHANNEL_CONNECT_ERRORS = [
   "duplicated",
   /** The user withheld a permission the channel cannot work without. */
   "missingScopes",
+  /** The workspace owner's plan has no room for another channel. */
+  "channelLimitReached",
 ] as const
 
 export type ChannelConnectError = (typeof CHANNEL_CONNECT_ERRORS)[number]

@@ -572,6 +572,26 @@ class TiktokIntegrationService extends BaseService {
     )
   }
 
+  /**
+   * Whether another workspace still holds a TikTok row for this account. Any
+   * such row blocks the connect — `IntegrationTiktok_openId_key` is global —
+   * whatever state its inbox is in, so status is deliberately not filtered.
+   */
+  private async isOpenIdHeldByAnotherWorkspace(input: {
+    tx: DatabaseClient
+    openId: string
+    workspaceId: string
+  }): Promise<boolean> {
+    const row = await input.tx.query.integrationTiktokModel.findFirst({
+      columns: { id: true },
+      where: {
+        openId: input.openId,
+        workspaceId: { ne: input.workspaceId },
+      },
+    })
+    return row !== undefined
+  }
+
   async connect(input: {
     workspaceId: string
     ownerId: string
@@ -598,10 +618,26 @@ class TiktokIntegrationService extends BaseService {
       },
       () =>
         db.transaction(async (tx) => {
-          // Guards against two different workspaces simultaneously claiming
-          // the same TikTok account. `connect.action.ts` catches this
-          // specific `channelDuplicated` code to redirect with a friendly
-          // error.
+          // Guards against two different workspaces claiming the same TikTok
+          // account. The OAuth callback turns the `channelDuplicated` code
+          // into the "already connected to another workspace" toast.
+          //
+          // Checked by `openId` first: it is what `IntegrationTiktok_openId_key`
+          // enforces across every workspace, and it never changes. The inbox
+          // `sourceId` the username check below reads does not identify the
+          // account reliably — a connect through a connect session stores the
+          // `openId` there, the OAuth callback the username, and the owner can
+          // rename the account. Missing it here let the insert hit the unique
+          // index instead, which surfaced as a 500 page.
+          if (
+            await this.isOpenIdHeldByAnotherWorkspace({
+              tx,
+              openId,
+              workspaceId,
+            })
+          ) {
+            throw channelDuplicatedException()
+          }
           if (
             await inboxService.isConnected({
               tx,

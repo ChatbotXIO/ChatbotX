@@ -4694,6 +4694,9 @@
       "generic": "Connessione annullata: alcune autorizzazioni non sono state concesse. Riconnettiti e accetta tutte le autorizzazioni richieste.",
       "tiktok": "Connessione a TikTok annullata: alcune autorizzazioni non sono state concesse. Riconnettiti e accetta tutte le autorizzazioni richieste."
     },
+    "channelLimitReached": {
+      "generic": "Il tuo piano non ha spazio per un altro canale."
+    },
     "reconnect": {
       "success": "Canale ricollegato correttamente.",
       "errors": {

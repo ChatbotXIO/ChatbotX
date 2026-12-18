@@ -4694,6 +4694,9 @@
       "generic": "Verbinding geannuleerd: sommige machtigingen zijn niet verleend. Maak opnieuw verbinding en accepteer alle gevraagde machtigingen.",
       "tiktok": "TikTok-verbinding geannuleerd: sommige machtigingen zijn niet verleend. Maak opnieuw verbinding en accepteer alle gevraagde machtigingen."
     },
+    "channelLimitReached": {
+      "generic": "Je abonnement heeft geen ruimte voor nog een kanaal."
+    },
     "reconnect": {
       "success": "Kanaal opnieuw gekoppeld.",
       "errors": {

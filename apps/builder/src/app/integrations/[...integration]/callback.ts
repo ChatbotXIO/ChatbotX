@@ -75,6 +75,7 @@ import { getCurrentUser } from "@/lib/auth/utils"
 import {
   buildChannelErrorRedirectUrl,
   buildReconnectRedirectUrl,
+  type ChannelConnectError,
 } from "@/lib/channel-reconnect"
 import { logger } from "@/lib/log"
 import { resolveRelayTarget, sanitizeReferer } from "@/lib/oauth-referer"
@@ -139,6 +140,43 @@ const stateValidationSchema = z.object({
   capiIntegrationId: zodBigintAsString().optional(),
   nonce: z.string().min(1).optional(),
 })
+
+/**
+ * The channels settings page of `workspaceId` for `channel`, on the origin of
+ * the sanitized referer so a branded domain is kept. A relative referer (the
+ * sanitizer's fallback) yields a relative path.
+ */
+const channelSettingsUrlOnReferer = (
+  safeReferer: string,
+  workspaceId: string,
+  channel: string,
+): string => {
+  const path = `/space/${workspaceId}/settings/channels?channel=${channel}`
+  return URL.canParse(safeReferer)
+    ? new URL(path, safeReferer).toString()
+    : path
+}
+
+/**
+ * The toast a refused TikTok connect relays back, or `null` for an error that
+ * is a real failure. `connectionAlreadyConnected` is the same refusal as
+ * `channelDuplicated`, raised by `IntegrationTiktok_openId_key` when a
+ * concurrent connect slips past the duplicate check.
+ */
+const tiktokConnectErrorOf = (error: unknown): ChannelConnectError | null => {
+  if (!(error instanceof ChatbotXException)) {
+    return null
+  }
+  switch (error.code) {
+    case "channelDuplicated":
+    case "connectionAlreadyConnected":
+      return "duplicated"
+    case "channelLimitReached":
+      return "channelLimitReached"
+    default:
+      return null
+  }
+}
 
 const redirectWithMetaCapiOutcome = (
   outcome: CapiConnectResult | CapiBatchOutcome | "notFound",
@@ -1108,6 +1146,15 @@ export const handleCallback = async (
         "/integrations/tiktok/callback",
       )
 
+      // Where a refused connect lands. A connect started without a workspace
+      // (`/channels/create`) carries the home page as its referer, and that
+      // page has no `useChannelConnectError`, so the toast would never show:
+      // send it to the channels settings of the workspace just created
+      // instead, on the referer's own (possibly branded) origin.
+      const tiktokErrorReferer = stateParams.workspaceId
+        ? safeReferer
+        : channelSettingsUrlOnReferer(safeReferer, workspace.id, "tiktok")
+
       try {
         await connectTiktokHandler({
           tiktokSettings: tiktokCredential.config,
@@ -1136,7 +1183,17 @@ export const handleCallback = async (
             "Refused TikTok connect: required scopes were not granted",
           )
           return redirect(
-            buildChannelErrorRedirectUrl(safeReferer, "missingScopes"),
+            buildChannelErrorRedirectUrl(tiktokErrorReferer, "missingScopes"),
+          )
+        }
+        // The account is held by another workspace, or the plan has no room
+        // for another channel: an expected refusal, shown as a toast on the
+        // referer rather than a 500 page. `connectTiktokHandler` logged the
+        // workspace and openId.
+        const connectError = tiktokConnectErrorOf(error)
+        if (connectError) {
+          return redirect(
+            buildChannelErrorRedirectUrl(tiktokErrorReferer, connectError),
           )
         }
         throw error

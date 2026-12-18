@@ -3415,6 +3415,9 @@
       "generic": "連線已取消：部分權限未授予。請重新連線並接受所有要求的權限。",
       "tiktok": "TikTok 連線已取消：部分權限未授予。請重新連線並接受所有要求的權限。"
     },
+    "channelLimitReached": {
+      "generic": "目前方案無法再新增管道。"
+    },
     "reconnect": {
       "success": "頻道重新連線成功。",
       "errors": {

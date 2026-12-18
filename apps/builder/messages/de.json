@@ -4694,6 +4694,9 @@
       "generic": "Verbindung abgebrochen: Einige Berechtigungen wurden nicht erteilt. Bitte verbinde erneut und akzeptiere alle angeforderten Berechtigungen.",
       "tiktok": "TikTok-Verbindung abgebrochen: Einige Berechtigungen wurden nicht erteilt. Bitte verbinde erneut und akzeptiere alle angeforderten Berechtigungen."
     },
+    "channelLimitReached": {
+      "generic": "Dein Tarif hat keinen Platz für einen weiteren Kanal."
+    },
     "reconnect": {
       "success": "Kanal erfolgreich erneut verbunden.",
       "errors": {

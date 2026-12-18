@@ -1402,6 +1402,9 @@
       "generic": "Connection cancelled: some permissions were not granted. Please connect again and accept every requested permission.",
       "tiktok": "TikTok connection cancelled: some permissions were not granted. Please connect again and accept every requested permission."
     },
+    "channelLimitReached": {
+      "generic": "Your plan has no room for another channel."
+    },
     "reconnect": {
       "success": "Channel reconnected successfully.",
       "errors": {

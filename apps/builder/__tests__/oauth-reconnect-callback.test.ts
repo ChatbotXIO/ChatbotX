@@ -339,6 +339,19 @@ vi.mock("next/navigation", () => ({
   redirect: mockRedirect,
 }))
 
+// A connect started from `/channels/create` carries no workspaceId: the
+// callback creates the user's first workspace.
+const { mockCreateFirstWorkspace } = vi.hoisted(() => ({
+  mockCreateFirstWorkspace: vi.fn(),
+}))
+
+vi.mock("@/lib/workspace/create-first-workspace", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/lib/workspace/create-first-workspace")
+  >()),
+  createFirstWorkspace: mockCreateFirstWorkspace,
+}))
+
 vi.mock("@/features/integration-messenger/actions/reconnect-callback", () => ({
   reconnectMessengerHandler: mockReconnectMessengerHandler,
 }))
@@ -429,6 +442,7 @@ const { handleCallback } = await import(
   "../src/app/integrations/[...integration]/callback"
 )
 const { sanitizeReferer } = await import("@/lib/oauth-referer")
+const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 
 const REFERER =
   "https://app.example.com/space/1/settings/channels?channel=messenger"
@@ -1209,5 +1223,69 @@ describe("handleCallback OAuth reconnect", () => {
     expect(mockConnectZaloHandler).toHaveBeenCalled()
     expect(mockConnectTiktokHandler).toHaveBeenCalled()
     expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+  })
+
+  // Production case: a TikTok account held by another workspace surfaced as
+  // `connectionAlreadyConnected` and the callback answered with a 500 page.
+  test.each([
+    ["channelDuplicated", "duplicated"],
+    ["connectionAlreadyConnected", "duplicated"],
+    ["channelLimitReached", "channelLimitReached"],
+  ])("tiktok connect refused with %s redirects to the referer with error=%s", async (code, expectedError) => {
+    mockConnectTiktokHandler.mockRejectedValueOnce(
+      new ChatbotXException("refused", code),
+    )
+
+    await handleCallback(
+      "tiktok",
+      buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+    )
+
+    const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
+    expect(redirectTarget.origin).toBe("https://app.example.com")
+    expect(redirectTarget.searchParams.get("error")).toBe(expectedError)
+  })
+
+  // Without a workspaceId the referer is the home page, which shows no
+  // connect-error toast: the refusal lands on the new workspace's TikTok
+  // settings instead, on the referer's origin.
+  test.each([
+    ["channelDuplicated", "duplicated"],
+    ["channelLimitReached", "channelLimitReached"],
+  ])("tiktok connect without a workspace refused with %s redirects to the new workspace's channel settings", async (code, expectedError) => {
+    mockCreateFirstWorkspace.mockResolvedValueOnce({
+      id: "77",
+      ownerId: "user-1",
+      tenantId: "1",
+    })
+    mockConnectTiktokHandler.mockRejectedValueOnce(
+      new ChatbotXException("refused", code),
+    )
+
+    await handleCallback(
+      "tiktok",
+      buildCallbackRequest("tiktok", {
+        referer: "https://app.example.com/",
+      }),
+    )
+
+    expect(mockCreateFirstWorkspace).toHaveBeenCalledWith("user-1")
+    const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
+    expect(redirectTarget.origin).toBe("https://app.example.com")
+    expect(redirectTarget.pathname).toBe("/space/77/settings/channels")
+    expect(redirectTarget.searchParams.get("channel")).toBe("tiktok")
+    expect(redirectTarget.searchParams.get("error")).toBe(expectedError)
+  })
+
+  test("tiktok connect failing for any other reason still throws", async () => {
+    mockConnectTiktokHandler.mockRejectedValueOnce(new Error("boom"))
+
+    await expect(
+      handleCallback(
+        "tiktok",
+        buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+      ),
+    ).rejects.toThrow("boom")
+    expect(mockRedirect).not.toHaveBeenCalled()
   })
 })

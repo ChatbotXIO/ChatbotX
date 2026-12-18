@@ -4694,6 +4694,9 @@
       "generic": "Connexion annulée : certaines autorisations n'ont pas été accordées. Reconnectez-vous et acceptez toutes les autorisations demandées.",
       "tiktok": "Connexion TikTok annulée : certaines autorisations n'ont pas été accordées. Reconnectez-vous et acceptez toutes les autorisations demandées."
     },
+    "channelLimitReached": {
+      "generic": "Votre forfait ne permet pas d'ajouter un autre canal."
+    },
     "reconnect": {
       "success": "Canal reconnecté.",
       "errors": {

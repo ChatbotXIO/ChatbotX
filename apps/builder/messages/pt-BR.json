@@ -4671,6 +4671,9 @@
       "generic": "Conexão cancelada: algumas permissões não foram concedidas. Conecte novamente e aceite todas as permissões solicitadas.",
       "tiktok": "Conexão com o TikTok cancelada: algumas permissões não foram concedidas. Conecte novamente e aceite todas as permissões solicitadas."
     },
+    "channelLimitReached": {
+      "generic": "Seu plano não tem espaço para outro canal."
+    },
     "reconnect": {
       "success": "Canal reconectado com sucesso.",
       "errors": {
