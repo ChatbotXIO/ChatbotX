@@ -34,7 +34,11 @@ export type FacebookHelperPage = FacebookPageHelperSettings & {
   adminFacebookUserId: string | null
 }
 
-const pageColumns = {
+/**
+ * Built on call, not at import: a module-level `sql` would run while tests
+ * that mock `@chatbotx.io/database/client` import the repositories barrel.
+ */
+const pageColumns = () => ({
   integrationId: integrationMessengerModel.id,
   inboxId: integrationMessengerModel.inboxId,
   workspaceId: integrationMessengerModel.workspaceId,
@@ -47,7 +51,7 @@ const pageColumns = {
     integrationMessengerModel.commentHelperForInboxReplies,
   commentHelperFallbackToMainToken:
     integrationMessengerModel.commentHelperFallbackToMainToken,
-}
+})
 
 export const facebookPageHelperAccountRepository = {
   /** A Messenger page (channel) of this workspace, by its integration id. */
@@ -56,7 +60,7 @@ export const facebookPageHelperAccountRepository = {
     tx: DatabaseClient = db,
   ): Promise<FacebookHelperPage | null> {
     const [row] = await tx
-      .select(pageColumns)
+      .select(pageColumns())
       .from(integrationMessengerModel)
       .where(
         and(
@@ -74,7 +78,7 @@ export const facebookPageHelperAccountRepository = {
     tx: DatabaseClient = db,
   ): Promise<FacebookHelperPage | null> {
     const [row] = await tx
-      .select(pageColumns)
+      .select(pageColumns())
       .from(integrationMessengerModel)
       .where(
         and(
@@ -95,7 +99,7 @@ export const facebookPageHelperAccountRepository = {
     tx: DatabaseClient,
   ): Promise<FacebookHelperPage | null> {
     const [row] = await tx
-      .select(pageColumns)
+      .select(pageColumns())
       .from(integrationMessengerModel)
       .where(
         and(
@@ -114,7 +118,7 @@ export const facebookPageHelperAccountRepository = {
     tx: DatabaseClient,
   ): Promise<FacebookHelperPage | null> {
     const [row] = await tx
-      .select(pageColumns)
+      .select(pageColumns())
       .from(integrationMessengerModel)
       .where(
         and(
@@ -144,7 +148,7 @@ export const facebookPageHelperAccountRepository = {
           eq(integrationMessengerModel.workspaceId, input.workspaceId),
         ),
       )
-      .returning(pageColumns)
+      .returning(pageColumns())
     return row ?? null
   },
 
