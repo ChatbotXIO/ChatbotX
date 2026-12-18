@@ -2022,8 +2022,10 @@ describe("Inbox composer with files", () => {
 
     act(() => root.render(<InboxComposer />))
 
-    await eventually(() => expect(tiles()).toHaveLength(1))
-    expect(container.querySelector("textarea")?.value).toBe("kept text")
+    await eventually(() => {
+      expect(tiles()).toHaveLength(1)
+      expect(container.querySelector("textarea")?.value).toBe("kept text")
+    })
   })
 
   test("the batch is on disk before the first part is sent", async () => {

@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2b4ae9f7-082f-4e2b-bbe8-9a6b97e10807",
+  "prevIds": [
+    "b6becbcd-cbcd-4996-9a57-f14a6a4ba4fe"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Workspace",
+        "mcpConnectorDeletesAllowed"
+      ],
+      "writes": [
+        "s|col|public.Workspace.mcpConnectorDeletesAllowed",
+        "n|col|public.Workspace.mcpConnectorDeletesAllowed",
+        "e|col|public.Workspace.mcpConnectorDeletesAllowed"
+      ],
+      "reads": [
+        "n|tbl|public.Workspace",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Workspace",
+        "name": "mcpConnectorDeletesAllowed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
