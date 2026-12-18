@@ -73,7 +73,7 @@ export const commentAutomationsPublicRouter = {
     .route({
       method: "POST",
       path: "/v1/comment-automations/{id}/test-links",
-      summary: "Create a Messenger test link",
+      summary: "Create Messenger test link",
       description:
         "Makes a one-time m.me link that sends this Messenger comment automation's private reply (text or flow) — or one reply rule's — to whoever opens it, so it can be checked in your own Messenger before real customers see it. Nothing is counted in the automation's stats. The link expires after 15 minutes.",
       tags: ["Comment Automations"],
@@ -81,7 +81,7 @@ export const commentAutomationsPublicRouter = {
     .input(createTestLinkRequest)
     .output(createTestLinkResponse)
     .errors({
-      ...possibleErrorsOnFindingResource,
+      ...possibleErrorsOnMutatingResource,
       ...declareBusinessErrors(commentAutomationTestLinkErrors, [
         "replyRuleNotFound",
         "privateReplyNotTestable",

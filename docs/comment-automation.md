@@ -140,6 +140,13 @@ Each filter that fails calls `logAutomationSkipped(..., reason)` (logged at `inf
 | `hideComments.showCommentsAfter` | Auto-unhide delay | Enqueues a delayed unhide job (`jobId = unhide-comment-${commentId}`). Hide rules only — an AI moderation hide stays hidden. |
 | `hideComments.aiModeration` | AI moderation | Optional; absent = off. `enabled`, `engine` (`aiAgent` default / `decision`), `aiAgentId` (engine `aiAgent`; only the agent's model list is used, never its prompt), `decisionConnectionId` + `decisionModel` + `decisionThreshold` (engine `decision`: an enabled AI Router connection of this workspace and one of its `modelCatalog`, checked on every write; a template install switches it off and clears the connection with a `credentialRequired` warning), `categories` (`hate`/`offensive`/`harassment`/`negative`/`spam`), `instruction`, `action` (`hide`/`delete`; the service pins `delete` → `hide` on Threads, and pins `enabled` off on an Instagram Live automation). See [Moderation](#moderation-hide-rules--ai). |
 | `publicReply` / `privateReply` | The reply | See [Reply types](#reply-types). |
+| `replyRules` (0–20, default `[]`) | Reply groups, each with its own reply | `matchReplyRule` runs before `matchKeywords`, in array order; the **first** group that matches supplies `publicReply`/`privateReply` and `includeKeywords` (and the mentions filter) is skipped. No group matches → the automation's own `includeKeywords` + reply, as before. See [Reply groups](#reply-groups). |
+| `options.skipPublicReplyIfContactHasPhone` | No public reply when the contact already has a phone | Per branch, not a filter: drops only the public reply. `Contact.phoneNumber` is read once per comment. |
+| `options.skipPrivateReplyIfContactHasPhone` | No private reply when the contact already has a phone | Drops only the private reply; another automation may still DM. |
+| `options.skipPrivateReplyIfCommentHasPhone` | No private reply when the comment carries a phone | Phone found with `extractContactInfo(message, workspace.targetCountry)`. |
+| (phone gates, all branches dropped) | Nothing left to send | The dedup claim is released (`deleteDedup`) and a miss is recorded: `commentHasPhoneNumber` or `contactHasPhoneNumber`. |
+| `options.savePhoneToContact` | Save the comment's phone on the contact | After the phone gates, fire-and-forget (`saveCommentToContact`, never throws), so this comment never blocks itself. |
+| `options.saveToCustomFields` (`commentText`/`phoneNumber`/`commentId`/`postId` → custom field id) | Save the comment to custom fields | After the automation takes the comment; **overwrites** the previous value. `phoneNumber` is skipped when the comment has none. Template install remaps the ids (`customField` kind) and drops ones that do not resolve. |
 | `replyAfter` | Delay before replying | `computeDelayMs` → passed as BullMQ `{ delay }`. |
 
 **All filters must pass** for a reply. After a successful dispatch, `insertDedup` writes a
@@ -166,6 +173,41 @@ AI moderation: the run that stopped at a `pendingAI` automation resumes it alone
 If that automation then declines the comment (e.g. a keyword filter), the same job runs the
 automations ranked after it (`startAfterAutomationId`, `selectAutomationsToRun`), each with
 its own moderation. A comment the AI moderates is answered by no one.
+
+## Reply groups
+
+`replyRules` lets one automation answer different comments differently. Each group is
+`{ id, condition, publicReply, privateReply }`, `condition` one of:
+
+| `condition.type` | Matches when |
+|---|---|
+| `keywords` (`keywords[]`, `match: contain \| equal`) | Same rule as `includeKeywords` (`normalizeForMatch`, case- and accent-insensitive). |
+| `phoneNumber` | The comment carries a phone number (`extractContactInfo`, workspace country). |
+| `mentions` (`minCount` 1–50) | The comment tags at least `minCount` accounts (same mention list as tag tracking). |
+
+- Order matters: groups are checked top to bottom and the first match wins; the rest are not
+  checked and the default reply does not run.
+- Exclude keywords, schedule, post targeting and moderation still apply to every group.
+- The phone options act on the chosen group's reply; a dropped branch never falls through
+  to the next group.
+- Every group's reply goes through the same channel normalization as the default reply
+  (`normalizeReplyRulesForChannel`: Threads has no private reply, a TikTok flow private reply
+  becomes none, a live automation has no public reply) and the same flow/agent checks.
+- Templates remap flow and AI agent ids inside each group (`resolveReplyRules`), and
+  `replyRules` is locked on a View-only install.
+- Not yet recorded: which group answered a comment (no `replyRuleId` on the event).
+
+### Test on Messenger
+
+`commentAutomations.createTestLink` (`POST /v1/comment-automations/{id}/test-links`,
+Messenger only) returns `{ url: "https://m.me/<pageId>?ref=cat_<token>", expiresAt }`.
+The token lives in Redis (`comment-automation:test-link:<token>`) for 15 minutes and is
+taken once (`distributedStore.take`). When the tester opens the link, the ref handler
+(`runCommentAutomationTestRef`) checks the token's workspace and Page against the
+conversation and sends the automation's (or `replyRuleId`'s) private reply: text with
+spintax and variables, or the flow. Only `text` and `flow` private replies can be tested.
+Nothing is counted and no dedup row is written. The builder shows the button on a saved,
+unchanged Facebook automation.
 
 ## Account scope
 

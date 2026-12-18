@@ -28,6 +28,24 @@ const { qrCodeService } = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   isBillingEnabled: async () => true,
+  commentAutomationTestLinkErrors: {
+    replyRuleNotFound: {
+      code: "COMMENT_AUTOMATION_REPLY_RULE_NOT_FOUND",
+      status: 422,
+      message: "Reply rule not found on this automation",
+    },
+    privateReplyNotTestable: {
+      code: "COMMENT_AUTOMATION_PRIVATE_REPLY_NOT_TESTABLE",
+      status: 422,
+      message: "Only a text or flow private reply can be tested on Messenger",
+    },
+    accountRequired: {
+      code: "COMMENT_AUTOMATION_TEST_ACCOUNT_REQUIRED",
+      status: 422,
+      message: "Choose the Facebook Page to test on (inboxId)",
+    },
+  },
+  commentAutomationTestLinkService: { create: vi.fn() },
   workspaceApiTokenService: { findWorkspaceByTokenHash },
   isWorkspaceScheduledForDeletion,
   userQuotaService: { getAccessState },
