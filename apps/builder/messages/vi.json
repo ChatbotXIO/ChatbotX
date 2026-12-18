@@ -5345,7 +5345,8 @@
     "tabs": {
       "generalSettings": "Cài đặt chung",
       "messageTemplates": "Mẫu tin nhắn",
-      "conversionsApi": "Tối ưu quảng cáo"
+      "conversionsApi": "Tối ưu quảng cáo",
+      "commentHelpers": "Nick phụ"
     },
     "messageTemplate": {
       "params": {
@@ -5399,6 +5400,57 @@
       "on": "Bật",
       "off": "Tắt",
       "termsRequired": "Cần đồng ý điều khoản Facebook Page Contact Terms"
+    },
+    "commentHelpers": {
+      "title": "Nick phụ trả lời comment",
+      "description": "Trả lời và like comment của page bằng các tài khoản Facebook khác có quyền trên page, thay cho nick admin chính. Người xem vẫn thấy câu trả lời là của page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Dùng nick phụ",
+          "description": "Comment automation trả lời và like comment bằng nick phụ, lần lượt từng nick."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Dùng cả khi trả lời comment trong Inbox",
+          "description": "Trả lời comment gõ trong Inbox hoặc gửi qua API cũng dùng nick phụ. Tin nhắn riêng luôn dùng tài khoản của page."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Dùng tài khoản chính của page khi không còn nick phụ dùng được",
+          "description": "Khi tắt, câu trả lời comment sẽ không được gửi nếu mọi nick phụ đang nghỉ hoặc bị lỗi, để bảo vệ nick admin."
+        }
+      },
+      "settingsSaved": "Đã lưu cài đặt",
+      "accountsTitle": "Nick phụ ({count}/{limit})",
+      "loginHint": "Mở cửa sổ ẩn danh, hoặc đăng xuất nick admin khỏi Facebook trước: Facebook tự đăng nhập nick đang mở. Nick phụ cần có vai trò trên page được quản lý bình luận.",
+      "add": "Thêm nick phụ",
+      "limitReached": "Page này đã đủ số nick phụ tối đa. Hãy xoá bớt một nick trước.",
+      "empty": "Chưa có nick phụ nào.",
+      "columns": {
+        "name": "Tài khoản",
+        "status": "Trạng thái",
+        "lastUsed": "Dùng lần cuối",
+        "useCount": "Số lần dùng"
+      },
+      "status": {
+        "active": "Đang dùng",
+        "cooling": "Tạm nghỉ",
+        "revoked": "Cần kết nối lại",
+        "error": "Mất quyền trên page"
+      },
+      "coolingUntil": "Nghỉ đến {time}",
+      "reconnect": "Kết nối lại",
+      "remove": "Xoá",
+      "removeTitle": "Xoá {name}?",
+      "removeDescription": "Tài khoản này sẽ không trả lời comment cho page nữa. Token đã lưu sẽ bị xoá.",
+      "removed": "Đã xoá nick phụ",
+      "appNotConfigured": "Chưa cấu hình app Facebook cho Messenger.",
+      "connectResult": {
+        "connected": "Đã kết nối nick phụ",
+        "sessionExpired": "Đăng nhập quá lâu hoặc được bắt đầu ở tab khác. Vui lòng thử lại.",
+        "notPageMember": "Tài khoản Facebook này không có vai trò trên page.",
+        "missingPageTask": "Vai trò của tài khoản này trên page không được quản lý bình luận.",
+        "helperAccountLimitReached": "Page này đã đủ số nick phụ tối đa. Hãy xoá bớt một nick trước.",
+        "failed": "Không kết nối được nick phụ. Vui lòng thử lại."
+      }
     }
   },
   "omnichannel": {

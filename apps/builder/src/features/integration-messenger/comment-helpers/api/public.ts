@@ -1,0 +1,114 @@
+import { z } from "zod"
+import {
+  possibleErrorsOnDeletingResource,
+  possibleErrorsOnFindingResource,
+  possibleErrorsOnMutatingResource,
+  possibleErrorsOnStartingCommentHelperConnect,
+} from "@/lib/orpc/orpc-error-helper"
+import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { commentHelperOperations } from "../lib/operations"
+import {
+  commentHelperChannelIdSchema,
+  commentHelperConnectLinkRequest,
+  commentHelperOverviewResource,
+  commentHelperSettingsSchema,
+  patchCommentHelperSettingsRequest,
+  removeCommentHelperRequest,
+} from "../schema"
+
+const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("channels")
+const tags = ["Channels"]
+
+/**
+ * Comment helper accounts ("nick phụ") of a Messenger page: other Facebook
+ * users with a role on the page whose page token answers and likes comments,
+ * so the page admin's account takes less of Facebook's scrutiny. Adding one is
+ * a Facebook login in the person's browser, so the API hands out the link.
+ */
+export const commentHelpersPublicRouter = {
+  getCommentHelpers: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/messenger-channels/{id}/comment-helpers",
+      summary: "Get Messenger comment helper accounts",
+      description:
+        "Returns the page's helper account switches and its helper accounts (at most `limit`), with each one's status. Tokens are never returned.",
+      tags,
+    })
+    .input(z.object({ id: commentHelperChannelIdSchema }))
+    .output(commentHelperOverviewResource)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(
+      async ({ context, input }) =>
+        await commentHelperOperations.get({
+          workspaceId: context.workspace.id,
+          channelId: input.id,
+        }),
+    ),
+
+  getCommentHelperConnectLink: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/messenger-channels/{id}/comment-helpers/connect-link",
+      summary: "Get Messenger comment helper connect link",
+      description:
+        "Returns the link that adds a helper account: a workspace super admin opens it signed in, then logs in to Facebook with the helper account (use a private window, or log the page admin out first, since Facebook signs in whoever is already logged in). The helper must have a role on the page that can manage comments. Answers `helperAccountLimitReached` when the page is full, unless `reconnect` is set.",
+      tags,
+    })
+    .input(commentHelperConnectLinkRequest)
+    .output(
+      z.object({
+        url: z.string().describe("Open in a browser to log the helper in."),
+      }),
+    )
+    .errors(possibleErrorsOnStartingCommentHelperConnect)
+    .handler(
+      async ({ context, input }) =>
+        await commentHelperOperations.getConnectLink({
+          workspaceId: context.workspace.id,
+          channelId: input.id,
+          reconnect: input.reconnect,
+        }),
+    ),
+
+  patchCommentHelperSettings: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/messenger-channels/{id}/comment-helpers/settings",
+      summary: "Update Messenger comment helper settings",
+      description:
+        "Changes the page's helper account switches; fields left out keep their value.",
+      tags,
+    })
+    .input(patchCommentHelperSettingsRequest)
+    .output(commentHelperSettingsSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(async ({ context, input }) => {
+      const { id, ...patch } = input
+      return await commentHelperOperations.updateSettings({
+        workspaceId: context.workspace.id,
+        channelId: id,
+        patch,
+      })
+    }),
+
+  removeCommentHelper: workspaceTokenAuthAPI
+    .route({
+      method: "DELETE",
+      path: "/v1/messenger-channels/{id}/comment-helpers/{helperId}",
+      summary: "Remove Messenger comment helper account",
+      description:
+        "Removes a helper account and its stored token from the page.",
+      successStatus: 204,
+      tags,
+    })
+    .input(removeCommentHelperRequest)
+    .errors(possibleErrorsOnDeletingResource)
+    .handler(async ({ context, input }) => {
+      await commentHelperOperations.remove({
+        workspaceId: context.workspace.id,
+        channelId: input.id,
+        id: input.helperId,
+      })
+    }),
+}

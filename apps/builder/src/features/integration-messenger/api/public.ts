@@ -14,6 +14,7 @@ import {
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { disconnectMessenger } from "../actions/disconnect-messenger"
+import { commentHelpersPublicRouter } from "../comment-helpers/api/public"
 import { toStoredMessengerPersona } from "../lib/public-settings-input"
 import {
   patchMessengerSettings,
@@ -34,6 +35,7 @@ export const messengerChannelsPublicRouter = {
   ...createHandoverResumeFlowRoute("messenger"),
   ...createCoexistRoute("messenger"),
   ...createCapiRoutes("messenger"),
+  ...commentHelpersPublicRouter,
   updateTagSync: workspaceTokenAuthAPI
     .route({
       method: "PATCH",

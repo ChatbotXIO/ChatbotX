@@ -93,6 +93,7 @@ import { facebookMarketingMessageRelations } from "./facebook-marketing-message"
 import { facebookMarketingMessageAudienceRelations } from "./facebook-marketing-message-audience"
 import { facebookMarketingMessageRecipientRelations } from "./facebook-marketing-message-recipient"
 import { facebookMarketingMessagesAuthRelations } from "./facebook-marketing-messages-auth"
+import { facebookPageHelperAccountRelations } from "./facebook-page-helper-account"
 import { fileRelations } from "./file"
 import { flowRelations } from "./flow"
 import { flowAnalyticsSessionRelations } from "./flow-analytics-session"
@@ -350,6 +351,7 @@ export const relations = {
   ...facebookMarketingMessageAudienceRelations,
   ...facebookMarketingMessageRecipientRelations,
   ...facebookMarketingMessagesAuthRelations,
+  ...facebookPageHelperAccountRelations,
   ...commentAutomationRelations,
   ...commentAutomationEventRelations,
   ...commentAutomationMissRelations,

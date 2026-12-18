@@ -60,6 +60,14 @@ export const integrationMessengerModel = pgTable(
     personaId: text(),
     coexistEnabled: boolean().notNull().default(false),
     coexistAiReadsSyncedHistory: boolean().notNull().default(false),
+    // Helper accounts ("nick phụ") answer and like this page's comments with
+    // their own page token — see `FacebookPageHelperAccount`.
+    commentHelperEnabled: boolean().notNull().default(false),
+    // Also use them for comment replies typed in the Inbox (never for DMs).
+    commentHelperForInboxReplies: boolean().notNull().default(false),
+    // With no usable helper left: false = do not send (protects the admin
+    // account), true = send with the page's own token.
+    commentHelperFallbackToMainToken: boolean().notNull().default(false),
     hasCapiScope: boolean().notNull().default(false),
     capiScopeCheckedAt: timestamp(timestampConfig),
     datasetId: text(),

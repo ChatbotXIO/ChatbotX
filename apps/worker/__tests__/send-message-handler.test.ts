@@ -90,6 +90,12 @@ const mockHasRoom = vi.hoisted(() => vi.fn())
 const mockResolveChannelPost = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/business", () => ({
+  // No page has helper accounts here: every comment call keeps the page token.
+  facebookPageHelperAccountService: {
+    findSendSettings: vi.fn(() => Promise.resolve(null)),
+  },
+  classifyHelperFailure: vi.fn(() => null),
+  NO_USABLE_HELPER_ACCOUNT_CODE: "noUsableHelperAccount",
   chargeCommentActionOnce: mockChargeCommentActionOnce,
   commentLikeFence: {
     isLatest: mockLikeIsLatest,

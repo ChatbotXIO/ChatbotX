@@ -756,6 +756,7 @@ export async function processCommentAutomation(
                     message: messageRef,
                     liked: true,
                     likeSeq,
+                    fromCommentAutomation: true,
                   },
                 },
                 ...(likeOptions ? [likeOptions] : []),

@@ -476,6 +476,16 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // Choosing the default signature is a verb on the snippets, not a `default` sub-resource.
   "PUT /v1/post-snippets/default": "post-snippets:set-default",
   "POST /v1/reviews/{id}/reply": "reviews:reply",
+  // Comment helper accounts of a Messenger page: their `settings` PATCH would
+  // otherwise derive `settings:update`, the page settings' own command.
+  "GET /v1/messenger-channels/{id}/comment-helpers":
+    "messenger-channels:comment-helpers:list",
+  "POST /v1/messenger-channels/{id}/comment-helpers/connect-link":
+    "messenger-channels:comment-helpers:connect-link",
+  "PATCH /v1/messenger-channels/{id}/comment-helpers/settings":
+    "messenger-channels:comment-helpers:settings",
+  "DELETE /v1/messenger-channels/{id}/comment-helpers/{helperId}":
+    "messenger-channels:comment-helpers:delete",
 }
 
 export function pathAndMethodToCommandName(

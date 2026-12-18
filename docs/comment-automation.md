@@ -864,6 +864,24 @@ fails the comment is processed immediately.
 (`removeOnComplete: { age }`), not the queue-wide last-1,000, so the
 `comment-auto-{commentId}` jobId still rejects a redelivered webhook after a burst.
 
+## Helper accounts (Messenger)
+
+A Messenger page can answer and like comments with **helper accounts** ("nick phụ"): other Facebook users with a role on the page whose own login returned a page access token. People still see the reply as the page; only the Facebook user behind the Graph call changes, so the page admin's account takes less of Facebook's scrutiny. It lowers that risk, it does not remove it — Facebook can still limit the page itself.
+
+**Storage.** `FacebookPageHelperAccount` (one row per page × Facebook user, FK `inboxId` and `workspaceId`, both cascade) holds the page token encrypted with `encryptUtils.encryptObject`, bound by AAD to `inboxId:facebookUserId`. The helper's user token is never stored. At most `FACEBOOK_PAGE_HELPER_ACCOUNT_LIMIT` (50) per page, checked under a `FOR UPDATE` lock on the `IntegrationMessenger` row; a reconnect of an existing user never counts. Three page switches live on `IntegrationMessenger`:
+
+| Column | Default | Meaning |
+|---|---|---|
+| `commentHelperEnabled` | `false` | Automation public replies and likes use helper accounts |
+| `commentHelperForInboxReplies` | `false` | Comment replies sent from the Inbox or the API also use them (DMs never do) |
+| `commentHelperFallbackToMainToken` | `false` | No usable helper → `false` fails the send (`noUsableHelperAccount`), `true` sends with the page's own token |
+
+**Connect.** `GET /space/{ws}/messengers/{id}/comment-helpers/connect` (workspace super admin) sets the OAuth nonce cookie and redirects to Facebook with `COMMENT_HELPER_SCOPES` (`pages_show_list`, `pages_manage_engagement`, `pages_read_engagement`, `pages_read_user_content`) and `flow: "facebookCommentHelper"`. The Messenger callback (`callback-comment-helper.ts`) consumes the nonce, re-checks super admin, exchanges the code for a long-lived user token, reads that user's `/me/accounts`, and keeps only the token of the channel's own page, refusing a user with no role (`notPageMember`) or a role without `MODERATE`/`MANAGE` (`missingPageTask`).
+
+**Send.** `runWithCommentHelper` (`apps/worker/src/chat/utils/comment-helper-auth.ts`) wraps the `sendComment` call of a public comment reply in `sendMessageToChannel` (automation text, flow and AI replies all pass there; a message with a `commentAutomation` anchor is `automation`, anything else `manual`) and the `likeComment` call of a like the automation queued (`fromCommentAutomation: true`; a like clicked in the Inbox keeps the page token). Private replies, DMs, hide, delete and edit always use the page token. The pick (`pickNext`) takes the usable account used longest ago in one `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)`. A refusal is classified by `classifyHelperFailure`: `AUTH_FAILED` → `revoked`, `RATE_LIMITED` or code 368 → `cooling` for 30 minutes, other `PERMISSION_DENIED` → `error`; the next account is then tried (up to 3 per send). Only refusals switch accounts — Facebook refused the call, so nothing was posted; a network or payload failure is rethrown unchanged so a send is never doubled.
+
+**API.** `messengerChannels.getCommentHelpers`, `getCommentHelperConnectLink` (returns the connect URL above on the tenant's app URL), `patchCommentHelperSettings`, `removeCommentHelper`; scope `channels`. UI: the **Comment helpers** tab of the Messenger channel settings.
+
 ## Known gaps & pitfalls
 
 - **`parent_id` = `post_id` for top-level comments.** Never treat a truthy `parentId` as

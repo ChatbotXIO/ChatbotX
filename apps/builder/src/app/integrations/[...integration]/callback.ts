@@ -91,6 +91,10 @@ import {
   createFirstWorkspace,
 } from "@/lib/workspace/create-first-workspace"
 import { completeAdsConnectCallback } from "./callback-ads"
+import {
+  buildCommentHelperRedirectUrl,
+  completeCommentHelperConnect,
+} from "./callback-comment-helper"
 import { completeMetaCapiConnect } from "./callback-meta-capi"
 import {
   cancelSocialAccountConnect,
@@ -122,6 +126,7 @@ const stateValidationSchema = z.object({
       "facebookMarketingMessages",
       "metaCapi",
       "socialAccount",
+      "facebookCommentHelper",
     ])
     .optional(),
   // Set by the channel "Reconnect" buttons: the callback refreshes the tokens
@@ -139,6 +144,10 @@ const stateValidationSchema = z.object({
   capiChannel: z.enum(CAPI_OAUTH_CHANNELS).optional(),
   capiIntegrationId: zodBigintAsString().optional(),
   nonce: z.string().min(1).optional(),
+  // `flow: "facebookCommentHelper"` only — the Messenger channel a helper
+  // account is being added to. Re-validated against the workspace in
+  // `completeCommentHelperConnect`; the nonce is checked first.
+  helperChannelId: zodBigintAsString().optional(),
 })
 
 /**
@@ -602,7 +611,8 @@ export const handleCallback = async (
   if (
     (stateParams.reconnectIntegrationId ||
       stateParams.flow === "metaCapi" ||
-      stateParams.flow === "socialAccount") &&
+      stateParams.flow === "socialAccount" ||
+      stateParams.flow === "facebookCommentHelper") &&
     !stateParams.workspaceId
   ) {
     logger.debug(
@@ -774,6 +784,24 @@ export const handleCallback = async (
           }),
           safeReferer,
         )
+      }
+
+      if (stateParams.flow === "facebookCommentHelper") {
+        const outcome = await completeCommentHelperConnect({
+          state: stateParams,
+          workspaceId: workspace.id,
+          userId,
+          credentialConfig: messengerCredential.config,
+          callbackUrl,
+          code,
+          request: {
+            ipAddress: getGuestClientIp(req.headers),
+            userAgent: req.headers.get("user-agent") ?? undefined,
+          },
+        })
+        return outcome === "notFound"
+          ? notFound()
+          : redirect(buildCommentHelperRedirectUrl(safeReferer, outcome))
       }
 
       if (stateParams.reconnectIntegrationId) {

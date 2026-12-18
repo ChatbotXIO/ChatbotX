@@ -66,6 +66,7 @@ import type {
   ChatJobSendTyping,
 } from "@chatbotx.io/worker-config"
 import {
+  readCommentAutomationAnchor,
   settleCommentAutomationDelivered,
   settleCommentAutomationFailure,
 } from "../../lib/comment-automation-anchor"
@@ -80,6 +81,7 @@ import {
   resolveIntegrationContextFromContactInbox,
 } from "../../services/integrations"
 import { assertChannelPostStillSendable } from "../utils/channel-post-send-check"
+import { runWithCommentHelper } from "../utils/comment-helper-auth"
 import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
@@ -560,11 +562,23 @@ export async function sendMessageToChannel(
           ),
       })
     } else if (isComment) {
-      result = await integration.runChannelHandler(
-        "comment",
-        "sendComment",
-        handlerData,
-      )
+      // A public comment reply may go out with one of the page's helper
+      // accounts ("nick phụ"). A private reply and every DM above/below keep
+      // the page's own token.
+      result = await runWithCommentHelper({
+        workspaceId: conversation.workspaceId,
+        inboxId: contactInbox.inboxId,
+        channel: contactInbox.channel,
+        source: readCommentAutomationAnchor(message.contentAttributes)
+          ? "automation"
+          : "manual",
+        ctx,
+        send: (sendCtx) =>
+          integration.runChannelHandler("comment", "sendComment", {
+            ...handlerData,
+            ctx: sendCtx,
+          }),
+      })
     } else {
       result = await integration.runChannelHandler(
         "message",
@@ -1059,6 +1073,7 @@ export async function changeMessageStateOnChannel(
     hidden,
     moderation,
     usageSource,
+    fromCommentAutomation,
   } = data
   const fenceProps = {
     commentId: message.id,
@@ -1169,11 +1184,26 @@ export async function changeMessageStateOnChannel(
 
       const calls: Promise<void>[] = []
       if (liked !== undefined && likeIsCurrent) {
+        // Only an automation's like goes through the page's helper accounts;
+        // a like clicked in the Inbox keeps the page's own token.
         calls.push(
-          integration.runChannelHandler("comment", "likeComment", {
-            ctx,
-            data: { commentId, liked },
-          }),
+          fromCommentAutomation
+            ? runWithCommentHelper({
+                workspaceId: conversation.workspaceId,
+                inboxId: contactInbox.inboxId,
+                channel: contactInbox.channel,
+                source: "automation",
+                ctx,
+                send: (sendCtx) =>
+                  integration.runChannelHandler("comment", "likeComment", {
+                    ctx: sendCtx,
+                    data: { commentId, liked },
+                  }),
+              })
+            : integration.runChannelHandler("comment", "likeComment", {
+                ctx,
+                data: { commentId, liked },
+              }),
         )
       }
       if (hidden !== undefined) {

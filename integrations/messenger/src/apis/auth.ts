@@ -253,7 +253,7 @@ function sortConnectableFirst(
   })
 }
 
-const FACEBOOK_OAUTH_BASE = "https://www.facebook.com"
+export const FACEBOOK_OAUTH_BASE = "https://www.facebook.com"
 
 export const MESSENGER_SCOPES = [
   "email",
