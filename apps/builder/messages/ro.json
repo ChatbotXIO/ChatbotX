@@ -1898,7 +1898,8 @@
         "noExtractableContent": "Nu s-a putut extrage conținut. Verificați rândul de antet al foii de calcul sau este posibil ca fișierul să fie o scanare ori să fie gol.",
         "noEmbeddingProvider": "Nu este configurat niciun furnizor de embedding.",
         "enqueueFailed": "Fișierul a fost salvat, dar procesarea nu a putut fi pusă în coadă. Reindexați-l pentru a încerca din nou.",
-        "unknown": "Procesarea a eșuat în mod neașteptat."
+        "unknown": "Procesarea a eșuat în mod neașteptat.",
+        "creditsExhausted": "Proprietarul spațiului de lucru a rămas fără credite AI. Cumpără mai multe credite AI, apoi reprocesează fișierul."
       }
     },
     "reindex": {
@@ -1933,11 +1934,12 @@
       "conflict": "Acest fișier este în curs de procesare, deci noii parametri nu au fost aplicați. Încercați din nou când se termină procesarea."
     },
     "chunks": {
-      "indexOutdated": "Unele segmente nu au încă o poziție. Reindexați fișierul pentru a le numerota."
+      "indexOutdated": "Unele segmente nu au încă o poziție. Reindexați fișierul pentru a le numerota.",
+      "embeddingModelChanged": "Acest fișier a fost încorporat cu alt model de embedding, așa că căutarea și agenții AI îl ignoră. Reprocesează-l pentru a-l încorpora cu {model}. {aiPlatform, select, true {Reprocesarea consumă credite AI.} other {}}"
     },
     "description": "Oferă agenților acces la PDF-uri, documente și altele",
     "title": "Cunoștințe",
-    "noEmbeddingProvider": "Nu este configurat niciun furnizor de încorporări. Încorporările fișierelor AI necesită integrarea OpenAI sau Gemini. DeepSeek și Claude nu acceptă modele de încorporare.",
+    "noEmbeddingProvider": "Niciun furnizor de embedding disponibil. Conectează o integrare OpenAI sau Gemini ori activează AI Platform cu OpenAI sau Gemini ca furnizor. DeepSeek, Claude și Muse nu pot încorpora fișiere AI.",
     "testQuery": {
       "title": "Test query",
       "description": "Alegeți fișiere, puneți o întrebare și vedeți care segment răspunde. Doar pasul de regăsire este simulat; nu se generează niciun răspuns AI.",
@@ -1986,7 +1988,8 @@
         "allBelowThreshold": "Au fost găsite segmente, dar toate sunt sub prag. Încercați un prag de test mai mic.",
         "noMatches": "Nu au fost găsite segmente potrivite.",
         "agentHasNoFiles": "Acest agent nu are fișiere de cunoștințe."
-      }
+      },
+      "embeddingOutdatedFiles": "Au fost ignorate {count, plural, one {# fișier} other {# fișiere}} încorporate cu alt model de embedding. Reprocesează-le pentru a le include în căutare."
     },
     "create": {
       "trigger": "Adaugă cunoștințe",
@@ -2012,7 +2015,8 @@
         "invalidRedirect": "URL-ul redirecționează către o adresă nevalidă.",
         "uploadPathNotAllowed": "Fișierul încărcat nu este permis. Încarcă-l din nou."
       }
-    }
+    },
+    "creditsExhausted": "Proprietarul spațiului de lucru a rămas fără credite AI, așa că fișierele AI nu pot fi încorporate prin AI Platform. Cumpără mai multe credite AI sau conectează propria cheie OpenAI ori Gemini."
   },
   "aiFunctions": {
     "description": "Configurează funcții LLM pentru a face agentul AI mai inteligent",
@@ -7039,7 +7043,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "Compatibil cu OpenAI"
+    "openaiCompatible": "Compatibil cu OpenAI",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "Caută o limbă",
       "noMatch": "Nu s-a găsit nicio limbă",
       "hint": "AI scrie postarea, slide-urile și videoclipul în această limbă."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "Cheile AI, modelele și prețurile de cost folosite de spațiile de lucru ChatbotX prin AI Platform, plus adaosul.",
+    "resellerDescription": "Cheile AI, modelele și prețurile de cost folosite de spațiile de lucru ale clienților tăi prin AI Platform, plus adaosul tău.",
+    "tabs": {
+      "providers": "Furnizori și prețuri",
+      "usage": "Utilizare"
+    },
+    "markup": {
+      "title": "Adaos",
+      "description": "Se adaugă la prețul de cost al fiecărui model. 1 credit = 0,001 $.",
+      "label": "Adaos (%)",
+      "invalid": "Introdu un procent între 0 și 1000, cu cel mult 2 zecimale.",
+      "example": "Un client folosește <strong>{cost}</strong> preț de cost → debitat <strong>{charged}</strong> = <strong>{credits} credite</strong>",
+      "appliesNext": "Salvarea se aplică următorului apel AI. Utilizarea anterioară nu este recalculată.",
+      "current": "Curent: {percent}",
+      "margin": "Marjă brută: <strong>{margin}</strong> la fiecare {cost}"
+    },
+    "provider": {
+      "active": "Activ",
+      "keySaved": "Cheie salvată",
+      "noKey": "Nicio cheie",
+      "setKey": "Setează cheia",
+      "replaceKey": "Înlocuiește cheia",
+      "removeKey": "Elimină cheia",
+      "setActive": "Folosește acest furnizor",
+      "activated": "{provider} este acum furnizorul activ.",
+      "activeHint": "Spațiile de lucru pe AI Platform folosesc acest furnizor.",
+      "keyHidden": "O cheie salvată este stocată criptat și nu este afișată niciodată.",
+      "keyDialogTitle": "Cheie API {provider}",
+      "listTitle": "Furnizori",
+      "statusActive": "Activ",
+      "statusHasKey": "Cheie salvată",
+      "statusEmpty": "Fără cheie",
+      "updatedOn": "Salvat ultima dată {date}",
+      "deleteBlockedTitle": "{provider} este furnizorul activ",
+      "deleteBlockedDescription": "Cheia nu poate fi ștearsă cât timp spațiile de lucru o folosesc. Treceți mai întâi la alt furnizor, apoi ștergeți cheia.",
+      "keyAndModels": "Cheie salvată · {enabled}/{total} modele active",
+      "noKeyNoticeTitle": "{provider} nu are încă o cheie",
+      "noKeyNotice": "Puteți alege deja modele și seta prețuri; se salvează. Acest furnizor nu funcționează până nu adăugați cheia API."
+    },
+    "models": {
+      "model": "Model",
+      "enabled": "Activ",
+      "credits": "Preț de vânzare (credite)",
+      "inputPer1M": "Intrare / 1M",
+      "outputPer1M": "Ieșire / 1M",
+      "perCall": "Per apel",
+      "save": "Salvează modelele",
+      "saveFailed": "Modelele nu au putut fi salvate.",
+      "invalidPrice": "Introdu prețuri USD valide (cel mult 6 zecimale) pentru {model}.",
+      "creditToken": "{input} intrare / {output} ieșire per 1M tokeni",
+      "creditEmbedding": "{input} per 1M tokeni",
+      "creditPerCall": "{perCall} per apel",
+      "typeImage": "Imagine",
+      "filterAll": "Toate",
+      "filterLabel": "Tip de model",
+      "onlyEnabled": "Doar modelele activate",
+      "emptyFilter": "Niciun model nu corespunde filtrului.",
+      "issuesTitle": "Necesită atenție",
+      "noChatModel": "Acest furnizor este activ, dar nu are niciun model de chat activat: agenții și pașii AI vor eșua.",
+      "unsavedChanges": "{count, plural, one {# modificare nesalvată} other {# modificări nesalvate}}",
+      "noChanges": "Nicio modificare nesalvată",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Imagini",
+        "speech": "Voce"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1M tokenuri",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / apel",
+      "searchPlaceholder": "Caută modele, ex. gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} tokenuri intrare + {output} ieșire",
+      "defaultColumn": "Implicit pentru",
+      "off": "Dezactivat",
+      "notPriced": "Încă nu se poate calcula",
+      "unusable": "Inutilizabil",
+      "exampleCredits": "{credits} credite",
+      "enterPrice": "introduceți prețul",
+      "discard": "Renunță la modificări",
+      "saveBarErrors": "{count, plural, one {# eroare} other {# erori}}: {model} este activat fără preț de cost",
+      "setDefault": "Setează {model} ca model implicit pentru {capability}",
+      "optionalPrice": "opțional",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "Chat",
+      "imageInput": "Intrare imagine",
+      "fileInput": "Intrare fișier",
+      "imageGenerate": "Generare imagini",
+      "imageEdit": "Editare imagini",
+      "speechToText": "Vorbire în text",
+      "textToSpeech": "Text în vorbire",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "Credite AI",
+      "limit": "Limită",
+      "used": "Folosite",
+      "remaining": "Rămase"
+    },
+    "workspace": {
+      "enableLabel": "Folosește AI Platform",
+      "enableDescription": "Rulează agenți AI și pași AI cu AI-ul platformei, plătit cu credite AI. Nu ai nevoie de propria cheie API.",
+      "provider": "Furnizor",
+      "creditsDescription": "1 credit = 0,001 USD din utilizarea AI. Creditele aparțin proprietarului spațiului de lucru și sunt împărțite de toate spațiile sale. AI se oprește când se termină.",
+      "models": "Modele disponibile",
+      "capabilities": "Poate",
+      "price": "Preț (credite)",
+      "defaultHint": "Evidențiat: modelul implicit pentru acea utilizare, ales când un agent AI sau un pas AI lasă modelul pe Implicit."
+    },
+    "errors": {
+      "generic": "Ceva nu a mers. Încearcă din nou.",
+      "notConfigured": "AI Platform nu este configurat.",
+      "credentialUnreadable": "Cheia salvată nu poate fi citită. Salveaz-o din nou.",
+      "creditsExhausted": "Nu mai sunt credite AI.",
+      "capabilityUnavailable": "Furnizorul activ nu oferă acest lucru.",
+      "modelNotInCatalog": "Un model sau tipul său de preț nu este valid pentru acest furnizor.",
+      "noChatModel": "Activează cel puțin un model de chat înainte de a folosi acest furnizor.",
+      "keyNotFound": "Salvează mai întâi o cheie API pentru acest furnizor.",
+      "tenantNotFound": "Tenantul nu a fost găsit.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "De la",
+      "to": "Până la",
+      "workspaceId": "ID workspace",
+      "empty": "Nicio utilizare în acest interval.",
+      "day": "Zi",
+      "account": "Cont",
+      "workspace": "Workspace",
+      "calls": "Apeluri",
+      "inputTokens": "Tokeni de intrare",
+      "outputTokens": "Tokeni de ieșire",
+      "cost": "Cost (USD)",
+      "credits": "Credite",
+      "deletedAccount": "Cont șters",
+      "deletedWorkspace": "Workspace șters",
+      "loadMore": "Încarcă mai mult",
+      "provider": "Furnizor",
+      "allProviders": "Toți furnizorii",
+      "apply": "Aplică",
+      "clearFilters": "Șterge filtrele",
+      "range7": "7 zile",
+      "range30": "30 de zile",
+      "range90": "90 de zile",
+      "rangeCustom": "Personalizat",
+      "rangeLabel": "Interval de date",
+      "utcNote": "{from} – {to}, zile în UTC",
+      "margin": "Marjă (USD)",
+      "kpi": {
+        "calls": "Apeluri",
+        "tokens": "Tokenuri",
+        "tokensHint": "{input} intrare / {output} ieșire",
+        "cost": "Preț de cost",
+        "credits": "Credite debitate",
+        "margin": "Marjă brută"
+      }
+    },
+    "flow": {
+      "defaultModel": "Implicit",
+      "defaultModelNamed": "Implicit ({model})",
+      "tokenPrice": "{input} / {output} credite per 1M tokeni (intrare / ieșire)",
+      "embeddingPrice": "{input} credite per 1M tokeni",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} credite per apel",
+      "modelDescription": "Implicit folosește modelul ales de platformă pentru această utilizare. Prețuri în credite AI (1 credit = 0,001 $).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform este dezactivat pentru acest workspace. Acest pas va eșua.",
+        "notAvailable": "AI Platform nu este disponibil pentru acest workspace. Acest pas va eșua.",
+        "capabilityUnavailable": "Furnizorul AI actual nu poate face asta. Pasul va eșua fără a debita credite.",
+        "modelNotEnabled": "Modelul selectat nu mai este activat. Se va folosi modelul implicit."
+      },
+      "imageSize": {
+        "square": "Pătrat (1:1)",
+        "landscape": "Peisaj (3:2)",
+        "portrait": "Portret (2:3)",
+        "description": "Se aplică furnizorului AI folosit de platformă."
+      }
+    },
+    "agent": {
+      "use": "Folosește AI Platform",
+      "description": "Răspunde întâi cu AI-ul platformei, plătit din creditele AI ale proprietarului. Când creditele se termină sau AI Platform e dezactivat, agentul folosește modelul următor.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform este dezactivat pentru acest workspace. Agentul îl sare și folosește modelul următor.",
+        "notAvailable": "AI Platform nu este disponibil pentru acest workspace. Agentul îl sare și folosește modelul următor.",
+        "capabilityUnavailable": "Furnizorul AI actual nu poate conversa. Agentul îl sare și folosește modelul următor.",
+        "modelNotEnabled": "Modelul selectat nu mai este activat. Se va folosi modelul implicit."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Revânzător",
+      "scopeResellerNamed": "Revânzător: {name}",
+      "runningProvider": "Activ: {provider}",
+      "noRunningProvider": "Niciun furnizor activ"
+    },
+    "switchDialog": {
+      "title": "Treceți la {provider}?",
+      "description": "Spațiile de lucru de pe AI Platform trec imediat de la {from} la {to}.",
+      "descriptionFirst": "Spațiile de lucru de pe AI Platform încep imediat să folosească {provider}.",
+      "filesWarning": "Fișierele AI încorporate cu furnizorul actual vor trebui reprocesate, ceea ce consumă creditele AI ale clienților.",
+      "confirm": "Treceți la {provider}"
+    },
+    "summary": {
+      "runningProvider": "Furnizor activ",
+      "keySavedOn": "Cheie salvată {date}",
+      "markup": "Adaos",
+      "enabledModels": "Modele activate",
+      "enabledOf": "din {total} ale furnizorului activ",
+      "needsAttention": "Necesită atenție",
+      "allGood": "Totul este configurat",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, one {# model} other {# modele}}",
+      "missingPriceHint": "Activat fără preț de cost",
+      "noRunningHint": "Niciun furnizor activ",
+      "noChatHint": "Furnizorul activ nu are model de chat",
+      "markupExample": "{cost} cost → {credits} credite"
+    },
+    "rules": {
+      "title": "Reguli de preț",
+      "noPriceNoUse": "Un model fără preț de cost nu poate fi folosit și nu este niciodată gratuit.",
+      "needChat": "Trebuie activat cel puțin un model de chat.",
+      "cachedTokens": "Tokenurile din cache sunt taxate la prețul de intrare.",
+      "costOnly": "Administratorul introduce doar prețul de cost (câmpurile cu chenar). Prețul de vânzare și creditele se calculează."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

@@ -5,6 +5,7 @@ import {
   type AIAgentProviderModels,
   aiAgentActionRulesSchema,
   aiMessageRoles,
+  isAiPlatformModelConfig,
 } from "@chatbotx.io/database/partials"
 import type { AIAgentModel } from "@chatbotx.io/database/types"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
@@ -53,10 +54,12 @@ import {
   type AIAgentActionOptions,
   normalizeAIAgentActionRulesForForm,
 } from "./components/ai-actions-field"
+import { AiAgentPlatformModelField } from "./components/ai-platform-model-field"
 import { WebSearchAuthorizedDomainsField } from "./components/web-search-authorized-domains-field"
 import {
   buildOpenaiCompatibleAgentModels,
   getOpenaiCompatibleIntegrationLabel,
+  isOpenaiCompatibleAgentModel,
   shouldUseCustomOpenaiCompatibleModelInput,
 } from "./openai-compatible-models"
 
@@ -119,7 +122,11 @@ export function UpdateAIAgentDialog({
     control,
     name: "messages",
   })
-  const { fields: modelFields } = useFieldArray({
+  const {
+    fields: modelFields,
+    prepend: prependModel,
+    remove: removeModel,
+  } = useFieldArray({
     control,
     name: "models",
   })
@@ -164,7 +171,13 @@ export function UpdateAIAgentDialog({
 
       setValue("name", agent.name)
       setValue("prompt", agent.prompt ?? "")
+      // AI Platform, when the agent uses it, stays first in the chain.
+      const platformModels = storedModels
+        .filter(isAiPlatformModelConfig)
+        .slice(0, 1)
+
       setValue("models", [
+        ...platformModels,
         ...normalizedModels,
         ...openaiCompatibleModels,
       ] as UpdateAIAgentRequest["models"])
@@ -204,6 +217,12 @@ export function UpdateAIAgentDialog({
           >
             <InputField label={t("fields.name.label")} name="name" required />
 
+            <AiAgentPlatformModelField
+              models={modelFields}
+              onAdd={() => prependModel({ kind: "aiPlatform", model: "" })}
+              onRemove={removeModel}
+            />
+
             <div>
               <div className="flex items-center gap-4">
                 <div className="min-w-0 flex-1 font-medium text-sm">
@@ -233,7 +252,11 @@ export function UpdateAIAgentDialog({
                     }}
                   >
                     {modelFields.map((field, index) => {
-                      if ("kind" in field) {
+                      if (isAiPlatformModelConfig(field)) {
+                        // Shown by `AiAgentPlatformModelField` above.
+                        return null
+                      }
+                      if (isOpenaiCompatibleAgentModel(field)) {
                         const integration = openaiCompatibleIntegrations.find(
                           (item) => item.id === field.integrationId,
                         )

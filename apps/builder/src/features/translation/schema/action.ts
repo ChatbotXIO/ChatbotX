@@ -1,4 +1,4 @@
-import { aiAgentModelConfig } from "@chatbotx.io/database/partials"
+import { aiAgentByokModelConfig } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { translationLanguage, translationMessageRef } from "./resource"
@@ -27,7 +27,7 @@ export const updateTranslationSettingsRequest = z.object({
     .describe(
       "Turn Inbox translation on or off. Turning it on needs `modelConfig`.",
     ),
-  modelConfig: aiAgentModelConfig
+  modelConfig: aiAgentByokModelConfig
     .nullable()
     .describe(
       'AI provider and model: `{ provider, model }` for a connected provider (`openai`, `gemini`, `claude`, `deepseek`, `openrouter`, `muse`), or `{ kind: "openaiCompatible", integrationId, model }`. Connect the integration first (`connections.list`). `null` clears the choice.',
@@ -38,7 +38,7 @@ export type UpdateTranslationSettingsRequest = z.infer<
 >
 
 export const testTranslationSettingsRequest = z.object({
-  modelConfig: aiAgentModelConfig.describe(
+  modelConfig: aiAgentByokModelConfig.describe(
     "The model to try, same shape as in `translation.updateSettings`. It does not have to be saved yet.",
   ),
   sampleText: z

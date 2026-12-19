@@ -1,7 +1,10 @@
 "use client"
 
 import { aiChatProviders, openaiCompatiblePresetConfigs } from "@chatbotx.io/ai"
-import { aiMessageRoles } from "@chatbotx.io/database/partials"
+import {
+  aiMessageRoles,
+  isAiPlatformModelConfig,
+} from "@chatbotx.io/database/partials"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { SliderField } from "@chatbotx.io/ui/components/form/slider-field"
@@ -48,10 +51,12 @@ import {
   AIActionsField,
   type AIAgentActionOptions,
 } from "./components/ai-actions-field"
+import { AiAgentPlatformModelField } from "./components/ai-platform-model-field"
 import { WebSearchAuthorizedDomainsField } from "./components/web-search-authorized-domains-field"
 import {
   buildOpenaiCompatibleAgentModels,
   getOpenaiCompatibleIntegrationLabel,
+  isOpenaiCompatibleAgentModel,
   shouldUseCustomOpenaiCompatibleModelInput,
 } from "./openai-compatible-models"
 
@@ -136,7 +141,11 @@ export function CreateAIAgentDialog({
     control,
     name: "messages",
   })
-  const { fields: modelFields } = useFieldArray({
+  const {
+    fields: modelFields,
+    prepend: prependModel,
+    remove: removeModel,
+  } = useFieldArray({
     control,
     name: "models",
   })
@@ -190,6 +199,12 @@ export function CreateAIAgentDialog({
           >
             <InputField label={t("fields.name.label")} name="name" required />
 
+            <AiAgentPlatformModelField
+              models={modelFields}
+              onAdd={() => prependModel({ kind: "aiPlatform", model: "" })}
+              onRemove={removeModel}
+            />
+
             <div>
               <div className="flex items-center gap-4">
                 <div className="min-w-0 flex-1 font-medium text-sm">
@@ -219,7 +234,11 @@ export function CreateAIAgentDialog({
                     }}
                   >
                     {modelFields.map((field, index) => {
-                      if ("kind" in field) {
+                      if (isAiPlatformModelConfig(field)) {
+                        // Shown by `AiAgentPlatformModelField` above.
+                        return null
+                      }
+                      if (isOpenaiCompatibleAgentModel(field)) {
                         const integration = openaiCompatibleIntegrations.find(
                           (item) => item.id === field.integrationId,
                         )

@@ -66,6 +66,7 @@ import {
   type AgentToolStats,
   createAgentToolStatsCollector,
 } from "../shared/agent-tool-stats"
+import { aiPlatformStreamOnError } from "../shared/ai-platform-refusal"
 import { logProviderAttempt } from "../shared/provider-attempt-logger"
 import { createMcpTokenResolver } from "../shared/resolve-mcp-token"
 import { resolveAdContextPrompt } from "./ad-context"
@@ -294,6 +295,13 @@ export async function generateAIReplyText(
           chunkMs: aiTimeouts.aiChunk,
         },
         abortSignal: controller.signal,
+        onError: aiPlatformStreamOnError({
+          conversation,
+          contactInbox,
+          agentId: aiAgent.id,
+          provider,
+          modelId: providerInfo.model,
+        }),
       })
 
       const { fullText } = await processStreamingText(
@@ -898,6 +906,13 @@ async function runAIReply(
       },
       onStepEnd: toolStatsCollector.onStepEnd,
       onToolExecutionEnd: toolStatsCollector.onToolExecutionEnd,
+      onError: aiPlatformStreamOnError({
+        conversation,
+        contactInbox: props.contactInbox,
+        agentId: aiAgent.id,
+        provider,
+        modelId: selectedModelId,
+      }),
       abortSignal,
     })
 

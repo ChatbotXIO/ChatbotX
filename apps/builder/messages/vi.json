@@ -364,7 +364,8 @@
         "noExtractableContent": "Không trích xuất được nội dung. Hãy kiểm tra dòng tiêu đề của bảng tính, hoặc file có thể là bản scan/trống.",
         "noEmbeddingProvider": "Chưa cấu hình nhà cung cấp embedding.",
         "enqueueFailed": "File đã được lưu nhưng không xếp hàng xử lý được. Hãy bấm Reindex để thử lại.",
-        "unknown": "Xử lý thất bại ngoài dự kiến."
+        "unknown": "Xử lý thất bại ngoài dự kiến.",
+        "creditsExhausted": "Chủ workspace đã hết AI credit. Hãy mua thêm AI credit rồi xử lý lại tệp."
       }
     },
     "reindex": {
@@ -399,11 +400,12 @@
       "conflict": "File đang được xử lý nên tham số mới chưa được áp dụng. Hãy thử lại khi xử lý xong."
     },
     "chunks": {
-      "indexOutdated": "Một số chunk chưa có số thứ tự. Reindex file để đánh số."
+      "indexOutdated": "Một số chunk chưa có số thứ tự. Reindex file để đánh số.",
+      "embeddingModelChanged": "Tệp này được nhúng bằng một model embedding khác nên tìm kiếm và AI agent sẽ bỏ qua. Hãy xử lý lại để nhúng bằng {model}. {aiPlatform, select, true {Xử lý lại sẽ trừ AI credit.} other {}}"
     },
     "description": "Cho phép Agents của bạn truy cập PDF, Docs và nhiều hơn nữa",
     "title": "Knowledge",
-    "noEmbeddingProvider": "Chưa cấu hình nhà cung cấp embedding. Tính năng AI File yêu cầu tích hợp OpenAI hoặc Gemini. DeepSeek, Claude và Muse không hỗ trợ mô hình embedding.",
+    "noEmbeddingProvider": "Chưa có nhà cung cấp embedding. Hãy kết nối OpenAI hoặc Gemini, hoặc bật AI Platform với nhà cung cấp OpenAI hoặc Gemini. DeepSeek, Claude và Muse không nhúng được AI file.",
     "testQuery": {
       "title": "Thử truy vấn",
       "description": "Chọn file, đặt câu hỏi và xem chunk nào trả lời. Chỉ mô phỏng khâu tìm kiếm, không tạo câu trả lời của AI.",
@@ -452,7 +454,8 @@
         "allBelowThreshold": "Tìm thấy chunk nhưng tất cả đều dưới ngưỡng. Thử hạ ngưỡng thử.",
         "noMatches": "Không tìm thấy chunk phù hợp.",
         "agentHasNoFiles": "Agent này chưa có file kiến thức."
-      }
+      },
+      "embeddingOutdatedFiles": "Đã bỏ qua {count, plural, one {# tệp} other {# tệp}} được nhúng bằng model embedding khác. Hãy xử lý lại để đưa vào tìm kiếm."
     },
     "create": {
       "trigger": "Thêm kiến thức",
@@ -478,7 +481,8 @@
         "invalidRedirect": "URL chuyển hướng tới địa chỉ không hợp lệ.",
         "uploadPathNotAllowed": "File đã tải lên không được phép. Vui lòng tải lên lại."
       }
-    }
+    },
+    "creditsExhausted": "Chủ workspace đã hết AI credit nên không thể nhúng AI file qua AI Platform. Hãy mua thêm AI credit hoặc kết nối khóa OpenAI hay Gemini riêng."
   },
   "aiFunctions": {
     "description": "Cấu hình các chức năng LLM để làm cho AI agent thông minh hơn",
@@ -7129,7 +7133,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "OpenAI Compatible"
+    "openaiCompatible": "OpenAI Compatible",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "Tìm ngôn ngữ",
       "noMatch": "Không thấy ngôn ngữ nào",
       "hint": "AI viết bài, chữ trên ảnh và video bằng ngôn ngữ này."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "Khóa AI, model và giá vốn mà các workspace ChatbotX dùng qua AI Platform, cùng phần trăm lãi cộng thêm.",
+    "resellerDescription": "Khóa AI, model và giá vốn mà workspace của khách hàng bạn dùng qua AI Platform, cùng phần trăm lãi của bạn.",
+    "tabs": {
+      "providers": "Nhà cung cấp & giá",
+      "usage": "Thống kê"
+    },
+    "markup": {
+      "title": "Phần trăm lãi",
+      "description": "Cộng thêm trên giá vốn của mọi model. 1 credit = $0,001.",
+      "label": "Lãi (%)",
+      "invalid": "Nhập phần trăm từ 0 đến 1000, tối đa 2 chữ số thập phân.",
+      "example": "Khách dùng <strong>{cost}</strong> giá vốn → trừ <strong>{charged}</strong> = <strong>{credits} credit</strong>",
+      "appliesNext": "Lưu là áp dụng cho lần gọi AI tiếp theo. Usage đã ghi không tính lại.",
+      "current": "Hiện tại: {percent}",
+      "margin": "Lãi gộp: <strong>{margin}</strong> trên mỗi {cost}"
+    },
+    "provider": {
+      "active": "Đang bật",
+      "keySaved": "Đã lưu khóa",
+      "noKey": "Chưa có khóa",
+      "setKey": "Nhập khóa",
+      "replaceKey": "Thay khóa",
+      "removeKey": "Xóa khóa",
+      "setActive": "Dùng nhà cung cấp này",
+      "activated": "{provider} đã là nhà cung cấp đang bật.",
+      "activeHint": "Các workspace dùng AI Platform đang chạy qua nhà cung cấp này.",
+      "keyHidden": "Khóa đã lưu được mã hóa và không bao giờ hiển thị.",
+      "keyDialogTitle": "API key {provider}",
+      "listTitle": "Provider",
+      "statusActive": "Đang chạy",
+      "statusHasKey": "Có khóa",
+      "statusEmpty": "Trống",
+      "updatedOn": "Lưu lần cuối {date}",
+      "deleteBlockedTitle": "{provider} đang là provider đang chạy",
+      "deleteBlockedDescription": "Không thể xóa khóa khi các workspace đang dùng. Hãy chuyển sang provider khác trước rồi mới xóa khóa.",
+      "keyAndModels": "Khóa đã lưu · {enabled}/{total} model bật",
+      "noKeyNoticeTitle": "{provider} chưa có khóa",
+      "noKeyNotice": "Bạn đã có thể chọn model và nhập giá, hệ thống sẽ lưu lại. Provider này chỉ chạy được sau khi bạn thêm khóa API."
+    },
+    "models": {
+      "model": "Model",
+      "enabled": "Bật",
+      "credits": "Giá bán (credit)",
+      "inputPer1M": "Vào / 1M",
+      "outputPer1M": "Ra / 1M",
+      "perCall": "Mỗi lần",
+      "save": "Lưu model",
+      "saveFailed": "Không lưu được model.",
+      "invalidPrice": "Nhập giá USD hợp lệ (tối đa 6 chữ số thập phân) cho {model}.",
+      "creditToken": "{input} vào / {output} ra cho 1M token",
+      "creditEmbedding": "{input} cho 1M token",
+      "creditPerCall": "{perCall} mỗi lần",
+      "typeImage": "Ảnh",
+      "filterAll": "Tất cả",
+      "filterLabel": "Loại model",
+      "onlyEnabled": "Chỉ model đang bật",
+      "emptyFilter": "Không có model nào khớp bộ lọc.",
+      "issuesTitle": "Cần xử lý",
+      "noChatModel": "Provider này đang chạy nhưng chưa bật model chat nào: AI Agent và các bước AI sẽ lỗi.",
+      "unsavedChanges": "{count, plural, other {# thay đổi chưa lưu}}",
+      "noChanges": "Không có thay đổi chưa lưu",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Ảnh",
+        "speech": "Giọng nói"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1M token",
+      "billingUnit": "Đơn vị tính phí",
+      "unitPerMinute": "USD / phút",
+      "unitPerCall": "USD / lần gọi",
+      "searchPlaceholder": "Tìm model, ví dụ gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Ví dụ 1 call → Credit",
+      "exampleCallHint": "{input} token vào + {output} token ra",
+      "defaultColumn": "Mặc định cho",
+      "off": "Đang tắt",
+      "notPriced": "Chưa tính được",
+      "unusable": "Không dùng được",
+      "exampleCredits": "{credits} credit",
+      "enterPrice": "nhập giá",
+      "discard": "Hủy thay đổi",
+      "saveBarErrors": "{count, plural, other {# lỗi}}: {model} đang bật nhưng chưa có giá vốn",
+      "setDefault": "Đặt {model} làm model {capability} mặc định",
+      "optionalPrice": "tùy chọn",
+      "providerCost": "Giá vốn provider (USD)",
+      "providerCostHint": "Đơn giá provider tính trước phần cộng thêm của nền tảng. Đơn vị theo từng nhóm: USD / 1M token hoặc USD / lần gọi.",
+      "versionOrder": "Model được liệt kê theo thứ tự này, và model được bật đầu tiên của mỗi khả năng là mặc định. Dùng mũi tên để đổi thứ tự.",
+      "sellInput": "Bán Input",
+      "sellOutput": "Bán Output",
+      "exampleInputUsd": "{tokens} token vào: {price}",
+      "exampleOutputUsd": "{tokens} token ra: {price}",
+      "exampleTotalUsd": "Tổng {price}",
+      "remove": "Xóa",
+      "removeModel": "Xóa {model}?",
+      "restoreModel": "Khôi phục {model}",
+      "removeHint": "Model sẽ rời khỏi danh sách sau khi Lưu model, cùng giá đã lưu. Bạn có thể thêm lại sau.",
+      "editName": "Tên model: {model}",
+      "editKey": "Key model: {model}",
+      "invalidIdentity": "Tên và key model không hợp lệ. Key chỉ được chứa chữ, số, dấu chấm, gạch, gạch dưới, hai chấm hoặc dấu /.",
+      "embeddingKeyFixed": "Key embedding cố định để giữ tương thích dữ liệu đã lập chỉ mục.",
+      "retirementDate": "Ngừng hỗ trợ {date}",
+      "saveFirst": "Hãy lưu hoặc hủy thay đổi trước khi thêm model.",
+      "emptyTitle": "Chưa có model nào",
+      "emptyHint": "Thêm các model mà provider này cung cấp: chọn từ gợi ý hoặc thêm thủ công.",
+      "moveUp": "Chuyển {model} lên",
+      "moveDown": "Chuyển {model} xuống",
+      "suggest": "Gợi ý model",
+      "suggestTitle": "Model gợi ý",
+      "suggestDescription": "Chọn các model để thêm vào provider này. Chúng được thêm ở trạng thái tắt, theo đúng thứ tự này. Model được gợi ý làm mặc định sẽ trở thành mặc định của khả năng đó ở lần đầu bạn bật nó.",
+      "suggestNone": "Tất cả model gợi ý đã có trong danh sách.",
+      "suggestUse": "Dùng cho",
+      "suggestAdded": "Đã thêm",
+      "suggestDefaultFor": "Mặc định cho: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Thêm model} other {Thêm # model}}",
+      "suggestFailed": "Không thể thêm model.",
+      "addModel": "Thêm model",
+      "addTitle": "Thêm một model",
+      "addDescription": "Thêm một model mà provider này cung cấp. Model embedding chỉ thêm được từ danh sách gợi ý.",
+      "addId": "Mã model",
+      "addIdHint": "Flow, mức dùng và giá đều tham chiếu mã này. Không đổi được sau khi thêm.",
+      "addName": "Tên hiển thị",
+      "addKey": "Key model của provider",
+      "addKeyHint": "Tên model gửi tới API của provider. Bạn có thể đổi sau.",
+      "addCapabilities": "Làm được gì",
+      "addSubmit": "Thêm model",
+      "addFailed": "Không thể thêm model."
+    },
+    "capabilities": {
+      "chat": "Chat",
+      "imageInput": "Đọc ảnh",
+      "fileInput": "Đọc file",
+      "imageGenerate": "Tạo ảnh",
+      "imageEdit": "Sửa ảnh",
+      "speechToText": "Giọng nói thành chữ",
+      "textToSpeech": "Chữ thành giọng nói",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "AI credit",
+      "limit": "Hạn mức",
+      "used": "Đã dùng",
+      "remaining": "Còn lại"
+    },
+    "workspace": {
+      "enableLabel": "Dùng AI Platform",
+      "enableDescription": "Chạy AI Agent và các bước AI bằng AI của nền tảng, trả bằng AI credit. Không cần API key riêng.",
+      "provider": "Nhà cung cấp",
+      "creditsDescription": "1 credit = $0,001 chi phí AI. Credit thuộc về chủ workspace và dùng chung cho mọi workspace của họ. AI dừng khi hết credit.",
+      "models": "Model có sẵn",
+      "capabilities": "Làm được",
+      "price": "Giá (credit)",
+      "defaultHint": "Được tô đậm: model mặc định cho việc đó, dùng khi AI Agent hoặc bước AI để model ở Mặc định."
+    },
+    "errors": {
+      "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
+      "notConfigured": "AI Platform chưa được cấu hình.",
+      "credentialUnreadable": "Không đọc được khóa đã lưu. Hãy lưu lại.",
+      "creditsExhausted": "Đã hết AI credit.",
+      "capabilityUnavailable": "Nhà cung cấp đang bật không hỗ trợ chức năng này.",
+      "modelNotInCatalog": "Model hoặc kiểu giá không hợp lệ với nhà cung cấp này.",
+      "noChatModel": "Bật ít nhất một model chat trước khi dùng nhà cung cấp này.",
+      "keyNotFound": "Hãy lưu API key cho nhà cung cấp này trước.",
+      "tenantNotFound": "Không tìm thấy tenant.",
+      "modelInUse": "Tắt model và bỏ thiết lập mặc định, lưu thay đổi trước khi xóa."
+    },
+    "usage": {
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "workspaceId": "ID workspace",
+      "empty": "Không có dữ liệu trong khoảng này.",
+      "day": "Ngày",
+      "account": "Tài khoản",
+      "workspace": "Workspace",
+      "calls": "Lượt gọi",
+      "inputTokens": "Token đầu vào",
+      "outputTokens": "Token đầu ra",
+      "cost": "Giá vốn (USD)",
+      "credits": "Credit",
+      "deletedAccount": "Tài khoản đã xoá",
+      "deletedWorkspace": "Workspace đã xoá",
+      "loadMore": "Tải thêm",
+      "provider": "Provider",
+      "allProviders": "Tất cả provider",
+      "apply": "Áp dụng",
+      "clearFilters": "Xóa lọc",
+      "range7": "7 ngày",
+      "range30": "30 ngày",
+      "range90": "90 ngày",
+      "rangeCustom": "Tùy chọn",
+      "rangeLabel": "Khoảng ngày",
+      "utcNote": "{from} – {to}, ngày theo UTC",
+      "margin": "Lãi gộp (USD)",
+      "kpi": {
+        "calls": "Lượt gọi",
+        "tokens": "Token",
+        "tokensHint": "{input} vào / {output} ra",
+        "cost": "Giá vốn",
+        "credits": "Credit đã trừ",
+        "margin": "Lãi gộp"
+      }
+    },
+    "flow": {
+      "defaultModel": "Mặc định",
+      "defaultModelNamed": "Mặc định ({model})",
+      "tokenPrice": "{input} / {output} credit mỗi 1 triệu token (vào / ra)",
+      "embeddingPrice": "{input} credit mỗi 1 triệu token",
+      "perMinutePrice": "{price} credit / phút",
+      "perCallPrice": "{price} credit mỗi lượt gọi",
+      "modelDescription": "Mặc định dùng model nền tảng chọn cho mục đích này. Giá tính bằng AI credit (1 credit = $0.001).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform đang tắt cho workspace này. Bước này sẽ lỗi.",
+        "notAvailable": "AI Platform không khả dụng cho workspace này. Bước này sẽ lỗi.",
+        "capabilityUnavailable": "Nhà cung cấp AI hiện tại không làm được việc này. Bước này sẽ lỗi và không trừ credit.",
+        "modelNotEnabled": "Model đã chọn không còn được bật. Model mặc định sẽ được dùng."
+      },
+      "imageSize": {
+        "square": "Vuông (1:1)",
+        "landscape": "Ngang (3:2)",
+        "portrait": "Dọc (2:3)",
+        "description": "Áp dụng cho nhà cung cấp AI mà nền tảng đang dùng."
+      }
+    },
+    "agent": {
+      "use": "Dùng AI Platform",
+      "description": "Trả lời bằng AI của nền tảng trước, trừ vào AI credit của chủ workspace. Khi hết credit hoặc AI Platform tắt, agent dùng model kế tiếp bên dưới.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform đang tắt cho workspace này. Agent sẽ bỏ qua và dùng model kế tiếp.",
+        "notAvailable": "AI Platform không khả dụng cho workspace này. Agent sẽ bỏ qua và dùng model kế tiếp.",
+        "capabilityUnavailable": "Nhà cung cấp AI hiện tại không trò chuyện được. Agent sẽ bỏ qua và dùng model kế tiếp.",
+        "modelNotEnabled": "Model đã chọn không còn được bật. Model mặc định sẽ được dùng."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Đại lý",
+      "scopeResellerNamed": "Đại lý: {name}",
+      "runningProvider": "Đang chạy: {provider}",
+      "noRunningProvider": "Chưa có provider đang chạy"
+    },
+    "switchDialog": {
+      "title": "Chuyển sang {provider}?",
+      "description": "Các workspace dùng AI Platform sẽ chuyển ngay từ {from} sang {to}.",
+      "descriptionFirst": "Các workspace dùng AI Platform sẽ bắt đầu chạy bằng {provider} ngay.",
+      "filesWarning": "Các file AI đã embedded bằng provider hiện tại sẽ cần xử lý lại, việc này tốn AI credit của khách hàng.",
+      "confirm": "Chuyển sang {provider}"
+    },
+    "summary": {
+      "runningProvider": "Provider đang chạy",
+      "keySavedOn": "Lưu khóa {date}",
+      "markup": "Markup",
+      "enabledModels": "Model đang bật",
+      "enabledOf": "trên {total} của provider đang chạy",
+      "needsAttention": "Cần xử lý",
+      "allGood": "Mọi thứ đã sẵn sàng",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, other {# model}}",
+      "missingPriceHint": "Đang bật nhưng chưa có giá vốn",
+      "noRunningHint": "Chưa có provider nào đang chạy",
+      "noChatHint": "Provider đang chạy chưa có model chat",
+      "markupExample": "{cost} giá vốn → {credits} credit"
+    },
+    "rules": {
+      "title": "Quy tắc giá",
+      "noPriceNoUse": "Model chưa có giá vốn thì không dùng được, không coi là miễn phí.",
+      "needChat": "Cần bật ít nhất một model chat.",
+      "cachedTokens": "Token cache tính theo giá Input.",
+      "costOnly": "Admin chỉ nhập giá vốn (ô viền). Giá bán và credit tự tính."
+    },
+    "priceSuggestions": {
+      "trigger": "Lấy giá từ provider",
+      "title": "Giá provider",
+      "description": "Chọn giá để điền vào bảng, rồi bấm Lưu model.",
+      "loadFailed": "Không lấy được giá từ provider. Giá của bạn được giữ nguyên. Vui lòng thử lại.",
+      "loading": "Đang lấy giá tham khảo…",
+      "source": "Nguồn: {name}",
+      "officialPricing": "Bảng giá chính thức của provider",
+      "fetchedAt": "Lấy lúc {date}",
+      "select": "Áp dụng",
+      "currentPrice": "Hiện tại (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Áp dụng giá cho {model}",
+      "missing": "Chưa cấu hình giá vốn",
+      "changed": "Giá khác hiện tại",
+      "same": "Không đổi",
+      "unavailable": "—",
+      "tiered": "Đây là giá cơ bản; model còn có giá theo bậc ngữ cảnh. Kiểm tra bảng giá chính thức trước khi áp dụng.",
+      "tokenPrice": "{input} / {output} · 1M token",
+      "embeddingPrice": "{input} cho 1M token đầu vào",
+      "longContext": "Trên 272K token đầu vào, giá đầu vào ×2 và đầu ra ×1,5.",
+      "flash": "Kiểm tra SKU Gemini 3.6 Flash. USD / 1M 0,75 / 3,75 đến hết 31/12/2026, sau đó 1,50 / 7,50.",
+      "peak": "USD / 1M đọc cache, ngoài cache, đầu ra 0,003 / 0,15 / 0,60. Gấp đôi lúc 01–04 và 06–10 UTC từ thứ Hai đến thứ Sáu trừ lễ Trung Quốc.",
+      "cache": "Đọc cache ×0,1, ghi 5 phút ×1,25, ghi 1 giờ ×2.",
+      "minutePrice": "{price} / phút (ước tính)",
+      "embeddingUsage": "Thiếu số token embedding cho lượt trả phí.",
+      "imageUsage": "Thiếu số token ảnh riêng. Xác nhận giá mỗi lần khi cố định kích thước và số ảnh.",
+      "wrongUnit": "Model không hỗ trợ đơn vị tính phí này.",
+      "modelReview": "Kiểm tra mã model và giá của nhà cung cấp.",
+      "callPrice": "{price} mỗi lần gọi",
+      "apply": "Áp dụng ({count})",
+      "manual": "Cần nhập giá mỗi lượt",
+      "manualHint": "Provider tính theo các đơn vị trên. Bảng model hiện dùng giá cố định mỗi lượt cho loại này; hãy nhập giá mỗi lượt riêng.",
+      "rates": {
+        "input": "Đầu vào: {price} / 1M token",
+        "output": "Đầu ra: {price} / 1M token",
+        "imageInput": "Ảnh đầu vào: {price} / 1M token",
+        "imageOutput": "Ảnh đầu ra: {price} / 1M token",
+        "textInput": "Văn bản đầu vào: {price} / 1M token",
+        "textOutput": "Văn bản đầu ra: {price} / 1M token",
+        "audioInput": "Âm thanh đầu vào: {price} / 1M token",
+        "audioOutput": "Âm thanh đầu ra: {price} / 1M token",
+        "perMinute": "Ước tính: {price} / phút",
+        "per1MCharacters": "{price} / 1M ký tự"
+      },
+      "tokenOrder": "Đầu vào / Đầu ra",
+      "sharedInputHint": "Với model tính theo token: Image dùng giá input ảnh cho cả chữ và ảnh. Speech dùng giá input audio cho cả chữ và audio. Output giữ giá riêng."
     }
   }
 }

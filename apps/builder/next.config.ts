@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   // silently keep running the previously-compiled copy. Listing them here puts
   // them through the compile+watch pipeline so edits actually take effect.
   transpilePackages: [
+    "@chatbotx.io/ai",
     "@chatbotx.io/integration-facebook-ads",
     "@chatbotx.io/business",
     "@chatbotx.io/analytics",

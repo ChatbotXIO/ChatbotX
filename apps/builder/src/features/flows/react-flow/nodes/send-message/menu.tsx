@@ -30,7 +30,12 @@ import {
   ZapIcon,
 } from "lucide-react"
 import { performActionMenus } from "../perform-action/menu"
-import type { MenuData, MenuItem, TranslationFn } from "../types"
+import type {
+  MenuAiPlatform,
+  MenuData,
+  MenuItem,
+  TranslationFn,
+} from "../types"
 import {
   integrationMenus,
   waFlowIntegrationMenus,
@@ -168,6 +173,7 @@ const ALL_MENU_ITEMS = (
     children: performActionMenus(
       t,
       menuData?.beforeStep?.channel as ChannelType | undefined,
+      menuData?.aiPlatform,
     ),
   },
 })
@@ -268,4 +274,5 @@ export const sendMessageEditorMenus = (
 export const sendMessageEditorMenusWithButton = (
   t: TranslationFn,
   channel?: ChannelType | string | null,
-): MenuItem[] => performActionMenus(t, channel)
+  aiPlatform?: MenuAiPlatform,
+): MenuItem[] => performActionMenus(t, channel, aiPlatform)

@@ -1,7 +1,11 @@
 /**
  * Re-encrypts all Credential rows, every `User.connectionAuthorizations`
- * entry and every social account / destination token from the previous key to
- * the current key.
+ * entry, every social account / destination token and every AI Platform key
+ * (`PlatformAiProvider.secret`) from the previous key to the current key.
+ * AI Platform rows keep their AAD; the cached rows of every owner whose key
+ * was rotated are dropped (`invalidateCacheByTags`), so Redis must be
+ * reachable from where this runs — otherwise flush the `ai-cred:*` tags by
+ * hand before removing ENCRYPTION_KEY_PREV.
  *
  * Usage:
  *   pnpm --filter @chatbotx.io/database rotate:encryption-key [--dry-run]
@@ -19,6 +23,7 @@
  *   5. Once complete, remove ENCRYPTION_KEY_PREV from env
  */
 import { encryptUtils } from "@chatbotx.io/encryption"
+import { invalidateCacheByTags } from "@chatbotx.io/redis"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 import { db } from "../src/client"
@@ -29,11 +34,16 @@ import {
   credentialEncryptedSchema,
   credentialSchemas,
 } from "../src/partials/credential"
+import { platformAiCredentialCacheTag } from "../src/partials/platform-ai"
 import { platformCredentialModel } from "../src/schema/platform-credential"
 import {
   type ConnectionAuthorizationCrypto,
   rotateConnectionAuthorizations,
 } from "./rotate-connection-authorizations"
+import {
+  type PlatformAiCredentialCrypto,
+  rotatePlatformAiCredentials,
+} from "./rotate-platform-ai-credentials"
 import {
   rotateSocialAccountTokens,
   type SocialAccountTokenCrypto,
@@ -49,6 +59,12 @@ const authorizationCrypto: ConnectionAuthorizationCrypto = {
 }
 
 const socialAccountCrypto: SocialAccountTokenCrypto = {
+  decrypt: async (blob, aad) =>
+    await encryptUtils.decryptObject(blob, z.unknown(), aad),
+  encrypt: async (value, aad) => await encryptUtils.encryptObject(value, aad),
+}
+
+const platformAiCrypto: PlatformAiCredentialCrypto = {
   decrypt: async (blob, aad) =>
     await encryptUtils.decryptObject(blob, z.unknown(), aad),
   encrypt: async (value, aad) => await encryptUtils.encryptObject(value, aad),
@@ -89,6 +105,14 @@ const main = async (): Promise<void> => {
     })
     console.log(
       `Found ${socialAccounts.toRotate} social account tokens (of ${socialAccounts.scanned} rows) to rotate.`,
+    )
+    const platformAi = await rotatePlatformAiCredentials({
+      activeKid,
+      crypto: platformAiCrypto,
+      dryRun: true,
+    })
+    console.log(
+      `Found ${platformAi.toRotate} AI Platform keys (of ${platformAi.scanned} rows) to rotate.`,
     )
     console.log("Dry run — no changes written.")
     return
@@ -142,7 +166,28 @@ const main = async (): Promise<void> => {
   console.log(
     `Social account tokens: ${socialAccounts.rotated} rotated, ${socialAccounts.skippedChanged} changed meanwhile, ${socialAccounts.errors} errors.`,
   )
-  if (errors > 0 || authorizations.errors > 0 || socialAccounts.errors > 0) {
+  const platformAi = await rotatePlatformAiCredentials({
+    activeKid,
+    crypto: platformAiCrypto,
+    dryRun: false,
+  })
+  console.log(
+    `AI Platform keys: ${platformAi.rotated} rotated, ${platformAi.skippedChanged} changed meanwhile, ${platformAi.errors} errors.`,
+  )
+  if (platformAi.ownersRotated.length > 0) {
+    await invalidateCacheByTags(
+      platformAi.ownersRotated.map(platformAiCredentialCacheTag),
+    )
+    console.log(
+      `AI Platform key cache dropped for ${platformAi.ownersRotated.length} owners.`,
+    )
+  }
+  if (
+    errors > 0 ||
+    authorizations.errors > 0 ||
+    socialAccounts.errors > 0 ||
+    platformAi.errors > 0
+  ) {
     process.exit(1)
   }
 }

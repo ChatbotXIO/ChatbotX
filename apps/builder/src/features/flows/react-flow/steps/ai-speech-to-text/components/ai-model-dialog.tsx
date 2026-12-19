@@ -2,7 +2,7 @@
 
 import { openaiTranscriptionModelOptions } from "@chatbotx.io/ai"
 import {
-  type AISpeechToTextProvider,
+  type AISpeechToTextStepProvider,
   aiSpeechToTextSchema,
   MUSE_TRANSCRIBE_MAX_KEYWORD_LENGTH,
   MUSE_TRANSCRIBE_MAX_KEYWORDS,
@@ -30,6 +30,8 @@ import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { useForm, useFormContext } from "react-hook-form"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 
 // Values stay the English names the Meta API takes; only labels are translated.
@@ -63,7 +65,7 @@ const museLanguageLabelKeys = {
 
 type AIModelDialogProps = {
   parentName: string
-  provider: AISpeechToTextProvider
+  provider: AISpeechToTextStepProvider
 }
 
 export const AIModelDialog = ({ parentName, provider }: AIModelDialogProps) => {
@@ -118,6 +120,19 @@ export const AIModelDialog = ({ parentName, provider }: AIModelDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              {provider === "aiPlatform" && (
+                <>
+                  <AiPlatformWarningBadge
+                    capability="speechToText"
+                    model={form.watch("model")}
+                  />
+                  <AiPlatformModelSelect
+                    capability="speechToText"
+                    name="model"
+                  />
+                </>
+              )}
+
               {provider === "openai" && (
                 <SelectField
                   label={t("fields.model.label")}

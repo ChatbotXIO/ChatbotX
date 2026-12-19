@@ -16,6 +16,10 @@ vi.mock("@chatbotx.io/channel-registry/media-hydration", () => ({
   MediaNotReadyError: MediaNotReadyErrorStub,
 }))
 vi.mock("@chatbotx.io/business", () => ({ assertPublicUrl: vi.fn() }))
+vi.mock("@chatbotx.io/business/ai-platform", () => ({
+  aiPlatformWorkspaceService: { getEmbeddingAvailability: vi.fn() },
+  aiPlatformCreditService: { assertCanStart: vi.fn() },
+}))
 vi.mock("@chatbotx.io/database/partials", () => ({
   aiConversationSourceStatuses: {
     enum: {

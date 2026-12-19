@@ -3,6 +3,7 @@
 import type { AIGenerateTextSchema } from "@chatbotx.io/flow-config"
 import { useTranslations } from "next-intl"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { useFlowTemplate } from "../../stores/flow-template-store-provider"
 import { StateHandle } from "../base/step-state-handles"
 import { AIIcon } from "./components/ai-icon"
@@ -37,6 +38,11 @@ export const AIGenerateTextViewer = (props: AIGenerateTextViewerProps) => {
         />
       </div>
 
+      {data.provider === "aiPlatform" && (
+        <div className="flex justify-center">
+          <AiPlatformWarningBadge capability={"chat"} model={data.model} />
+        </div>
+      )}
       <div className="flex flex-col items-end gap-2">
         {successState && (
           <StateHandle

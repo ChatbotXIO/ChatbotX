@@ -1,0 +1,297 @@
+import { AiPlatformError } from "@chatbotx.io/business/ai-platform/client"
+import type {
+  AIAgentModel,
+  ContactInboxModel,
+  ConversationModel,
+} from "@chatbotx.io/database/types"
+import { type ModelMessage, streamText } from "ai"
+import { beforeEach, describe, expect, test, vi } from "vitest"
+
+const state = {
+  aiResponseText: "Hello from AI",
+}
+
+const appendHistoryMock = vi.hoisted(() => vi.fn(async () => undefined))
+const getAllVariablesMock = vi.hoisted(() => vi.fn(async () => []))
+const createAIModelInstanceMock = vi.hoisted(() =>
+  vi.fn(() => ({ type: "native-model" })),
+)
+const createOpenaiCompatibleModelInstanceMock = vi.hoisted(() =>
+  vi.fn(() => ({ type: "openai-compatible-model" })),
+)
+const findAIIntegrationMock = vi.hoisted(() =>
+  vi.fn(async () => ({ id: "native-integration" })),
+)
+const findOpenaiCompatibleMock = vi.hoisted(() => vi.fn())
+const workerLoggerMock = vi.hoisted(() => ({
+  debug: vi.fn(),
+  error: vi.fn(),
+  warn: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/ai", () => ({
+  aiTimeouts: {
+    aiTotal: 30_000,
+    aiStep: 10_000,
+    aiFirstChunk: 5000,
+    aiChunk: 5000,
+  },
+  helpTexts: {
+    fallbackLookup: "I found something, but cannot summarize it yet.",
+    fileSearchDescription: "Search files",
+    fileSearchQueryDescription: "Query",
+    fileSearchNoResult: "No result",
+    fileSearchFoundPrefix: "Found",
+  },
+  processStreamingText: vi.fn(async () => ({ fullText: state.aiResponseText })),
+  toolPrefixes: { enum: { file: "file", fn: "fn", mcp: "mcp", sys: "sys" } },
+  toStepSeparatedTextStream: vi.fn((stream: unknown) => stream),
+}))
+
+vi.mock("@chatbotx.io/ai/server", () => ({
+  aiContextService: { appendHistory: appendHistoryMock },
+  aiIntegrationService: { findBy: findAIIntegrationMock },
+  appendCustomerInputGuard: (prompt: string) => prompt,
+  appendFabricationGuard: (prompt: string) => prompt,
+  appendKnowledgeBaseGuard: (prompt: string) => prompt,
+  appendToolOutputGuard: (prompt: string) => prompt,
+  createAIModelInstance: createAIModelInstanceMock,
+  createOpenaiCompatibleModelInstance: createOpenaiCompatibleModelInstanceMock,
+  getAIToolset: vi.fn(async () => ({ tools: {}, cleanup: vi.fn() })),
+  McpClient: vi.fn(),
+  normalizeMcpContent: vi.fn((content: unknown) => content),
+}))
+
+const createPlatformLanguageModelMock = vi.hoisted(() => vi.fn())
+vi.mock("@chatbotx.io/ai/platform", () => ({
+  createPlatformLanguageModel: createPlatformLanguageModelMock,
+}))
+
+vi.mock("@chatbotx.io/business", () => ({
+  integrationOpenaiCompatibleService: {
+    findByWorkspaceIdAndId: findOpenaiCompatibleMock,
+  },
+}))
+
+vi.mock("../src/lib/logger", () => ({ logger: workerLoggerMock }))
+
+const logProviderErrorMock = vi.hoisted(() => vi.fn(async () => undefined))
+vi.mock("@chatbotx.io/business/error-log", () => ({
+  logProviderError: logProviderErrorMock,
+}))
+
+vi.mock("@chatbotx.io/variables", () => ({
+  contactVariableService: {
+    getAll: getAllVariablesMock,
+    replaceAll: vi.fn(async ({ text }: { text: string }) => text),
+  },
+}))
+
+vi.mock("ai", () => ({
+  streamText: vi.fn(async () => ({ textStream: [] })),
+  isStepCount: vi.fn(() => () => false),
+}))
+
+const { runAIAgentRunner } = await import(
+  "../src/integration/handlers/shared/ai-agent-runner"
+)
+
+function makeAIAgent(overrides?: Partial<AIAgentModel>): AIAgentModel {
+  return {
+    id: "agent-1",
+    workspaceId: "ws-1",
+    name: "Test Agent",
+    prompt: "You are helpful.",
+    messages: [],
+    isDefault: false,
+    isRichResponse: false,
+    tools: [],
+    webSearchAuthorizedDomains: [],
+    models: [{ provider: "openai", model: "gpt-5.4-mini" }],
+    temperature: 0.7,
+    maxOutputTokens: 1000,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...overrides,
+  } as AIAgentModel
+}
+
+function makeConversation(): ConversationModel {
+  return {
+    id: "conv-1",
+    workspaceId: "ws-1",
+    contactId: "contact-1",
+    channel: "webchat",
+    status: "open",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  } as ConversationModel
+}
+
+describe("AI agent runner: a Text Agent step on the AI Platform", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    state.aiResponseText = "Hello from AI"
+    createPlatformLanguageModelMock.mockResolvedValue({
+      model: { type: "platform-model" },
+      modelId: "gpt-mini",
+      provider: "openai",
+    })
+  })
+
+  test("runs the step's AI Platform model (\"\" = default) instead of the agent's chain", async () => {
+    const result = await runAIAgentRunner({
+      aiAgent: makeAIAgent(),
+      conversation: makeConversation(),
+      messages: [] as ModelMessage[],
+      preferredModel: { kind: "aiPlatform", model: "" },
+    })
+
+    expect(createPlatformLanguageModelMock).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      step: { stepType: "aiGenerateTextAgent" },
+      modelId: "",
+    })
+    expect(findAIIntegrationMock).not.toHaveBeenCalled()
+    expect(streamText).toHaveBeenCalledWith(
+      expect.objectContaining({ model: { type: "platform-model" } }),
+    )
+    expect(result).toMatchObject({
+      responded: true,
+      provider: "aiPlatform",
+      modelId: "gpt-mini",
+    })
+  })
+
+  test("a refusal while building the model is thrown to the step, not swallowed", async () => {
+    createPlatformLanguageModelMock.mockRejectedValue(
+      new AiPlatformError("capabilityUnavailable"),
+    )
+
+    await expect(
+      runAIAgentRunner({
+        aiAgent: makeAIAgent(),
+        conversation: makeConversation(),
+        messages: [] as ModelMessage[],
+        preferredModel: { kind: "aiPlatform", model: "" },
+      }),
+    ).rejects.toMatchObject({ reason: "capabilityUnavailable" })
+  })
+
+  test("no credits (refused inside the stream) is thrown to the step", async () => {
+    vi.mocked(streamText).mockImplementationOnce(((options: {
+      onError: (event: { error: unknown }) => void
+    }) => {
+      options.onError({ error: new AiPlatformError("creditsExhausted") })
+      return { stream: [] }
+    }) as unknown as typeof streamText)
+    state.aiResponseText = ""
+
+    await expect(
+      runAIAgentRunner({
+        aiAgent: makeAIAgent(),
+        conversation: makeConversation(),
+        messages: [] as ModelMessage[],
+        preferredModel: { kind: "aiPlatform", model: "" },
+      }),
+    ).rejects.toMatchObject({ reason: "creditsExhausted" })
+  })
+})
+
+describe("AI agent runner: an AI Agent whose chain starts with AI Platform", () => {
+  const chain = [
+    { kind: "aiPlatform", model: "" },
+    { provider: "openai", model: "gpt-5.4-mini" },
+  ] as AIAgentModel["models"]
+  const contactInbox = { sourceId: "src-1" } as ContactInboxModel
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    state.aiResponseText = "Hello from AI"
+    createPlatformLanguageModelMock.mockResolvedValue({
+      model: { type: "platform-model" },
+      modelId: "gpt-mini",
+      provider: "openai",
+    })
+  })
+
+  test("answers on AI Platform when it can", async () => {
+    const result = await runAIAgentRunner({
+      aiAgent: makeAIAgent({ models: chain }),
+      conversation: makeConversation(),
+      contactInbox,
+      messages: [] as ModelMessage[],
+    })
+
+    expect(result).toMatchObject({ responded: true, provider: "aiPlatform" })
+    expect(findAIIntegrationMock).not.toHaveBeenCalled()
+    expect(logProviderErrorMock).not.toHaveBeenCalled()
+  })
+
+  test("no credits: Error Log, then the next model answers", async () => {
+    vi.mocked(streamText).mockImplementationOnce(((options: {
+      onError: (event: { error: unknown }) => void
+    }) => {
+      options.onError({ error: new AiPlatformError("creditsExhausted") })
+      return { stream: [] }
+    }) as unknown as typeof streamText)
+
+    const result = await runAIAgentRunner({
+      aiAgent: makeAIAgent({ models: chain }),
+      conversation: makeConversation(),
+      contactInbox,
+      messages: [] as ModelMessage[],
+    })
+
+    expect(result).toMatchObject({
+      responded: true,
+      provider: "openai",
+      modelId: "gpt-5.4-mini",
+    })
+    expect(logProviderErrorMock).toHaveBeenCalledTimes(1)
+    expect(logProviderErrorMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: "ai-platform",
+        workspaceId: "ws-1",
+        contactId: "contact-1",
+        sourceId: "src-1",
+        error: expect.objectContaining({ reason: "creditsExhausted" }),
+      }),
+    )
+  })
+
+  test("AI Platform turned off: Error Log, then the next model answers", async () => {
+    createPlatformLanguageModelMock.mockRejectedValue(
+      new AiPlatformError("workspaceDisabled"),
+    )
+
+    const result = await runAIAgentRunner({
+      aiAgent: makeAIAgent({ models: chain }),
+      conversation: makeConversation(),
+      contactInbox,
+      messages: [] as ModelMessage[],
+    })
+
+    expect(result).toMatchObject({ responded: true, provider: "openai" })
+    expect(logProviderErrorMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: expect.objectContaining({ reason: "workspaceDisabled" }),
+      }),
+    )
+  })
+
+  test("the whole chain refused: no reply", async () => {
+    createPlatformLanguageModelMock.mockRejectedValue(
+      new AiPlatformError("creditsExhausted"),
+    )
+
+    const result = await runAIAgentRunner({
+      aiAgent: makeAIAgent({ models: [{ kind: "aiPlatform", model: "" }] }),
+      conversation: makeConversation(),
+      contactInbox,
+      messages: [] as ModelMessage[],
+    })
+
+    expect(result).toBeNull()
+  })
+})

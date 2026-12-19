@@ -47,6 +47,7 @@ vi.mock("@chatbotx.io/business", () => ({
     create: mocks.create,
   },
   AIFileCreateException: MockAIFileCreateException,
+  AI_PLATFORM_CREDITS_EXHAUSTED_CODE: "aiPlatformCreditsExhausted",
 }))
 
 vi.mock("@chatbotx.io/business/errors", () => ({

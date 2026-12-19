@@ -18,6 +18,7 @@ export const aiGenerateTextAgentProvider = z.enum([
   "openrouter",
   "muse",
   "openaiCompatible",
+  "aiPlatform",
 ])
 export type AIGenerateTextAgentProvider = z.infer<
   typeof aiGenerateTextAgentProvider
@@ -33,7 +34,13 @@ export const aiGenerateTextAgentSchema = z
       .describe('Step type discriminator: "aiGenerateTextAgent".'),
     provider: aiGenerateTextAgentProvider.catch("openai"),
     integrationId: z.string().trim().optional(),
-    model: z.string().trim().optional(),
+    model: z
+      .string()
+      .trim()
+      .optional()
+      .describe(
+        'Model id, used with provider "openaiCompatible" (required) and "aiPlatform" ("" or absent = the default model).',
+      ),
     aiAgentId: zodBigintAsString(),
     message: z.string().trim().min(1),
     outputFieldId: zodFieldReference(),
@@ -79,6 +86,9 @@ export const aiGenerateTextAgentDefaultFn = (
           integrationId: "integrationId" in props ? props.integrationId : "",
           model: "model" in props ? props.model : "",
         }
+      : {}),
+    ...(provider === "aiPlatform"
+      ? { model: "model" in props ? props.model : "" }
       : {}),
     aiAgentId: "",
     message: "",

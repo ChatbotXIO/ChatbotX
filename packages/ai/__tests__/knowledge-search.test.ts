@@ -57,6 +57,7 @@ beforeEach(() => {
     appliedConfig: {
       provider: "openai",
       modelId: "text-embedding-ada-002",
+      modelKey: "openai:text-embedding-ada-002",
       similarityThreshold: 0.7,
       limit: 10,
     },
@@ -89,6 +90,54 @@ describe("searchAIFiles", () => {
         id: "1",
         readyChunks: 2,
         processingStatus: "success",
+      }),
+    ])
+  })
+
+  test("a file embedded with another model is flagged and counts no ready chunks", async () => {
+    mocks.findManyByIds.mockResolvedValue([
+      {
+        id: "1",
+        name: "guide.pdf",
+        embeddingModelKey: "gemini:gemini-embedding-001",
+      },
+      { id: "2", name: "old.pdf", embeddingModelKey: null },
+      {
+        id: "3",
+        name: "same.pdf",
+        embeddingModelKey: "openai:text-embedding-ada-002",
+      },
+    ])
+    mocks.countEmbeddingsByStatus.mockResolvedValue(
+      new Map([
+        ["1", { total: 2, success: 2 }],
+        ["2", { total: 1, success: 1 }],
+        ["3", { total: 1, success: 1 }],
+      ]),
+    )
+
+    const result = await searchAIFiles({
+      workspaceId: "workspace-1",
+      query: "Pro price",
+      fileIds: ["1", "2", "3"],
+    })
+
+    expect(result.files).toEqual([
+      expect.objectContaining({
+        id: "1",
+        embeddingOutdated: true,
+        readyChunks: 0,
+      }),
+      // NULL = embedded before the key existed: still searched, no warning.
+      expect.objectContaining({
+        id: "2",
+        embeddingOutdated: false,
+        readyChunks: 1,
+      }),
+      expect.objectContaining({
+        id: "3",
+        embeddingOutdated: false,
+        readyChunks: 1,
       }),
     ])
   })

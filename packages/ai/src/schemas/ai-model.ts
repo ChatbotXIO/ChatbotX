@@ -1,6 +1,10 @@
 import { z } from "zod"
 
-export const aiProviders = z.enum([
+/**
+ * Providers a workspace connects with its own key: each has an integration
+ * row (`Integration<Provider>`) and an SDK factory.
+ */
+export const byokAiProviders = z.enum([
   "openai",
   "gemini",
   "claude",
@@ -8,7 +12,21 @@ export const aiProviders = z.enum([
   "openrouter",
   "muse",
 ])
+export type AIByokProvider = z.infer<typeof byokAiProviders>
+
+/**
+ * Every provider a flow step can name. `aiPlatform` is virtual: it has no
+ * integration row; the run uses the workspace tenant's AI Platform key (one
+ * of openai/gemini/claude/deepseek) and is paid with AI credits. Resolved by
+ * `createPlatformLanguageModel` (`@chatbotx.io/ai/platform`), never by
+ * `getAIIntegrationInDB`.
+ */
+export const aiProviders = z.enum([...byokAiProviders.options, "aiPlatform"])
 export type AIProvider = z.infer<typeof aiProviders>
+
+export const isByokAiProvider = (
+  provider: string,
+): provider is AIByokProvider => byokAiProviders.safeParse(provider).success
 
 export const aiModelConfigSchema = z.object({
   provider: aiProviders,

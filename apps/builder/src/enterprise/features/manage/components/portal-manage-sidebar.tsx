@@ -10,6 +10,7 @@ import {
   portalSaasNavConfigs,
 } from "@chatbotx.io/ui/config/portal-nav"
 import {
+  BotIcon,
   CircleHelpIcon,
   Grid2x2PlusIcon,
   LayoutTemplateIcon,
@@ -72,6 +73,11 @@ export function PortalManageSidebar({
             title: t("channels.title"),
             url: "/manage/platform-channels",
             icon: RadioTowerIcon,
+          },
+          {
+            title: t("aiPlatform.title"),
+            url: "/manage/ai-platform",
+            icon: BotIcon,
           },
           {
             title: t("platformDefaultTemplate.title"),

@@ -1,7 +1,7 @@
 import { integrationOpenaiCompatibleService } from "@chatbotx.io/business"
 import {
-  type AIAgentModelConfig,
-  aiAgentModelConfig,
+  type AIAgentByokModelConfig,
+  aiAgentByokModelConfig,
 } from "@chatbotx.io/database/partials"
 import type { LanguageModel } from "ai"
 import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
@@ -39,10 +39,10 @@ export type ResolvedTranslationModel = {
  */
 export async function resolveTranslationModel(props: {
   workspaceId: string
-  modelConfig: AIAgentModelConfig | null | undefined
+  modelConfig: AIAgentByokModelConfig | null | undefined
 }): Promise<ResolvedTranslationModel> {
   const { workspaceId } = props
-  const parsed = aiAgentModelConfig.safeParse(props.modelConfig)
+  const parsed = aiAgentByokModelConfig.safeParse(props.modelConfig)
   if (!parsed.success) {
     throw new TranslationIntegrationUnavailableError("model not configured")
   }

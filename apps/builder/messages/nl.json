@@ -322,7 +322,8 @@
         "noExtractableContent": "Er kon geen inhoud worden geëxtraheerd. Controleer de koprij van het spreadsheet, of het bestand is een scan of leeg.",
         "noEmbeddingProvider": "Er is geen embeddingprovider geconfigureerd.",
         "enqueueFailed": "Het bestand is opgeslagen, maar de verwerking kon niet in de wachtrij worden geplaatst. Indexeer het opnieuw om het nog eens te proberen.",
-        "unknown": "De verwerking is onverwacht mislukt."
+        "unknown": "De verwerking is onverwacht mislukt.",
+        "creditsExhausted": "De eigenaar van de werkruimte heeft geen AI-credits meer. Koop meer AI-credits en verwerk het bestand daarna opnieuw."
       }
     },
     "reindex": {
@@ -357,11 +358,12 @@
       "conflict": "Dit bestand wordt verwerkt, dus de nieuwe parameters zijn niet toegepast. Probeer het opnieuw wanneer de verwerking klaar is."
     },
     "chunks": {
-      "indexOutdated": "Sommige chunks hebben nog geen positie. Indexeer het bestand opnieuw om ze te nummeren."
+      "indexOutdated": "Sommige chunks hebben nog geen positie. Indexeer het bestand opnieuw om ze te nummeren.",
+      "embeddingModelChanged": "Dit bestand is ingebed met een ander embeddingmodel, dus zoeken en AI-agents slaan het over. Verwerk het opnieuw om het met {model} in te bedden. {aiPlatform, select, true {Opnieuw verwerken kost AI-credits.} other {}}"
     },
     "description": "Geef je agents toegang tot pdf's, documenten en meer",
     "title": "Kennis",
-    "noEmbeddingProvider": "Er is geen embeddingprovider geconfigureerd. Voor embeddings van AI-bestanden is een integratie met OpenAI of Gemini vereist. DeepSeek en Claude ondersteunen geen embeddingmodellen.",
+    "noEmbeddingProvider": "Geen embeddingprovider beschikbaar. Koppel een OpenAI- of Gemini-integratie, of zet AI Platform aan met OpenAI of Gemini als provider. DeepSeek, Claude en Muse kunnen geen AI-bestanden inbedden.",
     "testQuery": {
       "title": "Test query",
       "description": "Kies bestanden, stel een vraag en zie welke chunk deze beantwoordt. Alleen de ophaalstap wordt gesimuleerd; er wordt geen AI-antwoord gegenereerd.",
@@ -410,7 +412,8 @@
         "allBelowThreshold": "Er zijn chunks gevonden, maar ze liggen allemaal onder de drempel. Probeer een lagere proefdrempel.",
         "noMatches": "Er zijn geen overeenkomende chunks gevonden.",
         "agentHasNoFiles": "Deze agent heeft geen kennisbestanden."
-      }
+      },
+      "embeddingOutdatedFiles": "{count, plural, one {# bestand} other {# bestanden}} met een ander embeddingmodel overgeslagen. Verwerk ze opnieuw om ze in de zoekopdracht op te nemen."
     },
     "create": {
       "trigger": "Kennis toevoegen",
@@ -436,7 +439,8 @@
         "invalidRedirect": "De URL stuurt door naar een ongeldig adres.",
         "uploadPathNotAllowed": "Het geüploade bestand is niet toegestaan. Upload het opnieuw."
       }
-    }
+    },
+    "creditsExhausted": "De eigenaar van de werkruimte heeft geen AI-credits meer, dus AI-bestanden kunnen niet via AI Platform worden ingebed. Koop meer AI-credits of koppel je eigen OpenAI- of Gemini-sleutel."
   },
   "aiFunctions": {
     "description": "Configureer LLM-functies om je AI-agent intelligenter te maken",
@@ -7039,7 +7043,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "OpenAI-compatibel"
+    "openaiCompatible": "OpenAI-compatibel",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "Zoek een taal",
       "noMatch": "Geen taal gevonden",
       "hint": "De AI schrijft het bericht, de slides en de video in deze taal."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "De AI-sleutels, modellen en kostprijzen die ChatbotX-werkruimtes via AI Platform gebruiken, plus de opslag.",
+    "resellerDescription": "De AI-sleutels, modellen en kostprijzen die de werkruimtes van je klanten via AI Platform gebruiken, plus jouw opslag.",
+    "tabs": {
+      "providers": "Aanbieders en prijzen",
+      "usage": "Gebruik"
+    },
+    "markup": {
+      "title": "Opslag",
+      "description": "Komt bovenop de kostprijs van elk model. 1 credit = $ 0,001.",
+      "label": "Opslag (%)",
+      "invalid": "Voer een percentage van 0 tot 1000 in met maximaal 2 decimalen.",
+      "example": "Een klant gebruikt <strong>{cost}</strong> kostprijs → afgeschreven <strong>{charged}</strong> = <strong>{credits} credits</strong>",
+      "appliesNext": "Opslaan geldt vanaf de volgende AI-aanroep. Eerder gebruik wordt niet opnieuw geprijsd.",
+      "current": "Huidig: {percent}",
+      "margin": "Brutomarge: <strong>{margin}</strong> per {cost}"
+    },
+    "provider": {
+      "active": "Actief",
+      "keySaved": "Sleutel opgeslagen",
+      "noKey": "Geen sleutel",
+      "setKey": "Sleutel instellen",
+      "replaceKey": "Sleutel vervangen",
+      "removeKey": "Sleutel verwijderen",
+      "setActive": "Deze aanbieder gebruiken",
+      "activated": "{provider} is nu de actieve aanbieder.",
+      "activeHint": "Werkruimtes op AI Platform gebruiken deze aanbieder.",
+      "keyHidden": "Een opgeslagen sleutel wordt versleuteld bewaard en nooit getoond.",
+      "keyDialogTitle": "{provider} API-sleutel",
+      "listTitle": "Providers",
+      "statusActive": "Actief",
+      "statusHasKey": "Sleutel opgeslagen",
+      "statusEmpty": "Geen sleutel",
+      "updatedOn": "Laatst opgeslagen {date}",
+      "deleteBlockedTitle": "{provider} is de actieve provider",
+      "deleteBlockedDescription": "De sleutel kan niet worden verwijderd zolang workspaces hem gebruiken. Schakel eerst over naar een andere provider en verwijder dan de sleutel.",
+      "keyAndModels": "Sleutel opgeslagen · {enabled}/{total} modellen aan",
+      "noKeyNoticeTitle": "{provider} heeft nog geen sleutel",
+      "noKeyNotice": "Je kunt al modellen kiezen en prijzen instellen; ze worden opgeslagen. Deze provider werkt pas nadat je de API-sleutel toevoegt."
+    },
+    "models": {
+      "model": "Model",
+      "enabled": "Aan",
+      "credits": "Verkoopprijs (credits)",
+      "inputPer1M": "Invoer / 1M",
+      "outputPer1M": "Uitvoer / 1M",
+      "perCall": "Per aanroep",
+      "save": "Modellen opslaan",
+      "saveFailed": "De modellen konden niet worden opgeslagen.",
+      "invalidPrice": "Voer geldige USD-prijzen in (maximaal 6 decimalen) voor {model}.",
+      "creditToken": "{input} invoer / {output} uitvoer per 1M tokens",
+      "creditEmbedding": "{input} per 1M tokens",
+      "creditPerCall": "{perCall} per aanroep",
+      "typeImage": "Afbeelding",
+      "filterAll": "Alle",
+      "filterLabel": "Modeltype",
+      "onlyEnabled": "Alleen ingeschakelde modellen",
+      "emptyFilter": "Geen modellen voor dit filter.",
+      "issuesTitle": "Vereist aandacht",
+      "noChatModel": "Deze provider is actief maar heeft geen chatmodel ingeschakeld: AI-agents en AI-stappen mislukken.",
+      "unsavedChanges": "{count, plural, one {# niet-opgeslagen wijziging} other {# niet-opgeslagen wijzigingen}}",
+      "noChanges": "Geen niet-opgeslagen wijzigingen",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Afbeeldingen",
+        "speech": "Spraak"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1M tokens",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / aanroep",
+      "searchPlaceholder": "Modellen zoeken, bijv. gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} invoer- + {output} uitvoertokens",
+      "defaultColumn": "Standaard voor",
+      "off": "Uit",
+      "notPriced": "Nog niet te berekenen",
+      "unusable": "Niet bruikbaar",
+      "exampleCredits": "{credits} credits",
+      "enterPrice": "prijs invoeren",
+      "discard": "Wijzigingen verwerpen",
+      "saveBarErrors": "{count, plural, one {# fout} other {# fouten}}: {model} is ingeschakeld zonder kostprijs",
+      "setDefault": "Stel {model} in als standaardmodel voor {capability}",
+      "optionalPrice": "optioneel",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "Chat",
+      "imageInput": "Afbeeldingsinvoer",
+      "fileInput": "Bestandsinvoer",
+      "imageGenerate": "Afbeeldingen maken",
+      "imageEdit": "Afbeeldingen bewerken",
+      "speechToText": "Spraak naar tekst",
+      "textToSpeech": "Tekst naar spraak",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "AI-credits",
+      "limit": "Limiet",
+      "used": "Gebruikt",
+      "remaining": "Resterend"
+    },
+    "workspace": {
+      "enableLabel": "AI Platform gebruiken",
+      "enableDescription": "Voer AI-agents en AI-stappen uit met de AI van het platform, betaald met AI-credits. Een eigen API-sleutel is niet nodig.",
+      "provider": "Provider",
+      "creditsDescription": "1 credit = $0,001 aan AI-gebruik. Credits zijn van de eigenaar van de workspace en worden gedeeld door al diens workspaces. AI stopt als ze op zijn.",
+      "models": "Beschikbare modellen",
+      "capabilities": "Kan",
+      "price": "Prijs (credits)",
+      "defaultHint": "Gemarkeerd: het standaardmodel voor dat gebruik, gekozen wanneer een AI-agent of AI-stap het model op Standaard laat."
+    },
+    "errors": {
+      "generic": "Er is iets misgegaan. Probeer het opnieuw.",
+      "notConfigured": "AI Platform is niet geconfigureerd.",
+      "credentialUnreadable": "De opgeslagen sleutel kan niet worden gelezen. Sla hem opnieuw op.",
+      "creditsExhausted": "Geen AI-credits meer.",
+      "capabilityUnavailable": "De actieve aanbieder biedt dit niet aan.",
+      "modelNotInCatalog": "Een model of het prijstype is niet geldig voor deze aanbieder.",
+      "noChatModel": "Schakel minstens één chatmodel in voordat je deze aanbieder gebruikt.",
+      "keyNotFound": "Sla eerst een API-sleutel op voor deze aanbieder.",
+      "tenantNotFound": "Tenant niet gevonden.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "Van",
+      "to": "Tot",
+      "workspaceId": "Workspace-ID",
+      "empty": "Geen gebruik in deze periode.",
+      "day": "Dag",
+      "account": "Account",
+      "workspace": "Workspace",
+      "calls": "Aanroepen",
+      "inputTokens": "Invoertokens",
+      "outputTokens": "Uitvoertokens",
+      "cost": "Kosten (USD)",
+      "credits": "Credits",
+      "deletedAccount": "Verwijderd account",
+      "deletedWorkspace": "Verwijderde workspace",
+      "loadMore": "Meer laden",
+      "provider": "Provider",
+      "allProviders": "Alle providers",
+      "apply": "Toepassen",
+      "clearFilters": "Filters wissen",
+      "range7": "7 dagen",
+      "range30": "30 dagen",
+      "range90": "90 dagen",
+      "rangeCustom": "Aangepast",
+      "rangeLabel": "Periode",
+      "utcNote": "{from} – {to}, dagen in UTC",
+      "margin": "Marge (USD)",
+      "kpi": {
+        "calls": "Aanroepen",
+        "tokens": "Tokens",
+        "tokensHint": "{input} invoer / {output} uitvoer",
+        "cost": "Kostprijs",
+        "credits": "Afgeschreven credits",
+        "margin": "Brutomarge"
+      }
+    },
+    "flow": {
+      "defaultModel": "Standaard",
+      "defaultModelNamed": "Standaard ({model})",
+      "tokenPrice": "{input} / {output} credits per 1M tokens (invoer / uitvoer)",
+      "embeddingPrice": "{input} credits per 1M tokens",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} credits per aanroep",
+      "modelDescription": "Standaard gebruikt het model dat je platform hiervoor koos. Prijzen in AI-credits (1 credit = $ 0,001).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform staat uit voor deze workspace. Deze stap mislukt.",
+        "notAvailable": "AI Platform is niet beschikbaar voor deze workspace. Deze stap mislukt.",
+        "capabilityUnavailable": "De huidige AI-provider kan dit niet. Deze stap mislukt zonder credits af te schrijven.",
+        "modelNotEnabled": "Het gekozen model is niet meer ingeschakeld. Het standaardmodel wordt gebruikt."
+      },
+      "imageSize": {
+        "square": "Vierkant (1:1)",
+        "landscape": "Liggend (3:2)",
+        "portrait": "Staand (2:3)",
+        "description": "Geldt voor de AI-provider die het platform gebruikt."
+      }
+    },
+    "agent": {
+      "use": "AI Platform gebruiken",
+      "description": "Eerst antwoorden met de AI van het platform, betaald met de AI-credits van de eigenaar. Zijn de credits op of staat AI Platform uit, dan gebruikt de agent het volgende model.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform staat uit voor deze workspace. De agent slaat het over en gebruikt het volgende model.",
+        "notAvailable": "AI Platform is niet beschikbaar voor deze workspace. De agent slaat het over en gebruikt het volgende model.",
+        "capabilityUnavailable": "De huidige AI-provider kan niet chatten. De agent slaat hem over en gebruikt het volgende model.",
+        "modelNotEnabled": "Het gekozen model is niet meer ingeschakeld. Het standaardmodel wordt gebruikt."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Reseller",
+      "scopeResellerNamed": "Reseller: {name}",
+      "runningProvider": "Actief: {provider}",
+      "noRunningProvider": "Geen actieve provider"
+    },
+    "switchDialog": {
+      "title": "Overschakelen naar {provider}?",
+      "description": "Workspaces op AI Platform gaan direct over van {from} naar {to}.",
+      "descriptionFirst": "Workspaces op AI Platform gebruiken direct {provider}.",
+      "filesWarning": "AI-bestanden die met de huidige provider zijn ingebed, moeten opnieuw worden verwerkt. Dat kost de AI-credits van je klanten.",
+      "confirm": "Overschakelen naar {provider}"
+    },
+    "summary": {
+      "runningProvider": "Actieve provider",
+      "keySavedOn": "Sleutel opgeslagen {date}",
+      "markup": "Opslag",
+      "enabledModels": "Ingeschakelde modellen",
+      "enabledOf": "van {total} bij de actieve provider",
+      "needsAttention": "Vereist aandacht",
+      "allGood": "Alles is ingesteld",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, one {# model} other {# modellen}}",
+      "missingPriceHint": "Ingeschakeld zonder kostprijs",
+      "noRunningHint": "Geen provider actief",
+      "noChatHint": "De actieve provider heeft geen chatmodel",
+      "markupExample": "{cost} kostprijs → {credits} credits"
+    },
+    "rules": {
+      "title": "Prijsregels",
+      "noPriceNoUse": "Een model zonder kostprijs is niet bruikbaar en geldt nooit als gratis.",
+      "needChat": "Er moet minstens één chatmodel ingeschakeld zijn.",
+      "cachedTokens": "Gecachte tokens worden tegen de invoerprijs berekend.",
+      "costOnly": "Beheerders voeren alleen de kostprijs in (omrande velden). Verkoopprijs en credits worden berekend."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

@@ -1,6 +1,6 @@
 "use server"
 
-import { aiProviders } from "@chatbotx.io/ai"
+import { byokAiProviders } from "@chatbotx.io/ai"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { assertCanReadCallArtifactOrThrow } from "@/features/integration-whatsapp/calling/actions/assert-call-access"
@@ -9,7 +9,7 @@ import { generateCallSummaryForCall } from "../../whatsapp-calls/lib/generate-ca
 
 const generateCallAiSummarySchema = z.object({
   whatsappCallId: zodBigintAsString(),
-  provider: aiProviders,
+  provider: byokAiProviders,
 })
 
 /**

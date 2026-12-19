@@ -70,6 +70,11 @@ export type AIFileSearchResult = {
     chunksCount: number
     processingStatus: AIEmbeddingStatus
     readyChunks: number
+    /**
+     * Embedded with another model than the query's: left out of the search
+     * (and `readyChunks` is 0) until the file is reprocessed.
+     */
+    embeddingOutdated: boolean
   }>
   diagnosis: AIFileSearchDiagnosis
   expected: {
@@ -176,12 +181,17 @@ export async function searchAIFiles(
       processingStatus =
         count.success === count.total ? "success" : "processing"
     }
+    // Same rule as the search itself: a NULL key (before the column) counts.
+    const fileModelKey = file.embeddingModelKey ?? null
+    const embeddingOutdated =
+      fileModelKey !== null && fileModelKey !== searched.appliedConfig.modelKey
     return {
       id: file.id,
       name: file.name,
       chunksCount: count.total,
       processingStatus,
-      readyChunks: count.success,
+      readyChunks: embeddingOutdated ? 0 : count.success,
+      embeddingOutdated,
     }
   })
   const fileNameById = new Map(files.map((file) => [file.id, file.name]))

@@ -5,6 +5,11 @@ const mocks = vi.hoisted(() => ({
   findManyBySource: vi.fn(),
   resolveEmbeddingModel: vi.fn(),
   vectorSearch: vi.fn(),
+  hasEmbeddingModelDrift: vi.fn(),
+  findByKey: vi.fn(),
+  findLatestByConversation: vi.fn(),
+  updateSource: vi.fn(),
+  queueAdd: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -12,12 +17,16 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     findManyBySource: mocks.findManyBySource,
     vectorSearch: mocks.vectorSearch,
   }),
-  createConversationSourceRepository: () => ({}),
+  createConversationSourceRepository: () => ({
+    findByKey: mocks.findByKey,
+    findLatestByConversation: mocks.findLatestByConversation,
+    update: mocks.updateSource,
+  }),
 }))
 
 vi.mock("@chatbotx.io/worker-config", () => ({
   AIJobAction: { processConversationSource: "processConversationSource" },
-  aiAgentQueue: { add: vi.fn() },
+  aiAgentQueue: { add: mocks.queueAdd },
 }))
 
 vi.mock("ai", () => ({ embed: mocks.embed }))
@@ -25,6 +34,11 @@ vi.mock("ai", () => ({ embed: mocks.embed }))
 vi.mock("../src/ai-agent/lib/embedding-model", () => ({
   resolveEmbeddingModel: mocks.resolveEmbeddingModel,
 }))
+
+vi.mock(
+  "../src/integration/handlers/automated-response/system-tools/context-sources/embedding-model-drift",
+  () => ({ hasEmbeddingModelDrift: mocks.hasEmbeddingModelDrift }),
+)
 
 vi.mock("../src/lib/logger", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
@@ -54,7 +68,10 @@ describe.each([
     vi.clearAllMocks()
     mocks.findManyBySource.mockResolvedValue([])
     mocks.vectorSearch.mockResolvedValue([])
-    mocks.resolveEmbeddingModel.mockResolvedValue({ model: {} })
+    mocks.resolveEmbeddingModel.mockResolvedValue({
+      model: {},
+      modelKey: "openai:text-embedding-ada-002",
+    })
     mocks.embed.mockResolvedValue({ embedding: [0.1, 0.2] })
   })
 
@@ -65,6 +82,8 @@ describe.each([
       expect.objectContaining({
         sourceId: "source-1",
         workspaceId: "workspace-1",
+        // Only a source of the query's model (or NULL) is compared.
+        modelKey: "openai:text-embedding-ada-002",
       }),
     )
   })
@@ -78,5 +97,57 @@ describe.each([
         workspaceId: "workspace-1",
       }),
     )
+  })
+})
+
+describe("url context source after an embedding model change", () => {
+  const source = (status: string) => ({
+    id: "source-1",
+    status,
+    workspaceId: "workspace-1",
+    conversationId: "conversation-1",
+    embeddingModelKey: "gemini:gemini-embedding-001",
+    updatedAt: new Date(),
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findByKey.mockResolvedValue(source("success"))
+    mocks.queueAdd.mockResolvedValue(undefined)
+  })
+
+  test("a processed source of another model is processed again", async () => {
+    mocks.hasEmbeddingModelDrift.mockResolvedValue(true)
+    mocks.findLatestByConversation
+      .mockResolvedValueOnce(source("success"))
+      .mockResolvedValueOnce(source("pending"))
+
+    await urlContextSourceAdapter.resolveSource({
+      workspaceId: "workspace-1",
+      conversationId: "conversation-1",
+      messageId: "message-1",
+      sourceHint: "https://example.com",
+    } as never)
+
+    expect(mocks.updateSource).toHaveBeenCalledWith("source-1", {
+      status: "pending",
+      errorMessage: null,
+    })
+    expect(mocks.queueAdd).toHaveBeenCalledTimes(1)
+  })
+
+  test("a processed source of the current model is kept", async () => {
+    mocks.hasEmbeddingModelDrift.mockResolvedValue(false)
+    mocks.findLatestByConversation.mockResolvedValue(source("success"))
+
+    await urlContextSourceAdapter.resolveSource({
+      workspaceId: "workspace-1",
+      conversationId: "conversation-1",
+      messageId: "message-1",
+      sourceHint: "https://example.com",
+    } as never)
+
+    expect(mocks.updateSource).not.toHaveBeenCalled()
+    expect(mocks.queueAdd).not.toHaveBeenCalled()
   })
 })

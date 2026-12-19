@@ -34,24 +34,46 @@ export const aiTextToSpeechVoiceTypes = z.enum([
 ])
 export type AITextToSpeechVoiceType = z.infer<typeof aiTextToSpeechVoiceTypes>
 
-export const aiTextToSpeechSchema = z.object({
-  id: zodBigintAsString().describe(
-    "Step id (numeric string), unique within the flow.",
-  ),
-  stepType: z
-    .literal(stepTypes.enum.aiTextToSpeech)
-    .describe('Step type discriminator: "aiTextToSpeech".'),
-  provider: z.literal("openai"),
-  model: aiTextToSpeechModelTypes,
-  // Persisted flow versions predate OpenAI's 4,096-character input limit.
-  // Keep this boundary backward-compatible; the editor rejects newly edited
-  // over-limit messages while existing flows remain readable.
-  message: z.string().trim().min(1),
-  voiceType: aiTextToSpeechVoiceTypes,
-  voiceTone: z.string().trim().optional(),
-  outputFieldId: zodFieldReference(),
-  states: z.tuple([successStateSchema, errorStateSchema]).optional(),
-})
+export const aiTextToSpeechProviderSchema = z.enum(["openai", "aiPlatform"])
+export type AITextToSpeechProvider = z.infer<
+  typeof aiTextToSpeechProviderSchema
+>
+
+export const aiTextToSpeechSchema = z
+  .object({
+    id: zodBigintAsString().describe(
+      "Step id (numeric string), unique within the flow.",
+    ),
+    stepType: z
+      .literal(stepTypes.enum.aiTextToSpeech)
+      .describe('Step type discriminator: "aiTextToSpeech".'),
+    provider: aiTextToSpeechProviderSchema.describe(
+      'AI provider. "aiPlatform" runs on the workspace\'s AI Platform (paid with AI credits; enable it with aiPlatform.update; needs a provider with text-to-speech, OpenAI).',
+    ),
+    model: z
+      .union([aiTextToSpeechModelTypes, z.literal("")])
+      .describe(
+        'Model id. Required, except with provider "aiPlatform", where "" means the default model.',
+      ),
+    // Persisted flow versions predate OpenAI's 4,096-character input limit.
+    // Keep this boundary backward-compatible; the editor rejects newly edited
+    // over-limit messages while existing flows remain readable.
+    message: z.string().trim().min(1),
+    voiceType: aiTextToSpeechVoiceTypes,
+    voiceTone: z.string().trim().optional(),
+    outputFieldId: zodFieldReference(),
+    states: z.tuple([successStateSchema, errorStateSchema]).optional(),
+  })
+  .superRefine((value, ctx) => {
+    // AI Platform: an empty model means the default text-to-speech model.
+    if (value.provider !== "aiPlatform" && !value.model) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["model"],
+        message: "Model is required",
+      })
+    }
+  })
 
 export type AITextToSpeechSchema = z.infer<typeof aiTextToSpeechSchema>
 

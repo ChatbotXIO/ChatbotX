@@ -18,6 +18,7 @@ import { embed } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { resolveEmbeddingModel } from "../../../../../ai-agent/lib/embedding-model"
 import { logger } from "../../../../../lib/logger"
+import { hasEmbeddingModelDrift } from "./embedding-model-drift"
 import type {
   ConversationContextSnippet,
   ConversationContextSourceAdapter,
@@ -149,7 +150,8 @@ async function resolveDocumentSource(
 
     source = newSource
   } else if (
-    source.status === aiConversationSourceStatuses.enum.error &&
+    (source.status === aiConversationSourceStatuses.enum.error ||
+      (await hasEmbeddingModelDrift(source))) &&
     source.attachmentId
   ) {
     source =
@@ -219,12 +221,12 @@ async function retrieveDocumentChunks(
     }))
   }
 
-  const { model: embeddingModel } = await resolveEmbeddingModel(
+  const resolvedModel = await resolveEmbeddingModel(
     resolvedSource.source.workspaceId,
   )
 
   const { embedding } = await embed({
-    model: embeddingModel,
+    model: resolvedModel.model,
     value: input.query,
     providerOptions: {
       google: { outputDimensionality: 1536 },
@@ -238,6 +240,7 @@ async function retrieveDocumentChunks(
     workspaceId: resolvedSource.source.workspaceId,
     queryVector: queryEmbeddingVector,
     topK,
+    modelKey: resolvedModel.modelKey,
   })
 
   return rows.map((row) => ({

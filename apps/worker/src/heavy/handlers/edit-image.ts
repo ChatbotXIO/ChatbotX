@@ -1,4 +1,5 @@
 import { aiProviders, aiTimeouts } from "@chatbotx.io/ai"
+import { createPlatformImageModel } from "@chatbotx.io/ai/platform"
 import {
   aiIntegrationService,
   createAIImageModelInstance,
@@ -26,7 +27,10 @@ import { logger } from "../../lib/logger"
 import { downloadWithByteLimit } from "./bounded-download"
 import { toChannelSafeImage } from "./channel-safe-image"
 import { ExpectedHeavyStepError } from "./errors"
-import { getOpenAIEditImageQuality } from "./image-options"
+import {
+  getOpenAIEditImageQuality,
+  getPlatformImageSize,
+} from "./image-options"
 
 const FETCH_IMAGE_TIMEOUT_MS = 30_000
 const ALLOWED_IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "gif"])
@@ -55,6 +59,106 @@ async function fetchImageAsBuffer(
     throw new ExpectedHeavyStepError("Input is not a supported image")
   }
   return buffer
+}
+
+/** The model of one edit and the provider-shaped options to call it with. */
+type EditImageModel = {
+  model: ImageModel
+  size?: `${number}x${number}`
+  aspectRatio?: `${number}:${number}`
+  providerOptions?: Parameters<typeof generateImage>[0]["providerOptions"]
+}
+
+/**
+ * The AI Platform's image-edit model: only the factory is called (no AI
+ * integration, no key read here). A refusal (`AiPlatformError`) is thrown as
+ * is: the heavy worker writes it to the Error Log and never retries it.
+ */
+async function createPlatformEditModel(
+  step: AIEditImageSchema,
+  workspaceId: string,
+): Promise<EditImageModel> {
+  const platform = await createPlatformImageModel({
+    workspaceId,
+    step: { stepType: "aiEditImage" },
+    modelId: step.model,
+  })
+  return {
+    model: platform.model,
+    ...getPlatformImageSize(platform.provider, step.size),
+    providerOptions:
+      platform.provider === "openai" && step.quality !== "auto"
+        ? { openai: { quality: getOpenAIEditImageQuality(step.quality) } }
+        : undefined,
+  }
+}
+
+/** The image-edit model of the workspace's own AI integration. */
+async function createIntegrationEditModel(
+  step: AIEditImageSchema & {
+    provider: Exclude<AIEditImageSchema["provider"], "aiPlatform">
+  },
+  conversation: { id: string; workspaceId: string },
+): Promise<EditImageModel> {
+  const aiConfig = await aiIntegrationService.findBy({
+    workspaceId: conversation.workspaceId,
+    provider: step.provider,
+  })
+
+  if (!aiConfig) {
+    throw new ExpectedHeavyStepError("AI integration not found")
+  }
+
+  let model: ImageModel
+
+  try {
+    model = createAIImageModelInstance({
+      model: aiConfig,
+      provider: step.provider,
+      modelId: step.model,
+    })
+  } catch (modelError) {
+    logger.warn(
+      {
+        err: normalizeError(modelError),
+        modelId: step.model,
+        provider: step.provider,
+        conversationId: conversation.id,
+      },
+      "[ai-edit-image] Failed to create model",
+    )
+    if (step.provider === aiProviders.enum.openai) {
+      throw modelError
+    }
+    throw new ExpectedHeavyStepError(
+      `[ai-edit-image] Cannot create image model for provider: ${step.provider}`,
+    )
+  }
+
+  // Muse keeps the input aspect ratio when no size is sent and rejects
+  // `quality`/`aspect_ratio`, so it shares the OpenAI size path only.
+  const size =
+    (step.provider === aiProviders.enum.openai ||
+      step.provider === aiProviders.enum.muse) &&
+    step.size !== "auto"
+      ? (step.size as `${number}x${number}`)
+      : undefined
+
+  const aspectRatio =
+    step.provider === aiProviders.enum.gemini
+      ? (step.size as `${number}:${number}`)
+      : undefined
+
+  const providerOptions =
+    step.provider === aiProviders.enum.openai && step.quality !== "auto"
+      ? {
+          openai: {
+            quality: getOpenAIEditImageQuality(step.quality),
+          },
+        }
+      : undefined
+
+  return { model, size, aspectRatio, providerOptions }
 }
 
 export async function editImageOutput({
@@ -102,40 +206,13 @@ export async function editImageOutput({
       throw new ExpectedHeavyStepError("Invalid input for image edit")
     }
 
-    const aiConfig = await aiIntegrationService.findBy({
-      workspaceId: conversation.workspaceId,
-      provider: step.provider,
-    })
-
-    if (!aiConfig) {
-      throw new ExpectedHeavyStepError("AI integration not found")
-    }
-
-    let model: ImageModel
-
-    try {
-      model = createAIImageModelInstance({
-        model: aiConfig,
-        provider: step.provider,
-        modelId: step.model,
-      })
-    } catch (modelError) {
-      logger.warn(
-        {
-          err: normalizeError(modelError),
-          modelId: step.model,
-          provider: step.provider,
-          conversationId: conversation.id,
-        },
-        "[ai-edit-image] Failed to create model",
-      )
-      if (step.provider === aiProviders.enum.openai) {
-        throw modelError
-      }
-      throw new ExpectedHeavyStepError(
-        `[ai-edit-image] Cannot create image model for provider: ${step.provider}`,
-      )
-    }
+    const { model, size, aspectRatio, providerOptions } =
+      step.provider === "aiPlatform"
+        ? await createPlatformEditModel(step, conversation.workspaceId)
+        : await createIntegrationEditModel(
+            { ...step, provider: step.provider },
+            conversation,
+          )
 
     const inputImageBuffer = await fetchImageAsBuffer(
       inputValidation.data.imageUrl,
@@ -147,29 +224,6 @@ export async function editImageOutput({
         `[ai-edit-image] Input image too large: ${inputImageBuffer.length} bytes`,
       )
     }
-
-    // Muse keeps the input aspect ratio when no size is sent and rejects
-    // `quality`/`aspect_ratio`, so it shares the OpenAI size path only.
-    const size =
-      (step.provider === aiProviders.enum.openai ||
-        step.provider === aiProviders.enum.muse) &&
-      step.size !== "auto"
-        ? (step.size as `${number}x${number}`)
-        : undefined
-
-    const aspectRatio =
-      step.provider === aiProviders.enum.gemini
-        ? (step.size as `${number}:${number}`)
-        : undefined
-
-    const providerOptions =
-      step.provider === aiProviders.enum.openai && step.quality !== "auto"
-        ? {
-            openai: {
-              quality: getOpenAIEditImageQuality(step.quality),
-            },
-          }
-        : undefined
 
     const { images } = await generateImage({
       model,

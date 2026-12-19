@@ -86,6 +86,10 @@ export const workspaceModel = pgTable(
     // whichever way it is sent, or once per way (`perSource`). Enforced by the
     // `ConversionOrderOccurrence` ledger; read on the paths that send an order event.
     orderEventDedup: orderEventDedup().default("oncePerOrder").notNull(),
+    // Owner/admin switch for AI Platform: AI through the tenant's key (ChatbotX
+    // or the reseller), paid in AI credits from the owner's `UserQuota`. Off by
+    // default; written only through `workspaceService.update`.
+    aiPlatformEnabled: boolean().notNull().default(false),
     // @deprecated legacy plaintext {{api_key}} source. Auth never reads this
     // column and nothing writes it anymore — WorkspaceApiToken (hash +
     // encrypted default token) is authoritative. Kept only so existing

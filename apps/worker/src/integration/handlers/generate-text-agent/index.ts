@@ -152,6 +152,10 @@ export async function handleAIGenerateTextAgent({
 function resolvePreferredModel(
   step: AIGenerateTextAgentSchema,
 ): AIAgentModelConfig | null {
+  if (step.provider === "aiPlatform") {
+    // "" = the default chat model of the tenant's active provider.
+    return { kind: "aiPlatform", model: step.model?.trim() ?? "" }
+  }
   if (step.provider !== "openaiCompatible") {
     return null
   }

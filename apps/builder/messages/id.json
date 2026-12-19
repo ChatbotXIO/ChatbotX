@@ -322,7 +322,8 @@
         "noExtractableContent": "Tidak ada konten yang dapat diekstrak. Periksa baris header spreadsheet, atau file mungkin berupa hasil pindaian atau kosong.",
         "noEmbeddingProvider": "Penyedia embedding belum dikonfigurasi.",
         "enqueueFailed": "File tersimpan tetapi pemrosesan tidak dapat diantrekan. Indeks ulang untuk mencoba lagi.",
-        "unknown": "Pemrosesan gagal secara tak terduga."
+        "unknown": "Pemrosesan gagal secara tak terduga.",
+        "creditsExhausted": "Pemilik workspace kehabisan kredit AI. Beli kredit AI lagi, lalu proses ulang file."
       }
     },
     "reindex": {
@@ -357,11 +358,12 @@
       "conflict": "File ini sedang diproses, sehingga parameter baru tidak diterapkan. Coba lagi setelah pemrosesan selesai."
     },
     "chunks": {
-      "indexOutdated": "Beberapa chunk belum memiliki posisi. Indeks ulang file untuk memberi nomor."
+      "indexOutdated": "Beberapa chunk belum memiliki posisi. Indeks ulang file untuk memberi nomor.",
+      "embeddingModelChanged": "File ini di-embed dengan model embedding lain, jadi pencarian dan agen AI melewatinya. Proses ulang untuk meng-embed-nya dengan {model}. {aiPlatform, select, true {Proses ulang menggunakan kredit AI.} other {}}"
     },
     "description": "Berikan Agen Anda Akses ke PDF, Dokumen, dan Lainnya",
     "title": "Pengetahuan",
-    "noEmbeddingProvider": "Tidak ada penyedia embedding yang dikonfigurasi. Embedding file AI memerlukan integrasi OpenAI atau Gemini. DeepSeek dan Claude tidak mendukung model embedding.",
+    "noEmbeddingProvider": "Tidak ada penyedia embedding. Hubungkan integrasi OpenAI atau Gemini, atau aktifkan AI Platform dengan penyedia OpenAI atau Gemini. DeepSeek, Claude, dan Muse tidak dapat meng-embed file AI.",
     "testQuery": {
       "title": "Test query",
       "description": "Pilih file, ajukan pertanyaan, dan lihat chunk mana yang menjawabnya. Hanya langkah pengambilan yang disimulasikan; tidak ada jawaban AI yang dihasilkan.",
@@ -410,7 +412,8 @@
         "allBelowThreshold": "Chunk ditemukan tetapi semuanya di bawah ambang batas. Coba ambang batas uji yang lebih rendah.",
         "noMatches": "Tidak ada chunk yang cocok.",
         "agentHasNoFiles": "Agen ini tidak memiliki file knowledge."
-      }
+      },
+      "embeddingOutdatedFiles": "{count, plural, one {# file} other {# file}} yang di-embed dengan model embedding lain dilewati. Proses ulang agar disertakan dalam pencarian."
     },
     "create": {
       "trigger": "Tambah pengetahuan",
@@ -436,7 +439,8 @@
         "invalidRedirect": "URL dialihkan ke alamat yang tidak valid.",
         "uploadPathNotAllowed": "File yang diunggah tidak diizinkan. Harap unggah ulang."
       }
-    }
+    },
+    "creditsExhausted": "Pemilik workspace kehabisan kredit AI, jadi file AI tidak dapat di-embed melalui AI Platform. Beli kredit AI lagi atau hubungkan kunci OpenAI atau Gemini Anda sendiri."
   },
   "aiFunctions": {
     "description": "Konfigurasikan fungsi LLM agar agen AI Anda lebih cerdas",
@@ -7039,7 +7043,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "Kompatibel dengan OpenAI"
+    "openaiCompatible": "Kompatibel dengan OpenAI",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "Cari bahasa",
       "noMatch": "Bahasa tidak ditemukan",
       "hint": "AI menulis postingan, slide, dan video dalam bahasa ini."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "Kunci AI, model, dan harga pokok yang dipakai workspace ChatbotX melalui AI Platform, beserta markup-nya.",
+    "resellerDescription": "Kunci AI, model, dan harga pokok yang dipakai workspace pelanggan Anda melalui AI Platform, beserta markup Anda.",
+    "tabs": {
+      "providers": "Penyedia & harga",
+      "usage": "Penggunaan"
+    },
+    "markup": {
+      "title": "Markup",
+      "description": "Ditambahkan di atas harga pokok setiap model. 1 kredit = $0,001.",
+      "label": "Markup (%)",
+      "invalid": "Masukkan persentase 0 sampai 1000 dengan paling banyak 2 desimal.",
+      "example": "Pelanggan memakai <strong>{cost}</strong> harga pokok → ditagih <strong>{charged}</strong> = <strong>{credits} kredit</strong>",
+      "appliesNext": "Penyimpanan berlaku untuk panggilan AI berikutnya. Penggunaan sebelumnya tidak dihitung ulang.",
+      "current": "Saat ini: {percent}",
+      "margin": "Margin kotor: <strong>{margin}</strong> per {cost}"
+    },
+    "provider": {
+      "active": "Aktif",
+      "keySaved": "Kunci tersimpan",
+      "noKey": "Belum ada kunci",
+      "setKey": "Atur kunci",
+      "replaceKey": "Ganti kunci",
+      "removeKey": "Hapus kunci",
+      "setActive": "Gunakan penyedia ini",
+      "activated": "{provider} kini menjadi penyedia aktif.",
+      "activeHint": "Workspace di AI Platform memakai penyedia ini.",
+      "keyHidden": "Kunci yang disimpan dienkripsi dan tidak pernah ditampilkan.",
+      "keyDialogTitle": "Kunci API {provider}",
+      "listTitle": "Penyedia",
+      "statusActive": "Aktif",
+      "statusHasKey": "Kunci tersimpan",
+      "statusEmpty": "Belum ada kunci",
+      "updatedOn": "Terakhir disimpan {date}",
+      "deleteBlockedTitle": "{provider} adalah penyedia yang sedang berjalan",
+      "deleteBlockedDescription": "Kuncinya tidak dapat dihapus selama workspace menggunakannya. Beralih ke penyedia lain terlebih dahulu, lalu hapus kuncinya.",
+      "keyAndModels": "Kunci tersimpan · {enabled}/{total} model aktif",
+      "noKeyNoticeTitle": "{provider} belum memiliki kunci",
+      "noKeyNotice": "Anda sudah bisa memilih model dan mengatur harga; semuanya tersimpan. Penyedia ini baru bisa berjalan setelah kunci API ditambahkan."
+    },
+    "models": {
+      "model": "Model",
+      "enabled": "Aktif",
+      "credits": "Harga jual (kredit)",
+      "inputPer1M": "Input / 1M",
+      "outputPer1M": "Output / 1M",
+      "perCall": "Per panggilan",
+      "save": "Simpan model",
+      "saveFailed": "Model tidak dapat disimpan.",
+      "invalidPrice": "Masukkan harga USD yang valid (maks. 6 desimal) untuk {model}.",
+      "creditToken": "{input} input / {output} output per 1M token",
+      "creditEmbedding": "{input} per 1M token",
+      "creditPerCall": "{perCall} per panggilan",
+      "typeImage": "Gambar",
+      "filterAll": "Semua",
+      "filterLabel": "Jenis model",
+      "onlyEnabled": "Hanya model aktif",
+      "emptyFilter": "Tidak ada model yang cocok dengan filter ini.",
+      "issuesTitle": "Perlu ditangani",
+      "noChatModel": "Penyedia ini berjalan tetapi belum ada model chat yang aktif: AI Agent dan langkah AI akan gagal.",
+      "unsavedChanges": "{count, plural, other {# perubahan belum disimpan}}",
+      "noChanges": "Tidak ada perubahan yang belum disimpan",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Gambar",
+        "speech": "Suara"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1 jt token",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / panggilan",
+      "searchPlaceholder": "Cari model, mis. gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} token masuk + {output} keluar",
+      "defaultColumn": "Default untuk",
+      "off": "Nonaktif",
+      "notPriced": "Belum bisa dihitung",
+      "unusable": "Tidak bisa dipakai",
+      "exampleCredits": "{credits} kredit",
+      "enterPrice": "isi harga",
+      "discard": "Batalkan perubahan",
+      "saveBarErrors": "{count, plural, other {# kesalahan}}: {model} aktif tetapi belum ada harga pokok",
+      "setDefault": "Jadikan {model} model default untuk {capability}",
+      "optionalPrice": "opsional",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "Chat",
+      "imageInput": "Input gambar",
+      "fileInput": "Input file",
+      "imageGenerate": "Pembuatan gambar",
+      "imageEdit": "Penyuntingan gambar",
+      "speechToText": "Suara ke teks",
+      "textToSpeech": "Teks ke suara",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "Kredit AI",
+      "limit": "Batas",
+      "used": "Terpakai",
+      "remaining": "Sisa"
+    },
+    "workspace": {
+      "enableLabel": "Gunakan AI Platform",
+      "enableDescription": "Jalankan AI Agent dan langkah AI dengan AI milik platform, dibayar dengan kredit AI. Tidak perlu kunci API sendiri.",
+      "provider": "Penyedia",
+      "creditsDescription": "1 kredit = $0,001 penggunaan AI. Kredit milik pemilik workspace dan dipakai bersama oleh semua workspace miliknya. AI berhenti saat kredit habis.",
+      "models": "Model tersedia",
+      "capabilities": "Bisa",
+      "price": "Harga (kredit)",
+      "defaultHint": "Disorot: model default untuk penggunaan itu, dipakai saat AI Agent atau langkah AI membiarkan model di Default."
+    },
+    "errors": {
+      "generic": "Terjadi kesalahan. Silakan coba lagi.",
+      "notConfigured": "AI Platform belum dikonfigurasi.",
+      "credentialUnreadable": "Kunci yang disimpan tidak dapat dibaca. Simpan ulang.",
+      "creditsExhausted": "Kredit AI habis.",
+      "capabilityUnavailable": "Penyedia aktif tidak menyediakan ini.",
+      "modelNotInCatalog": "Model atau jenis harganya tidak valid untuk penyedia ini.",
+      "noChatModel": "Aktifkan setidaknya satu model chat sebelum memakai penyedia ini.",
+      "keyNotFound": "Simpan kunci API untuk penyedia ini terlebih dahulu.",
+      "tenantNotFound": "Tenant tidak ditemukan.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "Dari",
+      "to": "Sampai",
+      "workspaceId": "ID workspace",
+      "empty": "Tidak ada penggunaan dalam rentang ini.",
+      "day": "Hari",
+      "account": "Akun",
+      "workspace": "Workspace",
+      "calls": "Panggilan",
+      "inputTokens": "Token input",
+      "outputTokens": "Token output",
+      "cost": "Biaya (USD)",
+      "credits": "Kredit",
+      "deletedAccount": "Akun terhapus",
+      "deletedWorkspace": "Workspace terhapus",
+      "loadMore": "Muat lebih banyak",
+      "provider": "Penyedia",
+      "allProviders": "Semua penyedia",
+      "apply": "Terapkan",
+      "clearFilters": "Hapus filter",
+      "range7": "7 hari",
+      "range30": "30 hari",
+      "range90": "90 hari",
+      "rangeCustom": "Kustom",
+      "rangeLabel": "Rentang tanggal",
+      "utcNote": "{from} – {to}, hari dalam UTC",
+      "margin": "Margin (USD)",
+      "kpi": {
+        "calls": "Panggilan",
+        "tokens": "Token",
+        "tokensHint": "{input} masuk / {output} keluar",
+        "cost": "Harga pokok",
+        "credits": "Kredit terpakai",
+        "margin": "Margin kotor"
+      }
+    },
+    "flow": {
+      "defaultModel": "Default",
+      "defaultModelNamed": "Default ({model})",
+      "tokenPrice": "{input} / {output} kredit per 1 jt token (input / output)",
+      "embeddingPrice": "{input} kredit per 1 jt token",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} kredit per panggilan",
+      "modelDescription": "Default memakai model yang dipilih platform Anda untuk penggunaan ini. Harga dalam kredit AI (1 kredit = $0,001).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform dimatikan untuk workspace ini. Langkah ini akan gagal.",
+        "notAvailable": "AI Platform tidak tersedia untuk workspace ini. Langkah ini akan gagal.",
+        "capabilityUnavailable": "Penyedia AI saat ini tidak dapat melakukan ini. Langkah akan gagal tanpa memotong kredit.",
+        "modelNotEnabled": "Model yang dipilih tidak lagi aktif. Model default akan dipakai."
+      },
+      "imageSize": {
+        "square": "Persegi (1:1)",
+        "landscape": "Lanskap (3:2)",
+        "portrait": "Potret (2:3)",
+        "description": "Berlaku untuk penyedia AI yang dipakai platform."
+      }
+    },
+    "agent": {
+      "use": "Gunakan AI Platform",
+      "description": "Jawab dulu dengan AI platform, dibayar dengan kredit AI pemilik. Saat kredit habis atau AI Platform mati, agen memakai model berikutnya.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform dimatikan untuk workspace ini. Agen melewatinya dan memakai model berikutnya.",
+        "notAvailable": "AI Platform tidak tersedia untuk workspace ini. Agen melewatinya dan memakai model berikutnya.",
+        "capabilityUnavailable": "Penyedia AI saat ini tidak dapat mengobrol. Agen melewatinya dan memakai model berikutnya.",
+        "modelNotEnabled": "Model yang dipilih tidak lagi aktif. Model default akan dipakai."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Reseller",
+      "scopeResellerNamed": "Reseller: {name}",
+      "runningProvider": "Berjalan: {provider}",
+      "noRunningProvider": "Tidak ada penyedia aktif"
+    },
+    "switchDialog": {
+      "title": "Beralih ke {provider}?",
+      "description": "Workspace di AI Platform langsung beralih dari {from} ke {to}.",
+      "descriptionFirst": "Workspace di AI Platform langsung mulai menggunakan {provider}.",
+      "filesWarning": "File AI yang di-embed dengan penyedia saat ini perlu diproses ulang, dan itu memakai kredit AI pelanggan Anda.",
+      "confirm": "Beralih ke {provider}"
+    },
+    "summary": {
+      "runningProvider": "Penyedia berjalan",
+      "keySavedOn": "Kunci disimpan {date}",
+      "markup": "Markup",
+      "enabledModels": "Model aktif",
+      "enabledOf": "dari {total} di penyedia berjalan",
+      "needsAttention": "Perlu ditangani",
+      "allGood": "Semua sudah siap",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, other {# model}}",
+      "missingPriceHint": "Aktif tetapi belum ada harga pokok",
+      "noRunningHint": "Belum ada penyedia yang berjalan",
+      "noChatHint": "Penyedia berjalan belum punya model chat",
+      "markupExample": "{cost} harga pokok → {credits} kredit"
+    },
+    "rules": {
+      "title": "Aturan harga",
+      "noPriceNoUse": "Model tanpa harga pokok tidak bisa dipakai dan tidak pernah dianggap gratis.",
+      "needChat": "Minimal satu model chat harus aktif.",
+      "cachedTokens": "Token cache dihitung dengan harga input.",
+      "costOnly": "Admin hanya mengisi harga pokok (kolom berbingkai). Harga jual dan kredit dihitung otomatis."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

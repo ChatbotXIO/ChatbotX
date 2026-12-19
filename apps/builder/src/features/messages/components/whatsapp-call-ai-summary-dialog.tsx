@@ -1,6 +1,6 @@
 "use client"
 
-import type { AIProvider } from "@chatbotx.io/ai"
+import type { AIByokProvider } from "@chatbotx.io/ai"
 import type { CallSummaryResult } from "@chatbotx.io/ai/server"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -71,9 +71,8 @@ export const WhatsappCallAiSummaryDialog = ({
 }: WhatsappCallAiSummaryDialogProps) => {
   const t = useTranslations("whatsapp.calls.summaryDialog")
   const workspaceId = useWorkspaceId()
-  const [selectedProvider, setSelectedProvider] = useState<AIProvider | null>(
-    null,
-  )
+  const [selectedProvider, setSelectedProvider] =
+    useState<AIByokProvider | null>(null)
 
   const providersQuery = useQuery({
     queryKey: ["whatsapp-call-summary-providers", workspaceId],

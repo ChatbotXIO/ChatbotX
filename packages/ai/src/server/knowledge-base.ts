@@ -56,6 +56,41 @@ async function createQueryEmbedding(query: string, workspaceId: string) {
     embedding,
     provider: resolvedEmbeddingModel.provider,
     modelId: resolvedEmbeddingModel.modelId,
+    modelKey: resolvedEmbeddingModel.modelKey,
+  }
+}
+
+/**
+ * An empty search may only mean the selected files were embedded with another
+ * model (the workspace or its AI Platform changed provider): search skips them
+ * until they are reprocessed, so the agent finds nothing. Logged so it can be
+ * told apart from a real "no match"; only checked when nothing was found, and
+ * never fails the search.
+ */
+async function warnOutdatedFiles(props: {
+  workspaceId: string
+  fileIds: string[]
+  modelKey: string
+}): Promise<void> {
+  try {
+    const outdated =
+      await createAiFileEmbeddingRepository().countFilesWithOtherModel(props)
+    if (outdated > 0) {
+      logger.warn(
+        {
+          workspaceId: props.workspaceId,
+          modelKey: props.modelKey,
+          selectedFiles: props.fileIds.length,
+          outdatedFiles: outdated,
+        },
+        "[ai-package] Knowledge search skipped files embedded with another model; reprocess them",
+      )
+    }
+  } catch (error) {
+    logger.warn(
+      { err: error, workspaceId: props.workspaceId },
+      "[ai-package] Could not count files embedded with another model",
+    )
   }
 }
 
@@ -69,6 +104,8 @@ export async function searchKnowledgeChunks(
   appliedConfig: {
     provider: EmbeddingProvider
     modelId: string
+    /** `provider:model` of the query; files with another key were skipped. */
+    modelKey: string
     similarityThreshold: number
     limit: number
   }
@@ -89,6 +126,7 @@ export async function searchKnowledgeChunks(
   const appliedConfig = {
     provider: queryEmbedding.provider,
     modelId: queryEmbedding.modelId,
+    modelKey: queryEmbedding.modelKey,
     similarityThreshold,
     limit: config.maxResults,
   }
@@ -106,6 +144,9 @@ export async function searchKnowledgeChunks(
     fileIds: numericIds,
     queryVector: queryEmbedding.embedding,
     limit: config.maxResults,
+    // Files embedded with another model are left out: their vectors are not
+    // comparable with this query's.
+    modelKey: queryEmbedding.modelKey,
   })
   const parsed = z.array(similaritySearchResultSchema).safeParse(rows)
   if (!parsed.success) {
@@ -115,6 +156,13 @@ export async function searchKnowledgeChunks(
     )
   }
   const results = parsed.success ? parsed.data : []
+  if (results.length === 0) {
+    await warnOutdatedFiles({
+      workspaceId: config.workspaceId,
+      fileIds: numericIds,
+      modelKey: queryEmbedding.modelKey,
+    })
+  }
   return {
     matches: results.map((result, index) => ({
       ...result,

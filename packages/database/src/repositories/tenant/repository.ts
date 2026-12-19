@@ -175,6 +175,29 @@ class TenantRepository {
     return updated?.id
   }
 
+  /**
+   * Sets the tenant's AI Platform markup (basis points). The `Tenant` CHECK
+   * rejects values outside 0–`AI_CREDIT_MARKUP_BPS_MAX`. `undefined` = no such tenant.
+   */
+  async setTenantAiCreditMarkup(
+    input: { tenantId: string; aiCreditMarkupBps: number },
+    client: DatabaseClient = db,
+  ): Promise<
+    | { id: string; ownerId: string | null; aiCreditMarkupBps: number }
+    | undefined
+  > {
+    const [updated] = await client
+      .update(tenantModel)
+      .set({ aiCreditMarkupBps: input.aiCreditMarkupBps })
+      .where(eq(tenantModel.id, input.tenantId))
+      .returning({
+        id: tenantModel.id,
+        ownerId: tenantModel.ownerId,
+        aiCreditMarkupBps: tenantModel.aiCreditMarkupBps,
+      })
+    return updated
+  }
+
   async deleteById(tenantId: string, client: DatabaseClient): Promise<void> {
     await client.delete(tenantModel).where(eq(tenantModel.id, tenantId))
   }

@@ -322,7 +322,8 @@
         "noExtractableContent": "No se pudo extraer contenido. Revisa la fila de encabezado de la hoja de cálculo; puede que el archivo sea un escaneo o esté vacío.",
         "noEmbeddingProvider": "No hay ningún proveedor de embeddings configurado.",
         "enqueueFailed": "El archivo se guardó, pero no se pudo poner en cola el procesamiento. Reindexa para intentarlo de nuevo.",
-        "unknown": "El procesamiento falló de forma inesperada."
+        "unknown": "El procesamiento falló de forma inesperada.",
+        "creditsExhausted": "El propietario del espacio de trabajo se quedó sin créditos de IA. Compra más créditos de IA y vuelve a procesar el archivo."
       }
     },
     "reindex": {
@@ -357,11 +358,12 @@
       "conflict": "Este archivo se está procesando, por lo que no se aplicaron los nuevos parámetros. Inténtalo de nuevo cuando termine el procesamiento."
     },
     "chunks": {
-      "indexOutdated": "Algunos fragmentos aún no tienen posición. Reindexa el archivo para numerarlos."
+      "indexOutdated": "Algunos fragmentos aún no tienen posición. Reindexa el archivo para numerarlos.",
+      "embeddingModelChanged": "Este archivo se incrustó con otro modelo de embeddings, así que la búsqueda y los agentes de IA lo omiten. Vuelve a procesarlo para incrustarlo con {model}. {aiPlatform, select, true {Volver a procesarlo consume créditos de IA.} other {}}"
     },
     "description": "Da a tus agentes acceso a archivos PDF, documentos y mucho más",
     "title": "Conocimiento",
-    "noEmbeddingProvider": "No hay ningún proveedor de embeddings configurado. Los embeddings de archivos de IA requieren una integración con OpenAI o Gemini. DeepSeek y Claude no admiten modelos de embeddings.",
+    "noEmbeddingProvider": "No hay proveedor de embeddings. Conecta una integración de OpenAI o Gemini, o activa AI Platform con OpenAI o Gemini como proveedor. DeepSeek, Claude y Muse no pueden incrustar archivos de IA.",
     "testQuery": {
       "title": "Test query",
       "description": "Elige archivos, haz una pregunta y comprueba qué fragmento la responde. Solo se simula el paso de recuperación; no se genera ninguna respuesta de IA.",
@@ -410,7 +412,8 @@
         "allBelowThreshold": "Se encontraron fragmentos, pero todos están por debajo del umbral. Prueba con un umbral de prueba más bajo.",
         "noMatches": "No se encontraron fragmentos coincidentes.",
         "agentHasNoFiles": "Este agente no tiene archivos de conocimiento."
-      }
+      },
+      "embeddingOutdatedFiles": "Se omitieron {count, plural, one {# archivo} other {# archivos}} incrustados con otro modelo de embeddings. Vuelve a procesarlos para incluirlos en la búsqueda."
     },
     "create": {
       "trigger": "Añadir conocimiento",
@@ -436,7 +439,8 @@
         "invalidRedirect": "La URL redirige a una dirección no válida.",
         "uploadPathNotAllowed": "El archivo subido no está permitido. Vuelve a subirlo."
       }
-    }
+    },
+    "creditsExhausted": "El propietario del espacio de trabajo se quedó sin créditos de IA, así que los archivos de IA no se pueden incrustar con AI Platform. Compra más créditos de IA o conecta tu propia clave de OpenAI o Gemini."
   },
   "aiFunctions": {
     "description": "Configura funciones LLM para hacer que tu agente de IA sea más inteligente",
@@ -7039,7 +7043,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "AbrirRouter",
-    "openaiCompatible": "AbrirAI Compatible"
+    "openaiCompatible": "AbrirAI Compatible",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "Buscar un idioma",
       "noMatch": "No se encontró ningún idioma",
       "hint": "La IA escribe la publicación, las diapositivas y el vídeo en este idioma."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "Las claves de IA, modelos y precios de coste que usan los espacios de trabajo de ChatbotX a través de AI Platform, y el margen añadido.",
+    "resellerDescription": "Las claves de IA, modelos y precios de coste que usan los espacios de trabajo de tus clientes a través de AI Platform, y tu margen.",
+    "tabs": {
+      "providers": "Proveedores y precios",
+      "usage": "Uso"
+    },
+    "markup": {
+      "title": "Margen",
+      "description": "Se suma al precio de coste de cada modelo. 1 crédito = 0,001 $.",
+      "label": "Margen (%)",
+      "invalid": "Introduce un porcentaje de 0 a 1000 con hasta 2 decimales.",
+      "example": "Un cliente usa <strong>{cost}</strong> de costo → se cobran <strong>{charged}</strong> = <strong>{credits} créditos</strong>",
+      "appliesNext": "Al guardar se aplica a la siguiente llamada de IA. El uso anterior no se recalcula.",
+      "current": "Actual: {percent}",
+      "margin": "Margen bruto: <strong>{margin}</strong> por cada {cost}"
+    },
+    "provider": {
+      "active": "Activo",
+      "keySaved": "Clave guardada",
+      "noKey": "Sin clave",
+      "setKey": "Establecer clave",
+      "replaceKey": "Reemplazar clave",
+      "removeKey": "Eliminar clave",
+      "setActive": "Usar este proveedor",
+      "activated": "{provider} es ahora el proveedor activo.",
+      "activeHint": "Los espacios de trabajo en AI Platform usan este proveedor.",
+      "keyHidden": "Una clave guardada se almacena cifrada y nunca se muestra.",
+      "keyDialogTitle": "Clave API de {provider}",
+      "listTitle": "Proveedores",
+      "statusActive": "Activo",
+      "statusHasKey": "Clave guardada",
+      "statusEmpty": "Sin clave",
+      "updatedOn": "Guardado por última vez el {date}",
+      "deleteBlockedTitle": "{provider} es el proveedor en uso",
+      "deleteBlockedDescription": "Su clave no se puede eliminar mientras los espacios de trabajo la usan. Cambia primero a otro proveedor y luego elimina la clave.",
+      "keyAndModels": "Clave guardada · {enabled}/{total} modelos activos",
+      "noKeyNoticeTitle": "{provider} aún no tiene clave",
+      "noKeyNotice": "Ya puedes elegir modelos y fijar precios; se guardan. Este proveedor no funcionará hasta que añadas su clave de API."
+    },
+    "models": {
+      "model": "Modelo",
+      "enabled": "Activado",
+      "credits": "Precio de venta (créditos)",
+      "inputPer1M": "Entrada / 1M",
+      "outputPer1M": "Salida / 1M",
+      "perCall": "Por llamada",
+      "save": "Guardar modelos",
+      "saveFailed": "No se pudieron guardar los modelos.",
+      "invalidPrice": "Introduce precios en USD válidos (hasta 6 decimales) para {model}.",
+      "creditToken": "{input} entrada / {output} salida por 1M de tokens",
+      "creditEmbedding": "{input} por 1M de tokens",
+      "creditPerCall": "{perCall} por llamada",
+      "typeImage": "Imagen",
+      "filterAll": "Todos",
+      "filterLabel": "Tipo de modelo",
+      "onlyEnabled": "Solo modelos activados",
+      "emptyFilter": "Ningún modelo coincide con este filtro.",
+      "issuesTitle": "Requiere atención",
+      "noChatModel": "Este proveedor está en uso pero no tiene ningún modelo de chat activado: los agentes y pasos de IA fallarán.",
+      "unsavedChanges": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}",
+      "noChanges": "Sin cambios pendientes",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Imagen",
+        "speech": "Voz"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1M tokens",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / llamada",
+      "searchPlaceholder": "Buscar modelos, p. ej. gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} tokens de entrada + {output} de salida",
+      "defaultColumn": "Predeterminado para",
+      "off": "Desactivado",
+      "notPriced": "Aún no se puede calcular",
+      "unusable": "No utilizable",
+      "exampleCredits": "{credits} créditos",
+      "enterPrice": "ingresa precio",
+      "discard": "Descartar cambios",
+      "saveBarErrors": "{count, plural, one {# error} other {# errores}}: {model} está activado pero no tiene precio de costo",
+      "setDefault": "Establecer {model} como modelo predeterminado de {capability}",
+      "optionalPrice": "opcional",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "Chat",
+      "imageInput": "Entrada de imagen",
+      "fileInput": "Entrada de archivo",
+      "imageGenerate": "Generación de imágenes",
+      "imageEdit": "Edición de imágenes",
+      "speechToText": "Voz a texto",
+      "textToSpeech": "Texto a voz",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "Créditos de IA",
+      "limit": "Límite",
+      "used": "Usados",
+      "remaining": "Restantes"
+    },
+    "workspace": {
+      "enableLabel": "Usar AI Platform",
+      "enableDescription": "Ejecuta agentes de IA y pasos de IA con la IA de la plataforma, pagando con créditos de IA. No necesitas tu propia clave de API.",
+      "provider": "Proveedor",
+      "creditsDescription": "1 crédito = 0,001 $ de uso de IA. Los créditos pertenecen al propietario del espacio de trabajo y se comparten entre todos sus espacios. La IA se detiene cuando se agotan.",
+      "models": "Modelos disponibles",
+      "capabilities": "Puede",
+      "price": "Precio (créditos)",
+      "defaultHint": "Resaltado: el modelo predeterminado para ese uso, elegido cuando un agente de IA o un paso de IA deja el modelo en Predeterminado."
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "notConfigured": "AI Platform no está configurado.",
+      "credentialUnreadable": "No se puede leer la clave guardada. Vuelve a guardarla.",
+      "creditsExhausted": "No quedan créditos de IA.",
+      "capabilityUnavailable": "El proveedor activo no ofrece esto.",
+      "modelNotInCatalog": "Un modelo o su tipo de precio no es válido para este proveedor.",
+      "noChatModel": "Activa al menos un modelo de chat antes de usar este proveedor.",
+      "keyNotFound": "Primero guarda una clave API para este proveedor.",
+      "tenantNotFound": "Tenant no encontrado.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "Desde",
+      "to": "Hasta",
+      "workspaceId": "ID del workspace",
+      "empty": "No hay uso en este rango.",
+      "day": "Día",
+      "account": "Cuenta",
+      "workspace": "Workspace",
+      "calls": "Llamadas",
+      "inputTokens": "Tokens de entrada",
+      "outputTokens": "Tokens de salida",
+      "cost": "Coste (USD)",
+      "credits": "Créditos",
+      "deletedAccount": "Cuenta eliminada",
+      "deletedWorkspace": "Workspace eliminado",
+      "loadMore": "Cargar más",
+      "provider": "Proveedor",
+      "allProviders": "Todos los proveedores",
+      "apply": "Aplicar",
+      "clearFilters": "Borrar filtros",
+      "range7": "7 días",
+      "range30": "30 días",
+      "range90": "90 días",
+      "rangeCustom": "Personalizado",
+      "rangeLabel": "Rango de fechas",
+      "utcNote": "{from} – {to}, días en UTC",
+      "margin": "Margen (USD)",
+      "kpi": {
+        "calls": "Llamadas",
+        "tokens": "Tokens",
+        "tokensHint": "{input} entrada / {output} salida",
+        "cost": "Precio de costo",
+        "credits": "Créditos cobrados",
+        "margin": "Margen bruto"
+      }
+    },
+    "flow": {
+      "defaultModel": "Predeterminado",
+      "defaultModelNamed": "Predeterminado ({model})",
+      "tokenPrice": "{input} / {output} créditos por 1M de tokens (entrada / salida)",
+      "embeddingPrice": "{input} créditos por 1M de tokens",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} créditos por llamada",
+      "modelDescription": "Predeterminado usa el modelo que tu plataforma eligió para este uso. Precios en créditos de IA (1 crédito = 0,001 $).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform está desactivado en este workspace. Este paso fallará.",
+        "notAvailable": "AI Platform no está disponible en este workspace. Este paso fallará.",
+        "capabilityUnavailable": "El proveedor de IA actual no puede hacer esto. Este paso fallará sin cobrar créditos.",
+        "modelNotEnabled": "El modelo seleccionado ya no está activado. Se usará el modelo predeterminado."
+      },
+      "imageSize": {
+        "square": "Cuadrada (1:1)",
+        "landscape": "Horizontal (3:2)",
+        "portrait": "Vertical (2:3)",
+        "description": "Se aplica al proveedor de IA que use la plataforma."
+      }
+    },
+    "agent": {
+      "use": "Usar AI Platform",
+      "description": "Responder primero con la IA de la plataforma, pagada con los créditos de IA del propietario. Si se agotan los créditos o AI Platform está desactivado, el agente usa el siguiente modelo.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform está desactivado en este workspace. El agente lo omite y usa el siguiente modelo.",
+        "notAvailable": "AI Platform no está disponible en este workspace. El agente lo omite y usa el siguiente modelo.",
+        "capabilityUnavailable": "El proveedor de IA actual no puede chatear. El agente lo omite y usa el siguiente modelo.",
+        "modelNotEnabled": "El modelo seleccionado ya no está activado. Se usará el modelo predeterminado."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Revendedor",
+      "scopeResellerNamed": "Revendedor: {name}",
+      "runningProvider": "En uso: {provider}",
+      "noRunningProvider": "Ningún proveedor activo"
+    },
+    "switchDialog": {
+      "title": "¿Cambiar a {provider}?",
+      "description": "Los espacios de trabajo en AI Platform pasan de inmediato de {from} a {to}.",
+      "descriptionFirst": "Los espacios de trabajo en AI Platform empiezan a usar {provider} de inmediato.",
+      "filesWarning": "Los archivos de IA incrustados con el proveedor actual deberán procesarse de nuevo, lo que consume créditos de IA de tus clientes.",
+      "confirm": "Cambiar a {provider}"
+    },
+    "summary": {
+      "runningProvider": "Proveedor en uso",
+      "keySavedOn": "Clave guardada el {date}",
+      "markup": "Margen",
+      "enabledModels": "Modelos activados",
+      "enabledOf": "de {total} del proveedor en uso",
+      "needsAttention": "Requiere atención",
+      "allGood": "Todo está configurado",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, one {# modelo} other {# modelos}}",
+      "missingPriceHint": "Activado sin precio de costo",
+      "noRunningHint": "Ningún proveedor en uso",
+      "noChatHint": "El proveedor en uso no tiene modelo de chat",
+      "markupExample": "{cost} de costo → {credits} créditos"
+    },
+    "rules": {
+      "title": "Reglas de precios",
+      "noPriceNoUse": "Un modelo sin precio de costo no se puede usar. Nunca se trata como gratuito.",
+      "needChat": "Debe haber al menos un modelo de chat activado.",
+      "cachedTokens": "Los tokens en caché se cobran al precio de entrada.",
+      "costOnly": "El administrador solo ingresa el precio de costo (campos con borde). El precio de venta y los créditos se calculan."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

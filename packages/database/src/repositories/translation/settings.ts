@@ -1,5 +1,5 @@
 import { type DatabaseClient, db, eq, sql } from "../../client"
-import type { AIAgentModelConfig } from "../../partials/ai"
+import type { AIAgentByokModelConfig } from "../../partials/ai"
 import { inboxTranslationSettingsModel } from "../../schema"
 import type { InboxTranslationSettingsModel } from "../../types"
 
@@ -7,7 +7,7 @@ export type UpsertInboxTranslationSettingsInput = {
   workspaceId: string
   enabled: boolean
   /** `null` = not configured. Written explicitly: the column has no default. */
-  modelConfig: AIAgentModelConfig | null
+  modelConfig: AIAgentByokModelConfig | null
 }
 
 export const inboxTranslationSettingsRepository = {

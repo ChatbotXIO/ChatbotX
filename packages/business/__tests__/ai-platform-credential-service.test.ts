@@ -1,0 +1,790 @@
+import { beforeEach, describe, expect, test, vi } from "vitest"
+
+const repository = {
+  findActiveByOwner: vi.fn(),
+  listByOwner: vi.fn(),
+  findByOwnerProvider: vi.fn(),
+  upsertKey: vi.fn(),
+  setActive: vi.fn(),
+  saveModels: vi.fn(),
+  remove: vi.fn(),
+}
+const entryRepository = {
+  lockOwner: vi.fn(),
+  consumeSuggestedDefaults: vi.fn(),
+  listByOwner: vi.fn(),
+  listByOwnerProvider: vi.fn(),
+  insertMany: vi.fn(),
+  updateIdentity: vi.fn(),
+  setPositions: vi.fn(),
+  softDelete: vi.fn(),
+}
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  platformAiCredentialRepository: repository,
+  platformAiCatalogEntryRepository: entryRepository,
+}))
+vi.mock("@chatbotx.io/database/client", () => ({
+  db: { transaction: async (fn: (tx: object) => unknown) => await fn({}) },
+}))
+
+const tenantService = { findById: vi.fn(), setAiCreditMarkup: vi.fn() }
+vi.mock("../src/enterprise/tenant/service", () => ({ tenantService }))
+
+const encryptUtils = { encryptObject: vi.fn(), decryptObject: vi.fn() }
+vi.mock("@chatbotx.io/encryption", () => ({ encryptUtils }))
+
+const redis = {
+  invalidateCacheByTags: vi.fn(async () => undefined),
+  withCache: vi.fn(
+    async (_key: string, fn: () => Promise<unknown>, _options?: unknown) =>
+      await fn(),
+  ),
+}
+vi.mock("@chatbotx.io/redis", () => redis)
+vi.mock("../src/audit/dispatcher", () => ({ dispatchAuditRecord: vi.fn() }))
+
+const { aiPlatformCredentialService } = await import(
+  "../src/ai-platform/credential-service"
+)
+const { AiPlatformError } = await import("../src/ai-platform/types")
+type Scope = import("../src/ai-platform/types").AiPlatformScope
+
+const entryRow = (
+  provider: string,
+  model: string,
+  capabilities: string[],
+  position = 0,
+  extra: Record<string, unknown> = {},
+) => ({
+  id: `${provider}-${model}`,
+  userId: null,
+  provider,
+  modelKey: model,
+  name: model,
+  providerModelId: model,
+  capabilities,
+  suggestedDefaultFor: [],
+  position,
+  retirementDate: null,
+  deletedAt: null,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...extra,
+})
+
+// What the owner lists (the admin added these models).
+let entryRows = [
+  entryRow("openai", "gpt-mini", ["chat"], 0),
+  entryRow("openai", "gpt-image", ["imageGenerate"], 1),
+  entryRow("openai", "ada", ["embedding"], 2),
+  entryRow("gemini", "flash", ["chat"]),
+  entryRow("claude", "sonnet", ["chat", "imageInput"]),
+  entryRow("deepseek", "ds-flash", ["chat"]),
+]
+
+const PLATFORM: Scope = { kind: "platform" }
+const RESELLER_A: Scope = { kind: "reseller", userId: "10", tenantId: "7" }
+const RESELLER_B: Scope = { kind: "reseller", userId: "20", tenantId: "8" }
+
+const ENCRYPTED = { v: 1, kid: "k1", iv: "iv", text: "cipher", tag: "tag" }
+const tokenPrice = {
+  type: "token",
+  inputMicroUsdPer1M: 150_000,
+  outputMicroUsdPer1M: 600_000,
+} as const
+
+const row = (overrides: Record<string, unknown> = {}) => ({
+  id: "1",
+  userId: "10",
+  provider: "openai",
+  secret: ENCRYPTED,
+  isActive: false,
+  models: [],
+  disabledModels: [],
+  defaultModels: {},
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+})
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  repository.findByOwnerProvider.mockResolvedValue(undefined)
+  entryRepository.consumeSuggestedDefaults.mockReset()
+  encryptUtils.encryptObject.mockResolvedValue(ENCRYPTED)
+  entryRows = [
+    entryRow("openai", "gpt-mini", ["chat"], 0),
+    entryRow("openai", "gpt-image", ["imageGenerate"], 1),
+    entryRow("openai", "ada", ["embedding"], 2),
+    entryRow("gemini", "flash", ["chat"]),
+    entryRow("claude", "sonnet", ["chat", "imageInput"]),
+    entryRow("deepseek", "ds-flash", ["chat"]),
+  ]
+  entryRepository.listByOwner.mockImplementation(async () => entryRows)
+  entryRepository.listByOwnerProvider.mockImplementation(
+    async ({ provider }: { provider: string }) =>
+      entryRows.filter((entry) => entry.provider === provider),
+  )
+})
+
+describe("scope", () => {
+  test("a reseller writes only its own rows and its own tenant", async () => {
+    await aiPlatformCredentialService.saveKey({
+      scope: RESELLER_A,
+      provider: "openai",
+      apiKey: "sk-a",
+    })
+    expect(repository.upsertKey).toHaveBeenCalledWith(
+      {
+        userId: "10",
+        provider: "openai",
+        secret: ENCRYPTED,
+      },
+      expect.anything(),
+    )
+
+    tenantService.setAiCreditMarkup.mockResolvedValue(true)
+    await aiPlatformCredentialService.setMarkup({
+      scope: RESELLER_B,
+      markupBps: 5000,
+    })
+    expect(tenantService.setAiCreditMarkup).toHaveBeenCalledWith("8", 5000)
+  })
+
+  test("the platform scope is the NULL owner and the root tenant", async () => {
+    await aiPlatformCredentialService.saveKey({
+      scope: PLATFORM,
+      provider: "gemini",
+      apiKey: "g-key",
+    })
+    expect(repository.upsertKey).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: null, provider: "gemini" }),
+      expect.anything(),
+    )
+    expect(encryptUtils.encryptObject).toHaveBeenCalledWith(
+      { apiKey: "g-key" },
+      "platform-ai:gemini",
+    )
+
+    tenantService.setAiCreditMarkup.mockResolvedValue(true)
+    await aiPlatformCredentialService.setMarkup({
+      scope: PLATFORM,
+      markupBps: 3000,
+    })
+    expect(tenantService.setAiCreditMarkup).toHaveBeenCalledWith("1", 3000)
+  })
+
+  test("listForScope reads only the scope's owner, never the key", async () => {
+    repository.listByOwner.mockResolvedValue([
+      row({
+        isActive: true,
+        models: [{ model: "gpt-mini", pricing: tokenPrice }],
+      }),
+    ])
+    tenantService.findById.mockResolvedValue({
+      id: "7",
+      aiCreditMarkupBps: 4500,
+    })
+
+    const config = await aiPlatformCredentialService.listForScope(RESELLER_A)
+
+    expect(repository.listByOwner).toHaveBeenCalledWith("10")
+    expect(tenantService.findById).toHaveBeenCalledWith("7")
+    expect(config.markupBps).toBe(4500)
+    expect(config.providers.map((p) => p.provider)).toEqual([
+      "openai",
+      "gemini",
+      "claude",
+      "deepseek",
+    ])
+    expect(config.providers[0]).toMatchObject({
+      hasKey: true,
+      isActive: true,
+      models: [{ model: "gpt-mini", pricing: tokenPrice }],
+    })
+    expect(config.providers[1]).toMatchObject({
+      hasKey: false,
+      isActive: false,
+    })
+    expect(JSON.stringify(config)).not.toContain("cipher")
+    expect(encryptUtils.decryptObject).not.toHaveBeenCalled()
+  })
+
+  test("an unknown tenant is refused", async () => {
+    tenantService.setAiCreditMarkup.mockResolvedValue(false)
+    await expect(
+      aiPlatformCredentialService.setMarkup({
+        scope: RESELLER_A,
+        markupBps: 1,
+      }),
+    ).rejects.toMatchObject({ reason: "tenantNotFound" })
+  })
+
+  test("a markup outside 0–100000 bps is refused before writing", async () => {
+    await expect(
+      aiPlatformCredentialService.setMarkup({
+        scope: PLATFORM,
+        markupBps: 100_001,
+      }),
+    ).rejects.toThrow()
+    await expect(
+      aiPlatformCredentialService.setMarkup({
+        scope: PLATFORM,
+        markupBps: 1.5,
+      }),
+    ).rejects.toThrow()
+    expect(tenantService.setAiCreditMarkup).not.toHaveBeenCalled()
+  })
+})
+
+describe("setActiveProvider", () => {
+  test("refused while the provider has no enabled chat model", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(
+      row({ provider: "claude", models: [] }),
+    )
+    await expect(
+      aiPlatformCredentialService.setActiveProvider({
+        scope: PLATFORM,
+        provider: "claude",
+      }),
+    ).rejects.toMatchObject({ reason: "noChatModel" })
+    expect(repository.setActive).not.toHaveBeenCalled()
+    expect(redis.invalidateCacheByTags).not.toHaveBeenCalled()
+  })
+
+  test("refused when only a non-chat model is enabled", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(
+      row({
+        models: [
+          {
+            model: "ada",
+            pricing: { type: "embedding", inputMicroUsdPer1M: 100_000 },
+          },
+        ],
+      }),
+    )
+    await expect(
+      aiPlatformCredentialService.setActiveProvider({
+        scope: PLATFORM,
+        provider: "openai",
+      }),
+    ).rejects.toBeInstanceOf(AiPlatformError)
+  })
+
+  test("refused without a key", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(undefined)
+    await expect(
+      aiPlatformCredentialService.setActiveProvider({
+        scope: PLATFORM,
+        provider: "openai",
+      }),
+    ).rejects.toMatchObject({ reason: "keyNotFound" })
+  })
+
+  test("refused while the row has prices but no key", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row({ secret: null }))
+    await expect(
+      aiPlatformCredentialService.setActiveProvider({
+        scope: PLATFORM,
+        provider: "openai",
+      }),
+    ).rejects.toMatchObject({ reason: "keyNotFound" })
+  })
+
+  test("activates and drops the owner's cache", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(
+      row({ models: [{ model: "gpt-mini", pricing: tokenPrice }] }),
+    )
+    repository.setActive.mockResolvedValue(row({ isActive: true }))
+    await aiPlatformCredentialService.setActiveProvider({
+      scope: RESELLER_A,
+      provider: "openai",
+    })
+    expect(repository.setActive).toHaveBeenCalledWith(
+      {
+        userId: "10",
+        provider: "openai",
+      },
+      expect.anything(),
+    )
+    expect(redis.invalidateCacheByTags).toHaveBeenCalledWith(["ai-cred:u:10"])
+  })
+})
+
+describe("saveModels", () => {
+  test("rejects a model the owner does not list for the provider", async () => {
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "deepseek",
+        models: [{ model: "gpt-mini", pricing: tokenPrice }],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+
+  test("an embedding model needs an embedding price, and only it", async () => {
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [{ model: "ada", pricing: tokenPrice }],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [
+          {
+            model: "gpt-mini",
+            pricing: { type: "embedding", inputMicroUsdPer1M: 1 },
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+  })
+
+  test("the active provider cannot drop its last chat model", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row({ isActive: true }))
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [
+          {
+            model: "gpt-image",
+            pricing: { type: "perCall", microUsdPerCall: 40_000 },
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({ reason: "noChatModel" })
+  })
+
+  test("saves for the scope's owner and drops its cache", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row({ userId: null }))
+    repository.saveModels.mockResolvedValue(row())
+    const models = [
+      { model: "gpt-mini", pricing: tokenPrice },
+      {
+        model: "ada",
+        pricing: { type: "embedding", inputMicroUsdPer1M: 100_000 },
+      },
+    ] as const
+    await aiPlatformCredentialService.saveModels({
+      scope: PLATFORM,
+      provider: "openai",
+      models: [...models],
+    })
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      {
+        userId: null,
+        provider: "openai",
+        models,
+        disabledModels: [],
+        defaultModels: {},
+      },
+      expect.anything(),
+    )
+    expect(redis.invalidateCacheByTags).toHaveBeenCalledWith(["ai-cred:p"])
+  })
+
+  test("saves prices before any key exists, keeping switched-off prices", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(undefined)
+    repository.saveModels.mockResolvedValue(row({ secret: null }))
+    await aiPlatformCredentialService.saveModels({
+      scope: PLATFORM,
+      provider: "openai",
+      models: [{ model: "gpt-mini", pricing: tokenPrice }],
+      disabledModels: [{ model: "gpt-image", pricing: tokenPrice }],
+      defaultModels: { chat: "gpt-mini" },
+    })
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      {
+        userId: null,
+        provider: "openai",
+        models: [{ model: "gpt-mini", pricing: tokenPrice }],
+        disabledModels: [{ model: "gpt-image", pricing: tokenPrice }],
+        defaultModels: { chat: "gpt-mini" },
+      },
+      expect.anything(),
+    )
+  })
+
+  test("a model cannot be both on and off", async () => {
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [{ model: "gpt-mini", pricing: tokenPrice }],
+        disabledModels: [{ model: "gpt-mini", pricing: tokenPrice }],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+  })
+
+  test("a chosen default must be an enabled model of that capability", async () => {
+    for (const defaultModels of [
+      { chat: "gpt-big" }, // not enabled
+      { embedding: "gpt-mini" }, // wrong capability
+    ]) {
+      await expect(
+        aiPlatformCredentialService.saveModels({
+          scope: PLATFORM,
+          provider: "openai",
+          models: [{ model: "gpt-mini", pricing: tokenPrice }],
+          defaultModels,
+        }),
+      ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    }
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+
+  test("rejects a negative price (zod)", async () => {
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [
+          {
+            model: "gpt-mini",
+            pricing: { ...tokenPrice, inputMicroUsdPer1M: -1 },
+          },
+        ],
+      }),
+    ).rejects.toThrow()
+  })
+})
+
+test("the admin can save retired models' automatic OFF state before deleting them", async () => {
+  entryRows[0] = entryRow("openai", "gpt-mini", ["chat"], 0, {
+    retirementDate: "2020-01-01",
+  })
+  repository.listByOwner.mockResolvedValue([
+    row({ models: [{ model: "gpt-mini", pricing: tokenPrice }] }),
+  ])
+  tenantService.findById.mockResolvedValue({ id: "7", aiCreditMarkupBps: 3000 })
+  const config = await aiPlatformCredentialService.listForScope(RESELLER_A)
+  expect(config.providers[0]).toMatchObject({
+    models: [],
+    pendingDisabledModels: ["gpt-mini"],
+    disabledModels: [{ model: "gpt-mini", pricing: tokenPrice }],
+  })
+})
+
+describe("cache", () => {
+  test("the cached payload is the raw row: ciphertext, never the plain key", async () => {
+    repository.findActiveByOwner.mockResolvedValue(row({ isActive: true }))
+    const result = await aiPlatformCredentialService.findActiveRowForOwner("10")
+
+    expect(redis.withCache).toHaveBeenCalledWith(
+      "ai-cred:u:10:active:v2",
+      expect.any(Function),
+      { tags: ["ai-cred:u:10"] },
+    )
+    expect(result?.secret).toEqual(ENCRYPTED)
+    expect(JSON.stringify(result)).not.toContain("apiKey")
+    expect(encryptUtils.decryptObject).not.toHaveBeenCalled()
+  })
+
+  test("the platform owner has its own key and tag", async () => {
+    repository.findActiveByOwner.mockResolvedValue(undefined)
+    await aiPlatformCredentialService.findActiveRowForOwner(null)
+    expect(repository.findActiveByOwner).toHaveBeenCalledWith(null)
+    expect(redis.withCache).toHaveBeenCalledWith(
+      "ai-cred:p:active:v2",
+      expect.any(Function),
+      { tags: ["ai-cred:p"] },
+    )
+  })
+
+  test("every write drops the owner's tag", async () => {
+    repository.remove.mockResolvedValue(row())
+    await aiPlatformCredentialService.saveKey({
+      scope: RESELLER_A,
+      provider: "openai",
+      apiKey: "sk",
+    })
+    await aiPlatformCredentialService.removeKey({
+      scope: RESELLER_A,
+      provider: "openai",
+    })
+    expect(redis.invalidateCacheByTags.mock.calls).toEqual([
+      [["ai-cred:u:10"]],
+      [["ai-cred:u:10"]],
+    ])
+  })
+
+  test("removing a missing key is refused and drops nothing", async () => {
+    repository.remove.mockResolvedValue(undefined)
+    await expect(
+      aiPlatformCredentialService.removeKey({
+        scope: PLATFORM,
+        provider: "claude",
+      }),
+    ).rejects.toMatchObject({ reason: "keyNotFound" })
+    expect(redis.invalidateCacheByTags).not.toHaveBeenCalled()
+  })
+})
+
+describe("decryptSecret", () => {
+  test("decrypts with the owner + provider AAD", async () => {
+    encryptUtils.decryptObject.mockResolvedValue({ apiKey: "sk" })
+    await expect(
+      aiPlatformCredentialService.decryptSecret(row({ provider: "claude" })),
+    ).resolves.toEqual({ apiKey: "sk" })
+    expect(encryptUtils.decryptObject).toHaveBeenCalledWith(
+      ENCRYPTED,
+      expect.anything(),
+      "user-ai:10:claude",
+    )
+  })
+})
+
+describe("removed models", () => {
+  test("soft-deletes within the caller scope and keeps them out of enabled prices", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row())
+    await aiPlatformCredentialService.saveModels({
+      scope: RESELLER_A,
+      provider: "openai",
+      models: [],
+      removedModels: ["gpt-mini"],
+    })
+    expect(entryRepository.softDelete).toHaveBeenCalledWith(
+      { userId: "10", provider: "openai", models: ["gpt-mini"] },
+      expect.anything(),
+    )
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "10",
+        models: [],
+        disabledModels: [],
+      }),
+      expect.anything(),
+    )
+  })
+  test("rejects removed models that are enabled or have retained prices", async () => {
+    for (const prices of [
+      { models: [{ model: "gpt-mini", pricing: tokenPrice }] },
+      {
+        models: [],
+        disabledModels: [{ model: "gpt-mini", pricing: tokenPrice }],
+      },
+    ]) {
+      await expect(
+        aiPlatformCredentialService.saveModels({
+          scope: PLATFORM,
+          provider: "openai",
+          ...prices,
+          removedModels: ["gpt-mini"],
+        }),
+      ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    }
+    expect(repository.saveModels).not.toHaveBeenCalled()
+    expect(entryRepository.softDelete).not.toHaveBeenCalled()
+  })
+  test("removing the active provider's last chat model is refused", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row({ isActive: true }))
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [],
+        removedModels: ["gpt-mini"],
+      }),
+    ).rejects.toMatchObject({ reason: "noChatModel" })
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+  test("a model the owner does not list cannot be deleted", async () => {
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [],
+        removedModels: ["nope"],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    expect(entryRepository.softDelete).not.toHaveBeenCalled()
+  })
+})
+
+describe("editable model identity and order", () => {
+  test("stores the new name and key in the caller scope even without prices", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row())
+    await aiPlatformCredentialService.saveModels({
+      scope: RESELLER_A,
+      provider: "openai",
+      models: [],
+      edits: [
+        { model: "gpt-mini", name: "Custom name", providerModel: "gpt-new" },
+      ],
+    })
+    expect(entryRepository.updateIdentity).toHaveBeenCalledWith(
+      {
+        userId: "10",
+        provider: "openai",
+        model: "gpt-mini",
+        name: "Custom name",
+        providerModel: "gpt-new",
+      },
+      expect.anything(),
+    )
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "10", models: [] }),
+      expect.anything(),
+    )
+  })
+  test("writes the new order of the models", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row())
+    await aiPlatformCredentialService.saveModels({
+      scope: PLATFORM,
+      provider: "openai",
+      models: [],
+      order: ["ada", "gpt-mini"],
+    })
+    expect(entryRepository.setPositions).toHaveBeenCalledWith(
+      {
+        userId: null,
+        provider: "openai",
+        order: ["ada", "gpt-mini", "gpt-image"],
+      },
+      expect.anything(),
+    )
+  })
+  test("rejects a changed embedding key to preserve vector identity", async () => {
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [],
+        edits: [
+          { model: "ada", name: "Embedding", providerModel: "different" },
+        ],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+  test("refuses enabling a model that retires within 30 days", async () => {
+    entryRows[0] = entryRow("openai", "gpt-mini", ["chat"], 0, {
+      retirementDate: "2020-01-01",
+    })
+    await expect(
+      aiPlatformCredentialService.saveModels({
+        scope: PLATFORM,
+        provider: "openai",
+        models: [{ model: "gpt-mini", pricing: tokenPrice }],
+      }),
+    ).rejects.toMatchObject({ reason: "modelNotInCatalog" })
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+})
+
+describe("first-enable defaults and deletion guards", () => {
+  test("selects a suggested default server-side on first enable and consumes its eligibility", async () => {
+    entryRows[0] = entryRow("openai", "gpt-mini", ["chat"], 0, {
+      suggestedDefaultFor: ["chat"],
+    })
+    await aiPlatformCredentialService.saveModels({
+      scope: PLATFORM,
+      provider: "openai",
+      models: [{ model: "gpt-mini", pricing: tokenPrice }],
+    })
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      expect.objectContaining({ defaultModels: { chat: "gpt-mini" } }),
+      expect.anything(),
+    )
+    expect(entryRepository.consumeSuggestedDefaults).toHaveBeenCalledWith(
+      { userId: null, provider: "openai", models: ["gpt-mini"] },
+      expect.anything(),
+    )
+  })
+  test("a suggestion does not replace a chosen default", async () => {
+    entryRows.push(
+      entryRow("openai", "other", ["chat"], 3, {
+        suggestedDefaultFor: ["chat"],
+      }),
+    )
+    await aiPlatformCredentialService.saveModels({
+      scope: PLATFORM,
+      provider: "openai",
+      models: [
+        { model: "gpt-mini", pricing: tokenPrice },
+        { model: "other", pricing: tokenPrice },
+      ],
+      defaultModels: { chat: "gpt-mini" },
+    })
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      expect.objectContaining({ defaultModels: { chat: "gpt-mini" } }),
+      expect.anything(),
+    )
+    expect(entryRepository.consumeSuggestedDefaults).toHaveBeenCalledWith(
+      expect.objectContaining({ models: ["gpt-mini", "other"] }),
+      expect.anything(),
+    )
+  })
+  test("a suggestion never takes over an already served capability", async () => {
+    entryRows.push(
+      entryRow("openai", "other", ["chat"], 3, {
+        suggestedDefaultFor: ["chat"],
+      }),
+    )
+    repository.findByOwnerProvider.mockResolvedValue(
+      row({ models: [{ model: "gpt-mini", pricing: tokenPrice }] }),
+    )
+    await aiPlatformCredentialService.saveModels({
+      scope: PLATFORM,
+      provider: "openai",
+      models: [
+        { model: "gpt-mini", pricing: tokenPrice },
+        { model: "other", pricing: tokenPrice },
+      ],
+    })
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      expect.objectContaining({ defaultModels: {} }),
+      expect.anything(),
+    )
+  })
+  test("enabling a previously consumed suggestion does not set an explicit default again", async () => {
+    entryRows[0] = entryRow("openai", "gpt-mini", ["chat"], 0, {
+      suggestedDefaultFor: ["chat"],
+    })
+    entryRepository.consumeSuggestedDefaults.mockImplementation(
+      ({ models }: { models: string[] }) => {
+        entryRows = entryRows.map((entry) =>
+          models.includes(entry.modelKey)
+            ? { ...entry, suggestedDefaultFor: [] }
+            : entry,
+        )
+      },
+    )
+    const input = {
+      scope: PLATFORM,
+      provider: "openai" as const,
+      models: [{ model: "gpt-mini", pricing: tokenPrice }],
+    }
+    await aiPlatformCredentialService.saveModels(input)
+    await aiPlatformCredentialService.saveModels({ ...input, models: [] })
+    await aiPlatformCredentialService.saveModels(input)
+    expect(repository.saveModels).toHaveBeenLastCalledWith(
+      expect.objectContaining({ defaultModels: {} }),
+      expect.anything(),
+    )
+  })
+  test("turning off and deleting a persisted enabled/default model in one save is refused", async () => {
+    for (const saved of [
+      row({ models: [{ model: "gpt-mini", pricing: tokenPrice }] }),
+      row({ defaultModels: { chat: "gpt-mini" } }),
+    ]) {
+      repository.findByOwnerProvider.mockResolvedValue(saved)
+      await expect(
+        aiPlatformCredentialService.saveModels({
+          scope: RESELLER_A,
+          provider: "openai",
+          models: [],
+          removedModels: ["gpt-mini"],
+        }),
+      ).rejects.toMatchObject({ reason: "modelInUse" })
+    }
+    expect(entryRepository.softDelete).not.toHaveBeenCalled()
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+})

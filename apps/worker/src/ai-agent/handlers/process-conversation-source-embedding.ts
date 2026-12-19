@@ -1,11 +1,14 @@
 import { db, eq, findOrFail } from "@chatbotx.io/database/client"
 import { aiEmbeddingStatuses } from "@chatbotx.io/database/partials"
+import { createConversationEmbeddingRepository } from "@chatbotx.io/database/repositories"
 import { aiConversationEmbeddingModel } from "@chatbotx.io/database/schema"
 import type { AIJobProcessConversationSourceEmbedding } from "@chatbotx.io/worker-config"
 import { embed } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { resolveEmbeddingModel } from "../../ai-agent/lib/embedding-model"
 import { logger } from "../../lib/logger"
+
+const embeddingRepo = createConversationEmbeddingRepository()
 
 export async function processConversationSourceEmbedding(
   data: AIJobProcessConversationSourceEmbedding["data"],
@@ -35,27 +38,41 @@ export async function processConversationSourceEmbedding(
     .where(eq(aiConversationEmbeddingModel.id, embeddingItem.id))
 
   try {
-    const { model: embeddingModel } = await resolveEmbeddingModel(
-      embeddingItem.workspaceId,
-    )
+    const resolved = await resolveEmbeddingModel(embeddingItem.workspaceId)
 
     const { embedding } = await embed({
-      model: embeddingModel,
+      model: resolved.model,
       value: embeddingItem.content,
       providerOptions: {
         google: { outputDimensionality: 1536 },
       },
     })
 
-    await db
-      .update(aiConversationEmbeddingModel)
-      .set({
-        embedding: embedding as number[],
-        status: aiEmbeddingStatuses.enum.success,
-        errorMessage: null,
-        updatedAt: new Date(),
+    // Stored only while the source is pinned to this model. Reprocessing a
+    // source replaces every chunk row, so a mismatch here means the
+    // workspace changed model under this job: the chunk is marked `error`
+    // and the context source re-processes the source on its next read.
+    const saved = await embeddingRepo.saveEmbedding({
+      id: embeddingItem.id,
+      workspaceId: embeddingItem.workspaceId,
+      embedding: embedding as number[],
+      modelKey: resolved.modelKey,
+    })
+    if (!saved) {
+      logger.warn(
+        {
+          conversationEmbeddingId: embeddingItem.id,
+          sourceId: embeddingItem.sourceId,
+          modelKey: resolved.modelKey,
+        },
+        "[ai-agent] conversation source is pinned to another embedding model, vector not stored",
+      )
+      await embeddingRepo.markEmbeddingFailed({
+        id: embeddingItem.id,
+        workspaceId: embeddingItem.workspaceId,
+        errorMessage: "Embedding model changed while embedding",
       })
-      .where(eq(aiConversationEmbeddingModel.id, embeddingItem.id))
+    }
   } catch (error) {
     const normalizedError = normalizeError(error)
     logger.error(

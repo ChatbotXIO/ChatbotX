@@ -1,7 +1,7 @@
 "use client"
 
 import { aiChatProviders } from "@chatbotx.io/ai"
-import type { AIAgentModelConfig } from "@chatbotx.io/database/partials"
+import type { AIAgentByokModelConfig } from "@chatbotx.io/database/partials"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import type { SelectOption } from "@chatbotx.io/ui/components/form/select-field"
@@ -76,7 +76,7 @@ const toFormValues = (settings: TranslationSettingsResource): FormValues => {
 /** The `modelConfig` the form describes, or `null` while it is incomplete. */
 const toModelConfig = (
   values: Pick<FormValues, "integration" | "model">,
-): AIAgentModelConfig | null => {
+): AIAgentByokModelConfig | null => {
   const model = values.model.trim()
   if (!(values.integration && model)) {
     return null

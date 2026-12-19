@@ -1,11 +1,11 @@
 "use client"
 
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import type { z } from "zod"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 import type { searchAIFilesResponse } from "../../schema/public"
 
 type SearchResponse = z.output<typeof searchAIFilesResponse>
@@ -30,10 +30,20 @@ export function FileSummaryTable({
 }) {
   const t = useTranslations()
   const fileById = new Map(files.map((file) => [file.id, file]))
+  const outdatedCount = result.files.filter(
+    (summary) => summary.embeddingOutdated,
+  ).length
 
   return (
     <section className="space-y-2">
       <h3 className="font-medium text-sm">{t("aiFiles.testQuery.byFile")}</h3>
+      {outdatedCount > 0 ? (
+        <p className="text-amber-700 text-sm dark:text-amber-400">
+          {t("aiFiles.testQuery.embeddingOutdatedFiles", {
+            count: outdatedCount,
+          })}
+        </p>
+      ) : null}
       <ul className="divide-y rounded-md border">
         {result.files.map((summary) => {
           const file = fileById.get(summary.id)
@@ -68,7 +78,9 @@ export function FileSummaryTable({
                 ) : null}
               </div>
               <div className="flex items-center gap-2">
-                {file?.chunkingOutdated || file?.indexOutdated ? (
+                {file?.chunkingOutdated ||
+                file?.indexOutdated ||
+                summary.embeddingOutdated ? (
                   <Badge variant="outline">
                     {t("aiFiles.testQuery.needsReindex")}
                   </Badge>

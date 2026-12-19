@@ -282,7 +282,8 @@
         "noExtractableContent": "Inget innehåll kunde extraheras. Kontrollera kalkylbladets rubrikrad, eller så kan filen vara en skanning eller tom.",
         "noEmbeddingProvider": "Ingen inbäddningsleverantör är konfigurerad.",
         "enqueueFailed": "Filen sparades men bearbetningen kunde inte köas. Indexera om den för att försöka igen.",
-        "unknown": "Bearbetningen misslyckades oväntat."
+        "unknown": "Bearbetningen misslyckades oväntat.",
+        "creditsExhausted": "Arbetsytans ägare har slut på AI-krediter. Köp fler AI-krediter och bearbeta sedan om filen."
       }
     },
     "reindex": {
@@ -317,10 +318,11 @@
       "conflict": "Den här filen bearbetas, så de nya parametrarna tillämpades inte. Försök igen när bearbetningen är klar."
     },
     "chunks": {
-      "indexOutdated": "Vissa chunkar har ingen position ännu. Indexera om filen för att numrera dem."
+      "indexOutdated": "Vissa chunkar har ingen position ännu. Indexera om filen för att numrera dem.",
+      "embeddingModelChanged": "Den här filen bäddades in med en annan embeddingmodell, så sökning och AI-agenter hoppar över den. Bearbeta om den för att bädda in den med {model}. {aiPlatform, select, true {Ombearbetning förbrukar AI-krediter.} other {}}"
     },
     "description": "Ge dina agenter åtkomst till PDF-filer, dokument och annat",
-    "noEmbeddingProvider": "Ingen leverantör för inbäddningar har konfigurerats. AI-filinbäddningar kräver en OpenAI- eller Gemini-integration. DeepSeek och Claude stöder inte inbäddningsmodeller.",
+    "noEmbeddingProvider": "Ingen embeddingleverantör tillgänglig. Anslut en OpenAI- eller Gemini-integration, eller aktivera AI Platform med OpenAI eller Gemini som leverantör. DeepSeek, Claude och Muse kan inte bädda in AI-filer.",
     "title": "Kunskap",
     "testQuery": {
       "title": "Test query",
@@ -370,7 +372,8 @@
         "allBelowThreshold": "Chunkar hittades men alla ligger under tröskeln. Prova en lägre provtröskel.",
         "noMatches": "Inga matchande chunkar hittades.",
         "agentHasNoFiles": "Den här agenten har inga kunskapsfiler."
-      }
+      },
+      "embeddingOutdatedFiles": "{count, plural, one {# fil} other {# filer}} inbäddade med en annan embeddingmodell hoppades över. Bearbeta om dem för att ta med dem i sökningen."
     },
     "create": {
       "trigger": "Lägg till kunskap",
@@ -396,7 +399,8 @@
         "invalidRedirect": "URL:en omdirigerar till en ogiltig adress.",
         "uploadPathNotAllowed": "Den uppladdade filen är inte tillåten. Ladda upp den igen."
       }
-    }
+    },
+    "creditsExhausted": "Arbetsytans ägare har slut på AI-krediter, så AI-filer kan inte bäddas in via AI Platform. Köp fler AI-krediter eller anslut din egen OpenAI- eller Gemini-nyckel."
   },
   "aiFunctions": {
     "description": "Konfigurera LLM-funktioner för att göra din AI-agent intelligentare",
@@ -416,7 +420,8 @@
     "gemini": "Gemini",
     "openai": "OpenAI",
     "openaiCompatible": "OpenAI-kompatibel",
-    "openrouter": "OpenRouter"
+    "openrouter": "OpenRouter",
+    "aiPlatform": "AI Platform"
   },
   "analytics": {
     "activeContacts": "Aktiva kontakter",
@@ -17595,6 +17600,330 @@
       "search": "Sök efter språk",
       "noMatch": "Inget språk hittades",
       "hint": "AI skriver inlägget, bilderna och videon på detta språk."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "AI-nycklar, modeller och självkostnadspriser som ChatbotX-arbetsytor använder via AI Platform, samt påslaget.",
+    "resellerDescription": "AI-nycklar, modeller och självkostnadspriser som dina kunders arbetsytor använder via AI Platform, samt ditt påslag.",
+    "tabs": {
+      "providers": "Leverantörer och priser",
+      "usage": "Användning"
+    },
+    "markup": {
+      "title": "Påslag",
+      "description": "Läggs på varje modells självkostnadspris. 1 kredit = 0,001 USD.",
+      "label": "Påslag (%)",
+      "invalid": "Ange en procentsats från 0 till 1000 med högst 2 decimaler.",
+      "example": "En kund använder <strong>{cost}</strong> i självkostnad → debiteras <strong>{charged}</strong> = <strong>{credits} krediter</strong>",
+      "appliesNext": "Sparandet gäller från nästa AI-anrop. Tidigare användning prissätts inte om.",
+      "current": "Nuvarande: {percent}",
+      "margin": "Bruttomarginal: <strong>{margin}</strong> per {cost}"
+    },
+    "provider": {
+      "active": "Aktiv",
+      "keySaved": "Nyckel sparad",
+      "noKey": "Ingen nyckel",
+      "setKey": "Ange nyckel",
+      "replaceKey": "Ersätt nyckel",
+      "removeKey": "Ta bort nyckel",
+      "setActive": "Använd denna leverantör",
+      "activated": "{provider} är nu den aktiva leverantören.",
+      "activeHint": "Arbetsytor på AI Platform använder denna leverantör.",
+      "keyHidden": "En sparad nyckel lagras krypterad och visas aldrig.",
+      "keyDialogTitle": "{provider} API-nyckel",
+      "listTitle": "Leverantörer",
+      "statusActive": "Aktiv",
+      "statusHasKey": "Nyckel sparad",
+      "statusEmpty": "Ingen nyckel",
+      "updatedOn": "Senast sparad {date}",
+      "deleteBlockedTitle": "{provider} är den aktiva leverantören",
+      "deleteBlockedDescription": "Nyckeln kan inte tas bort medan arbetsytor använder den. Byt först till en annan leverantör och ta sedan bort nyckeln.",
+      "keyAndModels": "Nyckel sparad · {enabled}/{total} modeller aktiva",
+      "noKeyNoticeTitle": "{provider} har ingen nyckel än",
+      "noKeyNotice": "Du kan redan välja modeller och ange priser, de sparas. Leverantören fungerar inte förrän du lägger till dess API-nyckel."
+    },
+    "models": {
+      "model": "Modell",
+      "enabled": "På",
+      "credits": "Försäljningspris (krediter)",
+      "inputPer1M": "Indata / 1M",
+      "outputPer1M": "Utdata / 1M",
+      "perCall": "Per anrop",
+      "save": "Spara modeller",
+      "saveFailed": "Det gick inte att spara modellerna.",
+      "invalidPrice": "Ange giltiga USD-priser (högst 6 decimaler) för {model}.",
+      "creditToken": "{input} in / {output} ut per 1M token",
+      "creditEmbedding": "{input} per 1M token",
+      "creditPerCall": "{perCall} per anrop",
+      "typeImage": "Bild",
+      "filterAll": "Alla",
+      "filterLabel": "Modelltyp",
+      "onlyEnabled": "Endast aktiverade modeller",
+      "emptyFilter": "Inga modeller matchar filtret.",
+      "issuesTitle": "Behöver åtgärdas",
+      "noChatModel": "Leverantören körs men har ingen chattmodell aktiverad: AI-agenter och AI-steg kommer att misslyckas.",
+      "unsavedChanges": "{count, plural, one {# osparad ändring} other {# osparade ändringar}}",
+      "noChanges": "Inga osparade ändringar",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Bilder",
+        "speech": "Tal"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1M tokens",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / anrop",
+      "searchPlaceholder": "Sök modeller, t.ex. gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} in + {output} ut tokens",
+      "defaultColumn": "Standard för",
+      "off": "Av",
+      "notPriced": "Kan inte prissättas än",
+      "unusable": "Kan inte användas",
+      "exampleCredits": "{credits} krediter",
+      "enterPrice": "ange pris",
+      "discard": "Ignorera ändringar",
+      "saveBarErrors": "{count, plural, one {# fel} other {# fel}}: {model} är aktiverad utan självkostnadspris",
+      "setDefault": "Ange {model} som standardmodell för {capability}",
+      "optionalPrice": "valfritt",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "Chatt",
+      "imageInput": "Bildindata",
+      "fileInput": "Filindata",
+      "imageGenerate": "Bildgenerering",
+      "imageEdit": "Bildredigering",
+      "speechToText": "Tal till text",
+      "textToSpeech": "Text till tal",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "AI-krediter",
+      "limit": "Gräns",
+      "used": "Använt",
+      "remaining": "Kvar"
+    },
+    "workspace": {
+      "enableLabel": "Använd AI Platform",
+      "enableDescription": "Kör AI-agenter och AI-steg med plattformens AI, betalt med AI-krediter. Du behöver ingen egen API-nyckel.",
+      "provider": "Leverantör",
+      "creditsDescription": "1 kredit = 0,001 $ AI-användning. Krediter tillhör arbetsytans ägare och delas av alla ägarens arbetsytor. AI stannar när de är slut.",
+      "models": "Tillgängliga modeller",
+      "capabilities": "Kan",
+      "price": "Pris (krediter)",
+      "defaultHint": "Markerad: standardmodellen för den användningen, vald när en AI-agent eller ett AI-steg har modellen på Standard."
+    },
+    "errors": {
+      "generic": "Något gick fel. Försök igen.",
+      "notConfigured": "AI Platform är inte konfigurerat.",
+      "credentialUnreadable": "Den sparade nyckeln kan inte läsas. Spara den igen.",
+      "creditsExhausted": "Inga AI-krediter kvar.",
+      "capabilityUnavailable": "Den aktiva leverantören erbjuder inte detta.",
+      "modelNotInCatalog": "En modell eller dess pristyp är ogiltig för denna leverantör.",
+      "noChatModel": "Aktivera minst en chattmodell innan du använder denna leverantör.",
+      "keyNotFound": "Spara först en API-nyckel för denna leverantör.",
+      "tenantNotFound": "Tenant hittades inte.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "Från",
+      "to": "Till",
+      "workspaceId": "Workspace-ID",
+      "empty": "Ingen användning i detta intervall.",
+      "day": "Dag",
+      "account": "Konto",
+      "workspace": "Workspace",
+      "calls": "Anrop",
+      "inputTokens": "Indatatokens",
+      "outputTokens": "Utdatatokens",
+      "cost": "Kostnad (USD)",
+      "credits": "Krediter",
+      "deletedAccount": "Raderat konto",
+      "deletedWorkspace": "Raderad workspace",
+      "loadMore": "Läs in fler",
+      "provider": "Leverantör",
+      "allProviders": "Alla leverantörer",
+      "apply": "Tillämpa",
+      "clearFilters": "Rensa filter",
+      "range7": "7 dagar",
+      "range30": "30 dagar",
+      "range90": "90 dagar",
+      "rangeCustom": "Anpassat",
+      "rangeLabel": "Datumintervall",
+      "utcNote": "{from} – {to}, dagar i UTC",
+      "margin": "Marginal (USD)",
+      "kpi": {
+        "calls": "Anrop",
+        "tokens": "Tokens",
+        "tokensHint": "{input} in / {output} ut",
+        "cost": "Självkostnad",
+        "credits": "Debiterade krediter",
+        "margin": "Bruttomarginal"
+      }
+    },
+    "flow": {
+      "defaultModel": "Standard",
+      "defaultModelNamed": "Standard ({model})",
+      "tokenPrice": "{input} / {output} krediter per 1 milj. tokens (in / ut)",
+      "embeddingPrice": "{input} krediter per 1 milj. tokens",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} krediter per anrop",
+      "modelDescription": "Standard använder modellen som din plattform valt för detta. Priser i AI-krediter (1 kredit = 0,001 $).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform är avstängt för denna workspace. Steget misslyckas.",
+        "notAvailable": "AI Platform är inte tillgängligt för denna workspace. Steget misslyckas.",
+        "capabilityUnavailable": "Den nuvarande AI-leverantören kan inte detta. Steget misslyckas utan att dra krediter.",
+        "modelNotEnabled": "Den valda modellen är inte längre aktiverad. Standardmodellen används."
+      },
+      "imageSize": {
+        "square": "Kvadratisk (1:1)",
+        "landscape": "Liggande (3:2)",
+        "portrait": "Stående (2:3)",
+        "description": "Gäller den AI-leverantör som plattformen använder."
+      }
+    },
+    "agent": {
+      "use": "Använd AI Platform",
+      "description": "Svara först med plattformens AI, betald med ägarens AI-krediter. När krediterna tar slut eller AI Platform är avstängt använder agenten nästa modell.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform är avstängt för denna workspace. Agenten hoppar över den och använder nästa modell.",
+        "notAvailable": "AI Platform är inte tillgängligt för denna workspace. Agenten hoppar över den och använder nästa modell.",
+        "capabilityUnavailable": "Den nuvarande AI-leverantören kan inte chatta. Agenten hoppar över den och använder nästa modell.",
+        "modelNotEnabled": "Den valda modellen är inte längre aktiverad. Standardmodellen används."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Återförsäljare",
+      "scopeResellerNamed": "Återförsäljare: {name}",
+      "runningProvider": "Körs: {provider}",
+      "noRunningProvider": "Ingen aktiv leverantör"
+    },
+    "switchDialog": {
+      "title": "Byta till {provider}?",
+      "description": "Arbetsytor på AI Platform byter direkt från {from} till {to}.",
+      "descriptionFirst": "Arbetsytor på AI Platform börjar använda {provider} direkt.",
+      "filesWarning": "AI-filer som bäddats in med nuvarande leverantör måste bearbetas igen, vilket använder dina kunders AI-krediter.",
+      "confirm": "Byt till {provider}"
+    },
+    "summary": {
+      "runningProvider": "Aktiv leverantör",
+      "keySavedOn": "Nyckel sparad {date}",
+      "markup": "Påslag",
+      "enabledModels": "Aktiverade modeller",
+      "enabledOf": "av {total} hos aktiv leverantör",
+      "needsAttention": "Behöver åtgärdas",
+      "allGood": "Allt är konfigurerat",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, one {# modell} other {# modeller}}",
+      "missingPriceHint": "Aktiverad utan självkostnadspris",
+      "noRunningHint": "Ingen leverantör körs",
+      "noChatHint": "Den aktiva leverantören saknar chattmodell",
+      "markupExample": "{cost} självkostnad → {credits} krediter"
+    },
+    "rules": {
+      "title": "Prisregler",
+      "noPriceNoUse": "En modell utan självkostnadspris kan inte användas och räknas aldrig som gratis.",
+      "needChat": "Minst en chattmodell måste vara aktiverad.",
+      "cachedTokens": "Cachade tokens debiteras till inmatningspriset.",
+      "costOnly": "Administratören anger bara självkostnadspriset (inramade fält). Försäljningspris och krediter beräknas."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

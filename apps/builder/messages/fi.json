@@ -322,7 +322,8 @@
         "noExtractableContent": "Sisältöä ei voitu poimia. Tarkista taulukon otsikkorivi tai tiedosto voi olla skannaus tai tyhjä.",
         "noEmbeddingProvider": "Upotuspalveluntarjoajaa ei ole määritetty.",
         "enqueueFailed": "Tiedosto tallennettiin, mutta käsittelyä ei voitu asettaa jonoon. Indeksoi se uudelleen yrittääksesi uudelleen.",
-        "unknown": "Käsittely epäonnistui odottamattomasti."
+        "unknown": "Käsittely epäonnistui odottamattomasti.",
+        "creditsExhausted": "Työtilan omistajalta loppuivat AI-krediitit. Osta lisää AI-krediittejä ja käsittele tiedosto sitten uudelleen."
       }
     },
     "reindex": {
@@ -357,11 +358,12 @@
       "conflict": "Tätä tiedostoa käsitellään, joten uusia parametreja ei otettu käyttöön. Yritä uudelleen, kun käsittely on valmis."
     },
     "chunks": {
-      "indexOutdated": "Joillakin osilla ei ole vielä sijaintia. Indeksoi tiedosto uudelleen numeroidaksesi ne."
+      "indexOutdated": "Joillakin osilla ei ole vielä sijaintia. Indeksoi tiedosto uudelleen numeroidaksesi ne.",
+      "embeddingModelChanged": "Tämä tiedosto upotettiin eri upotusmallilla, joten haku ja AI-agentit ohittavat sen. Käsittele se uudelleen upottaaksesi sen mallilla {model}. {aiPlatform, select, true {Uudelleenkäsittely kuluttaa AI-krediittejä.} other {}}"
     },
     "description": "Anna agenteillesi pääsy PDF-tiedostoihin, asiakirjoihin ja muuhun sisältöön",
     "title": "Tietämys",
-    "noEmbeddingProvider": "Upotuspalveluntarjoajaa ei ole määritetty. AI-tiedostojen upotukset edellyttävät OpenAI- tai Gemini-integraatiota. DeepSeek ja Claude eivät tue upotusmalleja.",
+    "noEmbeddingProvider": "Upotuspalveluntarjoajaa ei ole. Yhdistä OpenAI- tai Gemini-integraatio tai ota AI Platform käyttöön OpenAI- tai Gemini-palveluntarjoajalla. DeepSeek, Claude ja Muse eivät voi upottaa AI-tiedostoja.",
     "testQuery": {
       "title": "Test query",
       "description": "Valitse tiedostot, esitä kysymys ja katso, mikä osa siihen vastaa. Vain hakuvaihe simuloidaan; tekoälyn vastausta ei luoda.",
@@ -410,7 +412,8 @@
         "allBelowThreshold": "Osia löytyi, mutta ne kaikki alittavat kynnyksen. Kokeile alempaa kokeilukynnystä.",
         "noMatches": "Vastaavia osia ei löytynyt.",
         "agentHasNoFiles": "Tällä agentilla ei ole tietotiedostoja."
-      }
+      },
+      "embeddingOutdatedFiles": "Ohitettiin {count, plural, one {# tiedosto} other {# tiedostoa}}, jotka on upotettu eri upotusmallilla. Käsittele ne uudelleen, jotta ne mukaan hakuun."
     },
     "create": {
       "trigger": "Lisää tietoa",
@@ -436,7 +439,8 @@
         "invalidRedirect": "URL-osoite uudelleenohjaa virheelliseen osoitteeseen.",
         "uploadPathNotAllowed": "Ladattu tiedosto ei ole sallittu. Lataa se uudelleen."
       }
-    }
+    },
+    "creditsExhausted": "Työtilan omistajalta ovat AI-krediitit loppuneet, joten AI-tiedostoja ei voi upottaa AI Platformin kautta. Osta lisää AI-krediittejä tai yhdistä oma OpenAI- tai Gemini-avain."
   },
   "aiFunctions": {
     "description": "Määritä LLM-toimintoja, jotka tekevät AI-agentistasi älykkäämmän",
@@ -7039,7 +7043,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "OpenAI-yhteensopiva"
+    "openaiCompatible": "OpenAI-yhteensopiva",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "Hae kieltä",
       "noMatch": "Kieltä ei löytynyt",
       "hint": "Tekoäly kirjoittaa julkaisun, diat ja videon tällä kielellä."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "Tekoälyavaimet, mallit ja omakustannushinnat, joita ChatbotX-työtilat käyttävät AI Platformin kautta, sekä kate.",
+    "resellerDescription": "Tekoälyavaimet, mallit ja omakustannushinnat, joita asiakkaidesi työtilat käyttävät AI Platformin kautta, sekä katteesi.",
+    "tabs": {
+      "providers": "Palveluntarjoajat ja hinnat",
+      "usage": "Käyttö"
+    },
+    "markup": {
+      "title": "Kate",
+      "description": "Lisätään jokaisen mallin omakustannushintaan. 1 krediitti = 0,001 $.",
+      "label": "Kate (%)",
+      "invalid": "Anna prosentti väliltä 0–1000, enintään 2 desimaalia.",
+      "example": "Asiakas käyttää <strong>{cost}</strong> omakustannuksena → veloitetaan <strong>{charged}</strong> = <strong>{credits} krediittiä</strong>",
+      "appliesNext": "Tallennus koskee seuraavaa tekoälykutsua. Aiempaa käyttöä ei hinnoitella uudelleen.",
+      "current": "Nykyinen: {percent}",
+      "margin": "Bruttokate: <strong>{margin}</strong> jokaista {cost} kohden"
+    },
+    "provider": {
+      "active": "Aktiivinen",
+      "keySaved": "Avain tallennettu",
+      "noKey": "Ei avainta",
+      "setKey": "Aseta avain",
+      "replaceKey": "Vaihda avain",
+      "removeKey": "Poista avain",
+      "setActive": "Käytä tätä palveluntarjoajaa",
+      "activated": "{provider} on nyt aktiivinen palveluntarjoaja.",
+      "activeHint": "AI Platformia käyttävät työtilat käyttävät tätä palveluntarjoajaa.",
+      "keyHidden": "Tallennettu avain säilytetään salattuna eikä sitä koskaan näytetä.",
+      "keyDialogTitle": "{provider} API-avain",
+      "listTitle": "Palveluntarjoajat",
+      "statusActive": "Käytössä",
+      "statusHasKey": "Avain tallennettu",
+      "statusEmpty": "Ei avainta",
+      "updatedOn": "Tallennettu viimeksi {date}",
+      "deleteBlockedTitle": "{provider} on käytössä oleva palveluntarjoaja",
+      "deleteBlockedDescription": "Avainta ei voi poistaa, kun työtilat käyttävät sitä. Vaihda ensin toiseen palveluntarjoajaan ja poista sitten avain.",
+      "keyAndModels": "Avain tallennettu · {enabled}/{total} mallia käytössä",
+      "noKeyNoticeTitle": "{provider}lla ei ole vielä avainta",
+      "noKeyNotice": "Voit jo valita malleja ja asettaa hintoja, ne tallennetaan. Palveluntarjoaja ei toimi ennen kuin lisäät sen API-avaimen."
+    },
+    "models": {
+      "model": "Malli",
+      "enabled": "Päällä",
+      "credits": "Myyntihinta (krediitit)",
+      "inputPer1M": "Syöte / 1M",
+      "outputPer1M": "Tuloste / 1M",
+      "perCall": "Per kutsu",
+      "save": "Tallenna mallit",
+      "saveFailed": "Malleja ei voitu tallentaa.",
+      "invalidPrice": "Anna kelvolliset USD-hinnat (enintään 6 desimaalia) mallille {model}.",
+      "creditToken": "{input} syöte / {output} tuloste per 1M tokenia",
+      "creditEmbedding": "{input} per 1M tokenia",
+      "creditPerCall": "{perCall} per kutsu",
+      "typeImage": "Kuva",
+      "filterAll": "Kaikki",
+      "filterLabel": "Mallin tyyppi",
+      "onlyEnabled": "Vain käytössä olevat mallit",
+      "emptyFilter": "Mikään malli ei vastaa suodatinta.",
+      "issuesTitle": "Vaatii huomiota",
+      "noChatModel": "Tämä palveluntarjoaja on käytössä, mutta yhtään chat-mallia ei ole otettu käyttöön: tekoälyagentit ja -vaiheet epäonnistuvat.",
+      "unsavedChanges": "{count, plural, one {# tallentamaton muutos} other {# tallentamatonta muutosta}}",
+      "noChanges": "Ei tallentamattomia muutoksia",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "Kuvat",
+        "speech": "Puhe"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 1M tokenia",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / kutsu",
+      "searchPlaceholder": "Hae malleja, esim. gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} sisään + {output} ulos tokenia",
+      "defaultColumn": "Oletus",
+      "off": "Pois päältä",
+      "notPriced": "Ei voi vielä hinnoitella",
+      "unusable": "Ei käytettävissä",
+      "exampleCredits": "{credits} krediittiä",
+      "enterPrice": "syötä hinta",
+      "discard": "Hylkää muutokset",
+      "saveBarErrors": "{count, plural, one {# virhe} other {# virhettä}}: {model} on käytössä ilman omakustannushintaa",
+      "setDefault": "Aseta {model} oletusmalliksi: {capability}",
+      "optionalPrice": "valinnainen",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "Chat",
+      "imageInput": "Kuvasyöte",
+      "fileInput": "Tiedostosyöte",
+      "imageGenerate": "Kuvan luonti",
+      "imageEdit": "Kuvan muokkaus",
+      "speechToText": "Puhe tekstiksi",
+      "textToSpeech": "Teksti puheeksi",
+      "embedding": "Embedding"
+    },
+    "credits": {
+      "title": "Tekoälykrediitit",
+      "limit": "Raja",
+      "used": "Käytetty",
+      "remaining": "Jäljellä"
+    },
+    "workspace": {
+      "enableLabel": "Käytä AI Platformia",
+      "enableDescription": "Aja tekoälyagentteja ja tekoälyvaiheita alustan tekoälyllä, maksetaan AI-krediiteillä. Omaa API-avainta ei tarvita.",
+      "provider": "Palveluntarjoaja",
+      "creditsDescription": "1 krediitti = 0,001 $ tekoälyn käyttöä. Krediitit kuuluvat työtilan omistajalle ja ovat yhteisiä kaikille hänen työtiloilleen. Tekoäly pysähtyy, kun krediitit loppuvat.",
+      "models": "Saatavilla olevat mallit",
+      "capabilities": "Osaa",
+      "price": "Hinta (krediittejä)",
+      "defaultHint": "Korostettu: oletusmalli tähän käyttöön, käytetään kun tekoälyagentin tai tekoälyvaiheen malli on Oletus."
+    },
+    "errors": {
+      "generic": "Jokin meni vikaan. Yritä uudelleen.",
+      "notConfigured": "AI Platformia ei ole määritetty.",
+      "credentialUnreadable": "Tallennettua avainta ei voi lukea. Tallenna se uudelleen.",
+      "creditsExhausted": "Tekoälykrediitit ovat loppuneet.",
+      "capabilityUnavailable": "Aktiivinen palveluntarjoaja ei tarjoa tätä.",
+      "modelNotInCatalog": "Malli tai sen hintatyyppi ei kelpaa tälle palveluntarjoajalle.",
+      "noChatModel": "Ota käyttöön vähintään yksi chat-malli ennen tämän palveluntarjoajan käyttöä.",
+      "keyNotFound": "Tallenna ensin API-avain tälle palveluntarjoajalle.",
+      "tenantNotFound": "Tenanttia ei löytynyt.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "Alkaen",
+      "to": "Asti",
+      "workspaceId": "Työtilan ID",
+      "empty": "Ei käyttöä tällä aikavälillä.",
+      "day": "Päivä",
+      "account": "Tili",
+      "workspace": "Työtila",
+      "calls": "Kutsut",
+      "inputTokens": "Syötetokenit",
+      "outputTokens": "Tulostetokenit",
+      "cost": "Kustannus (USD)",
+      "credits": "Krediitit",
+      "deletedAccount": "Poistettu tili",
+      "deletedWorkspace": "Poistettu työtila",
+      "loadMore": "Lataa lisää",
+      "provider": "Palveluntarjoaja",
+      "allProviders": "Kaikki palveluntarjoajat",
+      "apply": "Käytä",
+      "clearFilters": "Tyhjennä suodattimet",
+      "range7": "7 päivää",
+      "range30": "30 päivää",
+      "range90": "90 päivää",
+      "rangeCustom": "Mukautettu",
+      "rangeLabel": "Aikaväli",
+      "utcNote": "{from} – {to}, päivät UTC-ajassa",
+      "margin": "Kate (USD)",
+      "kpi": {
+        "calls": "Kutsut",
+        "tokens": "Tokenit",
+        "tokensHint": "{input} sisään / {output} ulos",
+        "cost": "Omakustannus",
+        "credits": "Veloitetut krediitit",
+        "margin": "Bruttokate"
+      }
+    },
+    "flow": {
+      "defaultModel": "Oletus",
+      "defaultModelNamed": "Oletus ({model})",
+      "tokenPrice": "{input} / {output} krediittiä per 1 milj. tokenia (syöte / tuloste)",
+      "embeddingPrice": "{input} krediittiä per 1 milj. tokenia",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} krediittiä per kutsu",
+      "modelDescription": "Oletus käyttää mallia, jonka alusta valitsi tähän käyttöön. Hinnat AI-krediitteinä (1 krediitti = 0,001 $).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform on pois päältä tässä työtilassa. Tämä vaihe epäonnistuu.",
+        "notAvailable": "AI Platform ei ole käytettävissä tässä työtilassa. Tämä vaihe epäonnistuu.",
+        "capabilityUnavailable": "Nykyinen AI-palveluntarjoaja ei osaa tätä. Vaihe epäonnistuu veloittamatta krediittejä.",
+        "modelNotEnabled": "Valittu malli ei ole enää käytössä. Oletusmallia käytetään."
+      },
+      "imageSize": {
+        "square": "Neliö (1:1)",
+        "landscape": "Vaaka (3:2)",
+        "portrait": "Pysty (2:3)",
+        "description": "Koskee AI-palveluntarjoajaa, jota alusta käyttää."
+      }
+    },
+    "agent": {
+      "use": "Käytä AI Platformia",
+      "description": "Vastaa ensin alustan tekoälyllä, maksetaan omistajan AI-krediiteillä. Kun krediitit loppuvat tai AI Platform on pois päältä, agentti käyttää seuraavaa mallia.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform on pois päältä tässä työtilassa. Agentti ohittaa sen ja käyttää seuraavaa mallia.",
+        "notAvailable": "AI Platform ei ole käytettävissä tässä työtilassa. Agentti ohittaa sen ja käyttää seuraavaa mallia.",
+        "capabilityUnavailable": "Nykyinen AI-palveluntarjoaja ei osaa keskustella. Agentti ohittaa sen ja käyttää seuraavaa mallia.",
+        "modelNotEnabled": "Valittu malli ei ole enää käytössä. Oletusmallia käytetään."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "Jälleenmyyjä",
+      "scopeResellerNamed": "Jälleenmyyjä: {name}",
+      "runningProvider": "Käytössä: {provider}",
+      "noRunningProvider": "Ei aktiivista palveluntarjoajaa"
+    },
+    "switchDialog": {
+      "title": "Vaihdetaanko {provider}?",
+      "description": "AI Platformin työtilat siirtyvät heti palvelusta {from} palveluun {to}.",
+      "descriptionFirst": "AI Platformin työtilat alkavat käyttää palvelua {provider} heti.",
+      "filesWarning": "Nykyisellä palveluntarjoajalla upotetut tekoälytiedostot on käsiteltävä uudelleen, mikä kuluttaa asiakkaidesi tekoälykrediittejä.",
+      "confirm": "Vaihda: {provider}"
+    },
+    "summary": {
+      "runningProvider": "Käytössä oleva palveluntarjoaja",
+      "keySavedOn": "Avain tallennettu {date}",
+      "markup": "Kate",
+      "enabledModels": "Käytössä olevat mallit",
+      "enabledOf": "käytössä olevan palveluntarjoajan {total} mallista",
+      "needsAttention": "Vaatii huomiota",
+      "allGood": "Kaikki on valmiina",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, one {# malli} other {# mallia}}",
+      "missingPriceHint": "Käytössä ilman omakustannushintaa",
+      "noRunningHint": "Mikään palveluntarjoaja ei ole käytössä",
+      "noChatHint": "Käytössä olevalla palveluntarjoajalla ei ole chat-mallia",
+      "markupExample": "{cost} omakustannus → {credits} krediittiä"
+    },
+    "rules": {
+      "title": "Hinnoittelusäännöt",
+      "noPriceNoUse": "Mallia ilman omakustannushintaa ei voi käyttää. Sitä ei koskaan pidetä ilmaisena.",
+      "needChat": "Vähintään yksi chat-malli on otettava käyttöön.",
+      "cachedTokens": "Välimuistissa olevat tokenit veloitetaan syötteen hinnalla.",
+      "costOnly": "Ylläpitäjä syöttää vain omakustannushinnan (reunustetut kentät). Myyntihinta ja krediitit lasketaan."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

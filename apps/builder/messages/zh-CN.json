@@ -574,7 +574,8 @@
         "noExtractableContent": "无法提取任何内容。请检查电子表格的表头行，或该文件可能是扫描件或为空。",
         "noEmbeddingProvider": "尚未配置嵌入提供商。",
         "enqueueFailed": "文件已保存，但无法加入处理队列。请重新索引后重试。",
-        "unknown": "处理意外失败。"
+        "unknown": "处理意外失败。",
+        "creditsExhausted": "工作区所有者的 AI 积分已用完。请购买更多 AI 积分，然后重新处理文件。"
       }
     },
     "reindex": {
@@ -609,10 +610,11 @@
       "conflict": "此文件正在处理中，因此新参数未生效。请在处理完成后重试。"
     },
     "chunks": {
-      "indexOutdated": "部分分块尚无位置编号。请重新索引文件以为其编号。"
+      "indexOutdated": "部分分块尚无位置编号。请重新索引文件以为其编号。",
+      "embeddingModelChanged": "此文件使用了不同的嵌入模型，因此搜索和 AI 智能体会跳过它。请重新处理，以使用 {model} 嵌入。 {aiPlatform, select, true {重新处理会消耗 AI 积分。} other {}}"
     },
     "description": "让您的Agent程序访问 PDF、文件等",
-    "noEmbeddingProvider": "尚未设置嵌入提供者。AI 文件嵌入需要 OpenAI 或 Gemini 集成；DeepSeek 和 Claude 不支持嵌入模型。",
+    "noEmbeddingProvider": "没有可用的嵌入提供商。请连接 OpenAI 或 Gemini 集成，或启用以 OpenAI 或 Gemini 为提供商的 AI Platform。DeepSeek、Claude 和 Muse 无法嵌入 AI 文件。",
     "title": "知识",
     "testQuery": {
       "title": "Test query",
@@ -662,7 +664,8 @@
         "allBelowThreshold": "已找到分块，但均低于阈值。请尝试降低试用阈值。",
         "noMatches": "未找到匹配的分块。",
         "agentHasNoFiles": "此智能体没有知识文件。"
-      }
+      },
+      "embeddingOutdatedFiles": "已跳过 {count, plural, one {# 个} other {# 个}}使用不同嵌入模型的文件。重新处理后即可纳入搜索。"
     },
     "create": {
       "trigger": "添加知识",
@@ -688,7 +691,8 @@
         "invalidRedirect": "URL 重定向到了无效地址。",
         "uploadPathNotAllowed": "不允许使用已上传的文件。请重新上传。"
       }
-    }
+    },
+    "creditsExhausted": "工作区所有者的 AI 积分已用完，无法通过 AI Platform 嵌入 AI 文件。请购买更多 AI 积分，或连接你自己的 OpenAI 或 Gemini 密钥。"
   },
   "aiFunctions": {
     "description": "设置 LLM 功能，让您的 AI Agent 更加智能",
@@ -708,7 +712,8 @@
     "gemini": "Gemini",
     "openai": "OpenAI",
     "openaiCompatible": "OpenAI兼容",
-    "openrouter": "开放路由器"
+    "openrouter": "开放路由器",
+    "aiPlatform": "AI Platform"
   },
   "analytics": {
     "activeContacts": "活跃联系人",
@@ -17595,6 +17600,330 @@
       "search": "搜索语言",
       "noMatch": "未找到语言",
       "hint": "AI 将用这种语言撰写帖子、幻灯片和视频文案。"
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "ChatbotX 工作区通过 AI Platform 使用的 AI 密钥、模型和成本价，以及加价比例。",
+    "resellerDescription": "您客户的工作区通过 AI Platform 使用的 AI 密钥、模型和成本价，以及您的加价比例。",
+    "tabs": {
+      "providers": "服务商与价格",
+      "usage": "用量"
+    },
+    "markup": {
+      "title": "加价",
+      "description": "在每个模型的成本价上加收。1 额度 = $0.001。",
+      "label": "加价 (%)",
+      "invalid": "请输入 0 到 1000 之间的百分比，最多 2 位小数。",
+      "example": "客户使用 <strong>{cost}</strong> 成本 → 扣除 <strong>{charged}</strong> = <strong>{credits} 积分</strong>",
+      "appliesNext": "保存后从下一次 AI 调用起生效，过往用量不会重新计价。",
+      "current": "当前：{percent}",
+      "margin": "毛利：每 {cost} 赚 <strong>{margin}</strong>"
+    },
+    "provider": {
+      "active": "已启用",
+      "keySaved": "密钥已保存",
+      "noKey": "无密钥",
+      "setKey": "设置密钥",
+      "replaceKey": "更换密钥",
+      "removeKey": "删除密钥",
+      "setActive": "使用此服务商",
+      "activated": "{provider} 现在是启用的服务商。",
+      "activeHint": "使用 AI Platform 的工作区将使用此服务商。",
+      "keyHidden": "保存的密钥加密存储，永不显示。",
+      "keyDialogTitle": "{provider} API 密钥",
+      "listTitle": "提供商",
+      "statusActive": "运行中",
+      "statusHasKey": "已保存密钥",
+      "statusEmpty": "无密钥",
+      "updatedOn": "最近保存于 {date}",
+      "deleteBlockedTitle": "{provider} 是正在运行的提供商",
+      "deleteBlockedDescription": "工作区正在使用时无法删除其密钥。请先切换到其他提供商，再删除密钥。",
+      "keyAndModels": "已保存密钥 · 已启用 {enabled}/{total} 个模型",
+      "noKeyNoticeTitle": "{provider} 还没有密钥",
+      "noKeyNotice": "您现在就可以选择模型并设置价格，系统会保存。添加 API 密钥之前，此提供商无法运行。"
+    },
+    "models": {
+      "model": "模型",
+      "enabled": "启用",
+      "credits": "售价 (额度)",
+      "inputPer1M": "输入 / 100万",
+      "outputPer1M": "输出 / 100万",
+      "perCall": "每次调用",
+      "save": "保存模型",
+      "saveFailed": "无法保存模型。",
+      "invalidPrice": "请为 {model} 输入有效的美元价格（最多 6 位小数）。",
+      "creditToken": "每 100万 token 输入 {input} / 输出 {output}",
+      "creditEmbedding": "每 100万 token {input}",
+      "creditPerCall": "每次调用 {perCall}",
+      "typeImage": "图像",
+      "filterAll": "全部",
+      "filterLabel": "模型类型",
+      "onlyEnabled": "仅显示已启用的模型",
+      "emptyFilter": "没有符合此筛选条件的模型。",
+      "issuesTitle": "需要处理",
+      "noChatModel": "该提供商正在运行，但没有启用任何聊天模型：AI 代理和 AI 步骤将会失败。",
+      "unsavedChanges": "{count, plural, other {# 项未保存的更改}}",
+      "noChanges": "没有未保存的更改",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "图像",
+        "speech": "语音"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 百万 token",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / 次调用",
+      "searchPlaceholder": "搜索模型，例如 gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "输入 {input} + 输出 {output} token",
+      "defaultColumn": "默认用于",
+      "off": "已关闭",
+      "notPriced": "暂无法计算",
+      "unusable": "无法使用",
+      "exampleCredits": "{credits} 积分",
+      "enterPrice": "输入价格",
+      "discard": "放弃更改",
+      "saveBarErrors": "{count, plural, other {# 个错误}}：{model} 已启用但没有成本价",
+      "setDefault": "将 {model} 设为 {capability} 的默认模型",
+      "optionalPrice": "可选",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "聊天",
+      "imageInput": "图片输入",
+      "fileInput": "文件输入",
+      "imageGenerate": "图片生成",
+      "imageEdit": "图片编辑",
+      "speechToText": "语音转文字",
+      "textToSpeech": "文字转语音",
+      "embedding": "嵌入"
+    },
+    "credits": {
+      "title": "AI 额度",
+      "limit": "上限",
+      "used": "已用",
+      "remaining": "剩余"
+    },
+    "workspace": {
+      "enableLabel": "使用 AI Platform",
+      "enableDescription": "使用平台的 AI 运行 AI 智能体和 AI 步骤,以 AI 积分支付。无需自己的 API 密钥。",
+      "provider": "提供商",
+      "creditsDescription": "1 积分 = 0.001 美元的 AI 用量。积分归工作区所有者所有,由其所有工作区共享。积分用完后 AI 将停止。",
+      "models": "可用模型",
+      "capabilities": "能力",
+      "price": "价格(积分)",
+      "defaultHint": "高亮:该用途的默认模型,在 AI 智能体或 AI 步骤的模型保持为“默认”时使用。"
+    },
+    "errors": {
+      "generic": "出现问题，请重试。",
+      "notConfigured": "AI Platform 尚未配置。",
+      "credentialUnreadable": "无法读取已保存的密钥，请重新保存。",
+      "creditsExhausted": "AI 额度已用完。",
+      "capabilityUnavailable": "当前服务商不支持此功能。",
+      "modelNotInCatalog": "模型或其计价方式不适用于此服务商。",
+      "noChatModel": "使用此服务商前，请至少启用一个聊天模型。",
+      "keyNotFound": "请先为此服务商保存 API 密钥。",
+      "tenantNotFound": "未找到租户。",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "开始日期",
+      "to": "结束日期",
+      "workspaceId": "工作区 ID",
+      "empty": "此时间范围内没有用量。",
+      "day": "日期",
+      "account": "账户",
+      "workspace": "工作区",
+      "calls": "调用次数",
+      "inputTokens": "输入 Token",
+      "outputTokens": "输出 Token",
+      "cost": "成本 (USD)",
+      "credits": "积分",
+      "deletedAccount": "已删除的账户",
+      "deletedWorkspace": "已删除的工作区",
+      "loadMore": "加载更多",
+      "provider": "提供商",
+      "allProviders": "所有提供商",
+      "apply": "应用",
+      "clearFilters": "清除筛选",
+      "range7": "7 天",
+      "range30": "30 天",
+      "range90": "90 天",
+      "rangeCustom": "自定义",
+      "rangeLabel": "日期范围",
+      "utcNote": "{from} – {to}（按 UTC 日期）",
+      "margin": "毛利 (USD)",
+      "kpi": {
+        "calls": "调用次数",
+        "tokens": "Token",
+        "tokensHint": "输入 {input} / 输出 {output}",
+        "cost": "成本价",
+        "credits": "已扣积分",
+        "margin": "毛利"
+      }
+    },
+    "flow": {
+      "defaultModel": "默认",
+      "defaultModelNamed": "默认 ({model})",
+      "tokenPrice": "每 100 万 Token {input} / {output} 积分（输入 / 输出）",
+      "embeddingPrice": "每 100 万 Token {input} 积分",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "每次调用 {price} 积分",
+      "modelDescription": "默认使用平台为此用途选择的模型。价格以 AI 积分计（1 积分 = $0.001）。",
+      "warnings": {
+        "workspaceDisabled": "此工作区已关闭 AI Platform。此步骤将失败。",
+        "notAvailable": "此工作区无法使用 AI Platform。此步骤将失败。",
+        "capabilityUnavailable": "当前 AI 提供商无法执行此操作。此步骤将失败且不扣积分。",
+        "modelNotEnabled": "所选模型已不再启用。将使用默认模型。"
+      },
+      "imageSize": {
+        "square": "方形 (1:1)",
+        "landscape": "横向 (3:2)",
+        "portrait": "纵向 (2:3)",
+        "description": "适用于平台当前使用的 AI 提供商。"
+      }
+    },
+    "agent": {
+      "use": "使用 AI Platform",
+      "description": "优先用平台的 AI 回复，费用从所有者的 AI 积分扣除。积分用完或 AI Platform 关闭时，智能体会使用下方的下一个模型。",
+      "warnings": {
+        "workspaceDisabled": "此工作区已关闭 AI Platform。智能体会跳过它并使用下一个模型。",
+        "notAvailable": "此工作区无法使用 AI Platform。智能体会跳过它并使用下一个模型。",
+        "capabilityUnavailable": "当前 AI 提供商无法聊天。智能体会跳过它并使用下一个模型。",
+        "modelNotEnabled": "所选模型已不再启用。将使用默认模型。"
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "经销商",
+      "scopeResellerNamed": "经销商：{name}",
+      "runningProvider": "运行中：{provider}",
+      "noRunningProvider": "没有启用的提供商"
+    },
+    "switchDialog": {
+      "title": "切换到 {provider}？",
+      "description": "使用 AI Platform 的工作区将立即从 {from} 切换到 {to}。",
+      "descriptionFirst": "使用 AI Platform 的工作区将立即开始使用 {provider}。",
+      "filesWarning": "使用当前提供商嵌入的 AI 文件需要重新处理，这会消耗客户的 AI 积分。",
+      "confirm": "切换到 {provider}"
+    },
+    "summary": {
+      "runningProvider": "运行中的提供商",
+      "keySavedOn": "密钥保存于 {date}",
+      "markup": "加价",
+      "enabledModels": "已启用的模型",
+      "enabledOf": "运行中提供商共 {total} 个",
+      "needsAttention": "需要处理",
+      "allGood": "一切就绪",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, other {# 个模型}}",
+      "missingPriceHint": "已启用但没有成本价",
+      "noRunningHint": "没有正在运行的提供商",
+      "noChatHint": "运行中的提供商没有聊天模型",
+      "markupExample": "成本 {cost} → {credits} 积分"
+    },
+    "rules": {
+      "title": "定价规则",
+      "noPriceNoUse": "没有成本价的模型无法使用，也不会被视为免费。",
+      "needChat": "必须至少启用一个聊天模型。",
+      "cachedTokens": "缓存的 token 按输入价格计费。",
+      "costOnly": "管理员只需输入成本价（带边框的输入框），售价和积分自动计算。"
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

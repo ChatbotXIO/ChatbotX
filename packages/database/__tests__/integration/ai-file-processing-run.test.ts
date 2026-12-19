@@ -71,6 +71,10 @@ const buildRun = (
 
 type Fixture = { workspaceId: string; aiFileId: string }
 
+/** The model the fixture file is pinned to (`AIFile.embeddingModelKey`). */
+const MODEL_KEY = "openai:text-embedding-ada-002"
+const OTHER_MODEL_KEY = "gemini:gemini-embedding-001"
+
 const seedFixture = async (
   tx: DatabaseClient,
   processingRun: unknown,
@@ -93,6 +97,7 @@ const seedFixture = async (
       workspaceId: workspace.id,
       // Malformed jsonb is part of the matrix, so bypass the column type.
       processingRun: processingRun as AIFileProcessingRun | null,
+      embeddingModelKey: MODEL_KEY,
     })
     .returning({ id: schema.aiFileModel.id })
   return { workspaceId: workspace.id, aiFileId: file.id }
@@ -323,6 +328,7 @@ describe.skipIf(!databaseUrl)(
 
         const pending = await repository.reconcilePendingChunks({
           ...fixture,
+          targetModelKey: MODEL_KEY,
           chunks: [
             { id: "910000000000000001", content: "a", chunkIndex: 0 },
             { id: "910000000000000002", content: "b", chunkIndex: 1 },
@@ -445,6 +451,7 @@ describe.skipIf(!databaseUrl)(
 
         await repository.reconcilePendingChunks({
           ...fixture,
+          targetModelKey: MODEL_KEY,
           chunks: [
             { id: "920000000000000001", content: "a", chunkIndex: 0 },
             // Same id arriving with another position cannot happen (the id
@@ -477,6 +484,7 @@ describe.skipIf(!databaseUrl)(
       await run(null, async (repository, fixture, tx) => {
         await repository.reconcilePendingChunks({
           ...fixture,
+          targetModelKey: MODEL_KEY,
           chunks: [
             { id: "930000000000000001", content: "a", chunkIndex: 0 },
             { id: "930000000000000002", content: "b", chunkIndex: 1 },
@@ -488,6 +496,88 @@ describe.skipIf(!databaseUrl)(
           .from(schema.aiEmbeddingModel)
           .where(eq(schema.aiEmbeddingModel.aiFileId, fixture.aiFileId))
         expect(rows.map((row) => row.chunkIndex).sort()).toEqual([0, 1])
+      })
+    })
+
+    test("reconcile onto another model re-embeds every kept chunk and pins the file", async () => {
+      await run(null, async (repository, fixture, tx) => {
+        await seedChunks(tx, fixture, [
+          ["950000000000000001", 0],
+          ["950000000000000002", 1],
+        ])
+
+        const pending = await repository.reconcilePendingChunks({
+          ...fixture,
+          targetModelKey: OTHER_MODEL_KEY,
+          chunks: [
+            { id: "950000000000000001", content: "a", chunkIndex: 0 },
+            { id: "950000000000000002", content: "b", chunkIndex: 1 },
+          ],
+        })
+
+        // One file never mixes two models: success chunks go back to pending.
+        expect(pending.map((row) => row.id).sort()).toEqual([
+          "950000000000000001",
+          "950000000000000002",
+        ])
+        const [file] = await tx
+          .select({ key: schema.aiFileModel.embeddingModelKey })
+          .from(schema.aiFileModel)
+          .where(eq(schema.aiFileModel.id, fixture.aiFileId))
+        expect(file?.key).toBe(OTHER_MODEL_KEY)
+      })
+    })
+
+    test("a chunk vector is stored only while the file is pinned to the model used", async () => {
+      await run(null, async (repository, fixture, tx) => {
+        await seedChunks(tx, fixture, [["960000000000000001", 0]])
+        const vector = Array.from({ length: 1536 }, () => 0.01)
+        const save = (modelKey: string) =>
+          repository.saveChunkEmbedding({
+            embeddingId: "960000000000000001",
+            workspaceId: fixture.workspaceId,
+            embedding: vector,
+            modelKey,
+          })
+
+        await expect(save(OTHER_MODEL_KEY)).resolves.toBe(false)
+        await expect(save(MODEL_KEY)).resolves.toBe(true)
+        // Another workspace never writes this chunk.
+        await expect(
+          repository.saveChunkEmbedding({
+            embeddingId: "960000000000000001",
+            workspaceId: "999999999999999999",
+            embedding: vector,
+            modelKey: MODEL_KEY,
+          }),
+        ).resolves.toBe(false)
+      })
+    })
+
+    test("countFilesWithOtherModel counts only files pinned to another model", async () => {
+      await run(null, async (repository, fixture, tx) => {
+        const count = (modelKey: string) =>
+          repository.countFilesWithOtherModel({
+            workspaceId: fixture.workspaceId,
+            fileIds: [fixture.aiFileId],
+            modelKey,
+          })
+        await expect(count(MODEL_KEY)).resolves.toBe(0)
+        await expect(count(OTHER_MODEL_KEY)).resolves.toBe(1)
+        // Another workspace never sees the file.
+        await expect(
+          repository.countFilesWithOtherModel({
+            workspaceId: "999999999999999999",
+            fileIds: [fixture.aiFileId],
+            modelKey: OTHER_MODEL_KEY,
+          }),
+        ).resolves.toBe(0)
+        // A NULL key (embedded before the key existed) is never outdated.
+        await tx
+          .update(schema.aiFileModel)
+          .set({ embeddingModelKey: null })
+          .where(eq(schema.aiFileModel.id, fixture.aiFileId))
+        await expect(count(OTHER_MODEL_KEY)).resolves.toBe(0)
       })
     })
 

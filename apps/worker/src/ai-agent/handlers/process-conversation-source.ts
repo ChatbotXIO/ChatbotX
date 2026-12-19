@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto"
 import { assertPublicUrl } from "@chatbotx.io/business"
 import {
+  aiPlatformCreditService,
+  aiPlatformWorkspaceService,
+} from "@chatbotx.io/business/ai-platform"
+import {
   ensureAttachmentStored,
   MediaNotReadyError,
 } from "@chatbotx.io/channel-registry/media-hydration"
@@ -95,14 +99,36 @@ function summarizeText(text: string): string {
   return text.slice(0, 500).trim()
 }
 
-function saveEmbeddingChunks(
+/**
+ * Replaces the source's chunks and pins the source to the model the workspace
+ * embeds with now, so its chunk jobs only store vectors of that model.
+ *
+ * Throws, before touching any chunk, when nothing can embed them: no embedding
+ * provider, or AI Platform with no credits left. The caller then marks the
+ * source `error`, which the context source processes again on its next read.
+ * Marking it `success` with chunks no job can embed would leave it empty for
+ * good: a `success` source is never processed again.
+ */
+async function saveEmbeddingChunks(
   sourceId: string,
   workspaceId: string,
   conversationId: string,
   chunks: TextChunk[],
 ): Promise<Array<{ id: string }>> {
-  return embeddingRepo.replaceForSource({
+  const availability =
+    await aiPlatformWorkspaceService.getEmbeddingAvailability(workspaceId)
+  if (availability.kind === "none") {
+    throw new Error(
+      "No embedding provider: connect OpenAI or Gemini, or turn on AI Platform with an OpenAI or Gemini provider",
+    )
+  }
+  if (availability.kind === "aiPlatform") {
+    await aiPlatformCreditService.assertCanStart(availability)
+  }
+  return await embeddingRepo.replaceForSource({
     sourceId,
+    workspaceId,
+    modelKey: availability.modelKey,
     chunks: chunks.map((chunk) => ({
       id: createId(),
       sourceId,

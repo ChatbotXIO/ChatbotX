@@ -322,7 +322,8 @@
         "noExtractableContent": "内容を抽出できませんでした。スプレッドシートのヘッダー行を確認してください。ファイルがスキャン画像か空の可能性もあります。",
         "noEmbeddingProvider": "埋め込みプロバイダーが設定されていません。",
         "enqueueFailed": "ファイルは保存されましたが、処理をキューに登録できませんでした。再インデックスしてもう一度お試しください。",
-        "unknown": "処理が予期せず失敗しました。"
+        "unknown": "処理が予期せず失敗しました。",
+        "creditsExhausted": "ワークスペースのオーナーの AI クレジットがなくなりました。AI クレジットを追加購入してから、ファイルを再処理してください。"
       }
     },
     "reindex": {
@@ -357,11 +358,12 @@
       "conflict": "このファイルは処理中のため、新しいパラメータは適用されませんでした。処理が完了してからもう一度お試しください。"
     },
     "chunks": {
-      "indexOutdated": "位置が未設定のチャンクがあります。ファイルを再インデックスして番号を付けてください。"
+      "indexOutdated": "位置が未設定のチャンクがあります。ファイルを再インデックスして番号を付けてください。",
+      "embeddingModelChanged": "このファイルは別の埋め込みモデルで埋め込まれているため、検索と AI エージェントでは使われません。{model} で埋め込むには再処理してください。 {aiPlatform, select, true {再処理には AI クレジットを使用します。} other {}}"
     },
     "description": "エージェントがPDFやドキュメントなどを利用できるようにします",
     "title": "ナレッジ",
-    "noEmbeddingProvider": "埋め込みプロバイダーが設定されていません。AIファイルの埋め込みにはOpenAIまたはGeminiとの連携が必要です。DeepSeekとClaudeは埋め込みモデルに対応していません。",
+    "noEmbeddingProvider": "埋め込みプロバイダーがありません。OpenAI または Gemini の連携を接続するか、OpenAI または Gemini をプロバイダーとする AI Platform を有効にしてください。DeepSeek、Claude、Muse は AI ファイルを埋め込めません。",
     "testQuery": {
       "title": "Test query",
       "description": "ファイルを選んで質問すると、どのチャンクが回答になるかを確認できます。シミュレートされるのは検索ステップのみで、AIの回答は生成されません。",
@@ -410,7 +412,8 @@
         "allBelowThreshold": "チャンクは見つかりましたが、すべてしきい値を下回っています。試行用のしきい値を下げてみてください。",
         "noMatches": "一致するチャンクが見つかりませんでした。",
         "agentHasNoFiles": "このエージェントにはナレッジファイルがありません。"
-      }
+      },
+      "embeddingOutdatedFiles": "別の埋め込みモデルで埋め込まれた {count, plural, one {# 件のファイル} other {# 件のファイル}}をスキップしました。検索に含めるには再処理してください。"
     },
     "create": {
       "trigger": "ナレッジを追加",
@@ -436,7 +439,8 @@
         "invalidRedirect": "URL が無効なアドレスにリダイレクトしています。",
         "uploadPathNotAllowed": "アップロードされたファイルは許可されていません。もう一度アップロードしてください。"
       }
-    }
+    },
+    "creditsExhausted": "ワークスペースのオーナーの AI クレジットが残っていないため、AI Platform で AI ファイルを埋め込めません。AI クレジットを追加購入するか、独自の OpenAI または Gemini キーを接続してください。"
   },
   "aiFunctions": {
     "description": "LLM関数を設定してAIエージェントをより賢くします",
@@ -7016,7 +7020,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "OpenAI互換"
+    "openaiCompatible": "OpenAI互換",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "言語を検索",
       "noMatch": "言語が見つかりません",
       "hint": "AI がこの言語で投稿文、スライド、動画を作成します。"
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "ChatbotX のワークスペースが AI Platform 経由で使う AI キー、モデル、原価、および上乗せ率。",
+    "resellerDescription": "お客様のワークスペースが AI Platform 経由で使う AI キー、モデル、原価、およびあなたの上乗せ率。",
+    "tabs": {
+      "providers": "プロバイダーと料金",
+      "usage": "使用量"
+    },
+    "markup": {
+      "title": "上乗せ率",
+      "description": "各モデルの原価に上乗せされます。1 クレジット = $0.001。",
+      "label": "上乗せ率 (%)",
+      "invalid": "0〜1000 の割合を小数点以下 2 桁まで入力してください。",
+      "example": "顧客が原価 <strong>{cost}</strong> を使用 → 請求 <strong>{charged}</strong> = <strong>{credits} クレジット</strong>",
+      "appliesNext": "保存すると次の AI 呼び出しから適用されます。過去の使用量は再計算されません。",
+      "current": "現在: {percent}",
+      "margin": "粗利: {cost} ごとに <strong>{margin}</strong>"
+    },
+    "provider": {
+      "active": "有効",
+      "keySaved": "キー保存済み",
+      "noKey": "キーなし",
+      "setKey": "キーを設定",
+      "replaceKey": "キーを置き換え",
+      "removeKey": "キーを削除",
+      "setActive": "このプロバイダーを使う",
+      "activated": "{provider} が有効なプロバイダーになりました。",
+      "activeHint": "AI Platform を使うワークスペースはこのプロバイダーを使います。",
+      "keyHidden": "保存したキーは暗号化して保管され、表示されることはありません。",
+      "keyDialogTitle": "{provider} API キー",
+      "listTitle": "プロバイダー",
+      "statusActive": "稼働中",
+      "statusHasKey": "キー保存済み",
+      "statusEmpty": "キーなし",
+      "updatedOn": "最終保存 {date}",
+      "deleteBlockedTitle": "{provider} は稼働中のプロバイダーです",
+      "deleteBlockedDescription": "ワークスペースが使用中のため、キーは削除できません。先に別のプロバイダーに切り替えてから削除してください。",
+      "keyAndModels": "キー保存済み · {enabled}/{total} モデル有効",
+      "noKeyNoticeTitle": "{provider} にはまだキーがありません",
+      "noKeyNotice": "モデルの選択と価格の設定はすでに可能で、保存されます。APIキーを追加するまでこのプロバイダーは動作しません。"
+    },
+    "models": {
+      "model": "モデル",
+      "enabled": "有効",
+      "credits": "販売価格 (クレジット)",
+      "inputPer1M": "入力 / 100万",
+      "outputPer1M": "出力 / 100万",
+      "perCall": "1 回あたり",
+      "save": "モデルを保存",
+      "saveFailed": "モデルを保存できませんでした。",
+      "invalidPrice": "{model} の有効な USD 価格 (小数点以下 6 桁まで) を入力してください。",
+      "creditToken": "100万トークンあたり 入力 {input} / 出力 {output}",
+      "creditEmbedding": "100万トークンあたり {input}",
+      "creditPerCall": "1 回あたり {perCall}",
+      "typeImage": "画像",
+      "filterAll": "すべて",
+      "filterLabel": "モデルの種類",
+      "onlyEnabled": "有効なモデルのみ",
+      "emptyFilter": "このフィルターに一致するモデルはありません。",
+      "issuesTitle": "対応が必要",
+      "noChatModel": "このプロバイダーは稼働中ですが、チャットモデルが有効になっていません。AI エージェントと AI ステップは失敗します。",
+      "unsavedChanges": "未保存の変更 {count, plural, other {# 件}}",
+      "noChanges": "未保存の変更はありません",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "画像",
+        "speech": "音声"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / 100万トークン",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / 呼び出し",
+      "searchPlaceholder": "モデルを検索（例: gpt-5）",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "入力 {input} + 出力 {output} トークン",
+      "defaultColumn": "既定の用途",
+      "off": "オフ",
+      "notPriced": "まだ計算できません",
+      "unusable": "使用不可",
+      "exampleCredits": "{credits} クレジット",
+      "enterPrice": "価格を入力",
+      "discard": "変更を破棄",
+      "saveBarErrors": "エラー {count, plural, other {# 件}}: {model} は有効ですが原価がありません",
+      "setDefault": "{model} を {capability} の既定モデルにする",
+      "optionalPrice": "任意",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "チャット",
+      "imageInput": "画像入力",
+      "fileInput": "ファイル入力",
+      "imageGenerate": "画像生成",
+      "imageEdit": "画像編集",
+      "speechToText": "音声からテキスト",
+      "textToSpeech": "テキストから音声",
+      "embedding": "埋め込み"
+    },
+    "credits": {
+      "title": "AI クレジット",
+      "limit": "上限",
+      "used": "使用済み",
+      "remaining": "残り"
+    },
+    "workspace": {
+      "enableLabel": "AI Platform を使う",
+      "enableDescription": "AIエージェントとAIステップをプラットフォームのAIで実行し、AIクレジットで支払います。自分のAPIキーは不要です。",
+      "provider": "プロバイダー",
+      "creditsDescription": "1クレジット = AI利用料 $0.001。クレジットはワークスペースのオーナーに属し、オーナーのすべてのワークスペースで共有されます。残高がなくなるとAIは停止します。",
+      "models": "利用できるモデル",
+      "capabilities": "できること",
+      "price": "価格(クレジット)",
+      "defaultHint": "強調表示: その用途のデフォルトモデル。AIエージェントやAIステップでモデルが「デフォルト」のときに使われます。"
+    },
+    "errors": {
+      "generic": "問題が発生しました。もう一度お試しください。",
+      "notConfigured": "AI Platform が設定されていません。",
+      "credentialUnreadable": "保存したキーを読み取れません。もう一度保存してください。",
+      "creditsExhausted": "AI クレジットが残っていません。",
+      "capabilityUnavailable": "有効なプロバイダーはこの機能を提供していません。",
+      "modelNotInCatalog": "モデルまたは料金タイプがこのプロバイダーに対して無効です。",
+      "noChatModel": "このプロバイダーを使う前に、チャットモデルを 1 つ以上有効にしてください。",
+      "keyNotFound": "先にこのプロバイダーの API キーを保存してください。",
+      "tenantNotFound": "テナントが見つかりません。",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "開始日",
+      "to": "終了日",
+      "workspaceId": "ワークスペース ID",
+      "empty": "この期間の使用量はありません。",
+      "day": "日付",
+      "account": "アカウント",
+      "workspace": "ワークスペース",
+      "calls": "呼び出し",
+      "inputTokens": "入力トークン",
+      "outputTokens": "出力トークン",
+      "cost": "原価 (USD)",
+      "credits": "クレジット",
+      "deletedAccount": "削除されたアカウント",
+      "deletedWorkspace": "削除されたワークスペース",
+      "loadMore": "さらに読み込む",
+      "provider": "プロバイダー",
+      "allProviders": "すべてのプロバイダー",
+      "apply": "適用",
+      "clearFilters": "フィルターをクリア",
+      "range7": "7日間",
+      "range30": "30日間",
+      "range90": "90日間",
+      "rangeCustom": "カスタム",
+      "rangeLabel": "期間",
+      "utcNote": "{from} – {to}（日付は UTC）",
+      "margin": "粗利 (USD)",
+      "kpi": {
+        "calls": "呼び出し",
+        "tokens": "トークン",
+        "tokensHint": "入力 {input} / 出力 {output}",
+        "cost": "原価",
+        "credits": "請求済みクレジット",
+        "margin": "粗利"
+      }
+    },
+    "flow": {
+      "defaultModel": "デフォルト",
+      "defaultModelNamed": "デフォルト ({model})",
+      "tokenPrice": "100 万トークンあたり {input} / {output} クレジット (入力 / 出力)",
+      "embeddingPrice": "100 万トークンあたり {input} クレジット",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "1 回あたり {price} クレジット",
+      "modelDescription": "デフォルトは、プラットフォームがこの用途に選んだモデルを使います。価格は AI クレジット (1 クレジット = $0.001)。",
+      "warnings": {
+        "workspaceDisabled": "このワークスペースでは AI Platform がオフです。このステップは失敗します。",
+        "notAvailable": "このワークスペースでは AI Platform を利用できません。このステップは失敗します。",
+        "capabilityUnavailable": "現在の AI プロバイダーはこれに対応していません。クレジットを消費せずにステップが失敗します。",
+        "modelNotEnabled": "選択したモデルは有効ではなくなりました。デフォルトモデルが使われます。"
+      },
+      "imageSize": {
+        "square": "正方形 (1:1)",
+        "landscape": "横長 (3:2)",
+        "portrait": "縦長 (2:3)",
+        "description": "プラットフォームが使用中の AI プロバイダーに適用されます。"
+      }
+    },
+    "agent": {
+      "use": "AI Platform を使う",
+      "description": "まずプラットフォームの AI で応答し、オーナーの AI クレジットで支払います。クレジットがなくなるか AI Platform がオフのときは、下の次のモデルを使います。",
+      "warnings": {
+        "workspaceDisabled": "このワークスペースでは AI Platform がオフです。エージェントはスキップして次のモデルを使います。",
+        "notAvailable": "このワークスペースでは AI Platform を利用できません。エージェントはスキップして次のモデルを使います。",
+        "capabilityUnavailable": "現在の AI プロバイダーはチャットに対応していません。エージェントはスキップして次のモデルを使います。",
+        "modelNotEnabled": "選択したモデルは有効ではなくなりました。デフォルトモデルが使われます。"
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "リセラー",
+      "scopeResellerNamed": "リセラー: {name}",
+      "runningProvider": "稼働中: {provider}",
+      "noRunningProvider": "有効なプロバイダーがありません"
+    },
+    "switchDialog": {
+      "title": "{provider} に切り替えますか？",
+      "description": "AI Platform を使うワークスペースは、すぐに {from} から {to} に切り替わります。",
+      "descriptionFirst": "AI Platform を使うワークスペースは、すぐに {provider} を使い始めます。",
+      "filesWarning": "現在のプロバイダーで埋め込まれた AI ファイルは再処理が必要になり、顧客の AI クレジットを消費します。",
+      "confirm": "{provider} に切り替える"
+    },
+    "summary": {
+      "runningProvider": "稼働中のプロバイダー",
+      "keySavedOn": "キー保存日 {date}",
+      "markup": "マークアップ",
+      "enabledModels": "有効なモデル",
+      "enabledOf": "稼働中プロバイダーの {total} 件中",
+      "needsAttention": "対応が必要",
+      "allGood": "すべて設定済み",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, other {# モデル}}",
+      "missingPriceHint": "有効だが原価なし",
+      "noRunningHint": "稼働中のプロバイダーがありません",
+      "noChatHint": "稼働中のプロバイダーにチャットモデルがありません",
+      "markupExample": "原価 {cost} → {credits} クレジット"
+    },
+    "rules": {
+      "title": "価格ルール",
+      "noPriceNoUse": "原価のないモデルは使えません。無料として扱われることはありません。",
+      "needChat": "チャットモデルを少なくとも 1 つ有効にする必要があります。",
+      "cachedTokens": "キャッシュされたトークンは入力価格で計算されます。",
+      "costOnly": "管理者は原価（枠付きの欄）だけを入力します。販売価格とクレジットは自動計算されます。"
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

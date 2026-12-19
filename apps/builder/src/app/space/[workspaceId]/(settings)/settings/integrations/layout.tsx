@@ -1,17 +1,39 @@
+import { getIdFromParams } from "@chatbotx.io/utils"
 import type { ReactNode } from "react"
+import { isAiPlatformAvailableFor } from "@/features/ai-platform/lib/workspace-status"
+import { INTEGRATION_SETTINGS_REGISTRY } from "@/features/integrations/settings-registry"
 import { IntegrationsAccordionShell } from "./integrations-accordion-shell"
 
 type SettingIntegrationLayoutProps = {
   children?: ReactNode
+  params: Promise<{ workspaceId: string }>
 }
 
 // Server shell: rows come from INTEGRATION_SETTINGS_REGISTRY; the active
 // provider's page renders as {children} inside its accordion panel. Visiting
 // /settings/integrations executes zero provider pages (index) or exactly one
 // (open panel) — previously all 18 parallel-route slots ran server-side on
-// every visit.
-export default function SettingIntegrationLayout({
+// every visit. Conditional rows (`onlyWhen`) are resolved here, from cached
+// reads only.
+export default async function SettingIntegrationLayout({
   children,
+  params,
 }: SettingIntegrationLayoutProps) {
-  return <IntegrationsAccordionShell>{children}</IntegrationsAccordionShell>
+  const workspaceId = getIdFromParams(await params, "workspaceId")
+  const needsAiPlatform = INTEGRATION_SETTINGS_REGISTRY.some(
+    (entry) => entry.onlyWhen === "aiPlatformAvailable",
+  )
+  const aiPlatformAvailable =
+    needsAiPlatform && workspaceId
+      ? await isAiPlatformAvailableFor(workspaceId)
+      : false
+  const hiddenSlugs = INTEGRATION_SETTINGS_REGISTRY.filter(
+    (entry) => entry.onlyWhen === "aiPlatformAvailable" && !aiPlatformAvailable,
+  ).map((entry) => entry.slug)
+
+  return (
+    <IntegrationsAccordionShell hiddenSlugs={hiddenSlugs}>
+      {children}
+    </IntegrationsAccordionShell>
+  )
 }

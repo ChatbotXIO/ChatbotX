@@ -1,5 +1,6 @@
 "use client"
 
+import { capabilityOfStep } from "@chatbotx.io/business/ai-platform/client"
 import { aiExtractDataSchema } from "@chatbotx.io/flow-config"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
@@ -27,6 +28,8 @@ import {
 } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 import { AIModelSelect } from "../../ai-generate-text/components/ai-model-select"
 import { OpenaiCompatibleModelFields } from "../../ai-generate-text/components/openai-compatible-model-fields"
@@ -34,6 +37,10 @@ import { OpenaiCompatibleModelFields } from "../../ai-generate-text/components/o
 type AIExtractDataDialogProps = {
   parentName: string
 }
+
+/** The capability an AI Platform model needs to read this input. */
+const capabilityOfExtractInput = (inputType: "text" | "image" | "file") =>
+  capabilityOfStep({ stepType: "aiExtractData", inputType })
 
 export const AIExtractDataDialog = ({
   parentName,
@@ -134,9 +141,22 @@ export const AIExtractDataDialog = ({
                 />
               )}
 
-              {provider === "openaiCompatible" ? (
+              {provider === "aiPlatform" && (
+                <>
+                  <AiPlatformWarningBadge
+                    capability={capabilityOfExtractInput(inputType)}
+                    model={form.watch("model")}
+                  />
+                  <AiPlatformModelSelect
+                    capability={capabilityOfExtractInput(inputType)}
+                    name="model"
+                  />
+                </>
+              )}
+              {provider === "openaiCompatible" && (
                 <OpenaiCompatibleModelFields />
-              ) : (
+              )}
+              {provider !== "openaiCompatible" && provider !== "aiPlatform" && (
                 <AIModelSelect name="model" provider={provider} required />
               )}
 

@@ -1,5 +1,5 @@
 import {
-  type AIAgentModelConfig,
+  type AIAgentByokModelConfig,
   type AIAgentProvider,
   aiAgentProviders,
   type PostAiChoice,
@@ -30,7 +30,7 @@ export const isAiIntegrationId = (value: string): boolean =>
 /** The `modelConfig` a choice stands for, in the shape AI agents and translation store. Check `isAiIntegrationId` first. */
 export const modelConfigFromChoice = (
   choice: AiModelChoice,
-): AIAgentModelConfig => {
+): AIAgentByokModelConfig => {
   const provider = aiAgentProviders.safeParse(choice.integrationId)
   if (provider.success) {
     return { model: choice.model, provider: provider.data }

@@ -32,7 +32,7 @@ import {
   socialPostResearchService,
   socialPostStudioService,
 } from "@chatbotx.io/business"
-import type { AIAgentModelConfig } from "@chatbotx.io/database/partials"
+import type { AIAgentByokModelConfig } from "@chatbotx.io/database/partials"
 import { getChildLogger, toLogSafeError } from "@chatbotx.io/logger"
 import { postAiLimits } from "@chatbotx.io/utils/post-ai-limits"
 import type { z } from "zod"
@@ -76,7 +76,7 @@ type ModelChoice = {
 }
 
 /** The AI the calls are bound to, as the caller is told (`aiUsed`). */
-const usedOf = (config: AIAgentModelConfig): StudioPostOps["used"] => ({
+const usedOf = (config: AIAgentByokModelConfig): StudioPostOps["used"] => ({
   model: config.model,
   provider: "kind" in config ? "openaiCompatible" : config.provider,
 })

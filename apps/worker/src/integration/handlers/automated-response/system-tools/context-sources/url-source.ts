@@ -17,6 +17,7 @@ import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
 import { resolveEmbeddingModel } from "../../../../../ai-agent/lib/embedding-model"
 import { logger } from "../../../../../lib/logger"
+import { hasEmbeddingModelDrift } from "./embedding-model-drift"
 import type {
   ConversationContextSnippet,
   ConversationContextSourceAdapter,
@@ -132,7 +133,10 @@ async function resolveUrlSource(
     return null
   }
 
-  if (source.status === aiConversationSourceStatuses.enum.error) {
+  if (
+    source.status === aiConversationSourceStatuses.enum.error ||
+    (await hasEmbeddingModelDrift(source))
+  ) {
     await sourceRepo.update(source.id, {
       status: aiConversationSourceStatuses.enum.pending,
       errorMessage: null,
@@ -206,12 +210,12 @@ async function retrieveUrlChunks(
     }))
   }
 
-  const { model: embeddingModel } = await resolveEmbeddingModel(
+  const resolvedModel = await resolveEmbeddingModel(
     resolvedSource.source.workspaceId,
   )
 
   const { embedding } = await embed({
-    model: embeddingModel,
+    model: resolvedModel.model,
     value: input.query,
     providerOptions: {
       google: { outputDimensionality: 1536 },
@@ -225,6 +229,7 @@ async function retrieveUrlChunks(
     workspaceId: resolvedSource.source.workspaceId,
     queryVector: queryEmbeddingVector,
     topK,
+    modelKey: resolvedModel.modelKey,
   })
 
   return rows.map((row) => ({

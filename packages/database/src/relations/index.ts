@@ -174,6 +174,8 @@ import { oauthRefreshTokenRelations } from "./oauth-refresh-token"
 import { oauthResourceRelations } from "./oauth-resource"
 import { pipelineRelations } from "./pipeline"
 import { placeNearMeRelations } from "./place-near-me"
+import { platformAiModelRelations } from "./platform-ai-model"
+import { platformAiProviderRelations } from "./platform-ai-provider"
 import { pollRelations } from "./poll"
 import { postTopicRelations } from "./post-topic"
 import { productRelations } from "./product"
@@ -304,6 +306,8 @@ export const relations = {
   ...tenantDefaultTemplateEventRelations,
   ...tenantHelpItemRelations,
   ...platformCredentialRelations,
+  ...platformAiModelRelations,
+  ...platformAiProviderRelations,
   ...userQuotaRelations,
   ...workspaceUsageRelations,
   ...contactCustomFieldRelations,

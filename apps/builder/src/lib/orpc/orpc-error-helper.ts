@@ -1098,9 +1098,29 @@ export const possibleErrorsOnSchedulingAccountDeletion = {
   ...possibleErrorsOnMutatingResource,
 } satisfies ErrorMap
 
+/** What an AI file call that embeds (create, reindex, search) can refuse with. */
+const aiFileEmbeddingErrors = {
+  noEmbeddingProvider: {
+    message:
+      "No embedding provider: connect OpenAI or Gemini, or turn on AI Platform with an OpenAI or Gemini provider",
+    status: 400,
+  },
+  aiPlatformCreditsExhausted: {
+    message:
+      "AI Platform would embed and the workspace owner has run out of AI credits",
+    status: 402,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnCreatingAIFile = {
+  ...possibleErrorsOnCreatingResource,
+  ...aiFileEmbeddingErrors,
+} satisfies ErrorMap
+
 /** Reindex with parameters while a processing run is already active. */
 export const possibleErrorsOnReindexingResource = {
   ...possibleErrorsOnMutatingResource,
+  ...aiFileEmbeddingErrors,
   conflict: {
     message:
       "File is being processed; parameters were not applied. Retry when processingRun finishes.",
@@ -2997,4 +3017,20 @@ export const possibleErrorsOnMetaBusinessAgentStoreConnection = {
     message: "Add at least one product to the store first",
     status: 409,
   },
+} satisfies ErrorMap
+
+/** AI Platform: turning it on while the workspace's platform has not set it up. */
+export const possibleErrorsOnUpdatingAiPlatform = {
+  ...possibleErrorsOnMutatingResource,
+  aiPlatformNotConfigured: {
+    message:
+      "AI Platform is not set up for this workspace (`available` is false), so it cannot be turned on.",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** AI file search: reads with a body and embeds the query. */
+export const possibleErrorsOnSearchingAIFiles = {
+  ...possibleErrorsOnReadingWithBody,
+  ...aiFileEmbeddingErrors,
 } satisfies ErrorMap

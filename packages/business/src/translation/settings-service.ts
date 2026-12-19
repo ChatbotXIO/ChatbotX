@@ -1,6 +1,6 @@
 import {
-  type AIAgentModelConfig,
-  aiAgentModelConfig,
+  type AIAgentByokModelConfig,
+  aiAgentByokModelConfig,
 } from "@chatbotx.io/database/partials"
 import { inboxTranslationSettingsRepository } from "@chatbotx.io/database/repositories"
 import type { InboxTranslationSettingsModel } from "@chatbotx.io/database/types"
@@ -23,7 +23,7 @@ type CachedSettings = { settings: InboxTranslationSettingsModel | null }
 export type UpdateInboxTranslationSettingsInput = {
   workspaceId: string
   enabled: boolean
-  modelConfig: AIAgentModelConfig | null
+  modelConfig: AIAgentByokModelConfig | null
 }
 
 /**
@@ -75,9 +75,9 @@ class InboxTranslationSettingsService extends BaseService {
     input: UpdateInboxTranslationSettingsInput,
   ): Promise<InboxTranslationSettingsModel> {
     const { workspaceId, enabled } = input
-    let modelConfig: AIAgentModelConfig | null = null
+    let modelConfig: AIAgentByokModelConfig | null = null
     if (input.modelConfig !== null) {
-      const parsed = aiAgentModelConfig.safeParse(input.modelConfig)
+      const parsed = aiAgentByokModelConfig.safeParse(input.modelConfig)
       if (!parsed.success) {
         throw validationException("modelConfig", "Invalid AI model selection")
       }

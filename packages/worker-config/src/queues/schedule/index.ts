@@ -72,6 +72,7 @@ export const ScheduleJobData = {
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
   purgeErrorLogs: "purgeErrorLogs",
+  purgePlatformAiUsage: "purgePlatformAiUsage",
   redispatchInboundWebhookRequests: "redispatchInboundWebhookRequests",
   redispatchTemplateJobs: "redispatchTemplateJobs",
   purgeInboundWebhookRequests: "purgeInboundWebhookRequests",
@@ -494,6 +495,11 @@ export type ScheduleJobPurgeErrorLogs = {
   data: Record<string, never>
 }
 
+export type ScheduleJobPurgePlatformAiUsage = {
+  type: typeof ScheduleJobData.purgePlatformAiUsage
+  data: Record<string, never>
+}
+
 export type ScheduleJobRedispatchInboundWebhookRequests = {
   type: typeof ScheduleJobData.redispatchInboundWebhookRequests
   data: Record<string, never>
@@ -661,6 +667,7 @@ export type ScheduleJobData =
   | ScheduleJobPurgeBroadcasts
   | ScheduleJobPurgeAutomationThrottle
   | ScheduleJobPurgeErrorLogs
+  | ScheduleJobPurgePlatformAiUsage
   | ScheduleJobRedispatchInboundWebhookRequests
   | ScheduleJobRedispatchTemplateJobs
   | ScheduleJobPurgeInboundWebhookRequests

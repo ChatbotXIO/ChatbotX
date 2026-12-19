@@ -13,7 +13,7 @@ import {
   restoreFragments,
   UnsafeTranslationOutputError,
 } from "@chatbotx.io/business"
-import type { AIAgentModelConfig } from "@chatbotx.io/database/partials"
+import type { AIAgentByokModelConfig } from "@chatbotx.io/database/partials"
 import { getChildLogger, toLogSafeError } from "@chatbotx.io/logger"
 import type { TranslationApiErrorCode } from "../schema/errors"
 
@@ -46,7 +46,7 @@ export type TranslateTextResult =
  */
 export async function translateText(props: {
   workspaceId: string
-  modelConfig: AIAgentModelConfig | null
+  modelConfig: AIAgentByokModelConfig | null
   text: string
   targetLanguage: string
   /** Where the text will be sent; omitted for a preview or test with no channel. */

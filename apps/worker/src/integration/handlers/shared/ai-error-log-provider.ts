@@ -23,6 +23,7 @@ const aiErrorLogProviders = {
   openrouter: "openrouter",
   muse: "muse",
   openaiCompatible: "openai-compatible",
+  aiPlatform: "ai-platform",
 } as const satisfies Record<AIProvider | "openaiCompatible", ErrorLogProvider>
 
 export type AIStepProvider = keyof typeof aiErrorLogProviders

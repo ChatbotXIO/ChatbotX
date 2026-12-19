@@ -322,7 +322,8 @@
         "noExtractableContent": "לא ניתן היה לחלץ תוכן. בדקו את שורת הכותרת של הגיליון, או שייתכן שהקובץ סרוק או ריק.",
         "noEmbeddingProvider": "לא הוגדר ספק הטמעות.",
         "enqueueFailed": "הקובץ נשמר אך לא ניתן היה להכניס את העיבוד לתור. בצעו אינדוקס מחדש כדי לנסות שוב.",
-        "unknown": "העיבוד נכשל באופן בלתי צפוי."
+        "unknown": "העיבוד נכשל באופן בלתי צפוי.",
+        "creditsExhausted": "לבעלים של סביבת העבודה נגמרו קרדיטי ה-AI. קנה עוד קרדיטים של AI ואז עבד את הקובץ מחדש."
       }
     },
     "reindex": {
@@ -357,11 +358,12 @@
       "conflict": "הקובץ בעיבוד, ולכן הפרמטרים החדשים לא הוחלו. נסו שוב כשהעיבוד יסתיים."
     },
     "chunks": {
-      "indexOutdated": "לחלק מהמקטעים אין עדיין מיקום. בצעו אינדוקס מחדש של הקובץ כדי למספר אותם."
+      "indexOutdated": "לחלק מהמקטעים אין עדיין מיקום. בצעו אינדוקס מחדש של הקובץ כדי למספר אותם.",
+      "embeddingModelChanged": "הקובץ הוטמע במודל הטמעה אחר, ולכן החיפוש וסוכני ה-AI מדלגים עליו. עבד אותו מחדש כדי להטמיע אותו עם {model}. {aiPlatform, select, true {עיבוד מחדש צורך קרדיטים של AI.} other {}}"
     },
     "description": "העניקו לסוכנים שלכם גישה לקובצי PDF, למסמכים ועוד",
     "title": "ידע",
-    "noEmbeddingProvider": "לא הוגדר ספק הטמעות. הטמעות של קובצי AI דורשות שילוב OpenAI או Gemini. ‏DeepSeek ו-Claude אינם תומכים במודלים של הטמעות.",
+    "noEmbeddingProvider": "אין ספק הטמעה זמין. חבר אינטגרציה של OpenAI או Gemini, או הפעל את AI Platform עם ספק OpenAI או Gemini. DeepSeek, Claude ו-Muse לא יכולים להטמיע קובצי AI.",
     "testQuery": {
       "title": "Test query",
       "description": "בחרו קבצים, שאלו שאלה וראו איזה מקטע עונה עליה. רק שלב האחזור מדומה; לא נוצרת תשובת AI.",
@@ -410,7 +412,8 @@
         "allBelowThreshold": "נמצאו מקטעים אך כולם מתחת לסף. נסו סף ניסיון נמוך יותר.",
         "noMatches": "לא נמצאו מקטעים תואמים.",
         "agentHasNoFiles": "לסוכן זה אין קובצי ידע."
-      }
+      },
+      "embeddingOutdatedFiles": "דילגנו על {count, plural, one {# קובץ} other {# קבצים}} שהוטמעו במודל הטמעה אחר. עבד אותם מחדש כדי לכלול אותם בחיפוש."
     },
     "create": {
       "trigger": "הוספת ידע",
@@ -436,7 +439,8 @@
         "invalidRedirect": "כתובת ה-URL מפנה לכתובת לא תקינה.",
         "uploadPathNotAllowed": "הקובץ שהועלה אינו מותר. העלו אותו שוב."
       }
-    }
+    },
+    "creditsExhausted": "לבעלים של סביבת העבודה נגמרו קרדיטי ה-AI, ולכן אי אפשר להטמיע קובצי AI דרך AI Platform. קנה עוד קרדיטים של AI או חבר מפתח OpenAI או Gemini משלך."
   },
   "aiFunctions": {
     "description": "הגדירו פונקציות LLM כדי להפוך את סוכן ה-AI שלכם לחכם יותר",
@@ -4518,7 +4522,8 @@
     "deepseek": "DeepSeek",
     "muse": "Muse",
     "openrouter": "OpenRouter",
-    "openaiCompatible": "תואם OpenAI"
+    "openaiCompatible": "תואם OpenAI",
+    "aiPlatform": "AI Platform"
   },
   "smtp": {
     "setting": {
@@ -17595,6 +17600,330 @@
       "search": "חיפוש שפה",
       "noMatch": "לא נמצאה שפה",
       "hint": "הבינה המלאכותית כותבת את הפוסט, השקפים והסרטון בשפה הזו."
+    }
+  },
+  "aiPlatform": {
+    "title": "AI Platform",
+    "description": "מפתחות AI, מודלים ומחירי עלות שבהם סביבות העבודה של ChatbotX משתמשות דרך AI Platform, וכן התוספת.",
+    "resellerDescription": "מפתחות AI, מודלים ומחירי עלות שבהם סביבות העבודה של הלקוחות שלך משתמשות דרך AI Platform, וכן התוספת שלך.",
+    "tabs": {
+      "providers": "ספקים ומחירים",
+      "usage": "שימוש"
+    },
+    "markup": {
+      "title": "תוספת",
+      "description": "מתווספת למחיר העלות של כל מודל. קרדיט אחד = 0.001$.",
+      "label": "תוספת (%)",
+      "invalid": "הזן אחוז בין 0 ל-1000 עם עד 2 ספרות אחרי הנקודה.",
+      "example": "לקוח צורך <strong>{cost}</strong> במחיר עלות ← מחויב <strong>{charged}</strong> = <strong>{credits} קרדיטים</strong>",
+      "appliesNext": "השמירה חלה על קריאת ה-AI הבאה. שימוש קודם אינו מתומחר מחדש.",
+      "current": "נוכחי: {percent}",
+      "margin": "רווח גולמי: <strong>{margin}</strong> על כל {cost}"
+    },
+    "provider": {
+      "active": "פעיל",
+      "keySaved": "המפתח נשמר",
+      "noKey": "אין מפתח",
+      "setKey": "הגדר מפתח",
+      "replaceKey": "החלף מפתח",
+      "removeKey": "הסר מפתח",
+      "setActive": "השתמש בספק זה",
+      "activated": "{provider} הוא עכשיו הספק הפעיל.",
+      "activeHint": "סביבות עבודה ב-AI Platform משתמשות בספק זה.",
+      "keyHidden": "מפתח שנשמר מאוחסן מוצפן ולעולם אינו מוצג.",
+      "keyDialogTitle": "מפתח API של {provider}",
+      "listTitle": "ספקים",
+      "statusActive": "פעיל",
+      "statusHasKey": "המפתח נשמר",
+      "statusEmpty": "אין מפתח",
+      "updatedOn": "נשמר לאחרונה {date}",
+      "deleteBlockedTitle": "{provider} הוא הספק הפעיל",
+      "deleteBlockedDescription": "לא ניתן להסיר את המפתח בזמן שסביבות עבודה משתמשות בו. עברו קודם לספק אחר ואז הסירו את המפתח.",
+      "keyAndModels": "המפתח נשמר · {enabled}/{total} מודלים מופעלים",
+      "noKeyNoticeTitle": "ל-{provider} אין עדיין מפתח",
+      "noKeyNotice": "אפשר כבר לבחור מודלים ולקבוע מחירים, והם יישמרו. הספק לא יפעל עד שתוסיפו את מפתח ה-API שלו."
+    },
+    "models": {
+      "model": "מודל",
+      "enabled": "מופעל",
+      "credits": "מחיר מכירה (קרדיטים)",
+      "inputPer1M": "קלט / מיליון",
+      "outputPer1M": "פלט / מיליון",
+      "perCall": "לקריאה",
+      "save": "שמור מודלים",
+      "saveFailed": "לא ניתן לשמור את המודלים.",
+      "invalidPrice": "הזן מחירים תקינים בדולר (עד 6 ספרות אחרי הנקודה) עבור {model}.",
+      "creditToken": "{input} קלט / {output} פלט לכל מיליון טוקנים",
+      "creditEmbedding": "{input} לכל מיליון טוקנים",
+      "creditPerCall": "{perCall} לקריאה",
+      "typeImage": "תמונה",
+      "filterAll": "הכול",
+      "filterLabel": "סוג מודל",
+      "onlyEnabled": "מודלים מופעלים בלבד",
+      "emptyFilter": "אין מודלים שתואמים למסנן.",
+      "issuesTitle": "דורש טיפול",
+      "noChatModel": "הספק הזה פעיל אך אין מודל צ'אט מופעל: סוכני AI ושלבי AI ייכשלו.",
+      "unsavedChanges": "{count, plural, one {# שינוי שלא נשמר} other {# שינויים שלא נשמרו}}",
+      "noChanges": "אין שינויים שלא נשמרו",
+      "typeStt": "STT",
+      "typeTts": "TTS",
+      "groups": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "image": "תמונות",
+        "speech": "דיבור"
+      },
+      "groupWithUnit": "{group} · {unit}",
+      "unitPer1M": "USD / מיליון טוקנים",
+      "billingUnit": "Billing unit",
+      "unitPerMinute": "USD / min",
+      "unitPerCall": "USD / קריאה",
+      "searchPlaceholder": "חיפוש מודלים, למשל gpt-5",
+      "costIn": "Input",
+      "costOut": "Output",
+      "exampleCall": "Example call → Credits",
+      "exampleCallHint": "{input} טוקני קלט + {output} פלט",
+      "defaultColumn": "ברירת מחדל ל",
+      "off": "כבוי",
+      "notPriced": "עדיין לא ניתן לתמחר",
+      "unusable": "לא שמיש",
+      "exampleCredits": "{credits} קרדיטים",
+      "enterPrice": "הזינו מחיר",
+      "discard": "ביטול השינויים",
+      "saveBarErrors": "{count, plural, one {# שגיאה} other {# שגיאות}}: {model} מופעל אך אין לו מחיר עלות",
+      "setDefault": "הגדר את {model} כמודל ברירת המחדל עבור {capability}",
+      "optionalPrice": "אופציונלי",
+      "providerCost": "Provider cost (USD)",
+      "providerCostHint": "Provider rates before platform markup. Units are shown per group: USD / 1M tokens or USD / call.",
+      "versionOrder": "Models are listed in this order, and the first enabled model of a capability is its default. Use the arrows to change the order.",
+      "sellInput": "Sell input",
+      "sellOutput": "Sell output",
+      "exampleInputUsd": "{tokens} input tokens: {price}",
+      "exampleOutputUsd": "{tokens} output tokens: {price}",
+      "exampleTotalUsd": "Total {price}",
+      "remove": "Remove",
+      "removeModel": "Remove {model}?",
+      "restoreModel": "Restore {model}",
+      "removeHint": "The model leaves the list after Save models, together with its saved price. You can add it again later.",
+      "editName": "Model name: {model}",
+      "editKey": "Model key: {model}",
+      "invalidIdentity": "Enter a valid name and model key. Keys support letters, numbers, dots, dashes, underscores, colons and slashes.",
+      "embeddingKeyFixed": "The embedding key is fixed to preserve compatibility with indexed data.",
+      "retirementDate": "Retires {date}",
+      "saveFirst": "Save or discard your changes before adding models.",
+      "emptyTitle": "No models yet",
+      "emptyHint": "Add the models this provider offers: pick from the suggestions or add one by hand.",
+      "moveUp": "Move {model} up",
+      "moveDown": "Move {model} down",
+      "suggest": "Suggest models",
+      "suggestTitle": "Suggested models",
+      "suggestDescription": "Pick the models to add to this provider. They are added switched off, in this order. A model suggested as a default becomes the default of its capability the first time you switch it on.",
+      "suggestNone": "All suggested models are already in the list.",
+      "suggestUse": "Used for",
+      "suggestAdded": "Added",
+      "suggestDefaultFor": "Default for: {capabilities}",
+      "suggestAdd": "{count, plural, =0 {Add models} one {Add # model} other {Add # models}}",
+      "suggestFailed": "Could not add the models.",
+      "addModel": "Add model",
+      "addTitle": "Add a model",
+      "addDescription": "Add a model this provider offers. Embedding models are only added from the suggestions.",
+      "addId": "Model id",
+      "addIdHint": "Flows, usage and prices refer to this id. It cannot be changed after the model is added.",
+      "addName": "Display name",
+      "addKey": "Provider model key",
+      "addKeyHint": "The model name sent to the provider's API. You can change it later.",
+      "addCapabilities": "What it can do",
+      "addSubmit": "Add model",
+      "addFailed": "Could not add the model."
+    },
+    "capabilities": {
+      "chat": "צ'אט",
+      "imageInput": "קלט תמונה",
+      "fileInput": "קלט קובץ",
+      "imageGenerate": "יצירת תמונות",
+      "imageEdit": "עריכת תמונות",
+      "speechToText": "דיבור לטקסט",
+      "textToSpeech": "טקסט לדיבור",
+      "embedding": "הטמעה"
+    },
+    "credits": {
+      "title": "קרדיטים של AI",
+      "limit": "מגבלה",
+      "used": "נוצל",
+      "remaining": "נותר"
+    },
+    "workspace": {
+      "enableLabel": "שימוש ב-AI Platform",
+      "enableDescription": "הפעילו סוכני AI ושלבי AI באמצעות ה-AI של הפלטפורמה, בתשלום בקרדיטים של AI. אין צורך במפתח API משלכם.",
+      "provider": "ספק",
+      "creditsDescription": "קרדיט אחד = 0.001$ של שימוש ב-AI. הקרדיטים שייכים לבעל סביבת העבודה ומשותפים לכל סביבות העבודה שלו. ה-AI נעצר כשהם נגמרים.",
+      "models": "מודלים זמינים",
+      "capabilities": "יכולות",
+      "price": "מחיר (קרדיטים)",
+      "defaultHint": "מודגש: מודל ברירת המחדל לשימוש זה, נבחר כשסוכן AI או שלב AI משאירים את המודל על ברירת מחדל."
+    },
+    "errors": {
+      "generic": "משהו השתבש. נסה שוב.",
+      "notConfigured": "AI Platform אינו מוגדר.",
+      "credentialUnreadable": "לא ניתן לקרוא את המפתח השמור. שמור אותו שוב.",
+      "creditsExhausted": "לא נותרו קרדיטים של AI.",
+      "capabilityUnavailable": "הספק הפעיל אינו מציע זאת.",
+      "modelNotInCatalog": "מודל או סוג המחיר שלו אינם תקינים עבור ספק זה.",
+      "noChatModel": "הפעל לפחות מודל צ'אט אחד לפני השימוש בספק זה.",
+      "keyNotFound": "שמור קודם מפתח API עבור ספק זה.",
+      "tenantNotFound": "הטננט לא נמצא.",
+      "modelInUse": "Turn off the model and clear its defaults, then save before deleting it."
+    },
+    "usage": {
+      "from": "מתאריך",
+      "to": "עד תאריך",
+      "workspaceId": "מזהה סביבת עבודה",
+      "empty": "אין שימוש בטווח זה.",
+      "day": "יום",
+      "account": "חשבון",
+      "workspace": "סביבת עבודה",
+      "calls": "קריאות",
+      "inputTokens": "טוקני קלט",
+      "outputTokens": "טוקני פלט",
+      "cost": "עלות (USD)",
+      "credits": "קרדיטים",
+      "deletedAccount": "חשבון שנמחק",
+      "deletedWorkspace": "סביבת עבודה שנמחקה",
+      "loadMore": "טען עוד",
+      "provider": "ספק",
+      "allProviders": "כל הספקים",
+      "apply": "החלה",
+      "clearFilters": "ניקוי מסננים",
+      "range7": "7 ימים",
+      "range30": "30 ימים",
+      "range90": "90 ימים",
+      "rangeCustom": "מותאם אישית",
+      "rangeLabel": "טווח תאריכים",
+      "utcNote": "{from} – {to}, ימים לפי UTC",
+      "margin": "רווח (USD)",
+      "kpi": {
+        "calls": "קריאות",
+        "tokens": "טוקנים",
+        "tokensHint": "{input} קלט / {output} פלט",
+        "cost": "מחיר עלות",
+        "credits": "קרדיטים שחויבו",
+        "margin": "רווח גולמי"
+      }
+    },
+    "flow": {
+      "defaultModel": "ברירת מחדל",
+      "defaultModelNamed": "ברירת מחדל ({model})",
+      "tokenPrice": "{input} / {output} קרדיטים לכל מיליון טוקנים (קלט / פלט)",
+      "embeddingPrice": "{input} קרדיטים לכל מיליון טוקנים",
+      "perMinutePrice": "{price} credits / min",
+      "perCallPrice": "{price} קרדיטים לקריאה",
+      "modelDescription": "ברירת המחדל משתמשת במודל שהפלטפורמה בחרה לשימוש זה. המחירים בקרדיטי AI (קרדיט אחד = 0.001 $).",
+      "warnings": {
+        "workspaceDisabled": "AI Platform כבוי בסביבת עבודה זו. השלב ייכשל.",
+        "notAvailable": "AI Platform אינו זמין בסביבת עבודה זו. השלב ייכשל.",
+        "capabilityUnavailable": "ספק ה-AI הנוכחי לא יכול לעשות זאת. השלב ייכשל ללא חיוב קרדיטים.",
+        "modelNotEnabled": "המודל שנבחר כבר אינו מופעל. ייעשה שימוש במודל ברירת המחדל."
+      },
+      "imageSize": {
+        "square": "ריבוע (1:1)",
+        "landscape": "לרוחב (3:2)",
+        "portrait": "לאורך (2:3)",
+        "description": "חל על ספק ה-AI שהפלטפורמה משתמשת בו."
+      }
+    },
+    "agent": {
+      "use": "שימוש ב-AI Platform",
+      "description": "לענות קודם עם ה-AI של הפלטפורמה, בתשלום מקרדיטי ה-AI של הבעלים. כשהקרדיטים נגמרים או ש-AI Platform כבוי, הסוכן משתמש במודל הבא.",
+      "warnings": {
+        "workspaceDisabled": "AI Platform כבוי בסביבת עבודה זו. הסוכן ידלג עליו וישתמש במודל הבא.",
+        "notAvailable": "AI Platform אינו זמין בסביבת עבודה זו. הסוכן ידלג עליו וישתמש במודל הבא.",
+        "capabilityUnavailable": "ספק ה-AI הנוכחי לא יכול לשוחח. הסוכן ידלג עליו וישתמש במודל הבא.",
+        "modelNotEnabled": "המודל שנבחר כבר אינו מופעל. ייעשה שימוש במודל ברירת המחדל."
+      }
+    },
+    "header": {
+      "scopePlatform": "ChatbotX",
+      "scopeReseller": "משווק",
+      "scopeResellerNamed": "משווק: {name}",
+      "runningProvider": "פעיל: {provider}",
+      "noRunningProvider": "אין ספק פעיל"
+    },
+    "switchDialog": {
+      "title": "לעבור ל-{provider}?",
+      "description": "סביבות העבודה ב-AI Platform יעברו מיד מ-{from} ל-{to}.",
+      "descriptionFirst": "סביבות העבודה ב-AI Platform יתחילו מיד להשתמש ב-{provider}.",
+      "filesWarning": "יהיה צורך לעבד מחדש קבצי AI שהוטמעו עם הספק הנוכחי, וזה צורך קרדיטים של הלקוחות שלכם.",
+      "confirm": "מעבר ל-{provider}"
+    },
+    "summary": {
+      "runningProvider": "ספק פעיל",
+      "keySavedOn": "המפתח נשמר {date}",
+      "markup": "תוספת מחיר",
+      "enabledModels": "מודלים מופעלים",
+      "enabledOf": "מתוך {total} אצל הספק הפעיל",
+      "needsAttention": "דורש טיפול",
+      "allGood": "הכול מוגדר",
+      "typeCount": "{type} {count}",
+      "modelCount": "{count, plural, one {# מודל} other {# מודלים}}",
+      "missingPriceHint": "מופעל אך אין מחיר עלות",
+      "noRunningHint": "אין ספק פעיל",
+      "noChatHint": "לספק הפעיל אין מודל צ'אט",
+      "markupExample": "{cost} עלות ← {credits} קרדיטים"
+    },
+    "rules": {
+      "title": "כללי תמחור",
+      "noPriceNoUse": "לא ניתן להשתמש במודל ללא מחיר עלות. הוא לעולם לא נחשב חינמי.",
+      "needChat": "יש להפעיל לפחות מודל צ'אט אחד.",
+      "cachedTokens": "טוקנים שמורים במטמון מחויבים במחיר הקלט.",
+      "costOnly": "המנהל מזין רק את מחיר העלות (שדות מוקפים). מחיר המכירה והקרדיטים מחושבים."
+    },
+    "priceSuggestions": {
+      "trigger": "Get provider prices",
+      "title": "Provider prices",
+      "description": "Select prices to fill in the table, then Save models.",
+      "loadFailed": "Could not retrieve provider prices. Your prices are unchanged. Please try again.",
+      "loading": "Retrieving reference prices…",
+      "source": "Source: {name}",
+      "officialPricing": "Official provider pricing",
+      "fetchedAt": "Retrieved {date}",
+      "select": "Apply",
+      "currentPrice": "Current (USD)",
+      "suggestedPrice": "Provider (USD)",
+      "selectModel": "Apply price for {model}",
+      "missing": "Cost not configured",
+      "changed": "Different price",
+      "same": "Unchanged",
+      "unavailable": "—",
+      "tiered": "Base rate; this model also has context-based pricing tiers. Review the official rates before applying.",
+      "tokenPrice": "{input} / {output} · 1M tokens",
+      "embeddingPrice": "{input} per 1M input tokens",
+      "longContext": "Above 272K input tokens, input ×2 and output ×1.5.",
+      "flash": "Verify Gemini 3.6 Flash SKU. USD / 1M 0.75 / 3.75 through 2026-12-31, then 1.50 / 7.50.",
+      "peak": "USD / 1M hit, miss, output 0.003 / 0.15 / 0.60. Double at 01–04 and 06–10 UTC on weekdays except Chinese holidays.",
+      "cache": "Cache read ×0.1, 5 min write ×1.25, 1 h write ×2.",
+      "minutePrice": "{price} / min (estimated)",
+      "embeddingUsage": "Embedding token counts unavailable for paid calls.",
+      "imageUsage": "Image output tokens unavailable separately. Confirm a fixed price per call for a fixed image size and count.",
+      "wrongUnit": "Unsupported billing unit for this model.",
+      "modelReview": "Verify the provider model and price.",
+      "callPrice": "{price} per call",
+      "apply": "Apply ({count})",
+      "manual": "Enter a per-call price",
+      "manualHint": "The provider bills in the units above. This model table uses a fixed per-call price for this type; enter that price separately.",
+      "rates": {
+        "input": "Input: {price} / 1M tokens",
+        "output": "Output: {price} / 1M tokens",
+        "imageInput": "Image input: {price} / 1M tokens",
+        "imageOutput": "Image output: {price} / 1M tokens",
+        "textInput": "Text input: {price} / 1M tokens",
+        "textOutput": "Text output: {price} / 1M tokens",
+        "audioInput": "Audio input: {price} / 1M tokens",
+        "audioOutput": "Audio output: {price} / 1M tokens",
+        "perMinute": "Estimated: {price} / minute",
+        "per1MCharacters": "{price} / 1M characters"
+      },
+      "tokenOrder": "Input / Output",
+      "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
   }
 }

@@ -3,6 +3,7 @@
 import { searchAIFiles } from "@chatbotx.io/ai/server"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { workspaceActionClient } from "@/lib/safe-action"
+import { toAIFileEmbeddingActionError } from "../lib/create-error-message"
 import { assertAIFileActionNotRateLimited } from "../lib/rate-limit"
 import { searchAIFilesRequest } from "../schema/public"
 
@@ -13,5 +14,9 @@ export const searchAIFilesAction = workspaceActionClient
   .action(async ({ bindArgsParsedInputs, parsedInput }) => {
     const [workspaceId] = bindArgsParsedInputs
     await assertAIFileActionNotRateLimited("search", workspaceId)
-    return await searchAIFiles({ ...parsedInput, workspaceId })
+    try {
+      return await searchAIFiles({ ...parsedInput, workspaceId })
+    } catch (error) {
+      throw (await toAIFileEmbeddingActionError(error)) ?? error
+    }
   })

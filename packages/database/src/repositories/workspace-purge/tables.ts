@@ -238,6 +238,12 @@ export const NO_FK_WORKSPACE_TABLES = [
     stage: "retainedBilling",
     table: "WorkspaceDeletionRecord",
   },
+  // AI Platform usage rollup (cost and credits charged per day). Owner-keyed
+  // billing evidence, no FK; trimmed only by the 400-day age purge.
+  {
+    stage: "retainedBilling",
+    table: "PlatformAiUsageDaily",
+  },
   // Not billing: "retained" is the point — the trail of who deleted a workspace
   // must outlive it, so this table is never drained (same stage as the above).
   {

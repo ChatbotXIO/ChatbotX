@@ -666,6 +666,24 @@ export const registerSchedules = async () => {
     },
   )
 
+  // AI Platform usage rollup retention (400 days). Every edition: a
+  // self-hosted platform can run the AI Platform too. A job scheduler has
+  // one fixed id, so a re-registered schedule never runs twice; the purge
+  // deletes in bounded batches and is safe to re-run.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.purgePlatformAiUsage,
+    {
+      pattern: "45 3 * * *",
+    },
+    {
+      name: ScheduleJobData.purgePlatformAiUsage,
+      data: {
+        type: ScheduleJobData.purgePlatformAiUsage,
+        data: {},
+      },
+    },
+  )
+
   // The inbound-webhook outbox sweep and its retention apply to every edition.
   await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.redispatchInboundWebhookRequests,

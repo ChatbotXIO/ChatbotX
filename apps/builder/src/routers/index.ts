@@ -259,6 +259,11 @@ export const router = {
       default: m.integrationFacebookAdsAPI,
     })),
   ),
+  aiPlatformAPI: lazy(() =>
+    import("@/features/ai-platform/api").then((m) => ({
+      default: m.aiPlatformAPI,
+    })),
+  ),
   integrationDripAPI: lazy(() =>
     import("@/features/integration-drip/api").then((m) => ({
       default: m.integrationDripAPI,

@@ -50,6 +50,7 @@ export type AIGenerateTextNativeProvider = z.infer<
 export const aiGenerateTextProviderSchema = z.enum([
   ...aiGenerateTextNativeProviderSchema.options,
   "openaiCompatible",
+  "aiPlatform",
 ])
 
 export const aiGenerateTextSchema = z
@@ -60,9 +61,16 @@ export const aiGenerateTextSchema = z
     stepType: z
       .literal(stepTypes.enum.aiGenerateText)
       .describe('Step type discriminator: "aiGenerateText".'),
-    provider: aiGenerateTextProviderSchema,
+    provider: aiGenerateTextProviderSchema.describe(
+      'AI provider. "aiPlatform" runs on the workspace\'s AI Platform (paid with AI credits; enable it with aiPlatform.update).',
+    ),
     integrationId: z.string().trim().optional(),
-    model: z.string().trim(),
+    model: z
+      .string()
+      .trim()
+      .describe(
+        'Model id. Required, except with provider "aiPlatform", where "" means the default model.',
+      ),
     system: z.string().trim().optional(),
     text: z.string().trim().min(1),
     outputFieldId: zodFieldReference(),
@@ -82,7 +90,8 @@ export const aiGenerateTextSchema = z
     states: z.tuple([successStateSchema, errorStateSchema]),
   })
   .superRefine((value, ctx) => {
-    if (!value.model.trim()) {
+    // AI Platform: an empty model means the tenant's default model.
+    if (value.provider !== "aiPlatform" && !value.model.trim()) {
       ctx.addIssue({
         code: "custom",
         path: ["model"],
@@ -114,9 +123,9 @@ export const aiGenerateTextDefaultFn = (
 
   const model: string =
     props.model ??
-    (provider === "openaiCompatible"
+    (provider === "openaiCompatible" || provider === "aiPlatform"
       ? ""
-      : defaultAIModels[provider as keyof typeof defaultAIModels])
+      : defaultAIModels[provider])
 
   return {
     id: createId(),

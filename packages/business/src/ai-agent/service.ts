@@ -196,6 +196,9 @@ export type CreateAIAgentRequest = {
   models: Array<
     | { provider: string; model: string }
     | { kind: "openaiCompatible"; integrationId: string; model: string }
+    // `model: ""` = the AI Platform default; skipped at run time when the
+    // workspace cannot use AI Platform (off, not configured, no credits).
+    | { kind: "aiPlatform"; model: string }
   >
   temperature: number
   maxOutputTokens: number

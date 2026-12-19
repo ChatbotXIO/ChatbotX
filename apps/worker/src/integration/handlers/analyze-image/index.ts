@@ -53,6 +53,7 @@ export async function handleAIAnalyzeImage({
         step.provider === "openaiCompatible" ? step.integrationId : undefined,
       modelId: step.model,
       conversationId: conversation.id,
+      platformStep: { stepType: "aiAnalyzeImage" },
     })
 
     if (!resolvedModel.ok) {

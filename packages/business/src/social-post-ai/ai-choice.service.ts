@@ -1,5 +1,5 @@
 import {
-  type AIAgentModelConfig,
+  type AIAgentByokModelConfig,
   type AIAgentProvider,
   aiAgentProviders,
   type PostAiChoice,
@@ -249,7 +249,7 @@ const assertUsableIntegration = (
   }
 }
 
-const choiceOfModelConfig = (config: AIAgentModelConfig): AiModelChoice =>
+const choiceOfModelConfig = (config: AIAgentByokModelConfig): AiModelChoice =>
   "kind" in config
     ? { integrationId: config.integrationId, model: config.model }
     : { integrationId: config.provider, model: config.model }
@@ -258,7 +258,7 @@ type Context = {
   connected: Connected
   saved: PostAiChoices
   /** The model chosen for Inbox translation, which Posts used before it had a choice of its own. */
-  translation: AIAgentModelConfig | null
+  translation: AIAgentByokModelConfig | null
 }
 
 const loadContext = async (workspaceId: string): Promise<Context> => {
@@ -794,7 +794,7 @@ export async function resolvePostAiModel(props: {
   integrationId?: string
   model?: string
   workspaceId: string
-}): Promise<AIAgentModelConfig> {
+}): Promise<AIAgentByokModelConfig> {
   const resolved = await postAiChoiceService.resolve({
     override: overrideOf(props),
     task: "write",
@@ -815,7 +815,7 @@ export async function resolvePostAiSearchModel(props: {
   integrationId?: string
   model?: string
   workspaceId: string
-}): Promise<AIAgentModelConfig> {
+}): Promise<AIAgentByokModelConfig> {
   const search = overrideOf(props)
     ? null
     : await postAiChoiceService.resolveSearch(props.workspaceId)

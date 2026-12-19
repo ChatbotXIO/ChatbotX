@@ -50,6 +50,7 @@ const { ChatbotXException, AIFileCreateException } = vi.hoisted(() => {
 vi.mock("@chatbotx.io/business", () => ({
   aiFileService: { create: mocks.create },
   AIFileCreateException,
+  AI_PLATFORM_CREDITS_EXHAUSTED_CODE: "aiPlatformCreditsExhausted",
 }))
 
 vi.mock("@chatbotx.io/business/errors", () => ({ ChatbotXException }))

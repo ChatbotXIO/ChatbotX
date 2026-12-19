@@ -3,6 +3,7 @@
 import type { AISpeechToTextSchema } from "@chatbotx.io/flow-config"
 import { useTranslations } from "next-intl"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { AIIcon } from "../ai-generate-text/components/ai-icon"
 import { StepStateHandles } from "../base/step-state-handles"
 
@@ -24,6 +25,14 @@ const AISpeechToTextViewer = (props: AISpeechToTextViewerProps) => {
           provider={data.provider}
         />
       </div>
+      {data.provider === "aiPlatform" && (
+        <div className="flex justify-center">
+          <AiPlatformWarningBadge
+            capability="speechToText"
+            model={data.model}
+          />
+        </div>
+      )}
       <StepStateHandles states={data.states} />
     </div>
   )

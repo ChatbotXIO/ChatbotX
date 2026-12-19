@@ -3,7 +3,12 @@ import { z } from "zod"
 import { aiTimeouts } from "../../constants"
 import { logger } from "../../logger"
 import { aiProviderLabels } from "../../models/post-ai-catalog"
-import { type AIProvider, aiProviders } from "../../schemas/ai-model"
+import {
+  type AIByokProvider,
+  type AIProvider,
+  byokAiProviders,
+  isByokAiProvider,
+} from "../../schemas/ai-model"
 import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
 
 /**
@@ -15,12 +20,12 @@ import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
 export type CallSummaryProviderOption = {
   /** The connected integration row's id — stable per workspace+provider. */
   id: string
-  provider: AIProvider
+  provider: AIByokProvider
   label: string
 }
 
 /** Mirrors `defaultAIModels` (`packages/flow-config/src/steps/ai-generate-text.ts`) — kept as an independent copy since this feature has no flow-step context to read a model choice from. */
-const DEFAULT_SUMMARY_MODELS: Record<AIProvider, string> = {
+const DEFAULT_SUMMARY_MODELS: Record<AIByokProvider, string> = {
   openai: "gpt-5.4-mini",
   gemini: "gemini-3.5-flash",
   claude: "claude-sonnet-4-6",
@@ -33,7 +38,7 @@ export async function listConnectedCallSummaryProviders(
   workspaceId: string,
 ): Promise<CallSummaryProviderOption[]> {
   const results = await Promise.all(
-    aiProviders.options.map(async (provider) => {
+    byokAiProviders.options.map(async (provider) => {
       const integration = await getAIIntegrationInDB({ workspaceId, provider })
       return integration
         ? { id: integration.id, provider, label: aiProviderLabels[provider] }
@@ -79,8 +84,10 @@ export async function generateCallSummary(props: {
   transcriptText: string
 }): Promise<CallSummaryResult> {
   const { workspaceId, provider, transcriptText } = props
-  const integration = await getAIIntegrationInDB({ workspaceId, provider })
-  if (!integration) {
+  const integration = isByokAiProvider(provider)
+    ? await getAIIntegrationInDB({ workspaceId, provider })
+    : null
+  if (!(integration && isByokAiProvider(provider))) {
     throw new CallSummaryProviderNotConnectedError(provider)
   }
 

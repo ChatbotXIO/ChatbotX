@@ -1,5 +1,5 @@
 import { translationSkipReasons } from "@chatbotx.io/business/translation/skip-reasons"
-import { aiAgentModelConfig } from "@chatbotx.io/database/partials"
+import { aiAgentByokModelConfig } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 
@@ -26,7 +26,7 @@ export const translationSettingsResource = z.object({
     .describe(
       "`Workspace.language`: customers' messages are translated into it and agents write in it.",
     ),
-  modelConfig: aiAgentModelConfig
+  modelConfig: aiAgentByokModelConfig
     .nullable()
     .describe(
       "The chosen AI provider and model, in the same shape an AI Agent stores. `null` when none was chosen.",

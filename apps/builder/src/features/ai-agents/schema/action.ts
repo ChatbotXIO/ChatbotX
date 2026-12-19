@@ -134,10 +134,24 @@ export const createAIAgentRequest = z.object({
             .min(1)
             .describe("Model name as exposed by that integration's endpoint."),
         }),
+        z.object({
+          kind: z
+            .literal("aiPlatform")
+            .describe(
+              "Marks a model of the platform's AI (AI Platform), paid with the workspace owner's AI credits. Needs AI Platform turned on for the workspace (`aiPlatform.get`).",
+            ),
+          model: z
+            .string()
+            .trim()
+            .max(255)
+            .describe(
+              "AI Platform model id from `aiPlatform.get` → `models`. Empty string = the platform's default model.",
+            ),
+        }),
       ]),
     )
     .describe(
-      "Ordered fallback list of provider/model pairs to try. The first entry is preferred; later ones are used if it fails.",
+      "Ordered fallback list of models to try. The first entry is preferred; later ones are used if it fails (an AI Platform entry is skipped when credits run out or AI Platform is off).",
     ),
   temperature: z
     .number()

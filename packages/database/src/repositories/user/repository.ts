@@ -47,6 +47,20 @@ class UserRepository {
     })
   }
 
+  /** The emails of the given users in one read; a user that no longer exists is absent. */
+  async listEmails(
+    userIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<{ id: string; email: string }[]> {
+    if (userIds.length === 0) {
+      return []
+    }
+    return await tx.query.userModel.findMany({
+      where: { id: { in: userIds } },
+      columns: { id: true, email: true },
+    })
+  }
+
   async findIdByEmail(
     props: { email: string; tenantId: string },
     tx: DatabaseClient = db,

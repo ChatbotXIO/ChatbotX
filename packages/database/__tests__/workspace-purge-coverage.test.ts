@@ -182,6 +182,7 @@ describe("workspace purge coverage", () => {
       "WorkspaceMac",
       "WorkspaceBotMessageUsage",
       "WorkspaceDeletionRecord",
+      "PlatformAiUsageDaily",
       "ResourceDeletionLog",
     ])
   })

@@ -36,6 +36,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     clearExpiredSupportAccess: "clearExpiredSupportAccess",
     purgeCommentAutomationEvents: "purgeCommentAutomationEvents",
     purgeErrorLogs: "purgeErrorLogs",
+    purgePlatformAiUsage: "purgePlatformAiUsage",
     purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
     purgeExpiredContactExports: "purgeExpiredContactExports",
     purgeInboundWebhookRequests: "purgeInboundWebhookRequests",
@@ -214,6 +215,22 @@ describe("registerSchedules — edition gating", () => {
     expect(names).toContain("googleAdsHousekeeping")
     expect(names).toContain("googleAdsSyncSetups")
     expect(names).toContain("metaCapiHousekeeping")
+  })
+
+  test("the AI Platform usage purge runs daily in every edition", async () => {
+    for (const edition of ["community", "cloud", "enterprise"]) {
+      vi.clearAllMocks()
+      envState.NEXT_PUBLIC_EDITION = edition
+
+      await registerSchedules()
+
+      expect(upsertedRepeatOptionsFor("purgePlatformAiUsage")?.pattern).toBe(
+        "45 3 * * *",
+      )
+      expect(mockRemoveJobScheduler).not.toHaveBeenCalledWith(
+        "purgePlatformAiUsage",
+      )
+    }
   })
 
   test("the meta capi sweep runs every 10 minutes", async () => {

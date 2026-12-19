@@ -1,4 +1,5 @@
 import { aiFileService } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import {
   AI_FILE_CHUNKER_VERSIONS,
   resolveAIFileChunkingConfig,
@@ -104,15 +105,24 @@ export async function processAIFile(
       // the same statement that claims the run, so this is the run's own.
       const config = resolveAIFileChunkingConfig(aiFile.chunkingConfig)
 
+      // The model this run embeds with: the file is pinned to its key when
+      // its chunks are reconciled, so it never mixes two models.
+      let modelKey: string
       try {
-        await resolveEmbeddingModel(aiFile.workspaceId)
+        ;({ modelKey } = await resolveEmbeddingModel(aiFile.workspaceId, {
+          requireCredits: true,
+        }))
       } catch (error) {
-        // Only a missing/unusable provider is permanent. A database or network
-        // error while resolving it is retried and keeps its own cause.
+        // Only a missing/unusable provider and an AI Platform owner without
+        // credits are permanent. A database or network error while resolving
+        // is retried and keeps its own cause.
         if (error instanceof EmbeddingProviderNotConfiguredError) {
           throw new AIFileProcessingError("noEmbeddingProvider", {
             cause: error,
           })
+        }
+        if (isAiPlatformError(error) && error.reason === "creditsExhausted") {
+          throw new AIFileProcessingError("creditsExhausted", { cause: error })
         }
         throw error
       }
@@ -203,6 +213,7 @@ export async function processAIFile(
             }),
           })),
           workspaceId: aiFile.workspaceId,
+          targetModelKey: modelKey,
         })
 
       await aiFileService.markChunked({

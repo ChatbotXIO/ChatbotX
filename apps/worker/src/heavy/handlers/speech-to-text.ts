@@ -1,3 +1,4 @@
+import { createPlatformTranscriptionModel } from "@chatbotx.io/ai/platform"
 import {
   aiIntegrationService,
   getAIModel,
@@ -40,11 +41,44 @@ type ProviderTranscribeProps<T extends AISpeechToTextSchema> = Pick<
   HeavyStepComputeProps<T>,
   "conversation" | "step"
 > & {
-  aiConfig: AIIntegration
   audioUrl: string
   sessionId: string
   signal: AbortSignal
   timeoutMs: number
+}
+
+type IntegrationTranscribeProps<T extends AISpeechToTextSchema> =
+  ProviderTranscribeProps<T> & { aiConfig: AIIntegration }
+
+async function findAIIntegration(
+  workspaceId: string,
+  provider: "openai" | "muse",
+): Promise<AIIntegration> {
+  const aiConfig = await aiIntegrationService.findBy({ workspaceId, provider })
+  if (!aiConfig) {
+    throw new ExpectedHeavyStepError("AI integration not found")
+  }
+  return aiConfig
+}
+
+/**
+ * The audio the OpenAI transcription endpoint reads, size-capped. Storage may
+ * serve a voice note as `application/octet-stream`; the bytes then say what
+ * it is, and a file that is not audio is dropped after its first few bytes.
+ */
+async function downloadTranscribableAudio(
+  audioUrl: string,
+  signal: AbortSignal,
+): Promise<Uint8Array> {
+  const audio = await downloadWithByteLimit({
+    allowedMimeTypes: new Set(supportedAudioMimeTypes.options),
+    label: "audio",
+    maxBytes: env.HEAVY_MAX_AUDIO_BYTES,
+    signal,
+    sniffer: audioSniffer,
+    url: audioUrl,
+  })
+  return new Uint8Array(audio.buffer)
 }
 
 export type SpeechToTextComputeProps =
@@ -58,7 +92,7 @@ async function transcribeOpenAI({
   audioUrl,
   signal,
   step,
-}: ProviderTranscribeProps<
+}: IntegrationTranscribeProps<
   Extract<AISpeechToTextSchema, { provider: "openai" }>
 >): Promise<string> {
   const openaiProvider = getAIModel(aiConfig, "openai")
@@ -68,21 +102,38 @@ async function transcribeOpenAI({
     )
   }
 
-  const audio = await downloadWithByteLimit({
-    allowedMimeTypes: new Set(supportedAudioMimeTypes.options),
-    label: "audio",
-    maxBytes: env.HEAVY_MAX_AUDIO_BYTES,
-    signal,
-    // Storage may serve a voice note as `application/octet-stream`; the bytes
-    // then say what it is, and a file that is not audio is dropped after its
-    // first few bytes.
-    sniffer: audioSniffer,
-    url: audioUrl,
+  const transcript = await transcribe({
+    model: openaiProvider.transcription(step.model),
+    audio: await downloadTranscribableAudio(audioUrl, signal),
+    abortSignal: signal,
+  })
+
+  return transcript.text
+}
+
+/**
+ * Transcribes on the AI Platform: only the factory is called (no AI
+ * integration, no key read here). The model is built before the download, so
+ * a refusal (`AiPlatformError`: no credits, turned off, the active provider
+ * has no speech-to-text) costs nothing; it is thrown as is, and the heavy
+ * worker writes it to the Error Log and never retries it.
+ */
+async function transcribeAiPlatform({
+  audioUrl,
+  conversation,
+  signal,
+  step,
+}: ProviderTranscribeProps<
+  Extract<AISpeechToTextSchema, { provider: "aiPlatform" }>
+>): Promise<string> {
+  const platform = await createPlatformTranscriptionModel({
+    workspaceId: conversation.workspaceId,
+    modelId: step.model,
   })
 
   const transcript = await transcribe({
-    model: openaiProvider.transcription(step.model),
-    audio: new Uint8Array(audio.buffer),
+    model: platform.model,
+    audio: await downloadTranscribableAudio(audioUrl, signal),
     abortSignal: signal,
   })
 
@@ -100,7 +151,7 @@ async function transcribeMuse({
   signal,
   step,
   timeoutMs,
-}: ProviderTranscribeProps<
+}: IntegrationTranscribeProps<
   Extract<AISpeechToTextSchema, { provider: "muse" }>
 >): Promise<string> {
   // Check the bytes, not `content-type`: storage often serves WAV as
@@ -193,15 +244,6 @@ export async function speechToTextOutput({
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
 
   try {
-    const aiConfig = await aiIntegrationService.findBy({
-      workspaceId: conversation.workspaceId,
-      provider: step.provider,
-    })
-
-    if (!aiConfig) {
-      throw new ExpectedHeavyStepError("AI integration not found")
-    }
-
     const audioUrl = await readCustomFieldValue({
       customFieldId: step.inputFieldId,
       contactId: conversation.contactId,
@@ -212,7 +254,6 @@ export async function speechToTextOutput({
     }
 
     const shared = {
-      aiConfig,
       audioUrl,
       conversation,
       sessionId,
@@ -221,9 +262,25 @@ export async function speechToTextOutput({
     }
     switch (step.provider) {
       case "openai":
-        return await transcribeOpenAI({ ...shared, step })
+        return await transcribeOpenAI({
+          ...shared,
+          aiConfig: await findAIIntegration(
+            conversation.workspaceId,
+            step.provider,
+          ),
+          step,
+        })
       case "muse":
-        return await transcribeMuse({ ...shared, step })
+        return await transcribeMuse({
+          ...shared,
+          aiConfig: await findAIIntegration(
+            conversation.workspaceId,
+            step.provider,
+          ),
+          step,
+        })
+      case "aiPlatform":
+        return await transcribeAiPlatform({ ...shared, step })
       default: {
         const exhaustive: never = step
         throw new Error(`Unsupported speech-to-text step: ${exhaustive}`)

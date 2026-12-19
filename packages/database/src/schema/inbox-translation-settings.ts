@@ -5,7 +5,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
-import type { AIAgentModelConfig } from "../partials/ai"
+import type { AIAgentByokModelConfig } from "../partials/ai"
 import {
   bigintAsString,
   sharedColumns,
@@ -37,7 +37,7 @@ export const inboxTranslationSettingsModel = pgTable(
     // NO `.default()` on purpose (jsonb default trap): NULL = not configured.
     // No FK to `Integration`, like `AIAgent`: a removed integration surfaces as
     // `integrationUnavailable` from the model resolver.
-    modelConfig: jsonb().$type<AIAgentModelConfig>(),
+    modelConfig: jsonb().$type<AIAgentByokModelConfig>(),
   },
   (table) => [
     uniqueIndex("InboxTranslationSettings_workspaceId_key").on(

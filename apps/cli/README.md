@@ -702,8 +702,10 @@ chatbotx ai-agents create --name <name> --prompt <prompt> --temperature <tempera
                                                      #   --maxOutputTokens <maxOutputTokens> --isDefault <isDefault>
                                                      #   --messages <messages> --models <models> --tools <tools>
                                                      # messages: JSON array of {role,content}; models: JSON array of
-                                                     # {provider,model} (or {kind:"openaiCompatible",integrationId,model})
-                                                     # fallback list, first entry preferred; tools: JSON array of tool names
+                                                     # {provider,model} (or {kind:"openaiCompatible",integrationId,model},
+                                                     # or {kind:"aiPlatform",model} — AI credits, model "" = default; see ai-platform get)
+                                                     # fallback list, first entry preferred (AI Platform is skipped when credits
+                                                     # run out or it is off); tools: JSON array of tool names
                                                      # [--webSearchAuthorizedDomains --isRichResponse]
 chatbotx ai-agents update <id>                       # Same fields as create, all optional (partial update)
                                                      # --isDefault true makes it the workspace default (previous default is unset)
@@ -959,6 +961,17 @@ chatbotx ai-files delete <id>
 chatbotx ai-files search --query <text>             # [--agentId | --fileIds <json>] (exactly one) [--limit --similarityThreshold --expectedText]; full token
 chatbotx ai-files chunks list <id>                  # [--limit --cursor --fromChunkIndex]; document order; repeat with nextCursor until null
 chatbotx ai-files reindex <id>                      # [--chunkingConfig <json>] full token; 409 if a run is active and parameters are sent; poll `ai-files get` until processingRun is success/error
+```
+
+Embedding needs an OpenAI or Gemini key on the workspace, or AI Platform with an OpenAI or Gemini provider (then `create`, `reindex` and `search` spend the owner's AI credits; 402 `aiPlatformCreditsExhausted` when none are left; 400 `noEmbeddingProvider` without any). A file with `embeddingOutdated: true` was embedded with another model: search skips it until `ai-files reindex`.
+
+---
+
+### `ai-platform` (scope `integrations`)
+
+```bash
+chatbotx ai-platform get                             # enabled / available, provider, models with credit prices, owner's credits (1 credit = $0.001; remaining may be slightly negative)
+chatbotx ai-platform update --enabled <true|false>   # full token; turning on while available is false → 422 aiPlatformNotConfigured
 ```
 
 ---
