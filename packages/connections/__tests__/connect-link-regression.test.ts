@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   findByProviderSourceId: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/inbox/service", () => ({
   inboxService: { create: vi.fn() },
 }))
 

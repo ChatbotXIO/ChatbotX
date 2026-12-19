@@ -1,4 +1,4 @@
-import { aiFileService } from "@chatbotx.io/business"
+import { aiFileService } from "@chatbotx.io/business/ai-file/service"
 import { capText, logDiagnostic } from "@chatbotx.io/logger"
 import { type ToolSet, tool } from "ai"
 import { normalizeError } from "universal-error-normalizer"

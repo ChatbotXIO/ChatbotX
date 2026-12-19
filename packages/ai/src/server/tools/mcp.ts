@@ -1,4 +1,4 @@
-import { assertSafeMcpEndpoint } from "@chatbotx.io/business"
+import { assertSafeMcpEndpoint } from "@chatbotx.io/business/ai-mcp-server/endpoint-policy"
 import { db } from "@chatbotx.io/database/client"
 import {
   type AIMcpServerAuth,

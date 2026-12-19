@@ -1,4 +1,4 @@
-import { integrationOpenaiCompatibleService } from "@chatbotx.io/business"
+import { integrationOpenaiCompatibleService } from "@chatbotx.io/business/integration-openai-compatible/service"
 import {
   type AIAgentModelConfig,
   aiAgentModelConfig,

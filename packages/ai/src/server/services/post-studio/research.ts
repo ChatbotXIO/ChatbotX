@@ -1,7 +1,7 @@
 import { anthropic } from "@ai-sdk/anthropic"
 import { google } from "@ai-sdk/google"
 import { openai } from "@ai-sdk/openai"
-import type { PostAiSearchProvider } from "@chatbotx.io/business"
+import type { PostAiSearchProvider } from "@chatbotx.io/business/social-post-ai/ai-choice"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"
 import { toSafeWebUrl } from "@chatbotx.io/utils/web-url"
 import { generateText, type LanguageModel, type Tool } from "ai"

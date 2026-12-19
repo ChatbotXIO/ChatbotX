@@ -35,8 +35,7 @@ vi.mock("../src/lib/logger", () => ({
   logger: mockLogger,
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
-  whatsappVoipCallService: {},
+vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
   whatsappVoipSignalingService: {
     captureConnectOffer: mockCaptureConnectOffer,
     rejectUnprocessableConnect: mockRejectUnprocessableConnect,

@@ -1,4 +1,4 @@
-import { integrationSeedanceService } from "@chatbotx.io/business"
+import { integrationSeedanceService } from "@chatbotx.io/business/integration-seedance/service"
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import {
   SEEDANCE_BASE_URLS,

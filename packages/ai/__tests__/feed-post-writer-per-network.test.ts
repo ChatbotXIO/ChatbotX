@@ -2,19 +2,24 @@ import { describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ generate: vi.fn() }))
 
-vi.mock("@chatbotx.io/business", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
-  socialPostAiService: {
-    generate: mocks.generate,
-    textTargetsForDestinations: async () => ({
-      limits: [
-        { limit: 63_206, provider: "facebook" },
-        { limit: 500, provider: "threads" },
-      ],
-      providers: ["facebook", "threads"],
-    }),
-  },
-}))
+vi.mock(
+  "@chatbotx.io/business/social-post-ai/service",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/business/social-post-ai/service")
+    >()),
+    socialPostAiService: {
+      generate: mocks.generate,
+      textTargetsForDestinations: async () => ({
+        limits: [
+          { limit: 63_206, provider: "facebook" },
+          { limit: 500, provider: "threads" },
+        ],
+        providers: ["facebook", "threads"],
+      }),
+    },
+  }),
+)
 
 const { writeFeedPost } = await import(
   "../src/server/services/feed-post-writer"

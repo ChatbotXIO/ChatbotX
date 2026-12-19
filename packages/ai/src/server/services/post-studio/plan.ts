@@ -1,4 +1,7 @@
-import type { StudioProfile, StudioSources } from "@chatbotx.io/business"
+import type {
+  StudioProfile,
+  StudioSources,
+} from "@chatbotx.io/business/social-post-ai/studio-shared"
 import { normalizeForMatch } from "@chatbotx.io/utils/normalize-for-match"
 import type { PostIdea, PostIdeaSource } from "@chatbotx.io/utils/post-idea"
 import type { IdeaClaimFacts } from "@chatbotx.io/utils/post-idea-claims"

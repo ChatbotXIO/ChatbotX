@@ -1,7 +1,3 @@
-import {
-  type RecordConnectionAuthorizationInput,
-  userService,
-} from "@chatbotx.io/business"
 import { connectLinkService } from "@chatbotx.io/business/connect-link"
 import {
   type ConnectSessionActor,
@@ -32,6 +28,10 @@ import {
   notFoundException,
   toPublicErrorMessage,
 } from "@chatbotx.io/business/errors"
+import {
+  type RecordConnectionAuthorizationInput,
+  userService,
+} from "@chatbotx.io/business/user"
 import type { WorkspaceQuotaConsumption } from "@chatbotx.io/business/workspace"
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import type {

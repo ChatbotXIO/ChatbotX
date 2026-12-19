@@ -1,4 +1,5 @@
-import { aiAgentService, aiFileService } from "@chatbotx.io/business"
+import { aiAgentService } from "@chatbotx.io/business/ai-agent/service"
+import { aiFileService } from "@chatbotx.io/business/ai-file/service"
 import {
   notFoundException,
   validationException,

@@ -4,7 +4,7 @@
  * from the page is untrusted and enters the prompt inside a marker block.
  */
 
-import type { PageSources } from "@chatbotx.io/business"
+import type { PageSources } from "@chatbotx.io/business/social-post-ai/page-sources"
 import {
   PAGE_PROFILE_MAX_LANGUAGES,
   type PageProfileData,

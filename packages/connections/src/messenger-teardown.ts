@@ -1,17 +1,15 @@
-import {
-  coexistService,
-  contactScanService,
-  contactSyncService,
-  instagramIntegrationService,
-  messengerIntegrationService,
-} from "@chatbotx.io/business"
+import { coexistService } from "@chatbotx.io/business/coexist"
 import {
   type ConnectionAdapter,
   type ConnectionTeardownResult,
   connectionStateService,
   createPendingRelease,
 } from "@chatbotx.io/business/connection"
+import { contactScanService } from "@chatbotx.io/business/contact-scan"
+import { contactSyncService } from "@chatbotx.io/business/contact-sync"
 import { toPublicErrorMessage } from "@chatbotx.io/business/errors"
+import { instagramIntegrationService } from "@chatbotx.io/business/integration-instagram/service"
+import { messengerIntegrationService } from "@chatbotx.io/business/integration-messenger/service"
 import { db } from "@chatbotx.io/database/client"
 import { metaCapiEventRepository } from "@chatbotx.io/database/repositories"
 import {

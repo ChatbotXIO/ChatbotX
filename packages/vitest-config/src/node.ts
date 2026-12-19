@@ -48,6 +48,66 @@ const OPTIMIZED_DEPENDENCIES: readonly string[] = [
   "date-fns-tz",
 ]
 
+/**
+ * Heavy externals reached only through workspace packages. pnpm resolves
+ * packages from the importing package's own `node_modules`, so a plain entry
+ * like `"mjml"` is not found from a suite root (it is a dependency of
+ * `@chatbotx.io/mail`, not of the suite) and is silently not bundled. Vitest's
+ * `a > b > c` syntax resolves each hop from the previous one. Every suite in
+ * the repo that touches the `@chatbotx.io/business` barrel depends on it, so
+ * the chain starts there. `undici` is left out on purpose: tests factory-mock
+ * it (CommonJS interop, like `bullmq` above). `better-auth` is left out too:
+ * pre-bundling it breaks packages/auth's JWT tests (`JWKS fetch failed`).
+ *
+ * Measured warm with `scripts/profile-test-files.mjs` (sum of per-file times):
+ * connections 18.6s -> ~13s, ai 73.9s -> ~45s, whatsapp 68.7s -> ~25s. The
+ * rest is evaluating the workspace sources themselves (the `business` and
+ * `database` barrels, ~2,600 TypeScript files per isolated test file), which
+ * no optimizer entry can bundle without breaking tests' `vi.mock`s.
+ */
+const BUSINESS_NESTED_DEPENDENCIES: readonly string[] = [
+  ...[
+    "drizzle-orm",
+    "drizzle-orm/pg-core",
+    "drizzle-orm/node-postgres",
+    "drizzle-orm/zod",
+    "drizzle-orm/errors",
+    "date-fns",
+    "date-fns-tz",
+    "ky",
+    "remeda",
+    "libphonenumber-js",
+    "libphonenumber-js/max",
+    "@t3-oss/env-core",
+    "jose",
+    "dot-prop",
+    "fast-xml-parser",
+    "qrcode",
+    "@noble/hashes/utils.js",
+    "@noble/hashes/sha2.js",
+    "@noble/hashes/legacy.js",
+  ].map((dep) => `@chatbotx.io/business > ${dep}`),
+  ...[
+    "drizzle-orm",
+    "drizzle-orm/pg-core",
+    "drizzle-orm/node-postgres",
+    "drizzle-orm/zod",
+    "drizzle-orm/errors",
+    "date-fns",
+    "date-fns-tz",
+    "pg",
+    "re2js",
+    "countries-list",
+    "libphonenumber-js",
+    "libphonenumber-js/max",
+    "@t3-oss/env-core",
+  ].map((dep) => `@chatbotx.io/business > @chatbotx.io/database > ${dep}`),
+  ...["date-fns", "date-fns-tz", "countries-list", "@t3-oss/env-core"].map(
+    (dep) => `@chatbotx.io/business > @chatbotx.io/utils > ${dep}`,
+  ),
+  "@chatbotx.io/business > @chatbotx.io/mail > mjml",
+]
+
 /** Default per-suite worker cap. `VITEST_MAX_WORKERS` can override it. */
 const DEFAULT_MAX_WORKERS = 4
 
@@ -55,7 +115,7 @@ const DEFAULT_MAX_WORKERS = 4
  * Worker sizing. `turbo run test --concurrency=N` runs N workspace suites at
  * once, but turbo does NOT parallelize *within* a suite: each suite is one
  * `vitest run` process, so wall clock is bounded below by the slowest single
- * suite (builder: 248 files). Task-level concurrency therefore cannot shorten
+ * suite (builder: 1,749 test files). Task-level concurrency therefore cannot shorten
  * the critical path — only vitest's own workers can.
  *
  * Budget: each CI test shard is a 4-vCPU runner running `--concurrency=2`
@@ -68,9 +128,10 @@ const DEFAULT_MAX_WORKERS = 4
  * on a 4-vCPU runner schedules 10 suites x 4 threads and CPU-bound suites hit
  * the 30s timeout — see the `check` job in release.yml for the incident.
  *
- * Measured on builder (248 files, CI env, cold): forks/2w 71.9s (the previous
- * setting), threads/2w 66.6s, threads/3w 47.5s, threads/4w 42.3s — all 248
- * files green. The same cap applies locally so an accidental workspace-wide
+ * Measured on builder when it was much smaller (a historical sizing run, CI
+ * env, cold; it has 1,749 test files now, so absolute times are far higher): forks/2w
+ * 71.9s (the previous setting), threads/2w 66.6s, threads/3w 47.5s, threads/4w
+ * 42.3s — all green. The same cap applies locally so an accidental workspace-wide
  * selection cannot use one worker per host core. Set `VITEST_MAX_WORKERS` to
  * experiment without editing this preset — it is declared in the root
  * turbo.json `passThroughEnv` so it survives turbo's strict env mode.
@@ -112,7 +173,7 @@ const config: ViteUserConfig = defineConfig({
     //
     // MSW is deliberately NOT global. Booting `setupServer()` costs a ~7MB
     // module graph plus three lifecycle hooks in EVERY test file, while only
-    // 24 files across 7 workspaces actually mock HTTP (0 of builder's 248).
+    // 24 files across 7 workspaces actually mock HTTP (none of builder's test files).
     // Those workspaces opt in via `msw-setup-files` below.
     //
     // Trade-off: suites without MSW lose its `onUnhandledRequest: "error"`
@@ -151,7 +212,10 @@ const config: ViteUserConfig = defineConfig({
     // (builder) use the `client` optimizer, node suites `ssr`.
     deps: {
       optimizer: {
-        ssr: { enabled: true, include: [...OPTIMIZED_DEPENDENCIES] },
+        ssr: {
+          enabled: true,
+          include: [...OPTIMIZED_DEPENDENCIES, ...BUSINESS_NESTED_DEPENDENCIES],
+        },
         client: { enabled: true, include: [...OPTIMIZED_DEPENDENCIES] },
       },
     },

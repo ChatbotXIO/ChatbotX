@@ -1,8 +1,8 @@
+import type { StudioProduct } from "@chatbotx.io/business/social-post-ai/studio-product"
 import type {
-  StudioProduct,
   StudioProfile,
   StudioSources,
-} from "@chatbotx.io/business"
+} from "@chatbotx.io/business/social-post-ai/studio-shared"
 import {
   computeIdeaClaimFacts,
   type IdeaClaimFacts,

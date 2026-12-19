@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   releaseDeleted: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/integration-facebook-ads/service", () => ({
   integrationFacebookAdsService: { releaseDeleted: mocks.releaseDeleted },
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({

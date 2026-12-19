@@ -114,11 +114,10 @@ vi.mock("@chatbotx.io/encryption", () => ({
   },
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
-  workspaceMemberService: {
-    findOwnerUserIdByWorkspaceId: mocks.findOwnerUserIdByWorkspaceId,
-  },
+vi.mock("@chatbotx.io/business/inbox/service", () => ({
   inboxService: { create: mocks.inboxCreate },
+}))
+vi.mock("@chatbotx.io/business/user", () => ({
   userService: { recordConnectionAuthorization: mocks.recordAuthorization },
 }))
 vi.mock("@chatbotx.io/business/workspace", () => ({

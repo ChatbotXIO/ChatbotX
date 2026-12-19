@@ -368,6 +368,21 @@ const CONTACT_PROFILE_NAME_CAPABILITIES: Record<
   omnichannel: { inbound: null, onDemand: false },
 }
 
+// The ai and WhatsApp packages import these by subpath, which the barrel mock
+// below does not intercept.
+vi.mock("@chatbotx.io/business/ai-agent/service", () => ({
+  aiAgentService: {},
+}))
+vi.mock("@chatbotx.io/business/ai-file/service", () => ({
+  aiFileService: {},
+}))
+vi.mock("@chatbotx.io/business/contact-custom-field", () => ({
+  contactCustomFieldService: {},
+}))
+vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
+  whatsappVoipSignalingService: {},
+}))
+
 vi.mock("@chatbotx.io/business", () => ({
   // Ads-eligible channels store the contactReplied occurrence with the
   // persisted message; these tests are about routing, not that occurrence.

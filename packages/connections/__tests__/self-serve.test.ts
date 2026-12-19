@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   workspaceFindOrFail: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/workspace", () => ({
   workspaceService: { findOrFail: mocks.workspaceFindOrFail },
 }))
 

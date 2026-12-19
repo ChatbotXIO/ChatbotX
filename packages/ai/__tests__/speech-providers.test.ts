@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@ai-sdk/elevenlabs", () => ({
   createElevenLabs: state.createElevenLabs,
 }))
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/integration-elevenlabs/service", () => ({
   integrationElevenLabsService: { findByWorkspaceId: state.elevenlabsRow },
 }))
 vi.mock("../src/server/cache", () => ({

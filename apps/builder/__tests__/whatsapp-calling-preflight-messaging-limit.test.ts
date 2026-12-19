@@ -44,6 +44,11 @@ vi.mock("@chatbotx.io/business/errors", async () => {
   return { sanitizePublicText: actual.sanitizePublicText }
 })
 
+// Reached through the WhatsApp webhook handler, which imports it by subpath.
+vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
+  whatsappVoipSignalingService: {},
+}))
+
 vi.mock("@chatbotx.io/database/partials", () => ({
   channelTypes: { enum: { whatsapp: "whatsapp" } },
 }))

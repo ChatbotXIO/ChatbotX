@@ -66,6 +66,35 @@ vi.mock("@chatbotx.io/business/connection", () => ({
   },
 }))
 
+// The connections package imports these by subpath, which the barrel mock below
+// does not intercept.
+vi.mock("@chatbotx.io/business/coexist", () => ({
+  coexistService: {
+    tearDownForIntegration: mocks.coexistTearDownForIntegration,
+  },
+}))
+vi.mock("@chatbotx.io/business/contact-scan", () => ({
+  contactScanService: { cancelForIntegration: mocks.contactScanCancel },
+}))
+vi.mock("@chatbotx.io/business/contact-sync", () => ({
+  contactSyncService: { cancelForInbox: mocks.contactSyncCancelForInbox },
+}))
+vi.mock("@chatbotx.io/business/integration-instagram/service", () => ({
+  instagramIntegrationService: {
+    existsForPage: mocks.instagramExists,
+    findByIdForWorkspace: mocks.findOrFail,
+    disconnect: mocks.instagramServiceDisconnect,
+    disconnectChannel: mocks.instagramDisconnectChannel,
+  },
+}))
+vi.mock("@chatbotx.io/business/integration-messenger/service", () => ({
+  messengerIntegrationService: {
+    existsForPage: mocks.messengerExists,
+    findByIdForWorkspace: mocks.findOrFail,
+    disconnect: mocks.messengerServiceDisconnect,
+  },
+}))
+
 vi.mock("@chatbotx.io/business", () => ({
   contactSyncService: { cancelForInbox: mocks.contactSyncCancelForInbox },
   coexistService: {
