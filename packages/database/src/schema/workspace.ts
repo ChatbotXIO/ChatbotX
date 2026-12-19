@@ -86,11 +86,6 @@ export const workspaceModel = pgTable(
     // whichever way it is sent, or once per way (`perSource`). Enforced by the
     // `ConversionOrderOccurrence` ledger; read on the paths that send an order event.
     orderEventDedup: orderEventDedup().default("oncePerOrder").notNull(),
-    // Whether Claude connector (`/mcp/claude`) sessions may run deletes. Off by
-    // default; only workspace admins change it, through
-    // `mcpOAuthService.setConnectorDeletesAllowed`. Deliberately not a
-    // `workspaceService.updateSettings` key, so the public API cannot set it.
-    mcpConnectorDeletesAllowed: boolean().default(false).notNull(),
     // @deprecated legacy plaintext {{api_key}} source. Auth never reads this
     // column and nothing writes it anymore — WorkspaceApiToken (hash +
     // encrypted default token) is authoritative. Kept only so existing

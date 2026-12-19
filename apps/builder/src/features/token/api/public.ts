@@ -7,7 +7,6 @@ import {
 import { z } from "zod"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import { possibleErrorsOnListingResource } from "@/lib/orpc/orpc-error-helper"
-import { isClaudeConnectorAudience } from "@/lib/workspace/delete-operations"
 import type {
   RequestApiToken,
   RequestOAuthPrincipal,
@@ -34,7 +33,7 @@ const tokenPublicResponse = z.object({
   canDelete: z
     .boolean()
     .describe(
-      "Whether this credential may run delete operations. False for a read-only token, and for a Claude connector OAuth token while a workspace admin has deletes turned off.",
+      "Whether this credential may run delete operations: false for a read-only token, true otherwise. A delete still runs only within the caller's own permissions.",
     ),
   scopes: z
     .array(workspaceApiTokenScopes)
@@ -87,24 +86,6 @@ const resolvePrincipal = (context: PrincipalContext) => {
   }
 }
 
-const canCredentialDelete = (
-  apiToken: RequestApiToken,
-  context: PrincipalContext & {
-    workspace: { mcpConnectorDeletesAllowed?: boolean }
-  },
-) => {
-  if (apiToken.permission === "read_only") {
-    return false
-  }
-  if (
-    context.oauthPrincipal &&
-    isClaudeConnectorAudience(context.oauthPrincipal.audience)
-  ) {
-    return context.workspace.mcpConnectorDeletesAllowed === true
-  }
-  return true
-}
-
 export const tokenPublicRouter = {
   get: workspaceTokenAuthAPI
     .route({
@@ -135,7 +116,7 @@ export const tokenPublicRouter = {
       return {
         workspaceId: context.workspace.id,
         permission: apiToken.permission as WorkspaceApiTokenPermission,
-        canDelete: canCredentialDelete(apiToken, context),
+        canDelete: apiToken.permission !== "read_only",
         scopes: apiToken.scopes,
         principal: resolvePrincipal(context),
       }

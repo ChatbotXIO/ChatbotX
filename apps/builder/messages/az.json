@@ -14328,14 +14328,6 @@
       "revokedSuccess": "Tətbiqin girişi ləğv edildi.",
       "notFound": "OAuth icazəsi artıq mövcud deyil"
     },
-    "deletes": {
-      "title": "Allow Claude to delete data",
-      "description": "Off by default. When on, Claude connections to this workspace can delete data. When off, every delete from a Claude connection is refused.",
-      "warning": "Turning this on lets Claude delete contacts, flows and other data in this workspace after you confirm each delete. Deleted data cannot be recovered.",
-      "adminOnly": "Only workspace owners and superAdmins can change this setting.",
-      "enabledSuccess": "Claude can now delete data in this workspace.",
-      "disabledSuccess": "Claude can no longer delete data in this workspace."
-    },
     "unavailableOnDomain": {
       "title": "Bu domendə əlçatan deyil",
       "body": "Claude və ya ChatGPT kimi süni intellekt köməkçilərini qoşmaq bu domendə hələ mümkün deyil. Mövcud icazələr aşağıda göstərilir və hələ də ləğv edilə bilər."

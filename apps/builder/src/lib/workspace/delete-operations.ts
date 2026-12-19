@@ -1,10 +1,8 @@
 /**
- * What counts as a "delete" for the MCP connector delete setting (D7).
- *
- * One definition shared by the API middleware (which refuses a delete made
- * with a Claude-profile OAuth token while the workspace setting is off) and
- * the public spec (`x-mcp.deleteOperation`, read by the MCP server catalog),
- * so the two cannot disagree. Pure and Edge-safe: no Node-only imports.
+ * What counts as a "delete" (D7): an HTTP DELETE or a pinned POST that deletes
+ * data. The public spec stamps it as `x-mcp.deleteOperation`, which the MCP
+ * server catalog reads to send deletes through `api_delete` instead of
+ * `api_write`. Pure and Edge-safe: no Node-only imports.
  */
 
 /**
@@ -44,8 +42,6 @@ export const POST_PATHS_THAT_ARE_NOT_DELETES: ReadonlySet<string> = new Set([
   "/v1/contacts/bulk/sequences/remove",
 ])
 
-const TRAILING_SLASHES = /\/+$/u
-
 export const isDeleteOperation = (
   method: string | undefined,
   path: string | undefined,
@@ -55,24 +51,4 @@ export const isDeleteOperation = (
     return true
   }
   return upper === "POST" && POST_DELETE_PATHS.has(path ?? "")
-}
-
-/**
- * True when an OAuth access-token audience is the Claude connector profile.
- * A white-label origin has its own `<origin>/mcp` resource (A5), so match the
- * path ending `/mcp/claude`, not one origin.
- */
-export const isClaudeConnectorAudience = (
-  audience: string | undefined,
-): boolean => {
-  if (!audience) {
-    return false
-  }
-  let pathname: string
-  try {
-    pathname = new URL(audience).pathname
-  } catch {
-    return false
-  }
-  return pathname.replace(TRAILING_SLASHES, "").endsWith("/mcp/claude")
 }
