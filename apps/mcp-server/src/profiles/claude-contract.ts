@@ -5,7 +5,12 @@
  * Directory rules this profile is built around
  * (https://claude.com/docs/connectors/building/review-criteria):
  * - no catch-all tool: there is no `search_tools` / `call_tool`; every
- *   operation is its own tool, so reads and writes are separate tools;
+ *   operation below is its own tool, so reads and writes are separate tools.
+ *   Behind `CHATBOTX_MCP_CLAUDE_CATALOG` the catalog tools
+ *   (`claude-catalog.ts`) reach the other operations, split by risk:
+ *   `api_search`, `api_describe` and `api_read` are read-only, while
+ *   `api_write` (creates and updates) and `api_delete` (deletes) are
+ *   separate destructive tools; none of them accepts every kind;
  * - every tool has a `title`, and `readOnlyHint: true` (reads) or
  *   `destructiveHint: true` (anything that changes data);
  * - tool names are 64 characters or fewer.

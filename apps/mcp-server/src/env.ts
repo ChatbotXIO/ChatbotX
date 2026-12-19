@@ -54,7 +54,8 @@ export const env = createEnv({
       .string()
       .default("https://claude.ai,https://claude.com"),
     // Catalog tools on the Claude endpoint (search, describe and run operations
-    // outside its fixed list). "write" serves the same tools as "read" today.
+    // outside its fixed list). "read" serves search, describe and read; "write"
+    // adds the separate write and delete tools.
     CHATBOTX_MCP_CLAUDE_CATALOG: z
       .enum(["off", "read", "write"])
       .default("off"),

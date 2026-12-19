@@ -71,6 +71,9 @@ const spec = {
     "/v1/widgets/secret": {
       get: op("widgets.secret", { visibility: "hidden" }),
     },
+    "/v1/widgets/charge": {
+      post: op("widgets.charge", { hitlPolicy: "none", readOnlyHint: false }),
+    },
     "/v1/contacts": { get: op("contacts.list", { visibility: "default" }) },
     "/v1/connections": { post: op("connections.create", READ_ONLY) },
   },
@@ -80,10 +83,13 @@ const BRAND = /chatbotx/i
 const originalFetch = globalThis.fetch
 let apiCalls: string[] = []
 let token: object = { permission: "full", scopes: null }
+/** Per "METHOD /path" API response overrides. */
+let apiResponses: Record<string, { status: number; body: object }> = {}
 
 beforeEach(() => {
   vi.resetModules()
   apiCalls = []
+  apiResponses = {}
   token = { permission: "full", scopes: null }
   globalThis.fetch = vi.fn((input: unknown, init?: RequestInit) => {
     const url = String(input)
@@ -93,8 +99,14 @@ beforeEach(() => {
     if (url.endsWith("/v1/token")) {
       return Promise.resolve(Response.json({ workspaceId: "w1", ...token }))
     }
-    apiCalls.push(`${init?.method} ${new URL(url).pathname}`)
-    return Promise.resolve(Response.json({ ok: true }))
+    const call = `${init?.method} ${new URL(url).pathname}`
+    apiCalls.push(call)
+    const override = apiResponses[call]
+    return Promise.resolve(
+      override
+        ? Response.json(override.body, { status: override.status })
+        : Response.json({ ok: true }),
+    )
   }) as typeof fetch
 })
 
@@ -133,7 +145,11 @@ const connect = async (
     request<Result>("tools/call", { name, arguments: args })
   const read = (name: unknown, args?: unknown) =>
     call("api_read", { name, arguments: args })
-  return { list, call, read }
+  const write = (name: unknown, args?: unknown) =>
+    call("api_write", { name, arguments: args })
+  const remove = (name: unknown, args?: unknown) =>
+    call("api_delete", { name, arguments: args })
+  return { list, call, read, write, remove }
 }
 
 const text = (result: Result) => result.content[0]?.text ?? ""
@@ -153,11 +169,8 @@ describe("catalog flag", () => {
     expect(apiCalls).toEqual([])
   })
 
-  test.each([
-    "read",
-    "write",
-  ] as const)("%s adds exactly the three read-only tools", async (flag) => {
-    const { list } = await connect(flag)
+  test("read adds exactly the three read-only tools", async () => {
+    const { list } = await connect("read")
     const catalog = (await list()).filter((t) => t.name.startsWith("api_"))
     expect(catalog.map((tool) => tool.name)).toEqual([
       "api_search",
@@ -171,6 +184,244 @@ describe("catalog flag", () => {
       })
     }
     expect(JSON.stringify(catalog)).not.toMatch(BRAND)
+  })
+
+  test("read does not handle api_write or api_delete", async () => {
+    const { call } = await connect("read")
+    for (const name of ["api_write", "api_delete"]) {
+      const result = await call(name, {
+        name: "widgets_create",
+        arguments: { _confirm: true },
+      })
+      expect(text(result)).toBe(`Unknown tool: ${name}`)
+    }
+    expect(apiCalls).toEqual([])
+  })
+
+  test("write adds api_write and api_delete as destructive tools", async () => {
+    const { list } = await connect("write")
+    const catalog = (await list()).filter((t) => t.name.startsWith("api_"))
+    expect(catalog.map((tool) => tool.name)).toEqual([
+      "api_search",
+      "api_describe",
+      "api_read",
+      "api_write",
+      "api_delete",
+    ])
+    for (const tool of catalog.slice(3)) {
+      expect(tool.annotations).toMatchObject({
+        title: expect.any(String),
+        readOnlyHint: false,
+        destructiveHint: true,
+      })
+    }
+    expect(JSON.stringify(catalog)).not.toMatch(BRAND)
+  })
+
+  test.each([
+    [{ permission: "read_only", scopes: null }, ["api_delete"]],
+    [
+      { permission: "full", scopes: null, canDelete: true },
+      ["api_write", "api_delete"],
+    ],
+    [{ permission: "full", scopes: null, canDelete: false }, ["api_write"]],
+    [{ permission: "read_only", scopes: null, canDelete: false }, []],
+  ])("write lists for token %j: %j", async (introspected, expected) => {
+    token = introspected
+    const { list } = await connect("write")
+    const destructive = (await list())
+      .map((tool) => tool.name)
+      .filter((name) => name === "api_write" || name === "api_delete")
+    expect(destructive).toEqual(expected)
+  })
+})
+
+describe("api_write", () => {
+  test.each([
+    ["widgets_list", "read", "api_read"],
+    ["widgets_get", "read", "api_read"],
+    ["widgets_remove", "delete", "api_delete"],
+    ["widgets_purge", "delete", "api_delete"],
+    ["widgets_wipe", "delete", "api_delete"],
+    ["widgets_stale", "delete", "api_delete"],
+    ["widgets_old", "delete", "api_delete"],
+  ])("refuses %s (a %s) and names %s", async (name, kind, tool) => {
+    const { write } = await connect("write")
+    const result = await write(name, { id: "7", _confirm: true })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain(`a ${kind} operation`)
+    expect(text(result)).toContain(tool)
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a gated write asks for confirmation, then runs with _confirm", async () => {
+    const { write } = await connect("write")
+    const pending = await write("widgets_create", { name: "a" })
+    expect(pending.isError).toBeUndefined()
+    expect(JSON.parse(text(pending))).toMatchObject({
+      code: "CONFIRMATION_REQUIRED",
+      proposed: { name: "a" },
+      tool: "widgets_create",
+    })
+    expect(apiCalls).toEqual([])
+
+    const done = await write("widgets_create", { name: "a", _confirm: true })
+    expect(done.isError).toBeUndefined()
+    expect(apiCalls).toEqual(["POST /v1/widgets"])
+  })
+
+  test.each([
+    false,
+    "true",
+  ])("_confirm %j does not confirm", async (confirm) => {
+    const { write, remove } = await connect("write")
+    for (const result of [
+      await write("widgets_create", { name: "a", _confirm: confirm }),
+      await remove("widgets_purge", { _confirm: confirm }),
+    ]) {
+      expect(JSON.parse(text(result)).code).toBe("CONFIRMATION_REQUIRED")
+    }
+    expect(apiCalls).toEqual([])
+  })
+
+  test("every write asks first, even a route that opts out of confirmation", async () => {
+    const { write } = await connect("write")
+    for (const name of [
+      "widgets_charge",
+      "widgets_export",
+      "widgets_dump",
+      "widgets_sync",
+    ]) {
+      const result = await write(name, {})
+      expect(result.isError, name).toBeUndefined()
+      expect(JSON.parse(text(result)).code, name).toBe("CONFIRMATION_REQUIRED")
+    }
+    expect(apiCalls).toEqual([])
+
+    expect((await write("widgets_charge", { _confirm: true })).isError).toBe(
+      undefined,
+    )
+    expect(apiCalls).toEqual(["POST /v1/widgets/charge"])
+  })
+
+  test("runs a side-effect read-only route and a destructive one", async () => {
+    const { write } = await connect("write")
+    for (const name of ["widgets_export", "widgets_dump", "widgets_sync"]) {
+      expect((await write(name, { _confirm: true })).isError, name).toBe(
+        undefined,
+      )
+    }
+    expect(apiCalls).toEqual([
+      "POST /v1/widgets/export",
+      "POST /v1/widgets/dump",
+      "GET /v1/widgets/sync",
+    ])
+  })
+
+  test("arguments must be an object", async () => {
+    const { write } = await connect("write")
+    expect((await write("widgets_create", ["x"])).isError).toBe(true)
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a read-only token cannot reach a write", async () => {
+    token = { permission: "read_only", scopes: null }
+    const { write } = await connect("write")
+    const result = await write("widgets_create", { _confirm: true })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain("Unknown operation: widgets_create")
+    expect(apiCalls).toEqual([])
+  })
+})
+
+describe("api_delete", () => {
+  test.each([
+    ["widgets_create", "write", "api_write"],
+    ["widgets_export", "write", "api_write"],
+    ["widgets_list", "read", "api_read"],
+  ])("refuses %s (a %s) and names %s", async (name, kind, tool) => {
+    const { remove } = await connect("write")
+    const result = await remove(name, { id: "7", _confirm: true })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain(`a ${kind} operation`)
+    expect(text(result)).toContain(tool)
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a delete asks for confirmation, then runs with _confirm", async () => {
+    const { remove } = await connect("write")
+    const pending = await remove("widgets_remove", { id: "7" })
+    expect(pending.isError).toBeUndefined()
+    expect(JSON.parse(text(pending)).code).toBe("CONFIRMATION_REQUIRED")
+    // The current state is read before asking; nothing is deleted.
+    expect(apiCalls).toEqual(["GET /v1/widgets/7"])
+
+    apiCalls = []
+    await remove("widgets_remove", { id: "7", _confirm: true })
+    await remove("widgets_purge", { _confirm: true })
+    expect(apiCalls).toEqual(["DELETE /v1/widgets/7", "POST /v1/widgets/purge"])
+  })
+
+  test("a POST delete asks for confirmation first", async () => {
+    const { remove } = await connect("write")
+    for (const name of ["widgets_purge", "widgets_wipe"]) {
+      const result = await remove(name, {})
+      expect(result.isError, name).toBeUndefined()
+      expect(JSON.parse(text(result)).code, name).toBe("CONFIRMATION_REQUIRED")
+    }
+    expect(apiCalls).toEqual([])
+  })
+
+  test.each([
+    "sync",
+    "secret",
+  ])("an id that makes the confirmation read GET /v1/widgets/%s is refused", async (id) => {
+    const { remove } = await connect("write")
+    const result = await remove("widgets_remove", { id })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain("names another operation")
+    expect(apiCalls).toEqual([])
+  })
+
+  test("refused before confirmation when the token cannot delete", async () => {
+    token = { permission: "full", scopes: null, canDelete: false }
+    const { remove } = await connect("write")
+    const result = await remove("widgets_remove", { id: "7" })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain("A workspace admin can turn it on")
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a read-only token cannot reach a delete", async () => {
+    token = { permission: "read_only", scopes: null }
+    const { remove } = await connect("write")
+    const result = await remove("widgets_remove", { id: "7", _confirm: true })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain("Unknown operation: widgets_remove")
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a path naming another route is refused", async () => {
+    const { remove } = await connect("write")
+    // DELETE /v1/widgets/stale is its own route.
+    const result = await remove("widgets_remove", {
+      id: "stale",
+      _confirm: true,
+    })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain("names another operation")
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a 403 from the API reaches the caller unchanged", async () => {
+    const body = { code: "FORBIDDEN", message: "Deletes are turned off." }
+    apiResponses["DELETE /v1/widgets/7"] = { status: 403, body }
+    // An older builder does not say whether the token can delete.
+    const { remove } = await connect("write")
+    const result = await remove("widgets_remove", { id: "7", _confirm: true })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toBe(`Error 403:\n${JSON.stringify(body, null, 2)}`)
+    expect(apiCalls).toEqual(["DELETE /v1/widgets/7"])
   })
 })
 
