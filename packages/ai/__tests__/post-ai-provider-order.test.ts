@@ -1,4 +1,4 @@
-import { POST_AI_PROVIDER_ORDER } from "@chatbotx.io/business"
+import { POST_AI_PROVIDER_ORDER } from "@chatbotx.io/business/social-post-ai/ai-choice"
 import { describe, expect, test } from "vitest"
 import { aiChatProviders } from "../src/models/registry"
 

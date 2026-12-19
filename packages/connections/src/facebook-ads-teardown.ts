@@ -1,5 +1,5 @@
-import { integrationFacebookAdsService } from "@chatbotx.io/business"
 import type { ConnectionTeardownHook } from "@chatbotx.io/business/connection"
+import { integrationFacebookAdsService } from "@chatbotx.io/business/integration-facebook-ads/service"
 import { integrationFacebookAdsRepository } from "@chatbotx.io/database/repositories"
 
 type DeletedRow = Awaited<

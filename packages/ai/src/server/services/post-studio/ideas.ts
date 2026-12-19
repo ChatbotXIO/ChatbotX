@@ -2,7 +2,7 @@ import type {
   IdeaSeed,
   StudioProfile,
   StudioSources,
-} from "@chatbotx.io/business"
+} from "@chatbotx.io/business/social-post-ai/studio-shared"
 import { normalizeForMatch } from "@chatbotx.io/utils/normalize-for-match"
 import {
   type PostIdea,

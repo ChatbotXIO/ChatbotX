@@ -2,7 +2,7 @@ import type {
   AssistantMessage,
   AssistantProposalInput,
   AssistantTools,
-} from "@chatbotx.io/business"
+} from "@chatbotx.io/business/social-post-ai/assistant"
 import { generateText, type LanguageModel, stepCountIs, tool } from "ai"
 import { z } from "zod"
 import { textOfAnswer } from "../post-writer"

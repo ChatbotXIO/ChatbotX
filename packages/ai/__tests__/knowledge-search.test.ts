@@ -11,8 +11,10 @@ const mocks = vi.hoisted(() => ({
   searchKnowledgeChunks: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/ai-agent/service", () => ({
   aiAgentService: { findByIdForWorkspace: mocks.findByIdForWorkspace },
+}))
+vi.mock("@chatbotx.io/business/ai-file/service", () => ({
   aiFileService: {
     assertEmbeddingProviderConfigured: mocks.assertEmbeddingProviderConfigured,
     countEmbeddingsByStatus: mocks.countEmbeddingsByStatus,

@@ -17,7 +17,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   connectionRepository: {},
   integrationInstagramRepository: {},
 }))
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/user", () => ({
   userService: { recordConnectionAuthorization: vi.fn() },
 }))
 vi.mock("@chatbotx.io/business/connect-session", () => ({

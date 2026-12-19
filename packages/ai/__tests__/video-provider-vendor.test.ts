@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ find: vi.fn() }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/integration-seedance/service", () => ({
   integrationSeedanceService: { findByWorkspaceId: mocks.find },
 }))
 

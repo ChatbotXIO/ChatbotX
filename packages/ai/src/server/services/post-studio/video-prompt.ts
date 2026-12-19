@@ -1,4 +1,4 @@
-import type { StudioProfile } from "@chatbotx.io/business"
+import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"
 import type { LanguageModel } from "ai"
 import { z } from "zod"

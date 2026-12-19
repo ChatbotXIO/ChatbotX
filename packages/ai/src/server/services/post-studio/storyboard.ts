@@ -1,4 +1,4 @@
-import type { StudioProfile } from "@chatbotx.io/business"
+import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
 import { AI_MEDIA_VIDEO_SCENE_MAX_CHARS } from "@chatbotx.io/database/partials"
 import { VIDEO_MIN_SCENES } from "@chatbotx.io/utils/post-ai-limits"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"

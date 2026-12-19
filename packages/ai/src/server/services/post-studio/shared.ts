@@ -3,11 +3,9 @@
  * input shapes they read, the model call, and how an answer is read back.
  */
 
-import {
-  PostAiProviderFailure,
-  type StudioProduct,
-  type StudioProfile,
-} from "@chatbotx.io/business"
+import { PostAiProviderFailure } from "@chatbotx.io/business/social-post-ai/service"
+import type { StudioProduct } from "@chatbotx.io/business/social-post-ai/studio-product"
+import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"
 import { findPlaceholders } from "@chatbotx.io/utils/post-placeholders"
 import { generateText, type LanguageModel, Output, wrapLanguageModel } from "ai"

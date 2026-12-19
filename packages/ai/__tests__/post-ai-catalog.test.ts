@@ -1,4 +1,4 @@
-import { POST_AI_IMAGE_MODELS } from "@chatbotx.io/business"
+import { POST_AI_IMAGE_MODELS } from "@chatbotx.io/business/social-post-ai/ai-choice"
 import { aiAgentProviders } from "@chatbotx.io/database/partials"
 import { aiTextToSpeechModelTypes } from "@chatbotx.io/flow-config"
 import { describe, expect, test } from "vitest"

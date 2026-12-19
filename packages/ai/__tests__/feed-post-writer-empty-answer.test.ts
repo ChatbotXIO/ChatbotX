@@ -1,21 +1,26 @@
 import { createOpenAI } from "@ai-sdk/openai"
-import { PostAiProviderFailure } from "@chatbotx.io/business"
+import { PostAiProviderFailure } from "@chatbotx.io/business/social-post-ai/service"
 import { describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ model: undefined as unknown }))
 
-vi.mock("@chatbotx.io/business", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
-  socialPostAiService: {
-    generate: async (props: {
-      produce: (resolved: { model: unknown }) => Promise<unknown>
-    }) => props.produce({ model: mocks.model }),
-    textTargetsForDestinations: async () => ({
-      limits: [{ limit: 280, provider: "threads" }],
-      providers: ["threads"],
-    }),
-  },
-}))
+vi.mock(
+  "@chatbotx.io/business/social-post-ai/service",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/business/social-post-ai/service")
+    >()),
+    socialPostAiService: {
+      generate: async (props: {
+        produce: (resolved: { model: unknown }) => Promise<unknown>
+      }) => props.produce({ model: mocks.model }),
+      textTargetsForDestinations: async () => ({
+        limits: [{ limit: 280, provider: "threads" }],
+        providers: ["threads"],
+      }),
+    },
+  }),
+)
 
 const { writeFeedPost } = await import(
   "../src/server/services/feed-post-writer"

@@ -33,7 +33,7 @@ const hexToBytes = (hex: string): Uint8Array | null => {
   return bytes
 }
 
-const importHmacKey = (signingSecret: string): Promise<CryptoKey> =>
+const importHmacKey = (signingSecret: string) =>
   crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(signingSecret),

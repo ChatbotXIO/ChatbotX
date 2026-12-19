@@ -1,5 +1,5 @@
 import { createElevenLabs } from "@ai-sdk/elevenlabs"
-import { integrationElevenLabsService } from "@chatbotx.io/business"
+import { integrationElevenLabsService } from "@chatbotx.io/business/integration-elevenlabs/service"
 import { aiAgentProviders } from "@chatbotx.io/database/partials"
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import {

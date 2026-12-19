@@ -1,4 +1,5 @@
-import type { StudioProduct, StudioProfile } from "@chatbotx.io/business"
+import type { StudioProduct } from "@chatbotx.io/business/social-post-ai/studio-product"
+import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import { postIdeaClaims } from "@chatbotx.io/utils/post-idea-claims"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"

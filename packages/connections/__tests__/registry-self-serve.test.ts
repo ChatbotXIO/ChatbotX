@@ -5,11 +5,26 @@ const mocks = vi.hoisted(() => ({
   createWithToken: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
-  integrationWebchatService: { createWithWorkspace: mocks.createWithWorkspace },
-  integrationApiService: { createWithToken: mocks.createWithToken },
-}))
+vi.mock(
+  "@chatbotx.io/business/integration-webchat/service",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/business/integration-webchat/service")
+    >()),
+    integrationWebchatService: {
+      createWithWorkspace: mocks.createWithWorkspace,
+    },
+  }),
+)
+vi.mock(
+  "@chatbotx.io/business/integration-api/service",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/business/integration-api/service")
+    >()),
+    integrationApiService: { createWithToken: mocks.createWithToken },
+  }),
+)
 
 const { CONNECTION_REGISTRY } = await import("../src/registry")
 

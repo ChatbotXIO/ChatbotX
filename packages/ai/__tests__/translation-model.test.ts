@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   createOpenaiCompatibleModelInstance: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/integration-openai-compatible/service", () => ({
   integrationOpenaiCompatibleService: {
     findByWorkspaceIdAndId: mocks.findByWorkspaceIdAndId,
   },

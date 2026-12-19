@@ -1,4 +1,4 @@
-import type { StudioProfile } from "@chatbotx.io/business"
+import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
 import {
   AI_MEDIA_CAROUSEL_BODY_MAX_CHARS,
   AI_MEDIA_CAROUSEL_HEADLINE_MAX_CHARS,

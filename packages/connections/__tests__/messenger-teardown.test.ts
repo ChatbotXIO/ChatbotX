@@ -17,11 +17,19 @@ const mocks = vi.hoisted(() => ({
   tx: { marker: "tx" },
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/coexist", () => ({
   coexistService: { tearDownForIntegration: mocks.tearDownForIntegration },
+}))
+vi.mock("@chatbotx.io/business/contact-scan", () => ({
   contactScanService: { cancelForIntegration: mocks.cancelScanForIntegration },
+}))
+vi.mock("@chatbotx.io/business/contact-sync", () => ({
   contactSyncService: { cancelForInbox: mocks.cancelInbox },
+}))
+vi.mock("@chatbotx.io/business/integration-instagram/service", () => ({
   instagramIntegrationService: { existsForPage: mocks.existsForPage },
+}))
+vi.mock("@chatbotx.io/business/integration-messenger/service", () => ({
   messengerIntegrationService: {
     disconnect: mocks.serviceDisconnect,
     findByInboxId: mocks.findByInboxId,

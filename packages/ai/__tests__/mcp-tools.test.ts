@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/database/client", () => ({
   db: { query: { aiMCPServerModel: { findMany: mocks.mockFindMany } } },
 }))
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/ai-mcp-server/endpoint-policy", () => ({
   assertSafeMcpEndpoint: mocks.assertSafeMcpEndpoint,
 }))
 
