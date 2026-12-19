@@ -68,6 +68,16 @@ Tag every temporary log with one unique prefix, e.g. `logger.debug({ value }, "[
 
 If no seam reproduces the real call pattern (the bug needs several callers, or a chain a unit test cannot build), a shallow test gives false confidence. Report the missing seam as a finding instead.
 
+### Attack the premise
+
+After **2 fixes that rest on the same assumption** still leave the loop red, stop fixing. Before a third attempt:
+
+1. Write the shared assumption as one sentence ("the job runs once per message", "this row always has a `workspaceId`").
+2. Name one observation that would come out differently if it were false — a log line, a query result, a breakpoint value — and make it.
+3. Record the assumption, the observation and its result in your notes or the PR.
+
+No third fix until the premise is confirmed or replaced; a broken premise sends you back to Phase 3 with a new ranked list.
+
 ## Phase 6 — Clean up
 
 - [ ] The Phase 1 loop is green on the original scenario.
