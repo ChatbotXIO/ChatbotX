@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f4792a3a-c0ef-413e-977c-a3fb0fec7de5",
+  "prevIds": [
+    "a0104672-7ad1-4194-a047-255f52bba517"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditMarkupBps"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditMarkupBps",
+        "n|col|public.UserQuota.aiCreditMarkupBps",
+        "e|col|public.UserQuota.aiCreditMarkupBps"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditLimit"
+      ],
+      "writes": [
+        "s|colprop|public.UserQuota.aiCreditLimit.type",
+        "s|colprop|public.UserQuota.aiCreditLimit.default"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public",
+        "n|col|public.UserQuota.aiCreditLimit"
+      ],
+      "sqlHash": "095ab8aa2130c3b0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditUsed"
+      ],
+      "writes": [
+        "s|colprop|public.UserQuota.aiCreditUsed.type",
+        "s|colprop|public.UserQuota.aiCreditUsed.default"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public",
+        "n|col|public.UserQuota.aiCreditUsed"
+      ],
+      "sqlHash": "bca62059dca64d89"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiCreditMarkupBps",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"UserQuota\",\"aiCreditLimit\"]",
+      "set": {
+        "type": "numeric(23,6)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"UserQuota\",\"aiCreditUsed\"]",
+      "set": {
+        "type": "numeric(23,6)"
+      }
+    }
+  ]
+}
