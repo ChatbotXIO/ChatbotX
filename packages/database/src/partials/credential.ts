@@ -21,27 +21,8 @@ export const credentialTypes = z.enum([
   "tiktok",
   "tiktokPublishing",
   "make",
-  "ai_openai",
-  "ai_gemini",
-  "ai_claude",
-  "ai_deepseek",
-  "ai_openrouter",
 ])
 export type CredentialType = z.infer<typeof credentialTypes>
-
-/**
- * AI providers a seller (platform or reseller) can store their own API key for,
- * to sell prepaid AI credit on it. Mirrors the provider ids of `aiProviders` in
- * `@chatbotx.io/ai` minus `muse` (this package cannot import that one).
- */
-export const aiKeyProviders = z.enum([
-  "openai",
-  "gemini",
-  "claude",
-  "deepseek",
-  "openrouter",
-])
-export type AiKeyProvider = z.infer<typeof aiKeyProviders>
 
 // ─── Per-provider full credential schemas (every field, public + secret) ─────
 // `value` stores the full object encrypted. `publicConfig` is a `.pick()`
@@ -449,37 +430,6 @@ export const makeCredentialPublicSchema = makeCredentialSchema.pick({
 })
 export type MakeCredentialPublic = z.infer<typeof makeCredentialPublicSchema>
 
-// Seller AI key, one credential type per provider (the unique index is per
-// `(userId, type)`). Every provider shares one shape. `apiKey` never leaves the
-// encrypted blob. Unlike the `.pick()` projections above, the public schema
-// derives `keyLast4` from `apiKey` (the credential service parses the full
-// config with it), so writers pass `{ apiKey }` only and the hint cannot drift.
-export const aiKeyCredentialSchema = z.object({
-  apiKey: z.string().min(1),
-})
-export type AiKeyCredential = z.infer<typeof aiKeyCredentialSchema>
-
-/** Keys shorter than this get no hint, so a short key is never shown whole. */
-const AI_KEY_MIN_LENGTH_FOR_HINT = 8
-
-export const aiKeyCredentialPublicSchema = aiKeyCredentialSchema.transform(
-  ({ apiKey }) => ({
-    keyLast4:
-      apiKey.length >= AI_KEY_MIN_LENGTH_FOR_HINT ? apiKey.slice(-4) : "",
-  }),
-)
-export type AiKeyCredentialPublic = z.infer<typeof aiKeyCredentialPublicSchema>
-
-export const aiKeyCredentialTypeByProvider = {
-  openai: "ai_openai",
-  gemini: "ai_gemini",
-  claude: "ai_claude",
-  deepseek: "ai_deepseek",
-  openrouter: "ai_openrouter",
-} as const satisfies Record<AiKeyProvider, CredentialType> & {
-  [P in AiKeyProvider]: `ai_${P}`
-}
-
 export const credentialSchemas = {
   whatsapp: whatsappCredentialSchema,
   messenger: messengerCredentialSchema,
@@ -500,11 +450,6 @@ export const credentialSchemas = {
   tiktok: tiktokCredentialSchema,
   tiktokPublishing: tiktokPublishingCredentialSchema,
   make: makeCredentialSchema,
-  ai_openai: aiKeyCredentialSchema,
-  ai_gemini: aiKeyCredentialSchema,
-  ai_claude: aiKeyCredentialSchema,
-  ai_deepseek: aiKeyCredentialSchema,
-  ai_openrouter: aiKeyCredentialSchema,
 } as const
 
 export const credentialPublicSchemas = {
@@ -527,11 +472,6 @@ export const credentialPublicSchemas = {
   tiktok: tiktokCredentialPublicSchema,
   tiktokPublishing: tiktokPublishingCredentialPublicSchema,
   make: makeCredentialPublicSchema,
-  ai_openai: aiKeyCredentialPublicSchema,
-  ai_gemini: aiKeyCredentialPublicSchema,
-  ai_claude: aiKeyCredentialPublicSchema,
-  ai_deepseek: aiKeyCredentialPublicSchema,
-  ai_openrouter: aiKeyCredentialPublicSchema,
 } as const
 
 export type CredentialByType = {
@@ -554,11 +494,6 @@ export type CredentialByType = {
   tiktok: TiktokCredential
   tiktokPublishing: TiktokPublishingCredential
   make: MakeCredential
-  ai_openai: AiKeyCredential
-  ai_gemini: AiKeyCredential
-  ai_claude: AiKeyCredential
-  ai_deepseek: AiKeyCredential
-  ai_openrouter: AiKeyCredential
 }
 
 export type CredentialPublicByType = {
@@ -581,11 +516,6 @@ export type CredentialPublicByType = {
   tiktok: TiktokCredentialPublic
   tiktokPublishing: TiktokPublishingCredentialPublic
   make: MakeCredentialPublic
-  ai_openai: AiKeyCredentialPublic
-  ai_gemini: AiKeyCredentialPublic
-  ai_claude: AiKeyCredentialPublic
-  ai_deepseek: AiKeyCredentialPublic
-  ai_openrouter: AiKeyCredentialPublic
 }
 
 // ─── Update schemas (credential fields required except deliberate optionals) ─
