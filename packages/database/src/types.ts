@@ -149,6 +149,9 @@ export type IntegrationZaloPersonalModel =
   typeof schema.integrationZaloPersonalModel.$inferSelect
 export type IntegrationTelegramModel =
   typeof schema.integrationTelegramModel.$inferSelect
+export type IntegrationSmsModel = typeof schema.integrationSmsModel.$inferSelect
+export type IntegrationSmsServiceModel =
+  typeof schema.integrationSmsServiceModel.$inferSelect
 export type IntegrationVoiceModel =
   typeof schema.integrationVoiceModel.$inferSelect
 export type VoiceAudioCodesEndpointModel =
@@ -230,6 +233,10 @@ export type NewFacebookMarketingMessageRecipient =
   typeof schema.facebookMarketingMessageRecipientModel.$inferInsert
 export type FacebookMarketingMessagesAuthModel =
   typeof schema.facebookMarketingMessagesAuthModel.$inferSelect
+export type FacebookPageHelperAccountModel =
+  typeof schema.facebookPageHelperAccountModel.$inferSelect
+export type FacebookPageHelperInviteModel =
+  typeof schema.facebookPageHelperInviteModel.$inferSelect
 export type CommentAutomationModel =
   typeof schema.commentAutomationModel.$inferSelect
 export type CommentAutomationReplyModel =
@@ -404,6 +411,10 @@ export type InboxWithIntegrations = InboxModel & {
   integrationThreads?: IntegrationThreadsModel | null
   integrationMessenger?: IntegrationMessengerModel | null
   integrationTelegram?: IntegrationTelegramModel | null
+  /** `service` (the number's Messaging Service row, which holds the credentials) is loaded only by `inboxService.listWithIntegrationsByWorkspace` for workspace teardown; never send it to a client. */
+  integrationSms?:
+    | (IntegrationSmsModel & { service?: IntegrationSmsServiceModel })
+    | null
   integrationVoice?: IntegrationVoiceModel | null
   integrationWebchat?: IntegrationWebchatModel | null
   integrationWhatsapp?: IntegrationWhatsappModel | null

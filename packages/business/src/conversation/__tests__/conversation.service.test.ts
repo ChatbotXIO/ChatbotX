@@ -98,6 +98,12 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   inboxModel: {},
 }))
 
+// The workspace-lifecycle chain reaches the SMS service, which pulls in the
+// connection store bindings (they need the real schema).
+vi.mock("../../integration-sms/service", () => ({
+  integrationSmsService: {},
+}))
+
 vi.mock("@chatbotx.io/redis", () => ({
   // Identity passthrough: just calls the loader, so `findByOrFail`/`findBy`
   // hit `conversationFindFirst` directly without exercising real caching.
@@ -1557,7 +1563,7 @@ describe("ConversationService.updateBotEnabled quick-reply follow-up cancel", ()
         conversations: [{ id: "conv-1", contactId: "contact-1" }],
         triggerContext: { source: "manual" } as never,
       }),
-    ).resolves.toBeUndefined()
+    ).resolves.toEqual([])
 
     expect(invalidateCacheByTags).toHaveBeenCalledWith(
       expect.arrayContaining([expect.stringContaining("conv-1")]),
@@ -1581,9 +1587,10 @@ describe("ConversationService.updateBotEnabled quick-reply follow-up cancel", ()
     const transaction = vi.fn(
       async (fn: (client: unknown) => Promise<unknown>) => fn(savepoint),
     )
-    const updateWhere = vi.fn()
     const tx = {
-      update: () => ({ set: () => ({ where: updateWhere }) }),
+      update: () => ({
+        set: () => ({ where: () => ({ returning: async () => [] }) }),
+      }),
       transaction,
     }
     mocks.cancelQuickReplyFollowUps.mockRejectedValueOnce(new Error("boom"))
@@ -1596,7 +1603,7 @@ describe("ConversationService.updateBotEnabled quick-reply follow-up cancel", ()
         botPauseReason: "manual",
         tx: tx as never,
       }),
-    ).resolves.toBeUndefined()
+    ).resolves.toEqual([])
 
     expect(transaction).toHaveBeenCalledTimes(1)
     expect(mocks.cancelQuickReplyFollowUps).toHaveBeenCalledWith(
@@ -1698,9 +1705,7 @@ describe("ConversationService analytics attribution", () => {
   test("a failed attribution lookup still emits the event, unattributed, and never fails the handoff", async () => {
     mocks.latestAttribution.mockRejectedValue(new Error("db down"))
 
-    await expect(
-      handoff([{ id: "cv1", contactId: "c1" }]),
-    ).resolves.toBeUndefined()
+    await expect(handoff([{ id: "cv1", contactId: "c1" }])).resolves.toEqual([])
 
     const [payload] = dashboardPayloads()
     expect(payload).toMatchObject({ conversationId: "cv1" })
@@ -1886,9 +1891,12 @@ describe("ConversationService human-reply-window writers", () => {
     expect(handedOff).toBe(true)
     expect(lastSet()).toMatchObject({
       botEnabled: false,
-      botResumeAt: new Date("2026-01-02T00:00:00.000Z"),
       awaitingHumanReplySince: expect.anything(),
     })
+    // No duration: an extend-only SQL expression carrying now + 24h.
+    expect(JSON.stringify(lastSet().botResumeAt)).toContain(
+      "2026-01-02T00:00:00.000Z",
+    )
     expect(mocks.updateWhere).toHaveBeenCalledWith({
       and: [
         { eq: [undefined, "conv-1"] },

@@ -21,6 +21,7 @@ import { ScrollArea } from "@chatbotx.io/ui/components/ui/scroll-area"
 import { DirectUploadButton } from "@chatbotx.io/ui/components/uploader/direct-upload-button"
 import { getMimeTypeFromFile } from "@chatbotx.io/ui/lib/file-types"
 import { cn } from "@chatbotx.io/ui/lib/utils"
+import { MAX_UPLOAD_FILE_BYTES } from "@chatbotx.io/utils/file-upload-limit"
 import {
   ChevronLeftIcon,
   FolderIcon,
@@ -835,7 +836,7 @@ export function MediaLibraryDialog({
                     : "image/png,image/jpeg,image/gif,video/mp4,audio/*,application/*"
                 }
                 label={t("upload")}
-                maxSize={52_428_800} // 50MB
+                maxSize={MAX_UPLOAD_FILE_BYTES}
                 multiple
                 onUploadError={(error, file) => {
                   toast.error(t("uploadFailed", { name: file.name }), {
@@ -851,9 +852,19 @@ export function MediaLibraryDialog({
                     mimeType,
                     size: file.size,
                   })
-                  if (result?.data) {
-                    onFileCreated?.({ ...result.data, url: publicUrl })
+                  const created = result?.data
+                  if (!created) {
+                    return
                   }
+                  if ("mediaLibraryFileInvalid" in created) {
+                    toast.error(t("uploadFailed", { name: file.name }), {
+                      description: t(
+                        `fileInvalid.${created.mediaLibraryFileInvalid.reason}`,
+                      ),
+                    })
+                    return
+                  }
+                  onFileCreated?.({ ...created, url: publicUrl })
                 }}
                 uploadPath={`${uploadPath ?? `public/space/${workspaceId}/media-library`}${activeFolderId ? `/${activeFolderId}` : ""}`}
                 workspaceId={workspaceId}

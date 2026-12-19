@@ -36,6 +36,7 @@ import {
 import { detectConversationAndContactInbox } from "../../lib/db"
 import { logger } from "../../lib/logger"
 import { saveResultToCustomField } from "../utils/contact"
+import { runCommentAutomationTestRef } from "./comment-automation/test-link"
 import { sendPollCard } from "./poll"
 
 export async function runRef(data: IntegrationJobRunRef["data"]) {
@@ -109,6 +110,15 @@ export async function runRef(data: IntegrationJobRunRef["data"]) {
   }
 
   try {
+    if (refData.type === "comment-automation-test") {
+      await runCommentAutomationTestRef({
+        token: refData.token,
+        conversation,
+        contactInbox,
+      })
+      return
+    }
+
     if (refData.type === "draft") {
       logger.debug(`Draft ref: ${ref}`)
       const { flowId } = refData

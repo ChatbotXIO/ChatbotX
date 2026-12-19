@@ -142,8 +142,18 @@ export type ChatJobSendFlowStep = {
     sentByUserId?: string
     /** See {@link CommentAnchor}. */
     commentAnchor?: CommentAnchor
+    /**
+     * Set by the flow runner for a Send Text in an SMS node whose run is on
+     * another channel and whose contact has no SMS contact inbox: the text is
+     * texted to `to` from the SMS inbox `inboxId`, while the message is stored
+     * on the run's own contact inbox (marked `deliveryChannel: "sms"`).
+     */
+    smsDirect?: SmsDirectDelivery
   }
 }
+
+/** See `ChatJobSendFlowStep["data"]["smsDirect"]`. */
+export type SmsDirectDelivery = { inboxId: string; to: string }
 
 export type ChatJobSendChatMessage = {
   type: typeof ChatJobAction.sendChatMessage
@@ -234,6 +244,8 @@ export type ChatJobSendTyping = {
     contactInbox: ContactInboxModel
     typing: boolean
     seconds?: number
+    /** Epoch ms after which the indicator is no longer wanted; a later job is skipped. */
+    expiresAt?: number
     metadata?: MetadataPayload
   }
 }
@@ -303,6 +315,8 @@ export type ChatJobChangeChannelMessageState = {
     moderation?: ChatJobCommentModeration
     /** Set only by a per-post comment setting; only that source consumes a message. */
     usageSource?: ChatJobUsageSource
+    /** Set by a comment automation's like: it may go out with a helper account. */
+    fromCommentAutomation?: boolean
   }
 }
 

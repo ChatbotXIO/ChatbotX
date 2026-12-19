@@ -214,7 +214,12 @@ export type RefreshContactProfileSkippedReason =
 /** Client contract for `refreshContactProfileAction` — `failed` and
  * `unavailable` are returned, never thrown. */
 export type RefreshContactProfileResult =
-  | { status: "updated"; contact: ContactResource }
+  | {
+      status: "updated"
+      contact: ContactResource
+      /** The language just stored on the refreshed contact inbox, if any. */
+      language?: string
+    }
   | { status: "skipped"; reason: RefreshContactProfileSkippedReason }
   | { status: "unavailable" }
   | { status: "failed" }

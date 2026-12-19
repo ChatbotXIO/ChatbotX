@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   updateConversation: vi.fn(),
   isExecuting: false,
   actionCallbacks: [] as Array<{
-    onSuccess?: () => void
+    onSuccess?: (props?: { data?: unknown }) => void
     onError?: (props: { error: { serverError?: string } }) => void
   }>,
   conversation: {
@@ -196,15 +196,19 @@ describe("SendProductsDialogTrigger", () => {
     expect(mocks.disableBot).not.toHaveBeenCalled()
   })
 
-  test("pausing the bot updates the conversation in the store", () => {
+  test("pausing the bot caches the state the server saved", () => {
     render()
 
-    act(() => botCallbacks().onSuccess?.())
-
-    expect(mocks.updateConversation).toHaveBeenCalledWith(
-      "conv-1",
-      expect.objectContaining({ botEnabled: false }),
+    act(() =>
+      botCallbacks().onSuccess?.({
+        data: [{ id: "conv-1", botEnabled: false, botResumeAt: null }],
+      }),
     )
+
+    expect(mocks.updateConversation).toHaveBeenCalledWith("conv-1", {
+      botEnabled: false,
+      botResumeAt: null,
+    })
   })
 
   test.each([

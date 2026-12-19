@@ -7,7 +7,12 @@ import {
 } from "@/features/conversions/lib/rule-sentence"
 import en from "../messages/en.json"
 
-const t = createTranslator({ locale: "en", messages: en })
+// Typed as the app's translator: inferring keys from the full en.json here
+// makes `t(<literal key>)` a union too complex for tsc (TS2590).
+const t = createTranslator({
+  locale: "en",
+  messages: en,
+}) as unknown as Parameters<typeof describeRule>[0]
 const format = createFormatter({ locale: "en" })
 
 const sentenceFor = (firstReplyOnly: boolean) =>

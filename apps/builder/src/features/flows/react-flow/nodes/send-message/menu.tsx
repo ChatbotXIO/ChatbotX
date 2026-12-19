@@ -80,12 +80,13 @@ const ALL_MENU_ITEMS = (
     icon: KeyboardIcon,
     stepType: stepTypes.enum.getUserData,
     // Author copy: a new step starts with the Skip label in the UI language.
-    // Voice has no quick replies, so no Skip label.
+    // Voice and SMS have no quick replies, so no Skip label.
     props: {
-      skipButtonLabel:
-        menuData?.beforeStep?.channel === channelTypes.enum.voice
-          ? ""
-          : t("states.skip"),
+      skipButtonLabel: TEXT_ONLY_CHANNELS.has(
+        menuData?.beforeStep?.channel ?? "",
+      )
+        ? ""
+        : t("states.skip"),
     },
   },
   sendGif: {
@@ -196,7 +197,13 @@ const BASE_MENU_ORDER = [
   "actions",
 ] as const
 
-export const VOICE_MENU_ORDER = ["sendText", "getUserData", "actions"] as const
+/** Text-only channels (Voice, SMS): no media, cards or quick replies. */
+const TEXT_ONLY_CHANNELS = new Set<string>([
+  channelTypes.enum.voice,
+  channelTypes.enum.sms,
+])
+
+const TEXT_ONLY_MENU_ORDER = ["sendText", "getUserData", "actions"] as const
 
 const WHATSAPP_MENU_EXTRAS = [
   "whatsappFlow",
@@ -252,8 +259,8 @@ export const sendMessageEditorMenus = (
     channel === channelTypes.enum.whatsapp ||
     channel === channelTypes.enum.omnichannel
   let menuOrder: readonly string[] = BASE_MENU_ORDER
-  if (channel === channelTypes.enum.voice) {
-    menuOrder = VOICE_MENU_ORDER
+  if (TEXT_ONLY_CHANNELS.has(channel ?? "")) {
+    menuOrder = TEXT_ONLY_MENU_ORDER
   } else if (includesWhatsappExtras) {
     menuOrder = [...BASE_MENU_ORDER, ...WHATSAPP_MENU_EXTRAS]
   }

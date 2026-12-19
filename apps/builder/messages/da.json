@@ -933,7 +933,9 @@
       "noImageAttachment": "Intet billede vedhæftet",
       "moderated": "Skjult eller slettet af moderering",
       "postHashtagNotMatched": "Opslaget har intet matchende hashtag",
-      "postCaptionUnavailable": "Opslagets tekst kunne ikke læses"
+      "postCaptionUnavailable": "Opslagets tekst kunne ikke læses",
+      "contactHasPhoneNumber": "Kontakten har allerede et telefonnummer",
+      "commentHasPhoneNumber": "Kommentaren indeholder et telefonnummer"
     },
     "replyTo": {
       "mentions": "Kommentarer med nok omtaler",
@@ -1077,6 +1079,50 @@
       "description": "Svar kun på opslag, hvis tekst indeholder mindst ét af disse hashtags. Skriv et hashtag, og tryk på Enter. Et hashtag, der tilføjes et opslag senere, registreres inden for ca. 10 minutter.",
       "placeholder": "f.eks. automation",
       "required": "Tilføj mindst ét hashtag."
+    },
+    "schedule": {
+      "enabled": "Svar kun i bestemte tidsrum",
+      "startTime": "Fra",
+      "endTime": "Til",
+      "hint": "Bruger arbejdsområdets tidszone og gælder både det offentlige svar og den private besked. Hvis sluttiden er før starttiden, løber tidsrummet hen over natten."
+    },
+    "phoneOptions": {
+      "title": "Telefonnummer",
+      "skipPublicReplyIfContactHasPhone": "Svar ikke på kommentaren, hvis kontakten allerede har et telefonnummer",
+      "skipPrivateReplyIfContactHasPhone": "Send ikke den private besked, hvis kontakten allerede har et telefonnummer",
+      "skipPrivateReplyIfCommentHasPhone": "Send ikke den private besked, hvis kommentaren indeholder et telefonnummer",
+      "savePhoneToContact": "Gem telefonnummeret fra kommentaren på kontakten",
+      "savePhoneToContactDescription": "Når en kommentar indeholder et telefonnummer, gemmes det som kontaktens telefonnummer."
+    },
+    "saveToCustomFields": {
+      "title": "Gem kommentaren i brugerdefinerede felter",
+      "description": "Hver besvaret kommentar overskriver de felter, du vælger.",
+      "commentText": "Kommentartekst",
+      "phoneNumber": "Telefonnummer i kommentaren",
+      "commentId": "Kommentar-ID",
+      "postId": "Opslags-ID",
+      "none": "Gem ikke"
+    },
+    "replyRules": {
+      "title": "Nøgleordsgrupper",
+      "description": "Giv forskellige kommentarer forskellige svar. Grupperne tjekkes oppefra og ned, og den første, der matcher, sender sit svar.",
+      "add": "Tilføj gruppe",
+      "moveUp": "Flyt op",
+      "moveDown": "Flyt ned",
+      "ruleLabel": "Gruppe {number}",
+      "conditionType": "Når kommentaren",
+      "condition": {
+        "keywords": "Har et nøgleord",
+        "phoneNumber": "Indeholder et telefonnummer",
+        "mentions": "Tagger personer"
+      },
+      "match": "Match",
+      "defaultReplyHint": "Hvis ingen gruppe matcher, bruges standardsvaret ovenfor."
+    },
+    "testOnMessenger": {
+      "button": "Test på Messenger",
+      "saveFirst": "Gem dine ændringer først, og test derefter.",
+      "opened": "Messenger er åbnet. Tryk på Kom i gang, hvis du bliver spurgt, for at modtage beskeden."
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "Kommentar markeret som ordre oprettet",
       "commentedDuringLive": "Kommenterede under en livestream",
       "reviewRecommendation": "Sideanmeldelse",
-      "orderStatus": "Ordrestatus"
+      "orderStatus": "Ordrestatus",
+      "botResumesAt": "Bot genoptages"
     },
     "fieldGroups": {
       "opportunity": "Salgsmulighed",
@@ -1249,7 +1296,6 @@
       "customFields": "Brugerdefinerede felter",
       "botFields": "Bot Felter",
       "email": "E-mail",
-      "sms": "SMS",
       "ctwaAds": "Annoncer",
       "pipeline": "Pipelines"
     },
@@ -1341,7 +1387,11 @@
       "value": "Skjult",
       "label": "Du har ikke tilladelse til at se eller ændre denne betingelse."
     },
-    "reviewRecommendationUnknown": "Anbefaling ikke angivet"
+    "reviewRecommendationUnknown": "Anbefaling ikke angivet",
+    "botPauseKinds": {
+      "scheduled": "På pause indtil et bestemt tidspunkt",
+      "forever": "På pause indtil den tændes igen"
+    }
   },
   "fields": {
     "optionalHint": "(valgfri)",
@@ -3088,7 +3138,10 @@
     "tiktokPublishing": {
       "label": "TikTok-udgivelse"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-samtykke"
+    }
   },
   "flows": {
     "export": {
@@ -3193,6 +3246,10 @@
       "openWebsite": "Åbn Websted",
       "optInEmail": "Opt I E-mail",
       "optOutEmail": "Opt Out E-mail",
+      "sms": "SMS",
+      "optInSms": "Angiv SMS-samtykke",
+      "optOutSms": "Angiv SMS-afmelding",
+      "optInSmsHint": "SMS sendes kun til kontakter, der har givet samtykke via dette trin. Placer det først i et Default Reply, der svarer nye afsendere.",
       "performAction": "Perform Handling",
       "removeContactTag": "Fjern Kontakt Tag",
       "setMessengerUserPersistentMenu": "Set Bruger Persistent Menu",
@@ -3345,11 +3402,15 @@
       "timezone": "Konto Tidszone",
       "contactTimezone": "Kontakt Tidszone"
     },
+    "viewer": {
+      "typingForSeconds": "Skriver i {seconds, plural, one {# sekund} other {# sekunder}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Vælg en WhatsApp skabelon",
       "selectMessengerTemplatePlaceholder": "Vælg en Messenger skabelon",
       "preview": "Preview",
       "typingSecondsLabel": "Typing for (sekunder)",
+      "typingSecondsDescription": "Viser «skriver…» i så lang tid og sender derefter den næste besked. Kanaler, der ikke kan vise skrivning, venter blot.",
       "lookupColumnsLabel": "Lookup Kolonner:",
       "filterModeAnd": "Og",
       "filterModeOr": "Eller"
@@ -4683,6 +4744,9 @@
       "generic": "Forbindelsen blev annulleret: nogle tilladelser blev ikke givet. Tilslut igen, og accepter alle anmodede tilladelser.",
       "tiktok": "TikTok-forbindelsen blev annulleret: nogle tilladelser blev ikke givet. Tilslut igen, og accepter alle anmodede tilladelser."
     },
+    "channelLimitReached": {
+      "generic": "Dit abonnement har ikke plads til endnu en kanal."
+    },
     "reconnect": {
       "success": "Kanal reconnected successfully.",
       "errors": {
@@ -4814,6 +4878,36 @@
       "liveHubStep2": "Vælg \"AudioCodes Bot API\", og vælg HTTP-tilstand.",
       "liveHubStep3": "Indsæt bot-URL'en og sikkerhedstokenet ovenfra.",
       "liveHubStep4": "Rut dine numre til denne bot. DTMF kræver ingen indstilling."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Indtast Account SID og Auth Token fra din Twilio Console, og vælg derefter de numre, der skal forbindes. Hvert nummer bliver sin egen SMS-indbakke.",
+      "loadNumbers": "Indlæs numre",
+      "numbersLabel": "Telefonnumre",
+      "noNumbers": "Der blev ikke fundet nogen telefonnumre på denne Twilio-konto.",
+      "alreadyConnected": "Allerede forbundet",
+      "notSmsCapable": "Dette nummer kan ikke sende eller modtage SMS.",
+      "inUseWarning": "Beskeder til dette nummer går i dag til {url}. Når det er forbundet, kommer de her i stedet; afbrydes forbindelsen, går de tilbage.",
+      "consentNote": "Intet sendes til en kontakt, før et flow har givet samtykke med Angiv SMS-samtykke.",
+      "authFailed": "Twilio afviste Account SID eller Auth Token.",
+      "connectInProgress": "En anden forbindelse for denne Twilio-konto er i gang. Prøv igen om lidt.",
+      "channelHidden": "SMS er ikke tilgængelig for dette workspace.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Færdig",
+      "status": {
+        "connected": "Forbundet",
+        "duplicated": "Allerede forbundet",
+        "failed": "Mislykkedes"
+      },
+      "reason": {
+        "notFound": "Nummeret blev ikke fundet på denne Twilio-konto.",
+        "notSmsCapable": "Dette nummer kan ikke sende eller modtage SMS.",
+        "inOtherService": "Findes allerede i en anden Twilio Messaging Service. Fjern det derfra først.",
+        "duplicated": "Allerede forbundet i dette eller et andet workspace.",
+        "unknown": "Noget gik galt. Prøv igen."
+      }
     }
   },
   "workspace": {
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "Synced successfully",
     "nameAlreadyExists": "{feature} navn allerede exists",
     "unknownError": "Ukendt fejl",
+    "sendConnectionError": "Kunne ikke få forbindelse til serveren. Tjek din forbindelse, og prøv igen.",
     "updatedSuccess": "{feature} er opdateret",
     "updateFileComingSoon": "Opdater fil functionality coming soon",
     "videoError": "Video fejl",
@@ -5132,7 +5227,60 @@
       "cameFrom": "Kom fra TikTok-annonce:",
       "adId": "Annonce-ID: {adId}",
       "watchVideo": "Se video"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Filer der skal sendes",
+      "remove": "Fjern {name}",
+      "retryFile": "Prøv at uploade {name} igen",
+      "uploadingProgress": "Uploader {done} af {total}",
+      "failedTransfer": "Upload mislykkedes",
+      "failedRefused": "Ikke accepteret",
+      "waitForSend": "Vent, til den aktuelle besked er sendt.",
+      "duplicateSkipped": "Dublerede filer sprunget over: {count}",
+      "leftOut": "Filer der ikke blev tilføjet: {count}. {channel} tager færre filer pr. besked.",
+      "textInvalid": "Beskedteksten er tom eller for lang.",
+      "translationTextWithFiles": "Tekst sendt sammen med filer kan ikke oversættes. Send teksten alene, eller slå oversættelse fra for denne samtale.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kan ikke sende filer her.",
+        "kindNotSupported": "{name}: {channel} kan ikke sende denne filtype her.",
+        "formatNotSupported": "{name}: {channel} accepterer kun {formats}.",
+        "fileTooLarge": "{name} er for stor. {channel} accepterer filer op til {limit}.",
+        "tooManyAttachments": "{channel} tager højst {max} filer pr. besked her. Fjern nogle.",
+        "tooManyMessages": "Det ville give mere end {max} beskeder på {channel}. Fjern nogle filer.",
+        "singleMessageOnly": "Et privat svar er én besked: kun tekst, kun billeder eller én enkelt fil.",
+        "empty": "{name} er tom."
+      },
+      "uploadInvalid": {
+        "notFound": "En fil blev ikke fundet på serveren. Tilføj den igen.",
+        "notUploaded": "En fil blev ikke uploadet, eller uploaden udløb. Den er tilbage i feltet.",
+        "empty": "En fil kom frem tom. Tilføj den igen.",
+        "tooLarge": "En fil overskrider størrelsesgrænsen.",
+        "contentTypeMismatch": "En fil er ikke af den angivne type.",
+        "alreadyUsed": "Denne besked er muligvis allerede sendt. Tjek samtalen først."
+      },
+      "recovery": {
+        "message": "Denne besked er muligvis allerede sendt. Tjek samtalen først.",
+        "discard": "Kassér",
+        "sendAgain": "Send igen",
+        "discardTitle": "Kassere denne besked?",
+        "discardDescription": "Tekst og filer fjernes fra feltet. Hvis den ikke blev sendt, går den tabt."
+      },
+      "leaveWithDraft": {
+        "title": "Vil du kassere den besked, du skriver?",
+        "body": "Du svarer på en ældre kommentar. Hvis du forlader denne samtale, kasseres den besked, du skriver.",
+        "stay": "Bliv",
+        "leave": "Forlad"
+      },
+      "replaceFiles": {
+        "title": "Erstat filerne i feltet?",
+        "description": "Billederne i det gemte svar erstatter de filer, du tilføjede fra denne computer, og som ikke er sendt.",
+        "confirm": "Erstat"
+      }
+    },
+    "smsOptInRequired": "Denne kontakt har ikke givet samtykke til SMS. Giv samtykke med flowtrinnet Angiv SMS-samtykke.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Sendt via SMS",
+    "receivedViaSms": "Modtaget via SMS"
   },
   "instagram": {
     "description": "Denne integration lets du opret Instagram bots.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "Generelt Indstillinger",
       "messageTemplates": "Besked Skabeloner",
-      "conversionsApi": "Ads Optimization"
+      "conversionsApi": "Ads Optimization",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "På",
       "off": "Off",
       "termsRequired": "Page administrator must accept den Facebook Page Kontakt Terms:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "Zalo-login fornyet",
     "reconnected": "Zalo-konto forbundet igen",
     "reconnect": "Forbind igen",
-    "scanAgain": "Scan QR-koden igen",
     "statusLabel": "Status",
     "status": {
       "connected": "Forbundet",
@@ -6191,9 +6426,9 @@
       "disconnected": "Afbrudt"
     },
     "lastError": {
-      "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Scan en ny QR-kode.",
+      "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Tryk på Genopret forbindelse, og scan QR-koden med Zalo-appen.",
       "sessionReplaced": "Zalo Web blev åbnet et andet sted, så beskederne stoppede. Forbind igen for at fortsætte (det Zalo Web bliver logget ud).",
-      "proxyUnreachable": "Denne kanals proxy virker ikke længere, så beskederne er stoppet. Ret proxyen for at fortsætte."
+      "proxyUnreachable": "Ingen af kanalens proxyer virker, så beskederne er stoppet. Ret proxyerne, eller tryk på Genopret forbindelse for at fortsætte."
     },
     "errors": {
       "generic": "Noget gik galt. Prøv igen."
@@ -6282,20 +6517,14 @@
       "open": "Proxy",
       "fix": "Ret proxy",
       "title": "Proxy til denne Zalo-konto",
-      "description": "Alt, hvad denne kanal gør på Zalo, går gennem denne proxy: modtage og sende beskeder, synkronisere gamle beskeder, opslag og venneanmodninger. Brug en proxy i Vietnam.",
-      "current": "Nuværende proxy: {address}",
       "none": "Ingen proxy: kanalen bruger serverens adresse.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Ingen proxy",
-      "urlLabel": "Proxyadresse",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Test",
       "save": "Gem",
       "remove": "Fjern proxy",
       "removed": "Proxy fjernet",
       "saved": "Proxy gemt",
-      "testOk": "Zalo kan nås gennem denne proxy ({ms} ms).",
-      "testFirst": "Test proxyen, før du gemmer.",
       "needsRescan": "Zalo loggede kontoen ud, efter adressen ændrede sig. Scan QR-koden igen.",
       "reasons": {
         "invalidUrl": "Ikke en gyldig proxyadresse. Brug http://bruger:adgangskode@IP:port.",
@@ -6305,7 +6534,25 @@
         "rejected": "Proxyen afviste at forbinde til Zalo.",
         "zaloUnreachable": "Proxyen kunne ikke nå Zalo.",
         "timeout": "Proxyen svarede ikke i tide."
-      }
+      },
+      "listDescription": "Alt hvad denne kanal gør på Zalo går gennem en proxy: modtagelse og afsendelse af beskeder, synkronisering af gamle beskeder, opslag og venneanmodninger. Brug proxyer i Vietnam. Angiv også reserver: når den aktive proxy holder op med at virke, skifter kanalen til den næste, der virker.",
+      "listLabel": "Proxyadresser (én pr. linje)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Prioriteret rækkefølge: den første, der virker, bruges; de andre er reserver. Op til 10.",
+      "tooMany": "Op til {max} proxyer.",
+      "lineOk": "Linje {line}: Zalo kan nås ({ms} ms).",
+      "lineFailed": "Linje {line}: {reason}",
+      "savedList": "Gemte proxyer:",
+      "inUse": "I brug",
+      "retryLabel": "Prøv igen, når alle proxyer er nede",
+      "retryOff": "Fra (vent på mig)",
+      "retryEvery": "Hver {minutes}. min",
+      "retryHint": "Når ingen af proxyerne virker, testes de igen med dette interval, og kanalen genoptages af sig selv med den første, der svarer.",
+      "retrySaved": "Indstilling for genforsøg gemt",
+      "testFirstList": "Test proxyerne før du gemmer: mindst én skal virke.",
+      "noneWorking": "Ingen af kanalens proxyer virker. Ret dem i Proxy-dialogen.",
+      "rowLabelWithSpares": "Proxy: {address} · reserver: {count}",
+      "rowRetry": "Prøver igen hver {minutes}. min"
     },
     "syncOffer": {
       "title": "Synkroniser gamle beskeder?",
@@ -6313,7 +6560,8 @@
       "proxyNote": "Zalo tillader det kun gennem en proxy i Vietnam. Den proxy bruges derefter til alle kanalens beskeder, ikke kun til synkroniseringen.",
       "skip": "Spring over",
       "sync": "Synkroniser"
-    }
+    },
+    "signedOutScanQr": "Zalo har logget denne konto ud. Scan QR-koden for at logge ind igen."
   },
   "telegram": {
     "description": "Denne integration lets du opret Telegram bots.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "Disse filer slettes permanent fra serveren. Denne handling kan ikke fortrydes.",
     "filesCount": "{count, plural, =0 {Ingen filer} =1 {1 fil} other {# filer}}",
     "openMediaLibrary": "Åbn mediebibliotek",
-    "uploadFailed": "Kunne ikke uploade {name}"
+    "uploadFailed": "Kunne ikke uploade {name}",
+    "fileInvalid": {
+      "notUploaded": "Filen blev ikke færdiguploadet. Prøv igen.",
+      "empty": "Filen er tom.",
+      "tooLarge": "Filen overskrider grænsen på 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Annoncer",
@@ -16640,6 +16893,7 @@
       "assignee": "Ansvarlig",
       "searchTags": "Søg i tags",
       "searchAssignees": "Søg i ansvarlige",
+      "inboxRemoved": "Fjernet indbakke",
       "untagged": "Ingen tags",
       "matchAll": "Tag A og tag B (har dem alle)",
       "matchAny": "Tag A eller tag B (har mindst ét)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Sæt botten på pause i",
+    "presets": {
+      "hour": "1 time",
+      "day": "1 dag",
+      "forever": "Indtil den tændes igen",
+      "custom": "Brugerdefineret"
+    },
+    "amount": "Indtast et tal",
+    "units": {
+      "minutes": "Minutter",
+      "hours": "Timer",
+      "days": "Dage"
+    },
+    "resumesIn": "Botten genoptages om {duration} ({time})",
+    "pausedIndefinitely": "Botten er sat på pause på ubestemt tid",
+    "pause": "Sæt botten på pause",
+    "invalidAmount": "Indtast et helt tal på mindst 1, i alt højst 365 dage."
   }
 }

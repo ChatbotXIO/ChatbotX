@@ -8,8 +8,9 @@ import {
   isZaloPersonalSessionError,
   UPLOAD_DONE_TTL_SECONDS,
   uploadDoneKey,
+  type ZaloPersonalAuthValue,
 } from "@chatbotx.io/integration-zalo-personal"
-import { testZaloAccountProxy } from "@chatbotx.io/integration-zalo-personal/proxy-check"
+import { findWorkingZaloAccountProxy } from "@chatbotx.io/integration-zalo-personal/proxy-check"
 import { startZaloListener } from "@chatbotx.io/integration-zalo-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
@@ -35,6 +36,55 @@ const SWEEP_INTERVAL_MS = 20_000
  */
 const messageJobId = (zaloUserId: string, msgId: string): string =>
   `zalop-${zaloUserId}-${msgId}`.replaceAll(":", "-")
+
+type ProxyTarget = {
+  id: string
+  workspaceId: string
+  auth: Record<string, unknown>
+}
+
+/**
+ * Finds a working proxy of the account's list and, when it is not the one in
+ * use, moves the account to it. `null` (nothing to do) when the account has
+ * no proxy or its list was changed while it was tested: the listener picks
+ * the new list up on its own.
+ */
+const failoverZaloProxy = async (target: ProxyTarget) => {
+  const auth = target.auth as ZaloPersonalAuthValue
+  const found = await findWorkingZaloAccountProxy(auth)
+  if (!found) {
+    return null
+  }
+  if (found.status === "switched" && auth.proxy) {
+    const switched = await integrationZaloPersonalService.switchActiveProxy({
+      id: target.id,
+      workspaceId: target.workspaceId,
+      proxy: auth.proxy,
+      index: found.index,
+    })
+    return switched ? "switched" : null
+  }
+  return found.status
+}
+
+/**
+ * Scheduled retry of an account stopped because all its proxies were dead:
+ * on a working proxy, resumes it, only if it still waits for this retry
+ * (same list, still `proxy_unreachable`, connection not paused/removed).
+ */
+const resumeAfterProxyRetry = async (target: ProxyTarget) => {
+  const auth = target.auth as ZaloPersonalAuthValue
+  const found = await findWorkingZaloAccountProxy(auth)
+  if (!(found && auth.proxy) || found.status === "allDead") {
+    return false
+  }
+  return await integrationZaloPersonalService.resumeAfterProxyRetry({
+    id: target.id,
+    workspaceId: target.workspaceId,
+    proxy: auth.proxy,
+    index: found.index,
+  })
+}
 
 const toLogData = (data: Record<string, unknown>) => {
   const { err, ...rest } = data
@@ -69,8 +119,20 @@ const startListenerSupervisor = () => {
         handlers,
       ),
     isSessionError: isZaloPersonalSessionError,
-    checkProxy: (auth) =>
-      testZaloAccountProxy(auth as Parameters<typeof testZaloAccountProxy>[0]),
+    failoverProxy: (target) => failoverZaloProxy(target),
+    proxyRetry: {
+      listTargets: () =>
+        integrationZaloPersonalService.listProxyRetryTargets({
+          limit: 10_000,
+        }),
+      claim: (key, owner, ttl) => distributedStore.claimKey(key, owner, ttl),
+      resume: async (target) => {
+        const resumed = await withBlockedOwnerGuard(target.workspaceId, () =>
+          resumeAfterProxyRetry(target),
+        )
+        return resumed === true
+      },
+    },
     enqueueMessage: async (target, payload) => {
       const data = {
         integrationType: "zaloPersonal",

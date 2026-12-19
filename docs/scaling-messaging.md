@@ -657,6 +657,17 @@ answered it. With no record (its own earlier attempt took it, a worker of the pr
 cleared the list, or the record expired) the job goes on as before. It leaves later entries to
 their own jobs.
 
+When no keyword answered, the job takes the messages queued since it read its batch, right
+before the AI agent reads the conversation (`claimQueuedMessagesForReply`), so one reply covers
+them all, as when they come within the delay. They are recorded as taken by the trigger, so their
+jobs stop. Taking stops at the first message a Keyword answers: it and every later one stay
+queued for the next job, whose trigger is the last of them. The AI history (the cached context,
+its first build and the database fallback) leaves out a customer message another job answers:
+one still queued, or one stored after the trigger that the job did not take. Replies are never
+left out, so the model sees what was already answered. A message stored after the claim (once
+the AI is reading the conversation or writing) gets its own reply from the next job. A failed
+claim fails the job: it may have taken messages already, and the retry finds them on record.
+
 The lists expire after `max(5 × delay, 10800)` seconds, refreshed on every push (the delay is
 at most 180 s). An entry is lost only if workers stay down or
 backlogged for that long;

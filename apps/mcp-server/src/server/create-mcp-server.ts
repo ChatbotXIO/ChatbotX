@@ -20,6 +20,13 @@ import {
   omitTransportOnlyFields,
 } from "../profiles/claude"
 import {
+  handleClaudeCatalogCall,
+  isClaudeCatalogTool,
+  previewReadFilter,
+  reachesAnotherRoute,
+  stateLookupReachesAnotherRoute,
+} from "../profiles/claude-catalog"
+import {
   executeOpenAiTool,
   handleOpenAiGuide,
   listOpenAiTools,
@@ -104,8 +111,8 @@ const introspectCaller = async (
 
 /**
  * The Claude connector profile: a fixed allow-list of live operations, each
- * its own tool, plus `get_guide`. OAuth only (the transport rejects anything
- * else); never the environment API key.
+ * its own tool, plus `get_guide` and, behind a flag, the catalog tools. OAuth
+ * only (the transport rejects anything else); never the environment API key.
  */
 const configureClaudeProfile = (
   mcpServer: McpServer,
@@ -128,14 +135,32 @@ const configureClaudeProfile = (
       return errorResult(NO_CREDENTIAL_MESSAGE)
     }
     await refreshOpenApiSpecIfStale()
+    if (isClaudeCatalogTool(name, env.CHATBOTX_MCP_CLAUDE_CATALOG)) {
+      return await handleClaudeCatalogCall(name, toolArgs, {
+        credentials,
+        introspection: await introspectCaller(credentials),
+        omitTransportOnlyFields,
+      })
+    }
     const tool = getClaudeTool(name)
     if (!tool) {
       return errorResult(`Unknown tool: ${name}`)
+    }
+    // Same refusal as the catalog tools: a filled path that resolves to a
+    // sibling route, or (for a call that asks first) whose confirmation read
+    // would, runs another operation than the one named.
+    if (
+      reachesAnotherRoute(tool, toolArgs) ||
+      (tool.hitlPolicy !== "none" &&
+        stateLookupReachesAnotherRoute(tool, toolArgs))
+    ) {
+      return errorResult("Invalid path parameter: it names another operation.")
     }
     return omitTransportOnlyFields(
       name,
       await executeTool(tool, toolArgs, credentials, {
         confirmationAsResult: true,
+        previewReadFilter: previewReadFilter(env.CHATBOTX_MCP_CLAUDE_CATALOG),
       }),
     )
   })

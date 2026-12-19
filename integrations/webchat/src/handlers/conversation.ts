@@ -3,10 +3,10 @@ import { logger } from "../lib/logger"
 import type { WebchatAuthValue } from "../schema"
 
 export const sendTyping: ConversationHandlers<WebchatAuthValue>["sendTyping"] =
-  (props): Promise<void> => {
+  (props) => {
     const {
       ctx,
-      data: { contact, typing },
+      data: { contact, typing, seconds },
     } = props
 
     // Deliberately fire-and-forget: a typing indicator is inherently
@@ -16,7 +16,7 @@ export const sendTyping: ConversationHandlers<WebchatAuthValue>["sendTyping"] =
     ctx.platform
       .publishGuestRealtimeEvent(contact.sourceId, {
         eventType: "typing",
-        data: { typing },
+        data: { typing, seconds },
       })
       .catch((error: unknown) => {
         logger.error(
@@ -25,7 +25,7 @@ export const sendTyping: ConversationHandlers<WebchatAuthValue>["sendTyping"] =
         )
       })
 
-    return Promise.resolve()
+    return Promise.resolve({ shown: typing })
   }
 
 export const conversationHandlers = {

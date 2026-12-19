@@ -3,6 +3,7 @@
 import {
   hasEmptyProfileName,
   hasOnDemandProfileApi,
+  isMissingLateProfileDetails,
 } from "@chatbotx.io/business/contact-profile-rules"
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import { type RefObject, useEffect, useRef } from "react"
@@ -36,16 +37,16 @@ export type UseAutoRefreshContactProfileProps = {
 }
 
 /**
- * Among the contact's on-demand-capable inboxes (the channels
- * `hasOnDemandProfileApi` says the builder can fetch a profile from), the
- * one with the most recent `lastMessageAt` — the "newest capable inbox" half
- * of the worker's `resolveMessengerUserContext`
+ * The contact's on-demand-capable inboxes (the channels `hasOnDemandProfileApi`
+ * says the builder can fetch a profile from), most recent `lastMessageAt`
+ * first — the "newest capable inbox" half of the worker's
+ * `resolveMessengerUserContext`
  * (apps/worker/src/integration/handlers/messenger-context.ts). No fallback:
- * only this inbox is ever attempted.
+ * only one inbox is ever attempted.
  */
-const selectOnDemandInbox = (
+const newestOnDemandInboxes = (
   contactInboxes: readonly ConversationContactInboxResource[],
-): ConversationContactInboxResource | undefined =>
+): ConversationContactInboxResource[] =>
   contactInboxes
     .filter((contactInbox) =>
       hasOnDemandProfileApi(contactInbox.channel as ChannelType),
@@ -54,18 +55,22 @@ const selectOnDemandInbox = (
       (a, b) =>
         new Date(b.lastMessageAt ?? 0).getTime() -
         new Date(a.lastMessageAt ?? 0).getTime(),
-    )[0]
+    )
 
 type RefreshTarget = {
   contactId: string
   contactInboxId: string
 }
 
+/** A contact still incomplete is tried again when shown after this long. */
+const RETRY_INTERVAL_MS = 5 * 60 * 1000
+
 /**
- * Whether `conversation` is eligible for an auto-refresh attempt: a nameless
- * contact with an on-demand-capable inbox, and if so, which inbox
- * (`selectOnDemandInbox`'s newest-capable-inbox pick). Pure — does not
- * consult `attemptedContactIds`; the effect still gates on that itself.
+ * Whether `conversation` is eligible for an auto-refresh attempt, and if so with
+ * which inbox: a nameless contact with its newest capable inbox, or one with no
+ * profile details with the newest inbox that shares them, which needs the
+ * contact to have written there. Pure — does not consult `lastAttemptAt`; the
+ * effect still gates on that itself.
  */
 const selectRefreshTarget = (
   conversation: ListConversationItemResource | null | undefined,
@@ -73,10 +78,15 @@ const selectRefreshTarget = (
   if (!(conversation?.contact && conversation.contactId)) {
     return null
   }
-  if (!hasEmptyProfileName(conversation.contact)) {
-    return null
-  }
-  const contactInbox = selectOnDemandInbox(conversation.contactInboxes)
+  const { contact } = conversation
+  const contactInboxes = newestOnDemandInboxes(conversation.contactInboxes)
+  const contactInbox = hasEmptyProfileName(contact)
+    ? contactInboxes[0]
+    : contactInboxes.find(
+        ({ channel, lastIncomingMessageAt }) =>
+          lastIncomingMessageAt &&
+          isMissingLateProfileDetails(channel as ChannelType, contact),
+      )
   if (!contactInbox) {
     return null
   }
@@ -87,6 +97,7 @@ type ApplyRefreshResultDeps = {
   isMountedRef: RefObject<boolean>
   activeContactIdRef: RefObject<string | null>
   updateContact: (contactId: string, data: Partial<ContactResource>) => void
+  fillContactInboxLanguage: (contactInboxId: string, language: string) => void
   setContactData: SetContactData
   onProfileUpdated?: (contactId: string) => void
 }
@@ -101,12 +112,13 @@ type ApplyRefreshResultDeps = {
  * so they reflect state as of when the promise actually settles.
  */
 const applyRefreshResult = (
-  contactId: string,
+  { contactId, contactInboxId }: RefreshTarget,
   result: Awaited<ReturnType<typeof refreshContactProfileAction>>,
   {
     isMountedRef,
     activeContactIdRef,
     updateContact,
+    fillContactInboxLanguage,
     setContactData,
     onProfileUpdated,
   }: ApplyRefreshResultDeps,
@@ -117,8 +129,11 @@ const applyRefreshResult = (
   if (result?.data?.status !== "updated") {
     return
   }
-  const { contact: updatedContact } = result.data
+  const { contact: updatedContact, language } = result.data
   updateContact(contactId, updatedContact)
+  if (language) {
+    fillContactInboxLanguage(contactInboxId, language)
+  }
   if (activeContactIdRef.current === contactId) {
     setContactData((prev) => prev && { ...prev, ...updatedContact })
     onProfileUpdated?.(contactId)
@@ -126,10 +141,9 @@ const applyRefreshResult = (
 }
 
 /**
- * Fires `refreshContactProfileAction` at most once per `contactId` per mount
- * for a nameless contact whose conversation has an on-demand-capable inbox.
- * Silent — no toast, no retry on another inbox, no re-fire on switching back
- * to an already-attempted conversation (only a remount resets that).
+ * Fires `refreshContactProfileAction` at most once per `contactId` every
+ * `RETRY_INTERVAL_MS` per mount for an eligible contact (`selectRefreshTarget`).
+ * Silent — no toast, no retry on another inbox.
  *
  * The action is called directly rather than through `useAction`, so each
  * attempt gets its own promise/closure and applies its result independent of
@@ -143,8 +157,11 @@ export function useAutoRefreshContactProfile(
   props: UseAutoRefreshContactProfileProps,
 ): void {
   const { workspaceId, conversation, setContactData, onProfileUpdated } = props
-  const attemptedContactIds = useRef<Set<string>>(new Set())
+  const lastAttemptAt = useRef<Map<string, number>>(new Map())
   const updateContact = useChatStore((state) => state.updateContact)
+  const fillContactInboxLanguage = useChatStore(
+    (state) => state.fillContactInboxLanguage,
+  )
   const isMountedRef = useRef(true)
   const activeContactIdRef = useRef<string | null>(null)
 
@@ -163,7 +180,7 @@ export function useAutoRefreshContactProfile(
   }, [])
 
   // Keep the nameless-contact refresh: it hydrates profile fields beyond the
-  // avatar. This hook attempts it once per contact per mount. A simultaneous
+  // avatar. This hook attempts it once per contact per interval. A simultaneous
   // avatar proxy request is jobId-deduped, no-ops once the avatar is set, and
   // writes through setAvatarIfEmpty. Profile refresh is an unconditional last
   // writer, so the bounded overlap can orphan at most one avatars/<id> object.
@@ -178,17 +195,22 @@ export function useAutoRefreshContactProfile(
       return
     }
     const { contactId, contactInboxId } = target
-    if (attemptedContactIds.current.has(contactId)) {
+    const attemptedAt = lastAttemptAt.current.get(contactId)
+    if (
+      attemptedAt !== undefined &&
+      Date.now() - attemptedAt < RETRY_INTERVAL_MS
+    ) {
       return
     }
-    attemptedContactIds.current.add(contactId)
+    lastAttemptAt.current.set(contactId, Date.now())
 
     refreshContactProfileAction(workspaceId, contactId, { contactInboxId })
       .then((result) =>
-        applyRefreshResult(contactId, result, {
+        applyRefreshResult(target, result, {
           isMountedRef,
           activeContactIdRef,
           updateContact,
+          fillContactInboxLanguage,
           setContactData,
           onProfileUpdated,
         }),
@@ -198,6 +220,7 @@ export function useAutoRefreshContactProfile(
     conversation,
     workspaceId,
     updateContact,
+    fillContactInboxLanguage,
     setContactData,
     onProfileUpdated,
   ])

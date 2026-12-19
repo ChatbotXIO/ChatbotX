@@ -1,0 +1,1 @@
+ALTER TABLE "IntegrationZaloPersonal" ADD COLUMN "proxyRetryMinutes" integer DEFAULT 15;

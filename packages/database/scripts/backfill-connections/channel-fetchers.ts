@@ -7,6 +7,7 @@ import {
   integrationInstagramModel,
   integrationLineModel,
   integrationMessengerModel,
+  integrationSmsModel,
   integrationSmtpModel,
   integrationTelegramModel,
   integrationThreadsModel,
@@ -349,5 +350,6 @@ export const CHANNEL_SATELLITE_TABLE: Partial<
   threads: integrationThreadsModel,
   api: integrationApiModel,
   smtp: integrationSmtpModel,
+  sms: integrationSmsModel,
   webchat: integrationWebchatModel,
 }

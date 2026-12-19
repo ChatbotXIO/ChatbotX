@@ -933,7 +933,9 @@
       "noImageAttachment": "لا توجد صورة مرفقة",
       "moderated": "تم إخفاؤه أو حذفه بواسطة الإشراف",
       "postHashtagNotMatched": "المنشور لا يحتوي على وسم مطابق",
-      "postCaptionUnavailable": "تعذّرت قراءة نص المنشور"
+      "postCaptionUnavailable": "تعذّرت قراءة نص المنشور",
+      "contactHasPhoneNumber": "لدى جهة الاتصال رقم هاتف بالفعل",
+      "commentHasPhoneNumber": "يحتوي التعليق على رقم هاتف"
     },
     "replyTo": {
       "mentions": "التعليقات التي تحتوي على عدد كافٍ من الإشارات",
@@ -1077,6 +1079,50 @@
       "description": "الرد فقط على المنشورات التي يحتوي نصها على وسم واحد على الأقل من هذه الوسوم. اكتب الوسم واضغط Enter. يتم التعرف على الوسم المضاف إلى منشور لاحقًا خلال 10 دقائق تقريبًا.",
       "placeholder": "مثال: automation",
       "required": "أضف وسمًا واحدًا على الأقل."
+    },
+    "schedule": {
+      "enabled": "الرد فقط خلال ساعات محددة",
+      "startTime": "من",
+      "endTime": "إلى",
+      "hint": "يستخدم المنطقة الزمنية لمساحة العمل وينطبق على الرد العام والرسالة الخاصة. إذا كان وقت الانتهاء قبل وقت البدء، تمتد الفترة خلال الليل."
+    },
+    "phoneOptions": {
+      "title": "رقم الهاتف",
+      "skipPublicReplyIfContactHasPhone": "لا ترد على التعليق إذا كان لدى جهة الاتصال رقم هاتف",
+      "skipPrivateReplyIfContactHasPhone": "لا ترسل الرسالة الخاصة إذا كان لدى جهة الاتصال رقم هاتف",
+      "skipPrivateReplyIfCommentHasPhone": "لا ترسل الرسالة الخاصة إذا احتوى التعليق على رقم هاتف",
+      "savePhoneToContact": "حفظ رقم الهاتف من التعليق في جهة الاتصال",
+      "savePhoneToContactDescription": "عندما يحتوي التعليق على رقم هاتف، يُحفظ كرقم هاتف جهة الاتصال."
+    },
+    "saveToCustomFields": {
+      "title": "حفظ التعليق في الحقول المخصصة",
+      "description": "كل تعليق يتم الرد عليه يستبدل قيم الحقول التي تختارها.",
+      "commentText": "نص التعليق",
+      "phoneNumber": "رقم الهاتف في التعليق",
+      "commentId": "معرّف التعليق",
+      "postId": "معرّف المنشور",
+      "none": "عدم الحفظ"
+    },
+    "replyRules": {
+      "title": "مجموعات الكلمات المفتاحية",
+      "description": "أعطِ ردودًا مختلفة لتعليقات مختلفة. تُفحص المجموعات من الأعلى إلى الأسفل، وأول مجموعة تتطابق ترسل ردها.",
+      "add": "إضافة مجموعة",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "ruleLabel": "المجموعة {number}",
+      "conditionType": "عندما التعليق",
+      "condition": {
+        "keywords": "يحتوي على كلمة مفتاحية",
+        "phoneNumber": "يحتوي على رقم هاتف",
+        "mentions": "يشير إلى أشخاص"
+      },
+      "match": "المطابقة",
+      "defaultReplyHint": "إذا لم تتطابق أي مجموعة، يُستخدم الرد الافتراضي أعلاه."
+    },
+    "testOnMessenger": {
+      "button": "اختبار على Messenger",
+      "saveFirst": "احفظ التغييرات أولاً ثم اختبر.",
+      "opened": "تم فتح Messenger. إذا طُلب منك، اضغط على البدء لتلقي الرسالة."
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "تعليق مُعلَّم بإنشاء طلب",
       "commentedDuringLive": "علّق أثناء بث مباشر",
       "reviewRecommendation": "مراجعة الصفحة",
-      "orderStatus": "حالة الطلب"
+      "orderStatus": "حالة الطلب",
+      "botResumesAt": "وقت استئناف البوت"
     },
     "fieldGroups": {
       "opportunity": "الفرصة",
@@ -1249,7 +1296,6 @@
       "customFields": "الحقول المخصصة",
       "botFields": "حقول البوت",
       "email": "البريد الإلكتروني",
-      "sms": "الرسائل النصية",
       "ctwaAds": "الإعلانات",
       "pipeline": "خطوط سير العمل"
     },
@@ -1341,7 +1387,11 @@
       "value": "مخفي",
       "label": "ليس لديك إذن لعرض هذا الشرط أو تغييره."
     },
-    "reviewRecommendationUnknown": "التوصية غير محددة"
+    "reviewRecommendationUnknown": "التوصية غير محددة",
+    "botPauseKinds": {
+      "scheduled": "متوقف حتى وقت محدد",
+      "forever": "متوقف حتى إعادة التشغيل"
+    }
   },
   "channels": {
     "title": "القنوات",
@@ -1359,6 +1409,9 @@
     "missingScopes": {
       "generic": "تم إلغاء الاتصال: لم يتم منح بعض الأذونات. يرجى الاتصال مرة أخرى وقبول كل إذن مطلوب.",
       "tiktok": "تم إلغاء الاتصال بـ TikTok: لم يتم منح بعض الأذونات. يرجى الاتصال مرة أخرى وقبول كل إذن مطلوب."
+    },
+    "channelLimitReached": {
+      "generic": "لا تتيح خطتك إضافة قناة أخرى."
     },
     "reconnect": {
       "success": "تمت إعادة توصيل القناة بنجاح.",
@@ -1491,6 +1544,36 @@
       "liveHubStep2": "اختر \"AudioCodes Bot API\" ثم وضع HTTP.",
       "liveHubStep3": "الصق عنوان URL للبوت ورمز الأمان من الأعلى.",
       "liveHubStep4": "وجّه أرقامك إلى هذا البوت. لا يحتاج DTMF إلى أي إعداد."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "أدخل Account SID وAuth Token من Twilio Console، ثم اختر الأرقام المراد ربطها. يصبح كل رقم صندوق وارد SMS مستقلاً.",
+      "loadNumbers": "تحميل الأرقام",
+      "numbersLabel": "أرقام الهاتف",
+      "noNumbers": "لم يتم العثور على أرقام هاتف في حساب Twilio هذا.",
+      "alreadyConnected": "مرتبط بالفعل",
+      "notSmsCapable": "لا يمكن لهذا الرقم إرسال رسائل SMS أو استقبالها.",
+      "inUseWarning": "تصل الرسائل إلى هذا الرقم حاليًا إلى {url}. بعد الربط ستصل إلى هنا بدلًا من ذلك، وعند قطع الربط تعود إلى هناك.",
+      "consentNote": "لن يُرسل أي شيء إلى جهة اتصال حتى يشترك بها تدفق عبر «تعيين الاشتراك في SMS».",
+      "authFailed": "رفض Twilio قيمة Account SID أو Auth Token.",
+      "connectInProgress": "هناك عملية ربط أخرى لحساب Twilio هذا قيد التنفيذ. حاول مرة أخرى بعد قليل.",
+      "channelHidden": "SMS غير متاح لمساحة العمل هذه.",
+      "phoneNumber": "رقم الهاتف",
+      "done": "تم",
+      "status": {
+        "connected": "مرتبط",
+        "duplicated": "مرتبط بالفعل",
+        "failed": "فشل"
+      },
+      "reason": {
+        "notFound": "لم يتم العثور على الرقم في حساب Twilio هذا.",
+        "notSmsCapable": "لا يمكن لهذا الرقم إرسال رسائل SMS أو استقبالها.",
+        "inOtherService": "الرقم موجود بالفعل في خدمة Twilio Messaging أخرى. أزله منها أولاً.",
+        "duplicated": "مرتبط بالفعل في مساحة العمل هذه أو في مساحة أخرى.",
+        "unknown": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+      }
     }
   },
   "workspace": {
@@ -3301,7 +3384,10 @@
     "tiktokPublishing": {
       "label": "النشر على TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "الاشتراك في SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3406,6 +3492,10 @@
       "openWebsite": "فتح الموقع الإلكتروني",
       "optInEmail": "تفعيل اشتراك البريد الإلكتروني",
       "optOutEmail": "إلغاء اشتراك البريد الإلكتروني",
+      "sms": "SMS",
+      "optInSms": "تعيين الاشتراك في SMS",
+      "optOutSms": "تعيين إلغاء الاشتراك في SMS",
+      "optInSmsHint": "لا تُرسل الرسائل النصية SMS إلا إلى جهات الاتصال التي اشتركت عبر هذه الخطوة. ضعها أولاً في الرد الافتراضي الذي يجيب المرسلين الجدد.",
       "performAction": "تنفيذ إجراء",
       "removeContactTag": "إزالة وسم جهة الاتصال",
       "setMessengerUserPersistentMenu": "تعيين القائمة الدائمة للمستخدم",
@@ -3558,11 +3648,15 @@
       "timezone": "المنطقة الزمنية للحساب",
       "contactTimezone": "المنطقة الزمنية لجهة الاتصال"
     },
+    "viewer": {
+      "typingForSeconds": "جارٍ الكتابة لمدة {seconds, plural, one {# ثانية} other {# ثانية}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "اختر قالب واتساب",
       "selectMessengerTemplatePlaceholder": "اختر قالب Messenger",
       "preview": "معاينة",
       "typingSecondsLabel": "الكتابة لمدة (بالثواني)",
+      "typingSecondsDescription": "يعرض «جارٍ الكتابة…» لهذه المدة ثم يرسل الرسالة التالية. القنوات التي لا تستطيع إظهار الكتابة تنتظر فقط.",
       "lookupColumnsLabel": "أعمدة البحث:",
       "filterModeAnd": "و",
       "filterModeOr": "أو"
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "تمت المزامنة بنجاح",
     "nameAlreadyExists": "اسم {feature} مستخدم بالفعل",
     "unknownError": "خطأ غير معروف",
+    "sendConnectionError": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك ثم حاول مرة أخرى.",
     "updatedSuccess": "تم تحديث {feature} بنجاح",
     "updateFileComingSoon": "ستتوفر ميزة تحديث الملفات قريبًا",
     "videoError": "خطأ في الفيديو",
@@ -5132,7 +5227,60 @@
       "cameFrom": "جاء من إعلان TikTok:",
       "adId": "معرّف الإعلان: {adId}",
       "watchVideo": "مشاهدة الفيديو"
-    }
+    },
+    "attachments": {
+      "trayLabel": "الملفات المراد إرسالها",
+      "remove": "إزالة {name}",
+      "retryFile": "إعادة محاولة رفع {name}",
+      "uploadingProgress": "جارٍ الرفع {done} من {total}",
+      "failedTransfer": "فشل الرفع",
+      "failedRefused": "غير مقبول",
+      "waitForSend": "انتظر حتى تُرسل الرسالة الحالية.",
+      "duplicateSkipped": "ملفات مكررة تم تخطيها: {count}",
+      "leftOut": "ملفات لم تُضف: {count}. تقبل {channel} عددًا أقل من الملفات في الرسالة الواحدة.",
+      "textInvalid": "نص الرسالة فارغ أو طويل جدًا.",
+      "translationTextWithFiles": "لا يمكن ترجمة النص المرسل مع الملفات. أرسل النص بمفرده، أو أوقف الترجمة لهذه المحادثة.",
+      "refusal": {
+        "attachmentsNotSupported": "لا تستطيع {channel} إرسال ملفات هنا.",
+        "kindNotSupported": "{name}: لا تستطيع {channel} إرسال هذا النوع من الملفات هنا.",
+        "formatNotSupported": "{name}: تقبل {channel} {formats} فقط.",
+        "fileTooLarge": "{name} كبير جدًا. تقبل {channel} ملفات حتى {limit}.",
+        "tooManyAttachments": "تقبل {channel} هنا {max} ملفات كحد أقصى في الرسالة. أزل بعضها.",
+        "tooManyMessages": "سينتج عن هذا أكثر من {max} رسائل على {channel}. أزل بعض الملفات.",
+        "singleMessageOnly": "الرد الخاص رسالة واحدة: نص فقط أو صور فقط أو ملف واحد.",
+        "empty": "{name} فارغ."
+      },
+      "uploadInvalid": {
+        "notFound": "لم يُعثر على ملف على الخادم. أضفه مرة أخرى.",
+        "notUploaded": "لم يُرفع ملف أو انتهت مهلة رفعه. عاد إلى مربع الكتابة.",
+        "empty": "وصل ملف فارغًا. أضفه مرة أخرى.",
+        "tooLarge": "ملف يتجاوز حد الحجم.",
+        "contentTypeMismatch": "ملف ليس من النوع المعلن.",
+        "alreadyUsed": "ربما أُرسلت هذه الرسالة بالفعل. تحقق من المحادثة أولًا."
+      },
+      "recovery": {
+        "message": "ربما أُرسلت هذه الرسالة بالفعل. تحقق من المحادثة أولًا.",
+        "discard": "تجاهل",
+        "sendAgain": "إرسال مرة أخرى",
+        "discardTitle": "تجاهل هذه الرسالة؟",
+        "discardDescription": "ستُزال نصوصها وملفاتها من المربع. وإن لم تُرسل فستُفقد."
+      },
+      "leaveWithDraft": {
+        "title": "تجاهل الرسالة التي تكتبها؟",
+        "body": "أنت ترد على تعليق أقدم. إذا غادرت هذه المحادثة، فسيتم تجاهل الرسالة التي تكتبها.",
+        "stay": "البقاء",
+        "leave": "المغادرة"
+      },
+      "replaceFiles": {
+        "title": "استبدال الملفات في المربع؟",
+        "description": "ستحل صور الرد المحفوظ محل الملفات التي أضفتها من هذا الكمبيوتر ولم تُرسل.",
+        "confirm": "استبدال"
+      }
+    },
+    "smsOptInRequired": "لم تشترك جهة الاتصال هذه في SMS. اشترك بها عبر خطوة التدفق «تعيين الاشتراك في SMS».",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "أُرسلت عبر SMS",
+    "receivedViaSms": "وردت عبر SMS"
   },
   "instagram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Instagram.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "الإعدادات العامة",
       "messageTemplates": "قوالب الرسائل",
-      "conversionsApi": "تحسين الإعلانات"
+      "conversionsApi": "تحسين الإعلانات",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "تشغيل",
       "off": "إيقاف",
       "termsRequired": "يجب على مسؤول الصفحة قبول شروط جهات اتصال صفحة Facebook:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "تم تجديد تسجيل الدخول إلى Zalo",
     "reconnected": "تمت إعادة ربط حساب Zalo",
     "reconnect": "إعادة الربط",
-    "scanAgain": "مسح رمز QR مرة أخرى",
     "statusLabel": "الحالة",
     "status": {
       "connected": "متصل",
@@ -6191,9 +6426,9 @@
       "disconnected": "غير متصل"
     },
     "lastError": {
-      "sessionExpired": "لم يعد Zalo يقبل تسجيل الدخول هذا (تم تسجيل الخروج أو انتهت صلاحيته). امسح رمز QR جديدًا.",
+      "sessionExpired": "لم يعد Zalo يقبل تسجيل الدخول هذا (تم تسجيل الخروج أو انتهت صلاحيته). اضغط إعادة الاتصال وامسح رمز QR بتطبيق Zalo.",
       "sessionReplaced": "تم فتح Zalo Web في مكان آخر فتوقفت الرسائل. أعد الربط للمتابعة (سيتم تسجيل الخروج من Zalo Web ذلك).",
-      "proxyUnreachable": "توقف الوكيل (البروكسي) الخاص بهذه القناة عن العمل، لذا توقفت الرسائل. أصلح الوكيل للاستئناف."
+      "proxyUnreachable": "لا يعمل أي وكيل لهذه القناة، لذا توقفت الرسائل. أصلح الوكلاء أو اضغط إعادة الاتصال للاستئناف."
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
@@ -6282,20 +6517,14 @@
       "open": "الوكيل",
       "fix": "إصلاح الوكيل",
       "title": "الوكيل لحساب Zalo هذا",
-      "description": "كل ما تفعله هذه القناة على Zalo يمر عبر هذا الوكيل: استقبال الرسائل وإرسالها، ومزامنة الرسائل القديمة، والبحث، وطلبات الصداقة. استخدم وكيلًا في فيتنام.",
-      "current": "الوكيل الحالي: {address}",
       "none": "لا يوجد وكيل: تستخدم القناة عنوان الخادم.",
       "rowLabel": "الوكيل: {address}",
       "rowNone": "لا يوجد وكيل",
-      "urlLabel": "عنوان الوكيل",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "اختبار",
       "save": "حفظ",
       "remove": "إزالة الوكيل",
       "removed": "تمت إزالة الوكيل",
       "saved": "تم حفظ الوكيل",
-      "testOk": "يمكن الوصول إلى Zalo عبر هذا الوكيل ({ms} مللي ثانية).",
-      "testFirst": "اختبر الوكيل قبل الحفظ.",
       "needsRescan": "سجّل Zalo خروج هذا الحساب بعد تغيّر عنوانه. امسح رمز QR مرة أخرى.",
       "reasons": {
         "invalidUrl": "عنوان وكيل غير صالح. استخدم http://user:password@IP:port.",
@@ -6305,7 +6534,25 @@
         "rejected": "رفض الوكيل الاتصال بـ Zalo.",
         "zaloUnreachable": "تعذّر على الوكيل الوصول إلى Zalo.",
         "timeout": "لم يستجب الوكيل في الوقت المحدد."
-      }
+      },
+      "listDescription": "كل ما تفعله هذه القناة على Zalo يمر عبر وكيل: استقبال الرسائل وإرسالها ومزامنة الرسائل القديمة والبحث وطلبات الصداقة. استخدم وكلاء في فيتنام. أضف وكلاء احتياطيين أيضًا: عندما يتوقف الوكيل المستخدم، تنتقل القناة إلى الوكيل التالي الذي يعمل.",
+      "listLabel": "عناوين الوكلاء (واحد في كل سطر)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "حسب الأولوية: يُستخدم أول وكيل يعمل، والباقي احتياطي. حتى 10.",
+      "tooMany": "حتى {max} وكلاء.",
+      "lineOk": "السطر {line}: يمكن الوصول إلى Zalo ({ms} ms).",
+      "lineFailed": "السطر {line}: {reason}",
+      "savedList": "الوكلاء المحفوظون:",
+      "inUse": "قيد الاستخدام",
+      "retryLabel": "إعادة المحاولة عندما تتعطل كل الوكلاء",
+      "retryOff": "إيقاف (انتظرني)",
+      "retryEvery": "كل {minutes} دقيقة",
+      "retryHint": "عندما لا يعمل أي وكيل، تُختبر مجددًا بهذه الفترة وتستأنف القناة تلقائيًا مع أول وكيل يستجيب.",
+      "retrySaved": "تم حفظ إعداد إعادة المحاولة",
+      "testFirstList": "اختبر الوكلاء قبل الحفظ: يجب أن يعمل واحد على الأقل.",
+      "noneWorking": "لا يعمل أي وكيل لهذه القناة. أصلحها في نافذة الوكيل.",
+      "rowLabelWithSpares": "الوكيل: {address} · احتياطي: {count}",
+      "rowRetry": "إعادة المحاولة كل {minutes} دقيقة"
     },
     "syncOffer": {
       "title": "هل تريد مزامنة الرسائل القديمة؟",
@@ -6313,7 +6560,8 @@
       "proxyNote": "لا يسمح Zalo بذلك إلا عبر وكيل في فيتنام. ثم يُستخدم هذا الوكيل لكل رسائل القناة، وليس للمزامنة فقط.",
       "skip": "تخطٍّ",
       "sync": "مزامنة"
-    }
+    },
+    "signedOutScanQr": "سجّل Zalo خروج هذا الحساب. امسح رمز QR لتسجيل الدخول مجددًا."
   },
   "telegram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Telegram.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "سيتم حذف هذه الملفات نهائيًا من الخادم. لا يمكن التراجع عن هذا الإجراء.",
     "filesCount": "{count, plural, =0 {لا توجد ملفات} =1 {ملف واحد} other {# ملفات}}",
     "openMediaLibrary": "فتح مكتبة الوسائط",
-    "uploadFailed": "فشل رفع {name}"
+    "uploadFailed": "فشل رفع {name}",
+    "fileInvalid": {
+      "notUploaded": "لم يكتمل رفع الملف. حاول مرة أخرى.",
+      "empty": "الملف فارغ.",
+      "tooLarge": "الملف يتجاوز حد 50 ميغابايت."
+    }
   },
   "adsCampaign": {
     "title": "الإعلانات",
@@ -16640,6 +16893,7 @@
       "assignee": "المسؤول",
       "searchTags": "بحث في الوسوم",
       "searchAssignees": "بحث في المسؤولين",
+      "inboxRemoved": "صندوق وارد محذوف",
       "untagged": "بدون وسوم",
       "matchAll": "الوسم A والوسم B (لديها كلاهما)",
       "matchAny": "الوسم A أو الوسم B (لديها واحداً على الأقل)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "إيقاف البوت مؤقتًا لمدة",
+    "presets": {
+      "hour": "ساعة واحدة",
+      "day": "يوم واحد",
+      "forever": "حتى إعادة تشغيله",
+      "custom": "مخصص"
+    },
+    "amount": "أدخل رقمًا",
+    "units": {
+      "minutes": "دقائق",
+      "hours": "ساعات",
+      "days": "أيام"
+    },
+    "resumesIn": "يستأنف البوت خلال {duration} ({time})",
+    "pausedIndefinitely": "البوت متوقف إلى أجل غير مسمى",
+    "pause": "إيقاف البوت مؤقتًا",
+    "invalidAmount": "أدخل عددًا صحيحًا لا يقل عن 1، وبحد أقصى 365 يومًا إجمالًا."
   }
 }

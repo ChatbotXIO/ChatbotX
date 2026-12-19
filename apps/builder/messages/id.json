@@ -933,7 +933,9 @@
       "noImageAttachment": "Tidak ada foto terlampir",
       "moderated": "Disembunyikan atau dihapus oleh moderasi",
       "postHashtagNotMatched": "Postingan tidak memiliki hashtag yang cocok",
-      "postCaptionUnavailable": "Teks postingan tidak dapat dibaca"
+      "postCaptionUnavailable": "Teks postingan tidak dapat dibaca",
+      "contactHasPhoneNumber": "Kontak sudah punya nomor telepon",
+      "commentHasPhoneNumber": "Komentar berisi nomor telepon"
     },
     "replyTo": {
       "mentions": "Komentar dengan cukup sebutan",
@@ -1077,6 +1079,50 @@
       "description": "Balas hanya di postingan yang teksnya berisi setidaknya satu hashtag ini. Ketik hashtag lalu tekan Enter. Hashtag yang ditambahkan ke postingan belakangan akan terdeteksi dalam sekitar 10 menit.",
       "placeholder": "mis. automation",
       "required": "Tambahkan setidaknya satu hashtag."
+    },
+    "schedule": {
+      "enabled": "Balas hanya pada jam tertentu",
+      "startTime": "Dari",
+      "endTime": "Sampai",
+      "hint": "Memakai zona waktu workspace dan berlaku untuk balasan publik maupun pesan pribadi. Jika jam selesai lebih awal dari jam mulai, rentang waktu melewati tengah malam."
+    },
+    "phoneOptions": {
+      "title": "Nomor telepon",
+      "skipPublicReplyIfContactHasPhone": "Jangan balas komentar jika kontak sudah punya nomor telepon",
+      "skipPrivateReplyIfContactHasPhone": "Jangan kirim pesan pribadi jika kontak sudah punya nomor telepon",
+      "skipPrivateReplyIfCommentHasPhone": "Jangan kirim pesan pribadi jika komentar berisi nomor telepon",
+      "savePhoneToContact": "Simpan nomor telepon dari komentar ke kontak",
+      "savePhoneToContactDescription": "Jika komentar berisi nomor telepon, nomor itu disimpan sebagai nomor telepon kontak."
+    },
+    "saveToCustomFields": {
+      "title": "Simpan komentar ke kolom kustom",
+      "description": "Setiap komentar yang dibalas menimpa kolom yang Anda pilih.",
+      "commentText": "Teks komentar",
+      "phoneNumber": "Nomor telepon di komentar",
+      "commentId": "ID komentar",
+      "postId": "ID postingan",
+      "none": "Jangan simpan"
+    },
+    "replyRules": {
+      "title": "Grup kata kunci",
+      "description": "Beri balasan berbeda untuk komentar yang berbeda. Grup diperiksa dari atas ke bawah, dan grup pertama yang cocok mengirim balasannya.",
+      "add": "Tambah grup",
+      "moveUp": "Naikkan",
+      "moveDown": "Turunkan",
+      "ruleLabel": "Grup {number}",
+      "conditionType": "Jika komentar",
+      "condition": {
+        "keywords": "Memiliki kata kunci",
+        "phoneNumber": "Berisi nomor telepon",
+        "mentions": "Menandai orang"
+      },
+      "match": "Kecocokan",
+      "defaultReplyHint": "Jika tidak ada grup yang cocok, balasan default di atas yang dipakai."
+    },
+    "testOnMessenger": {
+      "button": "Uji di Messenger",
+      "saveFirst": "Simpan perubahan dulu, lalu uji.",
+      "opened": "Messenger dibuka. Jika diminta, ketuk Mulai untuk menerima pesan."
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "Komentar ditandai pesanan dibuat",
       "commentedDuringLive": "Berkomentar saat siaran langsung",
       "reviewRecommendation": "Ulasan halaman",
-      "orderStatus": "Status pesanan"
+      "orderStatus": "Status pesanan",
+      "botResumesAt": "Bot dilanjutkan pada"
     },
     "fieldGroups": {
       "opportunity": "Peluang",
@@ -1249,7 +1296,6 @@
       "customFields": "Kolom Kustom",
       "botFields": "Kolom Bot",
       "email": "Email",
-      "sms": "SMS",
       "ctwaAds": "Iklan",
       "pipeline": "Pipeline"
     },
@@ -1341,7 +1387,11 @@
       "value": "Disembunyikan",
       "label": "Anda tidak memiliki izin untuk melihat atau mengubah kondisi ini."
     },
-    "reviewRecommendationUnknown": "Rekomendasi tidak disebutkan"
+    "reviewRecommendationUnknown": "Rekomendasi tidak disebutkan",
+    "botPauseKinds": {
+      "scheduled": "Dijeda hingga waktu tertentu",
+      "forever": "Dijeda hingga diaktifkan kembali"
+    }
   },
   "fields": {
     "optionalHint": "(opsional)",
@@ -3088,7 +3138,10 @@
     "tiktokPublishing": {
       "label": "Publikasi TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Persetujuan SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3193,6 +3246,10 @@
       "openWebsite": "Buka Situs Web",
       "optInEmail": "Ikut Serta Email",
       "optOutEmail": "Berhenti Ikut Serta Email",
+      "sms": "SMS",
+      "optInSms": "Atur Ikut Serta SMS",
+      "optOutSms": "Atur Berhenti Ikut Serta SMS",
+      "optInSmsHint": "SMS hanya dikirim ke kontak yang menyetujui melalui langkah ini. Letakkan di urutan pertama pada Default Reply yang membalas pengirim baru.",
       "performAction": "Lakukan Tindakan",
       "removeContactTag": "Hapus Tag Kontak",
       "setMessengerUserPersistentMenu": "Atur Menu Persisten Pengguna",
@@ -3345,11 +3402,15 @@
       "timezone": "Zona Waktu Akun",
       "contactTimezone": "Zona Waktu Kontak"
     },
+    "viewer": {
+      "typingForSeconds": "Mengetik selama {seconds, plural, one {# detik} other {# detik}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Pilih templat WhatsApp",
       "selectMessengerTemplatePlaceholder": "Pilih templat Messenger",
       "preview": "Pratinjau",
       "typingSecondsLabel": "Mengetik selama (detik)",
+      "typingSecondsDescription": "Menampilkan «sedang mengetik…» selama waktu ini, lalu mengirim pesan berikutnya. Kanal yang tidak dapat menampilkannya hanya menunggu.",
       "lookupColumnsLabel": "Kolom Pencarian:",
       "filterModeAnd": "DAN",
       "filterModeOr": "ATAU"
@@ -4683,6 +4744,9 @@
       "generic": "Koneksi dibatalkan: sebagian izin tidak diberikan. Silakan hubungkan lagi dan setujui semua izin yang diminta.",
       "tiktok": "Koneksi TikTok dibatalkan: sebagian izin tidak diberikan. Silakan hubungkan lagi dan setujui semua izin yang diminta."
     },
+    "channelLimitReached": {
+      "generic": "Paket Anda tidak memiliki ruang untuk saluran lain."
+    },
     "reconnect": {
       "success": "Saluran berhasil dihubungkan kembali.",
       "errors": {
@@ -4814,6 +4878,36 @@
       "liveHubStep2": "Pilih \"AudioCodes Bot API\" dan pilih mode HTTP.",
       "liveHubStep3": "Tempel URL Bot dan Token keamanan di atas.",
       "liveHubStep4": "Arahkan nomor Anda ke bot ini. DTMF tidak memerlukan pengaturan."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Masukkan Account SID dan Auth Token dari Twilio Console Anda, lalu pilih nomor yang akan dihubungkan. Setiap nomor menjadi kotak masuk SMS tersendiri.",
+      "loadNumbers": "Muat nomor",
+      "numbersLabel": "Nomor telepon",
+      "noNumbers": "Tidak ada nomor telepon di akun Twilio ini.",
+      "alreadyConnected": "Sudah terhubung",
+      "notSmsCapable": "Nomor ini tidak dapat mengirim atau menerima SMS.",
+      "inUseWarning": "Pesan ke nomor ini saat ini masuk ke {url}. Setelah terhubung, pesan masuk ke sini; memutuskan sambungan mengembalikannya.",
+      "consentNote": "Tidak ada yang dikirim ke kontak sampai sebuah flow mendaftarkannya dengan Atur Ikut Serta SMS.",
+      "authFailed": "Twilio menolak Account SID atau Auth Token.",
+      "connectInProgress": "Penghubungan lain untuk akun Twilio ini sedang berjalan. Coba lagi sebentar lagi.",
+      "channelHidden": "SMS tidak tersedia untuk workspace ini.",
+      "phoneNumber": "Nomor telepon",
+      "done": "Selesai",
+      "status": {
+        "connected": "Terhubung",
+        "duplicated": "Sudah terhubung",
+        "failed": "Gagal"
+      },
+      "reason": {
+        "notFound": "Nomor tidak ditemukan di akun Twilio ini.",
+        "notSmsCapable": "Nomor ini tidak dapat mengirim atau menerima SMS.",
+        "inOtherService": "Sudah ada di Twilio Messaging Service lain. Hapus dari sana terlebih dahulu.",
+        "duplicated": "Sudah terhubung di workspace ini atau workspace lain.",
+        "unknown": "Terjadi kesalahan. Silakan coba lagi."
+      }
     }
   },
   "workspace": {
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "Berhasil disinkronkan",
     "nameAlreadyExists": "Nama {feature} sudah ada",
     "unknownError": "Kesalahan tidak diketahui",
+    "sendConnectionError": "Tidak dapat terhubung ke server. Periksa koneksi Anda, lalu coba lagi.",
     "updatedSuccess": "{feature} berhasil diperbarui",
     "updateFileComingSoon": "Fitur pembaruan file segera hadir",
     "videoError": "Kesalahan video",
@@ -5132,7 +5227,60 @@
       "cameFrom": "Datang dari iklan TikTok:",
       "adId": "ID iklan: {adId}",
       "watchVideo": "Tonton video"
-    }
+    },
+    "attachments": {
+      "trayLabel": "File yang akan dikirim",
+      "remove": "Hapus {name}",
+      "retryFile": "Coba unggah {name} lagi",
+      "uploadingProgress": "Mengunggah {done} dari {total}",
+      "failedTransfer": "Unggahan gagal",
+      "failedRefused": "Tidak diterima",
+      "waitForSend": "Tunggu sampai pesan saat ini terkirim.",
+      "duplicateSkipped": "File duplikat dilewati: {count}",
+      "leftOut": "File tidak ditambahkan: {count}. {channel} menerima lebih sedikit file per pesan.",
+      "textInvalid": "Teks pesan kosong atau terlalu panjang.",
+      "translationTextWithFiles": "Teks yang dikirim bersama file tidak dapat diterjemahkan. Kirim teks secara terpisah, atau matikan terjemahan untuk percakapan ini.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} tidak dapat mengirim file di sini.",
+        "kindNotSupported": "{name}: {channel} tidak dapat mengirim jenis file ini di sini.",
+        "formatNotSupported": "{name}: {channel} hanya menerima {formats}.",
+        "fileTooLarge": "{name} terlalu besar. {channel} menerima file hingga {limit}.",
+        "tooManyAttachments": "{channel} menerima paling banyak {max} file per pesan di sini. Hapus beberapa.",
+        "tooManyMessages": "Ini akan menjadi lebih dari {max} pesan di {channel}. Hapus beberapa file.",
+        "singleMessageOnly": "Balasan pribadi adalah satu pesan: hanya teks, hanya gambar, atau satu file.",
+        "empty": "{name} kosong."
+      },
+      "uploadInvalid": {
+        "notFound": "Sebuah file tidak ditemukan di server. Tambahkan lagi.",
+        "notUploaded": "Sebuah file belum diunggah atau unggahannya kedaluwarsa. File kembali ke kotak pesan.",
+        "empty": "Sebuah file tiba kosong. Tambahkan lagi.",
+        "tooLarge": "Sebuah file melebihi batas ukuran.",
+        "contentTypeMismatch": "Sebuah file bukan jenis yang dinyatakan.",
+        "alreadyUsed": "Pesan ini mungkin sudah terkirim. Periksa percakapan terlebih dahulu."
+      },
+      "recovery": {
+        "message": "Pesan ini mungkin sudah terkirim. Periksa percakapan terlebih dahulu.",
+        "discard": "Buang",
+        "sendAgain": "Kirim lagi",
+        "discardTitle": "Buang pesan ini?",
+        "discardDescription": "Teks dan file dihapus dari kotak. Jika belum terkirim, akan hilang."
+      },
+      "leaveWithDraft": {
+        "title": "Buang pesan yang sedang Anda tulis?",
+        "body": "Anda sedang membalas komentar lama. Jika Anda meninggalkan percakapan ini, pesan yang sedang Anda tulis akan dibuang.",
+        "stay": "Tetap di sini",
+        "leave": "Tinggalkan"
+      },
+      "replaceFiles": {
+        "title": "Ganti file di kotak?",
+        "description": "Gambar balasan tersimpan akan menggantikan file yang Anda tambahkan dari komputer ini dan belum terkirim.",
+        "confirm": "Ganti"
+      }
+    },
+    "smsOptInRequired": "Kontak ini belum menyetujui SMS. Daftarkan dengan langkah flow Atur Ikut Serta SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Dikirim lewat SMS",
+    "receivedViaSms": "Diterima lewat SMS"
   },
   "instagram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Instagram.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "Pengaturan Umum",
       "messageTemplates": "Templat Pesan",
-      "conversionsApi": "Optimasi Iklan"
+      "conversionsApi": "Optimasi Iklan",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "Aktif",
       "off": "Nonaktif",
       "termsRequired": "Admin Halaman harus menyetujui Ketentuan Kontak Halaman Facebook:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "Login Zalo diperbarui",
     "reconnected": "Akun Zalo terhubung kembali",
     "reconnect": "Hubungkan ulang",
-    "scanAgain": "Pindai QR lagi",
     "statusLabel": "Status",
     "status": {
       "connected": "Terhubung",
@@ -6191,9 +6426,9 @@
       "disconnected": "Terputus"
     },
     "lastError": {
-      "sessionExpired": "Zalo tidak lagi menerima login ini (keluar atau kedaluwarsa). Pindai kode QR baru.",
+      "sessionExpired": "Zalo tidak lagi menerima login ini (sudah keluar atau kedaluwarsa). Tekan Hubungkan ulang lalu pindai kode QR dengan aplikasi Zalo.",
       "sessionReplaced": "Zalo Web dibuka di tempat lain sehingga pesan berhenti. Hubungkan ulang untuk melanjutkan (Zalo Web tersebut akan keluar).",
-      "proxyUnreachable": "Proxy kanal ini berhenti berfungsi sehingga pesan berhenti. Perbaiki proxy untuk melanjutkan."
+      "proxyUnreachable": "Tidak ada proxy saluran ini yang berfungsi, jadi pesan berhenti. Perbaiki proxy atau tekan Hubungkan ulang untuk melanjutkan."
     },
     "errors": {
       "generic": "Terjadi kesalahan. Silakan coba lagi."
@@ -6282,20 +6517,14 @@
       "open": "Proxy",
       "fix": "Perbaiki proxy",
       "title": "Proxy untuk akun Zalo ini",
-      "description": "Semua yang dilakukan kanal ini di Zalo melewati proxy ini: menerima dan mengirim pesan, sinkronisasi pesan lama, pencarian, dan permintaan pertemanan. Gunakan proxy di Vietnam.",
-      "current": "Proxy saat ini: {address}",
       "none": "Tanpa proxy: kanal ini memakai alamat server.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Tanpa proxy",
-      "urlLabel": "Alamat proxy",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Uji",
       "save": "Simpan",
       "remove": "Hapus proxy",
       "removed": "Proxy dihapus",
       "saved": "Proxy disimpan",
-      "testOk": "Zalo dapat dijangkau melalui proxy ini ({ms} ms).",
-      "testFirst": "Uji proxy sebelum menyimpan.",
       "needsRescan": "Zalo mengeluarkan akun ini setelah alamatnya berubah. Pindai kode QR lagi.",
       "reasons": {
         "invalidUrl": "Alamat proxy tidak valid. Gunakan http://pengguna:sandi@IP:port.",
@@ -6305,7 +6534,25 @@
         "rejected": "Proxy menolak terhubung ke Zalo.",
         "zaloUnreachable": "Proxy tidak dapat menjangkau Zalo.",
         "timeout": "Proxy tidak menjawab tepat waktu."
-      }
+      },
+      "listDescription": "Semua yang dilakukan saluran ini di Zalo melewati proxy: menerima dan mengirim pesan, sinkronisasi pesan lama, pencarian, dan permintaan pertemanan. Gunakan proxy di Vietnam. Tambahkan juga proxy cadangan: saat proxy yang dipakai berhenti bekerja, saluran pindah ke proxy berikutnya yang berfungsi.",
+      "listLabel": "Alamat proxy (satu per baris)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Urutan prioritas: proxy pertama yang berfungsi dipakai, sisanya cadangan. Hingga 10.",
+      "tooMany": "Hingga {max} proxy.",
+      "lineOk": "Baris {line}: Zalo dapat dijangkau ({ms} ms).",
+      "lineFailed": "Baris {line}: {reason}",
+      "savedList": "Proxy tersimpan:",
+      "inUse": "Dipakai",
+      "retryLabel": "Coba lagi saat semua proxy mati",
+      "retryOff": "Mati (tunggu saya)",
+      "retryEvery": "Setiap {minutes} mnt",
+      "retryHint": "Saat tidak ada proxy yang berfungsi, proxy diuji lagi dengan jeda ini dan saluran berjalan lagi sendiri dengan proxy pertama yang menjawab.",
+      "retrySaved": "Pengaturan coba lagi disimpan",
+      "testFirstList": "Uji proxy sebelum menyimpan: minimal satu harus berfungsi.",
+      "noneWorking": "Tidak ada proxy saluran ini yang berfungsi. Perbaiki di dialog Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · cadangan: {count}",
+      "rowRetry": "Mencoba lagi setiap {minutes} mnt"
     },
     "syncOffer": {
       "title": "Sinkronkan pesan lama?",
@@ -6313,7 +6560,8 @@
       "proxyNote": "Zalo hanya mengizinkannya melalui proxy di Vietnam. Proxy itu lalu dipakai untuk semua pesan kanal ini, bukan hanya untuk sinkronisasi.",
       "skip": "Lewati",
       "sync": "Sinkronkan"
-    }
+    },
+    "signedOutScanQr": "Zalo mengeluarkan akun ini. Pindai kode QR untuk masuk lagi."
   },
   "telegram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Telegram.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "File-file ini akan dihapus secara permanen dari server. Tindakan ini tidak dapat dibatalkan.",
     "filesCount": "{count, plural, =0 {Tidak ada file} =1 {1 file} other {# file}}",
     "openMediaLibrary": "Buka Pustaka Media",
-    "uploadFailed": "Gagal mengunggah {name}"
+    "uploadFailed": "Gagal mengunggah {name}",
+    "fileInvalid": {
+      "notUploaded": "File belum selesai diunggah. Coba lagi.",
+      "empty": "File kosong.",
+      "tooLarge": "File melebihi batas 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Iklan",
@@ -16640,6 +16893,7 @@
       "assignee": "Penerima tugas",
       "searchTags": "Cari tag",
       "searchAssignees": "Cari penanggung jawab",
+      "inboxRemoved": "Kotak masuk yang dihapus",
       "untagged": "Tanpa tag",
       "matchAll": "Tag A dan tag B (memiliki semuanya)",
       "matchAny": "Tag A atau tag B (memiliki setidaknya satu)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Jeda bot selama",
+    "presets": {
+      "hour": "1 jam",
+      "day": "1 hari",
+      "forever": "Sampai diaktifkan kembali",
+      "custom": "Kustom"
+    },
+    "amount": "Masukkan angka",
+    "units": {
+      "minutes": "Menit",
+      "hours": "Jam",
+      "days": "Hari"
+    },
+    "resumesIn": "Bot aktif kembali dalam {duration} ({time})",
+    "pausedIndefinitely": "Bot dijeda tanpa batas waktu",
+    "pause": "Jeda bot",
+    "invalidAmount": "Masukkan bilangan bulat minimal 1, total maksimal 365 hari."
   }
 }

@@ -21,7 +21,9 @@ const {
     workspaceId: "1",
     canManage: false,
   })),
-  mockRequireWorkspacePermission: vi.fn(async () => undefined),
+  mockRequireWorkspacePermission: vi.fn(async () => ({
+    targetWorkspace: { tenantId: "1" },
+  })),
   mockGetCurrentUserAndTargetWorkspace: vi.fn(),
   mockGetCurrentUserId: vi.fn(),
   mockNotFound: vi.fn(() => {
@@ -103,6 +105,10 @@ vi.mock("@/lib/workspace/preview-channels", () => ({
   PREVIEW_CHANNELS: ["threads"],
   canSeePreviewChannels: vi.fn(async () => true),
   filterPreviewChannels: vi.fn(async (channels: string[]) => [...channels]),
+}))
+
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  resolveRequestTenantId: vi.fn(async () => "1"),
 }))
 
 vi.mock("@/lib/platform-credential-owner", () => ({

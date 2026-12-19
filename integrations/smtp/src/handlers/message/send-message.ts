@@ -141,6 +141,7 @@ export const sendMessage: MessageHandlers<SmtpAuthValue>["sendMessage"] =
       text: text || " ",
       attachmentUrls: attachments.map((attachment) => ({
         url: attachment.url as string,
+        filename: attachment.name ?? undefined,
       })),
       parent,
       outgoingMessageId:

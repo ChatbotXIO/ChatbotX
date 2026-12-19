@@ -10,11 +10,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   buildContext: vi.fn(),
+  findSms: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
   buildContext: mocks.buildContext,
   inboxService: { find: vi.fn() },
+  integrationSmsService: { findByInboxIdWithService: mocks.findSms },
   integrationThreadsService: {
     findByInboxId: vi.fn(),
     findByThreadsUserId: vi.fn(),
@@ -241,5 +243,80 @@ describe("workspace teardown registry", () => {
   test("allIntegrations includes googleAds", () => {
     expect(allIntegrations.googleAds).toBe(integrations.googleAds)
     expect(allIntegrations.googleAds).toBeDefined()
+  })
+})
+
+describe("sms integration row", () => {
+  const smsRow = {
+    id: "sms-1",
+    workspaceId: "ws-1",
+    inboxId: "inbox-1",
+    serviceId: "svc-1",
+    phoneNumber: "+15550001111",
+    providerNumberId: "PN1",
+    auth: { authType: "custom", provider: "twilio", serviceId: "svc-1" },
+    service: {
+      messagingServiceSid: "MG1",
+      auth: {
+        authType: "custom",
+        provider: "twilio",
+        accountSid: "AC1",
+        authTokenEncrypted: "enc",
+      },
+    },
+  }
+
+  test("sms row auth merges the service secret", async () => {
+    mocks.findSms.mockResolvedValue(smsRow)
+
+    const row = await integrationService.getIntegrationFromContactInbox({
+      channel: "sms",
+      inboxId: "inbox-1",
+    } as never)
+
+    expect(row.auth).toEqual({
+      authType: "custom",
+      provider: "twilio",
+      accountSid: "AC1",
+      authTokenEncrypted: "enc",
+      serviceId: "svc-1",
+      messagingServiceSid: "MG1",
+      phoneNumber: "+15550001111",
+      providerNumberId: "PN1",
+    })
+    expect(row).not.toHaveProperty("service")
+  })
+
+  test("sms identifier resolves inbox and workspace with the merged auth", async () => {
+    mocks.findSms.mockResolvedValue(smsRow)
+    const { workspaceService, inboxService } = await import(
+      "@chatbotx.io/business"
+    )
+    vi.mocked(workspaceService.findById).mockResolvedValue({
+      id: "ws-1",
+    } as never)
+    vi.mocked(inboxService.find).mockResolvedValue({ id: "inbox-1" } as never)
+
+    const r =
+      await integrationService.identifyInboxAndIntegrationAuthFromIdentifier(
+        "sms",
+        "inbox-1",
+      )
+
+    expect(r.integrationRow.auth).toMatchObject({
+      accountSid: "AC1",
+      phoneNumber: "+15550001111",
+    })
+    expect(r.inbox).toEqual({ id: "inbox-1" })
+  })
+
+  test("a missing sms row is an auth-missing ChannelError", async () => {
+    mocks.findSms.mockResolvedValue(null)
+    await expect(
+      integrationService.getIntegrationFromContactInbox({
+        channel: "sms",
+        inboxId: "nope",
+      } as never),
+    ).rejects.toThrow("Unable to find integration auth")
   })
 })

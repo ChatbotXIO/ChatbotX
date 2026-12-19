@@ -9,6 +9,7 @@ import {
   TRANSLATE_PLAIN_TEXT_ONLY_MESSAGE,
 } from "@/features/translation/schema/action"
 import { translationLanguage } from "@/features/translation/schema/resource"
+import { messageAttachmentsField } from "./attachment-upload"
 
 const MAX_FILE_SIZE = 5 * 1000 * 1000
 
@@ -38,12 +39,69 @@ const mediaLibraryFileRequest = z.object({
     .describe("File size in bytes; informational."),
 })
 
+/** Content fields an `attachments` list excludes: a body that also carries one is refused. */
+const ATTACHMENTS_EXCLUDED_FIELDS = [
+  "files",
+  "mediaFile",
+  "mediaFileId",
+  "mediaFileIds",
+  "products",
+  "channelPost",
+  "flowId",
+] as const
+
+const ATTACHMENTS_ALONE_MESSAGE =
+  "`attachments` cannot be combined with files, mediaFile, mediaFileId, mediaFileIds, products, channelPost or flowId"
+
+const ATTACHMENTS_TEXT_MESSAGE =
+  "`text` must be 1 to 1000 characters when sent with `attachments`"
+
+const messageText = z.string().trim().min(1).max(1000).describe("Message text.")
+
+/**
+ * Runs on the raw body, before the union. Every branch strips the keys it does
+ * not name, so a body with `attachments` next to other content, or next to text
+ * the text branch rejects, would otherwise match a branch that drops that part
+ * and send the rest. Kept out of the schema shapes on purpose: the public spec
+ * shows `attachments` as one plain array with no "must be absent" fields.
+ */
+const refuseAttachmentsNextToOtherContent = (
+  body: unknown,
+  context: z.core.$RefinementCtx,
+): unknown => {
+  if (typeof body !== "object" || body === null || !("attachments" in body)) {
+    return body
+  }
+  const content: Record<string, unknown> = { ...body }
+  if (content.attachments === undefined) {
+    return body
+  }
+  if (ATTACHMENTS_EXCLUDED_FIELDS.some((field) => content[field] != null)) {
+    context.addIssue({
+      code: "custom",
+      path: ["attachments"],
+      message: ATTACHMENTS_ALONE_MESSAGE,
+    })
+  }
+  if (
+    content.text !== undefined &&
+    !messageText.safeParse(content.text).success
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["text"],
+      message: ATTACHMENTS_TEXT_MESSAGE,
+    })
+  }
+  return body
+}
+
 const bypassField = z
   .boolean()
   .optional()
   .describe("Skip the WhatsApp standby send gate (agent dismissed the lock).")
 
-export const createMessageRequest = z
+const messageBody = z
   .union([
     // Listed first, like the Media Library branches below: z.object() strips
     // unknown keys, so a body that also carries `text` would otherwise match the
@@ -108,7 +166,7 @@ export const createMessageRequest = z
         ),
     }),
     z.object({
-      text: z.string().trim().min(1).max(1000).describe("Message text."),
+      text: messageText,
     }),
     z.object({
       files: z
@@ -149,9 +207,13 @@ export const createMessageRequest = z
           "Node id within the flow to start from. Defaults to the flow's start node.",
         ),
     }),
+    z.object({
+      attachments: messageAttachmentsField,
+    }),
   ])
   .and(
     z.object({
+      attachments: messageAttachmentsField.optional(),
       inboxId: zodBigintAsString()
         .optional()
         .describe(
@@ -195,6 +257,12 @@ export const createMessageRequest = z
           "A translation you reviewed or edited (from `translation.previewText`), sent as is instead of translating again. Used only when `targetLanguage` still matches the conversation's language; otherwise it is discarded, the text is translated again, and the response sets `editedTranslationDiscarded`. Requires `translate: true`.",
         ),
     }),
+  )
+
+export const createMessageRequest = z
+  .preprocess<unknown, typeof messageBody, z.input<typeof messageBody>>(
+    refuseAttachmentsNextToOtherContent,
+    messageBody,
   )
   .superRefine((request, context) => {
     const wantsTranslation =

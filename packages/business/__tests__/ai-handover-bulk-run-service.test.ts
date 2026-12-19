@@ -1249,6 +1249,7 @@ describe("saveSettings", () => {
     gotoFlowId: null,
     returnMessage: null,
     pauseBotWaitingForStaff: false,
+    botPauseDuration: null,
   }
 
   test("saving the automation off also stops the Page's running enable", async () => {
@@ -1288,6 +1289,7 @@ describe("aiHandoverBulkRunService.patchSettings", () => {
     gotoFlowId: "7",
     returnMessage: "Back",
     pauseBotWaitingForStaff: true,
+    botPauseDuration: { unit: "hours", amount: 2 },
   }
 
   beforeEach(() => {
@@ -1319,6 +1321,20 @@ describe("aiHandoverBulkRunService.patchSettings", () => {
     })
   })
 
+  test("a null botPauseDuration resets the saved one to the default", async () => {
+    mocks.findSettings.mockResolvedValue(saved)
+
+    await aiHandoverBulkRunService.patchSettings({
+      workspaceId: "ws-1",
+      inboxId: "5",
+      changes: { botPauseDuration: null },
+    })
+
+    expect(mocks.saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ botPauseDuration: null }),
+    )
+  })
+
   test("a Page without saved settings starts from everything off", async () => {
     mocks.findSettings.mockResolvedValue(null)
 
@@ -1335,6 +1351,7 @@ describe("aiHandoverBulkRunService.patchSettings", () => {
       gotoFlowId: null,
       returnMessage: null,
       pauseBotWaitingForStaff: false,
+      botPauseDuration: null,
       workspaceId: "ws-1",
       inboxId: "5",
     })

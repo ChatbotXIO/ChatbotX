@@ -53,6 +53,12 @@ export const env = createEnv({
     CHATBOTX_MCP_CLAUDE_ALLOWED_ORIGINS: z
       .string()
       .default("https://claude.ai,https://claude.com"),
+    // Catalog tools on the Claude endpoint (search, describe and run operations
+    // outside its fixed list). "read" serves search, describe and read; "write"
+    // adds the separate write and delete tools (default). "off" serves none.
+    CHATBOTX_MCP_CLAUDE_CATALOG: z
+      .enum(["off", "read", "write"])
+      .default("write"),
     // Sessions idle longer than this are closed and evicted (default 30 min).
     CHATBOTX_MCP_SESSION_IDLE_TTL_MS: z.coerce
       .number()

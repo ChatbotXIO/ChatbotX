@@ -38,6 +38,7 @@ import {
   conversationFiltersKey,
   countAdvancedConditions,
   countAssigneeConditions,
+  countInboxConditions,
   countOrderConditions,
 } from "./lib/conversation-filter-url"
 import type { InboxListLoadFailure } from "./lib/inbox-request-error"
@@ -234,6 +235,7 @@ export default function ConversationList({
   const hasAdvancedFilters = advancedConditionCount > 0
   const funnelConditionCount =
     advancedConditionCount +
+    countInboxConditions(urlFilters) +
     countAssigneeConditions(urlFilters) +
     countOrderConditions(urlFilters)
 
@@ -268,9 +270,12 @@ export default function ConversationList({
       conversation={item}
       key={item.id}
       onSelect={() => {
-        conversationIdParam.set(item.id.toString())
-        setActiveConversationId(item.id)
-        refreshLoadedReview(workspaceId, item.id)
+        // A declined switch (the draft would be lost) leaves the URL as it is:
+        // the confirm dialog finishes it.
+        if (setActiveConversationId(item.id)) {
+          conversationIdParam.set(item.id.toString())
+          refreshLoadedReview(workspaceId, item.id)
+        }
       }}
     />
   )

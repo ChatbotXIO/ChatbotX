@@ -1133,3 +1133,19 @@ describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
     ).toBe("ecommerce:ad-signals:update")
   })
 })
+
+describe("pathAndMethodToCommandName — message attachment uploads", () => {
+  test("creating an upload has its own command, apart from the conversation messages", () => {
+    const upload = pathAndMethodToCommandName(
+      "/v1/messages/attachment-uploads",
+      "POST",
+    )
+    const send = pathAndMethodToCommandName(
+      "/v1/conversations/{conversationId}/messages",
+      "POST",
+    )
+
+    expect(upload).toBe("messages:attachment-upload:create")
+    expect(send).not.toBe(upload)
+  })
+})

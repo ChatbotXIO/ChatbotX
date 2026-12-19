@@ -65,6 +65,7 @@ const EXPECTED_LIMITS = {
   line: [5, 5],
   messenger: [3, 3],
   omnichannel: [3, 3],
+  sms: [0, 0],
   smtp: [3, 3],
   telegram: [10, 3],
   threads: [3, 3],

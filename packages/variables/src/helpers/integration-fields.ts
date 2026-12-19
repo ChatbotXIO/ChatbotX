@@ -193,6 +193,8 @@ const getChannelIntegrationId = (
       return inbox.integrationSmtp?.id ?? null
     case channelTypes.enum.voice:
       return inbox.integrationVoice?.id ?? null
+    case channelTypes.enum.sms:
+      return inbox.integrationSms?.id ?? null
     default:
       return null
   }
@@ -329,6 +331,8 @@ export const getIntegrationField = async (
           return inbox.integrationSmtp?.name ?? null
         case channelTypes.enum.voice:
           return inbox.integrationVoice?.name ?? null
+        case channelTypes.enum.sms:
+          return inbox.integrationSms?.name ?? null
         default:
           return null
       }

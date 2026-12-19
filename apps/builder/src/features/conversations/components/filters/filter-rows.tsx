@@ -47,11 +47,11 @@ export function OptionRow({
 }
 
 /** Shown when a list of ticks is full: the unticked rows stay disabled until one is removed. */
-export function LimitHint() {
+export function LimitHint({ max = MAX_FILTER_VALUES }: { max?: number }) {
   const t = useTranslations()
   return (
     <p className="px-2 text-muted-foreground text-xs">
-      {t("inboxFilters.filterBy.limit", { max: MAX_FILTER_VALUES })}
+      {t("inboxFilters.filterBy.limit", { max })}
     </p>
   )
 }

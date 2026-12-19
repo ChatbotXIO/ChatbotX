@@ -2,6 +2,7 @@ import {
   buildContext,
   type IntegrationContext,
   inboxService,
+  integrationSmsService,
   integrationThreadsService,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -32,6 +33,7 @@ import { integration as integrationMailerLite } from "@chatbotx.io/integration-m
 import { integration as integrationMessenger } from "@chatbotx.io/integration-messenger"
 import { integration as integrationMoosend } from "@chatbotx.io/integration-moosend"
 import { integration as integrationSendGrid } from "@chatbotx.io/integration-sendgrid"
+import { integration as integrationSms } from "@chatbotx.io/integration-sms"
 import { integration as integrationSmtp } from "@chatbotx.io/integration-smtp"
 import { integration as integrationTelegram } from "@chatbotx.io/integration-telegram"
 import { integration as integrationThreads } from "@chatbotx.io/integration-threads"
@@ -76,6 +78,7 @@ export const integrations = {
   messenger: integrationMessenger,
   moosend: integrationMoosend,
   sendGrid: integrationSendGrid,
+  sms: integrationSms,
   smtp: integrationSmtp,
   telegram: integrationTelegram,
   threads: integrationThreads,
@@ -121,6 +124,31 @@ export function isInstagramViaFacebook(row: IntegrationRow): boolean {
   return row.type === "facebook"
 }
 
+/**
+ * An SMS inbox's integration row with the Twilio secret merged into `auth`:
+ * the number row holds only a non-secret pointer, the Auth Token lives on the
+ * shared service row.
+ */
+async function findSmsIntegrationRow(
+  inboxId: string,
+): Promise<(IntegrationRow & { workspaceId: string }) | null> {
+  const row = await integrationSmsService.findByInboxIdWithService({ inboxId })
+  if (!row) {
+    return null
+  }
+  const { service, ...rest } = row
+  return {
+    ...rest,
+    auth: {
+      ...service.auth,
+      serviceId: row.serviceId,
+      messagingServiceSid: service.messagingServiceSid,
+      phoneNumber: row.phoneNumber,
+      providerNumberId: row.providerNumberId,
+    } as AuthValue,
+  }
+}
+
 export const integrationService = {
   identifyInboxAndIntegrationAuthFromIdentifier: async (
     integrationType: IntegrationType,
@@ -163,6 +191,32 @@ export const integrationService = {
         workspace,
         inbox,
       }
+    }
+
+    if (integrationType === "sms") {
+      // The identifier is the inbox id; the secret lives on the service row.
+      const integrationRow = await findSmsIntegrationRow(integrationIdentifier)
+
+      if (!integrationRow) {
+        throw new IntegrationNotFoundError(
+          integrationType,
+          integrationIdentifier,
+        )
+      }
+
+      const [workspace, inbox] = await Promise.all([
+        workspaceService.findById({ id: integrationRow.workspaceId }),
+        inboxService.find({ where: { id: integrationRow.inboxId } }),
+      ])
+
+      if (!inbox) {
+        throw new IntegrationNotFoundError(
+          integrationType,
+          integrationIdentifier,
+        )
+      }
+
+      return { integrationRow, workspace, inbox }
     }
 
     let modelName: string
@@ -277,6 +331,20 @@ export const integrationService = {
         ...integrationRow,
         auth: integrationRow.auth as AuthValue,
       }
+    }
+
+    if (contactInbox.channel === "sms") {
+      const integrationRow = await findSmsIntegrationRow(contactInbox.inboxId)
+
+      if (!integrationRow) {
+        throw new ChannelError(
+          `Unable to find integration auth for channel: ${contactInbox.channel}`,
+          ChannelErrorCategory.AUTH_FAILED,
+          { code: INTEGRATION_AUTH_MISSING_CODE },
+        )
+      }
+
+      return integrationRow
     }
 
     const integrationTableByChannel: Partial<Record<string, string>> = {

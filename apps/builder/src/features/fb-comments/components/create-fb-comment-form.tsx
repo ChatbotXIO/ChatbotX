@@ -50,6 +50,9 @@ const defaultValues = {
     aiModeration: AI_MODERATION_DEFAULTS,
   },
   replyAfter: { type: "immediately" as const, value: 0 },
+  replyRules: [],
+  startTime: null,
+  endTime: null,
 }
 
 export function CreateFbCommentForm({

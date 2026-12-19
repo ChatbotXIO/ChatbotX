@@ -1014,7 +1014,9 @@
       "noImageAttachment": "Ingen bild bifogad",
       "moderated": "Dold eller borttagen av moderering",
       "postHashtagNotMatched": "Inlägget har ingen matchande hashtagg",
-      "postCaptionUnavailable": "Inläggets text kunde inte läsas"
+      "postCaptionUnavailable": "Inläggets text kunde inte läsas",
+      "contactHasPhoneNumber": "Kontakten har redan ett telefonnummer",
+      "commentHasPhoneNumber": "Kommentaren innehåller ett telefonnummer"
     },
     "replyTo": {
       "mentions": "Kommentarer med tillräckligt många omnämnanden",
@@ -1158,6 +1160,50 @@
       "description": "Svara bara på inlägg vars text innehåller minst en av dessa hashtaggar. Skriv en hashtagg och tryck på Enter. En hashtagg som läggs till i ett inlägg senare upptäcks inom cirka 10 minuter.",
       "placeholder": "t.ex. automation",
       "required": "Lägg till minst en hashtagg."
+    },
+    "schedule": {
+      "enabled": "Svara bara under angivna tider",
+      "startTime": "Från",
+      "endTime": "Till",
+      "hint": "Använder arbetsytans tidszon och gäller både det offentliga svaret och det privata meddelandet. Om sluttiden är före starttiden sträcker sig tidsfönstret över natten."
+    },
+    "phoneOptions": {
+      "title": "Telefonnummer",
+      "skipPublicReplyIfContactHasPhone": "Svara inte på kommentaren om kontakten redan har ett telefonnummer",
+      "skipPrivateReplyIfContactHasPhone": "Skicka inte det privata meddelandet om kontakten redan har ett telefonnummer",
+      "skipPrivateReplyIfCommentHasPhone": "Skicka inte det privata meddelandet om kommentaren innehåller ett telefonnummer",
+      "savePhoneToContact": "Spara telefonnumret från kommentaren på kontakten",
+      "savePhoneToContactDescription": "När en kommentar innehåller ett telefonnummer sparas det som kontaktens telefonnummer."
+    },
+    "saveToCustomFields": {
+      "title": "Spara kommentaren i anpassade fält",
+      "description": "Varje besvarad kommentar skriver över de fält du väljer.",
+      "commentText": "Kommentarstext",
+      "phoneNumber": "Telefonnummer i kommentaren",
+      "commentId": "Kommentars-ID",
+      "postId": "Inläggs-ID",
+      "none": "Spara inte"
+    },
+    "replyRules": {
+      "title": "Nyckelordsgrupper",
+      "description": "Ge olika kommentarer olika svar. Grupperna kontrolleras uppifrån och ned, och den första som matchar skickar sitt svar.",
+      "add": "Lägg till grupp",
+      "moveUp": "Flytta upp",
+      "moveDown": "Flytta ned",
+      "ruleLabel": "Grupp {number}",
+      "conditionType": "När kommentaren",
+      "condition": {
+        "keywords": "Har ett nyckelord",
+        "phoneNumber": "Innehåller ett telefonnummer",
+        "mentions": "Taggar personer"
+      },
+      "match": "Matchning",
+      "defaultReplyHint": "Om ingen grupp matchar används standardsvaret ovan."
+    },
+    "testOnMessenger": {
+      "button": "Testa i Messenger",
+      "saveFirst": "Spara dina ändringar först och testa sedan.",
+      "opened": "Messenger har öppnats. Tryck på Kom igång om du blir tillfrågad för att få meddelandet."
     }
   },
   "channels": {
@@ -1175,6 +1221,9 @@
     "missingScopes": {
       "generic": "Anslutningen avbröts: vissa behörigheter beviljades inte. Anslut igen och godkänn alla begärda behörigheter.",
       "tiktok": "TikTok-anslutningen avbröts: vissa behörigheter beviljades inte. Anslut igen och godkänn alla begärda behörigheter."
+    },
+    "channelLimitReached": {
+      "generic": "Din plan har inte plats för ytterligare en kanal."
     },
     "reconnect": {
       "errors": {
@@ -1308,6 +1357,36 @@
       "liveHubStep2": "Välj \"AudioCodes Bot API\" och välj HTTP-läge.",
       "liveHubStep3": "Klistra in bot-URL:en och säkerhetstoken ovanifrån.",
       "liveHubStep4": "Dirigera dina nummer till den här boten. DTMF kräver ingen inställning."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Ange Account SID och Auth Token från din Twilio Console och välj sedan vilka nummer som ska anslutas. Varje nummer blir en egen SMS-inkorg.",
+      "loadNumbers": "Läs in nummer",
+      "numbersLabel": "Telefonnummer",
+      "noNumbers": "Inga telefonnummer hittades på detta Twilio-konto.",
+      "alreadyConnected": "Redan anslutet",
+      "notSmsCapable": "Det här numret kan inte skicka eller ta emot SMS.",
+      "inUseWarning": "Meddelanden till det här numret går i dag till {url}. När det är anslutet kommer de hit i stället; frånkoppling skickar tillbaka dem.",
+      "consentNote": "Inget skickas till en kontakt förrän ett flöde har registrerat samtycke med Ange SMS-samtycke.",
+      "authFailed": "Twilio avvisade Account SID eller Auth Token.",
+      "connectInProgress": "En annan anslutning för det här Twilio-kontot pågår. Försök igen om en stund.",
+      "channelHidden": "SMS är inte tillgängligt för den här arbetsytan.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Klar",
+      "status": {
+        "connected": "Ansluten",
+        "duplicated": "Redan ansluten",
+        "failed": "Misslyckades"
+      },
+      "reason": {
+        "notFound": "Numret hittades inte på detta Twilio-konto.",
+        "notSmsCapable": "Det här numret kan inte skicka eller ta emot SMS.",
+        "inOtherService": "Finns redan i en annan Twilio Messaging Service. Ta bort det därifrån först.",
+        "duplicated": "Redan anslutet i den här eller en annan arbetsyta.",
+        "unknown": "Något gick fel. Försök igen."
+      }
     }
   },
   "claude": {
@@ -1366,7 +1445,6 @@
       "email": "E-post",
       "facebookInstagramComment": "Facebook-/Instagram-kommentar",
       "opportunity": "Affärsmöjlighet",
-      "sms": "SMS",
       "ctwaAds": "Annonser",
       "systemFields": "Systemfält",
       "systemTime": "Systemtid",
@@ -1513,7 +1591,8 @@
       "orderMarked": "Kommentar markerad som order skapad",
       "commentedDuringLive": "Kommenterade under en livesändning",
       "reviewRecommendation": "Sidrecension",
-      "orderStatus": "Orderstatus"
+      "orderStatus": "Orderstatus",
+      "botResumesAt": "Boten återupptas"
     },
     "languages": {
       "ar": "Arabiska",
@@ -1610,7 +1689,11 @@
       "value": "Dold",
       "label": "Du har inte behörighet att visa eller ändra det här villkoret."
     },
-    "reviewRecommendationUnknown": "Rekommendation inte angiven"
+    "reviewRecommendationUnknown": "Rekommendation inte angiven",
+    "botPauseKinds": {
+      "scheduled": "Pausad till en bestämd tid",
+      "forever": "Pausad tills den slås på igen"
+    }
   },
   "contacts": {
     "copyLink": "Kopiera länk",
@@ -4468,7 +4551,10 @@
     "tiktokPublishing": {
       "label": "TikTok-publicering"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-samtycke"
+    }
   },
   "flowAnalytics": {
     "nodes": {
@@ -4547,6 +4633,10 @@
       "openWebsite": "Öppna webbplats",
       "optInEmail": "Anmäl till e-post",
       "optOutEmail": "Avanmäl från e-post",
+      "sms": "SMS",
+      "optInSms": "Ange SMS-samtycke",
+      "optOutSms": "Ange SMS-avanmälan",
+      "optInSmsHint": "SMS skickas bara till kontakter som har samtyckt via det här steget. Placera det först i ett Default Reply som svarar nya avsändare.",
       "performAction": "Utför åtgärd",
       "questionnaires": "Frågeformulär",
       "removeContactTag": "Ta bort kontakttagg",
@@ -4673,6 +4763,9 @@
       "specificDate": "Specifikt datum",
       "specificDateValue": "{date}"
     },
+    "viewer": {
+      "typingForSeconds": "Skriver i {seconds, plural, one {# sekund} other {# sekunder}}"
+    },
     "fields": {
       "filterModeAnd": "OCH",
       "filterModeOr": "ELLER",
@@ -4680,6 +4773,7 @@
       "preview": "Förhandsgranska",
       "selectMessengerTemplatePlaceholder": "Välj en Messenger-mall",
       "selectTemplatePlaceholder": "Välj en WhatsApp-mall",
+      "typingSecondsDescription": "Visar «skriver…» så här länge och skickar sedan nästa meddelande. Kanaler som inte kan visa skrivning väntar bara.",
       "typingSecondsLabel": "Skriver i (sekunder)"
     },
     "followUp": {
@@ -6229,6 +6323,7 @@
     "success": "Lyckades",
     "syncedSuccessfully": "Synkroniserat",
     "unknownError": "Okänt fel",
+    "sendConnectionError": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
     "unsetDefaultDescription": "Är du säker på att du inte längre vill använda den här AI-agenten som standard?",
     "updateFileComingSoon": "Funktionen för att uppdatera filer kommer snart",
     "updatedSuccess": "{feature} har uppdaterats",
@@ -6341,7 +6436,60 @@
       "cameFrom": "Kom från TikTok-annons:",
       "adId": "Annons-ID: {adId}",
       "watchVideo": "Se video"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Filer att skicka",
+      "remove": "Ta bort {name}",
+      "retryFile": "Försök ladda upp {name} igen",
+      "uploadingProgress": "Laddar upp {done} av {total}",
+      "failedTransfer": "Uppladdningen misslyckades",
+      "failedRefused": "Accepterades inte",
+      "waitForSend": "Vänta tills det aktuella meddelandet har skickats.",
+      "duplicateSkipped": "Dubbletter hoppades över: {count}",
+      "leftOut": "Filer som inte lades till: {count}. {channel} tar färre filer per meddelande.",
+      "textInvalid": "Meddelandets text är tom eller för lång.",
+      "translationTextWithFiles": "Text som skickas med filer kan inte översättas. Skicka texten för sig eller stäng av översättning för den här konversationen.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kan inte skicka filer här.",
+        "kindNotSupported": "{name}: {channel} kan inte skicka den här filtypen här.",
+        "formatNotSupported": "{name}: {channel} tar bara {formats}.",
+        "fileTooLarge": "{name} är för stor. {channel} tar filer upp till {limit}.",
+        "tooManyAttachments": "{channel} tar högst {max} filer per meddelande här. Ta bort några.",
+        "tooManyMessages": "Det skulle bli fler än {max} meddelanden på {channel}. Ta bort några filer.",
+        "singleMessageOnly": "Ett privat svar är ett meddelande: bara text, bara bilder eller en enda fil.",
+        "empty": "{name} är tom."
+      },
+      "uploadInvalid": {
+        "notFound": "En fil hittades inte på servern. Lägg till den igen.",
+        "notUploaded": "En fil laddades inte upp eller uppladdningen gick ut. Den ligger i rutan igen.",
+        "empty": "En fil kom fram tom. Lägg till den igen.",
+        "tooLarge": "En fil överskrider storleksgränsen.",
+        "contentTypeMismatch": "En fil är inte av den typ den påstår.",
+        "alreadyUsed": "Det här meddelandet kan redan ha skickats. Kontrollera konversationen först."
+      },
+      "recovery": {
+        "message": "Det här meddelandet kan redan ha skickats. Kontrollera konversationen först.",
+        "discard": "Släng",
+        "sendAgain": "Skicka igen",
+        "discardTitle": "Slänga det här meddelandet?",
+        "discardDescription": "Text och filer tas bort från rutan. Om det inte skickades går det förlorat."
+      },
+      "leaveWithDraft": {
+        "title": "Vill du förkasta meddelandet du skriver?",
+        "body": "Du svarar på en äldre kommentar. Om du lämnar den här konversationen förkastas meddelandet du skriver.",
+        "stay": "Stanna",
+        "leave": "Lämna"
+      },
+      "replaceFiles": {
+        "title": "Ersätta filerna i rutan?",
+        "description": "Det sparade svarets bilder ersätter filerna du lade till från den här datorn och som inte har skickats.",
+        "confirm": "Ersätt"
+      }
+    },
+    "smsOptInRequired": "Den här kontakten har inte samtyckt till SMS. Registrera samtycke med flödessteget Ange SMS-samtycke.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Skickat via sms",
+    "receivedViaSms": "Mottaget via sms"
   },
   "messenger": {
     "botProfile": "Botprofil",
@@ -6412,7 +6560,8 @@
     "tabs": {
       "generalSettings": "Allmänna inställningar",
       "messageTemplates": "Meddelandemallar",
-      "conversionsApi": "Annonsoptimering"
+      "conversionsApi": "Annonsoptimering",
+      "commentHelpers": "Comment helpers"
     },
     "tagSync": {
       "description": "Tvåvägssynkronisering av taggar mellan den här arbetsytan och den anslutna kanalen.",
@@ -6427,7 +6576,94 @@
     },
     "title": "Facebook Messenger",
     "welcomeMessage": "Välkomstmeddelande",
-    "welcomeMessageDescription": "Det här är det första meddelandet som användaren får från din bot. Meddelandet skickas när användaren interagerar med boten för första gången genom att klicka på knappen Kom igång."
+    "welcomeMessageDescription": "Det här är det första meddelandet som användaren får från din bot. Meddelandet skickas när användaren interagerar med boten för första gången genom att klicka på knappen Kom igång.",
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
+    }
   },
   "metaCatalog": {
     "catalogId": "Meta-katalog-ID",
@@ -10120,7 +10356,6 @@
     "renewed": "Zalo-inloggningen förnyad",
     "reconnected": "Zalo-kontot återanslutet",
     "reconnect": "Återanslut",
-    "scanAgain": "Skanna QR-koden igen",
     "statusLabel": "Status",
     "status": {
       "connected": "Ansluten",
@@ -10129,9 +10364,9 @@
       "disconnected": "Frånkopplad"
     },
     "lastError": {
-      "sessionExpired": "Zalo godtar inte längre den här inloggningen (utloggad eller utgången). Skanna en ny QR-kod.",
+      "sessionExpired": "Zalo accepterar inte längre den här inloggningen (utloggad eller utgången). Tryck på Återanslut och skanna QR-koden med Zalo-appen.",
       "sessionReplaced": "Zalo Web öppnades någon annanstans, så meddelandena stoppades. Återanslut för att fortsätta (det Zalo Web loggas ut).",
-      "proxyUnreachable": "Kanalens proxy fungerar inte längre, så meddelandena har stoppats. Åtgärda proxyn för att fortsätta."
+      "proxyUnreachable": "Ingen av kanalens proxyservrar fungerar, så meddelandena har stoppats. Åtgärda proxyservrarna eller tryck på Återanslut för att fortsätta."
     },
     "errors": {
       "generic": "Något gick fel. Försök igen."
@@ -10220,20 +10455,14 @@
       "open": "Proxy",
       "fix": "Åtgärda proxy",
       "title": "Proxy för det här Zalo-kontot",
-      "description": "Allt kanalen gör på Zalo går via den här proxyn: ta emot och skicka meddelanden, synka gamla meddelanden, sökningar och vänförfrågningar. Använd en proxy i Vietnam.",
-      "current": "Nuvarande proxy: {address}",
       "none": "Ingen proxy: kanalen använder serverns adress.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Ingen proxy",
-      "urlLabel": "Proxyadress",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testa",
       "save": "Spara",
       "remove": "Ta bort proxy",
       "removed": "Proxy borttagen",
       "saved": "Proxy sparad",
-      "testOk": "Zalo kan nås via den här proxyn ({ms} ms).",
-      "testFirst": "Testa proxyn innan du sparar.",
       "needsRescan": "Zalo loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen.",
       "reasons": {
         "invalidUrl": "Ingen giltig proxyadress. Använd http://användare:lösenord@IP:port.",
@@ -10243,7 +10472,25 @@
         "rejected": "Proxyn vägrade ansluta till Zalo.",
         "zaloUnreachable": "Proxyn kunde inte nå Zalo.",
         "timeout": "Proxyn svarade inte i tid."
-      }
+      },
+      "listDescription": "Allt den här kanalen gör på Zalo går via en proxy: ta emot och skicka meddelanden, synkronisera gamla meddelanden, sökningar och vänförfrågningar. Använd proxyservrar i Vietnam. Ange även reserver: när proxyn som används slutar fungera byter kanalen till nästa som fungerar.",
+      "listLabel": "Proxyadresser (en per rad)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "I prioritetsordning: den första som fungerar används, de andra är reserver. Upp till 10.",
+      "tooMany": "Upp till {max} proxyservrar.",
+      "lineOk": "Rad {line}: Zalo kan nås ({ms} ms).",
+      "lineFailed": "Rad {line}: {reason}",
+      "savedList": "Sparade proxyservrar:",
+      "inUse": "Används",
+      "retryLabel": "Försök igen när alla proxyservrar är nere",
+      "retryOff": "Av (vänta på mig)",
+      "retryEvery": "Var {minutes}:e min",
+      "retryHint": "När ingen proxy fungerar testas de igen med detta intervall och kanalen fortsätter av sig själv med den första som svarar.",
+      "retrySaved": "Inställningen för nya försök sparades",
+      "testFirstList": "Testa proxyservrarna innan du sparar: minst en måste fungera.",
+      "noneWorking": "Ingen av kanalens proxyservrar fungerar. Åtgärda dem i Proxy-dialogen.",
+      "rowLabelWithSpares": "Proxy: {address} · reserver: {count}",
+      "rowRetry": "Försöker igen var {minutes}:e min"
     },
     "syncOffer": {
       "title": "Synka gamla meddelanden?",
@@ -10251,7 +10498,8 @@
       "proxyNote": "Zalo tillåter det bara via en proxy i Vietnam. Den proxyn används sedan för alla kanalens meddelanden, inte bara för synkningen.",
       "skip": "Hoppa över",
       "sync": "Synka"
-    }
+    },
+    "signedOutScanQr": "Zalo har loggat ut det här kontot. Skanna QR-koden för att logga in igen."
   },
   "bookingWebview": {
     "metadataTitle": "Boka tid",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "Dessa filer kommer att tas bort permanent från servern. Denna åtgärd kan inte ångras.",
     "filesCount": "{count, plural, =0 {Inga filer} =1 {1 fil} other {# filer}}",
     "openMediaLibrary": "Öppna mediebibliotek",
-    "uploadFailed": "Det gick inte att ladda upp {name}"
+    "uploadFailed": "Det gick inte att ladda upp {name}",
+    "fileInvalid": {
+      "notUploaded": "Filen blev inte färdiguppladdad. Försök igen.",
+      "empty": "Filen är tom.",
+      "tooLarge": "Filen överskrider gränsen på 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Annonser",
@@ -16640,6 +16893,7 @@
       "assignee": "Ansvarig",
       "searchTags": "Sök taggar",
       "searchAssignees": "Sök ansvariga",
+      "inboxRemoved": "Borttagen inkorg",
       "untagged": "Inga taggar",
       "matchAll": "Tagg A och tagg B (har alla)",
       "matchAny": "Tagg A eller tagg B (har minst en)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Pausa boten i",
+    "presets": {
+      "hour": "1 timme",
+      "day": "1 dag",
+      "forever": "Tills den slås på igen",
+      "custom": "Anpassad"
+    },
+    "amount": "Ange ett tal",
+    "units": {
+      "minutes": "Minuter",
+      "hours": "Timmar",
+      "days": "Dagar"
+    },
+    "resumesIn": "Boten återupptas om {duration} ({time})",
+    "pausedIndefinitely": "Boten är pausad tills vidare",
+    "pause": "Pausa boten",
+    "invalidAmount": "Ange ett heltal på minst 1, totalt högst 365 dagar."
   }
 }

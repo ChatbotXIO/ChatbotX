@@ -1,4 +1,5 @@
 import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
+import { operatorTypes } from "@chatbotx.io/utils/custom-field"
 import z from "zod"
 import { inboxAiStates } from "./conversation"
 
@@ -259,6 +260,29 @@ export type ContactBotStateFilterValue = z.infer<
   typeof contactBotStateFilterValues
 >
 
+/**
+ * Kinds of pause the `conversationTransferredToHuman` filter takes with
+ * `in` / `notIn`: `scheduled` = paused until a set time, `forever` = paused
+ * until someone turns the bot back on.
+ */
+export const contactBotPauseKindFilterValues = z.enum(["scheduled", "forever"])
+export type ContactBotPauseKindFilterValue = z.infer<
+  typeof contactBotPauseKindFilterValues
+>
+
+/**
+ * Operators of the `botResumesAt` filter: a date compared with the time the
+ * bot resumes, never empty or negated (a pause without an end never matches).
+ */
+export const contactBotResumesAtOperators = [
+  operatorTypes.enum.eq,
+  operatorTypes.enum.lt,
+  operatorTypes.enum.lte,
+  operatorTypes.enum.gt,
+  operatorTypes.enum.gte,
+  operatorTypes.enum.isBetween,
+] as const
+
 export const contactFilterFields = z.enum([
   "contactId",
   ...contactIdentifierFilterFields.options,
@@ -272,6 +296,7 @@ export const contactFilterFields = z.enum([
   "source",
   "conversationTransferredToHuman",
   "botState",
+  "botResumesAt",
   "interactedInLast24h",
   "followUp",
   "archived",

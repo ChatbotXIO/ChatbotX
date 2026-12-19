@@ -4,6 +4,7 @@ import {
   resolveTemplateParams,
 } from "@chatbotx.io/business"
 import {
+  ATTACHMENT_UPLOAD_INVALID_CODE,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
@@ -19,6 +20,10 @@ import { editMessage } from "@/features/messages/actions/edit-message.action"
 import { getWhatsappFlowResponseView } from "@/features/messages/lib/get-whatsapp-flow-response"
 import { sendWhatsappTemplateToConversation } from "@/features/messages/lib/send-whatsapp-template"
 import { listMessages } from "@/features/messages/queries"
+import {
+  createAttachmentUploadRequest,
+  createAttachmentUploadResponse,
+} from "@/features/messages/schema/attachment-upload"
 import { whatsappFlowResponseSchema } from "@/features/messages/schema/flow-response"
 import {
   changeMessageAttributesRequest,
@@ -31,6 +36,7 @@ import { withMessageTranslations } from "@/features/translation/lib/message-tran
 import { sendOutgoing } from "@/features/translation/lib/send-outgoing"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
+  attachmentUploadInvalid,
   channelPostShareRefused,
   imagesNotSupportedOnChannel,
   possibleErrorsOnClosedMessagingWindow,
@@ -44,6 +50,8 @@ import {
   possibleErrorsOnTranslatedSend,
   productMessageUnresolvable,
   reviewActionNotSupported,
+  smsAttachmentsNotSupported,
+  smsOptInRequired,
   voiceSendNotSupported,
 } from "@/lib/orpc/orpc-error-helper"
 import {
@@ -251,6 +259,28 @@ export const messagesPublicRouter = {
       })
     }),
 
+  createAttachmentUpload: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/messages/attachment-uploads",
+      summary: "Create message attachment upload",
+      description:
+        "Step 1 of sending a file in a message: returns an `uploadId`, a presigned `uploadUrl` and the `contentType` to use. Step 2: `PUT` the file bytes to `uploadUrl` within 5 minutes with exactly that `Content-Type`. Step 3: send within 24 hours with `attachments: [{ uploadId }]` in `messages.create` or `contacts.sendMessage`; an upload not sent within a day is removed and answers `attachmentUploadInvalid` (`notUploaded`). It belongs to the workspace and to the caller (a member, or the token), not to a conversation, so it can be made before the conversation is known. An upload is used by at most one message. Files are at most 50 MB (`maxBytes`); an empty or larger file is refused here with `validation` (422).",
+      successStatus: 201,
+      tags: ["Messages"],
+    })
+    .input(createAttachmentUploadRequest)
+    .output(createAttachmentUploadResponse)
+    .errors(possibleErrorsOnCreatingResource)
+    .handler(
+      async ({ context, input }) =>
+        await messageService.createAttachmentUpload({
+          ...input,
+          workspaceId: context.workspace.id,
+          userId: resolveSenderForCaller(context)?.id ?? null,
+        }),
+    ),
+
   // `user` is omitted from `createOutgoing` — a workspace token has no user;
   // same as the already-public `contacts.sendMessage`
   // (contacts/api/public/messages.ts), which sends on the same underlying
@@ -261,7 +291,7 @@ export const messagesPublicRouter = {
       path: "/v1/conversations/{conversationId}/messages",
       summary: "Send message on conversation",
       description:
-        "Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`, refused with `channelPostShareRefused`, 422, `data.reason`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.",
+        "Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`, refused with `channelPostShareRefused`, 422, `data.reason`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. SMS carries text only: any file is refused with `SMS_ATTACHMENTS_NOT_SUPPORTED` (422). To send files, create an upload with `messages.createAttachmentUpload`, PUT the bytes to its `uploadUrl`, then pass `attachments: [{ uploadId }, { mediaFileId }]` (1 to 10, in this order, with or without `text`); see `attachments` for the channel limits and `attachmentUploadInvalid` (422, `data.uploadId`/`data.reason`). To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.",
       successStatus: 201,
       tags: ["Messages"],
     })
@@ -272,8 +302,11 @@ export const messagesPublicRouter = {
       [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
       [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
       [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+      [ATTACHMENT_UPLOAD_INVALID_CODE]: attachmentUploadInvalid,
       VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
       ...possibleErrorsOnReviewReply,
+      SMS_OPT_IN_REQUIRED: smsOptInRequired,
+      SMS_ATTACHMENTS_NOT_SUPPORTED: smsAttachmentsNotSupported,
       EMAIL_REPLY_PARENT_NOT_FOUND: emailReplyParentNotFound,
       ...possibleErrorsOnTranslatedSend,
       ...possibleErrorsOnClosedMessagingWindow,

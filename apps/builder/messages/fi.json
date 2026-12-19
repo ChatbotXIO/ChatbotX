@@ -933,7 +933,9 @@
       "noImageAttachment": "Ei liitettyä kuvaa",
       "moderated": "Moderointi piilotti tai poisti",
       "postHashtagNotMatched": "Julkaisussa ei ole vastaavaa aihetunnistetta",
-      "postCaptionUnavailable": "Julkaisun tekstiä ei voitu lukea"
+      "postCaptionUnavailable": "Julkaisun tekstiä ei voitu lukea",
+      "contactHasPhoneNumber": "Kontaktilla on jo puhelinnumero",
+      "commentHasPhoneNumber": "Kommentissa on puhelinnumero"
     },
     "replyTo": {
       "mentions": "Kommentit, joissa on tarpeeksi mainintoja",
@@ -1077,6 +1079,50 @@
       "description": "Vastaa vain julkaisuihin, joiden tekstissä on vähintään yksi näistä aihetunnisteista. Kirjoita aihetunniste ja paina Enter. Julkaisuun myöhemmin lisätty aihetunniste tunnistetaan noin 10 minuutin kuluessa.",
       "placeholder": "esim. automation",
       "required": "Lisää vähintään yksi aihetunniste."
+    },
+    "schedule": {
+      "enabled": "Vastaa vain määritettyinä aikoina",
+      "startTime": "Alkaen",
+      "endTime": "Asti",
+      "hint": "Käyttää työtilan aikavyöhykettä ja koskee sekä julkista vastausta että yksityisviestiä. Jos loppuaika on ennen alkuaikaa, aikaikkuna jatkuu yön yli."
+    },
+    "phoneOptions": {
+      "title": "Puhelinnumero",
+      "skipPublicReplyIfContactHasPhone": "Älä vastaa kommenttiin, jos kontaktilla on jo puhelinnumero",
+      "skipPrivateReplyIfContactHasPhone": "Älä lähetä yksityisviestiä, jos kontaktilla on jo puhelinnumero",
+      "skipPrivateReplyIfCommentHasPhone": "Älä lähetä yksityisviestiä, jos kommentissa on puhelinnumero",
+      "savePhoneToContact": "Tallenna kommentin puhelinnumero kontaktille",
+      "savePhoneToContactDescription": "Kun kommentissa on puhelinnumero, se tallennetaan kontaktin puhelinnumeroksi."
+    },
+    "saveToCustomFields": {
+      "title": "Tallenna kommentti mukautettuihin kenttiin",
+      "description": "Jokainen vastattu kommentti korvaa valitsemiesi kenttien arvot.",
+      "commentText": "Kommentin teksti",
+      "phoneNumber": "Kommentin puhelinnumero",
+      "commentId": "Kommentin tunnus",
+      "postId": "Julkaisun tunnus",
+      "none": "Älä tallenna"
+    },
+    "replyRules": {
+      "title": "Avainsanaryhmät",
+      "description": "Anna eri kommenteille eri vastaukset. Ryhmät tarkistetaan ylhäältä alas, ja ensimmäinen osuva ryhmä lähettää vastauksensa.",
+      "add": "Lisää ryhmä",
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas",
+      "ruleLabel": "Ryhmä {number}",
+      "conditionType": "Kun kommentti",
+      "condition": {
+        "keywords": "Sisältää avainsanan",
+        "phoneNumber": "Sisältää puhelinnumeron",
+        "mentions": "Merkitsee henkilöitä"
+      },
+      "match": "Vastaavuus",
+      "defaultReplyHint": "Jos mikään ryhmä ei osu, käytetään yllä olevaa oletusvastausta."
+    },
+    "testOnMessenger": {
+      "button": "Testaa Messengerissä",
+      "saveFirst": "Tallenna muutokset ensin ja testaa sitten.",
+      "opened": "Messenger avattiin. Napauta pyydettäessä Aloita saadaksesi viestin."
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "Kommentti merkitty tilaus luotu",
       "commentedDuringLive": "Kommentoi livelähetyksen aikana",
       "reviewRecommendation": "Sivun arvostelu",
-      "orderStatus": "Tilauksen tila"
+      "orderStatus": "Tilauksen tila",
+      "botResumesAt": "Botti jatkaa"
     },
     "fieldGroups": {
       "opportunity": "Myyntimahdollisuus",
@@ -1249,7 +1296,6 @@
       "customFields": "Mukautetut kentät",
       "botFields": "Bottikentät",
       "email": "Sähköposti",
-      "sms": "SMS",
       "ctwaAds": "Mainokset",
       "pipeline": "Pipelinet"
     },
@@ -1341,7 +1387,11 @@
       "value": "Piilotettu",
       "label": "Sinulla ei ole oikeutta nähdä tai muuttaa tätä ehtoa."
     },
-    "reviewRecommendationUnknown": "Suositusta ei ilmoitettu"
+    "reviewRecommendationUnknown": "Suositusta ei ilmoitettu",
+    "botPauseKinds": {
+      "scheduled": "Tauolla tiettyyn aikaan asti",
+      "forever": "Tauolla kunnes kytketään takaisin päälle"
+    }
   },
   "fields": {
     "optionalHint": "(valinnainen)",
@@ -3088,7 +3138,10 @@
     "tiktokPublishing": {
       "label": "TikTok-julkaisu"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-suostumus"
+    }
   },
   "flows": {
     "export": {
@@ -3193,6 +3246,10 @@
       "openWebsite": "Avaa verkkosivusto",
       "optInEmail": "Tilaa sähköpostit",
       "optOutEmail": "Peru sähköpostit",
+      "sms": "SMS",
+      "optInSms": "Aseta SMS-suostumus",
+      "optOutSms": "Aseta SMS-suostumuksen peruutus",
+      "optInSmsHint": "SMS lähetetään vain kontakteille, jotka ovat antaneet suostumuksen tämän vaiheen kautta. Aseta se ensimmäiseksi Default Reply -vastaukseen, joka vastaa uusille viestittäjille.",
       "performAction": "Suorita toiminto",
       "removeContactTag": "Poista yhteystiedon tunniste",
       "setMessengerUserPersistentMenu": "Aseta käyttäjän pysyvä valikko",
@@ -3345,11 +3402,15 @@
       "timezone": "Tilin aikavyöhyke",
       "contactTimezone": "Yhteystiedon aikavyöhyke"
     },
+    "viewer": {
+      "typingForSeconds": "Kirjoittaa {seconds, plural, one {# sekunnin} other {# sekuntia}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Valitse WhatsApp-malli",
       "selectMessengerTemplatePlaceholder": "Valitse Messenger-malli",
       "preview": "Esikatselu",
       "typingSecondsLabel": "Kirjoittaa (sekuntia)",
+      "typingSecondsDescription": "Näyttää «kirjoittaa…» tämän ajan ja lähettää sitten seuraavan viestin. Kanavat, jotka eivät voi näyttää kirjoitusta, vain odottavat.",
       "lookupColumnsLabel": "Hakusarakkeet:",
       "filterModeAnd": "JA",
       "filterModeOr": "TAI"
@@ -4683,6 +4744,9 @@
       "generic": "Yhteys peruutettiin: joitakin käyttöoikeuksia ei myönnetty. Yhdistä uudelleen ja hyväksy kaikki pyydetyt käyttöoikeudet.",
       "tiktok": "TikTok-yhteys peruutettiin: joitakin käyttöoikeuksia ei myönnetty. Yhdistä uudelleen ja hyväksy kaikki pyydetyt käyttöoikeudet."
     },
+    "channelLimitReached": {
+      "generic": "Tilauksessasi ei ole tilaa uudelle kanavalle."
+    },
     "reconnect": {
       "success": "Kanava yhdistettiin uudelleen.",
       "errors": {
@@ -4814,6 +4878,36 @@
       "liveHubStep2": "Valitse \"AudioCodes Bot API\" ja HTTP-tila.",
       "liveHubStep3": "Liitä botin URL ja yllä oleva suojaustunnus.",
       "liveHubStep4": "Ohjaa numerosi tälle botille. DTMF ei vaadi asetusta."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Syötä Account SID ja Auth Token Twilio Consolesta ja valitse yhdistettävät numerot. Jokaisesta numerosta tulee oma SMS-saapuneet-kansionsa.",
+      "loadNumbers": "Lataa numerot",
+      "numbersLabel": "Puhelinnumerot",
+      "noNumbers": "Tältä Twilio-tililtä ei löytynyt puhelinnumeroita.",
+      "alreadyConnected": "Jo yhdistetty",
+      "notSmsCapable": "Tämä numero ei voi lähettää tai vastaanottaa tekstiviestejä.",
+      "inUseWarning": "Tämän numeron viestit menevät nyt osoitteeseen {url}. Yhdistämisen jälkeen ne tulevat tänne; yhteyden katkaisu palauttaa ne.",
+      "consentNote": "Kontaktille ei lähetetä mitään, ennen kuin flow antaa sille suostumuksen vaiheella Aseta SMS-suostumus.",
+      "authFailed": "Twilio hylkäsi Account SID:n tai Auth Tokenin.",
+      "connectInProgress": "Toinen yhdistäminen tälle Twilio-tilille on käynnissä. Yritä hetken kuluttua uudelleen.",
+      "channelHidden": "SMS ei ole käytettävissä tässä työtilassa.",
+      "phoneNumber": "Puhelinnumero",
+      "done": "Valmis",
+      "status": {
+        "connected": "Yhdistetty",
+        "duplicated": "Jo yhdistetty",
+        "failed": "Epäonnistui"
+      },
+      "reason": {
+        "notFound": "Numeroa ei löytynyt tältä Twilio-tililtä.",
+        "notSmsCapable": "Tämä numero ei voi lähettää tai vastaanottaa tekstiviestejä.",
+        "inOtherService": "On jo toisessa Twilio Messaging Servicessä. Poista se sieltä ensin.",
+        "duplicated": "Jo yhdistetty tässä tai toisessa työtilassa.",
+        "unknown": "Jokin meni pieleen. Yritä uudelleen."
+      }
     }
   },
   "workspace": {
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "Synkronoitu",
     "nameAlreadyExists": "Nimi {feature} on jo käytössä",
     "unknownError": "Tuntematon virhe",
+    "sendConnectionError": "Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja yritä uudelleen.",
     "updatedSuccess": "{feature} päivitettiin",
     "updateFileComingSoon": "Tiedoston päivittäminen on tulossa pian",
     "videoError": "Videovirhe",
@@ -5132,7 +5227,60 @@
       "cameFrom": "Tuli TikTok-mainoksesta:",
       "adId": "Mainoksen tunnus: {adId}",
       "watchVideo": "Katso video"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Lähetettävät tiedostot",
+      "remove": "Poista {name}",
+      "retryFile": "Yritä lähettää {name} uudelleen",
+      "uploadingProgress": "Ladataan {done}/{total}",
+      "failedTransfer": "Lataus epäonnistui",
+      "failedRefused": "Ei hyväksytty",
+      "waitForSend": "Odota, kunnes nykyinen viesti on lähetetty.",
+      "duplicateSkipped": "Ohitettuja kaksoiskappaleita: {count}",
+      "leftOut": "Lisäämättä jääneitä tiedostoja: {count}. {channel} ottaa vähemmän tiedostoja viestiä kohden.",
+      "textInvalid": "Viestin teksti on tyhjä tai liian pitkä.",
+      "translationTextWithFiles": "Tiedostojen mukana lähetettyä tekstiä ei voi kääntää. Lähetä teksti erikseen tai poista käännös käytöstä tässä keskustelussa.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} ei voi lähettää tiedostoja tässä.",
+        "kindNotSupported": "{name}: {channel} ei voi lähettää tämän tyyppistä tiedostoa tässä.",
+        "formatNotSupported": "{name}: {channel} hyväksyy vain {formats}.",
+        "fileTooLarge": "{name} on liian suuri. {channel} hyväksyy tiedostoja enintään {limit}.",
+        "tooManyAttachments": "{channel} ottaa tässä enintään {max} tiedostoa viestiä kohden. Poista joitakin.",
+        "tooManyMessages": "Tästä tulisi yli {max} viestiä kanavalla {channel}. Poista joitakin tiedostoja.",
+        "singleMessageOnly": "Yksityinen vastaus on yksi viesti: vain teksti, vain kuvia tai yksi tiedosto.",
+        "empty": "{name} on tyhjä."
+      },
+      "uploadInvalid": {
+        "notFound": "Tiedostoa ei löytynyt palvelimelta. Lisää se uudelleen.",
+        "notUploaded": "Tiedostoa ei ladattu tai lataus vanheni. Se on takaisin kentässä.",
+        "empty": "Tiedosto saapui tyhjänä. Lisää se uudelleen.",
+        "tooLarge": "Tiedosto ylittää kokorajan.",
+        "contentTypeMismatch": "Tiedosto ei ole ilmoitettua tyyppiä.",
+        "alreadyUsed": "Tämä viesti on ehkä jo lähetetty. Tarkista ensin keskustelu."
+      },
+      "recovery": {
+        "message": "Tämä viesti on ehkä jo lähetetty. Tarkista ensin keskustelu.",
+        "discard": "Hylkää",
+        "sendAgain": "Lähetä uudelleen",
+        "discardTitle": "Hylätäänkö tämä viesti?",
+        "discardDescription": "Sen teksti ja tiedostot poistetaan kentästä. Jos sitä ei lähetetty, se menetetään."
+      },
+      "leaveWithDraft": {
+        "title": "Hylätäänkö kirjoittamasi viesti?",
+        "body": "Vastaat vanhempaan kommenttiin. Jos poistut tästä keskustelusta, kirjoittamasi viesti hylätään.",
+        "stay": "Jää",
+        "leave": "Poistu"
+      },
+      "replaceFiles": {
+        "title": "Korvataanko kentän tiedostot?",
+        "description": "Tallennetun vastauksen kuvat korvaavat tältä tietokoneelta lisäämäsi tiedostot, joita ei ole lähetetty.",
+        "confirm": "Korvaa"
+      }
+    },
+    "smsOptInRequired": "Tämä kontakti ei ole antanut SMS-suostumusta. Pyydä suostumus flow-vaiheella Aseta SMS-suostumus.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Lähetetty tekstiviestinä",
+    "receivedViaSms": "Vastaanotettu tekstiviestinä"
   },
   "instagram": {
     "description": "Tämän integraation avulla voit luoda Instagram-botteja.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "Yleiset asetukset",
       "messageTemplates": "Viestimallit",
-      "conversionsApi": "Mainosten optimointi"
+      "conversionsApi": "Mainosten optimointi",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "Käytössä",
       "off": "Ei käytössä",
       "termsRequired": "Sivun ylläpitäjän on hyväksyttävä Facebook-sivun yhteystietoehdot:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "Zalo-kirjautuminen uusittu",
     "reconnected": "Zalo-tili yhdistetty uudelleen",
     "reconnect": "Yhdistä uudelleen",
-    "scanAgain": "Skannaa QR-koodi uudelleen",
     "statusLabel": "Tila",
     "status": {
       "connected": "Yhdistetty",
@@ -6191,9 +6426,9 @@
       "disconnected": "Katkaistu"
     },
     "lastError": {
-      "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Skannaa uusi QR-koodi.",
+      "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Paina Yhdistä uudelleen ja skannaa QR-koodi Zalo-sovelluksella.",
       "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos).",
-      "proxyUnreachable": "Tämän kanavan välityspalvelin lakkasi toimimasta, joten viestit pysähtyivät. Korjaa välityspalvelin jatkaaksesi."
+      "proxyUnreachable": "Mikään tämän kanavan välityspalvelin ei toimi, joten viestit pysähtyivät. Korjaa välityspalvelimet tai paina Yhdistä uudelleen."
     },
     "errors": {
       "generic": "Jokin meni vikaan. Yritä uudelleen."
@@ -6282,20 +6517,14 @@
       "open": "Välityspalvelin",
       "fix": "Korjaa välityspalvelin",
       "title": "Tämän Zalo-tilin välityspalvelin",
-      "description": "Kaikki, mitä tämä kanava tekee Zalossa, kulkee tämän välityspalvelimen kautta: viestien vastaanotto ja lähetys, vanhojen viestien synkronointi, haut ja kaveripyynnöt. Käytä Vietnamissa olevaa välityspalvelinta.",
-      "current": "Nykyinen välityspalvelin: {address}",
       "none": "Ei välityspalvelinta: kanava käyttää palvelimen osoitetta.",
       "rowLabel": "Välityspalvelin: {address}",
       "rowNone": "Ei välityspalvelinta",
-      "urlLabel": "Välityspalvelimen osoite",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testaa",
       "save": "Tallenna",
       "remove": "Poista välityspalvelin",
       "removed": "Välityspalvelin poistettu",
       "saved": "Välityspalvelin tallennettu",
-      "testOk": "Zaloon saadaan yhteys tämän välityspalvelimen kautta ({ms} ms).",
-      "testFirst": "Testaa välityspalvelin ennen tallennusta.",
       "needsRescan": "Zalo kirjasi tilin ulos osoitteen vaihduttua. Skannaa QR-koodi uudelleen.",
       "reasons": {
         "invalidUrl": "Virheellinen välityspalvelimen osoite. Käytä muotoa http://käyttäjä:salasana@IP:portti.",
@@ -6305,7 +6534,25 @@
         "rejected": "Välityspalvelin kieltäytyi yhdistämästä Zaloon.",
         "zaloUnreachable": "Välityspalvelin ei tavoittanut Zaloa.",
         "timeout": "Välityspalvelin ei vastannut ajoissa."
-      }
+      },
+      "listDescription": "Kaikki, mitä tämä kanava tekee Zalossa, kulkee välityspalvelimen kautta: viestien vastaanotto ja lähetys, vanhojen viestien synkronointi, haut ja kaveripyynnöt. Käytä Vietnamissa olevia välityspalvelimia. Lisää myös varapalvelimia: kun käytössä oleva lakkaa toimimasta, kanava siirtyy seuraavaan toimivaan.",
+      "listLabel": "Välityspalvelinten osoitteet (yksi per rivi)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Tärkeysjärjestyksessä: ensimmäistä toimivaa käytetään, muut ovat varalla. Enintään 10.",
+      "tooMany": "Enintään {max} välityspalvelinta.",
+      "lineOk": "Rivi {line}: Zalo tavoitetaan ({ms} ms).",
+      "lineFailed": "Rivi {line}: {reason}",
+      "savedList": "Tallennetut välityspalvelimet:",
+      "inUse": "Käytössä",
+      "retryLabel": "Yritä uudelleen, kun kaikki välityspalvelimet ovat poissa",
+      "retryOff": "Pois (odota minua)",
+      "retryEvery": "{minutes} min välein",
+      "retryHint": "Kun mikään välityspalvelin ei toimi, ne testataan uudelleen tällä välillä ja kanava jatkaa itsestään ensimmäisellä vastaavalla.",
+      "retrySaved": "Uudelleenyrityksen asetus tallennettu",
+      "testFirstList": "Testaa välityspalvelimet ennen tallennusta: vähintään yhden on toimittava.",
+      "noneWorking": "Mikään tämän kanavan välityspalvelin ei toimi. Korjaa ne Välityspalvelin-ikkunassa.",
+      "rowLabelWithSpares": "Välityspalvelin: {address} · varalla: {count}",
+      "rowRetry": "Yrittää uudelleen {minutes} min välein"
     },
     "syncOffer": {
       "title": "Synkronoidaanko vanhat viestit?",
@@ -6313,7 +6560,8 @@
       "proxyNote": "Zalo sallii tämän vain Vietnamissa olevan välityspalvelimen kautta. Sitä käytetään sen jälkeen kaikkiin kanavan viesteihin, ei vain synkronointiin.",
       "skip": "Ohita",
       "sync": "Synkronoi"
-    }
+    },
+    "signedOutScanQr": "Zalo kirjasi tämän tilin ulos. Skannaa QR-koodi kirjautuaksesi uudelleen."
   },
   "telegram": {
     "description": "Tämän integraation avulla voit luoda Telegram-botteja.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "Nämä tiedostot poistetaan pysyvästi palvelimelta. Tätä toimintoa ei voi kumota.",
     "filesCount": "{count, plural, =0 {Ei tiedostoja} =1 {1 tiedosto} other {# tiedostoa}}",
     "openMediaLibrary": "Avaa mediakirjasto",
-    "uploadFailed": "Tiedoston {name} lataus epäonnistui"
+    "uploadFailed": "Tiedoston {name} lataus epäonnistui",
+    "fileInvalid": {
+      "notUploaded": "Tiedoston lataus ei valmistunut. Yritä uudelleen.",
+      "empty": "Tiedosto on tyhjä.",
+      "tooLarge": "Tiedosto ylittää 50 Mt:n rajan."
+    }
   },
   "adsCampaign": {
     "title": "Mainokset",
@@ -16640,6 +16893,7 @@
       "assignee": "Vastuuhenkilö",
       "searchTags": "Hae tunnisteita",
       "searchAssignees": "Hae vastuuhenkilöitä",
+      "inboxRemoved": "Poistettu saapuneet-kansio",
       "untagged": "Ei tunnisteita",
       "matchAll": "Tunniste A ja tunniste B (kaikki)",
       "matchAny": "Tunniste A tai tunniste B (vähintään yksi)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Keskeytä botti ajaksi",
+    "presets": {
+      "hour": "1 tunti",
+      "day": "1 päivä",
+      "forever": "Kunnes se otetaan takaisin käyttöön",
+      "custom": "Mukautettu"
+    },
+    "amount": "Anna luku",
+    "units": {
+      "minutes": "Minuuttia",
+      "hours": "Tuntia",
+      "days": "Päivää"
+    },
+    "resumesIn": "Botti jatkaa {duration} kuluttua ({time})",
+    "pausedIndefinitely": "Botti on keskeytetty toistaiseksi",
+    "pause": "Keskeytä botti",
+    "invalidAmount": "Anna kokonaisluku, vähintään 1, yhteensä enintään 365 päivää."
   }
 }

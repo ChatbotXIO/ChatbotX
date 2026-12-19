@@ -14,6 +14,8 @@ import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/error-table"
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
+  ATTACHMENT_UPLOAD_INVALID_CODE,
+  attachmentUploadInvalidDataSchema,
   broadcastPlanLimitDataSchema,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   channelPostShareRefusedDataSchema,
@@ -22,6 +24,8 @@ import {
   contactSyncMappingInvalidDataSchema,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   imagesNotSupportedOnChannelDataSchema,
+  MEDIA_LIBRARY_FILE_INVALID_CODE,
+  mediaLibraryFileInvalidDataSchema,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   productMessageUnresolvableDataSchema,
   REVIEW_UNAVAILABLE_CODE,
@@ -112,9 +116,41 @@ export const imagesNotSupportedOnChannel = {
   data: imagesNotSupportedOnChannelDataSchema,
 }
 
+/**
+ * An `attachments[].uploadId` of a send cannot be used. `data.uploadId` and
+ * `data.reason` say which and why (never claimed on a refusal, except
+ * `alreadyUsed`, which is final).
+ */
+export const attachmentUploadInvalid = {
+  message: "The attachment upload cannot be sent",
+  status: 422,
+  data: attachmentUploadInvalidDataSchema,
+}
+
+/** A file registered in the Media Library that is missing, empty or over 50 MB. */
+export const mediaLibraryFileInvalid = {
+  message: "The file cannot be kept in the Media Library",
+  status: 422,
+  data: mediaLibraryFileInvalidDataSchema,
+}
+
 /** A manual or API send into a Voice conversation: a call carries no typed messages. */
 export const voiceSendNotSupported = {
   message: "Messages can't be sent into a voice call",
+  status: 422,
+}
+
+/** A manual or API send to an SMS contact who has not opted in. */
+export const smsOptInRequired = {
+  message:
+    "This contact has not opted in to SMS. Messages and flows can't be sent to them from the Inbox or the API until an automation opts them in, such as a flow with the Set SMS Opt-In step triggered by their own text or run on another channel.",
+  status: 422,
+}
+
+/** A manual or API send with an attachment into an SMS conversation. */
+export const smsAttachmentsNotSupported = {
+  message:
+    "SMS can only send text. Remove the attachment and send the text alone.",
   status: 422,
 }
 
@@ -124,6 +160,8 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
+  ATTACHMENT_UPLOAD_INVALID_CODE,
+  MEDIA_LIBRARY_FILE_INVALID_CODE,
   // Literals checked against the code table at compile time only: no
   // module-scope read of a value a narrow test mock may leave out.
   "contactSyncMappingInvalid" satisfies ContactSyncErrorCodes["mappingInvalid"],
@@ -377,6 +415,16 @@ export const possibleErrorsOnMutatingTiktokEvents = {
     message:
       "TikTok refused the access token for this pixel; generate a new one in Events Manager",
     status: 422,
+  },
+} satisfies ErrorMap
+
+/** Messenger comment helper connect link: the page already holds its limit of helper accounts. */
+export const possibleErrorsOnStartingCommentHelperConnect = {
+  ...possibleErrorsOnMutatingResource,
+  helperAccountLimitReached: {
+    message:
+      "The page already has the most helper accounts it may hold; remove one first",
+    status: 400,
   },
 } satisfies ErrorMap
 
@@ -1198,8 +1246,11 @@ export const possibleErrorsOnSendingMessage = {
   [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
   [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
   [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+  [ATTACHMENT_UPLOAD_INVALID_CODE]: attachmentUploadInvalid,
   ...possibleErrorsOnClosedMessagingWindow,
   VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
+  SMS_OPT_IN_REQUIRED: smsOptInRequired,
+  SMS_ATTACHMENTS_NOT_SUPPORTED: smsAttachmentsNotSupported,
 } satisfies ErrorMap
 
 /** WhatsApp calling settings/hours: Meta or the local mirror failing is a 502. */
@@ -1736,6 +1787,7 @@ export const possibleErrorsOnCreatingBookingLink = {
   ...possibleErrorsOnCreatingResource,
   // `send=true` into a voice conversation (a call carries no typed messages).
   VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
+  SMS_OPT_IN_REQUIRED: smsOptInRequired,
 } satisfies ErrorMap
 
 /**
@@ -2250,6 +2302,28 @@ export const possibleErrorsOnListingTwilioNumbers = {
 export const possibleErrorsOnConnectingTwilioVoice = {
   ...possibleErrorsOnListingTwilioNumbers,
   channelHidden,
+} satisfies ErrorMap
+
+/** Another connect (or disconnect) holds the per-account Twilio SMS lock. */
+const smsConnectInProgress = {
+  message:
+    "Another connect for this Twilio account is in progress. Try again shortly.",
+  status: 409,
+}
+
+/** `POST /v1/sms-channels/twilio`: credentials rejected, channel hidden, Twilio unavailable, account busy. */
+export const possibleErrorsOnConnectingTwilioSms = {
+  ...possibleErrorsOnListingTwilioNumbers,
+  channelHidden,
+  SMS_CONNECT_IN_PROGRESS: smsConnectInProgress,
+} satisfies ErrorMap
+
+/** `DELETE /v1/sms-channels/{id}`: unknown id, or the account lock is busy. */
+export const possibleErrorsOnDeletingSmsChannel = {
+  notFound,
+  businessError,
+  SMS_CONNECT_IN_PROGRESS: smsConnectInProgress,
+  ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
 /** `POST /v1/voice-channels/audiocodes`: channel hidden or over quota; no provider call. */

@@ -933,7 +933,9 @@
       "noImageAttachment": "Fotoğraf eklenmemiş",
       "moderated": "Moderasyon tarafından gizlendi veya silindi",
       "postHashtagNotMatched": "Gönderide eşleşen hashtag yok",
-      "postCaptionUnavailable": "Gönderi metni okunamadı"
+      "postCaptionUnavailable": "Gönderi metni okunamadı",
+      "contactHasPhoneNumber": "Kişinin zaten bir telefon numarası var",
+      "commentHasPhoneNumber": "Yorum bir telefon numarası içeriyor"
     },
     "replyTo": {
       "mentions": "Yeterli bahsetme içeren yorumlar",
@@ -1077,6 +1079,50 @@
       "description": "Yalnızca metninde bu hashtag'lerden en az biri bulunan gönderilere yanıt verin. Bir hashtag yazıp Enter'a basın. Bir gönderiye sonradan eklenen hashtag yaklaşık 10 dakika içinde algılanır.",
       "placeholder": "örn. automation",
       "required": "En az bir hashtag ekleyin."
+    },
+    "schedule": {
+      "enabled": "Yalnızca belirli saatlerde yanıtla",
+      "startTime": "Başlangıç",
+      "endTime": "Bitiş",
+      "hint": "Çalışma alanının saat dilimini kullanır ve hem herkese açık yanıta hem de özel mesaja uygulanır. Bitiş saati başlangıçtan önceyse aralık gece boyunca sürer."
+    },
+    "phoneOptions": {
+      "title": "Telefon numarası",
+      "skipPublicReplyIfContactHasPhone": "Kişinin zaten telefon numarası varsa yoruma yanıt verme",
+      "skipPrivateReplyIfContactHasPhone": "Kişinin zaten telefon numarası varsa özel mesaj gönderme",
+      "skipPrivateReplyIfCommentHasPhone": "Yorum telefon numarası içeriyorsa özel mesaj gönderme",
+      "savePhoneToContact": "Yorumdaki telefon numarasını kişiye kaydet",
+      "savePhoneToContactDescription": "Yorum bir telefon numarası içerdiğinde, numara kişinin telefon numarası olarak kaydedilir."
+    },
+    "saveToCustomFields": {
+      "title": "Yorumu özel alanlara kaydet",
+      "description": "Yanıtlanan her yorum seçtiğiniz alanların üzerine yazar.",
+      "commentText": "Yorum metni",
+      "phoneNumber": "Yorumdaki telefon numarası",
+      "commentId": "Yorum kimliği",
+      "postId": "Gönderi kimliği",
+      "none": "Kaydetme"
+    },
+    "replyRules": {
+      "title": "Anahtar kelime grupları",
+      "description": "Farklı yorumlara farklı yanıtlar verin. Gruplar yukarıdan aşağıya kontrol edilir ve ilk eşleşen grup kendi yanıtını gönderir.",
+      "add": "Grup ekle",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "ruleLabel": "Grup {number}",
+      "conditionType": "Yorum",
+      "condition": {
+        "keywords": "Anahtar kelime içeriyorsa",
+        "phoneNumber": "Telefon numarası içeriyorsa",
+        "mentions": "Kişileri etiketliyorsa"
+      },
+      "match": "Eşleşme",
+      "defaultReplyHint": "Hiçbir grup eşleşmezse yukarıdaki varsayılan yanıt kullanılır."
+    },
+    "testOnMessenger": {
+      "button": "Messenger'da test et",
+      "saveFirst": "Önce değişikliklerinizi kaydedin, sonra test edin.",
+      "opened": "Messenger açıldı. İstenirse mesajı almak için Başlayın'a dokunun."
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "Sipariş oluşturuldu olarak işaretlenen yorum",
       "commentedDuringLive": "Canlı yayın sırasında yorum yaptı",
       "reviewRecommendation": "Sayfa değerlendirmesi",
-      "orderStatus": "Sipariş durumu"
+      "orderStatus": "Sipariş durumu",
+      "botResumesAt": "Botun devam edeceği zaman"
     },
     "fieldGroups": {
       "opportunity": "Fırsat",
@@ -1249,7 +1296,6 @@
       "customFields": "Özel Alanlar",
       "botFields": "Bot Alanları",
       "email": "E-posta",
-      "sms": "SMS",
       "ctwaAds": "Reklamlar",
       "pipeline": "İşlem Hatları"
     },
@@ -1341,7 +1387,11 @@
       "value": "Gizli",
       "label": "Bu koşulu görüntüleme veya değiştirme izniniz yok."
     },
-    "reviewRecommendationUnknown": "Öneri belirtilmedi"
+    "reviewRecommendationUnknown": "Öneri belirtilmedi",
+    "botPauseKinds": {
+      "scheduled": "Belirli bir zamana kadar duraklatıldı",
+      "forever": "Yeniden açılana kadar duraklatıldı"
+    }
   },
   "channels": {
     "title": "Kanallar",
@@ -1359,6 +1409,9 @@
     "missingScopes": {
       "generic": "Bağlantı iptal edildi: bazı izinler verilmedi. Lütfen yeniden bağlanın ve istenen tüm izinleri kabul edin.",
       "tiktok": "TikTok bağlantısı iptal edildi: bazı izinler verilmedi. Lütfen yeniden bağlanın ve istenen tüm izinleri kabul edin."
+    },
+    "channelLimitReached": {
+      "generic": "Planınızda başka bir kanal için yer yok."
     },
     "reconnect": {
       "success": "Kanal başarıyla yeniden bağlandı.",
@@ -1491,6 +1544,36 @@
       "liveHubStep2": "\"AudioCodes Bot API\"yi ve HTTP modunu seçin.",
       "liveHubStep3": "Yukarıdaki Bot URL'sini ve Güvenlik belirtecini yapıştırın.",
       "liveHubStep4": "Numaralarınızı bu bota yönlendirin. DTMF için ayar gerekmez."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console'daki Account SID ve Auth Token'ı girin, ardından bağlanacak numaraları seçin. Her numara ayrı bir SMS gelen kutusu olur.",
+      "loadNumbers": "Numaraları yükle",
+      "numbersLabel": "Telefon numaraları",
+      "noNumbers": "Bu Twilio hesabında telefon numarası bulunamadı.",
+      "alreadyConnected": "Zaten bağlı",
+      "notSmsCapable": "Bu numara SMS gönderemez veya alamaz.",
+      "inUseWarning": "Bu numaraya gelen mesajlar şu anda {url} adresine gidiyor. Bağlandıktan sonra buraya gelir; bağlantıyı kesmek eski haline döndürür.",
+      "consentNote": "Bir akış kişiyi SMS İznini Ayarla ile onaylatana kadar kişiye hiçbir şey gönderilmez.",
+      "authFailed": "Twilio, Account SID veya Auth Token'ı reddetti.",
+      "connectInProgress": "Bu Twilio hesabı için başka bir bağlantı işlemi sürüyor. Kısa süre sonra tekrar deneyin.",
+      "channelHidden": "SMS bu çalışma alanı için kullanılamıyor.",
+      "phoneNumber": "Telefon numarası",
+      "done": "Bitti",
+      "status": {
+        "connected": "Bağlandı",
+        "duplicated": "Zaten bağlı",
+        "failed": "Başarısız"
+      },
+      "reason": {
+        "notFound": "Numara bu Twilio hesabında bulunamadı.",
+        "notSmsCapable": "Bu numara SMS gönderemez veya alamaz.",
+        "inOtherService": "Zaten başka bir Twilio Messaging Service içinde. Önce oradan çıkarın.",
+        "duplicated": "Bu veya başka bir çalışma alanında zaten bağlı.",
+        "unknown": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+      }
     }
   },
   "workspace": {
@@ -3301,7 +3384,10 @@
     "tiktokPublishing": {
       "label": "TikTok yayını"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS onayı"
+    }
   },
   "flows": {
     "export": {
@@ -3406,6 +3492,10 @@
       "openWebsite": "Web Sitesini Aç",
       "optInEmail": "E-posta İzni Ver",
       "optOutEmail": "E-posta İznini Kaldır",
+      "sms": "SMS",
+      "optInSms": "SMS İznini Ayarla",
+      "optOutSms": "SMS İznini Kaldırmayı Ayarla",
+      "optInSmsHint": "SMS yalnızca bu adımla izin vermiş kişilere gönderilir. Yeni mesaj gönderenlere yanıt veren bir Default Reply içinde bunu ilk sıraya koyun.",
       "performAction": "İşlem Gerçekleştir",
       "removeContactTag": "Kişi Etiketini Kaldır",
       "setMessengerUserPersistentMenu": "Kullanıcı Kalıcı Menüsünü Ayarla",
@@ -3558,10 +3648,14 @@
       "timezone": "Hesap Saat Dilimi",
       "contactTimezone": "Kişi Saat Dilimi"
     },
+    "viewer": {
+      "typingForSeconds": "{seconds, plural, one {# saniye} other {# saniye}} yazıyor"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Bir WhatsApp şablonu seçin",
       "selectMessengerTemplatePlaceholder": "Bir Messenger şablonu seçin",
       "preview": "Önizleme",
+      "typingSecondsDescription": "Bu süre boyunca «yazıyor…» gösterir, ardından sonraki mesajı gönderir. Bunu gösteremeyen kanallar yalnızca bekler.",
       "typingSecondsLabel": "Yazma süresi (saniye)",
       "lookupColumnsLabel": "Arama Sütunları:",
       "filterModeAnd": "VE",
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "Başarıyla senkronize edildi",
     "nameAlreadyExists": "{feature} adı zaten mevcut",
     "unknownError": "Bilinmeyen hata",
+    "sendConnectionError": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     "updatedSuccess": "{feature} başarıyla güncellendi",
     "updateFileComingSoon": "Dosya güncelleme özelliği yakında geliyor",
     "videoError": "Video hatası",
@@ -5132,7 +5227,60 @@
       "cameFrom": "TikTok reklamından geldi:",
       "adId": "Reklam kimliği: {adId}",
       "watchVideo": "Videoyu izle"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Gönderilecek dosyalar",
+      "remove": "{name} dosyasını kaldır",
+      "retryFile": "{name} yüklemesini yeniden dene",
+      "uploadingProgress": "Yükleniyor {done}/{total}",
+      "failedTransfer": "Yükleme başarısız",
+      "failedRefused": "Kabul edilmedi",
+      "waitForSend": "Geçerli mesaj gönderilene kadar bekleyin.",
+      "duplicateSkipped": "Atlanan yinelenen dosyalar: {count}",
+      "leftOut": "Eklenmeyen dosyalar: {count}. {channel} mesaj başına daha az dosya kabul eder.",
+      "textInvalid": "Mesaj metni boş veya çok uzun.",
+      "translationTextWithFiles": "Dosyalarla birlikte gönderilen metin çevrilemez. Metni ayrı gönderin veya bu konuşma için çeviriyi kapatın.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} burada dosya gönderemez.",
+        "kindNotSupported": "{name}: {channel} burada bu tür dosyayı gönderemez.",
+        "formatNotSupported": "{name}: {channel} yalnızca {formats} kabul eder.",
+        "fileTooLarge": "{name} çok büyük. {channel} en fazla {limit} boyutunda dosya kabul eder.",
+        "tooManyAttachments": "{channel} burada mesaj başına en fazla {max} dosya kabul eder. Bazılarını kaldırın.",
+        "tooManyMessages": "Bu, {channel} üzerinde {max} mesajdan fazlasını gerektirir. Bazı dosyaları kaldırın.",
+        "singleMessageOnly": "Özel yanıt tek bir mesajdır: yalnızca metin, yalnızca görsel veya tek bir dosya.",
+        "empty": "{name} boş."
+      },
+      "uploadInvalid": {
+        "notFound": "Bir dosya sunucuda bulunamadı. Yeniden ekleyin.",
+        "notUploaded": "Bir dosya yüklenmedi veya yüklemesi zaman aşımına uğradı. Kutuya geri döndü.",
+        "empty": "Bir dosya boş geldi. Yeniden ekleyin.",
+        "tooLarge": "Bir dosya boyut sınırını aşıyor.",
+        "contentTypeMismatch": "Bir dosya belirtilen türde değil.",
+        "alreadyUsed": "Bu mesaj zaten gönderilmiş olabilir. Önce görüşmeyi kontrol edin."
+      },
+      "recovery": {
+        "message": "Bu mesaj zaten gönderilmiş olabilir. Önce görüşmeyi kontrol edin.",
+        "discard": "Sil",
+        "sendAgain": "Yeniden gönder",
+        "discardTitle": "Bu mesaj silinsin mi?",
+        "discardDescription": "Metni ve dosyaları kutudan kaldırılır. Gönderilmediyse kaybolur."
+      },
+      "leaveWithDraft": {
+        "title": "Yazdığınız mesaj silinsin mi?",
+        "body": "Eski bir yorumu yanıtlıyorsunuz. Bu görüşmeden ayrılırsanız yazdığınız mesaj silinecek.",
+        "stay": "Kal",
+        "leave": "Ayrıl"
+      },
+      "replaceFiles": {
+        "title": "Kutudaki dosyalar değiştirilsin mi?",
+        "description": "Kayıtlı yanıtın görselleri, bu bilgisayardan eklediğiniz ve gönderilmemiş dosyaların yerini alır.",
+        "confirm": "Değiştir"
+      }
+    },
+    "smsOptInRequired": "Bu kişi SMS için onay vermedi. Onayı SMS İznini Ayarla akış adımıyla alın.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "SMS ile gönderildi",
+    "receivedViaSms": "SMS ile alındı"
   },
   "instagram": {
     "description": "Bu entegrasyon, Instagram botları oluşturmanızı sağlar.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "Genel Ayarlar",
       "messageTemplates": "Mesaj Şablonları",
-      "conversionsApi": "Reklam Optimizasyonu"
+      "conversionsApi": "Reklam Optimizasyonu",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "Açık",
       "off": "Kapalı",
       "termsRequired": "Sayfa yöneticisi Facebook Sayfa İletişim Koşullarını kabul etmelidir:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "Zalo oturumu yenilendi",
     "reconnected": "Zalo hesabı yeniden bağlandı",
     "reconnect": "Yeniden bağla",
-    "scanAgain": "QR kodu yeniden tara",
     "statusLabel": "Durum",
     "status": {
       "connected": "Bağlı",
@@ -6191,9 +6426,9 @@
       "disconnected": "Bağlantı kesildi"
     },
     "lastError": {
-      "sessionExpired": "Zalo bu oturumu artık kabul etmiyor (çıkış yapıldı veya süresi doldu). Yeni bir QR kodu tarayın.",
+      "sessionExpired": "Zalo artık bu oturumu kabul etmiyor (çıkış yapılmış veya süresi dolmuş). Yeniden bağlan'a basın ve QR kodunu Zalo uygulamasıyla tarayın.",
       "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır).",
-      "proxyUnreachable": "Bu kanalın proxy'si çalışmıyor, bu yüzden mesajlar durdu. Devam etmek için proxy'yi düzeltin."
+      "proxyUnreachable": "Bu kanalın hiçbir proxy'si çalışmadığı için mesajlar durdu. Proxy'leri düzeltin veya devam etmek için Yeniden bağlan'a basın."
     },
     "errors": {
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
@@ -6282,20 +6517,14 @@
       "open": "Proxy",
       "fix": "Proxy'yi düzelt",
       "title": "Bu Zalo hesabının proxy'si",
-      "description": "Bu kanalın Zalo'da yaptığı her şey bu proxy üzerinden geçer: mesaj alma ve gönderme, eski mesajları eşitleme, aramalar ve arkadaşlık istekleri. Vietnam'da bir proxy kullanın.",
-      "current": "Geçerli proxy: {address}",
       "none": "Proxy yok: kanal sunucunun adresini kullanır.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Proxy yok",
-      "urlLabel": "Proxy adresi",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Test et",
       "save": "Kaydet",
       "remove": "Proxy'yi kaldır",
       "removed": "Proxy kaldırıldı",
       "saved": "Proxy kaydedildi",
-      "testOk": "Zalo'ya bu proxy üzerinden ulaşılabiliyor ({ms} ms).",
-      "testFirst": "Kaydetmeden önce proxy'yi test edin.",
       "needsRescan": "Adres değişince Zalo bu hesabın oturumunu kapattı. QR kodunu yeniden tarayın.",
       "reasons": {
         "invalidUrl": "Geçerli bir proxy adresi değil. http://kullanici:sifre@IP:port biçimini kullanın.",
@@ -6305,7 +6534,25 @@
         "rejected": "Proxy Zalo'ya bağlanmayı reddetti.",
         "zaloUnreachable": "Proxy Zalo'ya ulaşamadı.",
         "timeout": "Proxy zamanında yanıt vermedi."
-      }
+      },
+      "listDescription": "Bu kanalın Zalo'da yaptığı her şey bir proxy üzerinden geçer: mesaj alma ve gönderme, eski mesajları eşitleme, aramalar ve arkadaşlık istekleri. Vietnam'daki proxy'leri kullanın. Yedek proxy de ekleyin: kullanılan proxy çalışmayı bırakınca kanal çalışan bir sonrakine geçer.",
+      "listLabel": "Proxy adresleri (her satıra bir tane)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Tercih sırasına göre: çalışan ilk proxy kullanılır, diğerleri yedektir. En fazla 10.",
+      "tooMany": "En fazla {max} proxy.",
+      "lineOk": "Satır {line}: Zalo'ya ulaşılabiliyor ({ms} ms).",
+      "lineFailed": "Satır {line}: {reason}",
+      "savedList": "Kayıtlı proxy'ler:",
+      "inUse": "Kullanımda",
+      "retryLabel": "Tüm proxy'ler çöktüğünde yeniden dene",
+      "retryOff": "Kapalı (beni bekle)",
+      "retryEvery": "Her {minutes} dk",
+      "retryHint": "Hiçbir proxy çalışmadığında bu aralıkla yeniden test edilir ve kanal yanıt veren ilk proxy ile kendiliğinden devam eder.",
+      "retrySaved": "Yeniden deneme ayarı kaydedildi",
+      "testFirstList": "Kaydetmeden önce proxy'leri test edin: en az biri çalışmalı.",
+      "noneWorking": "Bu kanalın hiçbir proxy'si çalışmıyor. Proxy penceresinden düzeltin.",
+      "rowLabelWithSpares": "Proxy: {address} · yedek: {count}",
+      "rowRetry": "Her {minutes} dk yeniden deniyor"
     },
     "syncOffer": {
       "title": "Eski mesajlar eşitlensin mi?",
@@ -6313,7 +6560,8 @@
       "proxyNote": "Zalo buna yalnızca Vietnam'daki bir proxy üzerinden izin verir. Bu proxy daha sonra yalnızca eşitleme için değil, kanalın tüm mesajları için kullanılır.",
       "skip": "Atla",
       "sync": "Eşitle"
-    }
+    },
+    "signedOutScanQr": "Zalo bu hesabın oturumunu kapattı. Yeniden giriş yapmak için QR kodunu tarayın."
   },
   "telegram": {
     "description": "Bu entegrasyon, Telegram botları oluşturmanızı sağlar.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "Bu dosyalar sunucudan kalıcı olarak silinecek. Bu işlem geri alınamaz.",
     "filesCount": "{count, plural, =0 {Dosya yok} =1 {1 dosya} other {# dosya}}",
     "openMediaLibrary": "Medya Kitaplığını Aç",
-    "uploadFailed": "{name} yüklenemedi"
+    "uploadFailed": "{name} yüklenemedi",
+    "fileInvalid": {
+      "notUploaded": "Dosya yüklemesi tamamlanmadı. Yeniden deneyin.",
+      "empty": "Dosya boş.",
+      "tooLarge": "Dosya 50 MB sınırını aşıyor."
+    }
   },
   "adsCampaign": {
     "title": "Reklamlar",
@@ -16640,6 +16893,7 @@
       "assignee": "Atanan kişi",
       "searchTags": "Etiket ara",
       "searchAssignees": "Sorumlularda ara",
+      "inboxRemoved": "Kaldırılmış gelen kutusu",
       "untagged": "Etiketsiz",
       "matchAll": "A etiketi ve B etiketi (hepsine sahip)",
       "matchAny": "A etiketi veya B etiketi (en az birine sahip)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Botu şu süre duraklat",
+    "presets": {
+      "hour": "1 saat",
+      "day": "1 gün",
+      "forever": "Yeniden açılana kadar",
+      "custom": "Özel"
+    },
+    "amount": "Bir sayı girin",
+    "units": {
+      "minutes": "Dakika",
+      "hours": "Saat",
+      "days": "Gün"
+    },
+    "resumesIn": "Bot {duration} sonra devam edecek ({time})",
+    "pausedIndefinitely": "Bot süresiz olarak duraklatıldı",
+    "pause": "Botu duraklat",
+    "invalidAmount": "En az 1 olan bir tam sayı girin, toplamda en fazla 365 gün."
   }
 }

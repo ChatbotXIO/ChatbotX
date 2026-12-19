@@ -75,6 +75,11 @@ import {
   listByCustomFieldValue,
   list as listContacts,
 } from "./list"
+import {
+  nationalPhoneForms,
+  normalizePhoneToE164,
+  storedPhoneMatchesE164,
+} from "./phone"
 
 /**
  * Explicit opt-out of workspace-member scoping for the workspace-token
@@ -119,6 +124,56 @@ const resolveAdoptedPhone = (
     ? `+${digitsOnly(newPhone)}`
     : newPhone
 }
+
+/** A phone as given, digits only and `+digits`: the formats a contact may store it in. */
+const phoneVariants = (phoneNumber: string): string[] => {
+  const digits = digitsOnly(phoneNumber)
+  return digits
+    ? [...new Set([phoneNumber, digits, `+${digits}`])]
+    : [phoneNumber].filter(Boolean)
+}
+
+/**
+ * How to find the contacts that own an inbound phone (an SMS sender, always
+ * E.164). A direct SMS texts `normalizePhoneToE164(contact.phoneNumber,
+ * targetCountry)`, so a contact storing the national form (`4155550123`,
+ * `0912 345 678`) owns the sender too. `candidates` are the exact strings to
+ * look up (the index serves an `IN`); `accepts` confirms a row: the literal
+ * variants as before, or a stored phone that normalizes to the same E.164 in
+ * the workspace's country.
+ */
+const phoneMatcher = (
+  phoneNumber: string,
+  targetCountry: string | null | undefined,
+): { candidates: string[]; accepts: (stored: string | null) => boolean } => {
+  const literal = phoneVariants(phoneNumber)
+  const e164 = digitsOnly(phoneNumber)
+    ? normalizePhoneToE164(phoneNumber, targetCountry)
+    : null
+  const candidates = [
+    ...new Set([
+      ...literal,
+      ...(e164 ? [e164, ...nationalPhoneForms(e164)] : []),
+    ]),
+  ]
+  return {
+    candidates,
+    accepts: (stored) =>
+      stored !== null &&
+      (literal.includes(stored) ||
+        (e164 !== null && storedPhoneMatchesE164(stored, e164, targetCountry))),
+  }
+}
+
+/**
+ * Why `smsOptIn` changed. Only `flowStep`, `keyword` and `publicApi` may write
+ * `true`; `carrierOptOut` (Twilio 21610 / STOP) may only write `false`.
+ */
+export type SmsOptInSource =
+  | "flowStep"
+  | "keyword"
+  | "publicApi"
+  | "carrierOptOut"
 
 type ContactWriteData = Partial<
   Pick<
@@ -491,17 +546,57 @@ class ContactService extends BaseService {
     })
   }
 
+  /**
+   * The contact whose phone is `phoneNumber` in any stored format, preferring
+   * the format as given, then digits only, then `+digits`. One query.
+   */
+  async findByPhoneVariants(props: {
+    workspaceId: string
+    phoneNumber: string
+  }): Promise<ContactModel | undefined> {
+    const workspace = await workspaceService.find({
+      where: { id: props.workspaceId },
+    })
+    const { candidates, accepts } = phoneMatcher(
+      props.phoneNumber,
+      workspace?.targetCountry,
+    )
+    if (candidates.length === 0) {
+      return
+    }
+    const rows = (
+      await db.query.contactModel.findMany({
+        where: {
+          workspaceId: props.workspaceId,
+          phoneNumber: { in: candidates },
+        },
+      })
+    ).filter((row) => accepts(row.phoneNumber))
+    // The closest format wins: as given, then digits, `+digits`, then E.164
+    // and the national forms.
+    for (const candidate of candidates) {
+      const match = rows.find((row) => row.phoneNumber === candidate)
+      if (match) {
+        return match
+      }
+    }
+    return
+  }
+
   // ─── Writes ──────────────────────────────────────────────────────────────
   async insert(props: {
     workspaceId: string
-    data: Omit<ContactWriteData, "blockedAt" | "emailOptIn"> &
+    data: Omit<ContactWriteData, "blockedAt" | "emailOptIn" | "smsOptIn"> &
       Record<string, unknown>
     tx?: DatabaseClient
   }): Promise<ContactModel> {
     const { workspaceId, data, tx = db } = props
+    // `smsOptIn` is consent: only `setSmsOptIn` may write it, so strip it even
+    // when it arrives through the untyped `Record<string, unknown>` part.
+    const { smsOptIn: _smsOptIn, ...safeData } = data
     const [contact] = await tx
       .insert(contactModel)
-      .values({ id: createId(), workspaceId, ...data })
+      .values({ id: createId(), workspaceId, ...safeData })
       .returning()
     await this.invalidate({ workspaceId })
     return contact
@@ -652,6 +747,35 @@ class ContactService extends BaseService {
         existing,
         updated,
       )
+    }
+    return updated
+  }
+
+  /**
+   * Writes the details only while gender, locale and timezone are all still
+   * NULL, decided inside the UPDATE so a concurrent operator edit wins.
+   * `undefined` when one of them was known by then.
+   */
+  async fillEmptyProfileDetails(
+    ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
+    details: Partial<Pick<ContactModel, "gender" | "locale" | "timezone">>,
+  ): Promise<ContactModel | undefined> {
+    await this.findByIdOrFail(ctx)
+    const [updated] = await db
+      .update(contactModel)
+      .set(details)
+      .where(
+        and(
+          eq(contactModel.id, ctx.id),
+          eq(contactModel.workspaceId, ctx.workspaceId),
+          isNull(contactModel.gender),
+          isNull(contactModel.locale),
+          isNull(contactModel.timezone),
+        ),
+      )
+      .returning()
+    if (updated) {
+      await this.invalidate({ workspaceId: ctx.workspaceId, ids: [ctx.id] })
     }
     return updated
   }
@@ -1161,7 +1285,7 @@ class ContactService extends BaseService {
   async upsertByIdentifier(props: {
     workspaceId: string
     identifier: string
-    data: Omit<ContactWriteData, "blockedAt" | "emailOptIn">
+    data: Omit<ContactWriteData, "blockedAt" | "emailOptIn" | "smsOptIn">
     source: ContactSource
     avatar?: string
     /** `false` for a member without `emailAndPhone`; omitted means unscoped. */
@@ -1389,6 +1513,179 @@ class ContactService extends BaseService {
         ),
       )
     await this.invalidate({ workspaceId: ctx.workspaceId, ids: [ctx.id] })
+  }
+
+  /**
+   * The single consent writer for `Contact.smsOptIn`. Only `flowStep`,
+   * `keyword` and `publicApi` may write `true`; `carrierOptOut` may only write
+   * `false`. An unchanged value writes nothing. The read and the conditional
+   * write both run on `tx`, so a caller holding a transaction stays atomic.
+   */
+  async setSmsOptIn(
+    input: {
+      workspaceId: string
+      id: string
+      value: boolean
+      source: SmsOptInSource
+      actor?: { userId?: string | null; apiTokenId?: string | null }
+    },
+    tx: DatabaseClient = db,
+  ): Promise<{ previous: boolean; current: boolean }> {
+    const { workspaceId, id, value, source, actor } = input
+    if (value && source === "carrierOptOut") {
+      throw new Error("A carrier opt-out cannot set smsOptIn to true")
+    }
+    const [row] = await tx
+      .select({ smsOptIn: contactModel.smsOptIn })
+      .from(contactModel)
+      .where(
+        and(eq(contactModel.id, id), eq(contactModel.workspaceId, workspaceId)),
+      )
+      .limit(1)
+    if (!row) {
+      throw notFoundException("Contact not found")
+    }
+    const previous = row.smsOptIn
+    if (previous === value) {
+      return { previous, current: value }
+    }
+    // The previous value is in the WHERE so two concurrent writers cannot both
+    // report the same transition.
+    const updated = await tx
+      .update(contactModel)
+      .set({ smsOptIn: value })
+      .where(
+        and(
+          eq(contactModel.id, id),
+          eq(contactModel.workspaceId, workspaceId),
+          eq(contactModel.smsOptIn, previous),
+        ),
+      )
+      .returning({ id: contactModel.id })
+    if (updated.length === 0) {
+      return { previous, current: value }
+    }
+    await this.invalidate({ workspaceId, ids: [id] })
+    if (source === "publicApi") {
+      logger.info(
+        {
+          audit: "contact.smsOptIn",
+          workspaceId,
+          contactId: id,
+          old: previous,
+          new: value,
+          actor,
+        },
+        "SMS opt-in changed via API",
+      )
+    }
+    return { previous, current: value }
+  }
+
+  /**
+   * Opts out every opted-in contact of the workspace whose phone is
+   * `phoneNumber`, in any stored format (as given, digits only, `+digits`).
+   * One phone is one person: a STOP texted from it, or a carrier opt-out, must
+   * also stop a flow that texts the same number from another contact (a
+   * Messenger contact with that phone). Never opts anyone in. Returns the ids
+   * that changed.
+   */
+  async optOutSmsByPhone(input: {
+    workspaceId: string
+    phoneNumber: string
+    source: Extract<SmsOptInSource, "keyword" | "carrierOptOut">
+  }): Promise<string[]> {
+    const { workspaceId, phoneNumber } = input
+    if (!digitsOnly(phoneNumber)) {
+      return []
+    }
+    const workspace = await workspaceService.find({
+      where: { id: workspaceId },
+    })
+    const { candidates, accepts } = phoneMatcher(
+      phoneNumber,
+      workspace?.targetCountry,
+    )
+    const matched = (
+      await db
+        .select({ id: contactModel.id, phoneNumber: contactModel.phoneNumber })
+        .from(contactModel)
+        .where(
+          and(
+            eq(contactModel.workspaceId, workspaceId),
+            inArray(contactModel.phoneNumber, candidates),
+            eq(contactModel.smsOptIn, true),
+          ),
+        )
+    )
+      .filter((row) => accepts(row.phoneNumber))
+      .map((row) => row.id)
+    if (matched.length === 0) {
+      return []
+    }
+    // A conditional UPDATE: only rows still opted in flip, so concurrent
+    // writers cannot both report the same transition (as in `setSmsOptIn`).
+    const rows = await db
+      .update(contactModel)
+      .set({ smsOptIn: false })
+      .where(
+        and(
+          eq(contactModel.workspaceId, workspaceId),
+          inArray(contactModel.id, matched),
+          eq(contactModel.smsOptIn, true),
+        ),
+      )
+      .returning({ id: contactModel.id })
+    const changed = rows.map((row) => row.id)
+    if (changed.length > 0) {
+      await this.invalidate({ workspaceId, ids: changed })
+    }
+    return changed
+  }
+
+  /**
+   * Records an SMS opt-out (a STOP keyword or a carrier 21610): opts out
+   * `contactId` when given, then every other contact with the same phone,
+   * since one phone is one person whichever contact a flow texts from.
+   */
+  async recordSmsOptOut(input: {
+    workspaceId: string
+    contactId?: string
+    phoneNumber: string
+    source: Extract<SmsOptInSource, "keyword" | "carrierOptOut">
+  }): Promise<string[]> {
+    const { workspaceId, contactId, phoneNumber, source } = input
+    if (contactId) {
+      await this.setSmsOptIn({
+        workspaceId,
+        id: contactId,
+        value: false,
+        source,
+      })
+    }
+    return await this.optOutSmsByPhone({ workspaceId, phoneNumber, source })
+  }
+
+  /**
+   * Uncached, workspace-scoped read of `Contact.smsOptIn`; `false` when the
+   * contact is missing. Send gates re-read this so a STOP that lands after a
+   * job was queued still blocks the send.
+   */
+  async findSmsOptIn(input: {
+    workspaceId: string
+    id: string
+  }): Promise<boolean> {
+    const [row] = await db
+      .select({ smsOptIn: contactModel.smsOptIn })
+      .from(contactModel)
+      .where(
+        and(
+          eq(contactModel.id, input.id),
+          eq(contactModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .limit(1)
+    return row?.smsOptIn ?? false
   }
 
   /**

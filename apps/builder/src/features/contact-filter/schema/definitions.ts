@@ -53,6 +53,7 @@ export type ContactFilterOptionSource =
   | "orderStatuses"
   | "reviewRecommendations"
   | "botStates"
+  | "botPauseKinds"
 
 /**
  * Where a contact-filter field may be used. `contacts` is every list/audience
@@ -171,12 +172,18 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
   {
     field: contactFilterFields.enum.conversationTransferredToHuman,
     schemaKind: "boolean",
-    optionSource: "none",
+    // `eq` / `isEmpty` take true / false; `in` / `notIn` take these pause kinds.
+    optionSource: "botPauseKinds",
   },
   {
     field: contactFilterFields.enum.botState,
     schemaKind: "multiSelect",
     optionSource: "botStates",
+  },
+  {
+    field: contactFilterFields.enum.botResumesAt,
+    schemaKind: "datetime",
+    optionSource: "none",
   },
   {
     field: contactFilterFields.enum.followUp,
@@ -388,6 +395,11 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
   {
     field: contactFilterFields.enum.phone,
     schemaKind: "text",
+    optionSource: "none",
+  },
+  {
+    field: contactFilterFields.enum.optedInForSms,
+    schemaKind: "boolean",
     optionSource: "none",
   },
   // --- Broadcast (WhatsApp) ---

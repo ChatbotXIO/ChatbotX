@@ -4,13 +4,18 @@ export { toIncomingMessage as toZaloPersonalIncomingMessage } from "./handlers/m
 export { integration, ZALO_PERSONAL_INTEGRATION_NAME } from "./integration"
 export { isZaloPersonalSessionError } from "./lib/error-mapper"
 export {
-  decryptZaloProxyUrl,
+  decryptZaloProxyUrls,
   describeZaloProxy,
-  encryptZaloProxyUrl,
+  encryptZaloProxyUrls,
+  MAX_ZALO_PROXIES,
   parseZaloProxyUrl,
+  pickWorkingZaloProxy,
   readZaloProxyUrl,
+  readZaloProxyUrls,
+  type ZaloProxyFailover,
   type ZaloProxySummary,
   ZaloProxyUrlError,
+  zaloActiveProxyIndex,
 } from "./lib/proxy"
 export { buildZaloPersonalAuth } from "./lib/session"
 export {

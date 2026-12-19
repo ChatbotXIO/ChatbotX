@@ -29,6 +29,10 @@ vi.mock("@/features/threads-comments/hooks/use-threads-posts", () => ({
   useThreadsPosts: () => ({ data: undefined }),
 }))
 
+vi.mock("@/features/custom-fields/provider/custom-field-hook", () => ({
+  useCustomFieldSelectOptions: () => [],
+}))
+
 vi.mock("@/hooks/routing", () => ({
   useWorkspaceId: () => "workspace-1",
 }))

@@ -88,7 +88,7 @@ page, `ads/(section)/[slug]` (a slug not in `features/ads/lib/ads-soon-pages.ts`
 one place for their label, description and icon; the menu reads it.
 
 **White-label.** `Tenant.hiddenFeatures` (`ads`, `ads.meta`, `ads.google`), resolved by
-`tenantService.resolveHiddenFeatures(ownerId)` and `lib/workspace/resolve-hidden-features.ts`:
+`tenantService.resolveHiddenFeatures({ tenantId })` and `lib/workspace/resolve-hidden-features.ts`:
 
 | Hidden | Effect |
 |--------|--------|

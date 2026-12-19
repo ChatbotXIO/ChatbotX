@@ -117,6 +117,10 @@ const twilioNumber = (sid: string, phoneNumber: string, overrides = {}) => ({
   statusCallbackMethod: null,
   voiceApplicationSid: null,
   trunkSid: null,
+  smsCapable: false,
+  mmsCapable: false,
+  smsUrl: null,
+  smsApplicationSid: null,
   ...overrides,
 })
 

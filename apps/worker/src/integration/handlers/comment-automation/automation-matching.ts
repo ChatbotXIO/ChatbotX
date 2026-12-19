@@ -5,6 +5,7 @@ import {
   type CommentPost,
   type CommentReply,
   type CommentReplyAfter,
+  type CommentReplyRule,
   captionHasAnyHashtag,
   isHashtagCommentAutomation,
   isLiveCommentAutomation,
@@ -179,6 +180,67 @@ export function matchKeywords(
   return !excluded.some((k) => text.includes(k))
 }
 
+/** What a reply rule's condition may need from the comment, each read lazily. */
+export type ReplyRuleComment = {
+  message: string | undefined
+  /** The phone number found in the comment, or `null`. */
+  resolveCommentPhone: () => string | null
+  /** How many accounts the comment tags (a Graph call on Facebook). */
+  resolveMentionCount: () => Promise<number>
+}
+
+/**
+ * The first reply rule whose condition the comment meets, in the order the
+ * user arranged them, or `null` when none does (the automation's default
+ * reply then applies). Keyword matching ignores case and accents, exactly as
+ * `matchKeywords` does; the mention count is only read when a `mentions` rule
+ * is reached.
+ */
+export async function matchReplyRule(
+  rules: readonly CommentReplyRule[] | null | undefined,
+  comment: ReplyRuleComment,
+): Promise<CommentReplyRule | null> {
+  if (!rules?.length) {
+    return null
+  }
+  const text = normalizeForMatch(comment.message ?? "")
+  for (const rule of rules) {
+    const { condition } = rule
+    if (condition.type === "keywords") {
+      const keywords = condition.keywords
+        .map((keyword) => normalizeForMatch(keyword.trim()))
+        .filter(Boolean)
+      const matched =
+        condition.match === "equal"
+          ? keywords.includes(text.trim())
+          : keywords.some((keyword) => text.includes(keyword))
+      if (matched) {
+        return rule
+      }
+      continue
+    }
+    if (condition.type === "phoneNumber") {
+      if (comment.resolveCommentPhone() !== null) {
+        return rule
+      }
+      continue
+    }
+    if (
+      condition.type === "mentions" &&
+      (await comment.resolveMentionCount()) >= condition.minCount
+    ) {
+      return rule
+    }
+  }
+  return null
+}
+
+/** `includeKeywords` that lets every comment through, for exclude-only checks. */
+export const MATCH_EVERY_COMMENT: CommentIncludeKeywords = {
+  type: "all",
+  value: [],
+}
+
 /**
  * Whether the automation needs the comment's mention list to decide. Lets the
  * orchestrator skip the (on Facebook, possibly Graph-backed) lookup for every
@@ -297,6 +359,12 @@ export function withLiveCapabilityLimits(
     publicReply: capabilities.publicReply
       ? automation.publicReply
       : { type: "none", value: null },
+    replyRules: capabilities.publicReply
+      ? automation.replyRules
+      : (automation.replyRules ?? []).map((rule) => ({
+          ...rule,
+          publicReply: { type: "none", value: null },
+        })),
     options: {
       ...automation.options,
       likeUserComment: capabilities.likeComment

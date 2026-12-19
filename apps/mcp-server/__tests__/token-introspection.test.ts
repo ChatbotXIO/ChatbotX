@@ -41,6 +41,33 @@ describe("introspectToken", () => {
     expect(init?.headers.get("Authorization")).toBe("Bearer token-abc")
   })
 
+  test.each([
+    true,
+    false,
+    undefined,
+  ])("parses canDelete %s (absent means unknown)", async (canDelete) => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        workspaceId: "workspace-1",
+        permission: "full",
+        scopes: null,
+        ...(canDelete === undefined ? {} : { canDelete }),
+      }),
+    }) as unknown as typeof fetch
+
+    const { introspectToken } = await import("../src/token-introspection")
+    const result = await introspectToken(`token-can-delete-${canDelete}`)
+
+    expect(result.status).toBe("ok")
+    const data = result.status === "ok" ? result.data : undefined
+    expect(data?.canDelete).toBe(canDelete)
+    expect(data !== undefined && "canDelete" in data).toBe(
+      canDelete !== undefined,
+    )
+  })
+
   test("sends x-workspace-id when a workspace id is supplied", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

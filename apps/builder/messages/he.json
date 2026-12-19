@@ -672,6 +672,10 @@
       "openWebsite": "פתיחת אתר",
       "optInEmail": "הסכמה לקבלת דוא\"ל",
       "optOutEmail": "ביטול הסכמה לקבלת דוא\"ל",
+      "sms": "SMS",
+      "optInSms": "הגדרת הסכמה ל-SMS",
+      "optOutSms": "הגדרת ביטול הסכמה ל-SMS",
+      "optInSmsHint": "SMS נשלח רק לאנשי קשר שנתנו הסכמה באמצעות שלב זה. הציבו אותו ראשון ב-Default Reply שעונה לשולחי הודעות חדשים.",
       "performAction": "ביצוע פעולה",
       "removeContactTag": "הסרת תגית מאיש קשר",
       "setMessengerUserPersistentMenu": "הגדרת תפריט משתמש קבוע",
@@ -824,11 +828,15 @@
       "timezone": "אזור הזמן של החשבון",
       "contactTimezone": "אזור הזמן של איש הקשר"
     },
+    "viewer": {
+      "typingForSeconds": "מקליד למשך {seconds, plural, one {# שנייה} other {# שניות}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "בחירת תבנית WhatsApp",
       "selectMessengerTemplatePlaceholder": "בחירת תבנית Messenger",
       "preview": "תצוגה מקדימה",
       "typingSecondsLabel": "הקלדה למשך (שניות)",
+      "typingSecondsDescription": "מציג «מקליד…» למשך הזמן הזה ואז שולח את ההודעה הבאה. ערוצים שאינם יכולים להציג הקלדה פשוט ממתינים.",
       "lookupColumnsLabel": "עמודות חיפוש:",
       "filterModeAnd": "וגם",
       "filterModeOr": "או"
@@ -2162,6 +2170,9 @@
       "generic": "החיבור בוטל: חלק מההרשאות לא אושרו. התחבר שוב ואשר את כל ההרשאות המבוקשות.",
       "tiktok": "החיבור ל-TikTok בוטל: חלק מההרשאות לא אושרו. התחבר שוב ואשר את כל ההרשאות המבוקשות."
     },
+    "channelLimitReached": {
+      "generic": "בתוכנית שלכם אין מקום לערוץ נוסף."
+    },
     "reconnect": {
       "success": "הערוץ חובר מחדש בהצלחה.",
       "errors": {
@@ -2293,6 +2304,36 @@
       "liveHubStep2": "בחרו \"AudioCodes Bot API\" ואת מצב HTTP.",
       "liveHubStep3": "הדביקו את כתובת ה-URL של הבוט ואת אסימון האבטחה שלמעלה.",
       "liveHubStep4": "נתבו את המספרים שלכם לבוט הזה. DTMF אינו דורש הגדרה."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "הזינו את Account SID ו-Auth Token מ-Twilio Console ובחרו את המספרים לחיבור. כל מספר הופך לתיבת SMS נפרדת.",
+      "loadNumbers": "טעינת מספרים",
+      "numbersLabel": "מספרי טלפון",
+      "noNumbers": "לא נמצאו מספרי טלפון בחשבון Twilio זה.",
+      "alreadyConnected": "כבר מחובר",
+      "notSmsCapable": "מספר זה אינו יכול לשלוח או לקבל SMS.",
+      "inUseWarning": "הודעות למספר הזה מגיעות כרגע אל {url}. לאחר החיבור הן יגיעו לכאן; ניתוק יחזיר אותן לשם.",
+      "consentNote": "שום דבר לא נשלח לאיש קשר עד שפלואו יקבל את הסכמתו באמצעות הגדרת הסכמה ל-SMS.",
+      "authFailed": "Twilio דחה את ה-Account SID או ה-Auth Token.",
+      "connectInProgress": "חיבור אחר לחשבון Twilio זה מתבצע כעת. נסו שוב בעוד רגע.",
+      "channelHidden": "SMS אינו זמין לסביבת עבודה זו.",
+      "phoneNumber": "מספר טלפון",
+      "done": "סיום",
+      "status": {
+        "connected": "מחובר",
+        "duplicated": "כבר מחובר",
+        "failed": "נכשל"
+      },
+      "reason": {
+        "notFound": "המספר לא נמצא בחשבון Twilio זה.",
+        "notSmsCapable": "מספר זה אינו יכול לשלוח או לקבל SMS.",
+        "inOtherService": "כבר נמצא בשירות Twilio Messaging אחר. הסירו אותו משם תחילה.",
+        "duplicated": "כבר מחובר בסביבת עבודה זו או באחרת.",
+        "unknown": "משהו השתבש. נסו שוב."
+      }
     }
   },
   "workspace": {
@@ -2436,6 +2477,7 @@
     "syncedSuccessfully": "סונכרן בהצלחה",
     "nameAlreadyExists": "השם של {feature} כבר קיים",
     "unknownError": "שגיאה לא ידועה",
+    "sendConnectionError": "לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.",
     "updatedSuccess": "{feature} עודכן בהצלחה",
     "updateFileComingSoon": "אפשרות עדכון קבצים תהיה זמינה בקרוב",
     "videoError": "שגיאת וידאו",
@@ -2611,7 +2653,60 @@
       "cameFrom": "הגיע ממודעת TikTok:",
       "adId": "מזהה מודעה: {adId}",
       "watchVideo": "צפייה בסרטון"
-    }
+    },
+    "attachments": {
+      "trayLabel": "קבצים לשליחה",
+      "remove": "הסרת {name}",
+      "retryFile": "נסו להעלות שוב את {name}",
+      "uploadingProgress": "מעלה {done} מתוך {total}",
+      "failedTransfer": "ההעלאה נכשלה",
+      "failedRefused": "לא התקבל",
+      "waitForSend": "המתינו עד שההודעה הנוכחית תישלח.",
+      "duplicateSkipped": "קבצים כפולים שדולגו: {count}",
+      "leftOut": "קבצים שלא נוספו: {count}. ‏{channel} מקבל פחות קבצים בהודעה.",
+      "textInvalid": "טקסט ההודעה ריק או ארוך מדי.",
+      "translationTextWithFiles": "לא ניתן לתרגם טקסט שנשלח יחד עם קבצים. שלחו את הטקסט בנפרד, או כבו את התרגום בשיחה זו.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} לא יכול לשלוח כאן קבצים.",
+        "kindNotSupported": "{name}: ‏{channel} לא יכול לשלוח כאן סוג קובץ זה.",
+        "formatNotSupported": "{name}: ‏{channel} מקבל רק {formats}.",
+        "fileTooLarge": "{name} גדול מדי. ‏{channel} מקבל קבצים עד {limit}.",
+        "tooManyAttachments": "{channel} מקבל כאן עד {max} קבצים בהודעה. הסירו חלק.",
+        "tooManyMessages": "זה ייצור יותר מ-{max} הודעות ב-{channel}. הסירו כמה קבצים.",
+        "singleMessageOnly": "תגובה פרטית היא הודעה אחת: טקסט בלבד, תמונות בלבד או קובץ יחיד.",
+        "empty": "{name} ריק."
+      },
+      "uploadInvalid": {
+        "notFound": "קובץ לא נמצא בשרת. הוסיפו אותו שוב.",
+        "notUploaded": "קובץ לא הועלה או שההעלאה פגה. הוא חזר לתיבה.",
+        "empty": "קובץ הגיע ריק. הוסיפו אותו שוב.",
+        "tooLarge": "קובץ חורג ממגבלת הגודל.",
+        "contentTypeMismatch": "קובץ אינו מהסוג שהוצהר.",
+        "alreadyUsed": "ייתכן שההודעה הזו כבר נשלחה. בדקו קודם את השיחה."
+      },
+      "recovery": {
+        "message": "ייתכן שההודעה הזו כבר נשלחה. בדקו קודם את השיחה.",
+        "discard": "מחיקה",
+        "sendAgain": "שליחה מחדש",
+        "discardTitle": "למחוק את ההודעה הזו?",
+        "discardDescription": "הטקסט והקבצים יוסרו מהתיבה. אם היא לא נשלחה, היא תאבד."
+      },
+      "leaveWithDraft": {
+        "title": "לבטל את ההודעה שאתה כותב?",
+        "body": "אתה מגיב על תגובה ישנה. אם תעזוב את השיחה הזו, ההודעה שאתה כותב תבוטל.",
+        "stay": "להישאר",
+        "leave": "לעזוב"
+      },
+      "replaceFiles": {
+        "title": "להחליף את הקבצים בתיבה?",
+        "description": "תמונות התשובה השמורה יחליפו את הקבצים שהוספתם מהמחשב הזה ולא נשלחו.",
+        "confirm": "החלפה"
+      }
+    },
+    "smsOptInRequired": "איש קשר זה לא הסכים לקבל SMS. קבלו את הסכמתו באמצעות שלב הפלואו הגדרת הסכמה ל-SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "נשלח ב-SMS",
+    "receivedViaSms": "התקבל ב-SMS"
   },
   "instagram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Instagram.",
@@ -2661,7 +2756,8 @@
     "tabs": {
       "generalSettings": "הגדרות כלליות",
       "messageTemplates": "תבניות הודעה",
-      "conversionsApi": "אופטימיזציית מודעות"
+      "conversionsApi": "אופטימיזציית מודעות",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -2715,6 +2811,93 @@
       "on": "מופעל",
       "off": "כבוי",
       "termsRequired": "מנהל הדף חייב לאשר את התנאים לאנשי קשר בדף Facebook:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "coexist": {
@@ -3661,7 +3844,6 @@
     "renewed": "ההתחברות ל-Zalo חודשה",
     "reconnected": "חשבון Zalo חובר מחדש",
     "reconnect": "חיבור מחדש",
-    "scanAgain": "סריקת QR מחדש",
     "statusLabel": "סטטוס",
     "status": {
       "connected": "מחובר",
@@ -3670,9 +3852,9 @@
       "disconnected": "מנותק"
     },
     "lastError": {
-      "sessionExpired": "Zalo כבר לא מקבל את ההתחברות הזו (התנתקות או תפוגה). סרקו קוד QR חדש.",
+      "sessionExpired": "Zalo כבר לא מקבל את ההתחברות הזו (נותקה או פגה). לחצו על התחברות מחדש וסרקו את קוד ה-QR באפליקציית Zalo.",
       "sessionReplaced": "Zalo Web נפתח במקום אחר ולכן ההודעות נעצרו. חברו מחדש כדי להמשיך (Zalo Web הזה ינותק).",
-      "proxyUnreachable": "הפרוקסי של הערוץ הזה הפסיק לעבוד, ולכן ההודעות נעצרו. תקנו את הפרוקסי כדי להמשיך."
+      "proxyUnreachable": "אף פרוקסי של הערוץ הזה לא עובד, ולכן ההודעות נעצרו. תקנו את הפרוקסי או לחצו על התחברות מחדש."
     },
     "errors": {
       "generic": "משהו השתבש. נסו שוב."
@@ -3761,20 +3943,14 @@
       "open": "פרוקסי",
       "fix": "תיקון פרוקסי",
       "title": "פרוקסי לחשבון Zalo הזה",
-      "description": "כל מה שהערוץ עושה ב-Zalo עובר דרך הפרוקסי הזה: קבלה ושליחה של הודעות, סנכרון הודעות ישנות, חיפושים ובקשות חברות. השתמשו בפרוקסי בווייטנאם.",
-      "current": "פרוקסי נוכחי: {address}",
       "none": "אין פרוקסי: הערוץ משתמש בכתובת של השרת.",
       "rowLabel": "פרוקסי: {address}",
       "rowNone": "אין פרוקסי",
-      "urlLabel": "כתובת הפרוקסי",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "בדיקה",
       "save": "שמירה",
       "remove": "הסרת פרוקסי",
       "removed": "הפרוקסי הוסר",
       "saved": "הפרוקסי נשמר",
-      "testOk": "אפשר להגיע ל-Zalo דרך הפרוקסי הזה ({ms} ms).",
-      "testFirst": "בדקו את הפרוקסי לפני השמירה.",
       "needsRescan": "Zalo ניתק את החשבון אחרי שהכתובת השתנתה. סרקו שוב את קוד ה-QR.",
       "reasons": {
         "invalidUrl": "כתובת פרוקסי לא תקינה. השתמשו ב-http://user:password@IP:port.",
@@ -3784,7 +3960,25 @@
         "rejected": "הפרוקסי סירב להתחבר ל-Zalo.",
         "zaloUnreachable": "הפרוקסי לא הצליח להגיע ל-Zalo.",
         "timeout": "הפרוקסי לא ענה בזמן."
-      }
+      },
+      "listDescription": "כל מה שהערוץ הזה עושה ב-Zalo עובר דרך פרוקסי: קבלה ושליחה של הודעות, סנכרון הודעות ישנות, חיפושים ובקשות חברות. השתמשו בפרוקסי בווייטנאם. הוסיפו גם פרוקסי גיבוי: כשהפרוקסי שבשימוש מפסיק לעבוד, הערוץ עובר לבא בתור שעובד.",
+      "listLabel": "כתובות פרוקסי (אחת בכל שורה)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "לפי סדר עדיפות: נעשה שימוש בראשון שעובד, השאר לגיבוי. עד 10.",
+      "tooMany": "עד {max} פרוקסי.",
+      "lineOk": "שורה {line}: אפשר להגיע ל-Zalo ({ms} ms).",
+      "lineFailed": "שורה {line}: {reason}",
+      "savedList": "פרוקסי שמורים:",
+      "inUse": "בשימוש",
+      "retryLabel": "לנסות שוב כשכל הפרוקסי לא עובדים",
+      "retryOff": "כבוי (לחכות לי)",
+      "retryEvery": "כל {minutes} דק׳",
+      "retryHint": "כשאף פרוקסי לא עובד, הם נבדקים שוב במרווח הזה והערוץ חוזר לפעול לבד עם הראשון שעונה.",
+      "retrySaved": "הגדרת הניסיון החוזר נשמרה",
+      "testFirstList": "בדקו את הפרוקסי לפני השמירה: לפחות אחד חייב לעבוד.",
+      "noneWorking": "אף פרוקסי של הערוץ הזה לא עובד. תקנו אותם בחלון הפרוקסי.",
+      "rowLabelWithSpares": "פרוקסי: {address} · גיבוי: {count}",
+      "rowRetry": "מנסה שוב כל {minutes} דק׳"
     },
     "syncOffer": {
       "title": "לסנכרן הודעות ישנות?",
@@ -3792,7 +3986,8 @@
       "proxyNote": "Zalo מאפשר זאת רק דרך פרוקסי בווייטנאם. הפרוקסי הזה ישמש אחר כך לכל ההודעות של הערוץ, לא רק לסנכרון.",
       "skip": "דילוג",
       "sync": "סנכרון"
-    }
+    },
+    "signedOutScanQr": "Zalo ניתק את החשבון הזה. סרקו את קוד ה-QR כדי להתחבר שוב."
   },
   "telegram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Telegram.",
@@ -9495,7 +9690,10 @@
     "tiktokPublishing": {
       "label": "פרסום ב-TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "הסכמה ל-SMS"
+    }
   },
   "billing": {
     "title": "חיוב",
@@ -9843,7 +10041,9 @@
       "noImageAttachment": "לא צורפה תמונה",
       "moderated": "הוסתר או נמחק על ידי ניהול התוכן",
       "postHashtagNotMatched": "בפוסט אין האשטג תואם",
-      "postCaptionUnavailable": "לא ניתן היה לקרוא את טקסט הפוסט"
+      "postCaptionUnavailable": "לא ניתן היה לקרוא את טקסט הפוסט",
+      "contactHasPhoneNumber": "לאיש הקשר כבר יש מספר טלפון",
+      "commentHasPhoneNumber": "התגובה מכילה מספר טלפון"
     },
     "replyTo": {
       "mentions": "תגובות עם מספיק אזכורים",
@@ -9987,6 +10187,50 @@
       "description": "להגיב רק לפוסטים שהטקסט שלהם מכיל לפחות אחד מההאשטגים האלה. הקלידו האשטג ולחצו Enter. האשטג שנוסף לפוסט מאוחר יותר יזוהה תוך כ-10 דקות.",
       "placeholder": "לדוגמה: automation",
       "required": "הוסיפו לפחות האשטג אחד."
+    },
+    "schedule": {
+      "enabled": "להגיב רק בשעות מוגדרות",
+      "startTime": "מ-",
+      "endTime": "עד",
+      "hint": "משתמש באזור הזמן של סביבת העבודה וחל גם על התגובה הציבורית וגם על ההודעה הפרטית. אם שעת הסיום מוקדמת משעת ההתחלה, החלון נמשך לאורך הלילה."
+    },
+    "phoneOptions": {
+      "title": "מספר טלפון",
+      "skipPublicReplyIfContactHasPhone": "לא להגיב לתגובה אם לאיש הקשר כבר יש מספר טלפון",
+      "skipPrivateReplyIfContactHasPhone": "לא לשלוח הודעה פרטית אם לאיש הקשר כבר יש מספר טלפון",
+      "skipPrivateReplyIfCommentHasPhone": "לא לשלוח הודעה פרטית אם התגובה מכילה מספר טלפון",
+      "savePhoneToContact": "לשמור באיש הקשר את מספר הטלפון מהתגובה",
+      "savePhoneToContactDescription": "כשתגובה מכילה מספר טלפון, הוא נשמר כמספר הטלפון של איש הקשר."
+    },
+    "saveToCustomFields": {
+      "title": "לשמור את התגובה בשדות מותאמים",
+      "description": "כל תגובה שנענתה דורסת את השדות שבחרת.",
+      "commentText": "טקסט התגובה",
+      "phoneNumber": "מספר הטלפון בתגובה",
+      "commentId": "מזהה התגובה",
+      "postId": "מזהה הפוסט",
+      "none": "לא לשמור"
+    },
+    "replyRules": {
+      "title": "קבוצות מילות מפתח",
+      "description": "תנו תשובות שונות לתגובות שונות. הקבוצות נבדקות מלמעלה למטה, והקבוצה הראשונה שתואמת שולחת את התשובה שלה.",
+      "add": "הוספת קבוצה",
+      "moveUp": "הזזה למעלה",
+      "moveDown": "הזזה למטה",
+      "ruleLabel": "קבוצה {number}",
+      "conditionType": "כשהתגובה",
+      "condition": {
+        "keywords": "מכילה מילת מפתח",
+        "phoneNumber": "מכילה מספר טלפון",
+        "mentions": "מתייגת אנשים"
+      },
+      "match": "התאמה",
+      "defaultReplyHint": "אם אף קבוצה לא תואמת, נעשה שימוש בתשובת ברירת המחדל שלמעלה."
+    },
+    "testOnMessenger": {
+      "button": "בדיקה ב-Messenger",
+      "saveFirst": "שמרו קודם את השינויים ואז בדקו.",
+      "opened": "Messenger נפתח. אם תתבקשו, הקישו על 'התחל' כדי לקבל את ההודעה."
     }
   },
   "condition": {
@@ -10144,7 +10388,8 @@
       "orderMarked": "תגובה שסומנה כהזמנה שנוצרה",
       "commentedDuringLive": "הגיב במהלך שידור חי",
       "reviewRecommendation": "ביקורת על הדף",
-      "orderStatus": "סטטוס הזמנה"
+      "orderStatus": "סטטוס הזמנה",
+      "botResumesAt": "הבוט יחזור לפעול ב"
     },
     "fieldGroups": {
       "opportunity": "הזדמנות",
@@ -10159,7 +10404,6 @@
       "customFields": "שדות מותאמים אישית",
       "botFields": "שדות בוט",
       "email": "דוא\"ל",
-      "sms": "SMS",
       "ctwaAds": "מודעות",
       "pipeline": "פייפליינים"
     },
@@ -10251,7 +10495,11 @@
       "value": "מוסתר",
       "label": "אין לך הרשאה להציג או לשנות תנאי זה."
     },
-    "reviewRecommendationUnknown": "ההמלצה לא צוינה"
+    "reviewRecommendationUnknown": "ההמלצה לא צוינה",
+    "botPauseKinds": {
+      "scheduled": "מושהה עד זמן מוגדר",
+      "forever": "מושהה עד להפעלה מחדש"
+    }
   },
   "bookingWebview": {
     "metadataTitle": "קביעת פגישה",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "קבצים אלה יימחקו לצמיתות מהשרת. לא ניתן לבטל פעולה זו.",
     "filesCount": "{count, plural, =0 {אין קבצים} =1 {קובץ אחד} other {# קבצים}}",
     "openMediaLibrary": "פתיחת ספריית מדיה",
-    "uploadFailed": "העלאת {name} נכשלה"
+    "uploadFailed": "העלאת {name} נכשלה",
+    "fileInvalid": {
+      "notUploaded": "הקובץ לא סיים להיעלות. נסו שוב.",
+      "empty": "הקובץ ריק.",
+      "tooLarge": "הקובץ חורג ממגבלת 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "מודעות",
@@ -16640,6 +16893,7 @@
       "assignee": "אחראי",
       "searchTags": "חיפוש תגיות",
       "searchAssignees": "חיפוש אחראים",
+      "inboxRemoved": "תיבת דואר נכנס שהוסרה",
       "untagged": "ללא תגיות",
       "matchAll": "תגית A וגם תגית B (יש את כולן)",
       "matchAny": "תגית A או תגית B (יש לפחות אחת)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "השהיית הבוט למשך",
+    "presets": {
+      "hour": "שעה אחת",
+      "day": "יום אחד",
+      "forever": "עד שיופעל מחדש",
+      "custom": "מותאם אישית"
+    },
+    "amount": "הזינו מספר",
+    "units": {
+      "minutes": "דקות",
+      "hours": "שעות",
+      "days": "ימים"
+    },
+    "resumesIn": "הבוט יחזור בעוד {duration} ({time})",
+    "pausedIndefinitely": "הבוט מושהה ללא הגבלת זמן",
+    "pause": "השהיית הבוט",
+    "invalidAmount": "הזינו מספר שלם של 1 לפחות, עד 365 ימים בסך הכול."
   }
 }

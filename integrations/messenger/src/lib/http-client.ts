@@ -72,6 +72,16 @@ export function shouldRetryGraphRequest({
   return Promise.resolve(undefined)
 }
 
+type ExpectedErrorOptions = {
+  /**
+   * Matches the Graph errors the caller recovers from (a fallback request, an
+   * "absent" result). A match is logged at debug instead of error, and is still
+   * thrown. Pass the same predicate the caller's `catch` uses, so what is
+   * silenced is exactly what is handled.
+   */
+  isExpectedError?: (error: ChannelErrorSource) => boolean
+}
+
 function sanitizeRequestUrl(url: string | undefined): string | undefined {
   if (!url) {
     return
@@ -86,7 +96,7 @@ function sanitizeRequestUrl(url: string | undefined): string | undefined {
 
 export function logChannelError(
   source: ChannelErrorSource,
-  context: { url?: string; method?: string },
+  context: { url?: string; method?: string } & ExpectedErrorOptions,
 ): void {
   const payload = {
     url: sanitizeRequestUrl(context.url),
@@ -95,6 +105,14 @@ export function logChannelError(
     code: source.code,
     subCode: source.subCode,
     type: source.type,
+  }
+
+  if (context.isExpectedError?.(source)) {
+    logger.debug(
+      payload,
+      `Messenger API expected error, handled by the caller: ${scrubSecretsInString(source.message ?? "unknown")}`,
+    )
+    return
   }
 
   if (isExpectedPolicyError(source)) {
@@ -118,7 +136,7 @@ type HttpClientConfig = {
   retryDelay?: number
 }
 
-type GetOptions = {
+type GetOptions = ExpectedErrorOptions & {
   headers?: Record<string, string>
   searchParams?: Record<string, string>
   retry?: number
@@ -126,7 +144,7 @@ type GetOptions = {
   timeout?: number
 }
 
-type PostOptions = {
+type PostOptions = ExpectedErrorOptions & {
   headers?: Record<string, string>
   json?: unknown
   /** Form-encoded body (Graph batch sub-requests carry their own encoding). */
@@ -136,7 +154,7 @@ type PostOptions = {
   timeout?: number
 }
 
-type DeleteOptions = {
+type DeleteOptions = ExpectedErrorOptions & {
   headers?: Record<string, string>
   searchParams?: Record<string, string>
   json?: Record<string, unknown>
@@ -160,12 +178,16 @@ class MessengerHttpClient {
     })
   }
 
-  private toException(error: unknown): MessengerAPIException {
+  private toException(
+    error: unknown,
+    isExpectedError: ExpectedErrorOptions["isExpectedError"],
+  ): MessengerAPIException {
     const sdkException = parseOriginError(error)
 
     logChannelError(sdkException, {
       url: isHTTPError(error) ? error.request.url : undefined,
       method: isHTTPError(error) ? error.request.method : undefined,
+      isExpectedError,
     })
 
     return new MessengerAPIException(
@@ -178,16 +200,22 @@ class MessengerHttpClient {
     )
   }
 
-  private async request<T>(call: () => Promise<T>): Promise<T> {
+  private async request<T>(
+    call: () => Promise<T>,
+    isExpectedError: ExpectedErrorOptions["isExpectedError"],
+  ): Promise<T> {
     try {
       return await call()
     } catch (error) {
-      throw this.toException(error)
+      throw this.toException(error, isExpectedError)
     }
   }
 
   get<T>(url: string, options?: GetOptions): Promise<T> {
-    return this.request(() => this.client.get(url, options).json<T>())
+    return this.request(
+      () => this.client.get(url, options).json<T>(),
+      options?.isExpectedError,
+    )
   }
 
   /**
@@ -203,11 +231,14 @@ class MessengerHttpClient {
       const response = await this.client.get(url, options)
       const data = await response.json<T>()
       return { data, headers: response.headers }
-    })
+    }, options?.isExpectedError)
   }
 
   post<T>(url: string, options?: PostOptions): Promise<T> {
-    return this.request(() => this.client.post(url, options).json<T>())
+    return this.request(
+      () => this.client.post(url, options).json<T>(),
+      options?.isExpectedError,
+    )
   }
 
   /** Like `post` but also returns the response `Headers` (quota headers). */
@@ -219,11 +250,14 @@ class MessengerHttpClient {
       const response = await this.client.post(url, options)
       const data = await response.json<T>()
       return { data, headers: response.headers }
-    })
+    }, options?.isExpectedError)
   }
 
   delete<T>(url: string, options?: DeleteOptions): Promise<T> {
-    return this.request(() => this.client.delete(url, options).json<T>())
+    return this.request(
+      () => this.client.delete(url, options).json<T>(),
+      options?.isExpectedError,
+    )
   }
 }
 

@@ -52,6 +52,7 @@ function buildRow() {
     includeKeywords: MENTIONS,
     excludeKeywords: [],
     excludeKeywordsType: "contain",
+    replyRules: [],
     options: {
       replyToNewContactsOnly: false,
       replyOncePerUserPerPost: false,

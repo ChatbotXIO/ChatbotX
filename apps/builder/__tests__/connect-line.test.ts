@@ -238,6 +238,8 @@ describe("connectLine", () => {
         channelSecret: "s",
       }),
     ).rejects.toMatchObject({ code: "channelHidden" })
+    // The host's tenant, where the new workspace is created — not the owner's.
+    expect(m.resolveVisibleChannels).toHaveBeenLastCalledWith({ tenantId: "1" })
   })
 
   test("user null without workspaceId is a 404", async () => {

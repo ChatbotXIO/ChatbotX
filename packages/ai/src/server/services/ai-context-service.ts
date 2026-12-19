@@ -318,8 +318,14 @@ export const aiContextService = {
     workspaceId: string
     conversationId: string
     preferredModels?: AIAgentProviderModels
+    /**
+     * Leaves a message out of a new context: one another job answers. Caching
+     * it now would place it before this job's reply.
+     */
+    excludeMessage?: (message: DBConversationMessage) => boolean
   }): Promise<AIContext | null> {
-    const { workspaceId, conversationId, preferredModels } = props
+    const { workspaceId, conversationId, preferredModels, excludeMessage } =
+      props
 
     return await aiContextStore
       .runExclusive(conversationId, async () => {
@@ -358,7 +364,11 @@ export const aiContextService = {
             sinceTime,
           })
 
-          const aiHistoryUnseq = this.mapDbMessagesToContext(dbMessages)
+          const aiHistoryUnseq = this.mapDbMessagesToContext(
+            excludeMessage
+              ? dbMessages.filter((msg) => !excludeMessage(msg))
+              : dbMessages,
+          )
           const aiHistory = aiHistoryUnseq.map((msg, index) => ({
             ...msg,
             seq: index,

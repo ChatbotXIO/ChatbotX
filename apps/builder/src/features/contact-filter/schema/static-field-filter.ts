@@ -1,5 +1,7 @@
 import {
   CONTACT_ACTIVITY_FILTERS,
+  contactBotPauseKindFilterValues,
+  contactBotResumesAtOperators,
   contactBotStateFilterValues,
   isContactActivityFilterField,
   type OperatorType,
@@ -58,6 +60,14 @@ const IN_OPERATORS = [
 
 const BOOLEAN_OPERATORS = [
   operatorTypes.enum.eq,
+  operatorTypes.enum.isEmpty,
+] as const satisfies readonly OperatorType[]
+
+// "Transferred to human": yes / no, or paused of the chosen kinds.
+const BOOLEAN_OR_SET_OPERATORS = [
+  operatorTypes.enum.eq,
+  operatorTypes.enum.in,
+  operatorTypes.enum.notIn,
   operatorTypes.enum.isEmpty,
 ] as const satisfies readonly OperatorType[]
 
@@ -138,6 +148,12 @@ const STATIC_ENUM_VALUE_RULES: Record<string, readonly string[]> = {
   botState: contactBotStateFilterValues.options,
 }
 
+// Like the above, but only for `in` / `notIn`; the other operators of the field
+// take their own values.
+const STATIC_SET_ENUM_VALUE_RULES: Record<string, readonly string[]> = {
+  conversationTransferredToHuman: contactBotPauseKindFilterValues.options,
+}
+
 const isEnumValueSet = (value: unknown, allowed: readonly string[]) =>
   Array.isArray(value) &&
   value.length > 0 &&
@@ -208,7 +224,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
 
   subscribedToBroadcast: BOOLEAN_OPERATORS,
   interactedInLast24h: BOOLEAN_OPERATORS,
-  conversationTransferredToHuman: BOOLEAN_OPERATORS,
+  conversationTransferredToHuman: BOOLEAN_OR_SET_OPERATORS,
   followUp: BOOLEAN_OPERATORS,
   archived: BOOLEAN_OPERATORS,
   blocked: BOOLEAN_OPERATORS,
@@ -217,6 +233,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   unread: BOOLEAN_OPERATORS,
   emailWasVerified: NON_NULLABLE_BOOLEAN_OPERATORS,
   optedInForEmail: NON_NULLABLE_BOOLEAN_OPERATORS,
+  optedInForSms: NON_NULLABLE_BOOLEAN_OPERATORS,
   fromCtwaAd: BOOLEAN_OPERATORS,
   fromGoogleAd: BOOLEAN_OPERATORS,
   fromTiktokAd: BOOLEAN_OPERATORS,
@@ -233,6 +250,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   orderStatus: PRESENCE_SET_OPERATORS,
   reviewRecommendation: PRESENCE_SET_OPERATORS,
   botState: IN_OPERATORS,
+  botResumesAt: contactBotResumesAtOperators,
   orderMarked: BOOLEAN_OPERATORS,
   commentedDuringLive: BOOLEAN_OPERATORS,
   lastUserInput: TEXT_FREE_OPERATORS,
@@ -269,6 +287,9 @@ export const enabledOperatorsForStaticField = (
 
 const isValuelessOperator = (operator: OperatorType): boolean =>
   (VALUELESS_OPERATORS as readonly OperatorType[]).includes(operator)
+
+const isSetOperator = (operator: OperatorType): boolean =>
+  operator === operatorTypes.enum.in || operator === operatorTypes.enum.notIn
 
 const isIntervalOperator = (operator: OperatorType): boolean =>
   operator === operatorTypes.enum.isBetween ||
@@ -364,7 +385,11 @@ export const staticFieldFilter = <T extends string>(
         return
       }
 
-      const enumValues = STATIC_ENUM_VALUE_RULES[field]
+      const enumValues =
+        STATIC_ENUM_VALUE_RULES[field] ??
+        (isSetOperator(condition.operator)
+          ? STATIC_SET_ENUM_VALUE_RULES[field]
+          : undefined)
       if (enumValues) {
         if (!isEnumValueSet(condition.value, enumValues)) {
           ctx.addIssue({

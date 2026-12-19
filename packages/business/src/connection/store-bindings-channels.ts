@@ -1,3 +1,4 @@
+import { and, db, eq } from "@chatbotx.io/database/client"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import {
   integrationActiveCampaignModel,
@@ -25,6 +26,8 @@ import {
   integrationOpenrouterModel,
   integrationSeedanceModel,
   integrationSendGridModel,
+  integrationSmsModel,
+  integrationSmsServiceModel,
   integrationSmtpModel,
   integrationTelegramModel,
   integrationThreadsModel,
@@ -56,6 +59,41 @@ const facebookAdsAuthCodec: WorkspaceAuthCodec = {
   encode: (auth) => encryptUtils.encryptObject(auth),
   decode: decryptFacebookAdsAuth,
 }
+
+/**
+ * An SMS number row's `auth` is only a pointer (`{ authType, provider,
+ * serviceId }`); the Twilio Account SID and encrypted Auth Token live on the
+ * shared `IntegrationSmsService` row. Loads merge them in (as the channel
+ * registry's `findSmsIntegrationRow` does) so `connections.verify` probes the
+ * real credentials instead of failing on a pointer. SMS has no `refreshAuth`,
+ * so a merged value is never saved back onto the number row.
+ */
+const withSmsServiceCredentials = (
+  binding: ConnectionStoreBinding,
+): ConnectionStoreBinding => ({
+  ...binding,
+  loadAuthByForeignKey: async (inboxId, workspaceId, tx = db) => {
+    const pointer = await binding.loadAuthByForeignKey(inboxId, workspaceId, tx)
+    const serviceId = (pointer as { serviceId?: unknown }).serviceId
+    if (typeof serviceId !== "string") {
+      return pointer
+    }
+    const [service] = await tx
+      .select({ auth: integrationSmsServiceModel.auth })
+      .from(integrationSmsServiceModel)
+      .where(
+        and(
+          eq(integrationSmsServiceModel.id, serviceId),
+          eq(integrationSmsServiceModel.workspaceId, workspaceId),
+        ),
+      )
+      .limit(1)
+    if (!service) {
+      return pointer
+    }
+    return { ...service.auth, ...pointer } as typeof pointer
+  },
+})
 
 /**
  * `model`/`maxOutputTokens` NOT NULL defaults for the five AI-key providers
@@ -410,6 +448,18 @@ export const buildConnectionStoreBindings = (
     // `saveAuthByForeignKey`, as the threads binding does.
     configColumns: ["tokenRefreshError"],
   }),
+  sms: withSmsServiceCredentials(
+    makeChannelBinding({
+      table: integrationSmsModel,
+      tableName: "IntegrationSms",
+      identityColumn: "phoneNumber",
+      onDisconnect: "keep_row",
+      duplicateConstraint: "IntegrationSms_phoneNumber_key",
+      // NOT NULL `serviceId` and the Twilio number sid come from the connect
+      // call's `extraConfig`, never from the generic credentials path.
+      configColumns: ["serviceId", "providerNumberId"],
+    }),
+  ),
   voice: makeChannelBinding({
     table: integrationVoiceModel,
     tableName: "IntegrationVoice",

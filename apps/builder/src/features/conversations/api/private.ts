@@ -21,7 +21,7 @@ import {
 } from "../queries/list-conversations.query"
 import { listConversationParticipants } from "../queries/list-participants.query"
 import { listWebsiteSources } from "../queries/list-website-sources.query"
-import { assignConversationSchema } from "../schema/action"
+import { assignConversationSchema, disableBotRequest } from "../schema/action"
 import { listConversationParticipantsPrivateRequest } from "../schema/public"
 import {
   listConversationsRequest,
@@ -368,7 +368,7 @@ export const conversationsAuthenticatedAPI = {
       tags: ["Conversations"],
     })
     .input(
-      bulkUpdateIdsRequest.and(z.object({ workspaceId: zodBigintAsString() })),
+      disableBotRequest.and(z.object({ workspaceId: zodBigintAsString() })),
     )
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(successResponse)
@@ -380,6 +380,7 @@ export const conversationsAuthenticatedAPI = {
         ids: input.ids,
         botEnabled: false,
         botPauseReason: "manual",
+        botPauseDuration: input.botPauseDuration,
         userId: context.user.id,
         triggerContext: {
           triggerSource: "api",

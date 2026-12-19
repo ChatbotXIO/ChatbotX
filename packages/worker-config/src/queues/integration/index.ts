@@ -438,7 +438,8 @@ export type IntegrationJobMessageStatus = {
     payload: {
       messageId: string
       status: "delivered" | "failed" | "read"
-      timestamp: string
+      // ISO string or epoch (seconds or milliseconds): SMS sends a number.
+      timestamp: string | number
       error?: unknown
     }
     /**

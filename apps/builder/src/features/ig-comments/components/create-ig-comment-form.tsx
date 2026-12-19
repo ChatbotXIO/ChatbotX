@@ -67,6 +67,9 @@ export function CreateIgCommentForm({
       aiModeration: AI_MODERATION_DEFAULTS,
     },
     replyAfter: { type: "immediately" as const, value: 0 },
+    replyRules: [],
+    startTime: null,
+    endTime: null,
   }
 
   const { form, handleSubmitWithAction } = useHookFormAction(

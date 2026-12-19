@@ -74,6 +74,7 @@ vi.mock("@chatbotx.io/realtime-protocol", () => ({
 vi.mock("@chatbotx.io/worker-config", () => ({}))
 vi.mock("../src/contact-inbox/service", () => ({ contactInboxService: {} }))
 vi.mock("../src/conversation/service", () => ({ conversationService: {} }))
+vi.mock("../src/contact/service", () => ({ contactService: {} }))
 vi.mock("../src/working-hours/agent-reply-metric", () => ({
   recordAgentReply: vi.fn(),
 }))

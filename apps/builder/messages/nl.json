@@ -933,7 +933,9 @@
       "noImageAttachment": "Geen foto bijgevoegd",
       "moderated": "Verborgen of verwijderd door moderatie",
       "postHashtagNotMatched": "Bericht heeft geen overeenkomende hashtag",
-      "postCaptionUnavailable": "Tekst van het bericht kon niet worden gelezen"
+      "postCaptionUnavailable": "Tekst van het bericht kon niet worden gelezen",
+      "contactHasPhoneNumber": "Contact heeft al een telefoonnummer",
+      "commentHasPhoneNumber": "Reactie bevat een telefoonnummer"
     },
     "replyTo": {
       "mentions": "Reacties met genoeg vermeldingen",
@@ -1077,6 +1079,50 @@
       "description": "Alleen reageren op berichten waarvan de tekst minstens één van deze hashtags bevat. Typ een hashtag en druk op Enter. Een hashtag die later aan een bericht wordt toegevoegd, wordt binnen ongeveer 10 minuten herkend.",
       "placeholder": "bijv. automation",
       "required": "Voeg minstens één hashtag toe."
+    },
+    "schedule": {
+      "enabled": "Alleen reageren op ingestelde tijden",
+      "startTime": "Van",
+      "endTime": "Tot",
+      "hint": "Gebruikt de tijdzone van de werkruimte en geldt voor zowel het openbare antwoord als het privébericht. Als de eindtijd vóór de begintijd ligt, loopt het tijdvak door de nacht."
+    },
+    "phoneOptions": {
+      "title": "Telefoonnummer",
+      "skipPublicReplyIfContactHasPhone": "Niet op de reactie antwoorden als het contact al een telefoonnummer heeft",
+      "skipPrivateReplyIfContactHasPhone": "Geen privébericht sturen als het contact al een telefoonnummer heeft",
+      "skipPrivateReplyIfCommentHasPhone": "Geen privébericht sturen als de reactie een telefoonnummer bevat",
+      "savePhoneToContact": "Telefoonnummer uit de reactie opslaan bij het contact",
+      "savePhoneToContactDescription": "Als een reactie een telefoonnummer bevat, wordt dat opgeslagen als telefoonnummer van het contact."
+    },
+    "saveToCustomFields": {
+      "title": "Reactie opslaan in aangepaste velden",
+      "description": "Elke beantwoorde reactie overschrijft de velden die je kiest.",
+      "commentText": "Tekst van de reactie",
+      "phoneNumber": "Telefoonnummer in de reactie",
+      "commentId": "Reactie-ID",
+      "postId": "Bericht-ID",
+      "none": "Niet opslaan"
+    },
+    "replyRules": {
+      "title": "Trefwoordgroepen",
+      "description": "Geef verschillende reacties verschillende antwoorden. Groepen worden van boven naar beneden gecontroleerd en de eerste die overeenkomt, stuurt zijn antwoord.",
+      "add": "Groep toevoegen",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "ruleLabel": "Groep {number}",
+      "conditionType": "Als de reactie",
+      "condition": {
+        "keywords": "Een trefwoord bevat",
+        "phoneNumber": "Een telefoonnummer bevat",
+        "mentions": "Mensen tagt"
+      },
+      "match": "Overeenkomst",
+      "defaultReplyHint": "Als geen groep overeenkomt, wordt het standaardantwoord hierboven gebruikt."
+    },
+    "testOnMessenger": {
+      "button": "Testen in Messenger",
+      "saveFirst": "Sla eerst je wijzigingen op en test daarna.",
+      "opened": "Messenger is geopend. Tik indien gevraagd op Aan de slag om het bericht te ontvangen."
     }
   },
   "fields": {
@@ -2824,7 +2870,10 @@
     "tiktokPublishing": {
       "label": "TikTok-publicatie"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS-toestemming"
+    }
   },
   "condition": {
     "unknownValue": "Onbekend",
@@ -2981,7 +3030,8 @@
       "orderMarked": "Reactie gemarkeerd als bestelling aangemaakt",
       "commentedDuringLive": "Reageerde tijdens een livestream",
       "reviewRecommendation": "Paginarecensie",
-      "orderStatus": "Bestelstatus"
+      "orderStatus": "Bestelstatus",
+      "botResumesAt": "Bot hervat op"
     },
     "fieldGroups": {
       "opportunity": "Verkoopkans",
@@ -2996,7 +3046,6 @@
       "customFields": "Aangepaste velden",
       "botFields": "Botvelden",
       "email": "E-mail",
-      "sms": "Sms",
       "ctwaAds": "Advertenties",
       "pipeline": "Pipelines"
     },
@@ -3088,7 +3137,11 @@
       "value": "Verborgen",
       "label": "Je hebt geen toestemming om deze voorwaarde te bekijken of te wijzigen."
     },
-    "reviewRecommendationUnknown": "Aanbeveling niet opgegeven"
+    "reviewRecommendationUnknown": "Aanbeveling niet opgegeven",
+    "botPauseKinds": {
+      "scheduled": "Gepauzeerd tot een vast tijdstip",
+      "forever": "Gepauzeerd tot weer ingeschakeld"
+    }
   },
   "flows": {
     "export": {
@@ -3193,6 +3246,10 @@
       "openWebsite": "Website openen",
       "optInEmail": "Aanmelden voor e-mail",
       "optOutEmail": "Afmelden voor e-mail",
+      "sms": "SMS",
+      "optInSms": "SMS-aanmelding instellen",
+      "optOutSms": "SMS-afmelding instellen",
+      "optInSmsHint": "SMS wordt alleen verstuurd naar contacten die zich via deze stap hebben aangemeld. Zet hem eerst in een Default Reply die nieuwe afzenders beantwoordt.",
       "performAction": "Actie uitvoeren",
       "removeContactTag": "Contacttag verwijderen",
       "setMessengerUserPersistentMenu": "Permanent gebruikersmenu instellen",
@@ -3345,11 +3402,15 @@
       "timezone": "Tijdzone van account",
       "contactTimezone": "Tijdzone van contact"
     },
+    "viewer": {
+      "typingForSeconds": "Typt gedurende {seconds, plural, one {# seconde} other {# seconden}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Kies een WhatsApp-sjabloon",
       "selectMessengerTemplatePlaceholder": "Kies een Messenger-sjabloon",
       "preview": "Voorbeeld",
       "typingSecondsLabel": "Typen gedurende (seconden)",
+      "typingSecondsDescription": "Toont «typt…» gedurende deze tijd en verstuurt daarna het volgende bericht. Kanalen die dit niet kunnen tonen, wachten alleen.",
       "lookupColumnsLabel": "Zoekkolommen:",
       "filterModeAnd": "EN",
       "filterModeOr": "OF"
@@ -4683,6 +4744,9 @@
       "generic": "Verbinding geannuleerd: sommige machtigingen zijn niet verleend. Maak opnieuw verbinding en accepteer alle gevraagde machtigingen.",
       "tiktok": "TikTok-verbinding geannuleerd: sommige machtigingen zijn niet verleend. Maak opnieuw verbinding en accepteer alle gevraagde machtigingen."
     },
+    "channelLimitReached": {
+      "generic": "Je abonnement heeft geen ruimte voor nog een kanaal."
+    },
     "reconnect": {
       "success": "Kanaal opnieuw gekoppeld.",
       "errors": {
@@ -4814,6 +4878,36 @@
       "liveHubStep2": "Kies \"AudioCodes Bot API\" en selecteer de HTTP-modus.",
       "liveHubStep3": "Plak de bot-URL en het beveiligingstoken van hierboven.",
       "liveHubStep4": "Leid uw nummers naar deze bot. DTMF heeft geen instelling nodig."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Voer het Account SID en de Auth Token uit je Twilio Console in en kies de nummers om te koppelen. Elk nummer wordt een eigen SMS-inbox.",
+      "loadNumbers": "Nummers laden",
+      "numbersLabel": "Telefoonnummers",
+      "noNumbers": "Geen telefoonnummers gevonden op dit Twilio-account.",
+      "alreadyConnected": "Al gekoppeld",
+      "notSmsCapable": "Dit nummer kan geen sms verzenden of ontvangen.",
+      "inUseWarning": "Berichten naar dit nummer gaan nu naar {url}. Na het koppelen komen ze hier binnen; ontkoppelen stuurt ze weer terug.",
+      "consentNote": "Er wordt niets naar een contact verzonden totdat een flow toestemming vastlegt met SMS-aanmelding instellen.",
+      "authFailed": "Twilio heeft de Account SID of Auth Token geweigerd.",
+      "connectInProgress": "Er is al een andere koppeling voor dit Twilio-account bezig. Probeer het zo opnieuw.",
+      "channelHidden": "SMS is niet beschikbaar voor deze workspace.",
+      "phoneNumber": "Telefoonnummer",
+      "done": "Klaar",
+      "status": {
+        "connected": "Gekoppeld",
+        "duplicated": "Al gekoppeld",
+        "failed": "Mislukt"
+      },
+      "reason": {
+        "notFound": "Nummer niet gevonden op dit Twilio-account.",
+        "notSmsCapable": "Dit nummer kan geen sms verzenden of ontvangen.",
+        "inOtherService": "Zit al in een andere Twilio Messaging Service. Verwijder het daar eerst.",
+        "duplicated": "Al gekoppeld in deze of een andere workspace.",
+        "unknown": "Er is iets misgegaan. Probeer het opnieuw."
+      }
     }
   },
   "workspace": {
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "Gesynchroniseerd",
     "nameAlreadyExists": "De naam van {feature} bestaat al",
     "unknownError": "Onbekende fout",
+    "sendConnectionError": "Kan de server niet bereiken. Controleer je verbinding en probeer het opnieuw.",
     "updatedSuccess": "{feature} bijgewerkt",
     "updateFileComingSoon": "De functie voor het bijwerken van bestanden komt binnenkort",
     "videoError": "Videofout",
@@ -5132,7 +5227,60 @@
       "cameFrom": "Kwam via TikTok-advertentie:",
       "adId": "Advertentie-ID: {adId}",
       "watchVideo": "Video bekijken"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Te verzenden bestanden",
+      "remove": "{name} verwijderen",
+      "retryFile": "Upload van {name} opnieuw proberen",
+      "uploadingProgress": "Uploaden {done} van {total}",
+      "failedTransfer": "Upload mislukt",
+      "failedRefused": "Niet geaccepteerd",
+      "waitForSend": "Wacht tot het huidige bericht is verzonden.",
+      "duplicateSkipped": "Dubbele bestanden overgeslagen: {count}",
+      "leftOut": "Niet toegevoegde bestanden: {count}. {channel} neemt minder bestanden per bericht aan.",
+      "textInvalid": "De berichttekst is leeg of te lang.",
+      "translationTextWithFiles": "Tekst die met bestanden wordt verstuurd, kan niet worden vertaald. Verstuur de tekst apart of zet vertalen uit voor dit gesprek.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} kan hier geen bestanden verzenden.",
+        "kindNotSupported": "{name}: {channel} kan dit soort bestand hier niet verzenden.",
+        "formatNotSupported": "{name}: {channel} accepteert alleen {formats}.",
+        "fileTooLarge": "{name} is te groot. {channel} accepteert bestanden tot {limit}.",
+        "tooManyAttachments": "{channel} neemt hier maximaal {max} bestanden per bericht aan. Verwijder er enkele.",
+        "tooManyMessages": "Dit zou meer dan {max} berichten op {channel} geven. Verwijder enkele bestanden.",
+        "singleMessageOnly": "Een privéantwoord is één bericht: alleen tekst, alleen afbeeldingen of één bestand.",
+        "empty": "{name} is leeg."
+      },
+      "uploadInvalid": {
+        "notFound": "Een bestand is niet gevonden op de server. Voeg het opnieuw toe.",
+        "notUploaded": "Een bestand is niet geüpload of de upload is verlopen. Het staat weer in het invoerveld.",
+        "empty": "Een bestand kwam leeg binnen. Voeg het opnieuw toe.",
+        "tooLarge": "Een bestand overschrijdt de maximale grootte.",
+        "contentTypeMismatch": "Een bestand is niet van het opgegeven type.",
+        "alreadyUsed": "Dit bericht is mogelijk al verzonden. Controleer eerst het gesprek."
+      },
+      "recovery": {
+        "message": "Dit bericht is mogelijk al verzonden. Controleer eerst het gesprek.",
+        "discard": "Verwerpen",
+        "sendAgain": "Opnieuw verzenden",
+        "discardTitle": "Dit bericht verwerpen?",
+        "discardDescription": "De tekst en bestanden worden uit het invoerveld gehaald. Als het niet is verzonden, gaat het verloren."
+      },
+      "leaveWithDraft": {
+        "title": "Het bericht dat je schrijft weggooien?",
+        "body": "Je reageert op een ouder commentaar. Als je dit gesprek verlaat, wordt het bericht dat je schrijft weggegooid.",
+        "stay": "Blijven",
+        "leave": "Verlaten"
+      },
+      "replaceFiles": {
+        "title": "Bestanden in het invoerveld vervangen?",
+        "description": "De afbeeldingen van het opgeslagen antwoord vervangen de bestanden die je van deze computer hebt toegevoegd en die niet zijn verzonden.",
+        "confirm": "Vervangen"
+      }
+    },
+    "smsOptInRequired": "Dit contact heeft geen toestemming gegeven voor sms. Leg toestemming vast met de flowstap SMS-aanmelding instellen.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Verzonden via sms",
+    "receivedViaSms": "Ontvangen via sms"
   },
   "instagram": {
     "description": "Met deze integratie kun je Instagram-bots maken.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "Algemene instellingen",
       "messageTemplates": "Berichtsjablonen",
-      "conversionsApi": "Advertentie-optimalisatie"
+      "conversionsApi": "Advertentie-optimalisatie",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "Aan",
       "off": "Uit",
       "termsRequired": "De paginabeheerder moet de voorwaarden voor Facebook-paginacontacten accepteren:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "Zalo-aanmelding vernieuwd",
     "reconnected": "Zalo-account opnieuw gekoppeld",
     "reconnect": "Opnieuw koppelen",
-    "scanAgain": "QR-code opnieuw scannen",
     "statusLabel": "Status",
     "status": {
       "connected": "Gekoppeld",
@@ -6191,9 +6426,9 @@
       "disconnected": "Ontkoppeld"
     },
     "lastError": {
-      "sessionExpired": "Zalo accepteert deze aanmelding niet meer (afgemeld of verlopen). Scan een nieuwe QR-code.",
+      "sessionExpired": "Zalo accepteert deze aanmelding niet meer (afgemeld of verlopen). Druk op Opnieuw verbinden en scan de QR-code met de Zalo-app.",
       "sessionReplaced": "Zalo Web is ergens anders geopend, dus berichten zijn gestopt. Koppel opnieuw om verder te gaan (die Zalo Web wordt afgemeld).",
-      "proxyUnreachable": "De proxy van dit kanaal werkt niet meer, dus berichten zijn gestopt. Herstel de proxy om verder te gaan."
+      "proxyUnreachable": "Geen enkele proxy van dit kanaal werkt, dus berichten zijn gestopt. Herstel de proxy's of druk op Opnieuw verbinden om te hervatten."
     },
     "errors": {
       "generic": "Er ging iets mis. Probeer het opnieuw."
@@ -6282,20 +6517,14 @@
       "open": "Proxy",
       "fix": "Proxy herstellen",
       "title": "Proxy voor dit Zalo-account",
-      "description": "Alles wat dit kanaal op Zalo doet, gaat via deze proxy: berichten ontvangen en verzenden, oude berichten synchroniseren, opzoeken en vriendschapsverzoeken. Gebruik een proxy in Vietnam.",
-      "current": "Huidige proxy: {address}",
       "none": "Geen proxy: dit kanaal gebruikt het adres van de server.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Geen proxy",
-      "urlLabel": "Proxyadres",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testen",
       "save": "Opslaan",
       "remove": "Proxy verwijderen",
       "removed": "Proxy verwijderd",
       "saved": "Proxy opgeslagen",
-      "testOk": "Zalo is bereikbaar via deze proxy ({ms} ms).",
-      "testFirst": "Test de proxy voordat je opslaat.",
       "needsRescan": "Zalo heeft dit account afgemeld nadat het adres veranderde. Scan de QR-code opnieuw.",
       "reasons": {
         "invalidUrl": "Geen geldig proxyadres. Gebruik http://gebruiker:wachtwoord@IP:poort.",
@@ -6305,7 +6534,25 @@
         "rejected": "De proxy weigerde verbinding met Zalo.",
         "zaloUnreachable": "De proxy kon Zalo niet bereiken.",
         "timeout": "De proxy antwoordde niet op tijd."
-      }
+      },
+      "listDescription": "Alles wat dit kanaal op Zalo doet, gaat via een proxy: berichten ontvangen en verzenden, oude berichten synchroniseren, zoeken en vriendschapsverzoeken. Gebruik proxy's in Vietnam. Geef ook reserves op: als de gebruikte proxy stopt met werken, schakelt het kanaal over naar de volgende die werkt.",
+      "listLabel": "Proxyadressen (één per regel)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Op volgorde van voorkeur: de eerste die werkt wordt gebruikt, de rest is reserve. Maximaal 10.",
+      "tooMany": "Maximaal {max} proxy's.",
+      "lineOk": "Regel {line}: Zalo is bereikbaar ({ms} ms).",
+      "lineFailed": "Regel {line}: {reason}",
+      "savedList": "Opgeslagen proxy's:",
+      "inUse": "In gebruik",
+      "retryLabel": "Opnieuw proberen als alle proxy's uitvallen",
+      "retryOff": "Uit (wacht op mij)",
+      "retryEvery": "Elke {minutes} min",
+      "retryHint": "Als geen enkele proxy werkt, worden ze met deze tussenpoos opnieuw getest en hervat het kanaal vanzelf met de eerste die antwoordt.",
+      "retrySaved": "Instelling voor opnieuw proberen opgeslagen",
+      "testFirstList": "Test de proxy's voor het opslaan: er moet er minstens één werken.",
+      "noneWorking": "Geen enkele proxy van dit kanaal werkt. Herstel ze in het Proxy-venster.",
+      "rowLabelWithSpares": "Proxy: {address} · reserve: {count}",
+      "rowRetry": "Probeert elke {minutes} min opnieuw"
     },
     "syncOffer": {
       "title": "Oude berichten synchroniseren?",
@@ -6313,7 +6560,8 @@
       "proxyNote": "Zalo staat dit alleen toe via een proxy in Vietnam. Die proxy wordt daarna gebruikt voor alle berichten van dit kanaal, niet alleen voor de synchronisatie.",
       "skip": "Overslaan",
       "sync": "Synchroniseren"
-    }
+    },
+    "signedOutScanQr": "Zalo heeft dit account afgemeld. Scan de QR-code om opnieuw aan te melden."
   },
   "telegram": {
     "description": "Met deze integratie kun je Telegram-bots maken.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "Deze bestanden worden permanent van de server verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
     "filesCount": "{count, plural, =0 {Geen bestanden} =1 {1 bestand} other {# bestanden}}",
     "openMediaLibrary": "Mediabibliotheek openen",
-    "uploadFailed": "Uploaden van {name} mislukt"
+    "uploadFailed": "Uploaden van {name} mislukt",
+    "fileInvalid": {
+      "notUploaded": "Het bestand is niet volledig geüpload. Probeer het opnieuw.",
+      "empty": "Het bestand is leeg.",
+      "tooLarge": "Het bestand overschrijdt de limiet van 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Advertenties",
@@ -16640,6 +16893,7 @@
       "assignee": "Toegewezen aan",
       "searchTags": "Tags zoeken",
       "searchAssignees": "Verantwoordelijken zoeken",
+      "inboxRemoved": "Verwijderde inbox",
       "untagged": "Geen tags",
       "matchAll": "Tag A en tag B (heeft alle)",
       "matchAny": "Tag A of tag B (heeft minstens één)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Bot pauzeren voor",
+    "presets": {
+      "hour": "1 uur",
+      "day": "1 dag",
+      "forever": "Tot hij weer wordt aangezet",
+      "custom": "Aangepast"
+    },
+    "amount": "Voer een getal in",
+    "units": {
+      "minutes": "Minuten",
+      "hours": "Uren",
+      "days": "Dagen"
+    },
+    "resumesIn": "Bot hervat over {duration} ({time})",
+    "pausedIndefinitely": "Bot onbeperkt gepauzeerd",
+    "pause": "Bot pauzeren",
+    "invalidAmount": "Voer een geheel getal van minimaal 1 in, in totaal maximaal 365 dagen."
   }
 }

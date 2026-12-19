@@ -45,9 +45,12 @@ vi.mock("../src/lib/logger", () => ({
   },
 }))
 
-const { getProfileRefreshSource, refreshExistingContactProfile } = await import(
-  "../src/integration/handlers/contact-profile-refresh"
-)
+const {
+  fillContactProfileDetails,
+  getProfileRefreshSource,
+  refreshExistingContactProfile,
+  shouldFillProfileDetails,
+} = await import("../src/integration/handlers/contact-profile-refresh")
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -348,5 +351,120 @@ describe("refreshExistingContactProfile", () => {
       }),
       expect.any(String),
     )
+  })
+})
+
+describe("shouldFillProfileDetails", () => {
+  const now = new Date("2026-12-17T01:55:40.000Z")
+  const hoursAgo = (hours: number) =>
+    new Date(now.getTime() - hours * 60 * 60 * 1000)
+  const candidate = {
+    incomingMessage: inboundTextMessage,
+    contact: { gender: null, locale: null, timezone: null },
+    contactInbox: { channel: "messenger", lastIncomingMessageAt: null },
+    isNewContact: false,
+    messageCreatedAt: now,
+  }
+
+  test.each([
+    ["the first message of a contact without details", null],
+    ["an older contact writing again after a day", hoursAgo(25)],
+  ])("%s → true", (_label, lastIncomingMessageAt) => {
+    expect(
+      shouldFillProfileDetails({
+        ...candidate,
+        contactInbox: { channel: "messenger", lastIncomingMessageAt },
+      }),
+    ).toBe(true)
+  })
+
+  test.each([
+    ["a contact created by this message", { isNewContact: true }],
+    [
+      "a message of an ongoing chat",
+      {
+        contactInbox: {
+          channel: "messenger",
+          lastIncomingMessageAt: hoursAgo(23),
+        },
+      },
+    ],
+    [
+      "a comment",
+      {
+        incomingMessage: { ...inboundTextMessage, type: "comment" as const },
+      },
+    ],
+    [
+      "a message the page sent",
+      {
+        incomingMessage: {
+          ...inboundTextMessage,
+          messageType: "outgoing" as const,
+        },
+      },
+    ],
+    [
+      "a known gender",
+      { contact: { gender: "female", locale: null, timezone: null } },
+    ],
+    [
+      "a known locale",
+      { contact: { gender: null, locale: "vi_VN", timezone: null } },
+    ],
+    [
+      "a known timezone",
+      { contact: { gender: null, locale: null, timezone: "Asia/Bangkok" } },
+    ],
+    [
+      "a channel that shares details up front",
+      { contactInbox: { channel: "zalo", lastIncomingMessageAt: null } },
+    ],
+  ])("%s → false", (_label, override) => {
+    expect(shouldFillProfileDetails({ ...candidate, ...override })).toBe(false)
+  })
+})
+
+describe("fillContactProfileDetails", () => {
+  const input = {
+    inbox: fakeInbox,
+    contactInbox: fakeContactInbox,
+    incomingContact: fakeIncomingContact,
+    contactId: "contact-1",
+  }
+
+  test("asks the channel and passes the service's fetch options through", async () => {
+    const runChannelHandler = vi.fn().mockResolvedValue(fakeIncomingContact)
+    mockResolveIntegrationContextFromContactInbox.mockResolvedValue({
+      integration: { runChannelHandler },
+      ctx: { workspaceId: "ws-1" },
+    })
+    mockContactProfileRefresh.mockImplementation((props) =>
+      props.fetchProfile({ includeAvatar: false }),
+    )
+
+    await fillContactProfileDetails(input)
+
+    expect(runChannelHandler).toHaveBeenCalledWith("contact", "getProfile", {
+      ctx: { workspaceId: "ws-1" },
+      data: { sourceId: "psid-123", includeAvatar: false },
+    })
+  })
+
+  test("stops waiting for a slow channel after 3 seconds", async () => {
+    vi.useFakeTimers()
+    try {
+      mockContactProfileRefresh.mockReturnValue(new Promise(() => undefined))
+      const done = vi.fn()
+      const waiting = fillContactProfileDetails(input).then(done)
+
+      await vi.advanceTimersByTimeAsync(2999)
+      expect(done).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      await waiting
+      expect(done).toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

@@ -95,7 +95,7 @@ Whether the identities can also **create** a contact is not a save rule. A webho
 
 ## Actions
 
-After the contact is saved the webhook runs its `actions` in order. They are the Trigger actions, limited to: `startAnotherFlow`, `addTag`, `removeTag`, `setCustomField`, `clearCustomField`, `transferConversationToHuman`. Meta CAPI, Google Ads, Sheets, Start External Step and Pipelines actions stay trigger-only because their dedup keys are scoped to a trigger. `setCustomField` is the same action a trigger runs, so it supports every operation (`O01`–`O12`, including formulas and date arithmetic) and resolves `{{variables}}` in its value.
+After the contact is saved the webhook runs its `actions` in order. They are the Trigger actions, limited to: `startAnotherFlow`, `addTag`, `removeTag`, `setCustomField`, `clearCustomField`, `transferConversationToHuman` (with the optional `botPauseDuration`, see `docs/trigger-actions.md`). Meta CAPI, Google Ads, Sheets, Start External Step and Pipelines actions stay trigger-only because their dedup keys are scoped to a trigger. `setCustomField` is the same action a trigger runs, so it supports every operation (`O01`–`O12`, including formulas and date arithmetic) and resolves `{{variables}}` in its value.
 
 ## Processing guarantees
 

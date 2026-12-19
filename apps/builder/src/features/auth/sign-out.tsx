@@ -14,6 +14,10 @@ import { Loader2Icon, LogOutIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import {
+  discardAllComposerDrafts,
+  endComposerSession,
+} from "@/features/messages/store/composer-draft-store"
 import { authClient } from "@/lib/auth/auth-client"
 
 export function SignOut() {
@@ -48,13 +52,22 @@ export function SignOut() {
             onClick={async () => {
               setIsLoading(true)
 
-              await authClient.signOut({
-                fetchOptions: {
-                  onSuccess: () => {
-                    router.push("/auth/sign-in")
-                  },
-                },
-              })
+              // This tab stops composing at once, but the other tabs are told
+              // only after the sign-out has settled: told before, they would
+              // reload into a session that is still valid and start saving
+              // the account's drafts again.
+              endComposerSession()
+              const { error } = await authClient
+                .signOut()
+                .catch((cause: unknown) => ({ error: cause }))
+              await discardAllComposerDrafts()
+              if (error) {
+                // The sign-out failed: reload so this tab starts a new
+                // composer session, still signed in.
+                window.location.reload()
+                return
+              }
+              router.push("/auth/sign-in")
             }}
             size="sm"
             variant="destructive"

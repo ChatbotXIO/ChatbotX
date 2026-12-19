@@ -46,6 +46,7 @@ export const contactModel = pgTable(
     email: text(),
     emailVerified: boolean().default(false).notNull(),
     emailOptIn: boolean().default(true).notNull(),
+    smsOptIn: boolean().default(false).notNull(),
     firstName: text(),
     lastName: text(),
     fullName: text().generatedAlwaysAs(

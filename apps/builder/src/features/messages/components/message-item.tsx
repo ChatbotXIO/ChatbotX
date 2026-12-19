@@ -168,6 +168,12 @@ type MessageItemProps = {
    * that formats nothing).
    */
   textFormatting?: PreviewTextFormatting
+  /**
+   * Inbox only: the message went over SMS while the conversation is on
+   * another channel (an SMS node in a Messenger flow, or the contact's text
+   * back). Draws a small SMS badge on the bubble's corner.
+   */
+  viaSms?: boolean
 }
 
 /**
@@ -181,6 +187,31 @@ export type MessageItemTranslation = {
 }
 
 const TOOLTIP_DATE_PATTERN = "yyyy/MM/dd"
+
+/**
+ * The corner badge of a bubble delivered over SMS in a non-SMS conversation.
+ * It sits half outside the bubble's top-end corner; the bubble reserves that
+ * room (`SMS_BADGE_ROOM`) so it never overflows the list into a horizontal
+ * scroll.
+ */
+const SMS_BADGE_ROOM = "me-2 mt-1"
+
+const SmsChannelBadge = ({
+  label,
+  title,
+}: {
+  label: string
+  title: string
+}) => (
+  <span
+    aria-label={title}
+    className="absolute -end-2 -top-2 flex h-4 items-center justify-center rounded-full bg-orange-500 px-1 font-bold text-[9px] text-white leading-none shadow ring-2 ring-background"
+    role="img"
+    title={title}
+  >
+    {label}
+  </span>
+)
 
 export const MessageItem = (props: MessageItemProps) => {
   const {
@@ -200,6 +231,7 @@ export const MessageItem = (props: MessageItemProps) => {
     isReviewRoot = false,
     isFailedReviewRootReply = false,
     textFormatting = RAW_TEXT,
+    viaSms = false,
   } = props
   const t = useTranslations("messages")
   const tRouting = useTranslations("conversationRouting")
@@ -379,11 +411,22 @@ export const MessageItem = (props: MessageItemProps) => {
               !suppressRawText && (
                 <div
                   className={cn(
-                    "text-sm",
+                    "relative text-sm",
                     isPartnerEcho ? variants.left : variants[variant],
                     isDeleted && "opacity-50",
+                    viaSms && SMS_BADGE_ROOM,
                   )}
                 >
+                  {viaSms && (
+                    <SmsChannelBadge
+                      label={t("smsChannelBadge")}
+                      title={
+                        message.messageType === "incoming"
+                          ? t("receivedViaSms")
+                          : t("sentViaSms")
+                      }
+                    />
+                  )}
                   {emailSubject && !isDeleted && (
                     <p className="mb-1 font-semibold text-xs">{emailSubject}</p>
                   )}
@@ -878,7 +921,7 @@ const RenderAttachmentItem = (props: { attachment: AttachmentResource }) => {
             href={fallbackUrl ?? attachmentUrl}
             prefetch={false}
           >
-            {attachmentUrl}
+            {attachment.name || attachmentUrl}
           </Link>
           {retryUrl ? (
             <Link

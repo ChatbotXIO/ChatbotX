@@ -1099,9 +1099,15 @@ const capturePostResult = async (input: {
   | { type: "status"; data: OnStatusArgs }
   | null
 > => {
+  // `whatsapp-api-js@6.2.2` rejects a request with no `Content-Length`
+  // (GHSA-647v-fx48-f595). This body is a per-item buffer we already read and
+  // verified, so the header must describe that buffer, not the original
+  // delivery, and it must exist even when a proxy streamed the request.
+  const headers = new Headers(input.req.headers)
+  headers.set("Content-Length", String(input.rawBodyBuffer.byteLength))
   const reqWithBody = new Request(input.req.url, {
     method: input.req.method,
-    headers: input.req.headers,
+    headers,
     body: input.rawBodyBuffer.byteLength > 0 ? input.rawBodyBuffer : undefined,
   })
 

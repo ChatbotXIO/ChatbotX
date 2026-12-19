@@ -70,6 +70,7 @@ const settings = (overrides: Record<string, unknown> = {}) => ({
   gotoFlowId: null,
   returnMessage: null,
   pauseBotWaitingForStaff: false,
+  botPauseDuration: null,
   ...overrides,
 })
 
@@ -268,6 +269,30 @@ describe("startHandoverResponse: hand-back from the AI agent", () => {
       reason: "ai_agent_handback",
       source: "thread_control_handback",
     })
+  })
+
+  test("the saved pause duration reaches the handoff; a stored invalid one falls back to the default", async () => {
+    mocks.findActiveSettings.mockResolvedValue(
+      settings({
+        pauseBotWaitingForStaff: true,
+        botPauseDuration: { unit: "forever" },
+      }),
+    )
+    await startHandoverResponse(props())
+    expect(mocks.executeHandoff).toHaveBeenLastCalledWith(
+      expect.objectContaining({ botPauseDuration: { unit: "forever" } }),
+    )
+
+    mocks.findActiveSettings.mockResolvedValue(
+      settings({
+        pauseBotWaitingForStaff: true,
+        botPauseDuration: { unit: "hours", amount: -3 },
+      }),
+    )
+    await startHandoverResponse(props())
+    expect(
+      mocks.executeHandoff.mock.lastCall?.[0].botPauseDuration,
+    ).toBeUndefined()
   })
 
   test("pauseBot off never touches the conversation", async () => {

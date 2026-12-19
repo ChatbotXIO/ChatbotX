@@ -142,19 +142,26 @@ const uploadZaloAttachment = async (
   attachment: NonNullable<OutgoingMessage["attachments"]>[number],
 ): Promise<MessageTemplate> => {
   if (attachment.fileType === "image") {
+    // A GIF goes through Zalo's GIF upload (up to 5 MB, with its size), so it
+    // stays animated; the image upload takes 1 MB JPEG and PNG only.
+    const mediaType = attachment.mimeType === "image/gif" ? "gif" : "image"
     const {
-      data: { attachment_id },
-    } = await uploadAttachment(auth, "image", attachment.url as string)
+      data: { attachment_id, width, height },
+    } = await uploadAttachment(
+      auth,
+      mediaType,
+      attachment.url as string,
+      attachment.name ?? undefined,
+    )
     return {
       attachment: {
         type: "template",
         payload: {
           template_type: "media",
           elements: [
-            {
-              media_type: "image",
-              attachment_id,
-            },
+            mediaType === "gif"
+              ? { media_type: mediaType, attachment_id, width, height }
+              : { media_type: mediaType, attachment_id },
           ],
         },
       },
@@ -163,7 +170,12 @@ const uploadZaloAttachment = async (
   if (attachment.fileType === "file") {
     const {
       data: { token },
-    } = await uploadAttachment(auth, "file", attachment.url as string)
+    } = await uploadAttachment(
+      auth,
+      "file",
+      attachment.url as string,
+      attachment.name ?? undefined,
+    )
     return {
       attachment: {
         type: "file",

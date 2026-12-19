@@ -402,6 +402,10 @@ vi.mock("@chatbotx.io/business", () => ({
     lastName?: string | null
   }) => !(contact.firstName?.trim() || contact.lastName?.trim()),
   contactProfileRefreshService: { refresh: mockContactProfileRefresh },
+  isMissingLateProfileDetails: (
+    _channel: string,
+    contact: { gender?: string | null },
+  ) => contact.gender === null,
   recordProfileRefreshFailure: mockRecordProfileRefreshFailure,
   syncExistingContactIdentity: mockSyncExistingContactIdentity,
   contactInboxService: {
@@ -4723,7 +4727,76 @@ describe("receiveMessage — referral-only events", () => {
         type: "runRef",
         data: expect.objectContaining({ ref: "ad-ref" }),
       }),
+      expect.anything(),
     )
+  })
+
+  // Payload shapes observed in production: one ad click, a `messaging_referrals`
+  // delivery, then the customer's message repeating the same ad referral.
+  const deliverRef = async (props: {
+    ref: string
+    source: string
+    mid?: string
+  }) => {
+    mockRunChannelHandler.mockResolvedValue({
+      message: props.mid
+        ? {
+            sourceId: props.mid,
+            messageType: "incoming",
+            contentType: "text",
+            text: "hello",
+          }
+        : null,
+      contact: { sourceId: "psid-123" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: props.ref,
+      referralSource: props.source,
+      referral: {
+        ref: props.ref,
+        source: props.source,
+        type: "OPEN_THREAD",
+        ...(props.source === "ADS" ? { adId: "ad-9" } : {}),
+      },
+    })
+    mockIntegrationQueueAdd.mockClear()
+    await receiveMessage(baseProps)
+    const call = mockIntegrationQueueAdd.mock.calls.find(
+      ([name]) => name === "runRef",
+    )
+    expect(call).toBeDefined()
+    return call?.[2]
+  }
+
+  test("an ad click delivered as a referral and again on the message shares one 10s ref run", async () => {
+    mockCreateOrUpdate.mockResolvedValue({
+      message: fakeCreatedMessage,
+      isNew: true,
+    })
+    const referralOnly = await deliverRef({ ref: "ad-ref", source: "ADS" })
+    const onMessage = await deliverRef({
+      ref: "ad-ref",
+      source: "ADS",
+      mid: "m_1",
+    })
+
+    expect(referralOnly).toEqual({
+      deduplication: { id: "run-ref-ci-1-ad-ref", ttl: 10_000 },
+    })
+    expect(onMessage).toEqual(referralOnly)
+  })
+
+  test("another ref of an ad runs on its own", async () => {
+    const first = await deliverRef({ ref: "ad-ref", source: "ADS" })
+    const second = await deliverRef({ ref: "other-ref", source: "ADS" })
+
+    expect(second.deduplication.id).not.toBe(first.deduplication.id)
+  })
+
+  test("a link opened again runs its ref every time", async () => {
+    await expect(
+      deliverRef({ ref: "bot-link", source: "SHORTLINK" }),
+    ).resolves.toBeUndefined()
   })
 })
 
@@ -4937,6 +5010,42 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
       integration: { runChannelHandler: mockRunChannelHandler },
       ctx: { workspaceId: "ws-1" },
     })
+  })
+
+  test("named contact without details, first direct message → refreshed before any automation", async () => {
+    const order: string[] = []
+    mockContactProfileRefresh.mockImplementationOnce(() => {
+      order.push("refresh")
+      return Promise.resolve({ status: "unavailable" })
+    })
+    mockIntegrationQueueAdd.mockImplementation((name: string) => {
+      order.push(name)
+      return Promise.resolve()
+    })
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      channel: "messenger",
+      lastIncomingMessageAt: null,
+      contact: { ...fakeContact, firstName: "Jane", gender: null },
+    })
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: "promo",
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockContactProfileRefresh).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        contactId: "contact-1",
+        source: "channelApi",
+      }),
+    )
+    expect(order.indexOf("refresh")).toBeLessThan(order.indexOf("runRef"))
   })
 
   test("named contact (has a name already) → refresh not called", async () => {

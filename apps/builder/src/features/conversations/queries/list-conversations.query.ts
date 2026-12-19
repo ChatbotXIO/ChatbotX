@@ -295,6 +295,9 @@ export async function listConversations(
       contactInboxes: {
         columns: contactInboxOperationalColumns,
         with: { inbox: true },
+        // The first identity is the conversation's channel (`contactInboxes[0]`):
+        // a later one (an SMS number attached by a flow) must not take its place.
+        orderBy: { id: "asc" },
       },
       assignedUser: { columns: userColumnsWithoutSecrets },
       assignedInboxTeam: true,

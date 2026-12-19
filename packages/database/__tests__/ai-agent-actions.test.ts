@@ -46,6 +46,26 @@ describe("AI agent action contract", () => {
     }
   })
 
+  test("transfer_to_human accepts an optional valid pause duration only", () => {
+    const action = { id: "human", type: "transfer_to_human" }
+    for (const botPauseDuration of [
+      { unit: "hours", amount: 2 },
+      { unit: "forever" },
+    ]) {
+      expect(
+        aiAgentActionSchema.safeParse({ ...action, botPauseDuration }).success,
+      ).toBe(true)
+    }
+    for (const botPauseDuration of [
+      { unit: "hours" },
+      { unit: "days", amount: 400 },
+    ]) {
+      expect(
+        aiAgentActionSchema.safeParse({ ...action, botPauseDuration }).success,
+      ).toBe(false)
+    }
+  })
+
   test("rejects duplicate stable IDs and empty rules", () => {
     expect(
       aiAgentActionRulesSchema.safeParse([

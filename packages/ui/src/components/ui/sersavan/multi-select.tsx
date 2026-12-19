@@ -1034,11 +1034,12 @@ export const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
                                 role="button"
                                 tabIndex={0}
                               >
+                                {/* `size-*`, not `h-* w-*`: the trigger button sizes every other svg to 16 px, which pushed this one off centre. */}
                                 <XCircle
                                   className={cn(
-                                    "h-3 w-3",
+                                    "size-3",
                                     responsiveSettings.compactMode &&
-                                      "h-2.5 w-2.5",
+                                      "size-2.5",
                                   )}
                                 />
                               </div>

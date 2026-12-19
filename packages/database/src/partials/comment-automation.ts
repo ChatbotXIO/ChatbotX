@@ -362,6 +362,38 @@ export type CommentExcludeKeywordsType = z.infer<
   typeof commentExcludeKeywordsTypes
 >
 
+const customFieldIdSchema = z.string().min(1).max(32)
+
+/**
+ * Which parts of an answered comment land in which custom field. Custom field
+ * ids, remapped by the template installer like every other id reference.
+ */
+export const commentSaveToCustomFieldsSchema = z.object({
+  commentText: customFieldIdSchema
+    .optional()
+    .describe("Custom field that receives the comment text."),
+  phoneNumber: customFieldIdSchema
+    .optional()
+    .describe(
+      "Custom field that receives the phone number found in the comment (nothing is written when there is none).",
+    ),
+  commentId: customFieldIdSchema
+    .optional()
+    .describe("Custom field that receives the comment id."),
+  postId: customFieldIdSchema
+    .optional()
+    .describe("Custom field that receives the post id."),
+})
+export type CommentSaveToCustomFields = z.infer<
+  typeof commentSaveToCustomFieldsSchema
+>
+export const COMMENT_SAVE_TO_CUSTOM_FIELD_KEYS = [
+  "commentText",
+  "phoneNumber",
+  "commentId",
+  "postId",
+] as const satisfies readonly (keyof CommentSaveToCustomFields)[]
+
 export const commentOptionsSchema = z.object({
   replyToNewContactsOnly: z
     .boolean()
@@ -402,8 +434,129 @@ export const commentOptionsSchema = z.object({
     .describe(
       "Only reply when the comment has a photo attachment; otherwise this automation skips the comment and the next automation is tried. GIFs and stickers do not count. Facebook and Threads only; ignored on Instagram and TikTok. Omitted means off.",
     ),
+  /**
+   * The three phone switches gate ONE reply branch each, never the whole
+   * automation: the other branch, the like and the hide rules still run. Only
+   * when every configured branch is skipped this way is the comment a miss.
+   * Optional for the same reason as `onlyCommentsWithImage`.
+   */
+  skipPublicReplyIfContactHasPhone: z
+    .boolean()
+    .optional()
+    .describe(
+      "Do not post the public reply when the contact already has a phone number saved. The private reply still goes out. Omitted means off.",
+    ),
+  skipPrivateReplyIfContactHasPhone: z
+    .boolean()
+    .optional()
+    .describe(
+      "Do not send the private reply when the contact already has a phone number saved. The public reply still goes out. Omitted means off.",
+    ),
+  skipPrivateReplyIfCommentHasPhone: z
+    .boolean()
+    .optional()
+    .describe(
+      "Do not send the private reply when the comment itself contains a phone number. The public reply still goes out. Omitted means off.",
+    ),
+  savePhoneToContact: z
+    .boolean()
+    .optional()
+    .describe(
+      "When the comment contains a phone number, save it as the contact's phone number (the same rule an inbox message uses). Runs after the phone checks above, so it never stops the reply to the comment that brought the number. Omitted means off.",
+    ),
+  saveToCustomFields: commentSaveToCustomFieldsSchema
+    .optional()
+    .describe(
+      "Save parts of every answered comment into the contact's custom fields. Each key holds a custom field id (from `customFields.list`); leave a key out to skip it. Values overwrite what the field held. Omitted means nothing is saved.",
+    ),
 })
 export type CommentOptions = z.infer<typeof commentOptionsSchema>
+
+/**
+ * The options every channel shares on top of its own: the three phone
+ * switches and the two save-to-contact ones. Threads and TikTok declare their
+ * options key by key, so they spread this shape in rather than drift.
+ */
+export const commentReplyGateOptionsSchema = commentOptionsSchema.pick({
+  skipPublicReplyIfContactHasPhone: true,
+  skipPrivateReplyIfContactHasPhone: true,
+  skipPrivateReplyIfCommentHasPhone: true,
+  savePhoneToContact: true,
+  saveToCustomFields: true,
+})
+
+/** Upper bound on an automation's reply rules, mirrored by the builder form. */
+export const COMMENT_REPLY_RULES_MAX = 20
+/** Upper bound on one `keywords` rule's keyword list. */
+export const COMMENT_REPLY_RULE_KEYWORDS_MAX = 50
+export const COMMENT_REPLY_RULE_KEYWORD_MAX_LENGTH = 255
+/** Upper bound on a `mentions` rule's minimum tag count. */
+export const COMMENT_REPLY_RULE_MENTIONS_MAX = 50
+
+export const commentReplyRuleConditionSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("keywords"),
+    keywords: z
+      .array(
+        z.string().trim().min(1).max(COMMENT_REPLY_RULE_KEYWORD_MAX_LENGTH),
+      )
+      .min(1)
+      .max(COMMENT_REPLY_RULE_KEYWORDS_MAX)
+      .describe(
+        "Keywords; any one matching is enough. Matching ignores case and accents.",
+      ),
+    match: commentExcludeKeywordsTypes.describe(
+      "`contain` (the keyword appears anywhere in the comment) or `equal` (the whole comment is the keyword).",
+    ),
+  }),
+  z.object({
+    type: z
+      .literal("phoneNumber")
+      .describe("The comment contains a phone number."),
+  }),
+  z.object({
+    type: z.literal("mentions"),
+    minCount: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(COMMENT_REPLY_RULE_MENTIONS_MAX)
+      .describe("The comment tags at least this many accounts (1-50)."),
+  }),
+])
+export type CommentReplyRuleCondition = z.infer<
+  typeof commentReplyRuleConditionSchema
+>
+
+export const commentReplyRuleSchema = z.object({
+  id: z
+    .string()
+    .min(1)
+    .max(64)
+    .describe("Stable id of the rule (any unique string, e.g. a UUID)."),
+  condition: commentReplyRuleConditionSchema.describe(
+    "When this rule answers the comment.",
+  ),
+  publicReply: commentReplySchema.describe(
+    "Public reply posted under the comment when this rule matches.",
+  ),
+  privateReply: commentReplySchema.describe(
+    "Private message sent to the commenter when this rule matches. Ignored on channels without private replies (Threads).",
+  ),
+})
+export type CommentReplyRule = z.infer<typeof commentReplyRuleSchema>
+
+export const commentReplyRulesSchema = z
+  .array(commentReplyRuleSchema)
+  .max(COMMENT_REPLY_RULES_MAX)
+  .describe(
+    "Reply rules, tried in order: the first rule whose condition matches answers the comment with its own replies, and `includeKeywords` is not checked. When no rule matches, the automation's `includeKeywords`, `publicReply` and `privateReply` apply as usual. Exclude keywords, post targeting, schedule and the other options apply to every rule. Up to 20; send `[]` for none.",
+  )
+
+/** A daily time of day, `HH:mm` (24-hour). */
+export const commentScheduleTimeSchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use the HH:mm format, e.g. 07:00")
 
 /**
  * The channels whose API can delete a comment outright — Meta's

@@ -59,6 +59,12 @@ export function EditFbCommentForm({
         ),
       },
       replyAfter: initialData.replyAfter,
+      replyRules: initialData.replyRules.map((rule) => ({
+        ...rule,
+        publicReply: normalizeReplyTexts(rule.publicReply),
+      })),
+      startTime: initialData.startTime,
+      endTime: initialData.endTime,
     },
   })
 
@@ -71,6 +77,10 @@ export function EditFbCommentForm({
             feature: t("facebookCommentAutomation.title"),
           }),
         )
+        // The saved values become the new baseline, so the form reads clean
+        // again and actions that need a saved automation (Test on Messenger)
+        // unlock without a page reload.
+        form.reset(form.getValues())
         router.refresh()
       },
       onError: ({ error }) => {
@@ -91,6 +101,7 @@ export function EditFbCommentForm({
   return (
     <Form {...form}>
       <FbCommentForm
+        automationId={initialData.id}
         form={typedForm}
         isSubmitting={isPending}
         onCancel={() => router.push(`/space/${workspaceId}/fb-comments`)}

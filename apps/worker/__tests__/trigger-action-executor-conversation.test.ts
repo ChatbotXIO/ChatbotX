@@ -183,6 +183,40 @@ describe("conversation-state trigger actions", () => {
     })
   })
 
+  test("transferConversationToHuman passes its botPauseDuration to the pause", async () => {
+    await run({
+      type: "transferConversationToHuman",
+      botPauseDuration: { unit: "hours", amount: 2 },
+    })
+
+    expect(mocks.disableBotState).toHaveBeenCalledWith(
+      expect.objectContaining({
+        botPauseDuration: { unit: "hours", amount: 2 },
+      }),
+    )
+  })
+
+  test("transferConversationToHuman without a botPauseDuration sends none, so the default pause applies", async () => {
+    await run({ type: "transferConversationToHuman" })
+
+    expect(mocks.disableBotState.mock.calls[0]?.[0]).not.toHaveProperty(
+      "botPauseDuration",
+      expect.anything(),
+    )
+  })
+
+  test("an invalid stored botPauseDuration falls back to the default pause", async () => {
+    const outcome = await run({
+      type: "transferConversationToHuman",
+      botPauseDuration: { unit: "hours" },
+    })
+
+    expect(outcome).toEqual({ status: "succeeded" })
+    expect(mocks.disableBotState.mock.calls[0]?.[0].botPauseDuration).toBe(
+      undefined,
+    )
+  })
+
   test("assignConversation assigns the configured assignee to the conversation", async () => {
     const outcome = await run({
       type: "assignConversation",

@@ -3,7 +3,14 @@ import { request as httpsRequest } from "node:https"
 import { isIP, type Socket } from "node:net"
 import { connect as tlsConnect } from "node:tls"
 import type { ZaloPersonalAuthValue } from "../schema"
-import { parseZaloProxyUrl, readZaloProxyUrl, zaloProxyPort } from "./proxy"
+import {
+  parseZaloProxyUrl,
+  pickWorkingZaloProxy,
+  readZaloProxyUrls,
+  type ZaloProxyFailover,
+  zaloActiveProxyIndex,
+  zaloProxyPort,
+} from "./proxy"
 
 /**
  * Node-only (raw `CONNECT` and TLS): exported through the package's
@@ -191,12 +198,21 @@ export const testZaloProxy = async (
 }
 
 /**
- * Tests the account's own proxy, for the worker deciding whether repeated
- * listener failures are the proxy's fault. `null` when it has none.
+ * Finds a working proxy of the account's list, from the one in use onwards,
+ * for the worker deciding whether repeated listener failures are the proxy's
+ * fault and moving to the next one. `null` when it has none. The stored
+ * addresses were vetted when they were saved.
  */
-export const testZaloAccountProxy = async (
+export const findWorkingZaloAccountProxy = async (
   auth: ZaloPersonalAuthValue,
-): Promise<ZaloProxyTestResult | null> => {
-  const proxyUrl = await readZaloProxyUrl(auth)
-  return proxyUrl ? await testZaloProxy(proxyUrl) : null
+): Promise<ZaloProxyFailover | null> => {
+  const urls = await readZaloProxyUrls(auth)
+  if (urls.length === 0) {
+    return null
+  }
+  return await pickWorkingZaloProxy(
+    urls,
+    zaloActiveProxyIndex(auth, urls.length),
+    (url) => testZaloProxy(url),
+  )
 }

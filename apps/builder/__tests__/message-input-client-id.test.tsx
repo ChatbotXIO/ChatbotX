@@ -13,6 +13,7 @@ import {
   type SendQueue,
 } from "@/features/messages/lib/send-queue"
 import type { CreateMessageWithRoutingBypassRequest } from "@/features/messages/schema/mutation"
+import { useComposerDraftStore } from "@/features/messages/store/composer-draft-store"
 
 const defaultMatchMedia = window.matchMedia
 let isTouchDevice = false
@@ -113,7 +114,9 @@ vi.mock("@next-safe-action/adapter-react-hook-form/hooks", () => ({
   },
 }))
 vi.mock("@/lib/auth/auth-client", () => ({
-  authClient: { useSession: () => ({ data: null }) },
+  authClient: {
+    useSession: () => ({ data: { user: { id: "user-1" } } }),
+  },
 }))
 vi.mock("@/features/conversations/actions/disable-bot.action", () => ({
   disableBotAction: { bind: () => "disable-bot" },
@@ -153,11 +156,6 @@ vi.mock(
 )
 vi.mock("@/features/messages/components/input-menu", () => ({
   InputMenu: () => null,
-}))
-vi.mock("@/features/messages/components/media-file-preview", () => ({
-  MediaFilePreview: ({ mediaFile }: { mediaFile: { id: string } }) => (
-    <span data-testid="media-file-preview">{mediaFile.id}</span>
-  ),
 }))
 vi.mock(
   "@/features/messages/components/thread-control-locked-composer",
@@ -243,6 +241,7 @@ const inboxStore = {
   ],
   isPrivateReply: false,
   markMessageFailed: vi.fn(),
+  removeMessages: vi.fn(),
   messages: [],
   replyToMessage: null,
   sendQueues: {} as Record<string, InboxSendQueue>,
@@ -425,6 +424,7 @@ describe("message composers", () => {
     inboxStore.replyToMessage = null
     inboxStore.isPrivateReply = false
     inboxStore.sendQueues = {}
+    useComposerDraftStore.getState().reset()
     ids.next = 1
     container = document.createElement("div")
     document.body.appendChild(container)
@@ -441,6 +441,16 @@ describe("message composers", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] })
     try {
       act(() => root.render(<InboxComposer />))
+      // The saved draft is read first (timers are faked: only microtasks run).
+      for (
+        let tick = 0;
+        tick < 50 && document.querySelector("textarea")?.disabled;
+        tick += 1
+      ) {
+        await act(async () => {
+          await Promise.resolve()
+        })
+      }
       const textarea = await submitMessages(["1", "2", "3"])
 
       // Only the first goes out; the rest wait for its answer.
@@ -768,14 +778,14 @@ describe("message composers", () => {
       submittedMessage.clientId,
       "Send failed",
     )
-    expect(inboxStore.setReplyToMessage).toHaveBeenCalledWith(null)
+    expect(inboxStore.setReplyToMessage).toHaveBeenCalledWith(null, false)
     expect(submittedMessage).toMatchObject({
       replyToMessageId: "message-1",
     })
     expect(disableBotExecute).not.toHaveBeenCalled()
   })
 
-  test("clears selected media at send time and still sends it", async () => {
+  test("moves a picked File Manager file out of the box at send time and still sends it", async () => {
     action.executeAsync.mockResolvedValueOnce({ serverError: "Send failed" })
     act(() => root.render(<InboxComposer />))
     const mediaLibraryButton = container.querySelector(
@@ -792,8 +802,8 @@ describe("message composers", () => {
       )
     })
     expect(
-      container.querySelector('[data-testid="media-file-preview"]'),
-    ).not.toBeNull()
+      container.querySelectorAll('[data-testid="composer-attachment-tile"]'),
+    ).toHaveLength(1)
 
     await act(async () => {
       form.dispatchEvent(
@@ -805,11 +815,16 @@ describe("message composers", () => {
     await vi.waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("Send failed")
     })
+    // The server answered with an error that proves nothing: the message may
+    // exist, so the agent is asked instead of the file being sent again.
     expect(
-      container.querySelector('[data-testid="media-file-preview"]'),
+      container.querySelector('[data-testid="composer-attachment-tile"]'),
     ).toBeNull()
+    expect(
+      container.querySelector('[data-testid="composer-recovery-notice"]'),
+    ).not.toBeNull()
     expect(action.executeAsync.mock.calls[0]?.[0]).toMatchObject({
-      mediaFileIds: ["1"],
+      attachments: [{ mediaFileId: "1" }],
     })
   })
 
@@ -820,12 +835,12 @@ describe("message composers", () => {
     await submitMessages(["hello"])
 
     await vi.waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Network offline")
+      expect(toast.error).toHaveBeenCalledWith("messages.sendConnectionError")
     })
     expect(inboxStore.markMessageFailed).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(String),
-      "Network offline",
+      "messages.sendConnectionError",
     )
     expect(disableBotExecute).not.toHaveBeenCalled()
   })

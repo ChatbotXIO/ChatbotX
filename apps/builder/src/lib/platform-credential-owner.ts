@@ -15,8 +15,8 @@ import { getDomainFromHeader } from "@/lib/domain"
 
 /**
  * The `User.id` whose platform-credential set (Meta/WhatsApp/Zalo/TikTok OAuth
- * app) a channel connect must use, and whose tenant's channel-visibility policy
- * applies.
+ * app) a channel connect must use. Channel visibility is keyed by the workspace's
+ * tenant instead (`tenantService.resolveVisibleChannels`).
  *
  * `platformCredentialService.resolveForOwner` must receive the tenant owner
  * for a reseller workspace. `resolveOwnerForWorkspace` delegates to the

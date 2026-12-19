@@ -9,7 +9,15 @@ import type {
 import { encodeButtonPayload, stepTypes } from "@chatbotx.io/flow-config"
 import { SdkException } from "@chatbotx.io/sdk"
 import type { IntegrationJobRunFlowNode } from "@chatbotx.io/worker-config"
-import { beforeEach, describe, expect, type Mock, test, vi } from "vitest"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  type Mock,
+  test,
+  vi,
+} from "vitest"
 
 // --- mocks ---
 
@@ -23,8 +31,13 @@ const resetContactForResume = vi.fn()
 const applyWhatsappFlowResponseSideEffects = vi.fn(async () => undefined)
 
 const recordContactActivity = vi.fn(async (..._args: unknown[]) => true)
+const resolveSmsDeliveryTarget = vi.fn(
+  async (..._args: unknown[]) => undefined as unknown,
+)
 
 vi.mock("@chatbotx.io/business", () => ({
+  resolveSmsDeliveryTarget: (...args: unknown[]) =>
+    resolveSmsDeliveryTarget(...args),
   contactActivityService: {
     record: (...args: unknown[]) => recordContactActivity(...args),
   },
@@ -1226,6 +1239,234 @@ describe("runStepsAndQuickReplies — default edge enqueues a new job (Part 1)",
       { data: { sentByUserId?: string } },
     ]
     expect(job.data.sentByUserId).toBe("user-1")
+  })
+})
+
+describe("runStepsAndQuickReplies — typing step holds the flow", () => {
+  const HOLD_MS = 3000
+  const nextNodeEdges: EdgeSchema[] = [
+    {
+      id: "e1",
+      source: "node-1",
+      sourceHandle: "node-1",
+      target: "node-2",
+      targetHandle: "input",
+    },
+  ]
+  const nextNode: FlowNode = {
+    id: "node-2",
+    position: { x: 0, y: 0 },
+    measured: { width: 100, height: 100 },
+    data: { name: "Next", isStartNode: false, details: { steps: [] } },
+  }
+  const typingStep = {
+    id: "typing-1",
+    stepType: "typing",
+    seconds: 3,
+  } as unknown as BaseStepSchema
+  const textStep = {
+    id: "text-1",
+    stepType: "sendText",
+    text: "hi",
+  } as unknown as BaseStepSchema
+
+  let typingSpy: Mock
+
+  beforeEach(async () => {
+    integrationQueueAdd.mockClear()
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    typingSpy = mockSpy(flowStepHandlers, "typing").mockResolvedValue({
+      status: "success",
+      result: null,
+      delayNextMs: HOLD_MS,
+    })
+  })
+
+  afterEach(() => typingSpy.mockRestore())
+
+  const run = (steps: BaseStepSchema[], withEdge: boolean, extra = {}) =>
+    runStepsAndQuickReplies({
+      ...makeBaseProps(
+        makeFlowVersion(
+          withEdge ? [nextNode] : [],
+          withEdge ? nextNodeEdges : [],
+        ),
+      ),
+      details: { steps },
+      triggerNextNode: true,
+      ...extra,
+    })
+
+  test("the next step's job waits for the typing seconds", async () => {
+    await run([typingStep, textStep], false)
+
+    expect(integrationQueueAdd).toHaveBeenCalledOnce()
+    const [, job, opts] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { startFromStepId: string } },
+      { delay: number },
+    ]
+    expect(job.data.startFromStepId).toBe("text-1")
+    expect(opts.delay).toBe(HOLD_MS)
+  })
+
+  test("a node ending in typing delays the next node's job", async () => {
+    await run([typingStep], true)
+
+    const [, job, opts] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { nodeId: string } },
+      { delay: number },
+    ]
+    expect(job.data.nodeId).toBe("node-2")
+    expect(opts.delay).toBe(HOLD_MS)
+  })
+
+  test("a node ending in typing releases the pending continuation after the wait", async () => {
+    const thenSendFlow = {
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      flowId: "flow-1",
+      nodeId: "node-9",
+    }
+
+    await run([typingStep], false, { thenSendFlow })
+
+    const [, job, opts] = integrationQueueAdd.mock.calls[0] as unknown as [
+      string,
+      { data: { nodeId: string } },
+      { delay: number },
+    ]
+    expect(job.data.nodeId).toBe("node-9")
+    expect(opts.delay).toBe(HOLD_MS)
+  })
+})
+
+describe("runStepsAndQuickReplies — SMS node in a non-SMS run", () => {
+  const smsNode = (steps: BaseStepSchema[]) => ({
+    beforeStep: {
+      id: "choose-1",
+      stepType: "chooseChannel",
+      channel: "sms",
+    } as unknown as BaseStepSchema,
+    steps,
+  })
+  const sendText = {
+    id: "s1",
+    stepType: "sendText",
+    text: "Hello over SMS",
+  } as unknown as BaseStepSchema
+  const sentJobs = () =>
+    (
+      chatQueueAdd.mock.calls as unknown as [
+        string,
+        {
+          data: {
+            contactInboxId: string
+            smsDirect?: { inboxId: string; to: string }
+          }
+        },
+      ][]
+    ).map(([, job]) => job.data)
+
+  beforeEach(() => {
+    chatQueueAdd.mockClear()
+    integrationQueueAdd.mockClear()
+    resolveSmsDeliveryTarget.mockReset()
+  })
+
+  test("sends through the contact's own SMS contact inbox when it has one", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue({
+      kind: "contactInbox",
+      contactInbox: { id: "ci-sms", contactId: "contact-1", channel: "sms" },
+    })
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([sendText]),
+    })
+
+    expect(resolveSmsDeliveryTarget).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      contactId: "contact-1",
+    })
+    expect(sentJobs()).toEqual([
+      expect.objectContaining({ contactInboxId: "ci-sms" }),
+    ])
+    expect(sentJobs()[0]?.smsDirect).toBeUndefined()
+  })
+
+  test("texts the phone directly and keeps the run's contact inbox", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue({
+      kind: "direct",
+      inboxId: "inbox-sms",
+      to: "+18777804236",
+    })
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([sendText]),
+    })
+
+    expect(sentJobs()).toEqual([
+      expect.objectContaining({
+        contactInboxId: "ci-1",
+        smsDirect: { inboxId: "inbox-sms", to: "+18777804236" },
+      }),
+    ])
+  })
+
+  test("skips a non-text step that would have to go direct", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue({
+      kind: "direct",
+      inboxId: "inbox-sms",
+      to: "+18777804236",
+    })
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([
+        {
+          id: "s2",
+          stepType: "sendImage",
+          url: "x",
+        } as unknown as BaseStepSchema,
+      ]),
+    })
+
+    expect(chatQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("skips the step instead of sending it on the run's channel", async () => {
+    resolveSmsDeliveryTarget.mockResolvedValue(undefined)
+
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: smsNode([sendText]),
+    })
+
+    expect(chatQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("an omnichannel node keeps the run's contact inbox", async () => {
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: {
+        beforeStep: {
+          id: "choose-1",
+          stepType: "chooseChannel",
+          channel: "omnichannel",
+        } as unknown as BaseStepSchema,
+        steps: [sendText],
+      },
+    })
+
+    expect(resolveSmsDeliveryTarget).not.toHaveBeenCalled()
+    expect(sentJobs()).toEqual([
+      expect.objectContaining({ contactInboxId: "ci-1" }),
+    ])
   })
 })
 

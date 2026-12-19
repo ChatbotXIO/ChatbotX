@@ -41,7 +41,6 @@ const mocks = vi.hoisted(() => ({
   requireInbox: vi.fn(),
   find: vi.fn(),
   findActive: vi.fn(),
-  saveSettings: vi.fn(),
   patchSettings: vi.fn(),
   findStatus: vi.fn(),
   setApplyToAll: vi.fn(),
@@ -57,7 +56,6 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
     findActive: mocks.findActive,
   },
   aiHandoverBulkRunService: {
-    saveSettings: mocks.saveSettings,
     patchSettings: mocks.patchSettings,
     findStatus: mocks.findStatus,
     setApplyToAll: mocks.setApplyToAll,
@@ -145,12 +143,13 @@ describe("ai-handover public routes", () => {
       gotoFlowId: null,
       returnMessage: null,
       pauseBotWaitingForStaff: false,
+      botPauseDuration: null,
       applyToAll: { status: "idle", applyToAllCustomers: false },
     })
   })
 
-  test("saveSettings goes through the service that also stops a running enable", async () => {
-    mocks.saveSettings.mockResolvedValue({
+  test("saveSettings replaces every field through the locked patch", async () => {
+    mocks.patchSettings.mockResolvedValue({
       enabled: false,
       scheduleEnabled: false,
       timeRanges: [],
@@ -175,9 +174,18 @@ describe("ai-handover public routes", () => {
       },
     })
 
-    expect(mocks.saveSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ workspaceId: "ws-1", inboxId: "5" }),
-    )
+    expect(mocks.patchSettings).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      inboxId: "5",
+      changes: {
+        enabled: false,
+        scheduleEnabled: false,
+        timeRanges: [],
+        gotoFlowId: null,
+        returnMessage: "",
+        pauseBotWaitingForStaff: false,
+      },
+    })
   })
 
   test("patchSettings hands only the sent fields to the service", async () => {
@@ -429,5 +437,77 @@ describe("ai-handover public routes", () => {
         scheduleEnabled: true,
       }).success,
     ).toBe(false)
+  })
+
+  describe("botPauseDuration", () => {
+    const base = {
+      inboxId: "5",
+      enabled: true,
+      scheduleEnabled: false,
+      timeRanges: [],
+      gotoFlowId: null,
+      returnMessage: null,
+      pauseBotWaitingForStaff: true,
+    }
+
+    test("accepts a duration, null and an omitted value on PUT", () => {
+      for (const botPauseDuration of [
+        { unit: "hours", amount: 2 },
+        { unit: "forever" },
+        null,
+        undefined,
+      ]) {
+        expect(
+          saveAiHandoverSettingsPublicRequest.safeParse({
+            ...base,
+            botPauseDuration,
+          }).success,
+        ).toBe(true)
+      }
+    })
+
+    test("rejects an invalid duration", () => {
+      for (const botPauseDuration of [
+        { unit: "hours" },
+        { unit: "days", amount: 366 },
+        { unit: "weeks", amount: 1 },
+      ]) {
+        expect(
+          saveAiHandoverSettingsPublicRequest.safeParse({
+            ...base,
+            botPauseDuration,
+          }).success,
+        ).toBe(false)
+      }
+    })
+
+    test("saveSettings leaves an omitted duration out of the patch (keeps the saved one)", async () => {
+      mocks.patchSettings.mockResolvedValue({ ...base, botPauseDuration: null })
+
+      await find("PUT", `${BASE}/settings`)?.({ context, input: base })
+
+      expect(mocks.patchSettings.mock.calls[0]?.[0].changes).not.toHaveProperty(
+        "botPauseDuration",
+      )
+    })
+
+    test("returns the saved duration", async () => {
+      mocks.patchSettings.mockResolvedValue({
+        ...base,
+        botPauseDuration: { unit: "days", amount: 3 },
+      })
+
+      const result = await find(
+        "PUT",
+        `${BASE}/settings`,
+      )?.({
+        context,
+        input: { ...base, botPauseDuration: { unit: "days", amount: 3 } },
+      })
+
+      expect(result).toMatchObject({
+        botPauseDuration: { unit: "days", amount: 3 },
+      })
+    })
   })
 })

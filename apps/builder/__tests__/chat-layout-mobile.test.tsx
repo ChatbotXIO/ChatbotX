@@ -12,6 +12,10 @@ vi.mock("@/features/chat/chat-realtime", () => ({
   ChatRealtime: () => <div data-testid="realtime" />,
 }))
 
+vi.mock("@/features/messages/components/draft-leave-guard", () => ({
+  DraftLeaveGuard: () => null,
+}))
+
 vi.mock("@/features/messages/components/send-queue-runner", () => ({
   SendQueueRunner: () => null,
 }))
@@ -83,6 +87,7 @@ const storeState = {
   activeConversationId: null as string | null,
   setActiveConversationId: vi.fn((id: string | null) => {
     storeState.activeConversationId = id
+    return true
   }),
 }
 

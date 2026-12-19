@@ -1,3 +1,4 @@
+import { botPauseDurationSchema } from "@chatbotx.io/utils/conversation"
 import { z } from "zod"
 
 export const aiFileChunkStrategies = z.enum(["prose", "tabular", "markdown"])
@@ -319,7 +320,16 @@ export const aiAgentActionSchema = z.union([
     .strict(),
   aiAgentAssignConversationActionSchema,
   aiAgentActionBase.extend({ type: z.literal("remove_assignment") }).strict(),
-  aiAgentActionBase.extend({ type: z.literal("transfer_to_human") }).strict(),
+  aiAgentActionBase
+    .extend({
+      type: z.literal("transfer_to_human"),
+      botPauseDuration: botPauseDurationSchema
+        .optional()
+        .describe(
+          "How long the bot stays paused for the conversation. Omit for the default of 1 day.",
+        ),
+    })
+    .strict(),
   aiAgentActionBase
     .extend({ type: z.literal("add_tag"), tagId: z.string().trim().min(1) })
     .strict(),

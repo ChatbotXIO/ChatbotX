@@ -2,8 +2,8 @@ import {
   aiTimeouts,
   helpTexts,
   processStreamingText,
+  toDedupedStepTextStream,
   toolPrefixes,
-  toStepSeparatedTextStream,
 } from "@chatbotx.io/ai"
 import { createPlatformLanguageModel } from "@chatbotx.io/ai/platform"
 import {
@@ -262,7 +262,7 @@ async function runAIReplyInternal(
     })
 
     const { fullText } = await processStreamingText(
-      toStepSeparatedTextStream(result.stream),
+      toDedupedStepTextStream(result.stream),
       async () => {
         // noop: fullText is accumulated internally, no message to send
       },

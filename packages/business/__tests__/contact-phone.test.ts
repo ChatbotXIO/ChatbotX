@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest"
 import {
+  nationalPhoneForms,
   normalizeIdentityPhoneToE164,
   normalizePhoneToE164,
   resolveDefaultRegion,
+  storedPhoneMatchesE164,
 } from "../src/contact/phone"
 
 describe("resolveDefaultRegion", () => {
@@ -112,5 +114,41 @@ describe("normalizeIdentityPhoneToE164 (webhook identity)", () => {
   test("still rejects junk", () => {
     expect(normalizeIdentityPhoneToE164("abc", "VN")).toBeNull()
     expect(normalizeIdentityPhoneToE164("", "VN")).toBeNull()
+  })
+})
+
+describe("nationalPhoneForms", () => {
+  test("lists the national number, with and without trunk prefix, and display formats", () => {
+    expect(nationalPhoneForms("+14155550123")).toEqual(
+      expect.arrayContaining([
+        "4155550123",
+        "(415) 555-0123",
+        "+1 415 555 0123",
+      ]),
+    )
+    expect(nationalPhoneForms("+84912345678")).toEqual(
+      expect.arrayContaining(["912345678", "0912345678", "0912 345 678"]),
+    )
+  })
+
+  test("is empty for junk", () => {
+    expect(nationalPhoneForms("abc")).toEqual([])
+  })
+})
+
+describe("storedPhoneMatchesE164", () => {
+  test.each([
+    ["4155550123", "+14155550123", "US"],
+    ["(415) 555-0123", "+14155550123", "US"],
+    ["0912 345 678", "+84912345678", "VN"],
+    ["07911 123456", "+447911123456", "GB"],
+  ])("%s in %s's workspace country %s matches", (stored, e164, country) => {
+    expect(storedPhoneMatchesE164(stored, e164, country)).toBe(true)
+  })
+
+  test("a national form read in another country does not match", () => {
+    expect(storedPhoneMatchesE164("4155550123", "+14155550123", "VN")).toBe(
+      false,
+    )
   })
 })

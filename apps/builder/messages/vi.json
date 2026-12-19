@@ -975,7 +975,9 @@
       "noImageAttachment": "Không có ảnh đính kèm",
       "moderated": "Đã bị ẩn hoặc xoá khi kiểm duyệt",
       "postHashtagNotMatched": "Bài viết không có hashtag phù hợp",
-      "postCaptionUnavailable": "Không đọc được nội dung bài viết"
+      "postCaptionUnavailable": "Không đọc được nội dung bài viết",
+      "contactHasPhoneNumber": "Khách đã có số điện thoại",
+      "commentHasPhoneNumber": "Bình luận có số điện thoại"
     },
     "replyTo": {
       "mentions": "Bình luận có đủ số người được nhắc tên",
@@ -1119,6 +1121,50 @@
       "description": "Chỉ trả lời ở bài viết có ít nhất một hashtag trong danh sách này. Gõ hashtag rồi nhấn Enter. Nếu bạn sửa bài để thêm hashtag sau, hệ thống sẽ nhận ra trong khoảng 10 phút.",
       "placeholder": "ví dụ: automation",
       "required": "Hãy thêm ít nhất một hashtag."
+    },
+    "schedule": {
+      "enabled": "Chỉ trả lời trong khung giờ",
+      "startTime": "Từ",
+      "endTime": "Đến",
+      "hint": "Theo múi giờ của workspace, áp dụng cho cả trả lời bình luận và tin nhắn riêng. Nếu giờ kết thúc sớm hơn giờ bắt đầu thì khung giờ kéo qua đêm."
+    },
+    "phoneOptions": {
+      "title": "Số điện thoại",
+      "skipPublicReplyIfContactHasPhone": "Không trả lời bình luận nếu khách đã có số điện thoại",
+      "skipPrivateReplyIfContactHasPhone": "Không gửi tin nhắn riêng nếu khách đã có số điện thoại",
+      "skipPrivateReplyIfCommentHasPhone": "Không gửi tin nhắn riêng nếu bình luận có số điện thoại",
+      "savePhoneToContact": "Lưu số điện thoại trong bình luận vào thông tin khách",
+      "savePhoneToContactDescription": "Khi bình luận có số điện thoại, số đó được lưu làm số điện thoại của khách."
+    },
+    "saveToCustomFields": {
+      "title": "Lưu bình luận vào trường tuỳ chỉnh",
+      "description": "Mỗi bình luận được trả lời sẽ ghi đè lên các trường bạn chọn.",
+      "commentText": "Nội dung bình luận",
+      "phoneNumber": "Số điện thoại trong bình luận",
+      "commentId": "ID bình luận",
+      "postId": "ID bài viết",
+      "none": "Không lưu"
+    },
+    "replyRules": {
+      "title": "Nhóm từ khoá",
+      "description": "Trả lời khác nhau cho từng kiểu bình luận. Các nhóm được xét từ trên xuống, nhóm đầu tiên khớp sẽ gửi câu trả lời của nhóm đó.",
+      "add": "Thêm nhóm",
+      "moveUp": "Lên trên",
+      "moveDown": "Xuống dưới",
+      "ruleLabel": "Nhóm {number}",
+      "conditionType": "Khi bình luận",
+      "condition": {
+        "keywords": "Có từ khoá",
+        "phoneNumber": "Có số điện thoại",
+        "mentions": "Tag người khác"
+      },
+      "match": "Cách khớp",
+      "defaultReplyHint": "Nếu không nhóm nào khớp, dùng câu trả lời mặc định ở trên."
+    },
+    "testOnMessenger": {
+      "button": "Test trên Messenger",
+      "saveFirst": "Hãy lưu thay đổi trước rồi mới test.",
+      "opened": "Đã mở Messenger. Nếu được hỏi, bấm Bắt đầu để nhận tin nhắn."
     }
   },
   "condition": {
@@ -1276,7 +1322,8 @@
       "orderMarked": "Bình luận đã đánh dấu là đơn",
       "commentedDuringLive": "Bình luận khi đang livestream",
       "reviewRecommendation": "Đánh giá Trang",
-      "orderStatus": "Trạng thái đơn hàng"
+      "orderStatus": "Trạng thái đơn hàng",
+      "botResumesAt": "Bot hoạt động lại lúc"
     },
     "fieldGroups": {
       "opportunity": "Cơ hội",
@@ -1291,7 +1338,6 @@
       "customFields": "Trường tùy chỉnh",
       "botFields": "Trường bot",
       "email": "Email",
-      "sms": "SMS",
       "ctwaAds": "Quảng cáo",
       "pipeline": "Pipeline"
     },
@@ -1383,7 +1429,11 @@
       "value": "Đã ẩn",
       "label": "Bạn không có quyền xem hoặc thay đổi điều kiện này."
     },
-    "reviewRecommendationUnknown": "Không rõ có đề xuất hay không"
+    "reviewRecommendationUnknown": "Không rõ có đề xuất hay không",
+    "botPauseKinds": {
+      "scheduled": "Tạm dừng đến một thời điểm",
+      "forever": "Tạm dừng đến khi bật lại"
+    }
   },
   "channels": {
     "title": "Kênh",
@@ -1401,6 +1451,9 @@
     "missingScopes": {
       "generic": "Đã hủy kết nối: một số quyền chưa được cấp. Hãy kết nối lại và chấp nhận toàn bộ quyền được yêu cầu.",
       "tiktok": "Đã hủy kết nối TikTok: một số quyền chưa được cấp. Hãy kết nối lại và chấp nhận toàn bộ quyền được yêu cầu."
+    },
+    "channelLimitReached": {
+      "generic": "Gói hiện tại không còn chỗ cho kênh mới."
     },
     "reconnect": {
       "success": "Kết nối lại kênh thành công.",
@@ -1533,6 +1586,36 @@
       "liveHubStep2": "Chọn \"AudioCodes Bot API\" và chọn chế độ HTTP.",
       "liveHubStep3": "Dán URL Bot và Mã bảo mật ở trên.",
       "liveHubStep4": "Định tuyến các số của bạn tới bot này. DTMF không cần cài đặt."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Nhập Account SID và Auth Token từ Twilio Console, sau đó chọn các số cần kết nối. Mỗi số trở thành một hộp thư SMS riêng.",
+      "loadNumbers": "Tải danh sách số",
+      "numbersLabel": "Số điện thoại",
+      "noNumbers": "Không tìm thấy số điện thoại nào trong tài khoản Twilio này.",
+      "alreadyConnected": "Đã kết nối",
+      "notSmsCapable": "Số này không thể gửi hoặc nhận SMS.",
+      "inUseWarning": "Tin nhắn đến số này hiện được gửi tới {url}. Khi kết nối, tin nhắn sẽ về đây; ngắt kết nối sẽ trả lại như cũ.",
+      "consentNote": "Không có gì được gửi tới liên hệ cho đến khi một luồng đăng ký họ bằng Đặt đăng ký nhận SMS.",
+      "authFailed": "Twilio đã từ chối Account SID hoặc Auth Token.",
+      "connectInProgress": "Một kết nối khác cho tài khoản Twilio này đang chạy. Vui lòng thử lại sau ít phút.",
+      "channelHidden": "SMS không khả dụng cho workspace này.",
+      "phoneNumber": "Số điện thoại",
+      "done": "Xong",
+      "status": {
+        "connected": "Đã kết nối",
+        "duplicated": "Đã được kết nối",
+        "failed": "Thất bại"
+      },
+      "reason": {
+        "notFound": "Không tìm thấy số này trong tài khoản Twilio.",
+        "notSmsCapable": "Số này không thể gửi hoặc nhận SMS.",
+        "inOtherService": "Đã nằm trong một Twilio Messaging Service khác. Hãy gỡ khỏi đó trước.",
+        "duplicated": "Đã được kết nối trong không gian làm việc này hoặc một không gian khác.",
+        "unknown": "Đã xảy ra lỗi. Vui lòng thử lại."
+      }
     }
   },
   "workspace": {
@@ -3343,7 +3426,10 @@
     "tiktokPublishing": {
       "label": "Đăng bài lên TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Đăng ký nhận SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3450,6 +3536,10 @@
       "openWebsite": "Mở trang web",
       "optInEmail": "Đăng ký nhận email",
       "optOutEmail": "Hủy đăng ký email",
+      "sms": "SMS",
+      "optInSms": "Đặt đăng ký nhận SMS",
+      "optOutSms": "Đặt hủy đăng ký SMS",
+      "optInSmsHint": "SMS chỉ được gửi tới các liên hệ đã đăng ký qua bước này. Hãy đặt nó đầu tiên trong Default Reply trả lời người nhắn tin mới.",
       "performAction": "Thực hiện hành động",
       "removeContactTag": "Xóa thẻ liên hệ",
       "setMessengerUserPersistentMenu": "Thiết lập menu cố định người dùng",
@@ -3600,11 +3690,15 @@
       "timezone": "Múi giờ tài khoản",
       "contactTimezone": "Múi giờ liên hệ"
     },
+    "viewer": {
+      "typingForSeconds": "Đang soạn tin trong {seconds, plural, one {# giây} other {# giây}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Chọn mẫu WhatsApp",
       "selectMessengerTemplatePlaceholder": "Chọn mẫu Messenger",
       "preview": "Xem trước",
       "typingSecondsLabel": "Thời gian nhập (giây)",
+      "typingSecondsDescription": "Hiện “đang soạn tin” trong khoảng thời gian này rồi mới gửi tin tiếp theo. Kênh không hiển thị được sẽ chỉ chờ.",
       "lookupColumnsLabel": "Cột tra cứu:",
       "filterModeAnd": "VÀ",
       "filterModeOr": "HOẶC"
@@ -4998,6 +5092,7 @@
     "savedSuccessfully": "Đã lưu thành công",
     "nameAlreadyExists": "Tên {feature} đã tồn tại",
     "unknownError": "Lỗi không xác định",
+    "sendConnectionError": "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.",
     "updatedSuccess": "{feature} đã được cập nhật thành công",
     "updateFileComingSoon": "Chức năng cập nhật tệp sẽ sớm có",
     "videoError": "Lỗi video",
@@ -5174,7 +5269,60 @@
       "cameFrom": "Khách vào từ quảng cáo TikTok:",
       "adId": "Mã quảng cáo: {adId}",
       "watchVideo": "Xem video"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Tệp sẽ gửi",
+      "remove": "Xóa {name}",
+      "retryFile": "Tải lên lại {name}",
+      "uploadingProgress": "Đang tải lên {done}/{total}",
+      "failedTransfer": "Tải lên thất bại",
+      "failedRefused": "Không được chấp nhận",
+      "waitForSend": "Hãy đợi tin nhắn hiện tại gửi xong.",
+      "duplicateSkipped": "Đã bỏ qua tệp trùng: {count}",
+      "leftOut": "Chưa thêm {count} tệp. {channel} nhận ít tệp hơn trong một tin nhắn.",
+      "textInvalid": "Nội dung tin nhắn trống hoặc quá dài.",
+      "translationTextWithFiles": "Không thể dịch nội dung tin nhắn khi gửi kèm tệp. Hãy gửi nội dung riêng, hoặc tắt dịch cho cuộc trò chuyện này.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} không gửi được tệp ở đây.",
+        "kindNotSupported": "{name}: {channel} không gửi được loại tệp này ở đây.",
+        "formatNotSupported": "{name}: {channel} chỉ nhận {formats}.",
+        "fileTooLarge": "{name} quá lớn. {channel} nhận tệp tối đa {limit}.",
+        "tooManyAttachments": "{channel} chỉ nhận tối đa {max} tệp trong một tin nhắn ở đây. Hãy bớt tệp.",
+        "tooManyMessages": "Việc này cần hơn {max} tin nhắn trên {channel}. Hãy bớt tệp.",
+        "singleMessageOnly": "Trả lời riêng là một tin nhắn: chỉ văn bản, chỉ ảnh, hoặc một tệp.",
+        "empty": "{name} trống."
+      },
+      "uploadInvalid": {
+        "notFound": "Không tìm thấy một tệp trên máy chủ. Hãy thêm lại.",
+        "notUploaded": "Một tệp chưa được tải lên hoặc đã hết hạn. Tệp đã quay lại khung soạn.",
+        "empty": "Một tệp bị trống. Hãy thêm lại.",
+        "tooLarge": "Một tệp vượt quá giới hạn dung lượng.",
+        "contentTypeMismatch": "Một tệp không đúng loại như khai báo.",
+        "alreadyUsed": "Tin nhắn này có thể đã được gửi. Hãy kiểm tra cuộc trò chuyện trước."
+      },
+      "recovery": {
+        "message": "Tin nhắn này có thể đã được gửi. Hãy kiểm tra cuộc trò chuyện trước.",
+        "discard": "Bỏ",
+        "sendAgain": "Gửi lại",
+        "discardTitle": "Bỏ tin nhắn này?",
+        "discardDescription": "Nội dung và tệp sẽ bị xóa khỏi khung soạn. Nếu chưa gửi, sẽ mất."
+      },
+      "leaveWithDraft": {
+        "title": "Bỏ tin đang soạn?",
+        "body": "Bạn đang trả lời một bình luận cũ. Nếu rời hội thoại này, tin đang soạn sẽ bị bỏ.",
+        "stay": "Ở lại",
+        "leave": "Rời đi"
+      },
+      "replaceFiles": {
+        "title": "Thay các tệp trong khung soạn?",
+        "description": "Ảnh của câu trả lời nhanh sẽ thay các tệp bạn đã thêm từ máy tính này và chưa được gửi.",
+        "confirm": "Thay"
+      }
+    },
+    "smsOptInRequired": "Liên hệ này chưa đăng ký nhận SMS. Hãy đăng ký bằng bước luồng Đặt đăng ký nhận SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Đã gửi qua SMS",
+    "receivedViaSms": "Đã nhận qua SMS"
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",
@@ -5251,7 +5399,8 @@
     "tabs": {
       "generalSettings": "Cài đặt chung",
       "messageTemplates": "Mẫu tin nhắn",
-      "conversionsApi": "Tối ưu quảng cáo"
+      "conversionsApi": "Tối ưu quảng cáo",
+      "commentHelpers": "Nick phụ"
     },
     "messageTemplate": {
       "params": {
@@ -5305,6 +5454,93 @@
       "on": "Bật",
       "off": "Tắt",
       "termsRequired": "Cần đồng ý điều khoản Facebook Page Contact Terms"
+    },
+    "commentHelpers": {
+      "title": "Nick phụ trả lời comment",
+      "description": "Trả lời và like comment của page bằng các tài khoản Facebook khác có quyền trên page, thay cho nick admin chính. Người xem vẫn thấy câu trả lời là của page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Dùng nick phụ",
+          "description": "Comment automation trả lời và like comment bằng nick phụ, lần lượt từng nick."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Dùng cả khi trả lời comment trong Inbox",
+          "description": "Trả lời comment gõ trong Inbox hoặc gửi qua API cũng dùng nick phụ. Tin nhắn riêng luôn dùng tài khoản của page."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Dùng tài khoản chính của page khi không còn nick phụ dùng được",
+          "description": "Khi tắt, câu trả lời comment sẽ không được gửi nếu mọi nick phụ đang nghỉ hoặc bị lỗi, để bảo vệ nick admin."
+        }
+      },
+      "settingsSaved": "Đã lưu cài đặt",
+      "accountsTitle": "Nick phụ ({count}/{limit})",
+      "loginHint": "Mở cửa sổ ẩn danh, hoặc đăng xuất nick admin khỏi Facebook trước: Facebook tự đăng nhập nick đang mở. Nick phụ cần có vai trò trên page được quản lý bình luận.",
+      "add": "Thêm nick phụ",
+      "limitReached": "Page này đã đủ số nick phụ tối đa. Hãy xoá bớt một nick trước.",
+      "empty": "Chưa có nick phụ nào.",
+      "columns": {
+        "name": "Tài khoản",
+        "status": "Trạng thái",
+        "lastUsed": "Dùng lần cuối",
+        "useCount": "Số lần dùng"
+      },
+      "status": {
+        "active": "Đang dùng",
+        "cooling": "Tạm nghỉ",
+        "revoked": "Cần kết nối lại",
+        "error": "Mất quyền trên page"
+      },
+      "coolingUntil": "Nghỉ đến {time}",
+      "reconnect": "Kết nối lại",
+      "remove": "Xoá",
+      "removeTitle": "Xoá {name}?",
+      "removeDescription": "Tài khoản này sẽ không trả lời comment cho page nữa. Token đã lưu sẽ bị xoá.",
+      "removed": "Đã xoá nick phụ",
+      "appNotConfigured": "Chưa cấu hình app Facebook cho Messenger.",
+      "connectResult": {
+        "connected": "Đã kết nối nick phụ",
+        "sessionExpired": "Đăng nhập quá lâu hoặc được bắt đầu ở tab khác. Vui lòng thử lại.",
+        "notPageMember": "Tài khoản Facebook này không có vai trò trên page.",
+        "missingPageTask": "Vai trò của tài khoản này trên page không được quản lý bình luận.",
+        "helperAccountLimitReached": "Page này đã đủ số nick phụ tối đa. Hãy xoá bớt một nick trước.",
+        "workspaceLocked": "Workspace này đang ở chế độ chỉ xem (hết dùng thử, vượt giới hạn hoặc đang chờ xoá) nên không thêm được nick phụ.",
+        "failed": "Không kết nối được nick phụ. Vui lòng thử lại.",
+        "helperIsPageAdmin": "Đây là nick Facebook đã kết nối page (nick chính). Hãy dùng một nick khác làm nick phụ."
+      },
+      "invites": {
+        "title": "Link mời nick phụ",
+        "description": "Gửi link cho người sở hữu nick Facebook phụ. Họ mở link rồi đăng nhập Facebook, không cần tài khoản ChatbotX. Mỗi link thêm được 1 nick và dùng được trong 24 giờ.",
+        "create": "Tạo link mời",
+        "full": "Page này đã đủ số nick phụ tối đa.",
+        "empty": "Chưa có link mời nào còn hạn.",
+        "expiresAt": "Hết hạn lúc {time}",
+        "revoke": "Thu hồi",
+        "revoked": "Đã thu hồi link mời",
+        "createFailed": "Có lỗi xảy ra. Vui lòng thử lại.",
+        "createdTitle": "Đã tạo link mời",
+        "createdDescription": "Hãy copy ngay: link chỉ hiện một lần. Link dùng được cho 1 nick đến {time}.",
+        "linkLabel": "Link mời",
+        "copy": "Copy",
+        "copied": "Đã copy link",
+        "copyFailed": "Không copy được. Hãy chọn link và copy thủ công."
+      },
+      "invitePage": {
+        "title": "Thêm nick Facebook của bạn làm nick phụ",
+        "description": "Bạn được mời giúp một page Facebook trả lời bình luận. Nick của bạn trả lời dưới tên page, người xem thấy tên page chứ không thấy tên bạn.",
+        "checkAccount": "Kiểm tra trình duyệt đang đăng nhập Facebook đúng nick bạn muốn thêm (hoặc dùng cửa sổ ẩn danh).",
+        "checkRole": "Nick đó cần có vai trò trên page được quản lý bình luận.",
+        "checkNotAdmin": "Không dùng nick đã kết nối page.",
+        "continueButton": "Tiếp tục với Facebook",
+        "unusableTitle": "Link này không dùng được",
+        "unusableDescription": "Link đã được dùng, bị thu hồi hoặc đã hết hạn. Hãy xin link mới.",
+        "rateLimitedTitle": "Thử quá nhiều lần",
+        "rateLimitedDescription": "Vui lòng đợi vài phút rồi thử lại.",
+        "connectedTitle": "Xong",
+        "connectedDescription": "Nick Facebook của bạn đã được thêm làm nick phụ. Bạn có thể đóng cửa sổ này.",
+        "cancelledTitle": "Đã huỷ",
+        "cancelledDescription": "Bạn đã huỷ đăng nhập Facebook. Mở lại link để thử lại.",
+        "failedTitle": "Không thêm được nick"
+      }
     }
   },
   "omnichannel": {
@@ -6224,7 +6460,6 @@
     "renewed": "Đã làm mới đăng nhập Zalo",
     "reconnected": "Đã kết nối lại tài khoản Zalo",
     "reconnect": "Kết nối lại",
-    "scanAgain": "Quét lại mã QR",
     "statusLabel": "Trạng thái",
     "status": {
       "connected": "Đã kết nối",
@@ -6233,9 +6468,9 @@
       "disconnected": "Đã ngắt kết nối"
     },
     "lastError": {
-      "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Hãy quét mã QR mới.",
+      "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại rồi quét mã QR bằng app Zalo.",
       "sessionReplaced": "Zalo Web đã được mở ở nơi khác nên tin nhắn bị dừng. Bấm Kết nối lại để tiếp tục (Zalo Web kia sẽ bị đăng xuất).",
-      "proxyUnreachable": "Proxy của kênh này không dùng được nên tin nhắn đã ngừng. Sửa proxy để chạy lại."
+      "proxyUnreachable": "Không proxy nào của kênh này chạy được nên tin nhắn đã ngừng. Sửa proxy hoặc bấm Kết nối lại để chạy lại."
     },
     "errors": {
       "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
@@ -6324,20 +6559,14 @@
       "open": "Proxy",
       "fix": "Sửa proxy",
       "title": "Proxy cho tài khoản Zalo này",
-      "description": "Mọi việc của kênh trên Zalo đều đi qua proxy này: nhận và gửi tin, đồng bộ tin nhắn cũ, tìm người và kết bạn. Hãy dùng proxy ở Việt Nam.",
-      "current": "Proxy hiện tại: {address}",
       "none": "Chưa có proxy: kênh dùng địa chỉ của máy chủ.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Chưa có proxy",
-      "urlLabel": "Địa chỉ proxy",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Kiểm tra",
       "save": "Lưu",
       "remove": "Gỡ proxy",
       "removed": "Đã gỡ proxy",
       "saved": "Đã lưu proxy",
-      "testOk": "Kết nối tới Zalo được qua proxy này ({ms} ms).",
-      "testFirst": "Hãy kiểm tra proxy trước khi lưu.",
       "needsRescan": "Zalo đã đăng xuất tài khoản này khi đổi địa chỉ. Hãy quét lại mã QR.",
       "reasons": {
         "invalidUrl": "Địa chỉ proxy không đúng. Dùng dạng http://tên:mật-khẩu@IP:cổng.",
@@ -6347,7 +6576,25 @@
         "rejected": "Proxy từ chối kết nối tới Zalo.",
         "zaloUnreachable": "Proxy không tới được Zalo.",
         "timeout": "Proxy không trả lời kịp."
-      }
+      },
+      "listDescription": "Mọi việc của kênh trên Zalo đều đi qua proxy: nhận và gửi tin, đồng bộ tin nhắn cũ, tìm người và kết bạn. Hãy dùng proxy ở Việt Nam. Nên nhập thêm proxy dự phòng: khi proxy đang dùng chết, kênh tự chuyển sang proxy kế tiếp còn chạy.",
+      "listLabel": "Địa chỉ proxy (mỗi dòng một proxy)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Theo thứ tự ưu tiên: dùng proxy chạy được đầu tiên, các proxy còn lại để dự phòng. Tối đa 10.",
+      "tooMany": "Tối đa {max} proxy.",
+      "lineOk": "Dòng {line}: kết nối tới Zalo được ({ms} ms).",
+      "lineFailed": "Dòng {line}: {reason}",
+      "savedList": "Proxy đã lưu:",
+      "inUse": "Đang dùng",
+      "retryLabel": "Tự thử lại khi tất cả proxy đều chết",
+      "retryOff": "Tắt (chờ tôi sửa)",
+      "retryEvery": "Mỗi {minutes} phút",
+      "retryHint": "Khi không proxy nào chạy được, hệ thống thử lại sau khoảng thời gian này và tự chạy lại kênh với proxy đầu tiên trả lời.",
+      "retrySaved": "Đã lưu chế độ tự thử lại",
+      "testFirstList": "Hãy kiểm tra proxy trước khi lưu: cần ít nhất một proxy chạy được.",
+      "noneWorking": "Không proxy nào của kênh này chạy được. Hãy sửa trong mục Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · dự phòng: {count}",
+      "rowRetry": "Tự thử lại mỗi {minutes} phút"
     },
     "syncOffer": {
       "title": "Đồng bộ tin nhắn cũ?",
@@ -6355,7 +6602,8 @@
       "proxyNote": "Zalo chỉ cho làm việc này qua proxy ở Việt Nam. Proxy đó sau đó được dùng cho mọi tin nhắn của kênh, không chỉ việc đồng bộ.",
       "skip": "Bỏ qua",
       "sync": "Đồng bộ"
-    }
+    },
+    "signedOutScanQr": "Zalo đã đăng xuất tài khoản này. Hãy quét mã QR để đăng nhập lại."
   },
   "telegram": {
     "description": "Tích hợp này cho phép bạn tạo bot Telegram.",
@@ -11478,7 +11726,12 @@
     "confirmDeleteFilesDescription": "Các tệp này sẽ bị xoá vĩnh viễn khỏi máy chủ. Hành động này không thể hoàn tác.",
     "filesCount": "{count, plural, =0 {Không có tệp} =1 {1 tệp} other {# tệp}}",
     "openMediaLibrary": "Mở Thư viện Media",
-    "uploadFailed": "Tải lên thất bại: {name}"
+    "uploadFailed": "Tải lên thất bại: {name}",
+    "fileInvalid": {
+      "notUploaded": "Tệp chưa tải lên xong. Hãy thử lại.",
+      "empty": "Tệp trống.",
+      "tooLarge": "Tệp vượt quá giới hạn 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Quảng cáo",
@@ -16640,6 +16893,7 @@
       "assignee": "Người phụ trách",
       "searchTags": "Tìm thẻ",
       "searchAssignees": "Tìm người phụ trách",
+      "inboxRemoved": "Inbox đã bị xoá",
       "untagged": "Không có thẻ",
       "matchAll": "Thẻ A và thẻ B (có tất cả)",
       "matchAny": "Thẻ A hoặc thẻ B (có ít nhất một)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Đầu vào / Đầu ra",
       "sharedInputHint": "Với model tính theo token: Image dùng giá input ảnh cho cả chữ và ảnh. Speech dùng giá input audio cho cả chữ và audio. Output giữ giá riêng."
     }
+  },
+  "botPauseDuration": {
+    "label": "Tạm dừng bot trong",
+    "presets": {
+      "hour": "1 giờ",
+      "day": "1 ngày",
+      "forever": "Đến khi bật lại",
+      "custom": "Tùy chỉnh"
+    },
+    "amount": "Nhập một số",
+    "units": {
+      "minutes": "Phút",
+      "hours": "Giờ",
+      "days": "Ngày"
+    },
+    "resumesIn": "Bot sẽ hoạt động lại sau {duration} ({time})",
+    "pausedIndefinitely": "Bot đang tạm dừng đến khi được bật lại",
+    "pause": "Tạm dừng bot",
+    "invalidAmount": "Nhập số nguyên từ 1 trở lên, tối đa 365 ngày."
   }
 }

@@ -97,4 +97,14 @@ describe("ManageMcpConnector", () => {
     )
     expect(container.innerHTML).not.toContain("unavailableOnDomain")
   })
+
+  test("renders no delete setting: deletes follow the user's own permissions", () => {
+    act(() => {
+      root.render(
+        <ManageMcpConnector connect={null} grants={[]} workspaceId="w1" />,
+      )
+    })
+    expect(container.querySelector('[role="switch"]')).toBeNull()
+    expect(container.innerHTML).not.toContain("chatbotxMcp.deletes")
+  })
 })

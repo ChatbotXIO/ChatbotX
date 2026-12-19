@@ -36,6 +36,8 @@ import {
   parseThreadControlEvent,
   type ThreadControlSnapshotPatch,
 } from "@/features/conversations/utils/thread-control"
+import type { ComposerDraft } from "@/features/messages/lib/composer-draft"
+import { wouldLoseDraftOnLeave } from "@/features/messages/lib/composer-draft-send"
 import {
   createSendQueue,
   isSendQueueIdle,
@@ -48,6 +50,7 @@ import type {
   MessageResource,
   MessageResourceWithRelations,
 } from "@/features/messages/schema/resource"
+import { useComposerDraftStore } from "@/features/messages/store/composer-draft-store"
 import {
   readConversationTranslation,
   withConversationTranslation,
@@ -63,6 +66,17 @@ import {
   placeConversation,
   replaceByOrder,
 } from "./list-placement"
+export type PendingConversationSwitch = {
+  targetId: string | null
+  /** Set when an action (Complete, Block, ...) waits to close the thread. */
+  onLeave?: () => void
+}
+
+export type SetActiveConversationOptions = {
+  /** The agent confirmed that the unsent draft may go. */
+  discardDraft?: boolean
+}
+
 export const INBOX_CONVERSATIONS_PER_PAGE = 20
 export const INBOX_MESSAGES_PER_PAGE = 20
 const CONVERSATION_HEAD_REFRESH_THROTTLE_MS = 5000
@@ -211,6 +225,13 @@ export type ChatState = {
    */
   openRequestNonce: number
   /**
+   * A change of the open conversation (`targetId`, `null` = close it) that
+   * waits for the agent's answer because it would lose the composer draft (see
+   * `selectWouldLoseDraftOnLeave`). Set by `setActiveConversationId`, ended by
+   * `cancelConversationSwitch` or by the same call made with `discardDraft`.
+   */
+  pendingConversationSwitch: PendingConversationSwitch | null
+  /**
    * The open conversation a filter change kept although the new list may not
    * contain it. It is not a row of the list: it is dropped when another
    * conversation is opened, and replaced by the server's copy (in its sorted
@@ -239,6 +260,8 @@ export type ChatState = {
   prependSeq: number
   // Which conversation the loaded message page belongs to, so loadInitialMessages can skip a server-seeded page.
   messagesConversationId: string | null
+  // The conversation whose first page of messages failed to load, until a load succeeds.
+  messagesLoadFailedConversationId: string | null
   // The initially active conversation's server-resolved contact, used as initialData to skip a client fetch.
   seededContact: GetContactResponse | null
 
@@ -316,7 +339,24 @@ export type ChatActions = {
     conversationId: string,
   ) => Promise<boolean>
   loadMoreConversations: (workspaceId: string) => Promise<void>
-  setActiveConversationId: (activeConversationId: string | null) => void
+  /**
+   * Opens `activeConversationId` (`null` closes). Returns whether it was
+   * done: false when the agent must confirm first because leaving would lose
+   * the composer draft (recorded in `pendingConversationSwitch`). Callers
+   * sync anything else (URL, review refresh) only on true.
+   */
+  setActiveConversationId: (
+    activeConversationId: string | null,
+    options?: SetActiveConversationOptions,
+  ) => boolean
+  /** The agent chose to stay: forget the switch that waited for an answer. */
+  cancelConversationSwitch: () => void
+  /**
+   * Runs an action that closes the open conversation (Complete, Block, ...).
+   * When leaving would lose the composer draft, `run` waits for the agent's
+   * answer (the same dialog as a switch) and runs only on Leave.
+   */
+  leaveActiveConversation: (run: () => void) => void
   /**
    * Re-reads the review of a loaded review conversation the user just selected
    * (its row may predate an edit or removal); a no-op for any other row.
@@ -519,6 +559,7 @@ export type ChatActions = {
     contactId: string,
     data: Partial<ConversationContactResource>,
   ) => void
+  fillContactInboxLanguage: (contactInboxId: string, language: string) => void
 }
 
 export type ChatStore = ChatState & ChatActions
@@ -867,6 +908,7 @@ type ConversationListState = Pick<
   | "activeConversationId"
   | "manuallyUnreadConversationIds"
   | "openRequestNonce"
+  | "pendingConversationSwitch"
   | "retainedConversationId"
   | "isRetainedConversationCarried"
 >
@@ -881,6 +923,7 @@ const conversationListDefaults = (): ConversationListState => ({
   activeConversationId: null,
   manuallyUnreadConversationIds: new Set(),
   openRequestNonce: 0,
+  pendingConversationSwitch: null,
   retainedConversationId: null,
   isRetainedConversationCarried: false,
 })
@@ -906,6 +949,7 @@ type MessageThreadState = Pick<
   | "lastPrependedCount"
   | "prependSeq"
   | "messagesConversationId"
+  | "messagesLoadFailedConversationId"
   | "seededContact"
   | "replyToMessage"
   | "isPrivateReply"
@@ -924,6 +968,7 @@ const messageThreadDefaults = (): MessageThreadState => ({
   lastPrependedCount: 0,
   prependSeq: 0,
   messagesConversationId: null,
+  messagesLoadFailedConversationId: null,
   seededContact: null,
   replyToMessage: null,
   isPrivateReply: false,
@@ -967,6 +1012,32 @@ const pruneIdleSendQueues = (
   )
 
 const CONVERSATION_LIST_TIMEOUT_MS = 30_000
+
+/**
+ * Whether leaving the open conversation now would lose its composer draft:
+ * the thread is loaded (otherwise nothing is known) and the draft's reply
+ * target would not come back with a fresh first page.
+ */
+export const selectWouldLoseDraftOnLeave = (
+  state: Pick<
+    ChatState,
+    "activeConversationId" | "messages" | "messagesConversationId"
+  >,
+  drafts: Record<string, ComposerDraft>,
+): boolean =>
+  state.activeConversationId !== null &&
+  state.messagesConversationId === state.activeConversationId &&
+  wouldLoseDraftOnLeave(
+    drafts[state.activeConversationId],
+    state.messages,
+    INBOX_MESSAGES_PER_PAGE,
+  )
+
+/** {@link selectWouldLoseDraftOnLeave} against the composer drafts held now. */
+const wouldLoseOpenDraft = (
+  state: Parameters<typeof selectWouldLoseDraftOnLeave>[0],
+): boolean =>
+  selectWouldLoseDraftOnLeave(state, useComposerDraftStore.getState().drafts)
 
 export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
   warnIfActiveConversationUnlisted(initialState)
@@ -1581,13 +1652,31 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
       refreshLoadedReview: (workspaceId, conversationId) =>
         refreshLoadedReview(get, workspaceId, conversationId),
 
-      setActiveConversationId: (activeConversationId: string | null) => {
+      cancelConversationSwitch: () => set({ pendingConversationSwitch: null }),
+
+      leaveActiveConversation: (run) => {
+        if (wouldLoseOpenDraft(get())) {
+          set({ pendingConversationSwitch: { targetId: null, onLeave: run } })
+          return
+        }
+        run()
+      },
+
+      setActiveConversationId: (
+        activeConversationId: string | null,
+        options?: SetActiveConversationOptions,
+      ) => {
         const {
           activeConversationId: oldActiveConversationId,
           manuallyUnreadConversationIds,
         } = get()
         if (oldActiveConversationId === activeConversationId) {
-          return
+          return true
+        }
+        // The one place every way of leaving the open conversation passes.
+        if (!options?.discardDraft && wouldLoseOpenDraft(get())) {
+          set({ pendingConversationSwitch: { targetId: activeConversationId } })
+          return false
         }
         // A conversation kept only because it was open when the filters changed
         // goes once another one is opened.
@@ -1603,6 +1692,7 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
               }
             : {}),
           activeConversationId,
+          pendingConversationSwitch: null,
           // Selecting a conversation is a deliberate open, so an explicit
           // "mark as unread" on it is over and the row may be read again.
           manuallyUnreadConversationIds: activeConversationId
@@ -1610,6 +1700,7 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
             : manuallyUnreadConversationIds,
           ...messageThreadDefaults(),
         })
+        return true
       },
 
       markManuallyUnread: (conversationId: string) => {
@@ -2338,13 +2429,21 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
               lastPrependedCount: prependedCount,
               prependSeq: state.prependSeq + 1,
               messagesConversationId: requestedConversationId,
+              messagesLoadFailedConversationId: null,
             }
           })
         } catch (error) {
           // A request superseded by another conversation's load cannot release
           // that request's loading guard.
           if (requestId === latestLoadMoreRequestId) {
-            set({ isLoadMoreMessage: false })
+            set((state) => ({
+              isLoadMoreMessage: false,
+              // Only a thread that never loaded is a failed thread.
+              messagesLoadFailedConversationId:
+                state.messagesConversationId === requestedConversationId
+                  ? state.messagesLoadFailedConversationId
+                  : requestedConversationId,
+            }))
           }
           throw error
         }
@@ -2740,6 +2839,26 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
               : conversation,
           ),
         })
+      },
+
+      // Every conversation sharing the inbox; a language already shown is newer.
+      fillContactInboxLanguage: (contactInboxId, language) => {
+        set((state) => ({
+          conversations: state.conversations.map((conversation) =>
+            conversation.contactInboxes.some(({ id }) => id === contactInboxId)
+              ? {
+                  ...conversation,
+                  contactInboxes: conversation.contactInboxes.map(
+                    (contactInbox) =>
+                      contactInbox.id === contactInboxId &&
+                      !contactInbox.language
+                        ? { ...contactInbox, language }
+                        : contactInbox,
+                  ),
+                }
+              : conversation,
+          ),
+        }))
       },
     }
   })

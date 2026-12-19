@@ -46,6 +46,7 @@ import {
   ChannelError,
   ChannelErrorCategory,
   type CommentAnchor,
+  isSmsNotOptedInError,
   isVoiceCallEndedError,
   type MessageButtonTemplate,
   type OutgoingSendResult,
@@ -65,6 +66,7 @@ import type {
   ChatJobSendTyping,
 } from "@chatbotx.io/worker-config"
 import {
+  readCommentAutomationAnchor,
   settleCommentAutomationDelivered,
   settleCommentAutomationFailure,
 } from "../../lib/comment-automation-anchor"
@@ -79,6 +81,7 @@ import {
   resolveIntegrationContextFromContactInbox,
 } from "../../services/integrations"
 import { assertChannelPostStillSendable } from "../utils/channel-post-send-check"
+import { runWithCommentHelper } from "../utils/comment-helper-auth"
 import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
@@ -90,6 +93,11 @@ import {
 } from "../utils/review-chat-guard"
 import { reconcileChannelSendError } from "./channel-send-error-reconcilers"
 import { clearReplyWatchAfterServiceSend } from "./reply-watch-service-send"
+import {
+  assertSmsRecipientOptedIn,
+  recordSmsNotOptedIn,
+  SMS_NOT_OPTED_IN_ERROR,
+} from "./sms-opt-in-gate"
 
 // Keep private comment replies aligned with sendMessageToChannel's isPrivateReply
 // routing below and packages/business/src/message/create-outgoing.ts's DM routing.
@@ -516,6 +524,14 @@ export async function sendMessageToChannel(
       },
     }
 
+    // Last-line SMS consent gate: re-read uncached right before the send, so
+    // a job enqueued before a STOP is still refused.
+    await assertSmsRecipientOptedIn({
+      contactInbox,
+      workspaceId: conversation.workspaceId,
+      contactId: contactInbox.contactId,
+    })
+
     const isPrivateReply =
       isComment && handlerMessage.contentAttributes?.isPrivateReply === true
 
@@ -546,11 +562,23 @@ export async function sendMessageToChannel(
           ),
       })
     } else if (isComment) {
-      result = await integration.runChannelHandler(
-        "comment",
-        "sendComment",
-        handlerData,
-      )
+      // A public comment reply may go out with one of the page's helper
+      // accounts ("nick phụ"). A private reply and every DM above/below keep
+      // the page's own token.
+      result = await runWithCommentHelper({
+        workspaceId: conversation.workspaceId,
+        inboxId: contactInbox.inboxId,
+        channel: contactInbox.channel,
+        source: readCommentAutomationAnchor(message.contentAttributes)
+          ? "automation"
+          : "manual",
+        ctx,
+        send: (sendCtx) =>
+          integration.runChannelHandler("comment", "sendComment", {
+            ...handlerData,
+            ctx: sendCtx,
+          }),
+      })
     } else {
       result = await integration.runChannelHandler(
         "message",
@@ -759,6 +787,19 @@ export async function sendMessageToChannel(
         sendFrom,
         silent: isBulkOutbound,
         willRetry: false,
+      })
+      return { messageIds: [], sentCount: 0 }
+    }
+    // The SMS consent gate refused the send: terminal, no retry, no
+    // `message:failed`.
+    if (isSmsNotOptedInError(error)) {
+      await settleSmsNotOptedIn({
+        message,
+        conversation,
+        contactInbox,
+        sendFrom,
+        metadata: metadata ?? message.contentAttributes?.metadata,
+        isBulkOutbound,
       })
       return { messageIds: [], sentCount: 0 }
     }
@@ -1032,6 +1073,7 @@ export async function changeMessageStateOnChannel(
     hidden,
     moderation,
     usageSource,
+    fromCommentAutomation,
   } = data
   const fenceProps = {
     commentId: message.id,
@@ -1142,11 +1184,26 @@ export async function changeMessageStateOnChannel(
 
       const calls: Promise<void>[] = []
       if (liked !== undefined && likeIsCurrent) {
+        // Only an automation's like goes through the page's helper accounts;
+        // a like clicked in the Inbox keeps the page's own token.
         calls.push(
-          integration.runChannelHandler("comment", "likeComment", {
-            ctx,
-            data: { commentId, liked },
-          }),
+          fromCommentAutomation
+            ? runWithCommentHelper({
+                workspaceId: conversation.workspaceId,
+                inboxId: contactInbox.inboxId,
+                channel: contactInbox.channel,
+                source: "automation",
+                ctx,
+                send: (sendCtx) =>
+                  integration.runChannelHandler("comment", "likeComment", {
+                    ctx: sendCtx,
+                    data: { commentId, liked },
+                  }),
+              })
+            : integration.runChannelHandler("comment", "likeComment", {
+                ctx,
+                data: { commentId, liked },
+              }),
         )
       }
       if (hidden !== undefined) {
@@ -1206,8 +1263,23 @@ export async function resolveWhatsappMessageSourceId(props: {
     : undefined
 }
 
-export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
-  const { conversation, contactInbox, typing, seconds } = data
+/**
+ * Best-effort typing. Resolves to the ms the shown indicator lasts before it
+ * must be sent again, or
+ * `undefined` when nothing was shown (review conversation, unregistered
+ * channel, a channel without a typing handler, or a handler that showed
+ * nothing). Channel errors still throw; callers decide what to do.
+ */
+export async function sendTypingToChannel(
+  data: ChatJobSendTyping["data"],
+): Promise<number | undefined> {
+  const { conversation, contactInbox, typing, seconds, expiresAt } = data
+  const hasExpired = () => expiresAt !== undefined && Date.now() >= expiresAt
+
+  // A refresh that ran after its wait ended skips the lookups below.
+  if (hasExpired()) {
+    return
+  }
 
   // Messenger typing is a `sender_action` to the contact: a DM side effect.
   if (checkReviewChatJob({ action: "sendTyping", conversation })) {
@@ -1227,28 +1299,44 @@ export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
     contactInbox,
   })
 
+  // Before the wamid lookup, so a channel that cannot show typing skips that query.
+  if (!integration.hasChannelHandler("conversation", "sendTyping")) {
+    return
+  }
+
   const messageSourceId = await resolveWhatsappMessageSourceId({
     conversation,
     contactInbox,
   })
 
-  await integration.runChannelHandler("conversation", "sendTyping", {
-    ctx,
-    data: {
-      // Like a send, typing goes to the conversation's channel thread (a
-      // Telegram Business chat types as the business account, not the bot).
-      contact: {
-        ...contactInbox,
-        sourceConversationId: resolveSourceConversationId(
-          conversation,
-          contactInbox.channel,
-        ),
+  // The lookups above can outlast a refresh's wait: never re-show typing once it ended.
+  if (hasExpired()) {
+    return
+  }
+
+  const { shown } = await integration.runChannelHandler(
+    "conversation",
+    "sendTyping",
+    {
+      ctx,
+      data: {
+        // Like a send, typing goes to the conversation's channel thread (a
+        // Telegram Business chat types as the business account, not the bot).
+        contact: {
+          ...contactInbox,
+          sourceConversationId: resolveSourceConversationId(
+            conversation,
+            contactInbox.channel,
+          ),
+        },
+        typing,
+        seconds,
+        messageSourceId,
       },
-      typing,
-      seconds,
-      messageSourceId,
     },
-  })
+  )
+
+  return shown ? integration.typingIndicatorExpiresAfterMs : undefined
 }
 
 const queueConversationScopedMessageEvent = async (input: {
@@ -1483,6 +1571,31 @@ export const settleFailedOutgoingMessage = async (input: {
     silent: input.silent,
   })
   return "removed"
+}
+
+/**
+ * Settles a send the SMS consent gate refused: the row is removed (kept with
+ * its error for a member's Inbox send), never retried, and `message:failed` is
+ * never emitted. The Error Log / broadcast bookkeeping is `recordSmsNotOptedIn`.
+ */
+export const settleSmsNotOptedIn = async (p: {
+  message: Parameters<typeof settleFailedOutgoingMessage>[0]["message"]
+  conversation: { id: string; workspaceId: string; contactId: string }
+  contactInbox: { sourceId: string; contactId: string }
+  sendFrom?: SendFrom | undefined
+  metadata?: unknown
+  isBulkOutbound: boolean
+}): Promise<void> => {
+  await settleFailedOutgoingMessage({
+    message: p.message,
+    conversationId: p.conversation.id,
+    workspaceId: p.conversation.workspaceId,
+    errorMessage: SMS_NOT_OPTED_IN_ERROR,
+    sendFrom: p.sendFrom,
+    silent: p.isBulkOutbound,
+    willRetry: false,
+  })
+  await recordSmsNotOptedIn(p)
 }
 
 /**
@@ -1878,6 +1991,11 @@ export async function sendFlowStepToChannel({
       sendFrom,
       workspaceId: conversation.workspaceId,
     })
+    await assertSmsRecipientOptedIn({
+      contactInbox,
+      workspaceId: conversation.workspaceId,
+      contactId: contactInbox.contactId,
+    })
     // The comment's single anchored DM is the one this send may claim; mark the
     // comment conversation before it goes out (see `dispatchWithPrivateReplyMarker`).
     const claimsAnchoredPrivateReply =
@@ -1921,7 +2039,7 @@ export async function sendFlowStepToChannel({
     })
   } catch (error) {
     // A hung-up voice caller is not a rejected send; the caller settles it.
-    if (isVoiceCallEndedError(error)) {
+    if (isVoiceCallEndedError(error) || isSmsNotOptedInError(error)) {
       throw error
     }
     // The same reconciliation `sendMessageToChannel` runs, so both chokepoints

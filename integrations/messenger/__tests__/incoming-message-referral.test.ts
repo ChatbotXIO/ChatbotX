@@ -399,9 +399,9 @@ describe("Messenger receiveMessage", () => {
     expect(result.referral?.sourcePlatform).toBe("facebook")
   })
 
-  // A standalone messaging_referrals event and a message.referral never
-  // co-occur in practice, but if they ever did the explicit referral event is
-  // the authoritative one.
+  // One click can send a messaging_referrals event and a message.referral, but
+  // as two events. If one event ever carried both, the explicit referral is the
+  // authoritative one.
   test("prefers a top-level referral over one nested in the message", async () => {
     const result = await receiveMessage({
       ctx: {

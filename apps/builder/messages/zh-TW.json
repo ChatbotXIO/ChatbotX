@@ -1744,7 +1744,10 @@
     "tiktokPublishing": {
       "label": "TikTok 發佈"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "簡訊訂閱"
+    }
   },
   "inboxTranslation": {
     "settings": {
@@ -1912,6 +1915,7 @@
     "syncedSuccessfully": "同步成功",
     "nameAlreadyExists": "{feature} 名稱已存在",
     "unknownError": "未知錯誤",
+    "sendConnectionError": "無法連線到伺服器。請檢查網路連線後再試一次。",
     "updatedSuccess": "{feature} 更新成功",
     "updateFileComingSoon": "更新檔案功能即將推出",
     "videoError": "影片錯誤",
@@ -2087,7 +2091,60 @@
       "cameFrom": "來自 TikTok 廣告：",
       "adId": "廣告 ID：{adId}",
       "watchVideo": "觀看影片"
-    }
+    },
+    "attachments": {
+      "trayLabel": "待傳送的檔案",
+      "remove": "移除 {name}",
+      "retryFile": "重新上傳 {name}",
+      "uploadingProgress": "正在上傳 {done}/{total}",
+      "failedTransfer": "上傳失敗",
+      "failedRefused": "未被接受",
+      "waitForSend": "請等待目前訊息傳送完成。",
+      "duplicateSkipped": "已略過重複檔案：{count}",
+      "leftOut": "未加入的檔案：{count}。{channel}單則訊息可附的檔案較少。",
+      "textInvalid": "訊息文字為空或過長。",
+      "translationTextWithFiles": "隨檔案傳送的文字無法翻譯。請單獨傳送文字,或為此對話關閉翻譯。",
+      "refusal": {
+        "attachmentsNotSupported": "{channel}在此處無法傳送檔案。",
+        "kindNotSupported": "{name}：{channel}在此處無法傳送這種類型的檔案。",
+        "formatNotSupported": "{name}：{channel}僅接受 {formats}。",
+        "fileTooLarge": "{name} 太大。{channel}接受不超過 {limit} 的檔案。",
+        "tooManyAttachments": "{channel}在此處單則訊息最多 {max} 個檔案，請移除一些。",
+        "tooManyMessages": "這在{channel}上會超過 {max} 則訊息，請移除一些檔案。",
+        "singleMessageOnly": "私訊回覆只能是一則訊息：僅文字、僅圖片或單一檔案。",
+        "empty": "{name} 為空。"
+      },
+      "uploadInvalid": {
+        "notFound": "伺服器上找不到某個檔案，請重新加入。",
+        "notUploaded": "某個檔案未上傳或上傳已過期，已放回輸入框。",
+        "empty": "某個檔案上傳後為空，請重新加入。",
+        "tooLarge": "某個檔案超過大小限制。",
+        "contentTypeMismatch": "某個檔案的類型與宣告不符。",
+        "alreadyUsed": "這則訊息可能已經送出。請先查看對話。"
+      },
+      "recovery": {
+        "message": "這則訊息可能已經送出。請先查看對話。",
+        "discard": "捨棄",
+        "sendAgain": "重新傳送",
+        "discardTitle": "捨棄這則訊息？",
+        "discardDescription": "其文字和檔案將從輸入框移除。如果尚未送出，將會遺失。"
+      },
+      "leaveWithDraft": {
+        "title": "捨棄正在撰寫的訊息？",
+        "body": "你正在回覆一則較早的留言。如果離開此對話，正在撰寫的訊息將被捨棄。",
+        "stay": "留下",
+        "leave": "離開"
+      },
+      "replaceFiles": {
+        "title": "取代輸入框中的檔案？",
+        "description": "已儲存回覆的圖片將取代您從此電腦加入且尚未傳送的檔案。",
+        "confirm": "取代"
+      }
+    },
+    "smsOptInRequired": "此聯絡人尚未訂閱簡訊。請使用流程步驟「設定簡訊訂閱」讓其訂閱。",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "透過簡訊傳送",
+    "receivedViaSms": "透過簡訊接收"
   },
   "productCategories": {
     "deleteDescription": "{count, plural, =0 {此分類尚未指派任何商品。} one {# 項商品將移至未分類。} other {# 項商品將移至未分類。}}",
@@ -2981,7 +3038,9 @@
       "noImageAttachment": "未附加圖片",
       "moderated": "已被審核隱藏或刪除",
       "postHashtagNotMatched": "貼文沒有相符的主題標籤",
-      "postCaptionUnavailable": "無法讀取貼文內文"
+      "postCaptionUnavailable": "無法讀取貼文內文",
+      "contactHasPhoneNumber": "聯絡人已有電話號碼",
+      "commentHasPhoneNumber": "留言包含電話號碼"
     },
     "replyTo": {
       "mentions": "提及人數足夠的留言",
@@ -3125,6 +3184,50 @@
       "description": "僅回覆內文包含下列至少一個主題標籤的貼文。輸入主題標籤後按 Enter。之後加入貼文的主題標籤會在約 10 分鐘內生效。",
       "placeholder": "例如：automation",
       "required": "請至少新增一個主題標籤。"
+    },
+    "schedule": {
+      "enabled": "僅在設定時段內回覆",
+      "startTime": "從",
+      "endTime": "到",
+      "hint": "使用工作區時區,同時適用於公開回覆與私訊。若結束時間早於開始時間,時段會跨越午夜。"
+    },
+    "phoneOptions": {
+      "title": "電話號碼",
+      "skipPublicReplyIfContactHasPhone": "聯絡人已有電話號碼時不回覆留言",
+      "skipPrivateReplyIfContactHasPhone": "聯絡人已有電話號碼時不傳送私訊",
+      "skipPrivateReplyIfCommentHasPhone": "留言包含電話號碼時不傳送私訊",
+      "savePhoneToContact": "將留言中的電話號碼儲存到聯絡人",
+      "savePhoneToContactDescription": "留言包含電話號碼時,會儲存為聯絡人的電話號碼。"
+    },
+    "saveToCustomFields": {
+      "title": "將留言儲存到自訂欄位",
+      "description": "每則被回覆的留言都會覆寫你選擇的欄位。",
+      "commentText": "留言內容",
+      "phoneNumber": "留言中的電話號碼",
+      "commentId": "留言 ID",
+      "postId": "貼文 ID",
+      "none": "不儲存"
+    },
+    "replyRules": {
+      "title": "關鍵字群組",
+      "description": "為不同的留言設定不同的回覆。各群組由上到下依序檢查,第一個符合的群組會傳送它的回覆。",
+      "add": "新增群組",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "ruleLabel": "群組 {number}",
+      "conditionType": "當留言",
+      "condition": {
+        "keywords": "包含關鍵字",
+        "phoneNumber": "包含電話號碼",
+        "mentions": "標記了他人"
+      },
+      "match": "比對方式",
+      "defaultReplyHint": "若沒有群組符合,將使用上方的預設回覆。"
+    },
+    "testOnMessenger": {
+      "button": "在 Messenger 上測試",
+      "saveFirst": "請先儲存變更,再進行測試。",
+      "opened": "已開啟 Messenger。如有提示,請點選「開始使用」以接收訊息。"
     }
   },
   "condition": {
@@ -3282,7 +3385,8 @@
       "orderMarked": "已標記為已建立訂單的留言",
       "commentedDuringLive": "在直播期間留言",
       "reviewRecommendation": "粉絲專頁評論",
-      "orderStatus": "訂單狀態"
+      "orderStatus": "訂單狀態",
+      "botResumesAt": "機器人恢復時間"
     },
     "fieldGroups": {
       "opportunity": "機會",
@@ -3297,7 +3401,6 @@
       "customFields": "自訂欄位",
       "botFields": "機器人欄位",
       "email": "電子郵件",
-      "sms": "簡訊",
       "ctwaAds": "廣告",
       "pipeline": "管道"
     },
@@ -3389,7 +3492,11 @@
       "value": "已隱藏",
       "label": "你沒有檢視或變更此條件的權限。"
     },
-    "reviewRecommendationUnknown": "未說明是否推薦"
+    "reviewRecommendationUnknown": "未說明是否推薦",
+    "botPauseKinds": {
+      "scheduled": "暫停至指定時間",
+      "forever": "暫停直到重新開啟"
+    }
   },
   "channels": {
     "title": "頻道",
@@ -3407,6 +3514,9 @@
     "missingScopes": {
       "generic": "連線已取消：部分權限未授予。請重新連線並接受所有要求的權限。",
       "tiktok": "TikTok 連線已取消：部分權限未授予。請重新連線並接受所有要求的權限。"
+    },
+    "channelLimitReached": {
+      "generic": "目前方案無法再新增管道。"
     },
     "reconnect": {
       "success": "頻道重新連線成功。",
@@ -3539,6 +3649,36 @@
       "liveHubStep2": "選擇「AudioCodes Bot API」並選擇 HTTP 模式。",
       "liveHubStep3": "貼上上方的機器人 URL 和安全性權杖。",
       "liveHubStep4": "將您的號碼路由到此機器人。DTMF 不需要設定。"
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "輸入 Twilio Console 中的 Account SID 和 Auth Token，然後選擇要連接的號碼。每個號碼都會成為獨立的 SMS 收件匣。",
+      "loadNumbers": "載入號碼",
+      "numbersLabel": "電話號碼",
+      "noNumbers": "此 Twilio 帳戶中找不到電話號碼。",
+      "alreadyConnected": "已連接",
+      "notSmsCapable": "此號碼無法收發簡訊。",
+      "inUseWarning": "傳送到此號碼的簡訊目前轉到 {url}。連接後將改為傳送到這裡；中斷連接後恢復原狀。",
+      "consentNote": "在流程透過「設定簡訊訂閱」讓聯絡人訂閱之前，不會向其傳送任何內容。",
+      "authFailed": "Twilio 拒絕了 Account SID 或 Auth Token。",
+      "connectInProgress": "此 Twilio 帳戶的另一個連接正在進行中。請稍後再試。",
+      "channelHidden": "此工作區無法使用 SMS。",
+      "phoneNumber": "電話號碼",
+      "done": "完成",
+      "status": {
+        "connected": "已連接",
+        "duplicated": "已被連接",
+        "failed": "失敗"
+      },
+      "reason": {
+        "notFound": "在此 Twilio 帳戶中找不到該號碼。",
+        "notSmsCapable": "此號碼無法收發簡訊。",
+        "inOtherService": "已在另一個 Twilio Messaging Service 中。請先從那裡移除。",
+        "duplicated": "已在此工作區或其他工作區中連接。",
+        "unknown": "發生問題,請再試一次。"
+      }
     }
   },
   "workspace": {
@@ -3707,6 +3847,10 @@
       "openWebsite": "打開網站",
       "optInEmail": "選擇接收電子郵件",
       "optOutEmail": "選擇退出電子郵件",
+      "sms": "SMS",
+      "optInSms": "設定簡訊訂閱",
+      "optOutSms": "設定簡訊退訂",
+      "optInSmsHint": "簡訊僅會傳送給透過此步驟選擇接收的聯絡人。請將其放在回覆新發訊者的 Default Reply 的第一位。",
       "performAction": "執行操作",
       "removeContactTag": "移除聯絡人標籤",
       "setMessengerUserPersistentMenu": "設定使用者常駐選單",
@@ -3859,10 +4003,14 @@
       "timezone": "帳戶時區",
       "contactTimezone": "聯絡人時區"
     },
+    "viewer": {
+      "typingForSeconds": "輸入中 {seconds, plural, one {# 秒} other {# 秒}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "選擇 WhatsApp 訊息範本",
       "selectMessengerTemplatePlaceholder": "選擇 Messenger 訊息範本",
       "preview": "預覽",
+      "typingSecondsDescription": "在此時間內顯示「輸入中…」，然後傳送下一則訊息。無法顯示輸入狀態的管道只會等待。",
       "typingSecondsLabel": "鍵入（秒）",
       "lookupColumnsLabel": "尋找列：",
       "filterModeAnd": "和",
@@ -5255,7 +5403,8 @@
     "tabs": {
       "generalSettings": "一般設定",
       "messageTemplates": "訊息範本",
-      "conversionsApi": "廣告優化"
+      "conversionsApi": "廣告優化",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5309,6 +5458,93 @@
       "on": "開啟",
       "off": "關閉",
       "termsRequired": "頁面管理員必須接受Facebook頁聯絡人條款："
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6228,7 +6464,6 @@
     "renewed": "Zalo 登入已更新",
     "reconnected": "Zalo 帳號已重新連接",
     "reconnect": "重新連接",
-    "scanAgain": "重新掃描 QR 碼",
     "statusLabel": "狀態",
     "status": {
       "connected": "已連接",
@@ -6237,9 +6472,9 @@
       "disconnected": "已中斷連接"
     },
     "lastError": {
-      "sessionExpired": "Zalo 不再接受此登入（已登出或已過期）。請掃描新的 QR 碼。",
+      "sessionExpired": "Zalo 已不再接受此登入（已登出或已過期）。請點擊「重新連線」，並用 Zalo 應用程式掃描 QR 碼。",
       "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。",
-      "proxyUnreachable": "此頻道的代理已無法使用，訊息已停止。請修復代理以恢復。"
+      "proxyUnreachable": "此頻道的代理都無法使用，因此訊息已停止。請修改代理，或點擊「重新連線」以恢復。"
     },
     "errors": {
       "generic": "發生問題，請再試一次。"
@@ -6328,20 +6563,14 @@
       "open": "代理",
       "fix": "修復代理",
       "title": "此 Zalo 帳號的代理",
-      "description": "此頻道在 Zalo 上的所有操作都會經過此代理：接收和傳送訊息、同步舊訊息、查詢使用者和好友邀請。請使用越南的代理。",
-      "current": "目前代理：{address}",
       "none": "無代理：此頻道使用伺服器的位址。",
       "rowLabel": "代理：{address}",
       "rowNone": "無代理",
-      "urlLabel": "代理位址",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "測試",
       "save": "儲存",
       "remove": "移除代理",
       "removed": "已移除代理",
       "saved": "已儲存代理",
-      "testOk": "可以透過此代理連到 Zalo（{ms} 毫秒）。",
-      "testFirst": "儲存前請先測試代理。",
       "needsRescan": "位址變更後 Zalo 已將此帳號登出。請重新掃描 QR 碼。",
       "reasons": {
         "invalidUrl": "代理位址無效。請使用 http://使用者:密碼@IP:連接埠。",
@@ -6351,7 +6580,25 @@
         "rejected": "代理拒絕連線到 Zalo。",
         "zaloUnreachable": "代理無法連到 Zalo。",
         "timeout": "代理未及時回應。"
-      }
+      },
+      "listDescription": "此頻道在 Zalo 上的所有操作都會經過代理：收發訊息、同步舊訊息、查找使用者與好友邀請。請使用越南的代理。也請填寫備用代理：目前的代理失效時，頻道會自動切換到下一個可用的代理。",
+      "listLabel": "代理位址（每行一個）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "依優先順序：使用第一個可用的，其餘為備用。最多 10 個。",
+      "tooMany": "最多 {max} 個代理。",
+      "lineOk": "第 {line} 行：可以連線 Zalo（{ms} ms）。",
+      "lineFailed": "第 {line} 行：{reason}",
+      "savedList": "已儲存的代理：",
+      "inUse": "使用中",
+      "retryLabel": "所有代理都失效時自動重試",
+      "retryOff": "關閉（等我處理）",
+      "retryEvery": "每 {minutes} 分鐘",
+      "retryHint": "當所有代理都無法使用時，會依此間隔重新測試，並以第一個有回應的代理自動恢復頻道。",
+      "retrySaved": "已儲存重試設定",
+      "testFirstList": "儲存前請先測試代理：至少要有一個可用。",
+      "noneWorking": "此頻道的代理都無法使用。請在代理視窗中修改。",
+      "rowLabelWithSpares": "代理：{address} · 備用：{count}",
+      "rowRetry": "每 {minutes} 分鐘重試"
     },
     "syncOffer": {
       "title": "同步舊訊息？",
@@ -6359,7 +6606,8 @@
       "proxyNote": "Zalo 只允許透過越南的代理進行同步。之後該代理會用於此頻道的所有訊息，而不只是同步。",
       "skip": "略過",
       "sync": "同步"
-    }
+    },
+    "signedOutScanQr": "Zalo 已將此帳號登出。請掃描 QR 碼重新登入。"
   },
   "telegram": {
     "description": "此整合可讓您建立Telegram 機器人。",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "這些檔案將從伺服器永久刪除。此操作無法復原。",
     "filesCount": "{count, plural, =0 {沒有檔案} =1 {1 個檔案} other {# 個檔案}}",
     "openMediaLibrary": "開啟媒體庫",
-    "uploadFailed": "{name} 上傳失敗"
+    "uploadFailed": "{name} 上傳失敗",
+    "fileInvalid": {
+      "notUploaded": "檔案未上傳完成，請重試。",
+      "empty": "檔案為空。",
+      "tooLarge": "檔案超過 50 MB 限制。"
+    }
   },
   "adsCampaign": {
     "title": "廣告",
@@ -16640,6 +16893,7 @@
       "assignee": "負責人",
       "searchTags": "搜尋標籤",
       "searchAssignees": "搜尋負責人",
+      "inboxRemoved": "已刪除的收件匣",
       "untagged": "無標籤",
       "matchAll": "標籤 A 且標籤 B（全部包含）",
       "matchAny": "標籤 A 或標籤 B（至少包含一個）",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "暫停機器人時間",
+    "presets": {
+      "hour": "1 小時",
+      "day": "1 天",
+      "forever": "直到重新開啟",
+      "custom": "自訂"
+    },
+    "amount": "輸入數字",
+    "units": {
+      "minutes": "分鐘",
+      "hours": "小時",
+      "days": "天"
+    },
+    "resumesIn": "機器人將在 {duration}後恢復（{time}）",
+    "pausedIndefinitely": "機器人已無限期暫停",
+    "pause": "暫停機器人",
+    "invalidAmount": "請輸入不小於 1 的整數，總計不超過 365 天。"
   }
 }

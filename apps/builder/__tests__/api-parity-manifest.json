@@ -303,6 +303,8 @@
     "integration-tiktok/connect.action:connectTiktokHandler": "private:no public surface yet (UI-only, not yet audited)",
     "integration-tiktok/disconnect.action:disconnectTiktokAction": "private:no public surface yet (UI-only, not yet audited)",
     "integration-tiktok/refresh-token.action:refreshTiktokTokenAction": "private:no public surface yet (UI-only, not yet audited)",
+    "integration-sms/connect-twilio.action:connectTwilioSmsAction": "covered:integration-sms",
+    "integration-sms/disconnect.action:disconnectSmsAction": "covered:integration-sms",
     "integration-voice/connect-audiocodes.action:connectAudioCodesAction": "covered:integration-voice",
     "integration-voice/connect-twilio.action:connectTwilioAction": "covered:integration-voice",
     "integration-voice/disconnect.action:disconnectVoiceAction": "covered:integration-voice",

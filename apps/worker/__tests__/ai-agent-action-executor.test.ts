@@ -161,6 +161,37 @@ describe("AI agent action executor", () => {
     })
     expect(result).toMatchObject({ actionId: action.id, outcome: "executed" })
   })
+  test("transfer_to_human hands the configured pause duration to the handoff", async () => {
+    const context = {
+      contactId: "contact-1",
+      contactInboxId: "contact-inbox-1",
+      conversationId: "conversation-1",
+      ruleId: "rule-1",
+      triggerMessageId: "message-1",
+      workspaceId: "workspace-1",
+    }
+
+    await executeAIAgentAction({
+      action: {
+        id: "human",
+        type: "transfer_to_human",
+        botPauseDuration: { unit: "minutes", amount: 30 },
+      },
+      context,
+    })
+    expect(handoff).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        botPauseDuration: { unit: "minutes", amount: 30 },
+      }),
+    )
+
+    await executeAIAgentAction({
+      action: { id: "human", type: "transfer_to_human" },
+      context,
+    })
+    expect(handoff.mock.lastCall?.[0].botPauseDuration).toBeUndefined()
+  })
+
   test("skips a user assignee who is no longer a workspace admin", async () => {
     findBy.mockResolvedValue({
       assignedInboxTeamId: null,

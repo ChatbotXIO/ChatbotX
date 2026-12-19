@@ -208,7 +208,11 @@ describe("staticFieldFilter", () => {
   })
 
   test("rejects empty operators for non-nullable boolean fields", () => {
-    for (const field of ["emailWasVerified", "optedInForEmail"] as const) {
+    for (const field of [
+      "emailWasVerified",
+      "optedInForEmail",
+      "optedInForSms",
+    ] as const) {
       expect(
         staticFieldFilter(field).safeParse({
           field,
@@ -1082,6 +1086,40 @@ describe("inbox-state fields", () => {
     expect(
       parse({ field: "orderStatus", operator: "eq", value: "shipped" }),
     ).toBe(false)
+  })
+
+  test("transferred to human keeps yes / no and takes pause kinds with in / notIn", () => {
+    const field = "conversationTransferredToHuman"
+    expect(parse({ field, operator: "eq", value: "true" })).toBe(true)
+    expect(parse({ field, operator: "isEmpty" })).toBe(true)
+    expect(parse({ field, operator: "in", value: ["scheduled"] })).toBe(true)
+    expect(
+      parse({ field, operator: "notIn", value: ["scheduled", "forever"] }),
+    ).toBe(true)
+    expect(parse({ field, operator: "in", value: ["paused"] })).toBe(false)
+    expect(parse({ field, operator: "in", value: [] })).toBe(false)
+    expect(parse({ field, operator: "in", value: "forever" })).toBe(false)
+    expect(parse({ field, operator: "ne", value: "true" })).toBe(false)
+  })
+
+  test("botResumesAt takes dates and ranges, never ne, notBetween or isEmpty", () => {
+    const field = "botResumesAt"
+    for (const operator of ["eq", "lt", "lte", "gt", "gte"]) {
+      expect(parse({ field, operator, value: "2026-12-20 14:30" })).toBe(true)
+    }
+    expect(
+      parse({
+        field,
+        operator: "isBetween",
+        value: ["2026-12-20", "2026-12-25"],
+      }),
+    ).toBe(true)
+    expect(parse({ field, operator: "isBetween", value: "2026-12-20" })).toBe(
+      false,
+    )
+    for (const operator of ["ne", "notBetween", "isEmpty", "isNotEmpty"]) {
+      expect(parse({ field, operator, value: "2026-12-20" })).toBe(false)
+    }
   })
 
   test("orderMarked and commentedDuringLive are yes / no", () => {

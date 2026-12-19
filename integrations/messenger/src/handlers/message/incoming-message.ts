@@ -440,12 +440,12 @@ const getMessageEntity = async (
     buttonTitle = messaging.postback.title
   }
 
-  // Meta delivers the SAME ad referral through three different slots depending
-  // on the thread's state, and only ever one of them per event:
+  // Meta delivers the SAME ad referral through three different slots, one per
+  // event. One click can still produce two events (a `messaging_referrals`,
+  // then the customer's message), so consumers must expect it twice:
   //   - `messaging.referral`          -> `messaging_referrals`, existing thread
-  //   - `messaging.message.referral`  -> `messages`, NEW thread opened by the
-  //                                      ad where the user sends a message
-  //                                      straight away (the common CTM/CTD case)
+  //   - `messaging.message.referral`  -> `messages`, the user sends a message
+  //                                      after clicking the ad
   //   - `messaging.postback.referral` -> NEW thread opened via Get Started
   // Resolving all three in one place (rather than assigning at each parse site)
   // keeps the precedence explicit: an explicit referral event outranks one that

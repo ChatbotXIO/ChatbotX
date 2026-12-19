@@ -56,21 +56,26 @@ export const userQuotaModel = pgTable(
     // directly, it only reads the already-inflated `botMessagesLimit`. Purely
     // auditable/display state, not a second source of truth.
     botMessagesTopUpGranted: integer().notNull().default(0),
-    // Prepaid platform AI credit pool, in credits (3 decimal places). Credits are
+    // Prepaid platform AI credit pool, in credits (6 decimal places). Credits are
     // currency-agnostic: top-ups in any currency convert to credits elsewhere.
     // 0 means "no credit" (never null). Add increments in SQL (`col + x`), never
     // read-modify-write in JS.
     // Writer: enterprise `publishEntitlements` ONLY (sum of active `aiCredit`
     // grants). OSS must never write this column.
-    aiCreditLimit: numeric({ precision: 20, scale: 3, mode: "number" })
+    aiCreditLimit: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
-    // AI credit consumed, in credits. Writer: OSS only (atomic SQL increment of
-    // the managed-key usage converted to credits at the rate enterprise
-    // publishes); enterprise never writes this column.
-    aiCreditUsed: numeric({ precision: 20, scale: 3, mode: "number" })
+    // AI credit consumed, in credits (6 decimal places). Writer: OSS only
+    // (atomic SQL increment of the managed-key usage converted to credits at the
+    // rate enterprise publishes); enterprise never writes this column.
+    aiCreditUsed: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
+    // The seller's markup on AI credit, in basis points:
+    // charge = providerCost × (1 + bps / 10000). null = no seller / no markup.
+    // Writer: enterprise `publishEntitlements` ONLY. OSS must never write this
+    // column.
+    aiCreditMarkupBps: integer(),
     whiteLabel: boolean().notNull().default(false),
     ssoSaml: boolean().notNull().default(false),
     saasMode: boolean().notNull().default(false),

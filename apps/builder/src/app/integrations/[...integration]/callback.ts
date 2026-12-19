@@ -75,6 +75,7 @@ import { getCurrentUser } from "@/lib/auth/utils"
 import {
   buildChannelErrorRedirectUrl,
   buildReconnectRedirectUrl,
+  type ChannelConnectError,
 } from "@/lib/channel-reconnect"
 import { logger } from "@/lib/log"
 import { resolveRelayTarget, sanitizeReferer } from "@/lib/oauth-referer"
@@ -90,6 +91,11 @@ import {
   createFirstWorkspace,
 } from "@/lib/workspace/create-first-workspace"
 import { completeAdsConnectCallback } from "./callback-ads"
+import {
+  buildCommentHelperRedirectUrl,
+  completeCommentHelperConnect,
+  completeCommentHelperInvite,
+} from "./callback-comment-helper"
 import { completeMetaCapiConnect } from "./callback-meta-capi"
 import {
   cancelSocialAccountConnect,
@@ -121,6 +127,8 @@ const stateValidationSchema = z.object({
       "facebookMarketingMessages",
       "metaCapi",
       "socialAccount",
+      "facebookCommentHelper",
+      "facebookCommentHelperInvite",
     ])
     .optional(),
   // Set by the channel "Reconnect" buttons: the callback refreshes the tokens
@@ -138,7 +146,51 @@ const stateValidationSchema = z.object({
   capiChannel: z.enum(CAPI_OAUTH_CHANNELS).optional(),
   capiIntegrationId: zodBigintAsString().optional(),
   nonce: z.string().min(1).optional(),
+  // `flow: "facebookCommentHelper"` only — the Messenger channel a helper
+  // account is being added to. Re-validated against the workspace in
+  // `completeCommentHelperConnect`; the nonce is checked first.
+  helperChannelId: zodBigintAsString().optional(),
+  // `flow: "facebookCommentHelperInvite"` only — the invite link being used.
+  // Looked up again and re-checked in `completeCommentHelperInvite`.
+  helperInviteId: zodBigintAsString().optional(),
 })
+
+/**
+ * The channels settings page of `workspaceId` for `channel`, on the origin of
+ * the sanitized referer so a branded domain is kept. A relative referer (the
+ * sanitizer's fallback) yields a relative path.
+ */
+const channelSettingsUrlOnReferer = (
+  safeReferer: string,
+  workspaceId: string,
+  channel: string,
+): string => {
+  const path = `/space/${workspaceId}/settings/channels?channel=${channel}`
+  return URL.canParse(safeReferer)
+    ? new URL(path, safeReferer).toString()
+    : path
+}
+
+/**
+ * The toast a refused TikTok connect relays back, or `null` for an error that
+ * is a real failure. `connectionAlreadyConnected` is the same refusal as
+ * `channelDuplicated`, raised by `IntegrationTiktok_openId_key` when a
+ * concurrent connect slips past the duplicate check.
+ */
+const tiktokConnectErrorOf = (error: unknown): ChannelConnectError | null => {
+  if (!(error instanceof ChatbotXException)) {
+    return null
+  }
+  switch (error.code) {
+    case "channelDuplicated":
+    case "connectionAlreadyConnected":
+      return "duplicated"
+    case "channelLimitReached":
+      return "channelLimitReached"
+    default:
+      return null
+  }
+}
 
 const redirectWithMetaCapiOutcome = (
   outcome: CapiConnectResult | CapiBatchOutcome | "notFound",
@@ -564,7 +616,8 @@ export const handleCallback = async (
   if (
     (stateParams.reconnectIntegrationId ||
       stateParams.flow === "metaCapi" ||
-      stateParams.flow === "socialAccount") &&
+      stateParams.flow === "socialAccount" ||
+      stateParams.flow === "facebookCommentHelper") &&
     !stateParams.workspaceId
   ) {
     logger.debug(
@@ -611,6 +664,9 @@ export const handleCallback = async (
         }),
       )
     }
+    if (stateParams.flow === "facebookCommentHelperInvite") {
+      return redirect(buildCommentHelperRedirectUrl(cancelReferer, "cancelled"))
+    }
     if (stateParams.flow === "socialAccount") {
       return redirect(
         buildSocialConnectRedirectUrl(
@@ -620,6 +676,47 @@ export const handleCallback = async (
       )
     }
     return redirect(cancelReferer)
+  }
+
+  // An invite-link login runs without a builder session (the invite is the
+  // credential), so it is dispatched before the session check below.
+  if (stateParams.flow === "facebookCommentHelperInvite") {
+    if (integrationType !== "messenger") {
+      return notFound()
+    }
+    const outcome = await completeCommentHelperInvite({
+      state: stateParams,
+      actorUserId: (await getCurrentUser())?.id,
+      credentialConfig: async (inviteWorkspaceId) => {
+        const inviteWorkspace = await workspaceService.findById({
+          id: inviteWorkspaceId,
+        })
+        const credential = await platformCredentialService.resolveForOwner({
+          ownerId: await resolveOwnerForWorkspace(inviteWorkspace),
+          type: "messenger",
+        })
+        return credential
+          ? {
+              config: credential.config,
+              callbackUrl: await buildProviderCallbackUrl(
+                credential,
+                "/integrations/messenger/callback",
+              ),
+            }
+          : null
+      },
+      code: url.searchParams.get("code") ?? "",
+      request: {
+        ipAddress: getGuestClientIp(req.headers),
+        userAgent: req.headers.get("user-agent") ?? undefined,
+      },
+    })
+    return redirect(
+      buildCommentHelperRedirectUrl(
+        await sanitizeReferer(stateParams.referer),
+        outcome,
+      ),
+    )
   }
 
   const user = await getCurrentUser()
@@ -736,6 +833,24 @@ export const handleCallback = async (
           }),
           safeReferer,
         )
+      }
+
+      if (stateParams.flow === "facebookCommentHelper") {
+        const outcome = await completeCommentHelperConnect({
+          state: stateParams,
+          workspaceId: workspace.id,
+          userId,
+          credentialConfig: messengerCredential.config,
+          callbackUrl,
+          code,
+          request: {
+            ipAddress: getGuestClientIp(req.headers),
+            userAgent: req.headers.get("user-agent") ?? undefined,
+          },
+        })
+        return outcome === "notFound"
+          ? notFound()
+          : redirect(buildCommentHelperRedirectUrl(safeReferer, outcome))
       }
 
       if (stateParams.reconnectIntegrationId) {
@@ -1108,6 +1223,15 @@ export const handleCallback = async (
         "/integrations/tiktok/callback",
       )
 
+      // Where a refused connect lands. A connect started without a workspace
+      // (`/channels/create`) carries the home page as its referer, and that
+      // page has no `useChannelConnectError`, so the toast would never show:
+      // send it to the channels settings of the workspace just created
+      // instead, on the referer's own (possibly branded) origin.
+      const tiktokErrorReferer = stateParams.workspaceId
+        ? safeReferer
+        : channelSettingsUrlOnReferer(safeReferer, workspace.id, "tiktok")
+
       try {
         await connectTiktokHandler({
           tiktokSettings: tiktokCredential.config,
@@ -1136,7 +1260,17 @@ export const handleCallback = async (
             "Refused TikTok connect: required scopes were not granted",
           )
           return redirect(
-            buildChannelErrorRedirectUrl(safeReferer, "missingScopes"),
+            buildChannelErrorRedirectUrl(tiktokErrorReferer, "missingScopes"),
+          )
+        }
+        // The account is held by another workspace, or the plan has no room
+        // for another channel: an expected refusal, shown as a toast on the
+        // referer rather than a 500 page. `connectTiktokHandler` logged the
+        // workspace and openId.
+        const connectError = tiktokConnectErrorOf(error)
+        if (connectError) {
+          return redirect(
+            buildChannelErrorRedirectUrl(tiktokErrorReferer, connectError),
           )
         }
         throw error

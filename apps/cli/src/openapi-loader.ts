@@ -231,6 +231,7 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "PUT /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:set",
   "POST /v1/zalo-personal/proxy-tests": "zalo-personal:proxy:test",
   "PUT /v1/zalo-personal/{id}/proxy": "zalo-personal:proxy:set",
+  "PUT /v1/zalo-personal/{id}/proxy-retry": "zalo-personal:proxy-retry:set",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":
@@ -477,6 +478,25 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // Choosing the default signature is a verb on the snippets, not a `default` sub-resource.
   "PUT /v1/post-snippets/default": "post-snippets:set-default",
   "POST /v1/reviews/{id}/reply": "reviews:reply",
+  // Comment helper accounts of a Messenger page: their `settings` PATCH would
+  // otherwise derive `settings:update`, the page settings' own command.
+  "GET /v1/messenger-channels/{id}/comment-helpers":
+    "messenger-channels:comment-helpers:list",
+  "POST /v1/messenger-channels/{id}/comment-helpers/connect-link":
+    "messenger-channels:comment-helpers:connect-link",
+  "PATCH /v1/messenger-channels/{id}/comment-helpers/settings":
+    "messenger-channels:comment-helpers:settings",
+  "DELETE /v1/messenger-channels/{id}/comment-helpers/{helperId}":
+    "messenger-channels:comment-helpers:delete",
+  "POST /v1/messenger-channels/{id}/comment-helpers/invites":
+    "messenger-channels:comment-helpers:invite",
+  "GET /v1/messenger-channels/{id}/comment-helpers/invites":
+    "messenger-channels:comment-helpers:list-invites",
+  "DELETE /v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}":
+    "messenger-channels:comment-helpers:revoke-invite",
+  // Step 1 of sending a file: an upload belongs to the workspace, not to a
+  // `messages` collection, so the generic rule would name it `messages:attachment-uploads`.
+  "POST /v1/messages/attachment-uploads": "messages:attachment-upload:create",
 }
 
 export function pathAndMethodToCommandName(

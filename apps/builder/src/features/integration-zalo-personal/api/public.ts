@@ -23,6 +23,7 @@ import {
   sendZaloPersonalFriendRequest,
   setZaloPersonalHistorySync,
   setZaloPersonalProxy,
+  setZaloPersonalProxyRetry,
   startZaloPersonalQrLogin,
   testZaloPersonalProxy,
 } from "../lib/manage-zalo-personal"
@@ -33,6 +34,7 @@ import {
   zaloPersonalQrLoginIdRequest,
   zaloPersonalSetHistorySyncRequest,
   zaloPersonalSetProxyRequest,
+  zaloPersonalSetProxyRetryRequest,
   zaloPersonalStartQrLoginRequest,
   zaloPersonalTestProxyRequest,
 } from "../schema/request"
@@ -148,7 +150,7 @@ export const zaloPersonalPublicRouter = {
       path: "/v1/zalo-personal/proxy-tests",
       summary: "Test Zalo personal proxy",
       description:
-        "Checks whether Zalo can be reached through a forward proxy before you set it on a channel: opens a tunnel to Zalo through it and reports `ok` with the time it took, or why it failed (`reason`). The URL is never echoed back. Proxies on private or internal addresses are refused (`blocked`). Limited to 10 tests per minute per workspace, shared with `zaloPersonal.setProxy`.",
+        "Checks whether Zalo can be reached through forward proxies before you set them on a channel: for each (`proxyUrls`, up to 10, or one `proxyUrl`) opens a tunnel to Zalo and reports `ok` with the time it took, or why it failed (`reason`), in `results` in the order given. Top-level `ok` is true when at least one answered. URLs are never echoed back. Proxies on private or internal addresses are refused (`blocked`). Limited to 30 proxy tests per minute per workspace (each proxy counts), shared with `zaloPersonal.setProxy` and `zaloPersonal.reconnect`.",
       tags: ["Channels"],
     })
     .input(zaloPersonalTestProxyRequest)
@@ -157,6 +159,7 @@ export const zaloPersonalPublicRouter = {
     .handler(({ context, input }) =>
       testZaloPersonalProxy({
         workspaceId: context.workspace.id,
+        proxyUrls: input.proxyUrls,
         proxyUrl: input.proxyUrl,
       }),
     ),
@@ -167,7 +170,7 @@ export const zaloPersonalPublicRouter = {
       path: "/v1/zalo-personal/{id}/proxy",
       summary: "Set Zalo personal proxy",
       description:
-        "Sets the channel's own proxy (`proxyUrl`), or removes it (`null`). Every Zalo call of the account then goes through it: receiving, sending, old message sync, lookups and friend requests. Old message sync needs one in Vietnam (Zalo refuses it from foreign addresses). The proxy is tested first (`zaloPersonalProxyFailed` when it does not work; check it with `zaloPersonal.testProxy`), then the stored login is checked with Zalo through it. If Zalo no longer accepts the login from the new address, the proxy is kept and this fails with `zaloPersonalSessionExpired`: start a QR login with this `accountId` (it goes through the proxy). Setting a working proxy resumes a channel stopped with `lastError: proxy_unreachable`. Removing it stops a running old message sync.",
+        "Sets the channel's own proxies (`proxyUrls`, up to 10, in order of preference), or removes them (`null`). Every Zalo call of the account goes through the first working one: receiving, sending, old message sync, lookups and friend requests. When it dies, the channel moves to the next working one by itself (Zalo may then ask for a new QR scan, as for any address change). Old message sync needs a proxy in Vietnam (Zalo refuses it from foreign addresses). Every proxy is tested first: a malformed one or one on a private address fails the call, a proxy that is merely down is kept as a spare, and at least one must work (`zaloPersonalProxyFailed`; check them with `zaloPersonal.testProxy`). Then the stored login is checked with Zalo through the chosen proxy. If Zalo no longer accepts the login from the new address, the proxies are kept and this fails with `zaloPersonalSessionExpired`: start a QR login with this `accountId` (it goes through the proxy). Saving working proxies resumes a channel stopped with `lastError: proxy_unreachable`. Removing them stops a running old message sync. `proxyUrl` (one proxy) still works but is deprecated.",
       tags: ["Channels"],
     })
     .input(zaloPersonalSetProxyRequest)
@@ -177,7 +180,28 @@ export const zaloPersonalPublicRouter = {
       setZaloPersonalProxy({
         workspaceId: context.workspace.id,
         id: input.id,
+        proxyUrls: input.proxyUrls,
         proxyUrl: input.proxyUrl,
+      }),
+    ),
+
+  setProxyRetry: workspaceTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/zalo-personal/{id}/proxy-retry",
+      summary: "Set Zalo personal proxy retry",
+      description:
+        "Sets how often a channel whose proxies are all dead (`lastError: proxy_unreachable`) tests them again: every `retryAfterMinutes` (5, 15, 30 or 60; new channels start at 15), resuming by itself on the first proxy that answers. `null` turns it off: the channel then waits until its proxies are fixed (`zaloPersonal.setProxy`) or `zaloPersonal.reconnect` finds a working one. A retry already scheduled keeps its time.",
+      tags: ["Channels"],
+    })
+    .input(zaloPersonalSetProxyRetryRequest)
+    .output(zaloPersonalAccountResource)
+    .errors(possibleErrorsOnZaloPersonalRequest)
+    .handler(({ context, input }) =>
+      setZaloPersonalProxyRetry({
+        workspaceId: context.workspace.id,
+        id: input.id,
+        retryAfterMinutes: input.retryAfterMinutes,
       }),
     ),
 
@@ -187,12 +211,12 @@ export const zaloPersonalPublicRouter = {
       path: "/v1/zalo-personal/{id}/reconnect",
       summary: "Reconnect Zalo personal account",
       description:
-        "Resumes an account whose messages stopped (`status: needs_reauth`) with the login it already has, typically after `lastError: session_replaced` (Zalo Web was opened elsewhere; resuming signs that session out again). If Zalo no longer accepts the login this fails with `zaloPersonalSessionExpired`: start a new QR login instead.",
+        "Resumes an account whose messages stopped (`status: needs_reauth`) with the login it already has: after `lastError: session_replaced` (Zalo Web was opened elsewhere; resuming signs that session out again) or `proxy_unreachable`. When the channel has proxies, they are tested first (the one in use, then the next ones) and it moves to the first that works; none working fails with `zaloPersonalProxyFailed`. Each proxy tested counts towards the proxy test rate limit. If Zalo no longer accepts the login this fails with `zaloPersonalSessionExpired`: start a new QR login instead.",
       tags: ["Channels"],
     })
     .input(zaloPersonalAccountIdRequest)
     .output(zaloPersonalAccountResource)
-    .errors(possibleErrorsOnZaloPersonalRequest)
+    .errors(possibleErrorsOnSettingZaloPersonalProxy)
     .handler(({ context, input }) =>
       reconnectZaloPersonalAccount({
         workspaceId: context.workspace.id,

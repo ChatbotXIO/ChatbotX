@@ -933,7 +933,9 @@
       "noImageAttachment": "Nenhuma fotografia anexada",
       "moderated": "Ocultado ou eliminado pela moderação",
       "postHashtagNotMatched": "A publicação não tem uma hashtag correspondente",
-      "postCaptionUnavailable": "Não foi possível ler o texto da publicação"
+      "postCaptionUnavailable": "Não foi possível ler o texto da publicação",
+      "contactHasPhoneNumber": "O contacto já tem um número de telefone",
+      "commentHasPhoneNumber": "O comentário contém um número de telefone"
     },
     "replyTo": {
       "mentions": "Comentários com menções suficientes",
@@ -1077,6 +1079,50 @@
       "description": "Responder apenas a publicações cujo texto contenha pelo menos uma destas hashtags. Escreva uma hashtag e prima Enter. Uma hashtag adicionada mais tarde a uma publicação é detetada em cerca de 10 minutos.",
       "placeholder": "p. ex. automation",
       "required": "Adicione pelo menos uma hashtag."
+    },
+    "schedule": {
+      "enabled": "Responder apenas em horários definidos",
+      "startTime": "De",
+      "endTime": "Até",
+      "hint": "Usa o fuso horário do espaço de trabalho e aplica-se à resposta pública e à mensagem privada. Se a hora de fim for anterior à de início, o período atravessa a noite."
+    },
+    "phoneOptions": {
+      "title": "Número de telefone",
+      "skipPublicReplyIfContactHasPhone": "Não responder ao comentário se o contacto já tiver um número de telefone",
+      "skipPrivateReplyIfContactHasPhone": "Não enviar a mensagem privada se o contacto já tiver um número de telefone",
+      "skipPrivateReplyIfCommentHasPhone": "Não enviar a mensagem privada se o comentário contiver um número de telefone",
+      "savePhoneToContact": "Guardar no contacto o telefone do comentário",
+      "savePhoneToContactDescription": "Quando um comentário contém um número de telefone, este é guardado como telefone do contacto."
+    },
+    "saveToCustomFields": {
+      "title": "Guardar o comentário em campos personalizados",
+      "description": "Cada comentário respondido substitui os campos escolhidos.",
+      "commentText": "Texto do comentário",
+      "phoneNumber": "Telefone no comentário",
+      "commentId": "ID do comentário",
+      "postId": "ID da publicação",
+      "none": "Não guardar"
+    },
+    "replyRules": {
+      "title": "Grupos de palavras-chave",
+      "description": "Dê respostas diferentes a comentários diferentes. Os grupos são verificados de cima para baixo e o primeiro que corresponder envia a sua resposta.",
+      "add": "Adicionar grupo",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "ruleLabel": "Grupo {number}",
+      "conditionType": "Quando o comentário",
+      "condition": {
+        "keywords": "Tem uma palavra-chave",
+        "phoneNumber": "Contém um número de telefone",
+        "mentions": "Identifica pessoas"
+      },
+      "match": "Correspondência",
+      "defaultReplyHint": "Se nenhum grupo corresponder, é usada a resposta predefinida acima."
+    },
+    "testOnMessenger": {
+      "button": "Testar no Messenger",
+      "saveFirst": "Guarde primeiro as alterações e depois teste.",
+      "opened": "Messenger aberto. Se lhe for pedido, toque em Começar para receber a mensagem."
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "Comentário marcado como encomenda criada",
       "commentedDuringLive": "Comentou durante um direto",
       "reviewRecommendation": "Avaliação da página",
-      "orderStatus": "Estado da encomenda"
+      "orderStatus": "Estado da encomenda",
+      "botResumesAt": "Bot retoma em"
     },
     "fieldGroups": {
       "opportunity": "Oportunidade",
@@ -1249,7 +1296,6 @@
       "customFields": "Campos personalizados",
       "botFields": "Campos do bot",
       "email": "E-mail",
-      "sms": "SMS",
       "ctwaAds": "Anúncios",
       "pipeline": "Funis"
     },
@@ -1341,7 +1387,11 @@
       "value": "Oculto",
       "label": "Não tem permissão para ver ou alterar esta condição."
     },
-    "reviewRecommendationUnknown": "Recomendação não indicada"
+    "reviewRecommendationUnknown": "Recomendação não indicada",
+    "botPauseKinds": {
+      "scheduled": "Em pausa até uma hora definida",
+      "forever": "Em pausa até ser reativado"
+    }
   },
   "fields": {
     "optionalHint": "(opcional)",
@@ -3088,7 +3138,10 @@
     "tiktokPublishing": {
       "label": "Publicação no TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "Aceitação de SMS"
+    }
   },
   "flows": {
     "export": {
@@ -3193,6 +3246,10 @@
       "openWebsite": "Abrir site",
       "optInEmail": "Aceitar e-mails",
       "optOutEmail": "Recusar e-mails",
+      "sms": "SMS",
+      "optInSms": "Definir aceitação de SMS",
+      "optOutSms": "Definir recusa de SMS",
+      "optInSmsHint": "O SMS só é enviado a contactos que aceitaram através deste passo. Coloque-o primeiro numa Default Reply que responde a novos remetentes.",
       "performAction": "Executar ação",
       "removeContactTag": "Remover etiqueta do contacto",
       "setMessengerUserPersistentMenu": "Definir menu persistente do utilizador",
@@ -3345,11 +3402,15 @@
       "timezone": "Fuso horário da conta",
       "contactTimezone": "Fuso horário do contacto"
     },
+    "viewer": {
+      "typingForSeconds": "A escrever durante {seconds, plural, one {# segundo} other {# segundos}}"
+    },
     "fields": {
       "selectTemplatePlaceholder": "Escolha um modelo do WhatsApp",
       "selectMessengerTemplatePlaceholder": "Escolha um modelo do Messenger",
       "preview": "Pré-visualização",
       "typingSecondsLabel": "A escrever durante (segundos)",
+      "typingSecondsDescription": "Mostra «a escrever…» durante este tempo e depois envia a mensagem seguinte. Os canais que não conseguem mostrar a escrita limitam-se a aguardar.",
       "lookupColumnsLabel": "Colunas de pesquisa:",
       "filterModeAnd": "E",
       "filterModeOr": "OU"
@@ -4683,6 +4744,9 @@
       "generic": "Ligação cancelada: algumas permissões não foram concedidas. Ligue novamente e aceite todas as permissões solicitadas.",
       "tiktok": "Ligação ao TikTok cancelada: algumas permissões não foram concedidas. Ligue novamente e aceite todas as permissões solicitadas."
     },
+    "channelLimitReached": {
+      "generic": "O seu plano não tem espaço para outro canal."
+    },
     "reconnect": {
       "success": "Canal novamente ligado com sucesso.",
       "errors": {
@@ -4814,6 +4878,36 @@
       "liveHubStep2": "Escolha \"AudioCodes Bot API\" e selecione o modo HTTP.",
       "liveHubStep3": "Cole o URL do bot e o token de segurança acima.",
       "liveHubStep4": "Encaminhe os seus números para este bot. O DTMF não precisa de definições."
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Introduza o Account SID e o Auth Token do seu Twilio Console e escolha os números a ligar. Cada número passa a ser a sua própria caixa de SMS.",
+      "loadNumbers": "Carregar números",
+      "numbersLabel": "Números de telefone",
+      "noNumbers": "Não foram encontrados números de telefone nesta conta Twilio.",
+      "alreadyConnected": "Já ligado",
+      "notSmsCapable": "Este número não pode enviar nem receber SMS.",
+      "inUseWarning": "As mensagens para este número vão hoje para {url}. Depois de ligado, chegam aqui; ao desligar, voltam para lá.",
+      "consentNote": "Nada é enviado a um contacto até que um fluxo registe a aceitação com Definir aceitação de SMS.",
+      "authFailed": "O Twilio rejeitou o Account SID ou o Auth Token.",
+      "connectInProgress": "Está em curso outra ligação desta conta Twilio. Tente novamente dentro de instantes.",
+      "channelHidden": "O SMS não está disponível para este workspace.",
+      "phoneNumber": "Número de telefone",
+      "done": "Concluído",
+      "status": {
+        "connected": "Ligado",
+        "duplicated": "Já ligado",
+        "failed": "Falhou"
+      },
+      "reason": {
+        "notFound": "Número não encontrado nesta conta Twilio.",
+        "notSmsCapable": "Este número não pode enviar nem receber SMS.",
+        "inOtherService": "Já está noutro Twilio Messaging Service. Remova-o de lá primeiro.",
+        "duplicated": "Já ligado neste ou noutro espaço de trabalho.",
+        "unknown": "Ocorreu um erro. Tente novamente."
+      }
     }
   },
   "workspace": {
@@ -4957,6 +5051,7 @@
     "syncedSuccessfully": "Sincronizado com sucesso",
     "nameAlreadyExists": "O nome de {feature} já existe",
     "unknownError": "Erro desconhecido",
+    "sendConnectionError": "Não foi possível ligar ao servidor. Verifique a sua ligação e tente novamente.",
     "updatedSuccess": "{feature} atualizado com sucesso",
     "updateFileComingSoon": "A funcionalidade de atualização de ficheiros estará disponível em breve",
     "videoError": "Erro no vídeo",
@@ -5132,7 +5227,60 @@
       "cameFrom": "Veio do anúncio do TikTok:",
       "adId": "ID do anúncio: {adId}",
       "watchVideo": "Ver vídeo"
-    }
+    },
+    "attachments": {
+      "trayLabel": "Ficheiros para enviar",
+      "remove": "Remover {name}",
+      "retryFile": "Tentar carregar {name} novamente",
+      "uploadingProgress": "A carregar {done} de {total}",
+      "failedTransfer": "Falha no carregamento",
+      "failedRefused": "Não aceito",
+      "waitForSend": "Aguarde o envio da mensagem atual.",
+      "duplicateSkipped": "Ficheiros duplicados ignorados: {count}",
+      "leftOut": "Ficheiros não adicionados: {count}. {channel} aceita menos ficheiros por mensagem.",
+      "textInvalid": "O texto da mensagem está vazio ou é longo demais.",
+      "translationTextWithFiles": "O texto enviado com ficheiros não pode ser traduzido. Envie o texto em separado ou desative a tradução nesta conversa.",
+      "refusal": {
+        "attachmentsNotSupported": "{channel} não pode enviar ficheiros aqui.",
+        "kindNotSupported": "{name}: {channel} não pode enviar este tipo de ficheiro aqui.",
+        "formatNotSupported": "{name}: {channel} aceita apenas {formats}.",
+        "fileTooLarge": "{name} é grande demais. {channel} aceita ficheiros de até {limit}.",
+        "tooManyAttachments": "{channel} aceita no máximo {max} ficheiros por mensagem aqui. Remova alguns.",
+        "tooManyMessages": "Isso geraria mais de {max} mensagens em {channel}. Remova alguns ficheiros.",
+        "singleMessageOnly": "Uma resposta privada é uma mensagem: só texto, só imagens ou um único ficheiro.",
+        "empty": "{name} está vazio."
+      },
+      "uploadInvalid": {
+        "notFound": "Um ficheiro não foi encontrado no servidor. Adicione-o novamente.",
+        "notUploaded": "Um ficheiro não foi carregado ou o carregamento expirou. Voltou para a caixa de texto.",
+        "empty": "Um ficheiro chegou vazio. Adicione-o novamente.",
+        "tooLarge": "Um ficheiro excede o limite de tamanho.",
+        "contentTypeMismatch": "Um ficheiro não é do tipo informado.",
+        "alreadyUsed": "Esta mensagem pode já ter sido enviada. Verifique a conversa primeiro."
+      },
+      "recovery": {
+        "message": "Esta mensagem pode já ter sido enviada. Verifique a conversa primeiro.",
+        "discard": "Descartar",
+        "sendAgain": "Enviar novamente",
+        "discardTitle": "Descartar esta mensagem?",
+        "discardDescription": "O texto e os ficheiros saem da caixa. Se não foi enviada, será perdida."
+      },
+      "leaveWithDraft": {
+        "title": "Descartar a mensagem que está a escrever?",
+        "body": "Está a responder a um comentário antigo. Se sair desta conversa, a mensagem que está a escrever será descartada.",
+        "stay": "Ficar",
+        "leave": "Sair"
+      },
+      "replaceFiles": {
+        "title": "Substituir os ficheiros da caixa?",
+        "description": "As imagens da resposta salva substituirão os ficheiros adicionados deste computador, que não foram enviados.",
+        "confirm": "Substituir"
+      }
+    },
+    "smsOptInRequired": "Este contacto não aceitou receber SMS. Registe a aceitação com o passo de fluxo Definir aceitação de SMS.",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "Enviado por SMS",
+    "receivedViaSms": "Recebido por SMS"
   },
   "instagram": {
     "description": "Esta integração permite-lhe criar bots do Instagram.",
@@ -5209,7 +5357,8 @@
     "tabs": {
       "generalSettings": "Definições gerais",
       "messageTemplates": "Modelos de mensagem",
-      "conversionsApi": "Otimização de anúncios"
+      "conversionsApi": "Otimização de anúncios",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5263,6 +5412,93 @@
       "on": "Ativada",
       "off": "Desativada",
       "termsRequired": "O administrador da Página tem de aceitar os Termos de Contactos de Páginas do Facebook:"
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6182,7 +6418,6 @@
     "renewed": "Início de sessão Zalo renovado",
     "reconnected": "Conta Zalo religada",
     "reconnect": "Voltar a ligar",
-    "scanAgain": "Ler o QR novamente",
     "statusLabel": "Estado",
     "status": {
       "connected": "Ligada",
@@ -6191,9 +6426,9 @@
       "disconnected": "Desligada"
     },
     "lastError": {
-      "sessionExpired": "O Zalo já não aceita este início de sessão (terminado ou expirado). Leia um novo código QR.",
+      "sessionExpired": "O Zalo já não aceita esta sessão (terminada ou expirada). Prima Voltar a ligar e leia o código QR com a aplicação Zalo.",
       "sessionReplaced": "O Zalo Web foi aberto noutro sítio e as mensagens pararam. Volte a ligar para continuar (esse Zalo Web terminará a sessão).",
-      "proxyUnreachable": "O proxy deste canal deixou de funcionar e as mensagens pararam. Corrija o proxy para retomar."
+      "proxyUnreachable": "Nenhum proxy deste canal funciona, por isso as mensagens pararam. Corrija os proxies ou prima Voltar a ligar para retomar."
     },
     "errors": {
       "generic": "Ocorreu um erro. Tente novamente."
@@ -6282,20 +6517,14 @@
       "open": "Proxy",
       "fix": "Corrigir proxy",
       "title": "Proxy desta conta Zalo",
-      "description": "Tudo o que este canal faz no Zalo passa por este proxy: receber e enviar mensagens, sincronizar mensagens antigas, pesquisas e pedidos de amizade. Utilize um proxy no Vietname.",
-      "current": "Proxy atual: {address}",
       "none": "Sem proxy: este canal utiliza o endereço do servidor.",
       "rowLabel": "Proxy: {address}",
       "rowNone": "Sem proxy",
-      "urlLabel": "Endereço do proxy",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "Testar",
       "save": "Guardar",
       "remove": "Remover proxy",
       "removed": "Proxy removido",
       "saved": "Proxy guardado",
-      "testOk": "É possível chegar ao Zalo através deste proxy ({ms} ms).",
-      "testFirst": "Teste o proxy antes de guardar.",
       "needsRescan": "O Zalo terminou a sessão desta conta depois de o endereço mudar. Leia o código QR novamente.",
       "reasons": {
         "invalidUrl": "Endereço de proxy inválido. Utilize http://utilizador:palavra-passe@IP:porta.",
@@ -6305,7 +6534,25 @@
         "rejected": "O proxy recusou a ligação ao Zalo.",
         "zaloUnreachable": "O proxy não conseguiu chegar ao Zalo.",
         "timeout": "O proxy não respondeu a tempo."
-      }
+      },
+      "listDescription": "Tudo o que este canal faz no Zalo passa por um proxy: receber e enviar mensagens, sincronizar mensagens antigas, pesquisas e pedidos de amizade. Utilize proxies no Vietname. Inclua também proxies de reserva: quando o proxy em uso deixar de funcionar, o canal passa para o seguinte que funcione.",
+      "listLabel": "Endereços de proxy (um por linha)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Por ordem de preferência: é utilizado o primeiro que funcionar; os restantes são de reserva. Até 10.",
+      "tooMany": "Até {max} proxies.",
+      "lineOk": "Linha {line}: o Zalo está acessível ({ms} ms).",
+      "lineFailed": "Linha {line}: {reason}",
+      "savedList": "Proxies guardados:",
+      "inUse": "Em uso",
+      "retryLabel": "Tentar novamente quando todos os proxies falharem",
+      "retryOff": "Desligado (esperar por mim)",
+      "retryEvery": "A cada {minutes} min",
+      "retryHint": "Quando nenhum proxy funciona, são testados novamente neste intervalo e o canal retoma sozinho com o primeiro que responder.",
+      "retrySaved": "Definição de nova tentativa guardada",
+      "testFirstList": "Teste os proxies antes de guardar: pelo menos um tem de funcionar.",
+      "noneWorking": "Nenhum proxy deste canal funciona. Corrija-os na janela de Proxy.",
+      "rowLabelWithSpares": "Proxy: {address} · reserva: {count}",
+      "rowRetry": "Tenta novamente a cada {minutes} min"
     },
     "syncOffer": {
       "title": "Sincronizar mensagens antigas?",
@@ -6313,7 +6560,8 @@
       "proxyNote": "O Zalo só o permite através de um proxy no Vietname. Esse proxy passa a ser utilizado em todas as mensagens deste canal, não só na sincronização.",
       "skip": "Ignorar",
       "sync": "Sincronizar"
-    }
+    },
+    "signedOutScanQr": "O Zalo terminou a sessão desta conta. Leia o código QR para voltar a iniciar sessão."
   },
   "telegram": {
     "description": "Esta integração permite-lhe criar bots do Telegram.",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "Estes ficheiros serão eliminados permanentemente do servidor. Esta ação não pode ser anulada.",
     "filesCount": "{count, plural, =0 {Nenhum ficheiro} =1 {1 ficheiro} other {# ficheiros}}",
     "openMediaLibrary": "Abrir biblioteca de multimédia",
-    "uploadFailed": "Falha ao carregar {name}"
+    "uploadFailed": "Falha ao carregar {name}",
+    "fileInvalid": {
+      "notUploaded": "O ficheiro não terminou de ser carregado. Tente novamente.",
+      "empty": "O ficheiro está vazio.",
+      "tooLarge": "O ficheiro excede o limite de 50 MB."
+    }
   },
   "adsCampaign": {
     "title": "Anúncios",
@@ -16640,6 +16893,7 @@
       "assignee": "Responsável",
       "searchTags": "Pesquisar etiquetas",
       "searchAssignees": "Pesquisar responsáveis",
+      "inboxRemoved": "Caixa de entrada removida",
       "untagged": "Sem etiquetas",
       "matchAll": "Etiqueta A e etiqueta B (tem todas)",
       "matchAny": "Etiqueta A ou etiqueta B (tem pelo menos uma)",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "Pausar o bot durante",
+    "presets": {
+      "hour": "1 hora",
+      "day": "1 dia",
+      "forever": "Até ser reativado",
+      "custom": "Personalizado"
+    },
+    "amount": "Introduza um número",
+    "units": {
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Dias"
+    },
+    "resumesIn": "O bot retoma dentro de {duration} ({time})",
+    "pausedIndefinitely": "Bot em pausa por tempo indeterminado",
+    "pause": "Pausar o bot",
+    "invalidAmount": "Introduza um número inteiro de pelo menos 1, até 365 dias no total."
   }
 }

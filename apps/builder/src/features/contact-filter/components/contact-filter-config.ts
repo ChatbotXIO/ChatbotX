@@ -7,10 +7,12 @@ import {
   type ChannelType,
   CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
+  type ContactBotPauseKindFilterValue,
   type ContactBotStateFilterValue,
   type ContactFilterField,
   type ContactInfoFilterValue,
   type ContactInfoType,
+  contactBotPauseKindFilterValues,
   contactBotStateFilterValues,
   contactFilterFields,
   contactInfoFilterValues,
@@ -94,6 +96,8 @@ export type FieldConfig = {
   formField: FormFieldType
   group: ContactFilterFieldGroup
   options?: SelectOption[]
+  /** What `in` / `notIn` offer to pick, when that is only part of `options`. */
+  setOptions?: SelectOption[]
   /**
    * Display-only labels for the ids the current filter references, looked up
    * by id (see `use-filter-value-labels.ts`). Set once loaded, for fields whose
@@ -131,7 +135,6 @@ export type ContactFilterFieldGroup =
   | "instagram"
   | "analytics"
   | "facebookInstagramComment"
-  | "sms"
   | "broadcastWhatsapp"
   | "email"
   | "systemTime"
@@ -248,6 +251,11 @@ const BOT_STATE_LABEL_KEYS = {
   turnedOff: "inboxFilters.rail.aiTurnedOff",
   handedOver: "inboxFilters.rail.aiHandedOver",
 } as const satisfies Record<ContactBotStateFilterValue, string>
+
+const BOT_PAUSE_KIND_LABEL_KEYS = {
+  scheduled: "condition.botPauseKinds.scheduled",
+  forever: "condition.botPauseKinds.forever",
+} as const satisfies Record<ContactBotPauseKindFilterValue, string>
 
 const REVIEW_RECOMMENDATION_LABEL_KEYS = {
   positive: "inboxFilters.rail.reviewsRecommends",
@@ -383,6 +391,11 @@ const resolveContactFilterOptions = (
         label: ctx.t(BOT_STATE_LABEL_KEYS[state]),
         value: state,
       }))
+    case "botPauseKinds":
+      return contactBotPauseKindFilterValues.options.map((kind) => ({
+        label: ctx.t(BOT_PAUSE_KIND_LABEL_KEYS[kind]),
+        value: kind,
+      }))
     case "ctwaConversionTypes":
       return [
         {
@@ -421,14 +434,21 @@ const CHANNEL_BASE_GROUP_FIELDS: ChannelGroupFields = {
     "verifiedAccountOnInstagram",
     "followerCountOnInstagram",
   ],
+  // The SMS group predates the SMS channel; `sms` is now also a channel type, so
+  // its fields are declared with the channel groups.
+  sms: ["phone", "phoneWasVerified", "optedInForSms"],
 }
 
+// `sms` is listed last among the channel groups so it does not displace the existing order.
 const channelGroupOrder = (): ChannelType[] => [
   ...new Set([
-    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]),
+    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]).filter(
+      (channel) => channel !== "sms",
+    ),
     ...contactIdentifierFilterFields.options.map(
       (field) => CONTACT_IDENTIFIER_FILTERS[field].channel,
     ),
+    "sms" as const,
   ]),
 ]
 
@@ -491,7 +511,6 @@ const BASE_GROUP_FIELDS = {
     "lastTotalTaggedUsers",
     "lastTotalNewTaggedUsers",
   ],
-  sms: ["phone", "phoneWasVerified", "optedInForSms"],
   broadcastWhatsapp: [
     "broadcastSent",
     "broadcastDelivered",
@@ -689,23 +708,29 @@ export const getFieldConfigs = ({
       (activityFiltersEnabled || !isContactActivityTrackedField(def.field)),
   ).map((def: ContactFilterFieldDefinition) => {
     const formField = schemaKindToFormField(def.schemaKind)
-    const options =
-      resolveContactFilterOptions(def.optionSource, {
-        t,
-        channelOptions,
-        inboxOptions,
-        tagOptions,
-        flowVersionOptions,
-        broadcastOptions,
-        sequenceOptions,
-        pollOptions,
-        reflinkOptions,
-        assigneeOptions,
-        channelPostOptions,
-        workingHourOptions,
-        flowNodeOptions,
-        productOptions,
-      }) ?? booleanOptionsFor(formField)
+    const sourceOptions = resolveContactFilterOptions(def.optionSource, {
+      t,
+      channelOptions,
+      inboxOptions,
+      tagOptions,
+      flowVersionOptions,
+      broadcastOptions,
+      sequenceOptions,
+      pollOptions,
+      reflinkOptions,
+      assigneeOptions,
+      channelPostOptions,
+      workingHourOptions,
+      flowNodeOptions,
+      productOptions,
+    })
+    // A boolean field with its own option source (yes / no for `is`, the source
+    // for `is any of`) names both, but offers only the source's values to pick.
+    const hasSetOptions =
+      formField === formFieldTypes.enum.boolean && sourceOptions !== undefined
+    const options = hasSetOptions
+      ? [...booleanOptions, ...sourceOptions]
+      : (sourceOptions ?? booleanOptionsFor(formField))
     return {
       name: def.field,
       formField,
@@ -713,6 +738,7 @@ export const getFieldConfigs = ({
       hidden: def.hidden,
       optionSource: def.optionSource,
       options,
+      setOptions: hasSetOptions ? sourceOptions : undefined,
       ...exactMatchConfigProps(def.field, t),
       hint:
         def.field === "channelOrderCreated"

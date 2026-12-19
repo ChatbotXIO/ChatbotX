@@ -933,7 +933,9 @@
       "noImageAttachment": "写真が添付されていません",
       "moderated": "モデレーションにより非表示または削除されました",
       "postHashtagNotMatched": "投稿に一致するハッシュタグがありません",
-      "postCaptionUnavailable": "投稿の本文を読み取れませんでした"
+      "postCaptionUnavailable": "投稿の本文を読み取れませんでした",
+      "contactHasPhoneNumber": "連絡先にはすでに電話番号があります",
+      "commentHasPhoneNumber": "コメントに電話番号が含まれています"
     },
     "replyTo": {
       "mentions": "十分なメンションがあるコメント",
@@ -1077,6 +1079,50 @@
       "description": "本文にこれらのハッシュタグのいずれかを含む投稿にのみ返信します。ハッシュタグを入力して Enter を押してください。後から投稿に追加したハッシュタグは約10分以内に反映されます。",
       "placeholder": "例: automation",
       "required": "ハッシュタグを1つ以上追加してください。"
+    },
+    "schedule": {
+      "enabled": "指定した時間帯のみ返信する",
+      "startTime": "開始",
+      "endTime": "終了",
+      "hint": "ワークスペースのタイムゾーンを使い、公開返信とプライベートメッセージの両方に適用されます。終了時刻が開始時刻より早い場合は、日をまたいだ時間帯になります。"
+    },
+    "phoneOptions": {
+      "title": "電話番号",
+      "skipPublicReplyIfContactHasPhone": "連絡先にすでに電話番号がある場合はコメントに返信しない",
+      "skipPrivateReplyIfContactHasPhone": "連絡先にすでに電話番号がある場合はプライベートメッセージを送らない",
+      "skipPrivateReplyIfCommentHasPhone": "コメントに電話番号が含まれる場合はプライベートメッセージを送らない",
+      "savePhoneToContact": "コメント内の電話番号を連絡先に保存する",
+      "savePhoneToContactDescription": "コメントに電話番号が含まれている場合、連絡先の電話番号として保存されます。"
+    },
+    "saveToCustomFields": {
+      "title": "コメントをカスタムフィールドに保存",
+      "description": "返信したコメントごとに、選んだフィールドが上書きされます。",
+      "commentText": "コメント本文",
+      "phoneNumber": "コメント内の電話番号",
+      "commentId": "コメントID",
+      "postId": "投稿ID",
+      "none": "保存しない"
+    },
+    "replyRules": {
+      "title": "キーワードグループ",
+      "description": "コメントごとに異なる返信を設定します。グループは上から順に確認され、最初に一致したグループの返信が送られます。",
+      "add": "グループを追加",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "ruleLabel": "グループ {number}",
+      "conditionType": "コメントが",
+      "condition": {
+        "keywords": "キーワードを含む",
+        "phoneNumber": "電話番号を含む",
+        "mentions": "人をタグ付けしている"
+      },
+      "match": "一致方法",
+      "defaultReplyHint": "どのグループにも一致しない場合は、上のデフォルト返信が使われます。"
+    },
+    "testOnMessenger": {
+      "button": "Messengerでテスト",
+      "saveFirst": "先に変更を保存してからテストしてください。",
+      "opened": "Messengerを開きました。求められたら「スタート」をタップしてメッセージを受け取ってください。"
     }
   },
   "condition": {
@@ -1234,7 +1280,8 @@
       "orderMarked": "注文作成済みとマークされたコメント",
       "commentedDuringLive": "ライブ配信中にコメント",
       "reviewRecommendation": "ページのレビュー",
-      "orderStatus": "注文ステータス"
+      "orderStatus": "注文ステータス",
+      "botResumesAt": "ボットの再開日時"
     },
     "fieldGroups": {
       "opportunity": "商談",
@@ -1249,7 +1296,6 @@
       "customFields": "カスタムフィールド",
       "botFields": "ボットフィールド",
       "email": "メール",
-      "sms": "SMS",
       "ctwaAds": "広告",
       "pipeline": "パイプライン"
     },
@@ -1341,7 +1387,11 @@
       "value": "非表示",
       "label": "この条件を表示または変更する権限がありません。"
     },
-    "reviewRecommendationUnknown": "おすすめかどうか不明"
+    "reviewRecommendationUnknown": "おすすめかどうか不明",
+    "botPauseKinds": {
+      "scheduled": "指定した時刻まで一時停止",
+      "forever": "再開するまで一時停止"
+    }
   },
   "fields": {
     "optionalHint": "(任意)",
@@ -3088,7 +3138,10 @@
     "tiktokPublishing": {
       "label": "TikTok投稿"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "SMS配信登録"
+    }
   },
   "flows": {
     "export": {
@@ -3193,6 +3246,10 @@
       "openWebsite": "Webサイトを開く",
       "optInEmail": "メール配信に登録",
       "optOutEmail": "メール配信を解除",
+      "sms": "SMS",
+      "optInSms": "SMS配信登録を設定",
+      "optOutSms": "SMS配信解除を設定",
+      "optInSmsHint": "SMSは、このステップで配信登録したコンタクトにのみ送信されます。新規のテキスト送信者に応答するDefault Replyの先頭に配置してください。",
       "performAction": "アクションを実行",
       "removeContactTag": "連絡先タグを削除",
       "setMessengerUserPersistentMenu": "ユーザーの固定メニューを設定",
@@ -3345,11 +3402,15 @@
       "timezone": "アカウントのタイムゾーン",
       "contactTimezone": "連絡先のタイムゾーン"
     },
+    "viewer": {
+      "typingForSeconds": "{seconds, plural, one {#秒間} other {#秒間}}入力中"
+    },
     "fields": {
       "selectTemplatePlaceholder": "WhatsAppテンプレートを選択",
       "selectMessengerTemplatePlaceholder": "Messengerテンプレートを選択",
       "preview": "プレビュー",
       "typingSecondsLabel": "入力中の表示時間（秒）",
+      "typingSecondsDescription": "この時間だけ「入力中…」を表示してから、次のメッセージを送信します。入力中を表示できないチャネルでは待機のみ行います。",
       "lookupColumnsLabel": "検索列:",
       "filterModeAnd": "AND",
       "filterModeOr": "OR"
@@ -4660,6 +4721,9 @@
       "generic": "接続をキャンセルしました。一部の権限が許可されていません。もう一度接続し、要求されたすべての権限を許可してください。",
       "tiktok": "TikTok の接続をキャンセルしました。一部の権限が許可されていません。もう一度接続し、要求されたすべての権限を許可してください。"
     },
+    "channelLimitReached": {
+      "generic": "現在のプランでは追加のチャネルを作成できません。"
+    },
     "reconnect": {
       "success": "チャネルを再接続しました。",
       "errors": {
@@ -4791,6 +4855,36 @@
       "liveHubStep2": "「AudioCodes Bot API」を選び、HTTP モードを選択します。",
       "liveHubStep3": "上のボット URL とセキュリティトークンを貼り付けます。",
       "liveHubStep4": "番号をこのボットにルーティングします。DTMF の設定は不要です。"
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console の Account SID と Auth Token を入力し、接続する番号を選択してください。各番号がそれぞれ SMS の受信箱になります。",
+      "loadNumbers": "番号を読み込む",
+      "numbersLabel": "電話番号",
+      "noNumbers": "この Twilio アカウントに電話番号が見つかりません。",
+      "alreadyConnected": "接続済み",
+      "notSmsCapable": "この番号はSMSを送受信できません。",
+      "inUseWarning": "この番号宛てのメッセージは現在 {url} に届いています。接続するとこちらに届き、接続を解除すると元に戻ります。",
+      "consentNote": "フローが「SMS配信登録を設定」で配信登録するまで、コンタクトには何も送信されません。",
+      "authFailed": "Twilio が Account SID または Auth Token を拒否しました。",
+      "connectInProgress": "このTwilioアカウントの別の接続処理が実行中です。しばらくしてからもう一度お試しください。",
+      "channelHidden": "このワークスペースではSMSは利用できません。",
+      "phoneNumber": "電話番号",
+      "done": "完了",
+      "status": {
+        "connected": "接続済み",
+        "duplicated": "すでに接続済み",
+        "failed": "失敗"
+      },
+      "reason": {
+        "notFound": "この Twilio アカウントに番号が見つかりません。",
+        "notSmsCapable": "この番号はSMSを送受信できません。",
+        "inOtherService": "すでに別のTwilio Messaging Serviceに含まれています。先にそちらから削除してください。",
+        "duplicated": "このワークスペースまたは別のワークスペースで接続済みです。",
+        "unknown": "問題が発生しました。もう一度お試しください。"
+      }
     }
   },
   "workspace": {
@@ -4934,6 +5028,7 @@
     "syncedSuccessfully": "同期しました",
     "nameAlreadyExists": "{feature}という名前はすでに存在します",
     "unknownError": "不明なエラー",
+    "sendConnectionError": "サーバーに接続できませんでした。接続を確認してから、もう一度お試しください。",
     "updatedSuccess": "{feature}を更新しました",
     "updateFileComingSoon": "ファイル更新機能は近日公開予定です",
     "videoError": "動画エラー",
@@ -5109,7 +5204,60 @@
       "cameFrom": "TikTok広告から来ました：",
       "adId": "広告ID：{adId}",
       "watchVideo": "動画を見る"
-    }
+    },
+    "attachments": {
+      "trayLabel": "送信するファイル",
+      "remove": "{name}を削除",
+      "retryFile": "{name}のアップロードを再試行",
+      "uploadingProgress": "アップロード中 {done}/{total}",
+      "failedTransfer": "アップロードに失敗しました",
+      "failedRefused": "受け付けられません",
+      "waitForSend": "現在のメッセージの送信が終わるまでお待ちください。",
+      "duplicateSkipped": "重複したファイルをスキップ: {count}",
+      "leftOut": "追加されなかったファイル: {count}。{channel}では1通に添付できるファイル数が少なくなります。",
+      "textInvalid": "メッセージの本文が空か長すぎます。",
+      "translationTextWithFiles": "ファイルと一緒に送信するテキストは翻訳できません。テキストを単独で送信するか、この会話の翻訳をオフにしてください。",
+      "refusal": {
+        "attachmentsNotSupported": "{channel}ではここからファイルを送信できません。",
+        "kindNotSupported": "{name}: {channel}ではここでこの種類のファイルを送信できません。",
+        "formatNotSupported": "{name}: {channel}は{formats}のみ受け付けます。",
+        "fileTooLarge": "{name}は大きすぎます。{channel}は{limit}までのファイルを受け付けます。",
+        "tooManyAttachments": "{channel}ではここで1通に最大{max}件まで添付できます。いくつか削除してください。",
+        "tooManyMessages": "{channel}で{max}通を超えてしまいます。ファイルを減らしてください。",
+        "singleMessageOnly": "プライベート返信は1通のみです。テキストのみ、画像のみ、またはファイル1件にしてください。",
+        "empty": "{name}は空です。"
+      },
+      "uploadInvalid": {
+        "notFound": "サーバーでファイルが見つかりません。もう一度追加してください。",
+        "notUploaded": "ファイルがアップロードされていないか、期限が切れました。入力欄に戻しました。",
+        "empty": "空のファイルが届きました。もう一度追加してください。",
+        "tooLarge": "ファイルがサイズ上限を超えています。",
+        "contentTypeMismatch": "ファイルが申告された種類ではありません。",
+        "alreadyUsed": "このメッセージはすでに送信された可能性があります。先に会話を確認してください。"
+      },
+      "recovery": {
+        "message": "このメッセージはすでに送信された可能性があります。先に会話を確認してください。",
+        "discard": "破棄",
+        "sendAgain": "もう一度送信",
+        "discardTitle": "このメッセージを破棄しますか？",
+        "discardDescription": "本文とファイルが入力欄から削除されます。未送信の場合は失われます。"
+      },
+      "leaveWithDraft": {
+        "title": "作成中のメッセージを破棄しますか？",
+        "body": "古いコメントに返信しています。この会話を離れると、作成中のメッセージは破棄されます。",
+        "stay": "とどまる",
+        "leave": "離れる"
+      },
+      "replaceFiles": {
+        "title": "入力欄のファイルを置き換えますか？",
+        "description": "保存済み返信の画像で、このコンピューターから追加した未送信のファイルが置き換えられます。",
+        "confirm": "置き換える"
+      }
+    },
+    "smsOptInRequired": "このコンタクトはSMSの配信登録をしていません。フローステップ「SMS配信登録を設定」で登録してください。",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "SMSで送信",
+    "receivedViaSms": "SMSで受信"
   },
   "instagram": {
     "description": "この連携を使用すると、Instagramボットを作成できます。",
@@ -5186,7 +5334,8 @@
     "tabs": {
       "generalSettings": "一般設定",
       "messageTemplates": "メッセージテンプレート",
-      "conversionsApi": "広告最適化"
+      "conversionsApi": "広告最適化",
+      "commentHelpers": "Comment helpers"
     },
     "messageTemplate": {
       "params": {
@@ -5240,6 +5389,93 @@
       "on": "オン",
       "off": "オフ",
       "termsRequired": "ページ管理者はFacebookページ連絡先規約に同意する必要があります："
+    },
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
     }
   },
   "omnichannel": {
@@ -6159,7 +6395,6 @@
     "renewed": "Zaloのログインを更新しました",
     "reconnected": "Zaloアカウントを再接続しました",
     "reconnect": "再接続",
-    "scanAgain": "QRコードを再スキャン",
     "statusLabel": "ステータス",
     "status": {
       "connected": "接続済み",
@@ -6168,9 +6403,9 @@
       "disconnected": "切断済み"
     },
     "lastError": {
-      "sessionExpired": "Zaloがこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。新しいQRコードをスキャンしてください。",
+      "sessionExpired": "Zalo はこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。「再接続」を押して、Zalo アプリで QR コードを読み取ってください。",
       "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。",
-      "proxyUnreachable": "このチャネルのプロキシが動作しなくなったため、メッセージが止まりました。再開するにはプロキシを修正してください。"
+      "proxyUnreachable": "このチャネルのプロキシがどれも動かないため、メッセージが停止しました。プロキシを修正するか、「再接続」を押して再開してください。"
     },
     "errors": {
       "generic": "問題が発生しました。もう一度お試しください。"
@@ -6259,20 +6494,14 @@
       "open": "プロキシ",
       "fix": "プロキシを修正",
       "title": "このZaloアカウントのプロキシ",
-      "description": "このチャネルがZaloで行うことはすべてこのプロキシを経由します：メッセージの受信と送信、過去のメッセージの同期、検索、友達リクエスト。ベトナムのプロキシを使ってください。",
-      "current": "現在のプロキシ：{address}",
       "none": "プロキシなし：このチャネルはサーバーのアドレスを使います。",
       "rowLabel": "プロキシ：{address}",
       "rowNone": "プロキシなし",
-      "urlLabel": "プロキシのアドレス",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "テスト",
       "save": "保存",
       "remove": "プロキシを削除",
       "removed": "プロキシを削除しました",
       "saved": "プロキシを保存しました",
-      "testOk": "このプロキシ経由でZaloに接続できます（{ms} ms）。",
-      "testFirst": "保存する前にプロキシをテストしてください。",
       "needsRescan": "アドレスが変わったため、Zaloがこのアカウントをログアウトしました。QRコードをもう一度読み取ってください。",
       "reasons": {
         "invalidUrl": "プロキシのアドレスが正しくありません。http://ユーザー:パスワード@IP:ポート の形式で入力してください。",
@@ -6282,7 +6511,25 @@
         "rejected": "プロキシがZaloへの接続を拒否しました。",
         "zaloUnreachable": "プロキシがZaloに届きませんでした。",
         "timeout": "プロキシが時間内に応答しませんでした。"
-      }
+      },
+      "listDescription": "このチャネルが Zalo で行うすべての処理はプロキシを経由します（メッセージの受信と送信、過去メッセージの同期、検索、友達リクエスト）。ベトナムのプロキシを使ってください。予備のプロキシも入力してください。使用中のプロキシが動かなくなると、次に動くプロキシへ自動で切り替わります。",
+      "listLabel": "プロキシのアドレス（1行に1つ）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "優先順：最初に動くものを使い、残りは予備です。最大10個。",
+      "tooMany": "プロキシは最大{max}個です。",
+      "lineOk": "{line}行目：Zalo に接続できます（{ms} ms）。",
+      "lineFailed": "{line}行目：{reason}",
+      "savedList": "保存済みのプロキシ：",
+      "inUse": "使用中",
+      "retryLabel": "すべてのプロキシが停止したときに再試行",
+      "retryOff": "オフ（手動で直す）",
+      "retryEvery": "{minutes}分ごと",
+      "retryHint": "どのプロキシも動かないとき、この間隔で再テストし、最初に応答したプロキシでチャネルを自動再開します。",
+      "retrySaved": "再試行の設定を保存しました",
+      "testFirstList": "保存する前にプロキシをテストしてください。少なくとも1つが動く必要があります。",
+      "noneWorking": "このチャネルのプロキシはどれも動いていません。プロキシ画面で修正してください。",
+      "rowLabelWithSpares": "プロキシ：{address}・予備：{count}",
+      "rowRetry": "{minutes}分ごとに再試行"
     },
     "syncOffer": {
       "title": "過去のメッセージを同期しますか？",
@@ -6290,7 +6537,8 @@
       "proxyNote": "Zaloはベトナムのプロキシ経由でのみこれを許可します。そのプロキシは同期だけでなく、このチャネルのすべてのメッセージに使われます。",
       "skip": "スキップ",
       "sync": "同期"
-    }
+    },
+    "signedOutScanQr": "Zalo がこのアカウントをログアウトしました。QR コードを読み取って再度ログインしてください。"
   },
   "telegram": {
     "description": "この連携を使用すると、Telegramボットを作成できます。",
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "これらのファイルはサーバーから完全に削除されます。この操作は元に戻せません。",
     "filesCount": "{count, plural, =0 {ファイルなし} =1 {1件のファイル} other {#件のファイル}}",
     "openMediaLibrary": "メディアライブラリを開く",
-    "uploadFailed": "{name} のアップロードに失敗しました"
+    "uploadFailed": "{name} のアップロードに失敗しました",
+    "fileInvalid": {
+      "notUploaded": "ファイルのアップロードが完了しませんでした。もう一度お試しください。",
+      "empty": "ファイルが空です。",
+      "tooLarge": "ファイルが50 MBの上限を超えています。"
+    }
   },
   "adsCampaign": {
     "title": "広告",
@@ -16640,6 +16893,7 @@
       "assignee": "担当者",
       "searchTags": "タグを検索",
       "searchAssignees": "担当者を検索",
+      "inboxRemoved": "削除された受信箱",
       "untagged": "タグなし",
       "matchAll": "タグAとタグB（すべて含む）",
       "matchAny": "タグAまたはタグB（いずれかを含む）",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "ボットを一時停止する期間",
+    "presets": {
+      "hour": "1時間",
+      "day": "1日",
+      "forever": "再開するまで",
+      "custom": "カスタム"
+    },
+    "amount": "数値を入力",
+    "units": {
+      "minutes": "分",
+      "hours": "時間",
+      "days": "日"
+    },
+    "resumesIn": "ボットは{duration}後に再開します（{time}）",
+    "pausedIndefinitely": "ボットは無期限で一時停止中",
+    "pause": "ボットを一時停止",
+    "invalidAmount": "1以上の整数を入力してください（合計365日まで）。"
   }
 }

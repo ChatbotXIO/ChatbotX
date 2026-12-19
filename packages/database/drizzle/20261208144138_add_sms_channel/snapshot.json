@@ -1,0 +1,858 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4725b4a6-194e-4693-a76a-f4afbcb5d72f",
+  "prevIds": [
+    "ac93cc63-5e03-4630-8d6a-606654606c80",
+    "d203f8b0-6f64-43a2-9edf-2f62e60b1a35",
+    "ff6f9bdc-4df4-4c12-af77-7c7ea6b12020",
+    "27c397f3-dbcc-4142-bd2f-9017c4a20732"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSms"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationSms",
+        "n|tbl|public.IntegrationSms",
+        "e|tbl|public.IntegrationSms",
+        "n|rel|public.IntegrationSms",
+        "n|type|public.IntegrationSms",
+        "n|rel|public.IntegrationSms_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSmsService"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationSmsService",
+        "n|tbl|public.IntegrationSmsService",
+        "e|tbl|public.IntegrationSmsService",
+        "n|rel|public.IntegrationSmsService",
+        "n|type|public.IntegrationSmsService",
+        "n|rel|public.IntegrationSmsService_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Contact",
+        "smsOptIn"
+      ],
+      "writes": [
+        "s|col|public.Contact.smsOptIn",
+        "n|col|public.Contact.smsOptIn",
+        "e|col|public.Contact.smsOptIn"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSms",
+        "IntegrationSms_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSms_workspaceId_idx",
+        "n|idx|public.IntegrationSms_workspaceId_idx",
+        "e|idx|public.IntegrationSms_workspaceId_idx",
+        "n|rel|public.IntegrationSms_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSms",
+        "IntegrationSms_serviceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSms_serviceId_idx",
+        "n|idx|public.IntegrationSms_serviceId_idx",
+        "e|idx|public.IntegrationSms_serviceId_idx",
+        "n|rel|public.IntegrationSms_serviceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.serviceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSms",
+        "IntegrationSms_inboxId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSms_inboxId_key",
+        "n|idx|public.IntegrationSms_inboxId_key",
+        "e|idx|public.IntegrationSms_inboxId_key",
+        "n|rel|public.IntegrationSms_inboxId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.inboxId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSms",
+        "IntegrationSms_phoneNumber_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSms_phoneNumber_key",
+        "n|idx|public.IntegrationSms_phoneNumber_key",
+        "e|idx|public.IntegrationSms_phoneNumber_key",
+        "n|rel|public.IntegrationSms_phoneNumber_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.phoneNumber"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSmsService",
+        "IntegrationSmsService_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSmsService_workspaceId_idx",
+        "n|idx|public.IntegrationSmsService_workspaceId_idx",
+        "e|idx|public.IntegrationSmsService_workspaceId_idx",
+        "n|rel|public.IntegrationSmsService_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSmsService",
+        "n|sch|public",
+        "n|col|public.IntegrationSmsService.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationSmsService",
+        "IntegrationSmsService_workspaceId_accountSid_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationSmsService_workspaceId_accountSid_key",
+        "n|idx|public.IntegrationSmsService_workspaceId_accountSid_key",
+        "e|idx|public.IntegrationSmsService_workspaceId_accountSid_key",
+        "n|rel|public.IntegrationSmsService_workspaceId_accountSid_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSmsService",
+        "n|sch|public",
+        "n|col|public.IntegrationSmsService.workspaceId",
+        "n|col|public.IntegrationSmsService.accountSid"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSms"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationSms.IntegrationSms_serviceId_IntegrationSmsService_id_fkey",
+        "n|fk|public.IntegrationSms.IntegrationSms_serviceId_IntegrationSmsService_id_fkey",
+        "e|fk|public.IntegrationSms.IntegrationSms_serviceId_IntegrationSmsService_id_fkey",
+        "n|con|public.IntegrationSms.IntegrationSms_serviceId_IntegrationSmsService_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|tbl|public.IntegrationSmsService",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.serviceId",
+        "n|col|public.IntegrationSmsService.id",
+        "e|uniqueness|public.IntegrationSmsService.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSms"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationSms.IntegrationSms_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationSms.IntegrationSms_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationSms.IntegrationSms_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationSms.IntegrationSms_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSms"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationSms.IntegrationSms_inboxId_Inbox_id_fkey",
+        "n|fk|public.IntegrationSms.IntegrationSms_inboxId_Inbox_id_fkey",
+        "e|fk|public.IntegrationSms.IntegrationSms_inboxId_Inbox_id_fkey",
+        "n|con|public.IntegrationSms.IntegrationSms_inboxId_Inbox_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSms",
+        "n|sch|public",
+        "n|tbl|public.Inbox",
+        "n|sch|public",
+        "n|col|public.IntegrationSms.inboxId",
+        "n|col|public.Inbox.id",
+        "e|uniqueness|public.Inbox.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationSmsService"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationSmsService.IntegrationSmsService_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationSmsService.IntegrationSmsService_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationSmsService.IntegrationSmsService_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationSmsService.IntegrationSmsService_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationSmsService",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationSmsService.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationSms",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationSmsService",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "smsOptIn",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "phoneNumber",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "providerNumberId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "serviceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "inboxId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "accountSid",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "messagingServiceSid",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "webhookBaseUrl",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_serviceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "serviceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_inboxId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "inboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_phoneNumber_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "phoneNumber",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "IntegrationSmsService_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "IntegrationSmsService_workspaceId_accountSid_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "accountSid",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_serviceId_IntegrationSmsService_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "serviceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "IntegrationSmsService",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_inboxId_Inbox_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "inboxId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Inbox",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "IntegrationSmsService_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSms",
+        "name": "IntegrationSms_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationSmsService",
+        "name": "IntegrationSmsService_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

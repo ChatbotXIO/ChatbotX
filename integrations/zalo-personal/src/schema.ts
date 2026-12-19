@@ -25,12 +25,15 @@ const storedBlobSchema = z.object({
  * same way (see `lib/proxy.ts`): every Zalo call of the account goes through
  * it. It lives here, not in a column, so every path that hands a channel its
  * auth (sends, flow steps, the listener, verification) carries it along.
+ * The blob holds a list; `proxyActive` (not secret) is the index of the one
+ * in use, moved to the next working one when it dies.
  */
 export const zaloPersonalAuthSchema = z.object({
   authType: z.literal("custom"),
   zaloUserId: z.string().trim().min(1),
   session: storedBlobSchema,
   proxy: storedBlobSchema.optional(),
+  proxyActive: z.number().int().min(0).optional(),
 })
 export type ZaloPersonalAuthValue = z.infer<typeof zaloPersonalAuthSchema>
 

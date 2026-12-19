@@ -958,6 +958,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/channels/api/typing",
   },
   {
+    "method": "POST",
+    "operationId": "commentAutomations.createTestLink",
+    "path": "/v1/comment-automations/{id}/test-links",
+  },
+  {
     "method": "GET",
     "operationId": "commentAutomations.getMissedCommentRun",
     "path": "/v1/comment-automations/{id}/missed-comment-runs",
@@ -2788,6 +2793,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/conversations/{conversationId}/messages",
   },
   {
+    "method": "POST",
+    "operationId": "messages.createAttachmentUpload",
+    "path": "/v1/messages/attachment-uploads",
+  },
+  {
     "method": "DELETE",
     "operationId": "messages.delete",
     "path": "/v1/conversations/{conversationId}/messages/{messageId}",
@@ -2833,6 +2843,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/capi/custom-connection",
   },
   {
+    "method": "POST",
+    "operationId": "messengerChannels.createCommentHelperInvite",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
+  },
+  {
     "method": "DELETE",
     "operationId": "messengerChannels.disconnect",
     "path": "/v1/messenger-channels/{id}",
@@ -2853,6 +2868,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/coexist",
   },
   {
+    "method": "POST",
+    "operationId": "messengerChannels.getCommentHelperConnectLink",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/connect-link",
+  },
+  {
+    "method": "GET",
+    "operationId": "messengerChannels.getCommentHelpers",
+    "path": "/v1/messenger-channels/{id}/comment-helpers",
+  },
+  {
     "method": "GET",
     "operationId": "messengerChannels.getSettings",
     "path": "/v1/messenger-channels/{id}/settings",
@@ -2863,9 +2888,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels",
   },
   {
+    "method": "GET",
+    "operationId": "messengerChannels.listCommentHelperInvites",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "messengerChannels.patchCommentHelperSettings",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/settings",
+  },
+  {
     "method": "PATCH",
     "operationId": "messengerChannels.patchSettings",
     "path": "/v1/messenger-channels/{id}/settings",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "messengerChannels.removeCommentHelper",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/{helperId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "messengerChannels.revokeCommentHelperInvite",
+    "path": "/v1/messenger-channels/{id}/comment-helpers/invites/{inviteId}",
   },
   {
     "method": "POST",
@@ -4319,6 +4364,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "smsChannels.connectTwilio",
+    "path": "/v1/sms-channels/twilio",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "smsChannels.disconnect",
+    "path": "/v1/sms-channels/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "smsChannels.list",
+    "path": "/v1/sms-channels",
+  },
+  {
+    "method": "POST",
+    "operationId": "smsChannels.listTwilioNumbers",
+    "path": "/v1/sms-channels/twilio/numbers",
+  },
+  {
+    "method": "POST",
     "operationId": "smtpIntegrations.create",
     "path": "/v1/smtp-integrations",
   },
@@ -5586,6 +5651,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "zaloPersonal.setProxy",
     "path": "/v1/zalo-personal/{id}/proxy",
+  },
+  {
+    "method": "PUT",
+    "operationId": "zaloPersonal.setProxyRetry",
+    "path": "/v1/zalo-personal/{id}/proxy-retry",
   },
   {
     "method": "POST",

@@ -21,10 +21,8 @@ import {
 } from "@/features/channel-posts/components/share-post-picker"
 import { useChatStore } from "@/features/chat/store/chat-store-provider"
 import { disableBotAfterMemberReplyAction } from "@/features/conversations/actions/disable-bot-after-member-reply.action"
-import {
-  BOT_DISABLE_DURATION_MS,
-  isConversationActive,
-} from "@/features/conversations/utils/bot-state"
+import { useCacheBotStates } from "@/features/conversations/hooks/use-cache-bot-states"
+import { isConversationActive } from "@/features/conversations/utils/bot-state"
 import { createMessageAction } from "../actions/create-message.action"
 import { getChannelPostRefusal } from "../lib/channel-post-refusal"
 
@@ -46,12 +44,13 @@ export function SendChannelPostDialogTrigger({
   const t = useTranslations()
   const [open, setOpen] = useState(false)
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null)
-  const { activeConversationId, conversations, updateConversation } =
-    useChatStore((state) => state)
+  const { activeConversationId, conversations } = useChatStore((state) => state)
   const conversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
     [conversations, activeConversationId],
   )
+
+  const cacheBotStates = useCacheBotStates()
 
   const { execute: disableBot } = useAction(
     disableBotAfterMemberReplyAction.bind(
@@ -59,14 +58,7 @@ export function SendChannelPostDialogTrigger({
       conversation?.workspaceId ?? "",
     ),
     {
-      onSuccess: () => {
-        if (conversation) {
-          updateConversation(conversation.id, {
-            botEnabled: false,
-            botResumeAt: new Date(Date.now() + BOT_DISABLE_DURATION_MS),
-          })
-        }
-      },
+      onSuccess: ({ data }) => cacheBotStates(data),
       onError: ({ error }) => {
         if (error.serverError) {
           toast.error(error.serverError)

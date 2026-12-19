@@ -16,6 +16,7 @@ import {
   type CommentIncludeKeywords,
   type CommentOptions,
   type CommentReply,
+  type CommentReplyRule,
   canProcessMissedComments,
   commentAutomationChannelSupportsDelete,
   commentAutomationChannelSupportsHideGif,
@@ -46,6 +47,7 @@ import { createId } from "@chatbotx.io/utils"
 import { formatInTimeZone } from "date-fns-tz"
 import { aiAgentService } from "../ai-agent/service"
 import { BaseService } from "../base.service"
+import { customFieldService } from "../custom-field/service"
 import { decisionCommentModerationService } from "../decision/comment-moderation-service"
 import { notFoundException, validationException } from "../errors"
 import { flowService } from "../flow/service"
@@ -65,6 +67,11 @@ import {
   normalizeCommentPostTarget,
   withNormalizedPostTarget,
 } from "./post-target"
+import {
+  type AutomationReplies,
+  listAutomationReplies,
+  normalizeReplyRulesForChannel,
+} from "./reply-rules"
 
 type ListFbCommentsInput = {
   workspaceId: string
@@ -147,6 +154,40 @@ type ThreadsCommentAutomationPost = {
 
 type ThreadsCommentAutomationIncludeKeywords = CommentIncludeKeywords
 
+/** The phone and save-to-field options every channel shares. */
+type CommentReplyGateOptions = Pick<
+  CommentOptions,
+  | "skipPublicReplyIfContactHasPhone"
+  | "skipPrivateReplyIfContactHasPhone"
+  | "skipPrivateReplyIfCommentHasPhone"
+  | "savePhoneToContact"
+  | "saveToCustomFields"
+>
+
+/**
+ * Copies the shared phone and save-to-field options, keeping a key out when
+ * the request left it out so the stored jsonb stays as small as before.
+ */
+function pickReplyGateOptions(
+  input: CommentReplyGateOptions | undefined,
+): CommentReplyGateOptions {
+  const picked: CommentReplyGateOptions = {}
+  for (const key of [
+    "skipPublicReplyIfContactHasPhone",
+    "skipPrivateReplyIfContactHasPhone",
+    "skipPrivateReplyIfCommentHasPhone",
+    "savePhoneToContact",
+  ] as const) {
+    if (input?.[key] !== undefined) {
+      picked[key] = input[key]
+    }
+  }
+  if (input?.saveToCustomFields) {
+    picked.saveToCustomFields = input.saveToCustomFields
+  }
+  return picked
+}
+
 type ThreadsCommentAutomationOptions = {
   replyToNewContactsOnly: boolean
   replyOncePerUserPerPost: boolean
@@ -155,7 +196,7 @@ type ThreadsCommentAutomationOptions = {
   ignoreCommentReplies: boolean
   trackUserTags?: boolean
   onlyCommentsWithImage?: boolean
-}
+} & CommentReplyGateOptions
 
 type ThreadsCommentAutomationReplyAfter = {
   type:
@@ -176,6 +217,9 @@ type CreateThreadsCommentAutomationInput = {
   name: string
   post: ThreadsCommentAutomationPost
   publicReply: ThreadsCommentAutomationReply
+  replyRules?: CommentReplyRule[]
+  startTime?: string | null
+  endTime?: string | null
   includeKeywords: ThreadsCommentAutomationIncludeKeywords
   excludeKeywords: string[]
   excludeKeywordsType?: CommentExcludeKeywordsType
@@ -226,7 +270,7 @@ type TiktokCommentAutomationOptions = {
   replyToUsersWhoCommentedOnOtherPosts: boolean
   ignoreCommentReplies: boolean
   trackUserTags?: boolean
-}
+} & CommentReplyGateOptions
 
 /**
  * The DM half TikTok can actually deliver. `flow` is absent, not optional —
@@ -259,6 +303,9 @@ type CreateTiktokCommentAutomationInput = {
   name: string
   post: ThreadsCommentAutomationPost
   publicReply: ThreadsCommentAutomationReply
+  replyRules?: CommentReplyRule[]
+  startTime?: string | null
+  endTime?: string | null
   privateReply?: TiktokCommentAutomationPrivateReply
   includeKeywords: ThreadsCommentAutomationIncludeKeywords
   excludeKeywords: string[]
@@ -277,15 +324,13 @@ type UpdateTiktokCommentAutomationInput = Partial<
   isActive?: boolean
 }
 
-type FlowReplyLike = { type: string; value: string | null } | null | undefined
-
-/** The flows a write's replies point at: parents locked with the automation. */
-const replyFlowParents = (replies: {
-  privateReply?: FlowReplyLike
-  publicReply?: FlowReplyLike
-}): TemplateLockKey[] =>
-  [replies.privateReply, replies.publicReply].flatMap((reply) =>
-    reply?.type === "flow" && reply.value
+/**
+ * The flows a write's replies point at — the default pair and every reply
+ * rule's pair: parents locked with the automation.
+ */
+const replyFlowParents = (replies: AutomationReplies): TemplateLockKey[] =>
+  listAutomationReplies(replies).flatMap(({ reply }) =>
+    reply.type === "flow" && reply.value
       ? [{ kind: "flow" as const, resourceId: reply.value }]
       : [],
   )
@@ -341,6 +386,7 @@ class CommentAutomationService extends BaseService {
       ignoreCommentReplies: input?.ignoreCommentReplies ?? true,
       trackUserTags: input?.trackUserTags ?? false,
       onlyCommentsWithImage: input?.onlyCommentsWithImage ?? false,
+      ...pickReplyGateOptions(input),
     }
   }
 
@@ -409,6 +455,7 @@ class CommentAutomationService extends BaseService {
         input?.replyToUsersWhoCommentedOnOtherPosts ?? true,
       ignoreCommentReplies: input?.ignoreCommentReplies ?? true,
       trackUserTags: input?.trackUserTags ?? false,
+      ...pickReplyGateOptions(input),
     }
   }
 
@@ -1059,11 +1106,51 @@ class CommentAutomationService extends BaseService {
    */
   private withNormalizedReplies<
     T extends Partial<FbCommentAutomationWriteData>,
-  >(data: T): T {
-    if (!data.publicReply) {
-      return data
+  >(type: CommentAutomationType, data: T): T {
+    const next: T = { ...data }
+    if (data.publicReply) {
+      next.publicReply = normalizeReplyTexts(data.publicReply)
     }
-    return { ...data, publicReply: normalizeReplyTexts(data.publicReply) }
+    if (data.replyRules) {
+      next.replyRules = normalizeReplyRulesForChannel(data.replyRules, {
+        type,
+      })
+    }
+    return next
+  }
+
+  /**
+   * The custom fields `options.saveToCustomFields` writes to must be this
+   * workspace's: checked at write time so a stale or foreign id fails loudly
+   * instead of silently saving nothing on every comment.
+   */
+  private async assertSaveToCustomFieldsExist(
+    workspaceId: string,
+    options: Pick<CommentOptions, "saveToCustomFields"> | null | undefined,
+    tx?: DatabaseClient,
+  ): Promise<void> {
+    const targets = options?.saveToCustomFields
+    if (!targets) {
+      return
+    }
+    const ids = [...new Set(Object.values(targets).filter(Boolean))] as string[]
+    if (ids.length === 0) {
+      return
+    }
+    const found = await customFieldService.findManyByIds({
+      workspaceId,
+      ids,
+      tx,
+    })
+    const foundIds = new Set(found.map((field) => field.id))
+    for (const [key, id] of Object.entries(targets)) {
+      if (id && !foundIds.has(id)) {
+        throw validationException(
+          `options.saveToCustomFields.${key}`,
+          "Custom field not found",
+        )
+      }
+    }
   }
 
   /**
@@ -1073,19 +1160,21 @@ class CommentAutomationService extends BaseService {
    */
   private async assertReplyFlowsExist(
     workspaceId: string,
-    replies: { privateReply?: FlowReplyLike; publicReply?: FlowReplyLike },
+    replies: AutomationReplies & {
+      options?: Pick<CommentOptions, "saveToCustomFields"> | null
+    },
     tx?: DatabaseClient,
   ): Promise<void> {
-    for (const field of ["privateReply", "publicReply"] as const) {
-      const reply = replies[field]
-      if (reply?.type !== "flow" || !reply.value) {
+    for (const { path, reply } of listAutomationReplies(replies)) {
+      if (reply.type !== "flow" || !reply.value) {
         continue
       }
       const exists = await flowService.exists(workspaceId, reply.value, tx)
       if (!exists) {
-        throw validationException(field, "Flow not found")
+        throw validationException(path, "Flow not found")
       }
     }
+    await this.assertSaveToCustomFieldsExist(workspaceId, replies.options, tx)
   }
 
   async createMessenger(input: {
@@ -1122,7 +1211,12 @@ class CommentAutomationService extends BaseService {
         id: createId(),
         workspaceId: input.workspaceId,
         type: commentAutomationTypes.enum.messenger,
-        ...withNormalizedPostTarget(this.withNormalizedReplies(input.data)),
+        ...withNormalizedPostTarget(
+          this.withNormalizedReplies(
+            commentAutomationTypes.enum.messenger,
+            input.data,
+          ),
+        ),
       })
       .returning()
     return created
@@ -1161,7 +1255,14 @@ class CommentAutomationService extends BaseService {
 
         const [updated] = await tx
           .update(commentAutomationModel)
-          .set(withNormalizedPostTarget(this.withNormalizedReplies(data)))
+          .set(
+            withNormalizedPostTarget(
+              this.withNormalizedReplies(
+                commentAutomationTypes.enum.messenger,
+                data,
+              ),
+            ),
+          )
           .where(
             and(
               eq(commentAutomationModel.id, ctx.id),
@@ -1415,6 +1516,13 @@ class CommentAutomationService extends BaseService {
     const next: T = { ...data }
     if (!capabilities.publicReply) {
       next.publicReply = { type: "none", value: null }
+      const replyRules = data.replyRules ?? existing?.replyRules
+      if (replyRules) {
+        next.replyRules = normalizeReplyRulesForChannel(replyRules, {
+          type,
+          allowPublicReply: false,
+        })
+      }
     }
     const options = data.options ?? existing?.options
     if (!capabilities.likeComment && options) {
@@ -1487,7 +1595,9 @@ class CommentAutomationService extends BaseService {
             input.type,
             this.withSupportedHideComments(
               input.type,
-              withNormalizedPostTarget(this.withNormalizedReplies(input.data)),
+              withNormalizedPostTarget(
+                this.withNormalizedReplies(input.type, input.data),
+              ),
             ),
           ),
         ),
@@ -1538,7 +1648,9 @@ class CommentAutomationService extends BaseService {
                 this.withSupportedHideComments(
                   // `findInstagramOrFail` only matches `igCommentAutomationTypes`.
                   type,
-                  withNormalizedPostTarget(this.withNormalizedReplies(data)),
+                  withNormalizedPostTarget(
+                    this.withNormalizedReplies(type, data),
+                  ),
                 ),
               ),
               existing,
@@ -1643,6 +1755,7 @@ class CommentAutomationService extends BaseService {
   }): Promise<CommentAutomationModel> {
     const replyParents = replyFlowParents({
       publicReply: props.data.publicReply,
+      replyRules: props.data.replyRules,
     })
     if (!props.tx && replyParents.length > 0) {
       return await withTemplateLockedTransaction((tx) =>
@@ -1655,7 +1768,11 @@ class CommentAutomationService extends BaseService {
     }
     await this.assertReplyFlowsExist(
       workspaceId,
-      { publicReply: data.publicReply },
+      {
+        publicReply: data.publicReply,
+        replyRules: data.replyRules,
+        options: data.options,
+      },
       tx,
     )
     await this.assertModerationConfigured(workspaceId, data.hideComments)
@@ -1677,6 +1794,11 @@ class CommentAutomationService extends BaseService {
         post: normalizeCommentPostTarget(data.post),
         privateReply: this.threadsDefaults.privateReply,
         publicReply: normalizeReplyTexts(data.publicReply as CommentReply),
+        replyRules: normalizeReplyRulesForChannel(data.replyRules ?? [], {
+          type: this.threadsType,
+        }),
+        startTime: data.startTime ?? null,
+        endTime: data.endTime ?? null,
         includeKeywords: data.includeKeywords,
         excludeKeywords: data.excludeKeywords,
         excludeKeywordsType: data.excludeKeywordsType ?? "contain",
@@ -1706,7 +1828,10 @@ class CommentAutomationService extends BaseService {
           workspaceId: props.workspaceId,
           initialKeys: [
             { kind: "fbCommentAutomation", resourceId: props.id },
-            ...replyFlowParents({ publicReply: props.data.publicReply }),
+            ...replyFlowParents({
+              publicReply: props.data.publicReply,
+              replyRules: props.data.replyRules,
+            }),
           ],
         },
       )
@@ -1722,12 +1847,19 @@ class CommentAutomationService extends BaseService {
       resourceKind: "fbCommentAutomation",
       resourceIds: [id],
       changedKeys: changedKeysOf(existingThreads, data),
-      referencedParents: replyFlowParents({ publicReply: data.publicReply }),
+      referencedParents: replyFlowParents({
+        publicReply: data.publicReply,
+        replyRules: data.replyRules,
+      }),
       tx,
     })
     await this.assertReplyFlowsExist(
       workspaceId,
-      { publicReply: data.publicReply },
+      {
+        publicReply: data.publicReply,
+        replyRules: data.replyRules,
+        options: data.options,
+      },
       tx,
     )
     await this.assertModerationConfigured(workspaceId, data.hideComments)
@@ -1760,6 +1892,17 @@ class CommentAutomationService extends BaseService {
     }
     if (data.publicReply !== undefined) {
       values.publicReply = normalizeReplyTexts(data.publicReply as CommentReply)
+    }
+    if (data.replyRules !== undefined) {
+      values.replyRules = normalizeReplyRulesForChannel(data.replyRules, {
+        type: this.threadsType,
+      })
+    }
+    if (data.startTime !== undefined) {
+      values.startTime = data.startTime
+    }
+    if (data.endTime !== undefined) {
+      values.endTime = data.endTime
     }
     if (data.includeKeywords !== undefined) {
       values.includeKeywords = data.includeKeywords
@@ -1873,6 +2016,7 @@ class CommentAutomationService extends BaseService {
   }): Promise<CommentAutomationModel> {
     const replyParents = replyFlowParents({
       publicReply: props.data.publicReply,
+      replyRules: props.data.replyRules,
     })
     if (!props.tx && replyParents.length > 0) {
       return await withTemplateLockedTransaction((tx) =>
@@ -1885,7 +2029,11 @@ class CommentAutomationService extends BaseService {
     }
     await this.assertReplyFlowsExist(
       workspaceId,
-      { publicReply: data.publicReply },
+      {
+        publicReply: data.publicReply,
+        replyRules: data.replyRules,
+        options: data.options,
+      },
       tx,
     )
     await this.assertModerationConfigured(workspaceId, data.hideComments)
@@ -1907,6 +2055,11 @@ class CommentAutomationService extends BaseService {
         post: normalizeCommentPostTarget(data.post),
         privateReply: this.buildTiktokPrivateReply(data.privateReply),
         publicReply: normalizeReplyTexts(data.publicReply as CommentReply),
+        replyRules: normalizeReplyRulesForChannel(data.replyRules ?? [], {
+          type: this.tiktokType,
+        }),
+        startTime: data.startTime ?? null,
+        endTime: data.endTime ?? null,
         includeKeywords: data.includeKeywords,
         excludeKeywords: data.excludeKeywords,
         excludeKeywordsType: data.excludeKeywordsType ?? "contain",
@@ -1936,7 +2089,10 @@ class CommentAutomationService extends BaseService {
           workspaceId: props.workspaceId,
           initialKeys: [
             { kind: "fbCommentAutomation", resourceId: props.id },
-            ...replyFlowParents({ publicReply: props.data.publicReply }),
+            ...replyFlowParents({
+              publicReply: props.data.publicReply,
+              replyRules: props.data.replyRules,
+            }),
           ],
         },
       )
@@ -1952,12 +2108,19 @@ class CommentAutomationService extends BaseService {
       resourceKind: "fbCommentAutomation",
       resourceIds: [id],
       changedKeys: changedKeysOf(existingTiktok, data),
-      referencedParents: replyFlowParents({ publicReply: data.publicReply }),
+      referencedParents: replyFlowParents({
+        publicReply: data.publicReply,
+        replyRules: data.replyRules,
+      }),
       tx,
     })
     await this.assertReplyFlowsExist(
       workspaceId,
-      { publicReply: data.publicReply },
+      {
+        publicReply: data.publicReply,
+        replyRules: data.replyRules,
+        options: data.options,
+      },
       tx,
     )
     await this.assertModerationConfigured(workspaceId, data.hideComments)
@@ -1993,6 +2156,17 @@ class CommentAutomationService extends BaseService {
     }
     if (data.privateReply !== undefined) {
       values.privateReply = this.buildTiktokPrivateReply(data.privateReply)
+    }
+    if (data.replyRules !== undefined) {
+      values.replyRules = normalizeReplyRulesForChannel(data.replyRules, {
+        type: this.tiktokType,
+      })
+    }
+    if (data.startTime !== undefined) {
+      values.startTime = data.startTime
+    }
+    if (data.endTime !== undefined) {
+      values.endTime = data.endTime
     }
     if (data.includeKeywords !== undefined) {
       values.includeKeywords = data.includeKeywords

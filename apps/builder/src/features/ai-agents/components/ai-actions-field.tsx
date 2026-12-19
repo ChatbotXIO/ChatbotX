@@ -19,6 +19,7 @@ import { ArrowDownIcon, ArrowUpIcon, CopyIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form"
+import { BotPauseDurationFormField } from "@/features/conversations/components/bot-pause-duration-form-field"
 import type { CreateAIAgentRequest } from "../schema/action"
 import { ActionPromptPopover } from "./action-prompt-popover"
 
@@ -389,6 +390,9 @@ function AIAgentActionEditor({
           required
           searchPlaceholder={tGlobal("actions.search")}
         />
+      )}
+      {type === "transfer_to_human" && (
+        <BotPauseDurationFormField name={`${base}.botPauseDuration`} />
       )}
       {type === "assign_conversation" && (
         <ComboboxField

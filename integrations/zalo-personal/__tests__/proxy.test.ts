@@ -1,12 +1,18 @@
 import { once } from "node:events"
 import { createServer, request as httpRequest, type Server } from "node:http"
 import { type AddressInfo, connect, type Socket } from "node:net"
+import { encryptUtils } from "@chatbotx.io/encryption"
 import { HttpsProxyAgent } from "https-proxy-agent"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import {
   buildZaloProxyOptions,
   describeZaloProxy,
+  encryptZaloProxyUrls,
+  MAX_ZALO_PROXIES,
   parseZaloProxyUrl,
+  pickWorkingZaloProxy,
+  readZaloProxyUrl,
+  readZaloProxyUrls,
   ZaloProxyUrlError,
 } from "../src/lib/proxy"
 import { testZaloProxy } from "../src/lib/proxy-check"
@@ -176,6 +182,77 @@ describe("buildZaloProxyOptions", () => {
   ])("rejects %s without echoing its password", (value) => {
     expect(() => buildZaloProxyOptions(value)).toThrowError(ZaloProxyUrlError)
     expect(() => buildZaloProxyOptions(value)).not.toThrowError(PASSWORD)
+  })
+})
+
+describe("proxy lists", () => {
+  const session = { v: 1 as const, iv: "iv", text: "x", tag: "t" }
+  const A = "http://user:pass@203.0.113.7:3128"
+  const B = "http://203.0.113.8:8080"
+
+  it("stores the list encrypted and reads the proxy in use", async () => {
+    const proxy = await encryptZaloProxyUrls("uid-1", [A, B])
+    expect(JSON.stringify(proxy)).not.toContain("pass")
+    const auth = { zaloUserId: "uid-1", session, proxy }
+    expect(await readZaloProxyUrls(auth)).toEqual([`${A}/`, `${B}/`])
+    expect(await readZaloProxyUrl(auth)).toBe(`${A}/`)
+    expect(await readZaloProxyUrl({ ...auth, proxyActive: 1 })).toBe(`${B}/`)
+    // Past the end of a shorter list: back to the first.
+    expect(await readZaloProxyUrl({ ...auth, proxyActive: 5 })).toBe(`${A}/`)
+  })
+
+  it("reads a proxy saved before lists existed as a list of one", async () => {
+    const proxy = await encryptUtils.encryptObject(
+      { url: `${A}/` },
+      "zaloPersonal:proxy:uid-1",
+    )
+    const auth = { zaloUserId: "uid-1", session, proxy }
+    expect(await readZaloProxyUrls(auth)).toEqual([`${A}/`])
+    expect(await readZaloProxyUrl(auth)).toBe(`${A}/`)
+  })
+
+  it("refuses an empty list, a too long one and a bad URL", async () => {
+    await expect(encryptZaloProxyUrls("uid-1", [])).rejects.toThrow(
+      ZaloProxyUrlError,
+    )
+    await expect(
+      encryptZaloProxyUrls("uid-1", new Array(MAX_ZALO_PROXIES + 1).fill(A)),
+    ).rejects.toThrow(ZaloProxyUrlError)
+    await expect(
+      encryptZaloProxyUrls("uid-1", [A, "socks5://x:1"]),
+    ).rejects.toThrow(ZaloProxyUrlError)
+  })
+})
+
+describe("pickWorkingZaloProxy", () => {
+  const urls = ["a", "b", "c"]
+  const working =
+    (...alive: string[]) =>
+    (url: string) =>
+      Promise.resolve({ ok: alive.includes(url) })
+
+  it("keeps the proxy in use when it answers", async () => {
+    expect(await pickWorkingZaloProxy(urls, 1, working("b", "c"))).toEqual({
+      status: "ok",
+      index: 1,
+    })
+  })
+
+  it("moves to the next working one, wrapping round", async () => {
+    expect(await pickWorkingZaloProxy(urls, 1, working("c"))).toEqual({
+      status: "switched",
+      index: 2,
+    })
+    expect(await pickWorkingZaloProxy(urls, 2, working("a", "b"))).toEqual({
+      status: "switched",
+      index: 0,
+    })
+  })
+
+  it("reports when none answers", async () => {
+    expect(await pickWorkingZaloProxy(urls, 0, working())).toEqual({
+      status: "allDead",
+    })
   })
 })
 

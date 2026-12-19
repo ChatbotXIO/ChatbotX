@@ -19,6 +19,7 @@ const FILTER_LABEL_KEY = {
   tagIds: "inboxFilters.filterBy.tagsInclude",
   excludeTagIds: "inboxFilters.filterBy.tagsExclude",
   assignedIds: "inboxFilters.filterBy.assignee",
+  inboxIds: "fields.inbox.label",
   postIds: "inboxFilters.source.title",
   excludePostIds: "inboxFilters.source.title",
 } as const

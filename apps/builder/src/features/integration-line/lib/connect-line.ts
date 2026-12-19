@@ -148,15 +148,17 @@ const toTypedConnectError = (error: unknown, stage: ConnectStage): unknown => {
  */
 const assertLineCreatable = async (props: {
   workspaceId: string | undefined
-  ownerId: string
+  hostTenantId: string
 }): Promise<void> => {
-  const { workspaceId, ownerId } = props
+  const { workspaceId, hostTenantId } = props
   if (workspaceId) {
     await assertChannelCreatable(workspaceId, "line")
     return
   }
-  // New workspace: the owner is the creating user; no connected channels yet.
-  const creatable = await tenantService.resolveVisibleChannels(ownerId)
+  // New workspace: created in the host's tenant; no connected channels yet.
+  const creatable = await tenantService.resolveVisibleChannels({
+    tenantId: hostTenantId,
+  })
   if (!creatable.includes("line")) {
     throw channelHiddenException("line")
   }
@@ -194,7 +196,7 @@ async function connectLineSteps(
   const integration = integrations.line
   const hostTenantId = await resolveRequestTenantId()
   const ownerId = await resolveConnectOwnerIdForCaller({ workspaceId, user })
-  await assertLineCreatable({ workspaceId, ownerId })
+  await assertLineCreatable({ workspaceId, hostTenantId })
   const { auth, bot } = await inStage("credentials", () =>
     integration.runAction("connect", { channelId, channelSecret }),
   )

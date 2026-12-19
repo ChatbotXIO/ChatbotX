@@ -525,3 +525,41 @@ describe("workspaceTokenAuthMidddleware", () => {
     expect(resolvePrincipal).not.toHaveBeenCalled()
   })
 })
+
+describe("deletes with a Claude connector token", () => {
+  const callOAuth = async (audience: string, method: string, path: string) => {
+    findWorkspaceByTokenHash.mockResolvedValue(undefined)
+    verifyMcpAccessToken.mockResolvedValue({
+      audience,
+      clientId: "client-oauth",
+      issuer: "https://app.example.com",
+      tenantId: "tenant-1",
+      userId: "user-oauth",
+    })
+    resolvePrincipal.mockResolvedValue({
+      kind: "principal",
+      principal: oauthPrincipal,
+    })
+    return await callMiddleware(
+      new Headers({
+        Authorization: "Bearer header.payload.signature",
+        "x-workspace-id": "ws-oauth",
+      }),
+      method,
+      undefined,
+      path,
+    )
+  }
+
+  // No workspace switch gates them: a delete runs within the user's own
+  // permissions, after the user approves it in the connector.
+  test.each([
+    ["https://app.example.com/mcp/claude", "DELETE", "/v1/contacts/{id}"],
+    ["https://app.example.com/mcp/claude", "POST", "/v1/products/bulk-delete"],
+    ["https://app.example.com/mcp/claude", "POST", "/v1/contacts/bulk/delete"],
+    ["https://bots.reseller.test/mcp/claude", "DELETE", "/v1/x/{id}"],
+  ])("%s token passes %s %s", async (audience, method, path) => {
+    await callOAuth(audience, method, path)
+    expect(next).toHaveBeenCalledTimes(1)
+  })
+})

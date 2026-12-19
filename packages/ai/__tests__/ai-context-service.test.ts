@@ -129,6 +129,42 @@ describe("aiContextService.getOrInitContext", () => {
     expect(result?.history.map((message) => message.messageId)).toEqual(["10"])
   })
 
+  test("leaves the messages excludeMessage names out of a new context and its summary", async () => {
+    const findAIContextMessages = vi.fn().mockResolvedValue([
+      {
+        id: "1",
+        text: "how much?",
+        senderType: "contact",
+        createdAt: new Date("2026-06-01T00:00:00.000Z"),
+      },
+      {
+        id: "2",
+        text: "that lamp",
+        senderType: "contact",
+        createdAt: new Date("2026-06-01T00:00:12.000Z"),
+      },
+    ])
+    mocks.createMessageRepository.mockResolvedValue({ findAIContextMessages })
+    mocks.findConversationAIContextState.mockResolvedValue({
+      aiContextLastMessageId: null,
+      lastActivityAt: new Date("2026-06-01T00:00:12.000Z"),
+    })
+    mocks.summarizeConversation.mockResolvedValue("summary")
+
+    const result = await aiContextService.getOrInitContext({
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      excludeMessage: (message) => message.id === "2",
+    })
+
+    expect(result?.history.map((m) => m.messageId)).toEqual(["1"])
+    expect(mocks.summarizeConversation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        messages: [{ role: "user", content: "how much?" }],
+      }),
+    )
+  })
+
   test("assigns a unique, monotonic seq to each initial history entry", async () => {
     const createdAt = new Date("2026-06-01T00:00:00.000Z")
     const findAIContextMessages = vi.fn().mockResolvedValue([

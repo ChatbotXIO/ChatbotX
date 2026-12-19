@@ -19,6 +19,14 @@ type Exit = { href: string } | "back"
 
 const SENTINEL_KEY = "__leaveGuard"
 
+/** The dialog's already translated texts, for a page that needs its own wording. */
+export type LeaveGuardCopy = {
+  title: string
+  body: string
+  stay: string
+  leave: string
+}
+
 /** The in-app link a click would follow, or `null` when the browser or the page handles it. */
 function findGuardedHref(event: MouseEvent): string | null {
   if (
@@ -70,11 +78,30 @@ const isSentinelCurrent = (id: string) =>
  *
  * The caller renders `dialog`, and leaves after a save with `navigate(href)`.
  */
-export function useLeaveGuard(dirty: boolean): {
+export function useLeaveGuard(
+  dirty: boolean,
+  options?: {
+    /** Own wording, for a page that needs it. */
+    copy?: LeaveGuardCopy
+    /**
+     * Whether the browser's Back button is held too (default). A page that
+     * rewrites its own URL in place (the Inbox) turns it off: no sentinel
+     * entry is pushed, and only links and reload or close are guarded.
+     */
+    interceptBack?: boolean
+  },
+): {
   dialog: ReactNode
   navigate: (href: string) => void
 } {
   const t = useTranslations("dialog.leaveGuard")
+  const interceptBack = options?.interceptBack ?? true
+  const text: LeaveGuardCopy = options?.copy ?? {
+    title: t("title"),
+    body: t("body"),
+    stay: t("stay"),
+    leave: t("leave"),
+  }
   const router = useRouter()
   const [pendingExit, setPendingExit] = useState<Exit | null>(null)
   const isAllowed = useRef(false)
@@ -106,9 +133,11 @@ export function useLeaveGuard(dirty: boolean): {
     // Take over a sentinel already on the current entry (a stale one from an
     // earlier edit, or from an earlier instance of this page), and push a new
     // one only when there is none.
-    const onEntry: unknown = window.history.state?.[SENTINEL_KEY]
+    const onEntry: unknown = interceptBack
+      ? window.history.state?.[SENTINEL_KEY]
+      : undefined
     const id = typeof onEntry === "string" ? onEntry : crypto.randomUUID()
-    sentinelId.current = id
+    sentinelId.current = interceptBack ? id : null
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!isAllowed.current) {
@@ -130,7 +159,7 @@ export function useLeaveGuard(dirty: boolean): {
       setPendingExit({ href })
     }
 
-    if (typeof onEntry !== "string") {
+    if (interceptBack && typeof onEntry !== "string") {
       window.history.pushState(
         { ...window.history.state, [SENTINEL_KEY]: id },
         "",
@@ -143,7 +172,7 @@ export function useLeaveGuard(dirty: boolean): {
       window.removeEventListener("beforeunload", onBeforeUnload)
       document.removeEventListener("click", onClick, true)
     }
-  }, [dirty])
+  }, [dirty, interceptBack])
 
   useEffect(() => {
     const onPopState = () => {
@@ -199,12 +228,12 @@ export function useLeaveGuard(dirty: boolean): {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("body")}</AlertDialogDescription>
+          <AlertDialogTitle>{text.title}</AlertDialogTitle>
+          <AlertDialogDescription>{text.body}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("stay")}</AlertDialogCancel>
-          <AlertDialogAction onClick={leave}>{t("leave")}</AlertDialogAction>
+          <AlertDialogCancel>{text.stay}</AlertDialogCancel>
+          <AlertDialogAction onClick={leave}>{text.leave}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

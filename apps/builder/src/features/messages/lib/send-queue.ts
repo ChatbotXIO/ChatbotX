@@ -20,6 +20,12 @@ export type QueuedSend<TInput> = {
   input: TInput
   /** The optimistic row shown in the list, marked failed if the submit fails. */
   optimisticMessageId?: string | undefined
+  /**
+   * Set on each part of one composed message that went through the attachment
+   * upload. Such a part is never submitted by a flush on leaving the Inbox: the
+   * parts that were not sent come back from the saved draft.
+   */
+  batchId?: string | undefined
 }
 
 /** A send handed to the server, waiting for the channel's answer. */
@@ -314,6 +320,18 @@ export const takeWaitingSends = <TInput>(
     queue: { ...queue, waiting: queue.waiting.filter((item) => !pick(item)) },
     taken,
   }
+}
+
+/**
+ * The waiting messages a flush may submit: those ahead of the first part of a
+ * batch. A batch part is never submitted without awaiting the channel's answer,
+ * so a later part could overtake a failed earlier one.
+ */
+export const waitingSendsBeforeBatch = <TInput>(
+  waiting: readonly QueuedSend<TInput>[],
+): QueuedSend<TInput>[] => {
+  const firstBatchPart = waiting.findIndex((item) => item.batchId !== undefined)
+  return firstBatchPart === -1 ? [...waiting] : waiting.slice(0, firstBatchPart)
 }
 
 /** The time at which the in-flight message stops being waited for, if any. */

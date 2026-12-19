@@ -76,6 +76,7 @@ import { instagramChannelsPublicRouter } from "@/features/integration-instagram/
 import { lineChannelsPublicRouter } from "@/features/integration-line/api/public"
 import { messengerChannelsPublicRouter } from "@/features/integration-messenger/api/public"
 import { messengerTemplatesPublicRouter } from "@/features/integration-messenger/message-templates/api/public"
+import { smsPublicRouter } from "@/features/integration-sms/api/public"
 import { smtpIntegrationsPublicRouter } from "@/features/integration-smtp/api/public"
 import { tiktokChannelsPublicRouter } from "@/features/integration-tiktok/api/public"
 import { voicePublicRouter } from "@/features/integration-voice/api/public"
@@ -313,5 +314,6 @@ export const publicRouter = {
   lineChannels: lineChannelsPublicRouter,
   zaloPersonal: zaloPersonalPublicRouter,
   zaloChannels: zaloChannelsPublicRouter,
+  smsChannels: smsPublicRouter,
   voiceChannels: voicePublicRouter,
 }

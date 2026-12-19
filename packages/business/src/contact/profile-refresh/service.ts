@@ -26,6 +26,7 @@ import {
   hasEmptyProfileName,
   hasOnDemandProfileApi,
   hasProfileName,
+  isMissingLateProfileDetails,
 } from "./rules"
 
 /**
@@ -34,12 +35,18 @@ import {
  * failure along the way surfaces inside `refresh()` as `failed` + cooldown —
  * nothing channel-related happens before the service decides to fetch.
  */
-export type ContactProfileFetcher = () => Promise<
-  IncomingContact | null | undefined
->
+export type ContactProfileFetcher = (options?: {
+  /** `false` when the picture is not needed, so none is downloaded or stored. */
+  includeAvatar?: boolean
+}) => Promise<IncomingContact | null | undefined>
 
 export type ContactProfileRefreshResult =
-  | { status: "updated"; contact: ContactModel }
+  | {
+      status: "updated"
+      contact: ContactModel
+      /** The language this refresh stored on the contact inbox, if any. */
+      language?: string
+    }
   | {
       status: "skipped"
       reason: "profileComplete" | "coolingDown" | "channelNotCapable"
@@ -153,25 +160,26 @@ const normalizeChannelApiProfile = (
  * UPDATE itself. A failure — or a lost race (zero rows matched) — is
  * logged at `warn`/no-op respectively and never changes the refresh
  * result — the `updated` outcome and the write to `Contact` already
- * succeeded.
+ * succeeded. Returns the language only when this call stored it.
  */
 const writeContactInboxLanguageIfEmpty = async (props: {
   workspaceId: string
   contactInbox: Pick<ContactInboxModel, "id" | "contactId" | "language">
   language: string | undefined
-}): Promise<void> => {
+}): Promise<string | undefined> => {
   const { workspaceId, contactInbox, language } = props
   if (!(language && !contactInbox.language)) {
     return
   }
 
   try {
-    await contactInboxService.updateLanguageIfEmpty({
+    const updated = await contactInboxService.updateLanguageIfEmpty({
       workspaceId,
       contactId: contactInbox.contactId,
       contactInboxId: contactInbox.id,
       language,
     })
+    return updated?.language ?? undefined
   } catch (error) {
     logger.warn(
       { error, contactInboxId: contactInbox.id, workspaceId },
@@ -325,6 +333,52 @@ export const applyContactProfileIfNameEmpty = async (
   )
 
 /**
+ * Fills a named contact's empty gender, locale, timezone and language from the
+ * channel. Never touches the name or avatar, nor a value already stored.
+ * Optional data nobody asked for, so a failure is only logged: no Error Log
+ * row and no cooldown.
+ */
+const fillMissingDetails = async (
+  input: RefreshContactProfileInput,
+): Promise<ContactProfileRefreshResult> => {
+  const { workspaceId, contactId, contactInbox, accessScope, fetchProfile } =
+    input
+  try {
+    const profile = await fetchProfile({ includeAvatar: false })
+    if (!profile) {
+      return { status: "unavailable" }
+    }
+    const { update, language } = normalizeChannelApiProfile(
+      profile,
+      buildContactProfileUpdate(profile),
+    )
+    const { gender, locale, timezone } = update
+    if (!(gender || locale || timezone)) {
+      return { status: "unavailable" }
+    }
+    const contact = await contactService.fillEmptyProfileDetails(
+      { workspaceId, id: contactId, accessScope },
+      { gender, locale, timezone },
+    )
+    if (!contact) {
+      return { status: "skipped", reason: "profileComplete" }
+    }
+    const storedLanguage = await writeContactInboxLanguageIfEmpty({
+      workspaceId,
+      contactInbox,
+      language,
+    })
+    return { status: "updated", contact, language: storedLanguage }
+  } catch (error) {
+    logger.warn(
+      { err: error, workspaceId, contactId, channel: contactInbox.channel },
+      "fillMissingDetails: profile lookup failed",
+    )
+    return { status: "failed" }
+  }
+}
+
+/**
  * Linear pipeline, each step returns early with a typed result. Most channel
  * eligibility is decided by the caller from the capability table (which
  * `source` to fetch with) — the one exception is the `channelApi` on-demand
@@ -357,7 +411,10 @@ const refresh = async (
     accessScope,
   })
   if (!hasEmptyProfileName(contact)) {
-    return { status: "skipped", reason: "profileComplete" }
+    return source === "channelApi" &&
+      isMissingLateProfileDetails(contactInbox.channel as ChannelType, contact)
+      ? await fillMissingDetails(input)
+      : { status: "skipped", reason: "profileComplete" }
   }
 
   const cooldownGated = COOLDOWN_BY_PROFILE_SOURCE[source]
@@ -423,12 +480,16 @@ const refresh = async (
       await discardUploadedAvatar(finalizedUpdate.avatar)
       return { status: "skipped", reason: "profileComplete" }
     }
-    await writeContactInboxLanguageIfEmpty({
+    const storedLanguage = await writeContactInboxLanguageIfEmpty({
       workspaceId,
       contactInbox,
       language: finalizedLanguage,
     })
-    return { status: "updated", contact: updatedContact }
+    return {
+      status: "updated",
+      contact: updatedContact,
+      language: storedLanguage,
+    }
   } catch (error) {
     await discardUploadedAvatar(finalizedUpdate.avatar)
     await recordProfileRefreshFailure({

@@ -391,6 +391,31 @@ describe("buildInboxListWhere — channel filter", () => {
 
     expect(where.contactInboxes).toEqual({ channel: "messenger" })
   })
+
+  test("restricts by contactInboxes to the chosen inboxes under every channel", () => {
+    const where = buildInboxListWhere(
+      "1",
+      { channel: "omnichannel", inboxIds: ["7", "8"] },
+      null,
+      access,
+    )
+
+    expect(where.contactInboxes).toEqual({ inboxId: { in: ["7", "8"] } })
+  })
+
+  test("tests the channel and the inboxes on one contact inbox", () => {
+    const where = buildInboxListWhere(
+      "1",
+      { channel: "messenger", inboxIds: ["7"] },
+      null,
+      access,
+    )
+
+    expect(where.contactInboxes).toEqual({
+      channel: "messenger",
+      inboxId: { in: ["7"] },
+    })
+  })
 })
 
 describe("buildInboxListWhere — contact scope", () => {

@@ -19,6 +19,7 @@ import {
   type SendQueue,
   settleSend,
   takeWaitingSends,
+  waitingSendsBeforeBatch,
 } from "../send-queue"
 
 type Input = { text: string }
@@ -414,5 +415,64 @@ describe("a message not sent because its translation failed", () => {
     const queue = queueWith("a")
 
     expect(takeWaitingSends(queue, () => false)).toEqual({ queue, taken: [] })
+  })
+})
+
+describe("batches of attachment parts", () => {
+  const part = (clientId: string, batchId?: string): QueuedSend<Input> => ({
+    clientId,
+    input: { text: clientId },
+    batchId,
+  })
+  const queueOf = (...items: QueuedSend<Input>[]): SendQueue<Input> =>
+    items.reduce(enqueueSend, createSendQueue<Input>())
+
+  test("takes the waiting parts of one batch and leaves the rest", () => {
+    const queue = queueOf(
+      part("t1"),
+      part("a1", "A"),
+      part("b1", "B"),
+      part("a2", "A"),
+    )
+    const { queue: rest, taken } = takeWaitingSends(
+      queue,
+      (item) => item.batchId === "A",
+    )
+    expect(taken.map((item) => item.clientId)).toEqual(["a1", "a2"])
+    expect(rest.waiting.map((item) => item.clientId)).toEqual(["t1", "b1"])
+  })
+
+  test("a batch with nothing waiting changes nothing", () => {
+    const queue = queueOf(part("t1"))
+    expect(takeWaitingSends(queue, (item) => item.batchId === "A")).toEqual({
+      queue,
+      taken: [],
+    })
+  })
+
+  test("a flush submits what is ahead of the first batch part", () => {
+    const waiting = queueOf(
+      part("t1"),
+      part("t2"),
+      part("a1", "A"),
+      part("t3"),
+    ).waiting
+    expect(
+      waitingSendsBeforeBatch(waiting).map((item) => item.clientId),
+    ).toEqual(["t1", "t2"])
+  })
+
+  test("a flush never submits the parts of a batch, nor anything after them", () => {
+    const waiting = queueOf(
+      part("a1", "A"),
+      part("a2", "A"),
+      part("t1"),
+    ).waiting
+    expect(waitingSendsBeforeBatch(waiting)).toEqual([])
+  })
+
+  test("text-only sends flush exactly as before", () => {
+    const waiting = queueOf(part("t1"), part("t2")).waiting
+    expect(waitingSendsBeforeBatch(waiting)).toEqual(waiting)
   })
 })

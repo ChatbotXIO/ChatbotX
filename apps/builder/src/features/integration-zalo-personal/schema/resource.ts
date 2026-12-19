@@ -14,6 +14,14 @@ export const zaloPersonalProxySummaryResource = z.object({
     .describe("Whether the proxy URL carries a user name and password."),
 })
 
+/** One proxy of the channel's list, with whether it is the one in use. */
+export const zaloPersonalProxyListItemResource =
+  zaloPersonalProxySummaryResource.extend({
+    active: z
+      .boolean()
+      .describe("Whether the channel goes out through this proxy now."),
+  })
+
 /** Never includes the stored Zalo session or the proxy URL. */
 export const zaloPersonalAccountResource = z.object({
   id: z.string().describe("Zalo personal account (integration) id."),
@@ -29,12 +37,24 @@ export const zaloPersonalAccountResource = z.object({
     .enum(["session_expired", "session_replaced", "proxy_unreachable"])
     .nullable()
     .describe(
-      "Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`, passing `accountId`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume); `proxy_unreachable` = the channel's proxy stopped working (set a working one with `zaloPersonal.setProxy`). Null when fine.",
+      "Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`, passing `accountId`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume); `proxy_unreachable` = none of the channel's proxies works (it resumes by itself every `proxyRetryMinutes` once one answers; `zaloPersonal.reconnect` tries now; or set working ones with `zaloPersonal.setProxy`). Null when fine.",
     ),
   proxy: zaloPersonalProxySummaryResource
     .nullable()
     .describe(
-      "The channel's own proxy, which every Zalo call of the account goes through (required for old message sync). Null: the server's own address.",
+      "The proxy the channel goes out through now: every Zalo call of the account uses it (required for old message sync). Null: the server's own address.",
+    ),
+  proxies: z
+    .array(zaloPersonalProxyListItemResource)
+    .describe(
+      "Every proxy of the channel in order; the others are spares it moves to when the one in use dies. Empty without a proxy.",
+    ),
+  proxyRetryMinutes: z
+    .number()
+    .int()
+    .nullable()
+    .describe(
+      "When every proxy is dead, they are tested again every this many minutes and the channel resumes on the first that answers. Null: off. Change it with `zaloPersonal.setProxyRetry`.",
     ),
   lastConnectedAt: z
     .date()
@@ -150,7 +170,7 @@ export type ZaloPersonalHistorySyncResource = z.infer<
   typeof zaloPersonalHistorySyncResource
 >
 
-export const zaloPersonalProxyTestResource = z.object({
+const zaloPersonalProxyTestOutcomeResource = z.object({
   ok: z.boolean().describe("Whether Zalo answered through the proxy."),
   latencyMs: z
     .number()
@@ -171,6 +191,23 @@ export const zaloPersonalProxyTestResource = z.object({
       "Why it failed: `invalidUrl` (not http(s)://host:port), `blocked` (a private or internal address), `unreachable` (nothing answers at the proxy), `authFailed` (wrong user name or password, 407), `rejected` (the proxy refused a tunnel to Zalo), `zaloUnreachable` (the tunnel did not reach Zalo), `timeout` (no answer within 10 seconds).",
     ),
 })
+
+export const zaloPersonalProxyTestResource =
+  zaloPersonalProxyTestOutcomeResource.extend({
+    ok: z
+      .boolean()
+      .describe(
+        "Whether Zalo answered through the proxy (with several, through at least one of them).",
+      ),
+    results: z
+      .array(zaloPersonalProxyTestOutcomeResource)
+      .describe(
+        "One result per proxy tested, in the order given. `latencyMs`/`reason` above are those of the first that answered, or of the first proxy when none did.",
+      ),
+  })
 export type ZaloPersonalProxyTestResource = z.infer<
   typeof zaloPersonalProxyTestResource
+>
+export type ZaloPersonalProxyTestOutcomeResource = z.infer<
+  typeof zaloPersonalProxyTestOutcomeResource
 >

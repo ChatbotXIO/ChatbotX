@@ -733,6 +733,19 @@ describe("public API spec — operation naming guard", () => {
   })
 })
 
+describe("public API spec — messages.create attachments", () => {
+  // The CLI sends a flag as JSON only when its schema is a plain array (or
+  // anyOf/oneOf), and API users should not see "must be absent" fields.
+  test("lists `attachments` as one plain array and no must-be-absent fields", () => {
+    const body = operations.find(
+      (operation) => operation.operationId === "messages.create",
+    )?.bodySchema
+    expect(body?.properties?.attachments?.type).toBe("array")
+    expect(body?.properties?.attachments?.allOf).toBeUndefined()
+    expect(JSON.stringify(body)).not.toContain("Must be absent")
+  })
+})
+
 describe("public API spec — white-label safety", () => {
   // White-label deployments serve this document to their own customers under
   // their own brand (the tenant name supplies `info.title` in

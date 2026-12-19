@@ -30,6 +30,11 @@ const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope([
 const tokenPublicResponse = z.object({
   workspaceId: z.string(),
   permission: z.enum(["read_only", "full"]),
+  canDelete: z
+    .boolean()
+    .describe(
+      "Whether this credential may run delete operations: false for a read-only token, true otherwise. A delete still runs only within the caller's own permissions.",
+    ),
   scopes: z
     .array(workspaceApiTokenScopes)
     .nullable()
@@ -111,6 +116,7 @@ export const tokenPublicRouter = {
       return {
         workspaceId: context.workspace.id,
         permission: apiToken.permission as WorkspaceApiTokenPermission,
+        canDelete: apiToken.permission !== "read_only",
         scopes: apiToken.scopes,
         principal: resolvePrincipal(context),
       }

@@ -40,13 +40,25 @@ vi.mock("@chatbotx.io/business/contact-profile-rules", () => ({
     channel === "instagram" ||
     channel === "zalo" ||
     channel === "telegram",
+  isMissingLateProfileDetails: (
+    channel: string,
+    contact: { gender?: string | null },
+  ) => channel === "messenger" && contact.gender === null,
 }))
 
 const updateContactMock = vi.fn()
+const fillContactInboxLanguageMock = vi.fn()
 vi.mock("@/features/chat/store/chat-store-provider", () => ({
   useChatStore: <T,>(
-    selector: (state: { updateContact: typeof updateContactMock }) => T,
-  ) => selector({ updateContact: updateContactMock }),
+    selector: (state: {
+      updateContact: typeof updateContactMock
+      fillContactInboxLanguage: typeof fillContactInboxLanguageMock
+    }) => T,
+  ) =>
+    selector({
+      updateContact: updateContactMock,
+      fillContactInboxLanguage: fillContactInboxLanguageMock,
+    }),
 }))
 
 const { useAutoRefreshContactProfile } = await import(
@@ -58,10 +70,12 @@ type TestContact = {
   avatar?: string | null
   firstName: string | null
   lastName: string | null
+  gender?: string | null
 }
 type TestContactInbox = {
   id: string
   channel: string
+  lastIncomingMessageAt?: string | null
   lastMessageAt: string | null
 }
 type TestConversation = {
@@ -137,6 +151,7 @@ describe("useAutoRefreshContactProfile", () => {
       new Promise(() => undefined),
     )
     updateContactMock.mockClear()
+    fillContactInboxLanguageMock.mockClear()
     toastMocks.error.mockClear()
     toastMocks.success.mockClear()
   })
@@ -233,6 +248,76 @@ describe("useAutoRefreshContactProfile", () => {
     )
 
     expect(refreshContactProfileActionMock).not.toHaveBeenCalled()
+  })
+
+  const namedWithoutGender = (lastIncomingMessageAt: string | null) =>
+    conversation({
+      contactId: "contact-details",
+      contact: {
+        id: "contact-details",
+        firstName: "Jane",
+        lastName: null,
+        gender: null,
+      },
+      contactInboxes: [
+        {
+          id: "ci-details",
+          channel: "messenger",
+          lastMessageAt: null,
+          lastIncomingMessageAt,
+        },
+      ],
+    })
+
+  test("fires for a named contact without details who has written to the page", () => {
+    render(namedWithoutGender("2026-12-17T01:55:40Z"))
+
+    expect(refreshContactProfileActionMock).toHaveBeenCalledTimes(1)
+  })
+
+  test("uses the Messenger inbox even when another channel is newer", () => {
+    const conv = namedWithoutGender("2026-12-17T01:55:40Z")
+    render({
+      ...conv,
+      contactInboxes: [
+        ...conv.contactInboxes,
+        {
+          id: "ci-instagram",
+          channel: "instagram",
+          lastMessageAt: "2026-12-18T00:00:00Z",
+          lastIncomingMessageAt: "2026-12-18T00:00:00Z",
+        },
+      ],
+    })
+
+    expect(refreshContactProfileActionMock).toHaveBeenCalledWith(
+      "ws-1",
+      "contact-details",
+      { contactInboxId: "ci-details" },
+    )
+  })
+
+  test("does not fire for one who only commented or clicked an ad", () => {
+    render(namedWithoutGender(null))
+
+    expect(refreshContactProfileActionMock).not.toHaveBeenCalled()
+  })
+
+  test("tries a still incomplete contact again only after 5 minutes", () => {
+    vi.useFakeTimers()
+    try {
+      const conv = namedWithoutGender("2026-12-17T01:55:40Z")
+      render(conv)
+      vi.advanceTimersByTime(5 * 60 * 1000 - 1)
+      render({ ...conv })
+      expect(refreshContactProfileActionMock).toHaveBeenCalledTimes(1)
+
+      vi.advanceTimersByTime(1)
+      render({ ...conv })
+      expect(refreshContactProfileActionMock).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test("does not fire for a non-capable channel", () => {
@@ -391,13 +476,15 @@ describe("useAutoRefreshContactProfile", () => {
     ) => unknown
     const prev = { id: "contact-8", avatar: null, tags: [] }
     expect(updater(prev)).toEqual({ ...prev, ...updatedContact })
+    // Nothing was stored on the inbox, so its language is left alone.
+    expect(fillContactInboxLanguageMock).not.toHaveBeenCalled()
     expect(toastMocks.error).not.toHaveBeenCalled()
     expect(toastMocks.success).not.toHaveBeenCalled()
   })
 
   test("on updated while still the active contact, calls onProfileUpdated with the contactId (convergence re-fetch trigger)", async () => {
     const { promise, resolve } = deferred<{
-      data: { status: string; contact?: unknown }
+      data: { status: string; contact?: unknown; language?: string }
     }>()
     refreshContactProfileActionMock.mockReturnValueOnce(promise)
     const onProfileUpdated = vi.fn()
@@ -414,11 +501,16 @@ describe("useAutoRefreshContactProfile", () => {
 
     await act(async () => {
       resolve({
-        data: { status: "updated", contact: { id: "contact-9" } },
+        data: {
+          status: "updated",
+          contact: { id: "contact-9" },
+          language: "vi",
+        },
       })
       await Promise.resolve()
     })
 
+    expect(fillContactInboxLanguageMock).toHaveBeenCalledWith("ci-9", "vi")
     expect(onProfileUpdated).toHaveBeenCalledTimes(1)
     expect(onProfileUpdated).toHaveBeenCalledWith("contact-9")
   })
@@ -487,6 +579,8 @@ describe("useAutoRefreshContactProfile", () => {
 
     expect(updateContactMock).not.toHaveBeenCalled()
     expect(setContactData).not.toHaveBeenCalled()
+    // Nothing was stored on the inbox, so its language is left alone.
+    expect(fillContactInboxLanguageMock).not.toHaveBeenCalled()
     expect(toastMocks.error).not.toHaveBeenCalled()
     expect(toastMocks.success).not.toHaveBeenCalled()
   })

@@ -93,6 +93,9 @@ vi.mock("@/lib/workspace-quota", () => ({
 }))
 
 await import("@/features/conversations/api/public")
+const { disableBotPublicRequest, conversationIdPathParam } = await import(
+  "@/features/conversations/schema/public"
+)
 
 const findProcedure = (method: string, path: string) => {
   const found = capturedProcedures.find(
@@ -377,6 +380,7 @@ describe("POST /v1/conversations/{id}/enable-bot", () => {
 
 describe("POST /v1/conversations/{id}/disable-bot", () => {
   const procedure = findProcedure("POST", "/v1/conversations/{id}/disable-bot")
+  const input = disableBotPublicRequest.and(conversationIdPathParam)
 
   test("delegates to conversationService.setBotEnabledByIds without an actor", async () => {
     const result = await procedure.handler?.({
@@ -389,6 +393,7 @@ describe("POST /v1/conversations/{id}/disable-bot", () => {
       ids: ["1"],
       botEnabled: false,
       botPauseReason: "manual",
+      botPauseDuration: undefined,
       triggerContext: {
         triggerSource: "api",
         triggerHandler: "disableBotAction",
@@ -396,5 +401,29 @@ describe("POST /v1/conversations/{id}/disable-bot", () => {
       },
     })
     expect(result).toEqual({ success: true })
+  })
+
+  test("passes a chosen botPauseDuration through", async () => {
+    await procedure.handler?.({
+      context,
+      input: { id: "1", botPauseDuration: { unit: "forever" } },
+    })
+
+    expect(conversationService.setBotEnabledByIds).toHaveBeenCalledWith(
+      expect.objectContaining({ botPauseDuration: { unit: "forever" } }),
+    )
+  })
+
+  test("accepts a call with only the path parameter", () => {
+    expect(input.safeParse({ id: "1" }).success).toBe(true)
+  })
+
+  test.each([
+    { unit: "hours" },
+    { unit: "hours", amount: 0 },
+    { unit: "days", amount: 366 },
+    { unit: "weeks", amount: 1 },
+  ])("rejects the invalid duration %j", (botPauseDuration) => {
+    expect(input.safeParse({ id: "1", botPauseDuration }).success).toBe(false)
   })
 })

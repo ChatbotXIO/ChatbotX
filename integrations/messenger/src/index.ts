@@ -7,6 +7,7 @@ export {
   replyToComment,
   sendPrivateReply,
 } from "./apis/comment"
+export * from "./apis/comment-helper"
 export {
   ensureMessengerWhitelistedDomain,
   logMessengerWelcomeProfile,

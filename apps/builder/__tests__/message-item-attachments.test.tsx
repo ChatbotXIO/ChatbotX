@@ -451,8 +451,9 @@ describe("MessageItem attachment rendering — fallback on load failure", () => 
 
     // The fallback re-signs the stored key on every click, so a link kept open
     // past the presign lifetime still downloads.
+    // The link shows the file's name, not its URL.
     expect(el.querySelector(`a[href="${fallbackUrl}"]`)?.textContent).toBe(
-      attachment.url,
+      attachment.name,
     )
     const reload = el.querySelector(`a[href="${retryUrl}"]`)
     expect(reload?.getAttribute("aria-label")).toBe("reloadAttachment")

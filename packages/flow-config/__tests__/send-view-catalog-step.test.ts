@@ -214,6 +214,7 @@ describe("channel policy", () => {
       instagram: stepSupport.unsupported,
       messenger: stepSupport.unsupported,
       omnichannel: stepSupport.full,
+      sms: stepSupport.unsupported,
       smtp: stepSupport.unsupported,
       telegram: stepSupport.unsupported,
       threads: stepSupport.unsupported,

@@ -18,6 +18,7 @@ import {
 } from "nuqs/server"
 import z from "zod"
 import { automationInboxIdSchema } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedRequestFields } from "@/features/shared/comment-automation/schema/automation-fields"
 import { parseAsBigInt } from "@/lib/nuqs"
 import { basePaginationRequest } from "@/lib/pagination"
 import { fbCommentResource } from "./resource"
@@ -88,6 +89,7 @@ export const createFbCommentRequest = z.object({
   replyAfter: commentReplyAfterSchema.describe(
     "Delay before sending the reply.",
   ),
+  ...commentAutomationSharedRequestFields,
 })
 export type CreateFbCommentRequest = z.infer<typeof createFbCommentRequest>
 
@@ -97,18 +99,6 @@ export const updateFbCommentRequest = createFbCommentRequest.partial().and(
       .boolean()
       .optional()
       .describe("Whether the automation is enabled."),
-    startTime: z
-      .string()
-      .nullable()
-      .optional()
-      .describe(
-        "When the automation starts being active, or null for immediately.",
-      ),
-    endTime: z
-      .string()
-      .nullable()
-      .optional()
-      .describe("When the automation stops being active, or null for never."),
   }),
 )
 export type UpdateFbCommentRequest = z.infer<typeof updateFbCommentRequest>

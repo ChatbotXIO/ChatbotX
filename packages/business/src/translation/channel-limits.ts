@@ -26,6 +26,7 @@ export const TRANSLATION_CHANNEL_MAX_LENGTH: Record<ChannelType, number> = {
   line: 5000,
   api: 4000,
   voice: 50_000, // same as smtp: no per-message transport limit
+  sms: 1600, // Twilio's concatenated-message limit
 }
 
 /**

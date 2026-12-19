@@ -13,7 +13,7 @@ import {
 } from "@chatbotx.io/integration-voice"
 // Node-only (`node:crypto`): route handlers are outside the router graph, so
 // the subpath is safe here (AGENTS.md invariant 25).
-import { isValidTwilioSignature } from "@chatbotx.io/integration-voice/signature"
+import { twilioSignatureVerifier } from "@chatbotx.io/integration-voice/signature"
 import { getPublicUrlFromRequest } from "@chatbotx.io/utils"
 import { integrationQueue } from "@chatbotx.io/worker-config"
 import type { NextRequest } from "next/server"
@@ -68,19 +68,11 @@ export const POST = async (
       row.auth as { webhookBaseUrl?: unknown },
       voiceWebhookBaseUrlForConnect(),
     )
-    const signature = req.headers.get("x-twilio-signature")
-    const requestUrl = getPublicUrlFromRequest(req).toString()
-    // Valid for the URL built from the row's webhook base, or for the URL
-    // this request actually reached (behind a proxy: x-forwarded-*).
-    const verifySignature = (url: string, form: Record<string, string>) =>
-      isValidTwilioSignature({ authToken, url, params: form, signature }) ||
-      (requestUrl !== url &&
-        isValidTwilioSignature({
-          authToken,
-          url: requestUrl,
-          params: form,
-          signature,
-        }))
+    const verifySignature = twilioSignatureVerifier({
+      authToken,
+      signature: req.headers.get("x-twilio-signature"),
+      requestUrl: getPublicUrlFromRequest(req).toString(),
+    })
 
     const config: VoiceTwilioRequestConfig = {
       action,

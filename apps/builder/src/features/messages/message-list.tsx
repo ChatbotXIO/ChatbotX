@@ -1,5 +1,6 @@
 "use client"
 
+import { DELIVERY_CHANNEL_KEY } from "@chatbotx.io/database/partials"
 import { previewTextFormatting } from "@chatbotx.io/flow-config"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
@@ -40,9 +41,15 @@ import {
 } from "./components/tiktok-ad-card"
 import { findLatestMessageIdByAuthor } from "./lib/find-latest-message-id-by-author"
 import { canPrivateReplyToComment } from "./lib/private-reply"
+import { useReplyChip } from "./lib/use-composer-attachments"
 import type { MessageResourceWithRelations } from "./schema/resource"
 
 const START_INDEX = 100_000
+
+const isDeliveredViaSms = (contentAttributes: unknown): boolean =>
+  typeof contentAttributes === "object" &&
+  contentAttributes !== null &&
+  Reflect.get(contentAttributes, DELIVERY_CHANNEL_KEY) === "sms"
 
 export function MessageList() {
   const workspaceId = useWorkspaceId()
@@ -121,6 +128,17 @@ export function MessageList() {
   // inbox on a review thread, the first one otherwise).
   const activeChannel =
     activeConversation && composerContactInbox(activeConversation)?.channel
+  // Messages a flow sent over SMS (on the contact's own SMS identity, or
+  // texted straight to its phone: `deliveryChannel`) and the contact's SMS
+  // replies carry an SMS badge in a conversation on another channel; an SMS
+  // conversation needs none.
+  const smsContactInboxIds = new Set(
+    activeChannel === "sms"
+      ? []
+      : (activeConversation?.contactInboxes ?? [])
+          .filter((contactInbox) => contactInbox.channel === "sms")
+          .map((contactInbox) => contactInbox.id),
+  )
   // Bubbles show formatting the way the contact's channel renders it, so the
   // inbox matches what the contact sees.
   const bubbleFormatting = previewTextFormatting(activeChannel)
@@ -196,10 +214,12 @@ export function MessageList() {
     },
   )
 
+  const pickReply = useReplyChip(activeConversationId)
+
   const handleReplyComment = (comment: { commentId: string; text: string }) => {
     const message = messages.find((m) => m.sourceId === comment.commentId)
     if (message) {
-      setReplyToMessage(message)
+      pickReply(message)
     }
   }
 
@@ -209,7 +229,7 @@ export function MessageList() {
   }) => {
     const message = messages.find((m) => m.sourceId === comment.commentId)
     if (message) {
-      setReplyToMessage(message, true)
+      pickReply(message, true)
     }
   }
 
@@ -430,6 +450,11 @@ export function MessageList() {
                     message.type === "comment" ? undefined : bubbleFormatting
                   }
                   translation={translation}
+                  viaSms={
+                    activeChannel !== "sms" &&
+                    (smsContactInboxIds.has(message.contactInboxId) ||
+                      isDeliveredViaSms(message.contentAttributes))
+                  }
                 />
               )}
             </TranslatedMessage>

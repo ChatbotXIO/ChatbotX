@@ -8,6 +8,8 @@ import { createId } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
 
 type CreatePendingInput = {
+  /** Fixed by the caller when the id is part of a path or a public handle. */
+  id?: string
   workspaceId?: string | null
   userId: string | null
   contextType: FileContextType
@@ -34,7 +36,7 @@ class FileService extends BaseService {
    */
   async createPending(input: CreatePendingInput): Promise<FileModel> {
     return await fileRepository.create({
-      id: createId(),
+      id: input.id ?? createId(),
       workspaceId: input.workspaceId ?? null,
       userId: input.userId,
       contextType: input.contextType,

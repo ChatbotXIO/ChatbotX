@@ -537,7 +537,10 @@ an endpoint's scope.
   this scope: `POST /v1/contacts/{identifier}/messages`, `GET .../messages`,
   and `GET .../messages/{messageId}` in `contacts/api/public/messages.ts` —
   see the Contacts note above for why those live under `inbox` despite their
-  path. Three invariants:
+  path. `POST /v1/messages/attachment-uploads` (`messages.createAttachmentUpload`)
+  is on this scope too: the upload belongs to the token (a member's
+  `resolveSenderForCaller` user, or no owner for a workspace, account or MCP
+  OAuth token), and only that owner can send it. Three invariants:
   - *`conversationService.updateAssignment` scopes its `WHERE` by
     `workspaceId`, not just conversation id* — it was missing that clause
     until this scope's public routes were added, which would have made a

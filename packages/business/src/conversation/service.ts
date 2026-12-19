@@ -19,6 +19,7 @@ import type {
   ConversationBotPauseReason,
   ConversationQuickReplyChallenge,
   ConversationSourcePostLiveState,
+  ConversationStepChallenge,
 } from "@chatbotx.io/database/partials"
 import {
   canonicalDmFirstRankSql,
@@ -79,7 +80,12 @@ import {
   emailMessageIdDomain,
   generateMessageId,
 } from "@chatbotx.io/utils"
-import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
+import {
+  BOT_PAUSE_DEFAULT_DURATION_MS,
+  type BotPauseDuration,
+  botResumeAtForDuration,
+  conversationKindOfSource,
+} from "@chatbotx.io/utils/conversation"
 import {
   NotificationJobAction,
   notificationQueue,
@@ -155,8 +161,6 @@ const resolveInboundWindow = (props: {
  */
 const sqlEarliestTimestamp = (column: AnyPgColumn, value: Date): SQL =>
   sql`LEAST(COALESCE(${column}, ${value}), ${value})`
-
-export const BOT_DISABLE_DURATION_MS = 24 * 60 * 60 * 1000
 
 const EMAIL_THREAD_LOOKBACK_DAYS = 90
 const EMAIL_THREAD_LOOKBACK_MS =
@@ -271,9 +275,18 @@ type ReopenWindowOption = {
   reopenUnansweredHumanReplyWindow?: boolean
 }
 
+/** A conversation's bot state as saved, so a client can cache what the server decided. */
+export type ConversationBotState = Pick<
+  ConversationModel,
+  "id" | "botEnabled" | "botResumeAt"
+>
+
 type BotPauseOptions = ReopenWindowOption & {
-  /** `undefined` pauses for the default duration; `null` pauses indefinitely. */
-  botResumeAt?: Date | null
+  /**
+   * `undefined` pauses for the default 24 hours without ever shortening a
+   * pause that is already running; a duration writes exactly that value.
+   */
+  botPauseDuration?: BotPauseDuration
   /** Why the bot is paused; required so the compiler finds every pause path. */
   botPauseReason: ConversationBotPauseReason
 }
@@ -281,25 +294,63 @@ type BotPauseOptions = ReopenWindowOption & {
 /**
  * A pause on a row that is still paused keeps its existing reason (the first
  * pause explains it; a lapsed `botResumeAt` means the bot is effectively
- * active again, so that row takes the new reason). One expression in the same
- * UPDATE, evaluated against the row's old values.
+ * active again, so that row takes the new reason). A pause with a chosen
+ * duration also fills an unknown (legacy) reason, so the forever-or-not rule
+ * of `sqlExtendOnlyBotResumeAt` can rely on it afterwards. One expression in
+ * the same UPDATE, evaluated against the row's old values.
  */
-const sqlKeepOrSetBotPauseReason = (reason: ConversationBotPauseReason) =>
-  sql`CASE WHEN ${isBotPausedSql(conversationModel.botEnabled, conversationModel.botResumeAt)} THEN ${conversationModel.botPauseReason} ELSE ${reason}::"botPauseReason" END`
+const sqlKeepOrSetBotPauseReason = (
+  reason: ConversationBotPauseReason,
+  fillUnknownReason: boolean,
+) => {
+  const newReason = sql`${reason}::"botPauseReason"`
+  const keptReason = fillUnknownReason
+    ? sql`COALESCE(${conversationModel.botPauseReason}, ${newReason})`
+    : sql`${conversationModel.botPauseReason}`
+  return sql`CASE WHEN ${isBotPausedSql(conversationModel.botEnabled, conversationModel.botResumeAt)} THEN ${keptReason} ELSE ${newReason} END`
+}
+
+/**
+ * Resume time of a pause with no chosen duration: it may only extend a pause
+ * that is still running, never shorten it (so an automatic 24h pause cannot
+ * overwrite a "forever" or a longer one). A row still paused forever stays
+ * NULL (Postgres `GREATEST` ignores NULLs, so that case is explicit), but only
+ * when it has a pause reason: a legacy row off with no resume time and no
+ * reason was never paused forever on purpose, so it gets the default time as
+ * before. Still paused with a time keeps the later of the two; otherwise
+ * `defaultResumeAt`. One expression in the same UPDATE, evaluated against the
+ * row's old values.
+ */
+const sqlExtendOnlyBotResumeAt = (defaultResumeAt: Date) => {
+  const resumeAt = sql`${defaultResumeAt.toISOString()}::timestamptz`
+  const paused = isBotPausedSql(
+    conversationModel.botEnabled,
+    conversationModel.botResumeAt,
+  )
+  return sql`CASE WHEN ${paused} AND ${conversationModel.botResumeAt} IS NULL AND ${conversationModel.botPauseReason} IS NOT NULL THEN NULL WHEN ${paused} THEN GREATEST(${conversationModel.botResumeAt}, ${resumeAt}) ELSE ${resumeAt} END`
+}
 
 /** The one SET clause every bot pause writes (identical for all pause paths). */
-const botPauseSet = (options: BotPauseOptions) => ({
-  botEnabled: false,
-  botPauseReason: sqlKeepOrSetBotPauseReason(options.botPauseReason),
-  botResumeAt:
-    options.botResumeAt === undefined
-      ? new Date(Date.now() + BOT_DISABLE_DURATION_MS)
-      : options.botResumeAt,
-  additionalAttributes: sqlDropQuickReplyChallenge(),
-  ...(options.reopenUnansweredHumanReplyWindow
-    ? { awaitingHumanReplySince: reopenIfUnansweredSince() }
-    : {}),
-})
+const botPauseSet = (options: BotPauseOptions) => {
+  const now = new Date()
+  const { botPauseDuration } = options
+  return {
+    botEnabled: false,
+    botPauseReason: sqlKeepOrSetBotPauseReason(
+      options.botPauseReason,
+      botPauseDuration !== undefined,
+    ),
+    botResumeAt: botPauseDuration
+      ? botResumeAtForDuration(botPauseDuration, now)
+      : sqlExtendOnlyBotResumeAt(
+          new Date(now.getTime() + BOT_PAUSE_DEFAULT_DURATION_MS),
+        ),
+    additionalAttributes: sqlDropQuickReplyChallenge(),
+    ...(options.reopenUnansweredHumanReplyWindow
+      ? { awaitingHumanReplySince: reopenIfUnansweredSince() }
+      : {}),
+  }
+}
 
 /** A conversation's current assignee in the `u_<userId>` / `t_<teamId>` form, or null. */
 export const conversationAssigneeId = (conversation: {
@@ -503,6 +554,34 @@ class ConversationService extends BaseService {
           eq(conversationModel.workspaceId, workspaceId),
           sql`${conversationModel.additionalAttributes}->'challenge'->'data'->>'stepId' = ${stepId}`,
           sql`${conversationModel.additionalAttributes}->'challenge'->'data'->>'challengeId' = ${challengeId}`,
+        ),
+      )
+      .returning({ id: conversationModel.id })
+
+    return rows.length > 0
+  }
+
+  /**
+   * Clears the conversation's challenge only if it is still exactly the one
+   * the caller read (same question, same attempt), so a newer question, even
+   * on the same step, is never cleared. Works for challenges without an id
+   * (Questionnaires, older Get User Data). Returns whether it was cleared.
+   */
+  async consumeStepChallenge(props: {
+    workspaceId: string
+    conversationId: string
+    challenge: ConversationStepChallenge
+  }): Promise<boolean> {
+    const rows = await db
+      .update(conversationModel)
+      .set({ additionalAttributes: dropChallenge() })
+      .where(
+        and(
+          eq(conversationModel.id, props.conversationId),
+          eq(conversationModel.workspaceId, props.workspaceId),
+          // jsonb equality ignores key order; dates compare as the ISO
+          // strings JSON stores them as.
+          sql`${conversationModel.additionalAttributes}->'challenge' = ${JSON.stringify(props.challenge)}::jsonb`,
         ),
       )
       .returning({ id: conversationModel.id })
@@ -1132,6 +1211,8 @@ class ConversationService extends BaseService {
         contactInboxes: {
           columns: contactInboxOperationalColumns,
           with: { inbox: true },
+          // The first identity is the conversation's channel (`contactInboxes[0]`).
+          orderBy: { id: "asc" },
         },
         messages: true,
         assignedUser: { columns: userColumnsWithoutSecrets },
@@ -2299,7 +2380,7 @@ class ConversationService extends BaseService {
       | { botEnabled: true; botResumeAt?: Date | null }
       | ({ botEnabled: false } & BotPauseOptions)
     ),
-  ): Promise<void> {
+  ): Promise<ConversationBotState[]> {
     const { workspaceId, ids, tx = db } = props
     const update = (client: DatabaseClient) =>
       client
@@ -2320,15 +2401,19 @@ class ConversationService extends BaseService {
             inArray(conversationModel.id, ids),
           ),
         )
+        .returning({
+          id: conversationModel.id,
+          botEnabled: conversationModel.botEnabled,
+          botResumeAt: conversationModel.botResumeAt,
+        })
     // Only a pause that reopens the waiting window can start an SLA.
-    if (!props.botEnabled && props.reopenUnansweredHumanReplyWindow) {
-      await responseSlaService.trackWindow(
-        { workspaceId, conversationIds: ids, tx: props.tx },
-        update,
-      )
-    } else {
-      await update(tx)
-    }
+    const updated =
+      !props.botEnabled && props.reopenUnansweredHumanReplyWindow
+        ? await responseSlaService.trackWindow(
+            { workspaceId, conversationIds: ids, tx: props.tx },
+            update,
+          )
+        : await update(tx)
     if (!props.botEnabled) {
       // Best-effort: fire-time `ensureActive` already skips a follow-up on a
       // paused conversation, so a failed cancel must never fail the pause (or
@@ -2354,6 +2439,7 @@ class ConversationService extends BaseService {
       }
     }
     await this.invalidate({ workspaceId, ids })
+    return updated
   }
 
   /**
@@ -2368,6 +2454,7 @@ class ConversationService extends BaseService {
       workspaceId: string
       conversationId: string
       botPauseReason: ConversationBotPauseReason
+      botPauseDuration?: BotPauseDuration
       tx?: DatabaseClient
     },
   ): Promise<boolean> {
@@ -2378,6 +2465,7 @@ class ConversationService extends BaseService {
         .set(
           botPauseSet({
             botPauseReason: props.botPauseReason,
+            botPauseDuration: props.botPauseDuration,
             reopenUnansweredHumanReplyWindow:
               props.reopenUnansweredHumanReplyWindow,
           }),
@@ -3118,18 +3206,20 @@ class ConversationService extends BaseService {
   async disableBotState(
     props: ReopenWindowOption & {
       botPauseReason: ConversationBotPauseReason
+      botPauseDuration?: BotPauseDuration
       workspaceId: string
       conversations: { id: string; contactId: string }[]
       userId?: string
       triggerContext: TriggerContext
       tx?: DatabaseClient
     },
-  ): Promise<void> {
-    await this.updateBotEnabled({
+  ): Promise<ConversationBotState[]> {
+    const updated = await this.updateBotEnabled({
       workspaceId: props.workspaceId,
       ids: props.conversations.map((c) => c.id),
       botEnabled: false,
       botPauseReason: props.botPauseReason,
+      botPauseDuration: props.botPauseDuration,
       reopenUnansweredHumanReplyWindow: props.reopenUnansweredHumanReplyWindow,
       tx: props.tx,
     })
@@ -3155,6 +3245,7 @@ class ConversationService extends BaseService {
         metadata: { triggerContext: props.triggerContext },
       })
     }
+    return updated
   }
 
   async enableBotState(props: {
@@ -3163,8 +3254,8 @@ class ConversationService extends BaseService {
     userId?: string
     triggerContext: TriggerContext
     tx?: DatabaseClient
-  }): Promise<void> {
-    await this.updateBotEnabled({
+  }): Promise<ConversationBotState[]> {
+    const updated = await this.updateBotEnabled({
       workspaceId: props.workspaceId,
       ids: props.conversations.map((c) => c.id),
       botEnabled: true,
@@ -3193,6 +3284,7 @@ class ConversationService extends BaseService {
         metadata: { triggerContext: props.triggerContext },
       })
     }
+    return updated
   }
 
   async setBotEnabledByIds(
@@ -3204,30 +3296,34 @@ class ConversationService extends BaseService {
       tx?: DatabaseClient
     } & (
       | { botEnabled: true }
-      | { botEnabled: false; botPauseReason: ConversationBotPauseReason }
+      | {
+          botEnabled: false
+          botPauseReason: ConversationBotPauseReason
+          botPauseDuration?: BotPauseDuration
+        }
     ),
-  ): Promise<void> {
+  ): Promise<ConversationBotState[]> {
     const { workspaceId, ids, userId, triggerContext, tx } = props
     const conversations = await this.findManyByIds({ workspaceId, ids, tx })
 
     if (props.botEnabled) {
-      await this.enableBotState({
+      return await this.enableBotState({
         workspaceId,
-        conversations,
-        userId,
-        triggerContext,
-        tx,
-      })
-    } else {
-      await this.disableBotState({
-        workspaceId,
-        botPauseReason: props.botPauseReason,
         conversations,
         userId,
         triggerContext,
         tx,
       })
     }
+    return await this.disableBotState({
+      workspaceId,
+      botPauseReason: props.botPauseReason,
+      botPauseDuration: props.botPauseDuration,
+      conversations,
+      userId,
+      triggerContext,
+      tx,
+    })
   }
 
   async ensureActive(

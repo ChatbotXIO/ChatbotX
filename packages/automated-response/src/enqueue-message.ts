@@ -10,18 +10,13 @@ import {
 import { simpleQueue } from "@chatbotx.io/redis"
 import { AIJobAction, aiAgentQueue } from "@chatbotx.io/worker-config"
 import { getKey, getRefKey, QUEUE_KEY_MIN_TTL_SECONDS } from "./constants"
+import { findInboundKeywordRules } from "./inbound-keyword-rules"
 import { type KeywordMatchInput, matchesAnyKeywordRule } from "./keyword-match"
 import { logger } from "./lib/logger"
 import {
   isSmartDelayEligible,
   resolveAutomatedResponseTiming,
 } from "./smart-delay"
-import { automatedResponseService } from "./utils"
-
-const findInboundKeywordRules = async (workspaceId: string) =>
-  (await automatedResponseService.getAll(workspaceId)).filter(
-    (rule) => rule.type === "inbound",
-  )
 
 /**
  * Queues a contact message for Keywords → AI. Returns false when nothing was

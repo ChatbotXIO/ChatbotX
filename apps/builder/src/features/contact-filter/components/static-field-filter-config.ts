@@ -16,6 +16,7 @@ type StaticFieldValueInputKind =
   | CustomFieldValueInputKind
   | "field"
   | "textList"
+  | "multiSelect"
 
 type StaticFieldRule = {
   enabledOperators: readonly OperatorType[]
@@ -130,6 +131,17 @@ const booleanRule = {
   singleInput: "boolean",
 } as const satisfies StaticFieldRule
 
+// "Transferred to human": yes / no, or the chosen kinds of pause. "Is" first and
+// the default, as before.
+const booleanOrPauseKindRule = {
+  enabledOperators: enabledOperatorsForStaticField(
+    "conversationTransferredToHuman",
+  ),
+  singleInput: "boolean",
+  setInput: "multiSelect",
+  enabledOperatorsFirst: true,
+} as const satisfies StaticFieldRule
+
 const nonNullableBooleanRule = {
   enabledOperators: NON_NULLABLE_BOOLEAN_OPERATORS,
   singleInput: "boolean",
@@ -239,7 +251,7 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
 
   subscribedToBroadcast: booleanRule,
   interactedInLast24h: booleanRule,
-  conversationTransferredToHuman: booleanRule,
+  conversationTransferredToHuman: booleanOrPauseKindRule,
   followUp: booleanRule,
   archived: booleanRule,
   blocked: booleanRule,
@@ -253,7 +265,7 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   unreplied: booleanRule,
   unread: booleanRule,
   phoneWasVerified: booleanRule,
-  optedInForSms: booleanRule,
+  optedInForSms: nonNullableBooleanRule,
   emailWasVerified: nonNullableBooleanRule,
   optedInForEmail: nonNullableBooleanRule,
   shoppingCartIsEmpty: nonNullableBooleanRule,
@@ -279,6 +291,11 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   lastUserInput: textFreeRule,
 
   contactCreatedAt: dateRule,
+  // Compared with the time the bot resumes: no `ne`, `notBetween` or `isEmpty`.
+  botResumesAt: {
+    ...dateRule,
+    enabledOperators: enabledOperatorsForStaticField("botResumesAt"),
+  },
   lastSent: dateRule,
   lastDelivered: datePresenceRule,
   lastSeen: dateRule,

@@ -16,6 +16,7 @@ import {
   automationInboxIdResourceSchema,
   postAccountInboxIdSchema,
 } from "@/features/shared/comment-automation/schema/account"
+import { commentAutomationSharedResourceFields } from "@/features/shared/comment-automation/schema/automation-fields"
 
 export const fbCommentResource = createSelectSchema(commentAutomationModel, {
   id: z.string(),
@@ -31,6 +32,7 @@ export const fbCommentResource = createSelectSchema(commentAutomationModel, {
   options: commentOptionsSchema,
   hideComments: commentHideCommentsSchema,
   replyAfter: commentReplyAfterSchema,
+  ...commentAutomationSharedResourceFields,
 })
 
 export const facebookPostSchema = z.object({

@@ -93,6 +93,8 @@ import { facebookMarketingMessageRelations } from "./facebook-marketing-message"
 import { facebookMarketingMessageAudienceRelations } from "./facebook-marketing-message-audience"
 import { facebookMarketingMessageRecipientRelations } from "./facebook-marketing-message-recipient"
 import { facebookMarketingMessagesAuthRelations } from "./facebook-marketing-messages-auth"
+import { facebookPageHelperAccountRelations } from "./facebook-page-helper-account"
+import { facebookPageHelperInviteRelations } from "./facebook-page-helper-invite"
 import { fileRelations } from "./file"
 import { flowRelations } from "./flow"
 import { flowAnalyticsSessionRelations } from "./flow-analytics-session"
@@ -137,6 +139,7 @@ import { integrationOpenrouterRelations } from "./integration-openrouter"
 import { integrationOutlookCalendarRelations } from "./integration-outlook-calendar"
 import { integrationSeedanceRelations } from "./integration-seedance"
 import { integrationSendGridRelations } from "./integration-sendgrid"
+import { integrationSmsRelations } from "./integration-sms"
 import { integrationSmtpRelations } from "./integration-smtp"
 import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
@@ -353,6 +356,8 @@ export const relations = {
   ...facebookMarketingMessageAudienceRelations,
   ...facebookMarketingMessageRecipientRelations,
   ...facebookMarketingMessagesAuthRelations,
+  ...facebookPageHelperAccountRelations,
+  ...facebookPageHelperInviteRelations,
   ...commentAutomationRelations,
   ...commentAutomationEventRelations,
   ...commentAutomationMissRelations,
@@ -426,6 +431,7 @@ export const relations = {
   ...savedReplyRelations,
   ...savedReplyImageRelations,
   ...integrationTelegramRelations,
+  ...integrationSmsRelations,
   ...integrationVoiceRelations,
   ...voiceAudioCodesEndpointRelations,
   ...integrationTiktokRelations,

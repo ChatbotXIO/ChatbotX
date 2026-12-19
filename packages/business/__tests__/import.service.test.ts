@@ -46,6 +46,11 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 // in `contactRepository`'s real contact-filter query graph (needs the real
 // schema, conflicting with the narrow mock above) even though this service
 // never touches `@chatbotx.io/database/repositories`.
+// The workspace-lifecycle chain reaches the SMS service, which pulls in the
+// connection store bindings (they need the real schema).
+vi.mock("../src/integration-sms/service", () => ({
+  integrationSmsService: {},
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({}))
 
 vi.mock("@chatbotx.io/database/utils", () => ({

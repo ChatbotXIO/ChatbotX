@@ -47,3 +47,22 @@ export const exportFailureReasons = z.enum([
   "failed",
 ])
 export type ExportFailureReason = z.infer<typeof exportFailureReasons>
+
+export const MEDIA_LIBRARY_FILE_INVALID_CODE = "mediaLibraryFileInvalid"
+
+export const mediaLibraryFileInvalidReasons = [
+  "notUploaded",
+  "empty",
+  "tooLarge",
+] as const
+export type MediaLibraryFileInvalidReason =
+  (typeof mediaLibraryFileInvalidReasons)[number]
+
+/** The `data` a caller gets when a file to register in the Media Library cannot be kept. */
+export const mediaLibraryFileInvalidDataSchema = z.object({
+  reason: z
+    .enum(mediaLibraryFileInvalidReasons)
+    .describe(
+      "`notUploaded`: nothing was uploaded to the path. `empty`: the uploaded file has no bytes. `tooLarge`: it is over 50 MB.",
+    ),
+})

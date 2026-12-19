@@ -415,6 +415,7 @@ chatbotx contacts message get <identifier> <messageId>
 chatbotx contacts message send <identifier>          # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
                                                      #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
+                                                     #  --attachments (JSON array, 1-10, in order, with or without --text: [{"uploadId"},{"mediaFileId"}]; uploads from `messages attachment-upload create`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx contacts flow add <identifier> --flowId <flowId>  # [--inboxId]
@@ -431,7 +432,7 @@ chatbotx contacts coupons list <identifier>          # List coupons issued to co
 ```bash
 chatbotx conversations list                          # [--botCategory --assignedId --channel --keyword
                                                      #  --botEnabled --tags --contactFilter --cursor --perPage --sort --view
-                                                     #  --kind --recommendation --replyState --order --resolution --tagIds --tagMatch --excludeTagIds
+                                                     #  --kind --recommendation --replyState --order --resolution --inboxIds --tagIds --tagMatch --excludeTagIds
                                                      #  --untagged --assignedIds --hasOrder --orderStatuses --excludeOrderStatuses
                                                      #  --postIds --excludePostIds --postSourceMode
                                                      #  --adIds --adProviders --adMatch --adRelation
@@ -447,7 +448,7 @@ chatbotx conversations list                          # [--botCategory --assigned
                                                      # --kind direct|comment|review  --recommendation positive|negative|unknown (review threads only; implies kind review)
                                                      # --replyState unreplied|readNoReply  --resolution open|closed|all
                                                      # --order waitingLongest needs --replyState; a --cursor only works with the --order it came from
-                                                     # Id filters are repeated flags: --tagIds <id> --tagIds <id> (ids from `tags list`),
+                                                     # Id filters are repeated flags: --inboxIds <id> (ids from `inboxes list`), --tagIds <id> --tagIds <id> (ids from `tags list`),
                                                      #   --assignedIds u_<userId> --assignedIds t_<teamId> --assignedIds unassigned,
                                                      #   --postIds <id> (ids from `channel-posts list-managed`; up to 20)
                                                      # Source filters (direct conversations of customers who came from an ad / page / post):
@@ -469,12 +470,14 @@ chatbotx conversations unread add <id>
 chatbotx conversations follow add <id>
 chatbotx conversations unfollow add <id>
 chatbotx conversations enable-bot add <id>
-chatbotx conversations disable-bot add <id>
+chatbotx conversations disable-bot add <id>          # optional --body '{"botPauseDuration":{"unit":"hours","amount":2}}' (unit minutes|hours|days, or {"unit":"forever"}; max 365 days). Omitted = 24 hours and never shortens a pause already running
 chatbotx conversations mark-order add <id>          # comment conversations only: mark as an order created (idempotent; 422 orderMarkNotSupported on any conversation that is not a post comment thread: direct, email or review); returns orderMarkedAt
 chatbotx conversations unmark-order add <id>        # reverse mark-order (idempotent); returns orderMarkedAt: null
 chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs
 
 # Messages
+chatbotx messages attachment-upload create --fileName <name> --mimeType <type> --size <bytes>  # Step 1 of sending a file (max 50 MB): returns uploadId, uploadUrl, contentType.
+                                                     # Step 2: PUT the bytes to uploadUrl within 5 minutes with exactly that Content-Type. Step 3: send within 24 hours with `conversations message send <conversationId> --attachments '[{"uploadId":"<id>"}]'` or `contacts message send <identifier> --attachments ...` (422 attachmentUploadInvalid with data.uploadId/data.reason when it cannot be sent)
 chatbotx conversations messages list <conversationId>  # [--perPage --cursor]  perPage default 20, max 50
 chatbotx conversations message get <conversationId> <messageId> --createdAt <createdAt>
 chatbotx conversations flow-response get <conversationId> <messageId> --createdAt <createdAt>  # WhatsApp Flow answers, labelled
@@ -482,6 +485,7 @@ chatbotx conversations flow-response get <conversationId> <messageId> --createdA
 chatbotx conversations message send <conversationId>   # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
                                                      #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
+                                                     #  --attachments (JSON array, 1-10, in order, with or without --text: [{"uploadId"},{"mediaFileId"}]; uploads from `messages attachment-upload create`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx conversations messages update <conversationId> <messageId> --createdAt <createdAt> --newText <newText>
@@ -1418,7 +1422,7 @@ Click stats: `chatbotx analytics magic-links-stats --linkId <id>`.
 ```bash
 chatbotx media-library folders                        # List (GET) / create (POST) folders (names collide, see note)
 chatbotx media-library find-by-folders <folderId>      # Rename (PUT) / delete+contents (DELETE), collide, see note
-chatbotx media-library files-upload-url --fileName <fileName> --mimeType <mimeType>  # Get presigned upload URL
+chatbotx media-library files-upload-url --fileName <fileName> --mimeType <mimeType>  # [--size <bytes>] Get presigned upload URL (max 50 MB, returned as maxBytes; an empty or oversized --size is refused with mediaLibraryFileInvalid). Register the file after the PUT: the server measures the stored object
 chatbotx media-library files                           # List (GET) / register uploaded file (POST), collide, see note
                                                      # list: [--fileType image] to return images only
 chatbotx media-library find-by-files <fileId>          # Get (GET) / delete (DELETE) file, collide, see note
@@ -1563,6 +1567,13 @@ chatbotx messenger-channels settings list <id>         # Welcome flow, persisten
 chatbotx messenger-channels settings update <id>       # Full replace; pushes to Facebook
 chatbotx messenger-channels settings edit <id>         # PATCH: only the fields you send; personas take {name, profilePictureUrl}
 chatbotx messenger-channels delete <id>                # Disconnect the Page (works after the trial ends)
+chatbotx messenger-channels comment-helpers list <id>   # Helper accounts ("nick phụ") answering this page's comments, their status, and the page's switches
+chatbotx messenger-channels comment-helpers connect-link <id> [--reconnect]   # Link a workspace super admin opens to log a helper account in to Facebook; 400 helperAccountLimitReached at 50 (unless --reconnect)
+chatbotx messenger-channels comment-helpers settings <id> [--commentHelperEnabled --commentHelperForInboxReplies --commentHelperFallbackToMainToken]   # PATCH: only the fields you send
+chatbotx messenger-channels comment-helpers delete <id> --helperId <helperId>
+chatbotx messenger-channels comment-helpers invite <id>          # One-use, 24-hour link the helper's owner opens to add their Facebook account, no ChatbotX login; URL shown only here
+chatbotx messenger-channels comment-helpers list-invites <id>    # Invite links still usable (no URLs)
+chatbotx messenger-channels comment-helpers revoke-invite <id> --inviteId <inviteId>
 ```
 
 ---
@@ -2061,14 +2072,15 @@ chatbotx zalo-personal qr-login start            # returns a QR login id; poll i
 chatbotx zalo-personal qr-login get <id>         # status qr → show qrImage (base64 PNG); connected → inboxId
 chatbotx zalo-personal qr-login cancel <id>
 chatbotx zalo-personal list|get <id>
-chatbotx zalo-personal reconnect <id>            # resume after `lastError: session_replaced`
+chatbotx zalo-personal reconnect <id>            # resume after `lastError: session_replaced` or `proxy_unreachable` (moves to the first working proxy first)
 chatbotx zalo-personal delete <id>
 chatbotx zalo-personal find-user <id> --phoneNumber 0912345678
 chatbotx zalo-personal send-friend-request <id> --userId <zaloUserId> --message "Chào bạn"
 chatbotx zalo-personal history-sync set <id> --enabled true   # import old 1:1 chats (90 days); --aiReadsSyncedHistory true to let the AI read them
 chatbotx zalo-personal history-sync get <id>                  # progress: run.phase, run.status, chatsDone/chatsTotal, importedMessageCount
-chatbotx zalo-personal proxy test --proxyUrl http://user:pass@203.0.113.7:3128   # ok + latencyMs, or reason (authFailed, unreachable, …)
-chatbotx zalo-personal proxy set <id> --proxyUrl http://user:pass@203.0.113.7:3128  # the channel's own proxy (needed for history-sync); --proxyUrl null removes it
+chatbotx zalo-personal proxy test --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'   # results per proxy: ok + latencyMs, or reason (authFailed, unreachable, …)
+chatbotx zalo-personal proxy set <id> --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'  # the channel's own proxies in order (needed for history-sync); the first working one is used, the rest are spares; --proxyUrls null removes them
+chatbotx zalo-personal proxy-retry set <id> --retryAfterMinutes 15   # when every proxy is dead, test them again every 5/15/30/60 min and resume; null turns it off
 ```
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
@@ -2084,6 +2096,17 @@ chatbotx voice-channels audiocodes-endpoint   # GET /v1/voice-channels/audiocode
 chatbotx voice-channels audiocodes-token   # POST /v1/voice-channels/audiocodes/token; new token, the old one stops working at once
 chatbotx voice-channels delete <id>   # restores the number's previous Twilio Voice URL / TwiML App
 ```
+
+### `sms-channels`
+
+```bash
+chatbotx sms-channels list
+chatbotx sms-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/sms-channels/twilio/numbers; lists the account's numbers
+chatbotx sms-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/sms-channels/twilio; one SMS inbox per number behind one Messaging Service
+chatbotx sms-channels delete <id>   # removes the number from the Messaging Service; the last number deletes the service
+```
+
+Nothing is sent to a contact until they are opted in to SMS (the Set SMS Opt-In flow step, a START reply, or `contacts.update` with `smsOptIn: "true"`); see `docs/sms.md`. `contacts update` takes a free-form map of field values (`additionalProperties`), and the CLI derives flags only from named body properties, so it has no `--smsOptIn` flag: set `smsOptIn` through the public API (`PATCH`/`PUT` body `{"smsOptIn":"true"}`) or the MCP `call_tool`.
 
 ---
 

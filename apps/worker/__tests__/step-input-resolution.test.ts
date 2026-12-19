@@ -49,6 +49,9 @@ vi.mock("../src/integration/handlers/smart-delay", () => ({
   requeueClaimedRunOrLog: mocks.requeueClaimedRunOrLog,
 }))
 vi.mock("../src/lib/logger", () => ({ logger: mocks.logger }))
+vi.mock("../src/integration/handlers/route-incoming-input", () => ({
+  routeIncomingInput: vi.fn(),
+}))
 
 const { runStepInputResolution, runStepInputTimeoutResume } = await import(
   "../src/integration/handlers/step-input-resolution"

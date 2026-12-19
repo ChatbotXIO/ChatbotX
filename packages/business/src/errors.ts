@@ -1,9 +1,13 @@
 import type {
+  ATTACHMENT_UPLOAD_INVALID_CODE,
+  AttachmentUploadInvalidReason,
   BroadcastPlanLimitData,
   BroadcastPlanLimitReason,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   ImagesNotSupportedOnChannelReason,
+  MEDIA_LIBRARY_FILE_INVALID_CODE,
+  MediaLibraryFileInvalidReason,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   ProductMessageUnresolvableReason,
   REVIEW_UNAVAILABLE_CODE,
@@ -870,6 +874,70 @@ export const parseSendError = async (error: unknown): Promise<ParsedError> => {
   return await parseSdkError(error)
 }
 
+const attachmentUploadInvalidCode: typeof ATTACHMENT_UPLOAD_INVALID_CODE =
+  "attachmentUploadInvalid"
+
+const ATTACHMENT_UPLOAD_INVALID_MESSAGES: Record<
+  AttachmentUploadInvalidReason,
+  string
+> = {
+  notFound: "No such attachment upload",
+  notUploaded:
+    "The attachment was not uploaded, or its upload expired: create the upload again",
+  empty: "The uploaded attachment is empty",
+  tooLarge: "The uploaded attachment is over the size limit",
+  contentTypeMismatch: "The uploaded attachment is not the declared type",
+  alreadyUsed:
+    "A message already used this attachment upload; it may have been sent",
+}
+
+/** An `attachments[].uploadId` that cannot be sent, with the `reason` an API caller can branch on. */
+export class AttachmentUploadInvalidError extends ChatbotXException {
+  readonly uploadId: string
+  readonly reason: AttachmentUploadInvalidReason
+
+  constructor(props: {
+    uploadId: string
+    reason: AttachmentUploadInvalidReason
+  }) {
+    super(
+      ATTACHMENT_UPLOAD_INVALID_MESSAGES[props.reason],
+      attachmentUploadInvalidCode,
+      422,
+    )
+    this.uploadId = props.uploadId
+    this.reason = props.reason
+    this.data = { uploadId: props.uploadId, reason: props.reason }
+  }
+}
+
+const mediaLibraryFileInvalidCode: typeof MEDIA_LIBRARY_FILE_INVALID_CODE =
+  "mediaLibraryFileInvalid"
+
+const MEDIA_LIBRARY_FILE_INVALID_MESSAGES: Record<
+  MediaLibraryFileInvalidReason,
+  string
+> = {
+  notUploaded: "The file was not uploaded to this path",
+  empty: "The uploaded file is empty",
+  tooLarge: "The uploaded file is over the 50 MB limit",
+}
+
+/** A file registered in the Media Library that is missing, empty or over the limit. */
+export class MediaLibraryFileInvalidError extends ChatbotXException {
+  readonly reason: MediaLibraryFileInvalidReason
+
+  constructor(props: { reason: MediaLibraryFileInvalidReason }) {
+    super(
+      MEDIA_LIBRARY_FILE_INVALID_MESSAGES[props.reason],
+      mediaLibraryFileInvalidCode,
+      422,
+    )
+    this.reason = props.reason
+    this.data = { reason: props.reason }
+  }
+}
+
 const imagesNotSupportedOnChannelCode: typeof IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE =
   "imagesNotSupportedOnChannel"
 
@@ -911,6 +979,34 @@ export class VoiceSendNotSupportedError extends ChatbotXException {
     super(
       "Messages can't be sent into a voice call",
       "VOICE_SEND_NOT_SUPPORTED",
+      422,
+    )
+  }
+}
+
+/**
+ * A manual (Inbox) or API send to an SMS contact who has not opted in
+ * (`Contact.smsOptIn`). Bot sends are gated by the worker instead.
+ */
+/**
+ * Manual sends (Inbox, API) are refused before anything is queued, a "send
+ * flow" included, so the fix it names is an automation, never a manual send.
+ */
+export const SMS_OPT_IN_REQUIRED_MESSAGE =
+  "This contact has not opted in to SMS. Messages and flows can't be sent to them from the Inbox or the API until an automation opts them in, such as a flow with the Set SMS Opt-In step triggered by their own text or run on another channel."
+
+export class SmsOptInRequiredError extends ChatbotXException {
+  constructor() {
+    super(SMS_OPT_IN_REQUIRED_MESSAGE, "SMS_OPT_IN_REQUIRED", 422)
+  }
+}
+
+/** A manual or API send with an attachment into an SMS conversation: SMS carries text only. */
+export class SmsAttachmentsNotSupportedError extends ChatbotXException {
+  constructor() {
+    super(
+      "SMS can only send text. Remove the attachment and send the text alone.",
+      "SMS_ATTACHMENTS_NOT_SUPPORTED",
       422,
     )
   }

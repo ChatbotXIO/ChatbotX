@@ -140,6 +140,13 @@ Each filter that fails calls `logAutomationSkipped(..., reason)` (logged at `inf
 | `hideComments.showCommentsAfter` | Auto-unhide delay | Enqueues a delayed unhide job (`jobId = unhide-comment-${commentId}`). Hide rules only — an AI moderation hide stays hidden. |
 | `hideComments.aiModeration` | AI moderation | Optional; absent = off. `enabled`, `engine` (`aiAgent` default / `decision`), `aiAgentId` (engine `aiAgent`; only the agent's model list is used, never its prompt), `decisionConnectionId` + `decisionModel` + `decisionThreshold` (engine `decision`: an enabled AI Router connection of this workspace and one of its `modelCatalog`, checked on every write; a template install switches it off and clears the connection with a `credentialRequired` warning), `categories` (`hate`/`offensive`/`harassment`/`negative`/`spam`), `instruction`, `action` (`hide`/`delete`; the service pins `delete` → `hide` on Threads, and pins `enabled` off on an Instagram Live automation). See [Moderation](#moderation-hide-rules--ai). |
 | `publicReply` / `privateReply` | The reply | See [Reply types](#reply-types). |
+| `replyRules` (0–20, default `[]`) | Reply groups, each with its own reply | `matchReplyRule` runs before `matchKeywords`, in array order; the **first** group that matches supplies `publicReply`/`privateReply` and `includeKeywords` (and the mentions filter) is skipped. No group matches → the automation's own `includeKeywords` + reply, as before. See [Reply groups](#reply-groups). |
+| `options.skipPublicReplyIfContactHasPhone` | No public reply when the contact already has a phone | Per branch, not a filter: drops only the public reply. `Contact.phoneNumber` is read once per comment. |
+| `options.skipPrivateReplyIfContactHasPhone` | No private reply when the contact already has a phone | Drops only the private reply; another automation may still DM. |
+| `options.skipPrivateReplyIfCommentHasPhone` | No private reply when the comment carries a phone | Phone found with `extractContactInfo(message, workspace.targetCountry)`. |
+| (phone gates, all branches dropped) | Nothing left to send | The dedup claim is released (`deleteDedup`) and a miss is recorded: `commentHasPhoneNumber` or `contactHasPhoneNumber`. |
+| `options.savePhoneToContact` | Save the comment's phone on the contact | After the phone gates, fire-and-forget (`saveCommentToContact`, never throws), so this comment never blocks itself. |
+| `options.saveToCustomFields` (`commentText`/`phoneNumber`/`commentId`/`postId` → custom field id) | Save the comment to custom fields | After the automation takes the comment; **overwrites** the previous value. `phoneNumber` is skipped when the comment has none. Template install remaps the ids (`customField` kind) and drops ones that do not resolve. |
 | `replyAfter` | Delay before replying | `computeDelayMs` → passed as BullMQ `{ delay }`. |
 
 **All filters must pass** for a reply. After a successful dispatch, `insertDedup` writes a
@@ -166,6 +173,41 @@ AI moderation: the run that stopped at a `pendingAI` automation resumes it alone
 If that automation then declines the comment (e.g. a keyword filter), the same job runs the
 automations ranked after it (`startAfterAutomationId`, `selectAutomationsToRun`), each with
 its own moderation. A comment the AI moderates is answered by no one.
+
+## Reply groups
+
+`replyRules` lets one automation answer different comments differently. Each group is
+`{ id, condition, publicReply, privateReply }`, `condition` one of:
+
+| `condition.type` | Matches when |
+|---|---|
+| `keywords` (`keywords[]`, `match: contain \| equal`) | Same rule as `includeKeywords` (`normalizeForMatch`, case- and accent-insensitive). |
+| `phoneNumber` | The comment carries a phone number (`extractContactInfo`, workspace country). |
+| `mentions` (`minCount` 1–50) | The comment tags at least `minCount` accounts (same mention list as tag tracking). |
+
+- Order matters: groups are checked top to bottom and the first match wins; the rest are not
+  checked and the default reply does not run.
+- Exclude keywords, schedule, post targeting and moderation still apply to every group.
+- The phone options act on the chosen group's reply; a dropped branch never falls through
+  to the next group.
+- Every group's reply goes through the same channel normalization as the default reply
+  (`normalizeReplyRulesForChannel`: Threads has no private reply, a TikTok flow private reply
+  becomes none, a live automation has no public reply) and the same flow/agent checks.
+- Templates remap flow and AI agent ids inside each group (`resolveReplyRules`), and
+  `replyRules` is locked on a View-only install.
+- Not yet recorded: which group answered a comment (no `replyRuleId` on the event).
+
+### Test on Messenger
+
+`commentAutomations.createTestLink` (`POST /v1/comment-automations/{id}/test-links`,
+Messenger only) returns `{ url: "https://m.me/<pageId>?ref=cat_<token>", expiresAt }`.
+The token lives in Redis (`comment-automation:test-link:<token>`) for 15 minutes and is
+taken once (`distributedStore.take`). When the tester opens the link, the ref handler
+(`runCommentAutomationTestRef`) checks the token's workspace and Page against the
+conversation and sends the automation's (or `replyRuleId`'s) private reply: text with
+spintax and variables, or the flow. Only `text` and `flow` private replies can be tested.
+Nothing is counted and no dedup row is written. The builder shows the button on a saved,
+unchanged Facebook automation.
 
 ## Account scope
 
@@ -821,6 +863,26 @@ fails the comment is processed immediately.
 **Redelivery.** `processCommentAutomation` jobs are kept for 24 h
 (`removeOnComplete: { age }`), not the queue-wide last-1,000, so the
 `comment-auto-{commentId}` jobId still rejects a redelivered webhook after a burst.
+
+## Helper accounts (Messenger)
+
+A Messenger page can answer and like comments with **helper accounts** ("nick phụ"): other Facebook users with a role on the page whose own login returned a page access token. People still see the reply as the page; only the Facebook user behind the Graph call changes, so the page admin's account takes less of Facebook's scrutiny. It lowers that risk, it does not remove it — Facebook can still limit the page itself.
+
+**Storage.** `FacebookPageHelperAccount` (one row per page × Facebook user, FK `inboxId` and `workspaceId`, both cascade) holds the page token encrypted with `encryptUtils.encryptObject`, bound by AAD to `inboxId:facebookUserId`. The helper's user token is never stored. At most `FACEBOOK_PAGE_HELPER_ACCOUNT_LIMIT` (50) per page, checked under a `FOR UPDATE` lock on the `IntegrationMessenger` row; a reconnect of an existing user never counts. Three page switches live on `IntegrationMessenger`:
+
+| Column | Default | Meaning |
+|---|---|---|
+| `commentHelperEnabled` | `false` | Automation public replies and likes use helper accounts |
+| `commentHelperForInboxReplies` | `false` | Comment replies sent from the Inbox or the API also use them (DMs never do) |
+| `commentHelperFallbackToMainToken` | `false` | No usable helper → `false` fails the send (`noUsableHelperAccount`), `true` sends with the page's own token |
+
+**Connect.** `GET /space/{ws}/messengers/{id}/comment-helpers/connect` (workspace super admin) sets the OAuth nonce cookie and redirects to Facebook with `COMMENT_HELPER_SCOPES` (`pages_show_list`, `pages_manage_engagement`, `pages_read_engagement`, `pages_read_user_content`) and `flow: "facebookCommentHelper"`. The Messenger callback (`callback-comment-helper.ts`) consumes the nonce, re-checks super admin, exchanges the code for a long-lived user token, reads that user's `/me/accounts`, and re-applies the write gates of `workspaceActionClient` on an uncached read of the workspace (deletion scheduled, owner trial expired or over its limit → `workspaceLocked`, nothing stored, Facebook never called), then keeps only the token of the channel's own page, refusing a user with no role (`notPageMember`) or a role without `MODERATE`/`MANAGE` (`missingPageTask`).
+
+**Invite links.** A super admin (or the API: `createCommentHelperInvite`) creates a link for someone outside the workspace: `{appUrl}/integrations/helper-invite/{token}`. The token is 32 random bytes (base64url); only its SHA-256 is stored in `FacebookPageHelperInvite` (FK `workspaceId`/`inboxId`, cascade). One link adds one account and works for 24 hours (`FACEBOOK_PAGE_HELPER_INVITE_TTL_MS`) until revoked; the URL is returned only at creation. The page is public (under the `/integrations` public prefix) and never starts a login on GET, so link previews leave it alone; its POSTed "Continue with Facebook" re-checks the invite and the workspace write gates, sets the nonce cookie and sends a `state` with only the invite id and nonce (`flow: "facebookCommentHelperInvite"`, never the token). The callback dispatches that flow **before** its session check: a ChatbotX login is neither needed nor used for anything but audit attribution (`SYSTEM_ACTOR` without one). `connectViaInvite` stores the account and spends the invite (`UPDATE … WHERE usedAt IS NULL AND revokedAt IS NULL AND expiresAt > now() RETURNING`) in one transaction under the page lock. Both connect paths refuse the Facebook user that connected the page (`IntegrationMessenger.userInfo.userId`, `helperIsPageAdmin`): helpers exist to spare that account.
+
+**Send.** `runWithCommentHelper` (`apps/worker/src/chat/utils/comment-helper-auth.ts`) wraps the `sendComment` call of a public comment reply in `sendMessageToChannel` (automation text, flow and AI replies all pass there; a message with a `commentAutomation` anchor is `automation`, anything else `manual`) and the `likeComment` call of a like the automation queued (`fromCommentAutomation: true`; a like clicked in the Inbox keeps the page token). Private replies, DMs, hide, delete and edit always use the page token. The pick (`pickNext`) takes the usable account used longest ago in one `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)`. A refusal is classified by `classifyHelperFailure` (`packages/business/src/facebook-page-helper-account/classify.ts`) by **Graph error code, never by category** — the Messenger mapper files any uncoded or unknown `OAuthException` (code 100 "Invalid parameter" included) under `AUTH_FAILED`, and treating that as a dead token would retire good accounts on one bad reply: token codes (102, 190, 458–467) → `revoked`, user rate limits and temporary blocks (17, 368, 613) → `cooling` for 30 minutes, lost role or permission (10, 200–299, 492) → `error`; app- or page-wide limits (4, 32, 80001, 341) and everything else are not the account's fault. The next account is then tried (up to 3 per send). Only refusals switch accounts — Facebook refused the call, so nothing was posted; a network or payload failure is rethrown unchanged so a send is never doubled.
+
+**API.** `messengerChannels.getCommentHelpers`, `getCommentHelperConnectLink` (returns the connect URL above on the tenant's app URL), `patchCommentHelperSettings`, `removeCommentHelper`; scope `channels`. UI: the **Comment helpers** tab of the Messenger channel settings. Removing a helper only deletes its token, so it stays available on a trial-expired workspace (`workspaceActionClientAllowExpired`, like the API's DELETE); changing the switches and adding helpers do not.
 
 ## Known gaps & pitfalls
 

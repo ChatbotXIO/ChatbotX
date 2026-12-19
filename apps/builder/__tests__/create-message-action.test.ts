@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mockFindByOrFail = vi.fn()
 const mockResolveContactInboxForConversation = vi.fn()
 const mockCreateOutgoing = vi.fn()
+const captured = vi.hoisted(() => ({
+  schema: null as null | { parse: (input: unknown) => unknown },
+}))
 
 vi.mock("@chatbotx.io/business", () => ({
   conversationService: {
@@ -20,22 +23,33 @@ vi.mock("@chatbotx.io/business", () => ({
 vi.mock("@/lib/safe-action", () => ({
   workspaceActionClient: {
     bindArgsSchemas: () => ({
-      inputSchema: () => ({ action: (fn: unknown) => fn }),
+      inputSchema: (schema: { parse: (input: unknown) => unknown }) => {
+        captured.schema = schema
+        return { action: (fn: unknown) => fn }
+      },
     }),
   },
 }))
 
-vi.mock("../src/features/messages/schema/mutation", () => ({
-  createMessageRequest: {},
-  createMessageWithRoutingBypassRequest: {},
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
 }))
 
+const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 const { createMessageAction: createMessageActionUntyped } = await import(
   "../src/features/messages/actions/create-message.action"
 )
 const createMessageAction = createMessageActionUntyped as unknown as (
   props: unknown,
 ) => Promise<unknown>
+
+/** What the action receives: the input after its own (real) input schema. */
+const parsedByActionSchema = (input: unknown): unknown => {
+  if (!captured.schema) {
+    throw new Error("the action did not register an input schema")
+  }
+  return captured.schema.parse(input)
+}
 
 const conversation = {
   id: "conv-1",
@@ -143,6 +157,106 @@ describe("createMessageAction", () => {
       input: parsedInput,
       user: { id: "user-1" },
       sendFrom: "inbox",
+    })
+  })
+
+  describe("a refusal before anything was created", () => {
+    const refusal = () =>
+      new ChatbotXException("closed", "messagingWindowClosed", 409)
+
+    test("a text-only part of a batch comes back as a typed refusal", async () => {
+      mockCreateOutgoing.mockRejectedValue(refusal())
+
+      const result = await createMessageAction({
+        bindArgsParsedInputs: ["ws-1", "conv-1"],
+        parsedInput: parsedByActionSchema({ text: "hello", isBatchPart: true }),
+        ctx: { user: { id: "user-1" } },
+      } as never)
+
+      expect(result).toEqual({
+        sendRefused: { message: "messages.messagingWindowClosed" },
+      })
+      expect(mockCreateOutgoing).toHaveBeenCalledWith(
+        expect.objectContaining({ input: { text: "hello" } }),
+      )
+    })
+
+    test("an ordinary text send still throws", async () => {
+      mockCreateOutgoing.mockRejectedValue(refusal())
+
+      await expect(
+        createMessageAction({
+          bindArgsParsedInputs: ["ws-1", "conv-1"],
+          parsedInput: { text: "hello" },
+          ctx: { user: { id: "user-1" } },
+        } as never),
+      ).rejects.toThrow("messages.messagingWindowClosed")
+    })
+
+    describe("when the conversation or inbox cannot be resolved", () => {
+      const notFound = () =>
+        new ChatbotXException("Inbox not found", "notFound", 404)
+      const run = (input: unknown) =>
+        createMessageAction({
+          bindArgsParsedInputs: ["ws-1", "conv-1"],
+          parsedInput: parsedByActionSchema(input),
+          ctx: { user: { id: "user-1" } },
+        } as never)
+
+      test("a batch part comes back as a typed refusal", async () => {
+        mockResolveContactInboxForConversation.mockRejectedValue(notFound())
+
+        expect(
+          await run({ text: "hello", isBatchPart: true, inboxId: "123" }),
+        ).toEqual({
+          sendRefused: { message: "Inbox not found" },
+        })
+        expect(mockCreateOutgoing).not.toHaveBeenCalled()
+      })
+
+      test("an attachments send comes back as a typed refusal", async () => {
+        mockFindByOrFail.mockRejectedValue(notFound())
+
+        expect(
+          await run({ attachments: [{ uploadId: "123" }], inboxId: "123" }),
+        ).toEqual({
+          sendRefused: { message: "Inbox not found" },
+        })
+        expect(mockCreateOutgoing).not.toHaveBeenCalled()
+      })
+
+      test("an ordinary text send still throws", async () => {
+        mockResolveContactInboxForConversation.mockRejectedValue(notFound())
+
+        await expect(run({ text: "hello" })).rejects.toThrow("Inbox not found")
+      })
+
+      test("a server error stays unknown", async () => {
+        mockResolveContactInboxForConversation.mockRejectedValue(
+          new ChatbotXException("boom", "internal", 500),
+        )
+
+        await expect(run({ text: "hello", isBatchPart: true })).rejects.toThrow(
+          "boom",
+        )
+      })
+    })
+
+    test("a server error on a batch part stays unknown", async () => {
+      mockCreateOutgoing.mockRejectedValue(
+        new ChatbotXException("boom", "internal", 500),
+      )
+
+      await expect(
+        createMessageAction({
+          bindArgsParsedInputs: ["ws-1", "conv-1"],
+          parsedInput: parsedByActionSchema({
+            text: "hello",
+            isBatchPart: true,
+          }),
+          ctx: { user: { id: "user-1" } },
+        } as never),
+      ).rejects.toThrow("boom")
     })
   })
 })

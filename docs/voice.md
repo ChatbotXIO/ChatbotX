@@ -9,6 +9,7 @@ rules, worker flow) is shared; the sections below say where the providers differ
 
 Channel type and integration type are both `voice`; the integration package is
 `integrations/voice` (`@chatbotx.io/integration-voice`).
+The Twilio REST basics (auth header, error mapping, account and number lookup) live in `@chatbotx.io/twilio`, shared with the SMS channel (`docs/sms.md`).
 
 ## What a call does
 

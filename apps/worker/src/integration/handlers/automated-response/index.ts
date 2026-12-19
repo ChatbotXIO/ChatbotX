@@ -21,6 +21,10 @@ import {
   findConversationAIContextState,
   getSafeSinceTime,
 } from "@chatbotx.io/database/repositories"
+import type {
+  ContactInboxModel,
+  ConversationModel,
+} from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import {
   DOCX_MIME_TYPES,
@@ -245,10 +249,17 @@ export async function processAutomatedResponse(
     }
 
     const aiAgentModels = aiAgentProviderModels.parse(aiAgent.models)
+    const isAnsweredByAnotherJob = await claimMessagesForReply({
+      conversation,
+      contactInbox,
+      triggerMessageId: messageId,
+      triggerCreatedAt: triggerMessage?.createdAt,
+    })
     const aiContext = await aiContextService.getOrInitContext({
       workspaceId: conversation.workspaceId,
       conversationId: conversation.id,
       preferredModels: aiAgentModels,
+      excludeMessage: isAnsweredByAnotherJob,
     })
     const markerMessageId =
       aiContext?.markerMessageId ??
@@ -278,7 +289,7 @@ export async function processAutomatedResponse(
       })
 
       const newMessages = newDbMessages.flatMap((msg) => {
-        if (!msg.text) {
+        if (!msg.text || isAnsweredByAnotherJob(msg)) {
           return []
         }
         let role: "user" | "assistant" | null = null
@@ -327,7 +338,9 @@ export async function processAutomatedResponse(
           ) ?? new Date(0),
         workspaceId: conversation.workspaceId,
       })
-      const aiHistory = aiContextService.mapDbMessagesToContext(dbMessages)
+      const aiHistory = aiContextService.mapDbMessagesToContext(
+        dbMessages.filter((message) => !isAnsweredByAnotherJob(message)),
+      )
       messages = aiContextService.mapContextToModelMessages(aiHistory)
     }
 
@@ -479,10 +492,46 @@ export async function processAutomatedResponse(
       },
       "[automated-response] triggerAutomatedResponse failed",
     )
-    if (isMessageStorageError(error)) {
+    if (isMessageStorageError(error) || error instanceof ReplyClaimError) {
       throw error
     }
   }
+}
+
+type HistoryMessage = { id: string; senderType: string; createdAt: Date }
+
+/**
+ * The claim may have taken messages before failing: their jobs stop. The job
+ * retries, and the retry's claim finds them on record and answers them.
+ */
+class ReplyClaimError extends Error {}
+
+/**
+ * Takes the messages queued since the batch was read into this reply, then
+ * tells which customer messages another job answers: one still queued, or one
+ * stored after the trigger that this job does not own. Covering it here too
+ * would answer it twice. Replies always stay, so the model sees what was
+ * already answered.
+ */
+async function claimMessagesForReply(props: {
+  conversation: ConversationModel
+  contactInbox: ContactInboxModel
+  triggerMessageId: string
+  triggerCreatedAt: Date | undefined
+}): Promise<(message: HistoryMessage) => boolean> {
+  const cutoff = props.triggerCreatedAt ?? new Date()
+  const reply = await automatedResponseService
+    .claimQueuedMessagesForReply(props)
+    .catch((error: unknown) => {
+      throw new ReplyClaimError("Claiming queued messages failed", {
+        cause: error,
+      })
+    })
+
+  return (message) =>
+    message.senderType === "contact" &&
+    !reply.ownedIds.has(message.id) &&
+    (reply.queuedIds.has(message.id) || message.createdAt > cutoff)
 }
 
 function getFileOnlySystemFunctionIds(input: {

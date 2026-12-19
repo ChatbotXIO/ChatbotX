@@ -1,0 +1,1 @@
+ALTER TABLE "AIHandoverSettings" ADD COLUMN "botPauseDuration" jsonb;

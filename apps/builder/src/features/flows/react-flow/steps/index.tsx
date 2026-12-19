@@ -58,7 +58,9 @@ import { moosendCreateContactStep } from "./moosend-create-contact"
 import { openMiniAppStep } from "./open-mini-app"
 import { openWebsiteStep } from "./open-website"
 import { optInEmailStep } from "./opt-in-email"
+import { optInSmsStep } from "./opt-in-sms"
 import { optOutEmailStep } from "./opt-out-email"
+import { optOutSmsStep } from "./opt-out-sms"
 import { pipelineStep } from "./pipeline"
 import { questionnairesStep } from "./questionnaires"
 import { removeContactTagStep } from "./remove-contact-tag"
@@ -168,6 +170,8 @@ export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
   [stepTypes.enum.klaviyoSyncProfile]: klaviyoSyncProfileStep,
   [stepTypes.enum.optInEmail]: optInEmailStep,
   [stepTypes.enum.optOutEmail]: optOutEmailStep,
+  [stepTypes.enum.optInSms]: optInSmsStep,
+  [stepTypes.enum.optOutSms]: optOutSmsStep,
   [stepTypes.enum.cancelContactInput]: undefined,
   [stepTypes.enum.getDataFromJson]: getDataFromJsonStep,
   [stepTypes.enum.formatDate]: formatDateStep,

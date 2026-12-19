@@ -11,13 +11,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@chatbotx.io/ui/components/ui/dialog"
+import { Label } from "@chatbotx.io/ui/components/ui/label"
+import type { BotPauseDuration } from "@chatbotx.io/utils/conversation"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
-import { type ReactElement, useState } from "react"
+import { type ReactElement, useId, useState } from "react"
 import { toast } from "sonner"
 import { useWorkspaceId } from "@/hooks/routing"
 import { disableBotAction } from "../actions/disable-bot.action"
+import {
+  BotPauseDurationField,
+  isBotPauseDurationValid,
+} from "./bot-pause-duration-field"
 
 type DisableBotDialogProps = {
   trigger: ReactElement
@@ -33,6 +39,8 @@ export default function DisableBotDialog({
   const t = useTranslations()
   const [open, setOpen] = useState(false)
   const workspaceId = useWorkspaceId()
+  const fieldId = useId()
+  const [duration, setDuration] = useState<BotPauseDuration | undefined>()
 
   const { execute, isPending } = useAction(
     disableBotAction.bind(null, workspaceId),
@@ -54,6 +62,8 @@ export default function DisableBotDialog({
     },
   )
 
+  const isDurationValid = isBotPauseDurationValid(duration)
+
   return (
     <Dialog onOpenChange={setOpen} open={open}>
       <DialogTrigger render={trigger} />
@@ -72,6 +82,15 @@ export default function DisableBotDialog({
           </DialogDescription>
         </DialogHeader>
 
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={fieldId}>{t("botPauseDuration.label")}</Label>
+          <BotPauseDurationField
+            id={fieldId}
+            onChange={setDuration}
+            value={duration}
+          />
+        </div>
+
         <DialogFooter>
           <DialogClose
             render={
@@ -82,8 +101,8 @@ export default function DisableBotDialog({
           />
 
           <Button
-            disabled={isPending}
-            onClick={() => execute({ ids })}
+            disabled={isPending || !isDurationValid}
+            onClick={() => execute({ ids, botPauseDuration: duration })}
             size="sm"
           >
             {isPending && <Loader2Icon className="animate-spin" />}

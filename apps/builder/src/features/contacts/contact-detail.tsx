@@ -42,6 +42,7 @@ import {
   IdCardIcon,
   LanguagesIcon,
   MegaphoneIcon,
+  MessageSquareTextIcon,
   PhoneIcon,
   TextIcon,
   UserRoundIcon,
@@ -601,6 +602,16 @@ export const ContactDetail = ({
                 },
               ]
             : []),
+          {
+            key: "smsOptIn",
+            icon: MessageSquareTextIcon,
+            label: t("fields.smsOptIn.label"),
+            value: conversation.contact.smsOptIn
+              ? t("condition.yes")
+              : t("condition.no"),
+            type: "shortText",
+            readOnly: true,
+          },
           {
             key: "language",
             icon: LanguagesIcon,

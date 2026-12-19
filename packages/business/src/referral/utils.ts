@@ -34,8 +34,17 @@ const configs = z.discriminatedUnion("type", [
     type: z.literal("reflink"),
     name: z.string(),
   }),
+  z.object({
+    // A comment automation's "Test on Messenger" link. `token` is a random
+    // key to a short-lived, single-use payload in Redis — the ref itself
+    // names no automation, so a crafted one finds nothing.
+    type: z.literal("comment-automation-test"),
+    token: z.string(),
+  }),
 ])
 export type RefConfig = z.infer<typeof configs>
+
+const COMMENT_AUTOMATION_TEST_REF_PATTERN = /^cat_[a-f0-9]{32}$/
 
 export function encodeRef(params: RefConfig): string {
   switch (params.type) {
@@ -60,6 +69,9 @@ export function encodeRef(params: RefConfig): string {
     }
     case "reflink": {
       return params.name
+    }
+    case "comment-automation-test": {
+      return `cat_${params.token}`
     }
     default:
       return ""
@@ -118,6 +130,12 @@ export function decodeRef(ref: string): RefConfig | undefined {
         return
       }
       return { type: "poll", pollId: decodeBase62(pollId) }
+    }
+
+    // Only the exact shape a test link mints, so a ref link a user happened
+    // to name "cat_…" still resolves to that ref link below.
+    if (COMMENT_AUTOMATION_TEST_REF_PATTERN.test(ref)) {
+      return { type: "comment-automation-test", token: ref.slice(4) }
     }
 
     if (ref.startsWith("qr_")) {

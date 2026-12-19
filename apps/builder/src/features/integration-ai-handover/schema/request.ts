@@ -1,6 +1,7 @@
 import { aiHandoverTimeRangesSchema } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { AI_HANDOVER_CHANNEL_POLICIES } from "@chatbotx.io/utils/channel"
+import { botPauseDurationSchema } from "@chatbotx.io/utils/conversation"
 import { z } from "zod"
 
 /**
@@ -39,6 +40,12 @@ export const saveAiHandoverSettingsRequest = z
     pauseBotWaitingForStaff: z
       .boolean()
       .describe("Pause the bot for the contact after the hand-back."),
+    /** `undefined` is the default pause of 1 day (stored as null). */
+    botPauseDuration: botPauseDurationSchema
+      .optional()
+      .describe(
+        "How long the bot stays paused after the hand-back; omit for the default of 1 day.",
+      ),
   })
   // A schedule without a window would never run: reject it at the form too.
   .refine((value) => !value.scheduleEnabled || value.timeRanges.length > 0, {

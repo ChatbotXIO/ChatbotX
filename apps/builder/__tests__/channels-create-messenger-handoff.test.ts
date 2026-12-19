@@ -45,6 +45,10 @@ vi.mock("@/lib/workspace/preview-channels", () => ({
   filterPreviewChannels: vi.fn(async (channels: string[]) => [...channels]),
 }))
 
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  resolveRequestTenantId: vi.fn(async () => "1"),
+}))
+
 vi.mock("@/lib/platform-credential-owner", () => ({
   resolvePlatformOwnerId: vi.fn(async () => "owner-1"),
 }))
@@ -61,7 +65,9 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
 })
 
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
-  requireWorkspacePermission: vi.fn(async () => undefined),
+  requireWorkspacePermission: vi.fn(async () => ({
+    targetWorkspace: { tenantId: "1" },
+  })),
 }))
 
 vi.mock("@/lib/auth/utils", () => ({ getCurrentUserId: mockGetCurrentUserId }))

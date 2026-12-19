@@ -8,14 +8,16 @@ import type {
   MediaLibraryFileModel,
   MediaLibraryFolderModel,
 } from "@chatbotx.io/database/types"
-import { uploader } from "@chatbotx.io/filesystem"
+import { isStorageObjectMissing, uploader } from "@chatbotx.io/filesystem"
 import { isSafeStoragePath } from "@chatbotx.io/filesystem/storage-key"
 import { createId } from "@chatbotx.io/utils"
+import { MAX_UPLOAD_FILE_BYTES } from "@chatbotx.io/utils/file-upload-limit"
 import { enqueueMediaNormalize } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import {
   ChatbotXException,
   conflictException,
+  MediaLibraryFileInvalidError,
   notFoundException,
   validationException,
 } from "../errors"
@@ -200,9 +202,11 @@ class MediaLibraryService extends BaseService {
     if (!isWorkspaceScopedPath) {
       throw new ChatbotXException("Invalid file path", "invalidPath", 400)
     }
-    if (options.verifyContent) {
-      await this.assertContentMatchesType(input.path, input.mimeType)
-    }
+    // For an upload the caller made, the stored object is the truth: its size
+    // replaces the declared one, and a missing, empty or oversized object is refused.
+    const size = options.verifyContent
+      ? await this.verifyUploadedObject(input)
+      : input.size
 
     // Only here does a file start `processing`: the worker checks it against
     // the networks' limits and may replace the object.
@@ -215,7 +219,7 @@ class MediaLibraryService extends BaseService {
       name: input.name,
       path: input.path,
       mimeType: input.mimeType,
-      size: input.size,
+      size,
       aiGenerated: input.aiGenerated ?? false,
     })
 
@@ -340,6 +344,55 @@ class MediaLibraryService extends BaseService {
     return stuck.length
   }
 
+  /**
+   * A file the caller uploaded to a presigned URL must exist, hold bytes and be
+   * at most the upload limit, whatever its type; returns its measured size. An
+   * oversized object is removed only when it is a Media Library upload of this
+   * workspace that no File Manager row uses: the path comes from the client.
+   */
+  private async verifyUploadedObject(input: CreateFileInput): Promise<number> {
+    const object = await uploader
+      .headObject(input.path)
+      .catch((error: unknown) => {
+        if (isStorageObjectMissing(error)) {
+          return null
+        }
+        throw error
+      })
+    if (!object) {
+      throw new MediaLibraryFileInvalidError({ reason: "notUploaded" })
+    }
+    const size = object.ContentLength ?? 0
+    if (size === 0) {
+      throw new MediaLibraryFileInvalidError({ reason: "empty" })
+    }
+    if (size > MAX_UPLOAD_FILE_BYTES) {
+      await this.dropOversizedUpload(input)
+      throw new MediaLibraryFileInvalidError({ reason: "tooLarge" })
+    }
+    await this.assertContentMatchesType(input.path, input.mimeType)
+    return size
+  }
+
+  private async dropOversizedUpload(input: CreateFileInput): Promise<void> {
+    const libraryPrefix = `public/space/${input.workspaceId}/media-library/`
+    const isLibraryUpload =
+      input.path.startsWith(libraryPrefix) &&
+      !input.path.startsWith(`${libraryPrefix}messages/`)
+    if (
+      !isLibraryUpload ||
+      (await mediaLibraryFileRepository.findByPath({
+        workspaceId: input.workspaceId,
+        path: input.path,
+      }))
+    ) {
+      return
+    }
+    await uploader.deleteObject(input.path).catch((error: unknown) => {
+      logger.warn({ err: error, path: input.path }, "failed to drop an upload")
+    })
+  }
+
   private async assertContentMatchesType(
     path: string,
     mimeType: string,
@@ -388,7 +441,20 @@ class MediaLibraryService extends BaseService {
     workspaceId: string
     fileName: string
     mimeType: string
-  }): Promise<{ path: string; uploadUrl: string; publicUrl: string }> {
+    /** Declared size; refused before anything is signed when empty or over the limit. */
+    size?: number
+  }): Promise<{
+    path: string
+    uploadUrl: string
+    publicUrl: string
+    maxBytes: number
+  }> {
+    if (input.size !== undefined && input.size <= 0) {
+      throw new MediaLibraryFileInvalidError({ reason: "empty" })
+    }
+    if (input.size !== undefined && input.size > MAX_UPLOAD_FILE_BYTES) {
+      throw new MediaLibraryFileInvalidError({ reason: "tooLarge" })
+    }
     const path = `public/space/${input.workspaceId}/media-library/${createId()}`
     const uploadUrl = await uploader.getPresignedUpload(path)
     const { storageUrl } = await resolveTenantSettings({
@@ -406,7 +472,7 @@ class MediaLibraryService extends BaseService {
       mimeType: input.mimeType,
     })
 
-    return { path, uploadUrl, publicUrl }
+    return { path, uploadUrl, publicUrl, maxBytes: MAX_UPLOAD_FILE_BYTES }
   }
 
   /**

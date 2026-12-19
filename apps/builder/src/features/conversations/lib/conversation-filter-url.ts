@@ -64,6 +64,7 @@ export const conversationFilterParsers = {
   replyState: parseAsStringLiteral(inboxReplyStates.options),
   order: parseAsStringLiteral(inboxListOrders.options),
   resolution: parseAsStringLiteral(inboxResolutions.options),
+  inboxIds: parseAsArrayOf(parseAsString),
   tagIds: parseAsArrayOf(parseAsString),
   tagMatch: parseAsStringLiteral(inboxTagMatches.options),
   excludeTagIds: parseAsArrayOf(parseAsString),
@@ -204,6 +205,8 @@ export type InboxUrlFilters = {
    * never written to the URL (a link that carries it opens as the plain list).
    */
   resolution?: InboxFilterInput["resolution"]
+  /** The funnel's Inbox field: conversations whose contact talks through any of these inboxes. */
+  inboxIds?: string[]
   tagIds?: string[]
   tagMatch?: InboxFilterInput["tagMatch"]
   excludeTagIds?: string[]
@@ -456,6 +459,7 @@ export const normalizeInboxUrlFilters = (
     order: current.order,
     // `all` is the inbox's default (open and completed tasks): a link that spells it out opens as the plain list.
     resolution: current.resolution === "all" ? undefined : current.resolution,
+    inboxIds: current.inboxIds,
     tagIds: current.tagIds,
     // `tagMatch` only means something next to `tagIds`; `all` is the default.
     tagMatch: current.tagIds && current.tagMatch === "any" ? "any" : undefined,
@@ -655,6 +659,10 @@ export const countOrderConditions = (filters: InboxUrlFilters): number =>
   (filters.orderStatuses?.length ?? 0) +
   (filters.excludeOrderStatuses?.length ?? 0)
 
+/** How many inboxes are selected: counted into the funnel's badge. */
+export const countInboxConditions = (filters: InboxUrlFilters): number =>
+  filters.inboxIds?.length ?? 0
+
 /** How many assignees are selected: counted into the funnel's badge. */
 export const countAssigneeConditions = (filters: InboxUrlFilters): number =>
   filters.assignedIds?.length ?? 0
@@ -765,6 +773,11 @@ const FILTER_CLASSES: Record<
   websiteUrls: "interval",
   websiteParams: "interval",
   channel: "static",
+  // Like the channel, which tests the same contact inboxes: a contact who
+  // writes through a new inbox does so in a message to their direct chat, and
+  // the head refresh of that message brings it in. Their other threads join
+  // on the next load.
+  inboxIds: "static",
   status: "static",
   keyword: "static",
   contactFilter: "static",

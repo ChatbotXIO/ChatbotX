@@ -1,0 +1,1 @@
+ALTER TABLE "Workspace" DROP COLUMN "mcpConnectorDeletesAllowed";

@@ -1306,7 +1306,9 @@
       "noImageAttachment": "未附带图片",
       "moderated": "已被审核隐藏或删除",
       "postHashtagNotMatched": "帖子没有匹配的话题标签",
-      "postCaptionUnavailable": "无法读取帖子正文"
+      "postCaptionUnavailable": "无法读取帖子正文",
+      "contactHasPhoneNumber": "联系人已有电话号码",
+      "commentHasPhoneNumber": "评论包含电话号码"
     },
     "replyTo": {
       "mentions": "提及人数足够的评论",
@@ -1450,6 +1452,50 @@
       "description": "仅回复正文包含以下至少一个话题标签的帖子。输入话题标签后按 Enter。之后添加到帖子的话题标签会在约 10 分钟内生效。",
       "placeholder": "例如：automation",
       "required": "请至少添加一个话题标签。"
+    },
+    "schedule": {
+      "enabled": "仅在设定时段内回复",
+      "startTime": "从",
+      "endTime": "到",
+      "hint": "使用工作区时区,同时适用于公开回复和私信。如果结束时间早于开始时间,时段会跨越午夜。"
+    },
+    "phoneOptions": {
+      "title": "电话号码",
+      "skipPublicReplyIfContactHasPhone": "联系人已有电话号码时不回复评论",
+      "skipPrivateReplyIfContactHasPhone": "联系人已有电话号码时不发送私信",
+      "skipPrivateReplyIfCommentHasPhone": "评论包含电话号码时不发送私信",
+      "savePhoneToContact": "将评论中的电话号码保存到联系人",
+      "savePhoneToContactDescription": "评论包含电话号码时,会保存为联系人的电话号码。"
+    },
+    "saveToCustomFields": {
+      "title": "将评论保存到自定义字段",
+      "description": "每条被回复的评论都会覆盖你选择的字段。",
+      "commentText": "评论内容",
+      "phoneNumber": "评论中的电话号码",
+      "commentId": "评论 ID",
+      "postId": "帖子 ID",
+      "none": "不保存"
+    },
+    "replyRules": {
+      "title": "关键词组",
+      "description": "为不同的评论设置不同的回复。各组从上到下依次检查,第一个匹配的组发送它的回复。",
+      "add": "添加分组",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "ruleLabel": "分组 {number}",
+      "conditionType": "当评论",
+      "condition": {
+        "keywords": "包含关键词",
+        "phoneNumber": "包含电话号码",
+        "mentions": "标记了他人"
+      },
+      "match": "匹配方式",
+      "defaultReplyHint": "如果没有分组匹配,将使用上方的默认回复。"
+    },
+    "testOnMessenger": {
+      "button": "在 Messenger 上测试",
+      "saveFirst": "请先保存更改,再进行测试。",
+      "opened": "已打开 Messenger。如有提示,请点击“开始”以接收消息。"
     }
   },
   "channels": {
@@ -1467,6 +1513,9 @@
     "missingScopes": {
       "generic": "连接已取消：部分权限未授予。请重新连接并接受所有请求的权限。",
       "tiktok": "TikTok 连接已取消：部分权限未授予。请重新连接并接受所有请求的权限。"
+    },
+    "channelLimitReached": {
+      "generic": "当前套餐无法再添加渠道。"
     },
     "reconnect": {
       "errors": {
@@ -1600,6 +1649,36 @@
       "liveHubStep2": "选择“AudioCodes Bot API”并选择 HTTP 模式。",
       "liveHubStep3": "粘贴上方的机器人 URL 和安全令牌。",
       "liveHubStep4": "将您的号码路由到此机器人。DTMF 无需设置。"
+    },
+    "sms": {
+      "twilioLabel": "SMS (Twilio)",
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "输入 Twilio Console 中的 Account SID 和 Auth Token，然后选择要连接的号码。每个号码都会成为独立的 SMS 收件箱。",
+      "loadNumbers": "加载号码",
+      "numbersLabel": "电话号码",
+      "noNumbers": "此 Twilio 账户中未找到电话号码。",
+      "alreadyConnected": "已连接",
+      "notSmsCapable": "此号码无法收发短信。",
+      "inUseWarning": "发送到此号码的短信目前转到 {url}。连接后将改为发送到这里；断开连接后恢复原样。",
+      "consentNote": "在流程通过“设置短信订阅”让联系人订阅之前，不会向其发送任何内容。",
+      "authFailed": "Twilio 拒绝了 Account SID 或 Auth Token。",
+      "connectInProgress": "此 Twilio 账户的另一个连接正在进行中。请稍后重试。",
+      "channelHidden": "此工作区不可使用 SMS。",
+      "phoneNumber": "电话号码",
+      "done": "完成",
+      "status": {
+        "connected": "已连接",
+        "duplicated": "已被连接",
+        "failed": "失败"
+      },
+      "reason": {
+        "notFound": "在此 Twilio 账户中找不到该号码。",
+        "notSmsCapable": "此号码无法收发短信。",
+        "inOtherService": "已在另一个 Twilio Messaging Service 中。请先从那里移除。",
+        "duplicated": "已在此工作区或其他工作区中连接。",
+        "unknown": "出现问题,请重试。"
+      }
     }
   },
   "claude": {
@@ -1668,7 +1747,6 @@
       "email": "电子邮件",
       "facebookInstagramComment": "Facebook / Instagram 留言",
       "opportunity": "机会",
-      "sms": "短信",
       "systemFields": "系统字段",
       "systemTime": "系统时间",
       "topicCoupon": "主题优惠券",
@@ -1814,7 +1892,8 @@
       "orderMarked": "已标记为已建单的评论",
       "commentedDuringLive": "在直播期间评论",
       "reviewRecommendation": "主页评价",
-      "orderStatus": "订单状态"
+      "orderStatus": "订单状态",
+      "botResumesAt": "机器人恢复时间"
     },
     "languages": {
       "ar": "阿拉伯语",
@@ -1902,7 +1981,11 @@
       "value": "已隐藏",
       "label": "你无权查看或更改此条件。"
     },
-    "reviewRecommendationUnknown": "未说明是否推荐"
+    "reviewRecommendationUnknown": "未说明是否推荐",
+    "botPauseKinds": {
+      "scheduled": "暂停至指定时间",
+      "forever": "暂停直至重新开启"
+    }
   },
   "contacts": {
     "copyLink": "拷贝链接",
@@ -4468,7 +4551,10 @@
     "tiktokPublishing": {
       "label": "TikTok 发布"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "smsOptIn": {
+      "label": "短信订阅"
+    }
   },
   "flowAnalytics": {
     "nodes": {
@@ -4547,6 +4633,10 @@
       "openWebsite": "打开网站",
       "optInEmail": "选择接收电子邮件",
       "optOutEmail": "选择退出电子邮件",
+      "sms": "SMS",
+      "optInSms": "设置短信订阅",
+      "optOutSms": "设置短信退订",
+      "optInSmsHint": "短信仅发送给通过此步骤选择接收的联系人。请将其放在回复新发信人的 Default Reply 的第一位。",
       "performAction": "运行操作",
       "questionnaires": "问卷",
       "removeContactTag": "移除联系人标签",
@@ -4664,6 +4754,9 @@
       "specificDate": "具体日期",
       "specificDateValue": "{date}"
     },
+    "viewer": {
+      "typingForSeconds": "正在输入 {seconds, plural, one {# 秒} other {# 秒}}"
+    },
     "fields": {
       "filterModeAnd": "和",
       "filterModeOr": "或",
@@ -4671,6 +4764,7 @@
       "preview": "预览",
       "selectMessengerTemplatePlaceholder": "选择 Messenger 消息范本",
       "selectTemplatePlaceholder": "选择 WhatsApp 消息范本",
+      "typingSecondsDescription": "在此时长内显示“正在输入…”，然后发送下一条消息。无法显示输入状态的渠道只会等待。",
       "typingSecondsLabel": "键入（秒）"
     },
     "followUp": {
@@ -6227,6 +6321,7 @@
     "success": "成功",
     "syncedSuccessfully": "同步成功",
     "unknownError": "未知错误",
+    "sendConnectionError": "无法连接到服务器。请检查网络连接后重试。",
     "unsetDefaultDescription": "您确定要取消缺省 AI Agent 吗？",
     "updateFileComingSoon": "更新文件功能即将推出",
     "updatedSuccess": "{feature} 更新成功",
@@ -6341,7 +6436,60 @@
       "cameFrom": "来自 TikTok 广告：",
       "adId": "广告 ID：{adId}",
       "watchVideo": "观看视频"
-    }
+    },
+    "attachments": {
+      "trayLabel": "待发送的文件",
+      "remove": "移除 {name}",
+      "retryFile": "重新上传 {name}",
+      "uploadingProgress": "正在上传 {done}/{total}",
+      "failedTransfer": "上传失败",
+      "failedRefused": "未被接受",
+      "waitForSend": "请等待当前消息发送完成。",
+      "duplicateSkipped": "已跳过重复文件：{count}",
+      "leftOut": "未添加的文件：{count}。{channel}单条消息可带的文件更少。",
+      "textInvalid": "消息文本为空或过长。",
+      "translationTextWithFiles": "随文件发送的文字无法翻译。请单独发送文字,或为此对话关闭翻译。",
+      "refusal": {
+        "attachmentsNotSupported": "{channel}在此处无法发送文件。",
+        "kindNotSupported": "{name}：{channel}在此处无法发送这种类型的文件。",
+        "formatNotSupported": "{name}：{channel}仅接受 {formats}。",
+        "fileTooLarge": "{name} 太大。{channel}接受不超过 {limit} 的文件。",
+        "tooManyAttachments": "{channel}在此处单条消息最多 {max} 个文件，请移除一些。",
+        "tooManyMessages": "这在{channel}上会超过 {max} 条消息，请移除一些文件。",
+        "singleMessageOnly": "私信回复只能是一条消息：仅文本、仅图片或单个文件。",
+        "empty": "{name} 为空。"
+      },
+      "uploadInvalid": {
+        "notFound": "服务器上找不到某个文件，请重新添加。",
+        "notUploaded": "某个文件未上传或上传已过期，已放回输入框。",
+        "empty": "某个文件上传后为空，请重新添加。",
+        "tooLarge": "某个文件超过大小限制。",
+        "contentTypeMismatch": "某个文件的类型与声明不符。",
+        "alreadyUsed": "这条消息可能已经发送。请先查看会话。"
+      },
+      "recovery": {
+        "message": "这条消息可能已经发送。请先查看会话。",
+        "discard": "放弃",
+        "sendAgain": "重新发送",
+        "discardTitle": "放弃这条消息？",
+        "discardDescription": "其文本和文件将从输入框移除。如果尚未发送，将会丢失。"
+      },
+      "leaveWithDraft": {
+        "title": "放弃正在编写的消息？",
+        "body": "你正在回复一条较早的评论。如果离开此会话，正在编写的消息将被放弃。",
+        "stay": "留下",
+        "leave": "离开"
+      },
+      "replaceFiles": {
+        "title": "替换输入框中的文件？",
+        "description": "已保存回复的图片将替换您从此电脑添加且尚未发送的文件。",
+        "confirm": "替换"
+      }
+    },
+    "smsOptInRequired": "此联系人尚未订阅短信。请使用流程步骤“设置短信订阅”让其订阅。",
+    "smsChannelBadge": "SMS",
+    "sentViaSms": "通过短信发送",
+    "receivedViaSms": "通过短信接收"
   },
   "messenger": {
     "botProfile": "机器人个人数据",
@@ -6412,7 +6560,8 @@
     "tabs": {
       "generalSettings": "一般设置",
       "messageTemplates": "消息范本",
-      "conversionsApi": "广告优化"
+      "conversionsApi": "广告优化",
+      "commentHelpers": "Comment helpers"
     },
     "tagSync": {
       "description": "在此工作区与已连接频道之间双向同步标签。",
@@ -6427,7 +6576,94 @@
     },
     "title": "Facebook Messenger",
     "welcomeMessage": "欢迎消息",
-    "welcomeMessageDescription": "这是用户将从您的机器人收到的第一则消息。当用户通过点击「开始」按钮第一次与机器人交互时，会发送此消息。"
+    "welcomeMessageDescription": "这是用户将从您的机器人收到的第一则消息。当用户通过点击「开始」按钮第一次与机器人交互时，会发送此消息。",
+    "commentHelpers": {
+      "title": "Helper accounts for comments",
+      "description": "Answer and like this page's comments with other Facebook accounts that have a role on the page, instead of the page admin's account. People still see the replies as coming from the page.",
+      "settings": {
+        "commentHelperEnabled": {
+          "label": "Use helper accounts",
+          "description": "Comment automations reply to and like comments with a helper account, taking turns between them."
+        },
+        "commentHelperForInboxReplies": {
+          "label": "Also for comment replies in the Inbox",
+          "description": "Comment replies typed in the Inbox or sent by API also use a helper account. Direct messages always use the page's own account."
+        },
+        "commentHelperFallbackToMainToken": {
+          "label": "Use the page's own account when no helper account works",
+          "description": "When off, a comment reply is not sent if every helper account is resting or broken, to protect the admin account."
+        }
+      },
+      "settingsSaved": "Settings saved",
+      "accountsTitle": "Helper accounts ({count}/{limit})",
+      "loginHint": "Open a private window, or log the page admin out of Facebook first: Facebook signs in whoever is already logged in. The helper account needs a page role that can manage comments.",
+      "add": "Add helper account",
+      "limitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+      "empty": "No helper accounts yet.",
+      "columns": {
+        "name": "Account",
+        "status": "Status",
+        "lastUsed": "Last used",
+        "useCount": "Times used"
+      },
+      "status": {
+        "active": "Active",
+        "cooling": "Resting",
+        "revoked": "Needs reconnect",
+        "error": "Lost page role"
+      },
+      "coolingUntil": "Resting until {time}",
+      "reconnect": "Reconnect",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "This account will no longer answer comments for this page. Its stored token is deleted.",
+      "removed": "Helper account removed",
+      "appNotConfigured": "The Facebook app for Messenger is not configured.",
+      "connectResult": {
+        "connected": "Helper account connected",
+        "sessionExpired": "The login took too long or was started in another tab. Please try again.",
+        "notPageMember": "This Facebook account has no role on the page.",
+        "missingPageTask": "This Facebook account's page role cannot manage comments.",
+        "helperAccountLimitReached": "This page already has the most helper accounts it may hold. Remove one first.",
+        "workspaceLocked": "This workspace is read-only right now (trial ended, limit reached or deletion scheduled), so helper accounts can't be added.",
+        "failed": "Could not connect the helper account. Please try again.",
+        "helperIsPageAdmin": "This is the Facebook account that connected the page. Use a different account as a helper."
+      },
+      "invites": {
+        "title": "Invite links",
+        "description": "Send a link to the person who owns the helper Facebook account. They open it and log in to Facebook; no ChatbotX account is needed. Each link adds one account and works for 24 hours.",
+        "create": "Create invite link",
+        "full": "This page already has the most helper accounts it may hold.",
+        "empty": "No active invite links.",
+        "expiresAt": "Expires {time}",
+        "revoke": "Revoke",
+        "revoked": "Invite link revoked",
+        "createFailed": "Something went wrong. Please try again.",
+        "createdTitle": "Invite link created",
+        "createdDescription": "Copy it now: it is shown only once. It works for one account until {time}.",
+        "linkLabel": "Invite link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand."
+      },
+      "invitePage": {
+        "title": "Add your Facebook account as a comment helper",
+        "description": "You were invited to help a Facebook page answer comments. Your account replies as the page; people see the page's name, not yours.",
+        "checkAccount": "Make sure this browser is logged in to Facebook with the account you want to add (or use a private window).",
+        "checkRole": "That account needs a role on the page that can manage comments.",
+        "checkNotAdmin": "Do not use the account that connected the page.",
+        "continueButton": "Continue with Facebook",
+        "unusableTitle": "This link can't be used",
+        "unusableDescription": "It was already used, revoked or has expired. Ask for a new link.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimitedDescription": "Please wait a few minutes and try again.",
+        "connectedTitle": "Done",
+        "connectedDescription": "Your Facebook account was added as a comment helper. You can close this window.",
+        "cancelledTitle": "Cancelled",
+        "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
+        "failedTitle": "Could not add the account"
+      }
+    }
   },
   "metaCatalog": {
     "catalogId": "Meta目录ID",
@@ -10120,7 +10356,6 @@
     "renewed": "Zalo 登录已更新",
     "reconnected": "Zalo 账号已重新连接",
     "reconnect": "重新连接",
-    "scanAgain": "重新扫描二维码",
     "statusLabel": "状态",
     "status": {
       "connected": "已连接",
@@ -10129,9 +10364,9 @@
       "disconnected": "已断开"
     },
     "lastError": {
-      "sessionExpired": "Zalo 不再接受此登录（已退出或已过期）。请扫描新的二维码。",
+      "sessionExpired": "Zalo 已不再接受此登录（已退出或已过期）。请点击“重新连接”，并用 Zalo 应用扫描二维码。",
       "sessionReplaced": "Zalo Web 在其他地方打开，消息已停止。重新连接即可恢复（该 Zalo Web 将被退出）。",
-      "proxyUnreachable": "此渠道的代理已无法使用，消息已停止。请修复代理以恢复。"
+      "proxyUnreachable": "此渠道的代理都无法使用，因此消息已停止。请修改代理，或点击“重新连接”以恢复。"
     },
     "errors": {
       "generic": "出现问题，请重试。"
@@ -10220,20 +10455,14 @@
       "open": "代理",
       "fix": "修复代理",
       "title": "此 Zalo 账号的代理",
-      "description": "此渠道在 Zalo 上的所有操作都经过此代理：接收和发送消息、同步历史消息、查找用户和好友请求。请使用越南的代理。",
-      "current": "当前代理：{address}",
       "none": "无代理：此渠道使用服务器的地址。",
       "rowLabel": "代理：{address}",
       "rowNone": "无代理",
-      "urlLabel": "代理地址",
-      "urlPlaceholder": "http://user:password@IP:port",
       "test": "测试",
       "save": "保存",
       "remove": "移除代理",
       "removed": "已移除代理",
       "saved": "已保存代理",
-      "testOk": "可以通过此代理访问 Zalo（{ms} 毫秒）。",
-      "testFirst": "保存前请先测试代理。",
       "needsRescan": "地址变更后 Zalo 已将此账号登出。请重新扫描二维码。",
       "reasons": {
         "invalidUrl": "代理地址无效。请使用 http://用户名:密码@IP:端口。",
@@ -10243,7 +10472,25 @@
         "rejected": "代理拒绝连接到 Zalo。",
         "zaloUnreachable": "代理无法访问 Zalo。",
         "timeout": "代理未及时响应。"
-      }
+      },
+      "listDescription": "此渠道在 Zalo 上的所有操作都经过代理：收发消息、同步旧消息、查找用户和好友请求。请使用越南的代理。也请填写备用代理：当前代理失效时，渠道会自动切换到下一个可用的代理。",
+      "listLabel": "代理地址（每行一个）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "按优先顺序：使用第一个可用的，其余为备用。最多 10 个。",
+      "tooMany": "最多 {max} 个代理。",
+      "lineOk": "第 {line} 行：可以连接 Zalo（{ms} ms）。",
+      "lineFailed": "第 {line} 行：{reason}",
+      "savedList": "已保存的代理：",
+      "inUse": "使用中",
+      "retryLabel": "所有代理都失效时自动重试",
+      "retryOff": "关闭（等我处理）",
+      "retryEvery": "每 {minutes} 分钟",
+      "retryHint": "当所有代理都无法使用时，会按此间隔重新测试，并用第一个有响应的代理自动恢复渠道。",
+      "retrySaved": "已保存重试设置",
+      "testFirstList": "保存前请先测试代理：至少要有一个可用。",
+      "noneWorking": "此渠道的代理都无法使用。请在代理窗口中修改。",
+      "rowLabelWithSpares": "代理：{address} · 备用：{count}",
+      "rowRetry": "每 {minutes} 分钟重试"
     },
     "syncOffer": {
       "title": "同步历史消息？",
@@ -10251,7 +10498,8 @@
       "proxyNote": "Zalo 只允许通过越南的代理进行同步。之后该代理将用于此渠道的所有消息，而不仅是同步。",
       "skip": "跳过",
       "sync": "同步"
-    }
+    },
+    "signedOutScanQr": "Zalo 已将此账号退出登录。请扫描二维码重新登录。"
   },
   "metaConversions": {
     "flowStep": {
@@ -11420,7 +11668,12 @@
     "confirmDeleteFilesDescription": "这些文件将从服务器永久删除。此操作无法撤销。",
     "filesCount": "{count, plural, =0 {没有文件} =1 {1 个文件} other {# 个文件}}",
     "openMediaLibrary": "打开媒体库",
-    "uploadFailed": "{name} 上传失败"
+    "uploadFailed": "{name} 上传失败",
+    "fileInvalid": {
+      "notUploaded": "文件未上传完成，请重试。",
+      "empty": "文件为空。",
+      "tooLarge": "文件超过 50 MB 限制。"
+    }
   },
   "adsCampaign": {
     "title": "广告",
@@ -16640,6 +16893,7 @@
       "assignee": "负责人",
       "searchTags": "搜索标签",
       "searchAssignees": "搜索负责人",
+      "inboxRemoved": "已删除的收件箱",
       "untagged": "无标签",
       "matchAll": "标签 A 且标签 B（全部包含）",
       "matchAny": "标签 A 或标签 B（至少包含一个）",
@@ -17925,5 +18179,24 @@
       "tokenOrder": "Input / Output",
       "sharedInputHint": "For token-priced models: Image uses the image-input rate for text and images. Speech uses the audio-input rate for text and audio. Output keeps its own rate."
     }
+  },
+  "botPauseDuration": {
+    "label": "暂停机器人时长",
+    "presets": {
+      "hour": "1 小时",
+      "day": "1 天",
+      "forever": "直到重新开启",
+      "custom": "自定义"
+    },
+    "amount": "输入数字",
+    "units": {
+      "minutes": "分钟",
+      "hours": "小时",
+      "days": "天"
+    },
+    "resumesIn": "机器人将在 {duration}后恢复（{time}）",
+    "pausedIndefinitely": "机器人已无限期暂停",
+    "pause": "暂停机器人",
+    "invalidAmount": "请输入不小于 1 的整数，总计不超过 365 天。"
   }
 }

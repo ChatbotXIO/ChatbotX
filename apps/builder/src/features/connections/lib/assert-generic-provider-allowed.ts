@@ -20,10 +20,14 @@ import type { IntegrationType } from "@chatbotx.io/database/partials"
  * - `voice`: numbers connect and disconnect through `voiceChannels.*`, which
  *   configure/restore the Twilio number and own the `IntegrationVoice` row; a
  *   generic disconnect would leave the number pointing at a dead inbox.
+ * - `sms`: numbers connect and disconnect through the SMS channel's own
+ *   procedures, which own the Messaging Service pool and the
+ *   `IntegrationSms` rows; a generic disconnect would orphan the pool entry.
  */
 const DEDICATED_ONLY_PROVIDERS: ReadonlySet<IntegrationType> = new Set([
   "googleAds",
   "line",
+  "sms",
   "voice",
 ] satisfies IntegrationType[])
 

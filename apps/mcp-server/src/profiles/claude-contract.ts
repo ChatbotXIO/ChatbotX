@@ -5,7 +5,12 @@
  * Directory rules this profile is built around
  * (https://claude.com/docs/connectors/building/review-criteria):
  * - no catch-all tool: there is no `search_tools` / `call_tool`; every
- *   operation is its own tool, so reads and writes are separate tools;
+ *   operation below is its own tool, so reads and writes are separate tools.
+ *   Behind `CHATBOTX_MCP_CLAUDE_CATALOG` the catalog tools
+ *   (`claude-catalog.ts`) reach the other operations, split by risk:
+ *   `api_search`, `api_describe` and `api_read` are read-only, while
+ *   `api_write` (creates and updates) and `api_delete` (deletes) are
+ *   separate destructive tools; none of them accepts every kind;
  * - every tool has a `title`, and `readOnlyHint: true` (reads) or
  *   `destructiveHint: true` (anything that changes data);
  * - tool names are 64 characters or fewer.
@@ -78,11 +83,17 @@ export const CLAUDE_API_TOOLS = [
 ] as const
 
 /**
- * Default-visible operations deliberately left out: connecting a channel
- * hands the user a provider sign-in link and is done in the web app.
+ * Operations deliberately left out of the profile and the catalog: connecting
+ * (or reconnecting) a channel hands the user a provider sign-in link and is
+ * done in the web app. Not only default-visible operations: the catalog reaches
+ * every operation without an `mcpSpec`, so the rest of the connect flow is
+ * listed here too.
  */
 export const CLAUDE_EXCLUDED_TOOLS = [
   "connection_providers_list",
   "connections_create",
+  "connections_reconnect",
   "connect_sessions_get",
+  "connect_sessions_connect_targets",
+  "connect_sessions_cancel",
 ] as const

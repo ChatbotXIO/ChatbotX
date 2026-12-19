@@ -35,6 +35,7 @@ const toSettingsResource = (
   gotoFlowId: settings?.gotoFlowId ?? null,
   returnMessage: settings?.returnMessage ?? null,
   pauseBotWaitingForStaff: settings?.pauseBotWaitingForStaff ?? false,
+  botPauseDuration: settings?.botPauseDuration ?? null,
 })
 
 export const aiHandoverPublicRouter = {
@@ -77,12 +78,14 @@ export const aiHandoverPublicRouter = {
     .output(aiHandoverSettingsResource)
     .errors(possibleErrorsOnApplyingAiHandover)
     .handler(async ({ context, input }) => {
+      // Every field is required except `botPauseDuration`, which keeps its
+      // saved value when omitted: a patch of all fields is that replace.
       const { inboxId, ...settings } = input
       return toSettingsResource(
-        await aiHandoverBulkRunService.saveSettings({
-          ...settings,
+        await aiHandoverBulkRunService.patchSettings({
           workspaceId: context.workspace.id,
           inboxId,
+          changes: settings,
         }),
       )
     }),

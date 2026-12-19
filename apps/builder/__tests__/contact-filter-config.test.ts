@@ -70,7 +70,11 @@ describe("contact filter operator config", () => {
   })
 
   test("disables empty operators for non-nullable boolean fields", () => {
-    for (const name of ["emailWasVerified", "optedInForEmail"]) {
+    for (const name of [
+      "emailWasVerified",
+      "optedInForEmail",
+      "optedInForSms",
+    ]) {
       const config: FieldConfig = {
         name,
         formField: formFieldTypes.enum.boolean,
@@ -1080,6 +1084,8 @@ describe("contact id and channel identifier fields", () => {
 
   test("keeps the UI operators identical to the schema's for every new field", () => {
     for (const field of [
+      "conversationTransferredToHuman",
+      "botResumesAt",
       "contactId",
       ...contactIdentifierFilterFields.options,
     ]) {
@@ -1231,6 +1237,13 @@ describe("inbox-state field options", () => {
       { label: "inboxFilters.rail.aiHandling", value: "handling" },
       { label: "inboxFilters.rail.aiTurnedOff", value: "turnedOff" },
       { label: "inboxFilters.rail.aiHandedOver", value: "handedOver" },
+    ])
+    expect(
+      configs.find((config) => config.name === "conversationTransferredToHuman")
+        ?.setOptions,
+    ).toEqual([
+      { label: "condition.botPauseKinds.scheduled", value: "scheduled" },
+      { label: "condition.botPauseKinds.forever", value: "forever" },
     ])
     expect(optionsOf("reviewRecommendation")).toEqual([
       { label: "inboxFilters.rail.reviewsRecommends", value: "positive" },
