@@ -83,12 +83,22 @@ const spec = {
 const gated = (operationId: string) =>
   op(operationId, { hitlPolicy: "confirm_diff" }, idParam)
 const previewPaths = {
+  // The connect flow as the builder serves it: the GET, cancel, target
+  // selection and reconnect are all excluded from the profile.
   "/v1/connect-sessions/{id}": {
     get: op("connectSessions.get", {}, idParam),
-    delete: op("connectSessions.remove", {}, idParam),
+    delete: op("connectSessions.cancel", {}, idParam),
   },
-  "/v1/connect-sessions/{id}/cancel": {
-    post: gated("connectSessions.cancel"),
+  "/v1/connect-sessions/{id}/targets": {
+    post: gated("connectSessions.connectTargets"),
+  },
+  "/v1/connections/{id}/reconnect": {
+    post: op("connections.reconnect", {}, idParam),
+  },
+  // Served writes whose closest GET is the excluded connect session GET.
+  "/v1/connect-sessions/{id}/notes": {
+    post: gated("connectSessions.annotate"),
+    delete: op("connectSessions.clearNotes", {}, idParam),
   },
   "/v1/vaults/{id}": {
     get: op("vaults.get", { visibility: "hidden" }, idParam),
@@ -502,6 +512,30 @@ describe("api_search and api_describe", () => {
     }
   })
 
+  test("never find or run the channel-connect operations", async () => {
+    extraPaths = previewPaths
+    const { call, read, write, remove } = await connect("write")
+    const found = names(
+      await call("api_search", { query: "connections connect sessions" }),
+    )
+    expect(found).toContain("connect_sessions_annotate")
+    const excluded = [
+      "connections_reconnect",
+      "connect_sessions_get",
+      "connect_sessions_connect_targets",
+      "connect_sessions_cancel",
+    ]
+    for (const name of excluded) {
+      expect(found).not.toContain(name)
+      expect((await call("api_describe", { name })).isError, name).toBe(true)
+      for (const run of [read, write, remove]) {
+        const result = await run(name, { id: "7", _confirm: true })
+        expect(result.isError, name).toBe(true)
+      }
+    }
+    expect(apiCalls).toEqual([])
+  })
+
   test("describe gives the schema, kind and tool of a write", async () => {
     const { call } = await connect("read")
     const described = JSON.parse(
@@ -624,8 +658,8 @@ describe("confirmation preview", () => {
   }
 
   test.each([
-    ["an excluded", "api_write", "connect_sessions_cancel"],
-    ["an excluded", "api_delete", "connect_sessions_remove"],
+    ["an excluded parent", "api_write", "connect_sessions_annotate"],
+    ["an excluded parent", "api_delete", "connect_sessions_clear_notes"],
     ["a hidden", "api_write", "vaults_lock"],
     ["a hidden", "api_delete", "vaults_remove"],
     ["a non-read", "api_write", "jobs_stop"],
@@ -635,6 +669,23 @@ describe("confirmation preview", () => {
     const { call } = await connect("write")
     const result = await call(tool, { name, arguments: { id: "7" } })
     expect(preview(result).currentStateUnavailable).toBe("no read operation")
+    expect(apiCalls).toEqual([])
+  })
+
+  test.each([
+    ["api_write", "connect_sessions_connect_targets"],
+    ["api_write", "connections_reconnect"],
+    ["api_delete", "connect_sessions_cancel"],
+  ])("an excluded write is refused before any preview (%s %s)", async (tool, name) => {
+    const { call } = await connect("write")
+    for (const confirm of [false, true]) {
+      const result = await call(tool, {
+        name,
+        arguments: { id: "7", _confirm: confirm },
+      })
+      expect(result.isError).toBe(true)
+      expect(text(result)).not.toContain("CONFIRMATION_REQUIRED")
+    }
     expect(apiCalls).toEqual([])
   })
 

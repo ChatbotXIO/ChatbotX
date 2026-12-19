@@ -628,6 +628,17 @@ describe("Claude MCP profile contract", () => {
       .filter((name) => !decided.has(name))
     expect(undecided).toEqual([])
   })
+
+  test("every excluded name is a live operation, default-visible or not", () => {
+    // The catalog reaches operations without an `mcpSpec` too, so the
+    // exclusion list names some that are not default-visible. A rename must
+    // fail here instead of silently exposing the renamed operation.
+    const live = new Set(
+      operations.map((operation) => toToolName(operation.operationId)),
+    )
+    const stale = CLAUDE_EXCLUDED_TOOLS.filter((name) => !live.has(name))
+    expect(stale).toEqual([])
+  })
 })
 
 describe("x-mcp policy classifications", () => {
