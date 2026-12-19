@@ -84,8 +84,8 @@ export const getClaudeTool = (name: string): DynamicTool | undefined => {
 
 /**
  * The `tools/list` surface: the profile's operations the calling token may
- * see, plus `get_guide`, plus the catalog tools when
- * `CHATBOTX_MCP_CLAUDE_CATALOG` turns them on.
+ * see, plus `get_guide`, plus the catalog tools the
+ * `CHATBOTX_MCP_CLAUDE_CATALOG` level allows (default `write`).
  */
 export const listClaudeTools = (introspection: TokenIntrospection | null) => [
   ...getVisibleTools(introspection)

@@ -277,7 +277,7 @@ A third fixed profile is the surface submitted to Anthropic's connector and plug
 | Route below the base path | `/messages` | `/claude` |
 | Public path | `/mcp/messages` | `/mcp/claude` |
 | OAuth resource and audience | `<origin>/mcp` | `<origin>/mcp/claude` |
-| Tools | Scope-filtered default set plus `search_tools`, `call_tool`, `get_guide` | 50 API tools (33 read, 17 write) plus `get_guide`, scope-filtered; [catalog tools](#catalog-tools) when `CHATBOTX_MCP_CLAUDE_CATALOG` is on |
+| Tools | Scope-filtered default set plus `search_tools`, `call_tool`, `get_guide` | 50 API tools (33 read, 17 write) plus `get_guide`, scope-filtered; [catalog tools](#catalog-tools) unless `CHATBOTX_MCP_CLAUDE_CATALOG=off` |
 
 The tool list is `src/profiles/claude-contract.ts`. Unlike the OpenAI profile, tools are served from the live OpenAPI spec and executed exactly like the default profile (same argument handling, `_confirm` approval step and API error details); only the allow-list is fixed. The builder test `public-spec-mcp.test.ts` fails when a profile tool stops being default-visible, and when a new default-visible operation is neither added to the profile nor listed in `CLAUDE_EXCLUDED_TOOLS`.
 
@@ -296,9 +296,9 @@ Directory rules this profile enforces (https://claude.com/docs/connectors/buildi
 
 Levels of `CHATBOTX_MCP_CLAUDE_CATALOG`:
 
-- `off` (default): no catalog tools.
+- `off`: no catalog tools.
 - `read`: `api_search`, `api_describe`, `api_read` (all `readOnlyHint: true`).
-- `write`: the three above, plus `api_write` (creates and updates; not listed for a `read_only` token) and `api_delete` (deletes; not listed when `token_get` says `canDelete: false`) — both `destructiveHint: true`.
+- `write` (default): the three above, plus `api_write` (creates and updates; not listed for a `read_only` token) and `api_delete` (deletes; not listed when `token_get` says `canDelete: false`) — both `destructiveHint: true`.
 
 - An operation's kind (read, write or delete) decides the only tool that runs it: a delete is any operation the builder marks `x-mcp.deleteOperation` or any HTTP `DELETE`; a read is read-only, not destructive and not behind an outbound or destructive confirmation; everything else is a write. Each running tool refuses the other kinds and names the right one.
 - `api_write` and `api_delete` keep the profile's safety: OAuth credentials only, the `CONFIRMATION_REQUIRED` step (`_confirm: true` goes inside `arguments`), scope filtering, the same-route path check, and transport-only field removal. API errors reach the caller unchanged.
@@ -466,7 +466,7 @@ cp .env.example .env
 | `CHATBOTX_MCP_SERVER_INSTRUCTIONS` | Instructions sent to AI clients on connect (helps ChatGPT know when to call tools) | built-in default | No |
 | `CHATBOTX_MCP_ALLOWED_ORIGINS` | Comma-separated Origins allowed on the OpenAI endpoint. | `https://chatgpt.com,https://chat.openai.com` |
 | `CHATBOTX_MCP_CLAUDE_ALLOWED_ORIGINS` | Comma-separated Origins allowed on the Claude endpoint. | `https://claude.ai,https://claude.com` |
-| `CHATBOTX_MCP_CLAUDE_CATALOG` | Catalog tools on the Claude endpoint: `off`, `read` (search, describe, read) or `write` (adds `api_write` and `api_delete`). See [Catalog tools](#catalog-tools). | `off` |
+| `CHATBOTX_MCP_CLAUDE_CATALOG` | Catalog tools on the Claude endpoint: `off`, `read` (search, describe, read) or `write` (adds `api_write` and `api_delete`). See [Catalog tools](#catalog-tools). | `write` |
 | `CHATBOTX_MCP_SESSION_IDLE_TTL_MS` | Idle time after which an HTTP session is closed and evicted (all transports). | `1800000` |
 | `CHATBOTX_MCP_RATE_LIMIT_PER_MINUTE` | Requests per minute per credential on every MCP route; `0` disables. See [Rate limits](#rate-limits). | `600` | No |
 | `CHATBOTX_MCP_AUTH_FAILURE_LIMIT_PER_MINUTE` | Rejected credentials per minute per client IP before that IP is refused; `0` disables. Needs `CHATBOTX_MCP_TRUSTED_PROXY_HOPS`. | `0` | No |
