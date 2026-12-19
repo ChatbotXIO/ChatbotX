@@ -83,11 +83,17 @@ export const CLAUDE_API_TOOLS = [
 ] as const
 
 /**
- * Default-visible operations deliberately left out: connecting a channel
- * hands the user a provider sign-in link and is done in the web app.
+ * Operations deliberately left out of the profile and the catalog: connecting
+ * (or reconnecting) a channel hands the user a provider sign-in link and is
+ * done in the web app. Not only default-visible operations: the catalog reaches
+ * every operation without an `mcpSpec`, so the rest of the connect flow is
+ * listed here too.
  */
 export const CLAUDE_EXCLUDED_TOOLS = [
   "connection_providers_list",
   "connections_create",
+  "connections_reconnect",
   "connect_sessions_get",
+  "connect_sessions_connect_targets",
+  "connect_sessions_cancel",
 ] as const
