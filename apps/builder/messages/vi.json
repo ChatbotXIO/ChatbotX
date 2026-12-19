@@ -14328,6 +14328,14 @@
       "revokedSuccess": "Đã thu hồi quyền truy cập của ứng dụng.",
       "notFound": "Quyền OAuth này không còn tồn tại"
     },
+    "deletes": {
+      "title": "Cho phép Claude xóa dữ liệu",
+      "description": "Mặc định tắt. Khi bật, các kết nối Claude tới workspace này có thể xóa dữ liệu. Khi tắt, mọi thao tác xóa từ kết nối Claude đều bị từ chối.",
+      "warning": "Bật tùy chọn này cho phép Claude xóa liên hệ, luồng và dữ liệu khác trong workspace này sau khi bạn xác nhận từng lần xóa. Dữ liệu đã xóa không thể khôi phục.",
+      "adminOnly": "Chỉ chủ sở hữu workspace và superAdmin mới có thể thay đổi cài đặt này.",
+      "enabledSuccess": "Claude hiện có thể xóa dữ liệu trong workspace này.",
+      "disabledSuccess": "Claude không còn có thể xóa dữ liệu trong workspace này."
+    },
     "unavailableOnDomain": {
       "title": "Chưa khả dụng trên tên miền này",
       "body": "Tính năng kết nối trợ lý AI như Claude hoặc ChatGPT hiện chưa khả dụng trên tên miền này. Các quyền đã cấp được liệt kê bên dưới và vẫn có thể thu hồi."

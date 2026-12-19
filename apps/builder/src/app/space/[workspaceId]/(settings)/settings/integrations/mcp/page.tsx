@@ -1,4 +1,5 @@
 import { mcpOAuthService } from "@chatbotx.io/business"
+import { isWorkspaceAdminMember } from "@chatbotx.io/business/workspace-member/predicates"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
@@ -52,9 +53,18 @@ export default async function McpConnectorSettingsPage(props: {
     ? await resolveWhiteLabelConnect()
     : { builderUrl: env.BETTER_AUTH_URL, mcpUrl: getMcpPublicUrl() }
 
+  // Same bar as the setter: an admin, and never a support session.
+  const canChangeDeletes =
+    !userAndWorkspace.isSupportSession &&
+    isWorkspaceAdminMember(userAndWorkspace.targetWorkspaceMember)
+
   return (
     <ManageMcpConnector
+      canChangeDeletes={canChangeDeletes}
       connect={connect}
+      deletesAllowed={
+        userAndWorkspace.targetWorkspace.mcpConnectorDeletesAllowed
+      }
       grants={grants.map(toMcpOAuthGrantDto)}
       isWhiteLabel={isWhiteLabel}
       workspaceId={workspaceId}

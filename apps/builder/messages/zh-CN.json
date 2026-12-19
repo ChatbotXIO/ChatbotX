@@ -14312,6 +14312,14 @@
       "revokedSuccess": "已撤销应用的访问权限。",
       "notFound": "该 OAuth 授权已不存在"
     },
+    "deletes": {
+      "title": "Allow Claude to delete data",
+      "description": "Off by default. When on, Claude connections to this workspace can delete data. When off, every delete from a Claude connection is refused.",
+      "warning": "Turning this on lets Claude delete contacts, flows and other data in this workspace after you confirm each delete. Deleted data cannot be recovered.",
+      "adminOnly": "Only workspace owners and superAdmins can change this setting.",
+      "enabledSuccess": "Claude can now delete data in this workspace.",
+      "disabledSuccess": "Claude can no longer delete data in this workspace."
+    },
     "unavailableOnDomain": {
       "title": "此域名暂不可用",
       "body": "此域名暂不支持连接 Claude 或 ChatGPT 等 AI 助手。现有授权列在下方，仍可撤销。"
