@@ -56,7 +56,8 @@ const OPTIMIZED_DEPENDENCIES: readonly string[] = [
  * `a > b > c` syntax resolves each hop from the previous one. Every suite in
  * the repo that touches the `@chatbotx.io/business` barrel depends on it, so
  * the chain starts there. `undici` is left out on purpose: tests factory-mock
- * it (CommonJS interop, like `bullmq` above).
+ * it (CommonJS interop, like `bullmq` above). `better-auth` is left out too:
+ * pre-bundling it breaks packages/auth's JWT tests (`JWKS fetch failed`).
  *
  * Measured warm with `scripts/profile-test-files.mjs` (sum of per-file times):
  * connections 18.6s -> ~13s, ai 73.9s -> ~45s, whatsapp 68.7s -> ~25s. The
@@ -85,10 +86,6 @@ const BUSINESS_NESTED_DEPENDENCIES: readonly string[] = [
     "@noble/hashes/utils.js",
     "@noble/hashes/sha2.js",
     "@noble/hashes/legacy.js",
-    "better-auth",
-    "better-auth/api",
-    "better-auth/plugins",
-    "better-auth/adapters/drizzle",
   ].map((dep) => `@chatbotx.io/business > ${dep}`),
   ...[
     "drizzle-orm",
