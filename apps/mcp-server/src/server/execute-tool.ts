@@ -260,7 +260,12 @@ export const sendApiRequest = async (
   return { response }
 }
 
-const findCurrentStateTool = (tool: DynamicTool): DynamicTool | undefined => {
+type PreviewReadFilter = (candidate: DynamicTool) => boolean
+
+const findCurrentStateTool = (
+  tool: DynamicTool,
+  isAllowed: PreviewReadFilter = () => true,
+): DynamicTool | undefined => {
   const getToolsByPath = new Map(
     getCachedTools()
       .filter((candidate) => candidate.method === "GET")
@@ -282,7 +287,9 @@ const findCurrentStateTool = (tool: DynamicTool): DynamicTool | undefined => {
         tool.pathParamNames.includes(name),
       )
     ) {
-      return candidate
+      // A refused read ends the search: a parent's GET (often a list) is not
+      // the current state of what is being changed.
+      return isAllowed(candidate) ? candidate : undefined
     }
   }
 }
@@ -293,9 +300,10 @@ const firstLine = (value: string): string =>
 const getCurrentState = async (props: {
   args: Record<string, unknown>
   credentials: RequestCredentials
+  previewReadFilter?: PreviewReadFilter
   tool: DynamicTool
 }): Promise<{ state: unknown } | { unavailable: string }> => {
-  const stateTool = findCurrentStateTool(props.tool)
+  const stateTool = findCurrentStateTool(props.tool, props.previewReadFilter)
   if (!stateTool) {
     return { unavailable: "no read operation" }
   }
@@ -331,6 +339,11 @@ export type ExecuteToolOptions = {
    * so clients show it to the user rather than treat it as a broken call.
    */
   confirmationAsResult?: boolean
+  /**
+   * Which GET operations may be read for the confirmation's current state.
+   * All of them when not set.
+   */
+  previewReadFilter?: PreviewReadFilter
 }
 
 /**
@@ -359,6 +372,7 @@ export async function executeTool(
         await getCurrentState({
           args,
           credentials,
+          previewReadFilter: options.previewReadFilter,
           tool,
         }),
       tool,

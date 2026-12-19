@@ -79,6 +79,49 @@ const spec = {
   },
 }
 
+// Routes only the confirmation preview tests need.
+const gated = (operationId: string) =>
+  op(operationId, { hitlPolicy: "confirm_diff" }, idParam)
+const previewPaths = {
+  "/v1/connect-sessions/{id}": {
+    get: op("connectSessions.get", {}, idParam),
+    delete: op("connectSessions.remove", {}, idParam),
+  },
+  "/v1/connect-sessions/{id}/cancel": {
+    post: gated("connectSessions.cancel"),
+  },
+  "/v1/vaults/{id}": {
+    get: op("vaults.get", { visibility: "hidden" }, idParam),
+    delete: op("vaults.remove", {}, idParam),
+  },
+  "/v1/vaults/{id}/lock": { post: gated("vaults.lock") },
+  "/v1/jobs/{id}": { get: op("jobs.get", { readOnlyHint: false }, idParam) },
+  "/v1/jobs/{id}/stop": { post: gated("jobs.stop") },
+  "/v1/flows/{id}": {
+    get: op("flows.get", {}, idParam),
+    patch: gated("flows.updateDraft"),
+  },
+  "/v1/bins/{id}": {
+    get: op("bins.get", { deleteOperation: true }, idParam),
+  },
+  "/v1/bins/{id}/seal": { post: gated("bins.seal") },
+  "/v1/logs/{id}": { get: op("logs.get", { destructiveHint: true }, idParam) },
+  "/v1/logs/{id}/seal": { post: gated("logs.seal") },
+  "/v1/flows/{id}/publish": {
+    get: op("flows.secret", { visibility: "hidden" }, idParam),
+    post: gated("flows.publish"),
+  },
+  "/v1/broadcasts/{id}": {
+    get: op("connectionProviders.list", {}, idParam),
+  },
+  "/v1/broadcasts/{id}/stop": { post: gated("broadcasts.stop") },
+  "/v1/sequences/{id}": {
+    get: op("sequences.peek", {}, idParam),
+    patch: gated("sequences.update"),
+  },
+}
+let extraPaths: object = {}
+
 const BRAND = /chatbotx/i
 // Wording of the removed workspace delete setting.
 const DELETE_SETTING_WORDING = /admin|turned off/i
@@ -92,11 +135,14 @@ beforeEach(() => {
   vi.resetModules()
   apiCalls = []
   apiResponses = {}
+  extraPaths = {}
   token = { permission: "full", scopes: null }
   globalThis.fetch = vi.fn((input: unknown, init?: RequestInit) => {
     const url = String(input)
     if (url.endsWith("/public-spec.json")) {
-      return Promise.resolve(Response.json(spec))
+      return Promise.resolve(
+        Response.json({ ...spec, paths: { ...spec.paths, ...extraPaths } }),
+      )
     }
     if (url.endsWith("/v1/token")) {
       return Promise.resolve(Response.json({ workspaceId: "w1", ...token }))
@@ -563,5 +609,74 @@ describe("api_read", () => {
     expect((await read("widgets_list")).isError).toBe(true)
     expect((await call("api_search", { query: "widgets" })).isError).toBe(true)
     expect(apiCalls).toEqual([])
+  })
+})
+
+describe("confirmation preview", () => {
+  beforeEach(() => {
+    extraPaths = previewPaths
+  })
+
+  const preview = (result: Result) => {
+    const body = JSON.parse(text(result))
+    expect(body.code).toBe("CONFIRMATION_REQUIRED")
+    return body
+  }
+
+  test.each([
+    ["an excluded", "api_write", "connect_sessions_cancel"],
+    ["an excluded", "api_delete", "connect_sessions_remove"],
+    ["a hidden", "api_write", "vaults_lock"],
+    ["a hidden", "api_delete", "vaults_remove"],
+    ["a non-read", "api_write", "jobs_stop"],
+    ["a delete", "api_write", "bins_seal"],
+    ["a destructive", "api_write", "logs_seal"],
+  ])("never reads %s GET (%s %s)", async (_why, tool, name) => {
+    const { call } = await connect("write")
+    const result = await call(tool, { name, arguments: { id: "7" } })
+    expect(preview(result).currentStateUnavailable).toBe("no read operation")
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a refused GET is not replaced by the parent's GET", async () => {
+    const { call } = await connect("write")
+    const result = await call("flows_publish", { id: "7" })
+    expect(preview(result).currentStateUnavailable).toBe("no read operation")
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a named tool's own GET must be a read too", async () => {
+    extraPaths = {
+      ...previewPaths,
+      "/v1/flows/{id}": {
+        get: op("flows.get", { destructiveHint: true }, idParam),
+        patch: gated("flows.updateDraft"),
+      },
+    }
+    const { call } = await connect("write")
+    preview(await call("flows_update_draft", { id: "7" }))
+    expect(apiCalls).toEqual([])
+  })
+
+  test("a named tool never reads an excluded GET", async () => {
+    const { call } = await connect("write")
+    const result = await call("broadcasts_stop", { id: "7" })
+    expect(preview(result).currentStateUnavailable).toBe("no read operation")
+    expect(apiCalls).toEqual([])
+  })
+
+  test.each([
+    ["read", ["GET /v1/sequences/7"]],
+    ["off", []],
+  ] as const)("catalog %s: a named tool previews through a non-named GET: %j", async (level, calls) => {
+    const { call } = await connect(level)
+    preview(await call("sequences_update", { id: "7" }))
+    expect(apiCalls).toEqual(calls)
+  })
+
+  test("catalog off still previews through a named GET", async () => {
+    const { call } = await connect("off")
+    preview(await call("flows_update_draft", { id: "7" }))
+    expect(apiCalls).toEqual(["GET /v1/flows/7"])
   })
 })
