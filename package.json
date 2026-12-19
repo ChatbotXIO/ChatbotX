@@ -9,7 +9,7 @@
     "check-types:cold": "turbo run check-types --concurrency=1",
     "lint": "pnpm check:agent-instructions && pnpm check:invariants && turbo run lint && ultracite check",
     "sync:agent-instructions": "node scripts/sync-agent-instructions.mjs --write",
-    "check:agent-instructions": "node scripts/sync-agent-instructions.mjs --check && node scripts/check-skills.mjs",
+    "check:agent-instructions": "node scripts/sync-agent-instructions.mjs --check && node scripts/check-skills.mjs && node scripts/check-context-budget.mjs",
     "check:invariants": "node scripts/check-invariants.mjs",
     "test": "turbo run test --concurrency=2",
     "test:watch": "vitest",

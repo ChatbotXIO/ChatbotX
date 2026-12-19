@@ -10,6 +10,7 @@ When you add a feature doc, add its line here (not in `AGENTS.md`).
 - Tech stack details: `docs/tech-stack.md`
 - Architecture decisions: `docs/adr/`
 - Request flow diagrams: `docs/request-workflow.md`
+- Which check enforces each agent rule (lint, hook, test, prose): `docs/agents/enforced-rules.md`
 
 ## Feature and operations docs
 
