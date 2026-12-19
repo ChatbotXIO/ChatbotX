@@ -107,6 +107,7 @@ import {
   storeMarketingMessagesConnection,
   storeMetaCatalogConnection,
 } from "./callback-stores"
+import { completeTiktokAdsConnectCallback } from "./callback-tiktok-ads"
 
 const stateValidationSchema = z.object({
   workspaceId: zodBigintAsString().optional(),
@@ -410,13 +411,20 @@ const runConnectSessionCallback = async ({
   // Ads connects store a token on an Ads row instead of a `Connection`, so
   // they never reach the generic `connectionService.completeAuthorization`.
   if (isAdsConnectSession(session)) {
+    const code = url.searchParams.get("code") ?? ""
+    if (session.purpose === "tiktok_ads") {
+      return redirectTo(
+        await completeTiktokAdsConnectCallback({
+          session,
+          returnUrl,
+          // TikTok documents `auth_code`; `code` is only a fallback.
+          authCode: url.searchParams.get("auth_code") ?? code,
+          headers,
+        }),
+      )
+    }
     return redirectTo(
-      await completeAdsConnectCallback({
-        session,
-        returnUrl,
-        code: url.searchParams.get("code") ?? "",
-        headers,
-      }),
+      await completeAdsConnectCallback({ session, returnUrl, code, headers }),
     )
   }
 
@@ -552,11 +560,19 @@ const runConnectSessionCallback = async ({
   )
 }
 
+/** Providers whose callback only completes a `ConnectSession` (no SDK integration, no legacy JSON state). */
+const SESSION_ONLY_CALLBACK_PROVIDERS: ReadonlySet<IntegrationType> = new Set([
+  "tiktokAds",
+] satisfies IntegrationType[])
+
 export const handleCallback = async (
   integrationType: IntegrationType,
   req: NextRequest,
 ) => {
-  if (!(integrationType in integrations)) {
+  // TikTok Ads is not an SDK integration: it is reached only through its
+  // `ConnectSession` callback below.
+  const isSessionOnly = SESSION_ONLY_CALLBACK_PROVIDERS.has(integrationType)
+  if (!(isSessionOnly || integrationType in integrations)) {
     return notFound()
   }
 
@@ -578,6 +594,9 @@ export const handleCallback = async (
       integrationType,
       req.headers,
     )
+  }
+  if (isSessionOnly) {
+    return notFound()
   }
 
   let rawState: unknown

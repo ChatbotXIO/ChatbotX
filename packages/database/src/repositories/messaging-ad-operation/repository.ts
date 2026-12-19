@@ -1,9 +1,10 @@
-import { and, type DatabaseClient, db, eq } from "../../client"
+import { and, type DatabaseClient, db, eq, ne, or, sql } from "../../client"
 import type {
   MessagingAdChannel,
   MessagingAdCreateState,
   MessagingAdOperationInput,
   MessagingAdPublishState,
+  PartnershipAdInput,
 } from "../../partials/messaging-ad"
 import { messagingAdOperationModel } from "../../schema"
 import type { MessagingAdOperationModel } from "../../types"
@@ -19,6 +20,9 @@ const workspaceOperationFilter = (input: WorkspaceOperationRef) =>
     eq(messagingAdOperationModel.workspaceId, input.workspaceId),
   )
 
+/** How long an unfinished create may go without a write before another call resumes it; Meta calls take seconds. */
+export const CREATE_STEP_LEASE_MS = 10 * 60 * 1000
+
 type CreateMessagingAdOperationInput = {
   id: string
   workspaceId: string
@@ -30,6 +34,15 @@ type CreateMessagingAdOperationInput = {
   name: string
   input: MessagingAdOperationInput
   createdBy?: string | null
+}
+
+type CreatePartnershipAdOperationInput = Pick<
+  CreateMessagingAdOperationInput,
+  "id" | "workspaceId" | "adAccountId" | "name" | "createdBy"
+> & {
+  idempotencyKey?: string
+  integrationInstagramId: string
+  partnershipInput: PartnershipAdInput
 }
 
 type UpdateCreateProgressInput = WorkspaceOperationRef & {
@@ -75,6 +88,74 @@ export const messagingAdOperationRepository = {
       throw new Error("Failed to create MessagingAdOperation")
     }
     return row
+  },
+
+  /**
+   * Same as `create`, for a creator partnership ad: always an Instagram
+   * operation carrying `partnershipInput` instead of `input`. With an
+   * `idempotencyKey`, a create whose key the workspace already used writes
+   * nothing and answers the row that key names (`isNew: false`).
+   */
+  async createPartnership(
+    input: CreatePartnershipAdOperationInput,
+    tx: DatabaseClient = db,
+  ): Promise<{ operation: MessagingAdOperationModel; isNew: boolean }> {
+    const [row] = await tx
+      .insert(messagingAdOperationModel)
+      .values({
+        id: input.id,
+        workspaceId: input.workspaceId,
+        kind: "partnership",
+        channel: "instagram",
+        integrationInstagramId: input.integrationInstagramId,
+        adAccountId: input.adAccountId,
+        name: input.name,
+        partnershipInput: input.partnershipInput,
+        idempotencyKey: input.idempotencyKey ?? null,
+        createdBy: input.createdBy ?? null,
+      })
+      .onConflictDoNothing({
+        target: [
+          messagingAdOperationModel.workspaceId,
+          messagingAdOperationModel.idempotencyKey,
+        ],
+        where: sql`${messagingAdOperationModel.idempotencyKey} IS NOT NULL`,
+      })
+      .returning()
+    if (row) {
+      return { operation: row, isNew: true }
+    }
+    const existing = input.idempotencyKey
+      ? await messagingAdOperationRepository.findByIdempotencyKey(
+          {
+            workspaceId: input.workspaceId,
+            idempotencyKey: input.idempotencyKey,
+          },
+          tx,
+        )
+      : null
+    if (!existing) {
+      throw new Error("Failed to create MessagingAdOperation")
+    }
+    return { operation: existing, isNew: false }
+  },
+
+  /** The operation a workspace created with this idempotency key, if any. */
+  async findByIdempotencyKey(
+    input: { workspaceId: string; idempotencyKey: string },
+    tx: DatabaseClient = db,
+  ): Promise<MessagingAdOperationModel | null> {
+    const [row] = await tx
+      .select()
+      .from(messagingAdOperationModel)
+      .where(
+        and(
+          eq(messagingAdOperationModel.workspaceId, input.workspaceId),
+          eq(messagingAdOperationModel.idempotencyKey, input.idempotencyKey),
+        ),
+      )
+      .limit(1)
+    return row ?? null
   },
 
   async findByIdForWorkspace(
@@ -123,11 +204,14 @@ export const messagingAdOperationRepository = {
   },
 
   /**
-   * Atomically claims a `failed` operation for retry (CAS `failed` -> `pending`)
-   * so two concurrent retries of the SAME operation can't both pass the
-   * reconcile-then-create check and duplicate the Meta object tree. Returns the
-   * claimed row, or `null` if it was not in a retryable (`failed`) state —
-   * meaning another retry already holds it, or it is not retryable.
+   * Atomically claims an operation whose create must be resumed, so two
+   * concurrent resumes of the SAME operation can't both pass the
+   * reconcile-then-create check and duplicate the Meta object tree. Claimable:
+   * a `failed` row, or a not-yet-finished one whose last write is older than
+   * `CREATE_STEP_LEASE_MS` (its process died mid-steps; every step write moves
+   * `updatedAt`, and the claim itself does too, so it is also the lease).
+   * Returns the claimed row, or `null` when another call holds it, it is still
+   * progressing, or it is finished.
    */
   async claimForRetry(
     input: WorkspaceOperationRef,
@@ -139,7 +223,13 @@ export const messagingAdOperationRepository = {
       .where(
         and(
           workspaceOperationFilter(input),
-          eq(messagingAdOperationModel.createState, "failed"),
+          or(
+            eq(messagingAdOperationModel.createState, "failed"),
+            and(
+              ne(messagingAdOperationModel.createState, "adCreated"),
+              sql`${messagingAdOperationModel.updatedAt} < CURRENT_TIMESTAMP - ${CREATE_STEP_LEASE_MS} * interval '1 millisecond'`,
+            ),
+          ),
         ),
       )
       .returning()

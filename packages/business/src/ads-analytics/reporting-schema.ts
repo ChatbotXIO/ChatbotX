@@ -1,6 +1,7 @@
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { z } from "zod"
+import { networkCapabilities } from "../ads-capability/capability"
 import {
   MAX_LISTED_ADS,
   reportAccountsCompleteSchema,
@@ -264,6 +265,28 @@ const connectionStatusItemSchema = z.discriminatedUnion("kind", [
       ...workspaceConnectionFields,
     })
     .describe("The workspace's Google Ads connection."),
+  z
+    .object({
+      kind: z.literal("tiktokAds"),
+      network: z.literal("tiktok"),
+      ...workspaceConnectionFields,
+      capability: z
+        .enum(networkCapabilities)
+        .describe(
+          "`pending`: the platform has no approved TikTok app yet, so connecting is refused with nothing changed. `available`: connecting works.",
+        ),
+      advertisers: z
+        .array(
+          z.object({
+            advertiserId: z.string(),
+            name: z.string(),
+          }),
+        )
+        .describe(
+          "The advertiser accounts the authorization can use (empty when not connected).",
+        ),
+    })
+    .describe("The workspace's TikTok Ads authorization."),
 ])
 export type ConnectionStatusItem = z.infer<typeof connectionStatusItemSchema>
 export type ConnectionKind = ConnectionStatusItem["kind"]

@@ -1,0 +1,952 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b1dbc83b-9f36-4143-8e7c-97d6c3bb1cb4",
+  "prevIds": [
+    "fb8c7021-1f08-44ad-ac82-b4c4b748c789"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "messagingAdKind"
+      ],
+      "writes": [
+        "s|enum|public.messagingAdKind",
+        "n|enum|public.messagingAdKind",
+        "e|enum|public.messagingAdKind",
+        "n|type|public.messagingAdKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationTiktokAds"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationTiktokAds",
+        "n|tbl|public.IntegrationTiktokAds",
+        "e|tbl|public.IntegrationTiktokAds",
+        "n|rel|public.IntegrationTiktokAds",
+        "n|type|public.IntegrationTiktokAds",
+        "n|rel|public.IntegrationTiktokAds_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PendingAdClick"
+      ],
+      "writes": [
+        "s|tbl|public.PendingAdClick",
+        "n|tbl|public.PendingAdClick",
+        "e|tbl|public.PendingAdClick",
+        "n|rel|public.PendingAdClick",
+        "n|type|public.PendingAdClick",
+        "n|rel|public.PendingAdClick_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessagingAdOperation",
+        "kind"
+      ],
+      "writes": [
+        "s|col|public.MessagingAdOperation.kind",
+        "n|col|public.MessagingAdOperation.kind",
+        "e|col|public.MessagingAdOperation.kind"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdOperation",
+        "n|sch|public",
+        "n|enum|public.messagingAdKind"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessagingAdOperation",
+        "partnershipInput"
+      ],
+      "writes": [
+        "s|col|public.MessagingAdOperation.partnershipInput",
+        "n|col|public.MessagingAdOperation.partnershipInput",
+        "e|col|public.MessagingAdOperation.partnershipInput"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdOperation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessagingAdOperation",
+        "idempotencyKey"
+      ],
+      "writes": [
+        "s|col|public.MessagingAdOperation.idempotencyKey",
+        "n|col|public.MessagingAdOperation.idempotencyKey",
+        "e|col|public.MessagingAdOperation.idempotencyKey"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdOperation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessagingAdOperation",
+        "input"
+      ],
+      "writes": [
+        "s|colprop|public.MessagingAdOperation.input.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdOperation",
+        "n|sch|public",
+        "n|col|public.MessagingAdOperation.input"
+      ],
+      "sqlHash": "7f859015881d701b"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationTiktokAds",
+        "IntegrationTiktokAds_integrationId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationTiktokAds_integrationId_key",
+        "n|idx|public.IntegrationTiktokAds_integrationId_key",
+        "e|idx|public.IntegrationTiktokAds_integrationId_key",
+        "n|rel|public.IntegrationTiktokAds_integrationId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktokAds",
+        "n|sch|public",
+        "n|col|public.IntegrationTiktokAds.integrationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationTiktokAds",
+        "IntegrationTiktokAds_workspaceId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationTiktokAds_workspaceId_key",
+        "n|idx|public.IntegrationTiktokAds_workspaceId_key",
+        "e|idx|public.IntegrationTiktokAds_workspaceId_key",
+        "n|rel|public.IntegrationTiktokAds_workspaceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktokAds",
+        "n|sch|public",
+        "n|col|public.IntegrationTiktokAds.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PendingAdClick",
+        "PendingAdClick_contactInboxId_sourceId_key"
+      ],
+      "writes": [
+        "s|idx|public.PendingAdClick_contactInboxId_sourceId_key",
+        "n|idx|public.PendingAdClick_contactInboxId_sourceId_key",
+        "e|idx|public.PendingAdClick_contactInboxId_sourceId_key",
+        "n|rel|public.PendingAdClick_contactInboxId_sourceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.PendingAdClick",
+        "n|sch|public",
+        "n|col|public.PendingAdClick.contactInboxId",
+        "n|col|public.PendingAdClick.sourceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PendingAdClick",
+        "PendingAdClick_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.PendingAdClick_workspaceId_idx",
+        "n|idx|public.PendingAdClick_workspaceId_idx",
+        "e|idx|public.PendingAdClick_workspaceId_idx",
+        "n|rel|public.PendingAdClick_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PendingAdClick",
+        "n|sch|public",
+        "n|col|public.PendingAdClick.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PendingAdClick",
+        "PendingAdClick_createdAt_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.PendingAdClick_createdAt_id_idx",
+        "n|idx|public.PendingAdClick_createdAt_id_idx",
+        "e|idx|public.PendingAdClick_createdAt_id_idx",
+        "n|rel|public.PendingAdClick_createdAt_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PendingAdClick",
+        "n|sch|public",
+        "n|col|public.PendingAdClick.createdAt",
+        "n|col|public.PendingAdClick.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationTiktokAds"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationTiktokAds.IntegrationTiktokAds_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationTiktokAds.IntegrationTiktokAds_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationTiktokAds.IntegrationTiktokAds_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationTiktokAds.IntegrationTiktokAds_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktokAds",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationTiktokAds.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationTiktokAds"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationTiktokAds.IntegrationTiktokAds_integrationId_Integration_id_fkey",
+        "n|fk|public.IntegrationTiktokAds.IntegrationTiktokAds_integrationId_Integration_id_fkey",
+        "e|fk|public.IntegrationTiktokAds.IntegrationTiktokAds_integrationId_Integration_id_fkey",
+        "n|con|public.IntegrationTiktokAds.IntegrationTiktokAds_integrationId_Integration_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktokAds",
+        "n|sch|public",
+        "n|tbl|public.Integration",
+        "n|sch|public",
+        "n|col|public.IntegrationTiktokAds.integrationId",
+        "n|col|public.Integration.id",
+        "e|uniqueness|public.Integration.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PendingAdClick"
+      ],
+      "writes": [
+        "s|fk|public.PendingAdClick.PendingAdClick_workspaceId_Workspace_id_fkey",
+        "n|fk|public.PendingAdClick.PendingAdClick_workspaceId_Workspace_id_fkey",
+        "e|fk|public.PendingAdClick.PendingAdClick_workspaceId_Workspace_id_fkey",
+        "n|con|public.PendingAdClick.PendingAdClick_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PendingAdClick",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.PendingAdClick.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PendingAdClick"
+      ],
+      "writes": [
+        "s|fk|public.PendingAdClick.PendingAdClick_contactInboxId_ContactInbox_id_fkey",
+        "n|fk|public.PendingAdClick.PendingAdClick_contactInboxId_ContactInbox_id_fkey",
+        "e|fk|public.PendingAdClick.PendingAdClick_contactInboxId_ContactInbox_id_fkey",
+        "n|con|public.PendingAdClick.PendingAdClick_contactInboxId_ContactInbox_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PendingAdClick",
+        "n|sch|public",
+        "n|tbl|public.ContactInbox",
+        "n|sch|public",
+        "n|col|public.PendingAdClick.contactInboxId",
+        "n|col|public.ContactInbox.id",
+        "e|uniqueness|public.ContactInbox.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "MessagingAdOperation"
+      ],
+      "writes": [
+        "s|ck|public.MessagingAdOperation.MessagingAdOperation_kind_input_check",
+        "n|ck|public.MessagingAdOperation.MessagingAdOperation_kind_input_check",
+        "e|ck|public.MessagingAdOperation.MessagingAdOperation_kind_input_check",
+        "n|con|public.MessagingAdOperation.MessagingAdOperation_kind_input_check"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdOperation",
+        "n|sch|public",
+        "n|col|public.MessagingAdOperation.kind",
+        "n|col|public.MessagingAdOperation.input",
+        "n|col|public.MessagingAdOperation.partnershipInput",
+        "n|col|public.MessagingAdOperation.channel"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectSession"
+      ],
+      "writes": [
+        "s|ck|public.ConnectSession.ConnectSession_purpose_check"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public",
+        "n|col|public.ConnectSession.purpose",
+        "e|col|public.ConnectSession.purpose"
+      ],
+      "sqlHash": "4903a5b671b9b519"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationTiktokAds",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PendingAdClick",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "messagingAdKind",
+        "values": [
+          "messaging",
+          "partnership"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "integrationId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "scopes",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "advertisers",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdOperation",
+        "name": "kind",
+        "type": "messagingAdKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'messaging'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdOperation",
+        "name": "partnershipInput",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdOperation",
+        "name": "idempotencyKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "contactInboxId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "sourceId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "referral",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "IntegrationTiktokAds_integrationId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "integrationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "IntegrationTiktokAds_workspaceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "PendingAdClick_contactInboxId_sourceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "contactInboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sourceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "PendingAdClick_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "PendingAdClick_createdAt_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "IntegrationTiktokAds_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "IntegrationTiktokAds_integrationId_Integration_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "integrationId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Integration",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "PendingAdClick_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "PendingAdClick_contactInboxId_ContactInbox_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "contactInboxId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ContactInbox",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokAds",
+        "name": "IntegrationTiktokAds_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PendingAdClick",
+        "name": "PendingAdClick_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdOperation",
+        "name": "MessagingAdOperation_kind_input_check",
+        "value": "(\"kind\" = 'messaging' AND \"input\" IS NOT NULL AND \"partnershipInput\" IS NULL) OR (\"kind\" = 'partnership' AND \"partnershipInput\" IS NOT NULL AND \"input\" IS NULL AND \"channel\" = 'instagram')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"MessagingAdOperation\",\"input\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"ConnectSession\",\"ConnectSession_purpose_check\"]",
+      "set": {
+        "value": "\"purpose\" IN ('connect', 'reconnect', 'capi', 'whatsapp_reconnect', 'facebook_ads', 'tiktok_ads', 'messaging_ads', 'lead_ads', 'meta_catalog')"
+      }
+    }
+  ]
+}

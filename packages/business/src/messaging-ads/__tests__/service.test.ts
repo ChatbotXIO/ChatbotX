@@ -32,7 +32,12 @@ const mocks = vi.hoisted(() => ({
   ),
   markInvalid: vi.fn(() => Promise.resolve(true)),
   resolveMessagingAdChannelAssets: vi.fn(() =>
-    Promise.resolve({ pageId: "pg_1" }),
+    Promise.resolve<{ pageId: string; instagramActorId?: string }>({
+      pageId: "pg_1",
+    }),
+  ),
+  resolveInstagramAdAssets: vi.fn(() =>
+    Promise.resolve({ pageId: "pg_1", instagramActorId: "ig_1" }),
   ),
   createId: vi.fn(() => "op_generated"),
   resolveStoredImageBytes: vi.fn(),
@@ -90,6 +95,7 @@ vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
 
 vi.mock("../resolve-channel-assets", () => ({
   resolveMessagingAdChannelAssets: mocks.resolveMessagingAdChannelAssets,
+  resolveInstagramAdAssets: mocks.resolveInstagramAdAssets,
 }))
 
 vi.mock("../media-preflight", () => ({
@@ -599,6 +605,130 @@ describe("retryDraft", () => {
     expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalledWith(
       "ws_1:messenger:im_1",
     )
+  })
+})
+
+describe("retryDraft — runs on the claimed row, not the earlier read", () => {
+  test("does not create a second campaign when the claimed row already has one", async () => {
+    const initial = baseRecord({
+      integrationMessengerId: "im_1",
+      metaCampaignId: null,
+      createState: "failed",
+    })
+    const claimed = {
+      ...initial,
+      metaCampaignId: "camp_1",
+      createState: "campaignCreated",
+    }
+    mocks.findByIdForWorkspace.mockResolvedValue(initial)
+    mocks.claimForRetry.mockResolvedValue(claimed)
+    accumulateCreateProgress(claimed)
+    mocks.runAction.mockImplementation((action: string) => {
+      if (action === "createMessagingAdSet") {
+        return { id: "adset_1" }
+      }
+      if (action === "createMessagingAdCreative") {
+        return { id: "creative_1" }
+      }
+      if (action === "createMessagingAd") {
+        return { id: "ad_1" }
+      }
+      throw new Error(`unexpected action ${action}`)
+    })
+
+    await messagingAdCampaignService.retryDraft({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(mocks.runAction.mock.calls.map((call) => call[0])).not.toContain(
+      "createMessagingCampaign",
+    )
+  })
+})
+
+describe("retryDraft — a partnership ad resumes through the partnership steps", () => {
+  test("creates the partnership ad set and creative, never the Click-to-Message ones", async () => {
+    const record = baseRecord({
+      kind: "partnership",
+      channel: "instagram",
+      integrationMessengerId: null,
+      integrationInstagramId: "ii_1",
+      input: null,
+      partnershipInput: {
+        adAccountId: "act_9",
+        contentId: "m_1",
+        campaign: { specialAdCategories: ["NONE"] },
+        adSet: {
+          dailyBudgetMinorUnits: 2000,
+          targeting: { countries: ["US"] },
+        },
+      },
+      metaCampaignId: "camp_1",
+      createState: "failed",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.claimForRetry.mockResolvedValue(record)
+    accumulateCreateProgress(record)
+    mocks.runAction.mockImplementation((action: string) => {
+      if (action === "createPartnershipAdSet") {
+        return { id: "adset_1" }
+      }
+      if (action === "createPartnershipAdCreative") {
+        return { id: "creative_1" }
+      }
+      if (action === "createMessagingAd") {
+        return { id: "ad_1" }
+      }
+      throw new Error(`unexpected action ${action}`)
+    })
+
+    await messagingAdCampaignService.retryDraft({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(mocks.runAction.mock.calls.map((call) => call[0])).toEqual([
+      "createPartnershipAdSet",
+      "createPartnershipAdCreative",
+      "createMessagingAd",
+    ])
+  })
+})
+
+describe("retryDraft — a partnership ad whose token Meta rejects", () => {
+  test("marks the connection invalid and asks for a reconnect", async () => {
+    const record = baseRecord({
+      kind: "partnership",
+      channel: "instagram",
+      integrationMessengerId: null,
+      integrationInstagramId: "ii_1",
+      input: null,
+      partnershipInput: {
+        adAccountId: "act_9",
+        contentId: "m_1",
+        campaign: { specialAdCategories: ["NONE"] },
+        adSet: {
+          dailyBudgetMinorUnits: 2000,
+          targeting: { countries: ["US"] },
+        },
+      },
+      metaCampaignId: "camp_1",
+      createState: "failed",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.claimForRetry.mockResolvedValue(record)
+    accumulateCreateProgress(record)
+    mocks.classifyAdsProviderError.mockReturnValue({ category: "tokenInvalid" })
+    mocks.runAction.mockRejectedValue(new Error("token expired"))
+
+    await expect(
+      messagingAdCampaignService.retryDraft({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+      }),
+    ).rejects.toMatchObject({ code: "adsReconnectRequired" })
+    expect(mocks.markInvalid).toHaveBeenCalledTimes(1)
   })
 })
 

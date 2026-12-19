@@ -1,0 +1,64 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "23f0ff96-b057-4c1f-a074-a27280c2ab42",
+  "prevIds": [
+    "b1dbc83b-9f36-4143-8e7c-97d6c3bb1cb4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "MessagingAdOperation",
+        "MessagingAdOperation_workspaceId_idempotencyKey_idx"
+      ],
+      "writes": [
+        "s|idx|public.MessagingAdOperation_workspaceId_idempotencyKey_idx",
+        "n|idx|public.MessagingAdOperation_workspaceId_idempotencyKey_idx",
+        "e|idx|public.MessagingAdOperation_workspaceId_idempotencyKey_idx",
+        "n|rel|public.MessagingAdOperation_workspaceId_idempotencyKey_idx"
+      ],
+      "reads": [
+        "n|tbl|public.MessagingAdOperation",
+        "n|sch|public",
+        "n|col|public.MessagingAdOperation.workspaceId",
+        "n|col|public.MessagingAdOperation.idempotencyKey"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessagingAdOperation",
+        "name": "MessagingAdOperation_workspaceId_idempotencyKey_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "idempotencyKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"idempotencyKey\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

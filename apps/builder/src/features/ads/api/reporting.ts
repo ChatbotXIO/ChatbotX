@@ -4,6 +4,10 @@ import {
   adPerformanceReportSchema,
 } from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
 import {
+  campaignPerformanceReportInputSchema,
+  campaignPerformanceReportSchema,
+} from "@chatbotx.io/business/ads-analytics/campaign-performance-report-schema"
+import {
   adConversationsReportInputSchema,
   adConversationsReportSchema,
   connectionStatusesSchema,
@@ -15,6 +19,7 @@ import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import {
   possibleErrorsOnAdsConversationsReport,
   possibleErrorsOnAdsReport,
+  possibleErrorsOnListingResource,
 } from "@/lib/orpc/orpc-error-helper"
 import {
   workspaceAdsReadMiddleware,
@@ -44,6 +49,22 @@ export const adsReportingAuthenticatedAPI = {
     .output(adPerformanceReportSchema)
     .errors(possibleErrorsOnAdsReport)
     .handler(({ input }) => adsAnalyticsService.getAdPerformanceReport(input)),
+
+  getCampaignPerformanceReport: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/reports/campaign-performance",
+      summary: "Get campaign performance report",
+      tags: ["Ads"],
+    })
+    .input(campaignPerformanceReportInputSchema)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(campaignPerformanceReportSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ input }) =>
+      adsAnalyticsService.getCampaignPerformanceReport(input),
+    ),
 
   getDailyPerformanceReport: authorizedAPI
     .route({

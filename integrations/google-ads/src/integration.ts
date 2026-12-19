@@ -13,6 +13,7 @@ import {
   retrieveRequestStatus,
 } from "./apis/data-manager"
 import {
+  getCampaignReport,
   getCustomer,
   getUploadClickConversionReport,
   listUploadClickConversionActions,
@@ -188,6 +189,16 @@ const config: IntegrationDefinition<
           loginCustomerId: ctx.auth.metadata.loginCustomerId,
         },
         props.conversionCustomerId,
+        { from: props.from, to: props.to },
+      ),
+    getCampaignReport: async ({ ctx, props }) =>
+      await getCampaignReport(
+        {
+          accessToken: ctx.auth.tokens.accessToken,
+          developerToken: props.developerToken,
+          loginCustomerId: ctx.auth.metadata.loginCustomerId,
+        },
+        props.customerId,
         { from: props.from, to: props.to },
       ),
     listConversionActions: async ({ ctx, props }) =>

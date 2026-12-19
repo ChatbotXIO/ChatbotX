@@ -41,6 +41,7 @@ vi.mock("@/lib/orpc/query", () => ({
 }))
 vi.mock("@/features/ads-campaign/actions/connect.action", () => ({
   connectMessagingAdsAction: { bind: () => ({ kind: "connect" }) },
+  connectPartnershipAdsAction: { bind: () => ({ kind: "partnership" }) },
 }))
 vi.mock("@/features/ads-campaign/actions/disconnect.action", () => ({
   disconnectMessagingAdsAction: { bind: () => ({ kind: "disconnect" }) },

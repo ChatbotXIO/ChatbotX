@@ -3,6 +3,7 @@ import {
   listCachedMessagingAdAccounts,
   messagingAdCampaignService,
   messagingAdsConnectionService,
+  partnershipAdService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { facebookAdAccountSchema } from "@chatbotx.io/integration-facebook-ads"
@@ -14,6 +15,11 @@ import {
 import { authorizedAPI } from "@/orpc"
 import { getMessagingAdsContextForIntegration } from "../lib/facebook-ads-runner"
 import { toMessagingAdOperationResource } from "../lib/resource-mapper"
+import {
+  createPartnershipAdPrivateRequest,
+  listPartnershipContentPrivateRequest,
+  listPartnershipContentResponse,
+} from "../schema/partnership"
 import {
   adAccountDetailsResource,
   messagingAdInsightResource,
@@ -51,6 +57,45 @@ export const adsCampaignAuthenticatedAPI = {
     .output(messagingAdOperationResource)
     .handler(async ({ input, context }) => {
       const record = await messagingAdCampaignService.createDraft({
+        ...input,
+        createdBy: context.user?.id,
+      })
+      return toMessagingAdOperationResource({
+        ...record,
+        effectiveStatus: null,
+      })
+    }),
+
+  listPartnershipContent: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads-campaign/partnership-content",
+      summary: "List the creator posts the Instagram account can promote",
+      tags: ["AdsCampaign"],
+    })
+    .input(listPartnershipContentPrivateRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
+    .output(listPartnershipContentResponse)
+    .handler(async ({ input }) => {
+      const page = await partnershipAdService.listContent(input)
+      return { data: page.items, nextCursor: page.nextCursor }
+    }),
+
+  createPartnershipAd: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads-campaign/partnership-ads",
+      summary:
+        "Create a creator partnership ad (campaign + ad set + creative + ad, all PAUSED)",
+      tags: ["AdsCampaign"],
+    })
+    .input(createPartnershipAdPrivateRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
+    .output(messagingAdOperationResource)
+    .handler(async ({ input, context }) => {
+      const record = await partnershipAdService.createDraft({
         ...input,
         createdBy: context.user?.id,
       })

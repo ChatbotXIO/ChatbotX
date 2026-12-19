@@ -46,6 +46,10 @@ import { type ReactNode, useState } from "react"
 import { toast } from "sonner"
 import { formatCount, formatMoney } from "@/features/ads/lib/format-ads-metric"
 import { client } from "@/lib/orpc/orpc"
+import {
+  adsErrorMessage,
+  isAdsReconnectRequired,
+} from "../lib/ads-reconnect-required"
 import type {
   MessagingAdInsightResource,
   MessagingAdOperationResource,
@@ -54,6 +58,8 @@ import { PublishConfirmDialog } from "./publish-confirm-dialog"
 
 type Props = {
   workspaceId: string
+  /** Set on an Instagram account: starts the partnership reconnect when a partnership ad needs one more permission. */
+  onReconnectPartnership?: () => void
   rows: MessagingAdOperationResource[]
   onChanged: () => void
   /** `undefined` while the box's separate Ads Insights SWR hasn't resolved yet — see `insightsLoading` for the loading-vs-empty distinction. */
@@ -173,6 +179,7 @@ export function CampaignListTable({
   onChanged,
   insightsByAdId,
   insightsLoading,
+  onReconnectPartnership,
 }: Props) {
   const t = useTranslations()
   const locale = useLocale()
@@ -211,7 +218,26 @@ export function CampaignListTable({
       toast.success(t("adsCampaign.messages.actionSucceeded"))
       onChanged()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("messages.error"))
+      const message = adsErrorMessage(error, {
+        reconnectRequired: t("ads.errors.reconnectRequired"),
+        fallback: t("messages.error"),
+      })
+      const isPartnershipRow =
+        rows.find((row) => row.id === operationId)?.kind === "partnership"
+      if (
+        isAdsReconnectRequired(error) &&
+        isPartnershipRow &&
+        onReconnectPartnership
+      ) {
+        toast.error(message, {
+          action: {
+            label: t("adsCampaign.box.reconnectCta"),
+            onClick: onReconnectPartnership,
+          },
+        })
+      } else {
+        toast.error(message)
+      }
     } finally {
       setPendingAction(null)
     }

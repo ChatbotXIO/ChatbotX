@@ -1,8 +1,10 @@
 "use client"
 
 import {
+  type GoogleAdsAccessLevel,
   type GoogleAdsCredentialPublic,
   type GoogleAdsCredentialUpdate,
+  googleAdsAccessLevels,
   googleAdsCredentialUpdateSchema,
 } from "@chatbotx.io/database/partials"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
@@ -50,6 +52,15 @@ import { clearGoogleAdsDeveloperTokenAction } from "./clear-google-ads-developer
 import { deleteGoogleAdsSettingsAction } from "./delete-google-ads-settings.action"
 import { updateGoogleAdsSettingsAction } from "./update-google-ads-settings.action"
 
+function useAccessLevelLabels(): Record<GoogleAdsAccessLevel, string> {
+  const t = useTranslations()
+  return {
+    explorer: t("fields.googleAdsAccessLevel.explorer"),
+    basic: t("fields.googleAdsAccessLevel.basic"),
+    standard: t("fields.googleAdsAccessLevel.standard"),
+  }
+}
+
 export function GoogleAdsSettings({
   publicConfig,
   isInherited = false,
@@ -61,6 +72,7 @@ export function GoogleAdsSettings({
   callbackOrigin: string
 }) {
   const t = useTranslations()
+  const accessLevelLabels = useAccessLevelLabels()
   const { handleCopy } = useClipboard()
   const authCallbackUrl = `${callbackOrigin}/integrations/google-ads/callback`
 
@@ -102,6 +114,15 @@ export function GoogleAdsSettings({
                 {t(
                   `fields.adsUploadMethod.${publicConfig.uploadMethod ?? "dataManager"}`,
                 )}
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <div className="font-bold">
+                {t("fields.googleAdsAccessLevel.label")}:
+              </div>
+              <span>
+                {accessLevelLabels[publicConfig.accessLevel ?? "explorer"]}
               </span>
             </div>
 
@@ -246,6 +267,7 @@ export function EditGoogleAdsSettingsForm({
             clientSecret: "",
             developerToken: "",
             uploadMethod: publicConfig?.uploadMethod ?? "dataManager",
+            accessLevel: publicConfig?.accessLevel ?? "explorer",
           } satisfies GoogleAdsCredentialUpdate,
         },
       },
@@ -261,6 +283,12 @@ export function EditGoogleAdsSettingsForm({
     },
     { value: "legacy", label: t("fields.adsUploadMethod.legacy") },
   ]
+
+  const accessLevelLabels = useAccessLevelLabels()
+  const accessLevelOptions = googleAdsAccessLevels.map((value) => ({
+    value,
+    label: accessLevelLabels[value],
+  }))
 
   return (
     <Form {...form}>
@@ -291,6 +319,14 @@ export function EditGoogleAdsSettingsForm({
           label={t("fields.adsUploadMethod.label")}
           name="uploadMethod"
           options={uploadMethodOptions}
+          required
+        />
+
+        <SelectField
+          description={t("fields.googleAdsAccessLevel.hint")}
+          label={t("fields.googleAdsAccessLevel.label")}
+          name="accessLevel"
+          options={accessLevelOptions}
           required
         />
 

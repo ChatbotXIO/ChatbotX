@@ -3031,6 +3031,13 @@
       "dataManager": "Data Manager API（推奨）",
       "legacy": "従来のアップロード API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads アクセスレベル",
+      "hint": "この Google Cloud プロジェクトに Google が承認したアクセスレベルを設定します。",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "紹介者の名前"
     },
@@ -3137,6 +3144,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS配信登録"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "アプリ ID",
+      "secret": "アプリシークレット",
+      "secretKeepHint": "空欄のままにすると保存済みのアプリシークレットが保持されます。",
+      "secretIsSet": "アプリシークレットは設定済みです。",
+      "secretIsNotSet": "アプリシークレットは未設定です。",
+      "secretRequired": "アプリシークレットを入力してください。まだ保存されていません。",
+      "authorizationUrl": "広告主の認可 URL",
+      "authorizationUrlHint": "TikTok のアプリページ (Basic Information) からコピーしてください。https:// で始まる TikTok のアドレスである必要があります。",
+      "redirectUrl": "リダイレクト URL",
+      "redirectUrlHint": "この URL を TikTok のアプリのリダイレクト URL に追加してください。"
     }
   },
   "flows": {
@@ -4283,6 +4303,38 @@
         "hint": "これらの広告は別の広告アカウントにあるか、アーカイブまたは削除されています。"
       }
     },
+    "google": {
+      "network": {
+        "label": "ネットワーク",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google 広告のキャンペーン",
+        "total": "合計",
+        "empty": "この期間、この Google 広告アカウントにキャンペーンはありません。",
+        "search": "キャンペーンを検索"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google 広告が接続されていません",
+          "body": "Google 広告を接続すると、キャンペーンの統計を確認できます。"
+        },
+        "reconnectRequired": {
+          "title": "Google 広告を再接続",
+          "body": "Google 広告の接続の有効期限が切れたか、権限が失われました。続行するには再接続してください。"
+        },
+        "adAccountNotFound": {
+          "title": "Google 広告アカウントが見つかりません",
+          "body": "接続中の Google ユーザーは、この Google 広告アカウントを読み取れなくなりました。"
+        },
+        "unavailable": {
+          "title": "Google 広告の統計は一時的に利用できません",
+          "body": "Google はキャンペーン統計を読み取れる頻度を制限しています。約 {minutes} 分後にもう一度お試しください。"
+        }
+      },
+      "stale": "Google 広告の統計を更新できませんでした。{time} のデータを表示しています。"
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} は、ChatbotX での統計の取得と広告の管理に使われなくなります。\nChatbotX はこの接続を削除します。Meta の ads_management と ads_read の権限は、他にそれらを使用している接続がない場合にのみ、その Facebook アカウントについて取り消されます。それ以外の権限が取り消されることはありません。\n同期済みの統計は保持されます。Meta で配信中の広告は停止されません。"
@@ -4302,8 +4354,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "会話からのコンバージョンをGoogle広告に送信します。"
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "ChatbotX があなたの TikTok 広告アカウントを確認できるようにします。"
         }
+      },
+      "tiktokAds": {
+        "more": "ほか {count} 件",
+        "disconnectDescription": "ChatbotX はこの TikTok の認可の使用をやめ、TikTok にアクセストークンの取り消しを依頼します。TikTok の広告アカウントと広告は変更されません。TikTok チャネル（メッセージ、コメント、投稿）には影響しません。"
       }
+    },
+    "errors": {
+      "notYetAvailable": "まだ対応していません。ChatbotX は TikTok の承認を待っています。アカウントには何も変更はありません。",
+      "reconnectRequired": "もう1つの権限を付与するには、再接続してください。"
     }
   },
   "googleSheets": {
@@ -11837,6 +11901,23 @@
       "refresh": "更新",
       "whatsappPageRequiredNote": "クリック・トゥ・WhatsApp広告には（Metaの要件として）リンクされたFacebookページが必要です。広告作成時に選択します。",
       "emptyDashboardNote": "ここで作成した広告は、広告の概要と統計に自動的に表示されます。"
+    },
+    "partnership": {
+      "cta": "クリエイターの投稿を宣伝",
+      "title": "クリエイターの投稿を宣伝",
+      "description": "クリエイターがあなたのブランドをタグ付けした投稿を選び、そこから一時停止中の広告を作成します。公開するまで配信は始まりません。",
+      "postsLabel": "クリエイターの投稿",
+      "emptyTitle": "クリエイターの投稿はまだありません",
+      "emptyHint": "クリエイターがあなたのInstagramアカウントを有料パートナーとしてタグ付けするかコラボレーターとして招待し、Metaがあなたのビジネス向けに一覧表示すると、投稿がここに表示されます。",
+      "viewPost": "投稿を表示",
+      "ready": "広告に利用可能",
+      "notReady": "広告に利用できません",
+      "loadMore": "さらに読み込む",
+      "loadFailed": "クリエイターの投稿を読み込めませんでした。",
+      "businessMissing": "この広告アカウントはMeta Business Managerに属していません。クリエイターの投稿には必要です。別の広告アカウントを選択してください。",
+      "postRequired": "先に投稿を選択してください。",
+      "createDraft": "一時停止中の広告を作成",
+      "created": "パートナーシップ広告を下書きとして作成しました。公開するまで一時停止のままです。"
     },
     "insights": {
       "title": "パフォーマンス",

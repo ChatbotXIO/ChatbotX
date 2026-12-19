@@ -3031,6 +3031,13 @@
       "dataManager": "Data-Manager-API (empfohlen)",
       "legacy": "Alte Upload-API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google-Ads-Zugriffsstufe",
+      "hint": "Stellen Sie die Zugriffsstufe ein, die Google für dieses Google-Cloud-Projekt genehmigt hat.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Name des Werbers"
     },
@@ -3137,6 +3144,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS-Einwilligung"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "App-ID",
+      "secret": "App-Secret",
+      "secretKeepHint": "Leer lassen, um das gespeicherte App-Secret beizubehalten.",
+      "secretIsSet": "Ein App-Secret ist hinterlegt.",
+      "secretIsNotSet": "Kein App-Secret hinterlegt.",
+      "secretRequired": "Geben Sie das App-Secret ein: Es ist noch keines gespeichert.",
+      "authorizationUrl": "Autorisierungs-URL für Werbetreibende",
+      "authorizationUrlHint": "Kopieren Sie sie von der TikTok-App-Seite (Basic Information). Es muss eine TikTok-Adresse sein, die mit https:// beginnt.",
+      "redirectUrl": "Weiterleitungs-URL",
+      "redirectUrlHint": "Fügen Sie diese URL den Weiterleitungs-URLs der App bei TikTok hinzu."
     }
   },
   "flows": {
@@ -4283,6 +4303,38 @@
         "hint": "Diese Anzeigen gehören zu anderen Werbekonten oder wurden archiviert oder gelöscht."
       }
     },
+    "google": {
+      "network": {
+        "label": "Netzwerk",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google-Ads-Kampagnen",
+        "total": "Gesamt",
+        "empty": "Keine Kampagnen in diesem Google-Ads-Konto für diesen Zeitraum.",
+        "search": "Kampagnen suchen"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads ist nicht verbunden",
+          "body": "Verbinde Google Ads, um Kampagnenstatistiken zu sehen."
+        },
+        "reconnectRequired": {
+          "title": "Google Ads erneut verbinden",
+          "body": "Die Google-Ads-Verbindung ist abgelaufen oder hat ihre Berechtigungen verloren. Verbinde sie erneut, um fortzufahren."
+        },
+        "adAccountNotFound": {
+          "title": "Google-Ads-Konto nicht gefunden",
+          "body": "Der verbundene Google-Nutzer kann dieses Google-Ads-Konto nicht mehr lesen."
+        },
+        "unavailable": {
+          "title": "Google-Ads-Statistiken sind vorübergehend nicht verfügbar",
+          "body": "Google begrenzt, wie oft Kampagnenstatistiken gelesen werden können. Versuche es in etwa {minutes} Minuten erneut."
+        }
+      },
+      "stale": "Die Google-Ads-Statistiken konnten nicht aktualisiert werden. Angezeigt werden Daten von {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} wird nicht mehr verwendet, um Statistiken zu lesen und Anzeigen in ChatbotX zu verwalten.\nChatbotX entfernt diese Verbindung. Die Meta-Berechtigungen ads_management und ads_read werden für dieses Facebook-Konto nur widerrufen, wenn keine andere Verbindung sie mehr nutzt; andere Berechtigungen werden nie widerrufen.\nBereits synchronisierte Statistiken bleiben erhalten. Auf Meta laufende Anzeigen werden nicht gestoppt."
@@ -4302,8 +4354,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Sendet Conversions aus Unterhaltungen an Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Erlaubt ChatbotX, Ihre TikTok-Werbekonten zu sehen."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} weitere",
+        "disconnectDescription": "ChatbotX verwendet diese TikTok-Autorisierung nicht mehr und bittet TikTok, das Zugriffstoken zu widerrufen. Ihre TikTok-Werbekonten und Anzeigen werden nicht verändert. Der TikTok-Kanal (Nachrichten, Kommentare, Beiträge) ist nicht betroffen."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Noch nicht unterstützt: ChatbotX wartet auf die Freigabe durch TikTok. An Ihrem Konto wurde nichts geändert.",
+      "reconnectRequired": "Verbinde erneut, um eine weitere Berechtigung zu erteilen."
     }
   },
   "googleSheets": {
@@ -11837,6 +11901,23 @@
       "refresh": "Aktualisieren",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-Anzeigen erfordern weiterhin eine verknüpfte Facebook-Seite (eine Anforderung von Meta) — du wählst sie beim Erstellen einer Anzeige aus.",
       "emptyDashboardNote": "Hier erstellte Anzeigen erscheinen automatisch in der Anzeigenübersicht und Statistik."
+    },
+    "partnership": {
+      "cta": "Beitrag eines Creators bewerben",
+      "title": "Beitrag eines Creators bewerben",
+      "description": "Wähle einen Beitrag, in dem ein Creator deine Marke markiert hat, und erstelle daraus eine pausierte Anzeige. Nichts läuft, bis du sie veröffentlichst.",
+      "postsLabel": "Creator-Beiträge",
+      "emptyTitle": "Noch keine Creator-Beiträge",
+      "emptyHint": "Ein Beitrag erscheint hier, sobald ein Creator dein Instagram-Konto als bezahlten Partner markiert oder als Mitwirkenden einlädt und Meta ihn für dein Unternehmen auflistet.",
+      "viewPost": "Beitrag ansehen",
+      "ready": "Bereit für Anzeigen",
+      "notReady": "Für Anzeigen nicht verfügbar",
+      "loadMore": "Mehr laden",
+      "loadFailed": "Creator-Beiträge konnten nicht geladen werden.",
+      "businessMissing": "Dieses Werbekonto gehört keinem Meta Business Manager, den Creator-Beiträge benötigen. Wähle ein anderes Werbekonto.",
+      "postRequired": "Wähle zuerst einen Beitrag.",
+      "createDraft": "Pausierte Anzeige erstellen",
+      "created": "Partnerschaftsanzeige als Entwurf erstellt. Sie bleibt pausiert, bis du sie veröffentlichst."
     },
     "insights": {
       "title": "Leistung",

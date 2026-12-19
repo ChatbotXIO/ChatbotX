@@ -6,6 +6,11 @@ import {
   FacebookAdsException,
   isGraphTransportError,
 } from "@chatbotx.io/integration-facebook-ads"
+import {
+  isTiktokAdsTransportError,
+  type TiktokAdsAppCredential,
+  TiktokAdsException,
+} from "@chatbotx.io/integration-tiktok-ads"
 import type {
   ConnectErrorQueryCode,
   ConnectSessionErrorCode,
@@ -13,6 +18,7 @@ import type {
 import { withAuditContext } from "../audit/context"
 import { connectSessionService } from "../connect-session"
 import { ChatbotXException, notFoundException } from "../errors"
+import { integrationTiktokAdsService } from "../integration-tiktok-ads"
 import { logger } from "../logger"
 import { workspaceMemberService } from "../workspace-member"
 import { hasWorkspacePermission } from "../workspace-member/permissions"
@@ -23,12 +29,17 @@ import {
   exchangeAdsGrant,
 } from "./exchange"
 import {
+  ADS_SESSION_PROVIDERS,
   type AdsConnectPurpose,
   type AdsConnectRequestContext,
   type AdsConnectSession,
   adsConnectRequestContextSchemas,
 } from "./request-context"
-import { ADS_CONNECT_STRATEGIES, type StoreAdsGrant } from "./strategies"
+import { ADS_CONNECT_STRATEGIES } from "./strategies"
+import {
+  exchangeTiktokAdsGrant,
+  type TiktokAdsExchangedGrant,
+} from "./tiktok-exchange"
 
 type AdsConnectFailure = {
   /** Stored on the session (`ConnectSession.errorCode`, DB CHECK-constrained). */
@@ -63,9 +74,32 @@ const INTERNAL_ERROR: AdsConnectFailure = {
   queryCode: "internal_error",
 }
 
-type StoreResolution =
-  | { failure: AdsConnectFailure; store?: never; userId?: never }
-  | { store: StoreAdsGrant; userId: string; failure?: never }
+type ActorResolution =
+  | { failure: AdsConnectFailure; userId?: never }
+  | { userId: string; failure?: never }
+
+/** One provider's way to exchange the callback code for a grant and store it. */
+interface AdsGrantFlow<Grant> {
+  /** Releases a grant that will never be stored (a token that does not expire would otherwise be orphaned). Best effort. */
+  discard?: (grant: Grant, workspaceId: string) => Promise<void>
+  exchange: () => Promise<Grant>
+  /** An exchange failure the provider answered (rejected the code), not a transport one. */
+  isRejection: (cause: unknown) => boolean
+  /** An exchange failure worth retrying: no answer, a timeout, a 5xx. */
+  isTransient: (cause: unknown) => boolean
+  store: (
+    grant: Grant,
+    target: { workspaceId: string; userId: string },
+  ) => Promise<void>
+}
+
+/** What every provider's completion needs from the callback request. */
+interface AdsCompletionContext {
+  request: { ipAddress?: string; userAgent?: string }
+  session: AdsConnectSession
+  /** The signed-in user of the callback request, if any. */
+  user: Pick<UserModel, "id" | "email"> | null
+}
 
 interface StartAdsConnectInput<P extends AdsConnectPurpose> {
   actorUserId: string
@@ -78,14 +112,16 @@ interface StartAdsConnectInput<P extends AdsConnectPurpose> {
   workspaceId: string
 }
 
-interface CompleteAdsAuthorizationInput {
+interface CompleteAdsAuthorizationInput extends AdsCompletionContext {
   callbackUrl: string
   code: string
   credentialConfig: AdsCredentialConfig
-  request: { ipAddress?: string; userAgent?: string }
-  session: AdsConnectSession
-  /** The signed-in user of the callback request, if any. */
-  user: Pick<UserModel, "id" | "email"> | null
+}
+
+interface CompleteTiktokAdsAuthorizationInput extends AdsCompletionContext {
+  /** The `auth_code` TikTok appended to the redirect. */
+  authCode: string
+  credential: TiktokAdsAppCredential
 }
 
 class AdsConnectService {
@@ -100,17 +136,15 @@ class AdsConnectService {
     const requestContext = adsConnectRequestContextSchemas[input.purpose].parse(
       input.requestContext,
     )
-    const store = await ADS_CONNECT_STRATEGIES[input.purpose](
-      requestContext,
-      input.workspaceId,
-    )
-    if (!store) {
+    const strategy = ADS_CONNECT_STRATEGIES[input.purpose]
+    // TikTok binds nothing beyond the workspace: the parsed context is the check.
+    if (strategy && !(await strategy(requestContext, input.workspaceId))) {
       throw notFoundException("Ads connection target not found")
     }
     return await connectSessionService.create({
       workspaceId: input.workspaceId,
-      // The only Meta callback registered with the Facebook app.
-      provider: "messenger",
+      // The only Meta callback registered with the Facebook app; TikTok Ads has its own provider and callback.
+      provider: ADS_SESSION_PROVIDERS[input.purpose],
       purpose: input.purpose,
       actorUserId: input.actorUserId,
       platformOwnerId: input.platformOwnerId,
@@ -129,6 +163,72 @@ class AdsConnectService {
     input: CompleteAdsAuthorizationInput,
   ): Promise<ConnectErrorQueryCode | undefined> {
     const { session } = input
+    return await this.complete(input, input.code, async () => {
+      const store = await ADS_CONNECT_STRATEGIES[session.purpose]?.(
+        session.requestContext,
+        session.workspaceId,
+      )
+      if (!store) {
+        return
+      }
+      return {
+        exchange: () =>
+          exchangeAdsGrant(
+            input.credentialConfig,
+            input.code,
+            input.callbackUrl,
+          ),
+        store: (grant, target) => store({ ...grant, ...target }),
+        isTransient: isGraphTransportError,
+        isRejection: (cause) => cause instanceof FacebookAdsException,
+      } satisfies AdsGrantFlow<Awaited<ReturnType<typeof exchangeAdsGrant>>>
+    })
+  }
+
+  /** The `tiktok_ads` counterpart of {@link completeAdsAuthorization}: same session checks, TikTok exchange and store. */
+  async completeTiktokAdsAuthorization(
+    input: CompleteTiktokAdsAuthorizationInput,
+  ): Promise<ConnectErrorQueryCode | undefined> {
+    // The session's own start wrote its bound context (`{}`), so there is no target to re-check.
+    return await this.complete(
+      input,
+      input.authCode,
+      () =>
+        ({
+          exchange: () =>
+            exchangeTiktokAdsGrant(input.credential, input.authCode),
+          discard: (grant, workspaceId) =>
+            integrationTiktokAdsService.discardUnstoredGrant({
+              workspaceId,
+              accessToken: grant.auth.accessToken,
+            }),
+          store: (grant, target) =>
+            integrationTiktokAdsService.upsert({
+              workspaceId: target.workspaceId,
+              auth: grant.auth,
+              scopes: grant.scopes,
+              advertisers: grant.advertisers,
+            }),
+          isTransient: isTiktokAdsTransportError,
+          isRejection: (cause) => cause instanceof TiktokAdsException,
+        }) satisfies AdsGrantFlow<TiktokAdsExchangedGrant>,
+    )
+  }
+
+  /**
+   * The checks and state transitions every Ads provider shares: stale session,
+   * actor and permission, the bound target, the single-use claim, then the
+   * provider's exchange and store.
+   */
+  private async complete<Grant>(
+    input: AdsCompletionContext,
+    code: string,
+    createFlow: () =>
+      | AdsGrantFlow<Grant>
+      | undefined
+      | Promise<AdsGrantFlow<Grant> | undefined>,
+  ): Promise<ConnectErrorQueryCode | undefined> {
+    const { session } = input
     // An expired link is the one stale state the user must be told about.
     // Completed and failed are replays whose first request already showed the
     // outcome, and an in-flight one belongs to another request: nothing to do.
@@ -140,12 +240,25 @@ class AdsConnectService {
     }
     const key = { id: session.id, workspaceId: session.workspaceId }
 
-    const stored = await this.resolveStore(input)
-    if (stored.failure) {
-      await this.failPending(key, stored.failure)
-      return stored.failure.queryCode
+    const actor = await this.resolveActor(input)
+    if (actor.failure) {
+      await this.failPending(key, actor.failure)
+      return actor.failure.queryCode
     }
-    if (!input.code) {
+    const flow = await createFlow()
+    if (!flow) {
+      logger.info(
+        {
+          sessionId: session.id,
+          workspaceId: session.workspaceId,
+          purpose: session.purpose,
+        },
+        "Ads connect target is invalid or no longer belongs to the workspace",
+      )
+      await this.failPending(key, STATE_MISMATCH)
+      return STATE_MISMATCH.queryCode
+    }
+    if (!code) {
       await this.failPending(key, PROVIDER_ERROR)
       return PROVIDER_ERROR.queryCode
     }
@@ -166,12 +279,12 @@ class AdsConnectService {
       throw err
     }
 
-    return await this.exchangeAndStore(input, stored.store, stored.userId)
+    return await this.exchangeAndStore(input, flow, actor.userId)
   }
 
-  private async resolveStore(
-    input: CompleteAdsAuthorizationInput,
-  ): Promise<StoreResolution> {
+  private async resolveActor(
+    input: AdsCompletionContext,
+  ): Promise<ActorResolution> {
     const { session, user } = input
     if (!user || user.id !== session.actorUserId) {
       logger.info(
@@ -180,7 +293,7 @@ class AdsConnectService {
       )
       return { failure: STATE_MISMATCH }
     }
-    // The actor may have lost the role the start required while at Meta.
+    // The actor may have lost the role the start required while at the provider.
     if (!(await this.canManageAds(session.workspaceId, user))) {
       logger.info(
         { sessionId: session.id, workspaceId: session.workspaceId },
@@ -188,48 +301,30 @@ class AdsConnectService {
       )
       return { failure: PERMISSION_DENIED }
     }
-    const store = await ADS_CONNECT_STRATEGIES[session.purpose](
-      session.requestContext,
-      session.workspaceId,
-    )
-    if (!store) {
-      logger.info(
-        {
-          sessionId: session.id,
-          workspaceId: session.workspaceId,
-          purpose: session.purpose,
-        },
-        "Ads connect target is invalid or no longer belongs to the workspace",
-      )
-      return { failure: STATE_MISMATCH }
-    }
-    return { store, userId: user.id }
+    return { userId: user.id }
   }
 
-  private async exchangeAndStore(
-    input: CompleteAdsAuthorizationInput,
-    store: StoreAdsGrant,
+  private async exchangeAndStore<Grant>(
+    input: AdsCompletionContext,
+    flow: AdsGrantFlow<Grant>,
     userId: string,
   ): Promise<ConnectErrorQueryCode | undefined> {
     const { session, request } = input
     const key = { id: session.id, workspaceId: session.workspaceId }
-    let exchanged: Awaited<ReturnType<typeof exchangeAdsGrant>>
+    let exchanged: Grant | undefined
     try {
-      exchanged = await exchangeAdsGrant(
-        input.credentialConfig,
-        input.code,
-        input.callbackUrl,
-      )
+      exchanged = await flow.exchange()
       // Complete first: a cancel or expiry during the exchange then stores
       // nothing (`connectSessionExpired`, settled below as `expired`).
       await connectSessionService.completeAuthorization(key)
     } catch (err) {
-      return await this.settleFailedExchange(key, err)
+      await this.discardGrant(flow, exchanged, session)
+      return await this.settleFailedExchange(key, err, flow)
     }
 
     try {
-      // `integrationFacebookAdsService.upsert` audits through the ALS actor,
-      // which this raw OAuth route never populates.
+      // The stores audit through the ALS actor, which this raw OAuth route
+      // never populates.
       await withAuditContext(
         {
           userId,
@@ -238,14 +333,11 @@ class AdsConnectService {
           userAgent: request.userAgent,
         },
         () =>
-          store({
-            ...exchanged,
-            workspaceId: session.workspaceId,
-            userId,
-          }),
+          flow.store(exchanged, { workspaceId: session.workspaceId, userId }),
       )
     } catch (err) {
       logger.error({ err, sessionId: session.id }, "Ads connect store failed")
+      await this.discardGrant(flow, exchanged, session)
       // The session already completed, so it must not read as a success.
       await connectSessionService.fail({
         ...key,
@@ -253,6 +345,25 @@ class AdsConnectService {
         statuses: ["completed"],
       })
       return INTERNAL_ERROR.queryCode
+    }
+  }
+
+  /** Best effort: the failure the user sees is the one that stopped the store, not a failed release. */
+  private async discardGrant<Grant>(
+    flow: AdsGrantFlow<Grant>,
+    grant: Grant | undefined,
+    session: { id: string; workspaceId: string },
+  ): Promise<void> {
+    if (grant === undefined || !flow.discard) {
+      return
+    }
+    try {
+      await flow.discard(grant, session.workspaceId)
+    } catch (err) {
+      logger.warn(
+        { err, sessionId: session.id },
+        "Ads connect could not discard a grant",
+      )
     }
   }
 
@@ -265,6 +376,7 @@ class AdsConnectService {
   private async settleFailedExchange(
     key: { id: string; workspaceId: string },
     err: unknown,
+    flow: Pick<AdsGrantFlow<unknown>, "isRejection" | "isTransient">,
   ): Promise<ConnectErrorQueryCode | undefined> {
     if (
       err instanceof ChatbotXException &&
@@ -278,7 +390,7 @@ class AdsConnectService {
     }
     const isCodeConsumed = err instanceof AdsCodeConsumedError
     const cause = isCodeConsumed ? err.cause : err
-    if (isGraphTransportError(cause) && !isCodeConsumed) {
+    if (flow.isTransient(cause) && !isCodeConsumed) {
       logger.warn(
         { err, sessionId: key.id },
         "Ads connect exchange hit a retryable provider error — left active for retry",
@@ -287,9 +399,9 @@ class AdsConnectService {
       return "provider_unavailable"
     }
     let failure = INTERNAL_ERROR
-    if (isGraphTransportError(cause)) {
+    if (flow.isTransient(cause)) {
       failure = UNAVAILABLE_AFTER_CODE
-    } else if (cause instanceof FacebookAdsException) {
+    } else if (flow.isRejection(cause)) {
       failure = EXCHANGE_FAILED
     }
     logger.error({ err, sessionId: key.id }, "Ads connect callback failed")

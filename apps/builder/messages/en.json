@@ -3319,6 +3319,13 @@
       "dataManager": "Data Manager API (recommended)",
       "legacy": "Legacy upload API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads access level",
+      "hint": "Set it to the access level Google approved for this Google Cloud project.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Referrer name"
     },
@@ -3425,6 +3432,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS opt-in"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "App ID",
+      "secret": "App secret",
+      "secretKeepHint": "Leave blank to keep the stored app secret.",
+      "secretIsSet": "An app secret is set.",
+      "secretIsNotSet": "No app secret set.",
+      "secretRequired": "Enter the app secret: none is stored yet.",
+      "authorizationUrl": "Advertiser authorization URL",
+      "authorizationUrlHint": "Copy it from your TikTok app page (Basic Information). It must be a TikTok address starting with https://.",
+      "redirectUrl": "Redirect URL",
+      "redirectUrlHint": "Add this URL to the redirect URLs of the app on TikTok."
     }
   },
   "metaConversions": {
@@ -5267,6 +5287,38 @@
         "hint": "These ads are in other ad accounts, or were archived or deleted."
       }
     },
+    "google": {
+      "network": {
+        "label": "Network",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads campaigns",
+        "total": "Total",
+        "empty": "No campaigns in this Google Ads account for this range.",
+        "search": "Search campaigns"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads is not connected",
+          "body": "Connect Google Ads to see campaign statistics."
+        },
+        "reconnectRequired": {
+          "title": "Reconnect Google Ads",
+          "body": "The Google Ads connection expired or lost its permissions. Reconnect it to continue."
+        },
+        "adAccountNotFound": {
+          "title": "Google Ads account not found",
+          "body": "The connected Google user can no longer read this Google Ads account."
+        },
+        "unavailable": {
+          "title": "Google Ads statistics are temporarily unavailable",
+          "body": "Google limits how often campaign statistics can be read. Try again in about {minutes} minutes."
+        }
+      },
+      "stale": "Google Ads statistics could not be refreshed. Showing data from {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} will no longer be used to read statistics and manage ads in ChatbotX.\nChatbotX will remove this connection. Meta's ads_management and ads_read permissions are revoked for that Facebook account only when no other connection still uses them; other permissions are never revoked.\nStatistics already synced are kept. Ads running on Meta are not stopped."
@@ -5286,8 +5338,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Sends conversions from conversations to Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Lets ChatbotX see your TikTok advertiser accounts."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} more",
+        "disconnectDescription": "ChatbotX will stop using this TikTok authorization and ask TikTok to revoke its access token. Your TikTok ad accounts and ads are not changed. The TikTok channel (messages, comments, posts) is not affected."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Not supported yet: ChatbotX is waiting for TikTok's approval. Nothing has changed on your account.",
+      "reconnectRequired": "Reconnect to grant one more permission."
     }
   },
   "googleSheets": {
@@ -11895,6 +11959,23 @@
       "refresh": "Refresh",
       "whatsappPageRequiredNote": "Click-to-WhatsApp ads still require a linked Facebook Page (a Meta requirement) — you'll choose it when creating an ad.",
       "emptyDashboardNote": "Ads created here appear in the Ads overview and statistics automatically."
+    },
+    "partnership": {
+      "cta": "Promote a creator post",
+      "title": "Promote a creator post",
+      "description": "Pick a post where a creator tagged your brand and create a paused ad from it. Nothing runs until you publish it.",
+      "postsLabel": "Creator posts",
+      "emptyTitle": "No creator posts yet",
+      "emptyHint": "A post appears here once a creator tags your Instagram account as a paid partner or invites it as a collaborator, and Meta lists it for your business.",
+      "viewPost": "View post",
+      "ready": "Ready for ads",
+      "notReady": "Not available for ads",
+      "loadMore": "Load more",
+      "loadFailed": "Could not load creator posts.",
+      "businessMissing": "This ad account is not owned by a Meta Business Manager, which creator posts need. Pick another ad account.",
+      "postRequired": "Pick a post first.",
+      "createDraft": "Create paused ad",
+      "created": "Partnership ad created as a draft. It stays paused until you publish it."
     },
     "insights": {
       "title": "Performance",

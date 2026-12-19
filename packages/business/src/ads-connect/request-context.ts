@@ -1,3 +1,4 @@
+import type { IntegrationType } from "@chatbotx.io/database/partials"
 import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
@@ -17,6 +18,8 @@ export const adsConnectRequestContextSchemas = {
     channel: adsEligibleChannelTypes,
     integrationId: zodBigintAsString(),
   }),
+  /** The TikTok Marketing API authorization binds nothing beyond the workspace. */
+  tiktok_ads: z.strictObject({}),
 } satisfies Partial<Record<ConnectSessionPurpose, z.ZodType>>
 
 export type AdsConnectPurpose = keyof typeof adsConnectRequestContextSchemas
@@ -24,6 +27,17 @@ export type AdsConnectPurpose = keyof typeof adsConnectRequestContextSchemas
 export type AdsConnectRequestContext<P extends AdsConnectPurpose> = z.infer<
   (typeof adsConnectRequestContextSchemas)[P]
 >
+
+/** The purposes that run on the Meta (Facebook) app: they share its exchange and strategies. */
+export type MetaAdsConnectPurpose = Exclude<AdsConnectPurpose, "tiktok_ads">
+
+/** The `ConnectSession.provider` each Ads purpose is created under (Meta's callback is the Messenger one). */
+export const ADS_SESSION_PROVIDERS: Record<AdsConnectPurpose, IntegrationType> =
+  {
+    facebook_ads: "messenger",
+    messaging_ads: "messenger",
+    tiktok_ads: "tiktokAds",
+  }
 
 /** A `ConnectSession` whose purpose is one of the Ads purposes. */
 export type AdsConnectSession = ConnectSessionModel & {

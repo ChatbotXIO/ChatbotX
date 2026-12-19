@@ -6,8 +6,34 @@ import { adsConnectReturnUrls } from "@/features/ads-connect/lib/return-target"
 import { startAdsConnectRedirect } from "@/features/ads-connect/lib/start-ads-connect"
 import { workspaceIdAndIdRequestParams } from "@/features/common/schema"
 import { adsActionClient } from "@/lib/safe-action"
-import { messagingAdsScopesForChannel } from "../lib/messaging-ads-scopes"
+import {
+  messagingAdsScopesForChannel,
+  partnershipAdsScopes,
+} from "../lib/messaging-ads-scopes"
 import { connectMessagingAdsRequest } from "./schema"
+
+type ConnectActionContext = { user: UserModel; workspace: WorkspaceModel }
+
+/** One binding feeds both the session's context and its return page. */
+function startMessagingAdsConnect(input: {
+  ctx: ConnectActionContext
+  channel: MessagingAdChannel
+  integrationId: string
+  scopes: readonly string[]
+}) {
+  const binding = { channel: input.channel, integrationId: input.integrationId }
+  return startAdsConnectRedirect({
+    workspace: input.ctx.workspace,
+    actorUserId: input.ctx.user.id,
+    purpose: "messaging_ads",
+    requestContext: binding,
+    returnUrl: adsConnectReturnUrls.clickToMessage({
+      workspaceId: input.ctx.workspace.id,
+      ...binding,
+    }),
+    scopes: input.scopes,
+  })
+}
 
 /**
  * Per-integration Connect button target for a messaging-ads box (CTWA/CTM/
@@ -34,23 +60,37 @@ export const connectMessagingAdsAction = adsActionClient
     }: {
       bindArgsParsedInputs: [string, string]
       parsedInput: { channel: MessagingAdChannel }
-      ctx: {
-        user: UserModel
-        workspace: WorkspaceModel
-      }
-    }) => {
-      // One binding feeds both the session's context and its return page.
-      const binding = { channel: parsedInput.channel, integrationId }
-      return startAdsConnectRedirect({
-        workspace: ctx.workspace,
-        actorUserId: ctx.user.id,
-        purpose: "messaging_ads",
-        requestContext: binding,
-        returnUrl: adsConnectReturnUrls.clickToMessage({
-          workspaceId: ctx.workspace.id,
-          ...binding,
-        }),
+      ctx: ConnectActionContext
+    }) =>
+      startMessagingAdsConnect({
+        ctx,
+        channel: parsedInput.channel,
+        integrationId,
         scopes: messagingAdsScopesForChannel(parsedInput.channel),
-      })
-    },
+      }),
+  )
+
+/**
+ * Reconnect of an Instagram channel's ads connection that requests the
+ * Instagram ads scope set plus the partnership extras, as a rerequest. Meta's dialog prompts
+ * only for the permissions not yet granted, so a person who hit
+ * `adsReconnectRequired` is asked for the missing ones. Returns to the same
+ * Click to Message Ads page.
+ */
+export const connectPartnershipAdsAction = adsActionClient
+  .bindArgsSchemas(workspaceIdAndIdRequestParams)
+  .action(
+    ({
+      bindArgsParsedInputs: [, integrationId],
+      ctx,
+    }: {
+      bindArgsParsedInputs: [string, string]
+      ctx: ConnectActionContext
+    }) =>
+      startMessagingAdsConnect({
+        ctx,
+        channel: "instagram",
+        integrationId,
+        scopes: partnershipAdsScopes(),
+      }),
   )

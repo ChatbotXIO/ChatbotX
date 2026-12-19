@@ -2763,6 +2763,13 @@
       "dataManager": "Data Manager API (aanbevolen)",
       "legacy": "Oude upload-API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads-toegangsniveau",
+      "hint": "Stel het toegangsniveau in dat Google voor dit Google Cloud-project heeft goedgekeurd.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Naam doorverwijzer"
     },
@@ -2869,6 +2876,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS-toestemming"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "App-ID",
+      "secret": "App-geheim",
+      "secretKeepHint": "Laat leeg om het opgeslagen app-geheim te behouden.",
+      "secretIsSet": "Er is een app-geheim ingesteld.",
+      "secretIsNotSet": "Geen app-geheim ingesteld.",
+      "secretRequired": "Voer het app-geheim in: er is er nog geen opgeslagen.",
+      "authorizationUrl": "Autorisatie-URL voor adverteerders",
+      "authorizationUrlHint": "Kopieer deze van de TikTok-apppagina (Basic Information). Het moet een TikTok-adres zijn dat met https:// begint.",
+      "redirectUrl": "Doorverwijs-URL",
+      "redirectUrlHint": "Voeg deze URL toe aan de doorverwijs-URL's van de app op TikTok."
     }
   },
   "condition": {
@@ -4283,6 +4303,38 @@
         "hint": "Deze advertenties staan in andere advertentieaccounts, of zijn gearchiveerd of verwijderd."
       }
     },
+    "google": {
+      "network": {
+        "label": "Netwerk",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads-campagnes",
+        "total": "Totaal",
+        "empty": "Geen campagnes in dit Google Ads-account voor dit bereik.",
+        "search": "Campagnes zoeken"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads is niet verbonden",
+          "body": "Verbind Google Ads om campagnestatistieken te zien."
+        },
+        "reconnectRequired": {
+          "title": "Google Ads opnieuw verbinden",
+          "body": "De Google Ads-verbinding is verlopen of heeft zijn rechten verloren. Verbind opnieuw om door te gaan."
+        },
+        "adAccountNotFound": {
+          "title": "Google Ads-account niet gevonden",
+          "body": "De verbonden Google-gebruiker kan dit Google Ads-account niet meer lezen."
+        },
+        "unavailable": {
+          "title": "Google Ads-statistieken zijn tijdelijk niet beschikbaar",
+          "body": "Google beperkt hoe vaak campagnestatistieken kunnen worden gelezen. Probeer het over ongeveer {minutes} minuten opnieuw."
+        }
+      },
+      "stale": "De Google Ads-statistieken konden niet worden vernieuwd. Gegevens van {time} worden getoond."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} wordt niet meer gebruikt om statistieken te lezen en advertenties te beheren in ChatbotX.\nChatbotX verwijdert deze koppeling. De Meta-rechten ads_management en ads_read worden voor dat Facebook-account alleen ingetrokken als geen enkele andere koppeling ze nog gebruikt; andere rechten worden nooit ingetrokken.\nAl gesynchroniseerde statistieken blijven bewaard. Advertenties die op Meta lopen, worden niet gestopt."
@@ -4302,8 +4354,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Stuurt conversies uit gesprekken naar Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Laat ChatbotX je TikTok-adverteerdersaccounts zien."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} meer",
+        "disconnectDescription": "ChatbotX stopt met het gebruik van deze TikTok-autorisatie en vraagt TikTok het toegangstoken in te trekken. Je TikTok-advertentieaccounts en advertenties veranderen niet. Het TikTok-kanaal (berichten, reacties, posts) wordt niet beïnvloed."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Nog niet ondersteund: ChatbotX wacht op goedkeuring van TikTok. Er is niets gewijzigd aan je account.",
+      "reconnectRequired": "Maak opnieuw verbinding om nog één toestemming te geven."
     }
   },
   "googleSheets": {
@@ -11837,6 +11901,23 @@
       "refresh": "Vernieuwen",
       "whatsappPageRequiredNote": "Voor click-to-WhatsApp-advertenties is nog steeds een gekoppelde Facebook-pagina vereist (een vereiste van Meta) — u kiest deze bij het maken van een advertentie.",
       "emptyDashboardNote": "Hier gemaakte advertenties verschijnen automatisch in het advertentieoverzicht en de statistieken."
+    },
+    "partnership": {
+      "cta": "Een creatorpost promoten",
+      "title": "Een creatorpost promoten",
+      "description": "Kies een post waarin een creator je merk heeft getagd en maak daarvan een gepauzeerde advertentie. Er loopt niets totdat je hem publiceert.",
+      "postsLabel": "Creatorposts",
+      "emptyTitle": "Nog geen creatorposts",
+      "emptyHint": "Een post verschijnt hier zodra een creator je Instagram-account tagt als betaalde partner of uitnodigt als medewerker en Meta hem voor je bedrijf toont.",
+      "viewPost": "Post bekijken",
+      "ready": "Klaar voor advertenties",
+      "notReady": "Niet beschikbaar voor advertenties",
+      "loadMore": "Meer laden",
+      "loadFailed": "Creatorposts konden niet worden geladen.",
+      "businessMissing": "Dit advertentieaccount is niet van een Meta Business Manager, wat creatorposts vereisen. Kies een ander advertentieaccount.",
+      "postRequired": "Kies eerst een post.",
+      "createDraft": "Gepauzeerde advertentie maken",
+      "created": "Partnerschapsadvertentie als concept gemaakt. Hij blijft gepauzeerd totdat je hem publiceert."
     },
     "insights": {
       "title": "Prestaties",

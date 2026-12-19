@@ -28,6 +28,7 @@ export const ScheduleJobData = {
   scanSmartDelay: "scanSmartDelay",
   scanAppointmentReminders: "scanAppointmentReminders",
   scanAbandonedCarts: "scanAbandonedCarts",
+  repairPendingAdClicks: "repairPendingAdClicks",
   expireUnpaidOrders: "expireUnpaidOrders",
   syncUserQuota: "syncUserQuota",
   syncDeploymentQuota: "syncDeploymentQuota",
@@ -259,6 +260,12 @@ export const scheduleJobScanAppointmentRemindersDataSchema = z.object({
 export type ScheduleJobScanAppointmentReminders = {
   type: typeof ScheduleJobData.scanAppointmentReminders
   data: z.infer<typeof scheduleJobScanAppointmentRemindersDataSchema>
+}
+
+/** Every minute: logs the ad touch of a click whose live write never finished. */
+export type ScheduleJobRepairPendingAdClicks = {
+  type: typeof ScheduleJobData.repairPendingAdClicks
+  data: Record<string, never>
 }
 
 export type ScheduleJobScanAbandonedCarts = {
@@ -617,6 +624,7 @@ export type ScheduleJobData =
   | ScheduleJobScanSmartDelay
   | ScheduleJobScanAppointmentReminders
   | ScheduleJobScanAbandonedCarts
+  | ScheduleJobRepairPendingAdClicks
   | ScheduleJobExpireUnpaidOrders
   | ScheduleJobSyncUserQuota
   | ScheduleJobSyncDeploymentQuota

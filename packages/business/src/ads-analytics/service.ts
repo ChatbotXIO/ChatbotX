@@ -16,6 +16,7 @@ import { logger } from "../logger"
 import { buildMessagingAdsContext } from "../messaging-ads-connection/context"
 import { getAdConversationsReport } from "./ad-conversations-report"
 import { getAdPerformanceReport } from "./ad-performance-report"
+import { getCampaignPerformanceReport } from "./campaign-performance-report"
 import {
   type AdAccountSource,
   type ChannelAdAccount,
@@ -362,6 +363,8 @@ class AdsAnalyticsService {
   getAdPerformanceReport = getAdPerformanceReport
 
   getDailyPerformanceReport = getDailyPerformanceReport
+
+  getCampaignPerformanceReport = getCampaignPerformanceReport
 
   getAdConversationsReport = getAdConversationsReport
 

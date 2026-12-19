@@ -217,6 +217,9 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
   telegram: fromIntegration(integrationTelegram, "telegram"),
   threads: fromIntegration(integrationThreads, "threads", "threads"),
   tiktok: fromIntegration(integrationTiktok, "tiktok", "tiktok"),
+  // Connected only by the Ads section's own `tiktok_ads` ConnectSession
+  // (`adsConnectService.completeTiktokAdsAuthorization`): no engine lifecycle.
+  tiktokAds: null,
   voice: fromIntegration(integrationVoice, "voice"),
   webchat: {
     ...fromIntegration(integrationWebchat, "webchat"),

@@ -3319,6 +3319,13 @@
       "dataManager": "Data Manager API (tövsiyə olunur)",
       "legacy": "Köhnə yükləmə API-si"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads giriş səviyyəsi",
+      "hint": "Google-un bu Google Cloud layihəsi üçün təsdiqlədiyi giriş səviyyəsini seçin.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Dəvət edənin adı"
     },
@@ -3425,6 +3432,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS razılığı"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "Tətbiq ID-si",
+      "secret": "Tətbiq sirri",
+      "secretKeepHint": "Saxlanmış tətbiq sirrini saxlamaq üçün boş buraxın.",
+      "secretIsSet": "Tətbiq sirri təyin edilib.",
+      "secretIsNotSet": "Tətbiq sirri təyin edilməyib.",
+      "secretRequired": "Tətbiq sirrini daxil edin: hələ heç nə saxlanmayıb.",
+      "authorizationUrl": "Reklamçı icazə URL-i",
+      "authorizationUrlHint": "TikTok tətbiq səhifənizdən (Basic Information) kopyalayın. https:// ilə başlayan TikTok ünvanı olmalıdır.",
+      "redirectUrl": "Yönləndirmə URL-i",
+      "redirectUrlHint": "Bu URL-i TikTok-dakı tətbiqin yönləndirmə URL-lərinə əlavə edin."
     }
   },
   "metaConversions": {
@@ -5267,6 +5287,38 @@
         "hint": "Bu reklamlar başqa reklam hesablarındadır, yaxud arxivlənib və ya silinib."
       }
     },
+    "google": {
+      "network": {
+        "label": "Şəbəkə",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads kampaniyaları",
+        "total": "Cəmi",
+        "empty": "Bu Google Ads hesabında bu aralıq üçün kampaniya yoxdur.",
+        "search": "Kampaniyaları axtar"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads qoşulmayıb",
+          "body": "Kampaniya statistikasını görmək üçün Google Ads-i qoşun."
+        },
+        "reconnectRequired": {
+          "title": "Google Ads-i yenidən qoşun",
+          "body": "Google Ads bağlantısının vaxtı bitib və ya icazələri itib. Davam etmək üçün yenidən qoşun."
+        },
+        "adAccountNotFound": {
+          "title": "Google Ads hesabı tapılmadı",
+          "body": "Qoşulmuş Google istifadəçisi bu Google Ads hesabını daha oxuya bilmir."
+        },
+        "unavailable": {
+          "title": "Google Ads statistikası müvəqqəti əlçatmazdır",
+          "body": "Google kampaniya statistikasının oxunma tezliyini məhdudlaşdırır. Təxminən {minutes} dəqiqə sonra yenidən cəhd edin."
+        }
+      },
+      "stale": "Google Ads statistikasını yeniləmək mümkün olmadı. {time} tarixli məlumatlar göstərilir."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} artıq ChatbotX-də statistikanı oxumaq və reklamları idarə etmək üçün istifadə edilməyəcək.\nChatbotX bu bağlantını siləcək. Meta-nın ads_management və ads_read icazələri həmin Facebook hesabı üçün yalnız başqa heç bir bağlantı onlardan istifadə etmədikdə ləğv edilir; digər icazələr heç vaxt ləğv edilmir.\nSinxronlaşdırılmış statistika saxlanılır. Meta-da işləyən reklamlar dayandırılmır."
@@ -5286,8 +5338,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Söhbətlərdən gələn konversiyaları Google Ads-ə göndərir."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "ChatbotX-ə TikTok reklamçı hesablarınızı görməyə imkan verir."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} daha",
+        "disconnectDescription": "ChatbotX bu TikTok icazəsindən istifadəni dayandıracaq və TikTok-dan giriş tokenini ləğv etməsini xahiş edəcək. TikTok reklam hesablarınız və reklamlarınız dəyişmir. TikTok kanalına (mesajlar, şərhlər, paylaşımlar) təsir etmir."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Hələ dəstəklənmir: ChatbotX TikTok-un təsdiqini gözləyir. Hesabınızda heç nə dəyişməyib.",
+      "reconnectRequired": "Bir əlavə icazə vermək üçün yenidən qoşulun."
     }
   },
   "googleSheets": {
@@ -11895,6 +11959,23 @@
       "refresh": "Yenilə",
       "whatsappPageRequiredNote": "Click-to-WhatsApp reklamları üçün də əlaqələndirilmiş Facebook səhifəsi tələb olunur (Meta-nın tələbi). Reklam yaradarkən onu seçəcəksiniz.",
       "emptyDashboardNote": "Burada yaradılan reklamlar Reklam icmalında və statistikada avtomatik görünür."
+    },
+    "partnership": {
+      "cta": "Kontent yaradıcısının postunu təşviq et",
+      "title": "Kontent yaradıcısının postunu təşviq et",
+      "description": "Kontent yaradıcısının brendinizi qeyd etdiyi postu seçin və ondan dayandırılmış reklam yaradın. Siz dərc edənə qədər heç nə işə düşmür.",
+      "postsLabel": "Kontent yaradıcılarının postları",
+      "emptyTitle": "Hələ kontent yaradıcısı postu yoxdur",
+      "emptyHint": "Kontent yaradıcısı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya əməkdaş kimi dəvət etdikdə və Meta onu biznesiniz üçün siyahıya saldıqda post burada görünür.",
+      "viewPost": "Posta bax",
+      "ready": "Reklam üçün hazırdır",
+      "notReady": "Reklam üçün əlçatan deyil",
+      "loadMore": "Daha çox yüklə",
+      "loadFailed": "Kontent yaradıcılarının postları yüklənmədi.",
+      "businessMissing": "Bu reklam hesabı Meta Business Manager-ə aid deyil, bu isə kontent yaradıcısı postları üçün lazımdır. Başqa reklam hesabı seçin.",
+      "postRequired": "Əvvəlcə post seçin.",
+      "createDraft": "Dayandırılmış reklam yarat",
+      "created": "Tərəfdaşlıq reklamı qaralama kimi yaradıldı. Siz dərc edənə qədər dayandırılmış qalır."
     },
     "insights": {
       "title": "Performans",

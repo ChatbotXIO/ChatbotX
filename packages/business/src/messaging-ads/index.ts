@@ -1,4 +1,5 @@
 export * from "./mappers"
 export * from "./media-preflight"
+export * from "./partnership-ads"
 export * from "./resolve-channel-assets"
 export * from "./service"

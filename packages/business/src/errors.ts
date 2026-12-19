@@ -4,6 +4,7 @@ import type {
   BroadcastPlanLimitData,
   BroadcastPlanLimitReason,
   CHANNEL_POST_SHARE_REFUSED_CODE,
+  ContactActivityAdProvider,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   ImagesNotSupportedOnChannelReason,
   MEDIA_LIBRARY_FILE_INVALID_CODE,
@@ -313,6 +314,23 @@ export const reviewInboxMismatchException = () =>
     "reviewInboxMismatch",
     422,
   )
+
+/**
+ * The ad network asked for a permission the stored connection lacks: reconnect
+ * (asking only for that permission) and try again. Thrown only on the
+ * network's own answer (`metaAdsCapability`), never guessed from the scopes.
+ */
+export const adsReconnectRequiredException = (
+  network: ContactActivityAdProvider,
+) => {
+  const exception = new ChatbotXException(
+    "The ad network needs one more permission: reconnect it and try again",
+    "adsReconnectRequired",
+    409,
+  )
+  exception.data = { network }
+  return exception
+}
 
 export const workspaceDeletionStartedException = () =>
   new ChatbotXException(

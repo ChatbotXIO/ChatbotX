@@ -384,3 +384,159 @@ describe("conversion actions of another account use the connection's login route
     expect((await listFor(null))?.headers["login-customer-id"]).toBeUndefined()
   })
 })
+
+describe("getCampaignReport", () => {
+  const campaignRow = (
+    id: string,
+    metrics: Record<string, unknown>,
+    customer: Record<string, unknown> = {},
+  ) => ({
+    campaign: { id, name: `Campaign ${id}`, status: "ENABLED" },
+    customer: { currencyCode: "EUR", timeZone: "Europe/Paris", ...customer },
+    metrics,
+  })
+
+  test("one request answers every batch: int64 metrics arrive as strings, customer attributes ride along", async () => {
+    route(STREAM(DIRECT), {
+      json: [
+        batch([
+          campaignRow("11", {
+            costMicros: "12500000",
+            impressions: "1000",
+            clicks: "25",
+          }),
+        ]),
+        batch([
+          // Proto3 omits a zero metric.
+          campaignRow("12", { impressions: "40" }),
+        ]),
+      ],
+    })
+    const { getCampaignReport } = await import("../src/apis/google-ads")
+
+    const report = await getCampaignReport(credentials, DIRECT, {
+      from: "2026-12-01",
+      to: "2026-12-07",
+    })
+
+    expect(report).toEqual({
+      currencyCode: "EUR",
+      timeZone: "Europe/Paris",
+      campaigns: [
+        {
+          id: "11",
+          name: "Campaign 11",
+          status: "ENABLED",
+          costMicros: 12_500_000,
+          impressions: 1000,
+          clicks: 25,
+        },
+        {
+          id: "12",
+          name: "Campaign 12",
+          status: "ENABLED",
+          costMicros: 0,
+          impressions: 40,
+          clicks: 0,
+        },
+      ],
+    })
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.json).toEqual({
+      query: expect.stringContaining(
+        "WHERE segments.date BETWEEN '2026-12-01' AND '2026-12-07'",
+      ),
+    })
+  })
+
+  test("no rows: no currency or timezone, no campaigns", async () => {
+    route(STREAM(DIRECT), { json: [batch([])] })
+    const { getCampaignReport } = await import("../src/apis/google-ads")
+
+    expect(
+      await getCampaignReport(credentials, DIRECT, {
+        from: "2026-12-01",
+        to: "2026-12-07",
+      }),
+    ).toEqual({ currencyCode: null, timeZone: null, campaigns: [] })
+  })
+
+  test("a range that is not plain dates never reaches the query", async () => {
+    const { getCampaignReport } = await import("../src/apis/google-ads")
+
+    await expect(
+      getCampaignReport(credentials, DIRECT, {
+        from: "2026-12-01' OR 1=1",
+        to: "2026-12-07",
+      }),
+    ).rejects.toThrow("YYYY-MM-DD")
+    expect(requests).toHaveLength(0)
+  })
+
+  test("a refused request is a typed exception: 403 permission denied and 429 quota", async () => {
+    const { getCampaignReport } = await import("../src/apis/google-ads")
+    const { GoogleAdsException } = await import("../src/exception")
+    const range = { from: "2026-12-01", to: "2026-12-07" }
+
+    route(STREAM(DIRECT), {
+      status: 403,
+      json: [
+        {
+          error: {
+            status: "PERMISSION_DENIED",
+            message: "The caller does not have permission",
+            details: [{ reason: "USER_PERMISSION_DENIED" }],
+          },
+        },
+      ],
+    })
+    await expect(
+      getCampaignReport(credentials, DIRECT, range),
+    ).rejects.toMatchObject({
+      constructor: GoogleAdsException,
+      httpStatusCode: 403,
+      reason: "USER_PERMISSION_DENIED",
+    })
+
+    route(STREAM(DIRECT), {
+      status: 429,
+      json: [
+        {
+          error: {
+            status: "RESOURCE_EXHAUSTED",
+            message: "Too many requests",
+          },
+        },
+      ],
+    })
+    await expect(
+      getCampaignReport(credentials, DIRECT, range),
+    ).rejects.toMatchObject({
+      httpStatusCode: 429,
+      apiStatus: "RESOURCE_EXHAUSTED",
+      retryable: true,
+    })
+  })
+
+  test("the action reads the connected customer through its login route", async () => {
+    route(STREAM(DIRECT), { json: [batch([])] })
+    const { integration } = await import("../src/integration")
+
+    await integration.actions.getCampaignReport({
+      ctx: {
+        auth: {
+          ...baseAuth(),
+          metadata: { customerId: DIRECT, loginCustomerId: MANAGER },
+        },
+      } as never,
+      props: {
+        developerToken: "dev-token-abc",
+        customerId: DIRECT,
+        from: "2026-12-01",
+        to: "2026-12-07",
+      },
+    })
+
+    expect(requests[0]?.headers["login-customer-id"]).toBe(MANAGER)
+  })
+})
