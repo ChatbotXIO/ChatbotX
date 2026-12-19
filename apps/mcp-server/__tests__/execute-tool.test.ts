@@ -578,3 +578,133 @@ describe("sendApiRequest", () => {
     })
   })
 })
+
+describe("confirmation current state", () => {
+  const originalFetch = globalThis.fetch
+  let apiCalls: string[] = []
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch
+  })
+
+  const idParams = (...names: string[]) => ({
+    parameters: names.map((name) => ({
+      in: "path",
+      name,
+      required: true,
+      schema: { type: "string" },
+    })),
+  })
+
+  /** Loads `paths` as the spec; every API call answers with `body`. */
+  const loadSpec = async (paths: object, body: object = { id: "7" }) => {
+    vi.resetModules()
+    apiCalls = []
+    globalThis.fetch = vi.fn((input: unknown, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith("/public-spec.json")) {
+        return Promise.resolve(
+          Response.json({
+            servers: [{ url: "https://api.example.com" }],
+            paths,
+          }),
+        )
+      }
+      apiCalls.push(`${init?.method} ${new URL(url).pathname}`)
+      return Promise.resolve(Response.json(body))
+    }) as typeof fetch
+    const loader = await import("../src/openapi-loader")
+    await loader.loadOpenApiSpec()
+    const execute = await import("../src/server/execute-tool")
+    const run = async (name: string, args: Record<string, unknown>) => {
+      const found = loader.getToolByName(name)
+      if (!found) {
+        throw new Error(`no tool ${name}`)
+      }
+      const result = await execute.executeTool(found, args, { token: "t" })
+      return JSON.parse(result.content[0]?.text ?? "{}")
+    }
+    return { run }
+  }
+
+  test("a GET with its own confirmation step is never read, nor its parent's", async () => {
+    const { run } = await loadSpec({
+      "/v1/groups/{groupId}": {
+        get: { operationId: "groups.get", ...idParams("groupId") },
+      },
+      "/v1/groups/{groupId}/things/{id}": {
+        get: {
+          operationId: "things.get",
+          "x-mcp": { readOnlyHint: true, hitlPolicy: "confirm_diff" },
+          ...idParams("groupId", "id"),
+        },
+        delete: {
+          operationId: "things.remove",
+          ...idParams("groupId", "id"),
+        },
+      },
+    })
+
+    const result = await run("things_remove", { groupId: "g", id: "7" })
+
+    expect(result).toMatchObject({
+      code: "CONFIRMATION_REQUIRED",
+      currentStateUnavailable: "no read operation",
+    })
+    expect(result.currentState).toBeUndefined()
+    expect(apiCalls).toEqual([])
+  })
+
+  test.each([
+    [
+      "deprecated",
+      {
+        operationId: "things.get",
+        deprecated: true,
+        ...idParams("groupId", "id"),
+      },
+    ],
+    [
+      "a duplicate name",
+      { operationId: "groups.get", ...idParams("groupId", "id") },
+    ],
+  ])("a closest GET the loader dropped (%s) is not replaced by the parent's GET", async (_why, closestGet) => {
+    const { run } = await loadSpec({
+      "/v1/groups/{groupId}": {
+        get: { operationId: "groups.get", ...idParams("groupId") },
+      },
+      "/v1/groups/{groupId}/things/{id}": {
+        get: closestGet,
+        delete: {
+          operationId: "things.remove",
+          ...idParams("groupId", "id"),
+        },
+      },
+    })
+
+    const result = await run("things_remove", { groupId: "g", id: "7" })
+
+    expect(result).toMatchObject({
+      code: "CONFIRMATION_REQUIRED",
+      currentStateUnavailable: "no read operation",
+    })
+    expect(apiCalls).toEqual([])
+  })
+
+  test("transport-only fields of the state read are removed", async () => {
+    const { run } = await loadSpec(
+      {
+        "/v1/tokens/{id}": {
+          get: { operationId: "token.get", ...idParams("id") },
+          delete: { operationId: "token.remove", ...idParams("id") },
+        },
+      },
+      { id: "7", principal: { userId: "u1" } },
+    )
+
+    const result = await run("token_remove", { id: "7" })
+
+    expect(apiCalls).toEqual(["GET /v1/tokens/7"])
+    expect(result.currentState).toEqual({ id: "7" })
+  })
+})
