@@ -1,0 +1,64 @@
+name: Build Messenger OAuth fix image
+
+on:
+  push:
+    branches:
+      - fix/messenger-oauth-invalid-scopes-latest
+    paths:
+      - .github/workflows/build-messenger-fix-image.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-builder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add swap for the builder compile
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          swap_gb=16
+          reserve_gb=20
+          swapfile=""
+          for dir in /mnt /; do
+            [ -d "$dir" ] || continue
+            fstype=$(findmnt -n -o FSTYPE -T "$dir")
+            free_gb=$(df -BG --output=avail "$dir" | tail -1 | tr -dc '0-9')
+            if [ "$fstype" != "tmpfs" ] && [ "$free_gb" -ge $((swap_gb + reserve_gb)) ]; then
+              swapfile="${dir%/}/ci-build.swap"
+              break
+            fi
+          done
+          if [ -z "$swapfile" ]; then
+            echo "::warning::No disk with room for swap; continuing without it"
+            exit 0
+          fi
+          sudo fallocate -l "${swap_gb}G" "$swapfile"
+          sudo chmod 600 "$swapfile"
+          sudo mkswap "$swapfile"
+          sudo swapon "$swapfile"
+          free -h
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build builder image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/builder/docker/Dockerfile
+          platforms: linux/amd64
+          outputs: type=docker,dest=/tmp/chatbotx-builder-messenger-fix.tar
+          cache-from: type=gha,scope=builder-messenger-fix
+          cache-to: type=gha,scope=builder-messenger-fix,mode=min
+
+      - name: Upload builder image
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatbotx-builder-messenger-fix
+          path: /tmp/chatbotx-builder-messenger-fix.tar
+          compression-level: 0
+          retention-days: 1

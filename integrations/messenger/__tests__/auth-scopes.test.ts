@@ -34,16 +34,24 @@ describe("Messenger channel login scopes", () => {
         "pages_messaging",
         "pages_show_list",
         "pages_manage_metadata",
-        "pages_read_engagement",
       ]),
     )
+    for (const rejectedScope of [
+      "email",
+      "pages_manage_ads",
+      "pages_read_engagement",
+      "pages_read_user_content",
+      "pages_manage_posts",
+      "pages_manage_engagement",
+      "pages_utility_messaging",
+    ]) {
+      expect(MESSENGER_SCOPES).not.toContain(rejectedScope)
+    }
   })
 
   test("a Facebook SSO token is reusable once it carries every non-identity channel scope", () => {
     expect(MESSENGER_REUSE_REQUIRED_SCOPES).toEqual(
-      MESSENGER_SCOPES.filter(
-        (scope) => scope !== "email" && scope !== "public_profile",
-      ),
+      MESSENGER_SCOPES.filter((scope) => scope !== "public_profile"),
     )
     expect(MESSENGER_REUSE_REQUIRED_SCOPES).not.toContain(PAGE_EVENTS_SCOPE)
   })
