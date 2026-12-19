@@ -171,20 +171,15 @@ describe("GET /v1/token", () => {
   })
 
   test.each([
-    ["claude", "full", false, false],
-    ["claude", "full", undefined, false],
-    ["claude", "full", true, true],
-    ["claude", "read_only", true, false],
-    ["openai", "full", false, true],
-    [undefined, "full", false, true],
-    [undefined, "read_only", true, false],
-  ])("canDelete: %s profile, %s token, setting %s → %s", async (profile, permission, deletesAllowed, canDelete) => {
+    ["claude", "full", true],
+    ["claude", "read_only", false],
+    ["openai", "full", true],
+    [undefined, "full", true],
+    [undefined, "read_only", false],
+  ])("canDelete follows the permission only: %s profile, %s token → %s", async (profile, permission, canDelete) => {
     const result = await procedure.handler?.({
       context: {
-        workspace: {
-          id: "workspace-1",
-          mcpConnectorDeletesAllowed: deletesAllowed,
-        },
+        workspace: { id: "workspace-1" },
         apiToken: { id: "token-4", permission, scopes: null },
         oauthPrincipal: profile && {
           audience: `https://app.example.com/mcp/${profile}`,

@@ -9,8 +9,6 @@ const mocks = vi.hoisted(() => ({
   deleteExpiredRefreshTokens: vi.fn(),
   deleteExpiredMobileRefreshTokens: vi.fn(),
   deleteRefreshTokens: vi.fn(),
-  dispatchAuditRecordSafely: vi.fn(),
-  updateWorkspace: vi.fn(),
   findClientById: vi.fn(),
   findMembership: vi.fn(),
   findUserById: vi.fn(),
@@ -47,12 +45,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 vi.mock("@chatbotx.io/database/client", () => ({
   db: { transaction: mocks.transaction },
-}))
-vi.mock("../src/audit/dispatcher", () => ({
-  dispatchAuditRecordSafely: mocks.dispatchAuditRecordSafely,
-}))
-vi.mock("../src/workspace/service", () => ({
-  workspaceService: { update: mocks.updateWorkspace },
 }))
 vi.mock("../src/logger", () => ({ logger: { info: mocks.logInfo } }))
 vi.mock("../src/user/service", () => ({
@@ -547,57 +539,5 @@ describe("mcpOAuthService grants", () => {
     mocks.deleteExpiredMobileRefreshTokens.mockResolvedValueOnce(4)
 
     await expect(mcpOAuthService.purgeExpiredTokens(now)).resolves.toBe(9)
-  })
-})
-
-describe("mcpOAuthService.setConnectorDeletesAllowed", () => {
-  const set = (allowed: boolean) =>
-    mcpOAuthService.setConnectorDeletesAllowed({
-      user,
-      workspaceId: workspace.id,
-      allowed,
-    })
-
-  test.each([
-    [true, "allowed deletes from Claude connections"],
-    [false, "blocked deletes from Claude connections"],
-  ])("an admin sets it to %s and it is audited", async (allowed, detail) => {
-    await set(allowed)
-
-    expect(mocks.findMembership).toHaveBeenCalledWith({
-      userId: user.id,
-      workspaceId: workspace.id,
-    })
-    // `tx` is what makes `update` skip its own generic audit entry.
-    expect(mocks.updateWorkspace).toHaveBeenCalledWith({
-      id: workspace.id,
-      data: { mcpConnectorDeletesAllowed: allowed },
-      tx: { transaction: mocks.transaction },
-    })
-    expect(mocks.dispatchAuditRecordSafely).toHaveBeenCalledWith(
-      { userId: user.id, workspaceId: workspace.id, action: "update", detail },
-      expect.any(String),
-    )
-  })
-
-  test.each([
-    ["a member", { isSupportSession: false, member: { role: "member" } }],
-    [
-      "a support session",
-      { isSupportSession: true, member: { role: "owner" } },
-    ],
-    ["a non-member", null],
-  ])("%s cannot set it", async (_label, access) => {
-    mocks.resolveWorkspaceAccess.mockResolvedValue(
-      access && {
-        ...access,
-        member: { ...access.member, permissions: {} },
-        workspace,
-      },
-    )
-
-    await expect(set(true)).rejects.toMatchObject({ code: "forbidden" })
-    expect(mocks.updateWorkspace).not.toHaveBeenCalled()
-    expect(mocks.dispatchAuditRecordSafely).not.toHaveBeenCalled()
   })
 })

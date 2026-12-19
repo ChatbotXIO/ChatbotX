@@ -14312,14 +14312,6 @@
       "revokedSuccess": "Acceso de la aplicación revocado.",
       "notFound": "La autorización OAuth ya no existe"
     },
-    "deletes": {
-      "title": "Allow Claude to delete data",
-      "description": "Off by default. When on, Claude connections to this workspace can delete data. When off, every delete from a Claude connection is refused.",
-      "warning": "Turning this on lets Claude delete contacts, flows and other data in this workspace after you confirm each delete. Deleted data cannot be recovered.",
-      "adminOnly": "Only workspace owners and superAdmins can change this setting.",
-      "enabledSuccess": "Claude can now delete data in this workspace.",
-      "disabledSuccess": "Claude can no longer delete data in this workspace."
-    },
     "unavailableOnDomain": {
       "title": "No disponible en este dominio",
       "body": "La conexión de asistentes de IA como Claude o ChatGPT aún no está disponible en este dominio. Las autorizaciones existentes se muestran abajo y aún pueden revocarse."

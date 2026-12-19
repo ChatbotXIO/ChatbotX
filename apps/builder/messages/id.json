@@ -14312,14 +14312,6 @@
       "revokedSuccess": "Akses aplikasi dicabut.",
       "notFound": "Otorisasi OAuth tidak ada lagi"
     },
-    "deletes": {
-      "title": "Allow Claude to delete data",
-      "description": "Off by default. When on, Claude connections to this workspace can delete data. When off, every delete from a Claude connection is refused.",
-      "warning": "Turning this on lets Claude delete contacts, flows and other data in this workspace after you confirm each delete. Deleted data cannot be recovered.",
-      "adminOnly": "Only workspace owners and superAdmins can change this setting.",
-      "enabledSuccess": "Claude can now delete data in this workspace.",
-      "disabledSuccess": "Claude can no longer delete data in this workspace."
-    },
     "unavailableOnDomain": {
       "title": "Tidak tersedia di domain ini",
       "body": "Menghubungkan asisten AI seperti Claude atau ChatGPT belum tersedia di domain ini. Otorisasi yang ada tercantum di bawah dan masih dapat dicabut."

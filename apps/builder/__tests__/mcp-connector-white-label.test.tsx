@@ -19,11 +19,6 @@ vi.mock(
   () => ({ revokeMcpOAuthGrantAction: vi.fn() }),
 )
 
-vi.mock(
-  "../src/features/mcp-oauth/actions/set-mcp-connector-deletes.action",
-  () => ({ setMcpConnectorDeletesAction: vi.fn() }),
-)
-
 const { ManageMcpConnector } = await import(
   "../src/features/mcp-oauth/manage-mcp-connector"
 )
@@ -49,13 +44,7 @@ describe("ManageMcpConnector", () => {
   test("a white-label host shows no connect URLs or platform brand", () => {
     act(() => {
       root.render(
-        <ManageMcpConnector
-          canChangeDeletes
-          connect={null}
-          deletesAllowed={false}
-          grants={[]}
-          workspaceId="w1"
-        />,
+        <ManageMcpConnector connect={null} grants={[]} workspaceId="w1" />,
       )
     })
     const html = container.innerHTML
@@ -72,12 +61,10 @@ describe("ManageMcpConnector", () => {
     act(() => {
       root.render(
         <ManageMcpConnector
-          canChangeDeletes
           connect={{
             builderUrl: "https://chat.acme.com",
             mcpUrl: "https://chat.acme.com/mcp",
           }}
-          deletesAllowed={false}
           grants={[]}
           isWhiteLabel
           workspaceId="w1"
@@ -95,12 +82,10 @@ describe("ManageMcpConnector", () => {
     act(() => {
       root.render(
         <ManageMcpConnector
-          canChangeDeletes
           connect={{
             builderUrl: "https://app.example.com",
             mcpUrl: "https://app.example.com/mcp",
           }}
-          deletesAllowed={false}
           grants={[]}
           workspaceId="w1"
         />,
@@ -113,27 +98,13 @@ describe("ManageMcpConnector", () => {
     expect(container.innerHTML).not.toContain("unavailableOnDomain")
   })
 
-  test("the delete switch is disabled for a non-admin and enabled for an admin", () => {
-    const render = (canChangeDeletes: boolean) => {
-      act(() => {
-        root.render(
-          <ManageMcpConnector
-            canChangeDeletes={canChangeDeletes}
-            connect={null}
-            deletesAllowed
-            grants={[]}
-            workspaceId="w1"
-          />,
-        )
-      })
-      return container.querySelector('[role="switch"]')
-    }
-
-    const memberSwitch = render(false)
-    expect(memberSwitch?.getAttribute("aria-disabled")).toBe("true")
-    expect(memberSwitch?.getAttribute("aria-checked")).toBe("true")
-    expect(container.innerHTML).toContain("chatbotxMcp.deletes.adminOnly")
-
-    expect(render(true)?.getAttribute("aria-disabled")).not.toBe("true")
+  test("renders no delete setting: deletes follow the user's own permissions", () => {
+    act(() => {
+      root.render(
+        <ManageMcpConnector connect={null} grants={[]} workspaceId="w1" />,
+      )
+    })
+    expect(container.querySelector('[role="switch"]')).toBeNull()
+    expect(container.innerHTML).not.toContain("chatbotxMcp.deletes")
   })
 })

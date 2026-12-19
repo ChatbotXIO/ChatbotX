@@ -6,10 +6,3 @@ export const revokeMcpOAuthGrantRequest = z.object({
 export type RevokeMcpOAuthGrantRequest = z.infer<
   typeof revokeMcpOAuthGrantRequest
 >
-
-export const setMcpConnectorDeletesRequest = z.object({
-  allowed: z.boolean(),
-})
-export type SetMcpConnectorDeletesRequest = z.infer<
-  typeof setMcpConnectorDeletesRequest
->

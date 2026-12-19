@@ -355,7 +355,6 @@
     "magic-links/update-magic-link.action:updateMagicLinkAction": "covered:magic-links",
     "magic-links/update-magic-link.action:updateMagicLink": "covered:magic-links",
     "mcp-oauth/revoke-mcp-oauth-grant.action:revokeMcpOAuthGrantAction": "private:personal OAuth credential management, exempt under invariant 23; grants are user-scoped and apply across workspaces",
-    "mcp-oauth/set-mcp-connector-deletes.action:setMcpConnectorDeletesAction": "private:workspace admin security setting that decides whether Claude connector tokens may delete data; a workspace token must not be able to widen its own permissions, exempt under invariant 23",
     "orders/inbox-order.action:createInboxOrderAction": "covered:orders",
     "orders/inbox-order.action:markOrderPaidAction": "covered:orders",
     "orders/inbox-order.action:updateOrderDetailsAction": "covered:orders",

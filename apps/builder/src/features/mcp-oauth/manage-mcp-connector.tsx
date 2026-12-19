@@ -1,5 +1,4 @@
 import { McpConnectGuide } from "./components/mcp-connect-guide"
-import { McpConnectorDeletesSwitch } from "./components/mcp-connector-deletes-switch"
 import { McpOAuthGrantsTable } from "./components/mcp-oauth-grants-table"
 import { McpUnavailableNotice } from "./components/mcp-unavailable-notice"
 import type { McpOAuthGrantDto } from "./schema/grant-dto"
@@ -15,17 +14,11 @@ type ManageMcpConnectorProps = {
   /** A reseller domain: hide the platform-branded snippets. */
   isWhiteLabel?: boolean
   grants: McpOAuthGrantDto[]
-  /** The workspace setting "Allow Claude to delete data". */
-  deletesAllowed: boolean
-  /** Whether the viewer is a workspace admin (owner, superAdmin). */
-  canChangeDeletes: boolean
   workspaceId: string
 }
 
 export const ManageMcpConnector = ({
-  canChangeDeletes,
   connect,
-  deletesAllowed,
   grants,
   isWhiteLabel = false,
   workspaceId,
@@ -41,11 +34,6 @@ export const ManageMcpConnector = ({
     ) : (
       <McpUnavailableNotice />
     )}
-    <McpConnectorDeletesSwitch
-      allowed={deletesAllowed}
-      canChange={canChangeDeletes}
-      workspaceId={workspaceId}
-    />
     <McpOAuthGrantsTable grants={grants} workspaceId={workspaceId} />
   </div>
 )

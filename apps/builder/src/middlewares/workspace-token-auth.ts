@@ -38,10 +38,6 @@ import {
   isReadOnlyTokenAllowedMethod,
 } from "@/lib/workspace/authorize-workspace-access"
 import {
-  isClaudeConnectorAudience,
-  isDeleteOperation,
-} from "@/lib/workspace/delete-operations"
-import {
   type BaseContext,
   base,
   type RequestApiToken,
@@ -315,23 +311,6 @@ export const workspaceTokenAuthMidddleware = base.middleware(
     ) {
       throw new ORPCError("FORBIDDEN", {
         message: "Read-only token cannot perform this operation",
-      })
-    }
-
-    // A workspace admin switches deletes on for Claude connector tokens
-    // (`Workspace.mcpConnectorDeletesAllowed`, off by default). The audience is
-    // the Claude profile's own resource, so the shared `/mcp` and OpenAI
-    // tokens and API tokens keep deleting as before. The workspace row is
-    // already loaded: no extra DB call.
-    if (
-      resolved.oauthPrincipal &&
-      isClaudeConnectorAudience(resolved.oauthPrincipal.audience) &&
-      isDeleteOperation(method, path) &&
-      workspace.mcpConnectorDeletesAllowed !== true
-    ) {
-      throw new ORPCError("FORBIDDEN", {
-        message:
-          "Deleting data from this connection is turned off for this workspace. A workspace admin can turn it on in Settings → Integrations → MCP connector.",
       })
     }
 
