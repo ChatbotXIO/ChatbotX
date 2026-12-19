@@ -22,6 +22,7 @@ import {
 import {
   handleClaudeCatalogCall,
   isClaudeCatalogTool,
+  previewReadFilter,
 } from "../profiles/claude-catalog"
 import {
   executeOpenAiTool,
@@ -147,6 +148,7 @@ const configureClaudeProfile = (
       name,
       await executeTool(tool, toolArgs, credentials, {
         confirmationAsResult: true,
+        previewReadFilter: previewReadFilter(env.CHATBOTX_MCP_CLAUDE_CATALOG),
       }),
     )
   })

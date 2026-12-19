@@ -81,6 +81,18 @@ const catalogOperations = (
       ) && isVisibleForScope(tool, introspection),
   )
 
+/**
+ * The GETs a confirmation may read for its current state: reads only (nothing
+ * with side effects runs before approval) that this connection serves.
+ */
+export const previewReadFilter =
+  (level: ClaudeCatalogLevel) =>
+  (tool: DynamicTool): boolean =>
+    operationKind(tool) === "read" &&
+    (PROFILE_TOOL_NAMES.has(tool.name) ||
+      (level !== "off" &&
+        !(tool.explicitlyHidden || EXCLUDED_TOOL_NAMES.has(tool.name))))
+
 /** Descriptions may only point at operations the caller can reach. */
 const filterFor = (catalog: DynamicTool[]) =>
   createDescriptionFilter(
@@ -457,7 +469,10 @@ const changeOperation = async (
         : tool,
       toolArguments,
       context.credentials,
-      { confirmationAsResult: true },
+      {
+        confirmationAsResult: true,
+        previewReadFilter: previewReadFilter("write"),
+      },
     ),
   )
 }
