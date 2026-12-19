@@ -1,10 +1,20 @@
 /**
  * Catalog tools of the Claude profile: search, describe and run the public
- * operations that are not tools of their own. Served only when
- * `CHATBOTX_MCP_CLAUDE_CATALOG` is not "off".
+ * operations that are not tools of their own, split by risk so no tool
+ * accepts both safe and unsafe methods.
  *
- * The boundary that matters: `api_read` is advertised read-only, so it must
- * never send a request that changes data.
+ * `CHATBOTX_MCP_CLAUDE_CATALOG`:
+ * - "off": none of these tools;
+ * - "read": `api_search`, `api_describe` and `api_read` (read-only);
+ * - "write": those plus `api_write` (creates and updates) and `api_delete`
+ *   (deletes), both destructive and both behind the `_confirm` step.
+ *
+ * The boundaries that matter: `api_read` is advertised read-only, so it must
+ * never send a request that changes data; `api_write` never runs a read or a
+ * delete; `api_delete` runs nothing but a delete. Whether an operation is a
+ * delete is decided by the builder (`x-mcp.deleteOperation`) or its HTTP
+ * method, and the API refuses a delete made with this profile's token while
+ * the workspace's connector delete setting is off.
  */
 import {
   type DynamicTool,
@@ -90,7 +100,28 @@ const NAME_PROPERTY = {
   description: "Exact operation name returned by api_search.",
 }
 
-export const CLAUDE_CATALOG_TOOLS = [
+const RUN_INPUT_SCHEMA = {
+  type: "object" as const,
+  properties: {
+    name: NAME_PROPERTY,
+    arguments: {
+      type: "object",
+      description:
+        "Flat object matching the operation's inputSchema; omit it for an operation without input.",
+    },
+  },
+  required: ["name"],
+}
+
+const destructiveAnnotations = (title: string) => ({
+  title,
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: false,
+  openWorldHint: true,
+})
+
+const READ_TOOLS = [
   {
     name: "api_search",
     annotations: readOnlyAnnotations("Search operations", false),
@@ -128,27 +159,64 @@ export const CLAUDE_CATALOG_TOOLS = [
     annotations: readOnlyAnnotations("Read data", true),
     description:
       "Run one read operation found by api_search. It refuses any operation that changes or deletes data. Check the input schema with api_describe first.",
-    inputSchema: {
-      type: "object" as const,
-      properties: {
-        name: NAME_PROPERTY,
-        arguments: {
-          type: "object",
-          description:
-            "Flat object matching the operation's inputSchema; omit it for an operation without input.",
-        },
-      },
-      required: ["name"],
-    },
+    inputSchema: RUN_INPUT_SCHEMA,
   },
 ]
 
-const CATALOG_TOOL_NAMES: ReadonlySet<string> = new Set(
-  CLAUDE_CATALOG_TOOLS.map((tool) => tool.name),
-)
+const WRITE_TOOL = {
+  name: "api_write",
+  annotations: destructiveAnnotations("Create or update data"),
+  description:
+    "Run one create or update operation found by api_search. It refuses reads and deletes. The first call returns CONFIRMATION_REQUIRED; repeat it with `_confirm: true` inside `arguments` only after the user approves.",
+  inputSchema: RUN_INPUT_SCHEMA,
+}
 
-export const isClaudeCatalogTool = (name: string): boolean =>
-  CATALOG_TOOL_NAMES.has(name)
+const DELETE_TOOL = {
+  name: "api_delete",
+  annotations: destructiveAnnotations("Delete data"),
+  description:
+    "Run one delete operation found by api_search. It refuses everything else. The first call returns CONFIRMATION_REQUIRED; repeat it with `_confirm: true` inside `arguments` only after the user approves. A workspace admin may have deletes turned off for this connection.",
+  inputSchema: RUN_INPUT_SCHEMA,
+}
+
+type ClaudeCatalogLevel = "off" | "read" | "write"
+
+const TOOL_NAMES_BY_LEVEL: Record<ClaudeCatalogLevel, ReadonlySet<string>> = {
+  off: new Set(),
+  read: new Set(READ_TOOLS.map((tool) => tool.name)),
+  write: new Set(
+    [...READ_TOOLS, WRITE_TOOL, DELETE_TOOL].map((tool) => tool.name),
+  ),
+}
+
+/**
+ * The catalog tools `tools/list` shows for the flag level. A read-only token
+ * gets no `api_write`; `api_delete` is hidden only when the token is known to
+ * be unable to delete (an older builder that does not say is treated as
+ * able: the API still refuses the delete).
+ */
+export const listClaudeCatalogTools = (
+  level: ClaudeCatalogLevel,
+  introspection: TokenIntrospection | null,
+) => {
+  if (level === "off") {
+    return []
+  }
+  if (level === "read") {
+    return [...READ_TOOLS]
+  }
+  return [
+    ...READ_TOOLS,
+    ...(introspection?.permission === "read_only" ? [] : [WRITE_TOOL]),
+    ...(introspection?.canDelete === false ? [] : [DELETE_TOOL]),
+  ]
+}
+
+/** True when the flag level serves a catalog tool of this name. */
+export const isClaudeCatalogTool = (
+  name: string,
+  level: ClaudeCatalogLevel,
+): boolean => TOOL_NAMES_BY_LEVEL[level].has(name)
 
 const DEFAULT_SEARCH_LIMIT = 10
 const MAX_SEARCH_LIMIT = 25
@@ -243,7 +311,7 @@ const isParamSegment = (segment: string): boolean =>
  * sent, so a `/` in a value cannot add a segment.
  */
 const reachesAnotherRoute = (
-  tool: DynamicTool,
+  tool: Pick<DynamicTool, "method" | "pathTemplate">,
   args: Record<string, unknown>,
 ): boolean => {
   const filled = tool.pathTemplate.split("/").map((segment) => {
@@ -271,6 +339,31 @@ const reachesAnotherRoute = (
     return index === -1 ? 0 : (l[index] as number) - (r[index] as number)
   })[0]
   return winner !== undefined && winner.join("/") !== tool.pathTemplate
+}
+
+/**
+ * Before asking to confirm a write or delete, `executeTool` reads the current
+ * state through the GET route whose template is a prefix of the tool's, filled
+ * with the same arguments. True when that filled GET would resolve to another
+ * route (`DELETE /things/{id}` with `id: "sync"` would read `GET /things/sync`,
+ * which may have side effects or be hidden).
+ */
+const stateLookupReachesAnotherRoute = (
+  tool: DynamicTool,
+  args: Record<string, unknown>,
+): boolean => {
+  const getPaths = Object.entries(getCachedSpec()?.paths ?? {})
+    .filter(([, pathItem]) => "get" in pathItem)
+    .map(([pathTemplate]) => pathTemplate)
+  const segments = tool.pathTemplate.split("/")
+  return segments.some((_, index) => {
+    const prefix = segments.slice(0, index + 1).join("/")
+    return (
+      segments.slice(0, index + 1).some(isParamSegment) &&
+      getPaths.includes(prefix) &&
+      reachesAnotherRoute({ method: "GET", pathTemplate: prefix }, args)
+    )
+  })
 }
 
 type CatalogCallContext = {
@@ -314,6 +407,63 @@ const readOperation = async (
   )
 }
 
+/** The kind each running tool accepts. */
+const KIND_FOR_TOOL: Record<string, OperationKind> = {
+  api_write: "write",
+  api_delete: "delete",
+}
+
+/**
+ * Runs a write or a delete through the profile's usual `_confirm` step: the
+ * first call returns CONFIRMATION_REQUIRED as a normal result. An API refusal
+ * (for example a delete while the workspace has connector deletes off) comes
+ * back unchanged.
+ */
+const changeOperation = async (
+  toolName: "api_write" | "api_delete",
+  tool: DynamicTool,
+  suppliedArguments: unknown,
+  context: CatalogCallContext,
+): Promise<ToolCallResult> => {
+  const kind = operationKind(tool)
+  if (kind !== KIND_FOR_TOOL[toolName]) {
+    const runs = toolName === "api_write" ? "creates and updates" : "deletes"
+    return errorResult(
+      `"${tool.name}" is a ${kind} operation and ${toolName} only ${runs}. It needs ${TOOL_FOR_KIND[kind]}; if that tool is not listed, this connection cannot run it.`,
+    )
+  }
+  // Known to be refused by the API: do not ask the user to approve it.
+  if (kind === "delete" && context.introspection?.canDelete === false) {
+    return errorResult(
+      "Deleting data from this connection is turned off for this workspace. A workspace admin can turn it on in the workspace's MCP connector settings.",
+    )
+  }
+  const args = suppliedArguments ?? {}
+  if (typeof args !== "object" || Array.isArray(args)) {
+    return errorResult(`${toolName} 'arguments' must be a JSON object.`)
+  }
+  const toolArguments = args as Record<string, unknown>
+  if (
+    reachesAnotherRoute(tool, toolArguments) ||
+    stateLookupReachesAnotherRoute(tool, toolArguments)
+  ) {
+    return errorResult("Invalid path parameter: it names another operation.")
+  }
+  return context.omitTransportOnlyFields(
+    tool.name,
+    await executeTool(
+      // These tools always ask first, even for a route that opts out of the
+      // confirmation step (`hitlPolicy: "none"` on a write).
+      tool.hitlPolicy === "none"
+        ? { ...tool, hitlPolicy: "confirm_diff" }
+        : tool,
+      toolArguments,
+      context.credentials,
+      { confirmationAsResult: true },
+    ),
+  )
+}
+
 export const handleClaudeCatalogCall = async (
   name: string,
   args: Record<string, unknown>,
@@ -332,6 +482,9 @@ export const handleClaudeCatalogCall = async (
   }
   if (name === "api_read") {
     return await readOperation(found.tool, args.arguments, context)
+  }
+  if (name === "api_write" || name === "api_delete") {
+    return await changeOperation(name, found.tool, args.arguments, context)
   }
   return errorResult(`Unknown tool: ${name}`)
 }

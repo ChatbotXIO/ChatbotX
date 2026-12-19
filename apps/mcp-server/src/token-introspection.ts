@@ -9,6 +9,9 @@ const tokenIntrospectionSchema = z.object({
   workspaceId: z.string(),
   permission: z.enum(["read_only", "full"]),
   scopes: z.array(z.string()).nullable(),
+  // Whether this token may run delete operations. Optional: older builders do
+  // not send it, and undefined means unknown (the API still decides).
+  canDelete: z.boolean().optional(),
   // Trusted identity from the builder. Optional so older builders still work
   // for the default profile; the OpenAI profile requires it.
   principal: z

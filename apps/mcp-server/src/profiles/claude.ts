@@ -10,7 +10,7 @@ import {
   type ToolCallResult,
 } from "../server/execute-tool"
 import type { TokenIntrospection } from "../token-introspection"
-import { CLAUDE_CATALOG_TOOLS } from "./claude-catalog"
+import { listClaudeCatalogTools } from "./claude-catalog"
 import { CLAUDE_API_TOOLS } from "./claude-contract"
 import {
   CLAUDE_GUIDE_NAMES,
@@ -101,7 +101,7 @@ export const listClaudeTools = (introspection: TokenIntrospection | null) => [
       annotations: tool.annotations,
     })),
   CLAUDE_GUIDE_TOOL,
-  ...(env.CHATBOTX_MCP_CLAUDE_CATALOG === "off" ? [] : CLAUDE_CATALOG_TOOLS),
+  ...listClaudeCatalogTools(env.CHATBOTX_MCP_CLAUDE_CATALOG, introspection),
 ]
 
 export const claudeGuideResources = () =>

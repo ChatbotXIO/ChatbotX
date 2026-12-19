@@ -132,10 +132,7 @@ const configureClaudeProfile = (
       return errorResult(NO_CREDENTIAL_MESSAGE)
     }
     await refreshOpenApiSpecIfStale()
-    if (
-      env.CHATBOTX_MCP_CLAUDE_CATALOG !== "off" &&
-      isClaudeCatalogTool(name)
-    ) {
+    if (isClaudeCatalogTool(name, env.CHATBOTX_MCP_CLAUDE_CATALOG)) {
       return await handleClaudeCatalogCall(name, toolArgs, {
         credentials,
         introspection: await introspectCaller(credentials),
