@@ -294,11 +294,11 @@ Directory rules this profile enforces (https://claude.com/docs/connectors/buildi
 
 `CHATBOTX_MCP_CLAUDE_CATALOG` adds tools that reach the public operations outside the fixed list (`src/profiles/claude-catalog.ts`). They are split by risk, so no tool accepts both safe and unsafe methods; the catalog never includes hidden operations, `CLAUDE_EXCLUDED_TOOLS`, operations outside the token's scopes, or the named profile tools.
 
-| Level | Tools listed |
-| --- | --- |
-| `off` (default) | none |
-| `read` | `api_search`, `api_describe`, `api_read` (all `readOnlyHint: true`) |
-| `write` | the three above, plus `api_write` (creates and updates; not listed for a `read_only` token) and `api_delete` (deletes; not listed when `token_get` says `canDelete: false`) — both `destructiveHint: true` |
+Levels of `CHATBOTX_MCP_CLAUDE_CATALOG`:
+
+- `off` (default): no catalog tools.
+- `read`: `api_search`, `api_describe`, `api_read` (all `readOnlyHint: true`).
+- `write`: the three above, plus `api_write` (creates and updates; not listed for a `read_only` token) and `api_delete` (deletes; not listed when `token_get` says `canDelete: false`) — both `destructiveHint: true`.
 
 - An operation's kind (read, write or delete) decides the only tool that runs it: a delete is any operation the builder marks `x-mcp.deleteOperation` or any HTTP `DELETE`; a read is read-only, not destructive and not behind an outbound or destructive confirmation; everything else is a write. Each running tool refuses the other kinds and names the right one.
 - `api_write` and `api_delete` keep the profile's safety: OAuth credentials only, the `CONFIRMATION_REQUIRED` step (`_confirm: true` goes inside `arguments`), scope filtering, the same-route path check, and transport-only field removal. API errors reach the caller unchanged.
