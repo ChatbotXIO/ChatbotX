@@ -175,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
         total: [8]
@@ -228,18 +228,19 @@ jobs:
           pnpm turbo run test --affected --concurrency=2 -- --shard=${{ matrix.shard }}/${{ matrix.total }}
 
       # Turbo does not parallelize *within* a suite, so wall clock is bounded
-      # by the slowest single suite — builder (248 files), which is ~40% of
-      # total test CPU and scales to 4 vitest workers (see the measurements in
+      # by the slowest single suite — builder (1,749 test files), which scales
+      # to 4 vitest workers (see the measurements in
       # packages/vitest-config/src/node.ts). The preset gives each suite 4
       # workers on the `threads` pool.
       #
-      # concurrency=2 slightly oversubscribes the 4 vCPUs by design: the 55
+      # concurrency=2 slightly oversubscribes the 4 vCPUs by design: the
       # other suites are small and mostly I/O- and import-bound, so letting one
       # overlap builder fills the box while builder still gets the cores it
-      # needs. Measured end-to-end on the full 56-suite run: concurrency=1
-      # 170s, =2 123s, =4 101s (on a 12-core box, so CI compresses these) —
-      # =1 serializes 55 small suites to help only builder, while =4 would
-      # contend with builder's own workers on a 4-vCPU runner.
+      # needs. Measured end-to-end on the full 56-suite run, back when builder
+      # had 248 test files: concurrency=1 170s, =2 123s, =4 101s (on a 12-core
+      # box, so CI compresses these) — =1 serializes 55 small suites to help
+      # only builder, while =4 would contend with builder's own workers on a
+      # 4-vCPU runner.
       #
       # `github.event_name` is the caller's event when this workflow is
       # reused, so a release tag push and a `workflow_dispatch` both land
