@@ -71,14 +71,13 @@ export const userQuotaModel = pgTable(
     aiCreditUsed: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
-    // The seller's markup on AI credit, in basis points:
-    // charge = providerCost × (1 + bps / 10000). null = no seller / no markup.
-    // Writer: enterprise `publishEntitlements` ONLY. OSS must never write this
-    // column.
-    aiCreditMarkupBps: integer(),
     whiteLabel: boolean().notNull().default(false),
     ssoSaml: boolean().notNull().default(false),
     saasMode: boolean().notNull().default(false),
+    // Whether this reseller's plan may sell AI credit (enterprise `aiResale`
+    // plan flag; root-tenant users only). Writer: enterprise
+    // `publishEntitlements` ONLY; the OSS AI screen reads it.
+    aiResale: boolean().notNull().default(false),
     customAppCredentials: boolean().notNull().default(false),
     // Plan identity. Cloud sign-up stamps an initial OSS trial row; the enterprise
     // billing layer (publishEntitlements) remains authoritative and overwrites it.

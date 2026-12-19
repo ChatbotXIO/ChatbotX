@@ -1,0 +1,70 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "294471c3-76a6-4956-96d6-6ca5f4f788d8",
+  "prevIds": [
+    "fb8c7021-1f08-44ad-ac82-b4c4b748c789",
+    "f4792a3a-c0ef-413e-977c-a3fb0fec7de5"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiResale"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiResale",
+        "n|col|public.UserQuota.aiResale",
+        "e|col|public.UserQuota.aiResale"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditMarkupBps"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditMarkupBps",
+        "n|col|public.UserQuota.aiCreditMarkupBps",
+        "e|col|public.UserQuota.aiCreditMarkupBps"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiResale",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"UserQuota\",\"aiCreditMarkupBps\"]"
+    }
+  ]
+}
