@@ -80,6 +80,8 @@ const spec = {
 }
 
 const BRAND = /chatbotx/i
+// Wording of the removed workspace delete setting.
+const DELETE_SETTING_WORDING = /admin|turned off/i
 const originalFetch = globalThis.fetch
 let apiCalls: string[] = []
 let token: object = { permission: "full", scopes: null }
@@ -216,6 +218,7 @@ describe("catalog flag", () => {
       })
     }
     expect(JSON.stringify(catalog)).not.toMatch(BRAND)
+    expect(JSON.stringify(catalog)).not.toMatch(DELETE_SETTING_WORDING)
   })
 
   test.each([
@@ -388,7 +391,7 @@ describe("api_delete", () => {
     const { remove } = await connect("write")
     const result = await remove("widgets_remove", { id: "7" })
     expect(result.isError).toBe(true)
-    expect(text(result)).toContain("A workspace admin can turn it on")
+    expect(text(result)).toContain("This connection cannot delete data.")
     expect(apiCalls).toEqual([])
   })
 
@@ -414,7 +417,7 @@ describe("api_delete", () => {
   })
 
   test("a 403 from the API reaches the caller unchanged", async () => {
-    const body = { code: "FORBIDDEN", message: "Deletes are turned off." }
+    const body = { code: "FORBIDDEN", message: "Not allowed." }
     apiResponses["DELETE /v1/widgets/7"] = { status: 403, body }
     // An older builder does not say whether the token can delete.
     const { remove } = await connect("write")

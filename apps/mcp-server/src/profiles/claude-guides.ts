@@ -37,7 +37,7 @@ export const CLAUDE_GUIDES: Record<
       "",
       "- Prefer a named tool when one fits. Only when none does, and the api_* tools are listed, find the operation with api_search, read its input schema and kind with api_describe, then run it with the tool api_describe names: api_read for a read, api_write for a create or update, api_delete for a delete. Each refuses an operation of another kind.",
       "- api_write and api_delete use the same approval step: the first call returns CONFIRMATION_REQUIRED. Put `_confirm: true` inside `arguments` and repeat the call only after the user approves.",
-      "- A workspace admin may have deletes turned off for this connection. When a delete is refused, tell the user an admin can turn deletes on in the workspace's MCP connector settings; do not try to reach the same result another way.",
+      "- A delete needs the user's approval like any change and runs only within the user's own permissions. When a delete is refused, tell the user; do not try to reach the same result another way.",
     ].join("\n"),
   },
   "contacts-and-pipelines": {
@@ -82,6 +82,6 @@ export const CLAUDE_INSTRUCTIONS = [
   ...SAFETY_RULES,
   "Never claim success after an error; state what was not done.",
   "Prefer a named tool. When none fits and the api_* tools are listed, find the operation with api_search, check it with api_describe, then run it with api_read, api_write or api_delete as api_describe says; for api_write and api_delete put _confirm: true inside arguments only after the user approves.",
-  "A workspace admin may have deletes turned off for this connection; when a delete is refused, ask the user to have an admin turn it on in the MCP connector settings.",
+  "A delete needs the user's approval like any change and runs only within the user's own permissions; when a delete is refused, tell the user and do not try to reach the same result another way.",
   "Call get_guide for the procedure of a workflow.",
 ].join(" ")
