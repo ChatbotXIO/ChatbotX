@@ -51,6 +51,7 @@ const snapshot = {
   contactsLimit: 1000,
   macLimit: 100,
   planName: "Free",
+  aiResale: true,
   saasMode: false,
   ssoSaml: false,
   teamMembersLimit: 1,
@@ -97,6 +98,8 @@ describe("userQuotaService default-plan overlay (macLimit)", () => {
 
     expect(quota?.macLimit).toBe(100)
     expect(quota?.contactsLimit).toBe(1000)
+    // The fallback row never grants AI resale; only enterprise publishes it.
+    expect(quota?.aiResale).toBe(false)
   })
 
   test("usage-only row (planStatus null) inherits macLimit from the snapshot", async () => {

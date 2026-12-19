@@ -453,10 +453,10 @@ class UserQuotaService extends BaseService {
       botMessagesTopUpGranted: 0,
       aiCreditLimit: 0,
       aiCreditUsed: 0,
-      aiCreditMarkupBps: null,
       whiteLabel: false,
       ssoSaml: false,
       saasMode: false,
+      aiResale: false,
       customAppCredentials: false,
       planName: null,
       planStatus: null,
@@ -624,6 +624,7 @@ class UserQuotaService extends BaseService {
         whiteLabel: false,
         ssoSaml: false,
         saasMode: false,
+        aiResale: false,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(userQuotaModel.userId, userId))
