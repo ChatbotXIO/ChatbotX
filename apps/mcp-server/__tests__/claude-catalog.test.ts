@@ -680,3 +680,87 @@ describe("confirmation preview", () => {
     expect(apiCalls).toEqual(["GET /v1/flows/7"])
   })
 })
+
+describe("named tools", () => {
+  beforeEach(() => {
+    extraPaths = {
+      ...previewPaths,
+      "/v1/flows/drafts": { get: op("flows.drafts", READ_ONLY) },
+      "/v1/flows/archive": {
+        patch: op("flows.archive", { hitlPolicy: "confirm_diff" }),
+      },
+    }
+  })
+
+  test("an id naming another route is refused and nothing runs", async () => {
+    const { call } = await connect("write")
+    const read = await call("flows_get", { id: "drafts" })
+    expect(read.isError).toBe(true)
+    expect(text(read)).toBe(
+      "Invalid path parameter: it names another operation.",
+    )
+    const write = await call("flows_update_draft", {
+      id: "archive",
+      _confirm: true,
+    })
+    expect(write.isError).toBe(true)
+    expect(text(write)).toContain("names another operation")
+    expect(apiCalls).toEqual([])
+
+    await call("flows_get", { id: "7" })
+    expect(apiCalls).toEqual(["GET /v1/flows/7"])
+  })
+
+  test.each([
+    false,
+    true,
+  ])("a write whose confirmation read names another route is refused (_confirm: %s)", async (confirm) => {
+    const { call } = await connect("write")
+    const result = await call("flows_publish", {
+      id: "drafts",
+      ...(confirm ? { _confirm: true } : {}),
+    })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain("names another operation")
+    expect(apiCalls).toEqual([])
+
+    await call("flows_publish", { id: "7", _confirm: true })
+    expect(apiCalls).toEqual(["POST /v1/flows/7/publish"])
+  })
+
+  test("a call that does not ask first is not refused for its confirmation read", async () => {
+    extraPaths = {
+      ...extraPaths,
+      "/v1/flows/{id}/publish": {
+        post: op(
+          "flows.publish",
+          { hitlPolicy: "none", readOnlyHint: false },
+          idParam,
+        ),
+      },
+    }
+    const { call } = await connect("write")
+    const result = await call("flows_publish", { id: "drafts" })
+    expect(result.isError).toBeFalsy()
+    expect(apiCalls).toEqual(["POST /v1/flows/drafts/publish"])
+  })
+
+  test("a GET with its own confirmation step is never read for a preview", async () => {
+    extraPaths = {
+      ...previewPaths,
+      "/v1/sequences/{id}": {
+        get: op(
+          "sequences.peek",
+          { readOnlyHint: true, hitlPolicy: "confirm_diff" },
+          idParam,
+        ),
+        patch: gated("sequences.update"),
+      },
+    }
+    const { call } = await connect("write")
+    const body = JSON.parse(text(await call("sequences_update", { id: "7" })))
+    expect(body.code).toBe("CONFIRMATION_REQUIRED")
+    expect(body.currentStateUnavailable).toBe("no read operation")
+    expect(apiCalls).toEqual([])
+  })
+})

@@ -1,6 +1,11 @@
 import { env } from "../env"
 import { fetchWithTimeout } from "../http"
-import { type DynamicTool, getCachedTools } from "../openapi-loader"
+import {
+  type DynamicTool,
+  getCachedSpec,
+  getCachedTools,
+} from "../openapi-loader"
+import { TRANSPORT_ONLY_RESPONSE_PROPERTIES } from "../profiles/transport-only-fields"
 import { enforceHitlGate } from "./hitl-gate"
 
 const NO_BODY_METHODS = new Set(["GET", "HEAD"])
@@ -262,36 +267,70 @@ export const sendApiRequest = async (
 
 type PreviewReadFilter = (candidate: DynamicTool) => boolean
 
+const PATH_PARAM_PATTERN = /^\{(.+)\}$/u
+
+/**
+ * The GET read for a confirmation's current state: the spec's closest GET
+ * route whose template is a prefix of the tool's, has a path parameter, and
+ * takes only parameters the tool has. Routes come from the spec, not the
+ * loaded tools, so a closest GET the loader dropped (deprecated, duplicate
+ * name) is still the closest. A refused read ends the search: a parent's GET
+ * (often a list) is not the current state of what is being changed. Refused
+ * are a route with no loaded tool, a GET with its own confirmation step
+ * (nothing with side effects runs before approval) and one `isAllowed`
+ * rejects.
+ */
 const findCurrentStateTool = (
   tool: DynamicTool,
   isAllowed: PreviewReadFilter = () => true,
 ): DynamicTool | undefined => {
-  const getToolsByPath = new Map(
-    getCachedTools()
-      .filter((candidate) => candidate.method === "GET")
-      .map((candidate) => [candidate.pathTemplate, candidate]),
-  )
+  const paths = getCachedSpec()?.paths ?? {}
   const pathSegments = tool.pathTemplate.split("/")
   for (
     let segmentCount = pathSegments.length;
     segmentCount > 1;
     segmentCount -= 1
   ) {
-    const candidate = getToolsByPath.get(
-      pathSegments.slice(0, segmentCount).join("/"),
-    )
+    const prefixSegments = pathSegments.slice(0, segmentCount)
+    const prefix = prefixSegments.join("/")
+    const paramNames = prefixSegments.flatMap((segment) => {
+      const name = PATH_PARAM_PATTERN.exec(segment)?.[1]
+      return name === undefined ? [] : [name]
+    })
     if (
-      candidate &&
-      candidate.pathParamNames.length > 0 &&
-      candidate.pathParamNames.every((name) =>
-        tool.pathParamNames.includes(name),
-      )
+      paths[prefix]?.get &&
+      paramNames.length > 0 &&
+      paramNames.every((name) => tool.pathParamNames.includes(name))
     ) {
-      // A refused read ends the search: a parent's GET (often a list) is not
-      // the current state of what is being changed.
-      return isAllowed(candidate) ? candidate : undefined
+      const candidate = getCachedTools().find(
+        (cached) => cached.method === "GET" && cached.pathTemplate === prefix,
+      )
+      return candidate &&
+        candidate.hitlPolicy === "none" &&
+        isAllowed(candidate)
+        ? candidate
+        : undefined
     }
   }
+}
+
+/** Drops the state tool's transport-only top-level keys from its body. */
+const omitTransportOnlyStateFields = (
+  stateTool: DynamicTool,
+  state: unknown,
+): unknown => {
+  const omitted = TRANSPORT_ONLY_RESPONSE_PROPERTIES[stateTool.name]
+  if (
+    !omitted ||
+    state === null ||
+    typeof state !== "object" ||
+    Array.isArray(state)
+  ) {
+    return state
+  }
+  return Object.fromEntries(
+    Object.entries(state).filter(([key]) => !omitted.includes(key)),
+  )
 }
 
 const firstLine = (value: string): string =>
@@ -326,7 +365,12 @@ const getCurrentState = async (props: {
   }
 
   try {
-    return { state: JSON.parse(stateResult.content[0]?.text ?? "") }
+    return {
+      state: omitTransportOnlyStateFields(
+        stateTool,
+        JSON.parse(stateResult.content[0]?.text ?? ""),
+      ),
+    }
   } catch {
     return { unavailable: "non-JSON body" }
   }

@@ -322,7 +322,7 @@ const isParamSegment = (segment: string): boolean =>
  * excluded, out of scope) and the reads. Values are percent-encoded when
  * sent, so a `/` in a value cannot add a segment.
  */
-const reachesAnotherRoute = (
+export const reachesAnotherRoute = (
   tool: Pick<DynamicTool, "method" | "pathTemplate">,
   args: Record<string, unknown>,
 ): boolean => {
@@ -360,7 +360,7 @@ const reachesAnotherRoute = (
  * route (`DELETE /things/{id}` with `id: "sync"` would read `GET /things/sync`,
  * which may have side effects or be hidden).
  */
-const stateLookupReachesAnotherRoute = (
+export const stateLookupReachesAnotherRoute = (
   tool: DynamicTool,
   args: Record<string, unknown>,
 ): boolean => {

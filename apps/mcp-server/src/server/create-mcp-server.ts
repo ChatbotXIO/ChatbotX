@@ -23,6 +23,8 @@ import {
   handleClaudeCatalogCall,
   isClaudeCatalogTool,
   previewReadFilter,
+  reachesAnotherRoute,
+  stateLookupReachesAnotherRoute,
 } from "../profiles/claude-catalog"
 import {
   executeOpenAiTool,
@@ -143,6 +145,16 @@ const configureClaudeProfile = (
     const tool = getClaudeTool(name)
     if (!tool) {
       return errorResult(`Unknown tool: ${name}`)
+    }
+    // Same refusal as the catalog tools: a filled path that resolves to a
+    // sibling route, or (for a call that asks first) whose confirmation read
+    // would, runs another operation than the one named.
+    if (
+      reachesAnotherRoute(tool, toolArgs) ||
+      (tool.hitlPolicy !== "none" &&
+        stateLookupReachesAnotherRoute(tool, toolArgs))
+    ) {
+      return errorResult("Invalid path parameter: it names another operation.")
     }
     return omitTransportOnlyFields(
       name,
