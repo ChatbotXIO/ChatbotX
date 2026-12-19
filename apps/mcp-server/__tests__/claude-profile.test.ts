@@ -69,7 +69,8 @@ describe("Claude profile tools/list", () => {
   const names = tools.map((tool) => tool.name)
 
   test("serves profile operations and get_guide, never a pass-through tool", () => {
-    expect(names).toEqual([
+    // The catalog tools (`api_*`) are on by default and covered in claude-catalog.test.ts.
+    expect(names.filter((name) => !name.startsWith("api_"))).toEqual([
       "contacts_list",
       "contacts_create",
       "contacts_get",

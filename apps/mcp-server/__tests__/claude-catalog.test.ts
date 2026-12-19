@@ -159,11 +159,22 @@ const names = (result: Result): string[] =>
   JSON.parse(text(result)).matches.map((match: Tool) => match.name)
 
 describe("catalog flag", () => {
-  test.each([
-    undefined,
-    "off",
-  ] as const)("%s serves no api_* tool", async (flag) => {
-    const { list, call } = await connect(flag)
+  test("the default level is write", async () => {
+    const { list } = await connect()
+    const listed = (await list()).map((tool) => tool.name)
+    expect(listed).toEqual(
+      expect.arrayContaining([
+        "api_search",
+        "api_describe",
+        "api_read",
+        "api_write",
+        "api_delete",
+      ]),
+    )
+  })
+
+  test("off serves no api_* tool", async () => {
+    const { list, call } = await connect("off")
     const listed = (await list()).map((tool) => tool.name)
     expect(listed).toEqual(["contacts_list", "get_guide"])
     const result = await call("api_read", { name: "widgets_list" })
