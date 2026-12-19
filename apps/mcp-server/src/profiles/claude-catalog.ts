@@ -13,8 +13,8 @@
  * never send a request that changes data; `api_write` never runs a read or a
  * delete; `api_delete` runs nothing but a delete. Whether an operation is a
  * delete is decided by the builder (`x-mcp.deleteOperation`) or its HTTP
- * method, and the API refuses a delete made with this profile's token while
- * the workspace's connector delete setting is off.
+ * method. A delete needs the user's approval like any change and runs only
+ * within the user's own permissions; a read-only token cannot delete.
  */
 import {
   type DynamicTool,
@@ -175,7 +175,7 @@ const DELETE_TOOL = {
   name: "api_delete",
   annotations: destructiveAnnotations("Delete data"),
   description:
-    "Run one delete operation found by api_search. It refuses everything else. The first call returns CONFIRMATION_REQUIRED; repeat it with `_confirm: true` inside `arguments` only after the user approves. A workspace admin may have deletes turned off for this connection.",
+    "Run one delete operation found by api_search. It refuses everything else. The first call returns CONFIRMATION_REQUIRED; repeat it with `_confirm: true` inside `arguments` only after the user approves. It runs only within the user's own permissions.",
   inputSchema: RUN_INPUT_SCHEMA,
 }
 
@@ -416,8 +416,8 @@ const KIND_FOR_TOOL: Record<string, OperationKind> = {
 /**
  * Runs a write or a delete through the profile's usual `_confirm` step: the
  * first call returns CONFIRMATION_REQUIRED as a normal result. An API refusal
- * (for example a delete while the workspace has connector deletes off) comes
- * back unchanged.
+ * (for example a delete the user's permissions do not allow) comes back
+ * unchanged.
  */
 const changeOperation = async (
   toolName: "api_write" | "api_delete",
@@ -434,9 +434,7 @@ const changeOperation = async (
   }
   // Known to be refused by the API: do not ask the user to approve it.
   if (kind === "delete" && context.introspection?.canDelete === false) {
-    return errorResult(
-      "Deleting data from this connection is turned off for this workspace. A workspace admin can turn it on in the workspace's MCP connector settings.",
-    )
+    return errorResult("This connection cannot delete data.")
   }
   const args = suppliedArguments ?? {}
   if (typeof args !== "object" || Array.isArray(args)) {

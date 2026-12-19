@@ -288,7 +288,7 @@ Directory rules this profile enforces (https://claude.com/docs/connectors/buildi
 - Descriptions never name an operation outside the profile, and the guides name only profile tools.
 - OAuth bearer tokens only, with audience `/mcp/claude`; the transport rules match the OpenAI profile. Origins come from `CHATBOTX_MCP_CLAUDE_ALLOWED_ORIGINS`; Claude's hosted apps and Claude Code connect server-side without one.
 - Left out: connecting channels (`connection_providers_list`, `connections_create`, `connect_sessions_get`), which is done in the app.
-- `token_get` returns `canDelete` next to `permission` and `scopes`: `false` for a `read_only` token, and for a `/mcp/claude` token while the workspace has connector deletes turned off (see below). An older builder that omits it is treated as unknown.
+- `token_get` returns `canDelete` next to `permission` and `scopes`: `false` only for a `read_only` token. An older builder that omits it is treated as unknown.
 
 ### Catalog tools
 
@@ -302,7 +302,7 @@ Directory rules this profile enforces (https://claude.com/docs/connectors/buildi
 
 - An operation's kind (read, write or delete) decides the only tool that runs it: a delete is any operation the builder marks `x-mcp.deleteOperation` or any HTTP `DELETE`; a read is read-only, not destructive and not behind an outbound or destructive confirmation; everything else is a write. Each running tool refuses the other kinds and names the right one.
 - `api_write` and `api_delete` keep the profile's safety: OAuth credentials only, the `CONFIRMATION_REQUIRED` step (`_confirm: true` goes inside `arguments`), scope filtering, the same-route path check, and transport-only field removal. API errors reach the caller unchanged.
-- Deletes have a workspace setting, off by default, that only a workspace admin can change in the MCP connector settings. While it is off the API refuses (HTTP 403 `FORBIDDEN`) every delete operation made with a `/mcp/claude` OAuth token, and `api_delete` is not listed. Tokens of other profiles, workspace API tokens and the web app are not affected.
+- A delete needs the same approval step as a write (`CONFIRMATION_REQUIRED`, then `_confirm: true` inside `arguments`) and runs only within the user's own workspace permissions. `api_delete` is not listed for a `read_only` token (`canDelete: false`).
 
 ## White-label
 
