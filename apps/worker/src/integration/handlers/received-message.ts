@@ -366,6 +366,12 @@ export const receiveMessage = async (
    */
   stepInputSkipHandled: boolean
   /**
+   * True when this message created the contact: its first message on any
+   * inbox of the workspace. A retry after the contact was saved sees `false`,
+   * so first-message automation (the TikTok welcome flow) never runs twice.
+   */
+  isNewContact: boolean
+  /**
    * The stored copy of a standby delivery, also on a retry (the copy is no
    * longer new but still standby and unpromoted), so account-state work that
    * is not automation (a call-permission answer, an idempotent upsert) is not
@@ -1213,6 +1219,7 @@ export const receiveMessage = async (
     inboxChannel: inbox.channel,
     suppressAutomation,
     stepInputSkipHandled: isStepInputSkipTap,
+    isNewContact,
     standbyCopy,
     aiReplyWatchOutcome: contactInbox.aiReplyWatchOutcome ?? null,
     recordConversionOccurrences,

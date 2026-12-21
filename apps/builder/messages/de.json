@@ -2800,7 +2800,8 @@
       "featureMessagingDescription": "Direktnachrichten empfangen und senden. TikTok bietet Nachrichten nicht für Konten an, die im EWR, in der Schweiz oder im Vereinigten Königreich registriert sind — deaktiviere es für diese.",
       "featureComments": "Kommentare",
       "featureCommentsDescription": "Kommentare für die Kommentar-Automatisierung empfangen: öffentlich antworten, liken und ausblenden.",
-      "featuresReconnectHint": "Änderungen gelten für ab jetzt verbundene Konten. Verbinde bestehende Konten erneut, um ihre Berechtigungen zu aktualisieren."
+      "featuresReconnectHint": "Änderungen gelten für ab jetzt verbundene Konten. Verbinde bestehende Konten erneut, um ihre Berechtigungen zu aktualisieren.",
+      "welcomeFlowDescription": "Wird gesendet, wenn jemand diesem TikTok-Konto zum ersten Mal schreibt – anstelle von Schlüsselwörtern und Standardantwort."
     },
     "drip": {
       "label": "Drip"

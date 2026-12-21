@@ -2800,7 +2800,8 @@
       "featureMessagingDescription": "Receba e envie mensagens diretas. O TikTok não oferece mensagens para contas registradas no EEE, na Suíça ou no Reino Unido — desative para essas contas.",
       "featureComments": "Comentários",
       "featureCommentsDescription": "Receba comentários para a automação de comentários: resposta pública, curtir e ocultar.",
-      "featuresReconnectHint": "As alterações valem para as contas conectadas a partir de agora. Reconecte as contas existentes para atualizar as permissões."
+      "featuresReconnectHint": "As alterações valem para as contas conectadas a partir de agora. Reconecte as contas existentes para atualizar as permissões.",
+      "welcomeFlowDescription": "Enviado quando alguém manda mensagem para esta conta do TikTok pela primeira vez, no lugar de Palavras-chave e Resposta padrão."
     },
     "drip": {
       "label": "Gotejamento"

@@ -9,6 +9,10 @@ export const integrationTiktokRelations = defineRelationsPart(schema, (r) => ({
       to: r.workspaceModel.id,
       optional: false,
     }),
+    welcomeFlow: r.one.flowModel({
+      from: r.integrationTiktokModel.welcomeFlowId,
+      to: r.flowModel.id,
+    }),
     inbox: r.one.inboxModel({
       from: r.integrationTiktokModel.inboxId,
       to: r.inboxModel.id,

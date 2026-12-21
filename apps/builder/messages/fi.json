@@ -2800,7 +2800,8 @@
       "featureMessagingDescription": "Vastaanota ja lähetä yksityisviestejä. TikTok ei tarjoa viestejä ETA-alueella, Sveitsissä tai Isossa-Britanniassa rekisteröidyille tileille — poista se käytöstä niille.",
       "featureComments": "Kommentit",
       "featureCommentsDescription": "Vastaanota kommentteja kommenttiautomaatiota varten: julkinen vastaus, tykkäys ja piilotus.",
-      "featuresReconnectHint": "Muutokset koskevat tästä lähtien yhdistettäviä tilejä. Yhdistä nykyiset tilit uudelleen päivittääksesi niiden käyttöoikeudet."
+      "featuresReconnectHint": "Muutokset koskevat tästä lähtien yhdistettäviä tilejä. Yhdistä nykyiset tilit uudelleen päivittääksesi niiden käyttöoikeudet.",
+      "welcomeFlowDescription": "Lähetetään, kun joku viestii tälle TikTok-tilille ensimmäistä kertaa, avainsanojen ja oletusvastauksen sijaan."
     },
     "drip": {
       "label": "Tiputus"

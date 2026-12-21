@@ -2800,7 +2800,8 @@
       "featureMessagingDescription": "Modtag og send direkte beskeder. TikTok tilbyder ikke beskeder til konti registreret i EØS, Schweiz eller Storbritannien — slå det fra for dem.",
       "featureComments": "Kommentarer",
       "featureCommentsDescription": "Modtag kommentarer til kommentarautomatisering: offentligt svar, synes godt om og skjul.",
-      "featuresReconnectHint": "Ændringer gælder for konti, der tilsluttes fremover. Tilslut eksisterende konti igen for at opdatere deres tilladelser."
+      "featuresReconnectHint": "Ændringer gælder for konti, der tilsluttes fremover. Tilslut eksisterende konti igen for at opdatere deres tilladelser.",
+      "welcomeFlowDescription": "Sendes, når en person skriver til denne TikTok-konto første gang, i stedet for Nøgleord og Standardsvar."
     },
     "drip": {
       "label": "Drip"

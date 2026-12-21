@@ -3046,7 +3046,8 @@
       "featureMessagingDescription": "Doğrudan mesaj alın ve gönderin. TikTok, AEA, İsviçre veya Birleşik Krallık'ta kayıtlı hesaplara mesajlaşma sunmaz — bu hesaplar için kapatın.",
       "featureComments": "Yorumlar",
       "featureCommentsDescription": "Yorum otomasyonu için yorumları alın: herkese açık yanıt, beğenme ve gizleme.",
-      "featuresReconnectHint": "Değişiklikler bundan sonra bağlanan hesaplar için geçerlidir. İzinlerini güncellemek için mevcut hesapları yeniden bağlayın."
+      "featuresReconnectHint": "Değişiklikler bundan sonra bağlanan hesaplar için geçerlidir. İzinlerini güncellemek için mevcut hesapları yeniden bağlayın.",
+      "welcomeFlowDescription": "Biri bu TikTok hesabına ilk kez mesaj gönderdiğinde, Anahtar kelimeler ve Varsayılan yanıt yerine gönderilir."
     },
     "drip": {
       "label": "Damla"

@@ -3097,7 +3097,8 @@
       "featureMessagingDescription": "Receive and send direct messages. TikTok does not offer messaging to accounts registered in the EEA, Switzerland or the UK — turn it off for those.",
       "featureComments": "Comments",
       "featureCommentsDescription": "Receive comments for comment automation: public reply, like and hide.",
-      "featuresReconnectHint": "Changes apply to accounts connected from now on. Reconnect existing accounts to update their permissions."
+      "featuresReconnectHint": "Changes apply to accounts connected from now on. Reconnect existing accounts to update their permissions.",
+      "welcomeFlowDescription": "Sent when a person messages this TikTok account for the first time, instead of Keywords and Default Reply."
     },
     "drip": {
       "label": "Drip"

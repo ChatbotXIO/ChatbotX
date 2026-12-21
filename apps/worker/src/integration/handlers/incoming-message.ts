@@ -2,6 +2,7 @@ import type { IntegrationJobReceiveMessage } from "@chatbotx.io/worker-config"
 import { dispatchStoryAutomation } from "../story-automation-dispatch"
 import { receiveMessage } from "./received-message"
 import { routeIncomingInput } from "./route-incoming-input"
+import { startTiktokWelcomeFlow } from "./tiktok-welcome-flow"
 import { recordWhatsappCallPermissionReply } from "./whatsapp-call-permission-reply"
 
 /**
@@ -36,6 +37,7 @@ async function routeReceivedMessage(
     inboxChannel,
     suppressAutomation,
     stepInputSkipHandled,
+    isNewContact,
   } = received
 
   if (!message) {
@@ -78,6 +80,19 @@ async function routeReceivedMessage(
       conversation,
       channelType,
     }))
+  ) {
+    return
+  }
+
+  if (
+    await startTiktokWelcomeFlow({
+      conversation,
+      message,
+      inboxChannel,
+      inboxId,
+      isNewContact,
+      isFromContact,
+    })
   ) {
     return
   }

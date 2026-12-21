@@ -3091,7 +3091,8 @@
       "featureMessagingDescription": "Nhận và gửi tin nhắn trực tiếp. TikTok không hỗ trợ nhắn tin cho tài khoản đăng ký tại EEA, Thụy Sĩ hoặc Vương quốc Anh — hãy tắt mục này cho các tài khoản đó.",
       "featureComments": "Bình luận",
       "featureCommentsDescription": "Nhận bình luận cho tự động hóa bình luận: trả lời công khai, thích và ẩn.",
-      "featuresReconnectHint": "Thay đổi áp dụng cho các tài khoản kết nối từ bây giờ. Hãy kết nối lại các tài khoản hiện có để cập nhật quyền."
+      "featuresReconnectHint": "Thay đổi áp dụng cho các tài khoản kết nối từ bây giờ. Hãy kết nối lại các tài khoản hiện có để cập nhật quyền.",
+      "welcomeFlowDescription": "Gửi khi một người nhắn tin cho tài khoản TikTok này lần đầu, thay cho Từ khóa và Trả lời mặc định."
     },
     "drip": {
       "label": "Drip"

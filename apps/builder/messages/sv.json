@@ -4168,7 +4168,8 @@
       "featureMessagingDescription": "Ta emot och skicka direktmeddelanden. TikTok erbjuder inte meddelanden för konton registrerade i EES, Schweiz eller Storbritannien — stäng av det för dem.",
       "featureComments": "Kommentarer",
       "featureCommentsDescription": "Ta emot kommentarer för kommentarsautomatisering: offentligt svar, gilla och dölj.",
-      "featuresReconnectHint": "Ändringar gäller för konton som ansluts från och med nu. Anslut befintliga konton igen för att uppdatera deras behörigheter."
+      "featuresReconnectHint": "Ändringar gäller för konton som ansluts från och med nu. Anslut befintliga konton igen för att uppdatera deras behörigheter.",
+      "welcomeFlowDescription": "Skickas när någon skriver till detta TikTok-konto för första gången, i stället för Nyckelord och Standardsvar."
     },
     "timeDisplayFormat": {
       "description": "Hur klockslag visas för medlemmar i inkorgen.",

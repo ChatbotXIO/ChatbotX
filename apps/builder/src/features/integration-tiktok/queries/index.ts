@@ -29,6 +29,7 @@ const toResource = (
   commentToMessageStatus:
     (integration.auth as TiktokAuthValue).metadata?.commentToMessage?.status ??
     null,
+  welcomeFlowId: integration.welcomeFlowId ?? null,
 })
 
 export const listIntegrationTiktoks = async ({

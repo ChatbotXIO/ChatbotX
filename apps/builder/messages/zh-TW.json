@@ -1410,7 +1410,8 @@
       "featureMessagingDescription": "接收和傳送私人訊息。TikTok 不向在歐洲經濟區、瑞士或英國註冊的帳號提供訊息功能——請為這些帳號關閉此項。",
       "featureComments": "留言",
       "featureCommentsDescription": "接收留言用於留言自動化：公開回覆、按讚和隱藏。",
-      "featuresReconnectHint": "變更適用於今後連結的帳號。請重新連結現有帳號以更新其權限。"
+      "featuresReconnectHint": "變更適用於今後連結的帳號。請重新連結現有帳號以更新其權限。",
+      "welcomeFlowDescription": "當有人首次向此 TikTok 帳號傳訊息時傳送，取代關鍵字和預設回覆。"
     },
     "drip": {
       "label": "Drip"

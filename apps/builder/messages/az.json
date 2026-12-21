@@ -3097,7 +3097,8 @@
       "featureMessagingDescription": "Birbaşa mesajları qəbul edin və göndərin. TikTok AİZ, İsveçrə və ya Böyük Britaniyada qeydiyyatdan keçmiş hesablara mesajlaşma təklif etmir — həmin hesablar üçün onu söndürün.",
       "featureComments": "Şərhlər",
       "featureCommentsDescription": "Şərh avtomatlaşdırması üçün şərhləri qəbul edin: açıq cavab, bəyənmə və gizlətmə.",
-      "featuresReconnectHint": "Dəyişikliklər bundan sonra qoşulan hesablara tətbiq olunur. İcazələrini yeniləmək üçün mövcud hesabları yenidən qoşun."
+      "featuresReconnectHint": "Dəyişikliklər bundan sonra qoşulan hesablara tətbiq olunur. İcazələrini yeniləmək üçün mövcud hesabları yenidən qoşun.",
+      "welcomeFlowDescription": "Kimsə bu TikTok hesabına ilk dəfə yazanda, Açar sözlər və Defolt cavab əvəzinə göndərilir."
     },
     "drip": {
       "label": "Drip"

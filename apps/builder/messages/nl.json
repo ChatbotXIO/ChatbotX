@@ -2532,7 +2532,8 @@
       "featureMessagingDescription": "Directe berichten ontvangen en verzenden. TikTok biedt geen berichten aan voor accounts die in de EER, Zwitserland of het VK zijn geregistreerd — schakel het voor die accounts uit.",
       "featureComments": "Reacties",
       "featureCommentsDescription": "Reacties ontvangen voor reactie-automatisering: openbaar antwoorden, liken en verbergen.",
-      "featuresReconnectHint": "Wijzigingen gelden voor accounts die vanaf nu worden gekoppeld. Koppel bestaande accounts opnieuw om hun machtigingen bij te werken."
+      "featuresReconnectHint": "Wijzigingen gelden voor accounts die vanaf nu worden gekoppeld. Koppel bestaande accounts opnieuw om hun machtigingen bij te werken.",
+      "welcomeFlowDescription": "Wordt verzonden wanneer iemand dit TikTok-account voor het eerst een bericht stuurt, in plaats van Trefwoorden en Standaardantwoord."
     },
     "drip": {
       "label": "Drip"

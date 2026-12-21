@@ -3046,7 +3046,8 @@
       "featureMessagingDescription": "Recibe y envía mensajes directos. TikTok no ofrece mensajería a cuentas registradas en el EEE, Suiza o el Reino Unido: desactívala para esas cuentas.",
       "featureComments": "Comentarios",
       "featureCommentsDescription": "Recibe comentarios para la automatización de comentarios: respuesta pública, me gusta y ocultar.",
-      "featuresReconnectHint": "Los cambios se aplican a las cuentas conectadas a partir de ahora. Vuelve a conectar las cuentas existentes para actualizar sus permisos."
+      "featuresReconnectHint": "Los cambios se aplican a las cuentas conectadas a partir de ahora. Vuelve a conectar las cuentas existentes para actualizar sus permisos.",
+      "welcomeFlowDescription": "Se envía cuando alguien escribe a esta cuenta de TikTok por primera vez, en lugar de Palabras clave y Respuesta predeterminada."
     },
     "drip": {
       "label": "Drip"

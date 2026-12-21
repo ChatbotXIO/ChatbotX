@@ -40,9 +40,11 @@ import {
   channelDuplicatedException,
   notFoundException,
 } from "../errors"
+import { flowService } from "../flow/service"
 import { inboxService } from "../inbox/service"
 import { makeAuthStore } from "../integration-context/auth-store"
 import { logger } from "../logger"
+import { assertReferencable } from "../template/installed-resource.service"
 
 /**
  * How long a withheld comment stays eligible for a re-check. Covers the
@@ -139,6 +141,67 @@ class TiktokIntegrationService extends BaseService {
       })
       .from(integrationTiktokModel)
       .where(inArray(integrationTiktokModel.workspaceId, workspaceIds))
+  }
+
+  /**
+   * Sets (or clears, with `null`) the flow sent to a contact's first message
+   * on this account. The flow must belong to the workspace, and a flow a
+   * template uninstall is removing cannot be picked: the reference commits
+   * under the flow's template lock, like the Messenger/Instagram welcome flow.
+   */
+  async updateWelcomeFlow(props: {
+    workspaceId: string
+    id: string
+    welcomeFlowId: string | null
+  }): Promise<{ welcomeFlowId: string | null }> {
+    const { workspaceId, id, welcomeFlowId } = props
+    await this.findById({ id, workspaceId })
+    if (welcomeFlowId) {
+      await flowService.assertAllExist({
+        workspaceId,
+        flowIds: [welcomeFlowId],
+      })
+    }
+
+    await db.transaction(async (tx) => {
+      if (welcomeFlowId) {
+        await assertReferencable({
+          workspaceId,
+          parents: [{ kind: "flow", resourceId: welcomeFlowId }],
+          tx,
+        })
+      }
+      await tx
+        .update(integrationTiktokModel)
+        .set({ welcomeFlowId })
+        .where(
+          and(
+            eq(integrationTiktokModel.id, id),
+            eq(integrationTiktokModel.workspaceId, workspaceId),
+          ),
+        )
+    })
+
+    await this.audit(
+      "update",
+      welcomeFlowId
+        ? "set the TikTok welcome flow"
+        : "cleared the TikTok welcome flow",
+    )
+
+    return { welcomeFlowId }
+  }
+
+  /** The welcome flow of the TikTok account behind an inbox, or `null`. */
+  async findWelcomeFlowIdByInbox(props: {
+    workspaceId: string
+    inboxId: string
+  }): Promise<string | null> {
+    const row = await db.query.integrationTiktokModel.findFirst({
+      columns: { welcomeFlowId: true },
+      where: { inboxId: props.inboxId, workspaceId: props.workspaceId },
+    })
+    return row?.welcomeFlowId ?? null
   }
 
   async updateAuth(props: {

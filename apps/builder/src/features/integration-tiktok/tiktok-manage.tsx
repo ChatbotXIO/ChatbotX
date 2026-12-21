@@ -23,6 +23,7 @@ import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { TiktokCommentToMessage } from "./components/tiktok-comment-to-message"
 import { TiktokDisconnect } from "./components/tiktok-disconnect"
 import { TiktokRefreshToken } from "./components/tiktok-refresh-token"
+import { TiktokWelcomeFlow } from "./components/tiktok-welcome-flow"
 import type { listIntegrationTiktoks } from "./queries"
 
 type TiktokManageProps = {
@@ -68,6 +69,7 @@ export function TiktokManage({
           <TableHeader>
             <TableRow>
               <TableHead>{t("fields.name.label")}</TableHead>
+              <TableHead>{t("fields.welcomeFlowId.label")}</TableHead>
               <TableHead>{t("fields.tiktok.commentToMessage")}</TableHead>
               <TableHead>{t("inboxes.markReadOnOutbound.label")}</TableHead>
               <TableHead className="w-50" />
@@ -106,6 +108,9 @@ export function TiktokManage({
                   </div>
                 </TableCell>
                 <TableCell>
+                  <TiktokWelcomeFlow integrationTiktok={integrationTiktok} />
+                </TableCell>
+                <TableCell>
                   <TiktokCommentToMessage
                     integrationTiktok={integrationTiktok}
                   />
@@ -124,7 +129,7 @@ export function TiktokManage({
             ))}
             {integrationTiktoks.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4}>{t("messages.noData")}</TableCell>
+                <TableCell colSpan={5}>{t("messages.noData")}</TableCell>
               </TableRow>
             )}
           </TableBody>
