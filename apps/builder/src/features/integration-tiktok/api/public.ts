@@ -20,7 +20,59 @@ const commentToMessageStatusSchema = z
     "Comment-to-Message state on TikTok, or null when TikTok did not say.",
   )
 
+const welcomeFlowIdSchema = zodBigintAsString()
+  .nullable()
+  .describe(
+    "Flow sent to a contact's first message on this TikTok account, instead of Keywords and Default Reply; null when none is set. Get flow ids from `flows.list`.",
+  )
+
 export const tiktokChannelsPublicRouter = {
+  getWelcomeFlow: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/tiktok-channels/{id}/welcome-flow",
+      summary: "Get TikTok welcome flow",
+      description:
+        "Returns the flow sent to a contact's first message on this TikTok account. Change it with `tiktokChannels.updateWelcomeFlow`.",
+      tags: ["Channels"],
+    })
+    .input(z.object({ id: tiktokChannelIdSchema }))
+    .output(z.object({ welcomeFlowId: welcomeFlowIdSchema }))
+    .errors(possibleErrorsOnFindingResource)
+    .handler(async ({ context, input }) => {
+      const integration = await tiktokIntegrationService.findById({
+        workspaceId: context.workspace.id,
+        id: input.id,
+      })
+      return { welcomeFlowId: integration.welcomeFlowId ?? null }
+    }),
+
+  updateWelcomeFlow: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/tiktok-channels/{id}/welcome-flow",
+      summary: "Set or clear TikTok welcome flow",
+      description:
+        "Sets the flow sent to a contact's first message on this TikTok account (null clears it). That first message then skips Keywords and Default Reply. The flow must be published; an unpublished or deactivated flow is ignored and normal routing runs.",
+      tags: ["Channels"],
+    })
+    .input(
+      z.object({
+        id: tiktokChannelIdSchema,
+        welcomeFlowId: welcomeFlowIdSchema,
+      }),
+    )
+    .output(z.object({ welcomeFlowId: welcomeFlowIdSchema }))
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(
+      async ({ context, input }) =>
+        await tiktokIntegrationService.updateWelcomeFlow({
+          workspaceId: context.workspace.id,
+          id: input.id,
+          welcomeFlowId: input.welcomeFlowId,
+        }),
+    ),
+
   getCommentToMessage: workspaceTokenAuthAPI
     .route({
       method: "GET",

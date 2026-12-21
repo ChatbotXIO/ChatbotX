@@ -2800,7 +2800,9 @@
       "featureMessagingDescription": "Recevoir et envoyer des messages directs. TikTok ne propose pas la messagerie aux comptes enregistrés dans l'EEE, en Suisse ou au Royaume-Uni — désactivez-la pour ces comptes.",
       "featureComments": "Commentaires",
       "featureCommentsDescription": "Recevoir les commentaires pour l'automatisation des commentaires : réponse publique, j'aime et masquage.",
-      "featuresReconnectHint": "Les modifications s'appliquent aux comptes connectés à partir de maintenant. Reconnectez les comptes existants pour mettre à jour leurs autorisations."
+      "featuresReconnectHint": "Les modifications s'appliquent aux comptes connectés à partir de maintenant. Reconnectez les comptes existants pour mettre à jour leurs autorisations.",
+      "welcomeFlowDescription": "Envoyé lorsqu'une personne écrit à ce compte TikTok pour la première fois, à la place des Mots-clés et de la Réponse par défaut.",
+      "businessAccountRequired": "TikTok exige un compte Business. Les comptes personnels et Créateur ne peuvent pas être connectés."
     },
     "drip": {
       "label": "Drip"
@@ -4738,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Connexion annulée : certaines autorisations n'ont pas été accordées. Reconnectez-vous et acceptez toutes les autorisations demandées.",
-      "tiktok": "Connexion TikTok annulée : certaines autorisations n'ont pas été accordées. Reconnectez-vous et acceptez toutes les autorisations demandées."
+      "tiktok": "Impossible de se connecter à TikTok. Seuls les comptes TikTok Business peuvent être connectés. S'il s'agit d'un compte personnel ou Créateur, passez-le en compte Business dans l'application TikTok (Profil → ≡ → Paramètres et confidentialité → Compte → Passer à un compte Business), puis reconnectez-vous."
     },
     "channelLimitReached": {
       "generic": "Votre forfait ne permet pas d'ajouter un autre canal."

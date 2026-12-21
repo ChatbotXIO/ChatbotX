@@ -2532,7 +2532,9 @@
       "featureMessagingDescription": "Directe berichten ontvangen en verzenden. TikTok biedt geen berichten aan voor accounts die in de EER, Zwitserland of het VK zijn geregistreerd — schakel het voor die accounts uit.",
       "featureComments": "Reacties",
       "featureCommentsDescription": "Reacties ontvangen voor reactie-automatisering: openbaar antwoorden, liken en verbergen.",
-      "featuresReconnectHint": "Wijzigingen gelden voor accounts die vanaf nu worden gekoppeld. Koppel bestaande accounts opnieuw om hun machtigingen bij te werken."
+      "featuresReconnectHint": "Wijzigingen gelden voor accounts die vanaf nu worden gekoppeld. Koppel bestaande accounts opnieuw om hun machtigingen bij te werken.",
+      "welcomeFlowDescription": "Wordt verzonden wanneer iemand dit TikTok-account voor het eerst een bericht stuurt, in plaats van Trefwoorden en Standaardantwoord.",
+      "businessAccountRequired": "TikTok vereist een Business-account. Persoonlijke accounts en Creator-accounts kunnen niet worden verbonden."
     },
     "drip": {
       "label": "Drip"
@@ -4738,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Verbinding geannuleerd: sommige machtigingen zijn niet verleend. Maak opnieuw verbinding en accepteer alle gevraagde machtigingen.",
-      "tiktok": "TikTok-verbinding geannuleerd: sommige machtigingen zijn niet verleend. Maak opnieuw verbinding en accepteer alle gevraagde machtigingen."
+      "tiktok": "Kan geen verbinding maken met TikTok. Alleen TikTok Business-accounts kunnen worden verbonden. Als dit een persoonlijk of Creator-account is, schakel het dan over naar een Business-account in de TikTok-app (Profiel → ≡ → Instellingen en privacy → Account → Overschakelen naar Business-account) en verbind opnieuw."
     },
     "channelLimitReached": {
       "generic": "Je abonnement heeft geen ruimte voor nog een kanaal."

@@ -1,0 +1,3 @@
+ALTER TABLE "IntegrationTiktok" ADD COLUMN "welcomeFlowId" bigint;--> statement-breakpoint
+CREATE INDEX "IntegrationTiktok_welcomeFlowId_idx" ON "IntegrationTiktok" ("welcomeFlowId") WHERE "welcomeFlowId" IS NOT NULL;--> statement-breakpoint
+ALTER TABLE "IntegrationTiktok" ADD CONSTRAINT "IntegrationTiktok_welcomeFlowId_fkey" FOREIGN KEY ("welcomeFlowId") REFERENCES "Flow"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -68,6 +68,13 @@ const resolveTenantSettings = vi.fn(async () => ({
 
 class MediaNotReadyErrorStub extends Error {}
 
+// Pass-through by default; a test swaps in a resolver to give a `{{variable}}`
+// a value.
+const resolveContactVariablesDeep = vi.fn(
+  async (_contactId: string, value: unknown) => value,
+)
+vi.mock("@chatbotx.io/variables", () => ({ resolveContactVariablesDeep }))
+
 vi.mock("@chatbotx.io/channel-registry/media-hydration", () => ({
   ensureAttachmentStored,
   MediaNotReadyError: MediaNotReadyErrorStub,
@@ -1772,6 +1779,95 @@ describe("getUserData — WhatsApp native location request (RF08)", () => {
       "sendChatMessage",
       expect.anything(),
     )
+  })
+})
+
+describe("getUserData — TikTok card title limit", () => {
+  beforeEach(() => {
+    chatQueueAdd.mockClear()
+  })
+
+  function makeTiktokProps(message: string, skipButtonLabel = "Bỏ qua") {
+    const props = makeProps(ReplyFormat.text, { message, skipButtonLabel })
+    props.ctx = { variables: { conversation: {} } }
+    props.contactInbox = { ...props.contactInbox, channel: "tiktok" }
+    return props
+  }
+
+  type FlowMessageJob = {
+    data: {
+      step: { text: string }
+      presetQuickReplies?: { label: string; postback: string }[]
+    }
+  }
+
+  function flowMessageJobs(): FlowMessageJob[] {
+    return chatQueueAdd.mock.calls
+      .filter(([action]) => action === "sendFlowMessage")
+      .map(([, job]) => job as unknown as FlowMessageJob)
+  }
+
+  test("a question over 40 characters goes out as plain text, then Skip as its own card", async () => {
+    const question = "Bạn vui lòng cho mình biết địa chỉ giao hàng đầy đủ nhé?"
+
+    await getUserData(makeTiktokProps(question))
+
+    const [prompt, skip] = flowMessageJobs()
+    expect(flowMessageJobs()).toHaveLength(2)
+    expect(prompt.data.step.text).toBe(question)
+    expect(prompt.data.presetQuickReplies).toBeUndefined()
+    expect(skip.data.step.text).toBe("Bỏ qua")
+    expect(skip.data.presetQuickReplies).toEqual([
+      expect.objectContaining({
+        label: "Bỏ qua",
+        postback: "STEP_INPUT_SKIP|test-id",
+      }),
+    ])
+  })
+
+  test("a short placeholder whose value runs past 40 characters is measured resolved", async () => {
+    resolveContactVariablesDeep.mockImplementationOnce(
+      async (_contactId: string, value: unknown) =>
+        String(value).replace(
+          "{{question}}",
+          "Bạn vui lòng cho mình biết địa chỉ giao hàng đầy đủ nhé?",
+        ),
+    )
+
+    await getUserData(makeTiktokProps("{{question}}"))
+
+    const [prompt, skip] = flowMessageJobs()
+    expect(flowMessageJobs()).toHaveLength(2)
+    // The send resolves the variable itself; only the split decision used it.
+    expect(prompt.data.step.text).toBe("{{question}}")
+    expect(prompt.data.presetQuickReplies).toBeUndefined()
+    expect(skip.data.presetQuickReplies).toHaveLength(1)
+  })
+
+  test("a short question keeps Skip on the same card", async () => {
+    await getUserData(makeTiktokProps("Tên bạn là gì?"))
+
+    const jobs = flowMessageJobs()
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0].data.step.text).toBe("Tên bạn là gì?")
+    expect(jobs[0].data.presetQuickReplies).toHaveLength(1)
+  })
+
+  test("a long question without a Skip label is one plain message", async () => {
+    await getUserData(makeTiktokProps("x".repeat(60), "  "))
+
+    const jobs = flowMessageJobs()
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0].data.presetQuickReplies).toBeUndefined()
+  })
+
+  test("other channels keep a long question and Skip together", async () => {
+    const props = makeTiktokProps("x".repeat(60))
+    props.contactInbox = { ...props.contactInbox, channel: "messenger" }
+
+    await getUserData(props)
+
+    expect(flowMessageJobs()).toHaveLength(1)
   })
 })
 

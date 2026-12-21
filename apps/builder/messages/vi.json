@@ -1446,7 +1446,7 @@
     },
     "missingScopes": {
       "generic": "Đã hủy kết nối: một số quyền chưa được cấp. Hãy kết nối lại và chấp nhận toàn bộ quyền được yêu cầu.",
-      "tiktok": "Đã hủy kết nối TikTok: một số quyền chưa được cấp. Hãy kết nối lại và chấp nhận toàn bộ quyền được yêu cầu."
+      "tiktok": "Không kết nối được TikTok. Chỉ tài khoản TikTok Doanh nghiệp mới kết nối được. Nếu đây là tài khoản cá nhân hoặc Nhà sáng tạo, hãy chuyển sang tài khoản Doanh nghiệp trong app TikTok (Hồ sơ → ≡ → Cài đặt và quyền riêng tư → Tài khoản → Chuyển sang Tài khoản doanh nghiệp), rồi kết nối lại."
     },
     "channelLimitReached": {
       "generic": "Gói hiện tại không còn chỗ cho kênh mới."
@@ -3091,7 +3091,9 @@
       "featureMessagingDescription": "Nhận và gửi tin nhắn trực tiếp. TikTok không hỗ trợ nhắn tin cho tài khoản đăng ký tại EEA, Thụy Sĩ hoặc Vương quốc Anh — hãy tắt mục này cho các tài khoản đó.",
       "featureComments": "Bình luận",
       "featureCommentsDescription": "Nhận bình luận cho tự động hóa bình luận: trả lời công khai, thích và ẩn.",
-      "featuresReconnectHint": "Thay đổi áp dụng cho các tài khoản kết nối từ bây giờ. Hãy kết nối lại các tài khoản hiện có để cập nhật quyền."
+      "featuresReconnectHint": "Thay đổi áp dụng cho các tài khoản kết nối từ bây giờ. Hãy kết nối lại các tài khoản hiện có để cập nhật quyền.",
+      "welcomeFlowDescription": "Gửi khi một người nhắn tin cho tài khoản TikTok này lần đầu, thay cho Từ khóa và Trả lời mặc định.",
+      "businessAccountRequired": "TikTok yêu cầu tài khoản Doanh nghiệp. Tài khoản cá nhân và Nhà sáng tạo không kết nối được."
     },
     "drip": {
       "label": "Drip"

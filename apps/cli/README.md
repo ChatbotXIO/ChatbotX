@@ -1979,6 +1979,8 @@ chatbotx threads-comments threads-posts                # List eligible Threads p
 chatbotx tiktok-channels list|get <id>
 chatbotx tiktok-channels comment-to-message list <id>  # Live state from TikTok
 chatbotx tiktok-channels comment-to-message update <id> --enabled <enabled>
+chatbotx tiktok-channels welcome-flow list <id>        # Flow sent to a contact's first message (null = none)
+chatbotx tiktok-channels welcome-flow update <id> --welcomeFlowId <flowId|null>  # That first message skips Keywords and Default Reply
 ```
 
 ---

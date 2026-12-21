@@ -22,6 +22,8 @@ export const integrationTiktokResource = z.object({
    * inside the TikTok app, where nothing tells us.
    */
   commentToMessageStatus: z.enum(["ENABLE", "DISABLE"]).nullish(),
+  /** Flow sent to a contact's first message on this account. */
+  welcomeFlowId: z.string().nullish(),
 })
 
 export type IntegrationTiktokResource = z.infer<

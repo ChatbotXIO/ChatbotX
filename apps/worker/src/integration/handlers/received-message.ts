@@ -220,6 +220,7 @@ import {
   settleTiktokRecheck,
   withholdTiktokComment,
 } from "./tiktok-comment-identity"
+import { startTiktokWelcomeFlow } from "./tiktok-welcome-flow"
 
 type ContactInboxTracking = ContactInboxTrackingData
 
@@ -365,6 +366,11 @@ export const receiveMessage = async (
    * text to the pending challenge as a typed reply.
    */
   stepInputSkipHandled: boolean
+  /**
+   * The message started (or, on a redelivery, had already started) the TikTok
+   * welcome flow, which answers it in place of Keywords and Default Reply.
+   */
+  welcomeFlowStarted: boolean
   /**
    * The stored copy of a standby delivery, also on a retry (the copy is no
    * longer new but still standby and unpromoted), so account-state work that
@@ -666,6 +672,7 @@ export const receiveMessage = async (
   }
 
   let createdMessage: MessageWithAttachments | null = null
+  let welcomeFlowStarted = false
   let standbyCopy: MessageWithAttachments | null = null
   let recordConversionOccurrences = async (): Promise<void> => undefined
   // A routing delivery can carry an ownership observation with NO persistable
@@ -790,6 +797,24 @@ export const receiveMessage = async (
         messageCreatedAt: newMessage.createdAt,
       })
       await integrationQueue.add(job.name, job.data, job.opts)
+    }
+
+    // Also runs on a redelivery, for the same reason as the Skip resolution
+    // above: a failed enqueue fails the job, and the retry — which sees the
+    // stored message as a duplicate and routes nothing — must still start the
+    // welcome flow. `conversation` is the snapshot read before the save, which
+    // is how the contact's first direct message is told apart.
+    if (
+      canAutomate &&
+      !(isStepInputSkipTap || postbackAction || quickReplyAction) &&
+      incomingMessage.messageType === messageTypes.enum.incoming
+    ) {
+      welcomeFlowStarted = await startTiktokWelcomeFlow({
+        conversation,
+        message: newMessage,
+        inboxChannel: inbox.channel,
+        inboxId: inbox.id,
+      })
     }
 
     if (isNewMessage) {
@@ -1213,6 +1238,7 @@ export const receiveMessage = async (
     inboxChannel: inbox.channel,
     suppressAutomation,
     stepInputSkipHandled: isStepInputSkipTap,
+    welcomeFlowStarted,
     standbyCopy,
     aiReplyWatchOutcome: contactInbox.aiReplyWatchOutcome ?? null,
     recordConversionOccurrences,

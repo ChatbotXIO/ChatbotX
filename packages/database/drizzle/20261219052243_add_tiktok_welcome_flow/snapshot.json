@@ -1,0 +1,133 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2d4990d1-13db-40b7-8579-2f5f9a590907",
+  "prevIds": [
+    "fb8c7021-1f08-44ad-ac82-b4c4b748c789"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationTiktok",
+        "welcomeFlowId"
+      ],
+      "writes": [
+        "s|col|public.IntegrationTiktok.welcomeFlowId",
+        "n|col|public.IntegrationTiktok.welcomeFlowId",
+        "e|col|public.IntegrationTiktok.welcomeFlowId"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktok",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationTiktok",
+        "IntegrationTiktok_welcomeFlowId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationTiktok_welcomeFlowId_idx",
+        "n|idx|public.IntegrationTiktok_welcomeFlowId_idx",
+        "e|idx|public.IntegrationTiktok_welcomeFlowId_idx",
+        "n|rel|public.IntegrationTiktok_welcomeFlowId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktok",
+        "n|sch|public",
+        "n|col|public.IntegrationTiktok.welcomeFlowId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationTiktok"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationTiktok.IntegrationTiktok_welcomeFlowId_fkey",
+        "n|fk|public.IntegrationTiktok.IntegrationTiktok_welcomeFlowId_fkey",
+        "e|fk|public.IntegrationTiktok.IntegrationTiktok_welcomeFlowId_fkey",
+        "n|con|public.IntegrationTiktok.IntegrationTiktok_welcomeFlowId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktok",
+        "n|sch|public",
+        "n|tbl|public.Flow",
+        "n|sch|public",
+        "n|col|public.IntegrationTiktok.welcomeFlowId",
+        "n|col|public.Flow.id",
+        "e|uniqueness|public.Flow.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktok",
+        "name": "welcomeFlowId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktok",
+        "name": "IntegrationTiktok_welcomeFlowId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "welcomeFlowId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"welcomeFlowId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktok",
+        "name": "IntegrationTiktok_welcomeFlowId_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "welcomeFlowId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Flow",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

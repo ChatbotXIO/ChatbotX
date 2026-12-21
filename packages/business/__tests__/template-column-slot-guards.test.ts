@@ -31,6 +31,7 @@ const GUARDED: Record<string, string> = {
   EcommerceSettings: "ecommerce-settings/service.ts",
   IntegrationInstagram: "integration-instagram/service.ts",
   IntegrationMessenger: "integration-messenger/service.ts",
+  IntegrationTiktok: "integration-tiktok/service.ts",
   IntegrationWhatsapp: "integration-whatsapp/service.ts",
   Leaderboard: "leaderboard/service.ts",
   Vendor: "vendor/service.ts",

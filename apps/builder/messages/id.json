@@ -2800,7 +2800,9 @@
       "featureMessagingDescription": "Terima dan kirim pesan langsung. TikTok tidak menyediakan pesan untuk akun yang terdaftar di EEA, Swiss, atau Inggris — matikan untuk akun tersebut.",
       "featureComments": "Komentar",
       "featureCommentsDescription": "Terima komentar untuk otomatisasi komentar: balasan publik, suka, dan sembunyikan.",
-      "featuresReconnectHint": "Perubahan berlaku untuk akun yang terhubung mulai sekarang. Hubungkan ulang akun yang ada untuk memperbarui izinnya."
+      "featuresReconnectHint": "Perubahan berlaku untuk akun yang terhubung mulai sekarang. Hubungkan ulang akun yang ada untuk memperbarui izinnya.",
+      "welcomeFlowDescription": "Dikirim saat seseorang mengirim pesan ke akun TikTok ini untuk pertama kali, menggantikan Kata kunci dan Balasan default.",
+      "businessAccountRequired": "TikTok memerlukan akun Business. Akun pribadi dan Kreator tidak dapat dihubungkan."
     },
     "drip": {
       "label": "Drip"
@@ -4738,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Koneksi dibatalkan: sebagian izin tidak diberikan. Silakan hubungkan lagi dan setujui semua izin yang diminta.",
-      "tiktok": "Koneksi TikTok dibatalkan: sebagian izin tidak diberikan. Silakan hubungkan lagi dan setujui semua izin yang diminta."
+      "tiktok": "Tidak dapat terhubung ke TikTok. Hanya akun TikTok Business yang dapat dihubungkan. Jika ini akun pribadi atau Kreator, ubah ke akun Business di aplikasi TikTok (Profil → ≡ → Pengaturan dan privasi → Akun → Beralih ke Akun Business), lalu hubungkan lagi."
     },
     "channelLimitReached": {
       "generic": "Paket Anda tidak memiliki ruang untuk saluran lain."

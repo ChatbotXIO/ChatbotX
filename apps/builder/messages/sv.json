@@ -1215,7 +1215,7 @@
     },
     "missingScopes": {
       "generic": "Anslutningen avbröts: vissa behörigheter beviljades inte. Anslut igen och godkänn alla begärda behörigheter.",
-      "tiktok": "TikTok-anslutningen avbröts: vissa behörigheter beviljades inte. Anslut igen och godkänn alla begärda behörigheter."
+      "tiktok": "Det gick inte att ansluta till TikTok. Endast TikTok Business-konton kan anslutas. Om detta är ett personligt konto eller Creator-konto, byt till ett Business-konto i TikTok-appen (Profil → ≡ → Inställningar och integritet → Konto → Byt till Business-konto) och anslut sedan igen."
     },
     "channelLimitReached": {
       "generic": "Din plan har inte plats för ytterligare en kanal."
@@ -4168,7 +4168,9 @@
       "featureMessagingDescription": "Ta emot och skicka direktmeddelanden. TikTok erbjuder inte meddelanden för konton registrerade i EES, Schweiz eller Storbritannien — stäng av det för dem.",
       "featureComments": "Kommentarer",
       "featureCommentsDescription": "Ta emot kommentarer för kommentarsautomatisering: offentligt svar, gilla och dölj.",
-      "featuresReconnectHint": "Ändringar gäller för konton som ansluts från och med nu. Anslut befintliga konton igen för att uppdatera deras behörigheter."
+      "featuresReconnectHint": "Ändringar gäller för konton som ansluts från och med nu. Anslut befintliga konton igen för att uppdatera deras behörigheter.",
+      "welcomeFlowDescription": "Skickas när någon skriver till detta TikTok-konto för första gången, i stället för Nyckelord och Standardsvar.",
+      "businessAccountRequired": "TikTok kräver ett Business-konto. Personliga konton och Creator-konton kan inte anslutas."
     },
     "timeDisplayFormat": {
       "description": "Hur klockslag visas för medlemmar i inkorgen.",

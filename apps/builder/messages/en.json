@@ -1446,7 +1446,7 @@
     },
     "missingScopes": {
       "generic": "Connection cancelled: some permissions were not granted. Please connect again and accept every requested permission.",
-      "tiktok": "TikTok connection cancelled: some permissions were not granted. Please connect again and accept every requested permission."
+      "tiktok": "Couldn't connect to TikTok. Only TikTok Business accounts can be connected. If this is a personal or Creator account, switch it to a Business account in the TikTok app (Profile → ≡ → Settings and privacy → Account → Switch to Business Account), then connect again."
     },
     "channelLimitReached": {
       "generic": "Your plan has no room for another channel."
@@ -3097,7 +3097,9 @@
       "featureMessagingDescription": "Receive and send direct messages. TikTok does not offer messaging to accounts registered in the EEA, Switzerland or the UK — turn it off for those.",
       "featureComments": "Comments",
       "featureCommentsDescription": "Receive comments for comment automation: public reply, like and hide.",
-      "featuresReconnectHint": "Changes apply to accounts connected from now on. Reconnect existing accounts to update their permissions."
+      "featuresReconnectHint": "Changes apply to accounts connected from now on. Reconnect existing accounts to update their permissions.",
+      "welcomeFlowDescription": "Sent when a person messages this TikTok account for the first time, instead of Keywords and Default Reply.",
+      "businessAccountRequired": "TikTok requires a Business account. Personal and Creator accounts can't be connected."
     },
     "drip": {
       "label": "Drip"

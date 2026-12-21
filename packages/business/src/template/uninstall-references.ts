@@ -306,6 +306,13 @@ export const COLUMN_SLOTS: readonly ColumnSlot[] = [
   {
     parent: "flow",
     inboundKind: null,
+    table: "IntegrationTiktok",
+    column: "welcomeFlowId",
+    workspaceColumn: WS,
+  },
+  {
+    parent: "flow",
+    inboundKind: null,
     table: "IntegrationMessenger",
     column: "handoverResumeFlowId",
     workspaceColumn: WS,
