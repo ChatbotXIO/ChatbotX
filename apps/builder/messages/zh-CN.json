@@ -6165,6 +6165,8 @@
     "portalPaymentProcessor": "支付处理器",
     "portalPlans": "方案",
     "portalBilling": "计费设置",
+    "portalCustomers": "客户",
+    "portalUnappliedPayments": "未分配付款",
     "portalPricingPage": "定价",
     "portalSmtp": "SMTP设置",
     "portalTopUpPacks": "储值包",

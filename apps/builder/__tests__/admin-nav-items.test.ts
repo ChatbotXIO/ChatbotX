@@ -4,10 +4,15 @@ import { buildAdminNavGroups } from "@/features/admin/components/admin-nav-items
 const t = (key: string) => key
 const all = { auditLog: true, customBranding: true }
 const none = { auditLog: false, customBranding: false }
-type Opts = Omit<Parameters<typeof buildAdminNavGroups>[0], "billing"> & {
+type Opts = Omit<
+  Parameters<typeof buildAdminNavGroups>[0],
+  "billing" | "portalConnected"
+> & {
   billing?: boolean
+  portalConnected?: boolean
 }
-const build = (o: Opts) => buildAdminNavGroups({ billing: false, ...o })
+const build = (o: Opts) =>
+  buildAdminNavGroups({ billing: false, portalConnected: false, ...o })
 const groups = (o: Opts) =>
   Object.fromEntries(
     build(o).map((g) => [g.labelKey, g.items.map((i) => i.url)]),
@@ -101,5 +106,53 @@ describe("buildAdminNavGroups", () => {
     expect(urls({ ...base, entitled: true, billing: false })).not.toContain(
       "/portal",
     )
+  })
+
+  const portalPages = ["/portal/customers", "/portal/unapplied-payments"]
+  const connected = {
+    t,
+    licenseFeatures: none,
+    cloud: false,
+    enterprise: true,
+    portalConnected: true,
+  }
+
+  it("portal customer pages show without a license when a portal is connected", () => {
+    expect(groups({ ...connected, entitled: false }).licensingGroup).toEqual([
+      "/admin/license",
+      ...portalPages,
+    ])
+  })
+
+  it("portal customer pages sit after the Billing link, cross-zone", () => {
+    const o = {
+      ...connected,
+      entitled: true,
+      licenseFeatures: all,
+      billing: true,
+    }
+    expect(groups(o).licensingGroup).toEqual([
+      "/admin/license",
+      "/portal",
+      ...portalPages,
+    ])
+    const items = build(o)
+      .flatMap((g) => g.items)
+      .filter((i) => portalPages.includes(i.url))
+    expect(items.map((i) => [i.title, i.crossZone])).toEqual([
+      ["manageSidebar.portalCustomers", true],
+      ["manageSidebar.portalUnappliedPayments", true],
+    ])
+  })
+
+  it.each([
+    ["on cloud", { cloud: true }],
+    ["on community", { enterprise: false }],
+    ["with no portal", { portalConnected: false }],
+  ])("portal customer pages are hidden %s", (_, override) => {
+    const u = urls({ ...connected, entitled: true, ...override })
+    for (const page of portalPages) {
+      expect(u).not.toContain(page)
+    }
   })
 })

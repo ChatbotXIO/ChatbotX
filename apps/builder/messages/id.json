@@ -8837,6 +8837,8 @@
     "portalWorkspaces": "Ruang Kerja",
     "portalPlans": "Paket",
     "portalBilling": "Pengaturan penagihan",
+    "portalCustomers": "Pelanggan",
+    "portalUnappliedPayments": "Pembayaran belum diterapkan",
     "portalTopUpPacks": "Paket top-up",
     "portalUsage": "Penggunaan",
     "portalCustomDomain": "Domain Khusus",

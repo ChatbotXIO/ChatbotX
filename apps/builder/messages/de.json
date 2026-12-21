@@ -8837,6 +8837,8 @@
     "portalWorkspaces": "Arbeitsbereiche",
     "portalPlans": "Tarife",
     "portalBilling": "Abrechnungseinrichtung",
+    "portalCustomers": "Kunden",
+    "portalUnappliedPayments": "Nicht zugeordnete Zahlungen",
     "portalTopUpPacks": "Aufladepakete",
     "portalUsage": "Nutzung",
     "portalCustomDomain": "Benutzerdefinierte Domain",
