@@ -1446,7 +1446,7 @@
     },
     "missingScopes": {
       "generic": "Qoşulma ləğv edildi: bəzi icazələr verilmədi. Yenidən qoşulun və tələb olunan bütün icazələri qəbul edin.",
-      "tiktok": "TikTok-a qoşulma ləğv edildi: bəzi icazələr verilmədi. Yenidən qoşulun və tələb olunan bütün icazələri qəbul edin."
+      "tiktok": "TikTok-a qoşulmaq alınmadı. Yalnız TikTok Biznes hesabları qoşula bilər. Əgər bu şəxsi və ya Kreator hesabıdırsa, TikTok tətbiqində onu Biznes hesabına keçirin (Profil → ≡ → Parametrlər və məxfilik → Hesab → Biznes hesabına keç), sonra yenidən qoşulun."
     },
     "channelLimitReached": {
       "generic": "Planınızda yeni kanal üçün yer yoxdur."
@@ -3098,7 +3098,8 @@
       "featureComments": "Şərhlər",
       "featureCommentsDescription": "Şərh avtomatlaşdırması üçün şərhləri qəbul edin: açıq cavab, bəyənmə və gizlətmə.",
       "featuresReconnectHint": "Dəyişikliklər bundan sonra qoşulan hesablara tətbiq olunur. İcazələrini yeniləmək üçün mövcud hesabları yenidən qoşun.",
-      "welcomeFlowDescription": "Kimsə bu TikTok hesabına ilk dəfə yazanda, Açar sözlər və Defolt cavab əvəzinə göndərilir."
+      "welcomeFlowDescription": "Kimsə bu TikTok hesabına ilk dəfə yazanda, Açar sözlər və Defolt cavab əvəzinə göndərilir.",
+      "businessAccountRequired": "TikTok Biznes hesabı tələb edir. Şəxsi və Kreator hesabları qoşula bilməz."
     },
     "drip": {
       "label": "Drip"

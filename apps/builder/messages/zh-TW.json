@@ -1411,7 +1411,8 @@
       "featureComments": "留言",
       "featureCommentsDescription": "接收留言用於留言自動化：公開回覆、按讚和隱藏。",
       "featuresReconnectHint": "變更適用於今後連結的帳號。請重新連結現有帳號以更新其權限。",
-      "welcomeFlowDescription": "當有人首次向此 TikTok 帳號傳訊息時傳送，取代關鍵字和預設回覆。"
+      "welcomeFlowDescription": "當有人首次向此 TikTok 帳號傳訊息時傳送，取代關鍵字和預設回覆。",
+      "businessAccountRequired": "TikTok 需要商業帳號。個人帳號和創作者帳號無法連接。"
     },
     "drip": {
       "label": "Drip"
@@ -3510,7 +3511,7 @@
     },
     "missingScopes": {
       "generic": "連線已取消：部分權限未授予。請重新連線並接受所有要求的權限。",
-      "tiktok": "TikTok 連線已取消：部分權限未授予。請重新連線並接受所有要求的權限。"
+      "tiktok": "無法連接 TikTok。只能連接 TikTok 商業帳號。如果這是個人帳號或創作者帳號，請在 TikTok 應用程式中切換為商業帳號（個人檔案 → ≡ → 設定與隱私 → 帳號 → 切換為商業帳號），然後重新連接。"
     },
     "channelLimitReached": {
       "generic": "目前方案無法再新增管道。"

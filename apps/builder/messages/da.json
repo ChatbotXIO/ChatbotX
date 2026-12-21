@@ -2801,7 +2801,8 @@
       "featureComments": "Kommentarer",
       "featureCommentsDescription": "Modtag kommentarer til kommentarautomatisering: offentligt svar, synes godt om og skjul.",
       "featuresReconnectHint": "Ændringer gælder for konti, der tilsluttes fremover. Tilslut eksisterende konti igen for at opdatere deres tilladelser.",
-      "welcomeFlowDescription": "Sendes, når en person skriver til denne TikTok-konto første gang, i stedet for Nøgleord og Standardsvar."
+      "welcomeFlowDescription": "Sendes, når en person skriver til denne TikTok-konto første gang, i stedet for Nøgleord og Standardsvar.",
+      "businessAccountRequired": "TikTok kræver en Business-konto. Personlige konti og Creator-konti kan ikke tilsluttes."
     },
     "drip": {
       "label": "Drip"
@@ -4739,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Forbindelsen blev annulleret: nogle tilladelser blev ikke givet. Tilslut igen, og accepter alle anmodede tilladelser.",
-      "tiktok": "TikTok-forbindelsen blev annulleret: nogle tilladelser blev ikke givet. Tilslut igen, og accepter alle anmodede tilladelser."
+      "tiktok": "Kunne ikke oprette forbindelse til TikTok. Kun TikTok Business-konti kan tilsluttes. Hvis dette er en personlig konto eller Creator-konto, skal du skifte den til en Business-konto i TikTok-appen (Profil → ≡ → Indstillinger og privatliv → Konto → Skift til Business-konto) og derefter oprette forbindelse igen."
     },
     "channelLimitReached": {
       "generic": "Dit abonnement har ikke plads til endnu en kanal."

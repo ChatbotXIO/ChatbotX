@@ -56,7 +56,13 @@ export function TiktokManage({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex justify-end gap-2">
+      <div className="flex items-center justify-between gap-2">
+        {/* TikTok only offers messaging to Business accounts, so a personal or
+            Creator account is refused at TikTok's own consent screen. Saying so
+            here, next to the button, spares the round trip. */}
+        <p className="text-muted-foreground text-sm">
+          {t("fields.tiktok.businessAccountRequired")}
+        </p>
         <AddChannelButton
           canCreate={canCreate}
           href={`/channels/create?channel=tiktok&workspaceId=${workspaceId}`}

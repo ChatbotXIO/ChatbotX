@@ -1404,7 +1404,7 @@
     },
     "missingScopes": {
       "generic": "Conexión cancelada: no se concedieron algunos permisos. Vuelve a conectar y acepta todos los permisos solicitados.",
-      "tiktok": "Conexión con TikTok cancelada: no se concedieron algunos permisos. Vuelve a conectar y acepta todos los permisos solicitados."
+      "tiktok": "No se pudo conectar con TikTok. Solo se pueden conectar cuentas TikTok Business. Si esta es una cuenta personal o de Creador, cámbiala a una cuenta Business en la app de TikTok (Perfil → ≡ → Configuración y privacidad → Cuenta → Cambiar a cuenta Business) y vuelve a conectarte."
     },
     "channelLimitReached": {
       "generic": "Tu plan no tiene espacio para otro canal."
@@ -3047,7 +3047,8 @@
       "featureComments": "Comentarios",
       "featureCommentsDescription": "Recibe comentarios para la automatización de comentarios: respuesta pública, me gusta y ocultar.",
       "featuresReconnectHint": "Los cambios se aplican a las cuentas conectadas a partir de ahora. Vuelve a conectar las cuentas existentes para actualizar sus permisos.",
-      "welcomeFlowDescription": "Se envía cuando alguien escribe a esta cuenta de TikTok por primera vez, en lugar de Palabras clave y Respuesta predeterminada."
+      "welcomeFlowDescription": "Se envía cuando alguien escribe a esta cuenta de TikTok por primera vez, en lugar de Palabras clave y Respuesta predeterminada.",
+      "businessAccountRequired": "TikTok requiere una cuenta Business. Las cuentas personales y de Creador no se pueden conectar."
     },
     "drip": {
       "label": "Drip"

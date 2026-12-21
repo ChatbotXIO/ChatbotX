@@ -2801,7 +2801,8 @@
       "featureComments": "Comentários",
       "featureCommentsDescription": "Receber comentários para a automatização de comentários: resposta pública, gostar e ocultar.",
       "featuresReconnectHint": "As alterações aplicam-se às contas ligadas a partir de agora. Volte a ligar as contas existentes para atualizar as permissões.",
-      "welcomeFlowDescription": "Enviado quando alguém envia mensagem a esta conta do TikTok pela primeira vez, em vez de Palavras-chave e Resposta predefinida."
+      "welcomeFlowDescription": "Enviado quando alguém envia mensagem a esta conta do TikTok pela primeira vez, em vez de Palavras-chave e Resposta predefinida.",
+      "businessAccountRequired": "O TikTok exige uma conta Business. Contas pessoais e de Criador não podem ser ligadas."
     },
     "drip": {
       "label": "Drip"
@@ -4739,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Ligação cancelada: algumas permissões não foram concedidas. Ligue novamente e aceite todas as permissões solicitadas.",
-      "tiktok": "Ligação ao TikTok cancelada: algumas permissões não foram concedidas. Ligue novamente e aceite todas as permissões solicitadas."
+      "tiktok": "Não foi possível ligar ao TikTok. Apenas contas TikTok Business podem ser ligadas. Se esta for uma conta pessoal ou de Criador, mude para uma conta Business na app do TikTok (Perfil → ≡ → Definições e privacidade → Conta → Mudar para conta Business) e ligue novamente."
     },
     "channelLimitReached": {
       "generic": "O seu plano não tem espaço para outro canal."

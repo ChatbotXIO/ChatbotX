@@ -1411,7 +1411,8 @@
       "featureComments": "Commenti",
       "featureCommentsDescription": "Ricevi i commenti per l'automazione dei commenti: risposta pubblica, mi piace e nascondi.",
       "featuresReconnectHint": "Le modifiche si applicano agli account collegati da ora in poi. Ricollega gli account esistenti per aggiornarne le autorizzazioni.",
-      "welcomeFlowDescription": "Inviato quando una persona scrive a questo account TikTok per la prima volta, al posto di Parole chiave e Risposta predefinita."
+      "welcomeFlowDescription": "Inviato quando una persona scrive a questo account TikTok per la prima volta, al posto di Parole chiave e Risposta predefinita.",
+      "businessAccountRequired": "TikTok richiede un account Business. Gli account personali e Creator non possono essere collegati."
     },
     "drip": {
       "label": "Drip"
@@ -4739,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Connessione annullata: alcune autorizzazioni non sono state concesse. Riconnettiti e accetta tutte le autorizzazioni richieste.",
-      "tiktok": "Connessione a TikTok annullata: alcune autorizzazioni non sono state concesse. Riconnettiti e accetta tutte le autorizzazioni richieste."
+      "tiktok": "Impossibile connettersi a TikTok. Solo gli account TikTok Business possono essere collegati. Se questo è un account personale o Creator, passa a un account Business nell'app TikTok (Profilo → ≡ → Impostazioni e privacy → Account → Passa a un account Business), poi connettiti di nuovo."
     },
     "channelLimitReached": {
       "generic": "Il tuo piano non ha spazio per un altro canale."

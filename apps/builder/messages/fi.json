@@ -2801,7 +2801,8 @@
       "featureComments": "Kommentit",
       "featureCommentsDescription": "Vastaanota kommentteja kommenttiautomaatiota varten: julkinen vastaus, tykkäys ja piilotus.",
       "featuresReconnectHint": "Muutokset koskevat tästä lähtien yhdistettäviä tilejä. Yhdistä nykyiset tilit uudelleen päivittääksesi niiden käyttöoikeudet.",
-      "welcomeFlowDescription": "Lähetetään, kun joku viestii tälle TikTok-tilille ensimmäistä kertaa, avainsanojen ja oletusvastauksen sijaan."
+      "welcomeFlowDescription": "Lähetetään, kun joku viestii tälle TikTok-tilille ensimmäistä kertaa, avainsanojen ja oletusvastauksen sijaan.",
+      "businessAccountRequired": "TikTok vaatii Business-tilin. Henkilökohtaisia ja Creator-tilejä ei voi yhdistää."
     },
     "drip": {
       "label": "Tiputus"
@@ -4739,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Yhteys peruutettiin: joitakin käyttöoikeuksia ei myönnetty. Yhdistä uudelleen ja hyväksy kaikki pyydetyt käyttöoikeudet.",
-      "tiktok": "TikTok-yhteys peruutettiin: joitakin käyttöoikeuksia ei myönnetty. Yhdistä uudelleen ja hyväksy kaikki pyydetyt käyttöoikeudet."
+      "tiktok": "Yhteys TikTokiin epäonnistui. Vain TikTok Business -tilit voidaan yhdistää. Jos tämä on henkilökohtainen tai Creator-tili, vaihda se Business-tiliksi TikTok-sovelluksessa (Profiili → ≡ → Asetukset ja yksityisyys → Tili → Vaihda Business-tiliksi) ja yhdistä sitten uudelleen."
     },
     "channelLimitReached": {
       "generic": "Tilauksessasi ei ole tilaa uudelle kanavalle."

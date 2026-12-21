@@ -4385,7 +4385,8 @@
       "featureComments": "Comentarii",
       "featureCommentsDescription": "Primește comentarii pentru automatizarea comentariilor: răspuns public, apreciere și ascundere.",
       "featuresReconnectHint": "Modificările se aplică conturilor conectate de acum înainte. Reconectează conturile existente pentru a le actualiza permisiunile.",
-      "welcomeFlowDescription": "Trimis când cineva scrie acestui cont TikTok pentru prima dată, în locul Cuvintelor cheie și al Răspunsului implicit."
+      "welcomeFlowDescription": "Trimis când cineva scrie acestui cont TikTok pentru prima dată, în locul Cuvintelor cheie și al Răspunsului implicit.",
+      "businessAccountRequired": "TikTok necesită un cont Business. Conturile personale și de Creator nu pot fi conectate."
     },
     "drip": {
       "label": "Campanie progresivă"
@@ -4739,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Conexiune anulată: unele permisiuni nu au fost acordate. Conectează-te din nou și acceptă toate permisiunile solicitate.",
-      "tiktok": "Conexiunea TikTok a fost anulată: unele permisiuni nu au fost acordate. Conectează-te din nou și acceptă toate permisiunile solicitate."
+      "tiktok": "Conectarea la TikTok a eșuat. Doar conturile TikTok Business pot fi conectate. Dacă acesta este un cont personal sau de Creator, comută-l la un cont Business în aplicația TikTok (Profil → ≡ → Setări și confidențialitate → Cont → Comută la cont Business), apoi conectează-te din nou."
     },
     "channelLimitReached": {
       "generic": "Planul tău nu mai are loc pentru alt canal."

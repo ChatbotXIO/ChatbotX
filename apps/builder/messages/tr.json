@@ -1404,7 +1404,7 @@
     },
     "missingScopes": {
       "generic": "Bağlantı iptal edildi: bazı izinler verilmedi. Lütfen yeniden bağlanın ve istenen tüm izinleri kabul edin.",
-      "tiktok": "TikTok bağlantısı iptal edildi: bazı izinler verilmedi. Lütfen yeniden bağlanın ve istenen tüm izinleri kabul edin."
+      "tiktok": "TikTok'a bağlanılamadı. Yalnızca TikTok İşletme hesapları bağlanabilir. Bu kişisel veya İçerik Üreticisi hesabıysa, TikTok uygulamasında İşletme hesabına geçin (Profil → ≡ → Ayarlar ve gizlilik → Hesap → İşletme hesabına geç), ardından tekrar bağlanın."
     },
     "channelLimitReached": {
       "generic": "Planınızda başka bir kanal için yer yok."
@@ -3047,7 +3047,8 @@
       "featureComments": "Yorumlar",
       "featureCommentsDescription": "Yorum otomasyonu için yorumları alın: herkese açık yanıt, beğenme ve gizleme.",
       "featuresReconnectHint": "Değişiklikler bundan sonra bağlanan hesaplar için geçerlidir. İzinlerini güncellemek için mevcut hesapları yeniden bağlayın.",
-      "welcomeFlowDescription": "Biri bu TikTok hesabına ilk kez mesaj gönderdiğinde, Anahtar kelimeler ve Varsayılan yanıt yerine gönderilir."
+      "welcomeFlowDescription": "Biri bu TikTok hesabına ilk kez mesaj gönderdiğinde, Anahtar kelimeler ve Varsayılan yanıt yerine gönderilir.",
+      "businessAccountRequired": "TikTok bir İşletme hesabı gerektirir. Kişisel ve İçerik Üreticisi hesapları bağlanamaz."
     },
     "drip": {
       "label": "Damla"

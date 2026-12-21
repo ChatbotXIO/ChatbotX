@@ -2801,7 +2801,8 @@
       "featureComments": "Kommentare",
       "featureCommentsDescription": "Kommentare für die Kommentar-Automatisierung empfangen: öffentlich antworten, liken und ausblenden.",
       "featuresReconnectHint": "Änderungen gelten für ab jetzt verbundene Konten. Verbinde bestehende Konten erneut, um ihre Berechtigungen zu aktualisieren.",
-      "welcomeFlowDescription": "Wird gesendet, wenn jemand diesem TikTok-Konto zum ersten Mal schreibt – anstelle von Schlüsselwörtern und Standardantwort."
+      "welcomeFlowDescription": "Wird gesendet, wenn jemand diesem TikTok-Konto zum ersten Mal schreibt – anstelle von Schlüsselwörtern und Standardantwort.",
+      "businessAccountRequired": "TikTok erfordert ein Business-Konto. Persönliche und Creator-Konten können nicht verbunden werden."
     },
     "drip": {
       "label": "Drip"
@@ -4739,7 +4740,7 @@
     },
     "missingScopes": {
       "generic": "Verbindung abgebrochen: Einige Berechtigungen wurden nicht erteilt. Bitte verbinde erneut und akzeptiere alle angeforderten Berechtigungen.",
-      "tiktok": "TikTok-Verbindung abgebrochen: Einige Berechtigungen wurden nicht erteilt. Bitte verbinde erneut und akzeptiere alle angeforderten Berechtigungen."
+      "tiktok": "Verbindung zu TikTok fehlgeschlagen. Es können nur TikTok-Business-Konten verbunden werden. Wenn dies ein persönliches oder Creator-Konto ist, wechsle in der TikTok-App zu einem Business-Konto (Profil → ≡ → Einstellungen und Datenschutz → Konto → Zu Business-Konto wechseln) und verbinde dich dann erneut."
     },
     "channelLimitReached": {
       "generic": "Dein Tarif hat keinen Platz für einen weiteren Kanal."
