@@ -3,10 +3,13 @@ import {
   optimizeImageForStorage,
   readDisplayedImageSize,
 } from "@chatbotx.io/utils/image-optimize"
-import { decideImage, IMAGE_LONG_SIDE_MAX, IMAGE_MAX_BYTES } from "./rules"
+import { decideImage, IMAGE_MAX_BYTES, IMAGE_MAX_SIZE } from "./rules"
 
-/** JPEG qualities tried in turn until the file fits 4 MB (the first is the profile's own). */
-const QUALITY_STEPS: readonly (number | undefined)[] = [undefined, 70, 55]
+/**
+ * JPEG qualities tried in turn until the file fits 4 MB. The first is high
+ * because the networks compress the picture once more.
+ */
+const QUALITY_STEPS = [90, 80, 70, 55] as const
 
 export type NormalizeImageResult =
   | { action: "refuse" }
@@ -24,7 +27,7 @@ export type NormalizeImageResult =
     }
 
 /**
- * Decides and re-encodes one image: long side at most 1440, JPEG at most 4 MB
+ * Decides and re-encodes one image: at most 1440 x 1920, JPEG at most 4 MB
  * (PNG only for real transparency within 1 MB). A file that cannot be read is
  * refused; one that cannot be improved (an animation) is kept as it is.
  */
@@ -57,7 +60,7 @@ export async function normalizeImageBytes(props: {
       mimeType: props.mimeType,
       overrides: {
         force: true,
-        maxDimension: IMAGE_LONG_SIDE_MAX,
+        maxSize: IMAGE_MAX_SIZE,
         png: decision.keepPng,
         quality,
       },

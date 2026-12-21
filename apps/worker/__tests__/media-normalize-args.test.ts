@@ -61,17 +61,19 @@ describe("media-normalize ffmpeg args", () => {
     })
     const joined = args.join(" ")
     expect(joined).toContain(
-      "-c:v libx264 -profile:v high -crf 23 -maxrate 8M -bufsize 16M -g 60 -sc_threshold 0",
+      "-c:v libx264 -preset veryfast -profile:v high -crf 23 -maxrate 8M -bufsize 16M -g 60 -sc_threshold 0",
     )
     expect(joined).toContain("-pix_fmt yuv420p")
     expect(joined).toContain("-c:a aac -b:a 128k -ar 48000 -ac 2")
     expect(joined).toContain("-movflags +faststart")
-    expect(joined).toContain("-threads 2")
+    // One thread everywhere: decoder (before -i), filters and encoder.
+    expect(joined.split(" -i ")[0]).toContain("-filter_threads 1 -threads 1")
+    expect(joined.split(" -i ")[1]).toContain("-threads 1")
     expect(args[args.indexOf("-vf") + 1]).toContain("scale=1920:1080,fps=30")
     expect(args[args.indexOf("-vf") + 1]).not.toContain("zscale")
   })
 
-  test("HDR adds the tone-map chain before the scale", () => {
+  test("HDR tone-maps the picture already scaled down, not the 4K source", () => {
     const args = buildTranscodeArgs({
       demuxer: "mov",
       fps: 30,
@@ -81,7 +83,7 @@ describe("media-normalize ffmpeg args", () => {
       size: { height: 1080, width: 1920 },
     })
     const vf = args[args.indexOf("-vf") + 1] ?? ""
-    expect(vf.indexOf("zscale")).toBeLessThan(vf.indexOf("scale=1920:1080"))
+    expect(vf.startsWith("scale=1920:1080,zscale=")).toBe(true)
   })
 
   test("the slideshow render also reads only local files", () => {

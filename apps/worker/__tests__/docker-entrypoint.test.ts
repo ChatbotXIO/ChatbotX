@@ -17,6 +17,9 @@ const SCRIPT = join(
   "../docker/rootfs/usr/local/bin/docker-entrypoint.sh",
 )
 
+/** The flag is left as the operator set it (here: empty). */
+const HOSTS_MEDIA_QUEUE = /\/heavy\/worker\.mjs\|$/
+
 // Mirrors the real dist/ layout: one worker*.mjs per tsdown entry, plus a
 // `foo` worker that exists in no hardcoded list — proving auto-discovery.
 const STANDARD_WORKERS = [
@@ -164,6 +167,23 @@ describe("docker-entrypoint worker discovery", () => {
     expect(
       run(["worker", "standalone"], { NODE_BIN: fakeNode }).stdout,
     ).not.toContain("--max-old-space-size")
+  })
+
+  test("only all mode keeps the media queue out of the heavy worker", () => {
+    const fakeNode = join(distDir, "fake-node.sh")
+    writeFileSync(
+      fakeNode,
+      '#!/bin/sh\nprintf "%s|%s\\n" "$1" "$MEDIA_NORMALIZE_IN_CORE"\n',
+    )
+    chmodSync(fakeNode, 0o755)
+    const env = { MEDIA_NORMALIZE_IN_CORE: "", NODE_BIN: fakeNode }
+
+    expect(run(["worker", "all"], env).stdout).toContain(
+      "/heavy/worker.mjs|false",
+    )
+    expect(run(["worker", "heavy"], env).stdout.trim()).toMatch(
+      HOSTS_MEDIA_QUEUE,
+    )
   })
 
   test("sets shared pool and shutdown defaults for consolidated worker modes", () => {
