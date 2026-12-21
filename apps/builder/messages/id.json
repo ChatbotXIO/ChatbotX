@@ -8633,6 +8633,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "melalui {method}",
       "noPacks": "Belum ada paket kapasitas yang tersedia saat ini.",
       "buyFailed": "Tidak dapat memulai checkout ({reason}).",
       "superseded": "Lisensi ini telah diganti. Tempel kunci lisensi baru untuk mempertahankan fitur enterprise Anda.",

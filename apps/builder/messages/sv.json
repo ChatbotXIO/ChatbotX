@@ -7317,6 +7317,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "via {method}",
       "noPacks": "Inga kapacitetspaket är tillgängliga just nu.",
       "buyFailed": "Det gick inte att starta kassan ({reason}).",
       "superseded": "Den här licensen har ersatts. Klistra in den nya licensnyckeln för att behålla dina enterprise-funktioner.",

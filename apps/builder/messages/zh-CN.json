@@ -7317,6 +7317,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "通过 {method}",
       "noPacks": "目前没有可用的容量包。",
       "buyFailed": "无法开始结账（{reason}）。",
       "superseded": "此许可证已被替换。请粘贴新的许可证密钥以继续使用企业版功能。",

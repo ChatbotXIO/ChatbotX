@@ -8633,6 +8633,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "via {method}",
       "noPacks": "Aucun pack de capacité n'est disponible pour le moment.",
       "buyFailed": "Impossible de démarrer le paiement ({reason}).",
       "superseded": "Cette licence a été remplacée. Collez la nouvelle clé de licence pour conserver vos fonctionnalités enterprise.",
