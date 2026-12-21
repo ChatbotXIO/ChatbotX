@@ -67,7 +67,13 @@ vi.mock("@chatbotx.io/database/client", () => ({
   inArray: vi.fn((field: unknown, values: unknown[]) => ({ field, values })),
 }))
 
-vi.mock("@chatbotx.io/database/schema", () => ({
+// Spread the real schema so the module graph pulled in by the service (the
+// welcome-flow validation reaches `flowService`, whose contact-filter helpers
+// read `contactInboxModel` from here) has every table it needs; only
+// `integrationTiktokModel` is faked, to pin the columns the query assertions
+// below check.
+vi.mock("@chatbotx.io/database/schema", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/schema")>()),
   integrationTiktokModel: {
     id: "id",
     openId: "openId",

@@ -646,29 +646,6 @@ export const handleCallback = async (
       await templateInstallIntentService.clear(cancelledBy.id)
     }
     const cancelReferer = await sanitizeReferer(stateParams.referer)
-
-    // TikTok refuses the WHOLE authorize request with `error=invalid_scope`
-    // when the account cannot grant the Business Messaging scopes — which is
-    // exactly what a personal or Creator account hits, since TikTok only
-    // offers messaging to Business accounts. Without this it falls through as a
-    // silent cancel and the person is left on the settings page with no idea
-    // why; instead show the "switch to a Business account" toast (the
-    // `missingScopes` copy spells out the steps). Reconnect / CAPI / social
-    // flows keep their own outcome handling below.
-    if (
-      integrationType === "tiktok" &&
-      url.searchParams.get("error") === "invalid_scope" &&
-      !(
-        stateParams.reconnectIntegrationId ||
-        stateParams.flow === "metaCapi" ||
-        stateParams.flow === "socialAccount"
-      )
-    ) {
-      return redirect(
-        buildChannelErrorRedirectUrl(cancelReferer, "missingScopes"),
-      )
-    }
-
     // A cancelled reconnect must still surface a toast on the settings page,
     // like every other reconnect outcome.
     if (stateParams.reconnectIntegrationId) {
@@ -698,6 +675,24 @@ export const handleCallback = async (
         ),
       )
     }
+
+    // TikTok refuses the WHOLE authorize request with `error=invalid_scope`
+    // when the account cannot grant the Business Messaging scopes — exactly
+    // what a personal or Creator account hits, since TikTok only offers
+    // messaging to Business accounts. The reconnect / CAPI / social flows have
+    // returned above; a plain inbox connect would otherwise fall through to a
+    // silent return, leaving the person on the settings page with no idea why.
+    // Show the "switch to a Business account" toast instead (the `missingScopes`
+    // copy spells out the steps). A real cancel (`access_denied`) is untouched.
+    if (
+      integrationType === "tiktok" &&
+      url.searchParams.get("error") === "invalid_scope"
+    ) {
+      return redirect(
+        buildChannelErrorRedirectUrl(cancelReferer, "missingScopes"),
+      )
+    }
+
     return redirect(cancelReferer)
   }
 

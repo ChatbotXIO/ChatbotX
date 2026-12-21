@@ -20,7 +20,11 @@ const mocks = vi.hoisted(() => {
   }
 })
 
-vi.mock("@chatbotx.io/redis", () => ({
+// Spread the real redis module so the service's wider graph (welcome-flow
+// validation reaches `flowService`, whose contact-filter helpers read
+// `bloomFilter` from here) has every export; only `distributedStore` is faked.
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   distributedStore: {
     put: mocks.storePut,
     get: mocks.storeGet,
@@ -48,7 +52,12 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   connectionRepository: { findByProviderSourceId: vi.fn() },
 }))
 
-vi.mock("@chatbotx.io/database/schema", () => ({
+// Spread the real schema so the service's module graph (welcome-flow
+// validation reaches `flowService`, whose contact-filter helpers read
+// `contactInboxModel` from here) has every table; only `integrationTiktokModel`
+// is faked for the query assertions.
+vi.mock("@chatbotx.io/database/schema", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/schema")>()),
   integrationTiktokModel: { id: "id" },
 }))
 
