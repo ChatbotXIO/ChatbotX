@@ -531,6 +531,11 @@ describe("conversationService.markReadByContact", () => {
     })
 
     expect(transaction).toHaveBeenCalledTimes(1)
+    // ContactInbox before Conversation, like every message activity write
+    // (the opposite order deadlocks; see contact-read-inbound-lock-order-db).
+    expect(updateTracking.mock.invocationCallOrder[0]).toBeLessThan(
+      update.mock.invocationCallOrder[0],
+    )
     // Advance-only: an older receipt finishing last must not move the mark back.
     const readMark = set.mock.calls[0][0].contactLastReadAt
     expect(collectSqlText(readMark)).toContain("GREATEST(")

@@ -2857,7 +2857,18 @@ class ConversationService extends BaseService {
     const { workspaceId, conversationId, contactInboxId, contactId, seenAt } =
       props
 
+    // ContactInbox before Conversation, the order every message activity
+    // write takes (`recordInboundActivity`, `record*MessageActivity`): the
+    // opposite order deadlocks a receipt against the contact's next message.
     const trackingInvalidation = await db.transaction(async (tx) => {
+      const invalidation = await contactInboxService.updateTracking({
+        tx,
+        contactInboxId,
+        contactId,
+        workspaceId,
+        data: { contactLastReadAt: seenAt },
+      })
+
       await tx
         .update(conversationModel)
         // Advance-only: receipts are processed concurrently, so an older
@@ -2872,13 +2883,7 @@ class ConversationService extends BaseService {
           ),
         )
 
-      return await contactInboxService.updateTracking({
-        tx,
-        contactInboxId,
-        contactId,
-        workspaceId,
-        data: { contactLastReadAt: seenAt },
-      })
+      return invalidation
     })
 
     if (trackingInvalidation) {
