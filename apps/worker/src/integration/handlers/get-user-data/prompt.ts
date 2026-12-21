@@ -7,12 +7,14 @@ import {
 import { validateReplyInput } from "@chatbotx.io/business/get-user-data"
 import { signUserDataWebviewToken } from "@chatbotx.io/encryption"
 import {
+  countMessageCharacters,
   encodeContactHintQuickReplyPayload,
   encodeStepInputSkipPostback,
   type GetUserDataStepSchema,
   ReplyFormat,
   type SendTextStepSchema,
   stepTypes,
+  TIKTOK_CARD_TITLE_MAX,
 } from "@chatbotx.io/flow-config"
 import {
   MESSENGER_NATIVE_QUICK_REPLY,
@@ -22,6 +24,7 @@ import {
   WHATSAPP_NATIVE_LOCATION_REQUEST,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import { ChatJobAction, chatQueue } from "@chatbotx.io/worker-config"
 import { waitForChatJobCompletion } from "../../utils/message"
 import type { ExecuteStepProps } from "../flow"
@@ -143,9 +146,42 @@ export async function sendPrompt(
     return
   }
 
+  if (
+    sendsSkipAsSeparateCard(
+      contactInbox.channel,
+      step.message,
+      skipQuickReplies,
+    )
+  ) {
+    // The question goes out as plain text (no length cap) and Skip follows as
+    // its own card titled with the author's label, mirroring the WhatsApp
+    // location-request companion above. `enqueueFlowStepMessage` waits for
+    // each send, so the two arrive in order.
+    await sendTextPrompt(props, step.message, [], { stepQuestion: true })
+    await sendTextPrompt(props, step.skipButtonLabel.trim(), skipQuickReplies)
+    return
+  }
+
   await sendTextPrompt(props, step.message, skipQuickReplies, {
     stepQuestion: true,
   })
+}
+
+/**
+ * TikTok sends a message with quick replies as a button card whose title is
+ * the message text, capped at {@link TIKTOK_CARD_TITLE_MAX} characters; a
+ * longer question would be cut off. Only then is Skip split into its own card.
+ */
+function sendsSkipAsSeparateCard(
+  channel: string,
+  message: string,
+  skipQuickReplies: MessageButtonTemplate[],
+): boolean {
+  return (
+    channel === channelTypes.enum.tiktok &&
+    skipQuickReplies.length > 0 &&
+    countMessageCharacters(message) > TIKTOK_CARD_TITLE_MAX
+  )
 }
 
 export async function sendTextPrompt(
