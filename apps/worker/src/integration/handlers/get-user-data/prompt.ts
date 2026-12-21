@@ -11,6 +11,7 @@ import {
   encodeContactHintQuickReplyPayload,
   encodeStepInputSkipPostback,
   type GetUserDataStepSchema,
+  postCommentRefFromMetadata,
   ReplyFormat,
   type SendTextStepSchema,
   stepTypes,
@@ -25,6 +26,7 @@ import {
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { channelTypes } from "@chatbotx.io/utils/channel"
+import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
 import { ChatJobAction, chatQueue } from "@chatbotx.io/worker-config"
 import { waitForChatJobCompletion } from "../../utils/message"
 import type { ExecuteStepProps } from "../flow"
@@ -146,13 +148,7 @@ export async function sendPrompt(
     return
   }
 
-  if (
-    sendsSkipAsSeparateCard(
-      contactInbox.channel,
-      step.message,
-      skipQuickReplies,
-    )
-  ) {
+  if (await sendsSkipAsSeparateCard(props, skipQuickReplies)) {
     // The question goes out as plain text (no length cap) and Skip follows as
     // its own card titled with the author's label, mirroring the WhatsApp
     // location-request companion above. `enqueueFlowStepMessage` waits for
@@ -171,17 +167,37 @@ export async function sendPrompt(
  * TikTok sends a message with quick replies as a button card whose title is
  * the message text, capped at {@link TIKTOK_CARD_TITLE_MAX} characters; a
  * longer question would be cut off. Only then is Skip split into its own card.
+ *
+ * The length is measured on the question as the contact will read it: its
+ * `{{variables}}` resolved, since a short placeholder can hold a long value.
+ * Spintax is left unresolved here (the send resolves it, at random): a
+ * `{a|b}` block is never shorter than the variant it becomes, so the measure
+ * can only over-count, which costs an unneeded split, never a cut question.
  */
-function sendsSkipAsSeparateCard(
-  channel: string,
-  message: string,
+async function sendsSkipAsSeparateCard(
+  props: ExecuteStepProps<GetUserDataStepSchema>,
   skipQuickReplies: MessageButtonTemplate[],
-): boolean {
-  return (
-    channel === channelTypes.enum.tiktok &&
-    skipQuickReplies.length > 0 &&
-    countMessageCharacters(message) > TIKTOK_CARD_TITLE_MAX
+): Promise<boolean> {
+  const { contactInbox, conversation, step } = props
+  if (
+    contactInbox.channel !== channelTypes.enum.tiktok ||
+    skipQuickReplies.length === 0
+  ) {
+    return false
+  }
+  const postComment = postCommentRefFromMetadata(props.metadata)
+  const question = await resolveContactVariablesDeep(
+    conversation.contactId,
+    step.message,
+    {
+      contactInbox,
+      conversation,
+      ...(props.appointmentId ? { appointmentId: props.appointmentId } : {}),
+      ...(props.sentByUserId ? { sentByUserId: props.sentByUserId } : {}),
+      ...(postComment ? { postComment } : {}),
+    },
   )
+  return countMessageCharacters(question) > TIKTOK_CARD_TITLE_MAX
 }
 
 export async function sendTextPrompt(

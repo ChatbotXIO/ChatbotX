@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   add: vi.fn(),
   findWelcomeFlowIdByInbox: vi.fn(),
   findActiveById: vi.fn(),
+  exists: vi.fn(),
+  put: vi.fn(),
   warn: vi.fn(),
 }))
 
@@ -12,6 +14,9 @@ vi.mock("@chatbotx.io/business", () => ({
     findWelcomeFlowIdByInbox: mocks.findWelcomeFlowIdByInbox,
   },
   flowService: { findActiveById: mocks.findActiveById },
+}))
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedStore: { exists: mocks.exists, put: mocks.put },
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   IntegrationJobAction: { sendFlow: "sendFlow" },
@@ -28,17 +33,25 @@ const { startTiktokWelcomeFlow } = await import(
 
 const createdAt = new Date("2026-12-19T00:00:00Z")
 
+type Props = Parameters<typeof startTiktokWelcomeFlow>[0]
+
 const start = (
-  overrides: Partial<Parameters<typeof startTiktokWelcomeFlow>[0]> = {},
+  overrides: {
+    conversation?: Partial<Props["conversation"]>
+    inboxChannel?: string
+  } = {},
 ) =>
   startTiktokWelcomeFlow({
-    conversation: { id: "conv1", workspaceId: "w1" } as never,
-    message: { id: "m1", contactInboxId: "ci1", createdAt } as never,
-    inboxChannel: "tiktok",
+    conversation: {
+      id: "conv1",
+      workspaceId: "w1",
+      sourceId: null,
+      firstCustomerMessageAt: null,
+      ...overrides.conversation,
+    },
+    message: { id: "m1", contactInboxId: "ci1", createdAt },
+    inboxChannel: overrides.inboxChannel ?? "tiktok",
     inboxId: "in1",
-    isNewContact: true,
-    isFromContact: true,
-    ...overrides,
   })
 
 describe("startTiktokWelcomeFlow", () => {
@@ -48,10 +61,12 @@ describe("startTiktokWelcomeFlow", () => {
     mocks.findActiveById
       .mockReset()
       .mockResolvedValue({ id: "f1", currentVersionId: "v1" })
+    mocks.exists.mockReset().mockResolvedValue(false)
+    mocks.put.mockReset().mockResolvedValue(undefined)
     mocks.warn.mockReset()
   })
 
-  test("a new TikTok contact's first message starts the welcome flow once", async () => {
+  test("the contact's first direct message starts the welcome flow, then marks it sent", async () => {
     await expect(start()).resolves.toBe(true)
 
     expect(mocks.findWelcomeFlowIdByInbox).toHaveBeenCalledWith({
@@ -74,11 +89,51 @@ describe("startTiktokWelcomeFlow", () => {
       },
       { jobId: "tiktok-welcome-ci1" },
     )
+    expect(mocks.put).toHaveBeenCalledWith(
+      "tiktok:welcome-sent:ci1",
+      true,
+      expect.any(Number),
+    )
+    expect(mocks.add.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.put.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("a redelivery of the first message (marker = its own time) still counts as first", async () => {
+    await expect(
+      start({ conversation: { firstCustomerMessageAt: createdAt } }),
+    ).resolves.toBe(true)
+    expect(mocks.add).toHaveBeenCalledOnce()
+  })
+
+  test("a redelivery after a successful enqueue does not send it again", async () => {
+    mocks.exists.mockResolvedValue(true)
+
+    await expect(start()).resolves.toBe(true)
+    expect(mocks.add).not.toHaveBeenCalled()
+  })
+
+  test("a failed enqueue leaves no marker, so the retry enqueues again", async () => {
+    mocks.add.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(start()).rejects.toThrow("redis down")
+    expect(mocks.put).not.toHaveBeenCalled()
+
+    await expect(start()).resolves.toBe(true)
+    expect(mocks.add).toHaveBeenCalledTimes(2)
+    expect(mocks.put).toHaveBeenCalledOnce()
   })
 
   test.each([
-    ["an existing contact", { isNewContact: false }],
-    ["a message the account itself sent", { isFromContact: false }],
+    [
+      "a later message (an earlier contact message exists)",
+      {
+        conversation: {
+          firstCustomerMessageAt: new Date("2026-12-18T00:00:00Z"),
+        },
+      },
+    ],
+    ["a comment conversation", { conversation: { sourceId: "video:1" } }],
     ["another channel", { inboxChannel: "messenger" }],
   ])("%s does not start it", async (_label, overrides) => {
     await expect(start(overrides)).resolves.toBe(false)

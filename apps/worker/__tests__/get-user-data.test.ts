@@ -68,6 +68,13 @@ const resolveTenantSettings = vi.fn(async () => ({
 
 class MediaNotReadyErrorStub extends Error {}
 
+// Pass-through by default; a test swaps in a resolver to give a `{{variable}}`
+// a value.
+const resolveContactVariablesDeep = vi.fn(
+  async (_contactId: string, value: unknown) => value,
+)
+vi.mock("@chatbotx.io/variables", () => ({ resolveContactVariablesDeep }))
+
 vi.mock("@chatbotx.io/channel-registry/media-hydration", () => ({
   ensureAttachmentStored,
   MediaNotReadyError: MediaNotReadyErrorStub,
@@ -1816,6 +1823,25 @@ describe("getUserData — TikTok card title limit", () => {
         postback: "STEP_INPUT_SKIP|test-id",
       }),
     ])
+  })
+
+  test("a short placeholder whose value runs past 40 characters is measured resolved", async () => {
+    resolveContactVariablesDeep.mockImplementationOnce(
+      async (_contactId: string, value: unknown) =>
+        String(value).replace(
+          "{{question}}",
+          "Bạn vui lòng cho mình biết địa chỉ giao hàng đầy đủ nhé?",
+        ),
+    )
+
+    await getUserData(makeTiktokProps("{{question}}"))
+
+    const [prompt, skip] = flowMessageJobs()
+    expect(flowMessageJobs()).toHaveLength(2)
+    // The send resolves the variable itself; only the split decision used it.
+    expect(prompt.data.step.text).toBe("{{question}}")
+    expect(prompt.data.presetQuickReplies).toBeUndefined()
+    expect(skip.data.presetQuickReplies).toHaveLength(1)
   })
 
   test("a short question keeps Skip on the same card", async () => {

@@ -2,7 +2,6 @@ import type { IntegrationJobReceiveMessage } from "@chatbotx.io/worker-config"
 import { dispatchStoryAutomation } from "../story-automation-dispatch"
 import { receiveMessage } from "./received-message"
 import { routeIncomingInput } from "./route-incoming-input"
-import { startTiktokWelcomeFlow } from "./tiktok-welcome-flow"
 import { recordWhatsappCallPermissionReply } from "./whatsapp-call-permission-reply"
 
 /**
@@ -37,7 +36,7 @@ async function routeReceivedMessage(
     inboxChannel,
     suppressAutomation,
     stepInputSkipHandled,
-    isNewContact,
+    welcomeFlowStarted,
   } = received
 
   if (!message) {
@@ -70,6 +69,12 @@ async function routeReceivedMessage(
     return
   }
 
+  // The TikTok welcome flow answers a contact's first message; Keywords and
+  // Default Reply must not answer it as well.
+  if (welcomeFlowStarted) {
+    return
+  }
+
   const isFromContact =
     isNotPostbackOrQuickReply && message.senderType === "contact"
 
@@ -80,19 +85,6 @@ async function routeReceivedMessage(
       conversation,
       channelType,
     }))
-  ) {
-    return
-  }
-
-  if (
-    await startTiktokWelcomeFlow({
-      conversation,
-      message,
-      inboxChannel,
-      inboxId,
-      isNewContact,
-      isFromContact,
-    })
   ) {
     return
   }
