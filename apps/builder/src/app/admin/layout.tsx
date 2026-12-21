@@ -35,7 +35,9 @@ export default async function AdminLayout({
     isBillingEnabled(),
   ])
 
-  if (billingEnabled && !portalUrlWarned && !portalInternalUrl()) {
+  const portalConnected = Boolean(portalInternalUrl())
+
+  if (billingEnabled && !portalUrlWarned && !portalConnected) {
     portalUrlWarned = true
     logger.error(
       "Billing is on but PORTAL_INTERNAL_URL is unset or malformed; /pricing, /checkout and /portal will not be forwarded",
@@ -51,6 +53,7 @@ export default async function AdminLayout({
             auditLog: entitlements.has("auditLog"),
             customBranding: entitlements.has("customBranding"),
           }}
+          portalConnected={portalConnected}
           showEnterpriseItems={entitlements.enterprise}
         />
       }

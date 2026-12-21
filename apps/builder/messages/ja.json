@@ -8835,6 +8835,8 @@
     "portalWorkspaces": "ワークスペース",
     "portalPlans": "プラン",
     "portalBilling": "課金設定",
+    "portalCustomers": "顧客",
+    "portalUnappliedPayments": "未充当の支払い",
     "portalTopUpPacks": "追加チャージパック",
     "portalUsage": "使用状況",
     "portalCustomDomain": "カスタムドメイン",

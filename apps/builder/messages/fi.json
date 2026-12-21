@@ -8835,6 +8835,8 @@
     "portalWorkspaces": "Työtilat",
     "portalPlans": "Tilaukset",
     "portalBilling": "Laskutuksen asetukset",
+    "portalCustomers": "Asiakkaat",
+    "portalUnappliedPayments": "Kohdistamattomat maksut",
     "portalTopUpPacks": "Lisäpaketit",
     "portalUsage": "Käyttö",
     "portalCustomDomain": "Mukautettu verkkotunnus",

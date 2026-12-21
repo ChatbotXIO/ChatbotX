@@ -9769,6 +9769,8 @@
     "portalWorkspaces": "Workspaces",
     "portalPlans": "Plans",
     "portalBilling": "Billing setup",
+    "portalCustomers": "Customers",
+    "portalUnappliedPayments": "Unapplied payments",
     "portalTopUpPacks": "Top-up packs",
     "portalUsage": "Usage",
     "portalCustomDomain": "Custom Domain",

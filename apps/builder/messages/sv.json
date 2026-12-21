@@ -6163,6 +6163,8 @@
     "portalPaymentProcessor": "Betalningsleverantör",
     "portalPlans": "Abonnemang",
     "portalBilling": "Faktureringsinställningar",
+    "portalCustomers": "Kunder",
+    "portalUnappliedPayments": "Ej tillämpade betalningar",
     "portalTopUpPacks": "Påfyllnadspaket",
     "portalPricingPage": "Prissättning",
     "portalSmtp": "SMTP-inställningar",

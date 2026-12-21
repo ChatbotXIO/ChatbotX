@@ -23,11 +23,13 @@ export function AdminSidebar({
   licenseFeatures,
   showEnterpriseItems,
   billingEnabled,
+  portalConnected,
 }: {
   /** Per-feature license flags; a page whose feature is off would 404. */
   licenseFeatures: { auditLog: boolean; customBranding: boolean }
   showEnterpriseItems: boolean
   billingEnabled: boolean
+  portalConnected: boolean
 }) {
   const t = useTranslations()
   const tManage = useTranslations("manageSidebar")
@@ -46,6 +48,7 @@ export function AdminSidebar({
     cloud: isCloud(),
     enterprise: isEnterprise(),
     billing: billingEnabled,
+    portalConnected,
   })
 
   return (

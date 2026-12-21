@@ -13,6 +13,8 @@ import {
   SendIcon,
   ShieldCheckIcon,
   StoreIcon,
+  UsersIcon,
+  WalletIcon,
 } from "lucide-react"
 
 type AdminNavItem = {
@@ -32,7 +34,8 @@ type AdminNavGroup = {
  * The `/admin` sidebar, grouped by function. Empty groups are dropped.
  * Every item except License needs an entitled license (`entitled`); License is
  * shown on any non-cloud enterprise deployment so an admin without a license
- * can still open it and activate.
+ * can still open it and activate. The portal's Customers and Unapplied payments
+ * links also skip the license gate; they need a connected portal instead.
  */
 export function buildAdminNavGroups({
   t,
@@ -41,6 +44,7 @@ export function buildAdminNavGroups({
   cloud,
   enterprise,
   billing,
+  portalConnected,
 }: {
   t: (key: string) => string
   entitled: boolean
@@ -49,6 +53,8 @@ export function buildAdminNavGroups({
   enterprise: boolean
   /** `isBillingEnabled()`: the licensed plans/top-up portal is mounted. */
   billing: boolean
+  /** A portal URL is configured, so `/portal/*` is forwarded. */
+  portalConnected: boolean
 }): AdminNavGroup[] {
   const selfHostedEntitled = !cloud && entitled
 
@@ -150,6 +156,24 @@ export function buildAdminNavGroups({
         icon: PackageIcon,
         crossZone: true,
       })
+    }
+    // No license gate: existing customers and payments still need handling
+    // after the license expires or loses billing. The portal enforces access.
+    if (enterprise && portalConnected) {
+      licensing.push(
+        {
+          title: t("manageSidebar.portalCustomers"),
+          url: "/portal/customers",
+          icon: UsersIcon,
+          crossZone: true,
+        },
+        {
+          title: t("manageSidebar.portalUnappliedPayments"),
+          url: "/portal/unapplied-payments",
+          icon: WalletIcon,
+          crossZone: true,
+        },
+      )
     }
   }
 
