@@ -21,7 +21,11 @@ export const MAX_SOURCE_BYTES = 1024 * 1024 * 1024
 /** Instagram Reels: "Duration: 15 mins maximum". */
 const MAX_SOURCE_DURATION_MS = 15 * 60_000
 
-export const IMAGE_LONG_SIDE_MAX = 1440
+/**
+ * Instagram caps the width only ("Maximum width: 1440"), so a portrait picture
+ * keeps the 1920 a full-screen story or photo post shows.
+ */
+export const IMAGE_MAX_SIZE = { height: 1920, width: 1440 }
 export const IMAGE_MAX_BYTES = 4 * 1024 * 1024
 const PNG_MAX_BYTES = 1024 * 1024
 
@@ -209,7 +213,7 @@ export type ImageDecision =
 const JPEG_TYPES: ReadonlySet<string> = new Set(["image/jpeg", "image/jpg"])
 
 /**
- * Transcode when the file is over 4 MB, wider than 1440 (long side), not
+ * Transcode when the file is over 4 MB, larger than 1440 x 1920, not
  * jpeg/png, or a PNG over 1 MB. The re-encode keeps a source it cannot improve
  * (an animation, an undecodable file). PNG stays PNG only with real
  * transparency and within 1 MB; a larger transparent PNG becomes a JPEG.
@@ -217,10 +221,10 @@ const JPEG_TYPES: ReadonlySet<string> = new Set(["image/jpeg", "image/jpg"])
 export function decideImage(facts: ImageFacts): ImageDecision {
   const isPng = facts.mimeType === "image/png"
   const isJpeg = JPEG_TYPES.has(facts.mimeType)
-  const longSide = Math.max(facts.width, facts.height)
   const needs =
     facts.size > IMAGE_MAX_BYTES ||
-    longSide > IMAGE_LONG_SIDE_MAX ||
+    facts.width > IMAGE_MAX_SIZE.width ||
+    facts.height > IMAGE_MAX_SIZE.height ||
     !(isPng || isJpeg) ||
     (isPng && facts.size > PNG_MAX_BYTES)
   if (!needs) {

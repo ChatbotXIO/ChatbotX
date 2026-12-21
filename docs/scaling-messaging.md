@@ -91,10 +91,14 @@ worker image includes `ffmpeg` and `ffprobe` (`FFMPEG_PATH`, `FFPROBE_PATH`,
 defaults `ffmpeg` and `ffprobe`); the probe reads the upload before it is
 converted.
 
-- **Process:** `worker core` and `worker standalone` load it
-  (`MEDIA_NORMALIZE_IN_CORE=true`, the default); `worker media-normalize` runs it
-  alone (entry `src/media-normalize/worker.ts`, it ignores the flag). To move
-  re-encodes to a dedicated server, set `MEDIA_NORMALIZE_IN_CORE=false` on every
+- **Process:** the heavy worker hosts it (`MEDIA_NORMALIZE_IN_CORE=true`, the
+  default), so `worker heavy`, `worker core` and `worker standalone` all consume
+  it and no extra service is needed; `worker all` keeps it in its own process.
+  It has its own slots and lock, so a re-encode never holds a heavy step's slot,
+  but the two share the container's CPU: ffmpeg can use most of 2 CPUs on a 4K
+  video. `worker media-normalize` runs it alone (entry
+  `src/media-normalize/worker.ts`, it ignores the flag). To move re-encodes to a
+  dedicated server, set `MEDIA_NORMALIZE_IN_CORE=false` on every
   existing server and run `worker media-normalize` on the new one. Size it with
   `MEDIA_NORMALIZE_WORKER_CONCURRENCY` (1 to 4, default 1). Its job lock is 35
   minutes so a long re-encode is not redelivered.

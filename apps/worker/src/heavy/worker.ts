@@ -28,6 +28,7 @@ import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { runWorker } from "../lib/shutdown"
+import { startMediaNormalizeWorker } from "../media-normalize/start"
 import { AIFileProcessingError } from "./handlers/ai-file-processing-error"
 import { analyzeImage } from "./handlers/analyze-image"
 import { editImageOutput } from "./handlers/edit-image"
@@ -554,3 +555,9 @@ function startHeavyWorker() {
 }
 
 runWorker("heavy", startHeavyWorker)
+// Hosted here so a deployment with one service per worker consumes the queue
+// too. It is a separate queue with its own slots and lock: a long re-encode
+// never holds a heavy step's slot.
+if (env.MEDIA_NORMALIZE_IN_CORE) {
+  runWorker("media-normalize", startMediaNormalizeWorker)
+}

@@ -144,7 +144,7 @@ describe("decideImage", () => {
   test.each([
     ["over 4 MB", { ...jpeg, size: 4 * 1024 * 1024 + 1 }],
     ["wider than 1440", { ...jpeg, width: 2000 }],
-    ["taller than 1440", { ...jpeg, height: 2000 }],
+    ["taller than 1920", { ...jpeg, height: 2000 }],
     ["webp", { ...jpeg, mimeType: "image/webp" }],
     [
       "png over 1 MB",

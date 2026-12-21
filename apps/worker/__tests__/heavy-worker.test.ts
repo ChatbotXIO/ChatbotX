@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   failHeavyStep: vi.fn(),
   generateImageOutput: vi.fn(),
   integrationQueueAdd: vi.fn(),
+  isMediaNormalizeHosted: false,
   isBlockedWorkspace: vi.fn(),
   processAIFile: vi.fn(),
   waitForHeavyProviderSlot: vi.fn(),
@@ -110,9 +111,15 @@ vi.mock("../src/env", () => ({
     HEAVY_PROVIDER_MIN_INTERVAL_MS: 250,
     MUSE_TRANSCRIBE_TIMEOUT_MS: 540_000,
     HEAVY_WORKER_CONCURRENCY: 1,
+    MEDIA_NORMALIZE_IN_CORE: true,
   },
 }))
 
+vi.mock("../src/media-normalize/start", () => ({
+  startMediaNormalizeWorker: () => {
+    mocks.isMediaNormalizeHosted = true
+  },
+}))
 vi.mock("../src/lib/bootstrap", () => ({
   ensureBootstrapped: mocks.ensureBootstrapped,
 }))
@@ -224,6 +231,12 @@ function buildGenerateImageJob() {
 describe("heavy worker", () => {
   test("boots on the heavy queue", () => {
     expect(mocks.workerQueueName).toBe("heavy")
+  })
+
+  // One service per worker has no `media-normalize` service: without this host,
+  // uploads stay `processing` forever.
+  test("also consumes the media normalize queue", () => {
+    expect(mocks.isMediaNormalizeHosted).toBe(true)
   })
 
   test("uses the dedicated low concurrency setting", () => {

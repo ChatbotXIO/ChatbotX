@@ -50,6 +50,23 @@ describe("normalizeImageBytes", () => {
     })
   })
 
+  test.each([
+    ["a story-sized picture", 1080, 1920, { action: "keep" }],
+    ["a tall phone photo", 3000, 4000, { height: 1920, width: 1440 }],
+    ["a tall phone screenshot", 1440, 3200, { height: 1920, width: 864 }],
+    ["a landscape phone photo", 4000, 3000, { height: 1080, width: 1440 }],
+  ])("%s keeps the height a portrait post can show", async (_name, width, height, expected) => {
+    const bytes = await sharp({
+      create: { background: "#3366cc", channels: 3, height, width },
+    })
+      .jpeg()
+      .toBuffer()
+
+    expect(
+      await normalizeImageBytes({ bytes, mimeType: "image/jpeg" }),
+    ).toMatchObject(expected)
+  })
+
   test("a kept photo taken sideways is measured as it is shown", async () => {
     const sideways = await sharp({
       create: { background: "#fff", channels: 3, height: 400, width: 300 },

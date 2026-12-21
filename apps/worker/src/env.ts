@@ -143,8 +143,8 @@ export const env = createEnv({
     FFMPEG_PATH: z.string().min(1).default("ffmpeg"),
     // Its probe (installed with ffmpeg): reads an upload before it is converted.
     FFPROBE_PATH: z.string().min(1).default("ffprobe"),
-    // The media re-encode worker (docs/scaling-messaging.md). `false` keeps it
-    // out of `worker core` / `worker standalone` so a dedicated server (`worker
+    // The media re-encode queue (docs/scaling-messaging.md), hosted by the heavy
+    // worker. `false` keeps it out so a dedicated server (`worker
     // media-normalize`) runs it alone; a lone `worker media-normalize` ignores it.
     MEDIA_NORMALIZE_IN_CORE: z.stringbool().default(true),
     // Re-encodes of uploaded images and videos: minutes of CPU each, so few at once.
