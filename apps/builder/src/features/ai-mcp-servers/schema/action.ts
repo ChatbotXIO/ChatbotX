@@ -2,7 +2,7 @@ import { aiMcpServerAuth } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { parseBotFieldVariableText } from "@chatbotx.io/variables/bot-field-variable"
 import { z } from "zod"
-import { aiMcpServerResource } from "./resource"
+import { redactedAIMcpServerResource } from "./resource"
 
 const isPrivateBotFieldVariableText = (text: string): boolean =>
   parseBotFieldVariableText(text).status === "valid"
@@ -13,7 +13,7 @@ export const listAIMcpServersRequest = z.object({
 export type ListAIMcpServersRequest = z.infer<typeof listAIMcpServersRequest>
 
 export const listAIMcpServersResponse = z.object({
-  data: z.array(aiMcpServerResource),
+  data: z.array(redactedAIMcpServerResource),
 })
 export type ListAIMcpServersResponse = z.infer<typeof listAIMcpServersResponse>
 
@@ -44,27 +44,39 @@ export type ValidateAIMcpServerRequest = z.infer<
   typeof validateAIMcpServerRequest
 >
 
-const privateAIMcpServerAuth = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("none") }),
-  z.object({
-    type: z.literal("token"),
-    token: z.string().trim().min(1).refine(isPrivateBotFieldVariableText),
-  }),
-  z.object({
-    type: z.literal("header"),
-    headers: z.array(
-      z.object({
-        header: z.string().trim().min(1),
-        value: z.string().trim().min(1),
-      }),
-    ),
-  }),
-])
+const privateTokenSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(isPrivateBotFieldVariableText)
+const privateHeaderValueSchema = z.string().trim().min(1)
+/** A blank secret on an existing server means "keep the stored one". */
+const blankSecretSchema = z.string().trim().max(0)
 
-const privateBaseAIMcpServerRequest = z.object({
-  url: z.url(),
-  auth: privateAIMcpServerAuth,
-})
+const privateAIMcpServerAuthSchema = <
+  TToken extends z.ZodType<string, string>,
+  TValue extends z.ZodType<string, string>,
+>(
+  token: TToken,
+  value: TValue,
+) =>
+  z.discriminatedUnion("type", [
+    z.object({ type: z.literal("none") }),
+    z.object({ type: z.literal("token"), token }),
+    z.object({
+      type: z.literal("header"),
+      headers: z.array(z.object({ header: z.string().trim().min(1), value })),
+    }),
+  ])
+
+const privateAIMcpServerAuth = privateAIMcpServerAuthSchema(
+  privateTokenSchema,
+  privateHeaderValueSchema,
+)
+const keepablePrivateAIMcpServerAuth = privateAIMcpServerAuthSchema(
+  z.union([blankSecretSchema, privateTokenSchema]),
+  z.union([blankSecretSchema, privateHeaderValueSchema]),
+)
 
 /** Private Builder form schema. Public API schemas above intentionally remain unchanged. */
 export const createPrivateAIMcpServerRequest = createAIMcpServerRequest.extend({
@@ -75,13 +87,17 @@ export type CreatePrivateAIMcpServerRequest = z.infer<
 >
 
 export const updatePrivateAIMcpServerRequest = updateAIMcpServerRequest.extend({
-  auth: privateAIMcpServerAuth,
+  auth: keepablePrivateAIMcpServerAuth,
 })
 export type UpdatePrivateAIMcpServerRequest = z.infer<
   typeof updatePrivateAIMcpServerRequest
 >
 
-export const validatePrivateAIMcpServerRequest = privateBaseAIMcpServerRequest
+export const validatePrivateAIMcpServerRequest = z.object({
+  id: zodBigintAsString().optional(),
+  url: z.url(),
+  auth: keepablePrivateAIMcpServerAuth,
+})
 export type ValidatePrivateAIMcpServerRequest = z.infer<
   typeof validatePrivateAIMcpServerRequest
 >

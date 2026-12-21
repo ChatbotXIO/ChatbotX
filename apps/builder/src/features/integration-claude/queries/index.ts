@@ -5,5 +5,7 @@ export const findIntegrationClaude = async ({
   workspaceId,
 }: {
   workspaceId: string
-}): Promise<IntegrationClaudeResource | null> =>
-  (await integrationClaudeService.findByWorkspaceId(workspaceId)) ?? null
+}): Promise<IntegrationClaudeResource | null> => {
+  const row = await integrationClaudeService.findByWorkspaceId(workspaceId)
+  return row ? { id: row.id, autoReply: row.autoReply } : null
+}

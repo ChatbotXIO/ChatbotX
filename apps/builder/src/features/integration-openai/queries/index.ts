@@ -8,9 +8,9 @@ export const findIntegrationOpenAI = async ({
 }): Promise<{
   data: IntegrationOpenAIResource | null
 }> => {
-  const data = await integrationOpenAIService.findByWorkspaceId(workspaceId)
+  const row = await integrationOpenAIService.findByWorkspaceId(workspaceId)
 
   return {
-    data: data ?? null,
+    data: row ? { id: row.id, autoReply: row.autoReply } : null,
   }
 }

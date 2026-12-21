@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import {
   createAIMcpServerRequest,
   createPrivateAIMcpServerRequest,
+  updatePrivateAIMcpServerRequest,
 } from "@/features/ai-mcp-servers/schema/action"
 
 const templateInput = (token: string) => ({
@@ -33,5 +34,18 @@ describe("private MCP server token schema", () => {
     expect(
       createAIMcpServerRequest.safeParse(templateInput("{{email}}")).success,
     ).toBe(true)
+  })
+
+  test("accepts a blank token on edit only", () => {
+    expect(
+      createPrivateAIMcpServerRequest.safeParse(templateInput("")).success,
+    ).toBe(false)
+    expect(
+      updatePrivateAIMcpServerRequest.safeParse(templateInput("")).success,
+    ).toBe(true)
+    expect(
+      updatePrivateAIMcpServerRequest.safeParse(templateInput("{{email}}"))
+        .success,
+    ).toBe(false)
   })
 })

@@ -5,5 +5,7 @@ export const findIntegrationMuse = async ({
   workspaceId,
 }: {
   workspaceId: string
-}): Promise<IntegrationMuseResource | null> =>
-  (await integrationMuseService.findByWorkspaceId(workspaceId)) ?? null
+}): Promise<IntegrationMuseResource | null> => {
+  const row = await integrationMuseService.findByWorkspaceId(workspaceId)
+  return row ? { id: row.id, autoReply: row.autoReply } : null
+}

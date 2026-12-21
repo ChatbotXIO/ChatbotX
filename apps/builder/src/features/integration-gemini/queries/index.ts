@@ -5,5 +5,7 @@ export const findIntegrationGemini = async ({
   workspaceId,
 }: {
   workspaceId: string
-}): Promise<IntegrationGeminiResource | null> =>
-  (await integrationGeminiService.findByWorkspaceId(workspaceId)) ?? null
+}): Promise<IntegrationGeminiResource | null> => {
+  const row = await integrationGeminiService.findByWorkspaceId(workspaceId)
+  return row ? { id: row.id, autoReply: row.autoReply } : null
+}

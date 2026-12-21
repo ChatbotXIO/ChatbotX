@@ -5,5 +5,7 @@ export const findIntegrationDeepSeek = async ({
   workspaceId,
 }: {
   workspaceId: string
-}): Promise<IntegrationDeepseekResource | null> =>
-  (await integrationDeepSeekService.findByWorkspaceId(workspaceId)) ?? null
+}): Promise<IntegrationDeepseekResource | null> => {
+  const row = await integrationDeepSeekService.findByWorkspaceId(workspaceId)
+  return row ? { id: row.id, autoReply: row.autoReply } : null
+}

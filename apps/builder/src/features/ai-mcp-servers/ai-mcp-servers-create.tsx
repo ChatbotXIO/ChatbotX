@@ -27,10 +27,35 @@ import { useIsLocked } from "@/features/templates/components/lock-context"
 import { client } from "@/lib/orpc/orpc"
 import { createAIMcpServerAction } from "./actions/create-ai-mcp-server.action"
 import { updateAIMcpServerAction } from "./actions/update-ai-mcp-server.action"
-import { createPrivateAIMcpServerRequest } from "./schema/action"
+import {
+  createPrivateAIMcpServerRequest,
+  updatePrivateAIMcpServerRequest,
+} from "./schema/action"
 import type { AIMcpServerResource } from "./schema/resource"
 
 type ToolInfo = { name: string; description?: string }
+
+/** Stored secrets never reach the browser, so their inputs start blank. */
+const toBlankSecretAuth = (auth: AIMcpServerResource["auth"]) => {
+  if (auth.type === aiMcpServerAuthTypes.enum.token) {
+    return { type: auth.type, token: "" }
+  }
+  if (auth.type === aiMcpServerAuthTypes.enum.header) {
+    return {
+      type: auth.type,
+      headers: auth.headers.map(({ header }) => ({ header, value: "" })),
+    }
+  }
+  return { type: auth.type }
+}
+
+const webOriginOf = (url: string): string | undefined => {
+  if (!URL.canParse(url)) {
+    return
+  }
+  const { protocol, origin } = new URL(url)
+  return protocol === "http:" || protocol === "https:" ? origin : undefined
+}
 
 type AIMcpServersCreateProps = {
   workspaceId: string
@@ -85,8 +110,13 @@ export function AIMcpServersCreate({
       ? updateAIMcpServerAction.bind(null, workspaceId, initialData.id)
       : createAIMcpServerAction.bind(null, workspaceId)
 
+  const requestSchema =
+    mode === "edit"
+      ? updatePrivateAIMcpServerRequest
+      : createPrivateAIMcpServerRequest
+
   const { form, handleSubmitWithAction, resetFormAndAction } =
-    useHookFormAction(action, zodResolver(createPrivateAIMcpServerRequest), {
+    useHookFormAction(action, zodResolver(requestSchema), {
       formProps: {
         mode: "onChange",
         defaultValues: {
@@ -142,7 +172,7 @@ export function AIMcpServersCreate({
       form.reset({
         url: initialData.url,
         name: initialData.name,
-        auth: initialData.auth ?? { type: aiMcpServerAuthTypes.enum.none },
+        auth: toBlankSecretAuth(initialData.auth),
         availableTools,
         selectedTools,
       })
@@ -175,7 +205,11 @@ export function AIMcpServersCreate({
       setIsMcpServerValidating(true)
       const data =
         (await client.aiMcpServerAPIs.validateAIMcpServerAuthenticatedAPI(
-          { ...form.getValues(), workspaceId },
+          {
+            ...form.getValues(),
+            workspaceId,
+            id: mode === "edit" ? initialData?.id : undefined,
+          },
           { signal: AbortSignal.timeout(15_000) },
         )) as Record<string, { description?: string }>
 
@@ -228,6 +262,23 @@ export function AIMcpServersCreate({
     name: "auth.type",
     control: form.control,
   })
+  const watchUrl = useWatch({ name: "url", control: form.control })
+  const watchHeaders = useWatch({ name: "auth.headers", control: form.control })
+  const storedOrigin =
+    mode === "edit" && initialData ? webOriginOf(initialData.url) : undefined
+  const keepsStoredSecret =
+    storedOrigin !== undefined &&
+    initialData?.auth.type === watchAuthType &&
+    webOriginOf(watchUrl) === storedOrigin
+  const keepSecretHint = keepsStoredSecret
+    ? t("fields.instagramLoginApp.appSecretDescription")
+    : undefined
+  const storedHeaderNames = new Set(
+    initialData?.auth.type === aiMcpServerAuthTypes.enum.header
+      ? initialData.auth.headers.map(({ header }) => header.toLowerCase())
+      : [],
+  )
+
   return (
     <Dialog onOpenChange={setIsOpen} open={isOpen}>
       {trigger}
@@ -263,12 +314,13 @@ export function AIMcpServersCreate({
             {watchAuthType === aiMcpServerAuthTypes.enum.token && (
               <PlainTextEditorField
                 botFieldsOnly
+                description={keepSecretHint}
                 editorClassName="tiptap-plain-text-inline"
                 includeBotFieldVariables
                 inline
                 label={t("fields.authToken.label")}
                 name="auth.token"
-                required
+                required={!keepsStoredSecret}
                 showEmojiPicker={false}
               />
             )}
@@ -282,6 +334,14 @@ export function AIMcpServersCreate({
                     />
                     <MoveRightIcon className="size-10" />
                     <InputField
+                      description={
+                        storedHeaderNames.has(
+                          watchHeaders?.[index]?.header.trim().toLowerCase() ??
+                            "",
+                        )
+                          ? keepSecretHint
+                          : undefined
+                      }
                       name={`auth.headers.${index}.value`}
                       placeholder="Value"
                     />
