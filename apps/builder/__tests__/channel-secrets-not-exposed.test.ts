@@ -60,6 +60,7 @@ vi.mock("@/features/templates/components/locked-editor-guard", () => ({
 }))
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
   requireWorkspacePermission: vi.fn(),
+  resolveGuardedWorkspaceId: vi.fn(async () => "3"),
 }))
 vi.mock("@chatbotx.io/database/client", () => ({ findOrFail: vi.fn() }))
 vi.mock("@/lib/auth/utils", () => ({
