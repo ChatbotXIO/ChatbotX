@@ -2086,10 +2086,10 @@
       "label": "ID Liên hệ"
     },
     "channelIdentity": {
-      "psid": "PSID (ID theo Trang)",
-      "igsid": "IGSID (ID theo Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID người dùng theo doanh nghiệp)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID người dùng Zalo",
       "telegramChatId": "Chat ID Telegram",
       "tiktokUserId": "ID người dùng TikTok",
@@ -2097,7 +2097,12 @@
       "webchatGuestId": "ID khách Webchat",
       "externalId": "ID bên ngoài",
       "channelId": "ID kênh",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE User ID",
+      "hint": {
+        "psid": "ID theo Trang",
+        "igsid": "ID theo Instagram",
+        "bsuid": "ID người dùng theo doanh nghiệp"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Theo dõi doanh nghiệp",
@@ -16973,6 +16978,14 @@
       "label": "Lọc cuộc trò chuyện từ bài viết này",
       "notFound": "Bài viết này chưa có trong danh sách bài viết của bạn.",
       "error": "Không thể tra cứu bài viết này."
+    },
+    "inboxShortcut": {
+      "label": "Lọc cuộc trò chuyện theo hộp thư này",
+      "alreadyApplied": "Đang lọc theo hộp thư này.",
+      "limitReached": "Bộ lọc hộp thư đã đầy ({max} hộp thư).",
+      "confirmTitle": "Thêm hộp thư này vào bộ lọc?",
+      "confirmDescription": "Bộ lọc hộp thư đang có hộp thư khác ({count}). {name} sẽ được thêm vào, các hộp thư đã chọn vẫn được giữ trong bộ lọc.",
+      "confirm": "Thêm vào bộ lọc"
     },
     "empty": "Không có cuộc trò chuyện",
     "invalid": "Không thể áp dụng các bộ lọc này.",

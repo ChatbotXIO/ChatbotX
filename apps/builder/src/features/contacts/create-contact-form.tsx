@@ -220,6 +220,8 @@ export function CreateContactForm({
 
         {isWhatsapp && (
           <InputField
+            description={t("fields.channelIdentity.hint.bsuid")}
+            descriptionType="tooltip"
             label={t("fields.channelIdentity.bsuid")}
             name="sourceUserId"
             placeholder="US.13491208655302741918"

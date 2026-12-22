@@ -1797,10 +1797,10 @@
       "label": "ID do contato"
     },
     "channelIdentity": {
-      "psid": "PSID (ID por Página)",
-      "igsid": "IGSID (ID por Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID de usuário por empresa)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID de usuário do Zalo",
       "telegramChatId": "ID do chat do Telegram",
       "tiktokUserId": "ID de usuário do TikTok",
@@ -1808,7 +1808,12 @@
       "webchatGuestId": "ID de visitante do Webchat",
       "externalId": "ID externo",
       "channelId": "ID do canal",
-      "lineUserId": "ID de usuário do LINE"
+      "lineUserId": "ID de usuário do LINE",
+      "hint": {
+        "psid": "ID por Página",
+        "igsid": "ID por Instagram",
+        "bsuid": "ID de usuário por empresa"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Segue a empresa",
@@ -16973,6 +16978,14 @@
       "label": "Filtrar conversas desta publicação",
       "notFound": "Esta publicação ainda não está na sua lista de publicações.",
       "error": "Não foi possível buscar esta publicação."
+    },
+    "inboxShortcut": {
+      "label": "Filtrar conversas desta caixa de entrada",
+      "alreadyApplied": "Já está filtrando por esta caixa de entrada.",
+      "limitReached": "O filtro de caixas de entrada está cheio ({max} caixas).",
+      "confirmTitle": "Adicionar esta caixa de entrada ao filtro?",
+      "confirmDescription": "O filtro de caixas de entrada já tem outras caixas ({count}). {name} será adicionada e as caixas já escolhidas continuam no filtro.",
+      "confirm": "Adicionar ao filtro"
     },
     "empty": "Nenhuma conversa",
     "invalid": "Não é possível aplicar estes filtros.",

@@ -18,6 +18,8 @@ export type ContactEditableField = {
   key: string
   icon: LucideIcon
   label: string
+  // Shown on hover next to the label, e.g. the meaning of an acronym (BSUID).
+  description?: string
   value: string | null | undefined
   formValue?: string | null | undefined
   contactInboxId?: string | null | undefined

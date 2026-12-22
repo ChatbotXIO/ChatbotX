@@ -407,10 +407,10 @@
       "label": "ID contatto"
     },
     "channelIdentity": {
-      "psid": "PSID (ID specifico della Pagina)",
-      "igsid": "IGSID (ID specifico di Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID utente specifico dell’azienda)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID utente Zalo",
       "telegramChatId": "ID chat Telegram",
       "tiktokUserId": "ID utente TikTok",
@@ -418,7 +418,12 @@
       "webchatGuestId": "ID ospite Webchat",
       "externalId": "ID esterno",
       "channelId": "ID canale",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE User ID",
+      "hint": {
+        "psid": "ID specifico della Pagina",
+        "igsid": "ID specifico di Instagram",
+        "bsuid": "ID utente specifico dell’azienda"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Segue l'attività",
@@ -16973,6 +16978,14 @@
       "label": "Filtra le conversazioni di questo post",
       "notFound": "Questo post non è ancora nel tuo elenco di post.",
       "error": "Impossibile cercare questo post."
+    },
+    "inboxShortcut": {
+      "label": "Filtra le conversazioni di questa casella",
+      "alreadyApplied": "Il filtro per questa casella è già attivo.",
+      "limitReached": "Il filtro delle caselle è pieno ({max} caselle).",
+      "confirmTitle": "Aggiungere questa casella al filtro?",
+      "confirmDescription": "Il filtro delle caselle contiene già altre caselle ({count}). {name} verrà aggiunta e le caselle già scelte restano nel filtro.",
+      "confirm": "Aggiungi al filtro"
     },
     "empty": "Nessuna conversazione",
     "invalid": "Impossibile applicare questi filtri.",

@@ -8350,10 +8350,10 @@
       "label": "מזהה איש קשר"
     },
     "channelIdentity": {
-      "psid": "PSID (מזהה ייחודי לדף)",
-      "igsid": "IGSID (מזהה ייחודי ל-Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (מזהה משתמש ייחודי לעסק)",
+      "bsuid": "BSUID",
       "zaloUserId": "מזהה משתמש ב-Zalo",
       "telegramChatId": "מזהה צ'אט ב-Telegram",
       "tiktokUserId": "מזהה משתמש ב-TikTok",
@@ -8361,7 +8361,12 @@
       "webchatGuestId": "מזהה אורח ב-Webchat",
       "externalId": "מזהה חיצוני",
       "channelId": "מזהה ערוץ",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE User ID",
+      "hint": {
+        "psid": "מזהה ייחודי לדף",
+        "igsid": "מזהה ייחודי ל-Instagram",
+        "bsuid": "מזהה משתמש ייחודי לעסק"
+      }
     },
     "channelProfile": {
       "followsBusiness": "עוקב אחרי העסק",
@@ -16973,6 +16978,14 @@
       "label": "סינון שיחות מהפוסט הזה",
       "notFound": "הפוסט הזה עדיין לא נמצא ברשימת הפוסטים שלכם.",
       "error": "לא ניתן לאתר את הפוסט הזה."
+    },
+    "inboxShortcut": {
+      "label": "סינון שיחות מתיבת דואר נכנס זו",
+      "alreadyApplied": "כבר מסננים לפי תיבת דואר נכנס זו.",
+      "limitReached": "מסנן תיבות הדואר הנכנס מלא ({max} תיבות).",
+      "confirmTitle": "להוסיף את תיבת הדואר הנכנס הזו למסנן?",
+      "confirmDescription": "במסנן תיבות הדואר הנכנס כבר יש תיבות אחרות ({count}). {name} תתווסף, והתיבות שכבר נבחרו יישארו במסנן.",
+      "confirm": "הוספה למסנן"
     },
     "empty": "אין שיחות",
     "invalid": "לא ניתן להחיל את המסננים האלה.",

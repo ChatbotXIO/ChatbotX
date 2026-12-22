@@ -2043,10 +2043,10 @@
       "label": "ID del contacto"
     },
     "channelIdentity": {
-      "psid": "PSID (ID por página)",
-      "igsid": "IGSID (ID por Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID de usuario por empresa)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID de usuario de Zalo",
       "telegramChatId": "ID de chat de Telegram",
       "tiktokUserId": "ID de usuario de TikTok",
@@ -2054,7 +2054,12 @@
       "webchatGuestId": "ID de invitado de Webchat",
       "externalId": "ID externo",
       "channelId": "ID del canal",
-      "lineUserId": "ID de usuario de LINE"
+      "lineUserId": "ID de usuario de LINE",
+      "hint": {
+        "psid": "ID por página",
+        "igsid": "ID por Instagram",
+        "bsuid": "ID de usuario por empresa"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Sigue al negocio",
@@ -16973,6 +16978,14 @@
       "label": "Filtrar conversaciones de esta publicación",
       "notFound": "Esta publicación aún no está en tu lista de publicaciones.",
       "error": "No se pudo buscar esta publicación."
+    },
+    "inboxShortcut": {
+      "label": "Filtrar conversaciones de esta bandeja",
+      "alreadyApplied": "Ya se filtra por esta bandeja.",
+      "limitReached": "El filtro de bandejas está lleno ({max} bandejas).",
+      "confirmTitle": "¿Añadir esta bandeja al filtro?",
+      "confirmDescription": "El filtro de bandejas ya tiene otras bandejas ({count}). Se añadirá {name} y las bandejas elegidas seguirán en el filtro.",
+      "confirm": "Añadir al filtro"
     },
     "empty": "Sin conversaciones",
     "invalid": "No se pueden aplicar estos filtros.",

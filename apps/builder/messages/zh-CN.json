@@ -3036,10 +3036,10 @@
       "label": "联系人 ID"
     },
     "channelIdentity": {
-      "psid": "PSID (主页范围 ID)",
-      "igsid": "IGSID (Instagram 范围 ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (企业范围用户 ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo 用户 ID",
       "telegramChatId": "Telegram 聊天 ID",
       "tiktokUserId": "TikTok 用户 ID",
@@ -3047,7 +3047,12 @@
       "webchatGuestId": "网页聊天访客 ID",
       "externalId": "外部 ID",
       "channelId": "渠道 ID",
-      "lineUserId": "LINE 用户 ID"
+      "lineUserId": "LINE 用户 ID",
+      "hint": {
+        "psid": "主页范围 ID",
+        "igsid": "Instagram 范围 ID",
+        "bsuid": "企业范围用户 ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "关注了商家",
@@ -16973,6 +16978,14 @@
       "label": "筛选此帖子的会话",
       "notFound": "此帖子尚未在你的帖子列表中。",
       "error": "无法查找此帖子。"
+    },
+    "inboxShortcut": {
+      "label": "筛选此收件箱的会话",
+      "alreadyApplied": "已按此收件箱筛选。",
+      "limitReached": "收件箱筛选已满（{max} 个）。",
+      "confirmTitle": "将此收件箱加入筛选？",
+      "confirmDescription": "收件箱筛选中已有其他收件箱（{count} 个）。将添加 {name}，已选的收件箱仍保留在筛选中。",
+      "confirm": "加入筛选"
     },
     "empty": "暂无会话",
     "invalid": "无法应用这些筛选条件。",

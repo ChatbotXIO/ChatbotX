@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import en from "../../../../../messages/en.json"
 import {
+  identityHint,
   resolveSourceIdentity,
   sourceIdentityConfigByChannel,
 } from "../channel-identity"
@@ -132,5 +133,24 @@ describe("resolveSourceIdentity with a masked channel id", () => {
         sourceUserId: null,
       }),
     ).toMatchObject({ value: "psid-1" })
+  })
+})
+
+describe("identityHint", () => {
+  const t = (key: string) => String(lookup(key))
+
+  test.each([
+    ["fields.channelIdentity.psid", "PSID", "Page-Scoped ID"],
+    ["fields.channelIdentity.igsid", "IGSID", "Instagram-Scoped ID"],
+    ["fields.channelIdentity.bsuid", "BSUID", "Business-Scoped User ID"],
+  ])("%s stays a short label and spells its meaning out on hover", (labelKey, label, hint) => {
+    expect(t(labelKey)).toBe(label)
+    expect(identityHint(labelKey, t)).toBe(hint)
+  })
+
+  test("a label that says it all, or any other key, has no hint", () => {
+    expect(identityHint("fields.channelIdentity.whatsappId", t)).toBeUndefined()
+    expect(identityHint("fields.waUserName.label", t)).toBeUndefined()
+    expect(identityHint("constructor", t)).toBeUndefined()
   })
 })

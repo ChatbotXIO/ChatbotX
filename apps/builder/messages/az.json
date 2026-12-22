@@ -2094,10 +2094,10 @@
       "label": "Kontakt ID-si"
     },
     "channelIdentity": {
-      "psid": "PSID (Səhifəyə aid ID)",
-      "igsid": "IGSID (Instagram-a aid ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (Biznesə aid istifadəçi ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo istifadəçi ID",
       "telegramChatId": "Telegram çat ID",
       "tiktokUserId": "TikTok istifadəçi ID",
@@ -2105,7 +2105,12 @@
       "webchatGuestId": "Webchat qonaq ID",
       "externalId": "Xarici ID",
       "channelId": "Kanal ID",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE User ID",
+      "hint": {
+        "psid": "Səhifəyə aid ID",
+        "igsid": "Instagram-a aid ID",
+        "bsuid": "Biznesə aid istifadəçi ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Biznesi izləyir",
@@ -16973,6 +16978,14 @@
       "label": "Söhbətləri bu paylaşıma görə süz",
       "notFound": "Bu paylaşım hələ paylaşım siyahınızda yoxdur.",
       "error": "Bu paylaşımı axtarmaq mümkün olmadı."
+    },
+    "inboxShortcut": {
+      "label": "Bu gələnlər qutusundan söhbətləri filtrlə",
+      "alreadyApplied": "Artıq bu gələnlər qutusu üzrə filtrlənir.",
+      "limitReached": "Gələnlər qutusu filtri doludur ({max} qutu).",
+      "confirmTitle": "Bu gələnlər qutusu filtrə əlavə edilsin?",
+      "confirmDescription": "Gələnlər qutusu filtrində artıq başqa qutular var ({count}). {name} əlavə olunacaq, seçilmiş qutular filtrdə qalacaq.",
+      "confirm": "Filtrə əlavə et"
     },
     "empty": "Söhbət yoxdur",
     "invalid": "Bu filtrləri tətbiq etmək mümkün deyil.",

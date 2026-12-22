@@ -2043,10 +2043,10 @@
       "label": "معرّف جهة الاتصال"
     },
     "channelIdentity": {
-      "psid": "PSID (معرّف خاص بالصفحة)",
-      "igsid": "IGSID (معرّف خاص بـ Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (معرّف مستخدم خاص بالنشاط التجاري)",
+      "bsuid": "BSUID",
       "zaloUserId": "معرّف مستخدم Zalo",
       "telegramChatId": "معرّف دردشة Telegram",
       "tiktokUserId": "معرّف مستخدم TikTok",
@@ -2054,7 +2054,12 @@
       "webchatGuestId": "معرّف زائر Webchat",
       "externalId": "المعرّف الخارجي",
       "channelId": "معرّف القناة",
-      "lineUserId": "معرّف مستخدم LINE"
+      "lineUserId": "معرّف مستخدم LINE",
+      "hint": {
+        "psid": "معرّف خاص بالصفحة",
+        "igsid": "معرّف خاص بـ Instagram",
+        "bsuid": "معرّف مستخدم خاص بالنشاط التجاري"
+      }
     },
     "channelProfile": {
       "followsBusiness": "يتابع النشاط التجاري",
@@ -16973,6 +16978,14 @@
       "label": "تصفية المحادثات من هذا المنشور",
       "notFound": "هذا المنشور غير موجود في قائمة منشوراتك بعد.",
       "error": "تعذّر البحث عن هذا المنشور."
+    },
+    "inboxShortcut": {
+      "label": "تصفية المحادثات من صندوق الوارد هذا",
+      "alreadyApplied": "التصفية حسب صندوق الوارد هذا مفعّلة بالفعل.",
+      "limitReached": "عامل تصفية صناديق الوارد ممتلئ ({max} صندوق وارد).",
+      "confirmTitle": "إضافة صندوق الوارد هذا إلى عامل التصفية؟",
+      "confirmDescription": "يحتوي عامل تصفية صناديق الوارد بالفعل على صناديق وارد أخرى ({count}). ستتم إضافة {name} وستبقى صناديق الوارد المختارة في عامل التصفية.",
+      "confirm": "إضافة إلى عامل التصفية"
     },
     "empty": "لا توجد محادثات",
     "invalid": "لا يمكن تطبيق هذه المرشحات.",

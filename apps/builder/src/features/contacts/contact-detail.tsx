@@ -27,6 +27,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@chatbotx.io/ui/components/ui/dropdown-menu"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@chatbotx.io/ui/components/ui/tooltip"
 import { CALL_CAPABLE_CHANNELS } from "@chatbotx.io/utils/channel"
 import {
   DATE_FORMAT,
@@ -65,7 +70,7 @@ import { customFieldIconsMap } from "../custom-fields/provider/custom-field-hook
 import { useTimeDisplayFormat } from "../workspaces/provider/workspace-display-settings-provider"
 import { MessagingWindowRow } from "./components/messaging-window-row"
 import { EditContactField } from "./edit-contact-field"
-import { resolveSourceIdentity } from "./lib/channel-identity"
+import { identityHint, resolveSourceIdentity } from "./lib/channel-identity"
 import { toHttpUrl } from "./lib/http-url"
 import {
   applyContactInboxProfile,
@@ -104,6 +109,37 @@ function ReadOnlyFieldValue({
     <div className={`${READ_ONLY_VALUE_CLASS} text-muted-foreground`}>
       {children}
     </div>
+  )
+}
+
+/**
+ * The label column of a field row. It is a third of a narrow panel, so a long
+ * label (or a long translation of one) is cut: hovering it shows the whole
+ * label and, for an acronym such as BSUID, what it stands for. A label with a
+ * meaning also takes keyboard focus, since that text is not on screen.
+ */
+function FieldLabel({
+  description,
+  icon: Icon,
+  label,
+}: Pick<ContactEditableField, "description" | "icon" | "label">) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <div
+            className="flex min-w-0 basis-1/3 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            tabIndex={description ? 0 : undefined}
+          >
+            <Icon aria-hidden className="size-4 shrink-0" />
+            <div className="flex-1 truncate dark:text-gray-400">{label}</div>
+          </div>
+        }
+      />
+      <TooltipContent align="start" side="left">
+        {description ? `${label}: ${description}` : label}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -170,6 +206,7 @@ const buildSourceIdField = (
       key: "sourceId",
       icon: FingerprintIcon,
       label: t(identity.labelKey),
+      description: identityHint(identity.labelKey, t),
       value: identity.value,
       type: "shortText",
       readOnly: true,
@@ -835,12 +872,11 @@ export const ContactDetail = ({
 
           return (
             <div className="flex w-full items-center gap-1" key={editable.key}>
-              <div className="flex basis-1/3 flex-wrap items-center gap-1 truncate">
-                <editable.icon className="size-4" />
-                <div className="flex-1 truncate dark:text-gray-400">
-                  {editable.label}
-                </div>
-              </div>
+              <FieldLabel
+                description={editable.description}
+                icon={editable.icon}
+                label={editable.label}
+              />
 
               {editable.readOnly ? (
                 <ReadOnlyFieldValue href={editable.href}>

@@ -2043,10 +2043,10 @@
       "label": "Kişi Kimliği"
     },
     "channelIdentity": {
-      "psid": "PSID (Sayfaya özel kimlik)",
-      "igsid": "IGSID (Instagram’a özel kimlik)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (İşletmeye özel kullanıcı kimliği)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo Kullanıcı Kimliği",
       "telegramChatId": "Telegram Sohbet Kimliği",
       "tiktokUserId": "TikTok Kullanıcı Kimliği",
@@ -2054,7 +2054,12 @@
       "webchatGuestId": "Webchat Ziyaretçi Kimliği",
       "externalId": "Harici Kimlik",
       "channelId": "Kanal Kimliği",
-      "lineUserId": "LINE Kullanıcı Kimliği"
+      "lineUserId": "LINE Kullanıcı Kimliği",
+      "hint": {
+        "psid": "Sayfaya özel kimlik",
+        "igsid": "Instagram’a özel kimlik",
+        "bsuid": "İşletmeye özel kullanıcı kimliği"
+      }
     },
     "channelProfile": {
       "followsBusiness": "İşletmeyi takip ediyor",
@@ -16973,6 +16978,14 @@
       "label": "Görüşmeleri bu gönderiye göre filtrele",
       "notFound": "Bu gönderi henüz gönderi listenizde yok.",
       "error": "Bu gönderi aranamadı."
+    },
+    "inboxShortcut": {
+      "label": "Bu gelen kutusundaki konuşmaları filtrele",
+      "alreadyApplied": "Bu gelen kutusuna göre zaten filtreleniyor.",
+      "limitReached": "Gelen kutusu filtresi dolu ({max} gelen kutusu).",
+      "confirmTitle": "Bu gelen kutusu filtreye eklensin mi?",
+      "confirmDescription": "Gelen kutusu filtresinde zaten başka gelen kutuları var ({count}). {name} eklenecek ve seçili gelen kutuları filtrede kalacak.",
+      "confirm": "Filtreye ekle"
     },
     "empty": "Görüşme yok",
     "invalid": "Bu filtreler uygulanamıyor.",

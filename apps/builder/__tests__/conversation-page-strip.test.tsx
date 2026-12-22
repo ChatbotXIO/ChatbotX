@@ -1,5 +1,6 @@
 import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
-import { act } from "react"
+import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing"
+import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import type { ListConversationItemResource } from "@/features/conversations/schema/resource"
@@ -18,6 +19,8 @@ vi.mock("next-intl", () => ({
   }),
 }))
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
+const toast = vi.hoisted(() => ({ info: vi.fn(), error: vi.fn() }))
+vi.mock("sonner", () => ({ toast }))
 vi.mock("@/lib/orpc/query", () => ({
   orpc: {
     inboxesAPI: {
@@ -72,9 +75,40 @@ describe("ConversationPageStrip page link", () => {
     container.remove()
   })
 
-  const render = (item: ListConversationItemResource) =>
+  let urlUpdates: UrlUpdateEvent[] = []
+
+  /** The strip reads and writes the funnel's Inbox filter in the URL. */
+  const withUrl = (children: ReactNode, searchParams = "") => (
+    <NuqsTestingAdapter
+      onUrlUpdate={(event) => urlUpdates.push(event)}
+      searchParams={searchParams}
+    >
+      {children}
+    </NuqsTestingAdapter>
+  )
+
+  const render = (item: ListConversationItemResource, searchParams = "") =>
     act(() => {
-      root.render(<ConversationPageStrip conversation={item} />)
+      urlUpdates = []
+      root.render(
+        withUrl(<ConversationPageStrip conversation={item} />, searchParams),
+      )
+    })
+
+  const clickButtonByText = (scope: ParentNode | null, text: string) =>
+    act(() => {
+      Array.from(scope?.querySelectorAll("button") ?? [])
+        .find((button) => button.textContent === text)
+        ?.click()
+    })
+
+  const clickFilter = () =>
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>(
+          'button[aria-label^="inboxFilters.inboxShortcut.label"]',
+        )
+        ?.click()
     })
 
   test.each([
@@ -87,13 +121,17 @@ describe("ConversationPageStrip page link", () => {
     avatarState.data = []
     await act(() => {
       root.render(
-        <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
-          <ConversationPageStrip
-            conversation={conversation([
-              contactInbox("1", "messenger", "My Page"),
-            ])}
-          />
-        </WorkspaceDisplaySettingsProvider>,
+        withUrl(
+          <WorkspaceDisplaySettingsProvider
+            timeDisplayFormat={timeDisplayFormat}
+          >
+            <ConversationPageStrip
+              conversation={conversation([
+                contactInbox("1", "messenger", "My Page"),
+              ])}
+            />
+          </WorkspaceDisplaySettingsProvider>,
+        ),
       )
     })
 
@@ -161,5 +199,100 @@ describe("ConversationPageStrip page link", () => {
     await render(conversation([contactInbox("1", "messenger", "My Page")]))
 
     expect(container.querySelector("a")).toBeNull()
+  })
+
+  test("the filter shortcut sets the inbox filter when none is chosen", async () => {
+    avatarState.data = []
+    await render(conversation([contactInbox("1", "whatsapp", "Shop line")]))
+
+    await clickFilter()
+
+    expect(urlUpdates.at(-1)?.searchParams.get("inboxIds")).toBe("1")
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+  })
+
+  test("the filter shortcut asks before adding to other chosen inboxes, and keeps them", async () => {
+    avatarState.data = []
+    await render(
+      conversation([contactInbox("1", "whatsapp", "Shop line")]),
+      "?inboxIds=9",
+    )
+
+    await clickFilter()
+
+    expect(urlUpdates).toHaveLength(0)
+    const dialog = document.querySelector('[role="alertdialog"]')
+    expect(dialog?.textContent).toContain(
+      "inboxFilters.inboxShortcut.confirmDescription:1|Shop line",
+    )
+
+    await clickButtonByText(dialog, "inboxFilters.inboxShortcut.confirm")
+
+    expect(urlUpdates.at(-1)?.searchParams.get("inboxIds")).toBe("9,1")
+  })
+
+  test("the filter shortcut changes nothing when the inbox is already chosen", async () => {
+    avatarState.data = []
+    toast.info.mockClear()
+    await render(
+      conversation([contactInbox("1", "whatsapp", "Shop line")]),
+      "?inboxIds=1",
+    )
+
+    await clickFilter()
+
+    expect(urlUpdates).toHaveLength(0)
+    expect(toast.info).toHaveBeenCalledWith(
+      "inboxFilters.inboxShortcut.alreadyApplied",
+    )
+  })
+
+  test("cancelling the warning keeps the inbox filter as it was", async () => {
+    avatarState.data = []
+    await render(
+      conversation([contactInbox("1", "whatsapp", "Shop line")]),
+      "?inboxIds=9",
+    )
+
+    await clickFilter()
+    await clickButtonByText(
+      document.querySelector('[role="alertdialog"]'),
+      "actions.cancel",
+    )
+
+    expect(urlUpdates).toHaveLength(0)
+  })
+
+  test("a page folded into +N keeps its filter shortcut", async () => {
+    avatarState.data = []
+    await render(
+      conversation([
+        contactInbox("1", "whatsapp", "Page 1"),
+        contactInbox("2", "zalo", "Page 2"),
+        contactInbox("3", "messenger", "Page 3"),
+        contactInbox("4", "instagram", "Page 4"),
+      ]),
+    )
+
+    // The wide strip shows three pages and folds the fourth into "+1".
+    await clickButtonByText(container, "morePages:1")
+    const popup = document.querySelector('[role="dialog"]')
+    expect(popup?.textContent).toContain("Page 4")
+    expect(
+      popup
+        ?.querySelector(
+          'button[aria-label^="inboxFilters.inboxShortcut.label"]',
+        )
+        ?.getAttribute("aria-label"),
+    ).toBe("inboxFilters.inboxShortcut.label: Page 4")
+    await act(() => {
+      popup
+        ?.querySelector<HTMLButtonElement>(
+          'button[aria-label^="inboxFilters.inboxShortcut.label"]',
+        )
+        ?.click()
+    })
+
+    expect(urlUpdates.at(-1)?.searchParams.get("inboxIds")).toBe("4")
   })
 })
