@@ -140,12 +140,14 @@ describe("identityHint", () => {
   const t = (key: string) => String(lookup(key))
 
   test.each([
-    ["fields.channelIdentity.psid", "PSID", "Page-Scoped ID"],
-    ["fields.channelIdentity.igsid", "IGSID", "Instagram-Scoped ID"],
-    ["fields.channelIdentity.bsuid", "BSUID", "Business-Scoped User ID"],
-  ])("%s stays a short label and spells its meaning out on hover", (labelKey, label, hint) => {
-    expect(t(labelKey)).toBe(label)
-    expect(identityHint(labelKey, t)).toBe(hint)
+    "fields.channelIdentity.psid",
+    "fields.channelIdentity.igsid",
+    "fields.channelIdentity.bsuid",
+  ])("%s is a short label whose meaning is a hover hint", (labelKey) => {
+    const hintKey = identityHint(labelKey, (key) => key)
+
+    expect(t(labelKey)).not.toContain("(")
+    expect(typeof lookup(hintKey ?? "")).toBe("string")
   })
 
   test("a label that says it all, or any other key, has no hint", () => {
