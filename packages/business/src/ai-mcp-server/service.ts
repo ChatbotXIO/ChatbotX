@@ -44,6 +44,18 @@ export type CreateAIMcpServerRequest = {
 
 export type UpdateAIMcpServerRequest = CreateAIMcpServerRequest
 
+type ResolvedKeptAuth =
+  | { ok: true; auth: AIMcpServerAuth }
+  | { ok: false; missing: { header: string; index: number }[] | "token" }
+
+const webOriginOf = (url: string): string | undefined => {
+  if (!URL.canParse(url)) {
+    return
+  }
+  const { protocol, origin } = new URL(url)
+  return protocol === "http:" || protocol === "https:" ? origin : undefined
+}
+
 class AiMcpServerService extends BaseService {
   async findBy(props: FindByProps): Promise<AIMCPServerModel | undefined> {
     const { tx = db, where } = props
@@ -84,6 +96,50 @@ class AiMcpServerService extends BaseService {
       ),
     ])
     return { data, pageCount: Math.ceil(total / pagination.limit) }
+  }
+
+  /**
+   * Fills the blank secrets of an edited server from the stored one. A stored
+   * secret is only reused for the origin it was saved for.
+   */
+  resolveKeptAuth(
+    stored: Pick<AIMCPServerModel, "url" | "auth"> | undefined,
+    next: { url: string; auth: AIMcpServerAuth },
+  ): ResolvedKeptAuth {
+    const { auth } = next
+    const nextOrigin = webOriginOf(next.url)
+    const kept =
+      stored && nextOrigin && webOriginOf(stored.url) === nextOrigin
+        ? stored.auth
+        : undefined
+
+    if (auth.type === "token") {
+      const token =
+        auth.token || (kept?.type === "token" ? kept.token : undefined)
+      return token
+        ? { ok: true, auth: { ...auth, token } }
+        : { ok: false, missing: "token" }
+    }
+
+    if (auth.type === "header") {
+      const keptValues = new Map(
+        kept?.type === "header"
+          ? kept.headers.map((h) => [h.header.toLowerCase(), h.value])
+          : [],
+      )
+      const headers = auth.headers.map(({ header, value }) => ({
+        header,
+        value: value || (keptValues.get(header.toLowerCase()) ?? ""),
+      }))
+      const missing = headers.flatMap(({ header, value }, index) =>
+        value ? [] : [{ header, index }],
+      )
+      return missing.length > 0
+        ? { ok: false, missing }
+        : { ok: true, auth: { ...auth, headers } }
+    }
+
+    return { ok: true, auth }
   }
 
   async create(workspaceId: string, data: CreateAIMcpServerRequest) {

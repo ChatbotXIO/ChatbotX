@@ -12,7 +12,7 @@ import { disconnectThreadsAction } from "../actions/disconnect.action"
 export function ThreadsDisconnect({
   integrationThreads,
 }: {
-  integrationThreads: IntegrationThreadsModel
+  integrationThreads: Pick<IntegrationThreadsModel, "id">
 }) {
   const t = useTranslations()
   const router = useRouter()

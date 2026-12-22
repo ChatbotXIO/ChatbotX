@@ -12,7 +12,7 @@ import { reconnectInstagramAction } from "../actions/reconnect.action"
 export function InstagramReconnect({
   integrationInstagram,
 }: {
-  integrationInstagram: IntegrationInstagramModel
+  integrationInstagram: Pick<IntegrationInstagramModel, "id">
 }) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()

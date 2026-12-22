@@ -1,12 +1,11 @@
-import { getIdFromParams } from "@chatbotx.io/utils"
 import { ArrowLeftIcon } from "lucide-react"
 import Link from "next/link"
-import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 import { TestQueryPage } from "@/features/ai-files/components/test-query/test-query-page"
 import { listAIFiles } from "@/features/ai-files/queries"
 import { AITab } from "@/features/ai-hub/ai-hub-breadcrumb"
+import { resolveGuardedWorkspaceId } from "@/lib/auth/require-workspace-permission"
 
 type TestQueryPageProps = {
   params: Promise<{ workspaceId: string }>
@@ -15,10 +14,7 @@ type TestQueryPageProps = {
 export default async function AIFilesTestQueryPage({
   params,
 }: TestQueryPageProps) {
-  const workspaceId = getIdFromParams(await params, "workspaceId")
-  if (!workspaceId) {
-    return notFound()
-  }
+  const workspaceId = await resolveGuardedWorkspaceId(params, "flows")
   const t = await getTranslations()
   const { data: files } = await listAIFiles({ workspaceId })
 

@@ -5,7 +5,6 @@ import {
   type WebchatConversationStarterType,
   webchatConversationStarterType,
 } from "@chatbotx.io/database/partials"
-import type { IntegrationWebchatModel } from "@chatbotx.io/database/types"
 import { ColorPickerField } from "@chatbotx.io/ui/components/form/color-picker-field"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
@@ -39,11 +38,12 @@ import { LockedContent } from "@/features/templates/components/locked-editor"
 import { useWorkspaceId } from "@/hooks/routing"
 import { updateWebchatAction } from "../actions/update-webchat.action"
 import { updateWebchatRequest } from "../schema/mutation"
+import type { IntegrationWebchatSettings } from "../schema/resource"
 import AuthorizedDomainField from "./authorized-domain-field"
 import PersistentMenuField from "./persistent-menu-field"
 
 type UpdateWebchatFormProps = {
-  integrationWebchat: IntegrationWebchatModel | null
+  integrationWebchat: IntegrationWebchatSettings | null
   markReadOnOutbound: boolean
 }
 

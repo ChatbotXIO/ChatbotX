@@ -1,6 +1,5 @@
 "use client"
 
-import type { IntegrationWebchatModel } from "@chatbotx.io/database/types"
 import { DataTableColumnHeader } from "@chatbotx.io/ui/components/data-table/data-table-column-header"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -23,10 +22,11 @@ import type { useTranslations } from "next-intl"
 import { LockBadge } from "@/features/templates/components/lock-badge"
 import { UndeletableGuard } from "@/features/templates/components/lock-context"
 import { EmbedCodeDialog } from "../dialogs/embed-code-dialog"
+import type { IntegrationWebchatSettings } from "../schema/resource"
 
 type WebchatColumnsProps = {
   setRowAction: (
-    action: DataTableRowAction<IntegrationWebchatModel> | null,
+    action: DataTableRowAction<IntegrationWebchatSettings> | null,
   ) => void
   t: ReturnType<typeof useTranslations>
 }
@@ -34,7 +34,7 @@ type WebchatColumnsProps = {
 export function getWebchatColumns({
   setRowAction,
   t,
-}: WebchatColumnsProps): ColumnDef<IntegrationWebchatModel>[] {
+}: WebchatColumnsProps): ColumnDef<IntegrationWebchatSettings>[] {
   return [
     {
       accessorKey: "name",

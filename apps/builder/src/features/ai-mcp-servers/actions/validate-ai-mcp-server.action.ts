@@ -1,10 +1,12 @@
-"use server"
-
 import { createMCPClient, type MCPClient } from "@ai-sdk/mcp"
-import { assertSafeMcpEndpoint } from "@chatbotx.io/business"
+import {
+  aiMcpServerService,
+  assertSafeMcpEndpoint,
+} from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { aiMcpServerAuthTypes } from "@chatbotx.io/database/partials"
 import { resolveBotFieldVariableText } from "@chatbotx.io/variables/bot-field-variable-resolver"
+import { getTranslations } from "next-intl/server"
 import type { ValidatePrivateAIMcpServerRequest } from "../schema/action"
 
 export const validateAIMcpServer = async ({
@@ -14,10 +16,30 @@ export const validateAIMcpServer = async ({
 }) => {
   await assertSafeMcpEndpoint(parsedInput.url)
 
+  const stored = parsedInput.id
+    ? await aiMcpServerService.findBy({
+        where: { id: parsedInput.id, workspaceId: parsedInput.workspaceId },
+      })
+    : undefined
+  const resolved = aiMcpServerService.resolveKeptAuth(stored, parsedInput)
+  if (!resolved.ok) {
+    const t = await getTranslations()
+    const fields =
+      resolved.missing === "token"
+        ? t("fields.authToken.label")
+        : resolved.missing.map(({ header }) => header).join(", ")
+    throw new ChatbotXException(
+      `${fields}: ${t("validation.form.required")}`,
+      "mcpSecretRequired",
+      400,
+    )
+  }
+  const { auth } = resolved
+
   const headers: Record<string, string> = {}
-  if (parsedInput.auth.type === aiMcpServerAuthTypes.enum.token) {
+  if (auth.type === aiMcpServerAuthTypes.enum.token) {
     const resolution = await resolveBotFieldVariableText({
-      text: parsedInput.auth.token,
+      text: auth.token,
       workspaceId: parsedInput.workspaceId,
     })
     if (resolution.status !== "resolved") {
@@ -28,8 +50,8 @@ export const validateAIMcpServer = async ({
       )
     }
     headers.Authorization = `Bearer ${resolution.value}`
-  } else if (parsedInput.auth.type === aiMcpServerAuthTypes.enum.header) {
-    for (const header of parsedInput.auth.headers) {
+  } else if (auth.type === aiMcpServerAuthTypes.enum.header) {
+    for (const header of auth.headers) {
       headers[header.header] = header.value
     }
   }

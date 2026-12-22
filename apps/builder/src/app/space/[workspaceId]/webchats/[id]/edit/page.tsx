@@ -17,7 +17,7 @@ export default async function WebchatEditPage({
   }
   await requireWorkspacePermission(data.workspaceId, "superAdmin")
 
-  const integrationWebchat =
+  const { auth: _auth, ...integrationWebchat } =
     await integrationWebchatService.findByIdForWorkspace({
       id: data.id,
       workspaceId: data.workspaceId,

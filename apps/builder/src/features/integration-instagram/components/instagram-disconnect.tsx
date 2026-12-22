@@ -13,7 +13,7 @@ import { disconnectInstagramAction } from "../actions/disconnect-instagram.actio
 export function InstagramDisconnect({
   integrationInstagram,
 }: {
-  integrationInstagram: IntegrationInstagramModel
+  integrationInstagram: Pick<IntegrationInstagramModel, "id">
 }) {
   const t = useTranslations()
   const router = useRouter()

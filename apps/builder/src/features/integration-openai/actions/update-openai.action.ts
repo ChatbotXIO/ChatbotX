@@ -31,5 +31,5 @@ export const updateIntegrationOpenAI = async (
 
   await aiIntegrationService.invalidateCache(ctx.workspaceId, "openai")
 
-  return result
+  return { autoReply: result.autoReply }
 }

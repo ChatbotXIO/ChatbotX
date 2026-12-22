@@ -19,7 +19,12 @@ export default async function UpdateInstagramPage(props: {
 
   return (
     <UpdateInstagramForm
-      integrationInstagram={integrationInstagram}
+      integrationInstagram={{
+        id: integrationInstagram.id,
+        welcomeFlowId: integrationInstagram.welcomeFlowId,
+        persistentMenus: integrationInstagram.persistentMenus,
+        conversationStarters: integrationInstagram.conversationStarters,
+      }}
       markReadOnOutbound={inbox?.markReadOnOutbound ?? false}
     />
   )

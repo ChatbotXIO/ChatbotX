@@ -50,7 +50,16 @@ export default async function UpdateMessengerPage(props: {
   return (
     <div className="flex flex-col gap-6">
       <UpdateMessengerForm
-        integrationMessenger={integrationMessenger}
+        integrationMessenger={{
+          id: integrationMessenger.id,
+          workspaceId: integrationMessenger.workspaceId,
+          pageId: integrationMessenger.pageId,
+          syncTagEnabledAt: integrationMessenger.syncTagEnabledAt,
+          welcomeFlowId: integrationMessenger.welcomeFlowId,
+          persistentMenus: integrationMessenger.persistentMenus,
+          conversationStarters: integrationMessenger.conversationStarters,
+          personas: integrationMessenger.personas,
+        }}
         markReadOnOutbound={inbox?.markReadOnOutbound ?? false}
         workspaceId={workspaceId}
       />

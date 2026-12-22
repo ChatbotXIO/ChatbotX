@@ -6,6 +6,7 @@ import {
 import { AuthType, type SecretTextAuthValue } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
+import { validationException } from "../errors"
 import {
   normalizeOpenaiCompatibleBaseUrl,
   validateOpenaiCompatibleBaseUrlForEnvironment,
@@ -157,6 +158,18 @@ class IntegrationOpenaiCompatibleService extends BaseService {
           : await validateOpenaiCompatibleBaseUrlForEnvironment(
               normalizedBaseUrl,
             )
+    }
+
+    if (
+      apiKey === undefined &&
+      baseURL !== undefined &&
+      existing.auth &&
+      new URL(existing.baseURL).origin !== new URL(baseURL).origin
+    ) {
+      throw validationException(
+        "apiKey",
+        "Enter the API key again to use a different base URL origin",
+      )
     }
 
     try {

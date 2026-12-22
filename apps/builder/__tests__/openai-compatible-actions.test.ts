@@ -219,4 +219,65 @@ describe("OpenAI-compatible actions", () => {
     expect(mocks.verifyProvider).not.toHaveBeenCalled()
     expect(mocks.update).not.toHaveBeenCalled()
   })
+
+  test("update asks for the API key again when the base URL origin changes", async () => {
+    const result = await (
+      updateOpenaiCompatibleAction as unknown as ActionHandler<
+        { baseURL: string },
+        [string, string]
+      >
+    )({
+      parsedInput: { baseURL: "https://other.example.com/v1" },
+      bindArgsParsedInputs: ["workspace-1", "integration-1"],
+    })
+
+    expect(result).toEqual({
+      validationErrors: {
+        apiKey: { _errors: ["validation.form.required"] },
+      },
+    })
+    expect(mocks.verifyProvider).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  test("update keeps the stored API key for a new path on the same origin", async () => {
+    await (
+      updateOpenaiCompatibleAction as unknown as ActionHandler<
+        { baseURL: string },
+        [string, string]
+      >
+    )({
+      parsedInput: { baseURL: "https://example.com/v2" },
+      bindArgsParsedInputs: ["workspace-1", "integration-1"],
+    })
+
+    expect(mocks.verifyProvider).toHaveBeenCalledWith({
+      apiKey: "existing-key",
+      baseURL: "https://example.com/v2",
+    })
+    expect(mocks.update).toHaveBeenCalled()
+  })
+
+  test.each([
+    "http://example.com/v1",
+    "https://example.com:8443/v1",
+  ])("update asks for the API key again for %s", async (baseURL) => {
+    const result = await (
+      updateOpenaiCompatibleAction as unknown as ActionHandler<
+        { baseURL: string },
+        [string, string]
+      >
+    )({
+      parsedInput: { baseURL },
+      bindArgsParsedInputs: ["workspace-1", "integration-1"],
+    })
+
+    expect(result).toEqual({
+      validationErrors: {
+        apiKey: { _errors: ["validation.form.required"] },
+      },
+    })
+    expect(mocks.verifyProvider).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
 })

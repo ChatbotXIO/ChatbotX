@@ -30,7 +30,7 @@ export const MuseConnect = ({ promises }: MuseAIManageProps) => {
     },
   )
 
-  const isConnected = Boolean(integrationMuse?.auth)
+  const isConnected = Boolean(integrationMuse)
 
   return (
     <AiIntegrationConnect

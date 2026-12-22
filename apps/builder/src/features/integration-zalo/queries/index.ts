@@ -15,12 +15,25 @@ export const findIntegrationZalo = async ({
   return (await zaloIntegrationService.findByWorkspaceId(workspaceId)) ?? null
 }
 
+/** What the settings table renders. Rows carry `auth`, so never return them whole. */
+export type IntegrationZaloListItem = Pick<
+  IntegrationZaloModel,
+  "id" | "inboxId" | "name" | "tokenRefreshError"
+>
+
 export const listIntegrationZalo = async ({
   where,
 }: {
   where: Partial<Pick<IntegrationZaloModel, "workspaceId" | "id">>
-}): Promise<{ data: IntegrationZaloModel[] }> => {
+}): Promise<{ data: IntegrationZaloListItem[] }> => {
   const data = await zaloIntegrationService.listByWorkspace(where)
 
-  return { data }
+  return {
+    data: data.map((row) => ({
+      id: row.id,
+      inboxId: row.inboxId,
+      name: row.name,
+      tokenRefreshError: row.tokenRefreshError,
+    })),
+  }
 }

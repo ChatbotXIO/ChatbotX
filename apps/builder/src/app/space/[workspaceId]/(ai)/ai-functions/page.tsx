@@ -1,9 +1,8 @@
-import { getIdFromParams } from "@chatbotx.io/utils"
-import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { AIFunctionsTable } from "@/features/ai-functions/ai-functions-table"
 import { listAIFunctions } from "@/features/ai-functions/queries"
 import { AITab } from "@/features/ai-hub/ai-hub-breadcrumb"
+import { resolveGuardedWorkspaceId } from "@/lib/auth/require-workspace-permission"
 
 type AIFunctionsPageProps = {
   params: Promise<{ workspaceId: string }>
@@ -12,10 +11,7 @@ type AIFunctionsPageProps = {
 export default async function AIFunctionsPage({
   params,
 }: AIFunctionsPageProps) {
-  const workspaceId = getIdFromParams(await params, "workspaceId")
-  if (!workspaceId) {
-    return notFound()
-  }
+  const workspaceId = await resolveGuardedWorkspaceId(params, "flows")
 
   const promises = Promise.all([
     listAIFunctions({

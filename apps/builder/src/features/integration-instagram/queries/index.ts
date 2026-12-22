@@ -12,12 +12,25 @@ export const findIntegrationInstagram = async (where: {
     where,
   })
 
+/** What the settings table renders. Rows carry `auth`, so never return them whole. */
+export type IntegrationInstagramListItem = Pick<
+  IntegrationInstagramModel,
+  "id" | "inboxId" | "name" | "tokenRefreshError"
+>
+
 export const listIntegrationInstagrams = async ({
   workspaceId,
 }: {
   workspaceId: string
-}): Promise<{ data: IntegrationInstagramModel[] }> => {
+}): Promise<{ data: IntegrationInstagramListItem[] }> => {
   const data = await instagramIntegrationService.listByWorkspaceId(workspaceId)
 
-  return { data }
+  return {
+    data: data.map((row) => ({
+      id: row.id,
+      inboxId: row.inboxId,
+      name: row.name,
+      tokenRefreshError: row.tokenRefreshError,
+    })),
+  }
 }

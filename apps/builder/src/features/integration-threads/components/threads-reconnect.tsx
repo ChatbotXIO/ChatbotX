@@ -12,7 +12,7 @@ import { reconnectThreadsAction } from "../actions/reconnect.action"
 export function ThreadsReconnect({
   integrationThreads,
 }: {
-  integrationThreads: IntegrationThreadsModel
+  integrationThreads: Pick<IntegrationThreadsModel, "id">
 }) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()

@@ -314,3 +314,127 @@ describe("aiMcpServerService.update template lock", () => {
     expect(dispatchAuditRecord).not.toHaveBeenCalled()
   })
 })
+
+describe("aiMcpServerService.resolveKeptAuth", () => {
+  const url = "https://mcp.example.test/v1"
+  const tokenServer = {
+    url,
+    auth: { type: "token" as const, token: "stored-token" },
+  }
+  const headerServer = {
+    url,
+    auth: {
+      type: "header" as const,
+      headers: [
+        { header: "X-Api-Key", value: "stored-key" },
+        { header: "X-Org", value: "stored-org" },
+      ],
+    },
+  }
+
+  test("keeps a blank token on the same origin", () => {
+    expect(
+      aiMcpServerService.resolveKeptAuth(tokenServer, {
+        url: "https://mcp.example.test/v2",
+        auth: { type: "token", token: "" },
+      }),
+    ).toEqual({ ok: true, auth: tokenServer.auth })
+  })
+
+  test.each([
+    "https://other.example.test/v1",
+    "http://mcp.example.test/v1",
+    "https://mcp.example.test:8443/v1",
+  ])("does not keep a token for %s", (nextUrl) => {
+    expect(
+      aiMcpServerService.resolveKeptAuth(tokenServer, {
+        url: nextUrl,
+        auth: { type: "token", token: "" },
+      }),
+    ).toEqual({ ok: false, missing: "token" })
+  })
+
+  test.each([
+    ["", "https://mcp.example.test/v1"],
+    ["not a url", "https://mcp.example.test/v1"],
+  ])("accepts an edit of a server stored with the url %j", (storedUrl, url) => {
+    expect(
+      aiMcpServerService.resolveKeptAuth(
+        { ...tokenServer, url: storedUrl },
+        { url, auth: { type: "none" } },
+      ),
+    ).toEqual({ ok: true, auth: { type: "none" } })
+  })
+
+  test("does not keep a token for a non-http url with the same origin", () => {
+    expect(
+      aiMcpServerService.resolveKeptAuth(tokenServer, {
+        url: "blob:https://mcp.example.test/v1",
+        auth: { type: "token", token: "" },
+      }),
+    ).toEqual({ ok: false, missing: "token" })
+  })
+
+  test("accepts a newly entered secret on a new origin", () => {
+    const auth = { type: "token" as const, token: "new-token" }
+
+    expect(
+      aiMcpServerService.resolveKeptAuth(tokenServer, {
+        url: "https://other.example.test/v1",
+        auth,
+      }),
+    ).toEqual({ ok: true, auth })
+  })
+
+  test("matches header values by header name, not position", () => {
+    expect(
+      aiMcpServerService.resolveKeptAuth(headerServer, {
+        url,
+        auth: {
+          type: "header",
+          headers: [
+            { header: "x-org", value: "" },
+            { header: "X-Api-Key", value: "new-key" },
+          ],
+        },
+      }),
+    ).toEqual({
+      ok: true,
+      auth: {
+        type: "header",
+        headers: [
+          { header: "x-org", value: "stored-org" },
+          { header: "X-Api-Key", value: "new-key" },
+        ],
+      },
+    })
+  })
+
+  test("reports blank headers that have nothing to keep", () => {
+    expect(
+      aiMcpServerService.resolveKeptAuth(headerServer, {
+        url,
+        auth: {
+          type: "header",
+          headers: [
+            { header: "X-Api-Key", value: "" },
+            { header: "X-New", value: "" },
+          ],
+        },
+      }),
+    ).toEqual({ ok: false, missing: [{ header: "X-New", index: 1 }] })
+  })
+
+  test("keeps nothing without a stored server or across auth types", () => {
+    const next = { url, auth: { type: "token" as const, token: "" } }
+
+    expect(aiMcpServerService.resolveKeptAuth(undefined, next)).toEqual({
+      ok: false,
+      missing: "token",
+    })
+    expect(aiMcpServerService.resolveKeptAuth(headerServer, next)).toEqual({
+      ok: false,
+      missing: "token",
+    })
+  })
+})

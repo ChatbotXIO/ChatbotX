@@ -57,7 +57,17 @@ import { updateMessengerRequest } from "./schema/action"
 
 type UpdateMessengerFormProps = {
   workspaceId: string
-  integrationMessenger: IntegrationMessengerModel
+  integrationMessenger: Pick<
+    IntegrationMessengerModel,
+    | "id"
+    | "workspaceId"
+    | "pageId"
+    | "syncTagEnabledAt"
+    | "welcomeFlowId"
+    | "persistentMenus"
+    | "conversationStarters"
+    | "personas"
+  >
   markReadOnOutbound: boolean
 }
 

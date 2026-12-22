@@ -138,4 +138,70 @@ describe("IntegrationOpenaiCompatibleService", () => {
       }),
     )
   })
+
+  test("does not keep a stored API key across an origin change", async () => {
+    mocks.findFirst.mockResolvedValue({
+      id: "openai-compatible-1",
+      auth: { authType: "secretText", secretText: "stored-key" },
+      baseURL: "https://old.example.com/v1",
+    })
+
+    await expect(
+      integrationOpenaiCompatibleService.update(
+        "workspace-1",
+        "openai-compatible-1",
+        { baseURL: "https://new.example.com/v1" },
+      ),
+    ).rejects.toMatchObject({ field: "apiKey" })
+    expect(mocks.updateSet).not.toHaveBeenCalled()
+
+    await integrationOpenaiCompatibleService.update(
+      "workspace-1",
+      "openai-compatible-1",
+      { apiKey: "new-key", baseURL: "https://new.example.com/v1" },
+    )
+    expect(mocks.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        auth: expect.objectContaining({ secretText: "new-key" }),
+      }),
+    )
+  })
+
+  test.each([
+    "http://example.com/v1",
+    "https://example.com:8443/v1",
+  ])("does not keep a stored API key for %s", async (baseURL) => {
+    mocks.findFirst.mockResolvedValue({
+      id: "openai-compatible-1",
+      auth: { authType: "secretText", secretText: "stored-key" },
+      baseURL: "https://example.com/v1",
+    })
+
+    await expect(
+      integrationOpenaiCompatibleService.update(
+        "workspace-1",
+        "openai-compatible-1",
+        { baseURL },
+      ),
+    ).rejects.toMatchObject({ field: "apiKey" })
+    expect(mocks.updateSet).not.toHaveBeenCalled()
+  })
+
+  test("keeps a stored API key for a new path on the same origin", async () => {
+    mocks.findFirst.mockResolvedValue({
+      id: "openai-compatible-1",
+      auth: { authType: "secretText", secretText: "stored-key" },
+      baseURL: "https://example.com/v1",
+    })
+
+    await integrationOpenaiCompatibleService.update(
+      "workspace-1",
+      "openai-compatible-1",
+      { baseURL: "https://example.com/v2" },
+    )
+
+    expect(mocks.updateSet).toHaveBeenCalledWith({
+      baseURL: "https://example.com/v2",
+    })
+  })
 })

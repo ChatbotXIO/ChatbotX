@@ -78,10 +78,22 @@ export const updateOpenaiCompatibleAction = workspaceActionClient
           throw error
         }
         const existingAuth = secretTextAuthSchema.safeParse(existing?.auth)
+        const storedApiKey = existingAuth.success
+          ? existingAuth.data.secretText
+          : undefined
+        if (
+          !apiKey &&
+          existing?.auth &&
+          new URL(existing.baseURL).origin !== new URL(baseURL).origin
+        ) {
+          return returnValidationErrors(updateOpenaiCompatibleSchema, {
+            apiKey: {
+              _errors: [t("validation.form.required")],
+            },
+          })
+        }
         const verifyResult = await verifyOpenaiCompatibleProvider({
-          apiKey:
-            apiKey ||
-            (existingAuth.success ? existingAuth.data.secretText : undefined),
+          apiKey: apiKey || storedApiKey,
           baseURL,
         })
 

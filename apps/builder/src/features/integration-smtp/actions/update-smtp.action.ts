@@ -30,7 +30,8 @@ export const updateSmtpAction = workspaceActionClient
     })
     const { imap: _imapRequest, ...smtpFields } = parsedInput
 
-    return await integrationSmtpService.update({
+    // The updated row carries `auth` (the passwords): never return it.
+    await integrationSmtpService.update({
       workspaceId,
       id,
       data: { ...smtpFields, host, port, imap, imapUsername, imapPassword },

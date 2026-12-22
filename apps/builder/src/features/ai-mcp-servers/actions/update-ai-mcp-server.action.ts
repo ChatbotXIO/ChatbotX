@@ -20,18 +20,6 @@ export const updateAIMcpServerAction = workspaceActionClient
     } = props
     const t = await getTranslations()
 
-    if (parsedInput.auth.type === "token") {
-      const resolution = await resolveBotFieldVariableText({
-        text: parsedInput.auth.token,
-        workspaceId,
-      })
-      if (resolution.status !== "resolved") {
-        return returnValidationErrors(updatePrivateAIMcpServerRequest, {
-          auth: { token: { _errors: [t("validation.invalidApiKey")] } },
-        })
-      }
-    }
-
     const mcpServer = await aiMcpServerService.findBy({
       where: {
         id,
@@ -44,8 +32,41 @@ export const updateAIMcpServerAction = workspaceActionClient
       )
     }
 
+    const resolved = aiMcpServerService.resolveKeptAuth(mcpServer, parsedInput)
+    if (!resolved.ok) {
+      const required = { _errors: [t("validation.form.required")] }
+      return returnValidationErrors(updatePrivateAIMcpServerRequest, {
+        auth:
+          resolved.missing === "token"
+            ? { token: required }
+            : {
+                headers: Object.fromEntries(
+                  resolved.missing.map(({ index }) => [
+                    index,
+                    { value: required },
+                  ]),
+                ),
+              },
+      })
+    }
+
+    if (resolved.auth.type === "token") {
+      const resolution = await resolveBotFieldVariableText({
+        text: resolved.auth.token,
+        workspaceId,
+      })
+      if (resolution.status !== "resolved") {
+        return returnValidationErrors(updatePrivateAIMcpServerRequest, {
+          auth: { token: { _errors: [t("validation.invalidApiKey")] } },
+        })
+      }
+    }
+
     try {
-      await aiMcpServerService.update({ workspaceId, id }, parsedInput)
+      await aiMcpServerService.update(
+        { workspaceId, id },
+        { ...parsedInput, auth: resolved.auth },
+      )
     } catch (error) {
       if (isValidationException(error)) {
         return returnValidationErrors(updatePrivateAIMcpServerRequest, {

@@ -13,7 +13,7 @@ import { disconnectTelegramAction } from "../actions/disconnect.action"
 export function TelegramDisconnect({
   integrationTelegram,
 }: {
-  integrationTelegram: IntegrationTelegramResource
+  integrationTelegram: Pick<IntegrationTelegramResource, "id">
 }) {
   const t = useTranslations()
   const router = useRouter()
