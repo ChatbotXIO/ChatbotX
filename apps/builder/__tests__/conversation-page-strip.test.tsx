@@ -21,6 +21,15 @@ vi.mock("next-intl", () => ({
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
 const toast = vi.hoisted(() => ({ info: vi.fn(), error: vi.fn() }))
 vi.mock("sonner", () => ({ toast }))
+// What the conversation list loads now: its funnel's channel.
+const chatState = {
+  filters: {} as { channel?: string },
+  requestFunnelChannel: vi.fn(),
+}
+vi.mock("@/features/chat/store/chat-store-provider", () => ({
+  useChatStore: (selector: (state: typeof chatState) => unknown) =>
+    selector(chatState),
+}))
 vi.mock("@/lib/orpc/query", () => ({
   orpc: {
     inboxesAPI: {
@@ -90,6 +99,7 @@ describe("ConversationPageStrip page link", () => {
   const render = (item: ListConversationItemResource, searchParams = "") =>
     act(() => {
       urlUpdates = []
+      chatState.requestFunnelChannel.mockClear()
       root.render(
         withUrl(<ConversationPageStrip conversation={item} />, searchParams),
       )
@@ -294,5 +304,46 @@ describe("ConversationPageStrip page link", () => {
     })
 
     expect(urlUpdates.at(-1)?.searchParams.get("inboxIds")).toBe("4")
+  })
+
+  describe("the list narrowed to a channel", () => {
+    afterEach(() => {
+      chatState.filters = {}
+    })
+
+    test("an inbox of another channel switches the funnel to every channel", async () => {
+      chatState.filters = { channel: "zalo" }
+      await render(conversation([contactInbox("1", "whatsapp", "Shop line")]))
+
+      await clickFilter()
+
+      expect(chatState.requestFunnelChannel).toHaveBeenCalledWith("omnichannel")
+      expect(urlUpdates.at(-1)?.searchParams.get("inboxIds")).toBe("1")
+      expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+    })
+
+    test("an inbox of that same channel keeps it", async () => {
+      chatState.filters = { channel: "whatsapp" }
+      await render(conversation([contactInbox("1", "whatsapp", "Shop line")]))
+
+      await clickFilter()
+
+      expect(chatState.requestFunnelChannel).not.toHaveBeenCalled()
+      expect(urlUpdates.at(-1)?.searchParams.get("inboxIds")).toBe("1")
+    })
+
+    test("an inbox already chosen but hidden by the channel is shown by switching it", async () => {
+      chatState.filters = { channel: "zalo" }
+      toast.info.mockClear()
+      await render(
+        conversation([contactInbox("1", "whatsapp", "Shop line")]),
+        "?inboxIds=1",
+      )
+
+      await clickFilter()
+
+      expect(chatState.requestFunnelChannel).toHaveBeenCalledWith("omnichannel")
+      expect(toast.info).not.toHaveBeenCalled()
+    })
   })
 })

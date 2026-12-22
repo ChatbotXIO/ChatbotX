@@ -110,7 +110,9 @@ function PageChip({
           </span>
           <InboxFilterButton
             inboxName={name}
-            onClick={() => onFilter({ id: contactInbox.inboxId, name })}
+            onClick={() =>
+              onFilter({ id: contactInbox.inboxId, name, channel })
+            }
           />
         </span>
         {/* The page opens on its network; a channel without a page URL stays plain. */}

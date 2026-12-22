@@ -246,22 +246,39 @@ export default function ConversationList({
     return () => subscription.unsubscribe()
   }, [form, applyAdvancedFilters])
 
+  // Puts values in the form and loads them now, skipping the typing debounce.
+  const applyFormNow = (values: AdvancedConversationFilters) => {
+    form.reset(values)
+    applyAdvancedFilters.cancel()
+    setAdvancedFilters(compactAdvancedFilters(values))
+  }
+
   // "All conversations" clears every filter: the URL's, the Advanced ones, but
   // not what is typed in the search box.
   const clearAllFilters = () => {
     setUrlFilters({})
-    form.reset({
+    applyFormNow({
       ...ADVANCED_FORM_DEFAULTS,
       keyword: form.getValues("keyword"),
     })
-    applyAdvancedFilters.cancel()
-    setAdvancedFilters(
-      compactAdvancedFilters({
-        ...ADVANCED_FORM_DEFAULTS,
-        keyword: form.getValues("keyword"),
-      }),
-    )
   }
+
+  // A channel asked from outside the list (the page strip's filter shortcut),
+  // also one asked while this pane was unmounted (mobile).
+  const requestedFunnelChannel = useChatStore(
+    (state) => state.requestedFunnelChannel,
+  )
+  const requestFunnelChannel = useChatStore(
+    (state) => state.requestFunnelChannel,
+  )
+  // biome-ignore lint/correctness/useExhaustiveDependencies: applies each request once, when it arrives
+  useEffect(() => {
+    if (!requestedFunnelChannel) {
+      return
+    }
+    applyFormNow({ ...form.getValues(), channel: requestedFunnelChannel })
+    requestFunnelChannel(null)
+  }, [requestedFunnelChannel])
 
   const renderConversation = (item: (typeof conversations)[number]) => (
     <ConversationItem

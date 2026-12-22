@@ -1,5 +1,6 @@
 "use client"
 
+import { type ChannelType, channelTypes } from "@chatbotx.io/database/partials"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -19,20 +20,23 @@ import { FilterIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
+import { useChatStore } from "../../chat/store/chat-store-provider"
 import {
   useCanFilterByContactInfo,
   useConversationFilterUrl,
   useHasStore,
 } from "../hooks/use-conversation-filter-url"
 import { addInboxId } from "../lib/filter-by-changes"
-import { MAX_FILTER_INBOXES } from "../schema/query"
+import { hasRestrictedChannel, MAX_FILTER_INBOXES } from "../schema/query"
 
-type ShortcutInbox = { id: string; name: string }
+type ShortcutInbox = { id: string; name: string; channel: ChannelType }
 
 /**
  * "Filter conversations from this inbox": adds the inbox to the funnel's Inbox
  * field and never drops one already chosen. When other inboxes are chosen it
- * asks first, so the list does not widen behind the member's back.
+ * asks first, so the list does not widen behind the member's back. When the
+ * list is narrowed to another channel, that channel would match nothing next
+ * to this inbox, so the funnel's Channel goes back to every channel.
  *
  * The confirm dialog is returned to be rendered once by the caller, outside
  * any popover: a dialog mounted inside a popover is torn down when the
@@ -47,19 +51,34 @@ export function useInboxFilterShortcut() {
   // Kept after the dialog closes, so its text does not empty while it fades.
   const [pending, setPending] = useState<ShortcutInbox | null>(null)
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const listChannel = useChatStore((state) => state.filters.channel)
+  const requestFunnelChannel = useChatStore(
+    (state) => state.requestFunnelChannel,
+  )
   const chosen = urlFilters.inboxIds ?? []
+
+  // The list's channel would match nothing next to this inbox.
+  const isOutsideListChannel = (inbox: ShortcutInbox) =>
+    hasRestrictedChannel({ channel: listChannel }) &&
+    listChannel !== inbox.channel
 
   // Applied to the URL as it is when written (it may have changed while the
   // dialog was open); `addInboxId` keeps that bounded and idempotent.
-  const addInbox = (inboxId: string) =>
-    setUrlFilters((current) => addInboxId(current, inboxId))
+  const addInbox = (inbox: ShortcutInbox) => {
+    if (isOutsideListChannel(inbox)) {
+      requestFunnelChannel(channelTypes.enum.omnichannel)
+    }
+    setUrlFilters((current) => addInboxId(current, inbox.id))
+  }
 
   const filterByInbox = (inbox: ShortcutInbox) => {
-    if (chosen.includes(inbox.id)) {
+    const isChosen = chosen.includes(inbox.id)
+    // Chosen but hidden by another channel: switching the channel shows it.
+    if (isChosen && !isOutsideListChannel(inbox)) {
       toast.info(t("inboxFilters.inboxShortcut.alreadyApplied"))
       return
     }
-    if (chosen.length >= MAX_FILTER_INBOXES) {
+    if (!isChosen && chosen.length >= MAX_FILTER_INBOXES) {
       toast.error(
         t("inboxFilters.inboxShortcut.limitReached", {
           max: MAX_FILTER_INBOXES,
@@ -67,12 +86,12 @@ export function useInboxFilterShortcut() {
       )
       return
     }
-    if (chosen.length > 0) {
+    if (!isChosen && chosen.length > 0) {
       setPending(inbox)
       setIsConfirmOpen(true)
       return
     }
-    addInbox(inbox.id)
+    addInbox(inbox)
   }
 
   const confirmDialog = (
@@ -94,7 +113,7 @@ export function useInboxFilterShortcut() {
           <Button
             onClick={() => {
               if (pending) {
-                addInbox(pending.id)
+                addInbox(pending)
               }
               setIsConfirmOpen(false)
             }}

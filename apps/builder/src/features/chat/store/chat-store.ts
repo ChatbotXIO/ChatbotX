@@ -1,4 +1,7 @@
-import { RECENT_PARTICIPANT_LIMIT } from "@chatbotx.io/database/partials"
+import {
+  type ChannelType,
+  RECENT_PARTICIPANT_LIMIT,
+} from "@chatbotx.io/database/partials"
 import type { MessageTranslationUpdatedData } from "@chatbotx.io/realtime-protocol"
 import { resolveMessagingWindowOpenedAt } from "@chatbotx.io/sdk"
 import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
@@ -248,6 +251,12 @@ export type ChatState = {
    */
   isRetainedConversationCarried: boolean
   filters: ConversationFilters
+  /**
+   * A channel for the conversation list's funnel to switch to, asked from
+   * outside the list (the page strip's filter shortcut). The list applies it
+   * to its form, also when it mounts later (mobile), then clears it.
+   */
+  requestedFunnelChannel: ChannelType | null
 
   // message list
   messages: MessageResourceWithRelations[]
@@ -460,6 +469,7 @@ export type ChatActions = {
   resetState: () => void
   setAssignee: (assignee: ConversationAssignee) => void
   setFilters: (filters: ConversationFilters) => void
+  requestFunnelChannel: (channel: ChannelType | null) => void
 
   // Message actions
   appendMessage: (message: MessageResourceWithRelations) => void
@@ -1196,6 +1206,7 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
     return {
       ...conversationListDefaults(),
       filters: {},
+      requestedFunnelChannel: null,
       ...messageThreadDefaults(),
       sendQueues: {},
 
@@ -2006,6 +2017,9 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
       // conversation (its row and its thread) is kept.
       setFilters: (filters: ConversationFilters) =>
         resetConversationList(filters, { keepOpenConversation: true }),
+
+      requestFunnelChannel: (channel: ChannelType | null) =>
+        set({ requestedFunnelChannel: channel }),
 
       setAssignee: ({ id }: ConversationAssignee) => {
         const { conversations, activeConversationId } = get()
