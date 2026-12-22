@@ -56,7 +56,7 @@ const {
 // Fixtures
 // ---------------------------------------------------------------------------
 
-const namelessContact = { firstName: null, lastName: null }
+const namelessContact = { fullName: null }
 
 const inboundTextMessage = {
   sourceId: "msg-1",
@@ -155,7 +155,17 @@ describe("getProfileRefreshSource", () => {
       getProfileRefreshSource({
         channel: "messenger",
         incomingMessage: inboundTextMessage,
-        contact: { firstName: "Jane", lastName: null },
+        contact: { fullName: "Jane" },
+      }),
+    ).toBeNull()
+  })
+
+  test("rule 3 (name presence): full-name-only contact → null", () => {
+    expect(
+      getProfileRefreshSource({
+        channel: "messenger",
+        incomingMessage: inboundTextMessage,
+        contact: { fullName: "Nagy Laszlo Bence" },
       }),
     ).toBeNull()
   })
@@ -165,7 +175,7 @@ describe("getProfileRefreshSource", () => {
       getProfileRefreshSource({
         channel: "messenger",
         incomingMessage: inboundTextMessage,
-        contact: { firstName: null, lastName: "Doe" },
+        contact: { fullName: "Doe" },
       }),
     ).toBeNull()
   })
@@ -255,13 +265,14 @@ describe("refreshExistingContactProfile", () => {
     await expect(call.fetchProfile()).resolves.toEqual(fakeIncomingContact)
   })
 
-  test("payload source: strips locale/timezone/gender from the fetched profile, keeps name and avatar", async () => {
+  test("payload source: strips locale/timezone/gender from the fetched profile, keeps names (including the full name) and avatar", async () => {
     const apiInbox = { ...fakeInbox, channel: "api" }
     const apiContactInbox = { ...fakeContactInbox, channel: "api" }
     const rawIncomingContact = {
       sourceId: "psid-123",
       firstName: "Jane",
       lastName: "Doe",
+      displayName: "Doe Jane",
       avatar: "public/space/ws-1/avatars/new",
       // Carried on the webhook payload but must never overwrite the
       // normalized values `finalizeContactProfile` already wrote at
@@ -286,6 +297,7 @@ describe("refreshExistingContactProfile", () => {
       sourceId: "psid-123",
       firstName: "Jane",
       lastName: "Doe",
+      displayName: "Doe Jane",
       avatar: "public/space/ws-1/avatars/new",
     })
   })

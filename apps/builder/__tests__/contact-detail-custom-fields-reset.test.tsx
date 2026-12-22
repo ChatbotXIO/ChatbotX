@@ -48,6 +48,11 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
+const applyUpdatedContactMock = vi.hoisted(() => vi.fn())
+vi.mock("@/features/contacts/hooks/use-auto-refresh-contact-profile", () => ({
+  useApplyUpdatedContact: () => applyUpdatedContactMock,
+}))
+
 vi.mock("@/hooks/routing", () => ({
   useWorkspaceId: () => "ws-1",
 }))
@@ -165,8 +170,18 @@ vi.mock("@/features/contacts/reset-contact-custom-fields-dialog", () => ({
   ),
 }))
 
+// The editor is reduced to the callback the panel hands it, so a test can answer
+// a save the way the real action does.
+const editorProps = vi.hoisted(() => ({
+  onUpdated: undefined as
+    | undefined
+    | ((key: string, value: string, storedContact?: { id: string }) => void),
+}))
 vi.mock("@/features/contacts/edit-contact-field", () => ({
-  EditContactField: () => null,
+  EditContactField: (props: { onUpdated: typeof editorProps.onUpdated }) => {
+    editorProps.onUpdated = props.onUpdated
+    return null
+  },
 }))
 
 const { ContactDetail } = await import("@/features/contacts/contact-detail")
@@ -299,6 +314,67 @@ describe("ContactDetail — datetime custom field display", () => {
     )
 
     expect(el.textContent).toContain(expected)
+  })
+})
+
+describe("ContactDetail — a save answered after the contact changed", () => {
+  const otherConversation: MockConversation = {
+    ...conversation,
+    id: "conv-2",
+    contact: { ...conversation.contact, id: "contact-2", firstName: "Grace" },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    chatStoreState.conversations = [conversation, otherConversation]
+  })
+
+  test("patches the saved contact by its own id and leaves the panel's rows alone", () => {
+    const panel = (contactId: string, conversationId: string) => (
+      <ContactDetail
+        activeConversationId={conversationId}
+        canViewEmailAndPhone
+        contact={{ ...buildContact([]), id: contactId }}
+        onCustomFieldsReset={vi.fn()}
+      />
+    )
+    render(panel("contact-1", "conv-1"))
+    act(() => {
+      root?.render(panel("contact-2", "conv-2"))
+    })
+
+    // The save started on contact-1 answers while contact-2 is on screen.
+    act(() => {
+      editorProps.onUpdated?.("firstName", "Zed", { id: "contact-1" })
+    })
+
+    expect(applyUpdatedContactMock).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      contact: { id: "contact-1" },
+    })
+    expect(container?.textContent).toContain("Grace")
+    expect(container?.textContent).not.toContain("Zed")
+  })
+
+  test("patches the rows and the store for the contact still on screen", () => {
+    render(
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={buildContact([])}
+        onCustomFieldsReset={vi.fn()}
+      />,
+    )
+
+    act(() => {
+      editorProps.onUpdated?.("firstName", "Zed", { id: "contact-1" })
+    })
+
+    expect(applyUpdatedContactMock).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      contact: { id: "contact-1" },
+    })
+    expect(container?.textContent).toContain("Zed")
   })
 })
 

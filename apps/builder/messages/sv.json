@@ -91,6 +91,15 @@
     "syncMessages": "Synkronisera meddelanden från kanalen",
     "syncMessagesDone": "{count} saknade meddelanden synkroniserade",
     "syncMessagesUpToDate": "Meddelandena är uppdaterade",
+    "syncMessagesAndContact": "Synkronisera meddelanden och kontaktuppgifter från kanalen",
+    "syncContact": "Synkronisera kontaktuppgifter från kanalen",
+    "syncMessagesFailed": "Meddelandena kunde inte synkroniseras",
+    "syncContactDone": "Kontaktuppgifterna synkroniserades",
+    "syncContactUpToDate": "Kontaktuppgifterna är aktuella",
+    "syncContactCoolingDown": "Kontaktuppgifterna kontrollerades nyss. Försök igen om några minuter.",
+    "syncContactUnavailable": "Kanalen returnerade inga kontaktuppgifter. Försök igen senare.",
+    "syncContactFailed": "Kontaktuppgifterna kunde inte synkroniseras",
+    "syncContactFactsFailed": "Kanalen returnerade inte följarstatus. Försök igen senare.",
     "messagePlaceholder": "Meddelande...",
     "more": "Mer",
     "moreOptions": "Fler alternativ",
@@ -3101,6 +3110,9 @@
     "channelProfile": {
       "followsBusiness": "Följer företaget",
       "followerCount": "Följare",
+      "followsOfficialAccount": "Följer OA",
+      "isFriend": "Vän",
+      "addedAsFriend": "Tillagd som vän",
       "yes": "Ja",
       "no": "Nej",
       "messagingWindow": {
@@ -3361,7 +3373,8 @@
       "placeholder": "ChatbotX"
     },
     "fullName": {
-      "label": "Fullständigt namn"
+      "label": "Fullständigt namn",
+      "hint": "Namnet som visas i din inkorg."
     },
     "function": {
       "label": "Funktion"

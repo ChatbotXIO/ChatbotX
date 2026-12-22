@@ -33,8 +33,7 @@ function getFullName(contact: CommentAutomationErrorRow["contact"]): string {
   if (!contact) {
     return "-"
   }
-  const name = [contact.firstName, contact.lastName].filter(Boolean).join(" ")
-  return name || "-"
+  return contact.fullName || "-"
 }
 
 function getInitial(contact: CommentAutomationErrorRow["contact"]): string {

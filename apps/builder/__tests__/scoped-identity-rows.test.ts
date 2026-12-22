@@ -100,6 +100,48 @@ describe("buildScopedIdentityFields", () => {
     expect(rows.every((row) => row.readOnly)).toBe(true)
   })
 
+  test.each([
+    ["zalo", "fields.channelProfile.followsOfficialAccount"],
+    ["zaloPersonal", "fields.channelProfile.isFriend"],
+  ])("%s shows its follow fact under its own label, and no follower count", (channel, label) => {
+    const rows = (followsBusiness: boolean | null) =>
+      buildScopedIdentityFields(
+        buildInbox({ channel, followsBusiness, followerCount: 9 }),
+        context,
+      ).map((row) => [row.key, row.label, row.value])
+
+    expect(rows(true)).toEqual([
+      ["followsBusiness", label, "fields.channelProfile.yes"],
+    ])
+    expect(rows(false)).toEqual([
+      ["followsBusiness", label, "fields.channelProfile.no"],
+    ])
+    expect(rows(null)).toEqual([
+      ["followsBusiness", label, UNKNOWN_VALUE_PLACEHOLDER],
+    ])
+  })
+
+  // LINE and TikTok learn it from events only: an unknown value is no row, not
+  // a "—" that reads as "checked and nothing there".
+  test.each([
+    ["line", "fields.channelProfile.addedAsFriend"],
+    ["tiktok", "fields.channelProfile.followsBusiness"],
+  ])("%s shows a known follow fact and hides an unknown one", (channel, label) => {
+    const rows = (followsBusiness: boolean | null) =>
+      buildScopedIdentityFields(
+        buildInbox({ channel, followsBusiness, followerCount: 9 }),
+        context,
+      ).map((row) => [row.key, row.label, row.value])
+
+    expect(rows(true)).toEqual([
+      ["followsBusiness", label, "fields.channelProfile.yes"],
+    ])
+    expect(rows(false)).toEqual([
+      ["followsBusiness", label, "fields.channelProfile.no"],
+    ])
+    expect(rows(null)).toEqual([])
+  })
+
   test("a non-instagram channel gets no instagram rows", () => {
     expect(
       buildScopedIdentityFields(

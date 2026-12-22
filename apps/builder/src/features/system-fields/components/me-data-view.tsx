@@ -105,10 +105,7 @@ const useCurrentTimeLabel = (): string | null => {
 
 export function MeDataView({ data }: MeDataViewProps) {
   const t = useTranslations()
-  const contactName =
-    data.contact.fullName ||
-    [data.contact.firstName, data.contact.lastName].filter(Boolean).join(" ") ||
-    data.sourceId
+  const contactName = data.contact.fullName || data.sourceId
 
   const { execute, isPending } = useAction(deleteMeDataAction, {
     onSuccess: () => window.location.reload(),

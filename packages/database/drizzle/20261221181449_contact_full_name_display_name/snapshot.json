@@ -1,0 +1,107 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3d88df88-9217-4ca0-aaf2-ec3991628783",
+  "prevIds": [
+    "294471c3-76a6-4956-96d6-6ca5f4f788d8",
+    "2d4990d1-13db-40b7-8579-2f5f9a590907"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Contact",
+        "displayName"
+      ],
+      "writes": [
+        "s|col|public.Contact.displayName",
+        "n|col|public.Contact.displayName",
+        "e|col|public.Contact.displayName"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Contact",
+        "fullName"
+      ],
+      "writes": [
+        "s|colprop|public.Contact.fullName.generated",
+        "s|colprop|public.Contact.fullName.default"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public",
+        "n|col|public.Contact.fullName"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ContactInbox",
+        "followsBusinessObservedAt"
+      ],
+      "writes": [
+        "s|col|public.ContactInbox.followsBusinessObservedAt",
+        "n|col|public.ContactInbox.followsBusinessObservedAt",
+        "e|col|public.ContactInbox.followsBusinessObservedAt"
+      ],
+      "reads": [
+        "n|tbl|public.ContactInbox",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "displayName",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"Contact\",\"fullName\"]",
+      "set": {
+        "generated": null
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactInbox",
+        "name": "followsBusinessObservedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

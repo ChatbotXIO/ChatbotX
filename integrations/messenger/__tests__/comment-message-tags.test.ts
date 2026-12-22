@@ -101,3 +101,25 @@ describe("feed webhook tag pass-through", () => {
     expect(job.data.commentData.tags).toBeUndefined()
   })
 })
+
+describe("feed webhook commenter name", () => {
+  test("forwards the commenter's name as given as the full name too", async () => {
+    const add = await dispatch(
+      buildCommentValue({
+        from: { id: "commenter-1", name: "Nagy Laszlo Bence" },
+      }),
+    )
+
+    expect(add).toHaveBeenCalledWith(
+      "incomingComment",
+      expect.objectContaining({
+        data: expect.objectContaining({
+          commentData: expect.objectContaining({
+            fromName: "Nagy Laszlo Bence",
+            fromDisplayName: "Nagy Laszlo Bence",
+          }),
+        }),
+      }),
+    )
+  })
+})

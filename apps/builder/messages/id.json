@@ -22,6 +22,15 @@
     "syncMessages": "Sinkronkan pesan dari kanal",
     "syncMessagesDone": "{count} pesan yang hilang disinkronkan",
     "syncMessagesUpToDate": "Pesan sudah terbaru",
+    "syncMessagesAndContact": "Sinkronkan pesan dan info kontak dari kanal",
+    "syncContact": "Sinkronkan info kontak dari kanal",
+    "syncMessagesFailed": "Pesan tidak dapat disinkronkan",
+    "syncContactDone": "Info kontak disinkronkan",
+    "syncContactUpToDate": "Info kontak sudah terbaru",
+    "syncContactCoolingDown": "Info kontak baru saja diperiksa. Coba lagi dalam beberapa menit.",
+    "syncContactUnavailable": "Kanal tidak mengembalikan info kontak. Coba lagi nanti.",
+    "syncContactFailed": "Info kontak tidak dapat disinkronkan",
+    "syncContactFactsFailed": "Saluran tidak mengembalikan status mengikuti. Coba lagi nanti.",
     "archive": "Arsipkan",
     "archiveConversation": "Arsipkan Percakapan",
     "assign": "Tetapkan",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "Mengikuti bisnis",
       "followerCount": "Pengikut",
+      "followsOfficialAccount": "Mengikuti OA",
+      "isFriend": "Teman",
+      "addedAsFriend": "Ditambahkan sebagai teman",
       "yes": "Ya",
       "no": "Tidak",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "Token Akses API"
     },
     "fullName": {
-      "label": "Nama Lengkap"
+      "label": "Nama Lengkap",
+      "hint": "Nama yang ditampilkan di kotak masuk Anda."
     },
     "botFields": {
       "label": "Kolom Bot"

@@ -159,6 +159,30 @@ describe("bulkImportChannelContacts", () => {
     expect(merged.email).toBe("zoe@example.com")
   })
 
+  it("keeps the first full name when duplicate entries are combined", async () => {
+    stubNewContactsResolution([
+      {
+        sourceId: "src-1",
+        contactId: "id-1",
+        contactInboxId: "ci-1",
+        conversationId: "conv-1",
+      },
+    ])
+
+    await bulkImportChannelContacts({
+      inbox,
+      workspaceId,
+      contacts: [
+        contact("src-1"),
+        contact("src-1", { displayName: "Nagy Laszlo Bence" }),
+        contact("src-1", { displayName: "Someone Else" }),
+      ],
+    })
+
+    const [call] = mockResolveOrCreateContactLinks.mock.calls[0]
+    expect(call.dedup.get("src-1").displayName).toBe("Nagy Laszlo Bence")
+  })
+
   it("passes only entries carrying a sourceUserId into sourceUserIds", async () => {
     stubNewContactsResolution([
       {

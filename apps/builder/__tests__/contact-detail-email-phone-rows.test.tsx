@@ -44,6 +44,11 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
+const applyUpdatedContactMock = vi.fn()
+vi.mock("@/features/contacts/hooks/use-auto-refresh-contact-profile", () => ({
+  useApplyUpdatedContact: () => applyUpdatedContactMock,
+}))
+
 vi.mock("@/hooks/routing", () => ({
   useWorkspaceId: () => "ws-1",
 }))
@@ -54,6 +59,7 @@ type MockConversation = {
     id: string
     firstName: string | null
     lastName: string | null
+    fullName?: string | null
     email: string | null
     phoneNumber: string | null
     gender: string | null
@@ -161,8 +167,19 @@ vi.mock("@/features/contacts/reset-contact-custom-fields-dialog", () => ({
   ),
 }))
 
+// The editor is reduced to what ContactDetail hands it, so a test can fire a
+// save the way the real form does after the action returns.
+const editorProps: {
+  current: {
+    targetField: { key: string; hint?: string; maxLength?: number } | null
+    onUpdated: (key: string, value: string, storedContact?: unknown) => void
+  } | null
+} = { current: null }
 vi.mock("@/features/contacts/edit-contact-field", () => ({
-  EditContactField: () => null,
+  EditContactField: (props: NonNullable<typeof editorProps.current>) => {
+    editorProps.current = props
+    return null
+  },
 }))
 
 const { ContactDetail } = await import("@/features/contacts/contact-detail")
@@ -267,5 +284,98 @@ describe("ContactDetail — email and phone rows", () => {
     expect(el.textContent).not.toContain("fields.phoneNumber.label")
     // the other system rows are still there
     expect(el.textContent).toContain("fields.firstName.label")
+  })
+})
+
+describe("ContactDetail — full name row", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    editorProps.current = null
+    chatStoreState.conversations = [
+      {
+        ...conversation,
+        contact: { ...conversation.contact, fullName: "Nagy Laszlo Bence" },
+      },
+    ]
+  })
+
+  test("shows the full name above first and last name", () => {
+    const el = render(
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={buildContact([])}
+      />,
+    )
+
+    const text = el.textContent ?? ""
+    expect(text).toContain("fields.fullName.label")
+    expect(text).toContain("Nagy Laszlo Bence")
+    expect(text.indexOf("fields.fullName.label")).toBeLessThan(
+      text.indexOf("fields.firstName.label"),
+    )
+  })
+
+  test("opens its editor with the hint and the 200-character limit", () => {
+    const el = render(
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={buildContact([])}
+      />,
+    )
+    const fullNameRow = Array.from(el.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Nagy Laszlo Bence"),
+    )
+
+    act(() => {
+      fullNameRow?.click()
+    })
+
+    expect(editorProps.current?.targetField).toMatchObject({
+      key: "fullName",
+      hint: "fields.fullName.hint",
+      maxLength: 200,
+    })
+  })
+
+  test("a saved first or last name shows the contact the server returned, not just the typed value", () => {
+    render(
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={buildContact([])}
+      />,
+    )
+    const stored = {
+      id: "contact-1",
+      fullName: "Bence Nagy",
+      firstName: "Bence",
+    }
+
+    act(() => {
+      editorProps.current?.onUpdated("firstName", "Bence", stored)
+    })
+
+    expect(applyUpdatedContactMock).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      contact: stored,
+    })
+  })
+
+  test("a custom field save does not touch the contact's name", () => {
+    render(
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={buildContact([])}
+      />,
+    )
+
+    act(() => {
+      editorProps.current?.onUpdated("cf-1", "vip", { id: "contact-1" })
+    })
+
+    expect(applyUpdatedContactMock).not.toHaveBeenCalled()
   })
 })

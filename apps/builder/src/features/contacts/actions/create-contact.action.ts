@@ -7,6 +7,7 @@ import { workspaceActionClient } from "@/lib/safe-action"
 import { translateEmailAndPhoneForbidden } from "../lib/translate-email-phone-forbidden"
 import { canViewContactEmailAndPhone } from "../permissions"
 import { createContactRequest } from "../schema/action"
+import { contactResource } from "../schema/resource"
 
 export const createContactAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
@@ -16,12 +17,13 @@ export const createContactAction = workspaceActionClient
       ctx.workspaceMemberPermissions,
     )
     try {
+      const { fullName, ...fields } = parsedInput
       const { contact } = await contactService.createWithInbox({
         workspaceId,
-        input: parsedInput,
+        input: { ...fields, displayName: fullName || undefined },
         canViewEmailAndPhone,
       })
-      return contact
+      return contactResource.parse(contact)
     } catch (error) {
       if (
         error instanceof ChatbotXException &&

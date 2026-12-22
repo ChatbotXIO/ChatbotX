@@ -33,6 +33,8 @@ type CreateContactInput = {
   contactId?: string
   firstName?: string
   lastName?: string
+  /** The full name as given; shown instead of first + last. */
+  displayName?: string
   gender: ContactModel["gender"]
   channel: ChannelType
   inboxId: string

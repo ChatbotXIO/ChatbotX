@@ -45,7 +45,7 @@ import {
 } from "../../../chat/handlers/send-message"
 import { logger } from "../../../lib/logger"
 import { dispatchWithPrivateReplyMarker } from "../../../lib/private-reply-marker"
-import { TIKTOK_HIGH_INTENT_ATTRIBUTE } from "../tiktok-high-intent-comment"
+import { TIKTOK_HIGH_INTENT_ATTRIBUTE } from "../tiktok-high-intent-attribute"
 import type { CommentAutomationChannelType } from "./channel-type"
 import type { CommentAutomationDedup } from "./dedup"
 import { withReplayPriority } from "./replay-priority"

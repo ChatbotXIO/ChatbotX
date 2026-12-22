@@ -7,6 +7,7 @@ import {
   eq,
   inArray,
   isNull,
+  type SQL,
   sql,
 } from "../../client"
 import { buildContactFilterMatchSQL } from "../../queries"
@@ -59,6 +60,7 @@ export type ContactProfilePatch = Partial<
     ContactModel,
     | "firstName"
     | "lastName"
+    | "displayName"
     | "gender"
     | "phoneNumber"
     | "email"
@@ -85,6 +87,7 @@ type MergeableColumn = {
 const MERGEABLE_CONTACT_COLUMNS: readonly MergeableColumn[] = [
   { column: "firstName", cast: "text", isText: true },
   { column: "lastName", cast: "text", isText: true },
+  { column: "displayName", cast: "text", isText: true },
   { column: "gender", cast: '"gender"', isText: false },
   { column: "phoneNumber", cast: "text", isText: true },
   { column: "email", cast: "text", isText: true },
@@ -98,7 +101,33 @@ const MERGEABLE_CONTACT_COLUMNS: readonly MergeableColumn[] = [
   { column: "location", cast: "jsonb", isText: false },
 ]
 
-const mergedValueSql = (spec: MergeableColumn, mode: ContactMergeMode) => {
+/**
+ * The full name after a merge. Every UPDATE names "displayName" in its SET list
+ * (the Contact name trigger then keeps what is written), so each mode spells
+ * out who wins:
+ * - `fill` never replaces a name already shown: the imported full name lands
+ *   only on a contact with no name at all.
+ * - `overwrite` writes the imported full name with its parts; without one, a
+ *   changed first or last name drops the stored full name, as it would if
+ *   "displayName" were not named.
+ */
+const mergedDisplayNameSql = (mode: ContactMergeMode) => {
+  if (mode === "fill") {
+    return sql`CASE WHEN t."displayName" IS NULL
+      AND (t."firstName" IS NULL OR t."firstName" = '')
+      AND (t."lastName" IS NULL OR t."lastName" = '')
+      THEN u."displayName" ELSE t."displayName" END`
+  }
+  return sql`CASE WHEN u."displayName" IS NOT NULL THEN u."displayName"
+    WHEN (COALESCE(u."firstName", t."firstName"), COALESCE(u."lastName", t."lastName"))
+      IS DISTINCT FROM (t."firstName", t."lastName") THEN NULL
+    ELSE t."displayName" END`
+}
+
+const mergedValueSql = (spec: MergeableColumn, mode: ContactMergeMode): SQL => {
+  if (spec.column === "displayName") {
+    return mergedDisplayNameSql(mode)
+  }
   const current = sql.raw(`t."${spec.column}"`)
   const isPhone = spec.column === "phoneNumber"
   // A blank incoming phone is absent, never a clear.

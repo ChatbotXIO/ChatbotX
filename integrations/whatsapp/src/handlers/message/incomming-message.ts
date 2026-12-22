@@ -438,6 +438,7 @@ export const receiveMessage: MessageHandlers<WhatsappAuthValue>["receiveMessage"
     const contact: IncomingContact = {
       sourceId: asString(data.from) ?? sourceUserId ?? "",
       firstName: data.name,
+      ...(data.name ? { displayName: data.name } : {}),
       ...(sourceUserId ? { sourceUserId } : {}),
       ...(sourceParentUserId ? { sourceParentUserId } : {}),
       ...(sourceUsername ? { sourceUsername } : {}),

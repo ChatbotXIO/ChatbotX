@@ -4,6 +4,7 @@ import type {
   ReceivedMessageResult,
 } from "@chatbotx.io/sdk"
 import { TIKTOK_REFERRAL_SOURCE } from "@chatbotx.io/utils/referral"
+import { toTiktokFollowSnapshot } from "../../lib/follow-snapshot"
 import {
   TIKTOK_REFERRAL_AD_SOURCE,
   TIKTOK_REFERRAL_SHORT_LINK_SOURCE,
@@ -98,6 +99,10 @@ export const toTiktokReferralDelivery = (
     channelConversationId: content.conversation_id,
     firstName: content.from ?? customerId,
     lastName: "",
+    profileSnapshot: toTiktokFollowSnapshot(
+      content.is_follower,
+      content.timestamp ?? event.create_time * MS_PER_SECOND,
+    ),
   }
   const clickedAtMs =
     content.referral.ad?.timestamp ??

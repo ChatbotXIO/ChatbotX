@@ -997,6 +997,55 @@ describe("public API spec — pipeline manual item order", () => {
   })
 })
 
+describe("public API spec — contact full name", () => {
+  const keysOf = (schemas: unknown[]) => {
+    const keys = new Set<string>()
+    for (const schema of schemas) {
+      collectSchemaPropertyKeys(schema, componentSchemas, keys, new Set())
+    }
+    return keys
+  }
+
+  test.each([
+    "contacts.get",
+    "contacts.list",
+    "contacts.search",
+    "contacts.create",
+    "contacts.upsert",
+    "contacts.refreshProfile",
+    "conversations.list",
+    "conversations.get",
+  ])("%s never returns the stored full-name text, only fullName", (operationId) => {
+    const keys = keysOf([responseSchemasByOperationId[operationId]])
+
+    expect(keys).toContain("fullName")
+    expect(keys).not.toContain("displayName")
+  })
+
+  test.each([
+    "contacts.update",
+    "contacts.updateLegacy",
+  ])("%s declares fullName as a body property, so the CLI and MCP can send it", (operationId) => {
+    const operation = operations.find(
+      (item) => item.operationId === operationId,
+    )
+    const body = operation?.bodySchema
+
+    expect(body?.properties?.fullName?.type).toBe("string")
+    expect(body?.required ?? []).not.toContain("fullName")
+  })
+
+  test("contacts.refreshProfile does not require contactInboxId", () => {
+    const operation = operations.find(
+      (item) => item.operationId === "contacts.refreshProfile",
+    )
+    const body = operation?.bodySchema
+
+    expect(body?.required ?? []).not.toContain("contactInboxId")
+    expect(Object.keys(body?.properties ?? {})).toContain("contactInboxId")
+  })
+})
+
 /**
  * The spec assertions above check only that a *status code* slot exists. That
  * cannot catch the failure this suite actually exists to prevent: a route

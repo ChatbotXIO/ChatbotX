@@ -17,9 +17,17 @@ import {
 } from "./contact-info-changes"
 import { assertMayWriteEmailAndPhone } from "./email-phone-write-guard"
 import { type ContactAccessScope, contactService } from "./service"
+import { resolveFullNameWrite } from "./utils"
 
 const contactInboxIdField = "contactInboxId"
 const clientTimezoneField = "clientTimezone"
+/**
+ * The full name as written, `""` clearing it: not a fillable key, it has its
+ * own change rule below. Callers send it as `fullName`, the name every reader
+ * and the public API use; a `displayName` key is not a field and is ignored
+ * like any other unknown key.
+ */
+const fullNameField = "fullName"
 
 export const updateFieldsAndCustomFields = async (
   ctx: {
@@ -32,7 +40,7 @@ export const updateFieldsAndCustomFields = async (
   parsedInput: Record<string, string>,
   /** Where a phone or email in `parsedInput` came from. */
   provenance: ContactInfoProvenance,
-) => {
+): Promise<ContactModel> => {
   const existingContact = await contactService.findByIdOrFail({
     workspaceId: ctx.workspaceId,
     id: ctx.id,
@@ -43,6 +51,7 @@ export const updateFieldsAndCustomFields = async (
   const submittedContactFields: Partial<ContactModel> = {}
   const contactFields: Partial<ContactModel> = {}
   const candidateCustomFieldValues: Record<string, string> = {}
+  const submittedFullName = parsedInput[fullNameField]
   const contactInboxId = parsedInput[contactInboxIdField]
   const clientTimezone = parsedInput[clientTimezoneField]
   const language = normalizeLanguage(parsedInput.language)
@@ -51,7 +60,8 @@ export const updateFieldsAndCustomFields = async (
     if (
       key === contactInboxIdField ||
       key === "language" ||
-      key === clientTimezoneField
+      key === clientTimezoneField ||
+      key === fullNameField
     ) {
       continue
     }
@@ -114,6 +124,19 @@ export const updateFieldsAndCustomFields = async (
     }
   }
 
+  if (submittedFullName !== undefined) {
+    Object.assign(
+      contactFields,
+      resolveFullNameWrite({
+        submittedFullName,
+        existing: existingContact,
+        hasChangedPart:
+          "firstName" in contactFields || "lastName" in contactFields,
+        hasOtherWrite: Object.keys(contactFields).length > 0,
+      }),
+    )
+  }
+
   const hasCustomFields = Object.keys(customFields).length > 0
   const shouldUpdateContactFields = Object.keys(contactFields).length > 0
 
@@ -128,13 +151,17 @@ export const updateFieldsAndCustomFields = async (
   }
 
   if (!(shouldUpdateContactFields || shouldUpdateLanguage || hasCustomFields)) {
-    return
+    return existingContact
   }
 
+  // What a caller shows afterwards: the written row (its `fullName` is computed
+  // by the database), or the contact as it was when only language or custom
+  // fields changed.
+  let storedContact = existingContact
   const afterCommit: Array<() => Promise<void>> = []
   const customFieldChanges = await db.transaction(async (tx) => {
     if (shouldUpdateContactFields) {
-      await contactService.updateWithInfo(
+      storedContact = await contactService.updateWithInfo(
         ctx,
         contactFields,
         provenance,
@@ -181,7 +208,7 @@ export const updateFieldsAndCustomFields = async (
     customFieldChanges.length > 0
 
   if (!hasRealChange) {
-    return
+    return storedContact
   }
 
   await dispatchAuditRecord({
@@ -212,6 +239,8 @@ export const updateFieldsAndCustomFields = async (
       changes: customFieldChanges,
     })
   }
+
+  return storedContact
 }
 
 const assignContactFieldValue = (

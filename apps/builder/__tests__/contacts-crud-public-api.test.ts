@@ -430,6 +430,76 @@ describe("POST /v1/contacts", () => {
   })
 })
 
+describe("fullName on create", () => {
+  const procedure = findProcedure("POST", "/v1/contacts")
+
+  test("passes fullName to the service as the stored full name, never as a column of its own", async () => {
+    createContact.mockResolvedValueOnce({ contact: { id: "contact-1" } })
+    findPublicContactOrFail.mockResolvedValueOnce({ id: "contact-1" })
+
+    await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: {
+        firstName: "Bence",
+        lastName: "Nagy",
+        fullName: "Nagy Laszlo Bence",
+        inboxId: "inbox-1",
+      },
+    })
+
+    const { input } = createContact.mock.calls[0][0]
+    expect(input).toMatchObject({
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: "Nagy Laszlo Bence",
+    })
+    expect(input).not.toHaveProperty("fullName")
+  })
+
+  test("an empty fullName creates the contact without a full name", async () => {
+    createContact.mockResolvedValueOnce({ contact: { id: "contact-1" } })
+    findPublicContactOrFail.mockResolvedValueOnce({ id: "contact-1" })
+
+    await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { firstName: "Ada", fullName: "", inboxId: "inbox-1" },
+    })
+
+    expect(createContact.mock.calls[0][0].input.displayName).toBeUndefined()
+  })
+})
+
+describe("fullName on update (PATCH and the old PUT)", () => {
+  test.each([
+    "PATCH",
+    "PUT",
+  ])("%s sends fullName to the field writer under the key it reads, untouched", async (method) => {
+    resolveContactId.mockResolvedValueOnce("contact-1")
+
+    await findProcedure(method, "/v1/contacts/{identifier}").handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: {
+        identifier: "id:contact-1",
+        fullName: "Nagy Laszlo Bence",
+        firstName: "Bence",
+        lastName: "Nagy",
+        "1234567890": "custom value",
+      },
+    })
+
+    expect(updateContactFields).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "contact-1" }),
+      {
+        fullName: "Nagy Laszlo Bence",
+        firstName: "Bence",
+        lastName: "Nagy",
+        "1234567890": "custom value",
+      },
+      "operatorEntered",
+    )
+  })
+})
+
 describe("PATCH /v1/contacts/{identifier}", () => {
   const procedure = findProcedure("PATCH", "/v1/contacts/{identifier}")
 
@@ -728,6 +798,31 @@ describe("POST /v1/contacts/{identifier}/upsert", () => {
       workspaceId: "workspace-1",
     })
     expect(result).toEqual(publicContact)
+  })
+
+  test("fullName becomes the stored full name; an empty one clears it with null", async () => {
+    upsertByIdentifier.mockResolvedValue({
+      contact: { id: "contact-1" },
+      isNew: false,
+    })
+    findPublicContactOrFail.mockResolvedValue({ id: "contact-1" })
+    const upsert = findProcedure("POST", "/v1/contacts/{identifier}/upsert")
+
+    await upsert.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { identifier: "email:ada@example.com", fullName: "Ada Lovelace" },
+    })
+    await upsert.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { identifier: "email:ada@example.com", fullName: "" },
+    })
+
+    expect(upsertByIdentifier.mock.calls[0][0].data).toEqual({
+      displayName: "Ada Lovelace",
+    })
+    expect(upsertByIdentifier.mock.calls[1][0].data).toEqual({
+      displayName: null,
+    })
   })
 
   test("only spreads fields that were actually provided in the input, not blanking unset ones", async () => {

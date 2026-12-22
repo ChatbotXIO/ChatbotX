@@ -3,7 +3,10 @@ import { createRoot, type Root } from "react-dom/client"
 import { useFormContext } from "react-hook-form"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { EditContactField } from "@/features/contacts/edit-contact-field"
-import type { ContactEditableField } from "@/features/contacts/schema/resource"
+import type {
+  ContactEditableField,
+  ContactResource,
+} from "@/features/contacts/schema/resource"
 
 /**
  * The popover form must submit ONLY the opened field. A phone field opened and
@@ -78,13 +81,22 @@ describe("EditContactField", () => {
     container.remove()
   })
 
-  const render = (open: boolean, targetField: ContactEditableField | null) =>
+  const render = (
+    open: boolean,
+    targetField: ContactEditableField | null,
+    onUpdated?: (
+      key: string,
+      value: string,
+      storedContact?: ContactResource,
+    ) => void,
+  ) =>
     act(() => {
       root.render(
         <EditContactField
           anchor={null}
           contactId="c-1"
           onOpenChange={vi.fn()}
+          onUpdated={onUpdated}
           open={open}
           targetField={targetField}
           workspaceId="ws-1"
@@ -110,5 +122,34 @@ describe("EditContactField", () => {
       contactInboxId: "",
     })
     expect(submitted).not.toHaveProperty("phoneNumber")
+  })
+
+  test("hands the stored contact the action returned to onUpdated, so the new name shows at once", async () => {
+    const storedContact = {
+      id: "c-1",
+      fullName: "Bence Nagy",
+    } as ContactResource
+    mocks.submit.mockResolvedValue({ data: { contact: storedContact } })
+    const onUpdated = vi.fn()
+    render(true, field("firstName", "Bence"), onUpdated)
+
+    const form = container.querySelector("form") as HTMLFormElement
+    await act(() => {
+      form.requestSubmit()
+    })
+
+    expect(onUpdated).toHaveBeenCalledWith("firstName", "Bence", storedContact)
+  })
+
+  test("shows the field's hint, and offers Delete only for a custom field", () => {
+    render(true, {
+      ...field("fullName", "Nagy Laszlo Bence"),
+      hint: "Name shown in your inbox.",
+    })
+    expect(container.textContent).toContain("Name shown in your inbox.")
+    expect(container.textContent).not.toContain("actions.delete")
+
+    render(true, { ...field("123", "x"), isCustomField: true })
+    expect(container.textContent).toContain("actions.delete")
   })
 })

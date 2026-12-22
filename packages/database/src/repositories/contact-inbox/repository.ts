@@ -507,9 +507,10 @@ export const contactInboxRepository = {
         sourceUsername: true,
         language: true,
         lastIncomingMessageAt: true,
+        lastMessageAt: true,
         contactLastReadAt: true,
       },
-      with: { inbox: { columns: { name: true } } },
+      with: { inbox: { columns: { name: true, status: true } } },
     })
   },
   /**

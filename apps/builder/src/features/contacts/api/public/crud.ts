@@ -2,7 +2,11 @@ import { contactService } from "@chatbotx.io/business"
 import { getAuditActor } from "@chatbotx.io/business/audit"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import { importService } from "@chatbotx.io/business/import"
-import { contactSources, genderTypes } from "@chatbotx.io/database/partials"
+import {
+  contactSources,
+  FULL_NAME_MAX_LENGTH,
+  genderTypes,
+} from "@chatbotx.io/database/partials"
 import { z } from "zod"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
@@ -29,6 +33,7 @@ import { CONTACTS_SEARCH_TOKEN_PATH } from "../../lib/api-paths"
 import { withContactInboxProfiles } from "../../lib/contact-inbox-profiles"
 import { resolveContactAvatars } from "../../queries/resolve-contact-avatars"
 import {
+  contactFullName,
   createContactRequest,
   updateContactFieldRequest,
 } from "../../schema/action"
@@ -159,7 +164,7 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts/{identifier}",
       summary: "Get contact",
       description:
-        "Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result. On channels with profile facts (Instagram), `contactInboxes[].followsBusiness` and `followerCount` are read live from the channel like the `ig_follow_business` / `ig_followers` system fields, falling back to the stored values when the channel fails or is slow.",
+        "Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result. On Instagram, `contactInboxes[].followsBusiness` and `followerCount` are read live from the channel like the `ig_follow_business` / `ig_followers` system fields, falling back to the stored values when the channel fails or is slow. On other channels (Zalo, Zalo personal, LINE, TikTok) `followsBusiness` is the stored value, kept current by the channel's webhooks and by `contacts.refreshProfile`.",
       tags: ["Contacts"],
       spec: mcpSpec({
         destructiveHint: false,
@@ -198,7 +203,7 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts",
       summary: "Create contact",
       description:
-        "Adds a contact to the inbox given by `inboxId` and opens its conversation, so `contacts.sendMessage` works right after. Use `contacts.list` to check for an existing contact first.",
+        "Adds a contact to the inbox given by `inboxId` and opens its conversation, so `contacts.sendMessage` works right after. Use `contacts.list` to check for an existing contact first. Send `fullName` for a name that is not simply first name + last name; it is shown as given.",
       tags: ["Contacts"],
       spec: mcpSpec({
         destructiveHint: false,
@@ -212,9 +217,10 @@ export const contactsCrudPublicRouter = {
     .output(contactResponse)
     .errors(possibleErrorsOnCreatingContact)
     .handler(async ({ context, input }) => {
+      const { fullName, ...fields } = input
       const { contact } = await contactService.createWithInbox({
         workspaceId: context.workspace.id,
-        input,
+        input: { ...fields, displayName: fullName || undefined },
         canViewEmailAndPhone: callerCanViewEmailAndPhone(context),
       })
       return maskContactForCaller(
@@ -296,8 +302,7 @@ export const contactsCrudPublicRouter = {
       method: "PATCH",
       path: "/v1/contacts/{identifier}",
       summary: "Update contact fields",
-      description:
-        'Overwrites the given standard and/or custom fields on the contact identified by `identifier`; fields omitted from the body are left unchanged. Keys that are not a standard field or a custom field id of this workspace are ignored. The key `smsOptIn` (`"true"` or `"false"`, anything else is a 422) records the contact\'s SMS consent; nothing is sent over SMS to a contact until they are opted in.',
+      description: `Overwrites the given standard and/or custom fields on the contact identified by \`identifier\`; fields omitted from the body are left unchanged. Keys that are not a standard field or a custom field id of this workspace are ignored. The key \`fullName\` sets the contact's full name (up to ${FULL_NAME_MAX_LENGTH} characters, \`""\` clears it): it is shown exactly as given instead of first name + last name, which are stored as sent and not derived from it; changing only the first or last name drops a full name that was set earlier, so send \`fullName\` too to keep it. The key \`smsOptIn\` (\`"true"\` or \`"false"\`, anything else is a 422) records the contact's SMS consent; nothing is sent over SMS to a contact until they are opted in.`,
       successStatus: 204,
       tags: ["Contacts"],
     })
@@ -343,8 +348,7 @@ export const contactsCrudPublicRouter = {
       method: "PUT",
       path: "/v1/contacts/{identifier}",
       summary: "Update contact fields",
-      description:
-        "Deprecated — this route used PUT for the same merge-style update `contacts.update` (PATCH) performs today; omitted fields were always left unchanged on both.",
+      description: `Deprecated — this route used PUT for the same merge-style update \`contacts.update\` (PATCH) performs today, including the \`fullName\` key (up to ${FULL_NAME_MAX_LENGTH} characters, \`""\` clears it); omitted fields were always left unchanged on both.`,
       successStatus: 204,
       deprecated: true,
       tags: ["Contacts"],
@@ -449,8 +453,7 @@ export const contactsCrudPublicRouter = {
       method: "POST",
       path: "/v1/contacts/{identifier}/upsert",
       summary: "Upsert contact",
-      description:
-        "Updates the given fields on the contact identified by `identifier`, or creates it when no contact matches. Only `email:` and `phone:` identifiers can create (an unknown `id:` returns 404), and a new contact is added to the workspace's webchat inbox (404 when there is none).",
+      description: `Updates the given fields on the contact identified by \`identifier\`, or creates it when no contact matches. \`fullName\` (up to ${FULL_NAME_MAX_LENGTH} characters, \`""\` clears it) is shown exactly as given instead of first name + last name. Only \`email:\` and \`phone:\` identifiers can create (an unknown \`id:\` returns 404), and a new contact is added to the workspace's webchat inbox (404 when there is none).`,
       tags: ["Contacts"],
     })
     .input(
@@ -468,6 +471,11 @@ export const contactsCrudPublicRouter = {
           .max(100)
           .optional()
           .describe("Contact's last name."),
+        fullName: contactFullName
+          .optional()
+          .describe(
+            `Contact's full name (up to ${FULL_NAME_MAX_LENGTH} characters), shown exactly as given instead of first name + last name; an empty string clears it.`,
+          ),
         email: z
           .union([z.literal(""), z.email().max(100)])
           .optional()
@@ -506,6 +514,9 @@ export const contactsCrudPublicRouter = {
             firstName: fields.firstName,
           }),
           ...(fields.lastName !== undefined && { lastName: fields.lastName }),
+          ...(fields.fullName !== undefined && {
+            displayName: fields.fullName || null,
+          }),
           ...(fields.email !== undefined && { email: fields.email }),
           ...(fields.phoneNumber !== undefined && {
             phoneNumber: fields.phoneNumber,

@@ -62,7 +62,7 @@ the one implementation behind the Contacts list, the Inbox keyword filter and
 the export. Names are compared through the `contact_search_fold` SQL function
 (accent- and case-insensitive) and phones through their digits, with the
 keyword reduced by `phoneSearchNeedle`; both are served by the
-`Contact_search_trgm_idx` index, whose expressions live in
+`Contact_name_phone_trgm_idx` index, whose expressions live in
 `packages/database/src/contact-search-expressions.ts` (shared by schema and
 query — change them only together with a reindex). Saved-filter operators
 (`buildColumnWhere`) are not affected. See `docs/inbox-filters.md`, "Keyword search".

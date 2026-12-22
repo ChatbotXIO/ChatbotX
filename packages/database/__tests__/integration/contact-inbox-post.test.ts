@@ -1229,4 +1229,32 @@ describe.skipIf(!databaseUrl)("ContactInboxPost partition catalog", () => {
       expect(matches).toEqual([{ id: fixture.contactId }])
     }
   })
+
+  test("the Instagram snapshot filters ignore another channel's follow facts", async () => {
+    const db = createDatabase(client)
+    await db
+      .update(schema.contactInboxModel)
+      .set({ channel: "zalo", followsBusiness: true, followerCount: 42 })
+      .where(eq(schema.contactInboxModel.id, fixture.contactInboxId))
+
+    for (const condition of [
+      { field: "followsBusinessOnInstagram", operator: "eq", value: "true" },
+      { field: "followerCountOnInstagram", operator: "gt", value: "40" },
+    ] satisfies Parameters<typeof applyContactFilter>[0]["conditions"]) {
+      const where = relationsFilterToSQL(
+        schema.contactModel,
+        applyContactFilter(
+          { conditions: [condition], operator: "and" },
+          fixture.workspaceId,
+        ) as never,
+      )
+      const matches = await db
+        .select({ id: schema.contactModel.id })
+        .from(schema.contactModel)
+        .where(
+          and(eq(schema.contactModel.workspaceId, fixture.workspaceId), where),
+        )
+      expect(matches).toEqual([])
+    }
+  })
 })

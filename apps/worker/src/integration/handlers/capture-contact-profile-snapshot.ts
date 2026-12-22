@@ -38,11 +38,23 @@ const metaGraphPolicy: SnapshotErrorPolicy = {
   retryableCodes: new Set([4, 17, 613]),
 }
 
+/**
+ * Zalo and Zalo personal take their snapshot at contact creation and on an
+ * explicit refresh; nothing marks their rows `pending`, so this job never
+ * captures them. The entry only completes the exhaustive map.
+ */
+const noCaptureJobPolicy: SnapshotErrorPolicy = {
+  isUnavailable: () => false,
+  retryableCodes: new Set(),
+}
+
 const snapshotErrorPolicyByChannel: Record<
   ProfileSnapshotChannel,
   SnapshotErrorPolicy
 > = {
   instagram: metaGraphPolicy,
+  zalo: noCaptureJobPolicy,
+  zaloPersonal: noCaptureJobPolicy,
 }
 
 /** The registry could not find/authenticate an integration: nothing to fetch with. */

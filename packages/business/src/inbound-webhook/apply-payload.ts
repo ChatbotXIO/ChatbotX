@@ -3,7 +3,10 @@ import type {
   InboundWebhookSkipReason,
 } from "@chatbotx.io/database/partials"
 import type { InboundWebhookModel } from "@chatbotx.io/database/types"
-import { mergeRichSystemFields } from "../contact/service"
+import {
+  mergeRichSystemFieldEntries,
+  type RichSystemContactField,
+} from "../contact/service"
 import {
   applyMappedContactFields,
   toRichSystemFields,
@@ -33,19 +36,23 @@ export type ApplyInboundWebhookPayloadResult =
 /**
  * The name a NEW contact starts with. The full name from the contact section
  * is the base; mapped system name fields are laid over it, so an explicit
- * mapping wins and a mapped `first_name` alone keeps the base's last name.
- * Mapped fields apply in row order, later wins (as `mergeRichSystemFields`).
+ * mapping wins and a mapped `first_name` alone keeps the base's last name (and
+ * drops the base full name, which it no longer matches). Mapped fields apply in
+ * row order, later wins (`mergeRichSystemFieldEntries`).
  */
 export const buildNewContactName = (
   fullName: string | undefined,
   mappedRichFields: ReturnType<typeof toRichSystemFields>,
 ): NameParts => {
-  const base = fullName ? mergeRichSystemFields({ full_name: fullName }) : {}
-  const { firstName, lastName } = {
-    ...base,
-    ...mergeRichSystemFields(mappedRichFields),
+  const { firstName, lastName, displayName } = mergeRichSystemFieldEntries([
+    ...(fullName ? [["full_name", fullName] as const] : []),
+    ...(Object.entries(mappedRichFields) as [RichSystemContactField, string][]),
+  ])
+  return {
+    firstName: firstName ?? undefined,
+    lastName: lastName ?? undefined,
+    displayName: displayName ?? undefined,
   }
-  return { firstName: firstName ?? undefined, lastName: lastName ?? undefined }
 }
 
 /**

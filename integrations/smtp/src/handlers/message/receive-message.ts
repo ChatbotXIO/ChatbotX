@@ -131,6 +131,11 @@ export const receiveMessage: MessageHandlers<SmtpAuthValue>["receiveMessage"] =
         sourceConversationId: `email:${emailThreadKey(email)}`,
         email: email.fromAddress,
         ...splitDisplayName(email.fromName),
+        // A bare address as the "name" is not a name.
+        ...(email.fromName &&
+        email.fromName.toLowerCase() !== email.fromAddress.toLowerCase()
+          ? { displayName: email.fromName }
+          : {}),
       },
       postbackAction: null,
       quickReplyAction: null,

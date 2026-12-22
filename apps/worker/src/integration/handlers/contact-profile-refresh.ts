@@ -61,6 +61,7 @@ type InboundFetcherDeps = {
 const PAYLOAD_NAME_FIELDS = [
   "firstName",
   "lastName",
+  "displayName",
   "avatar",
 ] as const satisfies readonly (keyof IncomingContact)[]
 

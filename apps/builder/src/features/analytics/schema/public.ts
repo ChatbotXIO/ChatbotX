@@ -263,7 +263,7 @@ export const linkContactsPublicRequest = withLegacyDateRangeAliases(
 
 /**
  * PII minimization: the internal `flowNodeContactData` row includes
- * `firstName`, `lastName`, and `avatar` — full contact identity. These
+ * `firstName`, `lastName`, `fullName`, and `avatar` — full contact identity. These
  * link-attribution endpoints sit behind the `analytics` scope, not the
  * `contacts` scope that gates contact PII everywhere else in the public API,
  * so echoing name/avatar here would create an unintended PII-read path for
@@ -276,6 +276,7 @@ export const linkContactsPublicRequest = withLegacyDateRangeAliases(
 export const linkContactPublicResource = flowNodeContactData.omit({
   firstName: true,
   lastName: true,
+  fullName: true,
   avatar: true,
 })
 

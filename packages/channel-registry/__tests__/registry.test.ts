@@ -1,4 +1,5 @@
 import {
+  type ProfileSnapshotChannel,
   postTrackingChannels,
   profileSnapshotChannels,
 } from "@chatbotx.io/database/partials"
@@ -86,12 +87,25 @@ describe("resolveIntegrationContextFromContactInbox", () => {
 })
 
 describe("profile snapshot capability", () => {
+  // Exhaustive over the capability list, so a new snapshot channel is a compile
+  // error here until its handler is checked (each integration's handler map is
+  // its own type, so one call over the union does not type-check).
+  const hasSnapshotHandler = {
+    instagram: () =>
+      integrations.instagram.hasChannelHandler("contact", "getProfileSnapshot"),
+    zalo: () =>
+      integrations.zalo.hasChannelHandler("contact", "getProfileSnapshot"),
+    zaloPersonal: () =>
+      integrations.zaloPersonal.hasChannelHandler(
+        "contact",
+        "getProfileSnapshot",
+      ),
+  } satisfies Record<ProfileSnapshotChannel, () => boolean>
+
   test.each(
     profileSnapshotChannels,
   )("%s implements getProfileSnapshot (capability list and handler cannot drift)", (channel) => {
-    expect(
-      integrations[channel].hasChannelHandler("contact", "getProfileSnapshot"),
-    ).toBe(true)
+    expect(hasSnapshotHandler[channel]()).toBe(true)
   })
 
   test("Instagram-via-Facebook (the variant resolved for the instagram channel) implements it too", () => {

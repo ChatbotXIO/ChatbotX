@@ -2384,6 +2384,7 @@ export const receiveReview = async (
       postId: merged.providerReviewKey,
       fromId: merged.reviewerExternalId,
       fromName: merged.reviewerName ?? undefined,
+      fromDisplayName: merged.reviewerName ?? undefined,
       // Built from the merged row, not the event: an add without text after an
       // edit that set it keeps that text.
       message: merged.text ?? "",
@@ -2553,6 +2554,7 @@ const handleReviewComment = async (props: {
       sourceId: commentData.fromId,
       sourceConversationId: reviewConversationSourceId(review.id),
       firstName: commentData.fromName,
+      displayName: commentData.fromDisplayName,
       sourceUsername: commentData.fromUsername,
     },
     inbox,
@@ -2792,7 +2794,11 @@ const handleComment = async (
   const incomingContact: IncomingContact = {
     sourceId: commentData.fromId,
     sourceConversationId: commentData.postId,
-    firstName: tiktokIdentity?.displayName ?? commentData.fromName,
+    firstName:
+      tiktokIdentity?.displayName ??
+      tiktokIdentity?.username ??
+      commentData.fromName,
+    displayName: tiktokIdentity?.displayName ?? commentData.fromDisplayName,
     // Instagram only: the handle is the sole way to match an `@mention` in a
     // comment back to a known contact, since its webhook carries no tagged-user
     // ids. Facebook sends no username here and matches on `sourceId` instead.
@@ -3450,6 +3456,28 @@ const buildExistingContactMatch = async (props: {
   })
   const { contactInbox: syncedContactInbox } = identitySync
 
+  // A channel that reports "follows the business" on the message itself. The
+  // write is skipped only when the row in hand already shows the value with a
+  // stamp not older than the event; a newer equal event advances the stamp.
+  const observedFollows = incomingContact.profileSnapshot?.followsBusiness
+  const observedAtIso = incomingContact.profileSnapshot?.observedAt
+  if (typeof observedFollows === "boolean") {
+    try {
+      await contactInboxService.recordFollowsBusiness({
+        contactInboxId: syncedContactInbox.id,
+        inboxId: inbox.id,
+        followsBusiness: observedFollows,
+        observedAt: observedAtIso ? new Date(observedAtIso) : new Date(),
+        known: syncedContactInbox,
+      })
+    } catch (error) {
+      logger.warn(
+        { err: toLogSafeError(error), contactInboxId: syncedContactInbox.id },
+        "Storing the follow state from the message failed",
+      )
+    }
+  }
+
   // The channel identity is the contact's phone: fill an empty phone from it,
   // both when a scoped-id-keyed row later reveals its primary identity and for
   // a contact created before new contacts got their phone. D6 phone
@@ -3670,13 +3698,22 @@ const createNewContactAndContactInbox = async (props: {
   } = props
 
   // `referral` belongs on the ContactInbox, never on the Contact row.
-  const { referral: _incomingReferral, ...incomingContactFields } =
-    incomingContact
+  const {
+    referral: _incomingReferral,
+    profileSnapshot: incomingSnapshot,
+    ...incomingContactFields
+  } = incomingContact
   let contactData: typeof contactModel.$inferInsert = {
     ...incomingContactFields,
     workspaceId: inbox.workspaceId,
   }
-  let profileSnapshot: IncomingContact["profileSnapshot"]
+  let profileSnapshot: IncomingContact["profileSnapshot"] = incomingSnapshot
+  // When the facts were read: the event's own time for a webhook-sourced
+  // snapshot, else the start of the profile lookup (set below), so an event that
+  // lands while the contact is being created is newer than what it stores.
+  let snapshotObservedAt: Date | undefined = incomingSnapshot?.observedAt
+    ? new Date(incomingSnapshot.observedAt)
+    : undefined
   // The handle only arrives via the on-demand profile lookup (the DM webhook
   // carries none); it belongs on ContactInbox, not on the Contact row.
   let profileSourceUsername: string | undefined
@@ -3696,6 +3733,7 @@ const createNewContactAndContactInbox = async (props: {
         integrationType,
         integration: integrationRow,
       })
+      const lookupStartedAt = new Date()
       try {
         const userProfile = await profileIntegration.runChannelHandler(
           "contact",
@@ -3717,6 +3755,7 @@ const createNewContactAndContactInbox = async (props: {
           ...profile
         } = userProfile
         profileSnapshot = resolvedProfileSnapshot
+        snapshotObservedAt = lookupStartedAt
         lookupReferral = resolvedReferral ?? null
         isProfileLookedUp = true
         // The independent profile lookup can fail while the snapshot (which also
@@ -3831,6 +3870,10 @@ const createNewContactAndContactInbox = async (props: {
             incomingContact.sourceUsername ?? profileSourceUsername ?? null,
           channel: inbox.channel,
           followsBusiness: profileSnapshot?.followsBusiness ?? null,
+          followsBusinessObservedAt:
+            profileSnapshot?.followsBusiness == null
+              ? null
+              : (snapshotObservedAt ?? new Date()),
           businessFollowsContact:
             profileSnapshot?.businessFollowsContact ?? null,
           accountVerified: profileSnapshot?.accountVerified ?? null,

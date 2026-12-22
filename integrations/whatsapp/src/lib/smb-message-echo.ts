@@ -163,7 +163,7 @@ export const buildSmbEchoContact = (
   const firstName = asString(contact?.profile?.name)
   return {
     sourceId: asString(echo.to) ?? sourceUserId ?? "",
-    ...(firstName ? { firstName } : {}),
+    ...(firstName ? { firstName, displayName: firstName } : {}),
     ...(sourceUserId ? { sourceUserId } : {}),
     ...(sourceParentUserId ? { sourceParentUserId } : {}),
     ...(sourceUsername ? { sourceUsername } : {}),

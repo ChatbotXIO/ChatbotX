@@ -1,0 +1,100 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "92a08e09-c53d-4a8f-9576-291f54865762",
+  "prevIds": [
+    "3d88df88-9217-4ca0-aaf2-ec3991628783"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Contact",
+        "Contact_search_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.Contact_search_trgm_idx",
+        "n|idx|public.Contact_search_trgm_idx",
+        "e|idx|public.Contact_search_trgm_idx",
+        "n|rel|public.Contact_search_trgm_idx"
+      ],
+      "reads": [
+        "e|tbl|public.Contact",
+        "n|sch|public"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Contact",
+        "Contact_name_phone_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.Contact_name_phone_trgm_idx",
+        "n|idx|public.Contact_name_phone_trgm_idx",
+        "e|idx|public.Contact_name_phone_trgm_idx",
+        "n|rel|public.Contact_name_phone_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.Contact",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Contact",
+        "name": "Contact_name_phone_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "contact_search_fold(\"firstName\") gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contact_search_fold(\"lastName\") gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contact_search_fold(\"displayName\") gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "regexp_replace(\"phoneNumber\", '[^0-9]', '', 'g') gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"Contact_search_trgm_idx\"]"
+    }
+  ]
+}

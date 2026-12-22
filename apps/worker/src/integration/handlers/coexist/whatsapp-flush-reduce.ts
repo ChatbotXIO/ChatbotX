@@ -113,6 +113,7 @@ const mergeContact = (entries: ContactWithMessage[]): IncomingContact => {
       phoneNumberId: acc.phoneNumberId ?? entry.contact.phoneNumberId,
       firstName: acc.firstName ?? entry.contact.firstName,
       lastName: acc.lastName ?? entry.contact.lastName,
+      displayName: acc.displayName ?? entry.contact.displayName,
       email: acc.email ?? entry.contact.email,
       avatar: acc.avatar ?? entry.contact.avatar,
       gender: acc.gender ?? entry.contact.gender,

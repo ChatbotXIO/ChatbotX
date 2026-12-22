@@ -1,3 +1,4 @@
+import type { ContactModel } from "@chatbotx.io/database/types"
 import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
 import { CONTACT_INFO_IDENTITY_CHANNELS } from "@chatbotx.io/utils/contact-identifier"
 import { z } from "zod"
@@ -142,4 +143,36 @@ export function maskContactEmailAndPhone<
         : contactInbox,
     ),
   }
+}
+
+/**
+ * The full-name write for a contact that already exists, shared by the field
+ * update and the upsert (`{}` means no write). A full name sent with a changed
+ * first or last name is written with them even when it equals the stored one:
+ * naming it is what keeps it, otherwise the changed part would drop it. The
+ * stored name sent again rides along with any other write for the same reason
+ * (a part changed by a concurrent writer would clear a name this write did not
+ * name), and on its own it is no change. A client echoing back the computed
+ * first + last (or the channel's name) must not freeze it as if a member had
+ * typed it, and clearing a full name that is not stored changes nothing.
+ */
+export const resolveFullNameWrite = (props: {
+  /** As the caller sent it; `""` clears. */
+  submittedFullName: string
+  existing: Pick<ContactModel, "displayName" | "fullName">
+  hasChangedPart: boolean
+  /** Whether the same UPDATE writes other columns anyway. */
+  hasOtherWrite: boolean
+}): Partial<Pick<ContactModel, "displayName">> => {
+  const { submittedFullName, existing, hasChangedPart, hasOtherWrite } = props
+  const displayName = submittedFullName.trim() || null
+  if (hasChangedPart) {
+    return { displayName }
+  }
+  if (displayName === existing.displayName) {
+    return displayName !== null && hasOtherWrite ? { displayName } : {}
+  }
+  return displayName === (existing.fullName?.trim() || null)
+    ? {}
+    : { displayName }
 }

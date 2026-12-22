@@ -412,6 +412,7 @@ describe("coexistInstagramSync", () => {
             sourceId: "customer-1",
             firstName: "Rock",
             lastName: "Phan",
+            displayName: "Rock Phan",
           }),
         ],
       }),

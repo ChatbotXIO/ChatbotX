@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   mockFindWithIntegrationsById,
+  mockFindByUncached,
   mockInvalidateCacheKeys,
   mockRefreshProfileSnapshot,
   mockResolveIntegrationContext,
@@ -17,10 +18,15 @@ const {
   leases,
 } = vi.hoisted(() => ({
   mockFindWithIntegrationsById: vi.fn(),
+  mockFindByUncached: vi.fn(),
   mockInvalidateCacheKeys: vi.fn(
     async (_key: string): Promise<void> => undefined,
   ),
-  mockRefreshProfileSnapshot: vi.fn(async () => undefined),
+  // The real writer returns the values now stored; with nothing stored before,
+  // that is the fetched snapshot.
+  mockRefreshProfileSnapshot: vi.fn(
+    async (props: { snapshot: Record<string, unknown> }) => props.snapshot,
+  ),
   mockResolveIntegrationContext: vi.fn(),
   mockRunChannelHandler: vi.fn(),
   failureStore: new Map<string, { value: unknown; ttl: number | undefined }>(),
@@ -37,7 +43,10 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  contactInboxService: { refreshProfileSnapshot: mockRefreshProfileSnapshot },
+  contactInboxService: {
+    refreshProfileSnapshot: mockRefreshProfileSnapshot,
+    findByUncached: mockFindByUncached,
+  },
   inboxService: { findWithIntegrationsById: mockFindWithIntegrationsById },
   resolveTenantSettings: vi.fn(),
   resolveWorkspaceAppUrl: vi.fn(),
@@ -108,9 +117,11 @@ vi.mock("@chatbotx.io/redis", () => ({
 }))
 
 const {
+  describeRecentProfileSnapshot,
   getStoredContactInboxProfileSnapshots,
   refreshContactProfileSnapshot,
   resolveContactInboxProfileSnapshots,
+  storeFetchedProfileSnapshot,
 } = await import("../src/contact-profile-snapshot")
 
 const buildContactInbox = (channel: string, id = "contact-inbox-1") =>
@@ -143,6 +154,10 @@ beforeEach(() => {
       return Promise.resolve()
     },
   )
+  mockStoreDelete.mockImplementation((key: string) => {
+    failureStore.delete(key)
+    return Promise.resolve()
+  })
   leases.clear()
   // SET NX semantics: only the first claimant of a free key wins.
   mockClaimKey.mockImplementation((key: string, owner: string) => {
@@ -177,10 +192,12 @@ afterEach(() => {
 })
 
 test("drops the cached snapshot, fetches live and persists it", async () => {
-  await refreshContactProfileSnapshot({
+  const outcome = await refreshContactProfileSnapshot({
     contactInbox: buildContactInbox("instagram"),
     workspaceId: "workspace-1",
   })
+
+  expect(outcome).toEqual({ status: "updated", snapshot: freshSnapshot })
 
   expect(mockInvalidateCacheKeys).toHaveBeenCalledWith(
     "profile-snapshot:contact-inbox-1",
@@ -200,14 +217,17 @@ test("drops the cached snapshot, fetches live and persists it", async () => {
     contactInboxId: "contact-inbox-1",
     inboxId: "inbox-1",
     snapshot: freshSnapshot,
+    observedAt: expect.any(Date),
   })
 })
 
 test("skips channels without a profile snapshot", async () => {
-  await refreshContactProfileSnapshot({
-    contactInbox: buildContactInbox("messenger"),
-    workspaceId: "workspace-1",
-  })
+  await expect(
+    refreshContactProfileSnapshot({
+      contactInbox: buildContactInbox("messenger"),
+      workspaceId: "workspace-1",
+    }),
+  ).resolves.toEqual({ status: "notSupported" })
 
   expect(mockInvalidateCacheKeys).not.toHaveBeenCalled()
   expect(mockRunChannelHandler).not.toHaveBeenCalled()
@@ -222,7 +242,7 @@ test("never throws when the live fetch fails", async () => {
       contactInbox: buildContactInbox("instagram"),
       workspaceId: "workspace-1",
     }),
-  ).resolves.toBeUndefined()
+  ).resolves.toEqual({ status: "failed" })
   expect(mockRefreshProfileSnapshot).not.toHaveBeenCalled()
 })
 
@@ -246,8 +266,82 @@ test("never throws when the integration cannot be resolved", async () => {
       contactInbox: buildContactInbox("instagram"),
       workspaceId: "workspace-1",
     }),
-  ).resolves.toBeUndefined()
+  ).resolves.toEqual({ status: "failed" })
   expect(mockRefreshProfileSnapshot).not.toHaveBeenCalled()
+})
+
+describe("refreshContactProfileSnapshot with a shared fetch (the sync button)", () => {
+  const refreshShared = (contactInbox: ContactInboxModel) =>
+    refreshContactProfileSnapshot({
+      contactInbox,
+      workspaceId: "workspace-1",
+      dedupeConcurrentFetches: true,
+    })
+
+  test("a repeated click within the lease fetches once and reports the facts stored NOW, not the row it started with", async () => {
+    const inbox = buildContactInbox("instagram")
+    mockFindByUncached.mockResolvedValue({
+      ...inbox,
+      followsBusiness: true,
+      followerCount: 42,
+      followsBusinessObservedAt: new Date(),
+    })
+
+    const first = await refreshShared(inbox)
+    const second = await refreshShared(inbox)
+
+    expect(first).toEqual({ status: "updated", snapshot: freshSnapshot })
+    expect(second).toMatchObject({
+      status: "recentlyRefreshed",
+      snapshot: { followsBusiness: true, followerCount: 42 },
+    })
+    expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+  })
+
+  test("a repeated click after a failed fetch stays failed and does not call the channel again", async () => {
+    mockRunChannelHandler.mockRejectedValue(new Error("rate limited"))
+    const inbox = buildContactInbox("instagram")
+
+    await expect(refreshShared(inbox)).resolves.toEqual({ status: "failed" })
+    await expect(refreshShared(inbox)).resolves.toEqual({ status: "failed" })
+
+    expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+  })
+
+  test("a lost lease while the winner has not stored anything yet is not a success", async () => {
+    leases.set("profile-snapshot-lease:contact-inbox-1", "other")
+    mockFindByUncached.mockResolvedValue({
+      ...buildContactInbox("instagram"),
+      followsBusiness: true,
+      followsBusinessObservedAt: new Date(Date.now() - 10 * 60_000),
+    })
+
+    await expect(
+      refreshShared(buildContactInbox("instagram")),
+    ).resolves.toEqual({ status: "notRefreshed" })
+    expect(mockRunChannelHandler).not.toHaveBeenCalled()
+  })
+
+  test("a lost lease to a winner that failed is failed, whatever is stored", async () => {
+    leases.set("profile-snapshot-lease:contact-inbox-1", "other")
+    failureStore.set("profile-snapshot-failed:contact-inbox-1", {
+      value: true,
+      ttl: 60,
+    })
+
+    await expect(
+      refreshShared(buildContactInbox("instagram")),
+    ).resolves.toEqual({ status: "failed" })
+  })
+
+  test("a lost lease for a contact inbox that is gone is failed", async () => {
+    leases.set("profile-snapshot-lease:contact-inbox-1", "other")
+    mockFindByUncached.mockResolvedValue(undefined)
+
+    await expect(
+      refreshShared(buildContactInbox("instagram")),
+    ).resolves.toEqual({ status: "failed" })
+  })
 })
 
 test("caches the fresh snapshot for 300 s, untagged, without an inbox lookup", async () => {
@@ -536,8 +630,158 @@ describe("resolveContactInboxProfileSnapshots", () => {
   })
 })
 
+describe("a channel that is not read live (Zalo, Zalo personal)", () => {
+  test.each([
+    "zalo",
+    "zaloPersonal",
+  ] as const)("%s reads return the stored facts and never call the channel", async (channel) => {
+    const stored = {
+      ...buildContactInbox(channel),
+      followsBusiness: true,
+    } as ContactInboxModel
+
+    const profiles = await resolveContactInboxProfileSnapshots({
+      contactInboxes: [stored],
+      workspaceId: "workspace-1",
+      timeoutMs: 3000,
+    })
+
+    expect(profiles).toEqual([
+      expect.objectContaining({
+        contactInboxId: "contact-inbox-1",
+        followsBusiness: true,
+      }),
+    ])
+    expect(mockRunChannelHandler).not.toHaveBeenCalled()
+  })
+
+  test("an explicit refresh still fetches it", async () => {
+    const outcome = await refreshContactProfileSnapshot({
+      contactInbox: buildContactInbox("zalo"),
+      workspaceId: "workspace-1",
+    })
+
+    expect(outcome).toEqual({ status: "updated", snapshot: freshSnapshot })
+    expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("storing facts the profile lookup already fetched", () => {
+  const lookupStartedAt = new Date("2026-12-20T10:00:00.000Z")
+  const store = (
+    snapshot: Record<string, unknown> | typeof freshSnapshot = freshSnapshot,
+  ) =>
+    storeFetchedProfileSnapshot({
+      contactInbox: buildContactInbox("zalo"),
+      snapshot: snapshot as typeof freshSnapshot,
+      observedAt: lookupStartedAt,
+    })
+
+  test("persists them with the lookup's start time and reports updated, leaving the snapshot cache alone", async () => {
+    const outcome = await store()
+
+    expect(outcome).toEqual({ status: "updated", snapshot: freshSnapshot })
+    expect(mockRefreshProfileSnapshot).toHaveBeenCalledWith({
+      contactInboxId: "contact-inbox-1",
+      inboxId: "inbox-1",
+      snapshot: freshSnapshot,
+      observedAt: lookupStartedAt,
+    })
+    expect(mockInvalidateCacheKeys).not.toHaveBeenCalled()
+    expect(cache.puts).toHaveLength(0)
+    expect(mockRunChannelHandler).not.toHaveBeenCalled()
+  })
+
+  test("reports the values now stored, not the raw answer", async () => {
+    const stored = { ...freshSnapshot, followsBusiness: true }
+    mockRefreshProfileSnapshot.mockResolvedValueOnce(stored)
+
+    const outcome = await store({ ...freshSnapshot, followsBusiness: null })
+
+    expect(outcome).toEqual({ status: "updated", snapshot: stored })
+  })
+
+  test("a contact inbox that no longer exists is failed, never the pre-fetch row or the raw answer", async () => {
+    mockRefreshProfileSnapshot.mockResolvedValueOnce(null as never)
+
+    await expect(store()).resolves.toEqual({ status: "failed" })
+  })
+
+  test("a failed write is failed, never updated, and is remembered so the next click is not 'recently refreshed'", async () => {
+    mockRefreshProfileSnapshot.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(store()).resolves.toEqual({ status: "failed" })
+    expect(failureStore.get("profile-snapshot-failed:contact-inbox-1")).toEqual(
+      { value: true, ttl: 60 },
+    )
+    expect(cache.puts).toHaveLength(0)
+
+    leases.set("profile-snapshot-lease:contact-inbox-1", "other")
+    await expect(
+      refreshContactProfileSnapshot({
+        contactInbox: buildContactInbox("zalo"),
+        workspaceId: "workspace-1",
+        dedupeConcurrentFetches: true,
+      }),
+    ).resolves.toEqual({ status: "failed" })
+  })
+
+  describe("the failure marker, read back by describeRecentProfileSnapshot (real marker, not mocked)", () => {
+    const recentRow = () =>
+      mockFindByUncached.mockResolvedValue({
+        ...buildContactInbox("zalo"),
+        followsBusiness: true,
+        followsBusinessObservedAt: new Date(),
+      })
+    const describeRecent = () =>
+      describeRecentProfileSnapshot({
+        contactInbox: buildContactInbox("zalo"),
+        windowMs: 300_000,
+      })
+
+    test("a store failure is what the cooldown retry reports, however recent the stored stamp", async () => {
+      recentRow()
+      mockRefreshProfileSnapshot.mockRejectedValueOnce(new Error("db down"))
+
+      await expect(store()).resolves.toEqual({ status: "failed" })
+
+      await expect(describeRecent()).resolves.toEqual({ status: "failed" })
+    })
+
+    test("a later successful store clears an earlier failure, so the retry is not reported as failed", async () => {
+      recentRow()
+      mockRefreshProfileSnapshot.mockRejectedValueOnce(new Error("db down"))
+      await store()
+      await expect(describeRecent()).resolves.toEqual({ status: "failed" })
+
+      await expect(store()).resolves.toMatchObject({ status: "updated" })
+
+      await expect(describeRecent()).resolves.toMatchObject({
+        status: "recentlyRefreshed",
+      })
+    })
+
+    test("a Redis error while clearing the marker never fails the store", async () => {
+      mockStoreDelete.mockRejectedValueOnce(new Error("redis down"))
+
+      await expect(store()).resolves.toMatchObject({ status: "updated" })
+    })
+  })
+})
+
+test("an explicit refresh reports failed when the fetched facts cannot be stored", async () => {
+  mockRefreshProfileSnapshot.mockRejectedValueOnce(new Error("db down"))
+
+  await expect(
+    refreshContactProfileSnapshot({
+      contactInbox: buildContactInbox("instagram"),
+      workspaceId: "workspace-1",
+    }),
+  ).resolves.toEqual({ status: "failed" })
+})
+
 describe("getStoredContactInboxProfileSnapshots", () => {
-  test("reads the stored columns of profile channels only, never the channel", () => {
+  test("reads the stored columns of every channel that has facts, never the channel", () => {
     const profiles = getStoredContactInboxProfileSnapshots([
       {
         ...buildContactInbox("instagram", "ig-1"),
@@ -546,6 +790,10 @@ describe("getStoredContactInboxProfileSnapshots", () => {
       } as ContactInboxModel,
       buildContactInbox("instagram", "ig-empty"),
       buildContactInbox("messenger", "msg-1"),
+      {
+        ...buildContactInbox("line", "line-1"),
+        followsBusiness: false,
+      } as ContactInboxModel,
     ])
 
     expect(profiles).toEqual([
@@ -555,6 +803,14 @@ describe("getStoredContactInboxProfileSnapshots", () => {
         businessFollowsContact: null,
         accountVerified: null,
         followerCount: 7,
+        username: null,
+      },
+      {
+        contactInboxId: "line-1",
+        followsBusiness: false,
+        businessFollowsContact: null,
+        accountVerified: null,
+        followerCount: null,
         username: null,
       },
     ])

@@ -39,7 +39,7 @@ export const contactInboxExists = joinTableExists(
  * An uncorrelated `id = ANY (ARRAY(subselect))` rather than a correlated
  * EXISTS: PostgreSQL cannot build a BitmapOr over an OR that holds a correlated
  * subplan, so an EXISTS arm turns a name or phone keyword into a per-row filter
- * and keeps `Contact_search_trgm_idx` out of the plan. The array is read once,
+ * and keeps `Contact_name_phone_trgm_idx` out of the plan. The array is read once,
  * by `ContactInbox_inboxId_sourceId_key`, which is why the lookup is scoped to
  * the workspace's inboxes.
  *

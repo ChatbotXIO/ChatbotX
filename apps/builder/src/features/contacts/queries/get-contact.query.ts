@@ -45,6 +45,7 @@ export async function getContact(
     contactCustomFields,
     contactInboxes: _contactInboxes,
     conversation: _conversation,
+    displayName: _displayName,
     ...contactFields
   } = contactWithResolvedAvatar
   const visibleContactFields = scope.canViewEmailAndPhone

@@ -49,14 +49,19 @@ export const contactModel = pgTable(
     smsOptIn: boolean().default(false).notNull(),
     firstName: text(),
     lastName: text(),
-    fullName: text().generatedAlwaysAs(
-      sql`CASE
-        WHEN "firstName" IS NULL AND "lastName" IS NULL THEN NULL
-        WHEN "firstName" IS NULL THEN "lastName"
-        WHEN "lastName" IS NULL THEN "firstName"
-        ELSE "firstName" || ' ' || "lastName"
-      END`,
-    ),
+    /**
+     * The full name exactly as the channel or a member gave it. Null when only
+     * first/last are known; internal, the API exposes it through `fullName`.
+     */
+    displayName: text(),
+    /**
+     * What every reader shows: `displayName` when set, else first + last. A
+     * plain column kept by the "Contact_1_mark_display_name" and
+     * "Contact_2_compute_full_name" triggers (migration
+     * `contact_full_name_display_name`), which replace any value an insert or
+     * update sends. Never write it; write `displayName`, or the parts.
+     */
+    fullName: text(),
     gender: gender(),
     lastReadAt: timestamp(timestampConfig),
     ref: text(),
@@ -136,10 +141,11 @@ export const contactModel = pgTable(
     // (`buildSmartKeywordWhere`): names compared accent- and case-insensitively,
     // phones by their digits. The query repeats these expressions verbatim; see
     // `contact-search-expressions.ts`.
-    index("Contact_search_trgm_idx").using(
+    index("Contact_name_phone_trgm_idx").using(
       "gin",
       sql`${contactSearchFold(table.firstName)} gin_trgm_ops`,
       sql`${contactSearchFold(table.lastName)} gin_trgm_ops`,
+      sql`${contactSearchFold(table.displayName)} gin_trgm_ops`,
       sql`${contactSearchPhoneDigits(table.phoneNumber)} gin_trgm_ops`,
     ),
   ],

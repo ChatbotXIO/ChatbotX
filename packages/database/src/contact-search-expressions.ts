@@ -2,7 +2,7 @@ import { type AnyColumn, and, type SQL, sql } from "drizzle-orm"
 
 /**
  * The SQL expressions of contact keyword search. The schema indexes them
- * (`Contact_search_trgm_idx`) and the keyword query repeats them verbatim, so
+ * (`Contact_name_phone_trgm_idx`) and the keyword query repeats them verbatim, so
  * PostgreSQL can answer the `LIKE` from the index. Keep this module free of
  * schema imports: the schema imports it.
  *
@@ -64,13 +64,14 @@ export const contactSearchWords = (keyword: string): string[] => {
 }
 
 /**
- * Every word matches the first or the last name (any order, accent- and
- * case-insensitive). No word left (an empty keyword, or only stray accents)
- * matches nothing, never everything.
+ * Every word matches the first name, the last name or the full name as the
+ * channel gave it (any order, accent- and case-insensitive). No word left (an
+ * empty keyword, or only stray accents) matches nothing, never everything.
  */
 export const contactNamesMatch = (
   firstName: AnyColumn,
   lastName: AnyColumn,
+  displayName: AnyColumn,
   words: string[],
 ): SQL => {
   if (words.length === 0) {
@@ -78,7 +79,7 @@ export const contactNamesMatch = (
   }
   const wordMatches = words.map((word) => {
     const pattern = contactSearchFoldedContains(word)
-    return sql`(${contactSearchFold(firstName)} LIKE ${pattern} OR ${contactSearchFold(lastName)} LIKE ${pattern})`
+    return sql`(${contactSearchFold(firstName)} LIKE ${pattern} OR ${contactSearchFold(lastName)} LIKE ${pattern} OR ${contactSearchFold(displayName)} LIKE ${pattern})`
   })
   return and(...wordMatches) ?? sql`FALSE`
 }

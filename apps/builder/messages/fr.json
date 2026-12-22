@@ -22,6 +22,15 @@
     "syncMessages": "Synchroniser les messages du canal",
     "syncMessagesDone": "{count} messages manquants synchronisés",
     "syncMessagesUpToDate": "Les messages sont à jour",
+    "syncMessagesAndContact": "Synchroniser les messages et les informations du contact depuis le canal",
+    "syncContact": "Synchroniser les informations du contact depuis le canal",
+    "syncMessagesFailed": "Impossible de synchroniser les messages",
+    "syncContactDone": "Informations du contact synchronisées",
+    "syncContactUpToDate": "Les informations du contact sont à jour",
+    "syncContactCoolingDown": "Les informations du contact viennent d'être vérifiées. Réessayez dans quelques minutes.",
+    "syncContactUnavailable": "Le canal n'a renvoyé aucune information de contact. Réessayez plus tard.",
+    "syncContactFailed": "Impossible de synchroniser les informations du contact",
+    "syncContactFactsFailed": "Le canal n'a pas renvoyé le statut d'abonnement. Réessayez plus tard.",
     "archive": "Archiver",
     "archiveConversation": "Archiver la conversation",
     "assign": "Attribuer",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "Suit l'entreprise",
       "followerCount": "Abonnés",
+      "followsOfficialAccount": "Suit l'OA",
+      "isFriend": "Ami",
+      "addedAsFriend": "Ajouté comme ami",
       "yes": "Oui",
       "no": "Non",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "Jeton d’accès API"
     },
     "fullName": {
-      "label": "Nom complet"
+      "label": "Nom complet",
+      "hint": "Nom affiché dans votre boîte de réception."
     },
     "botFields": {
       "label": "Champs du bot"

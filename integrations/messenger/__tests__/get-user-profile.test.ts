@@ -41,6 +41,8 @@ const createProps = (sourceId = "user-123") =>
 
 const MIRRORED_AVATAR_PATH = /^public\/space\/workspace-1\/avatars\//
 
+const USER_FIELDS =
+  "name,first_name,last_name,profile_pic,locale,timezone,gender"
 const PUBLIC_USER_FIELDS =
   "first_name,last_name,name,picture.height(480).width(480){url,is_silhouette}"
 const PUBLIC_PAGE_FIELDS =
@@ -90,9 +92,7 @@ describe("getUserProfile", () => {
       headers: {
         Authorization: "Bearer test-access-token",
       },
-      searchParams: {
-        fields: "first_name,last_name,profile_pic,locale,timezone,gender",
-      },
+      searchParams: { fields: USER_FIELDS },
       isExpectedError: expect.any(Function),
     })
   })
@@ -120,6 +120,43 @@ describe("getUserProfile", () => {
       timezone: expected,
       gender: "male",
     })
+  })
+
+  test.each([
+    ["Vietnamese", "Nagy Laszlo Bence", "Bence", "Nagy"],
+    ["Western", "Ada Lovelace", "Ada", "Lovelace"],
+    ["Japanese", "山田 太郎", "太郎", "山田"],
+    ["Korean", "김민준", "민준", "김"],
+    ["one word", "Madonna", "Madonna", undefined],
+  ])("returns the %s full name untouched next to the first and last name", async (_label, name, first_name, last_name) => {
+    mockGet.mockResolvedValueOnce({
+      id: "user-123",
+      name,
+      first_name,
+      last_name,
+      profile_pic: "https://cdn.example/avatar.jpg",
+    })
+
+    await expect(getUserProfile(createProps())).resolves.toMatchObject({
+      firstName: first_name,
+      lastName: last_name,
+      displayName: name,
+    })
+    expect(mockGet).toHaveBeenCalledTimes(1)
+  })
+
+  test("leaves displayName out when Graph omits name", async () => {
+    mockGet.mockResolvedValueOnce({
+      id: "user-123",
+      first_name: "Ada",
+      last_name: "Lovelace",
+      profile_pic: "https://cdn.example/avatar.jpg",
+    })
+
+    const result = await getUserProfile(createProps())
+
+    expect(result).toMatchObject({ firstName: "Ada", lastName: "Lovelace" })
+    expect(result.displayName).toBeUndefined()
   })
 
   test("drops unsupported gender values", async () => {
@@ -167,10 +204,7 @@ describe("getUserProfile public-profile fallback", () => {
 
     const result = await getUserProfile(createProps())
 
-    expect(calledFields()).toEqual([
-      "first_name,last_name,profile_pic,locale,timezone,gender",
-      PUBLIC_USER_FIELDS,
-    ])
+    expect(calledFields()).toEqual([USER_FIELDS, PUBLIC_USER_FIELDS])
     expect(result).toMatchObject({
       sourceId: "user-123",
       firstName: "Ada",
@@ -178,6 +212,36 @@ describe("getUserProfile public-profile fallback", () => {
     })
     expect(result?.avatar).toMatch(MIRRORED_AVATAR_PATH)
     expect(mockPutObject).toHaveBeenCalledTimes(1)
+  })
+
+  test("takes the full name from the public profile when Messenger has none", async () => {
+    mockGet.mockRejectedValueOnce(noProfileError()).mockResolvedValueOnce({
+      id: "user-123",
+      first_name: "Bence",
+      last_name: "Nagy",
+      name: "Nagy Laszlo Bence",
+    })
+
+    await expect(getUserProfile(createProps())).resolves.toMatchObject({
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: "Nagy Laszlo Bence",
+    })
+  })
+
+  test("keeps the Messenger full name over the public one", async () => {
+    mockGet
+      .mockResolvedValueOnce({
+        id: "user-123",
+        name: "Nagy Laszlo Bence",
+        first_name: "Bence",
+        last_name: "Nagy",
+      })
+      .mockResolvedValueOnce({ id: "user-123", name: "Public Name" })
+
+    await expect(getUserProfile(createProps())).resolves.toMatchObject({
+      displayName: "Nagy Laszlo Bence",
+    })
   })
 
   test("does not store Facebook's default silhouette", async () => {
@@ -218,11 +282,14 @@ describe("getUserProfile public-profile fallback", () => {
     const result = await getUserProfile(createProps())
 
     expect(calledFields()).toEqual([
-      "first_name,last_name,profile_pic,locale,timezone,gender",
+      USER_FIELDS,
       PUBLIC_USER_FIELDS,
       PUBLIC_PAGE_FIELDS,
     ])
-    expect(result).toMatchObject({ firstName: "Some Page" })
+    expect(result).toMatchObject({
+      firstName: "Some Page",
+      displayName: "Some Page",
+    })
     expect(result?.avatar).toBeDefined()
   })
 
@@ -258,9 +325,7 @@ describe("getContactProfilePicUrl", () => {
       headers: {
         Authorization: "Bearer test-access-token",
       },
-      searchParams: {
-        fields: "first_name,last_name,profile_pic,locale,timezone,gender",
-      },
+      searchParams: { fields: USER_FIELDS },
       isExpectedError: expect.any(Function),
     })
     expect(mockPutObject).not.toHaveBeenCalled()

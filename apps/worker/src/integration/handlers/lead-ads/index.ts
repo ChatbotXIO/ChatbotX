@@ -280,9 +280,11 @@ export async function processLeadgen(
 
     leadPsid = psid
 
+    const fullName = findValue(fieldData, "full_name")
     const incomingContact: IncomingContact = {
       sourceId: psid,
-      firstName: findValue(fieldData, "full_name"),
+      firstName: fullName,
+      displayName: fullName,
     }
 
     const { contact } = await detectContactAndConversation({

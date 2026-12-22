@@ -1,5 +1,5 @@
 import { contactService } from "@chatbotx.io/business"
-import { contactFilterFields } from "@chatbotx.io/database/partials"
+import { profileSnapshotFilterChannelOf } from "@chatbotx.io/database/partials"
 import { webhookChannelOrigin } from "@chatbotx.io/events/context"
 import type { ConditionStepSchema } from "@chatbotx.io/flow-config"
 import {
@@ -18,18 +18,15 @@ import {
   seekConnectedNode,
 } from "./flow-utils"
 
-/** Filter fields read from the channel profile snapshot columns. */
-const profileSnapshotFilterFields: ReadonlySet<string> = new Set([
-  contactFilterFields.enum.followsBusinessOnInstagram,
-  contactFilterFields.enum.businessFollowsUserOnInstagram,
-  contactFilterFields.enum.verifiedAccountOnInstagram,
-  contactFilterFields.enum.followerCountOnInstagram,
-])
-
-const usesProfileSnapshotField = (cases: ConditionStepSchema["cases"]) =>
+/** Whether a case filters on the profile snapshot of this contact inbox's channel. */
+const usesProfileSnapshotField = (
+  cases: ConditionStepSchema["cases"],
+  channel: string,
+) =>
   cases.some((conditionCase) =>
-    conditionCase.conditions.some((condition) =>
-      profileSnapshotFilterFields.has(condition.field),
+    conditionCase.conditions.some(
+      (condition) =>
+        profileSnapshotFilterChannelOf(condition.field) === channel,
     ),
   )
 
@@ -56,7 +53,7 @@ export async function handleCondition(
     try {
       // The snapshot is captured once at contact creation; a flow re-checking
       // "follows business" after the contact followed must see the live value.
-      if (usesProfileSnapshotField(step.cases)) {
+      if (usesProfileSnapshotField(step.cases, contactInbox.channel)) {
         await refreshContactProfileSnapshot({
           contactInbox,
           workspaceId: conversation.workspaceId,

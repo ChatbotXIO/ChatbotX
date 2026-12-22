@@ -62,6 +62,7 @@ export async function listLinkContactStats(input: {
       contactInboxId: ci?.id ?? "",
       firstName: ci?.contact?.firstName ?? null,
       lastName: ci?.contact?.lastName ?? null,
+      fullName: ci?.contact?.fullName ?? null,
       sourceId: ci?.sourceId ?? null,
       avatar: ci?.contact?.avatar ?? null,
       channel: ci?.channel ?? null,

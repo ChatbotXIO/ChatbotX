@@ -51,6 +51,7 @@ const {
   mockChatQueueAdd,
   mockSyncScopedIdentity,
   mockSyncExistingContactIdentity,
+  mockRecordFollowsBusiness,
   mockIsUniqueViolationError,
   mockDetectFlowVersion,
   mockContactProfileRefresh,
@@ -179,6 +180,7 @@ const {
     // existing (pre-BSUID) tests keep their exact expected shape.
     mockSyncScopedIdentity,
     mockSyncExistingContactIdentity,
+    mockRecordFollowsBusiness: vi.fn().mockResolvedValue(undefined),
     mockIsUniqueViolationError: vi.fn().mockReturnValue(false),
     mockDetectFlowVersion: vi.fn(),
     // Default: a safe no-op result that never invokes `fetchProfile`, so
@@ -420,6 +422,7 @@ vi.mock("@chatbotx.io/business", () => ({
     updateTracking: mockUpdateTracking,
     invalidateTracking: mockInvalidateTracking,
     syncScopedIdentity: mockSyncScopedIdentity,
+    recordFollowsBusiness: mockRecordFollowsBusiness,
   },
   reviewService: {
     findCommentAnchor: mockFindCommentAnchor,
@@ -4586,6 +4589,56 @@ describe("receiveMessage — new contact MAC gate", () => {
     expect(rows).toContainEqual(expect.objectContaining({ language: "ja" }))
   })
 
+  test("inserts the profile's full name next to its first and last name for a new contact", async () => {
+    mockRunChannelHandler.mockImplementation(
+      (_domain: string, action: string) => {
+        if (action === "getProfile") {
+          return Promise.resolve({
+            sourceId: "psid-123",
+            firstName: "Bence",
+            lastName: "Nagy",
+            displayName: "Nagy Laszlo Bence",
+          })
+        }
+        return Promise.resolve({
+          message: { ...baseIncomingMessage, attachments: [] },
+          contact: { sourceId: "psid-123" },
+          postbackAction: null,
+          quickReplyAction: null,
+          ref: null,
+        })
+      },
+    )
+    mockCreateNewContactWithMac.mockResolvedValue({
+      ok: true,
+      value: {
+        newContact: {
+          ...fakeContact,
+          id: "contact-new",
+          blockedAt: null,
+          createdAt: new Date("2026-06-21T00:00:00Z"),
+        },
+        contactInbox: {
+          ...fakeContactInbox,
+          id: "ci-new",
+          contactId: "contact-new",
+        },
+        conversation: fakeConversation,
+      },
+    })
+
+    await receiveMessage(baseProps)
+
+    const rows = await runCapturedNewContactCreate()
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        firstName: "Bence",
+        lastName: "Nagy",
+        displayName: "Nagy Laszlo Bence",
+      }),
+    )
+  })
+
   test("persists inbound payload tracking in the same activity update", async () => {
     mockRunChannelHandler.mockResolvedValue({
       message: {
@@ -5151,6 +5204,123 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
       }),
     )
     expect(order.indexOf("refresh")).toBeLessThan(order.indexOf("runRef"))
+  })
+
+  describe("a follow flag carried on the message", () => {
+    const withFollowFlag = (followsBusiness: boolean | null) =>
+      mockRunChannelHandler.mockResolvedValue({
+        message: { ...baseIncomingMessage, attachments: [] },
+        contact: {
+          sourceId: "psid-123",
+          profileSnapshot: {
+            followsBusiness,
+            businessFollowsContact: null,
+            accountVerified: null,
+            followerCount: null,
+          },
+        },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+      })
+
+    test("a changed value is stored with the time it was seen", async () => {
+      mockFindContactInbox.mockResolvedValue({
+        ...fakeContactInbox,
+        followsBusiness: false,
+        contact: { ...fakeContact, firstName: "Jane" },
+      })
+      withFollowFlag(true)
+
+      await receiveMessage(baseProps)
+
+      expect(mockRecordFollowsBusiness).toHaveBeenCalledWith({
+        contactInboxId: fakeContactInbox.id,
+        inboxId: fakeInbox.id,
+        followsBusiness: true,
+        observedAt: expect.any(Date),
+        known: expect.objectContaining({ followsBusiness: false }),
+      })
+    })
+
+    test("the event's own time is used when the payload has one", async () => {
+      mockFindContactInbox.mockResolvedValue({
+        ...fakeContactInbox,
+        followsBusiness: false,
+        contact: { ...fakeContact, firstName: "Jane" },
+      })
+      mockRunChannelHandler.mockResolvedValue({
+        message: { ...baseIncomingMessage, attachments: [] },
+        contact: {
+          sourceId: "psid-123",
+          profileSnapshot: {
+            followsBusiness: true,
+            businessFollowsContact: null,
+            accountVerified: null,
+            followerCount: null,
+            observedAt: "2026-12-20T10:00:00.000Z",
+          },
+        },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+      })
+
+      await receiveMessage(baseProps)
+
+      expect(mockRecordFollowsBusiness).toHaveBeenCalledWith(
+        expect.objectContaining({
+          observedAt: new Date("2026-12-20T10:00:00.000Z"),
+        }),
+      )
+    })
+
+    test("the loaded row goes to the writer, which skips an equal value only when its stamp is not older than the event", async () => {
+      const stamp = new Date("2026-12-20T09:00:00.000Z")
+      mockFindContactInbox.mockResolvedValue({
+        ...fakeContactInbox,
+        followsBusiness: true,
+        followsBusinessObservedAt: stamp,
+        contact: { ...fakeContact, firstName: "Jane" },
+      })
+      withFollowFlag(true)
+
+      await receiveMessage(baseProps)
+
+      expect(mockRecordFollowsBusiness).toHaveBeenCalledWith(
+        expect.objectContaining({
+          known: expect.objectContaining({
+            followsBusiness: true,
+            followsBusinessObservedAt: stamp,
+          }),
+        }),
+      )
+    })
+
+    test("nothing is written when the message does not say", async () => {
+      mockFindContactInbox.mockResolvedValue({
+        ...fakeContactInbox,
+        followsBusiness: true,
+        contact: { ...fakeContact, firstName: "Jane" },
+      })
+      withFollowFlag(null)
+
+      await receiveMessage(baseProps)
+
+      expect(mockRecordFollowsBusiness).not.toHaveBeenCalled()
+    })
+
+    test("a failed write never fails the message", async () => {
+      mockRecordFollowsBusiness.mockRejectedValueOnce(new Error("db down"))
+      mockFindContactInbox.mockResolvedValue({
+        ...fakeContactInbox,
+        followsBusiness: null,
+        contact: { ...fakeContact, firstName: "Jane" },
+      })
+      withFollowFlag(false)
+
+      await expect(receiveMessage(baseProps)).resolves.not.toThrow()
+    })
   })
 
   test("named contact (has a name already) → refresh not called", async () => {
@@ -5941,6 +6111,7 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
   describe("instagram: profile snapshot and handle persisted on the new contact inbox", () => {
     const newInstagramContactInboxInsert = async (
       profileResult: Record<string, unknown>,
+      onProfileLookup?: () => Promise<void>,
     ) => {
       const instagramInbox = { ...fakeInbox, channel: "instagram" }
       vi.mocked(
@@ -5954,7 +6125,9 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
       mockRunChannelHandler.mockImplementation(
         (_domain: string, action: string) => {
           if (action === "getProfile") {
-            return Promise.resolve(profileResult)
+            return (onProfileLookup?.() ?? Promise.resolve()).then(
+              () => profileResult,
+            )
           }
           return Promise.resolve({
             message: { ...baseIncomingMessage, attachments: [] },
@@ -5992,6 +6165,31 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
       // inserted[0] is the Contact row, inserted[1] the ContactInbox row.
       return inserted[1]
     }
+
+    test("stamps the follow state with the time the lookup STARTED, so an event that lands while the contact is created is newer", async () => {
+      let lookupStartedAt = 0
+      const contactInboxInsert = await newInstagramContactInboxInsert(
+        {
+          firstName: "IG Contact",
+          profileSnapshot: {
+            followsBusiness: true,
+            businessFollowsContact: null,
+            accountVerified: null,
+            followerCount: null,
+          },
+        },
+        async () => {
+          lookupStartedAt = Date.now()
+          await new Promise((resolve) => setTimeout(resolve, 40))
+        },
+      )
+
+      const stamp = (
+        contactInboxInsert?.followsBusinessObservedAt as Date
+      ).getTime()
+      expect(stamp).toBeLessThanOrEqual(lookupStartedAt + 10)
+      expect(stamp).toBeLessThan(Date.now() - 30)
+    })
 
     test("stores the snapshot columns and the handle from the profile lookup", async () => {
       const contactInboxInsert = await newInstagramContactInboxInsert({
@@ -6108,7 +6306,8 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
       expect.objectContaining({
         data: {
           includeAvatar: true,
-          includeProfileSnapshot: false,
+          // Zalo reports the follow fact in the same user/detail answer.
+          includeProfileSnapshot: true,
           sourceId: "zalo-psid-1",
         },
       }),
@@ -6390,6 +6589,66 @@ describe("contact source taxonomy", () => {
     )
     expect(metaReferralToContactSource("UNKNOWN")).toBeUndefined()
     expect(metaReferralToContactSource()).toBeUndefined()
+  })
+
+  test("inserts a commenter's full name as given", async () => {
+    await receiveComment({
+      integrationType: "messenger",
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-1",
+        fromId: "commenter-1",
+        fromName: "Nagy Laszlo Bence",
+        fromDisplayName: "Nagy Laszlo Bence",
+        message: "hello",
+        postId: "post-1",
+        createdTime: 0,
+      },
+    })
+
+    const rows = await runCapturedNewContactCreate()
+    expect(rows).toContainEqual(
+      expect.objectContaining({ displayName: "Nagy Laszlo Bence" }),
+    )
+  })
+
+  test.each([
+    [
+      "the profile display_name",
+      "Ada Lovelace",
+      "Ada Lovelace",
+      "Ada Lovelace",
+    ],
+    ["no full name (username only)", undefined, "adal", undefined],
+  ])("inserts a TikTok commenter with %s", async (_label, displayName, firstName, expectedDisplayName) => {
+    vi.mocked(
+      integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+    ).mockResolvedValue({
+      inbox: { ...fakeInbox, channel: "tiktok" },
+      integrationRow: fakeIntegrationRow,
+    } as never)
+    mockResolveTiktokCommenterIdentity.mockResolvedValue({
+      displayName,
+      username: "adal",
+      isOwner: false,
+    })
+
+    await receiveComment({
+      integrationType: "tiktok",
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-tiktok-name-1",
+        fromId: "+ABc1D2/E0fGhijkl",
+        message: "hello",
+        postId: "video-1",
+        createdTime: 0,
+      },
+    })
+
+    const rows = await runCapturedNewContactCreate()
+    expect(rows).toContainEqual(
+      expect.objectContaining({ firstName, displayName: expectedDisplayName }),
+    )
   })
 
   test("writes comments as the source for feed comment contacts", async () => {

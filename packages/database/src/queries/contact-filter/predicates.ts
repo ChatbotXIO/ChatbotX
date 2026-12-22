@@ -282,12 +282,14 @@ export function buildLatestContactInboxNumberWhere(
   column: AnyColumn,
   operator: string,
   value: unknown,
+  channel?: string,
 ): ContactWhere {
   return buildLatestContactInboxAggregateWhere(
     column,
     operator,
     value,
     buildNumberAggregateComparison,
+    channel,
   )
 }
 
@@ -359,6 +361,7 @@ function buildLatestContactInboxAggregateWhere(
   operator: string,
   value: unknown,
   buildComparison: AggregateComparisonBuilder,
+  channel?: string,
 ): ContactWhere {
   const latestValue = sql.raw('"latestInteraction"."latest"')
   const comparison = buildComparison(operator, value, latestValue)
@@ -372,7 +375,7 @@ function buildLatestContactInboxAggregateWhere(
       FROM (
         SELECT MAX(${column}) AS "latest"
         FROM ${contactInboxModel}
-        WHERE ${contactInboxModel.contactId} = ${table.id}
+        WHERE ${contactInboxModel.contactId} = ${table.id}${channelPredicate(channel)}
       ) AS "latestInteraction"
       WHERE ${comparison}
     )`,
@@ -559,24 +562,32 @@ export function buildExistsBooleanWhere(
   return exists(yesPredicate, isNo)
 }
 
+/** ` AND "ContactInbox"."channel" = <channel>` (bound, never inlined), or nothing without a channel. */
+function channelPredicate(channel: string | undefined): SQL {
+  return channel ? sql` AND ${contactInboxModel.channel} = ${channel}` : sql``
+}
+
 /**
  * Boolean snapshot fields distinguish an explicit false value from no
  * captured value. Unlike buildExistsBooleanWhere, `isEmpty` means no inbox
- * has a value at all rather than "not true".
+ * has a value at all rather than "not true". With a `channel`, only that
+ * channel's inboxes count, for a field another channel's column writes share.
  */
 export function buildContactInboxTriStateBooleanWhere(
   column: AnyColumn,
   operator: string,
   value: unknown,
+  channel?: string,
 ): ContactWhere {
+  const onChannel = channelPredicate(channel)
   if (operator === operatorTypes.enum.eq && value === "true") {
-    return contactInboxExists(sql`${column} = true`)
+    return contactInboxExists(sql`${column} = true${onChannel}`)
   }
   if (operator === operatorTypes.enum.eq && value === "false") {
-    return contactInboxExists(sql`${column} = false`)
+    return contactInboxExists(sql`${column} = false${onChannel}`)
   }
   if (operator === operatorTypes.enum.isEmpty) {
-    return contactInboxExists(sql`${column} IS NOT NULL`, true)
+    return contactInboxExists(sql`${column} IS NOT NULL${onChannel}`, true)
   }
   return {}
 }

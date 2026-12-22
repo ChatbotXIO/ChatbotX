@@ -111,6 +111,11 @@ export const deleteUserPersistentMenu = (props: {
 const isPageNodeFieldError = ({ code, message }: ChannelErrorSource): boolean =>
   Number(code) === 100 && (message?.includes("node type (Page)") ?? false)
 
+// `name` is the person's full name in Facebook's own word order; it needs the
+// same feature as `first_name` and `last_name`, so it rides in the same call.
+const USER_PROFILE_FIELDS =
+  "name,first_name,last_name,profile_pic,locale,timezone,gender"
+
 const fetchUserProfile = async (props: {
   ctx: Context<MessengerAuthValue>
   sourceId: string
@@ -122,7 +127,7 @@ const fetchUserProfile = async (props: {
         Authorization: `Bearer ${props.ctx.auth.tokens.accessToken}`,
       },
       searchParams: {
-        fields: "first_name,last_name,profile_pic,locale,timezone,gender",
+        fields: USER_PROFILE_FIELDS,
       },
       isExpectedError: isPageNodeFieldError,
     },
@@ -223,6 +228,7 @@ const fetchProfileWithPublicFallback = async (props: {
     profile: {
       ...messengerProfile,
       id: props.sourceId,
+      name: messengerProfile?.name ?? publicProfile.name,
       first_name:
         messengerProfile?.first_name ??
         publicProfile.first_name ??
@@ -247,6 +253,7 @@ export const getUserProfile: ContactHandlers<MessengerAuthValue>["getProfile"] =
         sourceId,
         firstName: profile.first_name,
         lastName: profile.last_name,
+        displayName: profile.name,
         locale: profile.locale,
         timezone: normalizeUtcOffset(profile.timezone),
         gender: normalizeGender(profile.gender),

@@ -137,6 +137,8 @@ export const tiktokDmMessageContentSchema = z.object({
    */
   unique_identifier: z.string().optional(),
   timestamp: z.number().optional(),
+  /** Whether the sender follows the business account (inbound messages). */
+  is_follower: z.boolean().optional().catch(undefined),
   type: z.string(),
   text: z.object({ body: z.string() }).optional(),
   media_url: z.string().optional(),

@@ -119,6 +119,7 @@ export type CoexistDedupContact = {
   phoneNumberId?: string
   firstName?: string
   lastName?: string
+  displayName?: string
   email?: string
   avatar?: string
   gender?: string
@@ -310,6 +311,7 @@ class CoexistImportService extends BaseService {
           workspaceId,
           firstName: entry.firstName,
           lastName: entry.lastName,
+          displayName: entry.displayName,
           email: entry.email,
           phoneNumber: entry.phoneNumber,
           avatar: entry.avatar,

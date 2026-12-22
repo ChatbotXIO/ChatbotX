@@ -22,6 +22,15 @@
     "syncMessages": "チャネルからメッセージを同期",
     "syncMessagesDone": "不足していた{count}件のメッセージを同期しました",
     "syncMessagesUpToDate": "メッセージは最新です",
+    "syncMessagesAndContact": "チャネルからメッセージと連絡先情報を同期",
+    "syncContact": "チャネルから連絡先情報を同期",
+    "syncMessagesFailed": "メッセージを同期できませんでした",
+    "syncContactDone": "連絡先情報を同期しました",
+    "syncContactUpToDate": "連絡先情報は最新です",
+    "syncContactCoolingDown": "連絡先情報はたった今確認されました。数分後にもう一度お試しください。",
+    "syncContactUnavailable": "チャネルが連絡先情報を返しませんでした。後でもう一度お試しください。",
+    "syncContactFailed": "連絡先情報を同期できませんでした",
+    "syncContactFactsFailed": "チャネルからフォロー状況を取得できませんでした。後でもう一度お試しください。",
     "archive": "アーカイブ",
     "archiveConversation": "会話をアーカイブ",
     "assign": "割り当て",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "ビジネスをフォロー中",
       "followerCount": "フォロワー数",
+      "followsOfficialAccount": "OAをフォロー中",
+      "isFriend": "友だち",
+      "addedAsFriend": "友だち追加済み",
       "yes": "はい",
       "no": "いいえ",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "APIアクセストークン"
     },
     "fullName": {
-      "label": "氏名"
+      "label": "氏名",
+      "hint": "受信トレイに表示される名前。"
     },
     "botFields": {
       "label": "ボットフィールド"

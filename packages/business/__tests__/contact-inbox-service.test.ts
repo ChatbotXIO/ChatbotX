@@ -1,3 +1,4 @@
+import { profileSnapshotChannels } from "@chatbotx.io/database/partials"
 import type { SQL } from "drizzle-orm"
 import { PgDialect } from "drizzle-orm/pg-core"
 import { beforeEach, describe, expect, test, vi } from "vitest"
@@ -113,6 +114,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
   gt: vi.fn((field: unknown, value: unknown) => ({ field, value })),
   inArray: mockInArray,
   isNull: vi.fn((field: unknown) => ({ isNull: field })),
+  lt: vi.fn((field: unknown, value: unknown) => ({ lt: [field, value] })),
   lte: vi.fn((field: unknown, value: unknown) => ({ lte: [field, value] })),
   or: mockOr,
   isUniqueViolationError: mockIsUniqueViolationError,
@@ -155,6 +157,7 @@ vi.mock("@chatbotx.io/database/schema", () => ({
     id: "id",
     inboxId: "inboxId",
     followsBusiness: "followsBusiness",
+    followsBusinessObservedAt: "followsBusinessObservedAt",
     followerCount: "followerCount",
     businessFollowsContact: "businessFollowsContact",
     profileSnapshotAttempts: "profileSnapshotAttempts",
@@ -978,6 +981,7 @@ describe("contactInboxService.completeProfileSnapshot", () => {
     await contactInboxService.refreshProfileSnapshot({
       contactInboxId: "contact-inbox-1",
       inboxId: "inbox-1",
+      observedAt: new Date(),
       snapshot: {
         followsBusiness: null,
         businessFollowsContact: null,
@@ -995,6 +999,7 @@ describe("contactInboxService.completeProfileSnapshot", () => {
     await contactInboxService.refreshProfileSnapshot({
       contactInboxId: "contact-inbox-1",
       inboxId: "inbox-1",
+      observedAt: new Date("2026-12-20T10:00:00.000Z"),
       snapshot: {
         followsBusiness: false,
         businessFollowsContact: null,
@@ -1007,8 +1012,8 @@ describe("contactInboxService.completeProfileSnapshot", () => {
     const update = mockDbSet.mock.calls[0]?.[0]
     const coalesced = (column: string) =>
       update[column] as { strings: string[]; values: unknown[] }
+    expect(coalesced("followsBusiness").strings.join(" ")).toContain("CASE")
     for (const column of [
-      "followsBusiness",
       "businessFollowsContact",
       "accountVerified",
       "followerCount",
@@ -1023,12 +1028,77 @@ describe("contactInboxService.completeProfileSnapshot", () => {
     expect(update.profileSnapshotState).toBeUndefined()
   })
 
+  test("a channel event writes only when it is newer than the stored one", async () => {
+    mockDbReturning.mockResolvedValueOnce([{ contactId: "contact-1" }])
+    const observedAt = new Date("2026-12-20T10:00:00.000Z")
+
+    await contactInboxService.recordFollowsBusiness({
+      contactInboxId: "contact-inbox-1",
+      inboxId: "inbox-1",
+      followsBusiness: false,
+      observedAt,
+    })
+
+    const { lt } = await import("@chatbotx.io/database/client")
+    expect(lt).toHaveBeenCalledWith("followsBusinessObservedAt", observedAt)
+    const where = mockDbWhere.mock.calls[0]?.[0] as {
+      conditions: unknown[]
+    }
+    const guards = where.conditions.slice(2)
+    expect(guards).toHaveLength(1)
+    const update = mockDbSet.mock.calls[0]?.[0]
+    expect(update.followsBusinessObservedAt.values).toContain(observedAt)
+    expect(mockInvalidateCacheByTags).toHaveBeenCalledWith([
+      "contacts:contact-1:contact-inboxes",
+    ])
+  })
+
+  test("a fetch orders only the follow state, by the time it started, and never filters the row", async () => {
+    mockDbReturning.mockResolvedValueOnce([{ contactId: "contact-1" }])
+
+    await contactInboxService.refreshProfileSnapshot({
+      contactInboxId: "contact-inbox-1",
+      inboxId: "inbox-1",
+      observedAt: new Date("2026-12-20T10:00:00.000Z"),
+      snapshot: {
+        followsBusiness: true,
+        businessFollowsContact: null,
+        accountVerified: null,
+        followerCount: 4,
+      },
+    })
+
+    const where = mockDbWhere.mock.calls[0]?.[0] as {
+      conditions: unknown[]
+    }
+    expect(where.conditions).toHaveLength(2)
+    const update = mockDbSet.mock.calls[0]?.[0]
+    for (const column of ["followsBusiness", "followsBusinessObservedAt"]) {
+      expect(JSON.stringify(update[column])).toContain("2026-12-20T10:00")
+    }
+  })
+
+  test("a failing tag invalidation after the commit is logged, never thrown", async () => {
+    mockDbReturning.mockResolvedValueOnce([{ contactId: "contact-1" }])
+    mockInvalidateCacheByTags.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(
+      contactInboxService.recordFollowsBusiness({
+        contactInboxId: "contact-inbox-1",
+        inboxId: "inbox-1",
+        followsBusiness: true,
+        observedAt: new Date("2026-12-20T10:00:00.000Z"),
+      }),
+    ).resolves.toBeUndefined()
+  })
+
   test("refresh only backfills an empty sourceUsername", async () => {
     mockDbReturning.mockResolvedValueOnce([{ contactId: "contact-1" }])
 
     await contactInboxService.refreshProfileSnapshot({
       contactInboxId: "contact-inbox-1",
       inboxId: "inbox-1",
+      observedAt: new Date("2026-12-20T10:00:00.000Z"),
       snapshot: {
         followsBusiness: null,
         businessFollowsContact: null,
@@ -1212,7 +1282,7 @@ describe("contactInboxService Instagram snapshot recovery queries", () => {
     )
     expect(inArrayCalls).toHaveLength(2)
     for (const [, channels] of inArrayCalls) {
-      expect(channels).toEqual(["instagram"])
+      expect(channels).toEqual([...profileSnapshotChannels])
     }
   })
 
@@ -1348,7 +1418,9 @@ describe("contactInboxService Instagram snapshot claim and retry", () => {
     expect(eq).toHaveBeenCalledWith("profileSnapshotState", "pending")
     expect(eq).toHaveBeenCalledWith("inboxId", "inbox-1")
     expect(eq).toHaveBeenCalledWith("workspaceId", "workspace-1")
-    expect(mockInArray).toHaveBeenCalledWith("channel", ["instagram"])
+    expect(mockInArray).toHaveBeenCalledWith("channel", [
+      ...profileSnapshotChannels,
+    ])
     expect(lte).toHaveBeenCalledWith(
       "profileSnapshotNextAttemptAt",
       expect.any(Date),

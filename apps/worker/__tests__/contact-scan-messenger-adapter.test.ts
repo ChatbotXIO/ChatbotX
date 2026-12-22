@@ -153,11 +153,43 @@ describe("messengerContactScanAdapter", () => {
             sourceId: "user-1",
             firstName: "Bob",
             lastName: "Customer",
+            displayName: "Bob Customer",
           },
           updatedAt: new Date("2026-01-01T00:00:00Z"),
         },
       ])
       expect(page.after).toBe("cursor-2")
+    })
+
+    it.each([
+      [
+        "Vietnamese",
+        " Nagy Laszlo Bence ",
+        "Nagy",
+        "Laszlo Bence",
+        "Nagy Laszlo Bence",
+      ],
+      ["one word", "Madonna", "Madonna", undefined, "Madonna"],
+      ["blank", "   ", undefined, undefined, undefined],
+      ["missing", undefined, undefined, undefined, undefined],
+    ])("carries a %s name through as displayName beside the guessed split", async (_label, name, firstName, lastName, displayName) => {
+      mockListConversations.mockResolvedValue({
+        data: [
+          {
+            id: "conv-1",
+            participants: { data: [participant("user-1", name)] },
+          },
+        ],
+      })
+
+      const page = await messengerContactScanAdapter.listPage({ context })
+
+      expect(page.entries[0].contact).toEqual({
+        sourceId: "user-1",
+        firstName,
+        lastName,
+        displayName,
+      })
     })
 
     it("maps a missing updated_time to a null updatedAt", async () => {

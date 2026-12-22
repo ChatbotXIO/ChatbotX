@@ -31,10 +31,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 const nonEmpty = (value: string | undefined) => value?.trim() || undefined
 
 const getContactName = (fields: Record<string, string>) => {
-  const firstName = nonEmpty(fields[systemFieldTypes.enum.first_name])
-  const lastName = nonEmpty(fields[systemFieldTypes.enum.last_name])
-  const composedName = [firstName, lastName].filter(Boolean).join(" ").trim()
-  const name = composedName || nonEmpty(fields[systemFieldTypes.enum.full_name])
+  const name = nonEmpty(fields[systemFieldTypes.enum.full_name])
   return name && name.length >= 3 ? name : undefined
 }
 

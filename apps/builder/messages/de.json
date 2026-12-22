@@ -22,6 +22,15 @@
     "syncMessages": "Nachrichten vom Kanal synchronisieren",
     "syncMessagesDone": "{count} fehlende Nachrichten synchronisiert",
     "syncMessagesUpToDate": "Nachrichten sind aktuell",
+    "syncMessagesAndContact": "Nachrichten und Kontaktinfos vom Kanal synchronisieren",
+    "syncContact": "Kontaktinfos vom Kanal synchronisieren",
+    "syncMessagesFailed": "Die Nachrichten konnten nicht synchronisiert werden",
+    "syncContactDone": "Kontaktinfos synchronisiert",
+    "syncContactUpToDate": "Kontaktinfos sind aktuell",
+    "syncContactCoolingDown": "Die Kontaktinfos wurden gerade erst geprüft. Versuche es in ein paar Minuten erneut.",
+    "syncContactUnavailable": "Der Kanal hat keine Kontaktinfos geliefert. Versuche es später erneut.",
+    "syncContactFailed": "Die Kontaktinfos konnten nicht synchronisiert werden",
+    "syncContactFactsFailed": "Der Kanal hat den Follower-Status nicht zurückgegeben. Versuche es später erneut.",
     "archive": "Archivieren",
     "archiveConversation": "Unterhaltung archivieren",
     "assign": "Zuweisen",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "Folgt dem Unternehmen",
       "followerCount": "Follower",
+      "followsOfficialAccount": "Folgt dem OA",
+      "isFriend": "Freund",
+      "addedAsFriend": "Als Freund hinzugefügt",
       "yes": "Ja",
       "no": "Nein",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "API-Zugriffstoken"
     },
     "fullName": {
-      "label": "Vollständiger Name"
+      "label": "Vollständiger Name",
+      "hint": "Name, der in deinem Posteingang angezeigt wird."
     },
     "botFields": {
       "label": "Bot-Felder"

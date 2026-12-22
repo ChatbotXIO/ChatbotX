@@ -225,22 +225,25 @@ const WHITESPACE_RE = /\s+/
 
 /**
  * Split a Messenger participant `name` ("Bob Customer") into firstName +
- * lastName. First whitespace token = firstName, remainder = lastName.
+ * lastName. First whitespace token = firstName, remainder = lastName. The split
+ * is only a guess (word order differs by language), so `displayName` carries
+ * the name as given, trimmed.
  */
 export const splitName = (
   raw: string | undefined,
-): { firstName?: string; lastName?: string } => {
+): { firstName?: string; lastName?: string; displayName?: string } => {
   const trimmed = raw?.trim()
   if (!trimmed) {
     return {}
   }
   const idx = trimmed.search(WHITESPACE_RE)
   if (idx < 0) {
-    return { firstName: trimmed }
+    return { firstName: trimmed, displayName: trimmed }
   }
   return {
     firstName: trimmed.slice(0, idx),
     lastName: trimmed.slice(idx).trim() || undefined,
+    displayName: trimmed,
   }
 }
 

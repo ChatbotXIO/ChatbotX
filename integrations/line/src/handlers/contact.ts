@@ -21,6 +21,7 @@ const getProfile: ContactHandlers<LineAuthValue>["getProfile"] = async ({
     return {
       sourceId,
       firstName: profile.displayName,
+      ...(profile.displayName ? { displayName: profile.displayName } : {}),
       avatar: profile.pictureUrl,
       locale: profile.language,
     }

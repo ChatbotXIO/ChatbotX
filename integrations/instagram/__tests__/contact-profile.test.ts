@@ -73,6 +73,7 @@ describe("fetchInstagramContactProfile", () => {
       } as never),
     ).resolves.toEqual({
       firstName: "Ada",
+      displayName: "Ada",
       profileSnapshot: {
         followsBusiness: true,
         followerCount: 123,

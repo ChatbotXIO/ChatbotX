@@ -72,12 +72,13 @@ export const messengerContactScanAdapter: ContactScanAdapter<MessengerContactSca
         if (!participant) {
           continue
         }
-        const { firstName, lastName } = splitName(participant.name)
+        const { firstName, lastName, displayName } = splitName(participant.name)
         entries.push({
           contact: {
             sourceId: participant.sourceId,
             firstName,
             lastName,
+            displayName,
           },
           updatedAt: conv.updated_time ? new Date(conv.updated_time) : null,
         })

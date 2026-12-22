@@ -90,6 +90,15 @@
     "syncMessages": "从渠道同步消息",
     "syncMessagesDone": "已同步 {count} 条缺失的消息",
     "syncMessagesUpToDate": "消息已是最新",
+    "syncMessagesAndContact": "从渠道同步消息和联系人信息",
+    "syncContact": "从渠道同步联系人信息",
+    "syncMessagesFailed": "无法同步消息",
+    "syncContactDone": "联系人信息已同步",
+    "syncContactUpToDate": "联系人信息已是最新",
+    "syncContactCoolingDown": "联系人信息刚刚检查过。请几分钟后再试。",
+    "syncContactUnavailable": "渠道未返回联系人信息。请稍后再试。",
+    "syncContactFailed": "无法同步联系人信息",
+    "syncContactFactsFailed": "渠道未返回关注状态，请稍后重试。",
     "messagePlaceholder": "消息...",
     "more": "更多",
     "moreOptions": "更多选项",
@@ -3101,6 +3110,9 @@
     "channelProfile": {
       "followsBusiness": "关注了商家",
       "followerCount": "粉丝数",
+      "followsOfficialAccount": "已关注 OA",
+      "isFriend": "好友",
+      "addedAsFriend": "已添加为好友",
       "yes": "是",
       "no": "否",
       "messagingWindow": {
@@ -3361,7 +3373,8 @@
       "placeholder": "ChatbotX"
     },
     "fullName": {
-      "label": "全名"
+      "label": "全名",
+      "hint": "显示在收件箱中的名称。"
     },
     "function": {
       "label": "功能"

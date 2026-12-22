@@ -1,6 +1,9 @@
 import { contactInboxService } from "@chatbotx.io/business"
 import { resolveIntegrationContextFromContactInbox } from "@chatbotx.io/channel-registry/registry"
-import { supportsProfileSnapshot } from "@chatbotx.io/database/partials"
+import {
+  supportsLiveProfileSnapshot,
+  supportsProfileSnapshot,
+} from "@chatbotx.io/database/partials"
 import type { ContactInboxModel } from "@chatbotx.io/database/types"
 import { toLogSafeError } from "@chatbotx.io/logger"
 import {
@@ -66,7 +69,7 @@ const hasRecentProfileSnapshotFailure = async (
   }
 }
 
-const recordProfileSnapshotFailure = async (
+export const recordProfileSnapshotFailure = async (
   contactInboxId: string,
 ): Promise<void> => {
   try {
@@ -83,6 +86,20 @@ const recordProfileSnapshotFailure = async (
   }
 }
 
+/** A later successful store makes an earlier failure stale. Best-effort. */
+const clearProfileSnapshotFailure = async (
+  contactInboxId: string,
+): Promise<void> => {
+  try {
+    await distributedStore.delete(profileSnapshotFailureKey(contactInboxId))
+  } catch (err) {
+    logger.warn(
+      { err, contactInboxId },
+      "Profile snapshot failure marker clear failed",
+    )
+  }
+}
+
 const profileSnapshotLeaseKey = (contactInboxId: string): string =>
   `profile-snapshot-lease:${contactInboxId}`
 
@@ -94,17 +111,8 @@ const profileSnapshotLeaseKey = (contactInboxId: string): string =>
 const PROFILE_SNAPSHOT_LEASE_TTL = 60
 
 /**
- * Takes the per-contact-inbox fetch lease (`SET NX EX`), so simultaneous
- * cache misses call the channel once instead of once each. True means this
- * caller may fetch: it won the lease, or the lease store errored (best-effort,
- * a Redis error must never block a read, so the fetch just proceeds as it did
- * before leases). False means another caller is already fetching.
- *
- * The lease is never released, it expires. A successful fetch publishes the
- * five-minute cache entry and a failed one records the 60 s failure marker,
- * so a later reader returns before reaching the claim while the lease still
- * matters. Releasing early would only open a window between the release and
- * `withCache` writing the entry, in which another reader starts a fetch.
+ * Claims one fetch lease; Redis errors fail open.
+ * Let it expire: early release can race with cache publication.
  */
 const claimProfileSnapshotLease = async (
   contactInboxId: string,
@@ -121,12 +129,56 @@ const claimProfileSnapshotLease = async (
   }
 }
 
-/** One provider fetch, written through to the contact-inbox columns; null when the channel failed. */
+/**
+ * Writes fetched facts and returns the values now stored (a field the provider
+ * left null keeps its stored value, and an event newer than `observedAt` keeps
+ * its follow state; a row that is gone is a failure, never the pre-fetch row).
+ * A failed write sets the failure marker, so a caller that
+ * loses the lease right after does not report a refresh that never stored.
+ */
+const persistProfileSnapshot = async (props: {
+  contactInbox: ContactInboxModel
+  snapshot: ContactProfileSnapshot
+  observedAt: Date
+}): Promise<ContactProfileSnapshot> => {
+  const { contactInbox, snapshot, observedAt } = props
+  try {
+    const stored = await contactInboxService.refreshProfileSnapshot({
+      contactInboxId: contactInbox.id,
+      inboxId: contactInbox.inboxId,
+      snapshot,
+      observedAt,
+    })
+    if (!stored) {
+      throw new Error("The contact inbox no longer exists")
+    }
+    await clearProfileSnapshotFailure(contactInbox.id)
+    return stored
+  } catch (err) {
+    logger.warn(
+      { err: toLogSafeError(err), contactInboxId: contactInbox.id },
+      "Contact profile snapshot persist failed",
+    )
+    await recordProfileSnapshotFailure(contactInbox.id)
+    throw err
+  }
+}
+
+/**
+ * One provider fetch, written through to the contact-inbox columns; null when
+ * the channel failed. The stored values are returned (see
+ * `persistProfileSnapshot`). A failed write is logged and the fetched facts
+ * still returned, unless `throwOnPersistFailure`: the explicit refresh must not
+ * say "updated" for facts it could not store.
+ */
 const fetchAndPersistProfileSnapshot = async (props: {
   contactInbox: ContactInboxModel
   workspaceId: string
+  throwOnPersistFailure: boolean
 }): Promise<ContactProfileSnapshot | null> => {
-  const { contactInbox, workspaceId } = props
+  const { contactInbox, workspaceId, throwOnPersistFailure } = props
+  // Taken before the request: an event that lands while it is in flight is newer.
+  const observedAt = new Date()
   let snapshot: ContactProfileSnapshot
   try {
     const { integration, ctx } =
@@ -153,43 +205,33 @@ const fetchAndPersistProfileSnapshot = async (props: {
   }
 
   try {
-    await contactInboxService.refreshProfileSnapshot({
-      contactInboxId: contactInbox.id,
-      inboxId: contactInbox.inboxId,
-      snapshot,
-    })
+    return await persistProfileSnapshot({ contactInbox, snapshot, observedAt })
   } catch (err) {
-    logger.warn(
-      { err: toLogSafeError(err), contactInboxId: contactInbox.id },
-      "Contact profile snapshot persist failed",
-    )
+    if (throwOnPersistFailure) {
+      throw err
+    }
+    return snapshot
   }
-  return snapshot
 }
 
 /**
- * Live profile snapshot through the channel's own `getProfileSnapshot` handler
- * (the registry picks the right integration, e.g. Instagram vs
- * Instagram-via-Facebook, so no host/type branching lives here). A successful
- * fetch is written through to the contact-inbox columns the contact filter
- * reads. A failed one is never persisted; it is remembered for a minute (see
- * `recordProfileSnapshotFailure`) and the caller falls back to stored values.
- *
- * `dedupeConcurrentFetches` is only for the bounded contact reads: with it,
- * simultaneous misses share one fetch (the first takes a lease, the others
- * return null at once and use the stored values). System fields and the
- * forced refresh leave it off and fetch exactly as they always did.
- *
- * The entry is deliberately untagged: it expires by TTL, and nothing in the
- * codebase invalidates by integration, so a tag set would only grow (every
- * write adds a member and extends the set's TTL) without ever being read.
+ * Cached, write-through provider snapshot; failures are remembered briefly.
+ * Optional deduplication returns null to lease losers. Explicit refresh
+ * claims its lease separately before calling here.
+ * Untagged: entries expire by TTL.
  */
 export const resolveLiveProfileSnapshot = (props: {
   contactInbox: ContactInboxModel
   workspaceId: string
   dedupeConcurrentFetches?: boolean
+  throwOnPersistFailure?: boolean
 }): Promise<ContactProfileSnapshot | null> => {
-  const { contactInbox, workspaceId, dedupeConcurrentFetches = false } = props
+  const {
+    contactInbox,
+    workspaceId,
+    dedupeConcurrentFetches = false,
+    throwOnPersistFailure = false,
+  } = props
   return withCache<ContactProfileSnapshot | null>(
     profileSnapshotCacheKey(contactInbox.id),
     async () => {
@@ -202,29 +244,60 @@ export const resolveLiveProfileSnapshot = (props: {
       ) {
         return null
       }
-      return fetchAndPersistProfileSnapshot({ contactInbox, workspaceId })
+      return fetchAndPersistProfileSnapshot({
+        contactInbox,
+        workspaceId,
+        throwOnPersistFailure,
+      })
     },
     { ttl: PROFILE_SNAPSHOT_CACHE_TTL },
   )
 }
 
+/** What a forced snapshot refresh did; the caller decides what to tell the member. */
+export type ProfileSnapshotRefreshOutcome =
+  | { status: "updated"; snapshot: ContactProfileSnapshot }
+  /** Another fetch ran within the last minute; these are the facts it stored (none known: null). */
+  | { status: "recentlyRefreshed"; snapshot: ContactProfileSnapshot | null }
+  | { status: "failed" }
+  /** Nothing was refreshed now and no recent refresh is known (or one is still running). */
+  | { status: "notRefreshed" }
+  | { status: "notSupported" }
+
 /**
  * Forces a fresh profile fetch for a contact inbox, skipping the cached
  * snapshot, and writes it through to the columns the contact filter reads.
  * Used where a stale value changes routing (a flow Condition re-checking
- * "follows business" after the contact followed). Never throws: on a failed
- * fetch the stored columns stay as they are.
+ * "follows business" after the contact followed) and by the explicit profile
+ * refresh. Never throws: on a failed fetch the stored columns stay as they are
+ * and the outcome says `failed`.
+ *
+ * `dedupeConcurrentFetches` is for callers a member can repeat (the inbox sync
+ * button): the fetch takes the per-contact-inbox lease first. A caller that
+ * loses it is within a minute of another fetch, so it neither calls the
+ * channel nor clears the failure marker (see `describeRecentProfileSnapshot`
+ * for what it reports).
  */
 export const refreshContactProfileSnapshot = async (props: {
   contactInbox: ContactInboxModel
   workspaceId: string
-}): Promise<void> => {
-  const { contactInbox, workspaceId } = props
+  dedupeConcurrentFetches?: boolean
+}): Promise<ProfileSnapshotRefreshOutcome> => {
+  const { contactInbox, workspaceId, dedupeConcurrentFetches = false } = props
   if (!supportsProfileSnapshot(contactInbox.channel)) {
-    return
+    return { status: "notSupported" }
   }
 
   try {
+    if (
+      dedupeConcurrentFetches &&
+      !(await claimProfileSnapshotLease(contactInbox.id))
+    ) {
+      return await describeRecentProfileSnapshot({
+        contactInbox,
+        windowMs: PROFILE_SNAPSHOT_LEASE_TTL * 1000,
+      })
+    }
     // Each marker is deleted through the store that wrote it, side by side and
     // best-effort: on a Redis failure withCache also falls back to the source.
     await Promise.all([
@@ -245,15 +318,72 @@ export const refreshContactProfileSnapshot = async (props: {
           )
         }),
     ])
-    await resolveLiveProfileSnapshot({
+    const snapshot = await resolveLiveProfileSnapshot({
       contactInbox,
       workspaceId,
+      throwOnPersistFailure: true,
     })
+    return snapshot ? { status: "updated", snapshot } : { status: "failed" }
   } catch (err) {
     logger.warn(
       { err: toLogSafeError(err), contactInboxId: contactInbox.id },
       "Contact profile snapshot refresh failed",
     )
+    return { status: "failed" }
+  }
+}
+
+/**
+ * What a caller that did not fetch the facts itself (it lost the lease, or the
+ * profile lookup that carries them is cooling down) may truthfully say, with no
+ * provider call:
+ * - the failure marker is set: `failed`;
+ * - the follow state was stored within `windowMs`: `recentlyRefreshed` with the
+ *   values stored NOW (re-read, not the row the request started with);
+ * - otherwise `notRefreshed`: nothing is known to have refreshed, or the
+ *   winner has not finished.
+ */
+export const describeRecentProfileSnapshot = async (props: {
+  contactInbox: ContactInboxModel
+  windowMs: number
+}): Promise<ProfileSnapshotRefreshOutcome> => {
+  const { contactInbox, windowMs } = props
+  if (await hasRecentProfileSnapshotFailure(contactInbox.id)) {
+    return { status: "failed" }
+  }
+  const current = await contactInboxService.findByUncached({
+    where: { id: contactInbox.id },
+  })
+  if (!current) {
+    return { status: "failed" }
+  }
+  const storedAt = current.followsBusinessObservedAt?.getTime()
+  return storedAt !== undefined && Date.now() - storedAt <= windowMs
+    ? {
+        status: "recentlyRefreshed",
+        snapshot: getStoredProfileSnapshot(current),
+      }
+    : { status: "notRefreshed" }
+}
+
+/**
+ * Stores facts a caller already fetched (the explicit refresh asks the profile
+ * lookup for them in the same call), so the channel is not called a second
+ * time. `observedAt` is when that lookup started. Never throws: a failed write
+ * is `failed`, not "updated".
+ */
+export const storeFetchedProfileSnapshot = async (props: {
+  contactInbox: ContactInboxModel
+  snapshot: ContactProfileSnapshot
+  observedAt: Date
+}): Promise<ProfileSnapshotRefreshOutcome> => {
+  try {
+    return {
+      status: "updated",
+      snapshot: await persistProfileSnapshot(props),
+    }
+  } catch {
+    return { status: "failed" }
   }
 }
 
@@ -303,28 +433,27 @@ const resolveOneProfileSnapshot = async (props: {
 
 /**
  * The stored-only counterpart of `resolveContactInboxProfileSnapshots`: the
- * same facts and filtering, read from the contact-inbox columns alone. No
+ * same facts, read from the contact-inbox columns alone, for every channel
+ * that has any. No
  * channel call, no cache, no query — for first-paint reads that must not wait.
  */
 export const getStoredContactInboxProfileSnapshots = (
   contactInboxes: readonly ContactInboxModel[],
 ): ContactInboxProfileSnapshot[] =>
   contactInboxes.flatMap((contactInbox) => {
-    if (!supportsProfileSnapshot(contactInbox.channel)) {
-      return []
-    }
     const stored = getStoredProfileSnapshot(contactInbox)
     return stored ? [{ ...stored, contactInboxId: contactInbox.id }] : []
   })
 
 /**
- * Profile facts (follows business, follower count, ...) for the contact
- * inboxes whose channel has them, read exactly like the profile system fields:
- * live from the channel (cached for five minutes and written through), else
- * the stored columns. A slow channel is cut off at `timeoutMs` so a contact
- * read never waits on it; the fetch still finishes in the background and
- * warms the cache for the next read. Contact inboxes on other channels, and
- * ones with nothing known, are left out.
+ * Profile facts (follows business, follower count, ...) of every contact inbox
+ * that has any. A channel that may be read live is read exactly like the
+ * profile system fields: live from the channel (cached for five minutes and
+ * written through), else the stored columns; a slow channel is cut off at
+ * `timeoutMs` so a contact read never waits on it; the fetch still finishes in
+ * the background and warms the cache for the next read. Every other channel
+ * returns the stored columns (kept fresh by its webhooks and explicit
+ * refresh). Contact inboxes with nothing known are left out.
  */
 export const resolveContactInboxProfileSnapshots = async (props: {
   contactInboxes: readonly ContactInboxModel[]
@@ -334,14 +463,13 @@ export const resolveContactInboxProfileSnapshots = async (props: {
   const { contactInboxes, workspaceId, timeoutMs } = props
   const resolved = await Promise.all(
     contactInboxes.map(async (contactInbox) => {
-      if (!supportsProfileSnapshot(contactInbox.channel)) {
-        return null
-      }
-      const snapshot = await resolveOneProfileSnapshot({
-        contactInbox,
-        workspaceId,
-        timeoutMs,
-      })
+      const snapshot = supportsLiveProfileSnapshot(contactInbox.channel)
+        ? await resolveOneProfileSnapshot({
+            contactInbox,
+            workspaceId,
+            timeoutMs,
+          })
+        : getStoredProfileSnapshot(contactInbox)
       return snapshot ? { ...snapshot, contactInboxId: contactInbox.id } : null
     }),
   )

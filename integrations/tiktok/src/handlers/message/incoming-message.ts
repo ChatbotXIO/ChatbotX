@@ -7,6 +7,7 @@ import {
   messageTypes,
 } from "@chatbotx.io/sdk"
 import { TiktokException } from "../../exception"
+import { toTiktokFollowSnapshot } from "../../lib/follow-snapshot"
 import { logger } from "../../lib/logger"
 import type { TiktokAuthValue, TiktokDmMessageContent } from "../../schema"
 import {
@@ -167,6 +168,13 @@ export const receiveMessage: MessageHandlers<TiktokAuthValue>["receiveMessage"] 
         ? (content.to ?? content.to_user?.id ?? content.from_user.id)
         : (content.from ?? content.from_user.id),
       lastName: "",
+      // An echo is the business writing: `is_follower` is only read inbound.
+      profileSnapshot: isEcho
+        ? undefined
+        : toTiktokFollowSnapshot(
+            content.is_follower,
+            content.timestamp ?? event.create_time * 1000,
+          ),
     }
 
     return {

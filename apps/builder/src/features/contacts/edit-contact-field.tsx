@@ -1,7 +1,3 @@
-import {
-  type FillableContactKey,
-  fillableContactKeys,
-} from "@chatbotx.io/database/partials"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
@@ -29,7 +25,7 @@ import { useTimeDisplayFormat } from "../workspaces/provider/workspace-display-s
 import { deleteContactCustomFieldAction } from "./actions/delete-contact-custom-field.action"
 import { updateContactFieldAction } from "./actions/update-contact-field.action"
 import { updateContactFieldRequest } from "./schema/action"
-import type { ContactEditableField } from "./schema/resource"
+import type { ContactEditableField, ContactResource } from "./schema/resource"
 
 type EditContactField = {
   workspaceId: string
@@ -39,7 +35,11 @@ type EditContactField = {
   targetField: ContactEditableField | null
   /** The clicked field value — the popover opens next to it. */
   anchor: HTMLElement | null
-  onUpdated?: (key: string, value: string) => void
+  onUpdated?: (
+    key: string,
+    value: string,
+    storedContact?: ContactResource,
+  ) => void
   onDeleted?: (key: string) => void
 }
 
@@ -67,7 +67,7 @@ export function EditContactField(props: EditContactField) {
       zodResolver(updateContactFieldRequest),
       {
         actionProps: {
-          onSuccess: () => {
+          onSuccess: ({ data }) => {
             toast.success(
               t("messages.updatedSuccess", {
                 feature: t("fields.contact.label"),
@@ -77,6 +77,7 @@ export function EditContactField(props: EditContactField) {
             onUpdated?.(
               targetField?.key ?? "",
               form.getValues(targetField?.key ?? ""),
+              data?.contact,
             )
             resetFormAndAction()
           },
@@ -158,12 +159,18 @@ export function EditContactField(props: EditContactField) {
             ) : (
               <BotFieldValueInput
                 datePickerProps={datePickerProps}
+                maxLength={targetField?.maxLength}
                 name={targetField?.key ?? ""}
                 saveFormat={resolveTemporalCustomFieldSaveFormat(
                   targetField?.type ?? "",
                 )}
                 type={targetField?.type ?? "shortText"}
               />
+            )}
+            {targetField?.hint && (
+              <p className="text-muted-foreground text-xs">
+                {targetField.hint}
+              </p>
             )}
             {targetField?.contactInboxId && (
               <input
@@ -175,12 +182,7 @@ export function EditContactField(props: EditContactField) {
 
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                {!(
-                  targetField?.options ||
-                  fillableContactKeys.includes(
-                    targetField?.key as FillableContactKey,
-                  )
-                ) && (
+                {targetField?.isCustomField && (
                   <Button
                     disabled={isDeleting}
                     onClick={() => {

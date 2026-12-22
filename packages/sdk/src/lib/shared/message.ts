@@ -48,6 +48,8 @@ export type IncomingContact = {
   phoneNumberId?: string
   firstName?: string
   lastName?: string
+  /** The full name exactly as the channel gives it; optional. */
+  displayName?: string
   email?: string
   avatar?: string
   gender?: string
@@ -230,6 +232,8 @@ export type ContactProfileSnapshot = {
   followerCount: number | null
   /** Handle at fetch time; only used to backfill `sourceUsername`. */
   username?: string | null
+  /** ISO time the channel reported these facts at (a webhook's own time); absent: when we read them. */
+  observedAt?: string | null
 }
 
 /** The channel-scoped identity slice shared by contact-inbox rows and SDK contacts. */

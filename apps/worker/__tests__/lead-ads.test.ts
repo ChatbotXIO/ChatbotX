@@ -362,6 +362,28 @@ describe("processLeadgen", () => {
     expect(mockIncrementLeadsHandled).toHaveBeenCalledWith("auto-1")
   })
 
+  test("creates the contact with the lead's full name as given", async () => {
+    primeResolvers()
+    mockFindMatching.mockResolvedValue({ id: "auto-1", fieldMapping: [] })
+    mockGetLead.mockResolvedValue(
+      leadWith([
+        { name: "inbox_url", values: [INBOX_URL] },
+        { name: "full_name", values: ["Nagy Laszlo Bence"] },
+      ]),
+    )
+
+    await processLeadgen(JOB, bullJob())
+
+    expect(mockDetect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        incomingContact: expect.objectContaining({
+          firstName: "Nagy Laszlo Bence",
+          displayName: "Nagy Laszlo Bence",
+        }),
+      }),
+    )
+  })
+
   test("claims the lead with the form and adgroup ids and the automation's form name", async () => {
     primeResolvers()
     mockFindMatching.mockResolvedValue({

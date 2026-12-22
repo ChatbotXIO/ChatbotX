@@ -217,11 +217,12 @@ async function runContactsPhase(ctx: SyncContext): Promise<PhaseResult> {
         if (!participant) {
           continue
         }
-        const { firstName, lastName } = splitName(participant.name)
+        const { firstName, lastName, displayName } = splitName(participant.name)
         contactBatch.push({
           sourceId: participant.sourceId,
           firstName,
           lastName,
+          displayName,
         })
       }
 

@@ -982,7 +982,13 @@ export class CommentAutomationAnalyticsService {
     const contacts = contactIds.length
       ? await db.query.contactModel.findMany({
           where: { id: { in: contactIds } },
-          columns: { id: true, firstName: true, lastName: true, avatar: true },
+          columns: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            fullName: true,
+            avatar: true,
+          },
         })
       : []
     const contactsById = new Map(contacts.map((c) => [c.id, c]))
@@ -1000,6 +1006,7 @@ export class CommentAutomationAnalyticsService {
           ? {
               firstName: contact.firstName,
               lastName: contact.lastName,
+              fullName: contact.fullName,
               avatar: contact.avatar,
             }
           : null,

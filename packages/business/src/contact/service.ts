@@ -1,5 +1,6 @@
 import { macAnalyticsService } from "@chatbotx.io/analytics"
 import {
+  type AnyColumn,
   and,
   type DatabaseClient,
   db,
@@ -8,6 +9,7 @@ import {
   inArray,
   isNull,
   or,
+  type SQL,
   sql,
 } from "@chatbotx.io/database/client"
 import {
@@ -88,9 +90,15 @@ import {
  */
 export { type ContactTableListRow, UNSCOPED } from "./list"
 
-import { PROFILE_NAME_BLANK_CHARACTERS } from "./profile-refresh/rules"
+import {
+  guardedNameAssignments,
+  type NameGuardMode,
+  nameEmptySql,
+  namesNotEditedSql,
+} from "./profile-refresh/name-guard"
+import type { ContactProfileUpdate } from "./profile-refresh/rules"
 import { updateFieldsAndCustomFields } from "./update-fields"
-import { parseContactIdentifier } from "./utils"
+import { parseContactIdentifier, resolveFullNameWrite } from "./utils"
 import { writeContactInfo } from "./write-contact-info"
 
 // One DELETE per chunk keeps each statement's lock scope and cascade work
@@ -180,6 +188,7 @@ type ContactWriteData = Partial<
     ContactModel,
     | "firstName"
     | "lastName"
+    | "displayName"
     | "email"
     | "phoneNumber"
     | "gender"
@@ -220,6 +229,20 @@ const richSystemContactFields = [
 ] as const
 
 const NAME_PARTS_RE = /\s+/
+
+/**
+ * The full name as stored: trimmed the way JavaScript trims, and blank means
+ * none. The Contact trigger only strips ASCII spaces, so a name padded with
+ * other whitespace would otherwise stay "set".
+ */
+const withTrimmedDisplayName = <
+  TData extends Pick<ContactWriteData, "displayName">,
+>(
+  data: TData,
+): TData =>
+  data.displayName
+    ? { ...data, displayName: data.displayName.trim() || null }
+    : data
 
 export type RichSystemContactField = (typeof richSystemContactFields)[number]
 
@@ -596,7 +619,11 @@ class ContactService extends BaseService {
     const { smsOptIn: _smsOptIn, ...safeData } = data
     const [contact] = await tx
       .insert(contactModel)
-      .values({ id: createId(), workspaceId, ...safeData })
+      .values({
+        id: createId(),
+        workspaceId,
+        ...withTrimmedDisplayName(safeData),
+      })
       .returning()
     await this.invalidate({ workspaceId })
     return contact
@@ -627,11 +654,12 @@ class ContactService extends BaseService {
 
   private async writeContact(
     ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
-    data: ContactWriteData,
+    rawData: ContactWriteData,
     provenance: ContactInfoProvenance | null,
     tx: DatabaseClient,
     afterCommit?: AfterCommit,
   ): Promise<ContactModel> {
+    const data = withTrimmedDisplayName(rawData)
     const ownsTransaction = tx === db
     const existing = await this.findByIdOrFail({
       workspaceId: ctx.workspaceId,
@@ -689,8 +717,8 @@ class ContactService extends BaseService {
    * leaves open: checking `hasEmptyProfileName` and then calling `update`
    * has a window between the two where a concurrent write (an operator
    * edit, or another refresh attempt) can fill the name and get silently
-   * overwritten. This folds the "both firstName and lastName are still
-   * empty" predicate into the UPDATE's own WHERE clause — matching
+   * overwritten. This folds the "firstName, lastName and displayName are all
+   * still empty" predicate into the UPDATE's own WHERE clause — matching
    * `hasEmptyProfileName`'s semantics exactly (NULL or whitespace-only
    * counts as empty) — so the write only lands if the row still qualifies
    * at the instant of the write. Returns `undefined` when zero rows matched
@@ -704,9 +732,10 @@ class ContactService extends BaseService {
    */
   async updateIfProfileNameEmpty(
     ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
-    data: ContactProfileWriteData,
+    rawData: ContactProfileWriteData,
     tx: DatabaseClient = db,
   ): Promise<ContactModel | undefined> {
+    const data = withTrimmedDisplayName(rawData)
     const ownsTransaction = tx === db
     const existing = await this.findByIdOrFail({
       workspaceId: ctx.workspaceId,
@@ -722,8 +751,7 @@ class ContactService extends BaseService {
         and(
           eq(contactModel.id, ctx.id),
           eq(contactModel.workspaceId, ctx.workspaceId),
-          sql`btrim(coalesce(${contactModel.firstName}, ''), ${PROFILE_NAME_BLANK_CHARACTERS}) = ''`,
-          sql`btrim(coalesce(${contactModel.lastName}, ''), ${PROFILE_NAME_BLANK_CHARACTERS}) = ''`,
+          nameEmptySql(),
         ),
       )
       .returning()
@@ -732,7 +760,7 @@ class ContactService extends BaseService {
       return
     }
 
-    await this.invalidate({ workspaceId: ctx.workspaceId, ids: [ctx.id] })
+    await this.invalidateAfterCommittedWrite(ctx)
     if (data.avatar && data.avatar !== existing.avatar) {
       await scheduleAvatarOptimization({
         workspaceId: ctx.workspaceId,
@@ -752,15 +780,86 @@ class ContactService extends BaseService {
   }
 
   /**
+   * The one guarded write of a channel's names (`namesNotEditedSql` sits in the
+   * UPDATE itself, so a member's concurrent edit wins). `guessedOnly` and
+   * `guardInWhere` reject the whole write when the guard fails; otherwise only
+   * the name assignments are guarded. Details fill only empty fields; `avatar`
+   * replaces the stored picture only while it still equals `seen`. A scoped read
+   * enforces `accessScope`. `undefined` means no row was written.
+   */
+  async updateProfileUnlessNamesEdited(
+    ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
+    input: {
+      update: Omit<ContactProfileUpdate, "avatar">
+      mode: NameGuardMode
+      avatar?: { value: string | null; seen: string | null }
+      /** Only the automatic names-only write: names the guard refuses match no row. */
+      guardInWhere?: boolean
+    },
+  ): Promise<ContactModel | undefined> {
+    const { update, mode, avatar } = input
+    if (!(await this.findById(ctx))) {
+      return
+    }
+    const guard = namesNotEditedSql(update, mode)
+    const guardInWhere = mode === "guessedOnly" || input.guardInWhere === true
+    // The caller passes the column, or `nullif(column, '')` for a text column
+    // cleared to "" (the field update keeps that), which is empty too.
+    const fillIfEmpty = (current: SQL | AnyColumn, value?: string | null) =>
+      value ? sql`coalesce(${current}, ${value})` : undefined
+    const [updated] = await db
+      .update(contactModel)
+      .set({
+        // Where the guard is the WHERE clause, every matched row passes it.
+        ...guardedNameAssignments(update, guardInWhere ? undefined : guard),
+        ...(avatar && {
+          avatar: sql`CASE WHEN ${contactModel.avatar} IS NOT DISTINCT FROM ${avatar.seen} THEN ${avatar.value} ELSE ${contactModel.avatar} END`,
+        }),
+        gender: fillIfEmpty(contactModel.gender, update.gender),
+        locale: fillIfEmpty(
+          sql`nullif(${contactModel.locale}, '')`,
+          update.locale,
+        ),
+        timezone: fillIfEmpty(
+          sql`nullif(${contactModel.timezone}, '')`,
+          update.timezone,
+        ),
+      })
+      .where(
+        and(
+          eq(contactModel.id, ctx.id),
+          eq(contactModel.workspaceId, ctx.workspaceId),
+          guardInWhere ? guard : undefined,
+        ),
+      )
+      .returning()
+    if (!updated) {
+      return
+    }
+    await this.invalidateAfterCommittedWrite(ctx)
+    if (avatar?.value && updated.avatar === avatar.value) {
+      await scheduleAvatarOptimization({
+        workspaceId: ctx.workspaceId,
+        contactId: ctx.id,
+        avatar: avatar.value,
+      })
+    }
+    return updated
+  }
+
+  /**
    * Writes the details only while gender, locale and timezone are all still
    * NULL, decided inside the UPDATE so a concurrent operator edit wins.
-   * `undefined` when one of them was known by then.
+   * `undefined` when one of them was known by then, or the contact is gone or
+   * outside the caller's scope.
    */
   async fillEmptyProfileDetails(
     ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
     details: Partial<Pick<ContactModel, "gender" | "locale" | "timezone">>,
   ): Promise<ContactModel | undefined> {
-    await this.findByIdOrFail(ctx)
+    if (!(await this.findById(ctx))) {
+      return
+    }
     const [updated] = await db
       .update(contactModel)
       .set(details)
@@ -1274,6 +1373,27 @@ class ContactService extends BaseService {
   }
 
   /**
+   * Cache drop for a profile write that is already committed. The row is
+   * written, so a Redis failure must not reach the caller: it would discard
+   * the avatar the row now references and report the refresh as failed. The
+   * stale entry expires on its own with the cache TTL (24 hours by default).
+   */
+  private async invalidateAfterCommittedWrite(ctx: {
+    workspaceId: string
+    id: string
+  }): Promise<void> {
+    await this.invalidate({
+      workspaceId: ctx.workspaceId,
+      ids: [ctx.id],
+    }).catch((err) => {
+      logger.warn(
+        { err, workspaceId: ctx.workspaceId, contactId: ctx.id },
+        "contact profile written but its cache could not be invalidated",
+      )
+    })
+  }
+
+  /**
    * Drops one contact's cached reads (`contacts:{id}`) and leaves the
    * workspace-wide list caches alone: for a write that changes fields of that
    * contact only.
@@ -1298,7 +1418,13 @@ class ContactService extends BaseService {
 
     const existing = await db.query.contactModel.findFirst({
       where: whereClause,
-      columns: { id: true },
+      columns: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        displayName: true,
+        fullName: true,
+      },
     })
 
     // A `phone:` / `email:` identifier that creates a contact is a write too.
@@ -1318,11 +1444,39 @@ class ContactService extends BaseService {
       const avatarPath = avatar
         ? await this.resolveAvatarPath(avatar, workspaceId, existing.id)
         : undefined
-      const contact = await this.updateWithInfo(
-        { workspaceId, id: existing.id },
-        { ...data, ...(avatarPath !== undefined && { avatar: avatarPath }) },
-        "operatorEntered",
-      )
+      // The same rule as the field update: a full name that only echoes the
+      // name already shown is not stored, so it cannot freeze it; the stored
+      // one rides along with the parts this write sets.
+      const { displayName: submittedFullName, ...otherData } = data
+      const fullNameWrite =
+        submittedFullName === undefined
+          ? {}
+          : resolveFullNameWrite({
+              submittedFullName: submittedFullName ?? "",
+              existing,
+              hasChangedPart:
+                (data.firstName !== undefined &&
+                  data.firstName !== existing.firstName) ||
+                (data.lastName !== undefined &&
+                  data.lastName !== existing.lastName),
+              hasOtherWrite:
+                Object.keys(otherData).length > 0 || avatarPath !== undefined,
+            })
+      const write = {
+        ...otherData,
+        ...fullNameWrite,
+        ...(avatarPath !== undefined && { avatar: avatarPath }),
+      }
+      // Nothing left to write (an echoed full name alone): an UPDATE with no
+      // columns is an error, so the contact is returned as stored.
+      const contact =
+        Object.keys(write).length > 0
+          ? await this.updateWithInfo(
+              { workspaceId, id: existing.id },
+              write,
+              "operatorEntered",
+            )
+          : await this.findByIdOrFail({ workspaceId, id: existing.id })
       return { contact, isNew: false }
     }
 
@@ -1843,13 +1997,16 @@ function richSystemFieldToContactData(
     case "last_name":
       return { lastName: value }
     case "full_name": {
+      // Still split for the first/last name readers, and the exact text is
+      // kept as the full name; `null` clears all three.
       if (value === null) {
-        return { firstName: null, lastName: null }
+        return { firstName: null, lastName: null, displayName: null }
       }
       const [firstName, ...rest] = value.trim().split(NAME_PARTS_RE)
       return {
         firstName: firstName || null,
         lastName: rest.length > 0 ? rest.join(" ") : null,
+        displayName: value.trim() || null,
       }
     }
     default:
@@ -1857,15 +2014,36 @@ function richSystemFieldToContactData(
   }
 }
 
+const NAME_PART_BY_RICH_FIELD: Partial<
+  Record<RichSystemContactField, "firstName" | "lastName">
+> = { first_name: "firstName", last_name: "lastName" }
+
+/**
+ * The merged column writes of rich system fields, in order; later ones win. A
+ * first or last name written after a full name that differs from the part it
+ * gave leaves that full name stale, so the merge clears it: the same visible
+ * result as writing them one at a time (an unchanged part changes nothing).
+ */
+export function mergeRichSystemFieldEntries(
+  entries: ReadonlyArray<readonly [RichSystemContactField, string]>,
+): ContactWriteData {
+  const merged: ContactWriteData = {}
+  for (const [fieldName, value] of entries) {
+    const part = NAME_PART_BY_RICH_FIELD[fieldName]
+    if (part && "displayName" in merged && value !== merged[part]) {
+      merged.displayName = null
+    }
+    Object.assign(merged, richSystemFieldToContactData(fieldName, value))
+  }
+  return merged
+}
+
 /** The merged column writes of several rich system fields; later ones win. */
 export function mergeRichSystemFields(
   fields: Partial<Record<RichSystemContactField, string>>,
 ): ContactWriteData {
-  return Object.assign(
-    {},
-    ...Object.entries(fields).map(([fieldName, value]) =>
-      richSystemFieldToContactData(fieldName as RichSystemContactField, value),
-    ),
+  return mergeRichSystemFieldEntries(
+    Object.entries(fields) as [RichSystemContactField, string][],
   )
 }
 

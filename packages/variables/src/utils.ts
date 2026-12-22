@@ -474,7 +474,9 @@ export const getSystemFieldValue = async (
     case systemFieldTypes.enum.last_name:
       return contact.lastName
     case systemFieldTypes.enum.full_name:
-      return [contact.firstName, contact.lastName].filter(Boolean).join(" ")
+      // The name as the channel or a member gave it; the database keeps it in
+      // step with first/last (never join them here: word order differs).
+      return contact.fullName ?? ""
     case systemFieldTypes.enum.profile_pic:
       return await resolveVariableContactAvatarUrl(context)
     case systemFieldTypes.enum.gender:

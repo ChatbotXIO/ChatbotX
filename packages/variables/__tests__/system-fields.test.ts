@@ -463,6 +463,7 @@ describe("getSystemFieldValue", () => {
       contactInboxId: "contact-inbox-1",
       inboxId: "inbox-1",
       snapshot: liveSnapshot,
+      observedAt: expect.any(Date),
     })
   })
 
@@ -578,6 +579,28 @@ describe("getSystemFieldValue", () => {
         systemFieldTypes.enum.ig_verified,
       ),
     ).resolves.toBeNull()
+    expect(mockResolveIntegrationContext).not.toHaveBeenCalled()
+  })
+
+  test("ig_* fields render nothing for a snapshot channel other than Instagram, stored values included", async () => {
+    const zaloInbox = {
+      ...contactInbox,
+      channel: "zalo",
+      followsBusiness: true,
+      followerCount: 9,
+      sourceUsername: "zalo_handle",
+    } as ContactInboxModel
+    mockGetProfileSnapshot.mockResolvedValue(liveSnapshot)
+
+    for (const field of [
+      systemFieldTypes.enum.ig_follow_business,
+      systemFieldTypes.enum.ig_followers,
+      systemFieldTypes.enum.ig_user_name,
+    ]) {
+      await expect(
+        getSystemFieldValue(createContext({ contactInbox: zaloInbox }), field),
+      ).resolves.toBeNull()
+    }
     expect(mockResolveIntegrationContext).not.toHaveBeenCalled()
   })
 
@@ -1737,6 +1760,7 @@ const profileContact = {
   ...contact,
   firstName: "Ada",
   lastName: "Lovelace",
+  fullName: "Ada Lovelace",
   email: "ada@example.com",
   phoneNumber: "+84900000000",
   country: "VN",
@@ -1771,23 +1795,26 @@ describe("getSystemFieldValue — contact profile columns", () => {
     }
   })
 
-  test("full_name joins the parts and drops the missing half", async () => {
-    await expect(
-      getSystemFieldValue(
-        createContext({ contact: profileContact }),
-        systemFieldTypes.enum.full_name,
-      ),
-    ).resolves.toBe("Ada Lovelace")
-
+  test("full_name returns the stored full name, not first + last joined", async () => {
+    // The channel's own name differs from the parts (Facebook: "Nagy Laszlo Bence"
+    // with first "Bence" and last "Nagy"), so joining would print "Bence Nagy".
     await expect(
       getSystemFieldValue(
         createContext({
-          contact: { ...profileContact, lastName: null } as ContactModel,
+          contact: {
+            ...profileContact,
+            firstName: "Bence",
+            lastName: "Nagy",
+            displayName: "Nagy Laszlo Bence",
+            fullName: "Nagy Laszlo Bence",
+          } as ContactModel,
         }),
         systemFieldTypes.enum.full_name,
       ),
-    ).resolves.toBe("Ada")
+    ).resolves.toBe("Nagy Laszlo Bence")
+  })
 
+  test("full_name of a contact with only a full name is that name", async () => {
     await expect(
       getSystemFieldValue(
         createContext({
@@ -1795,6 +1822,25 @@ describe("getSystemFieldValue — contact profile columns", () => {
             ...profileContact,
             firstName: null,
             lastName: null,
+            displayName: "Nagy Laszlo Bence",
+            fullName: "Nagy Laszlo Bence",
+          } as ContactModel,
+        }),
+        systemFieldTypes.enum.full_name,
+      ),
+    ).resolves.toBe("Nagy Laszlo Bence")
+  })
+
+  test("full_name is empty for a contact with no name", async () => {
+    await expect(
+      getSystemFieldValue(
+        createContext({
+          contact: {
+            ...profileContact,
+            firstName: null,
+            lastName: null,
+            displayName: null,
+            fullName: null,
           } as ContactModel,
         }),
         systemFieldTypes.enum.full_name,
