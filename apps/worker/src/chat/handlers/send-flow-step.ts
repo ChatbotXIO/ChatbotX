@@ -1177,7 +1177,6 @@ export async function sendFlowStep({
         contactInboxId: targetContactInbox.id,
         contactId: targetContactInbox.contactId,
         at: createdMessage.createdAt,
-        bumpActivity: !isBulkOutbound,
         // An inbox-originated flow send is an agent reply: createOutgoing's
         // producer claim owns the close and the measurement, so the worker
         // must not consume the window first.
@@ -1583,7 +1582,6 @@ export const sendChatMessage = async (
         contactInboxId: contactInbox.id,
         contactId: contactInbox.contactId,
         at: message.createdAt,
-        bumpActivity: !isBulkOutbound,
         closeHumanReplyWindow: !isProactiveOutboundMetadata(metadata),
       })
     if (trackingInvalidation) {

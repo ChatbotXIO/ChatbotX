@@ -365,7 +365,6 @@ export async function processWhatsappTemplate(
         contactInboxId: contactInbox.id,
         contactId: contactInbox.contactId,
         at: createdMessage.createdAt,
-        bumpActivity: !isBulkOutbound,
         // Template sends are proactive, never a reply to the last message.
         closeHumanReplyWindow: false,
       })

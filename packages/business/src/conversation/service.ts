@@ -3620,7 +3620,6 @@ class ConversationService extends BaseService {
     contactInboxId: string
     contactId: string
     at: Date
-    bumpActivity?: boolean
     lastStep?: string | null
     currentStep?: string | null
     /** Bot send closes the DM waiting window unless false (bulk/proactive). */
@@ -3632,7 +3631,6 @@ class ConversationService extends BaseService {
       contactInboxId,
       contactId,
       at,
-      bumpActivity = true,
       lastStep,
       currentStep,
       closeHumanReplyWindow: shouldCloseWindow = true,
@@ -3652,7 +3650,7 @@ class ConversationService extends BaseService {
         tx,
         workspaceId,
         conversationId,
-        ...(bumpActivity ? { lastActivityAt: at } : {}),
+        lastActivityAt: at,
         lastStep,
         currentStep,
         ...(shouldCloseWindow
@@ -3682,7 +3680,6 @@ class ConversationService extends BaseService {
     contactInboxId: string
     contactId: string
     at: Date
-    bumpActivity?: boolean
     /** Bot send closes the DM waiting window unless false (bulk/proactive). */
     closeHumanReplyWindow?: boolean
   }): Promise<ContactInboxTrackingInvalidation | null> {
@@ -3692,7 +3689,6 @@ class ConversationService extends BaseService {
       contactInboxId,
       contactId,
       at,
-      bumpActivity = true,
       closeHumanReplyWindow: shouldCloseWindow = true,
     } = props
 
@@ -3710,7 +3706,7 @@ class ConversationService extends BaseService {
         tx,
         workspaceId,
         conversationId,
-        ...(bumpActivity ? { lastActivityAt: at } : {}),
+        lastActivityAt: at,
         ...(shouldCloseWindow
           ? { humanReplyWindow: { close: at, actor: "bot" as const } }
           : {}),

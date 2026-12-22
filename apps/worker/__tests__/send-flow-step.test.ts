@@ -975,7 +975,7 @@ describe("sendFlowStep", () => {
     )
     expect(mockBroadcast).not.toHaveBeenCalled()
     expect(mockRecordOutboundFlowStep).toHaveBeenCalledWith(
-      expect.objectContaining({ bumpActivity: false }),
+      expect.objectContaining({ closeHumanReplyWindow: false }),
     )
     expect(mockMarkReadByOutbound).toHaveBeenCalledWith(
       expect.objectContaining({ silent: true }),
@@ -998,7 +998,6 @@ describe("sendFlowStep", () => {
     )
     expect(mockRecordOutboundFlowStep).toHaveBeenCalledWith(
       expect.objectContaining({
-        bumpActivity: true,
         // Proactive broadcast sends never close the waiting window.
         closeHumanReplyWindow: false,
       }),
@@ -1287,7 +1286,7 @@ describe("sendFlowStep", () => {
     )
   })
 
-  test("keeps a second automatic broadcast step out of realtime and the inbox sort", async () => {
+  test("keeps a second automatic broadcast step out of realtime", async () => {
     await sendFlowStep({
       ...baseParams,
       isBulkBroadcast: true,
@@ -1301,7 +1300,7 @@ describe("sendFlowStep", () => {
 
     expect(mockBroadcast).not.toHaveBeenCalled()
     expect(mockRecordOutboundFlowStep).toHaveBeenCalledWith(
-      expect.objectContaining({ bumpActivity: false }),
+      expect.objectContaining({ closeHumanReplyWindow: false }),
     )
     expect(mockMarkReadByOutbound).toHaveBeenCalledWith(
       expect.objectContaining({ silent: true }),
@@ -2284,7 +2283,6 @@ describe("sendFlowStep", () => {
       contactInboxId: "ci-1",
       contactId: "contact-1",
       at: createdMessage.createdAt,
-      bumpActivity: true,
       closeHumanReplyWindow: true,
       lastStep: undefined,
       currentStep: "step-1",
@@ -2609,7 +2607,6 @@ describe("sendChatMessage", () => {
       contactInboxId: "ci-1",
       contactId: "contact-1",
       at: createdMessage.createdAt,
-      bumpActivity: true,
       closeHumanReplyWindow: true,
     })
     expect(mockInvalidateTracking).toHaveBeenCalledWith({
@@ -2673,7 +2670,7 @@ describe("sendChatMessage", () => {
     )
   })
 
-  test("keeps a broadcast continuation visible in realtime and the inbox sort", async () => {
+  test("keeps a broadcast continuation visible in realtime", async () => {
     await sendChatMessage({
       conversation: fakeConversation as never,
       contactInbox: fakeContactInbox as never,
@@ -2681,16 +2678,13 @@ describe("sendChatMessage", () => {
       metadata: { type: "broadcast", broadcastId: "b-1" } as never,
     })
 
-    expect(mockRecordOutboundMessageActivity).toHaveBeenCalledWith(
-      expect.objectContaining({ bumpActivity: true }),
-    )
     expect(mockBroadcast).toHaveBeenCalledWith(
       "ws-1",
       expect.objectContaining({ eventType: "messageCreated" }),
     )
   })
 
-  test("keeps an initial broadcast chat prompt out of realtime and the inbox sort", async () => {
+  test("keeps an initial broadcast chat prompt out of realtime", async () => {
     await sendChatMessage({
       conversation: fakeConversation as never,
       contactInbox: fakeContactInbox as never,
@@ -2700,7 +2694,7 @@ describe("sendChatMessage", () => {
     })
 
     expect(mockRecordOutboundMessageActivity).toHaveBeenCalledWith(
-      expect.objectContaining({ bumpActivity: false }),
+      expect.objectContaining({ closeHumanReplyWindow: false }),
     )
     expect(mockBroadcast).not.toHaveBeenCalled()
   })

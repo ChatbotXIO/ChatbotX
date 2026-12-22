@@ -1101,29 +1101,34 @@ describe("conversationService outbound activity bump", () => {
     expect(collectSqlParams(setArg.lastActivityAt)).toContainEqual(baseProps.at)
   })
 
-  test("leaves lastActivityAt untouched for a bulk message", async () => {
+  test("advances lastActivityAt for a proactive message that keeps the waiting window open", async () => {
     await conversationService.recordOutboundMessageActivity({
       ...baseProps,
-      bumpActivity: false,
       closeHumanReplyWindow: false,
     })
 
-    expect(update).not.toHaveBeenCalled()
+    const setArg = set.mock.calls[0][0] as Record<string, unknown>
+    expect(Object.keys(setArg)).toEqual(["lastActivityAt"])
+    expect(collectSqlText(setArg.lastActivityAt)).toContain("GREATEST")
+    expect(collectSqlParams(setArg.lastActivityAt)).toContainEqual(baseProps.at)
   })
 
-  test("still records flow-step state for a bulk flow step without bumping activity", async () => {
+  test("advances lastActivityAt with the flow-step state for a proactive flow step", async () => {
     await conversationService.recordOutboundFlowStep({
       ...baseProps,
-      bumpActivity: false,
       closeHumanReplyWindow: false,
       lastStep: "step-1",
       currentStep: "step-2",
     })
 
-    expect(set).toHaveBeenCalledWith({
-      currentStep: "step-2",
-      lastStep: "step-1",
-    })
+    const setArg = set.mock.calls[0][0] as Record<string, unknown>
+    expect(Object.keys(setArg).sort()).toEqual([
+      "currentStep",
+      "lastActivityAt",
+      "lastStep",
+    ])
+    expect(setArg).toMatchObject({ currentStep: "step-2", lastStep: "step-1" })
+    expect(collectSqlParams(setArg.lastActivityAt)).toContainEqual(baseProps.at)
   })
 })
 

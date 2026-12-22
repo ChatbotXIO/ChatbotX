@@ -431,7 +431,7 @@ describe("processWhatsappTemplate", () => {
 
     expect(mockBroadcast).not.toHaveBeenCalled()
     expect(mockRecordOutboundMessageActivity).toHaveBeenCalledWith(
-      expect.objectContaining({ bumpActivity: false }),
+      expect.objectContaining({ closeHumanReplyWindow: false }),
     )
     expect(mockMarkReadByOutbound).toHaveBeenCalledWith(
       expect.objectContaining({ silent: true }),
@@ -542,7 +542,6 @@ describe("processWhatsappTemplate", () => {
       contactInboxId: "ci-1",
       contactId: undefined,
       at: createdAt,
-      bumpActivity: true,
       closeHumanReplyWindow: false,
     })
     expect(mockInvalidateTracking).toHaveBeenCalledWith({
