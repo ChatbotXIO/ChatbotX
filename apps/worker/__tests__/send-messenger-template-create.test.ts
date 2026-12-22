@@ -408,7 +408,6 @@ describe("processMessengerTemplate", () => {
       contactInboxId: "ci-1",
       contactId: undefined,
       at: createdAt,
-      bumpActivity: true,
       closeHumanReplyWindow: false,
     })
     expect(mockInvalidateTracking).toHaveBeenCalledWith({
