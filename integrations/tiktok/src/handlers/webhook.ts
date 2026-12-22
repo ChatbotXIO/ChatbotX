@@ -293,6 +293,9 @@ async function handleHighIntentCommentEvent(props: {
         commentedAt: content.timestamp
           ? Math.floor(content.timestamp / 1000)
           : event.create_time,
+        // The comment's own time to the millisecond, for ordering the follow
+        // flag against other events; absent when TikTok sent none.
+        ...(content.timestamp ? { commentedAtMs: content.timestamp } : {}),
       },
     },
     // The flag this job writes lands on the ingested comment row, which the

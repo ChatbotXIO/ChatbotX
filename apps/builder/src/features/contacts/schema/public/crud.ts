@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { contactFilterCriteriaSchema } from "@/features/contact-filter/schema"
+import { updateContactFieldRequest } from "../action"
 import {
   countContactsRequest,
   countResultShape,
@@ -91,12 +92,10 @@ export type ImportContactsPublicResponse = z.infer<
  * `contacts.update` body: standard/custom field values by key, plus `smsOptIn`
  * (`"true"` | `"false"`) which is consent and goes through its own writer.
  */
-export const updateContactPublicRequest = z
-  .record(z.string(), z.string())
-  .refine(
-    (fields) =>
-      !("smsOptIn" in fields) ||
-      fields.smsOptIn === "true" ||
-      fields.smsOptIn === "false",
-    { message: '`smsOptIn` must be "true" or "false"', path: ["smsOptIn"] },
-  )
+export const updateContactPublicRequest = updateContactFieldRequest.refine(
+  (fields) =>
+    !("smsOptIn" in fields) ||
+    fields.smsOptIn === "true" ||
+    fields.smsOptIn === "false",
+  { message: '`smsOptIn` must be "true" or "false"', path: ["smsOptIn"] },
+)

@@ -213,11 +213,12 @@ const createConversationContactResolver = (
       avatar: string | null
       email: string | null
       phoneNumber: string | null
+      displayName: string | null
     },
   >(
     contact: T | null,
     contactInboxes: readonly ConversationContactInbox[],
-  ): Promise<(T & ContactTagPreview) | null> => {
+  ): Promise<(Omit<T, "displayName"> & ContactTagPreview) | null> => {
     if (!contact) {
       return null
     }
@@ -230,8 +231,12 @@ const createConversationContactResolver = (
       )
       avatars.set(key, avatar)
     }
+    const { displayName, ...contactWithoutName } = contact
     const resolved = {
-      ...contact,
+      ...contactWithoutName,
+      // The stored full name itself never leaves the server: only whether
+      // there is one, which the auto refresh uses to look a missing one up.
+      hasStoredFullName: displayName != null,
       avatar: await avatar,
       ...(tagPreviews.get(contact.id) ?? NO_TAGS),
     }

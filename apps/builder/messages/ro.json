@@ -1738,6 +1738,15 @@
     "syncMessages": "Sincronizează mesajele din canal",
     "syncMessagesDone": "{count} mesaje lipsă sincronizate",
     "syncMessagesUpToDate": "Mesajele sunt actualizate",
+    "syncMessagesAndContact": "Sincronizează mesajele și informațiile de contact din canal",
+    "syncContact": "Sincronizează informațiile de contact din canal",
+    "syncMessagesFailed": "Mesajele nu au putut fi sincronizate",
+    "syncContactDone": "Informațiile de contact au fost sincronizate",
+    "syncContactUpToDate": "Informațiile de contact sunt la zi",
+    "syncContactCoolingDown": "Informațiile de contact au fost verificate acum câteva clipe. Încearcă din nou peste câteva minute.",
+    "syncContactUnavailable": "Canalul nu a returnat informații de contact. Încearcă din nou mai târziu.",
+    "syncContactFailed": "Informațiile de contact nu au putut fi sincronizate",
+    "syncContactFactsFailed": "Canalul nu a returnat starea de urmărire. Încearcă din nou mai târziu.",
     "archive": "Arhivează",
     "archiveConversation": "Arhivează conversația",
     "assign": "Atribuie",
@@ -3446,6 +3455,9 @@
     "channelProfile": {
       "followsBusiness": "Urmărește afacerea",
       "followerCount": "Urmăritori",
+      "followsOfficialAccount": "Urmărește OA",
+      "isFriend": "Prieten",
+      "addedAsFriend": "Adăugat ca prieten",
       "yes": "Da",
       "no": "Nu",
       "messagingWindow": {
@@ -4194,7 +4206,8 @@
       "label": "Token de acces API"
     },
     "fullName": {
-      "label": "Nume complet"
+      "label": "Nume complet",
+      "hint": "Numele afișat în inbox-ul tău."
     },
     "botFields": {
       "label": "Câmpurile botului"

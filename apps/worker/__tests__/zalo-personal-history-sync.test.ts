@@ -452,6 +452,29 @@ describe("runZaloPersonalHistorySync", () => {
     )
   })
 
+  it("names a contact after the sender of its own message when the profile read fails", async () => {
+    mocks.fetchContacts.mockRejectedValue(new Error("rate limited"))
+
+    await drive(
+      fakePhone({
+        u1: [
+          {
+            ...message("m1", "u1", NOW - DAY),
+            fromSelf: true,
+            senderName: "Me",
+          },
+          { ...message("m2", "u1", NOW - DAY), senderName: "Lan" },
+        ],
+      }),
+    )
+
+    expect(mocks.bulkImportContacts).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contacts: [{ sourceId: "u1", firstName: "Lan", displayName: "Lan" }],
+      }),
+    )
+  })
+
   it("keeps the AI off the synced history by default", async () => {
     await drive(fakePhone({ u1: [message("m1", "u1", NOW - DAY)] }))
 

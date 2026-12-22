@@ -64,6 +64,7 @@ const appointmentWhere = (input: AppointmentListInput, now = new Date()) =>
       ? contactNamesMatch(
           contactModel.firstName,
           contactModel.lastName,
+          contactModel.displayName,
           contactSearchWords(input.search),
         )
       : undefined,

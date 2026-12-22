@@ -56,6 +56,7 @@ describe("receiveMessage", () => {
       email: "jane@example.com",
       firstName: "Jane",
       lastName: "Doe",
+      displayName: "Jane Doe",
     })
     expect(result?.message).toMatchObject({
       sourceId: "<m1@example.com>",
@@ -74,6 +75,20 @@ describe("receiveMessage", () => {
       }),
     })
     expect(result?.postbackAction).toBeNull()
+  })
+
+  test("sets no full name when the From header has no name or only the address", async () => {
+    const bare = await receive([
+      "From: jane@example.com",
+      ...customerMail.slice(1),
+    ])
+    const echoed = await receive([
+      "From: Jane@Example.com <jane@example.com>",
+      ...customerMail.slice(1),
+    ])
+
+    expect(bare?.contact).not.toHaveProperty("displayName")
+    expect(echoed?.contact).not.toHaveProperty("displayName")
   })
 
   test("uses the root reference as the conversation key and parents first", async () => {

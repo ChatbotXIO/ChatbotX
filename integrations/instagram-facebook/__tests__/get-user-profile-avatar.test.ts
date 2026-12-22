@@ -92,8 +92,20 @@ describe("Instagram getProfile avatar", () => {
     expect(result).toMatchObject({
       sourceId: "igsid-1",
       firstName: "Ada",
+      displayName: "Ada",
       sourceUsername: "ada",
     })
     expect(result?.avatar).toBeUndefined()
+  })
+
+  test("sets no full name when Instagram returns none", async () => {
+    instagramGet.mockResolvedValue({ id: "igsid-1", username: "ada" })
+
+    const result = await contactHandlers.getProfile?.(
+      props({ includeAvatar: false }),
+    )
+
+    expect(result).not.toHaveProperty("displayName")
+    expect(result?.sourceUsername).toBe("ada")
   })
 })

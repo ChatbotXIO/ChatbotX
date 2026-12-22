@@ -436,6 +436,9 @@
     "channelProfile": {
       "followsBusiness": "已追蹤商家",
       "followerCount": "粉絲數",
+      "followsOfficialAccount": "已追蹤 OA",
+      "isFriend": "好友",
+      "addedAsFriend": "已加為好友",
       "yes": "是",
       "no": "否",
       "messagingWindow": {
@@ -1176,7 +1179,8 @@
       "label": "API 存取權杖"
     },
     "fullName": {
-      "label": "全名"
+      "label": "全名",
+      "hint": "顯示在收件匣中的名稱。"
     },
     "botFields": {
       "label": "機器人欄位"
@@ -2242,6 +2246,15 @@
     "syncMessages": "從頻道同步訊息",
     "syncMessagesDone": "已同步 {count} 則遺漏的訊息",
     "syncMessagesUpToDate": "訊息已是最新",
+    "syncMessagesAndContact": "從管道同步訊息與聯絡人資訊",
+    "syncContact": "從管道同步聯絡人資訊",
+    "syncMessagesFailed": "無法同步訊息",
+    "syncContactDone": "聯絡人資訊已同步",
+    "syncContactUpToDate": "聯絡人資訊已是最新",
+    "syncContactCoolingDown": "聯絡人資訊剛剛檢查過。請幾分鐘後再試。",
+    "syncContactUnavailable": "管道未傳回聯絡人資訊。請稍後再試。",
+    "syncContactFailed": "無法同步聯絡人資訊",
+    "syncContactFactsFailed": "頻道未回傳追蹤狀態，請稍後再試。",
     "archive": "封存",
     "archiveConversation": "封存對話",
     "assign": "指派",

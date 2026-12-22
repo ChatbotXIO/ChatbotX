@@ -31,7 +31,11 @@ import { ChatbotXException } from "../errors"
 const CREATE_LOCK_TIMEOUT_SECONDS = 15
 
 /** The name a new contact is created with. */
-export type NameParts = { firstName?: string; lastName?: string }
+export type NameParts = {
+  firstName?: string
+  lastName?: string
+  displayName?: string
+}
 
 export type ResolvedInboundWebhookContact =
   | { contactId: string; contactInboxId: string; isNew: boolean }

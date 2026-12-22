@@ -3,8 +3,12 @@ import { contactService } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { workspaceActionClient } from "@/lib/safe-action"
 import { translateEmailAndPhoneForbidden } from "../lib/translate-email-phone-forbidden"
-import { requireContactPermissionScope } from "../permissions"
+import {
+  maskContactEmailAndPhone,
+  requireContactPermissionScope,
+} from "../permissions"
 import { updateContactFieldRequest } from "../schema/action"
+import { contactResource } from "../schema/resource"
 
 export const updateContactFieldAction = workspaceActionClient
   .bindArgsSchemas([zodBigintAsString(), zodBigintAsString()])
@@ -12,7 +16,7 @@ export const updateContactFieldAction = workspaceActionClient
   .action(async ({ bindArgsParsedInputs: [workspaceId, id], parsedInput }) => {
     const accessScope = await requireContactPermissionScope(workspaceId)
     try {
-      return await contactService.updateFieldsAndCustomFields(
+      const stored = await contactService.updateFieldsAndCustomFields(
         {
           workspaceId,
           id,
@@ -22,6 +26,15 @@ export const updateContactFieldAction = workspaceActionClient
         parsedInput,
         "operatorEntered",
       )
+      // The contact as stored, so the inbox shows the name the database
+      // computed, without the internal columns; an email or phone the member
+      // may not see stays masked.
+      const contact = contactResource.parse(stored)
+      return {
+        contact: accessScope.canViewEmailAndPhone
+          ? contact
+          : maskContactEmailAndPhone(contact),
+      }
     } catch (error) {
       throw await translateEmailAndPhoneForbidden(error)
     }

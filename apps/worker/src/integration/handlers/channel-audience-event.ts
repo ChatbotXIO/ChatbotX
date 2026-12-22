@@ -1,3 +1,4 @@
+import { contactInboxService } from "@chatbotx.io/business"
 import {
   enqueueLeaderboardAward,
   enqueueLeaderboardReverse,
@@ -25,6 +26,7 @@ import {
 import { handleTelegramPrivateBotStatus } from "./telegram-bot-block"
 
 type PersonEvent = Exclude<ChannelAudienceEvent, { kind: "botChatStatus" }>
+type FollowStateEvent = Extract<PersonEvent, { kind: "follow" | "unfollow" }>
 type IntegrationRow = Parameters<
   typeof detectContactAndConversation
 >[0]["integrationRow"]
@@ -151,6 +153,61 @@ export const scoreAudienceEvent = async (props: {
 }
 
 /**
+ * Stores what a follow or unfollow says into `followsBusiness`, for a contact
+ * that already exists (no contact means nothing to update, and none is
+ * created; the result says whether there was one). The write applies only when
+ * the event is newer than the stored one, so a redelivered or reordered event
+ * never undoes a newer one. A failed write throws so the job is retried:
+ * nothing else repairs the value for these channels.
+ */
+const storeFollowState = async (props: {
+  inbox: InboxModel
+  event: FollowStateEvent
+}): Promise<boolean> => {
+  const { inbox, event } = props
+  const existing = await resolveExistingContactInbox({
+    inbox,
+    incomingContact: toIncomingContact(event.user),
+  })
+  if (!existing) {
+    return false
+  }
+  await contactInboxService.recordFollowsBusiness({
+    contactInboxId: existing.row.id,
+    inboxId: inbox.id,
+    followsBusiness: event.kind === "follow",
+    observedAt: new Date(event.occurredAt),
+  })
+  return true
+}
+
+/** Whether scoring found or created the event's contact. */
+const scoreAudienceEventForInbox = async (props: {
+  inbox: InboxModel
+  integrationRow: IntegrationRow
+  event: PersonEvent
+}): Promise<boolean> => {
+  const { inbox, integrationRow, event } = props
+  // Check that a live leaderboard on this inbox scores the rule BEFORE
+  // resolving the contact, so a bot in a busy group does not mint a contact
+  // (and MAC usage) for every member who posts.
+  if (!(await inboxHasLeaderboardRule(inbox.id, ruleFor(event)))) {
+    return false
+  }
+
+  const contactId = await resolveContactId({ inbox, integrationRow, event })
+  if (!contactId) {
+    logger.debug(
+      { inboxId: inbox.id, kind: event.kind },
+      "Audience event for an unknown contact — nothing to undo",
+    )
+    return false
+  }
+  await scoreAudienceEvent({ inbox, contactId, event })
+  return true
+}
+
+/**
  * Follow/unfollow, group join/leave, group messages and the bot's own group
  * membership. None of these is a 1:1 message, so nothing is stored in a
  * conversation and no bot automation runs.
@@ -181,21 +238,20 @@ export const processChannelAudienceEvent = async (
     return
   }
 
-  // Audience events exist only for leaderboard scoring. Check that a live
-  // leaderboard on this inbox scores the rule BEFORE resolving the contact,
-  // so a bot in a busy group does not mint a contact (and MAC usage) for
-  // every member who posts.
-  if (!(await inboxHasLeaderboardRule(inbox.id, ruleFor(event)))) {
+  if (event.kind !== "follow" && event.kind !== "unfollow") {
+    await scoreAudienceEventForInbox({ inbox, integrationRow, event })
     return
   }
-
-  const contactId = await resolveContactId({ inbox, integrationRow, event })
-  if (!contactId) {
-    logger.debug(
-      { inboxId: inbox.id, kind: event.kind },
-      "Audience event for an unknown contact — nothing to undo",
-    )
-    return
+  // Stored before scoring, so a scoring retry cannot reorder it behind a later
+  // event. A contact that only scoring created (a leaderboard rule) gets it
+  // once more afterwards; no contact is ever created for the state itself.
+  const hadContact = await storeFollowState({ inbox, event })
+  const scoredContact = await scoreAudienceEventForInbox({
+    inbox,
+    integrationRow,
+    event,
+  })
+  if (!hadContact && scoredContact) {
+    await storeFollowState({ inbox, event })
   }
-  await scoreAudienceEvent({ inbox, contactId, event })
 }

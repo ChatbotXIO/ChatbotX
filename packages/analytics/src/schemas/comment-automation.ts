@@ -68,6 +68,7 @@ export type CommentAutomationTextTotalRow = z.infer<
 export const commentAutomationErrorContact = z.object({
   firstName: z.string().nullable(),
   lastName: z.string().nullable(),
+  fullName: z.string().nullable(),
   avatar: z.string().nullable(),
 })
 export type CommentAutomationErrorContact = z.infer<

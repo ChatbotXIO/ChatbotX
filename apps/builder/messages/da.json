@@ -22,6 +22,15 @@
     "syncMessages": "Synkroniser beskeder fra kanalen",
     "syncMessagesDone": "{count} manglende beskeder synkroniseret",
     "syncMessagesUpToDate": "Beskederne er opdaterede",
+    "syncMessagesAndContact": "Synkroniser beskeder og kontaktoplysninger fra kanalen",
+    "syncContact": "Synkroniser kontaktoplysninger fra kanalen",
+    "syncMessagesFailed": "Beskederne kunne ikke synkroniseres",
+    "syncContactDone": "Kontaktoplysningerne er synkroniseret",
+    "syncContactUpToDate": "Kontaktoplysningerne er ajour",
+    "syncContactCoolingDown": "Kontaktoplysningerne blev tjekket for et øjeblik siden. Prøv igen om nogle minutter.",
+    "syncContactUnavailable": "Kanalen returnerede ingen kontaktoplysninger. Prøv igen senere.",
+    "syncContactFailed": "Kontaktoplysningerne kunne ikke synkroniseres",
+    "syncContactFactsFailed": "Kanalen returnerede ikke følgestatus. Prøv igen senere.",
     "archive": "Arkivér",
     "archiveConversation": "Arkivér samtale",
     "assign": "Tildel",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "Følger virksomheden",
       "followerCount": "Følgere",
+      "followsOfficialAccount": "Følger OA",
+      "isFriend": "Ven",
+      "addedAsFriend": "Tilføjet som ven",
       "yes": "Ja",
       "no": "Nej",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "API-adgangstoken"
     },
     "fullName": {
-      "label": "Full Navn"
+      "label": "Full Navn",
+      "hint": "Navnet vist i din indbakke."
     },
     "botFields": {
       "label": "Bot Felter"

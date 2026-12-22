@@ -27,6 +27,7 @@ export type RatingsJob =
           parentId?: string
           fromId: string
           fromName?: string
+          fromDisplayName?: string
           message?: string
           createdTime: number
           anchor: "review"
@@ -110,6 +111,7 @@ const commentOutcome = (
             parentId: v.parent_id,
             fromId: v.sender_id,
             fromName: v.sender_name,
+            fromDisplayName: v.sender_name,
             message: v.message,
             createdTime: v.created_time,
             anchor: "review",

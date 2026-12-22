@@ -22,6 +22,15 @@
     "syncMessages": "סנכרון הודעות מהערוץ",
     "syncMessagesDone": "סונכרנו {count} הודעות חסרות",
     "syncMessagesUpToDate": "ההודעות מעודכנות",
+    "syncMessagesAndContact": "סנכרון הודעות ופרטי איש קשר מהערוץ",
+    "syncContact": "סנכרון פרטי איש קשר מהערוץ",
+    "syncMessagesFailed": "לא ניתן היה לסנכרן את ההודעות",
+    "syncContactDone": "פרטי איש הקשר סונכרנו",
+    "syncContactUpToDate": "פרטי איש הקשר מעודכנים",
+    "syncContactCoolingDown": "פרטי איש הקשר נבדקו לפני רגע. נסו שוב בעוד כמה דקות.",
+    "syncContactUnavailable": "הערוץ לא החזיר פרטי איש קשר. נסו שוב מאוחר יותר.",
+    "syncContactFailed": "לא ניתן היה לסנכרן את פרטי איש הקשר",
+    "syncContactFactsFailed": "הערוץ לא החזיר את סטטוס המעקב. נסו שוב מאוחר יותר.",
     "archive": "העברה לארכיון",
     "archiveConversation": "העברת שיחה לארכיון",
     "assign": "הקצאה",
@@ -8415,6 +8424,9 @@
     "channelProfile": {
       "followsBusiness": "עוקב אחרי העסק",
       "followerCount": "עוקבים",
+      "followsOfficialAccount": "עוקב אחרי ה-OA",
+      "isFriend": "חבר",
+      "addedAsFriend": "נוסף כחבר",
       "yes": "כן",
       "no": "לא",
       "messagingWindow": {
@@ -9163,7 +9175,8 @@
       "label": "אסימון גישה ל-API"
     },
     "fullName": {
-      "label": "שם מלא"
+      "label": "שם מלא",
+      "hint": "השם המוצג בתיבת הדואר הנכנס שלך."
     },
     "botFields": {
       "label": "שדות בוט"

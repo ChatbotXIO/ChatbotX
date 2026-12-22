@@ -372,6 +372,7 @@ describe("handleWhatsappCallEvent", () => {
             sourceParentUserId: "parent-bsuid-1",
             sourceUsername: undefined,
             firstName: "No Phone Exposed",
+            displayName: "No Phone Exposed",
           },
         }),
       )

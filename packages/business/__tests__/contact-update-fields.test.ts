@@ -447,3 +447,138 @@ describe("contactService.updateFieldsAndCustomFields — custom-field event orde
     })
   })
 })
+
+describe("updateFieldsAndCustomFields: fullName", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    callLog.length = 0
+    mocks.findByIdOrFail.mockResolvedValue({
+      id: "contact-1",
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: null,
+      gender: null,
+      timezone: null,
+      phoneNumber: null,
+      email: null,
+    })
+    mocks.customFieldFindManyByIds.mockResolvedValue([])
+    mocks.contactUpdate.mockResolvedValue({})
+  })
+
+  const writtenContactFields = () => mocks.contactUpdate.mock.calls[0]?.[1]
+
+  test("stores the trimmed text as the full name", async () => {
+    await updateAsOperator({ fullName: "  Nagy Laszlo Bence  " })
+
+    expect(writtenContactFields()).toEqual({ displayName: "Nagy Laszlo Bence" })
+  })
+
+  test("the same full name again writes nothing", async () => {
+    mocks.findByIdOrFail.mockResolvedValue({
+      id: "contact-1",
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: "Nagy Laszlo Bence",
+      fullName: "Nagy Laszlo Bence",
+    })
+
+    await updateAsOperator({ fullName: "Nagy Laszlo Bence" })
+
+    expect(mocks.contactUpdate).not.toHaveBeenCalled()
+  })
+
+  test("the stored full name sent again rides along with another write", async () => {
+    mocks.findByIdOrFail.mockResolvedValue({
+      id: "contact-1",
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: "Nagy Laszlo Bence",
+      fullName: "Nagy Laszlo Bence",
+      email: null,
+    })
+
+    await updateAsOperator({ fullName: "Nagy Laszlo Bence", email: "a@b.co" })
+
+    expect(writtenContactFields()).toEqual({
+      email: "a@b.co",
+      displayName: "Nagy Laszlo Bence",
+    })
+  })
+
+  test("sent with changed first and last name, all three are written so the full name shows", async () => {
+    mocks.findByIdOrFail.mockResolvedValue({
+      id: "contact-1",
+      firstName: "Old",
+      lastName: "Name",
+      displayName: "Nagy Laszlo Bence",
+    })
+
+    await updateAsOperator({
+      fullName: "Nagy Laszlo Bence",
+      firstName: "Bence",
+      lastName: "Nagy",
+    })
+
+    expect(writtenContactFields()).toEqual({
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: "Nagy Laszlo Bence",
+    })
+  })
+
+  test("a raw displayName key is not a field: ignored like any unknown key", async () => {
+    await updateAsOperator({ displayName: "Injected" })
+
+    expect(mocks.contactUpdate).not.toHaveBeenCalled()
+  })
+
+  test("a custom field id still writes next to fullName", async () => {
+    mocks.customFieldFindManyByIds.mockResolvedValue([{ id: "123456" }])
+    mocks.setValuesInTransaction.mockResolvedValue([])
+
+    await updateAsOperator({ fullName: "Ada Lovelace", "123456": "vip" })
+
+    expect(writtenContactFields()).toEqual({ displayName: "Ada Lovelace" })
+    expect(mocks.setValuesInTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fields: [{ customFieldId: "123456", value: "vip" }],
+      }),
+      txHandle,
+    )
+  })
+
+  test("returns the row the database stored, with the full name it computed", async () => {
+    const stored = {
+      id: "contact-1",
+      fullName: "Bence Nagy",
+      displayName: null,
+    }
+    mocks.contactUpdate.mockResolvedValue(stored)
+
+    const result = await updateAsOperator({ firstName: "Ann" })
+
+    expect(result).toBe(stored)
+  })
+
+  test("returns the contact as it was when only a custom field changed", async () => {
+    mocks.customFieldFindManyByIds.mockResolvedValue([
+      { id: "123", type: "shortText" },
+    ])
+    mocks.setValuesInTransaction.mockResolvedValue([{ customFieldId: "123" }])
+    const existing = await mocks.findByIdOrFail()
+
+    const result = await updateAsOperator({ "123": "vip" })
+
+    expect(mocks.contactUpdate).not.toHaveBeenCalled()
+    expect(result).toBe(existing)
+  })
+
+  test("returns the contact unchanged when nothing needed writing", async () => {
+    const existing = await mocks.findByIdOrFail()
+
+    const result = await updateAsOperator({ unknownKey: "x" })
+
+    expect(result).toBe(existing)
+  })
+})

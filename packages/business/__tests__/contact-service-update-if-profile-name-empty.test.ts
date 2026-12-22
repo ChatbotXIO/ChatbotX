@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // ---------------------------------------------------------------------------
 // ContactService.updateIfProfileNameEmpty — the atomic conditional write
-// (packages/business/src/contact/service.ts) that folds "both firstName and
-// lastName are still empty" into the UPDATE's own WHERE clause — matching
+// (packages/business/src/contact/service.ts) that folds "firstName, lastName and
+// displayName are all still empty" into the UPDATE's own WHERE clause — matching
 // `hasEmptyProfileName`'s null-or-whitespace-only semantics — instead of a
 // separate read-then-write. Closes the TOCTOU race
 // `contactProfileRefreshService.refresh` used to have: a name written
@@ -129,11 +129,11 @@ describe("contactService.updateIfProfileNameEmpty", () => {
     expect(eqMock).toHaveBeenCalledWith(expect.anything(), "contact-1")
     expect(eqMock).toHaveBeenCalledWith(expect.anything(), "ws-1")
     expect(andMock).toHaveBeenCalledTimes(1)
-    // id, workspaceId, firstName-empty, lastName-empty
-    expect(andMock.mock.calls[0]).toHaveLength(4)
+    // id, workspaceId, name-empty
+    expect(andMock.mock.calls[0]).toHaveLength(3)
   })
 
-  test("the name-empty predicate matches hasEmptyProfileName semantics (NULL-or-blank via btrim(text, characters)/coalesce) for both firstName and lastName, bound to the shared PROFILE_NAME_BLANK_CHARACTERS constant", async () => {
+  test("the name-empty predicate matches hasEmptyProfileName semantics (NULL-or-blank full name via btrim(text, characters)/coalesce), bound to the shared PROFILE_NAME_BLANK_CHARACTERS constant", async () => {
     const dbUpdateClient = buildUpdateClient([{ id: "contact-1" }])
     mockDbUpdate.mockImplementation(dbUpdateClient.update)
     vi.spyOn(contactService, "findByIdOrFail").mockResolvedValue({} as never)
@@ -144,21 +144,45 @@ describe("contactService.updateIfProfileNameEmpty", () => {
       { firstName: "Jane" },
     )
 
-    expect(sqlCalls).toHaveLength(2)
-    for (const call of sqlCalls) {
-      const text = call.strings.join("?")
-      expect(text).toContain("btrim")
-      expect(text).toContain("coalesce")
-      expect(text).toContain("''")
-      // Two-argument btrim(text, characters) — Postgres' single-argument
-      // btrim only strips ASCII space, which would desync from JS's
-      // .trim() (tab/NBSP/ideographic-space/etc. — see
-      // PROFILE_NAME_BLANK_CHARACTERS in profile-refresh/rules.ts). The
-      // character set is a BOUND parameter (call.values), never
-      // interpolated into the SQL text itself.
-      expect(call.values).toHaveLength(2)
-      expect(call.values[1]).toBe(PROFILE_NAME_BLANK_CHARACTERS)
-    }
+    expect(sqlCalls).toHaveLength(1)
+    const [call] = sqlCalls
+    const text = call.strings.join("?")
+    expect(text).toContain("btrim")
+    expect(text).toContain("coalesce")
+    expect(text).toContain("''")
+    // Two-argument btrim(text, characters) — Postgres' single-argument
+    // btrim only strips ASCII space, which would desync from JS's
+    // .trim() (tab/NBSP/ideographic-space/etc. — see
+    // PROFILE_NAME_BLANK_CHARACTERS in profile-refresh/rules.ts). The
+    // character set is a BOUND parameter (call.values), never
+    // interpolated into the SQL text itself.
+    const blankCharacterBindings = call.values.filter(
+      (value) => value === PROFILE_NAME_BLANK_CHARACTERS,
+    )
+    expect(blankCharacterBindings).toHaveLength(1)
+  })
+
+  test("trims a full name JavaScript-style before it is stored, and a blank one clears it", async () => {
+    const dbUpdateClient = buildUpdateClient([{ id: "contact-1" }])
+    mockDbUpdate.mockImplementation(dbUpdateClient.update)
+    vi.spyOn(contactService, "findByIdOrFail").mockResolvedValue({} as never)
+    vi.spyOn(contactService, "invalidate").mockResolvedValue(undefined)
+
+    await contactService.updateIfProfileNameEmpty(
+      { workspaceId: "ws-1", id: "contact-1" },
+      { displayName: "\u00A0Nagy Laszlo Bence\u3000" },
+    )
+    await contactService.updateIfProfileNameEmpty(
+      { workspaceId: "ws-1", id: "contact-1" },
+      { displayName: "\u00A0\u3000" },
+    )
+
+    expect(dbUpdateClient.set).toHaveBeenNthCalledWith(1, {
+      displayName: "Nagy Laszlo Bence",
+    })
+    expect(dbUpdateClient.set).toHaveBeenNthCalledWith(2, {
+      displayName: null,
+    })
   })
 
   test("row updated (name still empty when the UPDATE ran) → returns the updated contact and invalidates the cache", async () => {

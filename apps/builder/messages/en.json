@@ -21,6 +21,15 @@
     "syncMessages": "Sync messages from channel",
     "syncMessagesDone": "Synced {count} missing messages",
     "syncMessagesUpToDate": "Messages are up to date",
+    "syncMessagesAndContact": "Sync messages and contact info from channel",
+    "syncContact": "Sync contact info from channel",
+    "syncMessagesFailed": "Messages could not be synced",
+    "syncContactDone": "Contact info synced",
+    "syncContactUpToDate": "Contact info is up to date",
+    "syncContactCoolingDown": "Contact info was checked a moment ago. Try again in a few minutes.",
+    "syncContactUnavailable": "The channel did not return contact info. Try again later.",
+    "syncContactFailed": "Contact info could not be synced",
+    "syncContactFactsFailed": "The channel did not return the follow status. Try again later.",
     "archive": "Archive",
     "archiveConversation": "Archive Conversation",
     "assign": "Assign",
@@ -2115,6 +2124,9 @@
     "channelProfile": {
       "followsBusiness": "Follows business",
       "followerCount": "Followers",
+      "followsOfficialAccount": "Follows OA",
+      "isFriend": "Friend",
+      "addedAsFriend": "Added as friend",
       "yes": "Yes",
       "no": "No",
       "messagingWindow": {
@@ -2863,7 +2875,8 @@
       "label": "API Access Token"
     },
     "fullName": {
-      "label": "Full Name"
+      "label": "Full Name",
+      "hint": "Name shown in your inbox."
     },
     "botFields": {
       "label": "Bot Fields"

@@ -525,6 +525,48 @@ describe("coexistMessengerSync", () => {
     expect(mockLowQueueAddBulk).not.toHaveBeenCalled()
   })
 
+  it("imports the participant's name as given, with the guessed first and last name beside it", async () => {
+    mockFindByIdMessenger.mockResolvedValue(fakeIntegration)
+    mockFindOrFail.mockResolvedValue(fakeInbox)
+    mockFindInitState.mockResolvedValue({
+      attempts: 0,
+      currentError: null,
+      messengerSyncPhase: "contacts",
+    })
+    mockListConversations
+      .mockResolvedValueOnce({
+        data: [
+          {
+            id: "conv-vi",
+            updated_time: RECENT_TS,
+            participants: {
+              data: [
+                { id: PAGE_ID, name: "My Page" },
+                { id: "user-vi", name: "  Nagy Laszlo Bence " },
+              ],
+            },
+          },
+        ],
+        after: undefined,
+      })
+      .mockResolvedValueOnce({ data: [], after: undefined })
+
+    await coexistMessengerSync({ runId, integrationId, workspaceId })
+
+    expect(mockBulkImportContacts).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contacts: [
+          {
+            sourceId: "user-vi",
+            firstName: "Nagy",
+            lastName: "Laszlo Bence",
+            displayName: "Nagy Laszlo Bence",
+          },
+        ],
+      }),
+    )
+  })
+
   it("advances the AI marker by default (coexistAiReadsSyncedHistory off), carrying the newest message id", async () => {
     mockFindByIdMessenger.mockResolvedValue(fakeIntegration)
     mockFindOrFail.mockResolvedValue(fakeInbox)

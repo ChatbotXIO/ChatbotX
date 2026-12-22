@@ -308,6 +308,7 @@ const handleWebhookEvent = async (
                   parentId: value.parent_id,
                   fromId: value.from.id,
                   fromName: value.from.name,
+                  fromDisplayName: value.from.name,
                   message: value.message,
                   videoUrl: value.video,
                   tags: value.message_tags?.map(({ id, name }) => ({

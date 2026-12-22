@@ -43,6 +43,7 @@ const buildRaw = (
 
 const buildProps = (props: {
   from: string
+  name?: string
   raw?: unknown
   message?: Record<string, unknown>
 }) =>
@@ -57,7 +58,7 @@ const buildProps = (props: {
       payload: {
         phoneID: "phone-1",
         from: props.from,
-        name: "Adopter",
+        name: props.name ?? "Adopter",
         raw: props.raw,
         message: {
           id: "wamid.test-1",
@@ -170,6 +171,19 @@ describe("WhatsApp receiveMessage — BSUID contact identity (D2/P3)", () => {
     expect(result.contact.sourceId).toBe("84901234567")
     expect(result.contact.sourceUserId).toBeUndefined()
     expect(result.contact.sourceUsername).toBeUndefined()
+  })
+
+  test("the profile name is the full name; a blank one sets none", async () => {
+    const named = await receiveMessage(buildProps({ from: "84901234567" }))
+    const blank = await receiveMessage(
+      buildProps({ from: "84901234567", name: "" }),
+    )
+
+    expect(named.contact).toMatchObject({
+      firstName: "Adopter",
+      displayName: "Adopter",
+    })
+    expect(blank.contact).not.toHaveProperty("displayName")
   })
 
   test("type-mismatched raw payload: identical to today, warning logged, no throw", async () => {

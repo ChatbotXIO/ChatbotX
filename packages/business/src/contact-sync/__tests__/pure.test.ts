@@ -159,13 +159,40 @@ describe("buildContactSyncProfile", () => {
   test("uses the full name as first name only when no split name exists", () => {
     expect(
       buildContactSyncProfile(record({ fullName: "An Nguyen" }), vn),
-    ).toEqual({ firstName: "An Nguyen" })
+    ).toMatchObject({ firstName: "An Nguyen" })
     expect(
       buildContactSyncProfile(
         record({ fullName: "An Nguyen", lastName: "Nguyen" }),
         vn,
       ),
-    ).toEqual({ lastName: "Nguyen" })
+    ).toMatchObject({ lastName: "Nguyen" })
+  })
+
+  test("keeps the source's full name exactly, next to its own first and last name", () => {
+    expect(
+      buildContactSyncProfile(
+        record({
+          firstName: "Bence",
+          lastName: "Nagy",
+          fullName: "  Nagy Laszlo Bence ",
+        }),
+        vn,
+      ),
+    ).toEqual({
+      firstName: "Bence",
+      lastName: "Nagy",
+      displayName: "Nagy Laszlo Bence",
+    })
+  })
+
+  test("cuts the full name to 200 characters and drops a blank one", () => {
+    expect(
+      buildContactSyncProfile(record({ fullName: "n".repeat(250) }), vn)
+        .displayName,
+    ).toHaveLength(200)
+    expect(
+      buildContactSyncProfile(record({ fullName: "  " }), vn).displayName,
+    ).toBeUndefined()
   })
 
   test("refuses a plain-http avatar", () => {

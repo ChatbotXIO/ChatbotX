@@ -21,20 +21,65 @@ describe("mergeRichSystemFields", () => {
     })
   })
 
-  test("splits a full name into first and last", () => {
-    expect(mergeRichSystemFields({ full_name: "John Michael Silva" })).toEqual({
+  test("splits a full name into first and last and keeps the exact text", () => {
+    expect(
+      mergeRichSystemFields({ full_name: "  John Michael Silva\u00A0" }),
+    ).toEqual({
       firstName: "John",
       lastName: "Michael Silva",
+      displayName: "John Michael Silva",
+    })
+  })
+
+  test("a blank full name clears the parts and the full name", () => {
+    expect(mergeRichSystemFields({ full_name: " \u3000" })).toEqual({
+      firstName: null,
+      lastName: null,
+      displayName: null,
     })
   })
 
   test("later fields win where they overlap, like sequential writes", () => {
     expect(
       mergeRichSystemFields({ first_name: "Ann", full_name: "John Silva" }),
-    ).toEqual({ firstName: "John", lastName: "Silva" })
+    ).toEqual({
+      firstName: "John",
+      lastName: "Silva",
+      displayName: "John Silva",
+    })
+    // A part written after the full name leaves it stale, so it is cleared.
     expect(
       mergeRichSystemFields({ full_name: "John Silva", last_name: "Doe" }),
-    ).toEqual({ firstName: "John", lastName: "Doe" })
+    ).toEqual({ firstName: "John", lastName: "Doe", displayName: null })
+  })
+
+  test("a part that repeats the one the full name gave keeps the exact full name", () => {
+    expect(
+      mergeRichSystemFields({
+        full_name: "Nagy  Laszlo Bence",
+        first_name: "Nagy",
+      }),
+    ).toEqual({
+      firstName: "Nagy",
+      lastName: "Laszlo Bence",
+      displayName: "Nagy  Laszlo Bence",
+    })
+    expect(
+      mergeRichSystemFields({
+        full_name: "Nagy  Laszlo Bence",
+        last_name: "Laszlo Bence",
+      }),
+    ).toEqual({
+      firstName: "Nagy",
+      lastName: "Laszlo Bence",
+      displayName: "Nagy  Laszlo Bence",
+    })
+  })
+
+  test("a part alone does not name the full name, so the trigger drops the stored one", () => {
+    expect(mergeRichSystemFields({ first_name: "Ann" })).toEqual({
+      firstName: "Ann",
+    })
   })
 
   test("is empty for no fields", () => {

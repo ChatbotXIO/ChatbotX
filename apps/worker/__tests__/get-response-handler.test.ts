@@ -102,8 +102,9 @@ const createProps = () =>
 beforeEach(() => {
   state.fields = {
     email: " Person@Example.COM ",
-    first_name: "Ada",
-    last_name: "Lovelace",
+    first_name: "Bence",
+    last_name: "Nagy",
+    full_name: "Nagy Laszlo Bence",
   }
   vi.clearAllMocks()
   runAction.mockResolvedValue(undefined)
@@ -119,7 +120,7 @@ describe("buildGetResponseContactProps", () => {
 
     expect(result).toEqual({
       email: "person@example.com",
-      name: "Ada Lovelace",
+      name: "Nagy Laszlo Bence",
       campaign: { campaignId: "campaign-1" },
       tags: [{ tagId: "tag-1" }],
       dayOfCycle: 0,
@@ -128,8 +129,7 @@ describe("buildGetResponseContactProps", () => {
   })
 
   test("omits name shorter than GetResponse minimum and empty tags", () => {
-    state.fields.first_name = "Al"
-    state.fields.last_name = ""
+    state.fields.full_name = "Al"
     const step = createProps().step
     step.tags = []
 
@@ -167,7 +167,7 @@ describe("addGetResponseContact", () => {
       ctx: expect.any(Object),
       props: {
         email: "person@example.com",
-        name: "Ada Lovelace",
+        name: "Nagy Laszlo Bence",
         campaign: { campaignId: "campaign-1" },
         tags: [{ tagId: "tag-1" }],
         dayOfCycle: 0,
@@ -192,6 +192,6 @@ describe("addGetResponseContact", () => {
     const logs = JSON.stringify(errorLog.mock.calls)
     expect(logs).not.toContain("person@example.com")
     expect(logs).not.toContain("secret-key")
-    expect(logs).not.toContain("Ada")
+    expect(logs).not.toContain("Nagy Laszlo Bence")
   })
 })

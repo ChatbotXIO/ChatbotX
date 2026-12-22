@@ -265,7 +265,7 @@ export const getContactRequest = z.object({
 })
 export type GetContactRequest = z.infer<typeof getContactRequest>
 
-/** A contact inbox's channel profile facts, read live like the profile system fields. */
+/** A contact inbox's channel profile facts: live for a channel read live (Instagram), else the stored values. */
 export const contactInboxProfileResource = contactInboxResource
   .pick({ followsBusiness: true, followerCount: true })
   .extend({ contactInboxId: zodBigintIdAsString() })

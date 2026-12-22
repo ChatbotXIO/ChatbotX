@@ -835,6 +835,7 @@ class IntegrationZaloPersonalService extends BaseService {
     inboxId: string
     zaloUserId: string
     firstName?: string
+    displayName?: string
     phoneE164?: string
   }): Promise<{ contactId: string; contactInboxId: string; isNew: boolean }> {
     const findExisting = async () => {
@@ -864,6 +865,7 @@ class IntegrationZaloPersonalService extends BaseService {
           email: "",
           gender: "unknown",
           firstName: input.firstName,
+          displayName: input.displayName,
         },
       })
       return {

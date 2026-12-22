@@ -235,6 +235,8 @@ describe("zaloPersonalFindUser", () => {
         expect.objectContaining({
           inboxId: "inbox-zalo",
           zaloUserId: "found-uid",
+          firstName: "Lan",
+          displayName: "Lan",
         }),
       )
       expect(resolveContactInboxForSend).toHaveBeenCalledWith({

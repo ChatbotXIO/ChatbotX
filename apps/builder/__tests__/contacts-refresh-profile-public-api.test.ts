@@ -65,6 +65,9 @@ vi.mock("@/features/contacts/lib/refresh-contact-profile", () => ({
 }))
 
 await import("@/features/contacts/api/public/refresh-profile")
+const { refreshContactProfilePublicResponse } = await import(
+  "@/features/contacts/schema/public/refresh-profile"
+)
 
 const findProcedure = (method: string, path: string) => {
   const found = capturedProcedures.find(
@@ -105,8 +108,44 @@ describe("POST /v1/contacts/{identifier}/refresh-profile", () => {
       workspaceId: "workspace-1",
       contactId: "contact-1",
       contactInboxId: "ci-1",
+      mode: "explicit",
       canViewEmailAndPhone: true,
     })
+  })
+
+  test("without contactInboxId it still asks for the explicit refresh and leaves the inbox choice to the lib", async () => {
+    refreshContactProfile.mockResolvedValueOnce({
+      status: "skipped",
+      reason: "channelNotCapable",
+    })
+
+    await expect(
+      procedure.handler?.({
+        context: { workspace: { id: "workspace-1" } },
+        input: { identifier: "id:123" },
+      }),
+    ).resolves.toEqual({ status: "skipped", reason: "channelNotCapable" })
+
+    expect(refreshContactProfile).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      contactId: "contact-1",
+      contactInboxId: undefined,
+      mode: "explicit",
+      canViewEmailAndPhone: true,
+    })
+  })
+
+  test("a caller cannot pick the mode: the public route is always explicit", async () => {
+    refreshContactProfile.mockResolvedValueOnce({ status: "unavailable" })
+
+    await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { identifier: "id:123", mode: "automatic" },
+    })
+
+    expect(refreshContactProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: "explicit" }),
+    )
   })
 
   test("tells the refresh to mask email/phone for a member without emailAndPhone", async () => {
@@ -129,5 +168,29 @@ describe("POST /v1/contacts/{identifier}/refresh-profile", () => {
     expect(refreshContactProfile).toHaveBeenLastCalledWith(
       expect.objectContaining({ canViewEmailAndPhone: true }),
     )
+  })
+})
+
+describe("refresh-profile response", () => {
+  test("profileFacts is additive: old responses stay valid, new ones carry the facts", () => {
+    const old = { status: "skipped", reason: "coolingDown" }
+    expect(refreshContactProfilePublicResponse.parse(old)).toEqual(old)
+
+    for (const profileFacts of [
+      {
+        status: "updated",
+        contactInboxId: "42",
+        followsBusiness: null,
+        followerCount: 3,
+      },
+      { status: "failed", contactInboxId: "42" },
+    ]) {
+      expect(
+        refreshContactProfilePublicResponse.parse({
+          status: "unavailable",
+          profileFacts,
+        }),
+      ).toEqual({ status: "unavailable", profileFacts })
+    }
   })
 })

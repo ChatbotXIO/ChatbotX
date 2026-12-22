@@ -55,6 +55,7 @@ const conversation = {
 const contactInbox = {
   id: "contact-inbox-1",
   contactId: "contact-1",
+  channel: "instagram",
 } as ContactInboxModel
 
 const makeFlowVersion = (edges: EdgeSchema[]): FlowVersionModel =>
@@ -413,6 +414,36 @@ describe("handleCondition", () => {
       refreshContactProfileSnapshot.mock.invocationCallOrder
     const [firstMatchOrder] = matchesContactFilter.mock.invocationCallOrder
     expect(refreshOrder).toBeLessThan(firstMatchOrder as number)
+  })
+
+  test("does not call the channel for an Instagram filter on another channel's contact", async () => {
+    const step: ConditionStepSchema = {
+      ...makeStep(),
+      cases: [
+        {
+          id: "first-case",
+          operator: "and",
+          conditions: [
+            {
+              field: "followsBusinessOnInstagram",
+              operator: "eq",
+              value: "true",
+            },
+          ],
+        },
+      ],
+    }
+    matchesContactFilter.mockResolvedValue(false)
+
+    await handleCondition({
+      ...makeProps(step, [
+        { sourceHandle: "otherwise-handle", target: "otherwise-target" },
+      ] as EdgeSchema[]),
+      contactInbox: { ...contactInbox, channel: "zalo" } as ContactInboxModel,
+    })
+
+    expect(refreshContactProfileSnapshot).not.toHaveBeenCalled()
+    expect(matchesContactFilter).toHaveBeenCalled()
   })
 
   test("follows this node's edge when a duplicated condition node shares its case ids", async () => {

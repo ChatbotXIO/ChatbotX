@@ -26,10 +26,7 @@ import { useAnalysisStore } from "../../provider/analysis-store-context"
 import { formatDateWithYear } from "../../utils/date-format"
 
 function getFullName(contact: FlowNodeContactData): string {
-  if (contact.firstName || contact.lastName) {
-    return [contact.firstName, contact.lastName].filter(Boolean).join(" ")
-  }
-  return contact.sourceId ?? "-"
+  return contact.fullName || (contact.sourceId ?? "-")
 }
 
 function getInitial(contact: FlowNodeContactData): string {

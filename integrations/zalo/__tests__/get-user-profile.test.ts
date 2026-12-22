@@ -3,6 +3,7 @@ import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { describe, expect, test } from "vitest"
 import { getUserDetail } from "../src/api/tag"
 import { getUserProfile } from "../src/api/user"
+import { contactHandlers } from "../src/handlers/handler"
 import { ZaloException } from "../src/lib/exception"
 import type { ZaloAuthValue } from "../src/schema/definition"
 
@@ -48,6 +49,25 @@ describe("getUserProfile", () => {
       firstName: "Ada",
       gender: expected,
     })
+  })
+})
+
+describe("getUserProfile full name", () => {
+  test("stores display_name as the full name", async () => {
+    mockUserProfile({})
+
+    await expect(getUserProfile({ ctx, psid: "U123" })).resolves.toMatchObject({
+      firstName: "Ada",
+      displayName: "Ada",
+    })
+  })
+
+  test("sets no full name when display_name is empty", async () => {
+    mockUserProfile({ display_name: "" })
+
+    const profile = await getUserProfile({ ctx, psid: "U123" })
+
+    expect(profile).not.toHaveProperty("displayName")
   })
 })
 
@@ -153,5 +173,59 @@ describe("getUserProfile lookup options", () => {
     await expect(getUserDetail({ ctx, userId: "U123" })).resolves.toMatchObject(
       { user_id: "U123", display_name: "Ada", user_is_follower: true },
     )
+  })
+})
+
+describe("getUserProfile relationship snapshot", () => {
+  test.each([
+    [true, true],
+    [false, false],
+    [undefined, null],
+  ])("reads user_is_follower %s as followsBusiness %s", async (isFollower, expected) => {
+    mockUserProfile({ user_is_follower: isFollower })
+
+    const profile = await getUserProfile({
+      ctx,
+      psid: "U123",
+      includeProfileSnapshot: true,
+    })
+
+    expect(profile.profileSnapshot).toEqual({
+      followsBusiness: expected,
+      businessFollowsContact: null,
+      accountVerified: null,
+      followerCount: null,
+    })
+  })
+
+  test("adds no snapshot unless asked", async () => {
+    mockUserProfile({ user_is_follower: true })
+
+    await expect(
+      getUserProfile({ ctx, psid: "U123" }),
+    ).resolves.not.toHaveProperty("profileSnapshot")
+  })
+
+  test("the snapshot handler reads the same detail call", async () => {
+    let calls = 0
+    server.use(
+      http.get(`${BASE}/v3.0/oa/user/detail`, () => {
+        calls += 1
+        return HttpResponse.json({
+          error: 0,
+          message: "Success",
+          data: {
+            user_id: "U123",
+            display_name: "Ada",
+            user_is_follower: true,
+          },
+        })
+      }),
+    )
+
+    await expect(
+      contactHandlers.getProfileSnapshot({ ctx, data: { sourceId: "U123" } }),
+    ).resolves.toMatchObject({ followsBusiness: true })
+    expect(calls).toBe(1)
   })
 })

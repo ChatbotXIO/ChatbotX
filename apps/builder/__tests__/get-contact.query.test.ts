@@ -86,6 +86,25 @@ describe("getContact", () => {
     })
   })
 
+  test("never hands the stored full-name text to the caller", async () => {
+    mockFindDetailOrFail.mockResolvedValue({
+      id: "contact-1",
+      fullName: "Nagy Laszlo Bence",
+      displayName: "Nagy Laszlo Bence",
+      conversation: null,
+      contactCustomFields: [],
+      contactInboxes: [],
+    })
+
+    const result = await getContact(
+      { contactId: "contact-1", workspaceId: "workspace-1" },
+      { canViewEmailAndPhone: true },
+    )
+
+    expect(result).toMatchObject({ fullName: "Nagy Laszlo Bence" })
+    expect(result).not.toHaveProperty("displayName")
+  })
+
   describe("contact inbox profile facts", () => {
     const scope = { canViewEmailAndPhone: true }
     const input = { contactId: "contact-1", workspaceId: "workspace-1" }

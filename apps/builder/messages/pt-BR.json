@@ -22,6 +22,15 @@
     "syncMessages": "Sincronizar mensagens do canal",
     "syncMessagesDone": "{count} mensagens ausentes sincronizadas",
     "syncMessagesUpToDate": "As mensagens estão atualizadas",
+    "syncMessagesAndContact": "Sincronizar mensagens e informações do contato do canal",
+    "syncContact": "Sincronizar informações do contato do canal",
+    "syncMessagesFailed": "Não foi possível sincronizar as mensagens",
+    "syncContactDone": "Informações do contato sincronizadas",
+    "syncContactUpToDate": "As informações do contato estão atualizadas",
+    "syncContactCoolingDown": "As informações do contato foram verificadas há pouco. Tente novamente em alguns minutos.",
+    "syncContactUnavailable": "O canal não retornou informações do contato. Tente novamente mais tarde.",
+    "syncContactFailed": "Não foi possível sincronizar as informações do contato",
+    "syncContactFactsFailed": "O canal não retornou o status de seguidor. Tente novamente mais tarde.",
     "archive": "Arquivar",
     "archiveConversation": "Arquivar conversa",
     "assign": "Atribuir",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "Segue a empresa",
       "followerCount": "Seguidores",
+      "followsOfficialAccount": "Segue a OA",
+      "isFriend": "Amigo",
+      "addedAsFriend": "Adicionado como amigo",
       "yes": "Sim",
       "no": "Não",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "Token de acesso à API"
     },
     "fullName": {
-      "label": "Nome completo"
+      "label": "Nome completo",
+      "hint": "Nome exibido na sua caixa de entrada."
     },
     "botFields": {
       "label": "Campos do bot"

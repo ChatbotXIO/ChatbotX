@@ -215,10 +215,20 @@ describe("buildSmbEchoContact", () => {
     expect(contact).toEqual({
       sourceId: "16505551234",
       firstName: "Sheena",
+      displayName: "Sheena",
       sourceUserId: "US.13491208655302741918",
       sourceParentUserId: "US.ENT.1",
       sourceUsername: "sheena",
     })
+  })
+
+  test("sets no full name when the matched contact has no profile name", () => {
+    const contact = buildSmbEchoContact(echoEnvelope(), {
+      wa_id: "16505551234",
+      profile: { username: "sheena" },
+    })
+
+    expect(contact).not.toHaveProperty("displayName")
   })
 
   test("falls back to the business-scoped user id when the phone number is omitted", () => {
@@ -311,6 +321,7 @@ describe("receiveMessage — live Business-app echo", () => {
       contact: {
         sourceId: "16505551234",
         firstName: "Sheena",
+        displayName: "Sheena",
         sourceUserId: "US.13491208655302741918",
       },
       postbackAction: null,

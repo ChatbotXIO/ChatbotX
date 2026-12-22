@@ -27,6 +27,10 @@ vi.mock("sonner", () => ({
   toast: { error: toastErrorMock, success: vi.fn() },
 }))
 
+vi.mock("@/features/contacts/hooks/use-auto-refresh-contact-profile", () => ({
+  useApplyUpdatedContact: () => vi.fn(),
+}))
+
 vi.mock("@/hooks/routing", () => ({
   useWorkspaceId: () => "ws-1",
 }))

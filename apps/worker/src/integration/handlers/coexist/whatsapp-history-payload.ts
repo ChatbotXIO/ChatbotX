@@ -362,9 +362,10 @@ const EMPTY_EXTRACT: ExtractResult = {
 // direction-resolution logic — the full `coexistWhatsappFlush` orchestration
 // (DB queries, bulk import, run-state machine) is tested separately.
 type WaIdentityLookups = {
-  nameByWaId: Map<string, string>
+  /** Keyed by wa_id, or by BSUID when the phone is hidden; never by "". */
+  nameByIdentity: Map<string, string>
   userIdByWaId: Map<string, string>
-  usernameByWaId: Map<string, string>
+  usernameByIdentity: Map<string, string>
 }
 
 /** A wa_id as the `+E.164` phone every other writer stores; an odd spelling is kept as sent. */
@@ -388,7 +389,10 @@ const buildCoexistIncomingContact = (
 } => {
   const customerUserId = rawUserId ?? lookups.userIdByWaId.get(rawWaId)
   const customerWaId = rawWaId || customerUserId || ""
-  const sourceUsername = lookups.usernameByWaId.get(rawWaId)
+  // A hidden-phone contact has an empty wa_id: its profile is keyed by BSUID.
+  const identityKey = rawWaId || rawUserId || ""
+  const sourceUsername = lookups.usernameByIdentity.get(identityKey)
+  const profileName = lookups.nameByIdentity.get(identityKey)
   return {
     customerWaId,
     customerUserId,
@@ -396,7 +400,8 @@ const buildCoexistIncomingContact = (
       sourceId: customerWaId,
       // Only a real wa_id is a phone number — never the BSUID fallback.
       ...(rawWaId ? { phoneNumber: waIdToPhone(rawWaId) } : {}),
-      firstName: lookups.nameByWaId.get(rawWaId),
+      firstName: profileName,
+      ...(profileName ? { displayName: profileName } : {}),
       ...(customerUserId ? { sourceUserId: customerUserId } : {}),
       ...(sourceUsername ? { sourceUsername } : {}),
     },
@@ -404,28 +409,29 @@ const buildCoexistIncomingContact = (
 }
 
 type WaValue = z.infer<typeof waValueSchema>
-type ContactLookups = {
-  nameByWaId: Map<string, string>
-  userIdByWaId: Map<string, string>
-  usernameByWaId: Map<string, string>
-}
 
-/** The `contacts[]` block indexed by wa_id, so threads/echoes can name their contact. */
-const buildContactLookups = (value: WaValue): ContactLookups => {
-  const lookups: ContactLookups = {
-    nameByWaId: new Map(),
+/** The `contacts[]` block indexed by wa_id and BSUID, so threads/echoes can name their contact. */
+const buildContactLookups = (value: WaValue): WaIdentityLookups => {
+  const lookups: WaIdentityLookups = {
+    nameByIdentity: new Map(),
     userIdByWaId: new Map(),
-    usernameByWaId: new Map(),
+    usernameByIdentity: new Map(),
   }
   for (const contact of value.contacts ?? []) {
-    if (contact.profile?.name) {
-      lookups.nameByWaId.set(contact.wa_id, contact.profile.name)
+    // An empty wa_id (hidden phone) is not an identity: index by BSUID only.
+    const identityKeys = [contact.wa_id, contact.user_id].filter(
+      (key): key is string => Boolean(key),
+    )
+    for (const key of identityKeys) {
+      if (contact.profile?.name) {
+        lookups.nameByIdentity.set(key, contact.profile.name)
+      }
+      if (contact.profile?.username) {
+        lookups.usernameByIdentity.set(key, contact.profile.username)
+      }
     }
-    if (contact.user_id) {
+    if (contact.user_id && contact.wa_id) {
       lookups.userIdByWaId.set(contact.wa_id, contact.user_id)
-    }
-    if (contact.profile?.username) {
-      lookups.usernameByWaId.set(contact.wa_id, contact.profile.username)
     }
   }
   return lookups
@@ -447,7 +453,7 @@ const collectThread = (
   thread: NonNullable<
     NonNullable<WaValue["history"]>[number]["threads"]
   >[number],
-  lookups: ContactLookups,
+  lookups: WaIdentityLookups,
   acc: ExtractAccumulator,
 ): void => {
   const { contact, customerWaId, customerUserId } = buildCoexistIncomingContact(
@@ -500,7 +506,7 @@ const collectThread = (
 /** The `history[]` block: decline errors, phase metadata and the threads. */
 const collectHistory = (
   value: WaValue,
-  lookups: ContactLookups,
+  lookups: WaIdentityLookups,
   acc: ExtractAccumulator,
 ): void => {
   for (const entry of value.history ?? []) {
@@ -536,6 +542,8 @@ const collectStateSync = (value: WaValue, acc: ExtractAccumulator): void => {
       contact: {
         sourceId: phone,
         phoneNumber: waIdToPhone(phone),
+        // `full_name` is the business's address-book label, not the customer's
+        // own name: it feeds firstName only, never displayName.
         firstName: entry.contact.first_name ?? entry.contact.full_name,
       },
       message: null,
@@ -546,7 +554,7 @@ const collectStateSync = (value: WaValue, acc: ExtractAccumulator): void => {
 /** Business-authored messages, keyed on the recipient (`echo.to`). */
 const collectEchoes = (
   value: WaValue,
-  lookups: ContactLookups,
+  lookups: WaIdentityLookups,
   acc: ExtractAccumulator,
 ): void => {
   for (const echo of [

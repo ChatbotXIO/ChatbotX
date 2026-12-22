@@ -198,6 +198,7 @@ const runInstagramCoexistPull = async <
                             ...contact,
                             firstName: firstName ?? contact.firstName,
                             lastName: lastName ?? contact.lastName,
+                            displayName: profile.name,
                           }
                         }
                       }

@@ -165,6 +165,8 @@ export const toIncomingContact = (
     sourceId: participant.id,
     firstName: name.firstName ?? participant.username ?? participant.id,
     lastName: name.lastName,
+    // Only the real `name`: never the username/id fallback used for firstName.
+    ...(participant.name?.trim() ? { displayName: participant.name } : {}),
     // Persisted on ContactInbox so `{{ig_user_name}}` and `@mention` matching
     // resolve without a live Graph call.
     sourceUsername: participant.username,

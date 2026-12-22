@@ -72,17 +72,24 @@ export const formatCount = (
     ? formatNumber(value)
     : null
 
+const followRow = (
+  labelKey: string,
+  whenUnknown?: ScopedIdentityRowConfig["whenUnknown"],
+): readonly ScopedIdentityRowConfig[] => [
+  {
+    key: "followsBusiness",
+    icon: UserCheckIcon,
+    labelKey,
+    format: formatYesNo,
+    ...(whenUnknown && { whenUnknown }),
+  },
+]
+
 // Both Instagram logins (Instagram Login and Facebook Login) store their
 // contact inboxes under the single `instagram` ChannelType and fill these
 // columns from the same IG User Profile API fields.
 const instagramProfileRows: readonly ScopedIdentityRowConfig[] = [
-  {
-    key: "followsBusiness",
-    icon: UserCheckIcon,
-    labelKey: "fields.channelProfile.followsBusiness",
-    format: formatYesNo,
-    whenUnknown: "placeholder",
-  },
+  ...followRow("fields.channelProfile.followsBusiness", "placeholder"),
   {
     key: "followerCount",
     icon: UsersIcon,
@@ -114,6 +121,22 @@ export const scopedIdentityRowsByChannel: Partial<
     },
   ],
   [channelTypes.enum.instagram]: instagramProfileRows,
+  // Zalo: whether they follow the Official Account.
+  [channelTypes.enum.zalo]: followRow(
+    "fields.channelProfile.followsOfficialAccount",
+    "placeholder",
+  ),
+  // A personal Zalo account has friends, not followers: `isFr` is stored in
+  // the same follow column.
+  [channelTypes.enum.zaloPersonal]: followRow(
+    "fields.channelProfile.isFriend",
+    "placeholder",
+  ),
+  // LINE/TikTok follow facts come from events; hide unknown values.
+  [channelTypes.enum.line]: followRow("fields.channelProfile.addedAsFriend"),
+  [channelTypes.enum.tiktok]: followRow(
+    "fields.channelProfile.followsBusiness",
+  ),
 }
 
 const defaultFormat = (value: ScopedIdentityValue): string | null =>
@@ -121,7 +144,7 @@ const defaultFormat = (value: ScopedIdentityValue): string | null =>
 
 /**
  * The contact inbox with its channel profile facts taken from the contact
- * read (live, like the profile system fields) once it has answered; until then
+ * read (live for a channel that is read live, else stored) once it has answered; until then
  * the stored values the conversation carries stand in.
  */
 export const applyContactInboxProfile = (

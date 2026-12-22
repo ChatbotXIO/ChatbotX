@@ -232,7 +232,7 @@ export async function resolveTiktokCommenterIdentity(props: {
     }
 
     return {
-      displayName: comment.display_name || comment.username,
+      displayName: comment.display_name || undefined,
       username: comment.username,
       avatarUrl: comment.profile_image,
       isOwner: comment.owner === true,

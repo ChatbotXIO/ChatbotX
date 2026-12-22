@@ -76,6 +76,7 @@ describe("receiveMessage", () => {
     expect(result?.contact).toEqual({
       sourceId: "contact-uid",
       firstName: "Lan",
+      displayName: "Lan",
     })
     expect(result?.message).toMatchObject({
       sourceId: "m-1",

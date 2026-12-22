@@ -180,6 +180,43 @@ describe("coexistImportService.resolveOrCreateContactLinks", () => {
     expect(fixture.calls.onConflictDoNothingArgs[0]).toEqual([])
   })
 
+  test("a new contact is inserted with the channel's full name next to the parts", async () => {
+    const fixture = buildTx([
+      [], // no existing ContactInbox rows
+      [{ id: "conv-1", contactId: "id-1" }], // conversations for inserted rows
+    ])
+    fixture.inboxReturning.rows = [
+      { id: "ci-1", sourceId: "s1", contactId: "id-1" },
+    ]
+
+    await run(fixture, {
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      inboxChannel: "messenger",
+      dedup: new Map([
+        [
+          "s1",
+          {
+            sourceId: "s1",
+            firstName: "Nagy",
+            lastName: "Laszlo Bence",
+            displayName: "Nagy Laszlo Bence",
+          },
+        ],
+      ]),
+      sourceIds: ["s1"],
+      sourceUserIds: [],
+    })
+
+    expect(fixture.calls.contactInsertValues[0]).toEqual([
+      expect.objectContaining({
+        firstName: "Nagy",
+        lastName: "Laszlo Bence",
+        displayName: "Nagy Laszlo Bence",
+      }),
+    ])
+  })
+
   test("keeps durable snapshot eligibility limited to the actual Instagram insert winner", async () => {
     const fixture = buildTx([
       [], // no existing ContactInbox rows

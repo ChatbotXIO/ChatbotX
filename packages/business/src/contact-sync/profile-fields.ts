@@ -1,6 +1,7 @@
 import {
   type ChannelType,
   channelTypes,
+  FULL_NAME_MAX_LENGTH,
   type GenderType,
 } from "@chatbotx.io/database/partials"
 import type { ContactProfilePatch } from "@chatbotx.io/database/repositories"
@@ -83,6 +84,12 @@ const contactSyncProfileFields = [
   profileField({
     column: "lastName",
     read: (record) => limitedText(record.lastName, NAME_MAX_LENGTH),
+  }),
+  profileField({
+    column: "displayName",
+    // The name the source shows, kept exactly: first and last name stay the
+    // source's own parts.
+    read: (record) => limitedText(record.fullName, FULL_NAME_MAX_LENGTH),
   }),
   profileField({
     column: "gender",

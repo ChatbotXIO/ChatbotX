@@ -518,6 +518,7 @@ describe("coexistWhatsappFlush", () => {
             sourceId: string
             phoneNumber?: string
             firstName?: string
+            displayName?: string
           }
           messages: Array<{ sourceId: string; createdAt?: Date }>
         }>
@@ -527,7 +528,51 @@ describe("coexistWhatsappFlush", () => {
     expect(bulkArgs.batch[0]?.contact.sourceId).toBe("84921378409")
     expect(bulkArgs.batch[0]?.contact.phoneNumber).toBe("+84921378409")
     expect(bulkArgs.batch[0]?.contact.firstName).toBe("Thắng Rửa Xe")
+    // `full_name` is the business's address-book label, not the customer's name.
+    expect(bulkArgs.batch[0]?.contact.displayName).toBeUndefined()
     expect(bulkArgs.batch[0]?.messages).toEqual([])
+  })
+
+  it("keeps the profile name when a later history entry for the same contact carries it", async () => {
+    setIntegration(fakeIntegration)
+    mockFindInboxById.mockResolvedValue(fakeInbox)
+    const thread = (messageId: string) => ({
+      id: "84921378409",
+      messages: [{ id: messageId, from: "84921378409", text: { body: "hi" } }],
+    })
+    wireSelect(defaultRunRow(), [
+      {
+        id: "row-merge-1",
+        phoneNumberId,
+        processedAt: null,
+        payload: {
+          metadata: { phone_number_id: phoneNumberId },
+          messaging_product: "whatsapp",
+          history: [{ threads: [thread("wamid.merge.1")] }],
+        },
+      },
+      {
+        id: "row-merge-2",
+        phoneNumberId,
+        processedAt: null,
+        payload: {
+          metadata: { phone_number_id: phoneNumberId },
+          messaging_product: "whatsapp",
+          contacts: [
+            { wa_id: "84921378409", profile: { name: "Thang Nguyen" } },
+          ],
+          history: [{ threads: [thread("wamid.merge.2")] }],
+        },
+      },
+    ])
+
+    await coexistWhatsappFlush({ runId, phoneNumberId })
+
+    const [bulkArgs] = mockBulkImport.mock.calls[0] as [
+      { batch: Array<{ contact: { displayName?: string } }> },
+    ]
+    expect(bulkArgs.batch).toHaveLength(1)
+    expect(bulkArgs.batch[0]?.contact.displayName).toBe("Thang Nguyen")
   })
 
   it("coalesces multiple staging rows that reference the same wa_id into ONE batch entry", async () => {

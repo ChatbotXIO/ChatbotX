@@ -83,6 +83,7 @@ describe("ratings webhook: comment family", () => {
           parentId: "story",
           fromId: "commenter-1",
           fromName: "Commenter",
+          fromDisplayName: "Commenter",
           message: "hello",
           createdTime: CREATED,
           anchor: "review",

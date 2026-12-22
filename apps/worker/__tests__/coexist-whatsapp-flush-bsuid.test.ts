@@ -35,6 +35,7 @@ describe("extractFromValue — threads (history)", () => {
         sourceId: "84900000001",
         phoneNumber: "+84900000001",
         firstName: "Alice",
+        displayName: "Alice",
       }),
     )
     expect(result.entries[0]?.contact.sourceUserId).toBeUndefined()
@@ -80,8 +81,49 @@ describe("extractFromValue — threads (history)", () => {
     )
     // Never a phone — BSUID must not leak into phoneNumber.
     expect(result.entries[0]?.contact.phoneNumber).toBeUndefined()
+    // No profile name from Meta: no full name is invented from the username.
+    expect(result.entries[0]?.contact).not.toHaveProperty("displayName")
     // Incoming: from_user_id matches the thread's own scoped user id.
     expect(result.entries[0]?.message?.messageType).toBe("incoming")
+  })
+
+  test("two hidden-phone contacts keep their own profile names and usernames", () => {
+    const thread = (userId: string) => ({
+      id: "",
+      user_id: userId,
+      messages: [
+        {
+          id: `wamid.${userId}`,
+          from: "",
+          from_user_id: userId,
+          text: { body: "hi" },
+        },
+      ],
+    })
+    const result = extractFromValue({
+      contacts: [
+        { wa_id: "", user_id: "user.A", profile: { name: "Alice" } },
+        {
+          wa_id: "",
+          user_id: "user.B",
+          profile: { name: "Bob", username: "@bob" },
+        },
+      ],
+      history: [{ threads: [thread("user.A"), thread("user.B")] }],
+    })
+
+    const [alice, bob] = result.entries.map((entry) => entry.contact)
+    expect(alice).toEqual(
+      expect.objectContaining({ firstName: "Alice", displayName: "Alice" }),
+    )
+    expect(alice?.sourceUsername).toBeUndefined()
+    expect(bob).toEqual(
+      expect.objectContaining({
+        firstName: "Bob",
+        displayName: "Bob",
+        sourceUsername: "@bob",
+      }),
+    )
   })
 
   test("adopter thread: a business-sent message (from_user_id differs from the thread's scoped user id) is outgoing", () => {

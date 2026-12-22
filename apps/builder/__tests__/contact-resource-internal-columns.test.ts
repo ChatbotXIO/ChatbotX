@@ -11,4 +11,20 @@ describe("contactResource", () => {
       "phoneNumberClearedAt",
     )
   })
+
+  test("never exposes the stored full-name text, only fullName", () => {
+    const keys = Object.keys(contactResource.shape)
+    expect(keys).not.toContain("displayName")
+    expect(keys).toContain("fullName")
+  })
+
+  test("drops displayName from a row it parses and keeps fullName", () => {
+    const parsed = contactResource.partial().parse({
+      id: "1",
+      fullName: "Nagy Laszlo Bence",
+      displayName: "Nagy Laszlo Bence",
+    })
+
+    expect(parsed).toEqual({ id: "1", fullName: "Nagy Laszlo Bence" })
+  })
 })

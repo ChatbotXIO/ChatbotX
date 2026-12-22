@@ -21,6 +21,8 @@ type BotFieldValueInputProps = {
    * saved value keeps `saveFormat`.
    */
   datePickerProps?: DatePickerProps
+  /** Longest text a short-text value accepts. */
+  maxLength?: number
 }
 
 export const BotFieldValueInput = ({
@@ -28,6 +30,7 @@ export const BotFieldValueInput = ({
   saveFormat = "formatted",
   type,
   datePickerProps,
+  maxLength,
 }: BotFieldValueInputProps) => {
   const t = useTranslations()
 
@@ -75,6 +78,7 @@ export const BotFieldValueInput = ({
     default:
       return (
         <InputField
+          maxLength={maxLength}
           name={name}
           placeholder={t("fields.shortText.placeholder")}
         />

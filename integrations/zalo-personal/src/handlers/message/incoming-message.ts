@@ -477,7 +477,10 @@ export const receiveMessage: MessageHandlers<ZaloPersonalAuthValue>["receiveMess
         // The sender name of the owner's own message is the owner's, not the
         // contact's; the profile lookup fills the contact's name then.
         ...(!payload.fromSelf && payload.senderName
-          ? { firstName: payload.senderName }
+          ? {
+              firstName: payload.senderName,
+              displayName: payload.senderName,
+            }
           : {}),
       },
       postbackAction: null,

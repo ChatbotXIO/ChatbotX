@@ -126,6 +126,7 @@ const createFoundContact = async (
         inboxId: found.inboxId,
         zaloUserId: found.zaloUserId,
         firstName: found.displayName || undefined,
+        displayName: found.displayName || undefined,
         phoneE164: found.phoneE164,
       })
     return contactId

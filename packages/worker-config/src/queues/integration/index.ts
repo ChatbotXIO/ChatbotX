@@ -259,6 +259,11 @@ export type IntegrationJobReceiveComment = {
       parentId?: string
       fromId: string
       fromName?: string
+      /**
+       * The commenter's full name exactly as the channel gives it, when the
+       * webhook carries one (`fromName` is then also their first name).
+       */
+      fromDisplayName?: string
       fromUsername?: string
       /**
        * Commenter's profile picture, when the channel's webhook pushes it
@@ -1281,6 +1286,8 @@ export type IntegrationJobTiktokHighIntentComment = {
     isFollower?: boolean
     /** Epoch seconds — when the comment was written, not when it was flagged. */
     commentedAt: number
+    /** The same moment in milliseconds when TikTok sent it; orders the follow flag against other events. */
+    commentedAtMs?: number
   }
 }
 

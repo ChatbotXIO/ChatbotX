@@ -5,7 +5,7 @@
  * through `buildContactListWhere`, the one where of the Contacts list and the
  * contacts export): accent- and case-insensitive names, phones compared by
  * their digits, literal LIKE wildcards, the email-and-phone permission, tenant
- * isolation, and the `Contact_search_trgm_idx` index being the plan the
+ * isolation, and the `Contact_name_phone_trgm_idx` index being the plan the
  * emitted SQL gets.
  *
  * Needs a database migrated with `20261211120400_contact_keyword_search`
@@ -40,6 +40,7 @@ const databaseUrl = realDatabaseUrl()
 type Seed = {
   first?: string | null
   last?: string | null
+  display?: string | null
   phone?: string | null
   email?: string | null
   assignedToMember?: boolean
@@ -58,6 +59,9 @@ const SEEDS: Record<string, Seed> = {
   dbar: { first: "Đứng", last: "Dung" },
   eloise: { first: "Éloïse", last: "Straße" },
   eloiseNfd: { first: NFD_ELOISE, last: "Martin" },
+  // a full name as the channel gave it: first/last are its parts, in another order
+  facebook: { first: "Bence", last: "Nagy", display: "Nagy Laszlo Bence" },
+  displayOnly: { display: "Lê Văn Đạt" },
   // literal wildcards
   percent: { first: "100% Fan" },
   fullPercent: { first: "100％ Wide" },
@@ -150,6 +154,7 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
           workspaceId,
           firstName: seed.first ?? null,
           lastName: seed.last ?? null,
+          displayName: seed.display ?? null,
           phoneNumber: seed.phone ?? null,
           email: seed.email ?? null,
         })
@@ -268,6 +273,15 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
     test("every word must match, in any order, across first and last name", async () => {
       expect(await matching("van nguyen")).toEqual(["nfc"])
       expect(await matching("nguyen zed")).toEqual([])
+    })
+
+    test("the full name as the channel gave it is searched, middle word included", async () => {
+      // "Laszlo" is in neither the first name "Bence" nor the last name "Nagy"
+      expect(await matching("laszlo")).toEqual(["facebook"])
+      expect(await matching("laszlo bence")).toEqual(["facebook"])
+      expect(await matching("bence nagy laszlo")).toEqual(["facebook"])
+      expect(await matching("dat le")).toEqual(["displayOnly"])
+      expect(await matching("laszlo zed")).toEqual([])
     })
 
     test("null and empty names never match, and never break the search", async () => {
@@ -433,7 +447,7 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
     // Eligibility of the keyword predicates alone: on a tiny fixture the
     // planner always prefers a scan, and the workspace id has its own index, so
     // the plan of the full list says nothing. With sequential scans off, the
-    // plan must be a bitmap over Contact_search_trgm_idx or the predicate is not
+    // plan must be a bitmap over Contact_name_phone_trgm_idx or the predicate is not
     // indexable at all. The production-shape plan is a release item.
     const planOf = async (
       predicate: Record<string, unknown>,
@@ -458,20 +472,21 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
       return text
     }
 
-    test("the name predicate is answered from Contact_search_trgm_idx", async () => {
+    test("the name predicate is answered from Contact_name_phone_trgm_idx", async () => {
       const plan = await planOf({
         RAW: (table: Record<string, never>) =>
           contactNamesMatch(
             table.firstName,
             table.lastName,
+            table.displayName,
             contactSearchWords("nguyen"),
           ),
       })
 
-      expect(plan).toContain("Contact_search_trgm_idx")
+      expect(plan).toContain("Contact_name_phone_trgm_idx")
     })
 
-    test("the phone predicate is answered from Contact_search_trgm_idx", async () => {
+    test("the phone predicate is answered from Contact_name_phone_trgm_idx", async () => {
       const plan = await planOf({
         RAW: (table: Record<string, never>) =>
           contactPhoneMatches(
@@ -480,7 +495,7 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
           ),
       })
 
-      expect(plan).toContain("Contact_search_trgm_idx")
+      expect(plan).toContain("Contact_name_phone_trgm_idx")
     })
 
     // The source-id arm once turned the whole OR into a per-row filter: a
@@ -496,7 +511,7 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
         }),
       )
 
-      expect(plan).toContain("Contact_search_trgm_idx")
+      expect(plan).toContain("Contact_name_phone_trgm_idx")
       expect(plan).toContain("BitmapOr")
     })
   })
@@ -559,8 +574,8 @@ describe.skipIf(!databaseUrl)("contact keyword search (real SQL)", () => {
 
       expect(result.rows.map((row) => row.indexname)).toEqual([
         "Contact_email_trgm_idx",
+        "Contact_name_phone_trgm_idx",
         "Contact_phoneNumber_trgm_idx",
-        "Contact_search_trgm_idx",
       ])
     })
   })

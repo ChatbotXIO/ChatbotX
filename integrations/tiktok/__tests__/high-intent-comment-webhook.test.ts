@@ -124,6 +124,7 @@ describe("webhookHandler high-intent comment routing", () => {
           isFollower: true,
           // 1687394416109ms → seconds
           commentedAt: 1_687_394_416,
+          commentedAtMs: 1_687_394_416_109,
         },
       },
       expect.objectContaining({ attempts: 6 }),
@@ -147,6 +148,14 @@ describe("webhookHandler high-intent comment routing", () => {
     await run(buildContent({ timestamp: undefined }))
 
     expect(queueAdd.mock.calls[0][1].data.commentedAt).toBe(1_615_338_610)
+  })
+
+  test("carries the comment's millisecond time to order the follow flag, none when TikTok sent none", async () => {
+    await run(buildContent({ timestamp: 1_687_394_416_900 }))
+    await run(buildContent({ timestamp: undefined }))
+
+    expect(queueAdd.mock.calls[0][1].data.commentedAtMs).toBe(1_687_394_416_900)
+    expect(queueAdd.mock.calls[1][1].data).not.toHaveProperty("commentedAtMs")
   })
 
   test("prefers the configured openId over the envelope's user_openid", async () => {

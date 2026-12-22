@@ -348,14 +348,22 @@ describe("listErrors", () => {
       total: 2,
     })
     findManyContacts.mockResolvedValue([
-      { id: "contact-1", firstName: "Ada", lastName: "L", avatar: null },
+      {
+        id: "contact-1",
+        firstName: "Bence",
+        lastName: "Nagy",
+        fullName: "Nagy Laszlo Bence",
+        avatar: null,
+      },
     ])
 
     const result = await service.listErrors(PAGED)
 
+    // The name as the contact is shown everywhere, not first + last again.
     expect(result.data[0]?.contact).toEqual({
-      firstName: "Ada",
-      lastName: "L",
+      firstName: "Bence",
+      lastName: "Nagy",
+      fullName: "Nagy Laszlo Bence",
       avatar: null,
     })
     expect(result.data[1]?.contact).toBeNull()

@@ -114,7 +114,11 @@ describe("applyInboundWebhookPayload", () => {
       workspaceId: "ws-1",
       inbox,
       identities: { channelUserId: "psid-1" },
-      profile: { firstName: "John", lastName: "Silva" },
+      profile: {
+        firstName: "John",
+        lastName: "Silva",
+        displayName: "John Silva",
+      },
     })
   })
 
@@ -175,6 +179,7 @@ describe("buildNewContactName", () => {
     expect(buildNewContactName("An Nguyen Van", {})).toEqual({
       firstName: "An",
       lastName: "Nguyen Van",
+      displayName: "An Nguyen Van",
     })
   })
 
@@ -182,6 +187,7 @@ describe("buildNewContactName", () => {
     expect(buildNewContactName("An Nguyen", { first_name: "Binh" })).toEqual({
       firstName: "Binh",
       lastName: "Nguyen",
+      displayName: undefined,
     })
   })
 
@@ -189,6 +195,7 @@ describe("buildNewContactName", () => {
     expect(buildNewContactName("An Nguyen", { full_name: "Cuong" })).toEqual({
       firstName: "Cuong",
       lastName: undefined,
+      displayName: "Cuong",
     })
   })
 
@@ -198,19 +205,41 @@ describe("buildNewContactName", () => {
         full_name: "An Nguyen",
         first_name: "Binh",
       }),
-    ).toEqual({ firstName: "Binh", lastName: "Nguyen" })
+    ).toEqual({
+      firstName: "Binh",
+      lastName: "Nguyen",
+      displayName: undefined,
+    })
     expect(
       buildNewContactName(undefined, {
         first_name: "Binh",
         full_name: "An Nguyen",
       }),
-    ).toEqual({ firstName: "An", lastName: "Nguyen" })
+    ).toEqual({
+      firstName: "An",
+      lastName: "Nguyen",
+      displayName: "An Nguyen",
+    })
+  })
+
+  test("a later first_name equal to the part the full name gave keeps the full name", () => {
+    expect(
+      buildNewContactName(undefined, {
+        full_name: "An  Nguyen",
+        first_name: "An",
+      }),
+    ).toEqual({
+      firstName: "An",
+      lastName: "Nguyen",
+      displayName: "An  Nguyen",
+    })
   })
 
   test("has no name at all without either source", () => {
     expect(buildNewContactName(undefined, {})).toEqual({
       firstName: undefined,
       lastName: undefined,
+      displayName: undefined,
     })
   })
 })

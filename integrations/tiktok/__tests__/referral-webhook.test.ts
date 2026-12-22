@@ -171,6 +171,13 @@ describe("receiveMessage — im_referral_msg", () => {
       channelConversationId: "u5JhpselBAhoPOlnH0tZ9y07kg==",
       firstName: "vappe256",
       lastName: "",
+      profileSnapshot: {
+        followsBusiness: true,
+        businessFollowsContact: null,
+        accountVerified: null,
+        followerCount: null,
+        observedAt: new Date(CLICKED_AT_MS + 2000).toISOString(),
+      },
     })
     expect(result.referral).toEqual({
       source: "TIKTOK_ADS",
@@ -184,6 +191,14 @@ describe("receiveMessage — im_referral_msg", () => {
     expect(result.referralSource).toBe("ADS")
     expect(result.ref).toBeNull()
     expect(result.postbackAction).toBeNull()
+  })
+
+  test("carries no follow fact when TikTok does not say", async () => {
+    const result = await receive(
+      JSON.stringify(adReferralContent({ is_follower: undefined })),
+    )
+
+    expect(result.contact.profileSnapshot).toBeUndefined()
   })
 
   // The conversation list reports the same click in seconds; keying on the

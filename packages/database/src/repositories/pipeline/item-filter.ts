@@ -67,6 +67,7 @@ const contactSearchConditions = (
     contactNamesMatch(
       contactModel.firstName,
       contactModel.lastName,
+      contactModel.displayName,
       contactSearchWords(search),
     ),
   ]

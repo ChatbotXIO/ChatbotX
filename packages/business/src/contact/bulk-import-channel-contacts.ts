@@ -89,6 +89,7 @@ export const bulkImportChannelContacts = async (props: {
       phoneNumberId: existing.phoneNumberId ?? entry.phoneNumberId,
       firstName: existing.firstName ?? entry.firstName,
       lastName: existing.lastName ?? entry.lastName,
+      displayName: existing.displayName ?? entry.displayName,
       email: existing.email ?? entry.email,
       avatar: existing.avatar ?? entry.avatar,
       gender: existing.gender ?? entry.gender,

@@ -88,7 +88,7 @@ describe.skipIf(!realDatabaseUrl())("fillEmptyProfileDetails", () => {
     })
   })
 
-  test("refuses a contact of another workspace and leaves it unchanged", async () => {
+  test("writes nothing for a contact of another workspace and leaves it unchanged", async () => {
     const [contact] = await db
       .insert(contactModel)
       .values({ workspaceId })
@@ -99,7 +99,7 @@ describe.skipIf(!realDatabaseUrl())("fillEmptyProfileDetails", () => {
         { workspaceId: createId(), id: contact.id },
         { gender: "female" },
       ),
-    ).rejects.toThrow()
+    ).resolves.toBeUndefined()
     await expect(
       db.query.contactModel.findFirst({
         where: { id: contact.id },

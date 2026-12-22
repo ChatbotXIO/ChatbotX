@@ -8,6 +8,7 @@ import {
   inArray,
   isNull,
   isUniqueViolationError,
+  lt,
   lte,
   or,
   type SQL,
@@ -1430,19 +1431,27 @@ class ContactInboxService extends BaseService {
   }
 
   /**
-   * Persists a live profile fetch (system-field resolution) into the
-   * columns the contact filter reads. Unlike `completeProfileSnapshot` it
-   * refreshes: a non-null fetched value replaces the stored one, while a field
-   * the API omitted (null) keeps what is already stored — NULL stays "unknown"
-   * for the tri-state filter, never a fabricated false/0.
+   * Persists a profile fetch (system-field resolution, explicit refresh) into
+   * the columns the contact filter reads and returns the values now stored.
+   * Unlike `completeProfileSnapshot` it refreshes: a non-null fetched value
+   * replaces the stored one, while a field the API omitted (null) keeps what is
+   * already stored — NULL stays "unknown" for the tri-state filter, never a
+   * fabricated false/0.
+   *
+   * `observedAt` is when the fetch STARTED. `followsBusiness` (and its stamp)
+   * change only while the stored stamp is older, so an event that arrived while
+   * the fetch was in flight is never overwritten by its older answer; the other
+   * columns have no ordering. When the fetch supplied nothing the stored values
+   * are read back and returned; null only when the row no longer exists.
    */
   async refreshProfileSnapshot(props: {
     contactInboxId: string
     inboxId: string
     /** `snapshot.username` only backfills a missing `sourceUsername`; it never overwrites. */
     snapshot: ContactProfileSnapshot
-  }): Promise<void> {
-    const { snapshot } = props
+    observedAt: Date
+  }): Promise<ContactProfileSnapshot | null> {
+    const { snapshot, observedAt } = props
     const username = snapshot.username || null
     if (
       username === null &&
@@ -1451,14 +1460,32 @@ class ContactInboxService extends BaseService {
       snapshot.accountVerified === null &&
       snapshot.followerCount === null
     ) {
-      return
+      const current = await db.query.contactInboxModel.findFirst({
+        where: { id: props.contactInboxId, inboxId: props.inboxId },
+        columns: {
+          followsBusiness: true,
+          businessFollowsContact: true,
+          accountVerified: true,
+          followerCount: true,
+          sourceUsername: true,
+        },
+      })
+      if (!current) {
+        return null
+      }
+      const { sourceUsername, ...facts } = current
+      return { ...facts, username: sourceUsername }
     }
 
+    // An ISO string, not a Date: a Date inside a nested `sql` fragment is not bound.
+    const observedAtIso = observedAt.toISOString()
+    const followIsNewer = sql`${snapshot.followsBusiness}::boolean IS NOT NULL AND (${contactInboxModel.followsBusinessObservedAt} IS NULL OR ${contactInboxModel.followsBusinessObservedAt} < ${observedAtIso}::timestamptz)`
     const [updated] = await db
       .update(contactInboxModel)
       .set({
         sourceUsername: sql`COALESCE(${contactInboxModel.sourceUsername}, ${username}::text)`,
-        followsBusiness: sql`COALESCE(${snapshot.followsBusiness}::boolean, ${contactInboxModel.followsBusiness})`,
+        followsBusiness: sql`CASE WHEN ${followIsNewer} THEN ${snapshot.followsBusiness}::boolean ELSE ${contactInboxModel.followsBusiness} END`,
+        followsBusinessObservedAt: sql`CASE WHEN ${followIsNewer} THEN ${observedAtIso}::timestamptz ELSE ${contactInboxModel.followsBusinessObservedAt} END`,
         businessFollowsContact: sql`COALESCE(${snapshot.businessFollowsContact}::boolean, ${contactInboxModel.businessFollowsContact})`,
         accountVerified: sql`COALESCE(${snapshot.accountVerified}::boolean, ${contactInboxModel.accountVerified})`,
         followerCount: sql`COALESCE(${snapshot.followerCount}::integer, ${contactInboxModel.followerCount})`,
@@ -1469,11 +1496,73 @@ class ContactInboxService extends BaseService {
           eq(contactInboxModel.inboxId, props.inboxId),
         ),
       )
-      .returning({ contactId: contactInboxModel.contactId })
+      .returning({
+        contactId: contactInboxModel.contactId,
+        followsBusiness: contactInboxModel.followsBusiness,
+        businessFollowsContact: contactInboxModel.businessFollowsContact,
+        accountVerified: contactInboxModel.accountVerified,
+        followerCount: contactInboxModel.followerCount,
+        username: contactInboxModel.sourceUsername,
+      })
 
-    if (updated?.contactId) {
-      await this.invalidateCacheTags(
-        this.getTrackingCacheTags(updated.contactId),
+    if (!updated) {
+      return null
+    }
+    await this.invalidateTrackingBestEffort(updated.contactId)
+    const { contactId: _contactId, ...stored } = updated
+    return stored
+  }
+
+  /**
+   * Records that a channel event said whether the contact follows the business
+   * (a follow/unfollow webhook, an `is_follower` flag on a message). The UPDATE
+   * applies only when the event is newer than the stored stamp, so a redelivered
+   * or reordered event never undoes a newer one, and a newer event with the
+   * same value still advances the stamp. `known` is the row the caller already
+   * holds: a stamp not older than the event means the UPDATE would change
+   * nothing, so it is skipped. Only database errors throw.
+   */
+  async recordFollowsBusiness(props: {
+    contactInboxId: string
+    inboxId: string
+    followsBusiness: boolean
+    observedAt: Date
+    known?: Pick<ContactInboxModel, "followsBusinessObservedAt">
+  }): Promise<void> {
+    const { followsBusiness, observedAt, known } = props
+    if (
+      known?.followsBusinessObservedAt &&
+      known.followsBusinessObservedAt >= observedAt
+    ) {
+      return
+    }
+    const [updated] = await db
+      .update(contactInboxModel)
+      .set({ followsBusiness, followsBusinessObservedAt: observedAt })
+      .where(
+        and(
+          eq(contactInboxModel.id, props.contactInboxId),
+          eq(contactInboxModel.inboxId, props.inboxId),
+          or(
+            isNull(contactInboxModel.followsBusinessObservedAt),
+            lt(contactInboxModel.followsBusinessObservedAt, observedAt),
+          ),
+        ),
+      )
+      .returning({ contactId: contactInboxModel.contactId })
+    if (updated) {
+      await this.invalidateTrackingBestEffort(updated.contactId)
+    }
+  }
+
+  /** Cache tags are dropped after the commit: a Redis error must not read as a failed write. */
+  private async invalidateTrackingBestEffort(contactId: string): Promise<void> {
+    try {
+      await this.invalidateCacheTags(this.getTrackingCacheTags(contactId))
+    } catch (err) {
+      logger.warn(
+        { err, contactId },
+        "Contact inbox tracking cache invalidation failed",
       )
     }
   }

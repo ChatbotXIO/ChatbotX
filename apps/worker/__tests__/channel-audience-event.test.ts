@@ -12,7 +12,9 @@ const {
   emitContactUnblockedBot,
   redisSet,
   webhookContexts,
+  recordFollowsBusiness,
 } = vi.hoisted(() => ({
+  recordFollowsBusiness: vi.fn().mockResolvedValue(undefined),
   emitContactBlockedBot: vi.fn().mockResolvedValue(undefined),
   emitContactUnblockedBot: vi.fn().mockResolvedValue(undefined),
   redisSet: vi.fn().mockResolvedValue("OK"),
@@ -31,6 +33,10 @@ vi.mock("@chatbotx.io/business/leaderboard", () => ({
   enqueueLeaderboardReverse,
   recordTelegramBotChatStatus,
   inboxHasLeaderboardRule,
+}))
+
+vi.mock("@chatbotx.io/business", () => ({
+  contactInboxService: { recordFollowsBusiness },
 }))
 
 vi.mock("../src/integration/handlers/received-message", () => ({
@@ -326,5 +332,120 @@ describe("processChannelAudienceEvent — Telegram private chat (un)block", () =
 
     expect(recordTelegramBotChatStatus).toHaveBeenCalledTimes(1)
     expect(emitContactBlockedBot).not.toHaveBeenCalled()
+  })
+})
+
+describe("processChannelAudienceEvent — follow state", () => {
+  const lineInbox = { id: "inbox-2", workspaceId: "ws-1", channel: "line" }
+  const followWrite = (followsBusiness: boolean) => ({
+    contactInboxId: "ci-1",
+    inboxId: lineInbox.id,
+    followsBusiness,
+    observedAt: new Date(occurredAt),
+  })
+  const run = (
+    event: Parameters<typeof processChannelAudienceEvent>[0]["event"],
+    integrationType = "line",
+  ) =>
+    processChannelAudienceEvent({
+      integrationType,
+      integrationIdentifier: "channel-1",
+      event,
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    identifyInbox.mockResolvedValue({ inbox: lineInbox, integrationRow })
+    inboxHasLeaderboardRule.mockResolvedValue(false)
+    resolveExistingContactInbox.mockResolvedValue({
+      row: { id: "ci-1", contactId: "contact-1" },
+    })
+  })
+
+  test.each([
+    ["follow", true],
+    ["unfollow", false],
+  ] as const)("a %s stores followsBusiness=%s with the event time, without any leaderboard rule", async (kind, expected) => {
+    await run({ kind, user: { sourceId: "U1" }, occurredAt })
+
+    expect(resolveExistingContactInbox).toHaveBeenCalledWith({
+      inbox: lineInbox,
+      incomingContact: { sourceId: "U1" },
+    })
+    expect(recordFollowsBusiness).toHaveBeenCalledWith(followWrite(expected))
+    expect(detectContactAndConversation).not.toHaveBeenCalled()
+  })
+
+  test("an unknown contact writes nothing and creates no contact", async () => {
+    resolveExistingContactInbox.mockResolvedValue(null)
+    await run({ kind: "unfollow", user: { sourceId: "U1" }, occurredAt })
+
+    expect(recordFollowsBusiness).not.toHaveBeenCalled()
+    expect(detectContactAndConversation).not.toHaveBeenCalled()
+  })
+
+  test("the state is stored before the leaderboard is scored", async () => {
+    inboxHasLeaderboardRule.mockResolvedValue(true)
+    detectContactAndConversation.mockResolvedValue({
+      contactInbox: { contactId: "contact-1" },
+    })
+    await run({ kind: "follow", user: { sourceId: "U1" }, occurredAt })
+
+    expect(enqueueLeaderboardAward).toHaveBeenCalled()
+    expect(recordFollowsBusiness.mock.invocationCallOrder[0]).toBeLessThan(
+      enqueueLeaderboardAward.mock.invocationCallOrder[0] ?? 0,
+    )
+  })
+
+  test("a contact created only by scoring gets the state once more afterwards", async () => {
+    inboxHasLeaderboardRule.mockResolvedValue(true)
+    resolveExistingContactInbox
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ row: { id: "ci-1", contactId: "contact-1" } })
+    detectContactAndConversation.mockResolvedValue({
+      contactInbox: { contactId: "contact-1" },
+    })
+    await run({ kind: "follow", user: { sourceId: "U1" }, occurredAt })
+
+    expect(recordFollowsBusiness).toHaveBeenCalledTimes(1)
+    expect(recordFollowsBusiness).toHaveBeenCalledWith(followWrite(true))
+    expect(recordFollowsBusiness.mock.invocationCallOrder[0]).toBeGreaterThan(
+      enqueueLeaderboardAward.mock.invocationCallOrder[0] ?? 0,
+    )
+  })
+
+  test("no second lookup when scoring resolved no contact", async () => {
+    resolveExistingContactInbox.mockResolvedValue(null)
+    await run({ kind: "follow", user: { sourceId: "U1" }, occurredAt })
+
+    expect(resolveExistingContactInbox).toHaveBeenCalledTimes(1)
+  })
+
+  test("no contact before or after scoring writes nothing and a failed second write rejects", async () => {
+    resolveExistingContactInbox.mockResolvedValue(null)
+    await run({ kind: "follow", user: { sourceId: "U1" }, occurredAt })
+    expect(recordFollowsBusiness).not.toHaveBeenCalled()
+
+    inboxHasLeaderboardRule.mockResolvedValue(true)
+    detectContactAndConversation.mockResolvedValue({
+      contactInbox: { contactId: "contact-1" },
+    })
+    resolveExistingContactInbox
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ row: { id: "ci-1", contactId: "contact-1" } })
+    recordFollowsBusiness.mockRejectedValueOnce(new Error("db down"))
+    await expect(
+      run({ kind: "follow", user: { sourceId: "U1" }, occurredAt }),
+    ).rejects.toThrow("db down")
+  })
+
+  test("a failed write rejects so the job is retried, and nothing is scored", async () => {
+    inboxHasLeaderboardRule.mockResolvedValue(true)
+    recordFollowsBusiness.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(
+      run({ kind: "follow", user: { sourceId: "U1" }, occurredAt }),
+    ).rejects.toThrow("db down")
+    expect(enqueueLeaderboardAward).not.toHaveBeenCalled()
   })
 })

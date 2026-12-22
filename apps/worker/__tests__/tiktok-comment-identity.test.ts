@@ -152,6 +152,27 @@ describe("resolveTiktokCommenterIdentity", () => {
     expect(mockRefreshAccessToken).not.toHaveBeenCalled()
   })
 
+  test("returns the profile display_name, never the username, as the full name", async () => {
+    const auth = buildAuth({})
+    setUpContext(auth)
+    mockListTiktokComments.mockResolvedValueOnce({
+      comments: [
+        { ...commentResult.comments[0], display_name: "Ada Lovelace" },
+      ],
+    })
+    await expect(lookup(auth)).resolves.toMatchObject({
+      displayName: "Ada Lovelace",
+      username: "commenter",
+    })
+
+    mockListTiktokComments.mockResolvedValueOnce({
+      comments: [{ ...commentResult.comments[0], display_name: "" }],
+    })
+    const withoutName = await lookup(auth)
+    expect(withoutName?.displayName).toBeUndefined()
+    expect(withoutName?.username).toBe("commenter")
+  })
+
   test("leaves imageUrl undefined for a text comment", async () => {
     const auth = buildAuth({})
     setUpContext(auth)

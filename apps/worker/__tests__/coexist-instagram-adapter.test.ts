@@ -72,6 +72,23 @@ describe("instagramCoexistAdapter", () => {
       sourceId: "customer-1",
       firstName: "Customer",
       lastName: "One",
+      displayName: "Customer One",
+      sourceUsername: "customer_one",
+    })
+  })
+
+  it("never turns the username fallback into a full name", () => {
+    const contact = instagramCoexistAdapter.resolveContact({
+      context,
+      conversation: { id: "conv-1" },
+      messages: [
+        { id: "msg-1", from: { id: "customer-1", username: "customer_one" } },
+      ],
+    })
+
+    expect(contact).toEqual({
+      sourceId: "customer-1",
+      firstName: "customer_one",
       sourceUsername: "customer_one",
     })
   })

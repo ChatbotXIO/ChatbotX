@@ -134,6 +134,7 @@ describe("line integration", () => {
     expect(profile).toEqual({
       sourceId: "U1",
       firstName: "Ann",
+      displayName: "Ann",
       avatar: "https://p/x.jpg",
       locale: "vi",
     })

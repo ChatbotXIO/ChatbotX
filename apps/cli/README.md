@@ -210,12 +210,12 @@ The `<identifier>` parameter (`packages/business/src/contact/utils.ts` `parseCon
 # Basic CRUD
 chatbotx contacts list                               # [--page --perPage --sort --keyword --contactFilter]
 chatbotx contacts search                             # Same filter as `list`, in the request body: use it for long `contactFilter`s (`in`/`notIn` with up to 500 ids per condition) [--page --perPage --sort --keyword --contactFilter --withCount]
-chatbotx contacts create --email <email>             # [--phoneNumber --sourceUserId --contactId --firstName --lastName]  (WhatsApp: a phone number, a BSUID in --sourceUserId, or both)
+chatbotx contacts create --email <email>             # [--phoneNumber --sourceUserId --contactId --firstName --lastName --fullName]  (--fullName is shown as given, instead of first + last; WhatsApp: a phone number, a BSUID in --sourceUserId, or both)
 chatbotx contacts count                              # Count matching filter [--page --perPage --sort --keyword --contactFilter]
 chatbotx contacts get <identifier>
-chatbotx contacts update <identifier>
+chatbotx contacts update <identifier>                # [--fullName <name>] (max 200, "" clears; shown instead of first + last); other standard and custom fields have no flags (use the public API)
 chatbotx contacts delete <identifier>
-chatbotx contacts upsert add <identifier>            # Insert or update by identifier
+chatbotx contacts upsert add <identifier>            # Insert or update by identifier [--firstName --lastName --fullName --email --phoneNumber --avatar --gender]
 chatbotx contacts import --fileId <fileId> --channel <channel> --inboxId <inboxId>
                                                      # [--timezone --countryCode]
 chatbotx contacts block <identifier>
@@ -407,7 +407,7 @@ chatbotx contacts sequence delete <identifier> --sequenceIds <sequenceIds>
 
 # Channel identities
 chatbotx contacts inboxes list <identifier>          # List per-channel contact-inbox connections
-chatbotx contacts refresh-profile add <identifier> --contactInboxId <contactInboxId>
+chatbotx contacts refresh-profile add <identifier>   # [--contactInboxId]  Re-read the profile from the channel; default: the most recently active channel that supports it. Also re-reads follow facts (Instagram, Zalo, Zalo personal) into `profileFacts`
 
 # Messaging & Automation
 chatbotx contacts messages list <identifier>         # [--perPage --cursor]  perPage default 20, max 50

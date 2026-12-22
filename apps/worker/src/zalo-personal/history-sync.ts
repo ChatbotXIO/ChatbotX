@@ -129,7 +129,7 @@ const resolveContacts = async (
     return {
       ...profile,
       sourceId: threadId,
-      ...(senderName ? { firstName: senderName } : {}),
+      ...(senderName ? { firstName: senderName, displayName: senderName } : {}),
     }
   })
 }

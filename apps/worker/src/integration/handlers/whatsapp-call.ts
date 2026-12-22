@@ -275,6 +275,7 @@ const resolveCallParticipants = async (
       sourceParentUserId: matchedContact?.parentUserId,
       sourceUsername: matchedContact?.username,
       firstName: matchedContact?.name,
+      ...(matchedContact?.name ? { displayName: matchedContact.name } : {}),
     },
     source: contactSources.enum.inboundMessage,
   })

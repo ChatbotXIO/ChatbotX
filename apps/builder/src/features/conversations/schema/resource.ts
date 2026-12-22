@@ -242,9 +242,15 @@ export type ListContactTagPreviewsResponse = z.infer<
   typeof listContactTagPreviewsResponse
 >
 
-export const conversationContactResource = contactResource.extend(
-  contactTagPreviewResource.shape,
-)
+export const conversationContactResource = contactResource.extend({
+  ...contactTagPreviewResource.shape,
+  hasStoredFullName: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether the contact already has a full name, as its channel gives it or as a member typed it, rather than one built from separate first and last names. Absent when not known.",
+    ),
+})
 export type ConversationContactResource = z.infer<
   typeof conversationContactResource
 >

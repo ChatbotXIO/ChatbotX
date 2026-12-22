@@ -1,24 +1,14 @@
+import { contactInboxService } from "@chatbotx.io/business"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { createMessageRepository } from "@chatbotx.io/database/repositories"
 import type { IntegrationJobTiktokHighIntentComment } from "@chatbotx.io/worker-config"
 import { logger } from "../../lib/logger"
 import { integrationService } from "../../services/integrations"
-
-/**
- * The key `receiveTiktokHighIntentComment` merges into the comment message's
- * `contentAttributes`, and the one the comment-automation private-reply gate
- * reads back. One jsonb key, merged DB-side, so it cannot clobber `postId` —
- * which `{{last_post_id}}` depends on.
- */
-export const TIKTOK_HIGH_INTENT_ATTRIBUTE = "tiktokHighIntent"
-
-export type TiktokHighIntentAttribute = {
-  /** ISO-8601; when TikTok's classifier reported the comment, not when written. */
-  at: string
-  isFollower?: boolean
-  /** Epoch seconds the comment was posted, for the 48-hour send window. */
-  commentedAt: number
-}
+import { resolveExistingContactInbox } from "./received-message"
+import {
+  TIKTOK_HIGH_INTENT_ATTRIBUTE,
+  type TiktokHighIntentAttribute,
+} from "./tiktok-high-intent-attribute"
 
 /**
  * Thrown when the comment this flag belongs to has not been ingested yet.
@@ -58,8 +48,10 @@ export const receiveTiktokHighIntentComment = async (
     integrationType,
     integrationIdentifier,
     commentId,
+    uniqueIdentifier,
     isFollower,
     commentedAt,
+    commentedAtMs,
   } = props
 
   const { inbox } =
@@ -83,6 +75,24 @@ export const receiveTiktokHighIntentComment = async (
 
   if (!merged) {
     throw new TiktokHighIntentCommentPendingError(commentId)
+  }
+
+  // The comment exists now, so its commenter does too: the flag is stored on
+  // that contact (a retried job repeats it harmlessly).
+  if (typeof isFollower === "boolean" && uniqueIdentifier) {
+    const existing = await resolveExistingContactInbox({
+      inbox,
+      incomingContact: { sourceId: uniqueIdentifier },
+    })
+    if (existing) {
+      await contactInboxService.recordFollowsBusiness({
+        contactInboxId: existing.row.id,
+        inboxId: inbox.id,
+        followsBusiness: isFollower,
+        observedAt: new Date(commentedAtMs ?? commentedAt * 1000),
+        known: existing.row,
+      })
+    }
   }
 
   logger.info(

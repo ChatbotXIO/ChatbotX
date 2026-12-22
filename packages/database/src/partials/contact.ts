@@ -18,6 +18,9 @@ export const contactSources = z.enum([
 ])
 export type ContactSource = z.infer<typeof contactSources>
 
+/** The longest full name a member, the API or a channel sync may store. */
+export const FULL_NAME_MAX_LENGTH = 200
+
 export const profileSnapshotStates = z.enum([
   "pending",
   "captured",
@@ -32,13 +35,44 @@ export type ProfileSnapshotState = z.infer<typeof profileSnapshotStates>
  * recovery scans, import producers); adding a channel = add it here and
  * implement the handler.
  */
-export const profileSnapshotChannels = ["instagram"] as const
+export const profileSnapshotChannels = [
+  "instagram",
+  "zalo",
+  "zaloPersonal",
+] as const
 export type ProfileSnapshotChannel = (typeof profileSnapshotChannels)[number]
 
 export const supportsProfileSnapshot = (
   channel: string,
 ): channel is ProfileSnapshotChannel =>
   profileSnapshotChannels.some((candidate) => candidate === channel)
+
+/**
+ * Per snapshot channel:
+ * - `liveRead`: the channel may be called on every contact read (contact panel,
+ *   public `contacts.get`, system fields, a flow Condition). Without it the
+ *   channel is only called by an explicit refresh (and once when its contact is
+ *   created); reads return the stored values.
+ * - `factsWithProfile`: the profile lookup answers the facts in the same
+ *   response (no extra request), so an explicit refresh asks for them in that
+ *   one call instead of fetching them separately.
+ */
+const profileSnapshotCapabilities: Record<
+  ProfileSnapshotChannel,
+  { liveRead: boolean; factsWithProfile: boolean }
+> = {
+  instagram: { liveRead: true, factsWithProfile: false },
+  zalo: { liveRead: false, factsWithProfile: true },
+  zaloPersonal: { liveRead: false, factsWithProfile: true },
+}
+
+export const supportsLiveProfileSnapshot = (channel: string): boolean =>
+  supportsProfileSnapshot(channel) &&
+  profileSnapshotCapabilities[channel].liveRead
+
+export const hasFactsWithProfileLookup = (channel: string): boolean =>
+  supportsProfileSnapshot(channel) &&
+  profileSnapshotCapabilities[channel].factsWithProfile
 
 /**
  * Channels whose integration implements `getPostDetails` and whose comments are
@@ -408,3 +442,25 @@ export const contactFilterFields = z.enum([
   "ctwaRetarget",
 ])
 export type ContactFilterField = z.infer<typeof contactFilterFields>
+
+/**
+ * The filters that read the profile snapshot columns, with the one channel each
+ * is about (the filter ignores every other channel's contact inboxes). A flow
+ * Condition re-fetches the snapshot only for the channel its filter is about.
+ */
+export const profileSnapshotFilterChannels = {
+  followsBusinessOnInstagram: "instagram",
+  businessFollowsUserOnInstagram: "instagram",
+  verifiedAccountOnInstagram: "instagram",
+  followerCountOnInstagram: "instagram",
+} as const satisfies Partial<Record<ContactFilterField, ProfileSnapshotChannel>>
+
+/** The channel a filter on the profile snapshot is about; undefined for any other field. */
+export const profileSnapshotFilterChannelOf = (
+  field: string,
+): ProfileSnapshotChannel | undefined =>
+  Object.hasOwn(profileSnapshotFilterChannels, field)
+    ? profileSnapshotFilterChannels[
+        field as keyof typeof profileSnapshotFilterChannels
+      ]
+    : undefined

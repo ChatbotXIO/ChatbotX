@@ -42,6 +42,7 @@ export const getUserProfile = ({
     const result: IncomingContact = {
       sourceId: psid,
       firstName: response.name,
+      ...(response.name ? { displayName: response.name } : {}),
       // Persisted so `@handle` mentions inside a comment can be resolved back
       // to a known contact — Instagram gives no tagged-user ids, only handles.
       sourceUsername: response.username,

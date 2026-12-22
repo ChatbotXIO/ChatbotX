@@ -145,6 +145,9 @@ export const contactInboxModel = pgTable(
     source: text().notNull(),
     sourceId: text().notNull(),
     followsBusiness: boolean(),
+    // When a channel event (a follow webhook) last told us `followsBusiness`:
+    // an older or redelivered event never overwrites a newer one.
+    followsBusinessObservedAt: timestamp(timestampConfig),
     businessFollowsContact: boolean(),
     accountVerified: boolean(),
     followerCount: integer(),

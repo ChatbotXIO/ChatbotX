@@ -22,6 +22,15 @@
     "syncMessages": "Synkronoi viestit kanavalta",
     "syncMessagesDone": "{count} puuttuvaa viestiä synkronoitu",
     "syncMessagesUpToDate": "Viestit ovat ajan tasalla",
+    "syncMessagesAndContact": "Synkronoi viestit ja yhteystiedot kanavalta",
+    "syncContact": "Synkronoi yhteystiedot kanavalta",
+    "syncMessagesFailed": "Viestejä ei voitu synkronoida",
+    "syncContactDone": "Yhteystiedot synkronoitu",
+    "syncContactUpToDate": "Yhteystiedot ovat ajan tasalla",
+    "syncContactCoolingDown": "Yhteystiedot tarkistettiin hetki sitten. Yritä uudelleen muutaman minuutin kuluttua.",
+    "syncContactUnavailable": "Kanava ei palauttanut yhteystietoja. Yritä myöhemmin uudelleen.",
+    "syncContactFailed": "Yhteystietoja ei voitu synkronoida",
+    "syncContactFactsFailed": "Kanava ei palauttanut seuraamistilaa. Yritä myöhemmin uudelleen.",
     "archive": "Arkistoi",
     "archiveConversation": "Arkistoi keskustelu",
     "assign": "Määritä",
@@ -1818,6 +1827,9 @@
     "channelProfile": {
       "followsBusiness": "Seuraa yritystä",
       "followerCount": "Seuraajat",
+      "followsOfficialAccount": "Seuraa OA:ta",
+      "isFriend": "Ystävä",
+      "addedAsFriend": "Lisätty kaveriksi",
       "yes": "Kyllä",
       "no": "Ei",
       "messagingWindow": {
@@ -2566,7 +2578,8 @@
       "label": "API-käyttöoikeustunnus"
     },
     "fullName": {
-      "label": "Koko nimi"
+      "label": "Koko nimi",
+      "hint": "Saapuneet-kansiossasi näkyvä nimi."
     },
     "botFields": {
       "label": "Bottikentät"

@@ -84,6 +84,8 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({
+  contactModel: {},
+  createSelectSchema: () => ({ omit: () => ({}) }),
   errorLogModel: { id: "errorLogModelId" },
   workspaceMemberModel: { id: "workspaceMemberModelId" },
 }))

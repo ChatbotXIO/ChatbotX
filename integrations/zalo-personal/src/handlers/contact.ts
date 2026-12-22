@@ -1,4 +1,8 @@
-import type { ContactHandlers, IncomingContact } from "@chatbotx.io/sdk"
+import type {
+  ContactHandlers,
+  ContactProfileSnapshot,
+  IncomingContact,
+} from "@chatbotx.io/sdk"
 import type { API } from "zca-js"
 import { withZaloApi } from "../lib/with-api"
 import type { ZaloPersonalAuthValue } from "../schema"
@@ -9,6 +13,8 @@ type ZaloProfile = {
   avatar?: string
   phoneNumber?: string
   gender?: number
+  /** 1 when the profile is a friend of the logged-in account, 0 when not (zca-js `User.isFr`). */
+  isFr?: number
 }
 
 /** `getUserInfo` keys profiles by `<uid>_0`; older answers used the bare uid. */
@@ -28,6 +34,11 @@ const ZALO_GENDERS: Record<number, string | undefined> = {
   1: "female",
 }
 
+const ZALO_FRIEND_FLAGS: Record<number, boolean | undefined> = {
+  0: false,
+  1: true,
+}
+
 const nonEmpty = (value: string | undefined): string | undefined =>
   value?.trim() ? value.trim() : undefined
 
@@ -39,6 +50,20 @@ export const fetchZaloProfile = async (
   return pickProfile(info?.changed_profiles, uid)
 }
 
+/**
+ * The one relationship fact `getUserInfo` carries: whether the contact is a
+ * friend of the connected account. Zalo has no follower count or verified
+ * badge, so the rest stay unknown. Any `isFr` other than 0 or 1 is unknown.
+ */
+const toProfileSnapshot = (
+  profile: ZaloProfile | undefined,
+): ContactProfileSnapshot => ({
+  followsBusiness: ZALO_FRIEND_FLAGS[profile?.isFr ?? -1] ?? null,
+  businessFollowsContact: null,
+  accountVerified: null,
+  followerCount: null,
+})
+
 const toIncomingContact = (
   sourceId: string,
   profile: ZaloProfile | undefined,
@@ -49,7 +74,7 @@ const toIncomingContact = (
   const phoneNumber = nonEmpty(profile?.phoneNumber)
   return {
     sourceId,
-    ...(name ? { firstName: name } : {}),
+    ...(name ? { firstName: name, displayName: name } : {}),
     ...(avatar ? { avatar } : {}),
     ...(phoneNumber ? { phoneNumber } : {}),
     ...(gender ? { gender } : {}),
@@ -57,12 +82,25 @@ const toIncomingContact = (
 }
 
 const getProfile: ContactHandlers<ZaloPersonalAuthValue>["getProfile"] =
-  async ({ ctx, data: { sourceId } }) => {
+  async ({ ctx, data: { sourceId, includeProfileSnapshot } }) => {
     const profile = await withZaloApi(ctx, (api) =>
       fetchZaloProfile(api, sourceId),
     )
-    return toIncomingContact(sourceId, profile)
+    return {
+      ...toIncomingContact(sourceId, profile),
+      // From the same getUserInfo answer: no extra request.
+      ...(includeProfileSnapshot
+        ? { profileSnapshot: toProfileSnapshot(profile) }
+        : {}),
+    }
   }
+
+const getProfileSnapshot: NonNullable<
+  ContactHandlers<ZaloPersonalAuthValue>["getProfileSnapshot"]
+> = async ({ ctx, data: { sourceId } }) =>
+  toProfileSnapshot(
+    await withZaloApi(ctx, (api) => fetchZaloProfile(api, sourceId)),
+  )
 
 /** Users per `getUserInfo` call when many profiles are read at once. */
 const PROFILE_BATCH = 50
@@ -102,5 +140,6 @@ const getContactProfilePicUrl: ContactHandlers<ZaloPersonalAuthValue>["getContac
 export const contactHandlers: Partial<ContactHandlers<ZaloPersonalAuthValue>> =
   {
     getProfile,
+    getProfileSnapshot,
     getContactProfilePicUrl,
   }

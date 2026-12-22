@@ -197,6 +197,53 @@ describe("receiveMessage — contact identity", () => {
   })
 })
 
+describe("receiveMessage — is_follower", () => {
+  test.each([
+    true,
+    false,
+  ])("an inbound DM with is_follower %s carries it as the follow fact", async (isFollower) => {
+    const result = await run(
+      "im_receive_msg",
+      inboundContent({ is_follower: isFollower }),
+    )
+
+    expect(result.contact.profileSnapshot).toEqual({
+      followsBusiness: isFollower,
+      businessFollowsContact: null,
+      accountVerified: null,
+      followerCount: null,
+      observedAt: new Date(1_789_814_497_488).toISOString(),
+    })
+  })
+
+  test("a DM without its own timestamp is dated by the envelope's create_time", async () => {
+    const result = await run(
+      "im_receive_msg",
+      inboundContent({ is_follower: true, timestamp: undefined }),
+    )
+
+    expect(result.contact.profileSnapshot?.observedAt).toBe(
+      new Date(1_789_814_497 * 1000).toISOString(),
+    )
+  })
+
+  test("a DM without the flag carries no follow fact: unknown is never false", async () => {
+    const result = await run("im_receive_msg", inboundContent())
+
+    expect(result.contact.profileSnapshot).toBeUndefined()
+  })
+
+  test("an echo of the business's own message carries none", async () => {
+    const result = await run("im_send_msg", {
+      ...inboundContent({ is_follower: true }),
+      from_user: { id: BUSINESS_OPEN_ID, role: "business_account" },
+      to_user: { id: CUSTOMER_UNIQUE_ID, role: "personal_account" },
+    })
+
+    expect(result.contact.profileSnapshot).toBeUndefined()
+  })
+})
+
 describe("receiveMessage — step input skip payload", () => {
   test("hands the tapped reply_source_unique_id to the worker unchanged as postbackAction", async () => {
     const result = await run(

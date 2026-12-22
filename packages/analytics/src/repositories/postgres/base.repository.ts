@@ -19,7 +19,13 @@ export abstract class BaseRepository {
       where: { id: { in: contactInboxIds } },
       with: {
         contact: {
-          columns: { id: true, firstName: true, lastName: true, avatar: true },
+          columns: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            fullName: true,
+            avatar: true,
+          },
         },
         conversation: { columns: { id: true } },
       },
