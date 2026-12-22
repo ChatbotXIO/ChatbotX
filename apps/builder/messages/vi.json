@@ -5168,6 +5168,7 @@
     "leaveEmptyToKeepSecret": "Để trống để giữ nguyên secret hiện tại",
     "needToAddSettings": "Bạn cần thêm cài đặt để sử dụng tích hợp này",
     "noDataAvailable": "Không có dữ liệu",
+    "noSavedReplyMatches": "Không có câu trả lời đã lưu nào bắt đầu bằng “{shortcut}”",
     "noResults": "Không có kết quả.",
     "savedSuccessfully": "Đã lưu thành công",
     "nameAlreadyExists": "Tên {feature} đã tồn tại",

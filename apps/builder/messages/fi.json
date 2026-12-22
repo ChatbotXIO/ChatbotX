@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "Säilytä nykyinen salaisuus jättämällä tyhjäksi",
     "needToAddSettings": "Tämän integraation käyttäminen edellyttää asetusten lisäämistä",
     "noDataAvailable": "Tietoja ei ole saatavilla",
+    "noSavedReplyMatches": "Mikään tallennettu vastaus ei ala tekstillä ”{shortcut}”",
     "noResults": "Ei tuloksia.",
     "savedSuccessfully": "Tallennettu",
     "syncedSuccessfully": "Synkronoitu",

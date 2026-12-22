@@ -41,6 +41,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { flushSync } from "react-dom"
 import { Controller, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -56,6 +57,7 @@ import type { ListFilesResponse } from "@/features/media-library/schema"
 import { ManualCapiSignalPopover } from "@/features/meta-conversions/components/manual-capi-signal-popover"
 import { QuickRepliesPopover } from "@/features/saved-replies/quick-replies-popover"
 import type { SavedReplyResource } from "@/features/saved-replies/schema/resource"
+import type { TextRange } from "@/features/saved-replies/slash-menu"
 import { ComposerTargetLanguage } from "@/features/translation/components/composer-target-language"
 import { ComposerTranslationPreview } from "@/features/translation/components/composer-translation-preview"
 import { useConversationTranslation } from "@/features/translation/hooks/use-conversation-translation"
@@ -99,6 +101,9 @@ import { InputMenu, SendFlowDialogTrigger } from "./input-menu"
 import { SendQueueNotice } from "./send-queue-notice"
 import { ThreadControlLockedComposer } from "./thread-control-locked-composer"
 
+/** Without a `range` the reply replaces the whole draft. */
+type SavedReplyInsert = { savedReply: SavedReplyResource; range?: TextRange }
+
 type MediaLibraryFile = ListFilesResponse["data"][number]
 
 /**
@@ -126,7 +131,7 @@ const MessageComposer = ({ conversationId }: { conversationId: string }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const filePickerRef = useRef<HTMLInputElement>(null)
   const [pendingSavedReply, setPendingSavedReply] =
-    useState<SavedReplyResource | null>(null)
+    useState<SavedReplyInsert | null>(null)
 
   const {
     appendMessage,
@@ -464,13 +469,23 @@ const MessageComposer = ({ conversationId }: { conversationId: string }) => {
     [form, isRestoring],
   )
 
-  // Puts a saved reply in the composer: its text replaces the draft's and its
+  // Puts a saved reply in the composer: its text replaces the draft's, or only
+  // the "/shortcut" typed for it when the slash menu gives its range, and its
   // images replace the files in the tray. Images the conversation can't send
   // are dropped up front, with a toast saying why. A text-only saved reply
   // leaves the tray alone.
   const commitSavedReply = useCallback(
-    (savedReply: SavedReplyResource) => {
-      setContent(savedReply.text)
+    ({ savedReply, range }: SavedReplyInsert) => {
+      const current = form.getValues("text") ?? ""
+      const before = range ? current.slice(0, range.start) : ""
+      const after = range ? current.slice(range.end) : ""
+      // Flushed so the caret can be put right after the inserted text.
+      flushSync(() => setContent(`${before}${savedReply.text}${after}`))
+      if (range) {
+        const caret = before.length + savedReply.text.length
+        textareaRef.current?.focus()
+        textareaRef.current?.setSelectionRange(caret, caret)
+      }
       if (savedReply.images.length === 0) {
         return
       }
@@ -509,6 +524,7 @@ const MessageComposer = ({ conversationId }: { conversationId: string }) => {
     [
       channelType,
       composerAttachments,
+      form,
       imageLimit,
       imageLimitMessage,
       replyKind,
@@ -520,15 +536,15 @@ const MessageComposer = ({ conversationId }: { conversationId: string }) => {
   // Files of this browser that are not uploaded cannot be brought back, so
   // replacing them with a saved reply's images is confirmed first.
   const applySavedReply = useCallback(
-    (savedReply: SavedReplyResource) => {
+    (savedReply: SavedReplyResource, range?: TextRange) => {
       if (
         savedReply.images.length > 0 &&
         composerAttachments.wouldLoseLocalFiles()
       ) {
-        setPendingSavedReply(savedReply)
+        setPendingSavedReply({ savedReply, range })
         return
       }
-      commitSavedReply(savedReply)
+      commitSavedReply({ savedReply, range })
     },
     [commitSavedReply, composerAttachments],
   )

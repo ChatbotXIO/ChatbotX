@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "Lasă gol pentru a păstra secretul curent",
     "needToAddSettings": "Trebuie să adaugi setări pentru a folosi această integrare",
     "noDataAvailable": "Niciun date disponibile",
+    "noSavedReplyMatches": "Niciun răspuns salvat nu începe cu „{shortcut}”",
     "noResults": "Niciun rezultat.",
     "savedSuccessfully": "Salvat cu succes",
     "syncedSuccessfully": "Sincronizat cu succes",

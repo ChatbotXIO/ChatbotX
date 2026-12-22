@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "Mevcut gizli anahtarı korumak için boş bırakın",
     "needToAddSettings": "Bu entegrasyonu kullanmak için ayarlar eklemeniz gerekiyor",
     "noDataAvailable": "Kullanılabilir veri yok",
+    "noSavedReplyMatches": "“{shortcut}” ile başlayan kayıtlı yanıt yok",
     "noResults": "Sonuç yok.",
     "savedSuccessfully": "Başarıyla kaydedildi",
     "syncedSuccessfully": "Başarıyla senkronize edildi",

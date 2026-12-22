@@ -6374,6 +6374,7 @@
     "noAIIntegrationFound": "Ingen AI-integration hittades. Anslut en AI-integration för att använda AI-agenter.",
     "noData": "Inga data",
     "noDataAvailable": "Inga data tillgängliga",
+    "noSavedReplyMatches": "Inget sparat svar börjar med ”{shortcut}”",
     "noGiphyApiKey": "Ingen GIPHY API-nyckel hittades. Lägg till en i Plattformsinställningar.",
     "noItemsFound": "Inga objekt hittades",
     "noResults": "Inga resultat.",

@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "Laat leeg om het huidige geheim te behouden",
     "needToAddSettings": "Je moet instellingen toevoegen om deze integratie te gebruiken",
     "noDataAvailable": "Geen gegevens beschikbaar",
+    "noSavedReplyMatches": "Geen opgeslagen antwoord begint met “{shortcut}”",
     "noResults": "Geen resultaten.",
     "savedSuccessfully": "Opgeslagen",
     "syncedSuccessfully": "Gesynchroniseerd",

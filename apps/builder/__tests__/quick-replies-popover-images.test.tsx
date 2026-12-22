@@ -100,6 +100,6 @@ describe("QuickRepliesPopover with images", () => {
       )
     })
 
-    expect(onSelect).toHaveBeenCalledWith(savedReply)
+    expect(onSelect).toHaveBeenCalledWith(savedReply, expect.anything())
   })
 })

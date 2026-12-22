@@ -2521,6 +2521,7 @@
     "leaveEmptyToKeepSecret": "השאירו ריק כדי לשמור את הסוד הנוכחי",
     "needToAddSettings": "יש להוסיף הגדרות כדי להשתמש בשילוב זה",
     "noDataAvailable": "אין נתונים זמינים",
+    "noSavedReplyMatches": "אין תשובה שמורה שמתחילה ב-“{shortcut}”",
     "noResults": "אין תוצאות.",
     "savedSuccessfully": "נשמר בהצלחה",
     "syncedSuccessfully": "סונכרן בהצלחה",

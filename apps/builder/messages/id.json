@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "Biarkan kosong untuk mempertahankan rahasia saat ini",
     "needToAddSettings": "Anda perlu menambahkan pengaturan untuk menggunakan integrasi ini",
     "noDataAvailable": "Tidak ada data yang tersedia",
+    "noSavedReplyMatches": "Tidak ada balasan tersimpan yang diawali “{shortcut}”",
     "noResults": "Tidak ada hasil.",
     "savedSuccessfully": "Berhasil disimpan",
     "syncedSuccessfully": "Berhasil disinkronkan",

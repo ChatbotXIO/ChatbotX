@@ -5864,6 +5864,7 @@
     "leaveEmptyToKeepSecret": "Cari məxfi dəyəri saxlamaq üçün boş buraxın",
     "needToAddSettings": "Bu inteqrasiyadan istifadə etmək üçün parametrlər əlavə etməlisiniz",
     "noDataAvailable": "Məlumat yoxdur",
+    "noSavedReplyMatches": "“{shortcut}” ilə başlayan yadda saxlanmış cavab yoxdur",
     "noResults": "Nəticə tapılmadı.",
     "savedSuccessfully": "Uğurla yadda saxlanıldı",
     "syncedSuccessfully": "Uğurla sinxronlaşdırıldı",

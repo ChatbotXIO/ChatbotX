@@ -107,7 +107,10 @@ describe("QuickRepliesPopover matching", () => {
 
     expect(shownShortcuts()).toEqual(["onl", "online"])
     press("Enter")
-    expect(onSelect).toHaveBeenCalledWith(savedReplies[3])
+    expect(onSelect).toHaveBeenCalledWith(
+      savedReplies[3],
+      expect.objectContaining({ start: 0, end: 4 }),
+    )
   })
 
   test("ignores case and a slash saved in the shortcut", () => {
@@ -122,7 +125,7 @@ describe("QuickRepliesPopover matching", () => {
     type("/on")
     press("Enter")
 
-    expect(onSelect).toHaveBeenCalledWith(savedReplies[2])
+    expect(onSelect).toHaveBeenCalledWith(savedReplies[2], expect.anything())
   })
   test("keeps Enter from the composer when no shortcut matches", () => {
     type("/chao")
@@ -143,6 +146,51 @@ describe("QuickRepliesPopover matching", () => {
   test("gives Enter back to the composer after Escape", () => {
     type("/chao")
     press("Escape")
+    press("Enter")
+
+    expect(onComposerKeyDown).toHaveBeenCalledOnce()
+  })
+  test("inserts the selected reply on Tab, and leaves Tab alone on a miss", () => {
+    type("/onl")
+    press("Tab")
+    expect(onSelect).toHaveBeenCalledOnce()
+
+    type("/chao")
+    press("Tab")
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(onComposerKeyDown).toHaveBeenCalledOnce()
+  })
+
+  test("stays closed after Escape until the shortcut changes", () => {
+    type("/on")
+    press("Escape")
+    press("Enter")
+    expect(onComposerKeyDown).toHaveBeenCalledOnce()
+    expect(onSelect).not.toHaveBeenCalled()
+
+    type("/onl")
+    press("Enter")
+    expect(onSelect).toHaveBeenCalledOnce()
+  })
+
+  test("names the shortcut that matched nothing", () => {
+    type("/chao")
+
+    expect(document.body.textContent).toContain("messages.noSavedReplyMatches")
+  })
+
+  test("hands over the range of a shortcut typed inside a message", () => {
+    type("Dạ chị ơi /onl")
+    press("Enter")
+
+    expect(onSelect).toHaveBeenCalledWith(
+      savedReplies[3],
+      expect.objectContaining({ start: 10, end: 14 }),
+    )
+  })
+
+  test("leaves Enter alone for a slash inside a message that matches nothing", () => {
+    type("Giá 500k /tháng")
     press("Enter")
 
     expect(onComposerKeyDown).toHaveBeenCalledOnce()

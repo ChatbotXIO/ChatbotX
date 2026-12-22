@@ -5103,6 +5103,7 @@
     "leaveEmptyToKeepSecret": "現在のシークレットを維持するには空欄にしてください",
     "needToAddSettings": "この連携を使用するには設定を追加する必要があります",
     "noDataAvailable": "利用できるデータがありません",
+    "noSavedReplyMatches": "「{shortcut}」で始まる保存済みの返信はありません",
     "noResults": "結果がありません。",
     "savedSuccessfully": "保存しました",
     "syncedSuccessfully": "同期しました",
