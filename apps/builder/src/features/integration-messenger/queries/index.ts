@@ -8,10 +8,23 @@ export const findIntegrationMessenger = async (
 ): Promise<IntegrationMessengerModel> =>
   findOrFail({ table: integrationMessengerModel, where: input })
 
+/** What the settings table renders. Rows carry `auth`, so never return them whole. */
+export type IntegrationMessengerListItem = Pick<
+  IntegrationMessengerModel,
+  "id" | "inboxId" | "name" | "tokenRefreshError"
+>
+
 export const listIntegrationMessengers = async (
   input: Partial<Pick<IntegrationMessengerModel, "id" | "workspaceId">>,
-): Promise<{ data: IntegrationMessengerModel[] }> => {
+): Promise<{ data: IntegrationMessengerListItem[] }> => {
   const data = await messengerIntegrationService.listByWorkspaceIdOrId(input)
 
-  return { data }
+  return {
+    data: data.map((row) => ({
+      id: row.id,
+      inboxId: row.inboxId,
+      name: row.name,
+      tokenRefreshError: row.tokenRefreshError,
+    })),
+  }
 }

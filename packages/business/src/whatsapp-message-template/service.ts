@@ -43,7 +43,10 @@ class WhatsappMessageTemplateService extends BaseService {
     return tx.query.whatsappMessageTemplateModel.findMany({
       where: queryWhere,
       with: {
-        integrationWhatsapp: true,
+        integrationWhatsapp: {
+          // The list reaches client components: never load the credentials.
+          columns: { auth: false, capiAccessToken: false },
+        },
       },
       orderBy: { createdAt: "asc" },
     })

@@ -14,7 +14,7 @@ import { disconnectMessengerAction } from "../actions/disconnect-messenger.actio
 export function MessengerDisconnect({
   integrationMessenger,
 }: {
-  integrationMessenger: IntegrationMessengerModel
+  integrationMessenger: Pick<IntegrationMessengerModel, "id">
 }) {
   const t = useTranslations()
   const router = useRouter()

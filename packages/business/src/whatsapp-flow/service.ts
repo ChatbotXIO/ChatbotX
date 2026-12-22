@@ -70,7 +70,10 @@ class WhatsappFlowService extends BaseService {
     return tx.query.whatsappFlowModel.findMany({
       where: queryWhere,
       with: {
-        integrationWhatsapp: true,
+        integrationWhatsapp: {
+          // The list reaches client components: never load the credentials.
+          columns: { auth: false, capiAccessToken: false },
+        },
       },
       orderBy: { createdAt: "asc" },
       limit,

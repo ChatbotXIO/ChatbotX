@@ -42,7 +42,10 @@ import {
 } from "../schema/action"
 
 type UpdateInstagramFormProps = {
-  integrationInstagram: IntegrationInstagramModel
+  integrationInstagram: Pick<
+    IntegrationInstagramModel,
+    "id" | "welcomeFlowId" | "persistentMenus" | "conversationStarters"
+  >
   markReadOnOutbound: boolean
 }
 

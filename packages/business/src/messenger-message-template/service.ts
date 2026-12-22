@@ -85,7 +85,10 @@ class MessengerMessageTemplateService extends BaseService {
         },
       },
       with: {
-        integrationMessenger: true,
+        integrationMessenger: {
+          // The list reaches client components: never load the credentials.
+          columns: { auth: false, capiAccessToken: false },
+        },
       },
       orderBy: { id: "desc" },
     })
@@ -141,7 +144,10 @@ class MessengerMessageTemplateService extends BaseService {
       tx.query.messengerMessageTemplateModel.findMany({
         where: queryWhere,
         with: {
-          integrationMessenger: true,
+          integrationMessenger: {
+            // The list reaches client components: never load the credentials.
+            columns: { auth: false, capiAccessToken: false },
+          },
         },
         orderBy: { id: "desc" },
         limit: pagination.limit,

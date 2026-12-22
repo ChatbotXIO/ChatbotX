@@ -57,5 +57,12 @@ export default async function LandingPage({
     redirect(inboxLinks[0].url)
   }
 
-  return <InboxListLandingPage inboxLinks={inboxLinks} />
+  return (
+    <InboxListLandingPage
+      inboxLinks={inboxLinks.map(({ inbox, url }) => ({
+        inbox: { id: inbox.id, name: inbox.name, channel: inbox.channel },
+        url,
+      }))}
+    />
+  )
 }

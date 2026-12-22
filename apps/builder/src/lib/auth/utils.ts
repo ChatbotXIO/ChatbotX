@@ -91,6 +91,8 @@ const getCachedCurrentUserAndAllLinkedWorkspaces = cache(
       workspace: {
         ...member.workspace,
         logo: resolveLogoUrl(member.workspace.logo),
+        // Deprecated plaintext API key; these rows are passed to client props.
+        token: null,
       },
     }))
 
@@ -177,7 +179,7 @@ const getCachedCurrentUserAndTargetWorkspace = cache(
     return {
       ...userAndWorkspaces,
       ...(await getCachedHostScopedWorkspaces()),
-      targetWorkspace: access.workspace,
+      targetWorkspace: { ...access.workspace, token: null },
       targetWorkspaceMember: access.member,
       isSupportSession: access.isSupportSession,
     }

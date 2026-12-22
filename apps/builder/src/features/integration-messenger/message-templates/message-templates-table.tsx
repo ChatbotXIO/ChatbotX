@@ -52,7 +52,7 @@ type Channel = {
 }
 
 type MessengerMessageTemplatesTableProps = {
-  integrationMessenger: IntegrationMessengerModel
+  integrationMessenger: Pick<IntegrationMessengerModel, "id" | "workspaceId">
   promises: Promise<{
     data: MessengerMessageTemplateResource[]
     pageCount: number

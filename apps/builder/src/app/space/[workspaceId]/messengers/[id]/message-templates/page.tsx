@@ -60,7 +60,7 @@ export default async function MessengerMessageTemplatesPage(props: {
     <Suspense>
       <MessengerMessageTemplatesTable
         channels={channels}
-        integrationMessenger={integrationMessenger}
+        integrationMessenger={{ id, workspaceId }}
         promises={promises}
       />
     </Suspense>

@@ -12,7 +12,7 @@ import { reconnectZaloAction } from "../actions/reconnect.action"
 export function ZaloReconnect({
   integrationZalo,
 }: {
-  integrationZalo: IntegrationZaloModel
+  integrationZalo: Pick<IntegrationZaloModel, "id">
 }) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()

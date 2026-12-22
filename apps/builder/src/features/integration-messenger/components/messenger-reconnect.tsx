@@ -12,7 +12,7 @@ import { reconnectMessengerAction } from "../actions/reconnect.action"
 export function MessengerReconnect({
   integrationMessenger,
 }: {
-  integrationMessenger: IntegrationMessengerModel
+  integrationMessenger: Pick<IntegrationMessengerModel, "id">
 }) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()
