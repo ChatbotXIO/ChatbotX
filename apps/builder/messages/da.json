@@ -1797,10 +1797,10 @@
       "label": "Kontakt Id"
     },
     "channelIdentity": {
-      "psid": "PSID (sidebaseret ID)",
-      "igsid": "IGSID (Instagram-baseret ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (virksomhedsbaseret bruger-ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo Bruger-ID",
       "telegramChatId": "Telegram Chat-ID",
       "tiktokUserId": "TikTok Bruger-ID",
@@ -1808,7 +1808,12 @@
       "webchatGuestId": "Webchat Gæste-ID",
       "externalId": "Eksternt ID",
       "channelId": "Kanal-ID",
-      "lineUserId": "LINE-bruger-ID"
+      "lineUserId": "LINE-bruger-ID",
+      "hint": {
+        "psid": "sidebaseret ID",
+        "igsid": "Instagram-baseret ID",
+        "bsuid": "virksomhedsbaseret bruger-ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Følger virksomheden",
@@ -17054,6 +17059,14 @@
       "label": "Filtrér samtaler fra dette opslag",
       "notFound": "Dette opslag er ikke på din opslagsliste endnu.",
       "error": "Opslaget kunne ikke slås op."
+    },
+    "inboxShortcut": {
+      "label": "Filtrer samtaler fra denne indbakke",
+      "alreadyApplied": "Der filtreres allerede efter denne indbakke.",
+      "limitReached": "Indbakkefilteret er fuldt ({max} indbakker).",
+      "confirmTitle": "Føj denne indbakke til filteret?",
+      "confirmDescription": "Indbakkefilteret har allerede andre indbakker ({count}). {name} tilføjes, og de valgte indbakker bliver i filteret.",
+      "confirm": "Føj til filter"
     },
     "empty": "Ingen samtaler",
     "invalid": "Disse filtre kan ikke anvendes.",

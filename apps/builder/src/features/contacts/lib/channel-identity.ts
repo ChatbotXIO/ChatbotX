@@ -69,3 +69,23 @@ export const resolveSourceIdentity = (
   }
   return { labelKey: config.labelKey, value: sourceId }
 }
+
+/**
+ * The meaning of the identity labels that are a bare acronym. The label stays
+ * short so it fits the panel's narrow label column; the meaning is shown on
+ * hover.
+ */
+const IDENTITY_HINT_KEYS = new Map<string, string>([
+  ["fields.channelIdentity.psid", "fields.channelIdentity.hint.psid"],
+  ["fields.channelIdentity.igsid", "fields.channelIdentity.hint.igsid"],
+  ["fields.channelIdentity.bsuid", "fields.channelIdentity.hint.bsuid"],
+] satisfies [ContactIdentityLabelKey, string][])
+
+/** The translated meaning of an identity label (BSUID → "Business-Scoped User ID"), if it has one. */
+export const identityHint = (
+  labelKey: string,
+  t: (key: string) => string,
+): string | undefined => {
+  const hintKey = IDENTITY_HINT_KEYS.get(labelKey)
+  return hintKey ? t(hintKey) : undefined
+}

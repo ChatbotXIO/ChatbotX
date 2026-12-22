@@ -3425,10 +3425,10 @@
       "label": "ID contact"
     },
     "channelIdentity": {
-      "psid": "PSID (ID specific Paginii)",
-      "igsid": "IGSID (ID specific Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID de utilizator specific afacerii)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID utilizator Zalo",
       "telegramChatId": "ID chat Telegram",
       "tiktokUserId": "ID utilizator TikTok",
@@ -3436,7 +3436,12 @@
       "webchatGuestId": "ID vizitator Webchat",
       "externalId": "ID extern",
       "channelId": "ID canal",
-      "lineUserId": "ID utilizator LINE"
+      "lineUserId": "ID utilizator LINE",
+      "hint": {
+        "psid": "ID specific Paginii",
+        "igsid": "ID specific Instagram",
+        "bsuid": "ID de utilizator specific afacerii"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Urmărește afacerea",
@@ -17054,6 +17059,14 @@
       "label": "Filtrează conversațiile din această postare",
       "notFound": "Această postare nu este încă în lista ta de postări.",
       "error": "Postarea nu a putut fi căutată."
+    },
+    "inboxShortcut": {
+      "label": "Filtrează conversațiile din această căsuță",
+      "alreadyApplied": "Se filtrează deja după această căsuță.",
+      "limitReached": "Filtrul de căsuțe este plin ({max} căsuțe).",
+      "confirmTitle": "Adaugi această căsuță în filtru?",
+      "confirmDescription": "Filtrul de căsuțe are deja alte căsuțe ({count}). {name} va fi adăugată, iar căsuțele deja alese rămân în filtru.",
+      "confirm": "Adaugă în filtru"
     },
     "empty": "Nicio conversație",
     "invalid": "Aceste filtre nu pot fi aplicate.",

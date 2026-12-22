@@ -11,6 +11,7 @@ import {
 import type { ContactInboxResource } from "../../contact-inboxes/schema/resource"
 import type { ContactInboxProfile } from "../schema/query"
 import type { ContactEditableField } from "../schema/resource"
+import { identityHint } from "./channel-identity"
 
 type Translate = (key: string) => string
 type FormatNumber = (value: number) => string
@@ -166,6 +167,7 @@ export const buildScopedIdentityFields = (
         key: row.key,
         icon: row.icon,
         label: t(row.labelKey),
+        description: identityHint(row.labelKey, t),
         value,
         type: "shortText",
         readOnly: true,

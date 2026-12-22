@@ -1797,10 +1797,10 @@
       "label": "連絡先ID"
     },
     "channelIdentity": {
-      "psid": "PSID (ページスコープID)",
-      "igsid": "IGSID (InstagramスコープID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ビジネススコープのユーザーID)",
+      "bsuid": "BSUID",
       "zaloUserId": "ZaloユーザーID",
       "telegramChatId": "TelegramチャットID",
       "tiktokUserId": "TikTokユーザーID",
@@ -1808,7 +1808,12 @@
       "webchatGuestId": "WebチャットゲストID",
       "externalId": "外部ID",
       "channelId": "チャネルID",
-      "lineUserId": "LINEユーザーID"
+      "lineUserId": "LINEユーザーID",
+      "hint": {
+        "psid": "ページスコープID",
+        "igsid": "InstagramスコープID",
+        "bsuid": "ビジネススコープのユーザーID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "ビジネスをフォロー中",
@@ -17054,6 +17059,14 @@
       "label": "この投稿の会話で絞り込む",
       "notFound": "この投稿はまだ投稿リストにありません。",
       "error": "この投稿を検索できませんでした。"
+    },
+    "inboxShortcut": {
+      "label": "この受信箱の会話で絞り込む",
+      "alreadyApplied": "この受信箱ですでに絞り込んでいます。",
+      "limitReached": "受信箱フィルターが上限に達しています（{max} 件）。",
+      "confirmTitle": "この受信箱をフィルターに追加しますか？",
+      "confirmDescription": "受信箱フィルターにはすでに他の受信箱（{count} 件）があります。{name} が追加され、選択済みの受信箱はそのまま残ります。",
+      "confirm": "フィルターに追加"
     },
     "empty": "会話はありません",
     "invalid": "これらのフィルターは適用できません。",

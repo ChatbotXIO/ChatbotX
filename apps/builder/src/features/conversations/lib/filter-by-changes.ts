@@ -1,5 +1,5 @@
 import type { OrderStatus } from "@chatbotx.io/database/partials"
-import { MAX_FILTER_VALUES } from "../schema/query"
+import { MAX_FILTER_INBOXES, MAX_FILTER_VALUES } from "../schema/query"
 import type { InboxUrlFilters } from "./conversation-filter-url"
 
 /**
@@ -132,3 +132,19 @@ export const setInboxIds = (
   ...filters,
   inboxIds: inboxIds.length > 0 ? [...inboxIds] : undefined,
 })
+
+/**
+ * Adds one inbox to the funnel's Inbox field and keeps every inbox already
+ * chosen. Already chosen or a full field (`MAX_FILTER_INBOXES`) changes
+ * nothing: a longer list fails the URL check, which would drop them all.
+ */
+export const addInboxId = (
+  filters: InboxUrlFilters,
+  inboxId: string,
+): InboxUrlFilters => {
+  const chosen = filters.inboxIds ?? []
+  if (chosen.includes(inboxId) || chosen.length >= MAX_FILTER_INBOXES) {
+    return filters
+  }
+  return setInboxIds(filters, [...chosen, inboxId])
+}

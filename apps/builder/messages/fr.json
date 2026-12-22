@@ -1797,10 +1797,10 @@
       "label": "Identifiant du contact"
     },
     "channelIdentity": {
-      "psid": "PSID (ID propre à la Page)",
-      "igsid": "IGSID (ID propre à Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID utilisateur propre à l’entreprise)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID utilisateur Zalo",
       "telegramChatId": "ID de chat Telegram",
       "tiktokUserId": "ID utilisateur TikTok",
@@ -1808,7 +1808,12 @@
       "webchatGuestId": "ID visiteur Webchat",
       "externalId": "ID externe",
       "channelId": "ID du canal",
-      "lineUserId": "ID utilisateur LINE"
+      "lineUserId": "ID utilisateur LINE",
+      "hint": {
+        "psid": "ID propre à la Page",
+        "igsid": "ID propre à Instagram",
+        "bsuid": "ID utilisateur propre à l’entreprise"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Suit l'entreprise",
@@ -17054,6 +17059,14 @@
       "label": "Filtrer les conversations de cette publication",
       "notFound": "Cette publication n’est pas encore dans votre liste de publications.",
       "error": "Impossible de rechercher cette publication."
+    },
+    "inboxShortcut": {
+      "label": "Filtrer les conversations de cette boîte de réception",
+      "alreadyApplied": "Ce filtre de boîte de réception est déjà appliqué.",
+      "limitReached": "Le filtre de boîtes de réception est plein ({max} boîtes).",
+      "confirmTitle": "Ajouter cette boîte de réception au filtre ?",
+      "confirmDescription": "Le filtre de boîtes de réception contient déjà d’autres boîtes ({count}). {name} sera ajoutée et les boîtes déjà choisies restent dans le filtre.",
+      "confirm": "Ajouter au filtre"
     },
     "empty": "Aucune conversation",
     "invalid": "Ces filtres ne peuvent pas être appliqués.",

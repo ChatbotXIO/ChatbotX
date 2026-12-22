@@ -23,6 +23,7 @@ import {
   toRequestFilters,
 } from "../src/features/conversations/lib/conversation-filter-url"
 import {
+  addInboxId,
   setHasOrder,
   setUntagged,
   toggleAssignee,
@@ -32,6 +33,7 @@ import {
 import {
   hasProviderAiChannelConflict,
   inboxFilterViolations,
+  MAX_FILTER_INBOXES,
   MAX_FILTER_VALUES,
 } from "../src/features/conversations/schema/query"
 
@@ -952,6 +954,28 @@ describe("Filter by edits", () => {
       }
     }
     expect(apply()).toEqual({})
+  })
+
+  test("adding an inbox keeps the chosen ones and every other filter", () => {
+    expect(addInboxId({ inboxIds: ["9"], tagIds: ["5"] }, "1")).toEqual({
+      inboxIds: ["9", "1"],
+      tagIds: ["5"],
+    })
+    expect(addInboxId({}, "1")).toEqual({ inboxIds: ["1"] })
+  })
+
+  test("adding an inbox already chosen, or to a full Inbox field, changes nothing", () => {
+    const chosen = { inboxIds: ["1"] }
+    expect(addInboxId(chosen, "1")).toBe(chosen)
+
+    const full = {
+      inboxIds: Array.from(
+        { length: MAX_FILTER_INBOXES },
+        (_, i) => `${i + 10}`,
+      ),
+    }
+    expect(addInboxId(full, "1")).toBe(full)
+    expect(inboxFilterViolations(toRequestFilters(full))).toEqual([])
   })
 
   test("ticking a tag on one side takes it off the other and ends No tags", () => {

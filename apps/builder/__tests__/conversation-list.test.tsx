@@ -72,6 +72,8 @@ const storeState = {
   refreshLoadedReview: vi.fn(),
   prependConversation: vi.fn(),
   initActiveConversationFromUrl: vi.fn().mockResolvedValue(undefined),
+  requestedFunnelChannel: null as string | null,
+  requestFunnelChannel: vi.fn(),
 }
 vi.mock("@/features/chat/store/chat-store-provider", () => ({
   useChatStore: (selector: (state: typeof storeState) => unknown) =>
@@ -102,6 +104,7 @@ describe("ConversationList", () => {
     storeState.isLoadingConversation = false
     storeState.conversationListFailure = null
     storeState.filters = { resolution: "all" }
+    storeState.requestedFunnelChannel = null
     storeState.loadMoreConversations.mockResolvedValue(undefined)
     capturedProps.current = null
     container = document.createElement("div")
@@ -187,6 +190,19 @@ describe("ConversationList", () => {
       'input[name="keyword"]',
     )
     expect(search?.value).toBe("refund")
+  })
+
+  test("a channel asked from outside the list replaces the funnel's channel and is cleared", () => {
+    storeState.isFirstLoadConversation = false
+    storeState.filters = { channel: "zalo", resolution: "all" }
+    storeState.requestedFunnelChannel = "omnichannel"
+
+    renderList()
+
+    // Every channel is no channel restriction: the list reloads without one.
+    expect(storeState.setFilters).toHaveBeenCalledTimes(1)
+    expect(storeState.setFilters.mock.calls[0]?.[0]?.channel).toBeUndefined()
+    expect(storeState.requestFunnelChannel).toHaveBeenCalledWith(null)
   })
 
   test("skips the mount load when the server already seeded the first page", () => {

@@ -2094,10 +2094,10 @@
       "label": "Contact ID"
     },
     "channelIdentity": {
-      "psid": "PSID (Page-Scoped ID)",
-      "igsid": "IGSID (Instagram-Scoped ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (Business-Scoped User ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo User ID",
       "lineUserId": "LINE User ID",
       "telegramChatId": "Telegram Chat ID",
@@ -2105,7 +2105,12 @@
       "threadsUsername": "Threads Username",
       "webchatGuestId": "Webchat Guest ID",
       "externalId": "External ID",
-      "channelId": "Channel ID"
+      "channelId": "Channel ID",
+      "hint": {
+        "psid": "Page-Scoped ID",
+        "igsid": "Instagram-Scoped ID",
+        "bsuid": "Business-Scoped User ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Follows business",
@@ -17054,6 +17059,14 @@
       "label": "Filter conversations from this post",
       "notFound": "This post is not in your post list yet.",
       "error": "Could not look up this post."
+    },
+    "inboxShortcut": {
+      "label": "Filter conversations from this inbox",
+      "alreadyApplied": "Already filtering by this inbox.",
+      "limitReached": "The inbox filter is full ({max} inboxes).",
+      "confirmTitle": "Add this inbox to the filter?",
+      "confirmDescription": "The inbox filter already has other inboxes ({count}). {name} will be added and the inboxes already chosen stay in the filter.",
+      "confirm": "Add to filter"
     },
     "empty": "No conversations",
     "invalid": "These filters can't be applied.",

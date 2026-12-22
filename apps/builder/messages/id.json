@@ -1797,10 +1797,10 @@
       "label": "ID Kontak"
     },
     "channelIdentity": {
-      "psid": "PSID (ID khusus Halaman)",
-      "igsid": "IGSID (ID khusus Instagram)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (ID pengguna khusus bisnis)",
+      "bsuid": "BSUID",
       "zaloUserId": "ID Pengguna Zalo",
       "telegramChatId": "ID Chat Telegram",
       "tiktokUserId": "ID Pengguna TikTok",
@@ -1808,7 +1808,12 @@
       "webchatGuestId": "ID Tamu Webchat",
       "externalId": "ID Eksternal",
       "channelId": "ID Kanal",
-      "lineUserId": "ID Pengguna LINE"
+      "lineUserId": "ID Pengguna LINE",
+      "hint": {
+        "psid": "ID khusus Halaman",
+        "igsid": "ID khusus Instagram",
+        "bsuid": "ID pengguna khusus bisnis"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Mengikuti bisnis",
@@ -17054,6 +17059,14 @@
       "label": "Filter percakapan dari postingan ini",
       "notFound": "Postingan ini belum ada di daftar postingan Anda.",
       "error": "Tidak dapat mencari postingan ini."
+    },
+    "inboxShortcut": {
+      "label": "Filter percakapan dari kotak masuk ini",
+      "alreadyApplied": "Sudah memfilter berdasarkan kotak masuk ini.",
+      "limitReached": "Filter kotak masuk sudah penuh ({max} kotak masuk).",
+      "confirmTitle": "Tambahkan kotak masuk ini ke filter?",
+      "confirmDescription": "Filter kotak masuk sudah berisi kotak masuk lain ({count}). {name} akan ditambahkan dan kotak masuk yang sudah dipilih tetap ada di filter.",
+      "confirm": "Tambahkan ke filter"
     },
     "empty": "Tidak ada percakapan",
     "invalid": "Filter ini tidak dapat diterapkan.",

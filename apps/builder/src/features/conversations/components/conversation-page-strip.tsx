@@ -2,10 +2,10 @@
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@chatbotx.io/ui/components/ui/tooltip"
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@chatbotx.io/ui/components/ui/popover"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
@@ -17,6 +17,10 @@ import { InboxPageAvatar } from "../../inboxes/components/inbox-page-avatar"
 import { useInboxAvatars } from "../../inboxes/hooks/use-inbox-avatars"
 import type { InboxAvatarResource } from "../../inboxes/schema/action"
 import type { ListConversationItemResource } from "../schema/resource"
+import {
+  InboxFilterButton,
+  useInboxFilterShortcut,
+} from "./inbox-filter-shortcut"
 
 type ContactInbox = ListConversationItemResource["contactInboxes"][number]
 
@@ -74,100 +78,126 @@ const WEB_URL = /^https?:\/\//i
 /** The page link is built by the server; still, only a web address opens. */
 const isWebUrl = (url: string): boolean => WEB_URL.test(url)
 
-const CHIP_CLASS =
-  "flex min-w-0 max-w-52 shrink-0 items-center gap-1.5 rounded-full border border-transparent py-0.5 ps-0.5 pe-2.5"
+type FilterByInbox = ReturnType<typeof useInboxFilterShortcut>["filterByInbox"]
 
+/**
+ * One page: its picture, its channel with the filter shortcut, and its name,
+ * which opens the page on its network when it has a web URL. The chip itself
+ * is not the link, so the filter button is never nested in an anchor.
+ */
 function PageChip({
   contactInbox,
-  isCurrent,
+  onFilter,
   page,
 }: {
   contactInbox: ContactInbox
-  isCurrent: boolean
+  onFilter: FilterByInbox
   page: InboxAvatarResource | undefined
 }) {
   const t = useTranslations()
   const channel = contactInbox.channel as ChannelType
   const { defaultLabelKey } =
     INBOX_ICON_CONFIG[channel] ?? INBOX_ICON_CONFIG.omnichannel
-  const channelLabel = t(defaultLabelKey)
-  const className = cn(
-    CHIP_CLASS,
-    isCurrent && "border-border bg-background shadow-xs",
-  )
-  const content = (
-    <>
+  const { name } = contactInbox.inbox
+  const nameClass = "truncate font-medium text-xs"
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 py-0.5 ps-0.5 pe-2.5">
       <InboxPageAvatar avatar={page?.avatar ?? null} channel={channel} />
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[0.6875rem] text-muted-foreground">
-          {channelLabel}
+        <span className="flex min-w-0 items-center gap-0.5">
+          <span className="truncate text-[0.6875rem] text-muted-foreground">
+            {t(defaultLabelKey)}
+          </span>
+          <InboxFilterButton
+            inboxName={name}
+            onClick={() =>
+              onFilter({ id: contactInbox.inboxId, name, channel })
+            }
+          />
         </span>
-        <span className="truncate font-medium text-xs group-hover/page-link:underline">
-          {contactInbox.inbox.name}
-        </span>
-      </span>
-    </>
-  )
-  // The page opens on its network; a channel without a page URL stays plain.
-  if (page?.profileUrl && isWebUrl(page.profileUrl)) {
-    return (
-      <a
-        aria-label={t("composer.openProfile", {
-          name: contactInbox.inbox.name,
-          network: PROVIDER_LABELS[page.provider],
-        })}
-        className={cn(
-          className,
-          "group/page-link outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        {/* The page opens on its network; a channel without a page URL stays plain. */}
+        {page?.profileUrl && isWebUrl(page.profileUrl) ? (
+          <a
+            aria-label={t("composer.openProfile", {
+              name,
+              network: PROVIDER_LABELS[page.provider],
+            })}
+            className={cn(
+              nameClass,
+              "rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+            )}
+            href={page.profileUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+            title={name}
+          >
+            {name}
+          </a>
+        ) : (
+          <span className={nameClass} title={name}>
+            {name}
+          </span>
         )}
-        href={page.profileUrl}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        {content}
-      </a>
-    )
-  }
-  return <span className={className}>{content}</span>
+      </span>
+    </span>
+  )
 }
 
 function MorePages({
   className,
   contactInboxes,
+  avatarByInbox,
+  onFilter,
 }: {
   className?: string
   contactInboxes: readonly ContactInbox[]
+  avatarByInbox: ReadonlyMap<string, InboxAvatarResource>
+  onFilter: FilterByInbox
 }) {
   const t = useTranslations("conversationPages")
   if (contactInboxes.length === 0) {
     return null
   }
+  // A popover, not a tooltip: each folded page keeps its own filter shortcut
+  // and link, which a hover-only tooltip could not offer.
   return (
-    <Tooltip>
-      <TooltipTrigger
+    <Popover>
+      <PopoverTrigger
         render={
-          <span
+          <button
             className={cn(
-              "shrink-0 rounded-full border border-dashed px-2.5 py-0.5 font-medium text-muted-foreground text-xs",
+              "shrink-0 rounded-full border border-dashed px-2.5 py-0.5 font-medium text-muted-foreground text-xs outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               className,
             )}
-          >
-            {t("morePages", { count: contactInboxes.length })}
-          </span>
+            type="button"
+          />
         }
-      />
-      <TooltipContent align="center" side="bottom">
-        {contactInboxes
-          .map((contactInbox) => contactInbox.inbox.name)
-          .join(", ")}
-      </TooltipContent>
-    </Tooltip>
+      >
+        {t("morePages", { count: contactInboxes.length })}
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="flex w-auto max-w-80 flex-col gap-1 overflow-y-auto p-1.5"
+        side="bottom"
+        // A contact on many pages: the list scrolls inside the viewport.
+        style={{ maxHeight: "calc(var(--available-height) - 0.5rem)" }}
+      >
+        {contactInboxes.map((contactInbox) => (
+          <PageChip
+            contactInbox={contactInbox}
+            key={contactInbox.id}
+            onFilter={onFilter}
+            page={avatarByInbox.get(contactInbox.inboxId)}
+          />
+        ))}
+      </PopoverContent>
+    </Popover>
   )
 }
 
 /**
  * The strip under the inbox conversation header: every page (inbox) the
- * contact talks to, the one with the latest message first and highlighted,
+ * contact talks to, the one with the latest message first,
  * then the time of the last message. On a narrow column only that first
  * page keeps its chip; the others fold into "+N".
  */
@@ -190,6 +220,7 @@ export function ConversationPageStrip({
   )
   const inboxIds = useMemo(() => pages.map((page) => page.inboxId), [pages])
   const avatarByInbox = useInboxAvatars(workspaceId, inboxIds)
+  const { filterByInbox, confirmDialog } = useInboxFilterShortcut()
 
   const [current] = pages
   if (!current) {
@@ -213,27 +244,32 @@ export function ConversationPageStrip({
       >
         {shownWide.map((page, index) => (
           <span
+            // Every page takes the room it needs and truncates only when the
+            // strip runs out of it.
             className={cn(
-              "min-w-0",
+              "flex min-w-0",
               index > 0 && "@max-lg/page-strip:hidden",
-              index === 0 ? "flex" : "flex shrink-0",
             )}
             key={page.id}
           >
             <PageChip
               contactInbox={page}
-              isCurrent={pages.length > 1 && index === 0}
+              onFilter={filterByInbox}
               page={avatarByInbox.get(page.inboxId)}
             />
           </span>
         ))}
         <MorePages
+          avatarByInbox={avatarByInbox}
           className="@lg/page-strip:hidden"
           contactInboxes={pages.slice(1)}
+          onFilter={filterByInbox}
         />
         <MorePages
+          avatarByInbox={avatarByInbox}
           className="@max-lg/page-strip:hidden"
           contactInboxes={pages.slice(MAX_VISIBLE_PAGES)}
+          onFilter={filterByInbox}
         />
       </section>
       {lastMessageAt && (
@@ -246,6 +282,7 @@ export function ConversationPageStrip({
           </time>
         </div>
       )}
+      {confirmDialog}
     </div>
   )
 }

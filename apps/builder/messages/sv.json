@@ -3080,10 +3080,10 @@
       "label": "Kontakt-ID"
     },
     "channelIdentity": {
-      "psid": "PSID (sidspecifikt ID)",
-      "igsid": "IGSID (Instagram-specifikt ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (företagsspecifikt användar-ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo-användar-ID",
       "telegramChatId": "Telegram-chatt-ID",
       "tiktokUserId": "TikTok-användar-ID",
@@ -3091,7 +3091,12 @@
       "webchatGuestId": "Webbchatt-gäst-ID",
       "externalId": "Externt ID",
       "channelId": "Kanal-ID",
-      "lineUserId": "LINE-användar-ID"
+      "lineUserId": "LINE-användar-ID",
+      "hint": {
+        "psid": "sidspecifikt ID",
+        "igsid": "Instagram-specifikt ID",
+        "bsuid": "företagsspecifikt användar-ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Följer företaget",
@@ -17054,6 +17059,14 @@
       "label": "Filtrera konversationer från det här inlägget",
       "notFound": "Det här inlägget finns inte i din inläggslista ännu.",
       "error": "Inlägget kunde inte slås upp."
+    },
+    "inboxShortcut": {
+      "label": "Filtrera konversationer från den här inkorgen",
+      "alreadyApplied": "Det filtreras redan på den här inkorgen.",
+      "limitReached": "Inkorgsfiltret är fullt ({max} inkorgar).",
+      "confirmTitle": "Lägg till den här inkorgen i filtret?",
+      "confirmDescription": "Inkorgsfiltret har redan andra inkorgar ({count}). {name} läggs till och de valda inkorgarna stannar kvar i filtret.",
+      "confirm": "Lägg till i filtret"
     },
     "empty": "Inga konversationer",
     "invalid": "Dessa filter kan inte tillämpas.",

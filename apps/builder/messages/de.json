@@ -1797,10 +1797,10 @@
       "label": "Kontakt-ID"
     },
     "channelIdentity": {
-      "psid": "PSID (seitenbezogene ID)",
-      "igsid": "IGSID (Instagram-bezogene ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (unternehmensbezogene Nutzer-ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo-Benutzer-ID",
       "telegramChatId": "Telegram-Chat-ID",
       "tiktokUserId": "TikTok-Benutzer-ID",
@@ -1808,7 +1808,12 @@
       "webchatGuestId": "Webchat-Gast-ID",
       "externalId": "Externe ID",
       "channelId": "Kanal-ID",
-      "lineUserId": "LINE-Benutzer-ID"
+      "lineUserId": "LINE-Benutzer-ID",
+      "hint": {
+        "psid": "seitenbezogene ID",
+        "igsid": "Instagram-bezogene ID",
+        "bsuid": "unternehmensbezogene Nutzer-ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Folgt dem Unternehmen",
@@ -17054,6 +17059,14 @@
       "label": "Unterhaltungen dieses Beitrags filtern",
       "notFound": "Dieser Beitrag ist noch nicht in deiner Beitragsliste.",
       "error": "Dieser Beitrag konnte nicht gefunden werden."
+    },
+    "inboxShortcut": {
+      "label": "Unterhaltungen aus diesem Posteingang filtern",
+      "alreadyApplied": "Es wird bereits nach diesem Posteingang gefiltert.",
+      "limitReached": "Der Posteingangsfilter ist voll ({max} Posteingänge).",
+      "confirmTitle": "Diesen Posteingang zum Filter hinzufügen?",
+      "confirmDescription": "Der Posteingangsfilter enthält bereits andere Posteingänge ({count}). {name} wird hinzugefügt, die bereits gewählten Posteingänge bleiben im Filter.",
+      "confirm": "Zum Filter hinzufügen"
     },
     "empty": "Keine Unterhaltungen",
     "invalid": "Diese Filter können nicht angewendet werden.",

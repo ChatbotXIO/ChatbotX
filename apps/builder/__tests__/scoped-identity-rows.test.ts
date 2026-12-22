@@ -125,6 +125,24 @@ describe("buildScopedIdentityFields", () => {
     ).toEqual({ sourceUserId: "bsuid-1" })
   })
 
+  test("the BSUID row carries its meaning for the hover; the username row has none", () => {
+    const rows = buildScopedIdentityFields(
+      buildInbox({
+        channel: "whatsapp",
+        sourceUserId: "bsuid-1",
+        sourceUsername: "ada",
+      }),
+      context,
+    )
+    expect(rows.map(({ key, description }) => ({ key, description }))).toEqual([
+      {
+        key: "sourceUserId",
+        description: t("fields.channelIdentity.hint.bsuid"),
+      },
+      { key: "sourceUsername", description: undefined },
+    ])
+  })
+
   test("an unknown channel or missing inbox yields no rows", () => {
     expect(buildScopedIdentityFields(undefined, context)).toEqual([])
     expect(

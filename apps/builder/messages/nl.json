@@ -1529,10 +1529,10 @@
       "label": "Contact-ID"
     },
     "channelIdentity": {
-      "psid": "PSID (paginagebonden ID)",
-      "igsid": "IGSID (Instagram-gebonden ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (bedrijfsgebonden gebruikers-ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo-gebruikers-ID",
       "telegramChatId": "Telegram-chat-ID",
       "tiktokUserId": "TikTok-gebruikers-ID",
@@ -1540,7 +1540,12 @@
       "webchatGuestId": "Webchat-gast-ID",
       "externalId": "Externe ID",
       "channelId": "Kanaal-ID",
-      "lineUserId": "LINE-gebruikers-ID"
+      "lineUserId": "LINE-gebruikers-ID",
+      "hint": {
+        "psid": "paginagebonden ID",
+        "igsid": "Instagram-gebonden ID",
+        "bsuid": "bedrijfsgebonden gebruikers-ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "Volgt het bedrijf",
@@ -17054,6 +17059,14 @@
       "label": "Gesprekken van dit bericht filteren",
       "notFound": "Dit bericht staat nog niet in je berichtenlijst.",
       "error": "Dit bericht kon niet worden opgezocht."
+    },
+    "inboxShortcut": {
+      "label": "Gesprekken uit deze inbox filteren",
+      "alreadyApplied": "Er wordt al op deze inbox gefilterd.",
+      "limitReached": "Het inboxfilter is vol ({max} inboxen).",
+      "confirmTitle": "Deze inbox aan het filter toevoegen?",
+      "confirmDescription": "Het inboxfilter bevat al andere inboxen ({count}). {name} wordt toegevoegd en de gekozen inboxen blijven in het filter.",
+      "confirm": "Aan filter toevoegen"
     },
     "empty": "Geen gesprekken",
     "invalid": "Deze filters kunnen niet worden toegepast.",

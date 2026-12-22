@@ -415,10 +415,10 @@
       "label": "聯絡人 ID"
     },
     "channelIdentity": {
-      "psid": "PSID (粉絲專頁範圍 ID)",
-      "igsid": "IGSID (Instagram 範圍 ID)",
+      "psid": "PSID",
+      "igsid": "IGSID",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID (企業範圍用戶 ID)",
+      "bsuid": "BSUID",
       "zaloUserId": "Zalo 使用者 ID",
       "telegramChatId": "Telegram 聊天 ID",
       "tiktokUserId": "TikTok 使用者 ID",
@@ -426,7 +426,12 @@
       "webchatGuestId": "網頁聊天訪客 ID",
       "externalId": "外部 ID",
       "channelId": "頻道 ID",
-      "lineUserId": "LINE 使用者 ID"
+      "lineUserId": "LINE 使用者 ID",
+      "hint": {
+        "psid": "粉絲專頁範圍 ID",
+        "igsid": "Instagram 範圍 ID",
+        "bsuid": "企業範圍用戶 ID"
+      }
     },
     "channelProfile": {
       "followsBusiness": "已追蹤商家",
@@ -17054,6 +17059,14 @@
       "label": "篩選此貼文的對話",
       "notFound": "此貼文尚未在你的貼文列表中。",
       "error": "無法查找此貼文。"
+    },
+    "inboxShortcut": {
+      "label": "篩選此收件匣的對話",
+      "alreadyApplied": "已依此收件匣篩選。",
+      "limitReached": "收件匣篩選已滿（{max} 個）。",
+      "confirmTitle": "將此收件匣加入篩選？",
+      "confirmDescription": "收件匣篩選中已有其他收件匣（{count} 個）。將新增 {name}，已選的收件匣仍保留在篩選中。",
+      "confirm": "加入篩選"
     },
     "empty": "沒有對話",
     "invalid": "無法套用這些篩選條件。",
