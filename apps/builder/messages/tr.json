@@ -14753,6 +14753,13 @@
     "previewLabel": "Tema rengi önizlemesi",
     "previewPlaceholder": "Etiket adı"
   },
+  "tagPosition": {
+    "column": "No",
+    "label": "Görüntüleme sırası",
+    "placeholder": "Ayarlanmadı",
+    "hint": "Numarası olan etiketler bu sırayla önce gösterilir. Etiketi onlardan sonra göstermek için boş bırakın (renkli etiketler önce).",
+    "invalid": "1 ile {max} arasında bir tam sayı girin veya boş bırakın."
+  },
   "composerTags": {
     "title": "Etiketler",
     "searchLabel": "Etiket ara",

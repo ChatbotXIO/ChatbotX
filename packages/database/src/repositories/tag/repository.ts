@@ -1,7 +1,6 @@
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import {
   and,
-  asc,
   type DatabaseClient,
   db,
   eq,
@@ -50,9 +49,27 @@ export type TagOptionPage = {
 const anyOf = (column: AnyPgColumn, ids: string[]) =>
   sql`${column} = ANY(${sql.param(ids)}::bigint[])`
 
+/**
+ * The display order of tags wherever they are listed as chips: tags with a
+ * position first, by position; then the rest, colored before uncolored, by
+ * name; id breaks ties. Pass the table a relational query hands its
+ * `orderBy` callback, so the columns carry that query's alias.
+ */
+export const tagDisplayOrder = (
+  table: Pick<typeof tagModel, "position" | "color" | "name" | "id"> = tagModel,
+) => [
+  sql`${table.position} ASC NULLS LAST`,
+  sql`(${table.color} IS NULL) ASC`,
+  sql`${table.name} ASC`,
+  sql`${table.id} ASC`,
+]
+
+/** Where a re-positioned tag goes among tags that share its new position. */
+export type TagPositionTie = "first" | "last"
+
 export const tagRepository = {
   /**
-   * Live tags of a workspace by name then id, one page at a time, optionally
+   * Live tags of a workspace in display order, one page at a time, optionally
    * filtered by a name substring. Unlike the management list it counts no
    * contacts per tag: id, name and color only.
    *
@@ -111,14 +128,14 @@ export const tagRepository = {
             })
             .from(tagModel)
             .where(where)
-            .orderBy(asc(tagModel.name), asc(tagModel.id))
+            .orderBy(...tagDisplayOrder())
             .limit(input.perPage)
             .offset(offset)
         : tx
             .select(optionColumns)
             .from(tagModel)
             .where(where)
-            .orderBy(asc(tagModel.name), asc(tagModel.id))
+            .orderBy(...tagDisplayOrder())
             .limit(input.perPage)
             .offset(offset),
       tx.$count(tagModel, where),
@@ -158,7 +175,7 @@ export const tagRepository = {
   },
 
   /**
-   * The first `limit` tags (by name, then id) of each contact, and each
+   * The first `limit` tags (in display order) of each contact, and each
    * contact's total tag count, in two statements per slice of
    * `TAG_PREVIEW_CONTACT_CHUNK_SIZE` contacts (a page is normally one slice).
    * Soft-deleted tags and tags of other workspaces are excluded. Every
@@ -198,6 +215,63 @@ export const tagRepository = {
     }
     return result
   },
+
+  /**
+   * Serializes position writes of one workspace until the transaction ends,
+   * so two members re-ordering at once cannot leave duplicate positions.
+   */
+  async lockPositions(workspaceId: string, tx: DatabaseClient): Promise<void> {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${`tag-position:${workspaceId}`}, 0))`,
+    )
+  },
+
+  /**
+   * Renumbers the live, positioned tags of a workspace to 1..N in their
+   * current order, closing gaps and resolving duplicates. `moved` puts that
+   * tag first or last among the tags sharing its position: first when it
+   * moved up (or just got a position), last when it moved down, so the tags it
+   * passes shift by one. Rows already at their number are not written. Call it
+   * under `lockPositions`.
+   */
+  async renumberPositions(
+    input: {
+      workspaceId: string
+      moved?: { id: string; tie: TagPositionTie }
+    },
+    tx: DatabaseClient,
+  ): Promise<void> {
+    const { moved } = input
+    const movedRank = moved
+      ? sql`CASE WHEN ${tagModel.id} = ${moved.id} THEN ${sql.raw(moved.tie === "first" ? "-1" : "1")} ELSE 0 END`
+      : sql`0`
+    const ranked = tx
+      .select({
+        id: tagModel.id,
+        rank: sql<number>`row_number() OVER (ORDER BY ${tagModel.position}, ${movedRank}, ${tagModel.name}, ${tagModel.id})`.as(
+          "rank",
+        ),
+      })
+      .from(tagModel)
+      .where(
+        and(
+          eq(tagModel.workspaceId, input.workspaceId),
+          isNull(tagModel.deletedAt),
+          isNotNull(tagModel.position),
+        ),
+      )
+      .as("ranked")
+    await tx
+      .update(tagModel)
+      .set({ position: sql`${ranked.rank}` })
+      .from(ranked)
+      .where(
+        and(
+          eq(tagModel.id, ranked.id),
+          sql`${tagModel.position} IS DISTINCT FROM ${ranked.rank}`,
+        ),
+      )
+  },
 }
 
 /** Two statements for at most `TAG_PREVIEW_CONTACT_CHUNK_SIZE` contacts. */
@@ -220,10 +294,9 @@ async function readTagPreviewSlice(
       id: tagModel.id,
       name: tagModel.name,
       color: tagModel.color,
-      position:
-        sql<number>`row_number() OVER (PARTITION BY ${contactsToTagsModel.contactId} ORDER BY ${tagModel.name}, ${tagModel.id})`.as(
-          "position",
-        ),
+      rank: sql<number>`row_number() OVER (PARTITION BY ${contactsToTagsModel.contactId} ORDER BY ${sql.join(tagDisplayOrder(), sql`, `)})`.as(
+        "rank",
+      ),
     })
     .from(contactsToTagsModel)
     .innerJoin(tagModel, eq(tagModel.id, contactsToTagsModel.tagId))
@@ -239,8 +312,8 @@ async function readTagPreviewSlice(
         color: ranked.color,
       })
       .from(ranked)
-      .where(lte(ranked.position, input.limit))
-      .orderBy(ranked.contactId, ranked.position),
+      .where(lte(ranked.rank, input.limit))
+      .orderBy(ranked.contactId, ranked.rank),
     tx
       .select({
         contactId: contactsToTagsModel.contactId,

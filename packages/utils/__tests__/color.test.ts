@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest"
 import {
-  contrastRatio,
   HEX_COLOR_PATTERN,
   hexColorSchema,
   READABLE_TEXT_DARK,
@@ -86,9 +85,9 @@ describe("tagGridCellStyle", () => {
     })
   })
 
-  test("an unapplied tag is the color at 40% alpha with white text", () => {
+  test("an unapplied tag is an opaque pastel (70% color, 30% white) with white text", () => {
     expect(tagGridCellStyle("#16A34A", false)).toEqual({
-      backgroundColor: "rgba(22, 163, 74, 0.4)",
+      backgroundColor: "#5cbf80",
       color: "#ffffff",
       dotColor: "#ffffff",
       needsOutline: false,
@@ -104,9 +103,7 @@ describe("tagGridCellStyle", () => {
     expect(tagGridCellStyle(color, true).backgroundColor).toBe(
       TAG_GRID_NEUTRAL_COLOR,
     )
-    expect(tagGridCellStyle(color, false).backgroundColor).toBe(
-      "rgba(140, 140, 140, 0.4)",
-    )
+    expect(tagGridCellStyle(color, false).backgroundColor).toBe("#afafaf")
   })
 
   test("a nearly white tag gets muted text and dot, and an opaque faded fill when not applied", () => {
@@ -158,48 +155,17 @@ describe("solidTagBadgeStyle", () => {
   })
 
   test.each([
-    "#0E2F44",
-    "#FF7A45",
-    "#FFC53D",
-    "#1CAE67",
-    "#8C8C8C",
-    "#FFFFFF",
+    ...TAG_PRESET_COLORS,
+    TAG_GRID_NEUTRAL_COLOR,
     "#000000",
-  ])("its text meets WCAG AA (4.5:1) on %s", (color) => {
-    const style = solidTagBadgeStyle(color)
-    expect(
-      contrastRatio(style.backgroundColor, style.color),
-    ).toBeGreaterThanOrEqual(4.5)
+  ])("has white text on %s, like the composer grid", (color) => {
+    expect(solidTagBadgeStyle(color).color).toBe(READABLE_TEXT_LIGHT)
   })
 
-  test("a mid grey where white (4.29:1) and slate both miss AA gets black text", () => {
-    const style = solidTagBadgeStyle("#7A7A7A")
-    expect(contrastRatio("#7A7A7A", READABLE_TEXT_LIGHT)).toBeLessThan(4.5)
-    expect(style.color).toBe("#000000")
-    expect(
-      contrastRatio(style.backgroundColor, style.color),
-    ).toBeGreaterThanOrEqual(4.5)
-  })
-
-  test("keeps the readable dark or light text wherever it already reaches AA", () => {
-    for (const color of ["#0E2F44", "#FFC53D", "#FFFFFF"]) {
-      const style = solidTagBadgeStyle(color)
-      expect(style.color).toBe(readableTextColor(style.backgroundColor))
-    }
-  })
-
-  test("a sweep of greys and every preset colour reaches AA", () => {
-    const greys = Array.from({ length: 256 }, (_, byte) => {
-      const part = byte.toString(16).padStart(2, "0").toUpperCase()
-      return `#${part}${part}${part}`
-    })
-    for (const color of [...greys, ...TAG_PRESET_COLORS]) {
-      const style = solidTagBadgeStyle(color)
-      expect(
-        contrastRatio(style.backgroundColor, style.color),
-        color,
-      ).toBeGreaterThanOrEqual(4.5)
-    }
+  test("a nearly white tag gets the grid's muted text, so its name stays visible", () => {
+    const style = solidTagBadgeStyle("#FFFFFF")
+    expect(style.color).toBe(tagGridCellStyle("#FFFFFF", true).color)
+    expect(style.color).not.toBe(style.backgroundColor)
   })
 
   test("gives a nearly white tag a faint border so it does not read as a hole", () => {

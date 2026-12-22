@@ -26,8 +26,9 @@ import {
   COMPOSER_TAG_PAGE_SIZE,
   COMPOSER_TAG_SEARCH_DEBOUNCE_MS,
   type ComposerTagDisabledReason,
-  chunkRemainderFirst,
+  chunkBottomUp,
   composerTagColumns,
+  isClippedBy,
   isContactAccessError,
   isTagShownApplied,
   nextTagPageParam,
@@ -62,6 +63,12 @@ type TagChipProps = {
   onFocus: (event: FocusEvent<HTMLButtonElement>) => void
 }
 
+/**
+ * The soft panel behind the cells: its fill shows through the 2px gaps as grid
+ * lines. The padding is inside the collapsed height, so it is added to it.
+ */
+const COMPOSER_TAG_PANEL_CLASS = "rounded-md bg-muted p-0.5"
+
 function TagChip({
   tag,
   isApplied,
@@ -75,7 +82,7 @@ function TagChip({
     <button
       aria-pressed={isApplied}
       className={cn(
-        "relative min-w-0 flex-1 basis-0 cursor-pointer truncate rounded-[2px] px-2 text-center font-normal text-[10px] normal-case leading-[20px] tracking-normal subpixel-antialiased outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset enabled:hover:opacity-70 disabled:cursor-not-allowed",
+        "relative min-w-0 flex-1 basis-0 cursor-pointer truncate rounded-none px-2 text-center font-normal text-[11px] normal-case leading-[20px] tracking-normal subpixel-antialiased outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset enabled:hover:opacity-70 disabled:cursor-not-allowed",
         // Nearly white tags would read as holes.
         cellStyle.needsOutline && "ring-1 ring-black/10 ring-inset",
         isDisabled && "opacity-50",
@@ -107,8 +114,9 @@ function TagChip({
 
 /**
  * Every workspace tag as an equal-width cell above the composer: full color and a corner dot on the ones the open contact
- * has (`applied`, from the options call), 40% color on the rest, laid out in
- * rows with the short remainder row first. A click adds or
+ * has (`applied`, from the options call), an opaque pastel of it on the rest,
+ * laid out bottom-up: the first tags on the row nearest the composer, the
+ * short remainder row on top. A click adds or
  * removes the tag at once; the cached pages are patched when the request
  * settles (`useComposerTagToggle`).
  */
@@ -180,10 +188,7 @@ export function ComposerTagGrid({
       ),
     [tagsQuery.data],
   )
-  const rows = useMemo(
-    () => chunkRemainderFirst(tags, columns),
-    [tags, columns],
-  )
+  const rows = useMemo(() => chunkBottomUp(tags, columns), [tags, columns])
 
   // Cells per row and whether the rows need more than the collapsed height;
   // re-measured when the list or the available width changes.
@@ -216,10 +221,14 @@ export function ComposerTagGrid({
   // A chip clipped by the collapsed height: expand so focus never scrolls
   // the hidden container.
   const onFocusChip = (event: FocusEvent<HTMLButtonElement>) => {
-    const target = event.currentTarget
+    const grid = gridRef.current
     if (
       !isExpanded &&
-      target.offsetTop + target.offsetHeight > COMPOSER_TAG_COLLAPSED_MAX_PX
+      grid &&
+      isClippedBy(
+        event.currentTarget.getBoundingClientRect(),
+        grid.getBoundingClientRect(),
+      )
     ) {
       setIsExpanded(true)
     }
@@ -290,10 +299,10 @@ export function ComposerTagGrid({
       )}
 
       {isLoading && (
-        <div aria-busy className="flex gap-px">
+        <div aria-busy className={`flex gap-0.5 ${COMPOSER_TAG_PANEL_CLASS}`}>
           {SKELETON_CHIP_KEYS.map((key) => (
             <Skeleton
-              className="h-[20px] min-w-0 flex-1 rounded-[2px]"
+              className="h-[20px] min-w-0 flex-1 rounded-none"
               key={key}
             />
           ))}
@@ -324,7 +333,10 @@ export function ComposerTagGrid({
       {tags.length > 0 && (
         <div
           className={cn(
-            "relative flex flex-col gap-px",
+            // Bottom-up rows (see `chunkBottomUp`): when collapsed, the
+            // overflow is cut at the top, so the first tags stay visible.
+            "relative flex flex-col-reverse gap-0.5",
+            COMPOSER_TAG_PANEL_CLASS,
             isExpanded ? "max-h-52 overflow-y-auto" : "overflow-hidden",
           )}
           ref={gridRef}
@@ -335,7 +347,7 @@ export function ComposerTagGrid({
           }
         >
           {rows.map((row) => (
-            <div className="flex gap-px" key={row[0]?.id}>
+            <div className="flex gap-0.5" key={row[0]?.id}>
               {row.map((tag) => (
                 <TagChip
                   isApplied={isTagShownApplied({

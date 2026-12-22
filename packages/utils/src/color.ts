@@ -60,12 +60,24 @@ export const readableTextColor = (hex: string): string => {
 /** Fill of a grid cell whose tag has no color. */
 export const TAG_GRID_NEUTRAL_COLOR = "#8C8C8C"
 
-/** Share of the tag color kept in the fill of a cell the contact does not have. */
-export const TAG_GRID_UNAPPLIED_ALPHA = 0.4
+/**
+ * Share of the tag color kept in the fill of a cell the contact does not have,
+ * the rest being white: an opaque pastel that looks the same on a light or a
+ * dark page (an alpha would let a dark page turn it muddy).
+ */
+export const TAG_GRID_UNAPPLIED_COLOR_SHARE = 0.7
 
-/** `#RRGGBB` as `rgba(r, g, b, alpha)`. */
-const hexToRgbaString = (hex: string, alpha: number): string =>
-  `rgba(${channelByte(hex, 1)}, ${channelByte(hex, 3)}, ${channelByte(hex, 5)}, ${alpha})`
+const WHITE_CHANNEL = 255
+
+/** `#RRGGBB` mixed with white, keeping `share` of the color, as `#rrggbb`. */
+const mixWithWhite = (hex: string, share: number): string =>
+  `#${[1, 3, 5]
+    .map((start) =>
+      Math.round(channelByte(hex, start) * share + WHITE_CHANNEL * (1 - share))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`
 
 /** Muted text, and the dot, on a nearly white cell, where white would vanish. */
 export const TAG_GRID_LIGHT_FILL_TEXT_COLOR = "#667085"
@@ -105,38 +117,18 @@ export const tagGridCellStyle = (
   return {
     backgroundColor: isApplied
       ? base
-      : hexToRgbaString(base, TAG_GRID_UNAPPLIED_ALPHA),
+      : mixWithWhite(base, TAG_GRID_UNAPPLIED_COLOR_SHARE),
     color: READABLE_TEXT_LIGHT,
     dotColor: READABLE_TEXT_LIGHT,
     needsOutline: false,
   }
 }
 
-/** WCAG AA contrast for small text. */
-const WCAG_AA_TEXT_CONTRAST = 4.5
-
-/** Last resort text colour of a badge on which neither the dark nor the light text reaches AA. */
-const BADGE_TEXT_BLACK = "#000000"
-
-/**
- * Text of a badge on `background`: the better of the dark and light text
- * (`readableTextColor`), and pure black when even that stays under AA (a mid
- * grey such as `#7A7A7A` gives white 4.29:1 and slate less than that, black 5.0:1).
- */
-const badgeTextColor = (background: string): string => {
-  const text = readableTextColor(background)
-  return contrastRatio(background, text) >= WCAG_AA_TEXT_CONTRAST
-    ? text
-    : BADGE_TEXT_BLACK
-}
-
 /**
  * A tag shown as a solid badge in the composer's colours (the applied cell of
- * `tagGridCellStyle`): the full tag colour and a faint border only for a nearly
- * white tag. Its text is dark or light by WCAG contrast and always reaches AA
- * (4.5:1), because a badge's small text must meet it on mid-light colours where
- * the grid's always-light text does not. One rule for every place that names a
- * tag in the inbox.
+ * `tagGridCellStyle`): the full tag colour with white text, and for a nearly
+ * white tag muted gray text and a faint border, where white would vanish. The
+ * same look as the composer grid, for every place that names a tag in the inbox.
  */
 export const solidTagBadgeStyle = (
   color: string | null | undefined,
@@ -147,7 +139,7 @@ export const solidTagBadgeStyle = (
     borderColor: cell.needsOutline
       ? "rgba(0, 0, 0, 0.1)"
       : cell.backgroundColor,
-    color: badgeTextColor(cell.backgroundColor),
+    color: cell.color,
   }
 }
 

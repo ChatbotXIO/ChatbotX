@@ -14753,6 +14753,13 @@
     "previewLabel": "Forhåndsvisning af temafarve",
     "previewPlaceholder": "Tagnavn"
   },
+  "tagPosition": {
+    "column": "Nr.",
+    "label": "Visningsrækkefølge",
+    "placeholder": "Ikke angivet",
+    "hint": "Tags med et nummer vises først i denne rækkefølge. Lad feltet stå tomt for at vise tagget efter dem (farvede tags først).",
+    "invalid": "Angiv et helt tal fra 1 til {max}, eller lad feltet stå tomt."
+  },
   "composerTags": {
     "title": "Tags",
     "searchLabel": "Søg efter tags",

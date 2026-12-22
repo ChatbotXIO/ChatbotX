@@ -14753,6 +14753,13 @@
     "previewLabel": "Previzualizare culoare temă",
     "previewPlaceholder": "Numele etichetei"
   },
+  "tagPosition": {
+    "column": "Nr.",
+    "label": "Ordine de afișare",
+    "placeholder": "Nesetat",
+    "hint": "Etichetele cu număr apar primele, în această ordine. Lăsați gol pentru a afișa eticheta după ele (cele colorate primele).",
+    "invalid": "Introduceți un număr întreg de la 1 la {max} sau lăsați gol."
+  },
   "composerTags": {
     "title": "Etichete",
     "searchLabel": "Caută etichete",

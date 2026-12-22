@@ -14753,6 +14753,13 @@
     "previewLabel": "主题色预览",
     "previewPlaceholder": "标签名称"
   },
+  "tagPosition": {
+    "column": "序号",
+    "label": "显示顺序",
+    "placeholder": "未设置",
+    "hint": "设置了序号的标签按此顺序优先显示。留空则显示在其后（有颜色的标签优先）。",
+    "invalid": "请输入 1 到 {max} 之间的整数，或留空。"
+  },
   "composerTags": {
     "title": "标签",
     "searchLabel": "搜索标签",

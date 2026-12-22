@@ -16,6 +16,8 @@ import { rootFolderId } from "@chatbotx.io/database/partials"
 import { markContactTagsChanged } from "@chatbotx.io/database/repositories/contact-tags-changed"
 import {
   type ContactTagPreview,
+  type TagPositionTie,
+  tagDisplayOrder,
   tagRepository,
 } from "@chatbotx.io/database/repositories/tag"
 import {
@@ -90,6 +92,18 @@ const tagCacheTags = (workspaceId: string): string[] => [
 // (only create/update/delete do), so a short expiry bounds the staleness.
 const TAG_LIST_CACHE_TTL_SECONDS = 60
 
+/**
+ * Where a tag given position `next` lands among the tags already there: ahead
+ * of them when it moves up (or had no position), after them when it moves
+ * down, so the tags it passes shift by one.
+ */
+const positionTie = (previous: number | null, next: number): TagPositionTie =>
+  previous === null || next < previous ? "first" : "last"
+
+/** Reads a tag back after a renumber may have changed its position. */
+const reloadTag = async (tx: DatabaseClient, id: string) =>
+  await tx.query.tagModel.findFirst({ where: { id } })
+
 class TagService extends BaseService {
   async list(input: {
     workspaceId: string
@@ -117,7 +131,13 @@ class TagService extends BaseService {
         }
 
         const pagination = parsePagination(input)
-        const orderBy = withIdTieBreak(parseOrderByAsObject(tagModel, input))
+        // Ascending position is the chip order everywhere else: positioned
+        // tags, then the rest colored first by name (not by id).
+        const [firstSort] = input.sort ?? []
+        const orderBy =
+          firstSort?.id === "position" && !firstSort.desc
+            ? (table: typeof tagModel) => tagDisplayOrder(table)
+            : withIdTieBreak(parseOrderByAsObject(tagModel, input))
 
         const [data, totalRows] = await Promise.all([
           db.query.tagModel.findMany({
@@ -185,7 +205,13 @@ class TagService extends BaseService {
 
   async create(props: {
     workspaceId: string
-    data: { name: string; folderId?: string | null; color?: string | null }
+    data: {
+      name: string
+      folderId?: string | null
+      color?: string | null
+      /** 1-based display position; the tags from there on shift down. */
+      position?: number | null
+    }
   }) {
     const parsedInput = { workspaceId: props.workspaceId, ...props.data }
     const existingTag = await db.query.tagModel.findFirst({
@@ -211,15 +237,18 @@ class TagService extends BaseService {
       })
     }
 
-    const newTag = await db
-      .insert(tagModel)
-      .values({
-        ...parsedInput,
-        folderId,
-        id: createId(),
-      })
-      .returning()
-      .then((result) => result[0])
+    const { position, ...fields } = parsedInput
+    const values = { ...fields, folderId, id: createId() }
+    // Without a position the tag is listed after the positioned ones: a plain
+    // insert. With one it takes that place and the tags from there shift down.
+    const newTag =
+      position == null
+        ? await db
+            .insert(tagModel)
+            .values(values)
+            .returning()
+            .then((result) => result[0])
+        : await this.insertAtPosition({ ...values, position })
 
     if (newTag) {
       await tagSyncService.enqueueCreate({
@@ -234,17 +263,41 @@ class TagService extends BaseService {
     }
   }
 
+  /** Inserts a tag at `position`, shifting the tags from there down, in one transaction. */
+  private async insertAtPosition(
+    values: typeof tagModel.$inferInsert & { position: number },
+  ) {
+    return await db.transaction(async (tx) => {
+      // Before the row: the same lock order as every other position writer.
+      await tagRepository.lockPositions(values.workspaceId, tx)
+      const [inserted] = await tx.insert(tagModel).values(values).returning()
+      if (!inserted) {
+        return inserted
+      }
+      await tagRepository.renumberPositions(
+        {
+          workspaceId: values.workspaceId,
+          moved: { id: inserted.id, tie: "first" },
+        },
+        tx,
+      )
+      return (await reloadTag(tx, inserted.id)) ?? inserted
+    })
+  }
+
   async update(
     ctx: { workspaceId: string; id: string },
-    // `name` / `folderId` / `color` omitted keep the current value; null color clears it.
+    // `name` / `folderId` / `color` / `position` omitted keep the current
+    // value; null color or position clears it.
     parsedInput: {
       name?: string
       folderId?: string | null
       color?: string | null
+      position?: number | null
     },
   ) {
     const { workspaceId, id } = ctx
-    const { name } = parsedInput
+    const { name, position } = parsedInput
     const existingTag =
       name === undefined
         ? undefined
@@ -287,33 +340,57 @@ class TagService extends BaseService {
       workspaceId,
       resourceKind: "tag",
       resourceId: id,
-      load: (tx) =>
-        findOrFail({
+      load: async (tx) => {
+        // A position change is decided from the stored position, so it is read
+        // under the lock: two moves of one tag never both start from the old
+        // place. Every position writer takes this lock before writing rows.
+        if (position !== undefined) {
+          await tagRepository.lockPositions(workspaceId, tx)
+        }
+        return await findOrFail({
           client: tx,
           table: tagModel,
           where: { id, workspaceId, deletedAt: { isNull: true as const } },
           message: "Tag not found",
-        }),
+        })
+      },
       changedKeys: (tag) =>
         changedKeysOf(tag, name === undefined ? {} : { name }),
-      write: (tx, tag) => {
+      write: async (tx, tag) => {
+        const positionChanged =
+          position !== undefined && position !== tag.position
         const values = {
           ...(name === undefined ? {} : { name }),
           ...(folderId === undefined ? {} : { folderId }),
           ...(parsedInput.color === undefined
             ? {}
             : { color: parsedInput.color }),
+          ...(positionChanged ? { position } : {}),
         }
         // Nothing to write: an empty `set` is a SQL error, the tag stays as is.
         if (Object.keys(values).length === 0) {
-          return Promise.resolve(tag)
+          return tag
         }
-        return tx
+        const [updated] = await tx
           .update(tagModel)
           .set(values)
           .where(eq(tagModel.id, tag.id))
           .returning()
-          .then((result) => result[0])
+        if (!(positionChanged && updated)) {
+          return updated
+        }
+        // A cleared position just closes its gap; a new one shifts the tags it passes.
+        await tagRepository.renumberPositions(
+          {
+            workspaceId,
+            moved:
+              position == null
+                ? undefined
+                : { id: tag.id, tie: positionTie(tag.position, position) },
+          },
+          tx,
+        )
+        return (await reloadTag(tx, tag.id)) ?? updated
       },
     })
 
@@ -334,6 +411,8 @@ class TagService extends BaseService {
         targets: [{ resourceKind: "tag", resourceIds: ids }],
       },
       async (tx) => {
+        // Before the rows: the same lock order as every other position writer.
+        await tagRepository.lockPositions(workspaceId, tx)
         const deleted: string[] = []
         for (
           let offset = 0;
@@ -353,6 +432,10 @@ class TagService extends BaseService {
             )
             .returning({ id: tagModel.id })
           deleted.push(...updated.map((row) => row.id))
+        }
+        // The positions after a deleted tag move up to close its gap.
+        if (deleted.length > 0) {
+          await tagRepository.renumberPositions({ workspaceId }, tx)
         }
         return deleted
       },

@@ -1,6 +1,7 @@
 import { isNull } from "drizzle-orm"
 import {
   index,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -21,6 +22,12 @@ export const tagModel = pgTable(
     name: text().notNull(),
     /** `#RRGGBB`, or null for the default (uncolored) look. */
     color: text(),
+    /**
+     * Display order set by a member, 1..N with no gaps among the tags that have
+     * one; null when none was set. Tags with a position come first, in order;
+     * the rest follow colored first, then by name.
+     */
+    position: integer(),
     deletedAt: timestamp(timestampConfig),
     folderId: bigintAsString().references(() => folderModel.id, {
       onDelete: "set null",

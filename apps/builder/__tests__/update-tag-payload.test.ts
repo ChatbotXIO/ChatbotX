@@ -3,6 +3,8 @@ import {
   buildUpdateTagPayload,
   isEmptyUpdateTagPayload,
 } from "@/features/tags/lib/update-tag-payload"
+import { updateTagSchema } from "@/features/tags/schema/action"
+import { parseTagPositionInput } from "@/features/tags/tag-position-field"
 
 describe("buildUpdateTagPayload", () => {
   const values = { name: "VIP", color: "#112233" }
@@ -53,12 +55,52 @@ describe("buildUpdateTagPayload", () => {
       }),
     ).toEqual({ color: "#112233" })
   })
+
+  test("sends a changed position, a cleared one as null, and stays editable on a View-only copy", () => {
+    expect(
+      buildUpdateTagPayload({
+        values: { ...values, position: 3 },
+        dirtyFields: { position: true },
+        isLocked: true,
+      }),
+    ).toEqual({ position: 3 })
+    expect(
+      buildUpdateTagPayload({
+        values: { ...values, position: null },
+        dirtyFields: { position: true },
+        isLocked: false,
+      }),
+    ).toEqual({ position: null })
+    expect(
+      buildUpdateTagPayload({
+        values: { ...values, position: 3 },
+        dirtyFields: {},
+        isLocked: false,
+      }),
+    ).toEqual({})
+  })
 })
 
 describe("isEmptyUpdateTagPayload", () => {
-  test("is true only when neither name nor color is set", () => {
+  test("is true only when no field is set", () => {
     expect(isEmptyUpdateTagPayload({})).toBe(true)
     expect(isEmptyUpdateTagPayload({ color: null })).toBe(false)
     expect(isEmptyUpdateTagPayload({ name: "a" })).toBe(false)
+    expect(isEmptyUpdateTagPayload({ position: null })).toBe(false)
+  })
+})
+
+describe("tag position input", () => {
+  test("an empty box is no position, a number is kept", () => {
+    expect(parseTagPositionInput("")).toBeNull()
+    expect(parseTagPositionInput("  ")).toBeNull()
+    expect(parseTagPositionInput("4")).toBe(4)
+  })
+
+  test("the schema takes a whole number from 1 or null, nothing else", () => {
+    expect(updateTagSchema.safeParse({ position: 1 }).success).toBe(true)
+    expect(updateTagSchema.safeParse({ position: null }).success).toBe(true)
+    expect(updateTagSchema.safeParse({ position: 0 }).success).toBe(false)
+    expect(updateTagSchema.safeParse({ position: 1.5 }).success).toBe(false)
   })
 })

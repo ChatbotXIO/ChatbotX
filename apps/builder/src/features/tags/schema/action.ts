@@ -3,6 +3,21 @@ import { hexColorSchema } from "@chatbotx.io/utils/color"
 import { z } from "zod"
 import { tagResource } from "./resource"
 
+/** Highest display position a tag can be given. */
+export const TAG_POSITION_MAX = 100_000
+
+/** Omitted keeps the current position on update; null clears it. */
+export const tagPositionField = z
+  .number()
+  .int()
+  .min(1)
+  .max(TAG_POSITION_MAX)
+  .nullable()
+  .optional()
+  .describe(
+    "1-based display order. Tags with a position are shown first, in this order; the tags from this position on shift down by one, and a number past the last one places it last. Omit to leave it unchanged, or pass null to clear it (tags without one follow, colored first, then by name).",
+  )
+
 /** Omitted keeps the current color on update; null clears it. */
 export const tagColorField = hexColorSchema
   .nullable()
@@ -24,6 +39,7 @@ export const createTagRequest = z.object({
     .nullish()
     .describe("Folder to place the tag in, or null for root-level."),
   color: tagColorField,
+  position: tagPositionField,
 })
 export type CreateTagRequest = z.input<typeof createTagRequest>
 
@@ -33,16 +49,18 @@ export const createTagResponse = z.object({
 export type CreateTagResponse = z.infer<typeof createTagResponse>
 
 const UPDATE_TAG_EMPTY_MESSAGE =
-  "Provide at least one of name, color or folderId to update."
+  "Provide at least one of name, color, position or folderId to update."
 
 /** An update that changes nothing has no column to write. */
 const hasTagChange = (value: {
   name?: string
   color?: string | null
+  position?: number | null
   folderId?: string | null
 }): boolean =>
   value.name !== undefined ||
   value.color !== undefined ||
+  value.position !== undefined ||
   value.folderId !== undefined
 
 export const updateTagSchema = z
@@ -50,13 +68,14 @@ export const updateTagSchema = z
     /** Omitted keeps the name (a color-only save, which a View-only copy allows). */
     name: z.string().trim().min(1).max(255).optional(),
     color: tagColorField,
+    position: tagPositionField,
   })
   .refine(hasTagChange, { message: UPDATE_TAG_EMPTY_MESSAGE })
 export type UpdateTagSchema = z.input<typeof updateTagSchema>
 
 /** Public create: the form's fields, with the folder worded for API callers. */
 export const createTagPublicRequest = createTagRequest
-  .pick({ name: true, color: true })
+  .pick({ name: true, color: true, position: true })
   .extend({
     folderId: zodBigintAsString()
       .nullish()

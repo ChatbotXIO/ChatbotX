@@ -73,6 +73,27 @@ export function getTagColumns({
       enableHiding: false,
     },
     {
+      id: "position",
+      accessorKey: "position",
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title={t("tagPosition.column")}
+        />
+      ),
+      cell: ({ row }) =>
+        row.original.position == null ? (
+          <span aria-hidden className="text-muted-foreground">
+            {UNKNOWN_VALUE_PLACEHOLDER}
+          </span>
+        ) : (
+          <span className="tabular-nums">{row.original.position}</span>
+        ),
+      size: 70,
+      enableSorting: true,
+      enableHiding: false,
+    },
+    {
       id: "name",
       accessorKey: "name",
       header: ({ column }) => (

@@ -18,8 +18,9 @@ export const listTagsSearchParams = {
   page: parseAsInteger.withDefault(1),
   perPage: parseAsInteger.withDefault(10),
   name: parseAsString,
+  // Positioned tags first in their order; ascending puts tags without one last.
   sort: getSortingStateParser<TagModel>().withDefault([
-    { id: "createdAt", desc: true },
+    { id: "position", desc: false },
   ]),
   folderId: parseAsBigInt,
 }
@@ -112,7 +113,7 @@ export const listTagsPublicRequest = publicListRequest.extend({
     .describe(
       'Folder id to filter by. Pass "0" for tags in no folder. Omit for all folders.',
     ),
-  sort: publicSortRequest(["name", "createdAt", "updatedAt"]),
+  sort: publicSortRequest(["name", "position", "createdAt", "updatedAt"]),
 })
 
 export const publicListTagsResponse = z.object({

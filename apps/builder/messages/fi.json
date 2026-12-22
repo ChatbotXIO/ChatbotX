@@ -14753,6 +14753,13 @@
     "previewLabel": "Teemavärin esikatselu",
     "previewPlaceholder": "Tunnisteen nimi"
   },
+  "tagPosition": {
+    "column": "Nro",
+    "label": "Näyttöjärjestys",
+    "placeholder": "Ei asetettu",
+    "hint": "Numeroidut tunnisteet näytetään ensin tässä järjestyksessä. Jätä tyhjäksi, niin tunniste näytetään niiden jälkeen (väritetyt ensin).",
+    "invalid": "Anna kokonaisluku väliltä 1–{max} tai jätä tyhjäksi."
+  },
   "composerTags": {
     "title": "Tunnisteet",
     "searchLabel": "Hae tunnisteita",

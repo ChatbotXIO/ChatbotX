@@ -8,9 +8,20 @@ const invalidateCacheByTags = vi.fn()
 const ensureExists = vi.fn()
 const findOrFail = vi.fn()
 const updateSet = vi.fn()
+/** Lock, write and renumber calls in the order they ran. */
+const callOrder: string[] = []
+const lockPositions = vi.fn(() => {
+  callOrder.push("lock")
+  return Promise.resolve()
+})
+const renumberPositions = vi.fn(() => {
+  callOrder.push("renumber")
+  return Promise.resolve()
+})
 
 const insertBuilder = {
   values: (values: unknown) => {
+    callOrder.push("insert")
     insertValues(values)
     return { returning: (...args: unknown[]) => insertReturning(...args) }
   },
@@ -51,8 +62,13 @@ vi.mock("@chatbotx.io/database/client", () => ({
       tagModel: { findFirst: (...args: unknown[]) => findFirst(...args) },
     },
     insert: () => insertBuilder,
+    transaction: async (run: (tx: unknown) => unknown) => {
+      const { db } = await import("@chatbotx.io/database/client")
+      return await run(db)
+    },
     update: () => ({
       set: (values: unknown) => {
+        callOrder.push("update")
         updateSet(values)
         return {
           where: () => ({ returning: async () => [{ id: "tag-1" }] }),
@@ -64,7 +80,14 @@ vi.mock("@chatbotx.io/database/client", () => ({
   eq: (a: unknown, b: unknown) => ({ eq: [a, b] }),
   inArray: (col: unknown, vals: unknown) => ({ inArray: [col, vals] }),
   isNull: (col: unknown) => ({ isNull: col }),
-  findOrFail: (...args: unknown[]) => findOrFail(...args),
+  findOrFail: (...args: unknown[]) => {
+    callOrder.push("load")
+    return findOrFail(...args)
+  },
+}))
+
+vi.mock("@chatbotx.io/database/repositories/tag", () => ({
+  tagRepository: { lockPositions, renumberPositions },
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({
@@ -127,6 +150,7 @@ beforeEach(() => {
   findFirst.mockResolvedValue(undefined)
   insertReturning.mockResolvedValue([])
   findOrFail.mockResolvedValue({ id: "tag-1" })
+  callOrder.length = 0
 })
 
 describe("tagService.create", () => {
@@ -435,5 +459,112 @@ describe("tagService.update", () => {
     ).rejects.toThrow("locked")
     expect(updateSet).not.toHaveBeenCalled()
     expect(invalidateCacheByTags).not.toHaveBeenCalled()
+  })
+})
+
+describe("tag position", () => {
+  test("an update without a position takes no position lock", async () => {
+    findOrFail.mockResolvedValue({ id: "tag-1", name: "A", position: 3 })
+
+    await tagService.update(
+      { workspaceId: WS, id: "tag-1" },
+      { color: "#112233" },
+    )
+
+    expect(lockPositions).not.toHaveBeenCalled()
+  })
+
+  test("create without a position is a plain insert: no lock, no renumber", async () => {
+    await tagService.create({ workspaceId: WS, data: { name: "VIP" } })
+
+    expect(lockPositions).not.toHaveBeenCalled()
+    expect(renumberPositions).not.toHaveBeenCalled()
+    expect(insertValues).toHaveBeenCalledWith(
+      expect.not.objectContaining({ position: expect.anything() }),
+    )
+  })
+
+  test("create at a position locks first, then puts the new tag ahead of the one there", async () => {
+    insertReturning.mockResolvedValue([{ id: "generated-id", position: 2 }])
+    findFirst
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ id: "generated-id", position: 2 })
+
+    const { data } = await tagService.create({
+      workspaceId: WS,
+      data: { name: "VIP", position: 2 },
+    })
+
+    expect(callOrder).toEqual(["lock", "insert", "renumber"])
+    expect(insertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "VIP", position: 2 }),
+    )
+    expect(renumberPositions).toHaveBeenCalledWith(
+      { workspaceId: WS, moved: { id: "generated-id", tie: "first" } },
+      expect.anything(),
+    )
+    expect(data).toEqual({ id: "generated-id", position: 2 })
+  })
+
+  test.each([
+    { from: 5, to: 2, tie: "first" },
+    { from: null, to: 2, tie: "first" },
+    { from: 2, to: 5, tie: "last" },
+  ])("moving from $from to $to lands $tie among the tags there", async ({
+    from,
+    to,
+    tie,
+  }) => {
+    findOrFail.mockResolvedValue({ id: "tag-1", position: from })
+
+    await tagService.update({ workspaceId: WS, id: "tag-1" }, { position: to })
+
+    expect(callOrder).toEqual(["lock", "load", "update", "renumber"])
+    expect(updateSet).toHaveBeenCalledWith({ position: to })
+    expect(renumberPositions).toHaveBeenCalledWith(
+      { workspaceId: WS, moved: { id: "tag-1", tie } },
+      expect.anything(),
+    )
+  })
+
+  test("clearing a position closes its gap with no moved tag", async () => {
+    findOrFail.mockResolvedValue({ id: "tag-1", position: 3 })
+
+    await tagService.update(
+      { workspaceId: WS, id: "tag-1" },
+      { position: null },
+    )
+
+    expect(updateSet).toHaveBeenCalledWith({ position: null })
+    expect(renumberPositions).toHaveBeenCalledWith(
+      { workspaceId: WS, moved: undefined },
+      expect.anything(),
+    )
+  })
+
+  test("a sent but unchanged position is read under the lock and renumbers nothing", async () => {
+    findOrFail.mockResolvedValue({ id: "tag-1", name: "A", position: 3 })
+
+    await tagService.update(
+      { workspaceId: WS, id: "tag-1" },
+      { position: 3, color: "#112233" },
+    )
+
+    expect(callOrder.slice(0, 2)).toEqual(["lock", "load"])
+    expect(renumberPositions).not.toHaveBeenCalled()
+    expect(updateSet).toHaveBeenCalledWith({ color: "#112233" })
+  })
+
+  test("a position change is not a locked content key", async () => {
+    const { assertResourceEditable } = await import(
+      "../src/template/installed-resource.service"
+    )
+    findOrFail.mockResolvedValue({ id: "tag-1", name: "A", position: 1 })
+
+    await tagService.update({ workspaceId: WS, id: "tag-1" }, { position: 4 })
+
+    expect(assertResourceEditable).toHaveBeenCalledWith(
+      expect.objectContaining({ changedKeys: [] }),
+    )
   })
 })
