@@ -17,6 +17,8 @@ import { useSavedReplies } from "./provider/saved-reply-hook"
 import { SavedReplyImagesSummary } from "./saved-reply-image-thumbnails"
 import type { SavedReplyResource } from "./schema/resource"
 
+const LEADING_SLASH = /^\//
+
 type SavedReplySlashPopoverProps = {
   inputValue: string
   onSelect: (savedReply: SavedReplyResource) => void
@@ -26,6 +28,33 @@ type SavedReplySlashPopoverProps = {
    */
   imageLimit?: number
   children: ReactElement
+}
+
+/**
+ * Replies whose shortcut starts with the keyword, exact matches first. The
+ * reply's text is not searched: Enter inserts the first match, so a reply that
+ * only mentions the keyword must never be offered.
+ */
+const matchSavedReplies = (
+  savedReplies: SavedReplyResource[],
+  keyword: string,
+): SavedReplyResource[] => {
+  if (!keyword) {
+    return savedReplies
+  }
+
+  const exact: SavedReplyResource[] = []
+  const prefix: SavedReplyResource[] = []
+  for (const reply of savedReplies) {
+    // Shortcuts are saved both with and without the leading slash.
+    const name = reply.shortcut.trim().replace(LEADING_SLASH, "").toLowerCase()
+    if (name === keyword) {
+      exact.push(reply)
+    } else if (name.startsWith(keyword)) {
+      prefix.push(reply)
+    }
+  }
+  return [...exact, ...prefix]
 }
 
 export const QuickRepliesPopover = ({
@@ -49,17 +78,10 @@ export const QuickRepliesPopover = ({
     ? normalizedContent.slice(1).trim().toLowerCase()
     : ""
 
-  const filteredSavedReplies = useMemo(() => {
-    if (!keyword) {
-      return savedReplies
-    }
-
-    return savedReplies.filter((reply) => {
-      const shortcut = reply.shortcut.toLowerCase()
-      const text = reply.text.toLowerCase()
-      return shortcut.includes(keyword) || text.includes(keyword)
-    })
-  }, [keyword, savedReplies])
+  const filteredSavedReplies = useMemo(
+    () => matchSavedReplies(savedReplies, keyword),
+    [keyword, savedReplies],
+  )
 
   useEffect(() => {
     if (!shouldShow) {
@@ -70,6 +92,11 @@ export const QuickRepliesPopover = ({
 
     setOpen(true)
   }, [shouldShow])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new keyword selects its first match
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [keyword])
 
   useEffect(() => {
     if (filteredSavedReplies.length === 0) {
@@ -122,15 +149,21 @@ export const QuickRepliesPopover = ({
           )
           return
         }
+      }
 
-        if (event.key === "Enter" && !event.shiftKey) {
-          event.preventDefault()
-          event.stopPropagation()
-          onSelect(filteredSavedReplies[activeIndex])
+      if (event.key === "Enter" && !event.shiftKey) {
+        // Taken even with nothing to insert (no match, still loading), so the
+        // composer never sends a half-typed shortcut to the customer. Escape
+        // closes the popover and gives Enter back to the composer.
+        event.preventDefault()
+        event.stopPropagation()
+        const selected = filteredSavedReplies.at(activeIndex)
+        if (selected) {
+          onSelect(selected)
           setOpen(false)
           setActiveIndex(0)
-          return
         }
+        return
       }
 
       if (event.key === "Escape") {
