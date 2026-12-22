@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "Leave empty til keep den current secret",
     "needToAddSettings": "Du need til tilføj indstillinger til use denne integration",
     "noDataAvailable": "Ingen data tilgængelig",
+    "noSavedReplyMatches": "Intet gemt svar begynder med “{shortcut}”",
     "noResults": "Ingen resultater.",
     "savedSuccessfully": "Saved successfully",
     "syncedSuccessfully": "Synced successfully",

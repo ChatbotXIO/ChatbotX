@@ -5126,6 +5126,7 @@
     "leaveEmptyToKeepSecret": "اتركه فارغًا للاحتفاظ بالقيمة السرية الحالية",
     "needToAddSettings": "يجب إضافة الإعدادات لاستخدام هذا التكامل",
     "noDataAvailable": "لا تتوفر بيانات",
+    "noSavedReplyMatches": "لا يوجد رد محفوظ يبدأ بـ “{shortcut}”",
     "noResults": "لا توجد نتائج.",
     "savedSuccessfully": "تم الحفظ بنجاح",
     "syncedSuccessfully": "تمت المزامنة بنجاح",

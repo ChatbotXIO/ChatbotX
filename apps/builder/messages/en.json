@@ -5864,6 +5864,7 @@
     "leaveEmptyToKeepSecret": "Leave empty to keep the current secret",
     "needToAddSettings": "You need to add settings to use this integration",
     "noDataAvailable": "No data available",
+    "noSavedReplyMatches": "No saved reply starts with “{shortcut}”",
     "noResults": "No results.",
     "savedSuccessfully": "Saved successfully",
     "syncedSuccessfully": "Synced successfully",

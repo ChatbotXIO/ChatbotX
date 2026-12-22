@@ -5103,6 +5103,7 @@
     "leaveEmptyToKeepSecret": "Deixe em branco para manter o segredo atual",
     "needToAddSettings": "Você precisa adicionar configurações para usar esta integração",
     "noDataAvailable": "Nenhum dado disponível",
+    "noSavedReplyMatches": "Nenhuma resposta salva começa com “{shortcut}”",
     "noResults": "Nenhum resultado.",
     "savedSuccessfully": "Salvo com sucesso",
     "syncedSuccessfully": "Sincronizado com sucesso",

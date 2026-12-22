@@ -1941,6 +1941,7 @@
     "leaveEmptyToKeepSecret": "留空以保留目前秘密",
     "needToAddSettings": "您需要新增設定才能使用此整合",
     "noDataAvailable": "無可用資料",
+    "noSavedReplyMatches": "沒有以「{shortcut}」開頭的已儲存回覆",
     "noResults": "無結果。",
     "savedSuccessfully": "儲存成功",
     "syncedSuccessfully": "同步成功",
