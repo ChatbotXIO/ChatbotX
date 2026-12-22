@@ -161,9 +161,13 @@ describe("client components", () => {
   })
 })
 
-test("workspace-members queries are not server actions", () => {
+// Neither module checks access itself, so neither may be a callable endpoint.
+test.each([
+  "workspace-members",
+  "ai-agents",
+])("%s queries are not server actions", (feature) => {
   const source = readFileSync(
-    join(SOURCE_ROOT, "features/workspace-members/queries/index.ts"),
+    join(SOURCE_ROOT, `features/${feature}/queries/index.ts`),
     "utf8",
   )
 

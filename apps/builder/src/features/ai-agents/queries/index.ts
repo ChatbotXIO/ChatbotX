@@ -1,5 +1,3 @@
-"use server"
-
 import { aiAgentService } from "@chatbotx.io/business"
 import type { AIAgentModel } from "@chatbotx.io/database/types"
 import type { ListAIAgentsRequest } from "@/features/ai-agents/schema/query"
