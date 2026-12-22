@@ -12,7 +12,6 @@ import {
 } from "../../lib/video-scenes"
 import { ChoiceCard } from "../choice-card"
 import { MediaJobProgress } from "../media-job-progress"
-import { NeedsInputNote } from "../needs-input-note"
 import { voiceLabel } from "../task-labels"
 import { VideoScenesEditor } from "../video-scenes-editor"
 import { type PickedVoice, VoiceChoice } from "../voice-choice"
@@ -146,6 +145,12 @@ export const StepVideo = ({
       />
     </fieldset>
   ) : null
+  // The server renders no slideshow: only the AI video is offered, or nothing.
+  if (!canMakeVideo) {
+    return aiFilmed ? (
+      <StepAiVideo {...aiFilmed} workspaceId={workspaceId} />
+    ) : null
+  }
   if (aiFilmed && filming) {
     return (
       <div className="space-y-3">
@@ -157,9 +162,6 @@ export const StepVideo = ({
   return (
     <div className="space-y-3">
       {modes}
-      {canMakeVideo ? null : (
-        <NeedsInputNote>{t("socialPostsAi.video.unavailable")}</NeedsInputNote>
-      )}
       <VideoScenesEditor
         canSpeak={canSpeak}
         disabled={busy}
@@ -215,7 +217,6 @@ export const StepVideo = ({
         disabled={
           busy ||
           otherBusy ||
-          !canMakeVideo ||
           !areScenesValid(scenes, maxScenes) ||
           needsImageAi
         }

@@ -17480,7 +17480,6 @@
       "voice": "Pengisi suara",
       "voiceHint": "Membacakan setiap kalimat",
       "noVoiceAi": "Tidak ada AI suara yang terhubung, jadi video tidak bersuara. Hubungkan OpenAI atau ElevenLabs untuk menambahkan suara.",
-      "unavailable": "Server ini belum bisa membuat video. Unggah video Anda sendiri.",
       "render": "Susun video",
       "drawsMissing": "AI menggambar satu gambar untuk setiap adegan yang belum punya.",
       "dialogTitle": "Buat video dari postingan ini",

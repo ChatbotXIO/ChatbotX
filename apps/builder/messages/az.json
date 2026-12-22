@@ -17480,7 +17480,6 @@
       "voice": "Səsləndirmə",
       "voiceHint": "Hər cümləni ucadan oxuyur",
       "noVoiceAi": "Qoşulmuş səs süni intellekti yoxdur, buna görə videoda səs yoxdur. Səs əlavə etmək üçün OpenAI və ya ElevenLabs qoşun.",
-      "unavailable": "Bu serverdə hələ video yaratmaq olmur. Öz videonuzu yükləyin.",
       "render": "Videonu hazırla",
       "drawsMissing": "Süni intellekt şəkli olmayan hər səhnə üçün şəkil çəkir.",
       "dialogTitle": "Bu paylaşımdan video yarat",

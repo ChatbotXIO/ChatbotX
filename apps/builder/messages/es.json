@@ -17480,7 +17480,6 @@
       "voice": "Locución",
       "voiceHint": "Lee cada frase en voz alta",
       "noVoiceAi": "No hay una IA de voz conectada, así que el vídeo no tiene sonido. Conecta OpenAI o ElevenLabs para añadir una voz.",
-      "unavailable": "Aún no se pueden crear vídeos en este servidor. Sube tu propio vídeo.",
       "render": "Montar vídeo",
       "drawsMissing": "La IA dibuja una imagen para cada escena que no tenga.",
       "dialogTitle": "Crear un vídeo con esta publicación",

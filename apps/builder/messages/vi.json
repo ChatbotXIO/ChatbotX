@@ -17480,7 +17480,6 @@
       "voice": "Giọng đọc",
       "voiceHint": "Đọc to từng câu",
       "noVoiceAi": "Chưa kết nối AI giọng đọc nên video không có tiếng. Hãy kết nối OpenAI hoặc ElevenLabs để có giọng đọc.",
-      "unavailable": "Máy chủ này chưa dựng được video. Hãy tải video của bạn lên.",
       "render": "Dựng video",
       "drawsMissing": "AI sẽ vẽ ảnh cho mỗi cảnh chưa có ảnh.",
       "dialogTitle": "Tạo video từ bài này",

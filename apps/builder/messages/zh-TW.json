@@ -17480,7 +17480,6 @@
       "voice": "配音",
       "voiceHint": "朗讀每一句話",
       "noVoiceAi": "尚未連線語音 AI，因此影片沒有聲音。連線 OpenAI 或 ElevenLabs 即可加入配音。",
-      "unavailable": "此伺服器目前還無法產生影片。請上傳你自己的影片。",
       "render": "合成影片",
       "drawsMissing": "AI 會為每個沒有圖片的場景繪製一張圖片。",
       "dialogTitle": "用這篇貼文產生影片",

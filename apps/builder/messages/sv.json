@@ -17480,7 +17480,6 @@
       "voice": "Berättarröst",
       "voiceHint": "Läser upp varje mening",
       "noVoiceAi": "Ingen tal-AI är ansluten, så videon har inget ljud. Anslut OpenAI eller ElevenLabs för att lägga till en röst.",
-      "unavailable": "Videor kan inte skapas på den här servern än. Ladda upp din egen video.",
       "render": "Skapa video",
       "drawsMissing": "AI:n ritar en bild för varje scen som saknar bild.",
       "dialogTitle": "Skapa en video av det här inlägget",

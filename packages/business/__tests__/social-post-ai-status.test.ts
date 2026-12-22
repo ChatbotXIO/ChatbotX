@@ -82,6 +82,7 @@ const builtProfile = (
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "true")
   mocks.video.current = undefined
   mocks.image.current = undefined
   mocks.inUse.mockResolvedValue(usedBy())
@@ -197,6 +198,13 @@ describe("getStatus", () => {
     mocks.video.current = "renderVideo"
 
     expect((await socialPostAiStatusService.get(W)).ai.canMakeVideo).toBe(true)
+  })
+
+  test("canMakeVideo is false while POST_STUDIO_SLIDESHOW_ENABLED is off", async () => {
+    mocks.video.current = "renderVideo"
+    vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "false")
+
+    expect((await socialPostAiStatusService.get(W)).ai.canMakeVideo).toBe(false)
   })
 
   test("canSpeak follows the voice AI in use", async () => {
@@ -331,6 +339,7 @@ describe("getStatus: AI video", () => {
   beforeEach(() => {
     mocks.aiVideo.current = "generateAiVideo"
     vi.unstubAllEnvs()
+    vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "true")
   })
 
   test("not connected: cannot make one, with a reason and where to connect", async () => {

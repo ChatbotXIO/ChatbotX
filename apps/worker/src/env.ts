@@ -128,9 +128,10 @@ export const env = createEnv({
       .min(1)
       .max(200)
       .default(5),
-    // The Posts AI worker (docs/scaling-messaging.md). `false` keeps it out of
-    // `worker core` / `worker standalone` so a dedicated server (`worker
-    // post-studio`) runs it alone; a lone `worker post-studio` ignores it.
+    // The Posts AI worker (docs/scaling-messaging.md), hosted by the heavy
+    // worker. `false` keeps it out of `worker heavy` / `worker core` /
+    // `worker standalone` so a dedicated server (`worker post-studio`) runs it
+    // alone; a lone `worker post-studio` ignores it.
     POST_STUDIO_IN_CORE: z.stringbool().default(true),
     // Each job is a model call or an ffmpeg render, so it stays small.
     POST_STUDIO_WORKER_CONCURRENCY: z.coerce

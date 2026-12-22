@@ -17480,7 +17480,6 @@
       "voice": "Voice-over",
       "voiceHint": "Leest elke zin hardop voor",
       "noVoiceAi": "Er is geen spraak-AI verbonden, dus de video heeft geen geluid. Verbind OpenAI of ElevenLabs om een stem toe te voegen.",
-      "unavailable": "Op deze server kunnen nog geen video's worden gemaakt. Upload je eigen video.",
       "render": "Video maken",
       "drawsMissing": "De AI tekent een afbeelding voor elke scène zonder afbeelding.",
       "dialogTitle": "Video maken van dit bericht",

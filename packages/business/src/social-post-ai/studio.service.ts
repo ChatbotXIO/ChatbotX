@@ -21,6 +21,7 @@ import {
 } from "@chatbotx.io/utils/posting-slots"
 import { localDateOf, resolveZonedInstant } from "@chatbotx.io/utils/recurrence"
 import type { SocialProvider } from "@chatbotx.io/utils/social-account"
+import { mediaActionOf } from "../ai-media-job/media-action"
 import { logger } from "../logger"
 import { postAnalyticsService } from "../post-analytics/service"
 import { socialPostingScheduleService } from "../social-post/posting-schedule.service"
@@ -592,7 +593,7 @@ class SocialPostStudioService {
           videoProviders.has(variant.provider),
         )?.text
         let scenes: { text: string }[] | undefined
-        if (videoText) {
+        if (videoText && mediaActionOf("video")) {
           try {
             scenes = (
               await ops.writeStoryboard({

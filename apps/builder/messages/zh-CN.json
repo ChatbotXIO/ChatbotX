@@ -17480,7 +17480,6 @@
       "voice": "配音",
       "voiceHint": "朗读每一句话",
       "noVoiceAi": "尚未连接语音 AI，因此视频没有声音。连接 OpenAI 或 ElevenLabs 即可添加配音。",
-      "unavailable": "此服务器暂时还不能生成视频。请上传你自己的视频。",
       "render": "合成视频",
       "drawsMissing": "AI 会为每个没有图片的场景绘制一张图片。",
       "dialogTitle": "用这篇帖子生成视频",

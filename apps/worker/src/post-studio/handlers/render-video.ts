@@ -181,6 +181,11 @@ async function renderVideoJob(claimed: ClaimedAiMediaJob): Promise<string[]> {
   const { workspaceId } = job
   const input = videoJobInput.parse(job.input)
 
+  // Queued before the slideshow was turned off: nothing is paid for or rendered.
+  if (!env.POST_STUDIO_SLIDESHOW_ENABLED) {
+    await fail("videoUnsupportedOnServer")
+    return []
+  }
   try {
     await assertFfmpegAvailable(env.FFMPEG_PATH, signal)
   } catch (err) {

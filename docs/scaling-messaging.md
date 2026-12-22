@@ -57,8 +57,12 @@ AI images, videos and drafts for Posts run on their own `postStudio` queue
 minutes, so it never shares slots with publishing. The worker image includes
 `ffmpeg` (`FFMPEG_PATH`, default `ffmpeg`).
 
-- **Default (one server):** nothing to set. `worker standalone` and `worker core`
-  load the queue's consumer (`POST_STUDIO_IN_CORE=true`).
+- **Default:** nothing to set. The heavy worker hosts the queue's consumer
+  (`POST_STUDIO_IN_CORE=true`), so `worker heavy`, `worker core` and
+  `worker standalone` all consume it and no extra service is needed; `worker all`
+  keeps it in its own process. It has its own slots and lock, so a model call or
+  render never holds a heavy step's slot, but a render shares the container's
+  CPU with heavy and media normalization.
 - **Dedicated server:** on every existing server set `POST_STUDIO_IN_CORE=false`,
   and run the dedicated one with `worker post-studio`. That entry ignores
   `POST_STUDIO_IN_CORE`. Size it with `POST_STUDIO_WORKER_CONCURRENCY` (1 to 4,

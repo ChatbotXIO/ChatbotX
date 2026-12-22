@@ -17480,7 +17480,6 @@
       "voice": "Voce narrante",
       "voiceHint": "Legge ogni frase ad alta voce",
       "noVoiceAi": "Nessuna IA vocale è collegata, quindi il video non ha audio. Collega OpenAI o ElevenLabs per aggiungere una voce.",
-      "unavailable": "Su questo server non si possono ancora creare video. Carica un tuo video.",
       "render": "Crea video",
       "drawsMissing": "L'IA disegna un'immagine per ogni scena che ne è priva.",
       "dialogTitle": "Crea un video da questo post",
