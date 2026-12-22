@@ -37,7 +37,9 @@ export default async function AIAgentsPage(props: AIAgentsPageProps) {
       ...listAIAgentsRequest.parse(searchParams),
     }),
     listIntegrationOpenaiCompatible({ workspaceId }),
-    workspaceService.findById({ id: workspaceId }),
+    workspaceService
+      .findById({ id: workspaceId })
+      .then(({ smartResponseDelaySeconds }) => ({ smartResponseDelaySeconds })),
     Promise.all([
       flowService.listPublishedOptions({ workspaceId }),
       tagService.listActive({ workspaceId }),

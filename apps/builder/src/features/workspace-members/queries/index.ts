@@ -1,5 +1,3 @@
-"use server"
-
 import { workspaceMemberService } from "@chatbotx.io/business"
 import type {
   GetWorkspaceMemberRequest,

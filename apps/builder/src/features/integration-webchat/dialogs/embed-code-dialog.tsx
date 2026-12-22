@@ -1,6 +1,5 @@
 "use client"
 
-import type { IntegrationWebchatModel } from "@chatbotx.io/database/types"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
@@ -16,9 +15,10 @@ import { CopyIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useTenantSettings } from "@/features/tenant"
 import { useClipboard } from "@/hooks/use-clipboard"
+import type { IntegrationWebchatSettings } from "../schema/resource"
 
 type EmbedCodeDialogProps = {
-  webchat: IntegrationWebchatModel
+  webchat: IntegrationWebchatSettings
   children: React.ReactElement
 }
 

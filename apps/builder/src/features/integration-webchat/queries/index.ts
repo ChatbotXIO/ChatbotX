@@ -9,9 +9,14 @@ export const listIntegrationWebchats = async (
 ) => {
   await assertCurrentUserCanAccessChatbot(input.workspaceId)
 
-  return await integrationWebchatService.list({
+  const { data, pageCount } = await integrationWebchatService.list({
     workspaceId: input.workspaceId,
     page: input.page,
     perPage: input.perPage,
   })
+
+  return {
+    data: data.map(({ auth: _auth, ...settings }) => settings),
+    pageCount,
+  }
 }
