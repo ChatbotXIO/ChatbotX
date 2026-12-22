@@ -17561,7 +17561,6 @@
       "voice": "Sprecherstimme",
       "voiceHint": "Liest jeden Satz laut vor",
       "noVoiceAi": "Keine Sprach-KI verbunden, daher hat das Video keinen Ton. Verbinden Sie OpenAI oder ElevenLabs für eine Stimme.",
-      "unavailable": "Auf diesem Server können noch keine Videos erstellt werden. Lade dein eigenes Video hoch.",
       "render": "Video erstellen",
       "drawsMissing": "Die KI zeichnet ein Bild für jede Szene ohne Bild.",
       "dialogTitle": "Video aus diesem Beitrag erstellen",

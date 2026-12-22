@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, test, vi } from "vitest"
 import {
+  isSlideshowVideoEnabled,
   parsePostAiLimits,
   postAiLimits,
   postAiLimitsEnvShape,
@@ -96,6 +97,14 @@ describe("where the limits are validated at startup", () => {
     )
     expect(read("apps/builder/src/env.ts")).not.toContain("postAiLimits()")
     expect(read("apps/worker/src/env.ts")).toContain("postAiLimits()")
+  })
+
+  test("slideshow videos are off unless POST_STUDIO_SLIDESHOW_ENABLED is true", () => {
+    vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "")
+    expect(isSlideshowVideoEnabled()).toBe(false)
+    vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "true")
+    expect(isSlideshowVideoEnabled()).toBe(true)
+    vi.unstubAllEnvs()
   })
 
   test(".env.example documents every variable", () => {

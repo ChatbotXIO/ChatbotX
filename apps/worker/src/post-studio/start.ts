@@ -35,7 +35,7 @@ async function onPostStudioJobFailed(
   logJobFailed(queueNames.enum.postStudio, job, err)
 }
 
-/** No side effect on import: `worker.ts` runs it alone, `core.ts` only when `POST_STUDIO_IN_CORE`. */
+/** No side effect on import: `worker.ts` runs it alone, `heavy/worker.ts` only when `POST_STUDIO_IN_CORE`. */
 export function startPostStudioWorker(): void {
   // A series run imports its product's picture from a URL (free, SSRF-guarded).
   registerMediaUrlImporter(createMediaUrlImporter(logger))

@@ -122,6 +122,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
 })
 
 beforeEach(() => {
+  vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "true")
   vi.resetAllMocks()
   state.imported = []
   state.actions = { image: "generateImage", video: "renderVideo" }
@@ -450,6 +451,18 @@ describe("aiMediaJobService.create", () => {
     await aiMediaJobService.create({ ...video(), actorId: null })
 
     expect(state.createWithinLimit.mock.calls[0][0].createdBy).toBeNull()
+  })
+
+  test("a slideshow video while POST_STUDIO_SLIDESHOW_ENABLED is off is 501 mediaKindUnavailable and nothing is written", async () => {
+    vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "false")
+
+    await expect(aiMediaJobService.create(video())).rejects.toMatchObject({
+      code: "mediaKindUnavailable",
+      httpStatusCode: 501,
+    })
+
+    expect(state.createWithinLimit).not.toHaveBeenCalled()
+    expect(state.enqueue).not.toHaveBeenCalled()
   })
 
   test("a kind with no handler in this build fails before anything is written", async () => {

@@ -19,6 +19,7 @@ import {
 } from "../social-post-ai/service"
 import { deleteAiMediaJobFiles, filesMadeByAiMediaJob } from "./files"
 import { withFix } from "./fix-error"
+import { mediaActionOf } from "./media-action"
 import { emitAiMediaJobChanged } from "./notify"
 import { queueCreatedJob } from "./queue"
 import {
@@ -66,7 +67,7 @@ export const aiMediaJobService = {
   async create(
     input: CreateMediaJobProps & { caller: string; idempotencyKey?: string },
   ): Promise<{ id: string }> {
-    const action = postStudioActionByMediaKind[input.kind]
+    const action = mediaActionOf(input.kind)
     if (!action) {
       throw withFix(
         "This kind of media cannot be created on this server yet.",

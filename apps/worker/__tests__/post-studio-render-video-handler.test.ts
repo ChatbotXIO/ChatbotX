@@ -46,7 +46,11 @@ vi.mock("@chatbotx.io/filesystem", () => ({
 vi.mock("../src/post-studio/draw-post-image", () => ({
   drawPostImage: state.drawPostImage,
 }))
-vi.mock("../src/env", () => ({ env: { FFMPEG_PATH: "ffmpeg" } }))
+const env = vi.hoisted(() => ({
+  FFMPEG_PATH: "ffmpeg",
+  POST_STUDIO_SLIDESHOW_ENABLED: true,
+}))
+vi.mock("../src/env", () => ({ env }))
 vi.mock("../src/lib/logger", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }))
@@ -118,6 +122,7 @@ const progressWrites = () => state.setProgress.mock.calls.map((call) => call[0])
 
 beforeEach(() => {
   vi.resetAllMocks()
+  env.POST_STUDIO_SLIDESHOW_ENABLED = true
   state.assertFfmpegAvailable.mockResolvedValue(undefined)
   state.findFile.mockImplementation(async ({ id }: { id: string }) => ({
     id,
@@ -308,6 +313,18 @@ describe("renderVideoHandler", () => {
     await renderVideoHandler(ref)
 
     expect(state.fail).toHaveBeenCalledWith("sceneImageMissing")
+    expect(state.drawPostImage).not.toHaveBeenCalled()
+  })
+
+  test("a job queued before POST_STUDIO_SLIDESHOW_ENABLED was turned off fails with videoUnsupportedOnServer and renders nothing", async () => {
+    env.POST_STUDIO_SLIDESHOW_ENABLED = false
+    useJob({ input: { scenes: scenes(3, null), voice: true } })
+
+    await renderVideoHandler(ref)
+
+    expect(state.fail).toHaveBeenCalledWith("videoUnsupportedOnServer")
+    expect(state.assertFfmpegAvailable).not.toHaveBeenCalled()
+    expect(state.speakScene).not.toHaveBeenCalled()
     expect(state.drawPostImage).not.toHaveBeenCalled()
   })
 

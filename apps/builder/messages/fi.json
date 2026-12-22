@@ -17561,7 +17561,6 @@
       "voice": "Selostus",
       "voiceHint": "Lukee jokaisen lauseen ääneen",
       "noVoiceAi": "Puheen tekoälyä ei ole yhdistetty, joten videossa ei ole ääntä. Yhdistä OpenAI tai ElevenLabs lisätäksesi äänen.",
-      "unavailable": "Videoita ei voi vielä tehdä tällä palvelimella. Lataa oma videosi.",
       "render": "Kokoa video",
       "drawsMissing": "Tekoäly piirtää kuvan jokaiselle kohtaukselle, jolla ei ole kuvaa.",
       "dialogTitle": "Luo video tästä julkaisusta",

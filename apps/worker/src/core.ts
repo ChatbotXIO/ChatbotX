@@ -15,7 +15,7 @@ import "./ai-agent/worker"
 import "./chat/worker"
 import "./default/worker"
 import "./events/worker"
-import "./heavy/worker" // also hosts the `mediaNormalize` queue
+import "./heavy/worker" // also hosts the `mediaNormalize` and `postStudio` queues
 import "./integration/worker"
 import "./low/worker"
 import "./marketing-message/worker"
@@ -23,11 +23,3 @@ import "./notification/worker"
 import "./trigger/worker"
 import "./webhook/worker"
 // Zalo personal runs inside `low/worker` (see `zalo-personal/start.ts`).
-import { env } from "./env"
-import { runWorker } from "./lib/shutdown"
-import { startPostStudioWorker } from "./post-studio/start"
-
-// A dedicated server runs `worker post-studio` instead (docs/scaling-messaging.md).
-if (env.POST_STUDIO_IN_CORE) {
-  runWorker("post-studio", startPostStudioWorker)
-}

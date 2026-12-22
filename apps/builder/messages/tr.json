@@ -17561,7 +17561,6 @@
       "voice": "Seslendirme",
       "voiceHint": "Her cümleyi sesli okur",
       "noVoiceAi": "Bağlı bir ses yapay zekâsı yok, bu yüzden videoda ses olmayacak. Ses eklemek için OpenAI veya ElevenLabs’i bağlayın.",
-      "unavailable": "Bu sunucuda henüz video oluşturulamıyor. Kendi videonuzu yükleyin.",
       "render": "Videoyu hazırla",
       "drawsMissing": "Yapay zekâ, görseli olmayan her sahne için bir görsel çizer.",
       "dialogTitle": "Bu gönderiden video oluştur",

@@ -139,6 +139,7 @@ const codeOf = async (promise: Promise<unknown>): Promise<string> => {
 }
 
 beforeEach(() => {
+  vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "true")
   mocks.store.clear()
   mocks.listOwnDates.mockResolvedValue([])
   ;(redis as unknown as { __resetCounters: () => void }).__resetCounters()
@@ -723,6 +724,23 @@ describe("socialPostStudioService.autoDraft", () => {
     )
     expect(without).not.toHaveProperty("scenes")
     expect(plainOps.writeStoryboard).not.toHaveBeenCalled()
+  })
+
+  test("writes no scenes while POST_STUDIO_SLIDESHOW_ENABLED is off: nothing could render them", async () => {
+    vi.stubEnv("POST_STUDIO_SLIDESHOW_ENABLED", "false")
+    mocks.findDestinations.mockResolvedValue([
+      { id: "dest-1", provider: "tiktok" },
+    ])
+    const ops = makeOps()
+    ops.draftFromIdea.mockResolvedValue({
+      missingFacts: [],
+      variants: [{ provider: "tiktok" as never, text: "video words" }],
+    })
+
+    const result = await auto(ops)
+
+    expect(result).not.toHaveProperty("scenes")
+    expect(ops.writeStoryboard).not.toHaveBeenCalled()
   })
 
   test("a storyboard that fails leaves the scenes out and keeps the draft", async () => {

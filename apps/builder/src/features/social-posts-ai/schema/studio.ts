@@ -409,7 +409,7 @@ export const autoDraftResource = z.object({
     .array(z.object({ text: z.string() }))
     .optional()
     .describe(
-      'Only when a destination takes video and no image: 3 up to `limits.maxScenes` of `getStatus` suggested scenes (one short sentence each) for `createMedia` with `kind: "video"`. Left out when none could be written.',
+      'Only when a destination takes video and no image, and `ai.canMakeVideo` of `getStatus` is true: 3 up to `limits.maxScenes` of `getStatus` suggested scenes (one short sentence each) for `createMedia` with `kind: "video"`. Left out when none could be written.',
     ),
   time: suggestTimesResource.shape.suggestions.element.nullable(),
   variants: z.array(studioVariantResource),

@@ -191,11 +191,16 @@ const createButton = () =>
 
 type HostProps = {
   aiVideo?: ReturnType<typeof connected> | Record<string, unknown> | null
+  canMakeVideo?: boolean
   media?: ReturnType<typeof photo>[]
 }
 
 /** Step 3 as the flow runs it: the jobs and the shot description belong to the flow. */
-const Host = ({ aiVideo = connected(), media = [] }: HostProps) => {
+const Host = ({
+  aiVideo = connected(),
+  canMakeVideo = true,
+  media = [],
+}: HostProps) => {
   const jobs = useGuidedMedia({
     language: null,
     postId: null,
@@ -211,7 +216,12 @@ const Host = ({ aiVideo = connected(), media = [] }: HostProps) => {
   })
   return (
     <StepMedia
-      ai={{ ...AI, ...(aiVideo ? { aiVideo: aiVideo as never } : {}), jobs }}
+      ai={{
+        ...AI,
+        ...(aiVideo ? { aiVideo: aiVideo as never } : {}),
+        canMakeVideo,
+        jobs,
+      }}
       blockedNames={[]}
       carouselDestinations={[]}
       header={null}
@@ -284,6 +294,26 @@ describe("the two ways to make a video", () => {
 
     expect(choice("AI films a video")).toBeUndefined()
     expect(button("Render video")).toBeDefined()
+  })
+
+  test("a server without the slideshow offers the AI video alone, with no choice to make", async () => {
+    await render(<Host canMakeVideo={false} />)
+    await press(button("Video"))
+
+    expect(choice("Assemble from images")).toBeUndefined()
+    expect(button("Render video")).toBeUndefined()
+    expect(button("Write the shot description")).toBeDefined()
+  })
+
+  test("a server without the slideshow or AI video shows no video maker at all", async () => {
+    await render(<Host aiVideo={null} canMakeVideo={false} />)
+    await press(button("Video"))
+
+    expect(choice("Assemble from images")).toBeUndefined()
+    expect(button("Render video")).toBeUndefined()
+    expect(document.body.textContent).not.toContain(
+      "Videos cannot be made on this server yet",
+    )
   })
 })
 

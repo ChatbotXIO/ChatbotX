@@ -237,7 +237,9 @@ export const getStatusResource = z.object({
       ),
     canMakeVideo: z
       .boolean()
-      .describe("This server can assemble a video from images and text."),
+      .describe(
+        'This server can assemble a video from images and text (`createMedia` `kind: "video"`). False unless the operator turned it on.',
+      ),
     canSearchWeb: z
       .boolean()
       .describe(

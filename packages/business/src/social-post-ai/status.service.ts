@@ -21,6 +21,7 @@ import {
   type VideoModelCapability,
 } from "@chatbotx.io/utils/video-models"
 import { postStudioActionByMediaKind } from "@chatbotx.io/worker-config"
+import { mediaActionOf } from "../ai-media-job/media-action"
 import { publishDestinationService } from "../publish-destination/service"
 import {
   type PostAiResolved,
@@ -230,7 +231,7 @@ class SocialPostAiStatusService {
         perDay: statusLimits.aiVideosPerDay,
       }),
       canDrawImages: hasImageHandler && inUse.image !== null,
-      canMakeVideo: Boolean(postStudioActionByMediaKind.video),
+      canMakeVideo: mediaActionOf("video") !== undefined,
       canSearchWeb: inUse.search !== null,
       canSpeak: inUse.voice !== null,
       canWrite: inUse.write !== null,

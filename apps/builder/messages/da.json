@@ -17561,7 +17561,6 @@
       "voice": "Oplæsning",
       "voiceHint": "Læser hver sætning højt",
       "noVoiceAi": "Ingen tale-AI er forbundet, så videoen har ingen lyd. Forbind OpenAI eller ElevenLabs for at tilføje en stemme.",
-      "unavailable": "Videoer kan ikke laves på denne server endnu. Upload din egen video.",
       "render": "Lav video",
       "drawsMissing": "AI'en tegner et billede til hver scene uden billede.",
       "dialogTitle": "Lav en video af dette opslag",

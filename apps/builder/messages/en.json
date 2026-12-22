@@ -17561,7 +17561,6 @@
       "voice": "Voice-over",
       "voiceHint": "Reads each sentence aloud",
       "noVoiceAi": "No voice AI is connected, so the video has no sound. Connect OpenAI or ElevenLabs to add a voice.",
-      "unavailable": "Videos cannot be made on this server yet. Upload your own video.",
       "render": "Render video",
       "drawsMissing": "The AI draws an image for each scene that has none.",
       "dialogTitle": "Create a video from this post",

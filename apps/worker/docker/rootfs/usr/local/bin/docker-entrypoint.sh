@@ -80,8 +80,10 @@ run_all_workers() {
     exit 4
   fi
   pids=""
-  # `media-normalize` runs as its own process here, so heavy must not host it too.
+  # `media-normalize` and `post-studio` run as their own processes here, so
+  # heavy must not host them too.
   export MEDIA_NORMALIZE_IN_CORE=false
+  export POST_STUDIO_IN_CORE=false
 
   handle_shutdown() {
     for pid in $pids; do

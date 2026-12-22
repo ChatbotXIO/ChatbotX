@@ -17561,7 +17561,6 @@
       "voice": "Voix off",
       "voiceHint": "Lit chaque phrase à voix haute",
       "noVoiceAi": "Aucune IA vocale n’est connectée, la vidéo n’a donc pas de son. Connectez OpenAI ou ElevenLabs pour ajouter une voix.",
-      "unavailable": "Les vidéos ne peuvent pas encore être créées sur ce serveur. Importez votre vidéo.",
       "render": "Monter la vidéo",
       "drawsMissing": "L'IA dessine une image pour chaque scène qui n'en a pas.",
       "dialogTitle": "Créer une vidéo à partir de cette publication",

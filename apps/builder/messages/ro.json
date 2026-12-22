@@ -17561,7 +17561,6 @@
       "voice": "Voce off",
       "voiceHint": "Citește fiecare propoziție cu voce tare",
       "noVoiceAi": "Nu este conectată nicio IA vocală, deci videoclipul nu are sunet. Conectează OpenAI sau ElevenLabs pentru a adăuga o voce.",
-      "unavailable": "Pe acest server nu se pot crea încă videoclipuri. Încarcă propriul videoclip.",
       "render": "Montează videoclipul",
       "drawsMissing": "IA desenează o imagine pentru fiecare scenă care nu are una.",
       "dialogTitle": "Creează un videoclip din această postare",

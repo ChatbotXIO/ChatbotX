@@ -38,6 +38,8 @@ export const postAiLimitsEnvShape = {
   POST_AI_MAX_PER_MINUTE: bounded(POST_AI_LIMIT_BOUNDS.perMinute),
   POST_STUDIO_MAX_SCENES: bounded(POST_AI_LIMIT_BOUNDS.maxScenes),
   POST_STUDIO_MAX_VIDEO_SECONDS: bounded(POST_AI_LIMIT_BOUNDS.maxVideoSeconds),
+  /** Renders slideshow videos (`kind: "video"`) with ffmpeg on the worker. */
+  POST_STUDIO_SLIDESHOW_ENABLED: z.stringbool().default(false),
 }
 
 const postAiLimitsEnv = z.object(postAiLimitsEnvShape)
@@ -88,6 +90,12 @@ export const parsePostAiLimits = (
     perMinute: parsed.POST_AI_MAX_PER_MINUTE,
   })
 }
+
+/** `POST_STUDIO_SLIDESHOW_ENABLED` of this process; an empty value counts as unset. */
+export const isSlideshowVideoEnabled = (): boolean =>
+  postAiLimitsEnvShape.POST_STUDIO_SLIDESHOW_ENABLED.parse(
+    process.env.POST_STUDIO_SLIDESHOW_ENABLED || undefined,
+  )
 
 let cached: { key: string; limits: PostAiLimits } | null = null
 

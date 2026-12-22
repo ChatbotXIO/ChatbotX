@@ -27,6 +27,8 @@ Check `apps/worker/tsdown.config.ts` for the authoritative entry list.
 
 `mediaNormalize` (group `bulk`, `src/media-normalize/worker.ts`, concurrency `MEDIA_NORMALIZE_WORKER_CONCURRENCY`, 1 to 4, default 1) re-encodes uploaded and imported media-library files (job types `normalizeImage` / `normalizeVideo`, id `media-normalize-<fileId>`, 2 attempts). It is hosted by `src/heavy/worker.ts` (through `src/media-normalize/start.ts`), so `worker heavy` / `worker core` / `worker standalone` consume it unless `MEDIA_NORMALIZE_IN_CORE=false`; `worker media-normalize` runs it alone. It needs `ffmpeg` and `ffprobe` on the machine (`FFMPEG_PATH`, `FFPROBE_PATH`). A stuck `processing` row is re-enqueued by the hourly `requeueStuckMediaNormalize` schedule job.
 
+`postStudio` (group `bulk`, `src/post-studio/worker.ts`, concurrency `POST_STUDIO_WORKER_CONCURRENCY`, 1 to 4, default 1) runs the Posts AI work (page profile, images, videos, carousels, plan drafts, AI series runs). It is hosted by `src/heavy/worker.ts` (through `src/post-studio/start.ts`), so `worker heavy` / `worker core` / `worker standalone` consume it unless `POST_STUDIO_IN_CORE=false`; `worker post-studio` runs it alone. One attempt and `maxStalledCount: 0` (paid work is never submitted twice); the minute `reconcileStaleAiMediaJobs` schedule job re-enqueues or fails overdue `AiMediaJob` rows.
+
 The `low` queue is a workload-class queue too: besides media and replay backfill it hosts the
 bookkeeping ingress that `enqueueIntegrationJob` routes off `integration` (`messageStatus`
 without a flow branch, `contactMarkAsRead`, `incomingMessageEcho`), so a new "nobody waits
