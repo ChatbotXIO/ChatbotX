@@ -143,6 +143,17 @@ export const PARTITIONED_WORKSPACE_TABLES = [
     table: "ContactInfoCapture",
   },
   {
+    // No FKs: drained here so the final workspace delete has nothing to scan.
+    primaryKey: [
+      "workspaceId",
+      "outcomeType",
+      "outcomeKey",
+      "attributionVersion",
+    ],
+    selector: "workspace",
+    table: "AdvertisingAttributionFact",
+  },
+  {
     // No FKs: a workspace's page and campaign-parameter dictionary. Nothing
     // in it points back at the workspace's other rows, so it drains in any order.
     primaryKey: ["workspaceId", "id"],
@@ -201,6 +212,10 @@ export const NO_FK_WORKSPACE_TABLES = [
   {
     stage: "partitioned",
     table: "ContactInfoCapture",
+  },
+  {
+    stage: "partitioned",
+    table: "AdvertisingAttributionFact",
   },
   {
     stage: "partitioned",

@@ -27,6 +27,7 @@ import {
   phoneAutoFillableSql,
   pipelineActivityRepository,
 } from "@chatbotx.io/database/repositories"
+import { advertisingAttributionFactRepository } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
 import {
   contactInboxModel,
@@ -1253,6 +1254,10 @@ class ContactService extends BaseService {
         // The contacts are already locked FOR UPDATE and the workspace fence is
         // held (taken by the activity delete above), so no lock is re-taken.
         await contactInfoCaptureRepository.deleteByContactIds(
+          { contactIds, workspaceId },
+          tx,
+        )
+        await advertisingAttributionFactRepository.deleteByContactIds(
           { contactIds, workspaceId },
           tx,
         )

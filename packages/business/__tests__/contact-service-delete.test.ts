@@ -1,6 +1,7 @@
 import { macAnalyticsService } from "@chatbotx.io/analytics"
 import { db } from "@chatbotx.io/database/client"
 import { pipelineActivityRepository } from "@chatbotx.io/database/repositories"
+import { advertisingAttributionFactRepository } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { contactService } from "../src/contact"
@@ -56,6 +57,10 @@ describe("contactService.delete", () => {
       "deleteByContactIds",
     ).mockResolvedValue(0)
     vi.spyOn(
+      advertisingAttributionFactRepository,
+      "deleteByContactIds",
+    ).mockResolvedValue(0)
+    vi.spyOn(
       pipelineActivityRepository,
       "scrubContactTitles",
     ).mockResolvedValue()
@@ -98,6 +103,13 @@ describe("contactService.delete", () => {
       callOrder.push("infoCapture")
       return Promise.resolve(0)
     })
+    vi.spyOn(
+      advertisingAttributionFactRepository,
+      "deleteByContactIds",
+    ).mockImplementation(() => {
+      callOrder.push("adsFacts")
+      return Promise.resolve(0)
+    })
     const scrub = vi
       .spyOn(pipelineActivityRepository, "scrubContactTitles")
       .mockImplementation(() => {
@@ -133,18 +145,21 @@ describe("contactService.delete", () => {
       "post",
       "activity",
       "infoCapture",
+      "adsFacts",
       "record",
       "delete",
       "pipeline",
       "post",
       "activity",
       "infoCapture",
+      "adsFacts",
       "record",
       "delete",
       "pipeline",
       "post",
       "activity",
       "infoCapture",
+      "adsFacts",
       "record",
       "delete",
       "pipeline",
@@ -246,6 +261,10 @@ describe("contactService.delete — quota release", () => {
     vi.spyOn(contactActivityService, "deleteForContacts").mockResolvedValue(0)
     vi.spyOn(
       contactInfoCaptureRepository,
+      "deleteByContactIds",
+    ).mockResolvedValue(0)
+    vi.spyOn(
+      advertisingAttributionFactRepository,
       "deleteByContactIds",
     ).mockResolvedValue(0)
     vi.spyOn(

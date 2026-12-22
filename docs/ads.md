@@ -810,6 +810,13 @@ schema error and is never read as "every inbox".
   counts by the selected options' integrations (the page loads them with the options through
   `adsAnalyticsService.listInboxIntegrations`, so it needs no report); the referral card is hidden.
 
+## Attribution facts (internal)
+
+Two tables prepare the attribution statistics. Nothing writes or reads them yet, and there is no API or UI.
+
+- `AdvertisingAttributionFact`: one row per outcome (`conversationStarted`, `phoneCaptured`, `orderCreated`) per attribution version, keyed by `(workspaceId, outcomeType, outcomeKey, attributionVersion)`. It is hash-partitioned by `workspaceId` (32 partitions) with no foreign keys, like `ContactInfoCapture`. A write only lands with a higher `revision`. The workspace purge drains it (`PARTITIONED_WORKSPACE_TABLES` and `NO_FK_WORKSPACE_TABLES`) and `ContactService.delete()` removes a deleted contact's rows through `advertisingAttributionFactRepository.deleteByContactIds`.
+- `AdsSettings`: one row per workspace (cascade on workspace delete), holding `phoneCountMode` (`perAdClick`, `perContact`, `perMessage`). The column has no default: every insert writes it, and no row reads as `perAdClick`. It is a workspace preference, so templates do not copy it.
+
 ## Known limits (Beta)
 
 - **WhatsApp broadcast row action** is keyed on the page's channel filter: report rows carry no
@@ -849,6 +856,7 @@ schema error and is never read as "every inbox".
   After the indexes run the worker-package backfill
   `pnpm --filter worker backfill:meta-ads-facebook-user-id` (re-runnable; see "Deploy" under the revoke
   section above).
+- **Attribution tables**: one migration (`*_ads_attribution_tables`) creates two empty tables and four enum types; nothing uses them yet.
 - **Behaviour changes on deploy**: Meta Ads OAuth links started before the deploy show "link expired";
   stored Ads rows are never rewritten (their `auth.version` is ignored); the Ads dashboard URLs
   redirect (bookmarks keep working); a member row without `ads` reads as off (there is no read-time default from `analytics`), so give
